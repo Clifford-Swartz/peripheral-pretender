@@ -134,6 +134,11 @@ Once the fork grows, it may be easier to keep it as its own private GitHub repo 
 
 ## Running
 
+Patch 0086 adds independent bare targets: `pic32cm1216mc00048-chip`,
+`pic32cm5164jh01100-chip`, `atsame51j20a-chip` and `avr64ea48-chip`.
+See [chip packages](../docs/chip-packages.md) for package views, external-clock
+settings and the current electrical boundary.
+
 ```
 ../pp-qemu/build/qemu-system-arm -M pic32cm-jh01-cpro -kernel firmware/hello/build/pic32cm_jh01_cpro/hello.elf \
     -display none -serial stdio -d unimp,guest_errors

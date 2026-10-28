@@ -84,6 +84,11 @@ differs names the first 10 ms where it parted, which turns a flaky bug into a re
 
 ## Boards
 
+**Bare chips:** the bench also offers the four modeled MCUs in their available
+TQFP/VQFN packages, with numbered pins for direct wiring and no development-board
+attachments. See [chip packages](docs/chip-packages.md) for package coverage,
+clock settings and the electrical simulation boundary.
+
 <img src="docs/media/workspace.png" alt="The bench with four boards: a PIC32CM MC00 Curiosity Pro with OLED C and Rotary R Clicks, an AVR64EA48 Curiosity Nano on its Nano Base with an 8x8 G Click, a PIC32CM JH01 Curiosity Pro, and the Curiosity PyKit Explorer running CircuitPython" width="100%">
 
 <sub>Four boards on one bench, each running its own firmware. The palette on the left holds templates,

@@ -1,9 +1,14 @@
 {
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
-  "description": "Run firmware on a digital twin of Microchip boards: the board, its LEDs, buttons, console, Click boards and a parts bench, live in VS Code.",
-  "version": "0.6.3",
+  "description": "Wire bare Microchip MCU packages or development boards and run real firmware on the live bench inside VS Code.",
+  "version": "0.7.0",
   "publisher": "cliffordswartz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Clifford-Swartz/peripheral-pretender.git",
+    "directory": "vscode"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.90.0"

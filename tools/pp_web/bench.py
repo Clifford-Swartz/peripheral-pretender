@@ -127,6 +127,15 @@ def header_holes(board: dict) -> dict[str, dict]:
     two columns "col_mm" apart) and "also_mm" (more holes per pin, offsets
     from the first: a header with a breakout row)."""
     holes = {}
+    for pin in board.get("package", {}).get("pins", []):
+        number, pad = pin["number"], pin["pad"]
+        # Special package terminals are not ideal power sources or GPIOs.
+        # Their nets can be drawn and solved, but cannot drive an MCU pad.
+        net = f"pin:{pad}" if pin["gpio"] else f"terminal:{number}"
+        holes[f"hole:U.{number}"] = {
+            "net": net, "label": f"{number} {pad}",
+            "at_mm": pin["at_mm"],
+            "radius_mm": board["package"]["pitch_mm"] * 0.34}
     for h in board.get("pin_headers", []):
         cols = h.get("cols", 1)
         for i, (net, label) in enumerate(h["pins"]):

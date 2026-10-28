@@ -194,11 +194,14 @@ def smoke() -> None:
             "r = subprocess.run([str(q), '-machine', 'help'], env=qemu_env(), "
             "capture_output=True, text=True); "
             "assert 'pic32cm-mc00-cpro' in r.stdout, r.stderr; "
+            "assert all(m in r.stdout for m in ('pic32cm1216mc00048-chip', "
+            "'pic32cm5164jh01100-chip', 'atsame51j20a-chip')), r.stderr; "
             "assert machine_has_trace(q, 'pic32cm-mc00-cpro', qemu_env()); "
             "q = find_qemu(None, 'avr'); "
             "r = subprocess.run([str(q), '-machine', 'help'], env=qemu_env(), "
             "capture_output=True, text=True); "
             "assert 'avr64ea48-cnano' in r.stdout, r.stderr; "
+            "assert 'avr64ea48-chip' in r.stdout, r.stderr; "
             "assert machine_has_trace(q, 'avr64ea48-cnano', qemu_env()); "
             "print('ok')")
     subprocess.run([str(STAGE / "python" / "python.exe"), "-c", code],

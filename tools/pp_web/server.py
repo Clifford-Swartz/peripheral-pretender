@@ -296,6 +296,7 @@ def board_list() -> list[dict]:
     for path in sorted(BOARDS.glob("*/board.json")):
         b = json.loads(path.read_text(encoding="utf-8"))
         boards.append({"id": b["id"], "name": b["name"],
+                       "kind": b.get("kind", "board"),
                        "device": b.get("device"), "machine": b["machine"],
                        "image": f"/boards/{b['id']}/{b['image']}"})
     return boards
@@ -313,6 +314,8 @@ def pin_groups(board: dict) -> tuple[str, ...]:
     """PORT groups ("a", "b", ...) the page shows: those of the board's
     LEDs and header INT pins, and always A and B."""
     pins = [p["pin"] for p in board["leds"]]
+    pins += [p["pad"] for p in board.get("package", {}).get("pins", [])
+             if p["gpio"]]
     pins += [h["int_pin"] for h in board["headers"] if "int_pin" in h]
     pins += [p for h in board["headers"] for p in h.get("mikrobus", {}).values()]
     return tuple(sorted({"a", "b"} | {p[1].lower() for p in pins}))
@@ -350,6 +353,12 @@ class Twin:
         self.pads, self.ain = device_pads(self.board.get("device"))
         self.sercoms = sercom_pads(self.board.get("device"))
         self.hosts = bus_hosts(self.board.get("device"))
+        self.chip_setup = dict(self.board.get("chip_setup", {}))
+        if self.board.get("kind") == "chip":
+            bonded = {p["pad"] for p in self.board["package"]["pins"]
+                      if p["gpio"]}
+            self.pads = sorted(bonded)
+            self.ain = {p: a for p, a in self.ain.items() if p in bonded}
         self.session: Session | None = None
         self.elf: Path | None = None
         self.kept_elf: Path | None = None   # an upload, run again next time
@@ -391,8 +400,11 @@ class Twin:
             net = h["net"]
             if net and net.startswith("pin:"):
                 net = f"pin:{self.key}/{net[4:]}"
+            elif net and net.startswith("terminal:"):
+                net = f"terminal:{self.key}/{net[9:]}"
             out[f"hole:{self.key}/{end[5:]}"] = {
                 "net": net, "label": h["label"], "at_mm": h["at_mm"],
+                "radius_mm": h.get("radius_mm", 0.8),
                 "at": self.to_bench(h["at_mm"])}
         return out
 
@@ -409,6 +421,7 @@ class Twin:
 
     def describe(self) -> dict:
         return {"key": self.key, "board": self.board, "at": self.at,
+                "chip_setup": self.chip_setup,
                 "name": self.board["name"], "spi_hosts": self.hosts["spi"]}
 
     def emit(self, msg: dict) -> None:
@@ -439,11 +452,35 @@ class Twin:
 
     def machine(self) -> str:
         opts = [f"{slot}={c['id']}" for slot, c in self.clicks.items() if c]
+        names = {"vcc_mv": "vcc", "xosc_hz": "xosc-hz",
+                 "xosc32k_hz": "xosc32k-hz", "xosc1_hz": "xosc1-hz"}
+        opts.extend(f"{names[k]}={v}" for k, v in self.chip_setup.items())
         if self.board.get("dgi"):
             opts.append("dgi=dgi")
         if self.wired_option():
             opts.append(f"wired={self.wired_option()}")
         return ",".join([self.board["machine"], *opts])
+
+    def checked_chip_setup(self, values: dict) -> dict:
+        """Only supported, finite integer settings; never raw QEMU args."""
+        out = dict(self.chip_setup)
+        if not isinstance(values, dict) or set(values) - set(out):
+            raise ValueError("unknown chip setup setting")
+        for name, value in values.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                    or not math.isfinite(value) or int(value) != value:
+                raise ValueError(f"{name}: expected an integer")
+            low, high = (0, 100_000_000)
+            if self.board["device"] == "avr64ea48":
+                high = 20_000_000
+            if name == "vcc_mv":
+                low, high = ((1710, 3630) if
+                             self.board["device"] == "atsame51j20a" else
+                             (2700, 5500))
+            if not low <= value <= high:
+                raise ValueError(f"{name}: expected {low}–{high}")
+            out[name] = int(value)
+        return out
 
     def click_at(self, slot: str) -> dict | None:
         """The Click in mikroBUS @slot, or the wired one with part id
@@ -1065,6 +1102,10 @@ class App:
             key = e.get("key") if e.get("key") and \
                 not self.twin(e.get("key")) else self._next_key()
             t = Twin(self, key, e["type"], e.get("at") or [0.0, 0.0])
+            try:
+                t.chip_setup = t.checked_chip_setup(e.get("chip_setup", {}))
+            except ValueError:
+                pass                 # invalid saved setup: package defaults
             if not e.get("at") and self.twins:
                 t.at = self._free_at(t)
             for slot, c in (e.get("clicks") or {}).items():
@@ -1231,6 +1272,7 @@ class App:
                  "wires": self.bench.data["wires"],
                  "anchors": self.bench.data["anchors"]}
         boards = [{"key": t.key, "type": t.board["id"], "at": t.at,
+                   "chip_setup": t.chip_setup,
                    "clicks": {s: c for s, c in t.clicks.items() if c},
                    "firmware": str(t.kept_elf) if t.kept_elf else None}
                   for t in self.twins]
@@ -1258,9 +1300,16 @@ class App:
             if end.startswith(kind):
                 key, bare = _bare(end[len(kind):])
                 if not key:
-                    return f"{kind}{self.twins[0].key}/{bare}" \
-                        if self.twins else None
-                return end if self.twin(key) else None
+                    if not self.twins:
+                        return None
+                    return self._qualify(f"{kind}{self.twins[0].key}/{bare}")
+                t = self.twin(key)
+                if not t:
+                    return None
+                if kind == "pin:" and t.board.get("kind") == "chip" \
+                        and bare not in t.pads:
+                    return None
+                return end
         return end
 
     def load_bench(self, data: dict) -> None:
@@ -1280,7 +1329,9 @@ class App:
                 anchors[q] = at
         data.update(wires=wires, anchors=anchors)
         first = self.twins[0].board if self.twins else {}
-        self.bench.vdd = first.get("vdd", 3.3)
+        self.bench.vdd = (self.twins[0].chip_setup.get("vcc_mv", 3300) / 1000
+                          if self.twins and first.get("kind") == "chip"
+                          else first.get("vdd", 3.3))
         self.bench.pad_max = first.get("pad_max_ma", 20.0) / 1000
         self.bench.holes = self._holes()
         self.bench.set(data)
@@ -1801,6 +1852,19 @@ class App:
                 await t.part_stick(str(req.get("part")), str(req.get("id")),
                                    float(req.get("x", 0)),
                                    float(req.get("y", 0)))
+            elif kind == "chip-setup":
+                try:
+                    setup = t.checked_chip_setup(req.get("settings", {}))
+                except ValueError as e:
+                    return str(e)
+                if t.recording_since or t.replaying:
+                    return "finish recording or replay before changing chip setup"
+                t.chip_setup = setup
+                self.load_bench(self.bench.data)
+                self.save_workspace()
+                if t.elf:
+                    await t.run(t.elf)
+                self._changed()
             elif kind == "save-file":
                 await t.save_file(str(req.get("path", "")),
                                   str(req.get("text", "")))

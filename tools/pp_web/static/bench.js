@@ -427,7 +427,7 @@ const Bench = (() => {
     const used = new Set(data.wires.flat());
     for (const [end, h] of Object.entries(holes)) {
       if (!h.net) continue;
-      const c = el("circle", { class: "hole", cx: h.at[0], cy: h.at[1], r: 0.8 });
+      const c = el("circle", { class: "hole", cx: h.at[0], cy: h.at[1], r: h.radius_mm || 0.8 });
       c.dataset.end = end;
       if (used.has(end)) c.classList.add("used");
       if (wiring === end) c.classList.add("armed");

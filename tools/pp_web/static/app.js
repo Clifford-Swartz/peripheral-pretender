@@ -171,6 +171,7 @@ class TwinView {
     this.board = t.board;
     this.spiHosts = t.spi_hosts || [];
     this.at = t.at;
+    this.chipSetup = t.chip_setup || {};
     this.el.style.left = `${this.at[0] * Workspace.PX}px`;
     this.el.style.top = `${this.at[1] * Workspace.PX}px`;
     if (rebuild) buildBoard(this);
@@ -1155,6 +1156,8 @@ function renderSide() {
   const tv = twins[selected];
   $("drop").classList.toggle("off", !tv);
   $("clicks").textContent = "";
+  $("chip-setup").textContent = "";
+  $("chip-setup").hidden = !tv || tv.board.kind !== "chip";
   if (!tv) {
     $("vcom").textContent = "";
     $("hint").innerHTML = "Add a board from the palette (or a template on the bench) to run firmware.";
@@ -1165,6 +1168,7 @@ function renderSide() {
     return;
   }
   const b = tv.board, several = Object.keys(twins).length > 1;
+  if (b.kind === "chip") renderChipSetup(tv);
   $("vcom").textContent = `${several ? `${tv.key} · ` : ""}${b.vcom || ""}`;
   // The hint names this board's buttons
   const names = b.buttons.map((x) => `<b>${x.id}</b>`);
@@ -1183,6 +1187,35 @@ function renderSide() {
     if (tv.dgiinfo) DV.info(tv.dgiinfo);
   }
   showStatus(tv);
+}
+
+function renderChipSetup(tv) {
+  const box = $("chip-setup");
+  const title = document.createElement("h3");
+  title.textContent = "Chip setup"; box.appendChild(title);
+  const note = document.createElement("p");
+  note.className = "muted"; note.textContent = tv.board.simulation_note;
+  box.appendChild(note);
+  const labels = { vcc_mv: "Supply (mV)", xosc_hz: "External clock (Hz, 0 = absent)",
+    xosc32k_hz: "External 32K clock (Hz, 0 = absent)", xosc1_hz: "External clock 1 (Hz, 0 = absent)" };
+  const fields = {};
+  for (const [key, value] of Object.entries(tv.chipSetup)) {
+    const row = document.createElement("label"); row.style.display = "block";
+    row.textContent = labels[key] || key;
+    const input = document.createElement("input");
+    input.type = "number"; input.step = "1"; input.min = "0";
+    input.value = value; input.style.width = "100%";
+    fields[key] = input; row.appendChild(input); box.appendChild(row);
+  }
+  const apply = document.createElement("button");
+  apply.textContent = "Apply and restart";
+  apply.onclick = () => {
+    const settings = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, Number(input.value)]));
+    if (Object.values(settings).every(Number.isSafeInteger)) {
+      send({ type: "chip-setup", twin: tv.key, settings });
+    }
+  };
+  box.appendChild(apply);
 }
 
 function select(key) {

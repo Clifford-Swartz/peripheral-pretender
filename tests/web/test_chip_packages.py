@@ -1,0 +1,129 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""Package pinouts, independent terminals and chip configuration."""
+import asyncio
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.build_chip_packages import generate
+from tools.pp.qemu import machine_target
+from tools.pp_web.bench import Pad, header_holes
+from tools.pp_web.server import App, BOARDS, board_list
+
+ROOT = Path(__file__).resolve().parents[2]
+CHIPS = [b for b in board_list() if b.get("kind") == "chip"]
+
+
+def test_all_reviewed_packages_are_present():
+    assert {b["id"] for b in CHIPS} == {
+        f"chip-{dev}-{pkg}" for dev, packages in {
+            "pic32cm1216mc00048": ("tqfp48", "vqfn48"),
+            "pic32cm5164jh01100": ("tqfp100",),
+            "avr64ea48": ("tqfp48", "vqfn48"),
+            "atsame51j20a": ("tqfp64", "vqfn64"),
+        }.items() for pkg in packages}
+
+
+def test_generated_views_are_current(tmp_path):
+    catalog = tmp_path / "tools/pp_web/chips/catalog.json"
+    catalog.parent.mkdir(parents=True)
+    catalog.write_bytes((ROOT / "tools/pp_web/chips/catalog.json").read_bytes())
+    for path in generate(tmp_path):
+        assert path.read_bytes() == (ROOT / path.relative_to(tmp_path)).read_bytes()
+
+
+@pytest.mark.parametrize("entry", CHIPS, ids=lambda b: b["id"])
+def test_package_terminals_have_no_board_wiring(entry):
+    app = App(entry["id"], None)
+    t = app.primary
+    b = t.board
+    assert not b["leds"] and not b["buttons"] and not b["headers"]
+    assert not b.get("demo_elf") and not b.get("circuitpython")
+    pins = b["package"]["pins"]
+    numbered = [p for p in pins if p["number"] != "EP"]
+    count = int("".join(c for c in b["package"]["name"] if c.isdigit()))
+    assert [p["number"] for p in numbered] == list(map(str, range(1, count+1)))
+    holes = t.holes()
+    assert len(holes) == len(pins)
+    assert all(not h["net"].startswith("rail:") for h in holes.values())
+    assert {p["pad"] for p in pins if p["gpio"]} == set(t.pads)
+    assert all(h["radius_mm"] < b["package"]["pitch_mm"]/2 for h in holes.values())
+    assert "xosc-hz=0" in t.machine()
+    assert "cpro" not in t.machine() and "cnano" not in t.machine()
+    assert machine_target(t.machine()) == ("avr" if b["device"] == "avr64ea48" else "arm")
+
+
+def test_known_physical_pin_numbers():
+    def pin(device, package, n):
+        b = json.loads((BOARDS / f"chip-{device}-{package}" / "board.json").read_text())
+        return next(p["pad"] for p in b["package"]["pins"] if p["number"] == str(n))
+    assert pin("pic32cm1216mc00048", "tqfp48", 1) == "PA00"
+    assert pin("pic32cm1216mc00048", "vqfn48", 5) == "GNDANA"
+    assert pin("pic32cm5164jh01100", "tqfp100", 3) == "PC00"
+    assert pin("avr64ea48", "tqfp48", 1) == "PA5"
+    assert pin("avr64ea48", "vqfn48", 41) == "PF7"
+    assert pin("atsame51j20a", "tqfp64", 5) == "PB04"
+
+
+def test_package_gpio_reaches_bench_and_special_pins_stay_separate():
+    app = App("chip-avr64ea48-vqfn48", None)
+    t = app.primary
+    # Physical pin 1 is PA5; supply pin 14 is not a hidden rail source.
+    app.load_bench({"parts": [{"id": "sw", "type": "button", "pressed": True}],
+                    "wires": [["sw.a", "hole:U.1"], ["sw.b", "rail:GND"],
+                              ["hole:U.14", "rail:3V3"]]})
+    pad = f"{t.key}/PA5"
+    result = app.bench.solve({pad: Pad(pull=1)})
+    assert result.inputs[pad] == 0
+    assert "VDD" not in " ".join(app.bench.pads)
+    assert app._qualify(f"pin:{t.key}/PA99") is None
+    assert app._qualify("pin:PA99") is None
+    assert f"terminal:{t.key}/14" in app.bench.ends.up
+
+
+def test_setup_validation_and_persistence(tmp_path):
+    workspace = tmp_path / "workspace.json"
+    app = App("chip-atsame51j20a-vqfn64", None, workspace=workspace)
+    t = app.primary
+    for bad in ({"vcc_mv": 5000}, {"xosc_hz": -1}, {"xosc_hz": 1.5},
+                {"xosc_hz": float("nan")}, {"xosc_hz": True}, {"wired": "x"}):
+        with pytest.raises(ValueError):
+            t.checked_chip_setup(bad)
+    t.chip_setup = t.checked_chip_setup({"xosc32k_hz": 32768, "vcc_mv": 3000})
+    app.save_workspace()
+    restored = App(None, None, workspace=workspace).primary
+    assert restored.chip_setup == t.chip_setup
+    assert "xosc32k-hz=32768" in restored.machine()
+    assert "vcc=3000" in restored.machine()
+
+
+@pytest.mark.qemu
+@pytest.mark.parametrize("device", ["pic32cm1216mc00048", "pic32cm5164jh01100", "atsame51j20a", "avr64ea48"])
+def test_bare_machine_has_no_devboard_devices(device):
+    """Inspect the live QOM tree, not just the view hiding board parts."""
+    from tools.pp.qemu import find_qemu, qemu_env
+    from tools.pp_web.session import Qmp, free_port
+    import subprocess
+
+    target = "avr" if device == "avr64ea48" else "arm"
+    qemu = find_qemu(target=target)
+    port = free_port()
+    proc = subprocess.Popen([str(qemu), "-M", device+"-chip", "-S",
+                             "-display", "none", "-serial", "null", "-monitor", "none",
+                             "-qmp", f"tcp:127.0.0.1:{port},server=on,wait=off"],
+                            env=qemu_env(), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    async def scenario():
+        qmp = await Qmp.connect(port, timeout=5)
+        try:
+            return await qmp.execute("qom-list", path="/machine")
+        finally:
+            qmp.close()
+    try:
+        children = asyncio.run(scenario())
+        names = {c["name"] for c in children}
+        assert "soc" in names
+        assert not names & {"LED0", "led0", "led", "edbg-dgi", "lcd", "imu", "neopixels", "flash", "user-pressed", "sw0-pressed"}
+    finally:
+        proc.kill()
+        proc.wait(timeout=5)

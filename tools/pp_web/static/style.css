@@ -45,7 +45,12 @@ main { flex: 1; display: flex; min-height: 0; }
   touch-action: none;
 }
 #canvas.panning { cursor: grabbing; }
-#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* Repaint at the current zoom so small SVG package labels stay sharp. */
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#chip-setup { margin-bottom: 12px; }
+#chip-setup input, #chip-setup button { color: var(--fg); background: #10151b;
+  border: 1px solid #35404d; border-radius: 4px; padding: 6px; }
+#chip-setup label { margin: 10px 0; }
 /* A board on the bench (app.js TwinView): its title bar above it */
 .board-inst { position: absolute; }
 .board-inst .board-img { position: absolute; transform: translate(-50%, -50%); display: block;

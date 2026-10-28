@@ -105,7 +105,7 @@ const Workspace = (() => {
     }
     for (const b of msg.boards || []) {
       const here = msg.twins.some((t) => t.board.id === b.id);
-      out.push({ kind: "board", id: b.id, name: b.name.replace(/\s*\(.*$/, ""),
+      out.push({ kind: b.kind === "chip" ? "chip" : "board", id: b.id, name: b.name.replace(/\s*\(.*$/, ""),
                  sub: `${(b.name.match(/\(([^)]*)\)/) || [])[1] || ""} · ${b.device || ""}${here ? " · on the bench" : ""}`,
                  keys: `${b.name} ${b.device} ${b.machine} board`,
                  thumb: `<img src="${b.image}" alt="">` });
@@ -141,7 +141,7 @@ const Workspace = (() => {
     return b ? b.image : "";
   }
 
-  const SECTIONS = [["template", "Templates"], ["board", "Boards"], ["click", "Click boards"],
+  const SECTIONS = [["chip", "Chips and packages"], ["template", "Board examples"], ["board", "Development boards"], ["click", "Click boards"],
                     ["part", "Parts"], ["pin", "Pins and rails"]];
 
   function renderPalette() {
@@ -247,6 +247,7 @@ const Workspace = (() => {
   function add(e, at) {
     switch (e.kind) {
     case "template": useTemplate(e.id); break;
+    case "chip":
     case "board": useBoard(e.id, at); break;
     case "click": {
       if (!msg.twins.length) { hint("Add a board first: a Click board runs with its MCU."); return; }

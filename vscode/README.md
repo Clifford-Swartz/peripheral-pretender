@@ -17,6 +17,12 @@ engine that runs it. Nothing else to install.
 
 ## Use
 
+- **Bare MCUs:** open the palette's **Chips and packages** section, choose a
+  TQFP/VQFN package, and wire its physical pins to bench parts. Upload firmware
+  for that exact chip. **Chip setup** supplies explicit external clock settings;
+  package supply/reset wiring is not yet power/reset simulation. See
+  [`docs/chip-packages.md`](../docs/chip-packages.md).
+
 - Click the **chip icon** in the activity bar (the left edge). The bench opens beside your editor
   as you left it: its boards, Click boards, parts, wires and firmware. The first time it is empty
   and offers templates, such as a rotary angle on an OLED or text scrolling on an 8x8 matrix.

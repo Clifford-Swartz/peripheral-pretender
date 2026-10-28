@@ -28,6 +28,7 @@ guesses, the playbook is missing something, so fix the playbook, not just the bo
 | [oracles.md](oracles.md) | What to believe when sources disagree: silicon, simulator, datasheet, ATDF |
 | [peripherals/](peripherals/) | Lessons per peripheral model, learned against silicon |
 | [click-boards.md](click-boards.md) | Adding a Click board or an adapter |
+| [../docs/chip-packages.md](../docs/chip-packages.md) | Bare MCU machines, package catalog, pin-map provenance and regeneration |
 
 ## Phases at a glance
 
