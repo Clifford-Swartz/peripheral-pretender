@@ -15,6 +15,21 @@ const Panels = (() => {
     const content=document.createElement("div");content.className="tool-section-body";move(content,...ids);
     details.append(content);parent.append(details);return details;
   }
+  let requestId=0;
+  const pending=new Map();
+  async function request(req){
+    if(!native){
+      const response=await fetch(new URL("/api/request",document.baseURI),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req)});
+      if(!response.ok)throw new Error(await response.text());
+      return;
+    }
+    if(!host)throw new Error("Workspace connection is not ready");
+    return new Promise((resolve,reject)=>{
+      const id=String(++requestId);
+      const timer=setTimeout(()=>{pending.delete(id);reject(new Error("Simulator did not respond. Reopen the workspace."));},20000);
+      pending.set(id,{resolve,reject,timer});post({type:"engine-request",id,request:req});
+    });
+  }
   function post(message){if(host)host.postMessage(message);}
   function update(){
     $("inspector-pane").hidden=(native||isDock)?surface!=="inspector":!inspectorOpen;
@@ -44,7 +59,7 @@ const Panels = (() => {
     try{localStorage.setItem("pp.inspector.open","false");}catch(_){}
   }
   function closeButton(parent,label){
-    const button=document.createElement("button");button.textContent="× Close";
+    const button=document.createElement("button");button.textContent="Ã— Close";
     button.setAttribute("aria-label",label);button.style.cssText="float:right;margin:4px";
     button.onclick=closeTool;parent.prepend(button);
   }
@@ -72,9 +87,7 @@ const Panels = (() => {
     const tv=twins[selected];if(!tv)return;
     $("firmware-error").textContent="";
     try{
-      const r=await fetch(new URL("/api/request",document.baseURI),{method:"POST",
-        headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"firmware-control",twin:tv.key,action})});
-      if(!r.ok)throw new Error(await r.text());
+      await request({type:"firmware-control",twin:tv.key,action});
     }catch(e){$("firmware-error").textContent=e.message;}
   }
   function init(){
@@ -126,7 +139,11 @@ const Panels = (() => {
     $("firmware-stop").onclick=()=>firmware("stop");
     window.addEventListener("message",e=>{
       const m=e.data;if(!m||typeof m!=="object")return;
-      if(m.type==="wire-state"){
+      if(m.type==="engine-response"){
+        const item=pending.get(m.id);if(!item)return;
+        clearTimeout(item.timer);pending.delete(m.id);
+        m.error?item.reject(new Error(m.error)):item.resolve();
+      }else if(m.type==="wire-state"){
         synced=true;
         lastWire=JSON.stringify({start:m.start,connection:m.connection});
         Studio.wireState(m);
@@ -134,7 +151,7 @@ const Panels = (() => {
     });
     update();
   }
-  return {init,isDock,surface,native,update,refresh,show,
+  return {init,isDock,surface,native,update,refresh,show,request,
     afterInit(){Timeline.toggle(surface==="timeline");update();},
     selection(c){
       // The graph message is more recent than the workspace snapshot on simple selection changes.

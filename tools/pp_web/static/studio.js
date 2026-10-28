@@ -148,10 +148,7 @@ const Studio = (() => {
     if(busy)return;
     busy=true;$("circuit-error").textContent="";renderTools();
     try{
-      const response=await fetch(new URL("/api/request",document.baseURI),{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({type:"circuit-edit",action,...args})});
-      if(!response.ok)throw new Error(await response.text());
+      await Panels.request({type:"circuit-edit",action,...args});
       wireStart=null;connection=null;
     }catch(e){$("circuit-error").textContent=e.message;}
     finally{busy=false;render();}

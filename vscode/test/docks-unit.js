@@ -9,8 +9,12 @@ const fake = {
     window:{registerWebviewViewProvider(id, provider){providers.set(id,provider);return disposable();}},
     commands:{async executeCommand(command){commands.push(command);}},
 };
+const requests=[];
+let rejectRequest=false;
 const exportsForTest={};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../out/docks.js'),'utf8'),{
+    AbortSignal,
+    fetch:async(url,options)=>{requests.push({url,options});return {ok:!rejectRequest,text:async()=>"choose two different pins"};},
     exports:exportsForTest, require(name){assert.equal(name,'vscode');return fake;},
 });
 let changed, port=12345;
@@ -44,6 +48,17 @@ function view(){return {webview:webview(),visible:true,onDidDispose:disposable,o
     const messages=inspector.webview.sent.length;
     await late.receive({type:'wire-state',start:'invalid',connection:null});
     assert.equal(inspector.webview.sent.length,messages);
+    await late.receive({type:'engine-request',id:'1',request:{type:'circuit-edit',action:'connect',a:start,b:start}});
+    assert.equal(requests.at(-1).url,'http://127.0.0.1:12345/api/request');
+    assert.equal(JSON.parse(requests.at(-1).options.body).type,'circuit-edit');
+    assert.equal(late.sent.at(-1).type,'engine-response');
+    assert.equal(late.sent.at(-1).error,undefined);
+    rejectRequest=true;
+    await late.receive({type:'engine-request',id:'2',request:{type:'circuit-edit',action:'undo'}});
+    assert.equal(late.sent.at(-1).error,'choose two different pins');
+    const requestCount=requests.length;
+    await late.receive({type:'engine-request',id:'3',request:{type:'arbitrary',url:'https://example.com'}});
+    assert.equal(requests.length,requestCount,'unapproved request types never reach the network');
     const html=inspector.webview.html;changed();
     assert.equal(inspector.webview.html,html,'polling does not reload tools on the same engine');
     port=undefined;changed();

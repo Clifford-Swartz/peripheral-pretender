@@ -71,6 +71,25 @@ export class DockViews implements vscode.Disposable {
     private async message(message: unknown, sender: vscode.Webview): Promise<void> {
         if (!message || typeof message !== "object") return;
         const m = message as Record<string, unknown>;
+        if (m.type === "engine-request" && typeof m.id === "string" && m.id.length < 100) {
+            const req = m.request as Record<string, unknown> | undefined;
+            const port = this.hooks.port();
+            let error: string | undefined;
+            try {
+                if (!port) throw new Error("Simulator disconnected. Reopen the workspace.");
+                if (!req || !["circuit-edit", "firmware-control"].includes(String(req.type)))
+                    throw new Error("Unsupported tool request");
+                const body = JSON.stringify(req);
+                if (body.length > 65536) throw new Error("Tool request is too large");
+                const response = await fetch(`http://127.0.0.1:${port}/api/request`, {
+                    method: "POST", headers: {"Content-Type":"application/json"}, body,
+                    signal: AbortSignal.timeout(15000),
+                });
+                if (!response.ok) throw new Error(await response.text());
+            } catch (e) { error = (e as Error).message; }
+            await sender.postMessage({type:"engine-response", id:m.id, error});
+            return;
+        }
         if (m.type === "open-workspace") { await this.hooks.open(); return; }
         if (m.type === "show-tool" && typeof m.surface === "string" && Object.hasOwn(ids, m.surface)) {
             await this.reveal(m.surface as keyof typeof ids); return;
