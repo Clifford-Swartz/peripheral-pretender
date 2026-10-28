@@ -142,7 +142,7 @@ Windows x64 only so far. The bundle holds QEMU (GPL-2.0-or-later) built from the
 whose patches are in `qemu/patches/` of the source repository.
 
 
-## PCB placement preview
+## PCB editor
 
 Select PCB, choose a component, choose its footprint and click Assign footprint.
 Bare TQFP MCUs have matching 48-, 64- and 100-pin KiCad land patterns. Generic
@@ -156,11 +156,38 @@ the shared circuit nets and move live. Pad tooltips show pad numbers and nets.
 Layer controls toggle top copper pads, silkscreen, board edges and airwires.
 Placement and assignments survive closing and reopening.
 
-This milestone does not route copper, place vias, perform clearance/overlap DRC,
-or produce manufacturing files. Off-board footprints and unmapped net pins are
-counted, but those counts are not a fabrication check. Imported pad positions
+Manual copper routing and conservative copper checks are available. Manufacturing
+export, copper zones, courtyard checks and complete fabrication DRC remain pending. Imported pad positions
 and sizes are preserved; roundrect corner rendering is approximate. The bundled
 KiCad footprint collection includes its CC-BY-SA license with the KiCad design
 exception, attribution and pinned upstream revision.
 
 Ideal circuit supply rails do not create physical PCB power connectors. The PCB summary counts those power nets separately. Connector footprint support is still pending.
+
+### Manual copper routing
+
+Use Route tracks, click a pad, click waypoints, then finish at another pad on the
+same circuit net. F.Cu is red and B.Cu is blue. While routing, move the pointer
+and press V (or Via) to place a 0.6 mm via with a 0.3 mm drill and switch layers.
+The bundled SMD pads are top-side, so return to F.Cu before finishing. Track
+width defaults to 0.25 mm and can be set from 0.15 to 3 mm. Backspace undoes a
+waypoint; Escape cancels. Exit routing mode to select a track, then Delete route
+or Delete removes the whole pad-to-pad route. Routes persist with the workspace.
+
+Completed routes reduce endpoint-based airwires. Route endpoints follow moved
+footprints; intermediate waypoints remain fixed, and checks run after saving.
+Changed circuit nets or missing footprint pads mark existing routes stale. New
+routes between different circuit nets are rejected without changing connectivity.
+
+Copper checks cover different-net pad overlap, track/pad and track/track
+clearance, via copper on both layers, and copper/board-edge spacing. The rules
+are 0.2 mm copper clearance, 0.25 mm edge clearance and 0.15 mm minimum new track
+width. New routes violating these checks are rejected; placement changes can
+create issues which appear under Copper checks with clickable markers. Pad
+checks use conservative rectangular bounds, including for roundrect pads.
+
+This is a basic pad-to-pad router, without track branching, shove routing,
+copper pours, differential pairs, length matching, annular-ring/drill rules,
+silkscreen/courtyard checks or manufacturing exports. Touching arbitrary track
+segments does not reduce the endpoint-based airwire count. A zero-issue report
+only covers the checks listed above and is not complete fabrication validation.

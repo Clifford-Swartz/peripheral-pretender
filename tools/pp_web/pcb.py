@@ -4,6 +4,7 @@ import json
 import math
 import re
 from copy import deepcopy
+from . import pcb_routing
 
 ROOT = Path(__file__).with_name('footprints')
 REVISION = '3e7accd769f920dd03d911a1f65631490d4f2fdf'
@@ -72,7 +73,14 @@ def edit(project, request):
     data = project.data
     pcb = deepcopy(data['views']['pcb'])
     action = request.get('action')
-    if action == 'outline':
+    if action == 'route':
+        pcb['routes'].append(pcb_routing.add(data,request,LIBRARY,pin_map))
+    elif action == 'delete-route':
+        rid=request.get('route')
+        if not isinstance(rid,str) or not any(r['id']==rid for r in pcb['routes']):
+            raise ValueError('choose an existing route')
+        pcb['routes']=[r for r in pcb['routes'] if r['id']!=rid]
+    elif action == 'outline':
         width,height = request.get('width'),request.get('height')
         if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not 10 <= v <= 500 for v in (width,height)):
             raise ValueError('board dimensions must be between 10 and 500 mm')

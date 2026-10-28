@@ -1281,6 +1281,7 @@ class App:
         doc = self.project.reconcile(self.twins, self.bench, self.selected)
         return {**doc, "pcb_library": pcb.LIBRARY,
                 "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
+                "pcb_routing": pcb.pcb_routing.inspect(doc, pcb.LIBRARY, pcb.pin_map),
                 "pcb_pin_maps": {c["id"]: pcb.pin_map(c) for c in doc["components"]}, "circuit_edit": {"undo": bool(self.circuit_past),
                                         "redo": bool(self.circuit_future)}}
 
@@ -1307,7 +1308,7 @@ class App:
             pending.write_text(json.dumps(
                 {"version": 3, "boards": boards, "bench": bench,
                  "project": {k:v for k,v in self.project_document().items()
-                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps")},
+                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing")},
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
             pending.replace(self.workspace_file)
