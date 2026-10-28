@@ -485,6 +485,7 @@ const Bench = (() => {
       g.addEventListener("click", (e) => {
         if (drag && drag.moved) return;
         e.stopPropagation(); selected = { part: p.id }; render();
+        if (typeof Studio !== "undefined") Studio.selectPart(p.id);
       });
       g.addEventListener("contextmenu", (e) => {
         e.preventDefault(); selected = { part: p.id }; removeSelected();
@@ -819,6 +820,7 @@ const Bench = (() => {
       if (wiring || selected) { wiring = null; selected = null; render(); }
     });
     document.addEventListener("keydown", (e) => {
+      if (document.body.dataset.designView && document.body.dataset.designView !== "simulation") return;
       if (e.target.closest && e.target.closest("input, textarea, select")) return;
       if (e.key === "Escape") { wiring = null; selected = null; render(); }
       if ((e.key === "r" || e.key === "R") && selected && selected.part) {
@@ -835,6 +837,11 @@ const Bench = (() => {
 
   return {
     init,
+    selectPart(id) {
+      if (drag || held || (selected?.part || null) === id) return;
+      selected = id && data.parts.some(p => p.id === id) ? {part:id} : null;
+      render();
+    },
     board(msg) {
       twinList = msg.twins || [];
       lib = msg.bench_lib || {};

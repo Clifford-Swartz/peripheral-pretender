@@ -48,7 +48,7 @@ main { flex: 1; display: flex; min-height: 0; }
 /* Repaint at the current zoom so small SVG package labels stay sharp. */
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #chip-setup { margin-bottom: 12px; }
-#chip-setup input, #chip-setup button { color: var(--fg); background: #10151b;
+#chip-setup input, #chip-setup button { color: var(--text); background: #10151b;
   border: 1px solid #35404d; border-radius: 4px; padding: 6px; }
 #chip-setup label { margin: 10px 0; }
 /* A board on the bench (app.js TwinView): its title bar above it */
@@ -56,6 +56,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .board-inst .board-img { position: absolute; transform: translate(-50%, -50%); display: block;
   border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 .board-inst .overlays { position: absolute; inset: 0; }
+.board-inst.bare-chip .board-img { border-radius: 0; box-shadow: none; }
 .board-inst.drop-over .board-img { outline: 4px dashed #7fd0ff; outline-offset: 6px; }
 .board-label { position: absolute; left: 0; bottom: 100%; margin-bottom: 6px; display: flex;
   align-items: center; gap: 8px; max-width: 100%; padding: 3px 6px 3px 10px; border-radius: 8px;

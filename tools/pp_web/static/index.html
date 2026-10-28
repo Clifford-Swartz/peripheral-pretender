@@ -10,6 +10,7 @@
   <title>Peripheral Pretender</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b5e20'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ffc400'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/studio.css">
 </head>
 <body>
   <header>
@@ -23,7 +24,20 @@
       <svg viewBox="0 0 16 16"><path d="M1 12h3V4h3v8h3V7h5"/></svg>
     </button>
   </header>
+  <div id="design-bar">
+    <div id="design-tabs" role="tablist" aria-label="Electronics workspace views">
+      <button type="button" role="tab" id="tab-circuit" data-view="circuit" aria-controls="circuit-view" aria-selected="false">Circuit</button>
+      <button type="button" role="tab" id="tab-pcb" data-view="pcb" aria-controls="pcb-view" aria-selected="false">PCB</button>
+      <button type="button" role="tab" id="tab-simulation" data-view="simulation" aria-controls="left" aria-selected="true">Simulation</button>
+    </div>
+    <span id="project-name">Electronics workspace</span>
+    <button type="button" id="add-on-bench">Add components</button>
+  </div>
   <main>
+    <aside id="project-rail" aria-label="Project components">
+      <h2>Components</h2><div id="project-components"></div>
+      <p id="project-summary"></p>
+    </aside>
     <aside id="palette">
       <div class="pal-search">
         <input id="pal-q" type="search" placeholder="Search chips, boards, Clicks, pins…"
@@ -32,7 +46,19 @@
       <div id="pal-list"></div>
       <div class="pal-foot">Click to add · drag onto the bench</div>
     </aside>
-    <div id="left">
+    <section id="circuit-view" class="design-view" role="tabpanel" aria-labelledby="tab-circuit" hidden>
+      <div class="design-view-head"><b>Circuit</b><span>Shared connections · drag symbols to arrange</span><button id="circuit-fit">Fit</button></div>
+      <div id="circuit-canvas"><svg id="circuit-svg" role="img" aria-label="Shared circuit components and connections"></svg><div id="circuit-empty" hidden><h2>Start with a component</h2><p>Add a chip, development board, or part to begin your project.</p><button id="circuit-add">Add components</button></div></div>
+      <div class="design-caption">Connection overview · symbols and wires are derived from the simulation bench</div>
+    </section>
+    <section id="pcb-view" class="design-view" role="tabpanel" aria-labelledby="tab-pcb" hidden>
+      <div class="design-view-head"><b>PCB</b><span>Physical layout</span></div>
+      <div class="pcb-start"><div class="pcb-start-card"><h2>Your circuit is ready for a layout</h2><p id="pcb-component-count"></p><p>Footprint assignment, board outlines, and routing are the next milestone. Package wiring pictures are not PCB footprints.</p><div id="pcb-layers"></div><button id="pcb-back">Back to circuit</button></div></div>
+    </section>
+    <aside id="project-inspector" aria-label="Component inspector" hidden>
+      <h2>Selection</h2><div id="component-details"></div>
+    </aside>
+    <div id="left" role="tabpanel" aria-labelledby="tab-simulation">
       <section id="canvas">
         <div id="world">
           <div id="wired-layer"></div>
@@ -122,6 +148,7 @@
   <script src="/static/bench.js"></script>
   <script src="/static/dv.js"></script>
   <script src="/static/timeline.js"></script>
-  <script>Workspace.init(); Bench.init(); Timeline.init(); connect();</script>
+  <script src="/static/studio.js"></script>
+  <script>Workspace.init(); Bench.init(); Timeline.init(); Studio.init(); connect();</script>
 </body>
 </html>

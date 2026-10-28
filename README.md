@@ -2,6 +2,11 @@
 
 # Peripheral Pretender
 
+The electronics workspace has linked **Circuit**, **PCB**, and **Simulation**
+views. Circuit currently shows and arranges the bench's real connection graph;
+Simulation retains firmware, wiring, instruments and the timeline. PCB starts
+with an empty layout state. See [the shared project model](docs/design/electronics-project.md).
+
 **Microchip dev boards that run your firmware, without the board.**
 
 A QEMU digital twin of PIC32CM, SAM E51 and AVR boards and 38 MikroE Click boards, checked

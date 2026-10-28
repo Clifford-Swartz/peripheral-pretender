@@ -1,5 +1,11 @@
 # Peripheral Pretender
 
+The workspace now has **Circuit**, **PCB**, and **Simulation** tabs. Select a
+component once and keep that selection across views. Circuit displays the live
+connection graph and saves symbol positions separately from the simulation
+bench; use Simulation to edit wiring and run firmware. PCB is the starting state
+for the upcoming layout editor. Existing saved benches migrate with a backup.
+
 Run your firmware on a digital twin of a Microchip board, inside VS Code. The board appears in a
 panel: LEDs light as your pins drive them, buttons click, the virtual COM port shows up as a
 console, and you can plug Click boards and everyday parts (resistors, LEDs, pots, a voltmeter…)

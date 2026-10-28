@@ -69,6 +69,7 @@ from aiohttp import WSMsgType, web
 from . import bench as benchlib
 from . import timeline as tl
 from .dgiview import DgiView
+from .project import Project
 from tools.pp_analog import ngspice as ngspice_lib
 from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
@@ -1082,6 +1083,9 @@ class App:
         self.workspace_file = workspace or bench_dir() / "workspace.json"
         self.first_run = not self.workspace_file.is_file()
         saved = self._read_workspace()
+        self.project = Project(saved.get("project"))
+        if self.first_run and board is None and elf is None:
+            self.project.data["ui"]["view"] = "circuit"
         # The watched project's newest build when the workspace last looked:
         # {"folder", "build": build_stamp}
         self.watch_seen = saved.get("watched") \
@@ -1262,7 +1266,12 @@ class App:
             data = json.loads(self.workspace_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
+        if isinstance(data, dict) and data.get("version", 2) > 3:
+            raise ValueError("workspace was written by a newer version")
         return data if isinstance(data, dict) else {}
+
+    def project_document(self) -> dict:
+        return self.project.reconcile(self.twins, self.bench, self.selected)
 
     def save_workspace(self) -> None:
         """The boards (each with its Clicks, place and firmware) and the
@@ -1278,10 +1287,18 @@ class App:
                   for t in self.twins]
         try:
             self.workspace_file.parent.mkdir(parents=True, exist_ok=True)
-            self.workspace_file.write_text(json.dumps(
-                {"version": 2, "boards": boards, "bench": bench,
+            if self.workspace_file.is_file():
+                previous = self._read_workspace()
+                backup = self.workspace_file.with_suffix(".v2.bak")
+                if previous.get("version", 2) < 3 and not backup.exists():
+                    shutil.copy2(self.workspace_file, backup)
+            pending = self.workspace_file.with_suffix(self.workspace_file.suffix+".tmp")
+            pending.write_text(json.dumps(
+                {"version": 3, "boards": boards, "bench": bench,
+                 "project": self.project_document(),
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
+            pending.replace(self.workspace_file)
         except OSError:
             pass
 
@@ -1338,7 +1355,8 @@ class App:
         self.update_wired()
 
     def bench_message(self) -> dict:
-        return {"type": "bench", "bench": self.bench.data}
+        return {"type": "bench", "bench": self.bench.data,
+                "project": self.project_document()}
 
     async def set_bench(self, data: dict) -> None:
         self.load_bench(data)
@@ -1548,6 +1566,7 @@ class App:
     def workspace_message(self) -> dict:
         """Everything the page draws the workspace from"""
         return {"type": "workspace",
+                "project": self.project_document(),
                 "twins": [t.describe() for t in self.twins],
                 "selected": self.selected,
                 "board": self.board,
@@ -1594,6 +1613,7 @@ class App:
                 t.kept_elf = elf
             self.twins.append(t)
             self.selected = t.key
+            self.project.data["ui"]["selected"] = None
             if len(self.twins) == 2:
                 # A second board: the circuit runs in DC now
                 for o in self.twins:
@@ -1800,7 +1820,19 @@ class App:
         """One message from the page; what was wrong with it, if anything"""
         kind = req.get("type")
         t = self.twin(req.get("twin"))
-        if kind == "select-board":
+        if kind == "project-view":
+            self.project_document()
+            try:
+                self.project.update_view(req)
+            except ValueError as e:
+                return str(e)
+            component = next((c for c in self.project.data["components"]
+                              if c["id"] == self.project.data["ui"]["selected"]), None)
+            if component and component["source"].startswith("twin:"):
+                self.selected = component["source"][5:]
+            self.save_workspace()
+            self.emit({"type": "project", "project": self.project_document()})
+        elif kind == "select-board":
             b = req.get("board")
             await self.select_board(str(b) if b else None)
         elif kind == "add-board":
@@ -1817,7 +1849,12 @@ class App:
         elif kind == "select":
             if t:
                 self.selected = t.key
+                self.project_document()
+                component = next(c for c in self.project.data["components"]
+                                 if c["source"] == "twin:"+t.key)
+                self.project.data["ui"]["selected"] = component["id"]
                 self.save_workspace()
+                self.emit({"type": "project", "project": self.project_document()})
         elif kind == "template":
             await self.apply_template(str(req.get("id")))
         elif kind == "bench":
@@ -1957,6 +1994,9 @@ class App:
 
     async def api_bench(self, request: web.Request) -> web.Response:
         return web.json_response(self.bench_state())
+
+    async def api_project(self, request: web.Request) -> web.Response:
+        return web.json_response(self.project_document())
 
     async def api_timeline(self, request: web.Request) -> web.Response:
         """POST the timeline request as JSON (see timeline_message())"""
@@ -2127,6 +2167,7 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.post("/api/board", state.api_board),
         web.get("/api/state", state.api_state),
         web.get("/api/bench", state.api_bench),
+        web.get("/api/project", state.api_project),
         web.post("/api/request", state.api_request),
         web.post("/api/timeline", state.api_timeline),
         web.get("/api/uart", state.api_uart),

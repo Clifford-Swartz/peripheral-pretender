@@ -407,6 +407,7 @@ const Workspace = (() => {
     });
     document.getElementById("palette-toggle").addEventListener("click", togglePalette);
     document.addEventListener("keydown", (e) => {
+        if (document.body.dataset.designView && document.body.dataset.designView !== "simulation") return;
       if (e.target.closest && e.target.closest("input, textarea, select")) return;
       if (e.key === "/") { e.preventDefault(); showPalette(true); document.getElementById("pal-q").focus(); }
       if (e.key === "f" || e.key === "F") fit();

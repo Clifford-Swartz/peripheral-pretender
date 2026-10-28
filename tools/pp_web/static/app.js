@@ -254,6 +254,7 @@ class TwinView {
 
 function buildBoard(tv) {
   const b = tv.board, v = view(tv);
+  tv.el.classList.toggle("bare-chip", b.kind === "chip");
   tv.img.src = `/board/${b.image}?board=${b.id}`;   // per board: no stale cache
   tv.el.style.width = `${v.size[0] * Workspace.PX}px`;
   tv.el.style.height = `${v.size[1] * Workspace.PX}px`;
@@ -1219,13 +1220,18 @@ function renderChipSetup(tv) {
 }
 
 function select(key) {
-  if (!twins[key] || selected === key) return;
+  if (!twins[key]) return;
+  if (selected === key) {
+    if (typeof Studio !== "undefined") Studio.selectTwin(key);
+    return;
+  }
   selected = key;
   send({ type: "select", twin: key });
   for (const tv of Object.values(twins)) tv.label();
   renderSide();
   Workspace.selected();
   if (typeof Timeline !== "undefined") Timeline.selected();
+  if (typeof Studio !== "undefined") Studio.selectTwin(key);
 }
 
 // -- messages -------------------------------------------------------------------
@@ -1247,12 +1253,17 @@ function onWorkspace(msg) {
   if (typeof Bench !== "undefined") Bench.board(msg);
   Workspace.board(msg);
   renderSide();
+  if (typeof Studio !== "undefined") Studio.project(msg.project);
 }
 
 function handle(msg) {
   switch (msg.type) {
   case "workspace": onWorkspace(msg); return;
-  case "bench": if (typeof Bench !== "undefined") Bench.bench(msg.bench); return;
+  case "bench":
+    if (typeof Bench !== "undefined") Bench.bench(msg.bench);
+    if (typeof Studio !== "undefined") Studio.project(msg.project);
+    return;
+  case "project": if (typeof Studio !== "undefined") Studio.project(msg.project); return;
   case "benchstate": if (typeof Bench !== "undefined") Bench.state(msg); return;
   case "timeline": if (typeof Timeline !== "undefined") Timeline.data(msg); return;
   case "recorder": if (typeof Timeline !== "undefined") Timeline.recorder(msg); return;
