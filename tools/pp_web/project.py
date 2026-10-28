@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Shared project graph and independent view state.
 
-The current bench is the connectivity editor/runtime adapter. Reconcile its
+Circuit and Simulation share the bench connectivity/runtime adapter. Reconcile its
 normalized endpoints into one graph; Circuit and PCB never keep private copies
 of connectivity. Positions are view-specific. UUIDs survive saves and moves;
 deleting a component removes its identity, so a reused runtime key is new.
@@ -12,7 +12,7 @@ from copy import deepcopy
 import math
 from uuid import UUID, uuid4, uuid5
 
-from .bench import PARTS
+from .bench import PARTS, RAILS
 
 VIEWS = ("circuit", "pcb", "simulation")
 
@@ -65,6 +65,10 @@ class Project:
         if ui.get("view") in VIEWS:
             self.data["ui"]["view"] = ui["view"]
         self.data["ui"]["selected"] = ui.get("selected")
+        self.data["power_ports"] = [
+            {"id": str(uuid5(UUID(self.data["id"]), "rail:"+name)),
+             "name": name, "endpoint": "rail:"+name}
+            for name in RAILS]
 
     def reconcile(self, twins, bench, selected_twin=None):
         old = {c["source"]: c for c in self.data["components"]}
@@ -84,7 +88,9 @@ class Project:
             ends = [e for e in ends if isinstance(e, str) and e]
             pid = str(uuid5(UUID(c["id"]), str(number)))
             p = {"id": pid, "number": str(number), "name": name,
-                 "endpoints": ends}
+                 "endpoints": ends, "connectable": bool(ends)}
+            if ends and ends[0].startswith("hole:"):
+                p["connectable"] = bool(bench.holes.get(ends[0], {}).get("net"))
             c["pins"].append(p)
             for end in ends:
                 aliases.setdefault(end, set()).add(pid)
@@ -162,10 +168,13 @@ class Project:
         for ends in groups.values():
             members = sorted({p for e in ends for p in aliases.get(e, ())})
             rails = sorted(e[5:] for e in ends if e.startswith("rail:"))
-            if not members or (len(members) < 2 and not wired.intersection(ends)
+            if (not members and not (rails and wired.intersection(ends))) or \
+                    (len(members) < 2 and not wired.intersection(ends)
                                and not rails):
                 continue
-            scores = sorted(((len(set(members) & set(n["pins"])), n["id"])
+            keys = set(members) | {"rail:"+r for r in rails}
+            scores = sorted(((len(keys & (set(n["pins"]) |
+                                  {"rail:"+r for r in n["rails"]})), n["id"])
                              for n in old_nets), reverse=True)
             candidates.append((members, rails, scores))
         # Largest surviving group gets an old identity after a split;
@@ -190,6 +199,18 @@ class Project:
                          "pins": members, "rails": rails})
         nets.sort(key=lambda n: n["id"])
         self.data["components"], self.data["nets"] = components, nets
+        ports = {p["endpoint"]: p["id"] for p in self.data["power_ports"]}
+        primary = {p["endpoints"][0]: p["id"] for c in components
+                   for p in c["pins"] if p["endpoints"]}
+
+        def reference(end):
+            return ports.get(end) or primary.get(end) or \
+                next(iter(sorted(aliases.get(end, ()))), None)
+
+        self.data["connections"] = [
+            {"id": str(uuid5(UUID(self.data["id"]), "wire:"+json_wire(a, b))),
+             "a": reference(a), "b": reference(b)}
+            for a, b in bench.data["wires"]]
         ids = {c["id"] for c in components}
         for view in VIEWS:
             positions = self.data["views"][view]["placements"]
@@ -206,6 +227,24 @@ class Project:
                                                (components[0] if components else {})).get("id")
         return self.data
 
+    def endpoint(self, reference):
+        """Resolve a logical pin/rail UUID; accept no client-supplied raw ends."""
+        if not isinstance(reference, str):
+            raise ValueError("choose a valid pin or power port")
+        for port in self.data["power_ports"]:
+            if port["id"] == reference:
+                return port["endpoint"]
+        for c in self.data["components"]:
+            for pin in c["pins"]:
+                if pin["id"] == reference:
+                    if not pin["connectable"]:
+                        raise ValueError("this terminal is not connected by the board model")
+                    return pin["endpoints"][0]
+        raise ValueError("pin is no longer in this project")
+
+    def connection_id(self, a, b):
+        return str(uuid5(UUID(self.data["id"]), "wire:"+json_wire(a, b)))
+
     def update_view(self, req):
         view = req.get("view", self.data["ui"]["view"])
         if view not in VIEWS:
@@ -221,3 +260,8 @@ class Project:
         self.data["ui"] = {"view": view, "selected": selected}
         if position is not None:
             self.data["views"][view]["placements"][selected] = position
+
+
+def json_wire(a, b):
+    # Length prefixes avoid collisions even when a part ID contains separators.
+    return "".join(f"{len(e)}:{e}" for e in sorted((a, b)))

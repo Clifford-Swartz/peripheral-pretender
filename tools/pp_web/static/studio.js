@@ -3,6 +3,8 @@
 const Studio = (() => {
   let project = null, view = "simulation", chosen = null, drag = null;
   let box = [0, 0, 900, 520], signature = "";
+  let wireStart = null, connection = null, busy = false;
+  const expanded = new Set();
   const $ = id => document.getElementById(id);
   const svgEl = (name, attrs = {}, text = null) => {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -15,6 +17,7 @@ const Studio = (() => {
     send({ type: "project-view", view, selected: chosen, ...req });
   }
   function setView(next, persist = true) {
+    if (next !== view) { wireStart = null; connection = null; }
     view = next;
     document.body.dataset.designView = view;
     for (const button of document.querySelectorAll("#design-tabs button")) {
@@ -65,7 +68,10 @@ const Studio = (() => {
       const badge = document.createElement("span"); badge.textContent = layer;
       layers.append(badge);
     }
-    renderInspector(); renderCircuit();
+    if (connection && !project.connections?.some(w=>w.id===connection)) connection=null;
+    const known=new Set([...project.components.flatMap(c=>c.pins.map(p=>p.id)),...(project.power_ports||[]).map(p=>p.id)]);
+    if(wireStart&&!known.has(wireStart))wireStart=null;
+    renderInspector(); renderCircuit(); renderTools();
   }
   function renderInspector() {
     const panel = $("component-details"); panel.replaceChildren();
@@ -91,18 +97,30 @@ const Studio = (() => {
       field(name.replaceAll("_", " "), name === "firmware" && value ? String(value).split(/[\\/]/).pop() : value || "Not loaded");
     }
     panel.append(dl);
-    const nets = document.createElement("h3"); nets.textContent = "Connected nets"; panel.append(nets);
-    let connected = 0;
+    const nets = document.createElement("h3"); nets.textContent = "Pins · click to connect"; panel.append(nets);
+    if(c.kind!=="part"){
+      const expand=document.createElement("button");
+      expand.textContent=expanded.has(c.id)?"Collapse unused pins":"Show all symbol pins";
+      expand.onclick=()=>{expanded.has(c.id)?expanded.delete(c.id):expanded.add(c.id);render();$("circuit-fit").click();};
+      panel.append(expand);
+    }
+    const filter=document.createElement("input");filter.type="search";
+    filter.placeholder="Find pin by name or number";filter.setAttribute("aria-label","Find pin by name or number");
+    const rows=document.createElement("div");rows.className="project-pin-list";
     for (const pin of c.pins) {
       const net = project.nets.find(n => n.pins.includes(pin.id));
-      if (!net) continue;
-      connected++;
-      const row = document.createElement("div"); row.className = "project-pin";
+      const row = document.createElement("button"); row.type="button";row.className = "project-pin";
+      row.setAttribute("aria-label",`Connect ${c.ref} pin ${pin.number} ${pin.name}`);
+      row.dataset.search=`${pin.number} ${pin.name}`.toLowerCase();
+      row.disabled=pin.connectable===false||busy;
+      row.setAttribute("aria-pressed",String(wireStart===pin.id));
       const p = document.createElement("span"); p.textContent = `${pin.number} · ${pin.name}`;
-      const n = document.createElement("span"); n.textContent = net.name;
-      row.append(p, n); panel.append(row);
+      const n = document.createElement("span"); n.textContent = net?.name || (pin.connectable===false?"NC":"Open");
+      row.onclick=()=>wirePin(pin.id);
+      row.append(p, n); rows.append(row);
     }
-    if (!connected) { const p = document.createElement("p"); p.textContent = "No connected pins yet."; panel.append(p); }
+    filter.oninput=()=>{for(const row of rows.children)row.hidden=!row.dataset.search.includes(filter.value.toLowerCase());};
+    panel.append(filter,rows);
     const note = document.createElement("p"); note.className = "project-muted";
     note.textContent = "Shared selection across Circuit, PCB, and Simulation."; panel.append(note);
     if (c.source.startsWith("twin:")) {
@@ -110,37 +128,78 @@ const Studio = (() => {
       run.onclick = () => setView("simulation"); panel.append(run);
     }
   }
+  function pinName(id) {
+    const port=project.power_ports?.find(p=>p.id===id);if(port)return port.name;
+    for(const c of project.components){const p=c.pins.find(p=>p.id===id);if(p)return `${c.ref} · ${p.number} ${p.name}`;}
+    return "pin";
+  }
+  async function editCircuit(action, args={}) {
+    if(busy)return;
+    busy=true;$("circuit-error").textContent="";renderTools();
+    try{
+      const response=await fetch(new URL("/api/request",document.baseURI),{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({type:"circuit-edit",action,...args})});
+      if(!response.ok)throw new Error(await response.text());
+      wireStart=null;connection=null;
+    }catch(e){$("circuit-error").textContent=e.message;}
+    finally{busy=false;render();}
+  }
+  function wirePin(id) {
+    if(busy)return;
+    connection=null;$("circuit-error").textContent="";
+    if(wireStart===id){wireStart=null;render();return;}
+    if(wireStart)editCircuit("connect",{a:wireStart,b:id});
+    else{wireStart=id;render();}
+  }
+  function renderTools() {
+    const ports=$("circuit-power");ports.replaceChildren();
+    for(const p of project.power_ports||[]){
+      const b=document.createElement("button");b.type="button";b.textContent=p.name==="3V3"?"VDD (3V3)":p.name==="5V"?"+5 V":"GND";
+      b.setAttribute("aria-label",`Connect power ${p.name}`);b.setAttribute("aria-pressed",String(wireStart===p.id));
+      b.disabled=busy;b.onclick=()=>wirePin(p.id);ports.append(b);
+    }
+    $("circuit-undo").disabled=busy||!project.circuit_edit?.undo;
+    $("circuit-redo").disabled=busy||!project.circuit_edit?.redo;
+    $("circuit-delete").disabled=busy||!connection;
+    $("circuit-cancel").hidden=!wireStart;
+    $("circuit-instruction").textContent=busy?"Updating circuit…":wireStart?`From ${pinName(wireStart)} · choose a second pin, or Escape to cancel`:connection?"Wire selected · Remove wire or Delete to disconnect":"Click two pins to connect · a crossing alone does not make a junction";
+  }
   function renderCircuit() {
     if (drag) return;
     const svg = $("circuit-svg"); svg.replaceChildren();
     $("circuit-empty").hidden = !!project.components.length;
-    const locations = {}, shapes = [], wires = svgEl("g", {class:"project-nets"});
+    const locations = {}, directions = {}, obstacles = [], shapes = [], wires = svgEl("g", {class:"project-nets"});
     svg.append(wires);
-    let right = 600, bottom = 360;
+    let right = 600, bottom = 360, left=-40, top=-120;
+    const terminal=(group,pin,x,y)=>{
+      const target=svgEl("g",{class:`schematic-pin${wireStart===pin.id?" armed":""}${pin.connectable===false?" unavailable":""}`,"data-pin":pin.id});
+      target.append(svgEl("circle",{cx:x,cy:y,r:12,class:"pin-hit"}),svgEl("circle",{cx:x,cy:y,r:4,class:"pin-dot"}),svgEl("title",{},pinName(pin.id)));
+      target.addEventListener("pointerdown",e=>e.stopPropagation());
+      target.addEventListener("click",e=>{e.stopPropagation();if(pin.connectable!==false)wirePin(pin.id);});
+      group.append(target);
+    };
+    (project.power_ports||[]).forEach((port,i)=>{
+      const x=80+i*200,y=-40;
+      const g=svgEl("g",{transform:`translate(${x} ${y})`});g.append(Schematic.power(port));
+      terminal(g,port,0,0);shapes.push(g);locations[port.id]=[x,y];
+      directions[port.id]=port.name==="GND"?[0,-1]:[0,1];
+    });
     for (const c of project.components) {
       const at = project.views.circuit.placements[c.id] || [80,80];
-      const connected = c.pins.filter(p => project.nets.some(n => n.pins.includes(p.id)));
-      const displayed = connected.slice(0, c.id === chosen ? 64 : 12);
-      const height = Math.max(100, 68 + Math.ceil(displayed.length / 2)*25);
-      const [x,y] = at, width = 190;
+      const annotated={...c,pins:c.pins.map(p=>({...p,used:p.id===wireStart||project.nets.some(n=>n.pins.includes(p.id))}))};
+      const geometry=Schematic.symbol(annotated,expanded.has(c.id));
+      const {width,height}=geometry;
+      const [x,y] = at;
+      obstacles.push(c.kind==="part"?[x+40,y+32,x+width-40,y+100]:[x+20,y+35,x+width-20,y+height-30]);
       right = Math.max(right, x+width+90); bottom = Math.max(bottom, y+height+60);
+      left=Math.min(left,x-60);top=Math.min(top,y-60);
       const g = svgEl("g", {class:`project-symbol${c.id === chosen ? " selected" : ""}`, "data-component":c.id,transform:`translate(${x} ${y})`});
-      g.append(svgEl("rect",{width,height,rx:3}));
-      g.append(svgEl("text",{x:12,y:23,class:"project-ref"},c.ref));
-      const label = c.properties.device?.toUpperCase() || c.name;
-      const t = svgEl("text",{x:12,y:45},label.length > 24 ? label.slice(0,22)+"…" : label);
-      t.append(svgEl("title",{},label)); g.append(t);
-      if (!displayed.length) g.append(svgEl("text",{x:12,y:75,class:"project-symbol-note"},`${c.pins.length} pins · no connections`));
-      displayed.forEach((pin,i) => {
-        const side = i%2, cy=70+Math.floor(i/2)*25;
-        const x1 = side ? width : 0, x2=side ? width+18 : -18;
-        g.append(svgEl("line",{x1,y1:cy,x2,y2:cy}));
-        const name = pin.name.length>13 ? pin.name.slice(0,11)+"…" : pin.name;
-        const text = svgEl("text",{x:side?width-8:8,y:cy-6,"text-anchor":side?"end":"start",class:"project-pin-label"},name);
-        text.append(svgEl("title",{},`${pin.number} · ${pin.name}`)); g.append(text);
-        locations[pin.id]=[x+x2,y+cy];
+      g.append(geometry.g);
+      geometry.pins.forEach(pin=>{
+        terminal(g,pin,pin.x,pin.y);locations[pin.id]=[x+pin.x,y+pin.y];
+        directions[pin.id]=pin.x<=20?[-1,0]:pin.x>=width-20?[1,0]:pin.y<=30?[0,-1]:[0,1];
       });
-      if (connected.length>displayed.length) g.append(svgEl("text",{x:12,y:height-8,class:"project-symbol-note"},`+${connected.length-displayed.length} connected pins`));
       g.addEventListener("pointerdown", e => {
         if(e.button!==0)return;
         e.preventDefault();
@@ -149,21 +208,20 @@ const Studio = (() => {
       });
       shapes.push(g);
     }
-    for (const net of project.nets) {
-      const ends=net.pins.map(id=>locations[id]).filter(Boolean);
-      if(!ends.length)continue;
-      const [a,b]=ends[0];
-      for (const [x,y] of ends.slice(1)) {
-        const mid=(a+x)/2;
-        const path=svgEl("path",{d:`M${a} ${b} H${mid} V${y} H${x}`});
-        path.append(svgEl("title",{},net.name)); wires.append(path);
-      }
-      wires.append(svgEl("text",{x:a+4,y:b+15},net.name));
+    // Draw explicit editable wire edges, never a fictitious tree for a net.
+    for (const w of project.connections||[]) {
+      const a=locations[w.a],b=locations[w.b];if(!a||!b)continue;
+      const d=Schematic.route(a,b,directions[w.a],directions[w.b],obstacles);
+      const g=svgEl("g",{class:`circuit-wire${connection===w.id?" selected":""}`,"data-connection":w.id});
+      g.append(svgEl("path",{d,class:"wire-ink"}),svgEl("path",{d,class:"wire-hit"}),svgEl("title",{},`${pinName(w.a)} → ${pinName(w.b)}`));
+      g.addEventListener("click",e=>{e.stopPropagation();wireStart=null;connection=w.id;render();});
+      wires.append(g);
     }
     svg.append(...shapes);
     const nextSignature=project.components.map(c=>c.id).join();
-    if(nextSignature!==signature){box=[0,0,right,bottom]; signature=nextSignature;}
-    svg.dataset.bounds=JSON.stringify([0,0,right,bottom]);
+    const bounds=[left,top,right-left,bottom-top];
+    if(nextSignature!==signature){box=bounds; signature=nextSignature;}
+    svg.dataset.bounds=JSON.stringify(bounds);
     svg.setAttribute("viewBox",box.join(" "));
   }
   function point(e) {
@@ -180,7 +238,10 @@ const Studio = (() => {
     document.querySelectorAll("#design-tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
     $("add-on-bench").onclick=addOnBench; $("circuit-add").onclick=addOnBench;
     $("pcb-back").onclick=()=>setView("circuit");
-    $("palette-toggle").addEventListener("click",()=>{if(view!=="simulation")setView("simulation");});
+    $("palette-toggle").addEventListener("click",()=>{if(view!=="simulation"){setView("simulation");document.body.classList.remove("palette-closed");}});
+    $("circuit-undo").onclick=()=>editCircuit("undo");$("circuit-redo").onclick=()=>editCircuit("redo");
+    $("circuit-delete").onclick=()=>{if(connection)editCircuit("disconnect",{connection});};
+    $("circuit-cancel").onclick=()=>{wireStart=null;render();};
     const svg=$("circuit-svg");
     svg.addEventListener("pointermove",e=>{
       if(!drag)return;
@@ -197,6 +258,14 @@ const Studio = (() => {
       render();
     });
     svg.addEventListener("pointercancel",()=>{drag=null;render();});
+    document.addEventListener("keydown",e=>{
+      if(view!=="circuit"||e.target.closest("input,textarea,select"))return;
+      if(e.key==="Escape"){wireStart=null;connection=null;render();}
+      if((e.key==="Delete"||e.key==="Backspace")&&connection){e.preventDefault();editCircuit("disconnect",{connection});}
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){
+        e.preventDefault();editCircuit(e.shiftKey?"redo":"undo");
+      }
+    });
     svg.addEventListener("wheel",e=>{
       e.preventDefault();const p=point(e),factor=e.deltaY>0?1.12:1/1.12;
       if(box[2]*factor<150||box[2]*factor>10000)return;

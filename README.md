@@ -3,7 +3,7 @@
 # Peripheral Pretender
 
 The electronics workspace has linked **Circuit**, **PCB**, and **Simulation**
-views. Circuit currently shows and arranges the bench's real connection graph;
+views. Circuit draws schematic symbols and edits the bench's real connections;
 Simulation retains firmware, wiring, instruments and the timeline. PCB starts
 with an empty layout state. See [the shared project model](docs/design/electronics-project.md).
 

@@ -47,9 +47,10 @@
       <div class="pal-foot">Click to add · drag onto the bench</div>
     </aside>
     <section id="circuit-view" class="design-view" role="tabpanel" aria-labelledby="tab-circuit" hidden>
-      <div class="design-view-head"><b>Circuit</b><span>Shared connections · drag symbols to arrange</span><button id="circuit-fit">Fit</button></div>
+      <div class="design-view-head"><b>Circuit</b><span>Click two pins to connect · drag a symbol to move</span><button id="circuit-fit">Fit</button></div>
+      <div id="circuit-tools"><div id="circuit-power" aria-label="Power connections"></div><div class="circuit-edit-actions"><button id="circuit-undo" disabled>Undo wire</button><button id="circuit-redo" disabled>Redo wire</button><button id="circuit-delete" disabled>Remove wire</button><button id="circuit-cancel" hidden>Cancel wire</button></div></div>
       <div id="circuit-canvas"><svg id="circuit-svg" role="img" aria-label="Shared circuit components and connections"></svg><div id="circuit-empty" hidden><h2>Start with a component</h2><p>Add a chip, development board, or part to begin your project.</p><button id="circuit-add">Add components</button></div></div>
-      <div class="design-caption">Connection overview · symbols and wires are derived from the simulation bench</div>
+      <div class="design-caption"><span id="circuit-instruction" aria-live="polite">Connect pins here; the same circuit runs in Simulation.</span><span id="circuit-error" role="alert"></span></div>
     </section>
     <section id="pcb-view" class="design-view" role="tabpanel" aria-labelledby="tab-pcb" hidden>
       <div class="design-view-head"><b>PCB</b><span>Physical layout</span></div>
@@ -148,6 +149,7 @@
   <script src="/static/bench.js"></script>
   <script src="/static/dv.js"></script>
   <script src="/static/timeline.js"></script>
+  <script src="/static/schematic.js"></script>
   <script src="/static/studio.js"></script>
   <script>Workspace.init(); Bench.init(); Timeline.init(); Studio.init(); connect();</script>
 </body>

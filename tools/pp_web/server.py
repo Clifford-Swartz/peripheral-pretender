@@ -62,6 +62,7 @@ import re
 import shutil
 import tempfile
 import time
+from copy import deepcopy
 from pathlib import Path
 
 from aiohttp import WSMsgType, web
@@ -1084,6 +1085,8 @@ class App:
         self.first_run = not self.workspace_file.is_file()
         saved = self._read_workspace()
         self.project = Project(saved.get("project"))
+        self.circuit_past: list[dict] = []
+        self.circuit_future: list[dict] = []
         if self.first_run and board is None and elf is None:
             self.project.data["ui"]["view"] = "circuit"
         # The watched project's newest build when the workspace last looked:
@@ -1271,7 +1274,9 @@ class App:
         return data if isinstance(data, dict) else {}
 
     def project_document(self) -> dict:
-        return self.project.reconcile(self.twins, self.bench, self.selected)
+        doc = self.project.reconcile(self.twins, self.bench, self.selected)
+        return {**doc, "circuit_edit": {"undo": bool(self.circuit_past),
+                                        "redo": bool(self.circuit_future)}}
 
     def save_workspace(self) -> None:
         """The boards (each with its Clicks, place and firmware) and the
@@ -1358,7 +1363,10 @@ class App:
         return {"type": "bench", "bench": self.bench.data,
                 "project": self.project_document()}
 
-    async def set_bench(self, data: dict) -> None:
+    async def set_bench(self, data: dict, *, circuit_edit=False) -> None:
+        if not circuit_edit:
+            self.circuit_past.clear()
+            self.circuit_future.clear()
         self.load_bench(data)
         self.save_workspace()
         self.emit(self.bench_message())
@@ -1367,6 +1375,59 @@ class App:
             t.emit(t.clicks_message())
         await self._sync()
         await self.bench_frame(None)
+
+    async def edit_circuit(self, req: dict) -> str | None:
+        """Circuit writes through the same bench adapter as physical wiring."""
+        async with self.lock:
+            if any(t.recording_since or t.replaying for t in self.twins):
+                return "finish recording or replay before changing connections"
+            doc = self.project_document()
+            action = req.get("action")
+            before = deepcopy(self.bench.data["wires"])
+            snapshot = {"wires": before, "nets": deepcopy(doc["nets"])}
+            wires = deepcopy(before)
+            if action == "connect":
+                try:
+                    a = self.project.endpoint(req.get("a"))
+                    b = self.project.endpoint(req.get("b"))
+                except ValueError as e:
+                    return str(e)
+                if a == b:
+                    return "choose two different pins"
+                # The graph includes aliases inside board assemblies. Do not
+                # add redundant wires between pins already on the same net.
+                def net_for(ref, end):
+                    return {n["id"] for n in doc["nets"] if ref in n["pins"] or
+                            (end.startswith("rail:") and end[5:] in n["rails"])}
+                if net_for(req["a"], a) & net_for(req["b"], b):
+                    return None
+                if [a, b] in wires or [b, a] in wires:
+                    return None
+                wires.append([a, b])
+            elif action == "disconnect":
+                cid = req.get("connection")
+                wires = [w for w in wires if self.project.connection_id(*w) != cid]
+                if len(wires) == len(before):
+                    return "connection is no longer in this project"
+            elif action in ("undo", "redo"):
+                source = self.circuit_past if action == "undo" else self.circuit_future
+                destination = self.circuit_future if action == "undo" else self.circuit_past
+                if not source:
+                    return "no Circuit connection edit to "+action
+                restored = source.pop()
+                wires = restored["wires"]
+                self.project.data["nets"] = restored["nets"]
+                destination.append(snapshot)
+            else:
+                return "unknown Circuit edit"
+            if action in ("connect", "disconnect"):
+                self.circuit_past.append(snapshot)
+                self.circuit_past = self.circuit_past[-100:]
+                self.circuit_future.clear()
+            data = deepcopy(self.bench.data)
+            data["wires"] = wires
+            await self.set_bench(data, circuit_edit=True)
+        return None
 
     async def bench_prop(self, pid: str, prop: str, value) -> None:
         """One property of a bench part, live (a button held, a knob)."""
@@ -1583,6 +1644,8 @@ class App:
 
     def _changed(self) -> None:
         """The boards changed: the bench follows, the page redraws"""
+        self.circuit_past.clear()
+        self.circuit_future.clear()
         self.load_bench(self.bench.data)
         self.save_workspace()
         self.emit(self.workspace_message())
@@ -1820,7 +1883,9 @@ class App:
         """One message from the page; what was wrong with it, if anything"""
         kind = req.get("type")
         t = self.twin(req.get("twin"))
-        if kind == "project-view":
+        if kind == "circuit-edit":
+            return await self.edit_circuit(req)
+        elif kind == "project-view":
             self.project_document()
             try:
                 self.project.update_view(req)

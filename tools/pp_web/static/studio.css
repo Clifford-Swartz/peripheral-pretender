@@ -68,6 +68,35 @@ body:not([data-design-view="simulation"]) #palette { display:none; }
 .project-pin { display:flex; gap:12px; justify-content:space-between; padding:5px 0;
   font:11px Consolas,monospace; border-bottom:1px solid #28303a; }
 .project-pin span:last-child { color:#96dfe3; }
+#circuit-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  padding:7px 14px; border-bottom:1px solid #303844; background:var(--panel); }
+#circuit-power, .circuit-edit-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.circuit-edit-actions { margin-left:auto; }
+#circuit-tools button { font-size:12px; padding:5px 8px; }
+#circuit-tools button[aria-pressed="true"] { background:#203c46; color:#96dfe3; border-color:#96dfe3; }
+.design-view button:disabled, #project-inspector button:disabled { opacity:.4; cursor:default; }
+#circuit-error { display:block; color:#ff9a92; margin-top:3px; }
+.project-pin-list { max-height:360px; overflow:auto; margin-top:8px; }
+#component-details input[type="search"] { width:100%; margin-top:12px; padding:7px;
+  color:var(--text); background:#111820; border:1px solid #354151; border-radius:4px; font:inherit; font-size:12px; }
+#project-inspector button.project-pin { width:100%; text-align:left; background:transparent;
+  border:0; border-bottom:1px solid #28303a; border-radius:0; padding:7px 3px;
+  display:flex; justify-content:space-between; font:11px Consolas,monospace; }
+#project-inspector button.project-pin:hover, #project-inspector button.project-pin[aria-pressed="true"] { background:#203c46; }
+.schematic-geometry path, .schematic-geometry circle, .schematic-power path { fill:none; stroke:#c3d2e2; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.project-symbol .schematic-geometry .symbol-drag-area { fill:transparent; stroke:none; }
+.project-symbol .schematic-geometry .iec-resistor { fill:#151a21; stroke:#c3d2e2; stroke-width:2; }
+.project-symbol .schematic-geometry .ic-body { fill:#1d252f; stroke:#8195a9; }
+.project-symbol.selected .schematic-geometry path, .project-symbol.selected .schematic-geometry .iec-resistor { stroke:#96dfe3; }
+.schematic-geometry .symbol-value { fill:var(--muted); font-size:12px; }
+.schematic-power text { fill:var(--text); font:12px Consolas,monospace; }
+.schematic-pin { cursor:crosshair; }
+.schematic-pin .pin-hit { fill:transparent; stroke:none; }
+.schematic-pin .pin-dot { fill:#151a21; stroke:#96dfe3; stroke-width:1.5; }
+.schematic-pin.armed .pin-dot, .schematic-pin:hover .pin-dot { fill:#96dfe3; }
+.schematic-pin.unavailable { opacity:.35; cursor:not-allowed; }
+.project-nets .wire-hit { stroke:transparent; stroke-width:15; cursor:pointer; pointer-events:stroke; }
+.project-nets .circuit-wire.selected .wire-ink { stroke:#f3ce81; stroke-width:3; }
 .pcb-start { display:grid; flex:1; place-items:center; padding:24px;
   background:#151a21; overflow:auto; }
 .pcb-start-card { max-width:470px; }

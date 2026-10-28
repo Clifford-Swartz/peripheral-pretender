@@ -1,9 +1,12 @@
 # Peripheral Pretender
 
 The workspace now has **Circuit**, **PCB**, and **Simulation** tabs. Select a
-component once and keep that selection across views. Circuit displays the live
-connection graph and saves symbol positions separately from the simulation
-bench; use Simulation to edit wiring and run firmware. PCB is the starting state
+component once and keep that selection across views. Circuit uses schematic
+symbols: click two pin terminals to connect them, or choose pins from the
+inspector's searchable list. Use the VDD/GND controls for supply connections;
+select a wire to remove it, with Undo wire / Redo wire for connection edits.
+Symbol positions are saved separately from the simulation bench. Use Simulation
+to interact with parts and run firmware. PCB is the starting state
 for the upcoming layout editor. Existing saved benches migrate with a backup.
 
 Run your firmware on a digital twin of a Microchip board, inside VS Code. The board appears in a
