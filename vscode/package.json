@@ -2,7 +2,7 @@
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
   "description": "A linked Circuit, PCB, and Simulation workspace for Microchip MCUs and real firmware inside VS Code.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "cliffordswartz",
   "repository": {
     "type": "git",
@@ -74,6 +74,24 @@
         "title": "Debug on the Twin",
         "category": "Twin",
         "icon": "$(debug-alt)"
+      },
+      {
+        "command": "peripheralPretender.showInspector",
+        "title": "Show Inspector",
+        "category": "Twin",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "peripheralPretender.showConsole",
+        "title": "Show Serial Console",
+        "category": "Twin",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "peripheralPretender.showTimeline",
+        "title": "Show Timeline",
+        "category": "Twin",
+        "icon": "$(pulse)"
       }
     ],
     "menus": {
@@ -191,6 +209,13 @@
       }
     ],
     "viewsContainers": {
+      "panel": [
+        {
+          "id": "peripheralPretender.instruments",
+          "title": "Twin Instruments",
+          "icon": "media/twin.svg"
+        }
+      ],
       "activitybar": [
         {
           "id": "peripheralPretender",
@@ -205,7 +230,18 @@
           "id": "peripheralPretender.boards",
           "name": "Boards",
           "icon": "media/twin.svg"
+        },
+        {
+          "id": "peripheralPretender.inspector",
+          "name": "Inspector",
+          "type": "webview",
+          "visibility": "collapsed",
+          "icon": "media/twin.svg"
         }
+      ],
+      "peripheralPretender.instruments": [
+        {"id":"peripheralPretender.console", "name":"Serial / Data", "type":"webview", "icon":"media/twin.svg"},
+        {"id":"peripheralPretender.timeline", "name":"Timeline", "type":"webview", "visibility":"collapsed", "icon":"media/twin.svg"}
       ]
     }
   },

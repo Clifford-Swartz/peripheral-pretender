@@ -870,7 +870,7 @@ const Bench = (() => {
       }
       if (selected && selected.part && !data.parts.some((p) => p.id === selected.part)) selected = null;
       render();
-      Workspace.bench();
+      if (!Panels.isDock) Workspace.bench();
     },
     state(s) {
       solved = s;

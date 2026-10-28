@@ -11,6 +11,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b5e20'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ffc400'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/studio.css">
+  <link rel="stylesheet" href="/static/panels.css">
 </head>
 <body>
   <header>
@@ -32,6 +33,15 @@
     </div>
     <span id="project-name">Electronics workspace</span>
     <button type="button" id="add-on-bench">Add components</button>
+  </div>
+  <div id="firmware-bar" aria-label="Firmware and workspace tools">
+    <span id="firmware-name">No firmware loaded</span><div id="firmware-file"></div>
+    <button id="firmware-restart" title="Run the loaded firmware from reset">Run</button>
+    <button id="firmware-stop" disabled>Stop</button>
+    <span class="firmware-spacer"></span>
+    <button id="open-inspector" aria-pressed="false">Inspector</button>
+    <button id="open-console">Serial / Data</button>
+    <span id="firmware-error" role="alert"></span>
   </div>
   <main>
     <aside id="project-rail" aria-label="Project components">
@@ -151,6 +161,7 @@
   <script src="/static/timeline.js"></script>
   <script src="/static/schematic.js"></script>
   <script src="/static/studio.js"></script>
-  <script>Workspace.init(); Bench.init(); Timeline.init(); Studio.init(); connect();</script>
+  <script src="/static/panels.js"></script>
+  <script>Panels.init(); if (!Panels.isDock) { Workspace.init(); Bench.init(); } Timeline.init(); Studio.init(); Panels.afterInit(); connect();</script>
 </body>
 </html>

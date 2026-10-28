@@ -5,6 +5,7 @@ const Studio = (() => {
   let box = [0, 0, 900, 520], signature = "";
   let wireStart = null, connection = null, busy = false;
   const expanded = new Set();
+  const pinSections = new Map();
   const $ = id => document.getElementById(id);
   const svgEl = (name, attrs = {}, text = null) => {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -26,10 +27,9 @@ const Studio = (() => {
     $("circuit-view").hidden = view !== "circuit";
     $("pcb-view").hidden = view !== "pcb";
     $("left").hidden = view !== "simulation";
-    $("side").hidden = view !== "simulation";
-    $("project-inspector").hidden = view === "simulation";
+    Panels.update();
     $("tl-toggle").hidden = view !== "simulation";
-    if (view === "simulation") requestAnimationFrame(() => Bench.redraw());
+    if (view === "simulation" && !Panels.isDock) requestAnimationFrame(() => Bench.redraw());
     if (persist) update();
   }
   function selectComponent(id, persist = true) {
@@ -71,7 +71,10 @@ const Studio = (() => {
     if (connection && !project.connections?.some(w=>w.id===connection)) connection=null;
     const known=new Set([...project.components.flatMap(c=>c.pins.map(p=>p.id)),...(project.power_ports||[]).map(p=>p.id)]);
     if(wireStart&&!known.has(wireStart))wireStart=null;
-    renderInspector(); renderCircuit(); renderTools();
+    renderInspector();
+    if (!Panels.isDock) renderCircuit();
+    renderTools();
+    Panels.selection(project.components.find(c=>c.id===chosen));
   }
   function renderInspector() {
     const panel = $("component-details"); panel.replaceChildren();
@@ -97,12 +100,19 @@ const Studio = (() => {
       field(name.replaceAll("_", " "), name === "firmware" && value ? String(value).split(/[\\/]/).pop() : value || "Not loaded");
     }
     panel.append(dl);
-    const nets = document.createElement("h3"); nets.textContent = "Pins · click to connect"; panel.append(nets);
+    const pinSection=document.createElement("details");pinSection.className="tool-section";
+    pinSection.open=!!wireStart||(pinSections.get(c.id)??view==="circuit");
+    const nets=document.createElement("summary");nets.textContent="Pins and connections";pinSection.append(nets);
+    pinSection.ontoggle=()=>pinSections.set(c.id,pinSection.open);
+    const pinBody=document.createElement("div");pinBody.className="tool-section-body";pinSection.append(pinBody);panel.append(pinSection);
     if(c.kind!=="part"){
       const expand=document.createElement("button");
       expand.textContent=expanded.has(c.id)?"Collapse unused pins":"Show all symbol pins";
-      expand.onclick=()=>{expanded.has(c.id)?expanded.delete(c.id):expanded.add(c.id);render();$("circuit-fit").click();};
-      panel.append(expand);
+      expand.onclick=()=>{
+        expanded.has(c.id)?expanded.delete(c.id):expanded.add(c.id);
+        Panels.expand(c.id,expanded.has(c.id));render();$("circuit-fit").click();
+      };
+      pinBody.append(expand);
     }
     const filter=document.createElement("input");filter.type="search";
     filter.placeholder="Find pin by name or number";filter.setAttribute("aria-label","Find pin by name or number");
@@ -120,7 +130,7 @@ const Studio = (() => {
       row.append(p, n); rows.append(row);
     }
     filter.oninput=()=>{for(const row of rows.children)row.hidden=!row.dataset.search.includes(filter.value.toLowerCase());};
-    panel.append(filter,rows);
+    pinBody.append(filter,rows);
     const note = document.createElement("p"); note.className = "project-muted";
     note.textContent = "Shared selection across Circuit, PCB, and Simulation."; panel.append(note);
     if (c.source.startsWith("twin:")) {
@@ -164,6 +174,7 @@ const Studio = (() => {
     $("circuit-delete").disabled=busy||!connection;
     $("circuit-cancel").hidden=!wireStart;
     $("circuit-instruction").textContent=busy?"Updating circuit…":wireStart?`From ${pinName(wireStart)} · choose a second pin, or Escape to cancel`:connection?"Wire selected · Remove wire or Delete to disconnect":"Click two pins to connect · a crossing alone does not make a junction";
+    Panels.wireState(wireStart,connection);
   }
   function renderCircuit() {
     if (drag) return;
@@ -277,6 +288,7 @@ const Studio = (() => {
   }
   return {init, project(data) {
     if(!data)return;
+    if(workspaceMsg)workspaceMsg.project=data;
     project=data; chosen=data.ui.selected;
     setView(data.ui.view,false);selectComponent(chosen,false);
   }, selectTwin(key){
@@ -285,5 +297,12 @@ const Studio = (() => {
   }, selectPart(id){
     const c=project?.components.find(c=>c.source==="part:"+id);
     if(c&&chosen!==c.id)selectComponent(c.id);
+  }, wireState(state){
+    wireStart=typeof state.start==="string"?state.start:null;
+    connection=typeof state.connection==="string"?state.connection:null;
+    render();
+  }, expand(id,show){
+    if(show)expanded.add(id);else expanded.delete(id);
+    render();if(!Panels.isDock)$("circuit-fit").click();
   }};
 })();

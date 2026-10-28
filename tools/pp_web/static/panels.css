@@ -1,0 +1,63 @@
+/* Tool surfaces and browser fallback. Copyright (c) 2026 Clifford Swartz. MIT License. */
+#firmware-bar { display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:7px 16px;
+  background:var(--panel); border-bottom:1px solid #303844; font-size:12px; flex:none; }
+#firmware-bar button, #browser-instruments button { color:var(--text); background:#252d38;
+  border:1px solid #354151; border-radius:4px; padding:5px 10px; font:inherit; cursor:pointer; }
+#firmware-bar button:disabled { opacity:.4; cursor:default; }
+#firmware-bar #drop { display:flex; flex-direction:row; gap:6px; border:0; padding:0;
+  border-radius:0; text-align:left; align-items:center; }
+#firmware-bar #drop strong { display:none; }
+#firmware-bar #drop span { font-size:12px; }
+#firmware-name { max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.firmware-spacer { flex:1; }
+#firmware-error { color:#ff9a92; }
+#firmware-error:empty { display:none; }
+#inspector-pane { width:290px; flex:none; overflow:auto; background:var(--panel);
+  border-left:1px solid #303844; }
+#inspector-pane #project-inspector { width:auto; border:0; background:transparent; overflow:visible; }
+#inspector-pane #side { width:auto; border:0; overflow:visible; padding:0 16px 16px; }
+.tool-target { padding:10px 14px; margin:0; color:var(--muted); font-size:11px;
+  border-bottom:1px solid #303844; overflow-wrap:anywhere; flex:none; }
+.tool-section { border-top:1px solid #303844; padding:8px 0; }
+.tool-section > summary { font-size:12px; cursor:pointer; padding:6px 0; color:var(--text); }
+.tool-section-body { padding:5px 0 8px; }
+#model-details-text { color:var(--muted); font-size:12px; margin:0; }
+#chip-setup { margin:0; }
+#browser-instruments { flex:0 0 270px; min-height:200px; max-height:55vh; display:flex;
+  flex-direction:column; border-top:1px solid #354151; background:var(--panel); overflow:hidden; }
+.instrument-tabs { display:flex; gap:5px; align-items:center; padding:6px 12px; border-bottom:1px solid #303844; }
+#instruments-close { margin-left:auto; }
+#serial-pane { min-height:0; flex:1; display:flex; flex-direction:column; padding:8px 14px; overflow:auto; }
+#serial-pane h2 { margin:0 0 8px; font-size:12px; font-weight:500; flex:none; }
+#serial-pane #console { flex:1; min-height:70px; max-height:none; margin:0 0 8px; }
+#serial-pane #send { flex:none; }
+#browser-instruments #timeline { border-top:0; flex:1; min-height:0; }
+#browser-instruments #tl-close { display:none; }
+/* Native views get their own compact surface; hidden canvases never initialize. */
+body[data-host="vscode"] { --bg:var(--vscode-editor-background,#111418);
+  --panel:var(--vscode-sideBar-background,#1a1f25); --text:var(--vscode-foreground,#e6e9ee);
+  --muted:var(--vscode-descriptionForeground,#8a94a3); }
+body:is([data-surface="inspector"],[data-surface="console"],[data-surface="timeline"]) > :is(header,main,#design-bar,#firmware-bar,#browser-instruments) { display:none!important; }
+#dock-root { display:flex; flex:1; min-height:0; flex-direction:column; overflow:auto;
+  background:var(--panel); color:var(--text); }
+#dock-root #inspector-pane { width:100%; border:0; overflow:visible; }
+#dock-root #project-inspector { padding:12px; }
+#dock-root #side { padding:0 12px 12px; }
+#dock-root #serial-pane { padding:8px 12px; }
+#dock-root #console { background:var(--vscode-terminal-background,var(--bg));
+  color:var(--vscode-terminal-foreground,var(--text)); }
+#dock-root :is(button,input,select,textarea) { color:var(--text);
+  background:var(--vscode-input-background,#10151b); border-color:var(--vscode-input-border,#354151); }
+#dock-root button { cursor:pointer; }
+#dock-root #timeline { flex:1; height:auto; min-height:180px; border:0; }
+#dock-root #tl-close { display:none; }
+#dock-root .tl-bar { flex-wrap:wrap; height:auto; }
+#dock-root #tl-where { display:none; }
+#dock-root #tl-body { flex:1; min-height:100px; }
+#dock-root #timeline #tl-head { flex:none; }
+@media(max-width:760px) {
+  #inspector-pane { width:auto; border-left:0; border-top:1px solid #303844; overflow:visible; }
+  #firmware-bar { padding:7px 10px; }
+  #browser-instruments { flex:none; height:310px; max-height:none; }
+  #dock-root { min-height:100vh; }
+}

@@ -17,6 +17,12 @@ into its headers.
 Everything the twin needs comes with the extension: QEMU with the Microchip models and the
 engine that runs it. Nothing else to install.
 
+## Dockable tools
+
+Inspector holds expandable pin connections, simulation settings, model details and fault controls. Serial / Data and Timeline live in the bottom Twin Instruments panel. Use the toolbar or Twin commands to open them. Drag view headers to move tools between VS Code sidebars and panels; VS Code remembers placement. Inspector initially appears in the extension sidebar and can be moved to the secondary sidebar.
+
+The compact firmware toolbar follows the selected board. Closing tools leaves firmware running. The standalone browser uses collapsible Inspector and bottom instrument panes.
+
 ## Boards
 
 - PIC32CM MC00 Curiosity Pro (EV15N46A)
@@ -135,3 +141,4 @@ code --install-extension vscode/peripheral-pretender-win32-x64-0.6.3.vsix
 
 Windows x64 only so far. The bundle holds QEMU (GPL-2.0-or-later) built from the pp-qemu fork,
 whose patches are in `qemu/patches/` of the source repository.
+

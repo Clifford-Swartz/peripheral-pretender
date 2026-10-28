@@ -174,7 +174,7 @@ class TwinView {
     this.chipSetup = t.chip_setup || {};
     this.el.style.left = `${this.at[0] * Workspace.PX}px`;
     this.el.style.top = `${this.at[1] * Workspace.PX}px`;
-    if (rebuild) buildBoard(this);
+    if (rebuild && !Panels.isDock) buildBoard(this);
     this.label();
   }
 
@@ -685,7 +685,7 @@ function drawWired(parts) {
 function showClicks(tv, msg) {
   tv.clicks = msg.clicks || {};
   tv.wired = msg.wired || {};
-  for (const h of tv.board.headers.filter((x) => x.slot)) {
+  for (const h of (Panels.isDock ? [] : tv.board.headers.filter((x) => x.slot))) {
     const c = tv.clicks[h.slot], def = c && catalog[c.id];
     const art = tv.overlays.querySelector(`.ext-stack[data-slot="${h.slot}"]`);
     drawClick(tv, art, { ...h, twin: tv.key }, c && c.id, def);
@@ -1148,7 +1148,7 @@ function showFiles(msg) {
 function showStatus(tv) {
   const s = tv.status, name = Object.keys(twins).length > 1 ? `${tv.key}: ` : "";
   if (s.state === "running") setStatus("running", `${name}running ${s.elf}`);
-  else if (s.state === "stopped") setStatus("stopped", `${name}stopped (exit ${s.code})`);
+  else if (s.state === "stopped") setStatus("stopped", `${name}${s.text || `stopped (exit ${s.code})`}`);
   else if (s.state === "error") setStatus("error", `${name}${s.error}`);
   else setStatus("idle", `${name}${s.text || ""}`);
 }
@@ -1188,15 +1188,11 @@ function renderSide() {
     if (tv.dgiinfo) DV.info(tv.dgiinfo);
   }
   showStatus(tv);
+  Panels.refresh();
 }
 
 function renderChipSetup(tv) {
   const box = $("chip-setup");
-  const title = document.createElement("h3");
-  title.textContent = "Chip setup"; box.appendChild(title);
-  const note = document.createElement("p");
-  note.className = "muted"; note.textContent = tv.board.simulation_note;
-  box.appendChild(note);
   const labels = { vcc_mv: "Supply (mV)", xosc_hz: "External clock (Hz, 0 = absent)",
     xosc32k_hz: "External 32K clock (Hz, 0 = absent)", xosc1_hz: "External clock 1 (Hz, 0 = absent)" };
   const fields = {};
@@ -1251,7 +1247,7 @@ function onWorkspace(msg) {
   selected = keys.has(msg.selected) ? msg.selected : (msg.twins[0] || {}).key || null;
   for (const tv of Object.values(twins)) tv.label();
   if (typeof Bench !== "undefined") Bench.board(msg);
-  Workspace.board(msg);
+  if (!Panels.isDock) Workspace.board(msg);
   renderSide();
   if (typeof Studio !== "undefined") Studio.project(msg.project);
 }
@@ -1317,6 +1313,7 @@ function handle(msg) {
     if (sel) showStatus(tv);
     break;
   }
+  if (sel && ["status","files","clicks","faults","dgiinfo"].includes(msg.type)) Panels.refresh();
 }
 
 // -- injected faults (the side panel) -------------------------------------------
@@ -1361,9 +1358,10 @@ function faultArgs() {
   const b = tv.board;
   if (kind === "short") {
     const pads = new Set([...b.leds.map((l) => l.pin), ...b.buttons.map((x) => x.pin),
+                        ...(b.package?.pins || []).filter(p => p.gpio).map(p => p.pad),
                           ...Object.values(b.pin_labels || {}),
                           ...b.headers.flatMap((h) => Object.values(h.mikrobus || {}))].filter(Boolean));
-    args.innerHTML = `<input id="fa-pad" list="fa-pads" placeholder="PA24" size="6" spellcheck="false">
+    args.innerHTML = `<input id="fa-pad" list="fa-pads" placeholder="${[...pads][0] || 'Pad'}" size="6" spellcheck="false">
       <select id="fa-level"><option value="0">to GND</option><option value="1">to VDD</option></select>
       <datalist id="fa-pads">${[...pads].sort().map((p) => `<option value="${p}">`).join("")}</datalist>`;
   } else if (kind === "nack") {

@@ -672,6 +672,9 @@ class Twin:
         if self.session:
             return {"type": "status", "state": "running",
                     "elf": self.session.elf.name, "twin": self.key}
+        if self.elf:
+            return {"type":"status", "state":"stopped", "text":"Stopped",
+                    "elf":self.elf.name, "code":0, "twin":self.key}
         return {"type": "status", "state": "idle",
                 "text": "no firmware: drop an ELF built for this board",
                 "twin": self.key}
@@ -1883,7 +1886,29 @@ class App:
         """One message from the page; what was wrong with it, if anything"""
         kind = req.get("type")
         t = self.twin(req.get("twin"))
-        if kind == "circuit-edit":
+        if kind == "firmware-control":
+            if req.get("twin") is not None and not t:
+                return "firmware target is no longer on the bench"
+            t = t or self.primary
+            if not t:
+                return "select a firmware target first"
+            if t.recording_since or t.replaying:
+                return "finish recording or replay before stopping or restarting firmware"
+            if req.get("action") == "stop":
+                await t.stop()
+                t.frame = {}
+                t.emit({"type":"status", "state":"stopped", "text":"Stopped",
+                        "elf":t.elf.name if t.elf else "", "code":0})
+                await self.bench_frame(None)
+            elif req.get("action") == "restart":
+                elf = t.elf or t.kept_elf
+                if not elf or not elf.is_file():
+                    return "choose a firmware ELF first"
+                if not await t.run(elf):
+                    return "firmware did not start; see the engine log"
+            else:
+                return "unknown firmware action"
+        elif kind == "circuit-edit":
             return await self.edit_circuit(req)
         elif kind == "project-view":
             self.project_document()

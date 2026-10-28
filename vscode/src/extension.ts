@@ -21,6 +21,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { boardArch, elfArch, registerDebug } from "./debug";
 import { registerSidebar } from "./sidebar";
+import { DockViews, Surface } from "./docks";
 
 interface Engine {
     proc?: cp.ChildProcess;     /* none: an engine already running, adopted */
@@ -41,6 +42,7 @@ let starting: Promise<boolean> | undefined;   /* an engine on its way */
 let panel: vscode.WebviewPanel | undefined;
 let log: vscode.LogOutputChannel;     /* also saved under the exthost logs */
 let status: vscode.StatusBarItem;
+let docks: DockViews;
 
 /* Where the engine lives and how to start it */
 interface Layout {
@@ -315,7 +317,7 @@ async function switchTo(e: Engine, board: string): Promise<void> {
  * pointing at the engine. Not in an iframe: native dropdowns, keyboard
  * focus and drag and drop misbehave in an iframe nested in a webview.
  */
-export function injectPage(html: string, port: number): string {
+export function injectPage(html: string, port: number, surface: Surface = "canvas"): string {
     const engine = `http://127.0.0.1:${port}`;
     const head = `<base href="${engine}/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; ` +
@@ -324,12 +326,13 @@ export function injectPage(html: string, port: number): string {
         `media-src ${engine} blob:; ` +
         `connect-src ${engine} ws://127.0.0.1:${port};">`;
 
-    return html.replace(/<head>/i, `<head>\n${head}`);
+    return html.replace(/<head>/i, `<head>\n${head}`)
+        .replace(/<body>/i, `<body data-host="vscode" data-surface="${surface}">`);
 }
 
-async function pageHtml(port: number): Promise<string> {
+async function pageHtml(port: number, surface: Surface = "canvas"): Promise<string> {
     const r = await fetch(`http://127.0.0.1:${port}/`);
-    return injectPage(await r.text(), port);
+    return injectPage(await r.text(), port, surface);
 }
 
 async function showPanel(port: number, board?: string): Promise<void> {
@@ -340,7 +343,9 @@ async function showPanel(port: number, board?: string): Promise<void> {
                 retainContextWhenHidden: true,
                 portMapping: [{ webviewPort: port, extensionHostPort: port }],
             });
+        const bridge = docks.attachCanvas(panel.webview);
         panel.onDidDispose(() => {
+            bridge.dispose();
             panel = undefined;
         });
     }
@@ -444,8 +449,13 @@ export function activate(ctx: vscode.ExtensionContext): Api {
                                             { log: true });
     status = vscode.window.createStatusBarItem(
         vscode.StatusBarAlignment.Left, 50);
+    docks = new DockViews({port:()=>engine?.port, html:pageHtml,
+        open:()=>open(ctx), changed:changed.event});
     ctx.subscriptions.push(
-        log, status,
+        log, status, docks,
+        vscode.commands.registerCommand("peripheralPretender.showInspector", () => docks.reveal("inspector")),
+        vscode.commands.registerCommand("peripheralPretender.showConsole", () => docks.reveal("console")),
+        vscode.commands.registerCommand("peripheralPretender.showTimeline", () => docks.reveal("timeline")),
         vscode.commands.registerCommand("peripheralPretender.open",
                                         (board?: string) => open(ctx, board)),
         vscode.commands.registerCommand(
