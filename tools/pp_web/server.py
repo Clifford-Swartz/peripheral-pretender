@@ -1279,7 +1279,7 @@ class App:
 
     def project_document(self) -> dict:
         doc = self.project.reconcile(self.twins, self.bench, self.selected)
-        return {**doc, "pcb_library": pcb.LIBRARY,
+        return {**doc, "design_api": 1, "pcb_library": pcb.LIBRARY,
                 "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
                 "pcb_routing": pcb.pcb_routing.inspect(doc, pcb.LIBRARY, pcb.pin_map),
                 "pcb_pin_maps": {c["id"]: pcb.pin_map(c) for c in doc["components"]}, "circuit_edit": {"undo": bool(self.circuit_past),
@@ -1308,7 +1308,7 @@ class App:
             pending.write_text(json.dumps(
                 {"version": 3, "boards": boards, "bench": bench,
                  "project": {k:v for k,v in self.project_document().items()
-                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing")},
+                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "design_api")},
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
             pending.replace(self.workspace_file)
@@ -1383,6 +1383,55 @@ class App:
             t.emit(t.clicks_message())
         await self._sync()
         await self.bench_frame(None)
+
+    async def edit_circuit_part(self, req: dict) -> str | None:
+        """A scoped part mutation, without replacing a client's stale bench snapshot."""
+        async with self.lock:
+            if any(t.recording_since or t.replaying for t in self.twins):
+                return "finish recording or replay before changing parts"
+            self.project_document()
+            data=deepcopy(self.bench.data)
+            action=req.get("action")
+            if action=="add":
+                ptype,pid=req.get("part_type"),req.get("ref")
+                if not isinstance(ptype,str) or ptype not in benchlib.PARTS:return "unknown circuit part type"
+                if not isinstance(pid,str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]{0,63}",pid):return "part ref must be 1 to 64 letters, digits, underscores or hyphens, starting with a letter or underscore"
+                if any(p["id"]==pid for p in data["parts"]):return "a part with this ref already exists"
+                part=benchlib.new_part(ptype,pid,30+(len(data["parts"])%4)*30,30+(len(data["parts"])//4)*30)
+            else:
+                component=next((c for c in self.project.data["components"] if c["id"]==req.get("component")),None)
+                if not component or not component["source"].startswith("part:"):return "choose a circuit part; boards use bench_remove_board"
+                pid=component["source"][5:]
+                part=next(p for p in data["parts"] if p["id"]==pid)
+                if action=="remove":
+                    data["parts"]=[p for p in data["parts"] if p["id"]!=pid]
+                    data["wires"]=[w for w in data["wires"] if not any(end.startswith(pid+".") for end in w)]
+                    await self.set_bench(data);return None
+                if action!="update":return "unknown circuit part edit"
+                ptype=part["type"]
+            properties=req.get("properties",{})
+            spec=benchlib.PARTS[ptype]["props"]
+            if not isinstance(properties,dict) or set(properties)-set(spec):return "unknown part property; use circuit_catalog for editable properties"
+            for key,value in properties.items():
+                default=spec[key]
+                if isinstance(default,bool):
+                    if not isinstance(value,bool):return key+" must be boolean"
+                elif isinstance(default,float):
+                    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or abs(value)>1e12:return key+" must be finite numeric within 1e12"
+                    if key=="position":
+                        if not 0<=value<=1:return "position must be between 0 and 1"
+                    elif value<0 or (key!="vth" and value==0):return key+" must be positive"
+                    if key in ("ohms","ron","rpm_per_volt") and value<.001:return key+" must be at least 0.001"
+                    if key in ("farads","henries") and value<1e-15:return key+" must be at least 1e-15"
+                elif key=="color":
+                    if not isinstance(value,str) or value not in benchlib.LED_VF:return "unknown LED color"
+                elif key=="click":
+                    if not isinstance(value,str) or value not in benchlib.CLICK_IDS:return "unknown Click board"
+            part.update(properties)
+            if ptype=="click" and part.get("click") not in benchlib.CLICK_IDS:return "choose a Click board id"
+            if action=="add":data["parts"].append(part)
+            await self.set_bench(data)
+        return None
 
     async def edit_circuit(self, req: dict) -> str | None:
         """Circuit writes through the same bench adapter as physical wiring."""
@@ -1913,6 +1962,8 @@ class App:
                     return "firmware did not start; see the engine log"
             else:
                 return "unknown firmware action"
+        elif kind == "circuit-part":
+            return await self.edit_circuit_part(req)
         elif kind == "circuit-edit":
             return await self.edit_circuit(req)
         elif kind == "pcb-edit":
@@ -2098,6 +2149,11 @@ class App:
 
     async def api_bench(self, request: web.Request) -> web.Response:
         return web.json_response(self.bench_state())
+
+    async def api_pcb_export_report(self, request: web.Request) -> web.Response:
+        async with self.lock:
+            report=pcb_export.preflight(self.project_document())
+        return web.json_response({k:v for k,v in report.items() if k!="checks"})
 
     async def api_pcb_export(self, request: web.Request) -> web.Response:
         mode=request.query.get("mode", "fabrication")
@@ -2285,6 +2341,7 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.get("/api/bench", state.api_bench),
         web.get("/api/project", state.api_project),
         web.get("/api/pcb/export", state.api_pcb_export),
+        web.get("/api/pcb/export-report", state.api_pcb_export_report),
         web.post("/api/request", state.api_request),
         web.post("/api/timeline", state.api_timeline),
         web.get("/api/uart", state.api_uart),

@@ -220,3 +220,53 @@ vendor-specific assembly file. Review generated CAM layers before ordering.
 
 Independent CAM validation can be enabled with requirements-cam-test.txt;
 Gerbonara is a test-only dependency and is not needed by the extension.
+
+## AI control of Circuit and PCB
+
+The existing local MCP server now exposes 36 tools: the original 16 simulator
+and bench tools plus 20 design tools. VS Code registers the same server with
+the updated extension version; refresh/restart an existing MCP connection if its
+tool list is cached. No second server or UI automation is needed.
+
+- Inspect: project_status, project_component, project_net, circuit_catalog.
+- Circuit edits: circuit_add_part, circuit_update_part, circuit_remove_part,
+  circuit_connect, circuit_disconnect, circuit_move, circuit_history.
+- Footprints and board: pcb_footprints, pcb_assign_footprint, pcb_outline, pcb_place.
+- Copper: pcb_route, pcb_routes, pcb_remove_route, pcb_checks.
+- Files: pcb_export.
+
+Start with project_status and verify the project ID and engine URL. Read tools
+are paginated (offset/limit, at most 100 items). Components accept UUIDs, unique
+refs such as R1/b2 or source names such as part:R1. Pins accept UUIDs or unique
+ref.pin labels (R1.a, b2.7); ambiguous names are rejected. Power ports accept
+rail:GND, rail:3V3 and rail:5V. Circuit coordinates are canvas coordinates; PCB
+placement/routing coordinates are millimetres. Catalogs describe only supported
+parts/footprints; no synthetic universal packages are generated.
+
+For example: add R1/R2, connect R1.a to R2.a, set the PCB outline, explicitly
+assign R_0805_2012Metric, place each footprint, inspect pad centres, then route.
+pcb_route waypoints exclude the endpoint pad centres, which the tool resolves.
+Its layers list has one entry per segment: F.Cu/B.Cu/F.Cu across two waypoints
+creates a via at each waypoint. Bundled top-side SMD pads must start/end on F.Cu.
+The same backend rejects invalid nets and copper geometry as in the editor.
+
+Part add/update/remove operations are scoped server-side under the shared lock,
+not client replacements of the whole bench. They preserve other parts and wires;
+removal deletes only the part's attached logical wires and leaves affected copper
+stale for inspection. Part/property changes clear the shared wire undo history.
+circuit_history only undoes/redoes wires; it does not undo every design edit.
+
+pcb_checks returns the implemented copper issues, missing footprints/pads,
+unrouted connections and manufacturing preflight. pcb_export writes an absolute
+local ZIP path (parent must exist), defaults to review mode, and refuses to
+overwrite unless overwrite=true. Writes are atomic and return file SHA256 plus
+a compact report, never ZIP bytes in the assistant transcript. Fabrication mode
+retains all existing preflight interlocks. This does not upload or order boards.
+
+With VS Code's PP_WEB_BENCH_DIR, MCP discovery matches that workspace rather
+than choosing another engine's newer announcement. For other MCP clients,
+PP_BENCH_URL explicitly pins the target engine. Without either setting, the
+standalone server retains its existing newest-live-engine discovery behavior.
+All tools operate on the same project observed by the user, and read-only tools
+are annotated accordingly. A ready report is not complete electrical or
+fabricator-specific validation.
