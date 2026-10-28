@@ -38,6 +38,16 @@ const Panels = (() => {
     }
     update();
   }
+  function closeTool(){
+    if(native){post({type:"close-tool"});return;}
+    inspectorOpen=false;instrument=null;Timeline.toggle(false);update();
+    try{localStorage.setItem("pp.inspector.open","false");}catch(_){}
+  }
+  function closeButton(parent,label){
+    const button=document.createElement("button");button.textContent="× Close";
+    button.setAttribute("aria-label",label);button.style.cssText="float:right;margin:4px";
+    button.onclick=closeTool;parent.prepend(button);
+  }
   function refresh(){
     const tv=twins[selected], board=tv?.board;
     $("panel-target").textContent=tv?`${tv.key} Â· ${board.name}`:"No firmware target selected";
@@ -73,6 +83,7 @@ const Panels = (() => {
     try{inspectorOpen=JSON.parse(localStorage.getItem("pp.inspector.open")||"false");}catch(_){/* private */}
     const inspector=document.createElement("aside");inspector.id="inspector-pane";inspector.setAttribute("aria-label","Inspector");
     const target=document.createElement("p");target.id="panel-target";target.className="tool-target";inspector.append(target);
+    closeButton(inspector,"Close Inspector");
     move(inspector,"project-inspector");
     const side=$("side");inspector.append(side);document.querySelector("body > main").append(inspector);
     section(side,"simulation-settings","Simulation settings","chip-setup");
@@ -101,6 +112,7 @@ const Panels = (() => {
       if(surface==="inspector")root.append(inspector);
       else if(surface==="console"){move(root,"instrument-target");root.append(serial);}
       else{move(root,"instrument-target","timeline");}
+      if(surface!=="inspector")closeButton(root,"Close tools panel");
     }
     $("open-inspector").onclick=()=>show("inspector");
     $("open-console").onclick=()=>show("console");

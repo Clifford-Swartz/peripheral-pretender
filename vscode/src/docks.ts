@@ -75,6 +75,7 @@ export class DockViews implements vscode.Disposable {
         if (m.type === "show-tool" && typeof m.surface === "string" && Object.hasOwn(ids, m.surface)) {
             await this.reveal(m.surface as keyof typeof ids); return;
         }
+        if (m.type === "close-tool") { await vscode.commands.executeCommand("workbench.action.closePanel"); return; }
         if (m.type === "tools-ready") { await sender.postMessage({type:"wire-state", ...this.wire}); return; }
         const uuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
         if (m.type === "wire-state" && (m.start === null || uuid(m.start)) &&

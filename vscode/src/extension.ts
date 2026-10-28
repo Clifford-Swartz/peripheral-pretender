@@ -453,6 +453,7 @@ export function activate(ctx: vscode.ExtensionContext): Api {
         open:()=>open(ctx), changed:changed.event});
     ctx.subscriptions.push(
         log, status, docks,
+        vscode.commands.registerCommand("peripheralPretender.closeTools", () => vscode.commands.executeCommand("workbench.action.closePanel")),
         vscode.commands.registerCommand("peripheralPretender.showInspector", () => docks.reveal("inspector")),
         vscode.commands.registerCommand("peripheralPretender.showConsole", () => docks.reveal("console")),
         vscode.commands.registerCommand("peripheralPretender.showTimeline", () => docks.reveal("timeline")),

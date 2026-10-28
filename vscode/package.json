@@ -2,7 +2,7 @@
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
   "description": "A linked Circuit, PCB, and Simulation workspace for Microchip MCUs and real firmware inside VS Code.",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "publisher": "cliffordswartz",
   "repository": {
     "type": "git",
@@ -92,6 +92,12 @@
         "title": "Show Timeline",
         "category": "Twin",
         "icon": "$(pulse)"
+      },
+      {
+        "command": "peripheralPretender.closeTools",
+        "title": "Close Tools Panel",
+        "category": "Twin",
+        "icon": "$(close)"
       }
     ],
     "menus": {
@@ -122,6 +128,11 @@
           "command": "peripheralPretender.showLog",
           "when": "view == peripheralPretender.boards",
           "group": "navigation@4"
+        },
+        {
+          "command": "peripheralPretender.closeTools",
+          "when": "view == peripheralPretender.inspector || view == peripheralPretender.console || view == peripheralPretender.timeline",
+          "group": "navigation@99"
         }
       ]
     },
@@ -211,8 +222,18 @@
     "viewsContainers": {
       "panel": [
         {
-          "id": "peripheralPretender.instruments",
-          "title": "Twin Instruments",
+          "id": "peripheralPretender.inspection",
+          "title": "Inspector",
+          "icon": "media/twin.svg"
+        },
+        {
+          "id": "peripheralPretender.serial",
+          "title": "Serial / Data",
+          "icon": "media/twin.svg"
+        },
+        {
+          "id": "peripheralPretender.waveforms",
+          "title": "Timeline",
           "icon": "media/twin.svg"
         }
       ],
@@ -230,18 +251,31 @@
           "id": "peripheralPretender.boards",
           "name": "Boards",
           "icon": "media/twin.svg"
-        },
+        }
+      ],
+      "peripheralPretender.inspection": [
         {
           "id": "peripheralPretender.inspector",
           "name": "Inspector",
           "type": "webview",
-          "visibility": "collapsed",
           "icon": "media/twin.svg"
         }
       ],
-      "peripheralPretender.instruments": [
-        {"id":"peripheralPretender.console", "name":"Serial / Data", "type":"webview", "icon":"media/twin.svg"},
-        {"id":"peripheralPretender.timeline", "name":"Timeline", "type":"webview", "visibility":"collapsed", "icon":"media/twin.svg"}
+      "peripheralPretender.serial": [
+        {
+          "id": "peripheralPretender.console",
+          "name": "Serial / Data",
+          "type": "webview",
+          "icon": "media/twin.svg"
+        }
+      ],
+      "peripheralPretender.waveforms": [
+        {
+          "id": "peripheralPretender.timeline",
+          "name": "Timeline",
+          "type": "webview",
+          "icon": "media/twin.svg"
+        }
       ]
     }
   },

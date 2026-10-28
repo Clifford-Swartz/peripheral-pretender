@@ -19,7 +19,7 @@ engine that runs it. Nothing else to install.
 
 ## Dockable tools
 
-Inspector holds expandable pin connections, simulation settings, model details and fault controls. Serial / Data and Timeline live in the bottom Twin Instruments panel. Use the toolbar or Twin commands to open them. Drag view headers to move tools between VS Code sidebars and panels; VS Code remembers placement. Inspector initially appears in the extension sidebar and can be moved to the secondary sidebar.
+Inspector holds expandable pin connections, simulation settings, model details and fault controls. Serial / Data and Timeline live in the bottom Twin Instruments panel. Use the toolbar or Twin commands to open them. Drag view headers to move tools between VS Code sidebars and panels; VS Code remembers placement. Inspector, Serial / Data and Timeline each have a bottom panel tab beside Terminal and Output. Use × Close inside a tool or the panel close button to hide it; Ctrl+J toggles the panel.
 
 The compact firmware toolbar follows the selected board. Closing tools leaves firmware running. The standalone browser uses collapsible Inspector and bottom instrument panes.
 
