@@ -5,8 +5,10 @@ const path = require('path');
 const vm = require('vm');
 const providers = new Map(), commands = [], disposables = [];
 const disposable = () => ({dispose(){this.disposed=true;}});
+let saveUri;const writes=[];
 const fake = {
-    window:{registerWebviewViewProvider(id, provider){providers.set(id,provider);return disposable();}},
+    workspace:{workspaceFolders:[],fs:{async writeFile(uri,data){writes.push({uri,data});}}},
+    window:{async showSaveDialog(){return saveUri;},registerWebviewViewProvider(id, provider){providers.set(id,provider);return disposable();}},
     commands:{async executeCommand(command){commands.push(command);}},
 };
 const requests=[];
@@ -14,7 +16,7 @@ let rejectRequest=false;
 const exportsForTest={};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../out/docks.js'),'utf8'),{
     AbortSignal,
-    fetch:async(url,options)=>{requests.push({url,options});return {ok:!rejectRequest,text:async()=>"choose two different pins"};},
+    fetch:async(url,options)=>{requests.push({url,options});return {ok:!rejectRequest,text:async()=>"choose two different pins",headers:{get:()=>'attachment; filename="board-manufacturing.zip"'},arrayBuffer:async()=>new Uint8Array([80,75,3,4]).buffer};},
     exports:exportsForTest, require(name){assert.equal(name,'vscode');return fake;},
 });
 let changed, port=12345;
@@ -62,6 +64,21 @@ function view(){return {webview:webview(),visible:true,onDidDispose:disposable,o
     const requestCount=requests.length;
     await late.receive({type:'engine-request',id:'3',request:{type:'arbitrary',url:'https://example.com'}});
     assert.equal(requests.length,requestCount,'unapproved request types never reach the network');
+    rejectRequest=false;
+    await late.receive({type:'pcb-export',id:'export-cancel',mode:'review'});
+    assert.equal(late.sent.at(-1).result.cancelled,true);
+    assert.equal(writes.length,0,'cancelled save never writes');
+    saveUri={fsPath:'C:/test/board.zip'};
+    await late.receive({type:'pcb-export',id:'export-save',mode:'fabrication'});
+    assert.equal(writes.length,1);assert.equal(writes[0].data.length,4);
+    assert.equal(late.sent.at(-1).result.path,'C:/test/board.zip');
+    const exported=requests.length;
+    await late.receive({type:'pcb-export',id:'export-bad',mode:'../private'});
+    assert.equal(requests.length,exported,'export modes cannot become arbitrary URLs');
+    rejectRequest=true;
+    await late.receive({type:'pcb-export',id:'export-blocked',mode:'fabrication'});
+    assert.equal(writes.length,1,'blocked export never writes');
+    assert.equal(late.sent.at(-1).error,'choose two different pins');
     const html=inspector.webview.html;changed();
     assert.equal(inspector.webview.html,html,'polling does not reload tools on the same engine');
     port=undefined;changed();

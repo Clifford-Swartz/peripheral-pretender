@@ -157,7 +157,7 @@ Layer controls toggle top copper pads, silkscreen, board edges and airwires.
 Placement and assignments survive closing and reopening.
 
 Manual copper routing and conservative copper checks are available. Manufacturing
-export, copper zones, courtyard checks and complete fabrication DRC remain pending. Imported pad positions
+export is available; copper zones, courtyard checks and complete fabrication DRC remain pending. Imported pad positions
 and sizes are preserved; roundrect corner rendering is approximate. The bundled
 KiCad footprint collection includes its CC-BY-SA license with the KiCad design
 exception, attribution and pinned upstream revision.
@@ -188,6 +188,35 @@ checks use conservative rectangular bounds, including for roundrect pads.
 
 This is a basic pad-to-pad router, without track branching, shove routing,
 copper pours, differential pairs, length matching, annular-ring/drill rules,
-silkscreen/courtyard checks or manufacturing exports. Touching arbitrary track
+silkscreen/courtyard checks. Touching arbitrary track
 segments does not reduce the endpoint-based airwire count. A zero-issue report
 only covers the checks listed above and is not complete fabrication validation.
+
+### Manufacturing export
+
+Export fabrication ZIP generates top and bottom copper Gerber X2, top and bottom
+solder mask, top paste, top silkscreen, board outline, plated via drills, footprint
+origin CSV and an export report with file checksums. The bundled gerber_writer
+0.4.3.3 library is Apache-2.0 licensed; attribution and license ship with it.
+The exporter emits native X2 file/aperture attributes and metric decimal XNC
+via drills. All files share a common frame, with editor Y inverted about board
+height. Bottom layers are not additionally mirrored. Real footprint roundrect
+radii are preserved. Silkscreen references use a simple stroke font, are clipped
+inside the board, and are cleared around pad mask openings.
+
+Fabrication export requires a valid outline, every component assigned, no missing
+net pads, no endpoint-based unrouted connections and no implemented copper-check
+issues. If the board is unfinished, Export review ZIP generates a REVIEW-prefixed
+archive whose README explicitly says not to order from it. Both modes include a
+report listing blockers and assumptions. Neither changes the workspace.
+
+Solder mask expansion is 0.05 mm. Vias receive no dedicated mask openings. Paste
+is nominal 1:1 for the bundled top-side SMD pads; there is no via paste. NPTH,
+slots, cutouts, inner layers, full electrical validation, fabricator-specific
+mask web/drill/annular-ring checks and IPC netlist test files are not supported.
+Choose stackup, material, thickness, copper weight and finish with the fabricator;
+the exporter does not invent them. The placement CSV is not a complete
+vendor-specific assembly file. Review generated CAM layers before ordering.
+
+Independent CAM validation can be enabled with requirements-cam-test.txt;
+Gerbonara is a test-only dependency and is not needed by the extension.

@@ -71,7 +71,7 @@ from . import bench as benchlib
 from . import timeline as tl
 from .dgiview import DgiView
 from .project import Project
-from . import pcb
+from . import pcb, pcb_export
 from tools.pp_analog import ngspice as ngspice_lib
 from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
@@ -2099,6 +2099,18 @@ class App:
     async def api_bench(self, request: web.Request) -> web.Response:
         return web.json_response(self.bench_state())
 
+    async def api_pcb_export(self, request: web.Request) -> web.Response:
+        mode=request.query.get("mode", "fabrication")
+        async with self.lock:
+            document=deepcopy(self.project_document())
+        try:
+            contents,filename,_=await asyncio.to_thread(pcb_export.build,document,mode)
+        except ValueError as error:
+            raise web.HTTPBadRequest(text=str(error))
+        return web.Response(body=contents,content_type="application/zip",
+                            headers={"Content-Disposition":f'attachment; filename="{filename}"',
+                                     "Cache-Control":"no-store"})
+
     async def api_project(self, request: web.Request) -> web.Response:
         return web.json_response(self.project_document())
 
@@ -2272,6 +2284,7 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.get("/api/state", state.api_state),
         web.get("/api/bench", state.api_bench),
         web.get("/api/project", state.api_project),
+        web.get("/api/pcb/export", state.api_pcb_export),
         web.post("/api/request", state.api_request),
         web.post("/api/timeline", state.api_timeline),
         web.get("/api/uart", state.api_uart),

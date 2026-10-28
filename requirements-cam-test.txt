@@ -1,0 +1,2 @@
+# Optional independent manufacturing-file validation; not a runtime dependency.
+gerbonara==1.6.3

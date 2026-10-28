@@ -71,6 +71,26 @@ export class DockViews implements vscode.Disposable {
     private async message(message: unknown, sender: vscode.Webview): Promise<void> {
         if (!message || typeof message !== "object") return;
         const m = message as Record<string, unknown>;
+        if (m.type === "pcb-export" && typeof m.id === "string" && m.id.length < 100) {
+            let error: string | undefined, result: {cancelled?:boolean;path?:string}|undefined;
+            try {
+                if (!["fabrication", "review"].includes(String(m.mode))) throw new Error("Unknown export mode");
+                const port=this.hooks.port();
+                if (!port) throw new Error("Simulator disconnected. Reopen the workspace.");
+                const response=await fetch(`http://127.0.0.1:${port}/api/pcb/export?mode=${m.mode}`,{signal:AbortSignal.timeout(30000)});
+                if (!response.ok) throw new Error(await response.text());
+                const contents=new Uint8Array(await response.arrayBuffer());
+                if (contents.length>20*1024*1024) throw new Error("Export exceeds 20 MB");
+                const candidate=response.headers.get("Content-Disposition")?.match(/filename="([A-Za-z0-9_-]+-manufacturing\.zip)"/)?.[1];
+                const name=candidate||"board-manufacturing.zip";
+                const folder=vscode.workspace.workspaceFolders?.[0]?.uri;
+                const uri=await vscode.window.showSaveDialog({title:"Save PCB manufacturing export",
+                    defaultUri:folder?vscode.Uri.joinPath(folder,name):undefined,filters:{"ZIP archives":["zip"]}});
+                if (uri) { await vscode.workspace.fs.writeFile(uri,contents);result={path:uri.fsPath}; }
+                else result={cancelled:true};
+            } catch(e) { error=(e as Error).message; }
+            await sender.postMessage({type:"engine-response",id:m.id,error,result});return;
+        }
         if (m.type === "engine-request" && typeof m.id === "string" && m.id.length < 100) {
             const req = m.request as Record<string, unknown> | undefined;
             const port = this.hooks.port();

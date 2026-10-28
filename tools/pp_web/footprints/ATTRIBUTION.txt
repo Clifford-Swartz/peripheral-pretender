@@ -2,5 +2,5 @@ Footprints by the KiCad Library Team and contributors.
 Unmodified originals from KiCad/kicad-footprints revision 3e7accd769f920dd03d911a1f65631490d4f2fdf.
 https://gitlab.com/kicad/libraries/kicad-footprints
 Licensed CC-BY-SA 4.0 with the KiCad libraries design exception; see LICENSE.txt.
-The PCB renderer extracts pad rectangles and silkscreen lines.
-Roundrect corner radii are approximated for display only.
+The PCB renderer extracts pads, silkscreen lines and polygons.
+Roundrect corner radii are approximated in the editor display only; manufacturing export uses the imported radii.

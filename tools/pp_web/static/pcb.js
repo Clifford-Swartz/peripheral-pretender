@@ -106,6 +106,7 @@ const PCB=(()=>{
       if(offboard)outside++;
       if(visible('pcb-layer-silk')){
         for(const line of fp.silk)group.append(el('line',{x1:line[0],y1:line[1],x2:line[2],y2:line[3],class:'pcb-silk'}));
+        for(const polygon of fp.silk_polygons||[])group.append(el('polygon',{points:polygon.points.map(p=>p.join(',')).join(' '),fill:polygon.fill==='solid'?'#d7e9d9':'none',class:'pcb-silk'}));
         group.append(el('text',{x:fp.reference[0],y:fp.reference[1],class:'pcb-reference','text-anchor':'middle'},c.ref));
       }
       group.addEventListener('pointerdown',e=>{
@@ -165,7 +166,18 @@ const PCB=(()=>{
     $('pcb-summary').textContent=`${placed}/${project.components.length} footprints · ${links} unrouted · ${(project.pcb_routing?.routes||[]).length} routes · ${unmapped} net pins without pads · ${supplies} power nets${outside?' · '+outside+' footprints outside board':''}${outline.length?'':' · apply board size to set outline'}`;
     svg.setAttribute('viewBox',box.join(' '));
   }
+  async function exportBoard(mode){
+    if(draft){$('pcb-error').textContent='Finish or cancel the route before exporting.';return;}
+    if(drag||saving){$('pcb-error').textContent='Wait for the placement edit to finish.';return;}
+    $('pcb-error').textContent='';$('pcb-export-status').textContent='Preparing '+mode+' ZIP…';
+    $('pcb-export').disabled=$('pcb-export-review').disabled=true;
+    try{const result=await Panels.exportBoard(mode);$('pcb-export-status').textContent=result?.cancelled?'Export cancelled.':result?.path?'Saved '+result.path:'Download started.';}
+    catch(e){$('pcb-error').textContent=e.message;$('pcb-export-status').textContent='';}
+    finally{$('pcb-export').disabled=$('pcb-export-review').disabled=false;}
+  }
   function init(){
+    $('pcb-export').onclick=()=>exportBoard('fabrication');
+    $('pcb-export-review').onclick=()=>exportBoard('review');
     $('pcb-route-mode').onclick=()=>{routeMode=!routeMode;draft=null;chosenRoute=null;routingControls();draw();};
     $('pcb-route-cancel').onclick=()=>{draft=null;routingControls();draw();};
     $('pcb-route-via').onclick=()=>{if(cursor)waypoint([snap(cursor.x),snap(cursor.y)],true);};

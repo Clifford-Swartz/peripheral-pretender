@@ -30,6 +30,19 @@ const Panels = (() => {
       pending.set(id,{resolve,reject,timer});post({type:"engine-request",id,request:req});
     });
   }
+  async function exportBoard(mode){
+    if(native)return new Promise((resolve,reject)=>{
+      const id='export-'+(++requestId);
+      const timer=setTimeout(()=>{pending.delete(id);reject(new Error("Export timed out."));},300000);
+      pending.set(id,{resolve,reject,timer});post({type:'pcb-export',id,mode});
+    });
+    const response=await fetch(new URL('/api/pcb/export?mode='+encodeURIComponent(mode),document.baseURI));
+    if(!response.ok)throw new Error(await response.text());
+    const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1]||'board-manufacturing.zip';
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    return {downloaded:true};
+  }
   function post(message){if(host)host.postMessage(message);}
   function update(){
     $("inspector-pane").hidden=(native||isDock)?surface!=="inspector":!inspectorOpen;
@@ -142,7 +155,7 @@ const Panels = (() => {
       if(m.type==="engine-response"){
         const item=pending.get(m.id);if(!item)return;
         clearTimeout(item.timer);pending.delete(m.id);
-        m.error?item.reject(new Error(m.error)):item.resolve();
+        m.error?item.reject(new Error(m.error)):item.resolve(m.result);
       }else if(m.type==="wire-state"){
         synced=true;
         lastWire=JSON.stringify({start:m.start,connection:m.connection});
@@ -151,7 +164,7 @@ const Panels = (() => {
     });
     update();
   }
-  return {init,isDock,surface,native,update,refresh,show,request,
+  return {init,isDock,surface,native,update,refresh,show,request,exportBoard,
     afterInit(){Timeline.toggle(surface==="timeline");update();},
     selection(c){
       // The graph message is more recent than the workspace snapshot on simple selection changes.
