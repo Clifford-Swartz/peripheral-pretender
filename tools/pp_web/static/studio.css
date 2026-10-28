@@ -130,3 +130,5 @@ body:not([data-design-view="simulation"]) #palette { display:none; }
 .project-symbol .schematic-geometry .ic-body { rx:5; fill:#19232d; }
 .project-symbol .project-pin-label { font-size:10px; }
 .project-nets .wire-ink { stroke:#8dd6bd; stroke-width:2; }
+
+#circuit-svg.moving-component, #circuit-svg.moving-component * { cursor:grabbing; }

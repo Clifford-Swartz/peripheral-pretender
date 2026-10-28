@@ -178,7 +178,7 @@ const Studio = (() => {
     if (drag) return;
     const svg = $("circuit-svg"); svg.replaceChildren();
     $("circuit-empty").hidden = !!project.components.length;
-    const locations = {}, directions = {}, obstacles = [], shapes = [], wires = svgEl("g", {class:"project-nets"});
+    const locations = {}, directions = {}, obstacles = [], wirePaths = [], shapes = [], wires = svgEl("g", {class:"project-nets"});
     svg.append(wires);
     let right = 600, bottom = 360, left=-40, top=-120;
     const terminal=(group,pin,x,y)=>{
@@ -206,6 +206,7 @@ const Studio = (() => {
       const geometry=Schematic.symbol(annotated,expanded.has(c.id));
       const {width,height}=geometry;
       const [x,y] = at;
+      const obstacleIndex=obstacles.length;
       obstacles.push(c.kind==="part"?[x+40,y+32,x+width-40,y+100]:[x+20,y+35,x+width-20,y+height-30]);
       right = Math.max(right, x+width+90); bottom = Math.max(bottom, y+height+60);
       left=Math.min(left,x-60);top=Math.min(top,y-60);
@@ -219,7 +220,19 @@ const Studio = (() => {
         if(e.button!==0)return;
         e.preventDefault();
         svg.setPointerCapture(e.pointerId);
-        const p=point(e); drag={id:c.id,start:p,at:[...at],group:g,moved:false,pointer:e.pointerId};
+        const p=point(e), obstacle=[...obstacles[obstacleIndex]];
+        wireStart=null;connection=null;$("wire-preview")?.setAttribute("hidden","");
+        drag={id:c.id,start:p,at:[...at],group:g,moved:false,pointer:e.pointerId,
+          reroute(position){
+            const dx=position[0]-at[0],dy=position[1]-at[1];
+            geometry.pins.forEach(pin=>{locations[pin.id]=[position[0]+pin.x,position[1]+pin.y];});
+            obstacles[obstacleIndex]=[obstacle[0]+dx,obstacle[1]+dy,obstacle[2]+dx,obstacle[3]+dy];
+            for(const {wire,ink,hit} of wirePaths){
+              const d=Schematic.route(locations[wire.a],locations[wire.b],directions[wire.a],directions[wire.b],obstacles);
+              ink.setAttribute("d",d);hit.setAttribute("d",d);
+            }
+          }};
+        svg.classList.add("moving-component");
       });
       shapes.push(g);
     }
@@ -228,7 +241,9 @@ const Studio = (() => {
       const a=locations[w.a],b=locations[w.b];if(!a||!b)continue;
       const d=Schematic.route(a,b,directions[w.a],directions[w.b],obstacles);
       const g=svgEl("g",{class:`circuit-wire${connection===w.id?" selected":""}`,"data-connection":w.id});
-      g.append(svgEl("path",{d,class:"wire-ink"}),svgEl("path",{d,class:"wire-hit"}),svgEl("title",{},`${pinName(w.a)} → ${pinName(w.b)}`));
+      const ink=svgEl("path",{d,class:"wire-ink"}),hit=svgEl("path",{d,class:"wire-hit"});
+      g.append(ink,hit,svgEl("title",{},`${pinName(w.a)} → ${pinName(w.b)}`));
+      wirePaths.push({wire:w,ink,hit});
       g.addEventListener("click",e=>{e.stopPropagation();wireStart=null;connection=w.id;render();});
       wires.append(g);
     }
@@ -268,7 +283,8 @@ const Studio = (() => {
       const p=point(e), x=drag.at[0]+p.x-drag.start.x, y=drag.at[1]+p.y-drag.start.y;
       if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>3)drag.moved=true;
       drag.position=[Math.round(x),Math.round(y)];
-      drag.group.setAttribute("transform",`translate(${x} ${y})`);
+      drag.group.setAttribute("transform",`translate(${drag.position[0]} ${drag.position[1]})`);
+      drag.reroute(drag.position);
     });
     svg.addEventListener("pointerup",e=>{
       if(pinGesture){
@@ -281,16 +297,16 @@ const Studio = (() => {
         return;
       }
       if(!drag)return;
-      const d=drag;drag=null;chosen=d.id;
+      const d=drag;drag=null;chosen=d.id;svg.classList.remove("moving-component");
       if(d.moved){project.views.circuit.placements[d.id]=d.position;update({at:d.position});}
       else selectComponent(d.id);
       render();
     });
-    svg.addEventListener("pointercancel",()=>{drag=null;pinGesture=null;render();});
+    svg.addEventListener("pointercancel",()=>{drag=null;pinGesture=null;svg.classList.remove("moving-component");render();});
     svg.addEventListener("pointerleave",()=>{$("wire-preview")?.setAttribute("hidden","");});
     document.addEventListener("keydown",e=>{
       if(view!=="circuit"||e.target.closest("input,textarea,select"))return;
-      if(e.key==="Escape"){wireStart=null;connection=null;render();}
+      if(e.key==="Escape"){drag=null;pinGesture=null;svg.classList.remove("moving-component");wireStart=null;connection=null;render();}
       if((e.key==="Delete"||e.key==="Backspace")&&connection){e.preventDefault();editCircuit("disconnect",{connection});}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){
         e.preventDefault();editCircuit(e.shiftKey?"redo":"undo");
