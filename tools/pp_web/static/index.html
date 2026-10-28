@@ -9,9 +9,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peripheral Pretender</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b5e20'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ffc400'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/style.css?v=0.10.4">
-  <link rel="stylesheet" href="/static/studio.css?v=0.10.4">
-  <link rel="stylesheet" href="/static/panels.css?v=0.10.4">
+  <link rel="stylesheet" href="/static/style.css?v=0.11.0">
+  <link rel="stylesheet" href="/static/studio.css?v=0.11.0">
+  <link rel="stylesheet" href="/static/panels.css?v=0.11.0">
+  <link rel="stylesheet" href="/static/pcb.css?v=0.11.0">
 </head>
 <body>
   <header>
@@ -63,8 +64,12 @@
       <div class="design-caption"><span id="circuit-instruction" aria-live="polite">Connect pins here; the same circuit runs in Simulation.</span><span id="circuit-error" role="alert"></span></div>
     </section>
     <section id="pcb-view" class="design-view" role="tabpanel" aria-labelledby="tab-pcb" hidden>
-      <div class="design-view-head"><b>PCB</b><span>Physical layout</span></div>
-      <div class="pcb-start"><div class="pcb-start-card"><h2>Your circuit is ready for a layout</h2><p id="pcb-component-count"></p><p>Footprint assignment, board outlines, and routing are the next milestone. Package wiring pictures are not PCB footprints.</p><div id="pcb-layers"></div><button id="pcb-back">Back to circuit</button></div></div>
+      <div class="design-view-head"><b>PCB</b><span>Placement · millimetres</span><button id="pcb-fit">Fit board</button></div>
+      <div id="pcb-controls"><b id="pcb-selected">Choose a component</b><select id="pcb-footprint" aria-label="Footprint"></select><button id="pcb-assign">Assign footprint</button><button id="pcb-rotate">Rotate 90° (R)</button><span id="pcb-assignment-note"></span><form id="pcb-size"><label>Width <input id="pcb-width" type="number" min="10" max="500" value="50" step="0.5"> mm</label><label>Height <input id="pcb-height" type="number" min="10" max="500" value="40" step="0.5"> mm</label><button>Apply board size</button></form></div>
+      <div id="pcb-layer-controls"><label><input id="pcb-layer-copper" type="checkbox" checked>F.Cu pads</label><label><input id="pcb-layer-silk" type="checkbox" checked>F.SilkS</label><label><input id="pcb-layer-edge" type="checkbox" checked>Edge.Cuts</label><label><input id="pcb-layer-air" type="checkbox" checked>Airwires</label><label>Snap <select id="pcb-grid"><option value="0.25">0.25 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></label></div>
+      <div id="pcb-unassigned" aria-label="Components awaiting footprints"></div>
+      <div id="pcb-canvas"><svg id="pcb-svg" role="group" aria-label="PCB layout in millimetres"></svg></div>
+      <div class="design-caption"><span id="pcb-summary"></span><span> · Drag footprints to place; drag background to pan; wheel to zoom. Airwires are not copper tracks.</span><span id="pcb-error" role="alert"></span></div>
     </section>
     <aside id="project-inspector" aria-label="Component inspector" hidden>
       <h2>Selection</h2><div id="component-details"></div>
@@ -154,14 +159,15 @@
       <form id="send"><input id="send-text" placeholder="send to the UART" autocomplete="off"><button>Send</button></form>
     </section>
   </main>
-  <script src="/static/app.js?v=0.10.4"></script>
-  <script src="/static/workspace.js?v=0.10.4"></script>
-  <script src="/static/bench.js?v=0.10.4"></script>
-  <script src="/static/dv.js?v=0.10.4"></script>
-  <script src="/static/timeline.js?v=0.10.4"></script>
-  <script src="/static/schematic.js?v=0.10.4"></script>
-  <script src="/static/studio.js?v=0.10.4"></script>
-  <script src="/static/panels.js?v=0.10.4"></script>
-  <script>Panels.init(); if (!Panels.isDock) { Workspace.init(); Bench.init(); } Timeline.init(); Studio.init(); Panels.afterInit(); connect();</script>
+  <script src="/static/app.js?v=0.11.0"></script>
+  <script src="/static/workspace.js?v=0.11.0"></script>
+  <script src="/static/bench.js?v=0.11.0"></script>
+  <script src="/static/dv.js?v=0.11.0"></script>
+  <script src="/static/timeline.js?v=0.11.0"></script>
+  <script src="/static/schematic.js?v=0.11.0"></script>
+  <script src="/static/pcb.js?v=0.11.0"></script>
+  <script src="/static/studio.js?v=0.11.0"></script>
+  <script src="/static/panels.js?v=0.11.0"></script>
+  <script>Panels.init(); if (!Panels.isDock) { Workspace.init(); Bench.init(); } Timeline.init(); PCB.init(); Studio.init(); Panels.afterInit(); connect();</script>
 </body>
 </html>

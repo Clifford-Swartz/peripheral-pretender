@@ -71,6 +71,7 @@ from . import bench as benchlib
 from . import timeline as tl
 from .dgiview import DgiView
 from .project import Project
+from . import pcb
 from tools.pp_analog import ngspice as ngspice_lib
 from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
@@ -1278,7 +1279,9 @@ class App:
 
     def project_document(self) -> dict:
         doc = self.project.reconcile(self.twins, self.bench, self.selected)
-        return {**doc, "circuit_edit": {"undo": bool(self.circuit_past),
+        return {**doc, "pcb_library": pcb.LIBRARY,
+                "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
+                "pcb_pin_maps": {c["id"]: pcb.pin_map(c) for c in doc["components"]}, "circuit_edit": {"undo": bool(self.circuit_past),
                                         "redo": bool(self.circuit_future)}}
 
     def save_workspace(self) -> None:
@@ -1303,7 +1306,8 @@ class App:
             pending = self.workspace_file.with_suffix(self.workspace_file.suffix+".tmp")
             pending.write_text(json.dumps(
                 {"version": 3, "boards": boards, "bench": bench,
-                 "project": self.project_document(),
+                 "project": {k:v for k,v in self.project_document().items()
+                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps")},
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
             pending.replace(self.workspace_file)
@@ -1910,6 +1914,15 @@ class App:
                 return "unknown firmware action"
         elif kind == "circuit-edit":
             return await self.edit_circuit(req)
+        elif kind == "pcb-edit":
+            async with self.lock:
+                self.project_document()
+                try:
+                    pcb.edit(self.project, req)
+                except ValueError as e:
+                    return str(e)
+                self.save_workspace()
+                self.emit({"type": "project", "project": self.project_document()})
         elif kind == "project-view":
             self.project_document()
             try:

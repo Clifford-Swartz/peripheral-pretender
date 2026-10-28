@@ -63,18 +63,13 @@ const Studio = (() => {
       list.append(button);
     }
     $("project-summary").textContent = `${project.components.length} components · ${project.nets.length} nets`;
-    $("pcb-component-count").textContent = `${project.components.length} components and ${project.nets.length} nets share this project. No footprints have been assigned yet.`;
-    const layers = $("pcb-layers"); layers.replaceChildren();
-    for (const layer of project.views.pcb.layers) {
-      const badge = document.createElement("span"); badge.textContent = layer;
-      layers.append(badge);
-    }
     if (connection && !project.connections?.some(w=>w.id===connection)) connection=null;
     const known=new Set([...project.components.flatMap(c=>c.pins.map(p=>p.id)),...(project.power_ports||[]).map(p=>p.id)]);
     if(wireStart&&!known.has(wireStart))wireStart=null;
     renderInspector();
     if (!Panels.isDock) renderCircuit();
     renderTools();
+    PCB.update(project,chosen);
     Panels.selection(project.components.find(c=>c.id===chosen));
   }
   function renderInspector() {
@@ -269,7 +264,6 @@ const Studio = (() => {
     document.body.dataset.designView=view;
     document.querySelectorAll("#design-tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
     $("add-on-bench").onclick=addOnBench; $("circuit-add").onclick=addOnBench;
-    $("pcb-back").onclick=()=>setView("circuit");
     $("palette-toggle").addEventListener("click",()=>{if(view!=="simulation"){setView("simulation");document.body.classList.remove("palette-closed");}});
     $("circuit-undo").onclick=()=>editCircuit("undo");$("circuit-redo").onclick=()=>editCircuit("redo");
     $("circuit-delete").onclick=()=>{if(connection)editCircuit("disconnect",{connection});};
@@ -321,7 +315,7 @@ const Studio = (() => {
     $("circuit-fit").onclick=()=>{box=JSON.parse(svg.dataset.bounds||"[0,0,900,520]");svg.setAttribute("viewBox",box.join(" "));};
     setView(view,false);
   }
-  return {init, project(data) {
+  return {init, selectComponent, project(data) {
     if(!data)return;
     if(workspaceMsg)workspaceMsg.project=data;
     project=data; chosen=data.ui.selected;

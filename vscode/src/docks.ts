@@ -77,7 +77,7 @@ export class DockViews implements vscode.Disposable {
             let error: string | undefined;
             try {
                 if (!port) throw new Error("Simulator disconnected. Reopen the workspace.");
-                if (!req || !["circuit-edit", "firmware-control"].includes(String(req.type)))
+                if (!req || !["circuit-edit", "pcb-edit", "firmware-control"].includes(String(req.type)))
                     throw new Error("Unsupported tool request");
                 const body = JSON.stringify(req);
                 if (body.length > 65536) throw new Error("Tool request is too large");

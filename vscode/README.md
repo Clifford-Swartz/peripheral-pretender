@@ -6,8 +6,7 @@ symbols: click two pin terminals to connect them, or choose pins from the
 inspector's searchable list. Use the VDD/GND controls for supply connections;
 select a wire to remove it, with Undo wire / Redo wire for connection edits.
 Symbol positions are saved separately from the simulation bench. Use Simulation
-to interact with parts and run firmware. PCB is the starting state
-for the upcoming layout editor. Existing saved benches migrate with a backup.
+to interact with parts and run firmware. PCB supports footprint assignment, grid snapping, rotation, board outlines and live airwires. Existing saved benches migrate with a backup.
 
 Run your firmware on a digital twin of a Microchip board, inside VS Code. The board appears in a
 panel: LEDs light as your pins drive them, buttons click, the virtual COM port shows up as a
@@ -19,7 +18,7 @@ engine that runs it. Nothing else to install.
 
 ## Dockable tools
 
-Inspector holds expandable pin connections, simulation settings, model details and fault controls. Serial / Data and Timeline live in the bottom Twin Instruments panel. Use the toolbar or Twin commands to open them. Drag view headers to move tools between VS Code sidebars and panels; VS Code remembers placement. Inspector, Serial / Data and Timeline each have a bottom panel tab beside Terminal and Output. Use × Close inside a tool or the panel close button to hide it; Ctrl+J toggles the panel.
+Inspector holds expandable pin connections, simulation settings, model details and fault controls. Serial / Data and Timeline live in the bottom Twin Instruments panel. Use the toolbar or Twin commands to open them. Drag view headers to move tools between VS Code sidebars and panels; VS Code remembers placement. Inspector, Serial / Data and Timeline each have a bottom panel tab beside Terminal and Output. Use Ã— Close inside a tool or the panel close button to hide it; Ctrl+J toggles the panel.
 
 The compact firmware toolbar follows the selected board. Closing tools leaves firmware running. The standalone browser uses collapsible Inspector and bottom instrument panes.
 
@@ -142,3 +141,26 @@ code --install-extension vscode/peripheral-pretender-win32-x64-0.6.3.vsix
 Windows x64 only so far. The bundle holds QEMU (GPL-2.0-or-later) built from the pp-qemu fork,
 whose patches are in `qemu/patches/` of the source repository.
 
+
+## PCB placement preview
+
+Select PCB, choose a component, choose its footprint and click Assign footprint.
+Bare TQFP MCUs have matching 48-, 64- and 100-pin KiCad land patterns. Generic
+resistors, capacitors and LEDs offer an explicit 0805 choice; select parts of
+that physical size. LED pad 1 maps to cathode and pad 2 to anode. QFN packages,
+development boards and other parts remain unassigned.
+
+Apply board dimensions in millimetres. Drag footprints to place, use R or Rotate
+for 90 degrees, drag background to pan and use the wheel to zoom. Airwires follow
+the shared circuit nets and move live. Pad tooltips show pad numbers and nets.
+Layer controls toggle top copper pads, silkscreen, board edges and airwires.
+Placement and assignments survive closing and reopening.
+
+This milestone does not route copper, place vias, perform clearance/overlap DRC,
+or produce manufacturing files. Off-board footprints and unmapped net pins are
+counted, but those counts are not a fabrication check. Imported pad positions
+and sizes are preserved; roundrect corner rendering is approximate. The bundled
+KiCad footprint collection includes its CC-BY-SA license with the KiCad design
+exception, attribution and pinned upstream revision.
+
+Ideal circuit supply rails do not create physical PCB power connectors. The PCB summary counts those power nets separately. Connector footprint support is still pending.

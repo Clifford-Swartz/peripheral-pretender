@@ -42,7 +42,7 @@ class Project:
                      "name": str(saved.get("name") or "Electronics workspace")[:120],
                      "components": [], "nets": [], "views": {
                          "circuit": {"placements": {}},
-                         "pcb": {"placements": {}, "outline": [],
+                         "pcb": {"placements": {}, "assignments": {}, "rotations": {}, "outline": [],
                                  "layers": ["F.Cu", "B.Cu", "F.SilkS"],
                                  "routes": []},
                          "simulation": {"placements": {}}},
@@ -60,6 +60,9 @@ class Project:
         saved_pcb = saved.get("views", {}).get("pcb", {})
         for key in ("outline", "layers", "routes"):
             if isinstance(saved_pcb.get(key), list):
+                self.data["views"]["pcb"][key] = deepcopy(saved_pcb[key])
+        for key in ("assignments", "rotations"):
+            if isinstance(saved_pcb.get(key), dict):
                 self.data["views"]["pcb"][key] = deepcopy(saved_pcb[key])
         ui = saved.get("ui", {})
         if ui.get("view") in VIEWS:
@@ -216,6 +219,10 @@ class Project:
             positions = self.data["views"][view]["placements"]
             self.data["views"][view]["placements"] = {
                 cid: pos for cid, pos in positions.items() if cid in ids}
+        for key in ("assignments", "rotations"):
+            self.data["views"]["pcb"][key] = {k:v for k,v in self.data["views"]["pcb"][key].items() if k in ids}
+        for c in components:
+            c["footprint"] = self.data["views"]["pcb"]["assignments"].get(c["id"])
         circuit = self.data["views"]["circuit"]["placements"]
         for i, c in enumerate(components):
             circuit.setdefault(c["id"], [80 + (i % 2)*300, 80 + (i // 2)*250])

@@ -1,0 +1,104 @@
+"""Small, attributed KiCad footprint library and validated PCB placement edits."""
+from pathlib import Path
+import json
+import math
+import re
+from copy import deepcopy
+
+ROOT = Path(__file__).with_name('footprints')
+REVISION = '3e7accd769f920dd03d911a1f65631490d4f2fdf'
+
+
+def parse(text):
+    tokens = re.findall(r'"(?:\\.|[^"\\])*"|[^\s()]+|[()]', text)
+    stack = [[]]
+    for token in tokens:
+        if token == '(':
+            node = []; stack[-1].append(node); stack.append(node)
+        elif token == ')':
+            stack.pop()
+        else:
+            stack[-1].append(json.loads(token) if token.startswith('"') else token)
+    return stack[0][0]
+
+
+def child(node, name):
+    return next((v[1:] for v in node if isinstance(v, list) and v[0] == name), [])
+
+
+def load_library():
+    result = {}
+    for path in sorted(ROOT.glob('*.kicad_mod')):
+        tree = parse(path.read_text(encoding='utf8'))
+        pads, lines = [], []
+        for node in tree:
+            if not isinstance(node, list): continue
+            if node[0] == 'pad':
+                at = list(map(float, child(node, 'at')))
+                size = list(map(float, child(node, 'size')))
+                if len(at) > 2 and abs(at[2]) % 180 == 90: size.reverse()
+                pads.append({'number':node[1], 'x':at[0], 'y':at[1],
+                             'width':size[0], 'height':size[1], 'shape':node[3]})
+            if node[0] == 'fp_line' and child(node,'layer') == ['F.SilkS']:
+                lines.append([*map(float,child(node,'start')), *map(float,child(node,'end'))])
+        reference = next(n for n in tree if isinstance(n,list) and n[:2] == ['property','Reference'])
+        ref = list(map(float,child(reference,'at')))[:2]
+        result[path.stem] = {'id':path.stem, 'pads':pads, 'silk':lines, 'reference':ref,
+                            'source':f'https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/{REVISION}/'+
+                            ('Package_QFP' if path.stem.startswith('TQFP') else 'Resistor_SMD' if path.stem.startswith('R_') else 'Capacitor_SMD' if path.stem.startswith('C_') else 'LED_SMD')+'.pretty/'+path.name}
+    return result
+
+
+LIBRARY = load_library()
+
+
+def options(component):
+    if component['kind'] == 'mcu':
+        p = component.get('package') or {}
+        name = {'TQFP48':'TQFP-48_7x7mm_P0.5mm','TQFP64':'TQFP-64_10x10mm_P0.5mm',
+                'TQFP100':'TQFP-100_14x14mm_P0.5mm'}.get(p.get('name'))
+        return [name] if name in LIBRARY else []
+    return {'resistor':['R_0805_2012Metric'], 'capacitor':['C_0805_2012Metric'],
+            'led':['LED_0805_2012Metric']}.get(component['model'].split(':')[0], [])
+
+
+def pin_map(component):
+    if component['kind'] == 'mcu': return {p['number']:p['id'] for p in component['pins']}
+    mapping = {'a':'2','k':'1'} if component['model'].startswith('led:') else {'a':'1','b':'2'}
+    return {mapping[p['number']]:p['id'] for p in component['pins'] if p['number'] in mapping}
+
+
+def edit(project, request):
+    data = project.data
+    pcb = deepcopy(data['views']['pcb'])
+    action = request.get('action')
+    if action == 'outline':
+        width,height = request.get('width'),request.get('height')
+        if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not 10 <= v <= 500 for v in (width,height)):
+            raise ValueError('board dimensions must be between 10 and 500 mm')
+        pcb['outline'] = [[0,0],[width,0],[width,height],[0,height]]
+    else:
+        component = next((c for c in data['components'] if c['id'] == request.get('component')),None)
+        if not component: raise ValueError('choose a component in this project')
+        cid = component['id']
+        if action == 'assign':
+            footprint = request.get('footprint')
+            if footprint is not None and footprint not in options(component):
+                raise ValueError('footprint does not match this component')
+            if footprint is None:
+                pcb['assignments'].pop(cid,None);pcb['placements'].pop(cid,None);pcb['rotations'].pop(cid,None)
+            else:
+                pcb['assignments'][cid] = footprint
+                index = list(data['components']).index(component)
+                pcb['placements'].setdefault(cid,[10+(index%3)*15,10+(index//3)*15])
+                pcb['rotations'].setdefault(cid,0)
+        elif action == 'place':
+            if cid not in pcb['assignments']: raise ValueError('assign a footprint first')
+            at = request.get('at')
+            if not isinstance(at,list) or len(at)!=2 or any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or abs(v)>1000 for v in at):
+                raise ValueError('placement must use finite millimetre coordinates within 1000')
+            angle = request.get('rotation',pcb['rotations'].get(cid,0))
+            if isinstance(angle,bool) or angle not in (0,90,180,270): raise ValueError('rotation must be 0, 90, 180 or 270 degrees')
+            pcb['placements'][cid]=at;pcb['rotations'][cid]=angle
+        else: raise ValueError('unknown PCB edit')
+    data['views']['pcb'] = pcb

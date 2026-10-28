@@ -53,6 +53,9 @@ function view(){return {webview:webview(),visible:true,onDidDispose:disposable,o
     assert.equal(JSON.parse(requests.at(-1).options.body).type,'circuit-edit');
     assert.equal(late.sent.at(-1).type,'engine-response');
     assert.equal(late.sent.at(-1).error,undefined);
+    await late.receive({type:'engine-request',id:'pcb',request:{type:'pcb-edit',action:'outline',width:50,height:40}});
+    assert.equal(JSON.parse(requests.at(-1).options.body).type,'pcb-edit');
+    assert.equal(late.sent.at(-1).error,undefined);
     rejectRequest=true;
     await late.receive({type:'engine-request',id:'2',request:{type:'circuit-edit',action:'undo'}});
     assert.equal(late.sent.at(-1).error,'choose two different pins');
