@@ -53,20 +53,20 @@ const Schematic = (() => {
     }
     // MCUs/assemblies expose every pin when selected. Other symbols can
     // collapse unused pins; the inspector always offers all terminals.
-    const shown=allPins ? c.pins : c.pins.filter((p,i)=>p.used||i<8).slice(0,16);
+    const shown=allPins ? c.pins : c.pins.filter((p,i)=>p.used||i<8);
     const height=Math.max(110,70+Math.ceil(shown.length/2)*24);
-    g.append(el("rect",{x:20,y:35,width:210,height:height-40,class:"ic-body"}));
-    text(125,18,c.ref,"project-ref");text(125,59,(c.properties.device?.toUpperCase()||c.name).slice(0,25));
-    if(!shown.length)text(125,90,`${c.pins.length} pins · select to expand`,"project-symbol-note");
+    g.append(el("rect",{x:20,y:35,width:290,height:height-40,class:"ic-body"}));
+    text(165,18,c.ref,"project-ref");text(165,59,(c.properties.device?.toUpperCase()||c.name).slice(0,25));
+    if(!shown.length)text(165,90,`${c.pins.length} pins · select to expand`,"project-symbol-note");
     const pins=shown.map((p,i)=>{
-      const side=i%2, y=83+Math.floor(i/2)*24, x=side?250:0;
-      path(`M${x} ${y}H${side?230:20}`);
-      const label=el("text",{x:side?220:30,y:y-5,"text-anchor":side?"end":"start",class:"project-pin-label"},`${p.number} ${p.name}`.slice(0,20));
+      const side=i%2, y=83+Math.floor(i/2)*24, x=side?330:0;
+      path(`M${x} ${y}H${side?310:20}`);
+      const label=el("text",{x:side?300:30,y:y-5,"text-anchor":side?"end":"start",class:"project-pin-label"},`${p.number} ${p.name}`.slice(0,20));
       label.append(el("title",{},`${p.number} · ${p.name}`));g.append(label);
       return {...p,x,y};
     });
-    if(!allPins&&c.pins.length>shown.length)text(125,height+14,`${c.pins.length-shown.length} pins collapsed`,"project-symbol-note");
-    return {g,pins,width:250,height:height+30};
+    if(!allPins&&c.pins.length>shown.length)text(165,height+14,`${c.pins.length-shown.length} pins collapsed`,"project-symbol-note");
+    return {g,pins,width:330,height:height+30};
   }
   function power(port) {
     const g=el("g",{class:"schematic-power"});

@@ -9,9 +9,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peripheral Pretender</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b5e20'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ffc400'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/studio.css">
-  <link rel="stylesheet" href="/static/panels.css">
+  <link rel="stylesheet" href="/static/style.css?v=0.10.2">
+  <link rel="stylesheet" href="/static/studio.css?v=0.10.2">
+  <link rel="stylesheet" href="/static/panels.css?v=0.10.2">
 </head>
 <body>
   <header>
@@ -57,9 +57,9 @@
       <div class="pal-foot">Click to add · drag onto the bench</div>
     </aside>
     <section id="circuit-view" class="design-view" role="tabpanel" aria-labelledby="tab-circuit" hidden>
-      <div class="design-view-head"><b>Circuit</b><span>Click two pins to connect · drag a symbol to move</span><button id="circuit-fit">Fit</button></div>
+      <div class="design-view-head"><b>Circuit</b><span>Click or drag between pin circles · drag a symbol to move</span><button id="circuit-fit">Fit</button></div>
       <div id="circuit-tools"><div id="circuit-power" aria-label="Power connections"></div><div class="circuit-edit-actions"><button id="circuit-undo" disabled>Undo wire</button><button id="circuit-redo" disabled>Redo wire</button><button id="circuit-delete" disabled>Remove wire</button><button id="circuit-cancel" hidden>Cancel wire</button></div></div>
-      <div id="circuit-canvas"><svg id="circuit-svg" role="img" aria-label="Shared circuit components and connections"></svg><div id="circuit-empty" hidden><h2>Start with a component</h2><p>Add a chip, development board, or part to begin your project.</p><button id="circuit-add">Add components</button></div></div>
+      <div id="circuit-canvas"><svg id="circuit-svg" role="group" aria-label="Shared circuit components and connections"></svg><div id="circuit-empty" hidden><h2>Start with a component</h2><p>Add a chip, development board, or part to begin your project.</p><button id="circuit-add">Add components</button></div></div>
       <div class="design-caption"><span id="circuit-instruction" aria-live="polite">Connect pins here; the same circuit runs in Simulation.</span><span id="circuit-error" role="alert"></span></div>
     </section>
     <section id="pcb-view" class="design-view" role="tabpanel" aria-labelledby="tab-pcb" hidden>
@@ -154,14 +154,14 @@
       <form id="send"><input id="send-text" placeholder="send to the UART" autocomplete="off"><button>Send</button></form>
     </section>
   </main>
-  <script src="/static/app.js"></script>
-  <script src="/static/workspace.js"></script>
-  <script src="/static/bench.js"></script>
-  <script src="/static/dv.js"></script>
-  <script src="/static/timeline.js"></script>
-  <script src="/static/schematic.js"></script>
-  <script src="/static/studio.js"></script>
-  <script src="/static/panels.js"></script>
+  <script src="/static/app.js?v=0.10.2"></script>
+  <script src="/static/workspace.js?v=0.10.2"></script>
+  <script src="/static/bench.js?v=0.10.2"></script>
+  <script src="/static/dv.js?v=0.10.2"></script>
+  <script src="/static/timeline.js?v=0.10.2"></script>
+  <script src="/static/schematic.js?v=0.10.2"></script>
+  <script src="/static/studio.js?v=0.10.2"></script>
+  <script src="/static/panels.js?v=0.10.2"></script>
   <script>Panels.init(); if (!Panels.isDock) { Workspace.init(); Bench.init(); } Timeline.init(); Studio.init(); Panels.afterInit(); connect();</script>
 </body>
 </html>

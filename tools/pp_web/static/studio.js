@@ -3,7 +3,8 @@
 const Studio = (() => {
   let project = null, view = "simulation", chosen = null, drag = null;
   let box = [0, 0, 900, 520], signature = "";
-  let wireStart = null, connection = null, busy = false;
+  let wireStart = null, connection = null, busy = false, pinGesture = null;
+  let pinLocations = {};
   const expanded = new Set();
   const pinSections = new Map();
   const $ = id => document.getElementById(id);
@@ -173,7 +174,7 @@ const Studio = (() => {
     $("circuit-redo").disabled=busy||!project.circuit_edit?.redo;
     $("circuit-delete").disabled=busy||!connection;
     $("circuit-cancel").hidden=!wireStart;
-    $("circuit-instruction").textContent=busy?"Updating circuit…":wireStart?`From ${pinName(wireStart)} · choose a second pin, or Escape to cancel`:connection?"Wire selected · Remove wire or Delete to disconnect":"Click two pins to connect · a crossing alone does not make a junction";
+    $("circuit-instruction").textContent=busy?"Updating circuit…":wireStart?`From ${pinName(wireStart)} · choose a second pin, or Escape to cancel`:connection?"Wire selected · Remove wire or Delete to disconnect":"Click two pin circles or drag between them to connect · Escape cancels";
     Panels.wireState(wireStart,connection);
   }
   function renderCircuit() {
@@ -184,10 +185,16 @@ const Studio = (() => {
     svg.append(wires);
     let right = 600, bottom = 360, left=-40, top=-120;
     const terminal=(group,pin,x,y)=>{
-      const target=svgEl("g",{class:`schematic-pin${wireStart===pin.id?" armed":""}${pin.connectable===false?" unavailable":""}`,"data-pin":pin.id});
-      target.append(svgEl("circle",{cx:x,cy:y,r:12,class:"pin-hit"}),svgEl("circle",{cx:x,cy:y,r:4,class:"pin-dot"}),svgEl("title",{},pinName(pin.id)));
-      target.addEventListener("pointerdown",e=>e.stopPropagation());
-      target.addEventListener("click",e=>{e.stopPropagation();if(pin.connectable!==false)wirePin(pin.id);});
+      const target=svgEl("g",{role:"button",tabindex:pin.connectable===false?-1:0,"aria-label":`Connect ${pinName(pin.id)}`,class:`schematic-pin${wireStart===pin.id?" armed":""}${pin.connectable===false?" unavailable":""}`,"data-pin":pin.id});
+      target.append(svgEl("circle",{cx:x,cy:y,r:15,class:"pin-hit"}),svgEl("circle",{cx:x,cy:y,r:4,class:"pin-dot"}),svgEl("title",{},pinName(pin.id)));
+      target.addEventListener("pointerdown",e=>{
+        e.stopPropagation();if(e.button!==0||pin.connectable===false||busy)return;
+        e.preventDefault();svg.setPointerCapture(e.pointerId);
+        pinGesture={id:pin.id,x:e.clientX,y:e.clientY};
+      });
+      target.addEventListener("keydown",e=>{
+        if((e.key==="Enter"||e.key===" ")&&pin.connectable!==false){e.preventDefault();wirePin(pin.id);}
+      });
       group.append(target);
     };
     (project.power_ports||[]).forEach((port,i)=>{
@@ -229,6 +236,8 @@ const Studio = (() => {
       wires.append(g);
     }
     svg.append(...shapes);
+    pinLocations=locations;
+    svg.append(svgEl("path",{id:"wire-preview",class:"wire-preview",hidden:""}));
     const nextSignature=project.components.map(c=>c.id).join();
     const bounds=[left,top,right-left,bottom-top];
     if(nextSignature!==signature){box=bounds; signature=nextSignature;}
@@ -255,20 +264,33 @@ const Studio = (() => {
     $("circuit-cancel").onclick=()=>{wireStart=null;render();};
     const svg=$("circuit-svg");
     svg.addEventListener("pointermove",e=>{
+      const start=pinLocations[pinGesture?.id||wireStart],preview=$("wire-preview");
+      if(start&&preview){const p=point(e);preview.removeAttribute("hidden");
+        preview.setAttribute("d",`M${start[0]} ${start[1]} H${p.x} V${p.y}`);}
       if(!drag)return;
       const p=point(e), x=drag.at[0]+p.x-drag.start.x, y=drag.at[1]+p.y-drag.start.y;
       if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>3)drag.moved=true;
       drag.position=[Math.round(x),Math.round(y)];
       drag.group.setAttribute("transform",`translate(${x} ${y})`);
     });
-    svg.addEventListener("pointerup",()=>{
+    svg.addEventListener("pointerup",e=>{
+      if(pinGesture){
+        const gesture=pinGesture;pinGesture=null;
+        const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-pin]");
+        const end=target&&!target.classList.contains("unavailable")?target.dataset.pin:null;
+        if(end&&end!==gesture.id&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>4){
+          wireStart=gesture.id;wirePin(end);
+        }else wirePin(gesture.id);
+        return;
+      }
       if(!drag)return;
       const d=drag;drag=null;chosen=d.id;
       if(d.moved){project.views.circuit.placements[d.id]=d.position;update({at:d.position});}
       else selectComponent(d.id);
       render();
     });
-    svg.addEventListener("pointercancel",()=>{drag=null;render();});
+    svg.addEventListener("pointercancel",()=>{drag=null;pinGesture=null;render();});
+    svg.addEventListener("pointerleave",()=>{$("wire-preview")?.setAttribute("hidden","");});
     document.addEventListener("keydown",e=>{
       if(view!=="circuit"||e.target.closest("input,textarea,select"))return;
       if(e.key==="Escape"){wireStart=null;connection=null;render();}

@@ -120,3 +120,13 @@ body:not([data-design-view="simulation"]) #palette { display:none; }
   .design-view { min-height:440px; flex:none; }
   #project-inspector { width:auto; border-left:0; border-top:1px solid #303844; overflow:visible; }
 }
+
+/* Keep terminals easy to acquire at normal zoom and text out of hit testing. */
+.schematic-geometry text, .schematic-power text { pointer-events:none; }
+.schematic-pin .pin-hit { pointer-events:all; }
+.schematic-pin:focus-visible .pin-dot { stroke:#fff; stroke-width:3; }
+.schematic-pin:hover .pin-dot, .schematic-pin.armed .pin-dot { r:6; }
+.wire-preview { fill:none; stroke:#f3ce81; stroke-width:2; stroke-dasharray:6 4; pointer-events:none; }
+.project-symbol .schematic-geometry .ic-body { rx:5; fill:#19232d; }
+.project-symbol .project-pin-label { font-size:10px; }
+.project-nets .wire-ink { stroke:#8dd6bd; stroke-width:2; }
