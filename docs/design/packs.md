@@ -152,8 +152,24 @@ Renode runs alongside, since it does not depend on steps 3-8:
   the CPU ID: Renode's `cortex-m0+` reports `0x410FC231` (a Cortex-M3's), QEMU the M0+'s
   `0x410CC601`. That one is Renode's, worth a report to Antmicro. `tests/test_pp_renode.py`
   runs the generated register blocks in Python, and `hello` on Renode where it is installed.
-- **R2** the adapter, so the bench runs that board on Renode (UART, LEDs, buttons).
-- **R3** behaviour ported peripheral by peripheral, by demand; SERCOM USART is the first.
+- **R2, done (2026-10-29):** the bench runs the MC00 and the JH01 on Renode (`hello` passes on
+  both; the JH01's PTC, whose registers the ATDF leaves out, is left unmapped). The PORT is
+  `models/PP_Port.cs`, C# with pp-qemu's pad rules (DIR, OUT and their aliases, IN through
+  INEN, pulls, WRCONFIG, PMUX and PINCFG), plus `Drive(pin, level)` and `State()` for the bench.
+  `session.py`'s `RenodeSession` gives the server what a QEMU `Session` does for the console
+  both ways, pad levels (LEDs), the board's buttons and reset: Renode runs headless with its
+  monitor on a local port and the console on a socket terminal. A board whose device has a
+  Renode CPU, a console SERCOM and a PORT offers both engines; the side panel's **Engine**
+  choice restarts its firmware on the other, and the workspace keeps it. Clicks, faults, the
+  timeline, record and replay and the debugger stay QEMU's: the page says so, and a run that
+  needs them is refused with the reason. Pacing: Renode charges every instruction at
+  `PerformanceInMips` whatever the host manages, so polling firmware ran at 0.13 of real time
+  at 100 MIPS; the session now sets it each second a little under what the host keeps up with
+  (9-16 MIPS on this machine, the chip's 48 at most), and blinky blinks at 1.99 Hz for 2.
+  Tests: blinky on a `RenodeSession` on both boards (LED, console, SW0) and the engine switch
+  through the server. The AVR64EA48 has no Renode CPU; the PyKit has no console SERCOM
+  (CircuitPython's REPL is USB), so both stay QEMU-only.
+- **R3** behaviour ported peripheral by peripheral, by demand; SERCOM USART and PORT are done.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

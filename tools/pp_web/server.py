@@ -74,6 +74,8 @@ from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
 from tools.pp import circuitpython, fatfs
 from tools.pp import trace as tr
+from tools.pp_renode.session import RenodeSession
+from tools.pp_renode.session import available as renode_available
 
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
@@ -351,6 +353,12 @@ class Twin:
         self.sercoms = sercom_pads(self.board.get("device"))
         self.hosts = bus_hosts(self.board.get("device"))
         self.session: Session | None = None
+        # The engine it runs on: QEMU, or Renode where the board can
+        # (docs/design/packs.md section 5; Clicks, the timeline, faults and
+        # replay stay QEMU's)
+        self.engine = "qemu"
+        self.engines = ["qemu"] + (["renode"] if renode_available(self.board)
+                                   else [])
         self.elf: Path | None = None
         self.kept_elf: Path | None = None   # an upload, run again next time
         self.uart_log = ""
@@ -409,7 +417,19 @@ class Twin:
 
     def describe(self) -> dict:
         return {"key": self.key, "board": self.board, "at": self.at,
-                "name": self.board["name"], "spi_hosts": self.hosts["spi"]}
+                "name": self.board["name"], "spi_hosts": self.hosts["spi"],
+                "engine": self.engine, "engines": self.engines}
+
+    async def set_engine(self, engine: str) -> None:
+        """Run on @engine ("qemu", "renode") from now on: the firmware
+        starts again on it."""
+        if engine not in self.engines or engine == self.engine:
+            return
+        await self.stop()
+        self.engine = engine
+        self.app.save_workspace()
+        self.app.emit(self.app.workspace_message())
+        await self.start(self.elf)
 
     def emit(self, msg: dict) -> None:
         if msg["type"] == "uart":
@@ -908,6 +928,11 @@ class Twin:
         and inputs), paced to real time or not."""
         if not replay:
             self.replaying = None
+        if self.engine == "renode":
+            need = ("record and replay need QEMU" if deterministic or replay
+                    else "the debugger needs QEMU" if debug_port is not None
+                    else None)
+            return await self._run_renode(elf, need)
         async with self.lock:
             await self._stop_dgi()
             if self.session:
@@ -969,6 +994,33 @@ class Twin:
             if debug_port is not None:
                 self.emit({"type": "status", "state": "running",
                            "elf": f"{elf.name} (debugger on {debug_port})"})
+            return True
+
+    async def _run_renode(self, elf: Path, need: str | None) -> bool:
+        """Run @elf on Renode: the console, pads and buttons. @need: why
+        not, when the run asked for what only QEMU has (it does not start)."""
+        if need:
+            self.emit({"type": "status", "state": "error",
+                       "error": f"{need}: switch the engine"})
+            return False
+        async with self.lock:
+            await self._stop_dgi()
+            if self.session:
+                await self.session.stop()
+            if self.app.analog_twin is self:
+                self.app._stop_analog()
+            self.recording_since = None
+            self.uart_log = ""
+            self.emit({"type": "reset"})
+            self.elf = elf
+            self.frame = {}
+            self.session = RenodeSession(self.board, elf, self.emit,
+                                         groups=tuple(pin_groups(self.board)))
+            try:
+                await self.session.start()
+            except Exception as e:      # report to the page, keep serving
+                self.emit({"type": "status", "state": "error", "error": str(e)})
+                return False
             return True
 
     async def start(self, elf: Path | None = None) -> None:
@@ -1074,6 +1126,8 @@ class App:
                         for k in CLICKS[c["id"]]["controls"]}}
             kept = e.get("firmware")
             t.kept_elf = Path(kept) if kept and Path(kept).is_file() else None
+            if e.get("engine") in t.engines:
+                t.engine = e["engine"]
             self.twins.append(t)
         if elf and not self.twins:
             # --elf on an empty workspace: a board for its architecture
@@ -1232,7 +1286,8 @@ class App:
                  "anchors": self.bench.data["anchors"]}
         boards = [{"key": t.key, "type": t.board["id"], "at": t.at,
                    "clicks": {s: c for s, c in t.clicks.items() if c},
-                   "firmware": str(t.kept_elf) if t.kept_elf else None}
+                   "firmware": str(t.kept_elf) if t.kept_elf else None,
+                   **({"engine": t.engine} if t.engine != "qemu" else {})}
                   for t in self.twins]
         try:
             self.workspace_file.parent.mkdir(parents=True, exist_ok=True)
@@ -1767,6 +1822,9 @@ class App:
             if t:
                 self.selected = t.key
                 self.save_workspace()
+        elif kind == "engine":
+            if t:
+                await t.set_engine(str(req.get("engine")))
         elif kind == "template":
             await self.apply_template(str(req.get("id")))
         elif kind == "bench":

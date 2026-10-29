@@ -334,3 +334,47 @@ def test_two_boards_wired_together(qemu_path, qemu_machines):
     assert saved["bench"]["wires"] == [["pin:b2/PB3", "pin:b1/PA25"]]
     again = App(None, None)
     assert [t.board["id"] for t in again.twins] == ["ev15n46a", "ev66e56a"]
+
+
+def test_bench_switches_engine():
+    """The bench runs a board on Renode when the page asks, says so and
+    saves it; a run that needs QEMU (a recording) is refused, saying why."""
+    from tools.pp_renode.run import RenodeNotFound, find_renode
+    try:
+        find_renode()
+    except RenodeNotFound as exc:
+        pytest.skip(str(exc))
+    if not BLINKY.is_file():
+        pytest.skip("blinky.elf not built")
+
+    async def scenario():
+        app = App("ev15n46a", BLINKY)
+        msgs = []
+        app.emit = msgs.append
+        t = app.twin("b1")
+        assert t.engines == ["qemu", "renode"]
+        try:
+            await app.request({"type": "engine", "twin": "b1",
+                               "engine": "renode"})
+            for _ in range(50):
+                await asyncio.sleep(0.1)
+                if "PP blinky" in t.uart_log:
+                    break
+            running = [m for m in msgs if m.get("type") == "status" and
+                       m.get("state") == "running"]
+            ok = await t.run(BLINKY, deterministic=True)
+            errors = [m["error"] for m in msgs if m.get("type") == "status"
+                      and m.get("state") == "error"]
+        finally:
+            await t.stop()
+        saved = json.loads((bench_dir() / "workspace.json")
+                           .read_text(encoding="utf-8"))
+        return t, running, ok, errors, saved
+
+    t, running, ok, errors, saved = asyncio.run(scenario())
+    assert running and running[-1]["engine"] == "renode"
+    assert "PP blinky" in t.uart_log, t.uart_log
+    assert not ok and errors[-1] == \
+        "record and replay need QEMU: switch the engine"
+    assert saved["boards"][0]["engine"] == "renode"
+    assert App(None, None).twin("b1").engine == "renode"

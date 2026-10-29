@@ -14,6 +14,8 @@ What it holds:
   compiles when the run includes it): the SERCOM U2201 USART register file
   with its interrupts. Renode's own SAMD5_UART moves characters but reads
   back no control register, which start-up code checks;
+- the PORT (U2210) as PP_Port (models/, C#): the register file and the
+  pads by pp-qemu's PORT rules, with Drive() and State() for the bench;
 - every other peripheral as a register block, a generated Python
   peripheral holding each register's reset value, write mask,
   write-1-to-clear bits and set/clear/toggle aliases. Nothing in it acts on
@@ -49,6 +51,7 @@ class Platform:
     console: str            # the console UART's peripheral name in Renode
     pydev: list[Path]
     models: list[Path]      # C# models to include before the platform
+    port: str = ""          # the PORT's peripheral name (PP_Port), if any
 
 
 def _hex(v: int) -> str:
@@ -203,18 +206,30 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ
     lines += [f"nvm_rows: Python.PythonPeripheral @ sysbus {_hex(rows['base'])}",
               f"    size: {_hex(rows['size'])}", "    initable: true",
               f'    filename: "{pydev[0].as_posix()}"', ""]
+    models, port = [], ""
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
-        if inst["ip"] in CORE_IPS or ip is None or \
+        if inst["ip"] in CORE_IPS or ip is None or not ip["views"] or \
                 rows["base"] <= inst["base"] < rows["base"] + rows["size"]:
-            continue                    # Renode's core, or inside the NVM rows
+            # Renode's core, no registers known (the PTC), or inside the
+            # NVM rows
+            continue
         if inst["name"] == console:
             lines += [f"{name}: UART.PP_SercomUsart @ sysbus "
                       f"{_hex(inst['base'])}"]
             if inst.get("irq"):
                 lines += [f"    IRQ -> nvic@{inst['irq']['line']}"]
             lines += [""]
+            models.append(MODELS / "PP_SercomUsart.cs")
+            continue
+        if inst["ip"].startswith("port_u2210"):
+            groups = {int(m.group(1)) for r in _view(ip)["registers"]
+                      if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
+            lines += [f"{name}: GPIOPort.PP_Port @ sysbus {_hex(inst['base'])}",
+                      f"    groups: {len(groups) or 1}", ""]
+            models.append(MODELS / "PP_Port.cs")
+            port = name
             continue
         regs = {r[0]: list(r[1:]) for r in register_table(ip)}
         script = out / "pydev" / f"{name}.py"
@@ -228,5 +243,4 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ
                   f'    filename: "{script.as_posix()}"', ""]
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
-    return Platform(repl, (console or "").lower(), pydev,
-                    [MODELS / "PP_SercomUsart.cs"] if console else [])
+    return Platform(repl, (console or "").lower(), pydev, models, port)

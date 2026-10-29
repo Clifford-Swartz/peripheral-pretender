@@ -500,6 +500,11 @@ h2 small { color: var(--muted); font-weight: normal; }
   border-radius: 6px; padding: 4px 8px; font-size: 12.5px; }
 .fault-what { flex: 1; }
 .fault button { background: none; border: 0; color: #ff8a86; cursor: pointer; font-size: 15px; }
+#engine-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+#engine-row[hidden] { display: none; }
+#engine-row small { color: var(--muted); }
+#engine { background: #0b0d10; color: var(--text); border: 1px solid #2c333c; border-radius: 6px;
+  padding: 3px 6px; font: inherit; }
 #fault-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
 #fault-add[hidden] { display: none; }
 #fault-add select, #fault-add input, #fault-add button { background: #0b0d10; color: var(--text);

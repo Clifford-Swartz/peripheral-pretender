@@ -170,6 +170,8 @@ class TwinView {
     const rebuild = !this.board || this.board.id !== t.board.id;
     this.board = t.board;
     this.spiHosts = t.spi_hosts || [];
+    this.engine = t.engine || "qemu";
+    this.engines = t.engines || ["qemu"];
     this.at = t.at;
     this.el.style.left = `${this.at[0] * Workspace.PX}px`;
     this.el.style.top = `${this.at[1] * Workspace.PX}px`;
@@ -1145,15 +1147,33 @@ function showFiles(msg) {
 
 function showStatus(tv) {
   const s = tv.status, name = Object.keys(twins).length > 1 ? `${tv.key}: ` : "";
-  if (s.state === "running") setStatus("running", `${name}running ${s.elf}`);
+  if (s.state === "running") {
+    setStatus("running", `${name}running ${s.elf}${s.engine === "renode" ? " on Renode" : ""}`);
+  }
   else if (s.state === "stopped") setStatus("stopped", `${name}stopped (exit ${s.code})`);
   else if (s.state === "error") setStatus("error", `${name}${s.error}`);
   else setStatus("idle", `${name}${s.text || ""}`);
 }
 
+// The engine choice, where the board runs on more than QEMU
+function showEngine(tv) {
+  $("engine-row").hidden = !tv || tv.engines.length < 2;
+  if (!tv) return;
+  for (const o of $("engine").options) o.disabled = !tv.engines.includes(o.value);
+  $("engine").value = tv.engine;
+  $("engine-note").textContent = tv.engine === "renode"
+    ? "console, LEDs and buttons; Clicks, faults, the timeline and replay need QEMU" : "";
+}
+
+$("engine").addEventListener("change", () => {
+  const tv = twins[selected];
+  if (tv) send({ type: "engine", twin: tv.key, engine: $("engine").value });
+});
+
 function renderSide() {
   const tv = twins[selected];
   $("drop").classList.toggle("off", !tv);
+  showEngine(tv);
   $("clicks").textContent = "";
   if (!tv) {
     $("vcom").textContent = "";
