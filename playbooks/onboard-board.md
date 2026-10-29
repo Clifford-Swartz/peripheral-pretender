@@ -18,6 +18,30 @@ the end first. When unsure how something is done, find how
 those two do it. The JH01 was onboarded by a fresh agent from this playbook; its acceptance file
 `acceptance/pic32cm_jh01_curiosity_pro.yaml` is the pattern for Phase 3.
 
+## Manifest-driven worked example (SAM E51 Nano)
+
+For EV76S68A R3, start with `board_support/ev76s68a/README.md` and its reviewed
+`manifest.json`. `scripts/onboard_board.py` preflights the exact MCU profile,
+ordercode/package, pinned DFP, UART pin mux and interrupt line before generating
+board constants for QEMU, firmware and the editor from one source. It can verify
+source archive hashes and placement, detect stale generated files, and require
+real hello firmware with zero model backlog. Its code-generation template is
+currently limited to this exact SAME51/SERCOM5 arrangement; extend it explicitly
+for other boards rather than assuming family compatibility.
+
+Keep schematic review separate from evidence: a pin in an ATDF is not proof of
+board wiring, and an IP overlay is not proof that every mode works. Record source
+revision, unresolved gaps, hardware comparison and vendor-suite status in the
+manifest. Build every acceptance ELF, then use `tools.pp_accept suite ...
+--strict`; missing firmware and examples without expectations must fail release
+gates. The Nano suite is project-authored, not the full vendor example suite.
+
+Use the ATDF from the **pinned pack**, with its adjacent PDSC metadata. A loose
+or edited ATDF can silently change package descriptions even when register names
+look familiar. Preserve LF in hashed inputs; if old generated provenance was
+stamped from CRLF, regenerate all devices from canonical inputs rather than
+converting the overlays back to CRLF. Do not hand-edit generated hashes.
+
 ## Before you start
 
 - **Windows checkout.** Overlays, profiles and `devices/*.json` must keep LF line endings: the

@@ -81,7 +81,8 @@ def cmd_suite(a) -> int:
     failed = [r for r in rows if r[1].startswith("FAIL")]
     print(f"\n{passed} expectations met, {len(failed)} failed, "
           f"{len(rows) - passed - len(failed)} unchecked or not built")
-    return 1 if failed else 0
+    unchecked = any(r[1] != "PASS" for r in rows)
+    return 1 if failed or (getattr(a, "strict", False) and unchecked) else 0
 
 
 def main(argv=None) -> int:
@@ -102,6 +103,7 @@ def main(argv=None) -> int:
     s.add_argument("suite", help="acceptance/<kit>.yaml")
     s.add_argument("--elves", required=True, help="folder with <app>.elf")
     s.add_argument("--only", nargs="*")
+    s.add_argument("--strict", action="store_true", help="fail on missing firmware or unchecked examples")
     s.add_argument("--json", help="write results here")
     a = ap.parse_args(argv)
     return {"build": cmd_build, "run": cmd_run, "suite": cmd_suite}[a.cmd](a)

@@ -1,0 +1,21 @@
+# Project-authored acceptance firmware; not the full vendor Harmony suite.
+kit: same51_cnano
+machine: same51-cnano
+firmware_source: firmware/hello
+packs: [SAME51_DFP 3.9.267, CMSIS 6.1.0]
+examples:
+  hello:
+    should: boot with correct device identity, clocks and UART DRE interrupt
+    steps: wait 2.5
+    expect: {uart: ["EV76S68A", "irq66:", "PP:EXIT 0"], backlog_max: 0}
+    verdict: pass
+  blinky:
+    should: LED0 blinks at 2 Hz; SW0 presses are reported and speed it up
+    steps: wait 2; press; wait 1; release; wait .3
+    expect: {uart: ["EV76S68A", "SW0 pressed"], led_toggles: {LED0: [18, 32]}, backlog_max: 0}
+    verdict: pass
+  uart_echo:
+    should: target receives and echoes UART data over SERCOM5
+    steps: 'wait .3; send Nano UART check\n; wait .5'
+    expect: {uart: ["UART ready", "Nano UART check"], backlog_max: 0}
+    verdict: pass
