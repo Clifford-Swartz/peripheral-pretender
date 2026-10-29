@@ -22,8 +22,14 @@ const Workspace = (() => {
   // -- the view -----------------------------------------------------------
 
   function apply() {
+    // Panning belongs to our shared transform, never the browser's hidden
+    // overflow scroll. Focus/zoom can otherwise shift the SVG's clip viewport.
+    canvas.scrollTop = 0;
+    canvas.scrollLeft = 0;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return; // a hidden design tab has no viewport
     world.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`;
-    const r = canvas.getBoundingClientRect(), k = PX * view.s;
+    const k = PX * view.s;
     svg.setAttribute("viewBox", `${-view.tx / k} ${-view.ty / k} ${r.width / k} ${r.height / k}`);
     // The mat's grid: 10 mm squares, 2.54 mm dots
     canvas.style.backgroundSize = `${10 * k}px ${10 * k}px, ${10 * k}px ${10 * k}px`;
@@ -415,6 +421,10 @@ const Workspace = (() => {
     let open = true;
     try { open = localStorage.getItem("pp.palette") !== "closed"; } catch (_) { /* none */ }
     showPalette(open && window.innerWidth > 760);
+    // Fallback for browsers without overflow:clip, and already scrolled views.
+    canvas.addEventListener("scroll", () => {
+      if (canvas.scrollTop || canvas.scrollLeft) apply();
+    }, { passive: true });
     new ResizeObserver(() => { if (fitted) apply(); else fit(); }).observe(canvas);
     apply();
   }

@@ -37,7 +37,7 @@ main { flex: 1; display: flex; min-height: 0; }
 /* The workspace (workspace.js): a bench mat to pan and zoom, the board on
    it with its top-left at (0, 0) mm, parts and wires in an SVG over it */
 #canvas {
-  flex: 1; position: relative; overflow: hidden; min-height: 0; cursor: grab;
+  flex: 1; position: relative; overflow: hidden; overflow: clip; min-height: 0; cursor: grab;
   background-color: #14181d;
   background-image:
     linear-gradient(#1d232a 1px, transparent 1px),
