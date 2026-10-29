@@ -66,7 +66,11 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 2" in repl
     assert "    [0-16] -> eic@[0-16]" in repl
     assert "eic: Miscellaneous.PP_Eic @ sysbus 0x40002800" in repl
-    assert "tc0: Miscellaneous.PP_RegBlock @ sysbus 0x42003000" in repl
+    assert "tc0: Miscellaneous.PP_Tc @ sysbus 0x42003000" in repl
+    assert '    client: "tc1"' in repl                  # COUNT32 pair
+    assert "gclk: Miscellaneous.PP_Gclk @ sysbus 0x40001C00" in repl
+    assert "    xoscHz: 12000000" in repl
+    assert "dsu: Miscellaneous.PP_RegBlock @ sysbus 0x41002000" in repl
     assert plat.console == "sercom0" and plat.port == "port"
     assert all(m.is_file() for m in plat.models)
     assert plat.setup == ['sysbus SetHookAfterPeripheralRead nvic '
@@ -145,11 +149,32 @@ def test_silicon_applications_on_renode():
     """The applications ported so far give silicon's output on Renode
     (py -m tools.pp_renode check shows the rest)."""
     _renode()
-    outcomes = {o.app: o for o in check.check("ev15n46a", ["hello", "eic"])}
+    apps = ["hello", "eic", "tc"]
+    outcomes = {o.app: o for o in check.check("ev15n46a", apps)}
     if any(o.result == "not built" for o in outcomes.values()):
         pytest.skip("firmware/hello not built for the MC00")
     assert {a: o.result for a, o in outcomes.items()} == \
-        {"hello": "exact", "eic": "exact"}, outcomes
+        dict.fromkeys(apps, "exact"), outcomes
+
+
+def test_clock_tree():
+    """PP_Gclk: a peripheral channel's period, as pp-qemu's clock tree
+    gives it (Clock units, 2^-32 ns)."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    out = monitor("ev15n46a", [
+        "gclk ChannelPeriod 2",                           # EIC: off
+        "sysbus WriteDoubleWord 0x40001C88 0x40",         # PCHCTRL2: GEN0
+        "gclk ChannelPeriod 2",                           # OSC48M / 12
+        "sysbus WriteByte 0x40001015 0x0",                # OSC48MDIV.DIV 0
+        "gclk ChannelPeriod 2",
+        "sysbus WriteDoubleWord 0x40001C24 0x00200103",   # GEN1: ULP32K / 32
+        "sysbus WriteDoubleWord 0x40001C88 0x41",         # PCHCTRL2: GEN1
+        "gclk ChannelPeriod 2",
+    ])
+    periods = [int(o, 16) for o in out if o.startswith("0x")]
+    assert [round(1e9 * 2**32 / p) if p else 0 for p in periods] == \
+        [0, 4_000_000, 48_000_000, 1024]
 
 
 def test_hello_on_renode():

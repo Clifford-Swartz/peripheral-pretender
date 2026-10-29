@@ -101,5 +101,10 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
             log += f"\n[pp_renode] Renode did not quit in {timeout_s:g} s\n"
         text = uart.read_text(encoding="utf-8", errors="replace") \
             if uart.is_file() else ""
+        if not text:
+            # Nothing at all: a model that does not compile stops the
+            # script without a word in the log
+            from .session import compile_errors
+            log += compile_errors(plat.models)
     m = EXIT.search(text)
     return Result(text, int(m.group(1)) if m else None, seconds, log)

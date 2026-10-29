@@ -135,6 +135,9 @@ def check(board_id: str = "ev15n46a", apps: list[str] | None = None,
             return Outcome(app, kind, "not built", str(elf.relative_to(ROOT)))
         res = run(elf, board_id, seconds, mips=MIPS, revision=rev,
                   serial=serial)
+        if not res.uart and "error CS" in res.log:
+            return Outcome(app, kind, "no exit", "a model does not compile: "
+                           + res.log[res.log.index("error CS"):][:160])
         return judge(app, kind, res.uart, res.firmware_exit,
                      path.read_bytes().decode("ascii", errors="replace"))
 

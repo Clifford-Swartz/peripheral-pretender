@@ -21,8 +21,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Eic : PP_RegBlock, IGPIOReceiver
     {
         public PP_Eic(IMachine machine, string table, long size = 0x400,
-            long gclkBase = 0, int gclkChannel = -1)
-            : base(machine, table, size, gclkBase, gclkChannel)
+            int gclkChannel = -1)
+            : base(machine, table, size, gclkChannel)
         {
             NMI = new GPIO();
         }

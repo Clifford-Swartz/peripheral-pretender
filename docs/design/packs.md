@@ -185,11 +185,22 @@ Renode runs alongside, since it does not depend on steps 3-8:
     behaviour derive from it and override the same hooks pp-qemu's models do (`PreRead`,
     `PostWrite`, `ResetHold`, `ResetExit`, `IsEnabled`, `IrqPending`).
   - **Ported:** SERCOM USART (the console), PORT, EIC (`PP_Eic.cs`, from `mchp_eic.c`; PORT
-    feeds its EXTINT and NMI inputs from the pads on function A, OR-ed as the SoC does), and
-    SCB.CPUID (Renode's `cortex-m0+` reports a Cortex-M3's; a read hook gives the M0+ r0p1's).
-  - **Score (MC00, 2026-10-29):** `hello` and `eic` byte for byte as silicon; 0 of 27 before.
-    Next by the scoreboard and the templates: the clock tree (GCLK frequencies), TC, SERCOM I2C
-    and SPI hosts with the Click models the templates use, then EVSYS, RTC, TCC, ADC, DAC.
+    feeds its EXTINT and NMI inputs from the pads on function A, OR-ed as the SoC does), the
+    clock tree (`PP_Gclk.cs`: generators and channels from OSCCTRL and OSC32KCTRL and the
+    board's crystals, `crystals` in `board.json`, as exact periods in QEMU's Clock units), the
+    TC (`PP_Tc.cs`, from `mchp_tc.c`: counting on virtual time with exact tick instants,
+    commands, buffers, COUNT32 pairing, captures and the event input), and SCB.CPUID
+    (Renode's `cortex-m0+` reports a Cortex-M3's; a read hook gives the M0+ r0p1's).
+  - **Virtual time on Renode:** `PP_RegBlock.NowNs()` syncs the CPU (`TranslationCPU.SyncTime`)
+    and reads the machine's virtual time; `VTimer` is QEMU's `timer_mod`/`timer_del` as a 1 GHz
+    one-shot clock entry, which Renode bounds the CPU's run by, so it fires at its instant.
+    Models find each other by name (`Peer<T>("gclk")`) and read fields by name from the
+    tables (`Field("OSC48MDIV", "DIV")`), so one model serves every device whose ATDF names
+    them the same.
+  - **Score (MC00, 2026-10-29):** `hello`, `eic` and `tc` byte for byte as silicon (3 of 27;
+    0 before R3). Next by the scoreboard and the templates: pads driven by peripherals (TC
+    waveform outputs, SERCOM), EVSYS, FREQM, RTC, SERCOM I2C and SPI hosts with the Click
+    models the templates use, then TCC, ADC, DAC.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

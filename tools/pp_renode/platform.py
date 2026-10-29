@@ -50,7 +50,8 @@ FLAGS = {"PAC": 1 << 0, "ALIAS_SET": 1 << 1, "ALIAS_CLEAR": 1 << 2,
          "WRITE_ONLY": 1 << 8, "READ_ONLY": 1 << 9}
 # Models of behaviour (models/, PP_RegBlock's subclasses) by IP; the other
 # instances are PP_RegBlock
-BEHAVIOUR = {"eic_u2254": "PP_Eic"}
+BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
+             "tc_u2249": "PP_Tc"}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -140,6 +141,8 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
                                 [_hex(v) for v in (reset, impl, wmask, w1c, rdz,
                                                    r["enprot"], r["syncbusy"],
                                                    flags, ready)]))
+            for f in r.get("fields", []):
+                out.append(f"field {r['name']} {f['name']} {_hex(f['mask'])}")
         for o in view.get("reset_overrides", []):
             out.append(f"ovr {o['offset']} {o['size']} {_hex(o['value'])}")
         for f in view.get("reset_from", []):
@@ -221,7 +224,6 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         return words.get(addr - rows["base"], fill)
 
     models, tables, port = [MODELS / "PP_RegBlock.cs"], [], ""
-    gclk = next((i["base"] for i in dev["instances"] if i["name"] == "GCLK"), 0)
     # Pads to the EIC: "pin:input", input 0-15 EXTINTn, 16 NMI
     extint = ",".join(
         f"{(ord(s['pad'][1]) - ord('A')) * 32 + int(s['pad'][2:])}:"
@@ -270,9 +272,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines += [f"{name}: Miscellaneous.{model} @ sysbus {_hex(inst['base'])}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
-        if gclk and inst.get("gclk_core", -1) >= 0:
-            lines += [f"    gclkBase: {_hex(gclk)}",
-                      f"    gclkChannel: {inst['gclk_core']}"]
+        if inst.get("gclk_core", -1) >= 0:
+            lines += [f"    gclkChannel: {inst['gclk_core']}"]
+        if model == "PP_Tc" and inst["params"].get("MASTER_SLAVE_MODE") == "1":
+            # A COUNT32 pair's even TC: its odd partner reports SLAVE
+            n = int(re.sub(r"\D", "", inst["name"]))
+            lines += [f'    client: "tc{n + 1}"']
+        if model == "PP_Gclk":
+            # The board's crystals (pp-qemu's machine sets the same)
+            xtal = board.get("crystals", {})
+            lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                      f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
         lines += [*wire, ""]
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")

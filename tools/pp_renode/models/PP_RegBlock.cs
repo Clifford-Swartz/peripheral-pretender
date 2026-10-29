@@ -33,17 +33,25 @@ using System.Globalization;
 using System.IO;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.Bus;
+using Antmicro.Renode.Peripherals.CPU;
+using Antmicro.Renode.Time;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
+    // The clock tree (PP_Gclk, compiled after this file): a peripheral
+    // channel's period in QEMU's Clock units (2^-32 ns), 0 stopped
+    public interface IPP_ClockTree : IPeripheral
+    {
+        ulong ChannelPeriod(int channel);
+    }
+
     public class PP_RegBlock : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
         IKnownSize
     {
         public PP_RegBlock(IMachine machine, string table, long size = 0x400,
-            long gclkBase = 0, int gclkChannel = -1)
+            int gclkChannel = -1)
         {
             this.machine = machine;
-            this.gclkBase = gclkBase;
             this.gclkChannel = gclkChannel;
             Size = size;
             IRQ = new GPIO();
@@ -81,6 +89,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             public string Name;
             public int Offset, Size, Count, Stride, AliasOf, Index;
             public uint Reset, Impl, Wmask, W1c, Rdz, Enprot, Syncbusy, Flags, Ready;
+            public Dictionary<string, uint> Fields = new Dictionary<string, uint>();
         }
 
         protected class View
@@ -117,8 +126,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // One line per item: "name N", "size N", "selector OFFSET SHIFT WIDTH",
         // "view VALUE NAME", "irq FLAG ENABLE", "reg NAME OFFSET SIZE COUNT
         // STRIDE ALIAS RESET IMPL WMASK W1C RDZ ENPROT SYNCBUSY FLAGS READY",
-        // "ovr OFFSET SIZE VALUE", "fuse OFFSET SIZE MASK VALUE"; the first
-        // view is the one at reset
+        // "field REG NAME MASK", "ovr OFFSET SIZE VALUE", "fuse OFFSET SIZE
+        // MASK VALUE"; the first view is the one at reset
         private void Load(string path)
         {
             View view = null;
@@ -152,6 +161,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                             Enprot = Num(f[12]), Syncbusy = Num(f[13]), Flags = Num(f[14]),
                             Ready = Num(f[15]), Index = view.Regs.Count,
                         });
+                        break;
+                    case "field":
+                        foreach(var r in view.Regs)
+                        {
+                            if(r.Name == f[1]) r.Fields[f[2]] = Num(f[3]);
+                        }
                         break;
                     case "ovr": view.Overrides.Add(new[] { Num(f[1]), Num(f[2]), Num(f[3]) }); break;
                     case "fuse":
@@ -260,23 +275,113 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected virtual bool IrqPending() => PendingFlags() != 0;
 
-        // Whether the instance's GCLK channel runs: PCHCTRL.CHEN and its
-        // generator's GENCTRL.GENEN (GCLK U2122). pp-qemu follows the clock
-        // tree to a frequency; here an enabled channel is a running one
-        protected bool GclkOn()
+        // The period of the instance's GCLK channel (PP_Gclk, Clock units of
+        // 2^-32 ns), 0 when it does not run
+        protected ulong GclkPeriod()
         {
-            if(gclkBase == 0 || gclkChannel < 0) return false;
-            var bus = machine.SystemBus;
-            var pch = bus.ReadDoubleWord((ulong)(gclkBase + 0x80 + 4 * gclkChannel));
-            if((pch & (1u << 6)) == 0) return false;
-            var gen = pch & 0xF;
-            return (bus.ReadDoubleWord((ulong)(gclkBase + 0x20 + 4 * gen)) & (1u << 8)) != 0;
+            if(gclkChannel < 0) return 0;
+            var gclk = Peer<IPP_ClockTree>("gclk");
+            return gclk == null ? 0 : gclk.ChannelPeriod(gclkChannel);
         }
 
-        // A register's element 0 by name
-        protected uint Reg32(string name) => Get(Find(name), 0);
+        protected bool GclkOn() => GclkPeriod() != 0;
+
+        // -- virtual time ------------------------------------------------------
+
+        // Virtual time now, in nanoseconds (QEMU_CLOCK_VIRTUAL): the CPU's
+        // progress through its current block counted in
+        public long NowNs()
+        {
+            if(machine.SystemBus.TryGetCurrentCPU(out var cpu) && cpu is TranslationCPU tcpu)
+            {
+                tcpu.SyncTime();
+            }
+            return (long)machine.ElapsedVirtualTime.TimeElapsed.TotalNanoseconds;
+        }
+
+        // A one-shot timer on virtual time, as QEMU's timer_mod/timer_del: a
+        // clock entry at 1 GHz, so the CPU stops at its instant; Fire gets
+        // the instant it was set for
+        protected sealed class VTimer
+        {
+            public VTimer(PP_RegBlock owner, string name, Action<long> fire)
+            {
+                this.owner = owner;
+                this.name = name;
+                this.fire = fire;
+                handler = OnTime;
+            }
+
+            public bool Armed { get; private set; }
+
+            public void Mod(long atNs)
+            {
+                var now = owner.NowNs();
+                var delay = (ulong)Math.Max(1, atNs - now);
+                at = now + (long)delay;
+                Armed = true;
+                var entry = new ClockEntry(delay, 1000000000, handler, owner, name, true,
+                                           Direction.Ascending, WorkMode.OneShot, 1);
+                owner.machine.ClockSource.ExchangeClockEntryWith(handler, _ => entry, () => entry);
+            }
+
+            public void Del()
+            {
+                if(!Armed) return;
+                Armed = false;
+                owner.machine.ClockSource.TryRemoveClockEntry(handler);
+            }
+
+            private void OnTime()
+            {
+                if(!Armed) return;
+                Armed = false;
+                fire(at);
+            }
+
+            private readonly PP_RegBlock owner;
+            private readonly string name;
+            private readonly Action<long> fire;
+            private readonly Action handler;
+            private long at;
+        }
+
+        // A register's element by name (0 if this view has no such register)
+        public uint Value(string name, int idx = 0)
+        {
+            var r = Find(name);
+            return r == null ? 0 : Get(r, idx);
+        }
+
+        protected uint Reg32(string name) => Value(name);
 
         protected void SetReg32(string name, uint value) => Set(Find(name), 0, value);
+
+        // A field by its register's and its own name: "OSC48MDIV", "DIV"
+        public static uint Ctz(uint mask)
+        {
+            uint n = 0;
+            while(mask != 0 && (mask & 1) == 0) { mask >>= 1; n++; }
+            return n;
+        }
+
+        public uint Mask(string reg, string field)
+        {
+            var r = Find(reg);
+            return r != null && r.Fields.TryGetValue(field, out var m) ? m : 0;
+        }
+
+        public uint Field(string reg, string field, int idx = 0)
+        {
+            var m = Mask(reg, field);
+            return m == 0 ? 0 : (Value(reg, idx) & m) >> (int)Ctz(m);
+        }
+
+        // Another peripheral of the platform by its name ("gclk")
+        protected T Peer<T>(string name) where T : class, IPeripheral
+        {
+            return machine.TryGetByName<T>("sysbus." + name, out var p) ? p : null;
+        }
 
         // Whether reads change state (pre_read hooks): the IRQ follows them
         protected virtual bool ReadsHaveEffects => false;
@@ -423,7 +528,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         protected readonly IMachine machine;
-        private readonly long gclkBase;
         private readonly int gclkChannel;
         private readonly List<View> views = new List<View>();
         private readonly byte[] storage;

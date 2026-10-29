@@ -1,0 +1,159 @@
+//
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+//
+// GCLK (U2122) for Renode, with the frequencies of the oscillators that
+// feed it: a port of the clock tree of pp-qemu's hw/misc/mchp_clock.c
+// (DS60001632H chapters 14, 16, 17). Models ask it for the period of
+// their peripheral channel (ChannelPeriod), in QEMU's Clock units (2^-32
+// ns), computed as pp-qemu computes it so that every division stays exact:
+//
+//   crystals -> OSCCTRL    (XOSC, OSC48M, FDPLL96M) --+
+//               OSC32KCTRL (XOSC32K, OSC32K, ULP32K) -+-> generators -> channels
+//
+// An oscillator runs as soon as it is enabled (and its crystal is
+// fitted), FDPLL96M locks as soon as it has a reference. The OSCCTRL and
+// OSC32KCTRL registers are read from their register blocks ("oscctrl",
+// "osc32kctrl"). Generators other than 1 keep 8 DIV bits (DS Table 14-3).
+// Not here: standby, and the ready flags and interrupts of the oscillators.
+//
+
+using Antmicro.Renode.Core;
+
+namespace Antmicro.Renode.Peripherals.Miscellaneous
+{
+    public class PP_Gclk : PP_RegBlock, IPP_ClockTree
+    {
+        public PP_Gclk(IMachine machine, string table, long size = 0x400,
+            long xoscHz = 0, long xosc32kHz = 0)
+            : base(machine, table, size)
+        {
+            this.xoscHz = (ulong)xoscHz;
+            this.xosc32kHz = (ulong)xosc32kHz;
+        }
+
+        // A clock of @hz in Clock units; 0 stopped (CLOCK_PERIOD_FROM_HZ)
+        public static ulong PeriodFromHz(ulong hz) => hz == 0 ? 0 : (1000000000UL << 32) / hz;
+
+        public static double HzFromPeriod(ulong period) =>
+            period == 0 ? 0 : 1e9 * 4294967296.0 / period;
+
+        // Peripheral channel @m's period (PCHCTRLm), 0 when it does not run
+        public ulong ChannelPeriod(int m)
+        {
+            if(depth > 2) return 0;                 // a loop through FDPLL96M
+            depth++;
+            try
+            {
+                if(m < 0 || (Field("PCHCTRL", "CHEN", m)) == 0) return 0;
+                var gen = (int)Field("PCHCTRL", "GEN", m);
+                return GeneratorPeriod(gen);
+            }
+            finally
+            {
+                depth--;
+            }
+        }
+
+        public ulong GeneratorPeriod(int n)
+        {
+            var gen1 = n == Gen1 ? 0 : GenPeriod(Gen1, 0);
+            return GenPeriod(n, gen1);
+        }
+
+        private const int Gen1 = 1;
+        private const int SrcGen1 = -2;
+        // GENCTRL.SRC to source (PIC32CM JH/MC, DS60001632H Table 14-4):
+        // XOSC, GCLK_IN, GCLK_GEN1, OSCULP32K, OSC32K, XOSC32K, OSC48M, FDPLL96M
+        private static readonly int[] SrcMap = { 0, 1, SrcGen1, 2, 3, 4, 5, 6 };
+        private const ulong Osc48mHz = 48000000, Osc32kHz = 32768;
+
+        // Generator @n's period: its source's times the divider
+        private ulong GenPeriod(int n, ulong gen1)
+        {
+            if(Field("GENCTRL", "GENEN", n) == 0) return 0;
+            var src = (int)Field("GENCTRL", "SRC", n);
+            var div = Field("GENCTRL", "DIV", n);
+            var idx = src < SrcMap.Length ? SrcMap[src] : -1;
+            ulong period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) : SourcePeriod(idx);
+            if(Field("GENCTRL", "DIVSEL", n) != 0)
+            {
+                if(div + 1 >= 64 || (period >> (int)(63 - div)) != 0) return 0;
+                return period << (int)(div + 1);
+            }
+            var mul = (ulong)(div > 1 ? div : 1);
+            if(period != 0 && mul > ulong.MaxValue / period) return 0;
+            return period * mul;
+        }
+
+        private ulong SourcePeriod(int idx)
+        {
+            switch(idx)
+            {
+                case 0: return PeriodFromHz(XoscHz());
+                case 2: return PeriodFromHz(Osc32kHz);           // OSCULP32K
+                case 3: return PeriodFromHz(Osc32kEnabled() ? Osc32kHz : 0);
+                case 4: return PeriodFromHz(Xosc32kHz());
+                case 5: return PeriodFromHz(Osc48mHzNow());
+                case 6: return PeriodFromHz(FdpllHz());
+                default: return 0;                               // GCLK_IN, reserved
+            }
+        }
+
+        private PP_RegBlock Osc => Peer<PP_RegBlock>("oscctrl");
+
+        private PP_RegBlock Osc32k => Peer<PP_RegBlock>("osc32kctrl");
+
+        private ulong XoscHz() =>
+            Osc != null && Osc.Field("XOSCCTRL", "ENABLE") != 0 ? xoscHz : 0;
+
+        private ulong Osc48mHzNow()
+        {
+            if(Osc == null || Osc.Field("OSC48MCTRL", "ENABLE") == 0) return 0;
+            return Osc48mHz / (Osc.Field("OSC48MDIV", "DIV") + 1);
+        }
+
+        private bool Osc32kEnabled() =>
+            Osc32k != null && Osc32k.Field("OSC32K", "ENABLE") != 0 &&
+            Osc32k.Field("OSC32K", "EN32K") != 0;
+
+        private ulong Xosc32kHz() =>
+            Osc32k != null && Osc32k.Field("XOSC32K", "ENABLE") != 0 &&
+            Osc32k.Field("XOSC32K", "EN32K") != 0 ? xosc32kHz : 0;
+
+        // DPLLCTRLB.REFCLK: XOSC32K, XOSC / (2 (DIV + 1)), or GCLK channel 0
+        private ulong DpllRefHz()
+        {
+            var o = Osc;
+            switch(o.Field("DPLLCTRLB", "REFCLK"))
+            {
+                case 0: return Xosc32kHz();
+                case 1: return XoscHz() / (2 * (o.Field("DPLLCTRLB", "DIV") + 1));
+                case 2: return (ulong)HzFromPeriod(ChannelPeriod(0));
+                default: return 0;
+            }
+        }
+
+        // fCK = fCKR * (LDR + 1 + LDRFRAC / 16) / 2^PRESC (DS 17.6.5)
+        private ulong FdpllHz()
+        {
+            var o = Osc;
+            if(o == null || o.Field("DPLLCTRLA", "ENABLE") == 0) return 0;
+            var refHz = DpllRefHz();
+            if(refHz == 0) return 0;
+            var mul16 = 16UL * (o.Field("DPLLRATIO", "LDR") + 1) + o.Field("DPLLRATIO", "LDRFRAC");
+            return (refHz * mul16 / 16) >> (int)o.Field("DPLLPRESC", "PRESC");
+        }
+
+        protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
+        {
+            if(r.Name == "GENCTRL" && idx != Gen1)
+            {
+                var divMask = Mask("GENCTRL", "DIV");
+                Set(r, idx, Get(r, idx) & (~divMask | (divMask & 0x00FF0000)));
+            }
+        }
+
+        private readonly ulong xoscHz, xosc32kHz;
+        private int depth;
+    }
+}

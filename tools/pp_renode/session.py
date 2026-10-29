@@ -350,3 +350,36 @@ def monitor(board_id: str, commands: list[str]) -> list[str]:
     """Each of @commands' output on @board_id's platform, loaded and not
     started: register-level checks ("sysbus WriteByte 0x... 1")."""
     return asyncio.run(_monitor(board_id, commands))
+
+
+async def _compile_errors(models: list[Path]) -> str:
+    renode = find_renode()
+    mport = _free_port()
+    proc = await asyncio.create_subprocess_exec(
+        str(renode), "--disable-gui", "--plain", "--port", str(mport),
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.DEVNULL)
+    try:
+        reader, writer = await _connect(mport, proc, "monitor")
+        mon = Monitor(reader, writer, "monitor")
+        await asyncio.wait_for(mon.wait_prompt(), 60)
+        errors = []
+        for m in models:
+            out = await asyncio.wait_for(
+                mon.execute(f"include @{_monitor_path(m)}"), 120)
+            if out:
+                errors.append(out)
+        writer.write(b"quit\n")
+        await writer.drain()
+        await asyncio.wait_for(proc.wait(), STOP_S)
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    return "\n".join(errors)
+
+
+def compile_errors(models: list[Path]) -> str:
+    """What Renode says compiling @models in order (empty: they compile).
+    A headless run whose include fails says nothing; this says why."""
+    return asyncio.run(_compile_errors(models))
