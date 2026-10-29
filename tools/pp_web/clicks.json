@@ -5,6 +5,11 @@
     "chip": "MCP9808",
     "bus": "I2C 0x18",
     "description": "Digital temperature sensor, +/-0.25 C typical; ALERT on the INT pin",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "temperature",
@@ -55,6 +60,11 @@
     "chip": "illuminated pushbutton",
     "bus": "GPIO",
     "description": "Pushbutton on INT (high while pressed); its green LED on PWM",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "buttong/top.png",
     "origin_mm": [
       -1.2725,
@@ -109,6 +119,11 @@
     "chip": "2 x 74HC595",
     "bus": "SPI",
     "description": "Two digits; LATCH on CS, MR# on RST, digits on while PWM is high",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "7seg/top.png",
     "origin_mm": [
       -1.27,
@@ -177,6 +192,11 @@
     "chip": "2 x G6D relay",
     "bus": "GPIO",
     "description": "Relay 1 on PWM (red LED), relay 2 on CS (yellow LED)",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "relay/top.png",
     "origin_mm": [
       -1.27,
@@ -249,6 +269,11 @@
     "chip": "MAX7219",
     "bus": "SPI",
     "description": "8x8 green LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked. A physical 8x8 G is on the desk but not compared yet (its LED order is the schematic's)."
+    },
     "image": "8x8g/top.png",
     "origin_mm": [
       -1.27,
@@ -317,6 +342,11 @@
     "chip": "EPT-14A4005P piezo",
     "bus": "PWM",
     "description": "Piezo buzzer switched by a transistor from PWM: it sounds at the PWM frequency, silent under a steady level",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "buzz/top.png",
     "origin_mm": [
       -1.2954,
@@ -354,6 +384,11 @@
     "chip": "SSD1351 + PSP27801",
     "bus": "SPI",
     "description": "96x96 RGB OLED on an SSD1351: D/C on PWM, RES# on RST, the 15 V supply enabled by INT",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "oledc/top.png",
     "origin_mm": [
       -1.27,
@@ -397,6 +432,11 @@
     "chip": "MCP3204 + joystick",
     "bus": "SPI",
     "description": "Two-axis joystick on an MCP3204 12-bit ADC (CH0 vertical, CH1 horizontal); pushing the stick pulls INT low",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "thumbstick/top.png",
     "origin_mm": [
       -1.27,
@@ -442,6 +482,11 @@
     "chip": "ADXL345",
     "bus": "I2C 0x53",
     "description": "3-axis accelerometer (+-2 to +-16 g); INT1 on INT. Drag the handle to tilt the Click",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "accel/top.png",
     "origin_mm": [
       -1.27,
@@ -497,6 +542,11 @@
     "chip": "MCP79411",
     "bus": "I2C 0x6F/0x57",
     "description": "RTCC with alarms, 64 bytes of SRAM, 1 Kbit EEPROM and an EUI-48; MFP (alarm, square wave or output) on INT. The time the chip counts shows on the Click",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "rtc6/top.png",
     "origin_mm": [
       -1.27,
@@ -548,6 +598,11 @@
     "chip": "MAX7219",
     "bus": "SPI",
     "description": "8x8 red LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "8x8r/top.png",
     "origin_mm": [
       -1.27,
@@ -616,6 +671,11 @@
     "chip": "MAX7219",
     "bus": "SPI",
     "description": "8x8 yellow LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "8x8y/top.png",
     "origin_mm": [
       -1.27,
@@ -684,6 +744,11 @@
     "chip": "MAX7219",
     "bus": "SPI",
     "description": "8x8 blue LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "8x8b/top.png",
     "origin_mm": [
       -1.27,
@@ -752,6 +817,11 @@
     "chip": "illuminated pushbutton",
     "bus": "GPIO",
     "description": "Pushbutton on INT (high while pressed); its red LED on PWM",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "buttonr/top.png",
     "origin_mm": [
       -1.27,
@@ -806,6 +876,11 @@
     "chip": "illuminated pushbutton",
     "bus": "GPIO",
     "description": "Pushbutton on INT (high while pressed); its yellow LED on PWM",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "image": "buttony/top.png",
     "origin_mm": [
       -1.2725,
@@ -860,6 +935,11 @@
     "chip": "MCP1501 + potentiometer",
     "bus": "AN (analog)",
     "description": "Potentiometer across an MCP1501 2.048 V reference (OUT SEL on REF), buffered onto AN: 0-2.048 V",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "position",
@@ -900,6 +980,11 @@
     "chip": "Quectel L86",
     "bus": "UART 9600",
     "description": "GPS/GLONASS receiver with a patch antenna: NMEA sentences once a second on the UART, PMTK commands; RESET on RST",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "lat",
@@ -981,6 +1066,11 @@
     "chip": "EC12D encoder + 2x 74HC595",
     "bus": "SPI + GPIO",
     "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 green LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "position",
@@ -1185,6 +1275,11 @@
     "chip": "EC12D encoder + 2x 74HC595",
     "bus": "SPI + GPIO",
     "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 red LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "position",
@@ -1389,6 +1484,11 @@
     "chip": "EC12D encoder + 2x 74HC595",
     "bus": "SPI + GPIO",
     "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 blue LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "position",
@@ -1593,6 +1693,11 @@
     "chip": "EC12D encoder + 2x 74HC595",
     "bus": "SPI + GPIO",
     "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 yellow LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "position",
@@ -1797,6 +1902,11 @@
     "chip": "Microchip RN4871",
     "bus": "UART 115200",
     "description": "Bluetooth LE 4.2 module with ASCII commands ($$$, AOK, %status%); the panel below is a phone connected to it",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "toggles": [
       {
@@ -1855,6 +1965,11 @@
     "chip": "AT24CM02",
     "bus": "I2C 0x50-0x53",
     "description": "256 KiB serial EEPROM: 256-byte pages, 5 ms write cycle (no ACK meanwhile); A17:A16 in the I2C address",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "inputs": [
       {
@@ -1897,6 +2012,11 @@
     "chip": "SSD1306",
     "bus": "SPI",
     "description": "96x39 white monochrome OLED (MI9639BO-W) on an SSD1306, jumpers on SPI; D/C on PWM, RES# on RST",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "display": {
       "type": "panel",
@@ -1944,6 +2064,11 @@
     "chip": "SSD1306",
     "bus": "I2C 0x3C/0x3D",
     "description": "96x39 blue monochrome OLED (MI9639BO-B) on an SSD1306, I2C only: address by D/C (PWM), RES# on RST",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "display": {
       "type": "panel",
@@ -1987,6 +2112,11 @@
     "chip": "ISL29125",
     "bus": "I2C 0x44",
     "description": "RGB light sensor: green, red, blue counts (375 or 10000 lux full scale, 12 or 16 bits); INT on conversion done or a threshold. Pick the light it sees (WHITE needs about 10000 lux in MikroE's example)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "red",
@@ -2085,6 +2215,11 @@
     "chip": "BME280",
     "bus": "I2C 0x76",
     "description": "Humidity, pressure and temperature sensor (Bosch): forced and normal modes, oversampling, IIR filter (with MikroE's filter 16 a change settles over about 10 s, as on the real part)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "temperature",
@@ -2147,6 +2282,11 @@
     "chip": "EMC2301",
     "bus": "I2C 0x2F",
     "description": "RPM-based PWM fan controller (Microchip) with a 5 V four-wire fan on its terminals: Direct Setting or the RPM algorithm, spin-up, stall and the power-up watchdog; ALERT# on INT. The fan is drawn at a tenth of its speed",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "max-rpm",
@@ -2213,6 +2353,11 @@
     "chip": "RN2903",
     "bus": "UART 57600",
     "description": "Microchip RN2903 LoRaWAN module (915 MHz): sys/mac/radio ASCII commands, OTAA/ABP joins, uplinks, point-to-point radio; RESET on RST. You are the network and the other radio",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "toggles": [
       {
@@ -2267,6 +2412,11 @@
     "chip": "DRV8833 + 74HC4053",
     "bus": "GPIO + PWM",
     "description": "H-bridge for a brushed DC motor: PWM on PWM, SELECT1 on RST and SELECT2 on CS pick direction and decay (fast: drive = duty; slow: drive = 1 - duty), nSLEEP on AN, nFAULT on INT. The motor is drawn at a tenth of its speed",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "max-rpm",
@@ -2354,6 +2504,11 @@
     "chip": "PCA9685 + LTC2497",
     "bus": "I2C 0x40, 0x14",
     "description": "16-channel 12-bit PWM for servos (NXP PCA9685; OE# on CS) and per-servo current sense (LTC2497 over 0.1 Ohm shunts). Servos 1-4 shown, turned by the law MikroE's driver assumes (81-2761 us for 0-180 degrees at 30 Hz)",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "load-ma",
@@ -2436,6 +2591,11 @@
     "chip": "MCP3204",
     "bus": "SPI (CS)",
     "description": "4-channel 12-bit ADC (MCP3204) on SPI, single-ended or differential: the screw terminals' inputs through an MCP6284 buffer, the reference VCC (REFERENCE jumper; the MCP1541's 4.096 V on the other side)",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "ch0",
@@ -2509,6 +2669,11 @@
     "chip": "4x 74HC595",
     "bus": "SPI (CS latches)",
     "description": "32 red LEDs in a ring on four 74HC595 shift registers: 32 bits a frame, CS latching them, MR# on RST (LED1 at three o'clock, counter-clockwise)",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "display": {
       "type": "bits",
@@ -2792,6 +2957,11 @@
     "chip": "MCP4921",
     "bus": "SPI (CS)",
     "description": "12-bit DAC (MCP4921) on SPI, VREF from VCC (REFERENCE jumper; the MCP1541's 4.096 V on the other side): gain 1x or 2x, shutdown, out to the VOUT terminal. The output voltage shows on the Click",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "display": {
       "type": "text",
@@ -2833,6 +3003,11 @@
     "chip": "MCP23017",
     "bus": "I2C 0x20",
     "description": "16-bit I/O expander (MCP23017) on I2C: ports A and B on the 2x5 headers with pull-ups, polarity and interrupt-on-change (INTA on INT), RESET# on RST. A pin lights while it is high; hold its pad to ground it",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "buttons": [
       {
@@ -3205,6 +3380,11 @@
     "chip": "MCP23S17 + MCP4161 + ST7066U",
     "bus": "SPI (CS, CS2 on AN)",
     "description": "16x2 character LCD (Topway LMB162XFW, ST7066U) on its ribbon, driven in 4-bit mode through an MCP23S17 on SPI (CS); an MCP4161 digital pot (CS2 on AN) sets the contrast and PWM switches the backlight. The LCD lies over the Click here",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [],
     "display": {
       "type": "panel",
@@ -3249,6 +3429,11 @@
     "chip": "OPT3001",
     "bus": "I2C 0x44",
     "description": "Ambient light sensor with the eye's response (TI OPT3001): automatic full-scale, 100 or 800 ms conversions, single-shot or continuous, limits in latched or transparent mode; INT (open drain, 4.7k pull-up) on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "lux",
@@ -3299,6 +3484,11 @@
     "chip": "MCP9600",
     "bus": "I2C 0x60",
     "description": "Thermocouple EMF to temperature converter (MCP9600) with a type K socket: hot and cold junction, the raw EMF, 18 to 12 bit conversions, four alerts (ALERT1 on INT, ALERT2 on PWM, ALERT3 on RST, ALERT4 on AN)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
     "controls": [
       {
         "id": "temperature",

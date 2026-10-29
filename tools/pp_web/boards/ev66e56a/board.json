@@ -3,6 +3,7 @@
   "name": "AVR64EA48 Curiosity Nano (EV66E56A) on a Curiosity Nano Base (AC164162)",
   "machine": "avr64ea48-cnano",
   "device": "avr64ea48",
+  "fidelity": {"level": "silicon", "checked": "The AVR64EA48 models were run on a real AVR64EA48 Curiosity Nano (harness.nano_run) and in MPLAB SIM. TCA, ADC, RTC and NVM writes are not modelled yet."},
   "demo_elf": "firmware/avr-hello/build/blinky.elf",
   "vcom": "USART1 (PC0/PC1), nEDBG virtual COM port",
   "source": "Microchip design files: AVR64EA48 Curiosity Nano PCBA rev 3 on Curiosity Nano Base for Click boards rev 7 (Gerbers, pick and place); see README.md",

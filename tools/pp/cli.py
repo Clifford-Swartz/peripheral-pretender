@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""Command line for the twin runner: ``py -m tools.pp run|machines``.
+"""Command line for the twin runner: ``py -m tools.pp run|machines|packs``.
 
 ``run`` streams the UART transcript to stdout and prints its verdict and
 the model backlog to stderr; with ``--json`` stdout carries one JSON object
@@ -108,6 +108,16 @@ def build_parser() -> argparse.ArgumentParser:
                        help="list the machines of the QEMU binary")
     m.add_argument("--qemu", metavar="PATH", help="qemu-system-arm binary")
     m.add_argument("--json", action="store_true", help="print JSON")
+
+    k = sub.add_parser("packs",
+                       help="list the packs this checkout makes "
+                            "(docs/design/packs.md)")
+    k.add_argument("--json", action="store_true",
+                   help="print the manifests as JSON")
+    k.add_argument("--write", metavar="DIR",
+                   help="write DIR/<id>/pack.json for each pack")
+    k.add_argument("--no-qemu", action="store_true",
+                   help="do not ask the QEMU builds what they provide")
     return parser
 
 
@@ -288,12 +298,34 @@ def cmd_machines(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_packs(args: argparse.Namespace) -> int:
+    from .packs import manifests, write
+    found = manifests(qemu=not args.no_qemu)
+    if args.write:
+        write(found, Path(args.write))
+    if args.json:
+        json.dump(found, sys.stdout, indent=1)
+        sys.stdout.write("\n")
+        return 0
+    width = max(len(m["id"]) for m in found)
+    for m in found:
+        what = "; ".join(f"{k} {len(v)}" for k, v in m["provides"].items())
+        print(f"{m['id'].ljust(width)}  {m['kind']:<7} "
+              f"{len(m['files']):>4} files {m['size'] / 1e6:6.2f} MB"
+              f"{' + built' if 'built' in m else '':<8}  {what}")
+    if args.write:
+        print(f"# wrote {len(found)} manifests to {args.write}",
+              file=sys.stderr)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
     args = build_parser().parse_args(argv)
-    handler = cmd_run if args.command == "run" else cmd_machines
+    handler = {"run": cmd_run, "machines": cmd_machines,
+               "packs": cmd_packs}[args.command]
     try:
         return handler(args)
     except QemuNotFound as exc:
