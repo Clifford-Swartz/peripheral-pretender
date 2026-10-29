@@ -391,8 +391,35 @@ const Bench = (() => {
     render();
   }
 
+  // Physical geometry stays in millimetres; interaction marks stay in screen pixels.
+  function screenUnit() { return Workspace.unit(); }
+  function connectedEnds(seed) {
+    const ends = new Set(seed || []);
+    const canonical = e => holes[e]?.net || e;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const nets = new Set([...ends].map(canonical));
+      for (const pair of data.wires) {
+        if (pair.some(e => nets.has(canonical(e)))) {
+          for (const e of pair) if (!ends.has(e)) { ends.add(e); changed = true; }
+        }
+      }
+    }
+    return ends;
+  }
+  function nearestHole(e, fallback) {
+    const at = toStage(e), reach = 10 * screenUnit();
+    let best = fallback, distance = reach;
+    for (const [end, h] of Object.entries(holes)) {
+      if (!h.net) continue;
+      const d = Math.hypot(h.at[0] - at[0], h.at[1] - at[1]);
+      if (d < distance) { distance = d; best = end; }
+    }
+    return best;
+  }
   function terminal(g, end, x, y) {
-    const t = el("circle", { class: "term", cx: x, cy: y, r: 5 });
+    const t = el("circle", { class: "term", cx: x, cy: y, r: 3 * screenUnit() / unit(), style: "stroke-width:14px;stroke:transparent" });
     t.dataset.end = end;
     if (wiring === end) t.classList.add("armed");
     t.appendChild(el("title"));
@@ -427,15 +454,34 @@ const Bench = (() => {
     const used = new Set(data.wires.flat());
     for (const [end, h] of Object.entries(holes)) {
       if (!h.net) continue;
-      const c = el("circle", { class: "hole", cx: h.at[0], cy: h.at[1], r: h.radius_mm || 0.8 });
+      const c = el("g", { class: "pin-target" });
       c.dataset.end = end;
-      if (used.has(end)) c.classList.add("used");
-      if (wiring === end) c.classList.add("armed");
-      if (drag && drag.part && Object.values(drag.snap).includes(end)) c.classList.add("snap");
+      const hit = el("circle", { class: "pin-hit", cx: h.at[0], cy: h.at[1], r: 10 * screenUnit() });
+      const dot = el("circle", { class: "hole", cx: h.at[0], cy: h.at[1], r: 2.5 * screenUnit() });
+      dot.dataset.end = end;
+      if (used.has(end)) dot.classList.add("used");
+      if (wiring === end) dot.classList.add("armed");
+      if (drag && drag.part && Object.values(drag.snap).includes(end)) dot.classList.add("snap");
       const title = el("title");
       title.textContent = endName(end);
-      c.appendChild(title);
-      c.addEventListener("pointerdown", (e) => clickEnd(end, e));
+      dot.appendChild(el("title"));
+      c.append(hit, dot, title);
+      c.addEventListener("pointermove", e => {
+        const nearest = nearestHole(e, end);
+        for (const target of layerHoles.children) target.classList.toggle("hovered", target.dataset.end === nearest);
+        const v = netVolts(nearest);
+        title.textContent = `${endName(nearest)}${v != null ? ` · ${fmtV(v)}` : ""}`;
+      });
+      c.addEventListener("pointerleave", () => {
+        for (const target of layerHoles.children) target.classList.remove("hovered");
+      });
+      c.addEventListener("pointerdown", e => clickEnd(nearestHole(e, end), e));
+      c.addEventListener("contextmenu", e => {
+        e.preventDefault(); e.stopPropagation();
+        const pin = nearestHole(e, end);
+        data.wires = data.wires.filter(pair => !pair.includes(pin));
+        selected = null; commit(); render();
+      });
       layerHoles.appendChild(c);
     }
   }
@@ -567,6 +613,8 @@ const Bench = (() => {
         if (a && b) layerWires.appendChild(el("path", { d: `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, class: "snap-line" }));
       }
     }
+    const marked = new Set();
+    const net = connectedEnds(selected?.wire != null ? data.wires[selected.wire] : []);
     data.wires.forEach(([a, b], i) => {
       const pa = endPos(a), pb = endPos(b);
       if (!pa || !pb) return;
@@ -578,7 +626,7 @@ const Bench = (() => {
         const lead = `M${from[0]} ${from[1]}L${to[0]} ${to[1]}`;
         g.appendChild(el("path", { d: lead, class: "wire-hit" }));
         g.appendChild(el("path", { d: lead, class: "plug-lead" }));
-        g.appendChild(el("circle", { cx: to[0], cy: to[1], r: Math.max(0.5, 3 * u), class: "plug-pin" }));
+        g.appendChild(el("circle", { cx: to[0], cy: to[1], r: 2.5 * screenUnit(), class: "plug-pin" }));
         const title = el("title");
         title.dataset.ends = `${endName(pw.leg)} in ${endName(pw.hole)} (right-click pulls it out)`;
         title.dataset.end = pw.hole;
@@ -601,7 +649,13 @@ const Bench = (() => {
       const core = el("path", { d, class: "wire-core" });
       core.dataset.end = a;
       g.appendChild(core);
-      for (const [x, y] of [pa, pb]) g.appendChild(el("circle", { class: "wire-end", cx: x, cy: y, r: 3.5 * u }));
+      for (const end of [a, b]) {
+        if (marked.has(end) || holes[end]) continue;
+        marked.add(end);
+        const [x, y] = endPos(end);
+        g.appendChild(el("circle", { class: "wire-end", cx: x, cy: y, r: 2.5 * screenUnit(), fill: WIRE_COLORS[i % WIRE_COLORS.length] }));
+      }
+      if (net.has(a) || net.has(b)) g.classList.add("net-selected");
       if (selected && selected.wire === i) g.classList.add("selected");
       const title = el("title");
       title.dataset.ends = `${endName(a)} — ${endName(b)}`;
@@ -715,6 +769,18 @@ const Bench = (() => {
     const box = document.getElementById("bench-props");
     box.textContent = "";
     const p = selected && selected.part && data.parts.find((x) => x.id === selected.part);
+    if (!p && selected?.wire != null) {
+      const pair = data.wires[selected.wire];
+      if (pair) {
+        const label = document.createElement("span");
+        label.textContent = `${endName(pair[0])} — ${endName(pair[1])}`;
+        const disconnect = document.createElement("button");
+        disconnect.textContent = "Disconnect wire";
+        disconnect.onclick = removeSelected;
+        box.append(label, disconnect);
+        return;
+      }
+    }
     if (!p) {
       box.innerHTML = wiring
         ? `<span class="muted">wire from <b>${endName(wiring)}</b>: click a header hole, a leg or a tag (Esc cancels)</span>`
@@ -831,6 +897,7 @@ const Bench = (() => {
         e.preventDefault(); removeSelected();
       }
     });
+    Workspace.onView(() => render());
     new ResizeObserver(() => render()).observe(svg);
     requestAnimationFrame(animate);
   }
