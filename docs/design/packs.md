@@ -6,7 +6,9 @@ rest is a plan. Owner's asks:
   slim;
 - a standalone program for people without VS Code, and for sales demos to audiences of every
   technical level: one download, works offline, opens straight into scenarios that cannot break;
-- keep trust honest as boards multiply: say which boards and Clicks were checked against silicon.
+- keep trust honest as boards multiply: say which boards and Clicks were checked against silicon;
+- engines are packs too, so a second emulator (Renode, which many teams already run in CI) is an
+  install for those who want it, not weight for everyone (section 5).
 
 The same packs serve the extension, the standalone app, the CLI, CI containers and the MCP
 server. The engine stays headless: it owns the packs, and every front end asks it.
@@ -38,14 +40,14 @@ matter for growth: at hundreds of boards and Clicks, the content grows past the 
 | Kind | Holds | Example |
 |---|---|---|
 | **core** | the engine (`tools/pp`, `tools/pp_web`), the page, the pack manager, a Python without the MCP dependencies | `core` |
-| **engine** | one QEMU build and its DLLs | `qemu-arm`, `qemu-avr` |
+| **engine** | an emulator: one QEMU build and its DLLs, or Renode | `qemu-arm`, `qemu-avr`, later `renode` |
 | **family** | device data for a device family, as MPLAB's DFPs are per family | `pic32cm-mc`, `pic32cm-jh`, `avr-ea`, `same5x` |
-| **board** | a board: `board.json`, its art, demo firmware, templates that use it; needs a family and an engine | `ev15n46a`, `ev66e56a` |
+| **board** | a board: `board.json`, its art, demo firmware, templates that use it; needs a family and one of the engines it runs on | `ev15n46a`, `ev66e56a` |
 | **clicks** | Click art and catalog entries, in groups | `clicks-sensors`, `clicks-displays` |
 | **tool** | optional features | `debug` (gdb), `assistant` (MCP and its dependencies), `analog` (ngspice: a licence decision, FFTW is GPL) |
 
 The page shows what is installed; picking something not installed offers to fetch it and what
-it needs (a board brings its family and engine).
+it needs (a board brings its family and an engine it runs on, QEMU unless you pick another).
 
 A Click's model lives in QEMU (`mikrobus_clicks[]`), so a Click pack is art and catalog only. It
 declares the model it needs, and the pack manager checks that the installed engine has it.
@@ -56,7 +58,8 @@ A zip with a `pack.json` at its root:
 
 ```json
 {"id": "ev15n46a", "kind": "board", "version": "1.2.0",
- "requires": {"core": ">=0.7", "pic32cm-mc": ">=1.0", "qemu-arm": ">=0.7"},
+ "requires": {"core": ">=0.7", "pic32cm-mc": ">=1.0"},
+ "runs_on": {"qemu-arm": "silicon", "renode": "registers"},
  "provides": {"boards": ["ev15n46a"], "templates": ["mc00-rotary-oled", "mc00-thermo"]},
  "fidelity": {"ev15n46a": "silicon"},
  "licence": "MIT", "sha256": "..."}
@@ -73,6 +76,9 @@ A zip with a `pack.json` at its root:
   groups Clicks into packs.
 - **engine packs** carry `licence: GPL-2.0-or-later` and the QEMU version and patch range they
   were built from, which is how the source offer travels with the binary.
+- **runs_on** names the engines a board runs on, each with how far the board is modelled on it:
+  the same board can be silicon-checked on QEMU and registers-only on Renode. (Step 1's manifests
+  still name one `qemu-*` engine in `requires`; the loader moves it here.)
 - Packs are built from the repo by a script that also writes the index; nothing is hand-edited.
 
 ## 4. Where packs come from and go
@@ -90,7 +96,31 @@ A zip with a `pack.json` at its root:
 - **Standalone app:** the same core with a launcher that starts the engine and opens the bench
   in a window. A demo build ships with a bundle pre-imported and opens on a scenario list.
 
-## 5. Order
+## 5. A second engine: Renode
+
+Renode (Antmicro, MIT) is the simulator many embedded teams already script in CI (Zephyr,
+Robot Framework), and readers of the project keep asking for it; Microchip already works with
+Antmicro on Renode for PolarFire SoC. As an engine pack it costs nothing for people who do not
+install it, and its MIT licence makes it simpler to ship than GPL QEMU.
+
+- **What carries over unchanged:** boards, Click art and catalog, templates, firmware, the page,
+  the bench, the MCP server, packs. They become engine-agnostic once the engine sits behind one
+  interface.
+- **The engine interface:** start a board with Clicks plugged, load firmware, the UART, pin
+  levels and button presses, Click and peripheral properties, the event stream the timeline and
+  replay read, and fault injection. QEMU provides it today (QMP, chardevs, `pp-trace`); a Renode
+  adapter would drive Renode's monitor and scripting interface. Features an engine does not
+  have yet are greyed out on the page for boards running on it, not faked.
+- **Models:** the generator gains a Renode output, platform descriptions and register
+  definitions from the same ATDFs and profiles, which is the cheap part. Peripheral behaviour
+  (the hand-written, silicon-checked C on the QEMU side) needs C# for Renode and is ported
+  peripheral by peripheral, as boards and customers need it; `runs_on` says how far each board
+  got. Click models follow the same way.
+- **First slice:** a registers-only Renode platform for the MC00, generated, that boots
+  `hello.elf` to its UART; then the adapter runs it from the bench. That measures the real cost
+  before going further.
+
+## 6. Order
 
 1. **Manifests.** Done: `tools/pp/packs.py` lists the packs a checkout makes (20 today) and
    writes their `pack.json` (`py -m tools.pp packs [--json] [--write DIR]`). Engine packs ask
@@ -98,7 +128,8 @@ A zip with a `pack.json` at its root:
    VSIX ships is in exactly one pack, needs resolve, every board and Click has a fidelity and
    every Click a category, each engine has the machines and Clicks its content needs.
 2. **Engine pack loader.** Read boards, Clicks, devices, templates and firmware from installed
-   packs, falling back to the repo. Tests run both ways.
+   packs, falling back to the repo. Tests run both ways. Board packs gain `runs_on`, and the
+   bench talks to its engine through one interface (QEMU behind it).
 3. **Fidelity badges** in the palette and side panel.
 4. **Build and index packs** in CI; publish as release assets.
 5. **Pack manager:** `pp packs` commands, on-demand install from the page, offline bundles.
@@ -107,7 +138,12 @@ A zip with a `pack.json` at its root:
 8. **Opt-in feedback data** (separate design): which packs, boards and features people use,
    anonymous and off unless chosen.
 
-## 6. Open questions
+Renode runs alongside, since it does not depend on steps 3-8: **R1** the generator's Renode
+output and a registers-only MC00 platform that boots `hello.elf` to its UART; **R2** the adapter,
+so the bench runs that board on Renode (UART, LEDs, buttons); **R3** behaviour ported peripheral
+by peripheral, by demand; **R4** a `renode` engine pack.
+
+## 7. Open questions
 
 - Hosting: public release assets for public packs; how private packs (new boards before they are
   public) reach the people working on them.
@@ -116,3 +152,5 @@ A zip with a `pack.json` at its root:
   `mcp` package on Windows), which would let `assistant` fold back into core.
 - How the PCB and circuit layout work from the other computer fits: a part of the board pack,
   or its own kind.
+- Renode: whether its maintainers take AI-assisted contributions (only matters if models go
+  upstream to Renode rather than ship in our pack), and how its Windows build is bundled.
