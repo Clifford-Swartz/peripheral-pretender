@@ -30,6 +30,23 @@ def test_divider_and_meter():
     assert b.solve({}).parts["vm"]["volts"] == pytest.approx(2.2, abs=0.005)
 
 
+def test_analog_meter_only_supply_has_a_source():
+    from tools.pp_web.bench import Analog
+    from tools.pp_analog import circuit
+    b = Bench({"parts": [part("resistor", "r1", ohms=10000),
+                         part("capacitor", "c1", farads=10e-6),
+                         part("voltmeter", "vm")],
+               "wires": [["pin:PA14", "r1.a"], ["r1.b", "c1.a"],
+                         ["c1.b", "rail:GND"],
+                         ["vm.p", "rail:3V3"], ["vm.n", "rail:GND"]]})
+    analog = Analog(b)
+    netlist, _ = analog.netlist()
+    assert circuit.parse(netlist).uses_vdd
+    result = analog.result({"vdd": 3.3}, {})
+    assert result.parts["vm"]["volts"] == pytest.approx(3.3)
+    assert not any("shorted" in w for w in result.warnings)
+
+
 def test_led_current_follows_drive_and_duty():
     b = Bench({"parts": [part("resistor", "r1", ohms=330),
                          part("led", "d1", color="red")],

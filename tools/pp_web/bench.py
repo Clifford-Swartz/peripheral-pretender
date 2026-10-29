@@ -695,6 +695,10 @@ class Analog:
         for p in b.data["parts"]:
             lines += self._element(p, controls, models)
         lines += extra
+        # A meter contributes no SPICE element. Keep a rail it probes in the
+        # netlist, so a meter-only supply net has a real VDD source/vector.
+        if any(n == "vdd" for n in named.values()):
+            lines.append("r_rail_sense vdd 0 1e12")
         if any(n == "v5" for n in named.values()):
             lines.append("v_rail_5v v5 0 dc 5")
         for vf in sorted(models):

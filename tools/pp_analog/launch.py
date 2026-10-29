@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 READY_S = 30.0
 # Machines with the co-simulation port ("cosim" property)
 COSIM_MACHINES = ("pic32cm-mc00-cpro", "pic32cm-jh01-cpro",
+                  "pic32cm-mc00-cnano", "same51-cnano",
                   "pic32cm1216mc00048-chip", "pic32cm5164jh01100-chip",
                   "atsame51j20a-chip")
 

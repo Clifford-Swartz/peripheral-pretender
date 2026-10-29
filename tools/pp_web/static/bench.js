@@ -774,8 +774,12 @@ const Bench = (() => {
   // The selected part's properties, editable in the bar
   function showProps() {
     const box = document.getElementById("bench-props");
-    box.textContent = "";
     const p = selected && selected.part && data.parts.find((x) => x.id === selected.part);
+    // Live pin frames must not replace an input while its value is edited.
+    if (p && box.dataset.part === p.id && box.contains(document.activeElement)
+        && document.activeElement.matches("input,select")) return;
+    box.dataset.part = p?.id || "";
+    box.textContent = "";
     if (!p && selected?.wire != null) {
       const pair = data.wires[selected.wire];
       if (pair) {
