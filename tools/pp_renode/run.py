@@ -87,12 +87,15 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
                 f"@{_monitor_path(out)}/uart.txt true",
                 f'emulation RunFor "{seconds}"',
                 "quit", ""]), encoding="utf-8")
+        # Renode keeps its monitor history in %APPDATA%: runs side by side
+        # each get their own, or they collide writing it at the end
+        env = dict(os.environ, APPDATA=str(out), XDG_CONFIG_HOME=str(out))
         try:
             proc = subprocess.run(
                 [str(renode), "--disable-gui", "--plain", "--port", "-1",
                  _monitor_path(resc)],
                 capture_output=True, text=True, errors="replace",
-                timeout=timeout_s, stdin=subprocess.DEVNULL)
+                timeout=timeout_s, stdin=subprocess.DEVNULL, env=env)
             log = proc.stdout + proc.stderr
         except subprocess.TimeoutExpired as exc:
             # A failed command leaves Renode at its monitor: show its log

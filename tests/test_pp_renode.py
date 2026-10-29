@@ -59,8 +59,11 @@ def test_platform_from_the_descriptor(tmp_path):
     plat = generate("ev15n46a", tmp_path)
     repl = plat.repl.read_text(encoding="utf-8")
     assert 'cpuType: "cortex-m0+"' in repl
-    assert "sercom0: UART.PP_SercomUsart @ sysbus 0x42000400\n" \
-           "    IRQ -> nvic@9" in repl
+    assert "sercom0: Miscellaneous.PP_Sercom @ sysbus 0x42000400\n" in repl
+    sercom0 = repl[repl.index("\nsercom0:"):].split("\n\n")[0]
+    assert "    IRQ -> nvic@9" in sercom0
+    # The debugger's data gateway answers on the board's I2C bus
+    assert "dgi_i2c: Miscellaneous.PP_DgiTarget @ sercom2 0x28" in repl
     assert "flash: Memory.MappedMemory @ sysbus 0x0\n    size: 0x20000" in repl
     assert "nvm_rows: Python.PythonPeripheral @ sysbus 0x800000" in repl
     assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 2" in repl
@@ -156,7 +159,8 @@ def test_silicon_applications_on_renode():
     (py -m tools.pp_renode check shows the rest)."""
     _renode()
     want = {"hello": "exact", "eic": "exact", "tc": "exact", "evsys": "exact",
-            "rtc": "exact", "tcio": "passes", "freqm": "passes"}
+            "rtc": "exact", "sercom": "exact", "tcio": "passes",
+            "freqm": "passes"}
     outcomes = {o.app: o for o in check.check("ev15n46a", list(want))}
     if any(o.result == "not built" for o in outcomes.values()):
         pytest.skip("firmware/hello not built for the MC00")

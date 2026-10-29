@@ -48,6 +48,13 @@ TIME = re.compile(r"Elapsed (Virtual|Host) Time: (\d+):(\d+):([\d.]+)")
 HEX3 = re.compile(r"([0-9A-F]{8}) ([0-9A-F]{8}) ([0-9A-F]{8})")
 
 
+def _own_appdata(home: str) -> dict:
+    """The environment for a Renode with its own %APPDATA% (its monitor
+    history): Renodes side by side collide writing a shared one."""
+    import os
+    return dict(os.environ, APPDATA=home, XDG_CONFIG_HOME=home)
+
+
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -356,10 +363,11 @@ def monitor(board_id: str, commands: list[str]) -> list[str]:
 async def _compile_errors(models: list[Path]) -> str:
     renode = find_renode()
     mport = _free_port()
+    home = tempfile.mkdtemp(prefix="pp-renode-")
     proc = await asyncio.create_subprocess_exec(
         str(renode), "--disable-gui", "--plain", "--port", str(mport),
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL)
+        stderr=asyncio.subprocess.DEVNULL, env=_own_appdata(home))
     try:
         reader, writer = await _connect(mport, proc, "monitor")
         mon = Monitor(reader, writer, "monitor")

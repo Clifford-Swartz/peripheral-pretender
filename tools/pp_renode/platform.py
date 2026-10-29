@@ -9,10 +9,6 @@ What it holds:
   CPU clock, the flash, data flash and SRAM, and the NVM rows: the factory
   and user words the descriptor carries (silicon's where known), read-only,
   everything else erased;
-- the board's console SERCOM as PP_SercomUsart (models/, C# that Renode
-  compiles when the run includes it): the SERCOM U2201 USART register file
-  with its interrupts. Renode's own SAMD5_UART moves characters but reads
-  back no control register, which start-up code checks;
 - the PORT (U2210) as PP_Port (models/, C#): the register file and the
   pads by pp-qemu's PORT rules, with Drive() and State() for the bench;
 - the peripherals with a model of their behaviour (BEHAVIOUR: the EIC, its
@@ -52,7 +48,8 @@ FLAGS = {"PAC": 1 << 0, "ALIAS_SET": 1 << 1, "ALIAS_CLEAR": 1 << 2,
 # instances are PP_RegBlock
 BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
              "tc_u2249": "PP_Tc", "evsys_u2256": "PP_Evsys",
-             "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm"}
+             "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm",
+             "sercom_u2201": "PP_Sercom"}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -236,6 +233,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         return words.get(addr - rows["base"], fill)
 
     models, tables, port = [MODELS / "PP_RegBlock.cs"], [], ""
+    # The debugger's DGI target on a SERCOM's I2C bus
+    dgi = board.get("dgi", {}).get("i2c")
     # Pads to the EIC: "pin:input", input 0-15 EXTINTn, 16 NMI
     extint = ",".join(
         f"{(ord(s['pad'][1]) - ord('A')) * 32 + int(s['pad'][2:])}:"
@@ -258,11 +257,6 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
-        if inst["name"] == console:
-            lines += [f"{name}: UART.PP_SercomUsart @ sysbus "
-                      f"{_hex(inst['base'])}", *wire, ""]
-            models.append(MODELS / "PP_SercomUsart.cs")
-            continue
         if inst["ip"].startswith("port_u2210"):
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
@@ -327,6 +321,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
         lines += [*wire, ""]
+    if dgi:
+        addr = int(dgi["address"], 0)
+        lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
+                  f"{_hex(addr)}", f"    address: {addr}", ""]
+        models.append(MODELS / "PP_DgiTarget.cs")
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
     return Platform(repl, (console or "").lower(), pydev, models, port, tables,

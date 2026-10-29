@@ -88,6 +88,27 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void EventIn(string signal, int index, bool level);
     }
 
+    // A device on a SERCOM's I2C bus, as QEMU's I2CSlave: the 7-bit address
+    // it answers, START (false: NACK), a byte from the host (false: NACK),
+    // a byte to the host, the host's NACK of the last byte, and STOP
+    public interface IPP_I2CDevice : IPeripheral
+    {
+        int I2CAddress { get; }
+        bool I2CStart(bool read);
+        bool I2CSend(byte data);
+        byte I2CRecv();
+        void I2CNack();
+        void I2CStop();
+    }
+
+    // A device on a SERCOM's SPI bus, as QEMU's SSIPeripheral: a character
+    // in, the reply out; a device its chip select does not select answers 0
+    // and takes nothing
+    public interface IPP_SpiDevice : IPeripheral
+    {
+        uint SpiTransfer(uint tx);
+    }
+
     // A model told when one of its signals gets or loses its pad
     public interface IPP_PadUser : IPeripheral
     {
@@ -387,6 +408,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             public VTimer(PP_RegBlock owner, string name, Action<long> fire)
             {
                 this.owner = owner;
+                owner.timed = true;
                 this.name = name;
                 this.fire = fire;
                 handler = OnTime;
@@ -505,8 +527,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Another peripheral of the platform by its name ("gclk")
         protected T Peer<T>(string name) where T : class, IPeripheral
         {
-            // TryGetByName<T> throws for a peripheral that is not a T
-            return machine.TryGetByName<IPeripheral>("sysbus." + name, out var p) ? p as T : null;
+            // TryGetByName<T> throws for a peripheral that is not a T; off the
+            // bus (a Click on a SERCOM's bus) a peripheral has its plain name
+            if(machine.TryGetByName<IPeripheral>("sysbus." + name, out var p) ||
+               machine.TryGetByName<IPeripheral>(name, out p))
+            {
+                return p as T;
+            }
+            return null;
         }
 
         // Whether reads change state (pre_read hooks): the IRQ follows them
@@ -561,6 +589,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private ulong Read(long addr, int size)
         {
+            // A model with timers brings time up to this access first, so
+            // that a timer due by now has fired (as QEMU's icount does at
+            // an I/O instruction); otherwise it waits for the CPU's block
+            if(timed) NowNs();
             ulong data = 0;
             long pos = addr, end = addr + size;
             while(pos < end)
@@ -624,6 +656,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void Write(long addr, int size, uint val)
         {
+            if(timed) NowNs();
             long pos = addr, end = addr + size;
             while(pos < end)
             {
@@ -662,6 +695,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected readonly IMachine machine;
         private readonly bool clockSource;
         private readonly int gclkChannel;
+        private bool timed;             // owns a VTimer
         private readonly List<View> views = new List<View>();
         private readonly byte[] storage;
         private View active;

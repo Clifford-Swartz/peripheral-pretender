@@ -209,11 +209,21 @@ Renode runs alongside, since it does not depend on steps 3-8:
     that asked for a clock (pp-qemu's clock callbacks): GCLK, OSCCTRL and OSC32KCTRL writes
     tell them.
   - **Also ported:** RTC (`PP_Rtc.cs`: MODE0/1/2 with the calendar, PER/CMP/OVF events,
-    CLK_RTC_OSC from OSC32KCTRL, power-on reset only) and FREQM (`PP_Freqm.cs`).
-  - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys` and `rtc` byte for byte as
-    silicon, `tcio` and `freqm` pass their checks (7 of 27; 0 before R3). Next by the
-    scoreboard and the templates: SERCOM I2C and SPI hosts with the Click models the
-    templates use, then TCC, ADC, DAC, the system controllers (NVMCTRL, WDT, PM).
+    CLK_RTC_OSC from OSC32KCTRL, power-on reset only), FREQM (`PP_Freqm.cs`) and SERCOM
+    (`PP_Sercom.cs`, from `mchp_sercom.c`: the USART on Renode's UART interface, the console
+    included, the SPI and I2C hosts). Bus devices register on their SERCOM as Renode's I2C
+    devices do on their controller (`dgi_i2c: ... @ sercom2 0x28`); the board's debugger data
+    gateway answers there (`board.json` `dgi.i2c`), as on the board.
+  - **Time at an access:** Renode lets the CPU run a block before due clock entries fire, and
+    its virtual time moves in whole instructions' worth (1 us steps at 31 MIPS). A model with
+    timers brings time up to each register access first (`TranslationCPU.SyncTime`), so a timer
+    due by then has fired, as QEMU's icount does at an I/O instruction; the SERCOM's 10 us
+    OWNER window after an I2C stop needed it. Parallel runs get their own `%APPDATA%` (Renode's
+    monitor history).
+  - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
+    byte as silicon, `tcio` and `freqm` pass their checks (8 of 27; 0 before R3). Next: Click
+    models on the SERCOM buses and the bench's Click values on Renode (the Thermo 8 template
+    first), then TCC, ADC, DAC, the system controllers (NVMCTRL, WDT, PM).
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions
