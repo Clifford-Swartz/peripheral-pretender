@@ -74,6 +74,7 @@ from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
 from tools.pp import circuitpython, fatfs
 from tools.pp import trace as tr
+from tools.pp_renode.platform import CLICK_MODELS as RENODE_CLICKS
 from tools.pp_renode.session import RenodeSession
 from tools.pp_renode.session import available as renode_available
 
@@ -418,7 +419,10 @@ class Twin:
     def describe(self) -> dict:
         return {"key": self.key, "board": self.board, "at": self.at,
                 "name": self.board["name"], "spi_hosts": self.hosts["spi"],
-                "engine": self.engine, "engines": self.engines}
+                "engine": self.engine, "engines": self.engines,
+                # The Clicks a Renode run has a model of
+                "renode_clicks": sorted(RENODE_CLICKS) if "renode" in self.engines
+                else []}
 
     async def set_engine(self, engine: str) -> None:
         """Run on @engine ("qemu", "renode") from now on: the firmware
@@ -512,7 +516,8 @@ class Twin:
         value = min(max(float(value), ctl["min"]), ctl["max"])
         c["values"][cid] = value
         self.emit(self.clicks_message())
-        if self.session and self.session.qmp:
+        # QEMU, or Renode for the Clicks it has a model of
+        if self.session and (self.session.qmp or self.engine == "renode"):
             try:
                 await self.session.set_click(slot, ctl["property"],
                                              round(value * ctl["scale"]))
@@ -1014,10 +1019,16 @@ class Twin:
             self.emit({"type": "reset"})
             self.elf = elf
             self.frame = {}
-            self.session = RenodeSession(self.board, elf, self.emit,
-                                         groups=tuple(pin_groups(self.board)))
+            self.session = RenodeSession(
+                self.board, elf, self.emit, groups=tuple(pin_groups(self.board)),
+                clicks={s: c["id"] for s, c in self.clicks.items() if c})
             try:
                 await self.session.start()
+                for slot, c in self.clicks.items():
+                    for ctl in CLICKS[c["id"]]["controls"] if c else ():
+                        await self.session.set_click(
+                            slot, ctl["property"],
+                            round(c["values"][ctl["id"]] * ctl["scale"]))
             except Exception as e:      # report to the page, keep serving
                 self.emit({"type": "status", "state": "error", "error": str(e)})
                 return False

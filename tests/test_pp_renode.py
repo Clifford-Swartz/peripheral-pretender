@@ -243,3 +243,44 @@ def test_blinky_on_the_bench(board_id, build):
     assert "PP blinky: " in uart, uart
     assert {0, 1} <= set(seen), seen
     assert "SW0 pressed" in uart, uart
+
+
+def test_thermo8_click_on_the_bench():
+    """A Click with a Renode model (the Thermo 8's MCP9808) on the bench:
+    the temperature control reaches the firmware, ALERT pulls PB02 low and
+    LED0 (PA24, active low) follows it, as on QEMU."""
+    from tools.pp_renode.session import RenodeSession
+    _renode()
+    elf = BUILD / "pic32cm_mc00_cpro" / "thermo.elf"
+    if not elf.is_file():
+        pytest.skip("thermo.elf not built (make -C firmware/hello "
+                    "BOARD=pic32cm_mc00_cpro APP=thermo)")
+    board = json.loads((BOARDS / "ev15n46a" / "board.json")
+                       .read_text(encoding="utf-8"))
+
+    async def scenario():
+        uart, levels, pins = [], [], []
+
+        def emit(m):
+            if m["type"] == "uart":
+                uart.append(m["data"])
+            elif m["type"] == "levels":
+                levels.append(m["levels"])
+            elif m["type"] == "pins":
+                pins.append(m["pins"])
+        s = RenodeSession(board, elf, emit, clicks={"ext1": "thermo8"})
+        await s.start()
+        try:
+            await asyncio.sleep(2.0)
+            cool = (levels[-1]["b"] >> 2) & 1, pins[-1]["a"][24][1]
+            await s.set_click("ext1", "temperature", 35500)
+            await asyncio.sleep(2.0)
+            hot = (levels[-1]["b"] >> 2) & 1, pins[-1]["a"][24][1]
+        finally:
+            await s.stop()
+        return "".join(uart), cool, hot
+
+    uart, cool, hot = asyncio.run(scenario())
+    assert "Thermo 8 Click found" in uart, uart
+    assert "T=+25.00 C" in uart and "T=+35.50 C HIGH alert" in uart, uart
+    assert cool == (1, 0.0) and hot == (0, 1.0), (cool, hot)

@@ -69,6 +69,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // Whether a pad that carries it is muxed to it
         bool SignalActive(string instance, string group, int index);
+
+        // Something off the chip drives pad @pin (group * 32 + n): 0 or 1,
+        // -1 lets go (a Click's output, the bench)
+        void Drive(int pin, int level);
     }
 
     // The event system (PP_Evsys): generators in, users out, by the names

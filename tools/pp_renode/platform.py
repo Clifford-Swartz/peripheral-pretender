@@ -55,6 +55,16 @@ BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
 
 
+# Clicks with a model on Renode (models/), by catalog id: the C# model, its
+# constructor parameters that are socket pads ("alertPin": the INT pad), and
+# the pull-ups the Click puts on its outputs (pp-qemu's mikrobus_clicks[])
+CLICK_MODELS = {
+    "thermo8": {"model": "PP_Mcp9808", "pins": {"alertPin": "int"},
+                "params": {"pullUp": "true"}},
+}
+CLICKS = ROOT / "tools" / "pp_web" / "clicks.json"
+
+
 @dataclass
 class Platform:
     repl: Path
@@ -64,6 +74,7 @@ class Platform:
     port: str = ""          # the PORT's peripheral name (PP_Port), if any
     tables: list[Path] = field(default_factory=list)    # PP_RegBlock tables
     setup: list[str] = field(default_factory=list)  # monitor commands after it
+    clicks: dict[str, str] = field(default_factory=dict)    # slot -> monitor path
 
 
 def _hex(v: int) -> str:
@@ -178,11 +189,41 @@ else:
 '''
 
 
+def _pin(pad: str) -> int:
+    """"PB02" -> 34: PORT group * 32 + pin."""
+    return (ord(pad[1]) - ord("A")) * 32 + int(pad[2:])
+
+
+def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]:
+    """The platform lines of the Clicks plugged in @clicks (slot -> catalog
+    id) that have a Renode model, and their monitor paths by slot."""
+    catalog = json.loads(CLICKS.read_text(encoding="utf-8"))
+    buses = board.get("mikrobus_buses", {})
+    lines, paths = [], {}
+    for slot, cid in sorted(clicks.items()):
+        spec, info = CLICK_MODELS.get(cid), catalog.get(cid, {})
+        header = next((h for h in board["headers"] if h.get("slot") == slot), None)
+        m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
+        if not spec or not header or not m or "i2c" not in buses:
+            continue                    # no model here: the Click stays QEMU's
+        bus, addr, name = buses["i2c"].lower(), int(m.group(1), 16), f"{slot}_{cid}"
+        lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
+                  f"    address: {addr}"]
+        for param, pin in spec["pins"].items():
+            pad = header["mikrobus"].get(pin)
+            if pad:
+                lines += [f"    {param}: {_pin(pad)}"]
+        lines += [f"    {k}: {v}" for k, v in spec.get("params", {}).items()] + [""]
+        paths[slot] = f"sysbus.{bus}.{name}"
+    return lines, paths
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
-             revision: int | None = None, serial: list[int] | None = None
-             ) -> Platform:
+             revision: int | None = None, serial: list[int] | None = None,
+             clicks: dict[str, str] | None = None) -> Platform:
     """The platform for @board_id in @out. As a particular part:
-    @revision (DSU.DID.REVISION) and @serial (its four serial words)."""
+    @revision (DSU.DID.REVISION) and @serial (its four serial words); with
+    the Clicks @clicks (slot -> catalog id) that have a Renode model."""
     board = json.loads((BOARDS / board_id / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads((DEVICES / f"{board['device']}.json")
@@ -326,7 +367,13 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
                   f"{_hex(addr)}", f"    address: {addr}", ""]
         models.append(MODELS / "PP_DgiTarget.cs")
+    click_lines, click_paths = click_entries(board, clicks or {})
+    lines += click_lines
+    for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):
+        model = MODELS / f"{CLICK_MODELS[cid]['model']}.cs"
+        if model not in models:
+            models.append(model)
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
     return Platform(repl, (console or "").lower(), pydev, models, port, tables,
-                    setup)
+                    setup, click_paths)

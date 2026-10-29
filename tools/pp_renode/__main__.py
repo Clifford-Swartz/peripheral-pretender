@@ -25,6 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--seconds", type=float, default=3.0,
                    help="virtual seconds to run (default 3)")
     r.add_argument("--log", action="store_true", help="print Renode's log")
+    r.add_argument("--click", action="append", default=[], metavar="SLOT=ID",
+                   help="a Click plugged in a socket (ext1=thermo8): those "
+                        "with a Renode model")
     c = sub.add_parser("check", help="run the silicon-captured applications "
                        "and compare (tools/pp_renode/check.py)")
     c.add_argument("--board", default="ev15n46a")
@@ -48,7 +51,8 @@ def main(argv: list[str] | None = None) -> int:
         print(check.as_json(outcomes) if args.json else check.report(outcomes))
         return 0
     try:
-        res = run(args.elf, args.board, args.seconds)
+        clicks = dict(c.split("=", 1) for c in args.click)
+        res = run(args.elf, args.board, args.seconds, clicks=clicks)
     except RenodeNotFound as exc:
         print(f"pp_renode: {exc}", file=sys.stderr)
         return 127

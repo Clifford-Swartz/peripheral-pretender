@@ -220,10 +220,18 @@ Renode runs alongside, since it does not depend on steps 3-8:
     due by then has fired, as QEMU's icount does at an I/O instruction; the SERCOM's 10 us
     OWNER window after an I2C stop needed it. Parallel runs get their own `%APPDATA%` (Renode's
     monitor history).
+  - **Clicks on Renode:** a Click with a Renode model (`CLICK_MODELS` in `platform.py`: the C#
+    model, which socket pads it drives, its pull-ups) is placed on the board's mikroBUS bus
+    (`board.json` `mikrobus_buses`, as pp-qemu's machine wires it) when it is plugged; Clicks
+    without one stay QEMU's and the page says which run on Renode. The bench sets their
+    controls through the monitor (the QEMU property `temperature` is the C# `Temperature`).
+    First: the Thermo 8's MCP9808 (`PP_Mcp9808.cs`, from `mchp_mcp9808.c`), so the "Temperature
+    from a Thermo 8" template runs on Renode: the slider reaches the firmware, ALERT pulls
+    PB02 low, LED0 follows (`py -m tools.pp_renode run thermo.elf --click ext1=thermo8`).
   - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
-    byte as silicon, `tcio` and `freqm` pass their checks (8 of 27; 0 before R3). Next: Click
-    models on the SERCOM buses and the bench's Click values on Renode (the Thermo 8 template
-    first), then TCC, ADC, DAC, the system controllers (NVMCTRL, WDT, PM).
+    byte as silicon, `tcio` and `freqm` pass their checks (8 of 27; 0 before R3). Next: more
+    Click models (by the templates: the Rotary R and OLED C need SPI devices and the display
+    on the page), then TCC, ADC, DAC, the system controllers (NVMCTRL, WDT, PM).
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

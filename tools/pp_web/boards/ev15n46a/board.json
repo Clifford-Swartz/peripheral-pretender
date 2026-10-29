@@ -9,6 +9,7 @@
   "analog_out": [{"pad": "PA02", "path": "/machine/soc/dac", "property": "vout", "ohms": 100}],
   "demo_elf": "firmware/hello/build/pic32cm_mc00_cpro/blinky.elf",
   "crystals": {"XOSC": 12000000, "XOSC32K": 32768},
+  "mikrobus_buses": {"i2c": "SERCOM2", "spi": "SERCOM1"},
   "vcom": "SERCOM0 (PA06/PA07), EDBG virtual COM port",
   "source": "Microchip board design files R3 (Gerbers, pick and place); see README.md",
   "image": "top.png",

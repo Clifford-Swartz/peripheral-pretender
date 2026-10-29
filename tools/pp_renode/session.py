@@ -111,6 +111,7 @@ class RenodeSession:
     elf: Path
     emit: Callable[[dict], None]
     groups: tuple[str, ...] = ("a", "b")
+    clicks: dict[str, str] = field(default_factory=dict)    # slot -> Click id
     cpu_hz: int = DEFAULT_CPU_HZ
     engine: str = "renode"
     # What the server looks for on a QEMU session: none of it here
@@ -131,12 +132,14 @@ class RenodeSession:
     tasks: list[asyncio.Task] = field(default_factory=list)
     _tmp: tempfile.TemporaryDirectory | None = None
     _port: str = ""
+    _click_paths: dict[str, str] = field(default_factory=dict)
 
     async def start(self) -> None:
         renode = find_renode()
         self._tmp = tempfile.TemporaryDirectory(prefix="pp-renode-")
         out = Path(self._tmp.name)
-        plat = generate(self.board["id"], out, self.cpu_hz)
+        plat = generate(self.board["id"], out, self.cpu_hz, clicks=self.clicks)
+        self._click_paths = plat.clicks
         if not plat.console or not plat.port:
             raise RuntimeError(f"{self.board['id']}: no console or PORT on "
                                "Renode")
@@ -265,7 +268,14 @@ class RenodeSession:
                 f"sysbus.{self._port} Drive {pin} {0 if pressed else -1}")
 
     async def set_click(self, slot: str, prop: str, value) -> None:
-        """Clicks are QEMU's for now: nothing to set."""
+        """Set property @prop ("temperature") of the Click in @slot, if it
+        has a Renode model: its C# property, "Temperature"."""
+        path = self._click_paths.get(slot)
+        if path and self.monitor:
+            name = "".join(w[:1].upper() + w[1:] for w in prop.split("-"))
+            if isinstance(value, bool):
+                value = str(value).lower()
+            await self.monitor.execute(f"{path} {name} {value}")
 
     async def set_prop(self, path: str, prop: str, value) -> None:
         """No QOM properties on Renode."""

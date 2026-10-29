@@ -172,6 +172,7 @@ class TwinView {
     this.spiHosts = t.spi_hosts || [];
     this.engine = t.engine || "qemu";
     this.engines = t.engines || ["qemu"];
+    this.renodeClicks = t.renode_clicks || [];
     this.at = t.at;
     this.el.style.left = `${this.at[0] * Workspace.PX}px`;
     this.el.style.top = `${this.at[1] * Workspace.PX}px`;
@@ -1161,8 +1162,10 @@ function showEngine(tv) {
   if (!tv) return;
   for (const o of $("engine").options) o.disabled = !tv.engines.includes(o.value);
   $("engine").value = tv.engine;
+  const ported = tv.renodeClicks.map((id) => (catalog[id] || {}).name || id);
   $("engine-note").textContent = tv.engine === "renode"
-    ? "console, LEDs and buttons; Clicks, faults, the timeline and replay need QEMU" : "";
+    ? `console, LEDs and buttons${ported.length ? `, and the ${ported.join(", ")}` : ""}; ` +
+      "other Clicks, faults, the timeline and replay need QEMU" : "";
 }
 
 $("engine").addEventListener("change", () => {
