@@ -538,3 +538,17 @@ h2 small { color: var(--muted); font-weight: normal; }
 #bench-svg .wire-end { fill: #65d9f4; stroke: #10232c; }
 #bench-svg .wire.net-selected .wire-line { filter: drop-shadow(0 0 3px #9eeaff); stroke-width: 5.5px; }
 #bench-svg .term { stroke: transparent; vector-effect: non-scaling-stroke; pointer-events: all; }
+
+.bundle-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 8px; border-bottom:1px solid #303944; }
+.bundle-tools button { background:#242d36; color:#d9e6ee; border:1px solid #3a4857; border-radius:4px; padding:4px 8px; cursor:pointer; }
+.bundle-tools button:disabled { opacity:.4; cursor:default; }
+.bundle-tools button[aria-pressed="true"] { background:#21647a; border-color:#65d9f4; }
+.tie-help { color:#96a9ba; font-size:11px; }
+#bench-svg .wire-tie { pointer-events:auto; cursor:move; }
+#bench-svg .tie-handle { fill:#263844; stroke:#85bbcc; stroke-width:1.5px; vector-effect:non-scaling-stroke; }
+#bench-svg .wire-tie.selected .tie-handle { fill:#27657a; stroke:#a0efff; }
+#bench-svg .bundle-cable { fill:none; stroke:#66828e; stroke-width:10px; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:stroke; }
+#bench-svg .tie-badge { fill:#c5f0ff; font-family:system-ui,sans-serif; font-size:inherit; text-anchor:start; }
+#bench-svg .tie-cut { fill:none; stroke:#73e9ff; stroke-width:2px; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; pointer-events:none; }
+
+#bench-svg .bundle-end { fill:#1a3342; stroke:#a0eaff; stroke-width:1.5px; vector-effect:non-scaling-stroke; cursor:ew-resize; }

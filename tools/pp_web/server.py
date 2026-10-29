@@ -1291,7 +1291,8 @@ class App:
         bench = {"parts": [{k: v for k, v in p.items() if k != "pressed"}
                            for p in self.bench.data["parts"]],
                  "wires": self.bench.data["wires"],
-                 "anchors": self.bench.data["anchors"]}
+                 "anchors": self.bench.data["anchors"],
+                 "ties": self.bench.data.get("ties", [])}
         boards = [{"key": t.key, "type": t.board["id"], "at": t.at,
                    "chip_setup": t.chip_setup,
                    "clicks": {s: c for s, c in t.clicks.items() if c},
@@ -1357,7 +1358,18 @@ class App:
             q = self._qualify(str(end))
             if q:
                 anchors[q] = at
-        data.update(wires=wires, anchors=anchors)
+        ties = []
+        for tie in data.get("ties", []) if isinstance(data.get("ties"), list) else []:
+            if not isinstance(tie, dict):
+                continue
+            members = []
+            for pair in tie.get("members", []) if isinstance(tie.get("members"), list) else []:
+                if isinstance(pair, list) and len(pair) == 2:
+                    q = [self._qualify(str(e)) for e in pair]
+                    if all(q):
+                        members.append(q)
+            ties.append({**tie, "members": members})
+        data.update(wires=wires, anchors=anchors, ties=ties)
         first = self.twins[0].board if self.twins else {}
         self.bench.vdd = (self.twins[0].chip_setup.get("vcc_mv", 3300) / 1000
                           if self.twins and first.get("kind") == "chip"

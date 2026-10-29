@@ -270,3 +270,22 @@ standalone server retains its existing newest-live-engine discovery behavior.
 All tools operate on the same project observed by the user, and read-only tools
 are annotated accordingly. A ready report is not complete electrical or
 fabricator-specific validation.
+
+
+### Simulation wire bundles
+
+In Simulation, choose **Tie wires** and drag a line across two or more jumper
+wires. **Ctrl + drag** does the same without selecting the tool first; hold
+**Shift** at the start to create a collapsed cable. The wires run in parallel
+through a movable tie. Select the tie and use **Collapse cable / Show wires**,
+**Rotate tie** (or **R**), and **Untie** (or **Delete**). Drag the cable end handles
+to change its length. **Undo tie / Redo tie** (Ctrl+Z / Ctrl+Shift+Z) undo cosmetic
+bundle edits; undo history lasts for the current editor session.
+
+Ties and cable positions save with the workspace. They reference wire endpoint
+pairs, so wire reordering does not move membership to another connection.
+Removing wires prunes the bundle; fewer than two surviving wires removes its
+tie. Bundles do not join electrical nets, alter simulated signals, or change PCB
+routing and manufacturing output. Directly plugged component legs stay physical
+leads and are excluded from bundling. Bundle paths are manually guided and do
+not automatically avoid component bodies.

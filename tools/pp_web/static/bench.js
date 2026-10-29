@@ -349,6 +349,12 @@ const Bench = (() => {
       out.push([p.x - r, p.y - r, p.x + r, p.y + r]);
     }
     for (const at of Object.values(data.anchors)) out.push([at[0] - 8, at[1] - 4, at[0] + 8, at[1] + 4]);
+    for (const t of data.ties || []) {
+      const half = t.collapsed ? t.length / 2 : 3;
+      const rad = t.angle * Math.PI / 180;
+      const dx = Math.abs(Math.cos(rad) * half) + 3, dy = Math.abs(Math.sin(rad) * half) + 3;
+      out.push([t.x - dx, t.y - dy, t.x + dx, t.y + dy]);
+    }
     return out;
   }
 
@@ -642,7 +648,7 @@ const Bench = (() => {
       }
       const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
       const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2 + Math.min(len * 0.25, 60 * u);
-      const d = `M${pa[0]} ${pa[1]}Q${mx} ${my} ${pb[0]} ${pb[1]}`;
+      const d = WireBundles.wirePath(pa, pb, [a,b], `M${pa[0]} ${pa[1]}Q${mx} ${my} ${pb[0]} ${pb[1]}`);
       const g = el("g", { class: "wire" });
       g.appendChild(el("path", { d, class: "wire-hit" }));
       g.appendChild(el("path", { d, class: "wire-line", stroke: WIRE_COLORS[i % WIRE_COLORS.length] }));
@@ -759,6 +765,7 @@ const Bench = (() => {
     renderWires();
     renderAnchors();
     renderParts();
+    WireBundles.render(layerParts);
     paint();
     showProps();
     if (typeof drawWired === "function") drawWired(data.parts);
@@ -897,6 +904,8 @@ const Bench = (() => {
         e.preventDefault(); removeSelected();
       }
     });
+    WireBundles.init({canvas: document.getElementById("canvas"), getData: () => data, endPos, plugWire,
+      render, commit, unit: screenUnit, partUnit: unit});
     Workspace.onView(() => render());
     new ResizeObserver(() => render()).observe(svg);
     requestAnimationFrame(animate);
@@ -930,8 +939,8 @@ const Bench = (() => {
     bench(b) {
       // Keep a part being dragged where the pointer has it, and a held
       // button or knob under the pointer
-      if (drag || held) return;
-      data = { parts: b.parts || [], wires: b.wires || [], anchors: b.anchors || {} };
+      if (drag || held || WireBundles.busy()) return;
+      data = { parts: b.parts || [], wires: b.wires || [], anchors: b.anchors || {}, ties: b.ties || [] };
       for (const end of data.wires.flat()) {
         if (!data.anchors[end] && /^(pin|rail):/.test(end)) data.anchors[end] = freeSpot();
       }
