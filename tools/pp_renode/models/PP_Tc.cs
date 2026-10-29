@@ -21,8 +21,9 @@
 // it is seen at the TC's next access or event, counted at the old rate up
 // to then (pp-qemu is told at once).
 //
-// Not yet on Renode: the waveform outputs on pads, the event outputs and
-// the event input's EVSYS wiring, the DMAC trigger.
+// The waveform outputs WO[x] drive the pads muxed to them (PP_Port); the
+// overflow and match events and the event input go through PP_Evsys. Not
+// yet on Renode: the DMAC trigger.
 //
 
 using System;
@@ -30,30 +31,26 @@ using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Tc : PP_RegBlock, IGPIOReceiver
+    public class PP_Tc : PP_RegBlock
     {
         public PP_Tc(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, string client = "")
             : base(machine, table, size, gclkChannel)
         {
             this.clientName = client;
-            OvfEvent = new GPIO();
-            Mc0Event = new GPIO();
-            Mc1Event = new GPIO();
             timer = new VTimer(this, "tc", at => { Advance(Math.Max(at, NowNs())); UpdateIrq(); });
             refillTimer = new VTimer(this, "tc-refill", OnRefill);
             for(var ch = 0; ch < Channels; ch++) padLevel[ch] = -1;
         }
 
-        public GPIO OvfEvent { get; }
-        public GPIO Mc0Event { get; }
-        public GPIO Mc1Event { get; }
-
-        // Input 0: the event input (EVSYS user)
-        public void OnGPIO(int number, bool value)
+        // The event input (EVSYS user TCn_EVU)
+        protected override void OnEventIn(string signal, int index, bool level)
         {
-            if(number == 0) SetEvent(value);
+            if(signal == "EVU") SetEvent(level);
         }
+
+        // An event user is ready while the TC is enabled (silicon)
+        private void UpdateBusy() => EventBusy("EVU", 0, !Enabled());
 
         private const int Channels = 2;
         private const int MaxSteps = 64;
@@ -137,10 +134,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return period;
         }
 
+        protected override void OnClockChange() => CheckClock();
+
         private bool Hz() => Period() != 0;
 
-        // A GCLK_TC change: count at the old rate up to now (the ticks since
-        // the last event included), then on at the new one
+        // A GCLK_TC change (told by PP_Gclk, or found at an access): count at
+        // the old rate up to now (the ticks since the last event included),
+        // then on at the new one
         private void CheckClock()
         {
             var p = GclkPeriod();
@@ -268,13 +268,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if(!CaptureOn(ch) && Cc(ch) == count)
                 {
                     flags |= M("INTFLAG", "MC" + ch);
-                    if((evctrl & M("EVCTRL", "MCEO" + ch)) != 0) McEvent(ch).Blink();
+                    if((evctrl & M("EVCTRL", "MCEO" + ch)) != 0) EventPulse("MC", ch);
                 }
             }
             Mod("INTFLAG", 1, 0, flags);
         }
-
-        private GPIO McEvent(int ch) => ch == 0 ? Mc0Event : Mc1Event;
 
         // PWM outputs from the count alone, after the counter jumped
         private void WoResync()
@@ -288,8 +286,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        // The pads' levels: low while stopped, floating while disabled (not
-        // yet driven on Renode)
+        // Drive the pads: low while stopped, floating (pull off) while disabled
         private void UpdatePads()
         {
             var on = Enabled();
@@ -298,9 +295,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             for(var ch = 0; ch < Channels; ch++)
             {
                 var copen = (ctrla & M("CTRLA", "COPEN" + ch)) != 0;
-                int level = !on || copen ? -1 : !running ? 0 :
+                // A capture pin (COPENx) is an input: not driven, pull off
+                int level = !on || copen ? PadHiz : !running ? 0 :
                     (int)((((uint)wo >> ch) & 1) ^ ((inv >> ch) & 1));
-                padLevel[ch] = level;
+                if(level != padLevel[ch])
+                {
+                    padLevel[ch] = level;
+                    DrivePad("WO", ch, level);
+                }
             }
         }
 
@@ -312,7 +314,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 SetCc(ch, v);
                 Mod("INTFLAG", 1, 0, mc);
-                if((R("EVCTRL", 2) & M("EVCTRL", "MCEO" + ch)) != 0) McEvent(ch).Blink();
+                if((R("EVCTRL", 2) & M("EVCTRL", "MCEO" + ch)) != 0) EventPulse("MC", ch);
             }
             else if(((capFull >> ch) & 1) == 0)
             {
@@ -377,13 +379,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if(match[ch])
                 {
                     flags |= M("INTFLAG", "MC" + ch);
-                    if((evctrl & M("EVCTRL", "MCEO" + ch)) != 0) McEvent(ch).Blink();
+                    if((evctrl & M("EVCTRL", "MCEO" + ch)) != 0) EventPulse("MC", ch);
                 }
             }
             if(ovf)
             {
                 flags |= M("INTFLAG", "OVF");
-                if((evctrl & M("EVCTRL", "OVFEO")) != 0) OvfEvent.Blink();
+                if((evctrl & M("EVCTRL", "OVFEO")) != 0) EventPulse("OVF", 0);
                 if((R("CTRLBSET", 1) & M("CTRLBSET", "LUPD")) == 0) UpdateBuffers();
                 if((R("CTRLBSET", 1) & M("CTRLBSET", "ONESHOT")) != 0) Stop(count);
             }
@@ -684,6 +686,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             UpdateIrq();
         }
 
+        // A pad is muxed to WO[@x] (or no longer)
+        protected override void OnPadActive(string group, int x, bool active)
+        {
+            if(group != "WO" || x >= Channels) return;
+            Advance(NowNs());
+            woActive = (byte)(active ? woActive | (1 << x) : woActive & ~(1 << x));
+            Sync();
+            UpdatePads();
+        }
+
         // -- register hooks ----------------------------------------------------
 
         protected override bool ReadsHaveEffects => true;
@@ -769,6 +781,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         timer.Del();
                     }
                     UpdateClient();
+                    UpdateBusy();
                     UpdatePads();
                     break;
                 case "DRVCTRL":
@@ -814,6 +827,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(timer != null)
             {
                 UpdateClient();
+                UpdateBusy();
                 UpdatePads();
             }
         }

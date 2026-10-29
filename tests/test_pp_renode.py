@@ -67,6 +67,12 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "    [0-16] -> eic@[0-16]" in repl
     assert "eic: Miscellaneous.PP_Eic @ sysbus 0x40002800" in repl
     assert "tc0: Miscellaneous.PP_Tc @ sysbus 0x42003000" in repl
+    assert "evsys: Miscellaneous.PP_Evsys @ sysbus 0x42000000" in repl
+    assert "rtc: Miscellaneous.PP_Rtc @ sysbus 0x40002400" in repl
+    assert "freqm: Miscellaneous.PP_Freqm @ sysbus 0x40002C00\n" in repl
+    assert "    refChannel: 4" in repl                  # GCLK_ID_REF
+    assert "oscctrl: Miscellaneous.PP_RegBlock" in repl
+    assert '    signals: "' in repl and ":4:tc4:WO:0," in repl   # PA14 E
     assert '    client: "tc1"' in repl                  # COUNT32 pair
     assert "gclk: Miscellaneous.PP_Gclk @ sysbus 0x40001C00" in repl
     assert "    xoscHz: 12000000" in repl
@@ -82,7 +88,7 @@ def test_platform_from_the_descriptor(tmp_path):
     assert rows.read(0x100, 4) == 0xFFFF_FFFF           # erased
     jh = generate("ev81x90a", tmp_path / "jh01").repl.read_text(encoding="utf-8")
     assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 3" in jh
-    assert "ptc:" not in jh                           # no registers known
+    assert "\nptc:" not in jh                         # no registers known
     with pytest.raises(ValueError):
         generate("ev66e56a", tmp_path / "avr")        # Renode has no AVR8X
 
@@ -149,12 +155,12 @@ def test_silicon_applications_on_renode():
     """The applications ported so far give silicon's output on Renode
     (py -m tools.pp_renode check shows the rest)."""
     _renode()
-    apps = ["hello", "eic", "tc"]
-    outcomes = {o.app: o for o in check.check("ev15n46a", apps)}
+    want = {"hello": "exact", "eic": "exact", "tc": "exact", "evsys": "exact",
+            "rtc": "exact", "tcio": "passes", "freqm": "passes"}
+    outcomes = {o.app: o for o in check.check("ev15n46a", list(want))}
     if any(o.result == "not built" for o in outcomes.values()):
         pytest.skip("firmware/hello not built for the MC00")
-    assert {a: o.result for a, o in outcomes.items()} == \
-        dict.fromkeys(apps, "exact"), outcomes
+    assert {a: o.result for a, o in outcomes.items()} == want, outcomes
 
 
 def test_clock_tree():

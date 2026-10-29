@@ -17,6 +17,8 @@
 // Not here: standby, and the ready flags and interrupts of the oscillators.
 //
 
+using System.Collections.Generic;
+using System.Linq;
 using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
@@ -52,6 +54,30 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 depth--;
             }
+        }
+
+        // CLK_RTC_OSC (DS 16.6.6): the 1.024 kHz or 32.768 kHz output that
+        // RTCCTRL selects, each needing its oscillator and its EN1K/EN32K bit
+        // (an OSCULP32K without enable bits always runs them)
+        public ulong RtcPeriod()
+        {
+            var o = Osc32k;
+            if(o == null) return 0;
+            var ulpGated = o.Mask("OSCULP32K", "EN1K") != 0 || o.Mask("OSCULP32K", "EN32K") != 0;
+            bool oscOn = o.Field("OSC32K", "ENABLE") != 0;
+            bool xoscOn = o.Field("XOSC32K", "ENABLE") != 0 && xosc32kHz != 0;
+            ulong hz;
+            switch(o.Field("RTCCTRL", "RTCSEL"))
+            {
+                case 0: hz = !ulpGated || o.Field("OSCULP32K", "EN1K") != 0 ? Osc32kHz / 32 : 0; break;
+                case 1: hz = !ulpGated || o.Field("OSCULP32K", "EN32K") != 0 ? Osc32kHz : 0; break;
+                case 2: hz = oscOn && o.Field("OSC32K", "EN1K") != 0 ? Osc32kHz / 32 : 0; break;
+                case 3: hz = oscOn && o.Field("OSC32K", "EN32K") != 0 ? Osc32kHz : 0; break;
+                case 4: hz = xoscOn && o.Field("XOSC32K", "EN1K") != 0 ? xosc32kHz / 32 : 0; break;
+                case 5: hz = xoscOn && o.Field("XOSC32K", "EN32K") != 0 ? xosc32kHz : 0; break;
+                default: hz = 0; break;
+            }
+            return PeriodFromHz(hz);
         }
 
         public ulong GeneratorPeriod(int n)
@@ -144,6 +170,28 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return (refHz * mul16 / 16) >> (int)o.Field("DPLLPRESC", "PRESC");
         }
 
+        public void Subscribe(IPP_ClockUser user)
+        {
+            if(!users.Contains(user)) users.Add(user);
+        }
+
+        // Every clock may have a new rate: the users see to their counters
+        public void ClockChanged()
+        {
+            if(notifying) return;
+            notifying = true;
+            try
+            {
+                foreach(var u in users.ToArray()) u.OnClocksChanged();
+            }
+            finally
+            {
+                notifying = false;
+            }
+        }
+
+        protected override void AfterWrite() => ClockChanged();
+
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
             if(r.Name == "GENCTRL" && idx != Gen1)
@@ -154,6 +202,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private readonly ulong xoscHz, xosc32kHz;
+        private readonly List<IPP_ClockUser> users = new List<IPP_ClockUser>();
+        private bool notifying;
         private int depth;
     }
 }

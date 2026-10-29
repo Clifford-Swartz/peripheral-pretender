@@ -5,17 +5,27 @@
 // (0x80 apart: DIR, OUT with their CLR/SET/TGL aliases, IN, CTRL, WRCONFIG,
 // EVCTRL, PMUX[16], PINCFG[32]) and the pads they make, by the rules of
 // pp-qemu's PORT model (hw/gpio/mchp_port.c, checked on PIC32CM MC00
-// silicon): a pad is the PORT's output where DIR drives it (and no
-// peripheral function has it), else an external driver, else the pull
-// resistor of an input towards OUT, else 0 floating; IN shows the pads
-// whose input buffer (PINCFG.INEN) is on. Peripheral functions do not
-// drive pads here. The bench drives pads with Drive(pin, level) (pin =
-// group * 32 + n; level 0, 1, or -1 to let go) and reads them with
-// State(): "DIR OUT LEVELS" per group, hex. Numbered outputs 0-16 are the
-// EIC's EXTINT0-15 and NMI: the pads whose PMUX selects function A, OR-ed
-// per input (pp-qemu's pic32cm_connect_eic(); PORT gives 0 for pads not on
-// function A), from the map @extint ("pin:input,...", pin = group * 32 +
-// n). Loaded by tools/pp_renode with "include @PP_Port.cs".
+// silicon). A pad is the PORT's output where DIR drives it and no
+// peripheral function has it, else the peripheral function the pin is
+// muxed to when that peripheral drives it, else an external driver, else
+// the pull resistor of an input towards OUT (not while an output
+// peripheral holds the pad floating), else 0 floating. IN shows the pads
+// whose input buffer (PINCFG.INEN) is on.
+//
+// Peripherals: @signals ("pin:function:instance:group:index,...", pin =
+// group * 32 + n) says which pads carry which peripheral signal, as the
+// descriptor's signal table does. A model drives its signal on all of them
+// (IPP_Port.DriveSignal: pp-qemu's "pmux-in"), and is told when one of
+// them gets or loses that function (IPP_PadUser.PadActiveChanged: the OR
+// of "pmux-active"). Numbered outputs 0-16 are the EIC's EXTINT0-15 and
+// NMI: the pads whose PMUX selects function A, OR-ed per input (pp-qemu's
+// pic32cm_connect_eic()), from @extint ("pin:input,...").
+//
+// The bench drives pads with Drive(pin, level) (level 0, 1, or -1 to let
+// go) and reads them with State(): "DRIVEN PADS PULLS" per group, hex.
+// @resetValues ("offset:size:value,...") holds the descriptor's reset overrides
+// (SWCLK's pin muxed at reset). Loaded with "include @PP_Port.cs", after
+// PP_RegBlock.cs.
 //
 
 using System;
@@ -23,31 +33,59 @@ using System.Collections.Generic;
 using System.Linq;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.Bus;
+using Antmicro.Renode.Peripherals.Miscellaneous;
 
 namespace Antmicro.Renode.Peripherals.GPIOPort
 {
     public class PP_Port : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, INumberedGPIOOutput
+        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser
     {
-        public PP_Port(IMachine machine, int groups = 2, string extint = "")
+        public PP_Port(IMachine machine, int groups = 2, string extint = "",
+            string signals = "", string resetValues = "")
         {
+            this.machine = machine;
+            this.groups = groups;
             var outs = new Dictionary<int, IGPIO>();
             for(var i = 0; i < FuncInputs; i++) outs[i] = new GPIO();
             Connections = outs;
-            foreach(var item in extint.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach(var item in Items(extint))
             {
-                var pair = item.Split(':');
-                funcA.Add(Tuple.Create(int.Parse(pair[0]), int.Parse(pair[1])));
+                var f = item.Split(':');
+                funcA.Add(Tuple.Create(int.Parse(f[0]), int.Parse(f[1])));
             }
-            this.groups = groups;
+            foreach(var item in Items(signals))
+            {
+                var f = item.Split(':');
+                var pin = int.Parse(f[0]);
+                var fn = int.Parse(f[1]);
+                var key = Key(f[2], f[3], int.Parse(f[4]));
+                if(!sigPins.TryGetValue(key, out var list)) sigPins[key] = list = new List<int[]>();
+                list.Add(new[] { pin, fn });
+                if(!sigAt.TryGetValue(pin * Funcs + fn, out var keys))
+                {
+                    sigAt[pin * Funcs + fn] = keys = new List<string>();
+                }
+                keys.Add(key);
+                sigOwner[key] = new[] { f[2], f[3], f[4] };
+            }
+            foreach(var item in Items(resetValues))
+            {
+                var f = item.Split(':');
+                resetOvr.Add(new[] { int.Parse(f[0]), int.Parse(f[1]), int.Parse(f[2]) });
+            }
             dir = new uint[groups];
             outv = new uint[groups];
             ctrl = new uint[groups];
             evctrl = new uint[groups];
             extMask = new uint[groups];
             extLevel = new uint[groups];
+            fnMask = new uint[groups, Funcs];
+            fnLevel = new uint[groups, Funcs];
+            fnHiz = new uint[groups, Funcs];
             pmux = new byte[groups, 16];
             pincfg = new byte[groups, 32];
+            sel = new int[groups * 32];
+            ResetRegisters();
         }
 
         public long Size => 0x400;
@@ -56,16 +94,13 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
 
         public void Reset()
         {
-            for(var g = 0; g < groups; g++)
-            {
-                dir[g] = outv[g] = ctrl[g] = evctrl[g] = 0;
-                for(var i = 0; i < 16; i++) pmux[g, i] = 0;
-                for(var i = 0; i < 32; i++) pincfg[g, i] = 0;
-            }
+            ResetRegisters();
             UpdateFunc();
         }
 
-        // The bench: an external driver on a pad (-1: none)
+        // -- the bench ---------------------------------------------------------
+
+        // An external driver on a pad (-1: none)
         public void Drive(int pin, int level)
         {
             int g = pin / 32, n = pin % 32;
@@ -86,8 +121,82 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         public string State()
         {
             return string.Join(" ", Enumerable.Range(0, groups).Select(g =>
-                $"{dir[g]:X8} {outv[g]:X8} {Pads(g):X8}"));
+                $"{Driven(g):X8} {Pads(g):X8} {Pulls(g):X8}"));
         }
+
+        // -- peripherals (IPP_Port) --------------------------------------------
+
+        public void DriveSignal(string instance, string group, int index, int level)
+        {
+            if(!sigPins.TryGetValue(Key(instance, group, index), out var pins)) return;
+            foreach(var p in pins)
+            {
+                int g = p[0] / 32, bit = p[0] % 32, f = p[1];
+                if(g >= groups) continue;
+                var m = 1u << bit;
+                fnMask[g, f] = level >= 0 ? fnMask[g, f] | m : fnMask[g, f] & ~m;
+                fnHiz[g, f] = level == PP_RegBlock.PadHiz ? fnHiz[g, f] | m : fnHiz[g, f] & ~m;
+                fnLevel[g, f] = level > 0 ? fnLevel[g, f] | m : fnLevel[g, f] & ~m;
+            }
+            UpdateFunc();
+        }
+
+        public bool SignalActive(string instance, string group, int index)
+        {
+            if(!sigPins.TryGetValue(Key(instance, group, index), out var pins)) return false;
+            return pins.Any(p => p[0] / 32 < groups && Sel(p[0] / 32, p[0] % 32) == p[1]);
+        }
+
+        // -- events (PP_Evsys users PORT_EV_n) -----------------------------------
+
+        // Event input @n acts on the pin each group's EVCTRL names: OUT, SET,
+        // CLR or TGL; an OUT action with a pulse leaves OUT as it was
+        // (PIC32CM MC00 silicon), a held level drives OUT
+        public void EventIn(string signal, int n, bool rising)
+        {
+            if(signal != "EV" || n < 0 || n >= Events) return;
+            var now = NowNs();
+            if(((evLevel >> n) & 1) != 0 == rising) return;
+            evLevel = rising ? evLevel | (1u << n) : evLevel & ~(1u << n);
+            for(var g = 0; g < groups; g++)
+            {
+                var ev = (evctrl[g] >> (8 * n)) & 0xFF;
+                var pin = (int)(ev & 0x1F);
+                var bit = ((outv[g] >> pin) & 1) != 0;
+                if((ev & 0x80) == 0) continue;              // PORTEIn
+                switch((ev >> 5) & 3)                       // EVACTn
+                {
+                    case 0:                                 // OUT
+                        if(rising)
+                        {
+                            evSaved[n] = bit ? evSaved[n] | (1u << g) : evSaved[n] & ~(1u << g);
+                            bit = true;
+                        }
+                        else
+                        {
+                            bit = evRise[n] == now && ((evSaved[n] >> g) & 1) != 0;
+                        }
+                        break;
+                    case 1: bit |= rising; break;           // SET
+                    case 2: bit &= !rising; break;          // CLR
+                    case 3: bit ^= rising; break;           // TGL
+                }
+                outv[g] = bit ? outv[g] | (1u << pin) : outv[g] & ~(1u << pin);
+            }
+            if(rising) evRise[n] = now;
+            UpdateFunc();
+        }
+
+        private long NowNs()
+        {
+            if(machine.SystemBus.TryGetCurrentCPU(out var cpu) && cpu is Antmicro.Renode.Peripherals.CPU.TranslationCPU t)
+            {
+                t.SyncTime();
+            }
+            return (long)machine.ElapsedVirtualTime.TimeElapsed.TotalNanoseconds;
+        }
+
+        // -- register accesses -------------------------------------------------
 
         public byte ReadByte(long offset) => (byte)ReadLanes(offset, 1);
         public ushort ReadWord(long offset) => (ushort)ReadLanes(offset, 2);
@@ -118,41 +227,7 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             UpdateFunc();
         }
 
-        // Pins whose PMUX selects function A (PMUXEN, PMUX nibble 0)
-        private uint FuncAMask(int g)
-        {
-            var m = 0u;
-            for(var n = 0; n < 32; n++)
-            {
-                if((pincfg[g, n] & (1 << PincfgPmuxen)) != 0 &&
-                   ((pmux[g, n / 2] >> ((n & 1) * 4)) & 0xF) == 0)
-                {
-                    m |= 1u << n;
-                }
-            }
-            return m;
-        }
-
-        private void UpdateFunc()
-        {
-            if(funcA.Count == 0) return;
-            var level = new bool[FuncInputs];
-            var on = new uint[groups];
-            for(var g = 0; g < groups; g++) on[g] = Pads(g) & FuncAMask(g);
-            foreach(var p in funcA)
-            {
-                int g = p.Item1 / 32, n = p.Item1 % 32;
-                if(g < groups && ((on[g] >> n) & 1) != 0) level[p.Item2] = true;
-            }
-            for(var i = 0; i < FuncInputs; i++)
-            {
-                if(level[i] != funcLevel[i])
-                {
-                    funcLevel[i] = level[i];
-                    Connections[i].Set(level[i]);
-                }
-            }
-        }
+        // -- pads --------------------------------------------------------------
 
         private uint Mask(int g, int bitInPincfg)
         {
@@ -164,15 +239,138 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             return m;
         }
 
-        // Pads the PORT drives: DIR, except pins a peripheral function has
+        // The peripheral function pin @n of group @g is muxed to, or -1
+        private int Sel(int g, int n)
+        {
+            if((pincfg[g, n] & (1 << PincfgPmuxen)) == 0) return -1;
+            return (pmux[g, n / 2] >> ((n & 1) * 4)) & 0xF;
+        }
+
+        // Pads the PORT drives: GPIO outputs not handed over to a peripheral
         private uint DriveMask(int g) => dir[g] & ~Mask(g, PincfgPmuxen);
+
+        // Pads a peripheral drives (@level: their levels), and holds floating
+        private uint Periph(int g, out uint level, out uint hiz)
+        {
+            uint mask = 0;
+            level = 0;
+            hiz = 0;
+            for(var n = 0; n < 32; n++)
+            {
+                var f = Sel(g, n);
+                if(f < 0) continue;
+                var bit = 1u << n;
+                if((fnMask[g, f] & bit) != 0)
+                {
+                    mask |= bit;
+                    level |= fnLevel[g, f] & bit;
+                }
+                if((fnHiz[g, f] & bit) != 0) hiz |= bit;
+            }
+            return mask;
+        }
+
+        // Pads whose pull resistor is on, towards OUT: an input with PULLEN,
+        // and no output peripheral holding it
+        private uint Pulls(int g)
+        {
+            var periph = Periph(g, out _, out var hiz) & ~DriveMask(g);
+            return Mask(g, PincfgPullen) & ~dir[g] & ~periph & ~hiz;
+        }
 
         private uint Pads(int g)
         {
             var drive = DriveMask(g);
-            var ext = extMask[g] & ~drive;
-            var pull = Mask(g, PincfgPullen) & ~dir[g] & ~ext;
-            return (outv[g] & drive) | (extLevel[g] & ext) | (outv[g] & pull);
+            var periph = Periph(g, out var plevel, out _) & ~drive;
+            var ext = extMask[g] & ~drive & ~periph;
+            var pull = Pulls(g) & ~ext;
+            return (outv[g] & drive) | (plevel & periph) | (extLevel[g] & ext) | (outv[g] & pull);
+        }
+
+        // Pads held at a level by the MCU: its outputs and its peripherals'
+        private uint Driven(int g) => DriveMask(g) | Periph(g, out _, out _);
+
+        // Pins whose PMUX selects function A (PMUXEN, PMUX nibble 0)
+        private uint FuncAMask(int g)
+        {
+            var m = 0u;
+            for(var n = 0; n < 32; n++)
+            {
+                if(Sel(g, n) == 0) m |= 1u << n;
+            }
+            return m;
+        }
+
+        // The EIC's inputs, and the peripherals whose pads changed function
+        private void UpdateFunc()
+        {
+            if(funcA.Count != 0)
+            {
+                var level = new bool[FuncInputs];
+                var on = new uint[groups];
+                for(var g = 0; g < groups; g++) on[g] = Pads(g) & FuncAMask(g);
+                foreach(var p in funcA)
+                {
+                    int g = p.Item1 / 32, n = p.Item1 % 32;
+                    if(g < groups && ((on[g] >> n) & 1) != 0) level[p.Item2] = true;
+                }
+                for(var i = 0; i < FuncInputs; i++)
+                {
+                    if(level[i] != funcLevel[i])
+                    {
+                        funcLevel[i] = level[i];
+                        Connections[i].Set(level[i]);
+                    }
+                }
+            }
+            if(sigPins.Count == 0) return;
+            var touched = new HashSet<string>();
+            for(var g = 0; g < groups; g++)
+            {
+                for(var n = 0; n < 32; n++)
+                {
+                    var f = Sel(g, n) + 1;
+                    var pin = g * 32 + n;
+                    if(f == sel[pin]) continue;
+                    foreach(var old in new[] { sel[pin] - 1, f - 1 })
+                    {
+                        if(old >= 0 && sigAt.TryGetValue(pin * Funcs + old, out var keys))
+                        {
+                            touched.UnionWith(keys);
+                        }
+                    }
+                    sel[pin] = f;
+                }
+            }
+            foreach(var key in touched)
+            {
+                var o = sigOwner[key];
+                var active = SignalActive(o[0], o[1], int.Parse(o[2]));
+                if(sigActive.TryGetValue(key, out var was) && was == active) continue;
+                sigActive[key] = active;
+                // TryGetByName<T> throws for a peripheral that is not a T
+                if(machine.TryGetByName<IPeripheral>("sysbus." + o[0], out var p) &&
+                   p is IPP_PadUser user)
+                {
+                    user.PadActiveChanged(o[1], int.Parse(o[2]), active);
+                }
+            }
+        }
+
+        // -- the register file -------------------------------------------------
+
+        private void ResetRegisters()
+        {
+            for(var g = 0; g < groups; g++)
+            {
+                dir[g] = outv[g] = ctrl[g] = evctrl[g] = 0;
+                for(var i = 0; i < 16; i++) pmux[g, i] = 0;
+                for(var i = 0; i < 32; i++) pincfg[g, i] = 0;
+            }
+            foreach(var o in resetOvr)
+            {
+                for(var i = 0; i < o[1]; i++) WriteLane(o[0] + i, (byte)(o[2] >> (8 * i)));
+            }
         }
 
         private uint ReadLanes(long offset, int width)
@@ -262,17 +460,36 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             }
         }
 
+        private static IEnumerable<string> Items(string s) =>
+            s.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+        private static string Key(string instance, string group, int index) =>
+            $"{instance}.{group}.{index}";
+
         private const int PincfgPmuxen = 0;
         private const int PincfgInen = 1;
         private const int PincfgPullen = 2;
         private const byte PincfgImpl = 0x47;   // PMUXEN, INEN, PULLEN, DRVSTR
-
         private const int FuncInputs = 17;      // EXTINT0-15, NMI
+        private const int Funcs = 16;
+        private const int Events = 4;
 
+        private uint evLevel;
+        private readonly long[] evRise = new long[Events];
+        private readonly uint[] evSaved = new uint[Events];
+
+        private readonly IMachine machine;
         private readonly List<Tuple<int, int>> funcA = new List<Tuple<int, int>>();
         private readonly bool[] funcLevel = new bool[FuncInputs];
+        private readonly Dictionary<string, List<int[]>> sigPins = new Dictionary<string, List<int[]>>();
+        private readonly Dictionary<int, List<string>> sigAt = new Dictionary<int, List<string>>();
+        private readonly Dictionary<string, string[]> sigOwner = new Dictionary<string, string[]>();
+        private readonly Dictionary<string, bool> sigActive = new Dictionary<string, bool>();
+        private readonly List<int[]> resetOvr = new List<int[]>();
         private readonly int groups;
+        private readonly int[] sel;
         private readonly uint[] dir, outv, ctrl, evctrl, extMask, extLevel;
+        private readonly uint[,] fnMask, fnLevel, fnHiz;
         private readonly byte[,] pmux, pincfg;
     }
 }

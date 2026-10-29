@@ -43,16 +43,66 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public interface IPP_ClockTree : IPeripheral
     {
         ulong ChannelPeriod(int channel);
+
+        // CLK_RTC_OSC, as OSC32KCTRL.RTCCTRL selects it
+        ulong RtcPeriod();
+
+        // Tell @user after every change of the clock configuration (QEMU's
+        // clock callbacks); ClockChanged() is that change
+        void Subscribe(IPP_ClockUser user);
+
+        void ClockChanged();
+    }
+
+    public interface IPP_ClockUser : IPeripheral
+    {
+        void OnClocksChanged();
+    }
+
+    // The PORT (PP_Port, compiled after this file), for models whose
+    // signals are on pads: pp-qemu's PORT "pmux-in" and "pmux-active"
+    public interface IPP_Port : IPeripheral
+    {
+        // Drive signal @group[@index] of @instance on every pad that carries
+        // it: 0 or 1, -1 not driving, -2 holding the pad floating, pull off
+        void DriveSignal(string instance, string group, int index, int level);
+
+        // Whether a pad that carries it is muxed to it
+        bool SignalActive(string instance, string group, int index);
+    }
+
+    // The event system (PP_Evsys): generators in, users out, by the names
+    // of the descriptor's event table ("TC0_MC_1": instance tc0, signal MC,
+    // index 1; an event without a number is index 0)
+    public interface IPP_Events : IPeripheral
+    {
+        void Generate(string instance, string signal, int index, bool level);
+
+        // A user that is not ready loses the events of its channel
+        void UserBusy(string instance, string signal, int index, bool busy);
+    }
+
+    // A model with event inputs (users)
+    public interface IPP_EventUser : IPeripheral
+    {
+        void EventIn(string signal, int index, bool level);
+    }
+
+    // A model told when one of its signals gets or loses its pad
+    public interface IPP_PadUser : IPeripheral
+    {
+        void PadActiveChanged(string group, int index, bool active);
     }
 
     public class PP_RegBlock : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize
+        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser
     {
         public PP_RegBlock(IMachine machine, string table, long size = 0x400,
-            int gclkChannel = -1)
+            int gclkChannel = -1, bool clockSource = false)
         {
             this.machine = machine;
             this.gclkChannel = gclkChannel;
+            this.clockSource = clockSource;
             Size = size;
             IRQ = new GPIO();
             Load(table);
@@ -69,6 +119,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public virtual void Reset()
         {
+            // Blocks reset only by power-on keep their state on later resets
+            if(PorOnly && powered) return;
+            powered = true;
             ResetRegisters();
             ResetHold();
             ResetExit();
@@ -269,20 +322,47 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected virtual void ResetHold() { }
 
+        // Reset only at power-on (the RTC, the 32 kHz domain)
+        protected virtual bool PorOnly => false;
+
+        private bool powered;
+
         protected virtual void ResetExit() { }
 
         protected virtual bool IsEnabled() => ctrl != null && (Get(ctrl, 0) & CtrlEnable) != 0;
 
         protected virtual bool IrqPending() => PendingFlags() != 0;
 
+        // The clock tree (PP_Gclk); asking for it subscribes this model to
+        // clock changes (OnClockChange)
+        protected IPP_ClockTree Clocks
+        {
+            get
+            {
+                if(clocks == null && (clocks = Peer<IPP_ClockTree>("gclk")) != null &&
+                   !ReferenceEquals(clocks, this))
+                {
+                    clocks.Subscribe(this);
+                }
+                return clocks;
+            }
+        }
+
         // The period of the instance's GCLK channel (PP_Gclk, Clock units of
         // 2^-32 ns), 0 when it does not run
         protected ulong GclkPeriod()
         {
             if(gclkChannel < 0) return 0;
-            var gclk = Peer<IPP_ClockTree>("gclk");
+            var gclk = Clocks;
             return gclk == null ? 0 : gclk.ChannelPeriod(gclkChannel);
         }
+
+        public void OnClocksChanged() => OnClockChange();
+
+        // The clock configuration changed: a channel may run at a new rate
+        protected virtual void OnClockChange() { }
+
+        private IPP_ClockTree clocks;
 
         protected bool GclkOn() => GclkPeriod() != 0;
 
@@ -346,6 +426,51 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             private long at;
         }
 
+        // -- pads ----------------------------------------------------------------
+
+        public const int PadRelease = -1, PadHiz = -2;
+
+        // Signal @group[@index] (WO[0]) onto its pads
+        protected void DrivePad(string group, int index, int level)
+        {
+            PortPeer?.DriveSignal(Name, group, index, level);
+        }
+
+        protected bool PadActive(string group, int index) =>
+            PortPeer != null && PortPeer.SignalActive(Name, group, index);
+
+        public void PadActiveChanged(string group, int index, bool active) =>
+            OnPadActive(group, index, active);
+
+        protected virtual void OnPadActive(string group, int index, bool active) { }
+
+        private IPP_Port PortPeer => port ?? (port = Peer<IPP_Port>("port"));
+
+        private IPP_Port port;
+
+        // -- events --------------------------------------------------------------
+
+        // Generator @signal[@index] of this instance at @level, or a pulse
+        protected void EventOut(string signal, int index, bool level) =>
+            EventsPeer?.Generate(Name, signal, index, level);
+
+        protected void EventPulse(string signal, int index)
+        {
+            EventOut(signal, index, true);
+            EventOut(signal, index, false);
+        }
+
+        protected void EventBusy(string signal, int index, bool busy) =>
+            EventsPeer?.UserBusy(Name, signal, index, busy);
+
+        public void EventIn(string signal, int index, bool level) => OnEventIn(signal, index, level);
+
+        protected virtual void OnEventIn(string signal, int index, bool level) { }
+
+        private IPP_Events EventsPeer => events ?? (events = Peer<IPP_Events>("evsys"));
+
+        private IPP_Events events;
+
         // A register's element by name (0 if this view has no such register)
         public uint Value(string name, int idx = 0)
         {
@@ -380,7 +505,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Another peripheral of the platform by its name ("gclk")
         protected T Peer<T>(string name) where T : class, IPeripheral
         {
-            return machine.TryGetByName<T>("sysbus." + name, out var p) ? p : null;
+            // TryGetByName<T> throws for a peripheral that is not a T
+            return machine.TryGetByName<IPeripheral>("sysbus." + name, out var p) ? p as T : null;
         }
 
         // Whether reads change state (pre_read hooks): the IRQ follows them
@@ -525,9 +651,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             SelectView();
             UpdateIrq();
+            // An oscillator's controller: the clocks it feeds may have changed
+            if(clockSource) Clocks?.ClockChanged();
+            AfterWrite();
         }
 
+        // After every register write of the instance
+        protected virtual void AfterWrite() { }
+
         protected readonly IMachine machine;
+        private readonly bool clockSource;
         private readonly int gclkChannel;
         private readonly List<View> views = new List<View>();
         private readonly byte[] storage;

@@ -8,7 +8,7 @@ the server's QEMU-only paths stay off.
 
 Renode runs headless with its monitor on a local port and the console
 SERCOM on a socket terminal; each frame the PORT model's State() gives
-every group's DIR, OUT and pads.
+every group's driven pads (by the PORT or a peripheral), levels and pulls.
 
 Pacing: Renode charges each instruction at the CPU's PerformanceInMips,
 however fast the host runs it, so a firmware polling a register runs
@@ -175,10 +175,11 @@ class RenodeSession:
         pins, levels = {}, {}
         for i, m in enumerate(HEX3.finditer(text)):
             g = chr(ord("a") + i)
-            d, o, pads = (int(x, 16) for x in m.groups())
+            # PP_Port.State(): driven pads, every pad's level, pulls
+            d, pads, _ = (int(x, 16) for x in m.groups())
             levels[g] = pads
-            pins[g] = [[1.0 if d >> n & 1 and o >> n & 1 else 0.0,
-                        1.0 if d >> n & 1 and not o >> n & 1 else 0.0]
+            pins[g] = [[1.0 if d >> n & 1 and pads >> n & 1 else 0.0,
+                        1.0 if d >> n & 1 and not pads >> n & 1 else 0.0]
                        for n in range(32)]
         return pins, levels
 

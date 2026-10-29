@@ -11,7 +11,8 @@
 // CTRLA.ENABLE made while the configuration needs the EIC clock and the
 // clock is off keeps SYNCBUSY.ENABLE set until the clock runs (silicon).
 // Filtering and debouncing take effect at once. NMI drives the NMI GPIO.
-// Not yet: the event outputs to EVSYS.
+// With EVCTRL.EXTINTEOn the event output (PP_Evsys) pulses per detected
+// edge, and follows the detector for the level senses.
 //
 
 using Antmicro.Renode.Core;
@@ -98,11 +99,30 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                    (nmisense != 0 && !IsLevel(nmisense) && (nmi & NmiAsynch) == 0);
         }
 
+        // Event outputs of the level-sensitive lines follow their detectors
+        private void UpdateEvents()
+        {
+            var evctrl = Reg32("EVCTRL");
+            for(var line = 0; line < Lines; line++)
+            {
+                var sense = Sense(line);
+                var on = Enabled() && ((evctrl >> line) & 1) != 0 && IsLevel(sense) &&
+                         Match(sense, false, ((level >> line) & 1) != 0);
+                if((((evLevel >> line) & 1) != 0) != on)
+                {
+                    evLevel = on ? evLevel | (1u << line) : evLevel & ~(1u << line);
+                    EventOut("EXTINT", line, on);
+                }
+            }
+        }
+
         // Evaluate the lines in @lines after their inputs changed from @old
         // (edges), or re-evaluate the level-sensitive ones (@old == level)
         private void Detect(uint old, uint lines)
         {
+            UpdateEvents();
             if(!Enabled()) return;
+            var evctrl = Reg32("EVCTRL");
             var flags = Reg32("INTFLAG");
             var asynch = Reg32("ASYNCH");
             var clocked = Clocked();
@@ -114,6 +134,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if(!IsLevel(sense) && ((asynch >> line) & 1) == 0 && !clocked)
                 {
                     continue;           // synchronous edges need the EIC clock
+                }
+                if((((flags >> line) & 1) == 0 || !IsLevel(sense)) &&
+                   ((evctrl >> line) & 1) != 0 && !IsLevel(sense))
+                {
+                    EventPulse("EXTINT", line);
                 }
                 flags |= 1u << line;
             }
@@ -179,9 +204,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             syncPending = 0;
             NMI?.Unset();
+            UpdateEvents();
         }
 
-        private uint level, syncPending;
+        private uint level, syncPending, evLevel;
         private bool nmiLevel;
     }
 }

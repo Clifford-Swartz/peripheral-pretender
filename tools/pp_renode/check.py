@@ -138,6 +138,10 @@ def check(board_id: str = "ev15n46a", apps: list[str] | None = None,
         if not res.uart and "error CS" in res.log:
             return Outcome(app, kind, "no exit", "a model does not compile: "
                            + res.log[res.log.index("error CS"):][:160])
+        if "Unhandled exception" in res.log:
+            crash = res.log[res.log.index("Unhandled exception"):]
+            return Outcome(app, kind, "no exit",
+                           "Renode stopped: " + crash.splitlines()[0][:200])
         return judge(app, kind, res.uart, res.firmware_exit,
                      path.read_bytes().decode("ascii", errors="replace"))
 

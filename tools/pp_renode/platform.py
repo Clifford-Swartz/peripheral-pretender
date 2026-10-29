@@ -51,7 +51,8 @@ FLAGS = {"PAC": 1 << 0, "ALIAS_SET": 1 << 1, "ALIAS_CLEAR": 1 << 2,
 # Models of behaviour (models/, PP_RegBlock's subclasses) by IP; the other
 # instances are PP_RegBlock
 BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
-             "tc_u2249": "PP_Tc"}
+             "tc_u2249": "PP_Tc", "evsys_u2256": "PP_Evsys",
+             "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm"}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -88,6 +89,17 @@ def _view(ip: dict) -> dict:
 
 def _ctz(v: int) -> int:
     return (v & -v).bit_length() - 1
+
+
+def event_signal(e: dict) -> tuple[str, int]:
+    """"TC0_MC_1" of TC0 -> ("MC", 1); "RTC_OVF" of RTC -> ("OVF", -1), as
+    the generator splits them for pp-qemu (mchpgen/cgen.py)."""
+    prefix = e["instance"] + "_"
+    name = e["name"][len(prefix):] if e["name"].startswith(prefix) else e["name"]
+    head, _, tail = name.rpartition("_")
+    if head and tail.isdigit():
+        return head, int(tail)
+    return name, -1
 
 
 def fuse_field(f: dict, word: int) -> int:
@@ -258,6 +270,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    groups: {len(groups) or 1}"]
             if eic and extint:
                 lines += [f'    extint: "{extint}"', f"    [0-16] -> {eic}@[0-16]"]
+            # Which pads carry which peripheral signal (PMUX function)
+            sig = ",".join(
+                f"{(ord(s['pad'][1]) - ord('A')) * 32 + int(s['pad'][2:])}:"
+                f"{s['pmux']}:{s['instance'].lower()}:{s['group']}:{s['index']}"
+                for s in dev["signals"]
+                if s["pmux"] >= 0 and s["index"] >= 0 and
+                re.fullmatch(r"P[A-Z][0-9]+", s["pad"]))
+            ovr = ",".join(f"{o['offset']}:{o['size']}:{o['value']}"
+                           for o in _view(ip).get("reset_overrides", []))
+            lines += [f'    signals: "{sig}"'] + ([f'    resetValues: "{ovr}"'] if ovr else [])
             lines += [""]
             models.append(MODELS / "PP_Port.cs")
             port = name
@@ -272,12 +294,33 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines += [f"{name}: Miscellaneous.{model} @ sysbus {_hex(inst['base'])}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
+        channels = {c["param"]: c["id"] for c in dev["gclk_channels"]
+                    if c["instance"] == inst["name"]}
         if inst.get("gclk_core", -1) >= 0:
             lines += [f"    gclkChannel: {inst['gclk_core']}"]
+        if inst["name"] in ("OSCCTRL", "OSC32KCTRL"):
+            # Their writes change the clocks PP_Gclk computes
+            lines += ["    clockSource: true"]
+        if inst.get("gclk_core", -1) < 0 and model == "PP_Freqm":
+            # GCLK_FREQM_MSR is the one measured, GCLK_FREQM_REF the reference
+            lines += [f"    gclkChannel: {channels.get('GCLK_ID_MSR', -1)}",
+                      f"    refChannel: {channels.get('GCLK_ID_REF', -1)}"]
         if model == "PP_Tc" and inst["params"].get("MASTER_SLAVE_MODE") == "1":
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
             lines += [f'    client: "tc{n + 1}"']
+        if model == "PP_Evsys":
+            events = ",".join(
+                f"{kind}:{e['index']}:{e['instance'].lower()}:"
+                f"{event_signal(e)[0]}:{event_signal(e)[1]}"
+                for kind, table in (("g", "generators"), ("u", "users"))
+                for e in dev["events"][table])
+            clocks = {int(m.group(1)): c["id"] for c in dev["gclk_channels"]
+                      if c["instance"] == "EVSYS" and
+                      (m := re.fullmatch(r"GCLK_ID_(\d+)", c["param"]))}
+            n = max(clocks, default=-1) + 1
+            lines += [f'    events: "{events}"',
+                      f'    channelClocks: "{",".join(str(clocks.get(i, -1)) for i in range(n))}"']
         if model == "PP_Gclk":
             # The board's crystals (pp-qemu's machine sets the same)
             xtal = board.get("crystals", {})

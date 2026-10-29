@@ -197,10 +197,23 @@ Renode runs alongside, since it does not depend on steps 3-8:
     Models find each other by name (`Peer<T>("gclk")`) and read fields by name from the
     tables (`Field("OSC48MDIV", "DIV")`), so one model serves every device whose ATDF names
     them the same.
-  - **Score (MC00, 2026-10-29):** `hello`, `eic` and `tc` byte for byte as silicon (3 of 27;
-    0 before R3). Next by the scoreboard and the templates: pads driven by peripherals (TC
-    waveform outputs, SERCOM), EVSYS, FREQM, RTC, SERCOM I2C and SPI hosts with the Click
-    models the templates use, then TCC, ADC, DAC.
+  - **Pads and events, as pp-qemu's SoC wires them:** `PP_Port` holds the descriptor's signal
+    table (which pads carry which peripheral signal, with its PMUX function). A model drives
+    its signal by name (`DrivePad("WO", 0, level)`: a level, not driving, or floating with the
+    pull off) and the PORT applies it on every pad muxed to it, by pp-qemu's pad rules; the
+    PORT tells the model when one of its pads gets or loses that function (the OR of
+    "pmux-active"). `PP_Evsys` (from `mchp_evsys.c`) holds the event table: models raise
+    generators by name (`EventPulse("OVF", 0)`) and EVSYS calls its users back
+    (`OnEventIn`), with user readiness, the channel clocks, EVD/OVR and CHBUSY as silicon
+    showed them; the PORT is a user too (OUT/SET/CLR/TGL). Clock changes reach the models
+    that asked for a clock (pp-qemu's clock callbacks): GCLK, OSCCTRL and OSC32KCTRL writes
+    tell them.
+  - **Also ported:** RTC (`PP_Rtc.cs`: MODE0/1/2 with the calendar, PER/CMP/OVF events,
+    CLK_RTC_OSC from OSC32KCTRL, power-on reset only) and FREQM (`PP_Freqm.cs`).
+  - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys` and `rtc` byte for byte as
+    silicon, `tcio` and `freqm` pass their checks (7 of 27; 0 before R3). Next by the
+    scoreboard and the templates: SERCOM I2C and SPI hosts with the Click models the
+    templates use, then TCC, ADC, DAC, the system controllers (NVMCTRL, WDT, PM).
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions
