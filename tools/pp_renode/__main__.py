@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""py -m tools.pp_renode platform|run: a board on Renode (registers only)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .platform import generate
+from .run import RenodeNotFound, run
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="py -m tools.pp_renode",
+                                 description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("platform", help="write the board's Renode platform")
+    p.add_argument("board", help="board id (tools/pp_web/boards/<id>)")
+    p.add_argument("--out", type=Path, required=True)
+    r = sub.add_parser("run", help="run an ELF on the board's platform")
+    r.add_argument("elf", type=Path)
+    r.add_argument("--board", default="ev15n46a")
+    r.add_argument("--seconds", type=float, default=3.0,
+                   help="virtual seconds to run (default 3)")
+    r.add_argument("--log", action="store_true", help="print Renode's log")
+    args = ap.parse_args(argv)
+    if args.command == "platform":
+        plat = generate(args.board, args.out)
+        print(f"{plat.repl} ({len(plat.pydev)} register blocks, console "
+              f"{plat.console or 'none'})")
+        return 0
+    try:
+        res = run(args.elf, args.board, args.seconds)
+    except RenodeNotFound as exc:
+        print(f"pp_renode: {exc}", file=sys.stderr)
+        return 127
+    sys.stdout.write(res.uart)
+    if args.log:
+        sys.stderr.write(res.log)
+    print(f"[pp_renode] {args.seconds:g} s on {args.board}: "
+          + (f"PP:EXIT {res.firmware_exit}" if res.firmware_exit is not None
+             else "no PP:EXIT"), file=sys.stderr)
+    return 0 if res.firmware_exit is None else res.firmware_exit
+
+
+if __name__ == "__main__":
+    sys.exit(main())

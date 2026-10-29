@@ -138,10 +138,23 @@ install it, and its MIT licence makes it simpler to ship than GPL QEMU.
 8. **Opt-in feedback data** (separate design): which packs, boards and features people use,
    anonymous and off unless chosen.
 
-Renode runs alongside, since it does not depend on steps 3-8: **R1** the generator's Renode
-output and a registers-only MC00 platform that boots `hello.elf` to its UART; **R2** the adapter,
-so the bench runs that board on Renode (UART, LEDs, buttons); **R3** behaviour ported peripheral
-by peripheral, by demand; **R4** a `renode` engine pack.
+Renode runs alongside, since it does not depend on steps 3-8:
+
+- **R1, done (2026-10-29, Renode 1.17.0 portable in `C:/pp/renode`):** `tools/pp_renode`.
+  `platform.py` writes a board's platform from its device descriptor: the CPU, NVIC and
+  SysTick, flash, data flash and SRAM, the NVM rows (silicon's factory words), and every
+  peripheral as a generated register block (reset values, write masks, write-1-to-clear,
+  set/clear/toggle aliases, byte lanes, `...RDY` status bits ready at once). The console SERCOM
+  is `models/PP_SercomUsart.cs`, our C# model; Renode compiles it at run time. Renode's own
+  `SAMD5_UART` moves characters but reads back no control register, and `hello` checks them.
+  `run.py` runs an ELF headless and reads the console (`py -m tools.pp_renode run <elf>`).
+  `hello.elf` passes on it (`PP:EXIT 0`), and its console matches QEMU's line for line except
+  the CPU ID: Renode's `cortex-m0+` reports `0x410FC231` (a Cortex-M3's), QEMU the M0+'s
+  `0x410CC601`. That one is Renode's, worth a report to Antmicro. `tests/test_pp_renode.py`
+  runs the generated register blocks in Python, and `hello` on Renode where it is installed.
+- **R2** the adapter, so the bench runs that board on Renode (UART, LEDs, buttons).
+- **R3** behaviour ported peripheral by peripheral, by demand; SERCOM USART is the first.
+- **R4** a `renode` engine pack.
 
 ## 7. Open questions
 
