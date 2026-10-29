@@ -169,7 +169,27 @@ Renode runs alongside, since it does not depend on steps 3-8:
   Tests: blinky on a `RenodeSession` on both boards (LED, console, SW0) and the engine switch
   through the server. The AVR64EA48 has no Renode CPU; the PyKit has no console SERCOM
   (CircuitPython's REPL is USB), so both stay QEMU-only.
-- **R3** behaviour ported peripheral by peripheral, by demand; SERCOM USART and PORT are done.
+- **R3, in progress:** behaviour ported peripheral by peripheral, measured against silicon.
+  - **The yardstick:** `py -m tools.pp_renode check [--board ev15n46a]` runs every firmware/hello
+    application whose output a real board gave (`golden/<device>-<rev>/`: byte goldens and
+    self-checking applications) on the board's Renode platform, configured as the part captured
+    (revision, serial number) at 31 MIPS (QEMU's `-icount shift=5`, as the golden tests run),
+    and says which give silicon's output and where the others first part from it.
+  - **The register file:** every peripheral without a model of its own is `PP_RegBlock.cs`,
+    pp-qemu's `mchp_regfile.c` and `mchp_regblock.c` in C#, from a table per instance that
+    `platform.py` writes from the descriptor: implemented, writable, write-1-to-clear,
+    read-as-zero and enable-protected bits, aliases, read-only and write-only registers, SWRST,
+    the register views of a mode selector (SERCOM), reset overrides, fuse-loaded fields
+    (resolved from the NVM rows), TCC counter widths, and the interrupt from INTFLAG & INTENSET.
+    It replaced R1's IronPython blocks (faster, and the same semantics as QEMU). Models of
+    behaviour derive from it and override the same hooks pp-qemu's models do (`PreRead`,
+    `PostWrite`, `ResetHold`, `ResetExit`, `IsEnabled`, `IrqPending`).
+  - **Ported:** SERCOM USART (the console), PORT, EIC (`PP_Eic.cs`, from `mchp_eic.c`; PORT
+    feeds its EXTINT and NMI inputs from the pads on function A, OR-ed as the SoC does), and
+    SCB.CPUID (Renode's `cortex-m0+` reports a Cortex-M3's; a read hook gives the M0+ r0p1's).
+  - **Score (MC00, 2026-10-29):** `hello` and `eic` byte for byte as silicon; 0 of 27 before.
+    Next by the scoreboard and the templates: the clock tree (GCLK frequencies), TC, SERCOM I2C
+    and SPI hosts with the Click models the templates use, then EVSYS, RTC, TCC, ADC, DAC.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

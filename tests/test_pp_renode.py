@@ -1,18 +1,31 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Renode as a second engine (docs/design/packs.md section 5). R1: a board's
-platform generated from its device descriptor, its register blocks behaving
-as the descriptor says, and hello.elf passing on it. R2: the bench running
-blinky on it: the console, an LED and a button."""
+platform generated from its device descriptor and hello.elf passing on it.
+R2: the bench running blinky on it: the console, an LED and a button. R3:
+the register blocks behaving as pp-qemu's register file does, the
+behaviour models, and the applications whose output silicon gave."""
 
+import asyncio
+import json
 from pathlib import Path
 
 import pytest
 
+from tools.pp_renode import check
 from tools.pp_renode.platform import generate
 from tools.pp_renode.run import RenodeNotFound, find_renode, run
 
 ROOT = Path(__file__).resolve().parents[1]
 HELLO = ROOT / "firmware" / "hello" / "build" / "pic32cm_mc00_cpro" / "hello.elf"
+BOARDS = ROOT / "tools" / "pp_web" / "boards"
+BUILD = ROOT / "firmware" / "hello" / "build"
+
+
+def _renode():
+    try:
+        find_renode()
+    except RenodeNotFound as exc:
+        pytest.skip(str(exc))
 
 
 class _Request:
@@ -25,7 +38,7 @@ class _Request:
 
 
 class _Block:
-    """A generated register block, run here as Renode runs it."""
+    """A generated Python peripheral (the NVM rows), run as Renode runs it."""
 
     def __init__(self, script: Path):
         self.code = compile(script.read_text(encoding="utf-8"), str(script),
@@ -41,9 +54,6 @@ class _Block:
     def read(self, offset, length=4):
         return self._do(_Request("read", offset, length))
 
-    def write(self, offset, value, length=4):
-        self._do(_Request("write", offset, length, value))
-
 
 def test_platform_from_the_descriptor(tmp_path):
     plat = generate("ev15n46a", tmp_path)
@@ -54,10 +64,18 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "flash: Memory.MappedMemory @ sysbus 0x0\n    size: 0x20000" in repl
     assert "nvm_rows: Python.PythonPeripheral @ sysbus 0x800000" in repl
     assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 2" in repl
+    assert "    [0-16] -> eic@[0-16]" in repl
+    assert "eic: Miscellaneous.PP_Eic @ sysbus 0x40002800" in repl
+    assert "tc0: Miscellaneous.PP_RegBlock @ sysbus 0x42003000" in repl
     assert plat.console == "sercom0" and plat.port == "port"
     assert all(m.is_file() for m in plat.models)
-    for script in plat.pydev:
-        compile(script.read_text(encoding="utf-8"), str(script), "exec")
+    assert plat.setup == ['sysbus SetHookAfterPeripheralRead nvic '
+                          '"value = 0x410CC601" <0xD00 4>']      # M0+ r0p1
+    tcc2 = (tmp_path / "regs" / "tcc2.txt").read_text(encoding="utf-8")
+    assert "\nreg PER 64 4 1 4 -1 0xFFFF " in tcc2      # 16-bit counter
+    rows = _Block(plat.pydev[0])
+    assert rows.read(0x6020, 4) == 419758014            # OTP5 word 0
+    assert rows.read(0x100, 4) == 0xFFFF_FFFF           # erased
     jh = generate("ev81x90a", tmp_path / "jh01").repl.read_text(encoding="utf-8")
     assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 3" in jh
     assert "ptc:" not in jh                           # no registers known
@@ -65,37 +83,78 @@ def test_platform_from_the_descriptor(tmp_path):
         generate("ev66e56a", tmp_path / "avr")        # Renode has no AVR8X
 
 
-def test_register_blocks_behave_as_described(tmp_path):
-    generate("ev15n46a", tmp_path)
-    pydev = tmp_path / "pydev"
-    dsu = _Block(pydev / "dsu.py")
-    assert dsu.read(0x18) == 0x11070106                 # DID, the A2 default
-    osc = _Block(pydev / "oscctrl.py")
-    assert osc.read(0x0C) & 0x10                        # STATUS.OSC48MRDY
-    tc = _Block(pydev / "tc0.py")
-    tc.write(0x05, 0x41, length=1)                      # CTRLBSET
-    tc.write(0x04, 0x01, length=1)                      # CTRLBCLR
-    assert tc.read(0x05, 1) == 0x40                     # CTRLB
-    tc.write(0x06, 0x0137, length=2)                    # EVCTRL
-    # A word across three registers, byte by byte
-    assert tc.read(0x04, 4) == 0x0137_4040
-    eic = _Block(pydev / "eic.py")
-    eic.write(0x10, 0x3)                                # INTENSET
-    eic.write(0x0C, 0x1)                                # INTENCLR
-    assert eic.read(0x10) == 0x2
-    eic.write(0x14, 0x0000_0001)                        # INTFLAG: w1c
-    assert eic.read(0x14) == 0
-    rows = _Block(pydev / "nvm_rows.py")
-    assert rows.read(0x6020, 4) == 419758014            # OTP5 word 0
-    assert rows.read(0x100, 4) == 0xFFFF_FFFF           # erased
+def test_register_blocks_behave_as_pp_qemu():
+    """PP_RegBlock on Renode: the register file of pp-qemu's
+    hw/misc/mchp_regfile.c and mchp_regblock.c."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    tc0, eic, ccl, sercom1 = 0x42003000, 0x40002800, 0x42005C00, 0x42000800
+
+    def w(size, addr, v):
+        return f"sysbus Write{size} {addr:#x} {v:#x}"
+
+    def r(size, addr):
+        return f"sysbus Read{size} {addr:#x}"
+
+    out = monitor("ev15n46a", [
+        r("DoubleWord", 0x41002018),                  # DSU.DID
+        r("DoubleWord", 0x4000100C),                  # OSCCTRL.STATUS
+        # CTRLBSET DIR and LUPD, CTRLBCLR DIR (CMD is a strobe, reads 0)
+        w("Byte", tc0 + 5, 0x03), w("Byte", tc0 + 4, 0x01),
+        w("Word", tc0 + 6, 0x0137),                   # EVCTRL
+        r("DoubleWord", tc0 + 4),                     # three registers
+        w("DoubleWord", eic + 0x10, 3), w("DoubleWord", eic + 0x0C, 1),
+        r("DoubleWord", eic + 0x10),                  # INTENSET
+        w("DoubleWord", ccl + 4, 0x11),               # SEQCTRL
+        w("Byte", ccl, 0x01),                         # CTRL.SWRST
+        r("DoubleWord", ccl + 4),
+        w("Byte", ccl, 0x02), w("Byte", ccl, 0x42),   # ENABLE, then RUNSTDBY
+        r("Byte", ccl),
+        w("DoubleWord", sercom1 + 0x0C, 0x12345678),  # USART: BAUD, RXPL
+        r("DoubleWord", sercom1 + 0x0C),
+        w("DoubleWord", sercom1, 5 << 2),             # CTRLA.MODE I2C host
+        w("DoubleWord", sercom1 + 0x0C, 0x12345678),  # I2CM: BAUD, 32 bits
+        r("DoubleWord", sercom1 + 0x0C),
+    ])
+    reads = [int(o, 16) for o in out if o.startswith("0x")]
+    assert reads[0] == 0x11070106                     # DID, the A2 default
+    assert reads[1] & 0x10                            # OSC48MRDY
+    assert reads[2] == 0x0137_0202                    # byte lanes, aliases
+    assert reads[3] == 0x2                            # INTENSET after CLR
+    assert reads[4] == 0                              # SWRST reset SEQCTRL
+    assert reads[5] == 0x02                           # RUNSTDBY enable-protected
+    assert reads[6] == 0x0034_5678                    # USART view
+    assert reads[7] == 0x1234_5678                    # I2CM view
+
+
+def test_judging_against_silicon():
+    exact = "PP hello: x\r\nPP:EXIT 0\r\n"
+    assert check.judge("hello", "vcom", "PP hello: x\nPP:EXIT 0\n", 0,
+                       exact).result == "exact"
+    o = check.judge("hello", "vcom", "PP hello: y\nPP:EXIT 0\n", 0, exact)
+    assert o.result == "differs" and o.detail.startswith("line 1:")
+    gold = "adc range v=0x10 ok\nPP:EXIT 0\n"
+    assert check.judge("adc", "checked", "adc range v=0x11 ok\nPP:EXIT 0\n",
+                       0, gold).result == "passes"
+    assert check.judge("adc", "checked", "adc range v=0x11 FAIL\nPP:EXIT 1\n",
+                       1, gold).result == "fails"
+    assert check.judge("adc", "checked", "adc", None, gold).result == "no exit"
+
+
+def test_silicon_applications_on_renode():
+    """The applications ported so far give silicon's output on Renode
+    (py -m tools.pp_renode check shows the rest)."""
+    _renode()
+    outcomes = {o.app: o for o in check.check("ev15n46a", ["hello", "eic"])}
+    if any(o.result == "not built" for o in outcomes.values()):
+        pytest.skip("firmware/hello not built for the MC00")
+    assert {a: o.result for a, o in outcomes.items()} == \
+        {"hello": "exact", "eic": "exact"}, outcomes
 
 
 def test_hello_on_renode():
     """hello.elf passes every check on the generated platform."""
-    try:
-        find_renode()
-    except RenodeNotFound as exc:
-        pytest.skip(str(exc))
+    _renode()
     if not HELLO.is_file():
         pytest.skip("hello.elf not built (make -C firmware/hello "
                     "BOARD=pic32cm_mc00_cpro)")
@@ -105,11 +164,7 @@ def test_hello_on_renode():
         in res.uart, res.uart
     assert "irq9: sent by SERCOM0_Handler" in res.uart, res.uart
     assert "calrow: 0xC20641081904FFBE" in res.uart, res.uart
-
-
-
-BOARDS = ROOT / "tools" / "pp_web" / "boards"
-BUILD = ROOT / "firmware" / "hello" / "build"
+    assert "scb: CPUID=0x410CC601" in res.uart, res.uart
 
 
 @pytest.mark.parametrize("board_id, build", [("ev15n46a", "pic32cm_mc00_cpro"),
@@ -117,14 +172,8 @@ BUILD = ROOT / "firmware" / "hello" / "build"
 def test_blinky_on_the_bench(board_id, build):
     """Step R2: blinky on a RenodeSession blinks LED0, says so on the
     console, and SW0 (driven low) counts a press."""
-    import asyncio
-    import json
-
     from tools.pp_renode.session import RenodeSession, available
-    try:
-        find_renode()
-    except RenodeNotFound as exc:
-        pytest.skip(str(exc))
+    _renode()
     elf = BUILD / build / "blinky.elf"
     if not elf.is_file():
         pytest.skip(f"blinky.elf not built (make -C firmware/hello "

@@ -63,11 +63,15 @@ def _monitor_path(p: Path) -> str:
 
 
 def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
-        timeout_s: float = 120.0) -> Result:
+        timeout_s: float = 120.0, *, mips: int | None = None,
+        revision: int | None = None, serial: list[int] | None = None
+        ) -> Result:
+    """Run @elf for @seconds of virtual time; @mips: the CPU's rate
+    (Renode's default otherwise); @revision, @serial: as generate()."""
     renode = find_renode()
     with tempfile.TemporaryDirectory(prefix="pp-renode-") as tmp:
         out = Path(tmp)
-        plat = generate(board, out)
+        plat = generate(board, out, revision=revision, serial=serial)
         if not plat.console:
             raise ValueError(f"{board}: no console SERCOM")
         uart = out / "uart.txt"
@@ -76,7 +80,9 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
             [f"include @{_monitor_path(m)}" for m in plat.models] + [
                 f'mach create "{board}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+                *plat.setup,
                 f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                *([f"cpu PerformanceInMips {mips}"] if mips else []),
                 f"{plat.console} CreateFileBackend "
                 f"@{_monitor_path(out)}/uart.txt true",
                 f'emulation RunFor "{seconds}"',

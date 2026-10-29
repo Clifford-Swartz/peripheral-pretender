@@ -141,6 +141,7 @@ class RenodeSession:
             [f"include @{_monitor_path(m)}" for m in plat.models] + [
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+                *plat.setup,
                 f"sysbus LoadELF @{_monitor_path(self.elf)}",
                 f"cpu PerformanceInMips {int(self.mips)}",
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
@@ -312,3 +313,40 @@ def available(board: dict) -> bool:
         return False
     return (_architecture(board.get("device", "")) in CPU_TYPES and
             bool(console_sercom(board)) and (BOARDS / board["id"]).is_dir())
+
+
+async def _monitor(board_id: str, commands: list[str]) -> list[str]:
+    renode = find_renode()
+    with tempfile.TemporaryDirectory(prefix="pp-renode-") as tmp:
+        out = Path(tmp)
+        plat = generate(board_id, out)
+        mport = _free_port()
+        resc = out / "monitor.resc"
+        resc.write_text("\n".join(
+            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+                f'mach create "{board_id}"',
+                f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+                *plat.setup, ""]), encoding="utf-8")
+        proc = await asyncio.create_subprocess_exec(
+            str(renode), "--disable-gui", "--plain", "--port", str(mport),
+            _monitor_path(resc), stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+        try:
+            reader, writer = await _connect(mport, proc, "monitor")
+            mon = Monitor(reader, writer, board_id)
+            await asyncio.wait_for(mon.wait_prompt(), 60)
+            outputs = [await mon.execute(c) for c in commands]
+            writer.write(b"quit\n")
+            await writer.drain()
+            await asyncio.wait_for(proc.wait(), STOP_S)
+        finally:
+            if proc.returncode is None:
+                proc.kill()
+                await proc.wait()
+    return outputs
+
+
+def monitor(board_id: str, commands: list[str]) -> list[str]:
+    """Each of @commands' output on @board_id's platform, loaded and not
+    started: register-level checks ("sysbus WriteByte 0x... 1")."""
+    return asyncio.run(_monitor(board_id, commands))

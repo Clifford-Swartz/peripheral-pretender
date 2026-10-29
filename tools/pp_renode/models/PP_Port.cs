@@ -11,11 +11,15 @@
 // whose input buffer (PINCFG.INEN) is on. Peripheral functions do not
 // drive pads here. The bench drives pads with Drive(pin, level) (pin =
 // group * 32 + n; level 0, 1, or -1 to let go) and reads them with
-// State(): "DIR OUT LEVELS" per group, hex. Loaded by tools/pp_renode with
-// "include @PP_Port.cs".
+// State(): "DIR OUT LEVELS" per group, hex. Numbered outputs 0-16 are the
+// EIC's EXTINT0-15 and NMI: the pads whose PMUX selects function A, OR-ed
+// per input (pp-qemu's pic32cm_connect_eic(); PORT gives 0 for pads not on
+// function A), from the map @extint ("pin:input,...", pin = group * 32 +
+// n). Loaded by tools/pp_renode with "include @PP_Port.cs".
 //
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.Bus;
@@ -23,10 +27,18 @@ using Antmicro.Renode.Peripherals.Bus;
 namespace Antmicro.Renode.Peripherals.GPIOPort
 {
     public class PP_Port : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize
+        IKnownSize, INumberedGPIOOutput
     {
-        public PP_Port(IMachine machine, int groups = 2)
+        public PP_Port(IMachine machine, int groups = 2, string extint = "")
         {
+            var outs = new Dictionary<int, IGPIO>();
+            for(var i = 0; i < FuncInputs; i++) outs[i] = new GPIO();
+            Connections = outs;
+            foreach(var item in extint.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pair = item.Split(':');
+                funcA.Add(Tuple.Create(int.Parse(pair[0]), int.Parse(pair[1])));
+            }
             this.groups = groups;
             dir = new uint[groups];
             outv = new uint[groups];
@@ -40,6 +52,8 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
 
         public long Size => 0x400;
 
+        public IReadOnlyDictionary<int, IGPIO> Connections { get; }
+
         public void Reset()
         {
             for(var g = 0; g < groups; g++)
@@ -48,6 +62,7 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                 for(var i = 0; i < 16; i++) pmux[g, i] = 0;
                 for(var i = 0; i < 32; i++) pincfg[g, i] = 0;
             }
+            UpdateFunc();
         }
 
         // The bench: an external driver on a pad (-1: none)
@@ -65,6 +80,7 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                 extMask[g] |= bit;
                 extLevel[g] = level != 0 ? extLevel[g] | bit : extLevel[g] & ~bit;
             }
+            UpdateFunc();
         }
 
         public string State()
@@ -77,17 +93,65 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         public ushort ReadWord(long offset) => (ushort)ReadLanes(offset, 2);
         public uint ReadDoubleWord(long offset) => ReadLanes(offset, 4);
 
-        public void WriteByte(long offset, byte value) => WriteLanes(offset, 1, value);
-        public void WriteWord(long offset, ushort value) => WriteLanes(offset, 2, value);
+        public void WriteByte(long offset, byte value)
+        {
+            WriteLanes(offset, 1, value);
+            UpdateFunc();
+        }
+
+        public void WriteWord(long offset, ushort value)
+        {
+            WriteLanes(offset, 2, value);
+            UpdateFunc();
+        }
 
         public void WriteDoubleWord(long offset, uint value)
         {
             if((offset & 0x7F) == 0x28)
             {
                 WrConfig((int)(offset / 0x80), value);
-                return;
             }
-            WriteLanes(offset, 4, value);
+            else
+            {
+                WriteLanes(offset, 4, value);
+            }
+            UpdateFunc();
+        }
+
+        // Pins whose PMUX selects function A (PMUXEN, PMUX nibble 0)
+        private uint FuncAMask(int g)
+        {
+            var m = 0u;
+            for(var n = 0; n < 32; n++)
+            {
+                if((pincfg[g, n] & (1 << PincfgPmuxen)) != 0 &&
+                   ((pmux[g, n / 2] >> ((n & 1) * 4)) & 0xF) == 0)
+                {
+                    m |= 1u << n;
+                }
+            }
+            return m;
+        }
+
+        private void UpdateFunc()
+        {
+            if(funcA.Count == 0) return;
+            var level = new bool[FuncInputs];
+            var on = new uint[groups];
+            for(var g = 0; g < groups; g++) on[g] = Pads(g) & FuncAMask(g);
+            foreach(var p in funcA)
+            {
+                int g = p.Item1 / 32, n = p.Item1 % 32;
+                if(g < groups && ((on[g] >> n) & 1) != 0) level[p.Item2] = true;
+            }
+            for(var i = 0; i < FuncInputs; i++)
+            {
+                if(level[i] != funcLevel[i])
+                {
+                    funcLevel[i] = level[i];
+                    Connections[i].Set(level[i]);
+                }
+            }
         }
 
         private uint Mask(int g, int bitInPincfg)
@@ -203,6 +267,10 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private const int PincfgPullen = 2;
         private const byte PincfgImpl = 0x47;   // PMUXEN, INEN, PULLEN, DRVSTR
 
+        private const int FuncInputs = 17;      // EXTINT0-15, NMI
+
+        private readonly List<Tuple<int, int>> funcA = new List<Tuple<int, int>>();
+        private readonly bool[] funcLevel = new bool[FuncInputs];
         private readonly int groups;
         private readonly uint[] dir, outv, ctrl, evctrl, extMask, extLevel;
         private readonly byte[,] pmux, pincfg;

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""py -m tools.pp_renode platform|run: a board on Renode (registers only)."""
+"""py -m tools.pp_renode platform|run|check: a board on Renode."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import check
 from .platform import generate
 from .run import RenodeNotFound, run
 
@@ -24,11 +25,27 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--seconds", type=float, default=3.0,
                    help="virtual seconds to run (default 3)")
     r.add_argument("--log", action="store_true", help="print Renode's log")
+    c = sub.add_parser("check", help="run the silicon-captured applications "
+                       "and compare (tools/pp_renode/check.py)")
+    c.add_argument("--board", default="ev15n46a")
+    c.add_argument("--app", action="append", help="only this application "
+                   "(again for more)")
+    c.add_argument("--seconds", type=float, default=check.SECONDS,
+                   help=f"virtual seconds each (default {check.SECONDS:g})")
+    c.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     if args.command == "platform":
         plat = generate(args.board, args.out)
         print(f"{plat.repl} ({len(plat.pydev)} register blocks, console "
               f"{plat.console or 'none'})")
+        return 0
+    if args.command == "check":
+        try:
+            outcomes = check.check(args.board, args.app, args.seconds)
+        except RenodeNotFound as exc:
+            print(f"pp_renode: {exc}", file=sys.stderr)
+            return 127
+        print(check.as_json(outcomes) if args.json else check.report(outcomes))
         return 0
     try:
         res = run(args.elf, args.board, args.seconds)
