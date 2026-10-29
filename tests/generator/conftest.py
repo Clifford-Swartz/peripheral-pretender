@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from gen_support import (ATDF, ATDF_AVR, ATDF_MC00, ATDF_SAME51, OVERLAYS,
+from gen_support import (ATDF, ATDF_AVR, ATDF_MC00, ATDF_SAME51, ATDF_MC32, OVERLAYS,
                          PROFILES, find_gcc)
 from mchpgen import atdf, cli, device, overlay, profile
 
@@ -31,7 +31,7 @@ def ds(dev, overlays):
 def ds_all(ds, overlays):
     """Every supported device, in the order the checked-in outputs use."""
     out = [ds]
-    for path in (ATDF_MC00, ATDF_AVR, ATDF_SAME51):
+    for path in (ATDF_MC00, ATDF_AVR, ATDF_SAME51, ATDF_MC32):
         if not path.exists():
             pytest.skip(f"ATDF not found: {path}")
         d = atdf.parse(str(path))

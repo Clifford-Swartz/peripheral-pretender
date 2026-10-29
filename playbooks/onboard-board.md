@@ -42,6 +42,21 @@ look familiar. Preserve LF in hashed inputs; if old generated provenance was
 stamped from CRLF, regenerate all devices from canonical inputs rather than
 converting the overlays back to CRLF. Do not hand-edit generated hashes.
 
+## Related-device worked example (MC00 Nano)
+
+EV10N93A R2 adds PIC32CM1216MC00032, not an alias to the 48-pin part. See
+`board_support/ev10n93a/README.md`. Its manifest's `compare_to` produces an
+exact-device comparison of architecture, memory, IP versions, IRQs and instance
+parameters. Here PORT bank count, exposed pads and timer outputs differ even
+though IP versions match. Family reset/calibration data inherited from another
+part must remain labelled as assumptions until hardware comparison.
+
+Check solder-bridge defaults against the schematic: the MC00 Nano's crystal is
+not connected by default, because PA00/PA01 serve its UART. Review the correct
+PCBA revision: R2 corrects a DBG0/DBG2 swap. A board photograph or old pinout
+figure is insufficient. One-bank chips also exercise PORT indexed-group
+semantics and live-session discovery; regression tests must show real LED edges.
+
 ## Before you start
 
 - **Windows checkout.** Overlays, profiles and `devices/*.json` must keep LF line endings: the
@@ -61,10 +76,11 @@ converting the overlays back to CRLF. Do not hand-edit generated hashes.
 - **Generator reports** (`generator/out/report-*.md`) are gitignored, but
   `tests/generator/test_outputs.py` wants them: in a fresh checkout or worktree, generate once
   with the reports into the repository and the QEMU files into a scratch folder:
-  `py generator/atdf2qemu.py --atdf <JH01> --atdf <MC00> --atdf <AVR64EA48> --atdf <SAME51J20A> --qemu-out <scratch> --json-out <scratch> --report "generator/out/report-{device}.md"`
+  `py generator/atdf2qemu.py --atdf <JH01> --atdf <MC00> --atdf <AVR64EA48> --atdf <SAME51J20A> --atdf <MC00-32> --qemu-out <scratch> --json-out <scratch> --report "generator/out/report-{device}.md"`
   (the ATDFs: `~/.mchp_packs/Microchip/PIC32CM-JH_DFP/1.3.221/PIC32CM-JH01/atdf/PIC32CM5164JH01100.atdf`,
   `.../PIC32CM-MC_DFP/1.4.67/PIC32CM1216MC00048/atdf/PIC32CM1216MC00048.atdf`,
-  `.../AVR-Ex_DFP/2.8.189/atdf/AVR64EA48.atdf`, `.../SAME51_DFP/3.9.267/atdf/ATSAME51J20A.atdf`;
+  `.../AVR-Ex_DFP/2.8.189/atdf/AVR64EA48.atdf`, `.../SAME51_DFP/3.9.267/atdf/ATSAME51J20A.atdf`,
+  `.../PIC32CM-MC_DFP/1.4.67/PIC32CM1216MC00032/atdf/PIC32CM1216MC00032.atdf`;
   every device in `profiles/` must be in the run, or its merged constants go missing). To check
   that the generated files are current without touching pp-qemu, generate into a scratch folder
   and compare (`cmp` each file under the scratch `include/` and `hw/` with pp-qemu's).
@@ -188,8 +204,11 @@ with a test in `tests/generator`.
 (in the build folder: `QTEST_QEMU_ARGS="-L C:/pp/pp-qemu/pc-bios" QTEST_QEMU_BINARY=./qemu-system-arm.exe ./tests/qtest/qom-test.exe`;
 `build-avr` and `qemu-system-avr.exe` for AVR; in a worktree, `-L` its own `pc-bios`, or
 `mori-bmc` stops the run for want of `npcm7xx_bootrom.bin`). qom-test starts every machine without
-firmware, so a machine must not exit when `-kernel` is missing. `-p <path>` does not select
-single machines in this build; run the whole test.
+firmware, so a machine must not exit when `-kernel` is missing. Use `qom-test -l` to find exact test paths. On this Windows build a targeted
+run is `-p /arm.exe/qom/pic32cm-mc00-cnano`; a guessed `/arm/...` path runs
+zero tests despite exiting successfully. Check the TAP count and named result.
+The whole-Arm sweep has an unrelated heap-corruption failure; record targeted
+results accurately rather than claiming that sweep passed.
 
 ## Phase 2: Board
 

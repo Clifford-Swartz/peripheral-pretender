@@ -2,7 +2,7 @@
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
   "description": "A linked Circuit, PCB, and Simulation workspace for Microchip MCUs and real firmware inside VS Code.",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "publisher": "cliffordswartz",
   "repository": {
     "type": "git",

@@ -1,5 +1,12 @@
 [
   {
+    "id": "mc00-nano-blinky",
+    "name": "MC00 Nano: LED and button",
+    "description": "LED0 blinks at 2 Hz; hold SW0 for 8 Hz. Exact EV10N93A rev 2 wiring.",
+    "board": "ev10n93a",
+    "firmware": "firmware/hello/build/pic32cm_mc00_cnano/blinky.elf"
+  },
+  {
     "id": "same51-nano-blinky",
     "name": "SAM E51 Nano: LED and button",
     "description": "LED0 blinks at 2 Hz; hold SW0 for 8 Hz. Exact EV76S68A rev 3 wiring.",

@@ -218,6 +218,15 @@ class Session:
             self.trace_store = Store()
             self.tasks.append(asyncio.create_task(self._trace(treader)))
         self.qmp = await Qmp.connect(qmp_port)
+        # A one-bank MCU has no pB-* properties. Discover the exported banks
+        # before polling so the default (A, B) does not kill all pin updates.
+        props = {p["name"] for p in await self.qmp.execute(
+            "qom-list", path=PORT_PATH)}
+        self.groups = tuple(g for g in self.groups if f"p{g}-stats" in props)
+        missing = [g for g in self.bench_groups if f"p{g}-stats" not in props]
+        if missing:
+            await self.stop()
+            raise ValueError(f"Bench references absent PORT groups: {missing}")
         self.tasks += [asyncio.create_task(self._poll()),
                        asyncio.create_task(self._watch())]
         if not self.deterministic:

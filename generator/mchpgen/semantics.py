@@ -253,7 +253,11 @@ def _flatten(module: atdf.Module, group: atdf.RegisterGroup, mode: str,
             continue
         inner = module.groups[sub.name_in_module]
         for i in range(sub.count):
-            sub_scope = scope + (f"{sub.name}[{i}]." if sub.count > 1
+            # PORT GROUP remains an indexed bank on one-group devices too.
+            # Keep the same overlay/reset keys as the multi-group variants.
+            indexed = sub.count > 1 or (module.name == "PORT" and
+                                        sub.name == "GROUP")
+            sub_scope = scope + (f"{sub.name}[{i}]." if indexed
                                  else f"{sub.name}.")
             slots += _flatten(module, inner, mode,
                               base + sub.offset + i * sub.size, sub_scope)

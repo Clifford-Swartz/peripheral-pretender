@@ -28,6 +28,7 @@ ATDF_AVR = PACKS / "Microchip/AVR-Ex_DFP/2.8.189/atdf/AVR64EA48.atdf"
 # SAM E51 (Curiosity CircuitPython board of the PyKit Explorer); the SAME51
 # DFP has no family folder
 ATDF_SAME51 = PACKS / "Microchip/SAME51_DFP/3.9.267/atdf/ATSAME51J20A.atdf"
+ATDF_MC32 = PACKS / "Microchip/PIC32CM-MC_DFP/1.4.67/PIC32CM1216MC00032/atdf/PIC32CM1216MC00032.atdf"
 QEMU = Path(os.environ.get("PP_QEMU_SRC", ROOT.parent / "pp-qemu"))
 OVERLAYS = ROOT / "overlays"
 PROFILES = ROOT / "profiles"

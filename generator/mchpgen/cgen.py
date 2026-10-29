@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+import textwrap
 
 from . import GENERATOR, nvmrows
 from .device import DeviceSem, InstanceSem
@@ -394,7 +395,7 @@ def ip_header(entries: list[tuple[DeviceSem, IpSem]]) -> str:
     if len(title) + 3 > WIDTH:
         title = f"{mod.name} {mod.id} {', '.join(versions)} register constants"
         extra.append(mod.caption or mod.name)
-    extra.append(f"Devices: {', '.join(ds.device.name for ds, _ in entries)}")
+    extra.extend(textwrap.wrap(f"Devices: {', '.join(ds.device.name for ds, _ in entries)}", width=WIDTH - 3))
     extra += sorted({_overlay_line(ip) for ip in ips})
     out = _file_header_multi(title, [ds for ds, _ in entries], extra)
     out += [f"#ifndef {g}", f"#define {g}", "",

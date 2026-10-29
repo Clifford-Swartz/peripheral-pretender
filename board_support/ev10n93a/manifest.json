@@ -1,0 +1,910 @@
+{
+  "schema": "pp-board/1",
+  "id": "ev10n93a",
+  "name": "PIC32CM MC00 Curiosity Nano (EV10N93A)",
+  "kit": "EV10N93A",
+  "revision": "2",
+  "device": "pic32cm1216mc00032",
+  "ordercode": "PIC32CM1216MC00032-I/PT",
+  "package": "TQFP32",
+  "cpu": "cortex-m0plus",
+  "machine": "pic32cm-mc00-cnano",
+  "firmware_board": "pic32cm_mc00_cnano",
+  "dfp": {
+    "name": "PIC32CM-MC_DFP",
+    "version": "1.4.67"
+  },
+  "sources": [
+    {
+      "id": "user-guide",
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/UserGuides/PIC32CM_MC00_Curiosity_Nano_Users_Guide_DS70005445A.pdf",
+      "sha256": "5525c4d230bfaff8f28079ff511afbfaaf69d3876ba1a67827e103165cbd0bd7"
+    },
+    {
+      "id": "design",
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/BoardDesignFiles/PIC32CM-MC-Curiosity-Nano-Evaluation-Kit-Design-Documentation.zip",
+      "sha256": "1bdf1fe301ab3cf3f32f5a4c59bffe22c0942948c53a020bfa90901c7c170f06"
+    }
+  ],
+  "clocks": {
+    "xosc_hz": 0,
+    "xosc32k_hz": 0,
+    "notes": "XC200 fitted, but J207/J208 normally open: PA00/PA01 used for UART. No crystal connected in default assembly configuration."
+  },
+  "vcc_mv": 3300,
+  "uart": {
+    "instance": "SERCOM1",
+    "tx": "PA00",
+    "rx": "PA01",
+    "mux": "D",
+    "rxpo": 1,
+    "txpo": 0,
+    "irq": 10
+  },
+  "led": {
+    "pin": "PA23",
+    "ref": "D200",
+    "active_low": true,
+    "at_mm": [
+      46.281,
+      10.181
+    ]
+  },
+  "button": {
+    "pin": "PA22",
+    "ref": "SW200",
+    "external_pullup": false,
+    "at_mm": [
+      52.451,
+      10.16
+    ]
+  },
+  "size_mm": [
+    55.88,
+    20.32
+  ],
+  "origin_mm": [
+    0,
+    20.32
+  ],
+  "pin_headers": [
+    {
+      "id": "J200.1",
+      "name": "Edge pin 1",
+      "first_mm": [
+        7.62,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "NC"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.34",
+      "name": "Edge pin 34",
+      "first_mm": [
+        7.62,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "VBUS (5 V)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.2",
+      "name": "Edge pin 2",
+      "first_mm": [
+        10.16,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "ID"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.33",
+      "name": "Edge pin 33",
+      "first_mm": [
+        10.16,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "VOFF"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.3",
+      "name": "Edge pin 3",
+      "first_mm": [
+        12.7,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA00",
+          "PA00 (UART TX)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.32",
+      "name": "Edge pin 32",
+      "first_mm": [
+        12.7,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "RESET"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.4",
+      "name": "Edge pin 4",
+      "first_mm": [
+        15.24,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA01",
+          "PA01 (UART RX)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.31",
+      "name": "Edge pin 31",
+      "first_mm": [
+        15.24,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA31",
+          "PA31 (SWDIO)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.5",
+      "name": "Edge pin 5",
+      "first_mm": [
+        17.78,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA30",
+          "PA30 (SWCLK)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.30",
+      "name": "Edge pin 30",
+      "first_mm": [
+        17.78,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.6",
+      "name": "Edge pin 6",
+      "first_mm": [
+        20.32,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA22",
+          "PA22 (SW0 / DBG2)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.29",
+      "name": "Edge pin 29",
+      "first_mm": [
+        20.32,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "3V3",
+          "VTG (3.3 V)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.7",
+      "name": "Edge pin 7",
+      "first_mm": [
+        22.86,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA14",
+          "PA14"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.28",
+      "name": "Edge pin 28",
+      "first_mm": [
+        22.86,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA11",
+          "PA11"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.8",
+      "name": "Edge pin 8",
+      "first_mm": [
+        25.4,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA15",
+          "PA15"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.27",
+      "name": "Edge pin 27",
+      "first_mm": [
+        25.4,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA10",
+          "PA10"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.9",
+      "name": "Edge pin 9",
+      "first_mm": [
+        27.94,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA08",
+          "PA08"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.26",
+      "name": "Edge pin 26",
+      "first_mm": [
+        27.94,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA07",
+          "PA07"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.10",
+      "name": "Edge pin 10",
+      "first_mm": [
+        30.48,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA09",
+          "PA09"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.25",
+      "name": "Edge pin 25",
+      "first_mm": [
+        30.48,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA06",
+          "PA06"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.11",
+      "name": "Edge pin 11",
+      "first_mm": [
+        33.02,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA19",
+          "PA19"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.24",
+      "name": "Edge pin 24",
+      "first_mm": [
+        33.02,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA05",
+          "PA05"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.12",
+      "name": "Edge pin 12",
+      "first_mm": [
+        35.56,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA16",
+          "PA16"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.23",
+      "name": "Edge pin 23",
+      "first_mm": [
+        35.56,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA04",
+          "PA04"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.13",
+      "name": "Edge pin 13",
+      "first_mm": [
+        38.1,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA17",
+          "PA17"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.22",
+      "name": "Edge pin 22",
+      "first_mm": [
+        38.1,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA03",
+          "PA03"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.14",
+      "name": "Edge pin 14",
+      "first_mm": [
+        40.64,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA18",
+          "PA18"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.21",
+      "name": "Edge pin 21",
+      "first_mm": [
+        40.64,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA02",
+          "PA02"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.15",
+      "name": "Edge pin 15",
+      "first_mm": [
+        43.18,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.20",
+      "name": "Edge pin 20",
+      "first_mm": [
+        43.18,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.16",
+      "name": "Edge pin 16",
+      "first_mm": [
+        45.72,
+        2.7432
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA24",
+          "PA24"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.19",
+      "name": "Edge pin 19",
+      "first_mm": [
+        45.72,
+        17.5768
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA28",
+          "PA28"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.7432
+        ]
+      ]
+    },
+    {
+      "id": "J200.17",
+      "name": "Edge pin 17",
+      "first_mm": [
+        48.26,
+        2.3368
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA25",
+          "PA25"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.3368
+        ]
+      ]
+    },
+    {
+      "id": "J200.18",
+      "name": "Edge pin 18",
+      "first_mm": [
+        48.26,
+        17.9832
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA27",
+          "PA27"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.3368
+        ]
+      ]
+    }
+  ],
+  "support": {
+    "simulation": [
+      "GPIO LED/button",
+      "SERCOM1 UART",
+      "SysTick",
+      "internal OSC48M",
+      "shared MC00 peripheral implementations"
+    ],
+    "not_validated": [
+      "physical hardware comparison",
+      "full Microchip example suite",
+      "nEDBG USB/CMSIS-DAP emulation",
+      "DGI capture",
+      "adjustable regulator and power sequencing",
+      "all peripheral modes",
+      "32-pin silicon reset/calibration comparison (family reference values inherited)",
+      "crystal solder-bridge reconfiguration"
+    ],
+    "hardware_compared": false
+  },
+  "source_summary": "Microchip DS70005445A; PCBA R2 schematic, Gerbers and pick/place. Rev 2 corrects the DBG0/DBG2 swap.",
+  "compare_to": "pic32cm1216mc00048"
+}

@@ -21,6 +21,9 @@ pp-qemu sits next to this repo):
 py generator/atdf2qemu.py \
     --atdf ~/.mchp_packs/Microchip/PIC32CM-JH_DFP/1.3.221/PIC32CM-JH01/atdf/PIC32CM5164JH01100.atdf \
     --atdf ~/.mchp_packs/Microchip/PIC32CM-MC_DFP/1.4.67/PIC32CM1216MC00048/atdf/PIC32CM1216MC00048.atdf \
+    --atdf ~/.mchp_packs/Microchip/AVR-Ex_DFP/2.8.189/atdf/AVR64EA48.atdf \
+    --atdf ~/.mchp_packs/Microchip/SAME51_DFP/3.9.267/atdf/ATSAME51J20A.atdf \
+    --atdf ~/.mchp_packs/Microchip/PIC32CM-MC_DFP/1.4.67/PIC32CM1216MC00032/atdf/PIC32CM1216MC00032.atdf \
     --qemu-out ../pp-qemu \
     --json-out devices \
     --report "generator/out/report-{device}.md"

@@ -94,6 +94,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0085 | Thermo K Click: MCP9600 (`mchp-mcp9600`) at 0x60: TH, TDELTA, TC, the raw ADC at 18-12 bits, normal/shutdown/burst, four alerts (ALERT1 on INT, ALERT2 PWM, ALERT3 RST, ALERT4 AN); `temperature`, `cold`; qtests |
 | 0086 | Independent bare MCU targets and package views |
 | 0087 | SAM E51 Curiosity Nano R3 (`same51-cnano`), generated wiring facts, board qtests/docs; canonical LF overlay provenance |
+| 0088 | Exact PIC32CM1216MC00032 SoC, MC00 Curiosity Nano R2 board, generated tables, wiring tests and docs |
 
 ## Setting it up
 
