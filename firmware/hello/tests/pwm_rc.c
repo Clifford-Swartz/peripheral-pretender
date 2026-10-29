@@ -1,7 +1,7 @@
 /* PWM-to-RC demonstration on EV10N93A R2.
- * PA14 / TCC0 WO[4]: 100 Hz, fixed 50% duty cycle.
+ * PA14 / TCC0 WO[4]: 100 Hz, fixed 75% duty cycle.
  * Wire PA14 through 10 kohm to a 10 uF capacitor to ground. Measure the
- * capacitor voltage: approximately 1.65 V at VDD = 3.3 V.
+ * capacitor voltage: approximately 2.475 V at VDD = 3.3 V.
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
  */
 #include "console.h"
@@ -31,7 +31,7 @@ int main(void)
     }
     T->TCC_WAVE = TCC_WAVE_WAVEGEN_NPWM;
     T->TCC_PER = PERIOD - 1;
-    T->TCC_CC[0] = PERIOD / 2;
+    T->TCC_CC[0] = PERIOD * 3 / 4;
     while (T->TCC_SYNCBUSY) {
     }
     PORT_REGS->GROUP[0].PORT_PMUX[7] =
@@ -41,7 +41,7 @@ int main(void)
     T->TCC_CTRLA = TCC_CTRLA_ENABLE_Msk;
     while (T->TCC_SYNCBUSY) {
     }
-    console_puts("PWM duty = 50% (fixed)\r\n");
+    console_puts("PWM duty = 75% (fixed)\r\n");
     for (;;) {
         delay_ms(1000);
     }

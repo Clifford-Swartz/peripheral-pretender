@@ -365,11 +365,11 @@ SHA-256 of the checked-in files:
 ## PWM RC demo on the MC00 Nano
 
 Build `BOARD=pic32cm_mc00_cnano APP=pwm_rc`. PA14 (J200 pin 7) uses TCC0
-WO[4] at 100 Hz, fixed 50% duty. Wire 10 kohm from PA14 to a 10 uF capacitor
+WO[4] at 100 Hz, fixed 75% duty. Wire 10 kohm from PA14 to a 10 uF capacitor
 whose other terminal is grounded; a voltmeter across the capacitor reads about
-1.65 V at 3.3 V supply. The timeline displays the digital PA14 waveform;
+2.475 V at 3.3 V supply. The timeline displays the digital PA14 waveform;
 the meter displays ngspice's time-window average, not instantaneous ripple.
-Nominal RC time constant is 100 ms; ideal steady ripple is about 82 mV p-p.
+Nominal RC time constant is 100 ms; ideal steady ripple is about 62 mV p-p.
 Use the real ngspice shared library (`PP_NGSPICE`) and the machine's cosim port.
 The open demonstration uses the source engine with that environment set; the
 0.17.0 VSIX has not been repackaged with these analog follow-up fixes.
