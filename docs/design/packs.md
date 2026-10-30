@@ -244,12 +244,21 @@ Renode runs alongside, since it does not depend on steps 3-8:
     and mask; ADC, DAC, SERCOM, TSENS, SDADC), and their peripherals kick the DMAC when they
     raise the flag; pulsed ones (a TC's overflow) come by name, and the DMAC tells their
     peripheral when a channel waits for them (the TC then serves every overflow).
+  - **System controllers** (from `mchp_sysctrl.c`): SUPC, RSTC (`PP_Rstc`: RCAUSE, and the
+    system reset other models ask for through `IPP_ResetController`), WDT (`PP_Wdt`: its 1.024
+    kHz edges, synchronization, early warning, window, ALWAYSON across resets), PAC, DIVAS and
+    PM. **Standby:** `PP_Gclk` hooks the CPU's WFI; with PM.SLEEPCFG = STANDBY it stops the
+    channels no peripheral keeps (an enabled one with RUNSTDBY; the generator lists them, as
+    pp-qemu's `pic32cm_standby_channels()`), and `PP_Pm` makes STANDBY the NVIC's deep sleep,
+    which halts SysTick as the CPU clock stops on silicon.
   - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
     byte as silicon; `tcio`, `freqm`, `adc`, `dac`, `adcseq`, `dacbuf` and `dmac` pass their
     checks; so do `tsens` and `sdadc` (TSENS and SDADC from `mchp_tsens_u2261.c` and
-    `mchp_sdadc_u2260.c`; TSENS reads the part's factory calibration from the NVM rows) (15 of
-    27; 0 before R3). Next: TCC (`tcc`, `tcccapt`, `tccfault`, `tccwave` and `dmatrig` wait on
-    it), the system controllers (NVMCTRL, WDT, PM), CCL, PDEC, AC, more Click models.
+    `mchp_sdadc_u2260.c`; TSENS reads the part's factory calibration from the NVM rows), `wdt`
+    and `sleep` (17 of 27; 0 before R3). Next: TCC (`tcc`, `tcccapt`, `tccfault`, `tccwave` and
+    `dmatrig` wait on it), AC, PDEC, CCL (its TCC taps wait on the TCC), NVMCTRL (Renode's
+    flash is memory the CPU writes directly; writes must reach the page buffer), the MPU's
+    RASR/RBAR masks (Renode's core), more Click models.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

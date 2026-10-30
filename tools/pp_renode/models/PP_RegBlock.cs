@@ -115,6 +115,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void DmaWanted(string param, bool wanted);
     }
 
+    // The reset controller (PP_Rstc): a system reset for a cause, which
+    // RCAUSE shows after it ("WDT", "SYST")
+    public interface IPP_ResetController : IPeripheral
+    {
+        void SystemReset(string cause);
+    }
+
     // A model with event inputs (users)
     public interface IPP_EventUser : IPeripheral
     {

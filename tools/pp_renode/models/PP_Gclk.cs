@@ -14,23 +14,94 @@
 // fitted), FDPLL96M locks as soon as it has a reference. The OSCCTRL and
 // OSC32KCTRL registers are read from their register blocks ("oscctrl",
 // "osc32kctrl"). Generators other than 1 keep 8 DIV bits (DS Table 14-3).
-// Not here: standby, and the ready flags and interrupts of the oscillators.
+// Standby (PM.SLEEPCFG = STANDBY at a WFI), as PIC32CM MC00 silicon showed it
+// (firmware/hello APP=sleepprobe, sleepprobe2; pp-qemu's SoC): a channel
+// keeps running only while one of its peripherals asks for it, an enabled
+// one with RUNSTDBY; channels with no instance that has a RUNSTDBY bit keep
+// running. @standby lists them: "channel:instance:offset:size:RUNSTDBY
+// mask:ENABLE mask", offset -1 for an instance without RUNSTDBY. Not here:
+// the ready flags and interrupts of the oscillators, the CPU clock (MCLK)
+// in standby.
 //
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Antmicro.Renode.Core;
+using Antmicro.Renode.Peripherals.CPU;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
     public class PP_Gclk : PP_RegBlock, IPP_ClockTree
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
-            long xoscHz = 0, long xosc32kHz = 0)
+            long xoscHz = 0, long xosc32kHz = 0, string standby = "")
             : base(machine, table, size)
         {
             this.xoscHz = (ulong)xoscHz;
             this.xosc32kHz = (ulong)xosc32kHz;
+            foreach(var item in standby.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                standbyUsers.Add(item.Split(':'));
+            }
+        }
+
+        // The CPU's WFI hook, set at the first access (the CPU is not on the
+        // bus yet while the platform is built)
+        private void HookWfi()
+        {
+            if(wfiHooked) return;
+            foreach(var cpu in machine.SystemBus.GetCPUs())
+            {
+                if(cpu is TranslationCPU t)
+                {
+                    t.AddHookAtWfiStateChange(OnWfi);
+                    wfiHooked = true;
+                }
+            }
+        }
+
+        protected override void AfterWrite()
+        {
+            HookWfi();
+            ClockChanged();
+        }
+
+        // The CPU's WFI: halted (@asleep) or woken up
+        private void OnWfi(bool asleep)
+        {
+            var pm = Peer<PP_RegBlock>("pm");
+            var mode = pm?.Field("SLEEPCFG", "SLEEPMODE") ?? 0;
+            var stby = asleep && pm != null && mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "STANDBY");
+            if(stby == inStandby) return;
+            inStandby = stby;
+            keep = stby ? StandbyChannels() : ulong.MaxValue;
+            ClockChanged();
+        }
+
+        // The channels that keep running in standby
+        private ulong StandbyChannels()
+        {
+            ulong used = 0, kept = 0;
+            foreach(var u in standbyUsers)
+            {
+                var ch = int.Parse(u[0]);
+                if(ch < 0 || ch >= 64) continue;
+                used |= 1UL << ch;
+                var offset = int.Parse(u[2]);
+                var block = Peer<PP_RegBlock>(u[1]);
+                if(offset < 0 || block == null)
+                {
+                    kept |= 1UL << ch;              // no RUNSTDBY: not ours to stop
+                    continue;
+                }
+                var v = block.Peek(offset, int.Parse(u[3]));
+                if((v & Convert.ToUInt32(u[4], 16)) != 0 && (v & Convert.ToUInt32(u[5], 16)) != 0)
+                {
+                    kept |= 1UL << ch;
+                }
+            }
+            return kept | ~used;
         }
 
         // A clock of @hz in Clock units; 0 stopped (CLOCK_PERIOD_FROM_HZ)
@@ -47,6 +118,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             try
             {
                 if(m < 0 || (Field("PCHCTRL", "CHEN", m)) == 0) return 0;
+                if(inStandby && m < 64 && ((keep >> m) & 1) == 0) return 0;
                 var gen = (int)Field("PCHCTRL", "GEN", m);
                 return GeneratorPeriod(gen);
             }
@@ -190,8 +262,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        protected override void AfterWrite() => ClockChanged();
-
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
             if(r.Name == "GENCTRL" && idx != Gen1)
@@ -202,6 +272,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private readonly ulong xoscHz, xosc32kHz;
+        private readonly List<string[]> standbyUsers = new List<string[]>();
+        private bool inStandby, wfiHooked;
+        private ulong keep = ulong.MaxValue;
         private readonly List<IPP_ClockUser> users = new List<IPP_ClockUser>();
         private bool notifying;
         private int depth;

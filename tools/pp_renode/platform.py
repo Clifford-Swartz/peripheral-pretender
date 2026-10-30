@@ -51,7 +51,12 @@ BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
              "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm",
              "sercom_u2201": "PP_Sercom", "dac_u2214": "PP_Dac",
              "adc_u2247": "PP_Adc", "dmac_u2223": "PP_Dmac",
-             "tsens_u2261": "PP_Tsens", "sdadc_u2260": "PP_Sdadc"}
+             "tsens_u2261": "PP_Tsens", "sdadc_u2260": "PP_Sdadc",
+             "tcc_u2213": "PP_Tcc"}
+# The system controllers (pp-qemu's mchp_sysctrl.c)
+BEHAVIOUR.update({"supc_u2117": "PP_Supc", "rstc_u2239": "PP_Rstc",
+                  "wdt_u2251": "PP_Wdt", "pac_u2120": "PP_Pac",
+                  "divas_u2258": "PP_Divas", "pm_u2240": "PP_Pm"})
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -110,6 +115,42 @@ def event_signal(e: dict) -> tuple[str, int]:
     if head and tail.isdigit():
         return head, int(tail)
     return name, -1
+
+
+def runstdby(ip: dict | None) -> tuple[int, int, int] | None:
+    """(offset, RUNSTDBY mask, ENABLE mask) of CTRLA or CTRL, in any view,
+    as the generator gives pp-qemu (mchpgen/cgen.py _runstdby)."""
+    for view in (ip or {}).get("views", []):
+        for r in view["registers"]:
+            if r["name"] not in ("CTRLA", "CTRL"):
+                continue
+            masks = {f["name"]: f["mask"] for f in r["fields"]}
+            if "RUNSTDBY" in masks and "ENABLE" in masks:
+                return r["offset"], masks["RUNSTDBY"], masks["ENABLE"]
+    return None
+
+
+def standby_users(dev: dict) -> list[str]:
+    """Each instance on a GCLK channel and its RUNSTDBY, for standby:
+    "channel:instance:offset:size:RUNSTDBY mask:ENABLE mask" (offset -1:
+    no RUNSTDBY, pp-qemu's pic32cm_standby_channels())."""
+    out = []
+    for i in dev["instances"]:
+        ip = dev["ips"].get(i["ip"])
+        if ip is None or not ip["views"] or ip.get("core"):
+            continue
+        rs = runstdby(ip)
+        for ch in (i.get("gclk_core", -1), i.get("gclk_slow", -1)):
+            if ch is None or ch < 0:
+                continue
+            if rs:
+                both = rs[1] | rs[2]
+                size = 4 if both > 0xFFFF else 2 if both > 0xFF else 1
+                out.append(f"{ch}:{i['name'].lower()}:{rs[0]}:{size}:"
+                           f"{rs[1]:X}:{rs[2]:X}")
+            else:
+                out.append(f"{ch}:{i['name'].lower()}:-1:0:0:0")
+    return out
 
 
 def dmac_level_triggers(dev: dict) -> list[str]:
@@ -382,6 +423,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
             lines += [f'    client: "tc{n + 1}"']
+        if model == "PP_Tcc":
+            # The counter width, channels, outputs and optional units of the
+            # instance (ATDF parameters SIZE, CC_NUM, OW_NUM, DTI, SWAP, OTMX,
+            # PG, DITHERING), as pp-qemu's MchpInstanceInfo has them (0: n/a)
+            p = inst["params"]
+            feats = [f for f in ("DTI", "SWAP", "OTMX", "PG", "DITHERING")
+                     if p.get(f, "0") not in ("0", "")]
+            lines += [f"    counterBits: {int(p.get('SIZE', 0))}",
+                      f"    channels: {int(p.get('CC_NUM', 0))}",
+                      f"    outputs: {int(p.get('OW_NUM', 0))}",
+                      f'    features: "{",".join(feats)}"']
         if model == "PP_Evsys":
             events = ",".join(
                 f"{kind}:{e['index']}:{e['instance'].lower()}:"
@@ -403,7 +455,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # The board's crystals (pp-qemu's machine sets the same)
             xtal = board.get("crystals", {})
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
-                      f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
+                      f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                      f'    standby: "{",".join(standby_users(dev))}"']
         lines += [*wire, ""]
     if dgi:
         addr = int(dgi["address"], 0)
