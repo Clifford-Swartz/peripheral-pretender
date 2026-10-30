@@ -34,8 +34,7 @@
 // their events. ADC1 with CTRLA.SLAVEEN is ADC0's client: ADC0's enable,
 // starts and prescaler drive it, both converting at once (CTRLC.DUALSEL
 // BOTH) or in turn (INTERLEAVE). Not modelled: the analog clock limits,
-// sleep; on Renode not yet the DMA request and a circuit simulated
-// alongside.
+// sleep; on Renode not yet a circuit simulated alongside.
 //
 
 using System;
@@ -234,6 +233,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             SetReg32("RESULT", (ushort)code);
             Flag("RESRDY");
             unread = true;
+            DmaKick();                              // RESRDY is a DMA request
             if(Field("EVCTRL", "RESRDYEO") != 0) EventPulse("RESRDY", 0);
             if(win && Field("EVCTRL", "WINMONEO") != 0) EventPulse("WINMON", 0);
             UpdateIrq();

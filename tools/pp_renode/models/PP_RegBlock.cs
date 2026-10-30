@@ -99,6 +99,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void UserBusy(string instance, string signal, int index, bool busy);
     }
 
+    // The DMAC (PP_Dmac): a level trigger's peripheral set its flag (Kick:
+    // run the channels now), or a peripheral pulsed a trigger, by the names
+    // of the descriptor's trigger table (instance tc0, DMAC_ID_OVF)
+    public interface IPP_Dmac : IPeripheral
+    {
+        void Kick();
+        void Trigger(string instance, string param);
+    }
+
+    // A model with pulsed DMAC triggers, told whether a channel waits for
+    // one (it then serves every event instead of jumping over them)
+    public interface IPP_DmaUser : IPeripheral
+    {
+        void DmaWanted(string param, bool wanted);
+    }
+
     // A model with event inputs (users)
     public interface IPP_EventUser : IPeripheral
     {
@@ -133,7 +149,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     }
 
     public class PP_RegBlock : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser
+        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser, IPP_DmaUser
     {
         public PP_RegBlock(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, bool clockSource = false)
@@ -440,6 +456,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
             public bool Armed { get; private set; }
 
+            // The instant it is set for (while Armed)
+            public long At => at;
+
             public void Mod(long atNs)
             {
                 var now = owner.NowNs();
@@ -493,6 +512,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private IPP_Port PortPeer => port ?? (port = Peer<IPP_Port>("port"));
 
         private IPP_Port port;
+
+        // -- DMA -----------------------------------------------------------------
+
+        // A level trigger's flag was set: the DMAC serves it now
+        protected void DmaKick() => DmacPeer?.Kick();
+
+        // A pulsed trigger (DMAC_ID_OVF)
+        protected void DmaPulse(string param) => DmacPeer?.Trigger(Name, param);
+
+        public void DmaWanted(string param, bool wanted) => OnDmaWanted(param, wanted);
+
+        protected virtual void OnDmaWanted(string param, bool wanted) { }
+
+        private IPP_Dmac DmacPeer => dmac ?? (dmac = Peer<IPP_Dmac>("dmac"));
+
+        private IPP_Dmac dmac;
 
         // -- events --------------------------------------------------------------
 

@@ -238,9 +238,15 @@ Renode runs alongside, since it does not depend on steps 3-8:
     and runs side by side collided writing it; every run now gets a `--config` of its own
     (`run.own_config`). The scoreboard runs at 32 MIPS: at 31 Renode's virtual time moved in
     whole microseconds, too coarse for the ADC's flush timing.
+  - **DMAC** (`PP_Dmac.cs`, from `mchp_dmac_u2223.c`): descriptors and write-back in the
+    target's memory over the system bus, the arbiter, trigger actions, suspend/resume, CRC,
+    events. Level triggers are read as the SoC sets them up (a peripheral's INTFLAG address
+    and mask; ADC, DAC, SERCOM, TSENS, SDADC), and their peripherals kick the DMAC when they
+    raise the flag; pulsed ones (a TC's overflow) come by name, and the DMAC tells their
+    peripheral when a channel waits for them (the TC then serves every overflow).
   - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
-    byte as silicon, `tcio`, `freqm`, `adc` and `dac` pass their checks (10 of 27; 0 before
-    R3). Next: the DMAC (`adcseq`, `dacbuf`, `dmac`, `dmatrig` wait on it), TCC, the system
+    byte as silicon; `tcio`, `freqm`, `adc`, `dac`, `adcseq`, `dacbuf` and `dmac` pass their
+    checks (13 of 27; 0 before R3). Next: TSENS (`dmatrig` waits on it), TCC, the system
     controllers (NVMCTRL, WDT, PM), more Click models.
 - **R4** a `renode` engine pack.
 

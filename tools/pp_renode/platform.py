@@ -50,7 +50,7 @@ BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
              "tc_u2249": "PP_Tc", "evsys_u2256": "PP_Evsys",
              "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm",
              "sercom_u2201": "PP_Sercom", "dac_u2214": "PP_Dac",
-             "adc_u2247": "PP_Adc"}
+             "adc_u2247": "PP_Adc", "dmac_u2223": "PP_Dmac"}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -109,6 +109,31 @@ def event_signal(e: dict) -> tuple[str, int]:
     if head and tail.isdigit():
         return head, int(tail)
     return name, -1
+
+
+def dmac_level_triggers(dev: dict) -> list[str]:
+    """The DMAC triggers it reads as a flag: "id:address:mask", as pp-qemu's
+    pic32cm_dmac_triggers() sets them (SERCOM TX on DRE, RX on RXC, the
+    U2247 ADC's and TSENS's RESRDY, SDADC's RESRDY, the U2214 DAC's EMPTY)."""
+    insts = {i["name"]: i for i in dev["instances"]}
+    out = []
+    for t in dev["dmac_triggers"]:
+        i = insts.get(t["instance"])
+        if not i:
+            continue
+        mod, ip, p = i["module"], i["ip_id"], t["param"]
+        if p == "DMAC_ID_RESRDY" and (mod == "ADC" and ip == "U2247" or mod == "TSENS"):
+            addr, mask = i["base"] + 0x06, 0x01
+        elif p == "DMAC_ID_RESRDY" and mod == "SDADC":
+            addr, mask = i["base"] + 0x07, 0x01
+        elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip == "U2214":
+            addr, mask = i["base"] + 0x06, 0x02
+        elif mod == "SERCOM" and p in ("DMAC_ID_TX", "DMAC_ID_RX"):
+            addr, mask = i["base"] + 0x18, 0x01 if p == "DMAC_ID_TX" else 0x04
+        else:
+            continue
+        out.append(f"{t['id']}:{addr:X}:{mask:X}")
+    return out
 
 
 def fuse_field(f: dict, word: int) -> int:
@@ -368,6 +393,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             n = max(clocks, default=-1) + 1
             lines += [f'    events: "{events}"',
                       f'    channelClocks: "{",".join(str(clocks.get(i, -1)) for i in range(n))}"']
+        if model == "PP_Dmac":
+            lines += [f'    levelTriggers: "{",".join(dmac_level_triggers(dev))}"',
+                      '    triggers: "' + ",".join(
+                          f"{t['id']}:{t['instance'].lower()}:{t['param']}"
+                          for t in dev["dmac_triggers"]) + '"']
         if model == "PP_Gclk":
             # The board's crystals (pp-qemu's machine sets the same)
             xtal = board.get("crystals", {})

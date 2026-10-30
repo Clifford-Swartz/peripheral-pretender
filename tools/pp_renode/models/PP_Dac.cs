@@ -27,8 +27,7 @@
 //   - Setting EMPTY pulses the EMPTY event (EVCTRL.EMPTYEO).
 // Not modelled: silicon's offset of about 15 mV at code 0, the dithered
 // output's sub-conversion steps, VPD, the conversion time, standby, the
-// bus error of a write dropped during synchronization; on Renode not yet
-// the EMPTY DMA request.
+// bus error of a write dropped during synchronization.
 //
 
 using Antmicro.Renode.Core;
@@ -99,6 +98,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             Flags(Mask("INTFLAG", "EMPTY"), 0);
             if(Field("EVCTRL", "EMPTYEO") != 0) EventPulse("EMPTY", 0);
+            DmaKick();                              // EMPTY is a DMA request
         }
 
         private void Start()

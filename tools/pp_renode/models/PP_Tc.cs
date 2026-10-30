@@ -22,8 +22,9 @@
 // to then (pp-qemu is told at once).
 //
 // The waveform outputs WO[x] drive the pads muxed to them (PP_Port); the
-// overflow and match events and the event input go through PP_Evsys. Not
-// yet on Renode: the DMAC trigger.
+// overflow and match events and the event input go through PP_Evsys, the
+// overflow's DMAC trigger through PP_Dmac (every overflow served while a
+// channel waits for it).
 //
 
 using System;
@@ -49,11 +50,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(signal == "EVU") SetEvent(level);
         }
 
+        // A DMAC channel waits for the overflow: serve every one
+        protected override void OnDmaWanted(string param, bool wanted)
+        {
+            if(param != "DMAC_ID_OVF" || dmaWanted == wanted) return;
+            Sync();
+            dmaWanted = wanted;
+            Sync();
+        }
+
         // An event user is ready while the TC is enabled (silicon)
         private void UpdateBusy() => EventBusy("EVU", 0, !Enabled());
 
         private const int Channels = 2;
         private const int MaxSteps = 64;
+        private const int MaxDmaSteps = 65536;
         private static readonly uint[] Prescale = { 1, 2, 4, 8, 16, 64, 256, 1024 };
         private const uint ModeCount16 = 0, ModeCount8 = 1, ModeCount32 = 2;
         private const uint WaveNfrq = 0, WaveMfrq = 1, WaveNpwm = 2, WaveMpwm = 3;
@@ -386,6 +397,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 flags |= M("INTFLAG", "OVF");
                 if((evctrl & M("EVCTRL", "OVFEO")) != 0) EventPulse("OVF", 0);
+                if(dmaWanted) DmaPulse("DMAC_ID_OVF");
                 if((R("CTRLBSET", 1) & M("CTRLBSET", "LUPD")) == 0) UpdateBuffers();
                 if((R("CTRLBSET", 1) & M("CTRLBSET", "ONESHOT")) != 0) Stop(count);
             }
@@ -409,7 +421,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                    (R("STATUS", 1) & (M("STATUS", "PERBUFV") | M("STATUS", "CCBUFV0") |
                                       M("STATUS", "CCBUFV1"))) == 0 &&
                    (R("EVCTRL", 2) & (M("EVCTRL", "OVFEO") | M("EVCTRL", "MCEO0") |
-                                      M("EVCTRL", "MCEO1"))) == 0;
+                                      M("EVCTRL", "MCEO1"))) == 0 &&
+                   !dmaWanted;
         }
 
         // The counter value at t_base + @ticks, without events (closed form)
@@ -443,7 +456,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 NextAll(out var ovf, match, false);
                 NextAll(out ovf, wom, true);
                 var quiet = Quiet(match);
-                if(quiet || steps >= MaxSteps)
+                if(quiet || steps >= (dmaWanted ? MaxDmaSteps : MaxSteps))
                 {
                     // Nothing to do on the way, or too far behind: jump to now
                     var ticks = Ticks(now);
@@ -837,7 +850,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly int[] padLevel = new int[Channels];
         private readonly uint[] capBuf = new uint[Channels];
         private readonly long[] refillAt = new long[Channels];
-        private bool running, evLevel, inClockCheck;
+        private bool running, evLevel, inClockCheck, dmaWanted;
         private uint syncPending, count, tFrac;
         private long tBase;
         private ulong period;
