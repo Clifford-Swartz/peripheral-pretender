@@ -50,6 +50,16 @@ def find_renode() -> Path:
                          "(the portable build unpacks to C:/pp/renode)")
 
 
+def own_config(folder: Path) -> list[str]:
+    """Renode's options for a configuration of its own in @folder: its
+    monitor history there, not in the user's one, which Renodes side by
+    side collide writing (%APPDATA% does not move it: .NET asks Windows)."""
+    cfg = Path(folder) / "renode.config"
+    cfg.write_text("[general]\nhistory-path = "
+                   f"{(Path(folder) / 'history').as_posix()}\n", encoding="utf-8")
+    return ["--config", _monitor_path(cfg)]
+
+
 def _monitor_path(p: Path) -> str:
     """A path the Renode monitor takes after @: no spaces (the 8.3 name on
     Windows), forward slashes."""
@@ -89,15 +99,12 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
                 f"@{_monitor_path(out)}/uart.txt true",
                 f'emulation RunFor "{seconds}"',
                 "quit", ""]), encoding="utf-8")
-        # Renode keeps its monitor history in %APPDATA%: runs side by side
-        # each get their own, or they collide writing it at the end
-        env = dict(os.environ, APPDATA=str(out), XDG_CONFIG_HOME=str(out))
         try:
             proc = subprocess.run(
                 [str(renode), "--disable-gui", "--plain", "--port", "-1",
-                 _monitor_path(resc)],
+                 *own_config(out), _monitor_path(resc)],
                 capture_output=True, text=True, errors="replace",
-                timeout=timeout_s, stdin=subprocess.DEVNULL, env=env)
+                timeout=timeout_s, stdin=subprocess.DEVNULL)
             log = proc.stdout + proc.stderr
         except subprocess.TimeoutExpired as exc:
             # A failed command leaves Renode at its monitor: show its log

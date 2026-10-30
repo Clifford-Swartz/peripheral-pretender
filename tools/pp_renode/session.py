@@ -38,7 +38,7 @@ from typing import Callable
 
 from .platform import (BOARDS, CPU_TYPES, DEFAULT_CPU_HZ, DEVICES,
                        console_sercom, generate)
-from .run import _monitor_path, find_renode
+from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
 PACE_S = 1.0
@@ -46,13 +46,6 @@ STOP_S = 3.0
 IAC = re.compile(rb"\xff\xfa.*?\xff\xf0|\xff[\xfb-\xfe].|\xff[\xf0-\xfa]", re.S)
 TIME = re.compile(r"Elapsed (Virtual|Host) Time: (\d+):(\d+):([\d.]+)")
 HEX3 = re.compile(r"([0-9A-F]{8}) ([0-9A-F]{8}) ([0-9A-F]{8})")
-
-
-def _own_appdata(home: str) -> dict:
-    """The environment for a Renode with its own %APPDATA% (its monitor
-    history): Renodes side by side collide writing a shared one."""
-    import os
-    return dict(os.environ, APPDATA=home, XDG_CONFIG_HOME=home)
 
 
 def _free_port() -> int:
@@ -159,7 +152,8 @@ class RenodeSession:
                 "start", ""]), encoding="utf-8")
         self.proc = await asyncio.create_subprocess_exec(
             str(renode), "--disable-gui", "--plain", "--port", str(mport),
-            _monitor_path(resc), stdin=asyncio.subprocess.DEVNULL,
+            *own_config(out), _monitor_path(resc),
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
         reader, writer = await _connect(mport, self.proc, "monitor")
         self.monitor = Monitor(reader, writer, self.board["id"])
@@ -347,7 +341,8 @@ async def _monitor(board_id: str, commands: list[str]) -> list[str]:
                 *plat.setup, ""]), encoding="utf-8")
         proc = await asyncio.create_subprocess_exec(
             str(renode), "--disable-gui", "--plain", "--port", str(mport),
-            _monitor_path(resc), stdin=asyncio.subprocess.DEVNULL,
+            *own_config(out), _monitor_path(resc),
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
         try:
             reader, writer = await _connect(mport, proc, "monitor")
@@ -373,11 +368,11 @@ def monitor(board_id: str, commands: list[str]) -> list[str]:
 async def _compile_errors(models: list[Path]) -> str:
     renode = find_renode()
     mport = _free_port()
-    home = tempfile.mkdtemp(prefix="pp-renode-")
+    home = Path(tempfile.mkdtemp(prefix="pp-renode-"))
     proc = await asyncio.create_subprocess_exec(
         str(renode), "--disable-gui", "--plain", "--port", str(mport),
-        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL, env=_own_appdata(home))
+        *own_config(home), stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
     try:
         reader, writer = await _connect(mport, proc, "monitor")
         mon = Monitor(reader, writer, "monitor")

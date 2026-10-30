@@ -73,6 +73,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Something off the chip drives pad @pin (group * 32 + n): 0 or 1,
         // -1 lets go (a Click's output, the bench)
         void Drive(int pin, int level);
+
+        // Whether the MCU drives pad @pin (its PORT or a peripheral), and
+        // the level: what an analog input on it sees (pp-qemu's
+        // mchp_port_pad_driven())
+        bool PadDriven(int pin, out bool level);
+    }
+
+    // An analog output other models read (PP_Dac: VOUT and the internal
+    // input of the ADC and AC), in mV; VOUT -1 while it does not drive it
+    public interface IPP_DacOutput : IPeripheral
+    {
+        int VoutMv();
+        int InternalMv();
     }
 
     // The event system (PP_Evsys): generators in, users out, by the names
@@ -168,6 +181,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             public int Offset, Size, Count, Stride, AliasOf, Index;
             public uint Reset, Impl, Wmask, W1c, Rdz, Enprot, Syncbusy, Flags, Ready;
             public Dictionary<string, uint> Fields = new Dictionary<string, uint>();
+            public Dictionary<string, uint> Values = new Dictionary<string, uint>();   // "FIELD.NAME"
         }
 
         protected class View
@@ -244,6 +258,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         foreach(var r in view.Regs)
                         {
                             if(r.Name == f[1]) r.Fields[f[2]] = Num(f[3]);
+                        }
+                        break;
+                    case "value":
+                        foreach(var r in view.Regs)
+                        {
+                            if(r.Name == f[1]) r.Values[f[2] + "." + f[3]] = Num(f[4]);
                         }
                         break;
                     case "ovr": view.Overrides.Add(new[] { Num(f[1]), Num(f[2]), Num(f[3]) }); break;
@@ -520,6 +540,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             var r = Find(reg);
             return r != null && r.Fields.TryGetValue(field, out var m) ? m : 0;
+        }
+
+        // A field's named value ("INPUTCTRL", "MUXPOS", "INTREF": 0x19 on the
+        // PIC32CM MC00), from the ATDF; uint.MaxValue when it has none
+        public uint EnumOf(string reg, string field, string name)
+        {
+            var r = Find(reg);
+            return r != null && r.Values.TryGetValue(field + "." + name, out var v) ? v : uint.MaxValue;
         }
 
         public uint Field(string reg, string field, int idx = 0)

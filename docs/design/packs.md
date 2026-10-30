@@ -228,10 +228,20 @@ Renode runs alongside, since it does not depend on steps 3-8:
     First: the Thermo 8's MCP9808 (`PP_Mcp9808.cs`, from `mchp_mcp9808.c`), so the "Temperature
     from a Thermo 8" template runs on Renode: the slider reaches the firmware, ALERT pulls
     PB02 low, LED0 follows (`py -m tools.pp_renode run thermo.elf --click ext1=thermo8`).
+  - **Analog:** DAC (`PP_Dac.cs`) and ADC (`PP_Adc.cs`, both ADCs and their host/client
+    pairing, sequences, events, the analog start-up and conversion timing) from pp-qemu's
+    U2214 and U2247 models. The ADC reads VDDANA or 0 on a pad the MCU drives (PP_Port's
+    `PadDriven`), the DAC's VOUT on ADC0 AIN0, the SUPC's VREF, and the bench's voltages
+    (`Ain`). The tables carry each field's named values from the ATDF (`EnumOf("INPUTCTRL",
+    "MUXPOS", "INTREF")`), so one model serves devices that number them differently.
+  - **Each Renode its own config:** Renode keeps its monitor history in the user's profile
+    and runs side by side collided writing it; every run now gets a `--config` of its own
+    (`run.own_config`). The scoreboard runs at 32 MIPS: at 31 Renode's virtual time moved in
+    whole microseconds, too coarse for the ADC's flush timing.
   - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
-    byte as silicon, `tcio` and `freqm` pass their checks (8 of 27; 0 before R3). Next: more
-    Click models (by the templates: the Rotary R and OLED C need SPI devices and the display
-    on the page), then TCC, ADC, DAC, the system controllers (NVMCTRL, WDT, PM).
+    byte as silicon, `tcio`, `freqm`, `adc` and `dac` pass their checks (10 of 27; 0 before
+    R3). Next: the DMAC (`adcseq`, `dacbuf`, `dmac`, `dmatrig` wait on it), TCC, the system
+    controllers (NVMCTRL, WDT, PM), more Click models.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

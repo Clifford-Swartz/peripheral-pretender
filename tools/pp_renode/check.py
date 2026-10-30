@@ -9,8 +9,10 @@ golden/<device>-<revision>/: <app>-vcom.bin, what silicon printed, byte for
 byte; <app>-silicon.txt, what silicon printed passing an application that
 checks itself (values within ranges). Each runs on the board's Renode
 platform, configured as the part captured (revision and serial number), at
-31 MIPS, the rate of QEMU's -icount shift=5 that the golden tests use
-(31.25: Renode takes whole MIPS). The result per application:
+32 MIPS, near the rate of QEMU's -icount shift=5 that the golden tests use
+(31.25: Renode takes whole MIPS; at 31 its virtual time moved in whole
+microseconds, too coarse for the ADC's flush timing). The result per
+application:
 
 - exact: the console is silicon's, byte for byte;
 - passes: it passed its own checks, with the lines silicon printed;
@@ -37,7 +39,7 @@ from .run import run
 
 GOLDEN = ROOT / "golden"
 PROFILES = ROOT / "profiles"
-MIPS = 31
+MIPS = 32
 SECONDS = 6.0
 WORKERS = 4
 

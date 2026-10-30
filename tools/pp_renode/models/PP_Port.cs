@@ -141,6 +141,15 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             UpdateFunc();
         }
 
+        public bool PadDriven(int pin, out bool level)
+        {
+            int g = pin / 32, n = pin % 32;
+            level = false;
+            if(g >= groups || ((Driven(g) >> n) & 1) == 0) return false;
+            level = ((Pads(g) >> n) & 1) != 0;
+            return true;
+        }
+
         public bool SignalActive(string instance, string group, int index)
         {
             if(!sigPins.TryGetValue(Key(instance, group, index), out var pins)) return false;

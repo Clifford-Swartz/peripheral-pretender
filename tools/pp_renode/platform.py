@@ -49,7 +49,8 @@ FLAGS = {"PAC": 1 << 0, "ALIAS_SET": 1 << 1, "ALIAS_CLEAR": 1 << 2,
 BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
              "tc_u2249": "PP_Tc", "evsys_u2256": "PP_Evsys",
              "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm",
-             "sercom_u2201": "PP_Sercom"}
+             "sercom_u2201": "PP_Sercom", "dac_u2214": "PP_Dac",
+             "adc_u2247": "PP_Adc"}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -163,6 +164,10 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
                                                    flags, ready)]))
             for f in r.get("fields", []):
                 out.append(f"field {r['name']} {f['name']} {_hex(f['mask'])}")
+                for v in f.get("values") or []:
+                    if re.fullmatch(r"\w+", v["name"]):
+                        out.append(f"value {r['name']} {f['name']} {v['name']} "
+                                   f"{_hex(v['value'])}")
         for o in view.get("reset_overrides", []):
             out.append(f"ovr {o['offset']} {o['size']} {_hex(o['value'])}")
         for f in view.get("reset_from", []):
@@ -340,6 +345,13 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # GCLK_FREQM_MSR is the one measured, GCLK_FREQM_REF the reference
             lines += [f"    gclkChannel: {channels.get('GCLK_ID_MSR', -1)}",
                       f"    refChannel: {channels.get('GCLK_ID_REF', -1)}"]
+        if model == "PP_Adc":
+            # Each AIN's PORT pin (-1: none), from the signal table
+            pads = {s["index"]: _pin(s["pad"]) for s in dev["signals"]
+                    if s["instance"] == inst["name"] and s["group"] == "AIN"
+                    and re.fullmatch(r"P[A-Z][0-9]+", s["pad"])}
+            lines += ['    ainPads: "' +
+                      ",".join(str(pads.get(i, -1)) for i in range(12)) + '"']
         if model == "PP_Tc" and inst["params"].get("MASTER_SLAVE_MODE") == "1":
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
