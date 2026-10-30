@@ -161,7 +161,8 @@ def test_silicon_applications_on_renode():
     want = {"hello": "exact", "eic": "exact", "tc": "exact", "evsys": "exact",
             "rtc": "exact", "sercom": "exact", "tcio": "passes",
             "freqm": "passes", "adc": "passes", "dac": "passes",
-            "adcseq": "passes", "dacbuf": "passes", "dmac": "passes"}
+            "adcseq": "passes", "dacbuf": "passes", "dmac": "passes",
+            "tsens": "passes", "sdadc": "passes"}
     outcomes = {o.app: o for o in check.check("ev15n46a", list(want))}
     if any(o.result == "not built" for o in outcomes.values()):
         pytest.skip("firmware/hello not built for the MC00")

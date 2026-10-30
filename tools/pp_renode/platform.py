@@ -50,7 +50,8 @@ BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
              "tc_u2249": "PP_Tc", "evsys_u2256": "PP_Evsys",
              "rtc_u2250": "PP_Rtc", "freqm_u2257": "PP_Freqm",
              "sercom_u2201": "PP_Sercom", "dac_u2214": "PP_Dac",
-             "adc_u2247": "PP_Adc", "dmac_u2223": "PP_Dmac"}
+             "adc_u2247": "PP_Adc", "dmac_u2223": "PP_Dmac",
+             "tsens_u2261": "PP_Tsens", "sdadc_u2260": "PP_Sdadc"}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}

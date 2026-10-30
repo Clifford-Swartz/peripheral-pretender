@@ -246,8 +246,10 @@ Renode runs alongside, since it does not depend on steps 3-8:
     peripheral when a channel waits for them (the TC then serves every overflow).
   - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
     byte as silicon; `tcio`, `freqm`, `adc`, `dac`, `adcseq`, `dacbuf` and `dmac` pass their
-    checks (13 of 27; 0 before R3). Next: TSENS (`dmatrig` waits on it), TCC, the system
-    controllers (NVMCTRL, WDT, PM), more Click models.
+    checks; so do `tsens` and `sdadc` (TSENS and SDADC from `mchp_tsens_u2261.c` and
+    `mchp_sdadc_u2260.c`; TSENS reads the part's factory calibration from the NVM rows) (15 of
+    27; 0 before R3). Next: TCC (`tcc`, `tcccapt`, `tccfault`, `tccwave` and `dmatrig` wait on
+    it), the system controllers (NVMCTRL, WDT, PM), CCL, PDEC, AC, more Click models.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions
