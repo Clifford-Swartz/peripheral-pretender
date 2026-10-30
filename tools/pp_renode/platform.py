@@ -57,6 +57,11 @@ BEHAVIOUR = {"eic_u2254": "PP_Eic", "gclk_u2122": "PP_Gclk",
 BEHAVIOUR.update({"supc_u2117": "PP_Supc", "rstc_u2239": "PP_Rstc",
                   "wdt_u2251": "PP_Wdt", "pac_u2120": "PP_Pac",
                   "divas_u2258": "PP_Divas", "pm_u2240": "PP_Pm"})
+BEHAVIOUR.update({"ac_u2245": "PP_Ac", "pdec_u2263": "PP_Pdec",
+                  "ccl_u2225": "PP_Ccl"})
+# Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
+# PORT feeds these signal groups to them
+PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
 # Registers narrowed to a TCC instance's counter width (its SIZE), as
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
@@ -387,6 +392,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             ovr = ",".join(f"{o['offset']}:{o['size']}:{o['value']}"
                            for o in _view(ip).get("reset_overrides", []))
             lines += [f'    signals: "{sig}"'] + ([f'    resetValues: "{ovr}"'] if ovr else [])
+            inputs = ",".join(f"{i['name'].lower()}:{g}" for i in dev["instances"]
+                              for g in PAD_INPUTS.get(BEHAVIOUR.get(i["ip"], ""), []))
+            if inputs:
+                lines += [f'    inputs: "{inputs}"']
             lines += [""]
             models.append(MODELS / "PP_Port.cs")
             port = name
@@ -412,7 +421,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # GCLK_FREQM_MSR is the one measured, GCLK_FREQM_REF the reference
             lines += [f"    gclkChannel: {channels.get('GCLK_ID_MSR', -1)}",
                       f"    refChannel: {channels.get('GCLK_ID_REF', -1)}"]
-        if model == "PP_Adc":
+        if model in ("PP_Adc", "PP_Ac"):
             # Each AIN's PORT pin (-1: none), from the signal table
             pads = {s["index"]: _pin(s["pad"]) for s in dev["signals"]
                     if s["instance"] == inst["name"] and s["group"] == "AIN"
@@ -451,6 +460,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       '    triggers: "' + ",".join(
                           f"{t['id']}:{t['instance'].lower()}:{t['param']}"
                           for t in dev["dmac_triggers"]) + '"']
+        if model == "PP_Ccl":
+            # What its taps read: the TCCs and their outputs, the comparators
+            # (pp-qemu's pic32cm_ccl_counts())
+            tccs = sorted((i for i in dev["instances"]
+                           if re.fullmatch(r"TCC\d+", i["name"])),
+                          key=lambda i: int(i["name"][3:]))
+            ac = next((i for i in dev["instances"] if i["name"] == "AC"), None)
+            lines += [f"    tccCount: {len(tccs)}",
+                      f"    acCount: {int(ac['params'].get('NUM_CMP', 0)) if ac else 0}",
+                      '    tccOutputs: "' + ",".join(i["params"].get("OW_NUM", "8")
+                                               for i in tccs) + '"']
         if model == "PP_Gclk":
             # The board's crystals (pp-qemu's machine sets the same)
             xtal = board.get("crystals", {})
@@ -463,6 +483,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
                   f"{_hex(addr)}", f"    address: {addr}", ""]
         models.append(MODELS / "PP_DgiTarget.cs")
+    # An LED from VCC pulls its pad high while nothing drives it (pp-qemu's
+    # machines set the pad's input to 1)
+    if port:
+        setup += [f"sysbus.{port} Drive {_pin(led['pin'])} 1"
+                  for led in board.get("leds", []) if led.get("active_low")]
     click_lines, click_paths = click_entries(board, clicks or {})
     lines += click_lines
     for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):

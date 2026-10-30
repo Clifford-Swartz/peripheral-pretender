@@ -78,6 +78,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // the level: what an analog input on it sees (pp-qemu's
         // mchp_port_pad_driven())
         bool PadDriven(int pin, out bool level);
+
+        // Call @changed when PadDriven(@pin) changes (pp-qemu's
+        // mchp_port_watch(): the AC compares again)
+        void Watch(int pin, Action changed);
     }
 
     // An analog output other models read (PP_Dac: VOUT and the internal
@@ -86,6 +90,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         int VoutMv();
         int InternalMv();
+
+        // Call @changed when the output may have changed (PP_RegBlock.Listen)
+        void Listen(Action changed);
     }
 
     // The event system (PP_Evsys): generators in, users out, by the names
@@ -149,10 +156,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         uint SpiTransfer(uint tx);
     }
 
-    // A model told when one of its signals gets or loses its pad
+    // A model told when one of its signals gets or loses its pad, and of
+    // the level of its pad inputs (pp-qemu's "pad-<group>-in": the pad's
+    // level while the pin is muxed to it; PP_Port's @inputs lists them)
     public interface IPP_PadUser : IPeripheral
     {
         void PadActiveChanged(string group, int index, bool active);
+
+        void PadIn(string group, int index, bool level);
     }
 
     public class PP_RegBlock : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
@@ -502,19 +513,60 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public const int PadRelease = -1, PadHiz = -2;
 
-        // Signal @group[@index] (WO[0]) onto its pads
+        // Signal @group[@index] (WO[0]) onto its pads, and to the CCL inputs
+        // that tap it
         protected void DrivePad(string group, int index, int level)
         {
+            var key = group + ":" + index;
+            driven[key] = level;
             PortPeer?.DriveSignal(Name, group, index, level);
+            if(taps.TryGetValue(key, out var sinks))
+            {
+                foreach(var sink in new List<Action<bool>>(sinks.Values)) sink(level > 0);
+            }
         }
 
+        // Whether a pad or a tap takes signal @group[@index]
         protected bool PadActive(string group, int index) =>
-            PortPeer != null && PortPeer.SignalActive(Name, group, index);
+            (PortPeer != null && PortPeer.SignalActive(Name, group, index)) || Tapped(group, index);
 
         public void PadActiveChanged(string group, int index, bool active) =>
-            OnPadActive(group, index, active);
+            OnPadActive(group, index, active || Tapped(group, index));
+
+        // The CCL reads signal @group[@index] without a pad (pp-qemu's taps:
+        // TC and TCC waveform outputs, the AC's comparators). Tap @id gives
+        // @sink the signal's level, now and at each change, and the signal
+        // counts as active meanwhile; a null @sink removes the tap.
+        public void Tap(string group, int index, string id, Action<bool> sink)
+        {
+            var key = group + ":" + index;
+            var was = PadActive(group, index);
+            if(sink != null)
+            {
+                if(!taps.TryGetValue(key, out var sinks)) taps[key] = sinks = new Dictionary<string, Action<bool>>();
+                sinks[id] = sink;
+                sink(driven.TryGetValue(key, out var level) && level > 0);
+            }
+            else if(taps.TryGetValue(key, out var sinks))
+            {
+                sinks.Remove(id);
+                if(sinks.Count == 0) taps.Remove(key);
+            }
+            var now = PadActive(group, index);
+            if(now != was) OnPadActive(group, index, now);
+        }
+
+        private bool Tapped(string group, int index) => taps.ContainsKey(group + ":" + index);
+
+        private readonly Dictionary<string, int> driven = new Dictionary<string, int>();
+        private readonly Dictionary<string, Dictionary<string, Action<bool>>> taps =
+            new Dictionary<string, Dictionary<string, Action<bool>>>();
 
         protected virtual void OnPadActive(string group, int index, bool active) { }
+
+        public void PadIn(string group, int index, bool level) => OnPadIn(group, index, level);
+
+        protected virtual void OnPadIn(string group, int index, bool level) { }
 
         private IPP_Port PortPeer => port ?? (port = Peer<IPP_Port>("port"));
 
@@ -597,6 +649,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var m = Mask(reg, field);
             return m == 0 ? 0 : (Value(reg, idx) & m) >> (int)Ctz(m);
         }
+
+        // -- listeners -----------------------------------------------------------
+
+        // Models that hear of this one's output changes (pp-qemu's notifiers:
+        // the AC hears of the DAC's); Tell() tells them
+        public void Listen(Action changed)
+        {
+            if(!listeners.Contains(changed)) listeners.Add(changed);
+        }
+
+        protected void Tell()
+        {
+            foreach(var l in listeners.ToArray()) l();
+        }
+
+        private readonly List<Action> listeners = new List<Action>();
 
         // Another peripheral of the platform by its name ("gclk")
         protected T Peer<T>(string name) where T : class, IPeripheral

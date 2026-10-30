@@ -8,7 +8,8 @@
 // INTREF (the SUPC's VREF.SEL: 1.024 V at reset), VDDANA (@vddMv) or VREFA
 // (@vrefaMv; VDDANA unless the board sets it). With CTRLB.EOEN it drives
 // VOUT (VoutMv: the ADC reads it back on its pin); with IOEN it feeds the
-// ADC and the AC (InternalMv). STATUS.READY reads 1 while enabled.
+// ADC and the AC (InternalMv), and tells the AC of changes (Listen).
+// STATUS.READY reads 1 while enabled.
 //
 // DATABUF and START, as PIC32CM MC00 silicon did (firmware/hello
 // APP=dacprobe..dacprobe3):
@@ -131,8 +132,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(signal != "START") return;
             var edge = Field("EVCTRL", "INVEI") != 0 ? startLevel && !level : !startLevel && level;
             startLevel = level;
-            if(edge && Enabled() && Field("EVCTRL", "STARTEI") != 0) Start();
+            if(edge && Enabled() && Field("EVCTRL", "STARTEI") != 0)
+            {
+                Start();
+                Tell();
+            }
         }
+
+        // The output may have changed: the AC compares again
+        protected override void AfterWrite() => Tell();
 
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
         {

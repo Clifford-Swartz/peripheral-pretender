@@ -251,14 +251,24 @@ Renode runs alongside, since it does not depend on steps 3-8:
     channels no peripheral keeps (an enabled one with RUNSTDBY; the generator lists them, as
     pp-qemu's `pic32cm_standby_channels()`), and `PP_Pm` makes STANDBY the NVIC's deep sleep,
     which halts SysTick as the CPU clock stops on silicon.
-  - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc` and `sercom` byte for
-    byte as silicon; `tcio`, `freqm`, `adc`, `dac`, `adcseq`, `dacbuf` and `dmac` pass their
-    checks; so do `tsens` and `sdadc` (TSENS and SDADC from `mchp_tsens_u2261.c` and
-    `mchp_sdadc_u2260.c`; TSENS reads the part's factory calibration from the NVM rows), `wdt`
-    and `sleep` (17 of 27; 0 before R3). Next: TCC (`tcc`, `tcccapt`, `tccfault`, `tccwave` and
-    `dmatrig` wait on it), AC, PDEC, CCL (its TCC taps wait on the TCC), NVMCTRL (Renode's
-    flash is memory the CPU writes directly; writes must reach the page buffer), the MPU's
-    RASR/RBAR masks (Renode's core), more Click models.
+  - **TCC** (`PP_Tcc.cs`, from `mchp_tcc.c`): the counter, waveform modes, buffering,
+    commands, the waveform extension, RAMP2, dithering, events and pads. A board's active-low
+    LEDs pull their pads high while nothing drives them (the generated setup drives each LED
+    pad to 1 from outside, as pp-qemu's machines set its input).
+  - **AC, PDEC, CCL** (`PP_Ac.cs`, `PP_Pdec.cs`, `PP_Ccl.cs`, from `mchp_ac_u2245.c`,
+    `mchp_pdec.c`, `mchp_ccl.c`). New in the base for them: models hear of each other's output
+    changes (`Listen`/`Tell`: the AC of the DAC's), watch pads (`IPP_Port.Watch`: the AC's AIN
+    pads), take pad levels as inputs (`OnPadIn`, for the groups `PAD_INPUTS` lists: the PDEC's
+    QDI, the CCL's IN; pp-qemu's "pad-<group>-in"), and are tapped (`Tap`: the CCL reads TC
+    and TCC waveform outputs and the AC's comparators without a pad, and a tapped output counts
+    as active, as pp-qemu ORs the CCL's tap into "pad-<group>-active").
+  - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc`, `sercom` and `tcc` byte
+    for byte as silicon; `tcio`, `freqm`, `adc`, `dac`, `adcseq`, `dacbuf`, `dmac`, `tsens`,
+    `sdadc` (TSENS reads the part's factory calibration from the NVM rows), `wdt`, `sleep`,
+    `tcccapt`, `tccfault`, `tccwave`, `dmatrig`, `ac`, `pdec` and `ccl` pass their checks (25 of
+    27; 0 before R3). Left: NVMCTRL (Renode's flash is memory the CPU writes directly; writes
+    must reach the page buffer) and the MPU's RASR/RBAR masks (Renode's core). Next after them:
+    the JH01's own parts, more Click models.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

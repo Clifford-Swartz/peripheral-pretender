@@ -17,12 +17,15 @@
 // descriptor's signal table does. A model drives its signal on all of them
 // (IPP_Port.DriveSignal: pp-qemu's "pmux-in"), and is told when one of
 // them gets or loses that function (IPP_PadUser.PadActiveChanged: the OR
-// of "pmux-active"). Numbered outputs 0-16 are the EIC's EXTINT0-15 and
+// of "pmux-active"). The peripheral inputs @inputs lists ("instance:group,
+// ...") get their pads' level while muxed to them, OR-ed (IPP_PadUser.PadIn:
+// pp-qemu's "func-in"). Numbered outputs 0-16 are the EIC's EXTINT0-15 and
 // NMI: the pads whose PMUX selects function A, OR-ed per input (pp-qemu's
 // pic32cm_connect_eic()), from @extint ("pin:input,...").
 //
 // The bench drives pads with Drive(pin, level) (level 0, 1, or -1 to let
 // go) and reads them with State(): "DRIVEN PADS PULLS" per group, hex.
+// Models watch pads they read as analog inputs (Watch: the AC).
 // @resetValues ("offset:size:value,...") holds the descriptor's reset overrides
 // (SWCLK's pin muxed at reset). Loaded with "include @PP_Port.cs", after
 // PP_RegBlock.cs.
@@ -41,7 +44,7 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser
     {
         public PP_Port(IMachine machine, int groups = 2, string extint = "",
-            string signals = "", string resetValues = "")
+            string signals = "", string resetValues = "", string inputs = "")
         {
             this.machine = machine;
             this.groups = groups;
@@ -67,6 +70,11 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                 }
                 keys.Add(key);
                 sigOwner[key] = new[] { f[2], f[3], f[4] };
+            }
+            var takes = new HashSet<string>(Items(inputs));
+            foreach(var kv in sigOwner)
+            {
+                if(takes.Contains(kv.Value[0] + ":" + kv.Value[1])) inKeys.Add(kv.Key);
             }
             foreach(var item in Items(resetValues))
             {
@@ -148,6 +156,43 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             if(g >= groups || ((Driven(g) >> n) & 1) == 0) return false;
             level = ((Pads(g) >> n) & 1) != 0;
             return true;
+        }
+
+        public void Watch(int pin, Action changed)
+        {
+            watchPins.Add(pin);
+            watchActions.Add(changed);
+            watchStates.Add(PadState(pin));
+        }
+
+        // 0 not driven, 1 driven low, 2 driven high
+        private int PadState(int pin) => PadDriven(pin, out var level) ? (level ? 2 : 1) : 0;
+
+        // Tell the watchers of the pads that changed; a watcher that drives
+        // pads in turn comes round again (a few passes at most)
+        private void CheckWatches()
+        {
+            if(watching) return;
+            watching = true;
+            try
+            {
+                for(int pass = 0, changed = 1; changed != 0 && pass < 8; pass++)
+                {
+                    changed = 0;
+                    for(var i = 0; i < watchPins.Count; i++)
+                    {
+                        var st = PadState(watchPins[i]);
+                        if(st == watchStates[i]) continue;
+                        watchStates[i] = st;
+                        changed++;
+                        watchActions[i]();
+                    }
+                }
+            }
+            finally
+            {
+                watching = false;
+            }
         }
 
         public bool SignalActive(string instance, string group, int index)
@@ -310,9 +355,11 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             return m;
         }
 
-        // The EIC's inputs, and the peripherals whose pads changed function
+        // The EIC's inputs, the pads' watchers, and the peripherals whose
+        // pads changed function
         private void UpdateFunc()
         {
+            CheckWatches();
             if(funcA.Count != 0)
             {
                 var level = new bool[FuncInputs];
@@ -362,6 +409,28 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                    p is IPP_PadUser user)
                 {
                     user.PadActiveChanged(o[1], int.Parse(o[2]), active);
+                }
+            }
+            UpdateInputs();
+        }
+
+        // The pads' levels to the peripheral inputs on them
+        private void UpdateInputs()
+        {
+            if(inKeys.Count == 0) return;
+            var pads = new uint[groups];
+            for(var g = 0; g < groups; g++) pads[g] = Pads(g);
+            foreach(var key in inKeys)
+            {
+                var level = sigPins[key].Any(s => s[0] / 32 < groups &&
+                    Sel(s[0] / 32, s[0] % 32) == s[1] && ((pads[s[0] / 32] >> (s[0] % 32)) & 1) != 0);
+                if(sigIn.TryGetValue(key, out var was) && was == level) continue;
+                sigIn[key] = level;
+                var o = sigOwner[key];
+                if(machine.TryGetByName<IPeripheral>("sysbus." + o[0], out var p) &&
+                   p is IPP_PadUser user)
+                {
+                    user.PadIn(o[1], int.Parse(o[2]), level);
                 }
             }
         }
@@ -493,10 +562,15 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private readonly Dictionary<string, List<int[]>> sigPins = new Dictionary<string, List<int[]>>();
         private readonly Dictionary<int, List<string>> sigAt = new Dictionary<int, List<string>>();
         private readonly Dictionary<string, string[]> sigOwner = new Dictionary<string, string[]>();
+        private readonly List<string> inKeys = new List<string>();
+        private readonly Dictionary<string, bool> sigIn = new Dictionary<string, bool>();
         private readonly Dictionary<string, bool> sigActive = new Dictionary<string, bool>();
         private readonly List<int[]> resetOvr = new List<int[]>();
         private readonly int groups;
         private readonly int[] sel;
+        private readonly List<int> watchPins = new List<int>(), watchStates = new List<int>();
+        private readonly List<Action> watchActions = new List<Action>();
+        private bool watching;
         private readonly uint[] dir, outv, ctrl, evctrl, extMask, extLevel;
         private readonly uint[,] fnMask, fnLevel, fnHiz;
         private readonly byte[,] pmux, pincfg;
