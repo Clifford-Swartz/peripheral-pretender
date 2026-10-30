@@ -262,13 +262,26 @@ Renode runs alongside, since it does not depend on steps 3-8:
     QDI, the CCL's IN; pp-qemu's "pad-<group>-in"), and are tapped (`Tap`: the CCL reads TC
     and TCC waveform outputs and the AC's comparators without a pad, and a tapped output counts
     as active, as pp-qemu ORs the CCL's tap into "pad-<group>-active").
+  - **NVMCTRL** (`PP_Nvmctrl.cs`): pp-qemu's flash arrays are ROM devices (reads and fetches
+    to memory, writes to the NVMCTRL). On Renode the arrays stay memories, the CPU's pages for
+    them take data accesses over the bus (`TranslationCPU.SetPageAccessViaIo`), and a write
+    hook per width (`SetHookBeforePeripheralWrite`) loads the page buffer and writes back what
+    the array held. That routing slows constants read from flash (blinky 1.5x), so it starts at
+    the first NVMCTRL command, not at the wait-state setup every program does. An 8-bit write
+    is a bus error: the hook raises tlib's data abort, which the CPU takes after the store, and
+    a hook at the abort's start puts the PC back on the store, so the HardFault stacks the
+    faulting address as on silicon. Erased flash reads as ones (the generated setup fills the
+    arrays before the image loads).
+  - **The MPU** is Renode's core: SCB and MPU reads go through one NVIC read hook (a
+    peripheral keeps only its last hook) that gives the M0+'s CPUID and its ARMv6-M RBAR and
+    RASR masks.
   - **Score (MC00, 2026-10-29):** `hello`, `eic`, `tc`, `evsys`, `rtc`, `sercom` and `tcc` byte
     for byte as silicon; `tcio`, `freqm`, `adc`, `dac`, `adcseq`, `dacbuf`, `dmac`, `tsens`,
     `sdadc` (TSENS reads the part's factory calibration from the NVM rows), `wdt`, `sleep`,
-    `tcccapt`, `tccfault`, `tccwave`, `dmatrig`, `ac`, `pdec` and `ccl` pass their checks (25 of
-    27; 0 before R3). Left: NVMCTRL (Renode's flash is memory the CPU writes directly; writes
-    must reach the page buffer) and the MPU's RASR/RBAR masks (Renode's core). Next after them:
-    the JH01's own parts, more Click models.
+    `tcccapt`, `tccfault`, `tccwave`, `dmatrig`, `ac`, `pdec`, `ccl` and `nvmctrl` pass their
+    checks (26 of 27; 0 before R3). Left: `mpu` differs in Renode's core, which does not fault
+    an access no region covers while MPU_CTRL.PRIVDEFENA is clear (a load from PORT; silicon
+    and pp-qemu fault). Next: the JH01's own parts, more Click models.
 - **R4** a `renode` engine pack.
 
 ## 7. Open questions

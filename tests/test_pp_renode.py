@@ -82,9 +82,14 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "dsu: Miscellaneous.PP_RegBlock @ sysbus 0x41002000" in repl
     assert plat.console == "sercom0" and plat.port == "port"
     assert all(m.is_file() for m in plat.models)
-    assert plat.setup == ['sysbus SetHookAfterPeripheralRead nvic '
-                          '"value = 0x410CC601" <0xD00 4>',      # M0+ r0p1
-                          "sysbus.port Drive 24 1"]       # LED0 pulls PA24 high
+    assert plat.setup == [
+        'sysbus SetHookAfterPeripheralRead nvic "value = 0x410CC601 '   # M0+ r0p1
+        'if offset == 0xD00 else value & 0xFFFFFF1F if offset == 0xD9C '
+        'else value & 0x1707FF3F if offset == 0xDA0 else value" <0xD00 0xA4>',
+        "sysbus.flash SetRange 0 0x20000 0xFF",                  # erased
+        "sysbus.dataflash SetRange 0 0x1000 0xFF",
+        "sysbus.port Drive 24 1"]                               # LED0 pull-up
+    assert '    arrays: "flash:0x0:0x20000,dataflash:0x400000:0x1000"' in repl
     assert '    inputs: "ccl:IN,pdec:QDI"' in repl
     tcc2 = (tmp_path / "regs" / "tcc2.txt").read_text(encoding="utf-8")
     assert "\nreg PER 64 4 1 4 -1 0xFFFF " in tcc2      # 16-bit counter
@@ -167,7 +172,7 @@ def test_silicon_applications_on_renode():
             "tsens": "passes", "sdadc": "passes", "wdt": "passes",
             "sleep": "passes", "tcccapt": "passes", "tccfault": "passes",
             "tccwave": "passes", "dmatrig": "passes", "ac": "passes",
-            "pdec": "passes", "ccl": "passes"}
+            "pdec": "passes", "ccl": "passes", "nvmctrl": "passes"}
     outcomes = {o.app: o for o in check.check("ev15n46a", list(want))}
     if any(o.result == "not built" for o in outcomes.values()):
         pytest.skip("firmware/hello not built for the MC00")
