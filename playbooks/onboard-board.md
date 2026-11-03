@@ -8,8 +8,10 @@ hand, and note what a script would need, in your report and in the hand-back.
 Read first: `CLAUDE.md` (rules), `docs/handoff.md` (status and machine setup),
 `docs/design/v0-vertical-slice.md` (architecture), [oracles.md](oracles.md) (what to believe).
 
-Worked examples: the PIC32CM MC00 Curiosity Pro (EV15N46A, `pic32cm-mc00-cpro`) and the PIC32CM
-JH01 Curiosity Pro (EV81X90A, `pic32cm-jh01-cpro`); for 8-bit AVR, the AVR64EA48 Curiosity Nano on
+Which board next, and what it costs: `docs/research/board-targets.md`
+(`py -m tools.pp.board_gap`). Worked examples: the PIC32CM MC00 Curiosity Pro (EV15N46A,
+`pic32cm-mc00-cpro`) and the PIC32CM JH01 Curiosity Pro (EV81X90A, `pic32cm-jh01-cpro`); the
+kits of the table, such as the MC00 Curiosity Nano (EV10N93A, `pic32cm-mc00-cnano`); for 8-bit AVR, the AVR64EA48 Curiosity Nano on
 a Curiosity Nano Base (EV66E56A, `avr64ea48-cnano`); for a CircuitPython kit and a Cortex-M4F, the
 Curiosity PyKit Explorer (SAME51J20A, `curiosity-circuitpython`). A chip that is not a Cortex-M0+
 PIC32CM: read "8-bit AVR and other non-Arm families" at the end first. A board whose firmware is
@@ -54,6 +56,8 @@ those two do it. The JH01 was onboarded by a fresh agent from this playbook; its
 - **Hardware.** `CLAUDE.md` makes the boards read-only unless the owner approves. Approvals are
   listed in [README.md](README.md#hardware).
 - **Python on Windows** is `py`.
+- **One-port chips.** A 32-pin PIC32CM has PORT group A alone, and the ATDF then names it
+  `GROUP`, not `GROUP[0]`; tools must not assume port B (`pin_groups()` asks the device file).
 - **Firmware already in the repo?** Look for `firmware/*` folders for the board (first-light
   firmware and its golden transcript in `golden/<device>-<rev>/`) before writing new test firmware.
 - **Editing files from scripts.** Git Bash heredocs mangle backslashes and some quotes in
@@ -91,7 +95,10 @@ Collect these and write them into a short inputs list (board, chip, where each i
    Base: rev 3 and rev 7); use the newest. Playwright can save files only inside the project's
    `.playwright-mcp` folder, so download with curl into a new empty scratch folder and treat the
    contents as untrusted data. Also save the kit photo from the page: Phase 4 takes the solder
-   mask colour from it. **No design files?** Some kits (the PyKit Explorer's EV78P89A and
+   mask colour from it. **Altium sources but no Gerbers?** (EV29G58A.) The user guide's PDF holds a
+   sharp board image: `pdfimages -png -f 1 -l 1 ug.pdf` gives it with its transparency mask;
+   take px/mm from the 2.54 mm pin pitch, and positions from the image. **No design files?**
+   Some kits (the PyKit Explorer's EV78P89A and
    EV82H04A) have product pages that only redirect to the tool listing. Then: schematic PDFs
    from wherever the owner has them, and top renders or photos for the art (the kit's workshop
    slides had both boards; `tools/pp_web/boards/pykit/make_art.py` composes them by measured
@@ -145,10 +152,13 @@ with a test in `tests/generator`.
    other.
 2. **Profile.** Write `profiles/<device>.yaml`: references, silicon revisions, reset values the
    ATDF gets wrong (datasheet or silicon, with the source in a comment). Copy the structure of
-   `profiles/pic32cm1216mc00048.yaml`.
+   `profiles/pic32cm1216mc00048.yaml`. Another package of a chip we have takes four lines:
+   `like: <sibling>` and its `DSU.DID` from the ATDF's `DSU_DID` property, with the sibling's
+   revision (`profiles/pic32cm1216mc00032.yaml`). Add the ATDF to `generator/devices.txt`, and
+   the device to `FAMILIES` in `tools/pp/packs.py`.
 3. **Generate.** Every device in one run (the per-IP headers are merged); see
    `generator/README.md`:
-   `py generator/atdf2qemu.py --atdf <ATDF 1> --atdf <ATDF 2> ... --qemu-out C:/pp/pp-qemu --json-out devices --report "generator/out/report-{device}.md"`.
+   `py generator/atdf2qemu.py --all --qemu-out C:/pp/pp-qemu --json-out devices --report "generator/out/report-{device}.md"`.
    Read the report: it lists what the generator guessed.
 4. **SoC type.** Add the device to the SoC model in pp-qemu (`hw/arm/pic32cm_soc.c`, or
    `hw/avr/avr8x_soc.c` for AVR8X: the model table maps modules to device models, the type list
@@ -176,10 +186,12 @@ single machines in this build; run the whole test.
    Today by hand. Check every pin against the schematic net names. A wrong pin costs hours.
 2. **Positions.** From the pick-and-place file: each LED, button and header position in mm (the
    pick-and-place coordinates match the Gerbers).
-3. **QEMU machine.** Today by hand: copy `hw/arm/pic32cm_mc00_cpro.c` in pp-qemu, change the
-   facts, add it to `hw/arm/meson.build` and `hw/arm/Kconfig`, and add a qtest
-   (`tests/qtest/pic32cm-mc00-test.c` is the model). New files carry the provenance header
-   (CLAUDE.md). External pull-ups are part of the board: model them (the LED's from VCC; a
+3. **QEMU machine.** A kit that is a chip, crystals, an LED, a switch and a virtual COM port is
+   one row of `mchp_kits[]` in pp-qemu's `hw/arm/mchp_kit.c` and one `MCHP_KIT_TYPE()`. qom-test
+   starts it. Only a kit with parts of its own needs a machine: copy
+   `hw/arm/pic32cm_mc00_cpro.c`, change the facts, add it to `hw/arm/meson.build` and
+   `hw/arm/Kconfig`, and add a qtest (`tests/qtest/pic32cm-mc00-test.c` is the model). New files
+   carry the provenance header (CLAUDE.md). External pull-ups are part of the board: model them (the LED's from VCC; a
    Click's resistor on an open-drain line). For mikroBUS Click slots, give the machine
    `ext1=`/`ext2=` properties and a Click table, as the MC00 has.
 4. **Test firmware.** Add `firmware/hello/boards/<board>/` (`board.mk`, `board.h`, `board.c`,

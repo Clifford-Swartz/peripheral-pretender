@@ -6,7 +6,9 @@ Curiosity Pro (EV81X90A, machine `pic32cm-jh01-cpro`) and PIC32CM1216MC00048 on 
 Curiosity Pro (EV15N46A, `pic32cm-mc00-cpro`); AVR64EA48 on the AVR64EA48 Curiosity Nano (EV66E56A,
 `avr64ea48-cnano`, QEMU's AVR build) on a Curiosity Nano Base for Click boards; ATSAME51J20A on the
 Curiosity CircuitPython board of the Curiosity PyKit Explorer (`curiosity-circuitpython`, running stock
-CircuitPython). A personal side project by Clifford Swartz, not affiliated with or endorsed by
+CircuitPython); the PIC32CM MC00, PIC32CM JH01 and SAM E51 Curiosity Nanos (EV10N93A, EV29G58A, EV76S68A:
+`hw/arm/mchp_kit.c`).
+What comes next and what it costs: `docs/research/board-targets.md`. A personal side project by Clifford Swartz, not affiliated with or endorsed by
 Microchip. MIT License (see LICENSE); the QEMU fork is GPL-2.0-or-later.
 
 **Start here:** `docs/handoff.md` (status, setup, next steps), then `docs/design/v0-vertical-slice.md`

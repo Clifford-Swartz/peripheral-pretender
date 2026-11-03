@@ -28,7 +28,12 @@ py generator/atdf2qemu.py \
 
 Always pass every supported device: the per-IP constant headers are merged
 over all of them, so generating one device alone rewrites the shared headers
-for that device only.
+for that device only. `--all` does that from `generator/devices.txt`, the
+list a new chip joins:
+`py generator/atdf2qemu.py --all --qemu-out ../pp-qemu --json-out devices --report "generator/out/report-{device}.md"`.
+A chip that differs from a sibling only in pins or memory needs just a short
+profile with `like: <sibling>` and its own `DSU.DID` (the ATDF's `DSU_DID`
+property).
 
 | option | meaning |
 |---|---|

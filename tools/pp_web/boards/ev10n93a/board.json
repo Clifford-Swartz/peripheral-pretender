@@ -1,0 +1,172 @@
+{
+  "id": "ev10n93a",
+  "name": "PIC32CM MC00 Curiosity Nano (EV10N93A)",
+  "machine": "pic32cm-mc00-cnano",
+  "device": "pic32cm1216mc00032",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its chip is the 32-pin PIC32CM1216MC00048, whose models were checked on an EV15N46A."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_mc00_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "SERCOM1 (PA00/PA01), nEDBG virtual COM port",
+  "source": "Microchip design files R2 (Gerbers, pick and place), user guide DS70005445A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    55.88,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        46.281,
+        10.181
+      ],
+      "pin": "PA23",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        52.451,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA22"
+    }
+  ],
+  "headers": [],
+  "pin_headers": [
+    {
+      "id": "J-top",
+      "name": "Edge connector, top",
+      "first_mm": [
+        22.86,
+        17.78
+      ],
+      "step_mm": [
+        2.54,
+        0
+      ],
+      "pins": [
+        [
+          "PA11",
+          "PA11"
+        ],
+        [
+          "PA10",
+          "PA10"
+        ],
+        [
+          "PA07",
+          "PA07"
+        ],
+        [
+          "PA06",
+          "PA06"
+        ],
+        [
+          "PA05",
+          "PA05"
+        ],
+        [
+          "PA04",
+          "PA04"
+        ],
+        [
+          "PA03",
+          "PA03"
+        ],
+        [
+          "PA02",
+          "PA02"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "PA28",
+          "PA28"
+        ],
+        [
+          "PA27",
+          "PA27"
+        ]
+      ]
+    },
+    {
+      "id": "J-bottom",
+      "name": "Edge connector, bottom",
+      "first_mm": [
+        22.86,
+        2.54
+      ],
+      "step_mm": [
+        2.54,
+        0
+      ],
+      "pins": [
+        [
+          "PA14",
+          "PA14"
+        ],
+        [
+          "PA15",
+          "PA15"
+        ],
+        [
+          "PA08",
+          "PA08"
+        ],
+        [
+          "PA09",
+          "PA09"
+        ],
+        [
+          "PA19",
+          "PA19"
+        ],
+        [
+          "PA16",
+          "PA16"
+        ],
+        [
+          "PA17",
+          "PA17"
+        ],
+        [
+          "PA18",
+          "PA18"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "PA24",
+          "PA24"
+        ],
+        [
+          "PA25",
+          "PA25"
+        ]
+      ]
+    }
+  ]
+}

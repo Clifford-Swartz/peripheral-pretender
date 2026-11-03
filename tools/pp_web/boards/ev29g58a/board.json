@@ -1,0 +1,54 @@
+{
+  "id": "ev29g58a",
+  "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+  "machine": "pic32cm-jh01-cnano",
+  "device": "pic32cm5164jh01048",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its chip is the 48-pin PIC32CM5164JH01100; it shares IP models with the MC00, checked there where the IP versions match."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_jh01_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "SERCOM1 (PA00/PA01), nEDBG virtual COM port",
+  "source": "Microchip user guide DS70005552: board image, pins; no Gerbers published, positions measured on the image at 2.54 mm pin pitch",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.14
+  ],
+  "size_mm": [
+    95.85,
+    20.14
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED1",
+      "at_mm": [
+        58.86,
+        10.02
+      ],
+      "pin": "PA19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW1",
+      "at_mm": [
+        64.66,
+        9.73
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA27"
+    }
+  ],
+  "headers": []
+}

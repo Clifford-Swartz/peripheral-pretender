@@ -62,7 +62,7 @@ the user's approval).
 | `boards/<board>/board.mk` | Device, DFP directory and VCOM vector for the Makefile and `make check` |
 | `src/console.c` | VCOM output: blocking DRE-polled TX, hex/decimal formatting, the interrupt-driven print and `VCOM_Handler` (`SERCOM4_Handler`, IRQ13, on the JH01) |
 | `src/main.c` | Test sequence: identity data, IRQ print, SysTick-timed LED0 blinks, exit line |
-| `dfp/` | Startup files and flash linker scripts copied unmodified from the DFPs: `startup_pic32cm5164jh01100.c`, `pic32cm5164jh01100_flash.ld` (PIC32CM-JH_DFP 1.3.221, `PIC32CM-JH01/gcc/gcc/`), `startup_pic32cm1216mc00048.c`, `pic32cm1216mc00048_flash.ld` (PIC32CM-MC_DFP 1.4.67, `PIC32CM1216MC00048/gcc/gcc/`), `startup_same51j20a.c`, `same51j20a_flash.ld` (SAME51_DFP 3.9.267, `gcc/gcc/`); Apache-2.0 headers intact |
+| `dfp/` | Startup files and flash linker scripts copied unmodified from the DFPs: `startup_pic32cm5164jh01100.c`, `pic32cm5164jh01100_flash.ld` (PIC32CM-JH_DFP 1.3.221, `PIC32CM-JH01/gcc/gcc/`), `startup_pic32cm1216mc00048.c`, `pic32cm1216mc00048_flash.ld` (PIC32CM-MC_DFP 1.4.67, `PIC32CM1216MC00048/gcc/gcc/`), `startup_same51j20a.c`, `same51j20a_flash.ld` (SAME51_DFP 3.9.267, `gcc/gcc/`), and from the same packs those of `pic32cm5164jh01048` and `pic32cm1216mc00032`; Apache-2.0 headers intact |
 | `check-elf.sh` | Static checks on the ELF (`make check`) |
 
 ## Build

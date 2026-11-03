@@ -6,7 +6,9 @@ it. A profile (profiles/<device lowercase>.yaml) holds what belongs to one
 device instead: reset values set by the device's configuration (DSU.DID,
 NVMCTRL.PARAM, PAC.STATUSx) and the default NVM rows image (production user
 row, serial-number words, calibration row). Profile reset overrides replace
-an overlay's override of the same register.
+an overlay's override of the same register. A chip that differs from a sibling
+only in pins or memory names it with "like: <device>": its profile starts from
+the sibling's, and its own keys replace them (reset_overrides per module).
 """
 
 from __future__ import annotations
@@ -21,8 +23,8 @@ import yaml
 from .overlay import (Overlay, OverlayError, _parse_overrides,
                       _parse_reset_from)
 
-TOP_KEYS = {"device", "references", "notes", "reset_overrides", "nvm_rows",
-            "silicon_revisions", "data_rows", "reset_from"}
+TOP_KEYS = {"device", "like", "references", "notes", "reset_overrides",
+            "nvm_rows", "silicon_revisions", "data_rows", "reset_from"}
 NVM_KEYS = {"user_row", "serial_addrs", "serial_default", "words"}
 
 
@@ -106,6 +108,27 @@ def _data_rows(where: str, raw) -> list[tuple[int, bytes, str]]:
     return rows
 
 
+def _inherit(path: str, raw: dict) -> tuple[dict, bytes]:
+    """@raw on top of the profile it is "like", and that profile's bytes."""
+    where = os.path.basename(path)
+    base_path = os.path.join(os.path.dirname(path),
+                             f"{str(raw['like']).lower()}.yaml")
+    if not os.path.isfile(base_path):
+        _fail(where, f"like: no profile {base_path}")
+    with open(base_path, "rb") as f:
+        data = f.read()
+    base = yaml.safe_load(data)
+    if "like" in base:
+        _fail(where, "like: the sibling must not be 'like' another")
+    merged = {**base, **{k: v for k, v in raw.items() if k != "like"}}
+    overrides = dict(base.get("reset_overrides") or {})
+    for module, regs in (raw.get("reset_overrides") or {}).items():
+        overrides[module] = {**(overrides.get(module) or {}), **regs}
+    if overrides:
+        merged["reset_overrides"] = overrides
+    return merged, data
+
+
 def load(path: str) -> Profile:
     with open(path, "rb") as f:
         data = f.read()
@@ -113,6 +136,9 @@ def load(path: str) -> Profile:
     where = os.path.basename(path)
     if not isinstance(raw, dict):
         _fail(where, "top level must be a mapping")
+    if "like" in raw:
+        raw, base = _inherit(path, raw)
+        data += base
     unknown = set(raw) - TOP_KEYS
     if unknown:
         _fail(where, f"unknown top-level keys {sorted(unknown)}")

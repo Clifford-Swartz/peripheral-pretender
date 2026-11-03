@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CM1216MC00032 (PIC32CM MC00 Curiosity Nano, EV10N93A): the 32-pin
+# PIC32CM1216MC00048. DID from the ATDF's DSU_DID, revision A2 as its sibling.
+device: PIC32CM1216MC00032
+like: PIC32CM1216MC00048
+reset_overrides:
+  DSU:
+    DID: 0x11070100

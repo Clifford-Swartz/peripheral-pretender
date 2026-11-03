@@ -104,12 +104,25 @@ def _write(path: str, content: str):
         f.write(content)
 
 
+def all_devices() -> list[str]:
+    """The ATDFs of generator/devices.txt, in run order."""
+    packs = os.environ.get("PP_PACKS",
+                           os.path.join(os.path.expanduser("~"), ".mchp_packs"))
+    with open(os.path.join(REPO, "generator", "devices.txt"),
+              encoding="utf-8") as f:
+        return [os.path.join(packs, line.strip()) for line in f
+                if line.strip() and not line.startswith("#")]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="atdf2qemu.py",
         description="Generate QEMU register tables and device descriptions "
                     "from a Microchip ATDF plus behavior overlays.")
-    ap.add_argument("--atdf", required=True, action="append",
+    ap.add_argument("--all", action="store_true",
+                    help="every device in generator/devices.txt, from the "
+                         "packs folder ($PP_PACKS, else ~/.mchp_packs)")
+    ap.add_argument("--atdf", action="append", default=[],
                     help="device .atdf file; repeat for several devices, "
                          "which then share the per-IP constant headers")
     ap.add_argument("--overlays", default=os.path.join(REPO, "overlays"),
@@ -125,8 +138,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="print every diagnostic")
     args = ap.parse_args(argv)
+    atdfs = args.atdf + (all_devices() if args.all else [])
+    if not atdfs:
+        ap.error("name devices with --atdf, or --all")
     try:
-        dss = [build(a, args.overlays, args.profiles) for a in args.atdf]
+        dss = [build(a, args.overlays, args.profiles) for a in atdfs]
         files = outputs(dss, args.qemu_out, args.json_out, args.report)
     except (OverlayError, ValueError, KeyError) as e:
         print(f"atdf2qemu: error: {e}", file=sys.stderr)

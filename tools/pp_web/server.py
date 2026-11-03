@@ -314,11 +314,24 @@ def template_list() -> list[dict]:
 
 def pin_groups(board: dict) -> tuple[str, ...]:
     """PORT groups ("a", "b", ...) the page shows: those of the board's
-    LEDs and header INT pins, and always A and B."""
+    LEDs and header INT pins, and A and B where the chip has them (a 32-pin
+    PIC32CM has port A alone)."""
     pins = [p["pin"] for p in board["leds"]]
     pins += [h["int_pin"] for h in board["headers"] if "int_pin" in h]
     pins += [p for h in board["headers"] for p in h.get("mikrobus", {}).values()]
-    return tuple(sorted({"a", "b"} | {p[1].lower() for p in pins}))
+    return tuple(sorted(({"a", "b"} & chip_ports(board))
+                        | {p[1].lower() for p in pins}))
+
+
+def chip_ports(board: dict) -> set[str]:
+    """The ports of the board's chip, from its pads in the device's signal
+    table; A and B when it has no device file."""
+    path = DEVICES / f"{board.get('device')}.json"
+    if not path.is_file():
+        return {"a", "b"}
+    dev = json.loads(path.read_text(encoding="utf-8"))
+    return {s["pad"][1].lower() for s in dev["signals"]
+            if re.fullmatch(r"P[A-Z][0-9]+", s["pad"])}
 
 
 def _bare(pad: str) -> tuple[str, str]:

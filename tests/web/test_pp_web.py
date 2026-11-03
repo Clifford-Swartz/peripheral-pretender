@@ -19,8 +19,6 @@ BLINKY = BUILD / "blinky.elf"
 BREATHE = BUILD / "breathe.elf"
 THERMO = BUILD / "thermo.elf"
 CLICKS_DEMO = BUILD / "clicks.elf"
-JH01_BLINKY = (ROOT / "firmware" / "hello" / "build" / "pic32cm_jh01_cpro"
-               / "blinky.elf")
 AVR_BUILD = ROOT / "firmware" / "avr-hello" / "build"
 
 
@@ -48,6 +46,26 @@ def test_board_description():
     spans.sort()
     assert spans[0][1] <= spans[1][0], spans    # any two Clicks fit together
     assert _png_size(BOARDS / "ev15n46a" / board["image"]) == tuple(
+        round(v * board["px_per_mm"]) for v in board["size_mm"])
+
+
+@pytest.mark.parametrize("board_id, machine, vcom, led, sw0", [
+    ("ev10n93a", "pic32cm-mc00-cnano", "SERCOM1 (PA00/PA01)", "PA23", "PA22"),
+    ("ev29g58a", "pic32cm-jh01-cnano", "SERCOM1 (PA00/PA01)", "PA19", "PA27"),
+    ("ev76s68a", "same51-cnano", "SERCOM5 (PB16/PB17)", "PA14", "PA15")])
+def test_board_description_kits(board_id, machine, vcom, led, sw0):
+    """The kits of pp-qemu's table: pins from their user guides, parts
+    inside the image."""
+    board = json.loads((BOARDS / board_id / "board.json").read_text())
+    assert board["machine"] == machine
+    assert board["vcom"].startswith(vcom)
+    assert (board["leds"][0]["pin"], board["buttons"][0]["pin"]) == (led, sw0)
+    x0, y0 = board["origin_mm"]
+    w, h = board["size_mm"]
+    for part in board["leds"] + board["buttons"]:
+        x, y = part["at_mm"]
+        assert x0 <= x <= x0 + w and y0 - h <= y <= y0, part["id"]
+    assert _png_size(BOARDS / board_id / board["image"]) == tuple(
         round(v * board["px_per_mm"]) for v in board["size_mm"])
 
 
@@ -125,6 +143,8 @@ def test_pin_groups():
     from tools.pp_web.server import pin_groups
     for bid, groups in (("ev15n46a", ("a", "b")),
                         ("ev81x90a", ("a", "b", "c")),
+                        ("ev10n93a", ("a",)),
+                        ("ev29g58a", ("a", "b")),
                         ("ev66e56a", ("a", "b", "d", "e", "f"))):
         board = json.loads((BOARDS / bid / "board.json").read_text())
         assert pin_groups(board) == groups, bid
@@ -234,19 +254,24 @@ def test_session_blinks_and_reads_sw0(qemu_path, qemu_machines):
 
 
 @pytest.mark.qemu
-def test_session_blinks_jh01(qemu_path, qemu_machines):
-    """EV81X90A: LED0 on PC05 (PORT group C) blinks and SW0 (PB19) speeds
-    it up, through the same page path (pin_groups) the server uses."""
+@pytest.mark.parametrize("board_id, name", [("ev81x90a", "EV81X90A"),
+                                            ("ev10n93a", "EV10N93A"),
+                                            ("ev29g58a", "EV29G58A"),
+                                            ("ev76s68a", "EV76S68A")])
+def test_session_blinks(qemu_path, qemu_machines, board_id, name):
+    """Boards without a test of their own: LED0 blinks and SW0 speeds it
+    up, through the same page path (pin_groups) the server uses."""
     from tools.pp_web.server import pin_groups
-    if "pic32cm-jh01-cpro" not in qemu_machines:
-        pytest.skip("QEMU build has no pic32cm-jh01-cpro machine")
-    if not JH01_BLINKY.is_file():
-        pytest.skip("blinky.elf not built (make -C firmware/hello "
-                    "BOARD=pic32cm_jh01_cpro APP=blinky)")
-    board = json.loads((BOARDS / "ev81x90a" / "board.json").read_text())
+    board = json.loads((BOARDS / board_id / "board.json").read_text())
+    blinky = ROOT / board["demo_elf"]
+    if board["machine"] not in qemu_machines:
+        pytest.skip(f"QEMU build has no {board['machine']} machine")
+    if not blinky.is_file():
+        pytest.skip(f"{board['demo_elf']} not built")
+    pin = board["leds"][0]["pin"]                       # "PC05"
 
     def led0(pins):
-        return pins["c"][5][1]
+        return pins[pin[1].lower()][int(pin[2:])][1]
 
     def toggles(updates):
         times, last = [], None
@@ -266,7 +291,7 @@ def test_session_blinks_jh01(qemu_path, qemu_machines):
             elif msg["type"] == "uart":
                 uart.append(msg["data"])
 
-        s = Session(board["machine"], JH01_BLINKY, emit,
+        s = Session(board["machine"], blinky, emit,
                     groups=pin_groups(board))
         await s.start()
         try:
@@ -283,7 +308,7 @@ def test_session_blinks_jh01(qemu_path, qemu_machines):
         return slow, fast, "".join(uart)
 
     slow, fast, uart = asyncio.run(scenario())
-    assert "PP blinky" in uart and "EV81X90A" in uart, uart
+    assert "PP blinky" in uart and name in uart, uart
     assert "SW0 pressed" in uart, uart
     assert 5 <= len(slow) <= 10, slow
     assert len(fast) >= 7, fast
@@ -1135,21 +1160,27 @@ def test_session_pykit_audio(tmp_path, qemu_path, qemu_machines):
         return "".join(uart), chunks
 
     def pitch(chunks):
-        pcm, rate = b"", 0
+        # Within each chunk, then the median: chunks are not contiguous, so
+        # crossings counted over their seams come out several Hz off
+        pitches, lo, hi = [], 0, 0
         for c in chunks[5:]:            # a phase's first chunks may mix
             r, _, b64 = c.split(" ", 2)
-            rate, pcm = int(r), pcm + base64.b64decode(b64)
-        v = struct.unpack("<%dh" % (len(pcm) // 2), pcm)
-        mean = sum(v) / len(v)
-        ups = sum(1 for a, b in zip(v, v[1:]) if a < mean <= b)
-        return ups * rate / len(v), min(v), max(v)
+            pcm = base64.b64decode(b64)
+            v = struct.unpack("<%dh" % (len(pcm) // 2), pcm)
+            mean = sum(v) / len(v)
+            ups = [i for i, (a, b) in enumerate(zip(v, v[1:]))
+                   if a < mean <= b]
+            lo, hi = min(lo, *v), max(hi, *v)
+            if len(ups) > 1:
+                pitches.append((len(ups) - 1) * int(r) / (ups[-1] - ups[0]))
+        return sorted(pitches)[len(pitches) // 2], lo, hi, pitches
 
     uart, chunks = asyncio.run(scenario())
     assert "synth" in uart, uart[-500:]
-    hz, lo, hi = pitch(chunks["sine"][:-3])
-    assert abs(hz - 400) < 8 and lo < -25000 and hi > 25000, (hz, lo, hi)
-    hz, lo, hi = pitch(chunks["synth"])
-    assert abs(hz - 440) < 8, hz
+    hz, lo, hi, seen = pitch(chunks["sine"][:-3])
+    assert abs(hz - 400) < 8 and lo < -25000 and hi > 25000, (hz, lo, hi, seen)
+    hz, lo, hi, seen = pitch(chunks["synth"])
+    assert abs(hz - 440) < 8, (hz, seen)
 
 
 POT_DEMO = BUILD / "pot.elf"

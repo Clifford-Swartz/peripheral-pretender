@@ -1,0 +1,56 @@
+{
+  "id": "ev76s68a",
+  "name": "SAM E51 Curiosity Nano (EV76S68A)",
+  "machine": "same51-cnano",
+  "device": "atsame51j20a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its chip is the PyKit's ATSAME51J20A, checked there through stock CircuitPython."
+  },
+  "demo_elf": "firmware/hello/build/same51_cnano/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM5 (PB16/PB17), nEDBG virtual COM port",
+  "source": "Microchip design files R3 (Gerbers, pick and place), user guide DS70005432",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    83.82,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        74.221,
+        10.181
+      ],
+      "pin": "PA14",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        80.391,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA15"
+    }
+  ],
+  "headers": []
+}

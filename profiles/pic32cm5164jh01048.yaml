@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CM5164JH01048 (PIC32CM JH01 Curiosity Nano+ Touch, EV29G58A): the 48-pin
+# PIC32CM5164JH01100. DID from the ATDF's DSU_DID, revision B0 as its sibling.
+device: PIC32CM5164JH01048
+like: PIC32CM5164JH01100
+reset_overrides:
+  DSU:
+    DID: 0x11060102

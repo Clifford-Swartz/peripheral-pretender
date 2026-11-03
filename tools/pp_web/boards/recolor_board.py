@@ -88,7 +88,8 @@ def main() -> None:
     # board edge is one contour (a few with cut-outs); a drawing on a
     # mechanical layer has hundreds, and clipping to it cuts wedges out of
     # the board (the EV15N46A R3's GM12, a test-point drawing)
-    m = re.search(r'<clipPath id="\w+_top_outline">(.*?)</clipPath>', s, re.S)
+    # (tracespace's random ids may hold a hyphen)
+    m = re.search(r'<clipPath id="[\w-]+_top_outline">(.*?)</clipPath>', s, re.S)
     if m and not args.any_outline:
         contours = len(re.findall(r"[Mm]\s", m.group(1))) + len(
             re.findall(r"<(?:circle|rect)\b", m.group(1)))
@@ -99,7 +100,7 @@ def main() -> None:
               "sm": f"{args.mask}; opacity: {args.opacity}", "ss": "#ffffff",
               "sp": "#bbbbbb", "out": "#000000"}
     for layer, color in colors.items():
-        s, n = re.subn(r"(\.\w+_%s \{color: )[^}]*\}" % layer,
+        s, n = re.subn(r"(\.[\w-]+_%s \{color: )[^}]*\}" % layer,
                        r"\g<1>%s;}" % color, s, count=1)
         assert n == 1, f"no .{layer} style in {args.src}"
     if args.flip is None:

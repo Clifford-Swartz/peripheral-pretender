@@ -28,6 +28,11 @@ ATDF_AVR = PACKS / "Microchip/AVR-Ex_DFP/2.8.189/atdf/AVR64EA48.atdf"
 # SAM E51 (Curiosity CircuitPython board of the PyKit Explorer); the SAME51
 # DFP has no family folder
 ATDF_SAME51 = PACKS / "Microchip/SAME51_DFP/3.9.267/atdf/ATSAME51J20A.atdf"
+# Every device, in run order (generator/devices.txt): ATDF first
+ALL_ATDFS = [ATDF if line.endswith(ATDF.name) else PACKS / line
+             for line in (ROOT / "generator" / "devices.txt")
+             .read_text(encoding="utf-8").splitlines()
+             if line and not line.startswith("#")]
 QEMU = Path(os.environ.get("PP_QEMU_SRC", ROOT.parent / "pp-qemu"))
 OVERLAYS = ROOT / "overlays"
 PROFILES = ROOT / "profiles"

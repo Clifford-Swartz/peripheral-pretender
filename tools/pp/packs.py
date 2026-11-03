@@ -33,7 +33,9 @@ CLICK_CATEGORIES = ("display", "sensor", "input", "actuator", "wireless",
                     "interface")
 # Device (devices/<device>.json) -> family pack, as MPLAB's DFPs group them
 FAMILIES = {
+    "pic32cm1216mc00032": "pic32cm-mc",
     "pic32cm1216mc00048": "pic32cm-mc",
+    "pic32cm5164jh01048": "pic32cm-jh",
     "pic32cm5164jh01100": "pic32cm-jh",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
@@ -181,11 +183,12 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
                   f"({_patch_range(root)})" +
                   (f"; {info['version']}" if info else "")))
 
-    for device in sorted(p.stem for p in (root / "devices").glob("*.json")):
-        packs.append(Pack(FAMILIES[device], "family",
-                          requires={"core": ">=0.6"},
-                          provides={"devices": [device]},
-                          files=[f"devices/{device}.json"]))
+    devices = sorted(p.stem for p in (root / "devices").glob("*.json"))
+    for family in sorted(set(FAMILIES[d] for d in devices)):
+        ours = [d for d in devices if FAMILIES[d] == family]
+        packs.append(Pack(family, "family", requires={"core": ">=0.6"},
+                          provides={"devices": ours},
+                          files=[f"devices/{d}.json" for d in ours]))
 
     for b in boards:
         target = machine_target(b["machine"])

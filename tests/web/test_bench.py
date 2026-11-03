@@ -175,6 +175,15 @@ def _board(name):
                        "board.json").read_text(encoding="utf-8"))
 
 
+def test_header_holes_mc00_nano():
+    """The Nano's edge rows, by the silkscreen: holes at the drills' pitch."""
+    from tools.pp_web.bench import header_holes
+    holes = header_holes(_board("ev10n93a"))
+    assert holes["hole:J-top.1"]["net"] == "pin:PA11"
+    assert holes["hole:J-bottom.11"]["net"] == "pin:PA25"
+    assert holes["hole:J-top.9"]["net"] == "rail:GND"
+
+
 def test_header_holes_mc00_and_pykit():
     from tools.pp_web.bench import header_holes
     mc00 = header_holes(_board("ev15n46a"))

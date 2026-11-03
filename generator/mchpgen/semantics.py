@@ -714,7 +714,11 @@ class _ViewBuilder:
             else:
                 scope = key.group + (f"[{key.group_index}]."
                                      if key.group_index is not None else ".")
-                matches = [r for r in regs if r.name == scope + key.register]
+                # A one-element array has no index: GROUP[0] is GROUP there
+                alone = (f"{key.group}.{key.register}"
+                         if key.group_index == 0 else None)
+                matches = [r for r in regs
+                           if r.name in (scope + key.register, alone)]
             if not matches:
                 self.ctx.error(f"reset override {text}: no such register")
             for r in matches:

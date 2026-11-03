@@ -92,6 +92,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0083 | LCD mini Click (`click-lcdmini`): the MCP23S17 on SPI (INTB on INT) driving an ST7066U/HD44780 16x2 LCD in 4-bit mode (instruction set, CGRAM, cursor and blink, shifts), an MCP4161 for the contrast on AN, the backlight on PWM; a PpPanel picture, `text`; qtests |
 | 0084 | Ambient 2 Click: OPT3001 (`opt3001`) at 0x44: automatic and manual ranges, 100/800 ms single-shot and continuous conversions, latched and transparent limits with fault counts, end-of-conversion mode, open-drain INT; `lux`; qtests |
 | 0085 | Thermo K Click: MCP9600 (`mchp-mcp9600`) at 0x60: TH, TDELTA, TC, the raw ADC at 18-12 bits, normal/shutdown/burst, four alerts (ALERT1 on INT, ALERT2 PWM, ALERT3 RST, ALERT4 AN); `temperature`, `cold`; qtests |
+| 0086 | Microchip kits as a table (`hw/arm/mchp_kit.c`): a kit that is a chip, crystals, an LED, a switch and a VCOM is one row of `mchp_kits[]`. PIC32CM JH01 Curiosity Nano+ Touch (`pic32cm-jh01-cnano`), MC00 Curiosity Nano (`pic32cm-mc00-cnano`) and SAM E51 Curiosity Nano (`same51-cnano`); devices PIC32CM5164JH01048 and PIC32CM1216MC00032 |
 
 ## Setting it up
 
