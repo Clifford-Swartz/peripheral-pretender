@@ -1,0 +1,121 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# The Microchip development kits Peripheral Pretender aims at, from Microchip's
+# catalog (2026-11-03). py -m tools.pp.board_gap reads this list, compares each
+# chip's ATDF with overlays/ and writes docs/research/board-targets.md.
+#
+# device: the chip on the kit. checked: true means it was read from the kit's
+# page or user guide; the others are the expected chip, and Phase 0 of
+# onboard-board.md confirms them from the user guide.
+# status: done (on the bench) or target (default).
+# demand: high for the kits most people buy or Microchip pushes today.
+
+kits:
+  # On the bench
+  - {kit: EV15N46A, name: PIC32CM MC00 Curiosity Pro, device: PIC32CM1216MC00048, checked: true, status: done}
+  - {kit: EV81X90A, name: PIC32CM JH01 Curiosity Pro, device: PIC32CM5164JH01100, checked: true, status: done}
+  - {kit: EV66E56A, name: AVR64EA48 Curiosity Nano, device: AVR64EA48, checked: true, status: done}
+  - {kit: EV78P89A, name: Curiosity CircuitPython (PyKit), device: ATSAME51J20A, checked: true, status: done}
+
+  # Chips we already model, new boards
+  - {kit: EV10N93A, name: PIC32CM MC00 Curiosity Nano, device: PIC32CM1216MC00032, checked: true, demand: high}
+  - {kit: EV29G58A, name: PIC32CM JH01 Curiosity Nano, device: PIC32CM5164JH01048, demand: high}
+  - {kit: EV16B95A, name: PIC32CM JH-VL Curiosity Nano+ Touch, device: PIC32CM6408JH00064, checked: true, demand: high}
+  - {kit: EV76S68A, name: SAM E51 Curiosity Nano, device: ATSAME51J20A, demand: high}
+  - {kit: ATSAME54-XPRO, name: SAM E54 Xplained Pro, device: ATSAME54P20A, demand: high}
+  - {kit: EV66Z56A, name: SAM E54 Curiosity Ultra v2, device: ATSAME54P20A}
+
+  # Cortex-M0+
+  - {kit: DM320119, name: SAM D21 Curiosity Nano, device: ATSAMD21G17D, demand: high}
+  - {kit: ATSAMD21-XPRO, name: SAM D21 Xplained Pro, device: ATSAMD21J18A, demand: high}
+  - {kit: ATSAMD20-XPRO, name: SAM D20 Xplained Pro, device: ATSAMD20J18}
+  - {kit: ATSAMD11-XPRO, name: SAM D11 Xplained Pro, device: ATSAMD11D14AM}
+  - {kit: ATSAMDA1-XPRO, name: SAM DA1 Xplained Pro, device: ATSAMDA1J16B}
+  - {kit: ATSAMC21-XPRO, name: SAM C21 Xplained Pro, device: ATSAMC21J18A, demand: high}
+  - {kit: ATSAMC21N-XPRO, name: SAM C21N Xplained Pro, device: ATSAMC21N18A}
+  - {kit: ATSAML21-XPRO-B, name: SAM L21 Xplained Pro, device: ATSAML21J18B}
+  - {kit: ATSAML22-XPRO-B, name: SAM L22 Xplained Pro, device: ATSAML22N18A}
+  - {kit: ATSAMR21-XPRO, name: SAM R21 Xplained Pro, device: ATSAMR21G18A}
+  - {kit: DM320111, name: SAM R34 Xplained Pro, device: ATSAMR34J18B}
+  - {kit: EV23M25A, name: WLR089 Xplained Pro, device: WLR089U0}
+  - {kit: ATSAMW25-XPRO, name: SAM W25 Xplained Pro, device: ATSAMD21G18A}
+  - {kit: EV47P31A, name: SAM HA1 Xplained Pro, device: ATSAMHA1G16A}
+  - {kit: EV80D90A, name: PIC32CM GV Curiosity Nano+ Touch, device: PIC32CM3204GV00064, demand: high}
+
+  # Cortex-M4F
+  - {kit: EV06X38A, name: PIC32CX SG41 Curiosity Ultra, device: PIC32CX1025SG41128, demand: high}
+  - {kit: EV09H35A, name: PIC32CX SG61 Curiosity Ultra, device: PIC32CX1025SG61128}
+  - {kit: ATSAMG55-XPRO, name: SAM G55 Xplained Pro, device: ATSAMG55J19}
+  - {kit: EV78Y10A, name: SAM G55 Curiosity Audio, device: ATSAMG55J19}
+  - {kit: EV96B94A, name: WBZ451 Curiosity, device: WBZ451, demand: high}
+  - {kit: EV22L65A, name: WBZ450 Curiosity, device: WBZ450}
+  - {kit: EV79Y91A, name: WBZ451HPE Curiosity, device: WBZ451H}
+  - {kit: EV19J06A, name: WBZ351 Curiosity, device: WBZ351}
+  - {kit: EV31U42A, name: PIC32-BZ6 Curiosity, device: PIC32CX2051BZ66048}
+
+  # Cortex-M7
+  - {kit: ATSAMV71-XULT, name: SAM V71 Xplained Ultra, device: ATSAMV71Q21B, demand: high}
+  - {kit: DM320113, name: SAM E70 Xplained Ultra, device: ATSAME70Q21B, demand: high}
+  - {kit: EV56T44A, name: PIC32CZ CA70 Curiosity Ultra, device: PIC32CZ2051CA70144}
+  - {kit: EV51S73A, name: PIC32CZ CA80 Curiosity Ultra, device: PIC32CZ8110CA80208, demand: high}
+  - {kit: EV16W43A, name: PIC32CZ CA90 Curiosity Ultra, device: PIC32CZ8110CA90208}
+  - {kit: EV59J33A, name: PIC32CZ CA91 Curiosity Ultra, device: PIC32CZ4010CA91208}
+
+  # Cortex-M33
+  - {kit: EV33A17A, name: PIC32CK SG01 Curiosity Ultra, device: PIC32CK2051SG01144, demand: high}
+  - {kit: EV44P93A, name: PIC32CK GC01 Curiosity Ultra, device: PIC32CK2051GC01144, demand: high}
+
+  # Cortex-M23: QEMU has no such CPU
+  - {kit: EV80P12A, name: PIC32CM LE00 Curiosity Pro, device: PIC32CM5164LE00100}
+  - {kit: EV12U44A, name: PIC32CM LS00 Curiosity Pro, device: PIC32CM5164LS00100}
+  - {kit: EV76R77A, name: PIC32CM LS60 Curiosity Pro, device: PIC32CM5164LS60100}
+  - {kit: EV53V42A, name: PIC32CM SG00 Curiosity Pro, device: PIC32CM5112SG00100}
+  - {kit: EV17V75A, name: PIC32CM GC00 Curiosity Pro, device: PIC32CM5112GC00100}
+  - {kit: DM320204, name: SAM L10 Xplained Pro, device: ATSAML10E16A}
+  - {kit: DM320205, name: SAM L11 Xplained Pro, device: ATSAML11E16A}
+
+  # 8-bit AVR, AVRxt core (the AVR64EA48's)
+  - {kit: DM164151, name: AVR128DA48 Curiosity Nano, device: AVR128DA48, demand: high}
+  - {kit: EV35L43A, name: AVR128DB48 Curiosity Nano, device: AVR128DB48, demand: high}
+  - {kit: EV72Y42A, name: AVR64DD32 Curiosity Nano, device: AVR64DD32}
+  - {kit: EV75S16A, name: AVR32SD32 Curiosity Nano, device: AVR32SD32}
+  - {kit: EV24D63A, name: AVR32LA32 Curiosity Nano, device: AVR32LA32}
+  - {kit: DM320115, name: ATmega4809 Curiosity Nano, device: ATmega4809, demand: high}
+  - {kit: DM080103, name: ATtiny1607 Curiosity Nano, device: ATtiny1607}
+  - {kit: EV50J96A, name: ATtiny3217 Curiosity Nano, device: ATtiny3217}
+  - {kit: EV58A83A, name: ATtiny3227 Curiosity Nano, device: ATtiny3227}
+  - {kit: ATTINY817-XPRO, name: ATtiny817 Xplained Pro, device: ATtiny817}
+  - {kit: ATTINY817-XMINI, name: ATtiny817 Xplained Mini, device: ATtiny817}
+  - {kit: ATTINY3217-XPRO, name: ATtiny3217 Xplained Pro, device: ATtiny3217}
+
+  # 8-bit PIC: no QEMU target
+  - {kit: DM164150, name: PIC18F57Q43 Curiosity Nano, device: PIC18F57Q43, demand: high}
+  - {kit: DM164144, name: PIC16F18446 Curiosity Nano, device: PIC16F18446}
+  - {kit: DM164148, name: PIC16F15376 Curiosity Nano, device: PIC16F15376}
+  - {kit: DM182028, name: PIC18F47K42 Curiosity Nano, device: PIC18F47K42}
+  - {kit: EV53Z50A, name: PIC16F18076 Curiosity Nano, device: PIC16F18076}
+  - {kit: EV72J15A, name: PIC16F17146 Curiosity Nano, device: PIC16F17146}
+  - {kit: EV35F40A, name: PIC16F15276 Curiosity Nano, device: PIC16F15276}
+  - {kit: EV70C97A, name: PIC18F16Q40 Curiosity Nano, device: PIC18F16Q40}
+  - {kit: EV26Q64A, name: PIC18F16Q41 Curiosity Nano, device: PIC18F16Q41}
+  - {kit: DM164136, name: Curiosity HPC, device: PIC18F47K40}
+
+  # PIC24 and dsPIC: no QEMU target
+  - {kit: DM240004, name: PIC24F Curiosity, device: PIC24FJ128GA204}
+  - {kit: DM240016, name: PIC24FJ256GA7 Curiosity, device: PIC24FJ256GA705}
+  - {kit: EV10K72A, name: PIC24FJ64GU205 Curiosity Nano, device: PIC24FJ64GU205}
+  - {kit: EV88G73A, name: dsPIC33CK Curiosity Nano, device: dsPIC33CK64MC105}
+  - {kit: EV17P63A, name: dsPIC33AK Curiosity Nano, device: dsPIC33AK128MC106}
+  - {kit: DM330030, name: dsPIC33CK Curiosity, device: dsPIC33CK256MP508}
+
+  # PIC32 MIPS: QEMU's MIPS target lacks these cores and their interrupts
+  - {kit: DM320101, name: PIC32MM Curiosity, device: PIC32MM0064GPL036}
+  - {kit: DM320103, name: PIC32MX470 Curiosity, device: PIC32MX470F512H}
+  - {kit: EV87D54A, name: PIC32MZ DA Curiosity, device: PIC32MZ2064DAR176}
+  - {kit: EV15D86A, name: PIC32MK MCA Curiosity Pro, device: PIC32MK0512MCF100}
+  - {kit: EV12F11A, name: PIC32 WFI32E Curiosity, device: PIC32MZ1025W104132}
+
+  # Microprocessors: Linux boards, another kind of project
+  - {kit: EV29J11A, name: SAM9X75 Curiosity Pro, device: SAM9X75}
+  - {kit: EV75M38A, name: SAMA7D65 Curiosity Pro, device: SAMA7D65}
+  - {kit: EV53H00A, name: SAMA7G54 Curiosity Pro, device: SAMA7G54}

@@ -28,6 +28,7 @@ guesses, the playbook is missing something, so fix the playbook, not just the bo
 | [oracles.md](oracles.md) | What to believe when sources disagree: silicon, simulator, datasheet, ATDF |
 | [peripherals/](peripherals/) | Lessons per peripheral model, learned against silicon |
 | [click-boards.md](click-boards.md) | Adding a Click board or an adapter |
+| [board-targets.yaml](board-targets.yaml) | The kits we aim at; `py -m tools.pp.board_gap` prices them from their chips' ATDFs into [docs/research/board-targets.md](../docs/research/board-targets.md) |
 
 ## Phases at a glance
 

@@ -18,3 +18,6 @@ examples/**/*.X/nbproject/private/
 MPLABXLog.xml
 # desk boards for tools.periph (probe serials, ports)
 .pp-desk.json
+
+# Embedder tool state
+.embedder/
