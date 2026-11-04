@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the AVR8X 16-bit timer/counter type A. Its two views
+# share the register file; hw/timer/avr8x_tca.c runs both.
+ip: TCA
+id: tmr_16b_pwm_v1
+also_ids: [I2117]
+versions: [""]
+references:
+  - "DS40002183B (AVR128DA28/32/48/64) chapter TCA"
+modes:
+  SINGLE:
+    registers:
+      CTRLA: {hooks: [post_write]}
+      CTRLB: {hooks: [post_write]}
+      CTRLC: {hooks: [post_write]}
+      CTRLD: {hooks: [post_write]}
+      CTRLESET: {hooks: [post_write]}
+      CTRLECLR: {hooks: [post_write]}
+      EVCTRL: {hooks: [post_write]}
+      INTCTRL: {hooks: [post_write]}
+      INTFLAGS: {w1c: all, hooks: [pre_read, post_write]}
+      CNT: {dynamic: true, hooks: [pre_read, post_write]}
+      PER: {hooks: [post_write]}
+      CMP0: {hooks: [post_write]}
+      CMP1: {hooks: [post_write]}
+      CMP2: {hooks: [post_write]}
+      PERBUF: {hooks: [post_write]}
+      CMP0BUF: {hooks: [post_write]}
+      CMP1BUF: {hooks: [post_write]}
+      CMP2BUF: {hooks: [post_write]}
+  SPLIT:
+    registers:
+      CTRLA: {hooks: [post_write]}
+      CTRLB: {hooks: [post_write]}
+      CTRLC: {hooks: [post_write]}
+      CTRLD: {hooks: [post_write]}
+      CTRLESET: {hooks: [post_write]}
+      CTRLECLR: {hooks: [post_write]}
+      INTCTRL: {hooks: [post_write]}
+      INTFLAGS: {w1c: all, hooks: [pre_read, post_write]}
+      LCNT: {dynamic: true, hooks: [pre_read, post_write]}
+      HCNT: {dynamic: true, hooks: [pre_read, post_write]}
+      LPER: {hooks: [post_write]}
+      HPER: {hooks: [post_write]}
+      LCMP0: {hooks: [post_write]}
+      HCMP0: {hooks: [post_write]}
+      LCMP1: {hooks: [post_write]}
+      HCMP1: {hooks: [post_write]}
+      LCMP2: {hooks: [post_write]}
+      HCMP2: {hooks: [post_write]}

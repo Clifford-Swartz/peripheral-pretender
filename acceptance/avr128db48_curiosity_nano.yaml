@@ -1,0 +1,54 @@
+# Acceptance: Microchip's examples for the AVR128DB48 Curiosity Nano (EV35L43A) on the twin, 2026-11-04,
+# built with XC8 v2.50 from the repositories named below. No silicon: a kit without
+# a board on the desk stops at what the data sheet and the examples say.
+#
+#   py -m tools.pp_accept build <folder of example repos> --kit <kit> --out <elves>
+#   py -m tools.pp_accept suite acceptance/<kit>.yaml --elves <elves>
+
+kit: avr128db48_curiosity_nano
+machine: avr128db48-cnano
+examples_repo: github.com/microchip-pic-avr-examples (one repository per example)
+examples_commit:
+  avr128db48-basic-uart-comms-mcc: c763ac3
+  avr128db48-blink-sw-delay-mplab-mcc: 99bc7e1
+  avr128db48-blink-with-timer-mplab-mcc: 9df4b14
+  avr128db48-hello-world-over-usart-mplab-mcc: 03e3fd0
+packs:
+- AVR-Dx_DFP 1.10.124 to 2.3.272
+examples:
+  avr128db48-blink-sw-delay-mplab-mcc:
+    should: LED0 blinks by software delay
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 4
+        - 2000
+      backlog_max: 0
+    verdict: pass
+    note: busy-wait delays run faster than real time under icount shift=auto
+  avr128db48-blink-with-timer-mplab-mcc:
+    should: LED0 blinks from a timer
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 4
+        - 40
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  avr128db48-hello-world-over-usart-mplab-mcc:
+    should: Hello World on USART3 (the VCOM)
+    steps: wait 2
+    expect:
+      uart:
+      - Hello World
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  avr128db48-basic-uart-comms-mcc:
+    should: echoes commands on USART3
+    steps: wait 1
+    verdict: gap
+    note: prints, then waits on commands; RXSIE is logged, not modelled

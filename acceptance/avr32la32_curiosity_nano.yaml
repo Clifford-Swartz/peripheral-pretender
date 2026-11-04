@@ -1,0 +1,24 @@
+# Acceptance: Microchip's examples for the AVR32LA32 Curiosity Nano (EV24D63A) on the twin, 2026-11-04,
+# built with XC8 v2.50 from the repositories named below. No silicon: a kit without
+# a board on the desk stops at what the data sheet and the examples say.
+#
+#   py -m tools.pp_accept build <folder of example repos> --kit <kit> --out <elves>
+#   py -m tools.pp_accept suite acceptance/<kit>.yaml --elves <elves>
+
+kit: avr32la32_curiosity_nano
+machine: avr32la32-cnano
+examples_repo: github.com/microchip-pic-avr-examples (one repository per example)
+examples_commit:
+  avr32la32-cnano-out-of-box-firmware-vscode-mcc: 244c258
+packs:
+- AVR-Lx_DFP 1.3.46
+examples:
+  avr32la32-cnano-out-of-box-firmware-vscode-mcc:
+    should: 'the kit''s factory demo: a banner on the VCOM'
+    steps: wait 2
+    expect:
+      uart:
+      - '****'
+    verdict: gap
+    note: Microchip's firmware prints its banner; TCE, the 10-bit ADC and TCB modes are in
+      the backlog

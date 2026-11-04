@@ -1,0 +1,54 @@
+{
+  "id": "dm080103",
+  "name": "ATtiny1607 Curiosity Nano (DM080103)",
+  "machine": "attiny1607-cnano",
+  "device": "attiny1607",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes."
+  },
+  "demo_elf": "firmware/avr-hello/build/attiny1607_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "USART0 (PB2/PB3), nEDBG virtual COM port",
+  "source": "Microchip design files rev 2 (Gerbers, pick and place), user guide DS50002897C",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    55.88,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        46.28,
+        10.18
+      ],
+      "pin": "PB7",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        52.45,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PC4"
+    }
+  ],
+  "headers": []
+}

@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev24d63a
+kit: EV24D63A
+name: AVR32LA32 Curiosity Nano
+device: AVR32LA32
+arch: avr
+dfp: AVR-Lx_DFP/1.4.50
+family: avr-la
+machine: avr32la32-cnano
+firmware: avr32la32_cnano
+core: AVRxt
+guide: "schematic rev 4"
+debugger: nEDBG
+cpu_hz: 3333333                # the reset clock
+led: {pin: PF5, active: low, ref: D100, at_mm: [51.59, 10.16]}
+sw: {pin: PC0, ref: SW100, at_mm: [56.3, 10.16]}
+vcom: {usart: 0, tx: PC1, rx: PC2, route: "PORTMUX.USARTROUTEA = PORTMUX_USART0_ALT4_gc"}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. TCE, its 10-bit ADC and PTC are not modelled; SW0 is PC0 by the schematic, the silk is hard to read. Microchip examples: acceptance/avr32la32_curiosity_nano.yaml.
+source: "Microchip design files rev 4 (Gerbers, pick and place, schematic)"
+art: {size_mm: [76.2, 20.32]}
+profile:
+  references:
+    - "AVR LA preliminary data sheet 12.3.3 (OSCHF 20 MHz divided by 6 at reset)"
+    - "ATDF AVR32LA32 (AVR-Lx_DFP 1.4.50): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

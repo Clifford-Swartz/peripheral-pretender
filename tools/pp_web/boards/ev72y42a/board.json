@@ -1,0 +1,56 @@
+{
+  "id": "ev72y42a",
+  "name": "AVR64DD32 Curiosity Nano (EV72Y42A)",
+  "machine": "avr64dd32-cnano",
+  "device": "avr64dd32",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. MVIO is not modelled. Microchip examples: acceptance/avr64dd32_curiosity_nano.yaml."
+  },
+  "demo_elf": "firmware/avr-hello/build/avr64dd32_cnano/blinky.elf",
+  "crystals": {
+    "XOSCHF": 24000000
+  },
+  "vcom": "USART0 (PD4/PD5), nEDBG virtual COM port",
+  "source": "Microchip design files R2 (Gerbers, pick and place), user guide DS50003323A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    60.96,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        58.9,
+        6.99
+      ],
+      "pin": "PF5",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        58.3,
+        12.15
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PF6"
+    }
+  ],
+  "headers": []
+}

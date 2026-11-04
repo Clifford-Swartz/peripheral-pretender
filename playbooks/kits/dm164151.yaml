@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm164151
+kit: DM164151
+name: AVR128DA48 Curiosity Nano
+device: AVR128DA48
+arch: avr
+dfp: AVR-Dx_DFP/2.8.343
+family: avr-da
+machine: avr128da48-cnano
+firmware: avr128da48_cnano
+core: AVRxt
+guide: "DS50002971B (user guide)"
+debugger: nEDBG
+cpu_hz: 4000000                # the reset clock
+led: {pin: PC6, active: low, ref: D100, at_mm: [74.17, 10.16]}
+sw: {pin: PC7, ref: SW100, at_mm: [80.39, 10.16]}
+vcom: {usart: 1, tx: PC0, rx: PC1}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC is not modelled. Microchip examples: acceptance/avr128da48_curiosity_nano.yaml.
+source: "Microchip design files rev 5 (Gerbers, pick and place), user guide DS50002971B"
+art: {size_mm: [83.82, 20.32]}
+profile:
+  references:
+    - "DS40002183B (AVR128DA28/32/48/64) 11.5.5, OSCHF 4 MHz at reset"
+    - "ATDF AVR128DA48 (AVR-Dx_DFP 2.8.343): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

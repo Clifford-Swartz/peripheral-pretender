@@ -1,0 +1,27 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev75s16a
+kit: EV75S16A
+name: AVR32SD32 Curiosity Nano
+device: AVR32SD32
+arch: avr
+dfp: AVR-Sx_DFP/1.2.26
+family: avr-sd
+machine: avr32sd32-cnano
+firmware: avr32sd32_cnano
+core: AVRxt
+guide: "DS50003842B (user guide)"
+debugger: nEDBG
+cpu_hz: 4000000                # the reset clock
+xoschf_hz: 20000000
+led: {pin: PD2, active: low, ref: D100, at_mm: [63.98, 6.99]}
+sw: {pin: PF2, ref: SW100, at_mm: [63.21, 12.15]}
+vcom: {usart: 0, tx: PD4, rx: PD5, route: "PORTMUX.USARTROUTEA = PORTMUX_USART0_ALT3_gc"}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. ERRCTRL, the safety watchdog, ECC, the lockstep core, the heartbeat LED and its 10-bit ADC are not modelled; no Microchip example was run.
+source: "Microchip design files rev 3 (Gerbers, pick and place), user guide DS50003842B"
+art: {size_mm: [66.04, 20.32]}
+profile:
+  references:
+    - "AVR32SD20/28/32 preliminary data sheet 18.3.3 (OSCHF 4 MHz at reset)"
+    - "ATDF AVR32SD32 (AVR-Sx_DFP 1.2.26): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

@@ -214,8 +214,9 @@ def parse_overlays(texts) -> dict[tuple[str, str], list[str]]:
     out = {}
     for text in texts:
         raw = yaml.safe_load(text)
-        out.setdefault((str(raw["ip"]).upper(), str(raw["id"]).upper()),
-                       []).extend(str(v) for v in raw["versions"])
+        for ip_id in [raw["id"], *raw.get("also_ids", ())]:
+            out.setdefault((str(raw["ip"]).upper(), str(ip_id).upper()),
+                           []).extend(str(v) for v in raw["versions"])
     return out
 
 

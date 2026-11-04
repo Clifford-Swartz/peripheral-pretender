@@ -358,11 +358,41 @@ differs.
   (SIGROW serial number, TEMPSENSE) when known.
 - **Models.** AVR peripherals are different IPs from the SAM ones with the same names (PORT, RTC,
   NVMCTRL). The generic register block logs everything not modelled, so the backlog lists what
-  an example needs. `avr8x-*` models exist for PORT/VPORT, USART, SPI, TCB, CLKCTRL, CPUINT,
-  NVMCTRL (FLMAP), TWI (host) and the NVM-backed rows; the examples want TCA, ADC and RTC next.
+  an example needs. `avr8x-*` models exist for PORT/VPORT, USART, SPI, TCA, TCB, RTC/PIT, ADC
+  (AVR Ex; `avr8x-adc1` for tinyAVR 0/1, megaAVR 0, AVR Dx), WDT, RSTCTRL, CLKCTRL, CPUINT,
+  NVMCTRL (FLMAP), TWI (host) and the NVM-backed rows. BOD, SLPCTRL, VREF, GPR and PORTMUX are
+  stored. The examples want EVSYS, CCL, TCD and NVM writes next. Waveform outputs reach the pads
+  through `MchpAvrRoute`, generated from each signal's PORTMUX field.
 - **Timing.** TCG has no cycle counts: `_delay_ms` busy loops run at host speed under
   `-icount shift=auto` (the web view). Demos for the page take time from a timer interrupt
   (TCB0), as `firmware/avr-hello/blinky.c` does.
+- **A kit of the table.** Write `playbooks/kits/<id>.yaml` with `arch: avr`, `usart:` and, for a
+  USART off its default pins, `route:` (the C statement that picks them), then
+  `PP_QEMU_SRC=<worktree> py -m tools.pp.new_board playbooks/kits/<id>.yaml`. That writes
+  `firmware/avr-hello/boards/<fw>/`, the profile, `hw/avr/<device>.c`, the row of
+  `hw/avr/avr8x_kit.c` and `board.json`. Then generate, build, and
+  `make BOARD=<fw> APP="hello blinky" PACKS=<packs>` in `firmware/avr-hello`.
+- **One IP, many ids.** AVR families renumber an IP without moving it: USART is I2108 and
+  `uart_autobd_v4`. Compare the ATDFs' registers first; when what the model touches is the same,
+  add the id to the overlay's `also_ids` and to nothing else. Where registers move but the
+  behaviour stays (CLKCTRL, ADC), the model looks them up by name; the AVR LA's USART has a
+  second register map in the model. A module name can still hide another IP (ADC): rows of
+  `avr8x_models[]` take an id.
+- **ATDFs disagree with data sheets on resets** (tinyAVR MCLKCTRLB: 0x00 against 0x11). The DA's
+  MCLKSTATUS is at 0x03, the DB's at 0x05: a project's `<targetDevice>` decides, not its
+  repository's name (`avr128da48-cnano-led-blink-delay-mcc` targets the AVR128DB48).
+- **8 KB parts** have no JMP or CALL, one-word vectors, and avr-ld relaxes across the wrap of the
+  flash (`--pmem-wrap-around`): a run that "left flash memory" on an ATtiny817 was that.
+- **Packs.** The AVR Sx pack has no `gcc/dev/`: its specs are under `xc8/avr` (the Makefile copes).
+  Examples pin old packs; fetch each version they name. A newer pack's header can differ from the
+  version a project pinned, so run what the tool built with the pack it asked for.
+- **Art.** Newer releases draw a sheet frame in every layer: `gerber_art.py --no-outline --crop W,H`
+  renders the sheet and cuts the board out. The mask colour comes from the user guide's Figure
+  1-1 (AVR Nanos are red, Xplained Pro boards blue). Design zips of old Xplained kits live in the
+  `OTH/` folder, not `MCU08/`.
+- **Duty on a pad.** The suite watches LED0. `Session` emits `pins` as `[high, low]` fractions per
+  pad, which is how a TCA example's PWM is checked. A slow-looking pad may be a slow clock: MCC
+  examples run from OSC32K / 64 now and then.
 - **Silicon.** Curiosity Nano kits program by drag and drop (`harness.nano_run`). Never write
   fuses or lock bits from the playbook: the tool refuses such images.
 - **Simulator.** MPLAB SIM runs avr-gcc ELFs directly but its UART I/O stays silent for AVR8X;

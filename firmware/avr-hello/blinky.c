@@ -34,14 +34,14 @@ int main(void)
     uint8_t was = 0;
 
     console_init();
-    LED0_PORT.OUTSET = LED0_bm;                     /* off (active low) */
+    LED0_OFF();
     LED0_PORT.DIRSET = LED0_bm;
     SW0_PORT.DIRCLR = SW0_bm;
     SW0_PINCTRL = PORT_PULLUPEN_bm;
 
     TCB0.CCMP = F_CPU / 1000U - 1U;                 /* 1 ms */
     TCB0.INTCTRL = TCB_CAPT_bm;
-    TCB0.CTRLA = TCB_CLKSEL_DIV1_gc | TCB_ENABLE_bm;
+    TCB0.CTRLA = TCB_ENABLE_bm;                     /* CLK_PER, CLKSEL 0 */
     sei();
 
     console_puts("PP blinky: " BOARD_BANNER "\r\n");

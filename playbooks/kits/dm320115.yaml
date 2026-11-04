@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm320115
+kit: DM320115
+name: ATmega4809 Curiosity Nano
+device: ATmega4809
+arch: avr
+dfp: ATmega_DFP/3.6.299
+family: atmega0
+machine: atmega4809-cnano
+firmware: atmega4809_cnano
+core: AVRxt
+guide: "DS50002804B (hardware user guide)"
+debugger: nEDBG
+cpu_hz: 3333333                # the reset clock
+led: {pin: PF5, active: low, ref: D200, at_mm: [74.22, 10.18]}
+sw: {pin: PF6, ref: SW200, at_mm: [80.39, 10.16]}
+vcom: {usart: 3, tx: PB0, rx: PB1}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. The 32.768 kHz crystal is a footprint, not mounted. Microchip examples: acceptance/atmega4809_curiosity_nano.yaml.
+source: "Microchip design files rev 7 (Gerbers, pick and place), user guide DS50002804B"
+art: {size_mm: [83.82, 20.32]}
+profile:
+  references:
+    - "megaAVR 0-series data sheet (CLKCTRL, memory map)"
+    - "ATDF ATmega4809 (ATmega_DFP 3.6.299): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

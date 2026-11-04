@@ -24,7 +24,7 @@ typedef struct MchpRegInfo {
     const char *name;   /* ATDF register name, e.g. "CTRLA", "PCHCTRL" */
     uint16_t offset;    /* byte offset of element 0 inside the register group */
     uint8_t size;       /* 1, 2 or 4 bytes */
-    uint8_t count;      /* array elements (1 for scalars) */
+    uint16_t count;     /* array elements (1 for scalars) */
     uint16_t stride;    /* bytes between array elements (== size unless ATDF says otherwise) */
     int16_t alias_of;   /* index in the same table of the storage register this one aliases,
                            or -1; may equal its own index (e.g. INTENSET is the storage) */

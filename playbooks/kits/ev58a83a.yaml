@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev58a83a
+kit: EV58A83A
+name: ATtiny3227 Curiosity Nano
+device: ATtiny3227
+arch: avr
+dfp: ATtiny_DFP/3.4.278
+family: tinyavr
+machine: attiny3227-cnano
+firmware: attiny3227_cnano
+core: AVRxt
+guide: "schematic rev 1 (USART0 on PB2/PB3)"
+debugger: nEDBG
+cpu_hz: 3333333                # the reset clock
+led: {pin: PB7, active: low, ref: D100, at_mm: [49.5, 10.0]}
+sw: {pin: PC4, ref: SW100, at_mm: [53.55, 10.07]}
+vcom: {usart: 0, tx: PB2, rx: PB3}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. Its 12-bit ADC with PGA is not modelled, and no Microchip example targets this chip.
+source: "Microchip design files rev 1 (Gerbers, pick and place, schematic)"
+art: {size_mm: [55.88, 20.32]}
+profile:
+  references:
+    - "DS40002345A (ATtiny3224/3226/3227)"
+    - "ATDF ATtiny3227 (ATtiny_DFP 3.4.278): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

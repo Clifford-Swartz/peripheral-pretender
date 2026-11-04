@@ -1,0 +1,27 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev72y42a
+kit: EV72Y42A
+name: AVR64DD32 Curiosity Nano
+device: AVR64DD32
+arch: avr
+dfp: AVR-Dx_DFP/2.8.343
+family: avr-dd
+machine: avr64dd32-cnano
+firmware: avr64dd32_cnano
+core: AVRxt
+guide: "DS50003323A (hardware user guide)"
+debugger: nEDBG
+cpu_hz: 4000000                # the reset clock
+xoschf_hz: 24000000
+led: {pin: PF5, active: low, ref: D200, at_mm: [58.9, 6.99]}
+sw: {pin: PF6, ref: SW200, at_mm: [58.3, 12.15]}
+vcom: {usart: 0, tx: PD4, rx: PD5, route: "PORTMUX.USARTROUTEA = PORTMUX_USART0_ALT3_gc"}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. MVIO is not modelled. Microchip examples: acceptance/avr64dd32_curiosity_nano.yaml.
+source: "Microchip design files R2 (Gerbers, pick and place), user guide DS50003323A"
+art: {size_mm: [60.96, 20.32]}
+profile:
+  references:
+    - "AVR DD family data sheet (OSCHF 4 MHz at reset)"
+    - "ATDF AVR64DD32 (AVR-Dx_DFP 2.8.343): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

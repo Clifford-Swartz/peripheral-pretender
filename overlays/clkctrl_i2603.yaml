@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the tinyAVR 0/1/2 and megaAVR 0 clock controller
+# (CLKCTRL I2600, I2603, I2604, I2605, avrtiny2): OSC20M, OSCULP32K, XOSC32K,
+# EXTCLK. MCLKCTRLB resets to PEN with PDIV 6X, 3.33 MHz from 20 MHz: the
+# ATDFs of these parts say 0x00 where the data sheets give 0x11.
+ip: CLKCTRL
+id: I2603
+also_ids: [I2600, I2604, I2605, avrtiny2]
+versions: [""]
+references:
+  - "tinyAVR 1-series ATtiny3216/3217 data sheet 10.5.2 (MCLKCTRLB reset 0x11)"
+reset_overrides: {MCLKCTRLB: 0x11}
+registers:
+  MCLKCTRLA: {hooks: [post_write]}         # CLKSEL: main clock source
+  MCLKCTRLB: {hooks: [post_write]}         # PDIV/PEN: prescaler
+  MCLKINTFLAGS: {w1c: [CFD], optional: true}
+  MCLKSTATUS:
+    ro: [SOSC, OSC20MS, OSC32KS, XOSC32KS, EXTS]
+    optional_fields: [XOSC32KS]            # the ATtiny1607 has no XOSC32K
+    dynamic: true
+  XOSC32KCTRLA: {hooks: [post_write], optional: true}

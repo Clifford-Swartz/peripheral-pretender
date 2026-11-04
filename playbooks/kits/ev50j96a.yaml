@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev50j96a
+kit: EV50J96A
+name: ATtiny3217 Curiosity Nano
+device: ATtiny3217
+arch: avr
+dfp: ATtiny_DFP/3.4.278
+family: tinyavr
+machine: attiny3217-cnano
+firmware: attiny3217_cnano
+core: AVRxt
+guide: "DS40002193A (hardware user guide)"
+debugger: nEDBG
+cpu_hz: 3333333                # the reset clock
+led: {pin: PA3, active: low, ref: D100, at_mm: [46.28, 10.18]}
+sw: {pin: PB7, ref: SW100, at_mm: [52.45, 10.16]}
+vcom: {usart: 0, tx: PB2, rx: PB3}
+checked: >-
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC is not modelled; the 32.768 kHz footprint is not connected.
+source: "Microchip design files rev 3 (Gerbers, pick and place), user guide DS40002193A"
+art: {size_mm: [55.88, 20.32]}
+profile:
+  references:
+    - "tinyAVR 1-series ATtiny3216/3217 data sheet 10.5.2 (MCLKCTRLB reset 0x11)"
+    - "ATDF ATtiny3217 (ATtiny_DFP 3.4.278): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

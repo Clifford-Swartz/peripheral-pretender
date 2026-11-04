@@ -1,0 +1,152 @@
+# Acceptance: Microchip's examples for the AVR64DD32 Curiosity Nano (EV72Y42A) on the twin, 2026-11-04,
+# built with XC8 v2.50 from the repositories named below. No silicon: a kit without
+# a board on the desk stops at what the data sheet and the examples say.
+#
+#   py -m tools.pp_accept build <folder of example repos> --kit <kit> --out <elves>
+#   py -m tools.pp_accept suite acceptance/<kit>.yaml --elves <elves>
+
+kit: avr64dd32_curiosity_nano
+machine: avr64dd32-cnano
+examples_repo: github.com/microchip-pic-avr-examples (one repository per example)
+examples_commit:
+  avr64dd32-cnano-out-of-the-box-code-mplab-mcc: 64e2e41
+  avr64dd32-getting-started-with-adc-mplabx: cd72f49
+  avr64dd32-getting-started-with-gpio-mplabx: '8027553'
+  avr64dd32-getting-started-with-rtc-mplabx: 6b4d677
+  avr64dd32-getting-started-with-tca-mplabx: 230d7b7
+  avr64dd32-getting-started-with-tcb-mplabx: 46f73df
+  avr64dd32-getting-started-with-usart-mplabx: 2b302ae
+  avr64dd32-getting-started-with-wdt-mplabx: b362780
+packs:
+- AVR-Dx_DFP 2.1.152, 2.3.272
+examples:
+  avr64dd32-cnano-out-of-the-box-code-mplab-mcc:
+    should: 'the kit''s factory demo: a banner on the VCOM, LED0 patterns, SW0 changes them'
+    steps: wait 1; press; wait .5; release; wait .5
+    expect:
+      uart:
+      - '****'
+      led_toggles:
+        LED0:
+        - 4
+        - 2000
+      backlog_max: 0
+    verdict: pass
+    note: Microchip's out-of-box firmware, unmodified
+  avr64dd32-getting-started-with-gpio-mplabx__Blink_LED:
+    should: 'Blink_LED: LED0 toggles every _delay_ms'
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 4
+        - 2000
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  avr64dd32-getting-started-with-rtc-mplabx__Overflow_Interrupt:
+    should: LED0 toggles on the RTC overflow
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 20
+      backlog_max: 0
+    verdict: pass
+    note: RTC model
+  avr64dd32-getting-started-with-rtc-mplabx__PIT_Wake_From_Sleep:
+    should: the PIT wakes the CPU from sleep
+    steps: wait 2
+    expect:
+      backlog_max: 0
+    verdict: pass
+    note: runs clean; what it toggles is not LED0
+  avr64dd32-getting-started-with-usart-mplabx__Send_Hello_World:
+    should: Hello World on USART0
+    steps: wait 2
+    expect:
+      uart:
+      - Hello
+    verdict: pass
+    note: ''
+  avr64dd32-getting-started-with-usart-mplabx__Send_Formatted_Strings_Using_Printf:
+    should: printf with a float on USART0
+    steps: wait 2
+    expect:
+      uart:
+      - 'Real number value is: 0.00'
+      backlog_max: 0
+    verdict: pass
+    note: the input it prints reads 0
+  avr64dd32-getting-started-with-usart-mplabx__Receive_Control_Commands:
+    should: ON, OFF and TOG drive the LED
+    steps: wait 1
+    expect:
+      uart:
+      - Type ON/OFF/TOG
+      backlog_max: 0
+    verdict: pass
+    note: the prompt is checked; commands are not sent
+  avr64dd32-getting-started-with-adc-mplabx__Single_Conversion:
+    should: ADC0 single conversions, LED0 alive
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 4
+        - 2000
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  avr64dd32-getting-started-with-tcb-mplabx__avr64dd32-tcb-sleep-mode-mplabx:
+    should: LED toggles from TCB between sleeps
+    steps: wait 4
+    expect:
+      led_toggles:
+        LED0:
+        - 1
+        - 20
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  avr64dd32-getting-started-with-tcb-mplabx__avr64dd32-tcb-timeout-check-mplabx:
+    should: TCB time-out check on an event
+    steps: wait 1
+    verdict: gap
+    note: EVSYS and that TCB mode are not modelled
+  avr64dd32-getting-started-with-usart-mplabx__One_Wire_Mode:
+    should: USART0 in one-wire mode
+    steps: wait 1
+    verdict: gap
+    note: LBME and ODME are logged, not modelled
+  avr64dd32-getting-started-with-wdt-mplabx:
+    should: WDR restarts the watchdog in normal mode
+    steps: wait 2
+    expect:
+      backlog_max: 0
+    verdict: pass
+    note: WDT model; the reset path itself is not exercised here
+  avr64dd32-getting-started-with-tca-mplabx__Generating_a_Dual-slope_PWM_Signal:
+    should: TCA0 dual-slope PWM on a pin
+    steps: wait 1
+    expect:
+      backlog_max: 0
+    verdict: pass
+    note: duty not measured on this kit; the DA build of the same example measured 0.49
+  avr64dd32-getting-started-with-tca-mplabx__Using_Periodic_Interrupt_Mode:
+    should: TCA0 overflow interrupt toggles LED0
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 40
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  avr64dd32-getting-started-with-adc-mplabx__Event_Triggered:
+    should: ADC0 triggered through EVSYS
+    steps: wait 1
+    verdict: gap
+    note: EVSYS is not modelled

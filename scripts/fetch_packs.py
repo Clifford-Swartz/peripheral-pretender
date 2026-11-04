@@ -95,6 +95,41 @@ PACKS = [
         "check": "atdf/WLR089U0.atdf",
     },
     {
+        # ATmega4809 (Curiosity Nano DM320115)
+        "path": ("Microchip", "ATmega_DFP", "3.6.299"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.ATmega_DFP.3.6.299.atpack",
+        "check": "atdf/ATmega4809.atdf",
+    },
+    {
+        # tinyAVR 0/1/2 (Curiosity Nanos, Xplained kits)
+        "path": ("Microchip", "ATtiny_DFP", "3.4.278"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.ATtiny_DFP.3.4.278.atpack",
+        "check": "atdf/ATtiny3217.atdf",
+    },
+    {
+        # AVR DA/DB/DD Curiosity Nanos
+        "path": ("Microchip", "AVR-Dx_DFP", "2.8.343"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.AVR-Dx_DFP.2.8.343.atpack",
+        "check": "atdf/AVR128DA48.atdf",
+    },
+    {
+        # AVR32SD32 Curiosity Nano
+        "path": ("Microchip", "AVR-Sx_DFP", "1.2.26"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.AVR-Sx_DFP.1.2.26.atpack",
+        "check": "atdf/AVR32SD32.atdf",
+    },
+    {
+        # AVR32LA32 Curiosity Nano
+        "path": ("Microchip", "AVR-Lx_DFP", "1.4.50"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.AVR-Lx_DFP.1.4.50.atpack",
+        "check": "atdf/AVR32LA32.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

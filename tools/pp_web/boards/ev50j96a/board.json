@@ -1,0 +1,54 @@
+{
+  "id": "ev50j96a",
+  "name": "ATtiny3217 Curiosity Nano (EV50J96A)",
+  "machine": "attiny3217-cnano",
+  "device": "attiny3217",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC is not modelled; the 32.768 kHz footprint is not connected."
+  },
+  "demo_elf": "firmware/avr-hello/build/attiny3217_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "USART0 (PB2/PB3), nEDBG virtual COM port",
+  "source": "Microchip design files rev 3 (Gerbers, pick and place), user guide DS40002193A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    55.88,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D100",
+      "at_mm": [
+        46.28,
+        10.18
+      ],
+      "pin": "PA3",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW100",
+      "at_mm": [
+        52.45,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB7"
+    }
+  ],
+  "headers": []
+}

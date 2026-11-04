@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the AVR8X watchdog: CTRLA arms it, WDR restarts it
+# (hw/avr/avr8x_periph.c). The SYNCBUSY of STATUS reads 0.
+ip: WDT
+id: I2127
+also_ids: [wdt_windowed_avr_v1, wdt_windowed_avr_v2, wdt_windowed_v2]
+versions: [""]
+references:
+  - "DS40002183B (AVR128DA28/32/48/64) chapter WDT"
+registers:
+  CTRLA: {hooks: [post_write]}

@@ -275,10 +275,11 @@ def _merge_field(where: str, a: FieldDef, b: FieldDef) -> FieldDef | None:
                     [v for n, v in vals.items() if n not in clash])
 
 
-def _merge_reg(where: str, a: RegConst, b: RegConst) -> RegConst:
+def _merge_reg(where: str, a: RegConst, b: RegConst) -> RegConst | None:
+    """None for a register at different offsets: left out, like a field at
+    different positions, so that a model relying on it fails to compile."""
     if a.offset != b.offset:
-        raise ValueError(f"{where}_{a.name}: offset 0x{a.offset:X} on one "
-                         f"device and 0x{b.offset:X} on another")
+        return None
     fields = {f.name: f for f in a.fields}
     dropped = set()
     for f in b.fields:
@@ -303,9 +304,14 @@ def _merge_scope(a: ConstScope, b: ConstScope) -> ConstScope:
     if (a.offset, a.stride) != (b.offset, b.stride) and a.count and b.count:
         raise ValueError(f"{a.prefix}: subgroup layout differs between devices")
     regs = {r.name: r for r in a.regs}
+    dropped = set(a.dropped) | set(b.dropped)
     for r in b.regs:
-        regs[r.name] = (_merge_reg(a.prefix, regs[r.name], r)
-                        if r.name in regs else r)
+        merged = _merge_reg(a.prefix, regs[r.name], r) if r.name in regs else r
+        if merged is None:
+            dropped.add(r.name)
+        else:
+            regs[r.name] = merged
+    regs = {n: r for n, r in regs.items() if n not in dropped}
     first = {r.name: n for n, r in enumerate(a.regs)}
     # Registers of the first device keep their order; others go by offset.
     order = sorted(regs.values(),
@@ -313,7 +319,8 @@ def _merge_scope(a: ConstScope, b: ConstScope) -> ConstScope:
                                   a.regs[first[r.name]].offset,
                                   first.get(r.name, len(first)), r.name))
     return ConstScope(a.prefix, order, a.offset or b.offset,
-                      a.stride or b.stride, max(a.count, b.count))
+                      a.stride or b.stride, max(a.count, b.count),
+                      tuple(sorted(dropped)))
 
 
 def _merge_scopes(lists: list[list[ConstScope]]) -> list[ConstScope]:

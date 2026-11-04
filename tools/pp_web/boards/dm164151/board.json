@@ -1,0 +1,54 @@
+{
+  "id": "dm164151",
+  "name": "AVR128DA48 Curiosity Nano (DM164151)",
+  "machine": "avr128da48-cnano",
+  "device": "avr128da48",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC is not modelled. Microchip examples: acceptance/avr128da48_curiosity_nano.yaml."
+  },
+  "demo_elf": "firmware/avr-hello/build/avr128da48_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "USART1 (PC0/PC1), nEDBG virtual COM port",
+  "source": "Microchip design files rev 5 (Gerbers, pick and place), user guide DS50002971B",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    83.82,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D100",
+      "at_mm": [
+        74.17,
+        10.16
+      ],
+      "pin": "PC6",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW100",
+      "at_mm": [
+        80.39,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PC7"
+    }
+  ],
+  "headers": []
+}

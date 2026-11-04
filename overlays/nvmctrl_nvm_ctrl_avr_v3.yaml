@@ -3,6 +3,7 @@
 # Behavior overlay for the AVR8X NVM controller (nvm_ctrl_avr_v3).
 ip: NVMCTRL
 id: nvm_ctrl_avr_v3
+also_ids: [I2109, nvm_ctrl_avr_v1, nvm_ctrl_avr_v2, nvm_ctrl_fs_avr_v1]
 versions: [""]
 references:
   - "DS40002324 (AVR64EA48) chapter NVMCTRL, register descriptions"

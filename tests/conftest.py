@@ -38,6 +38,22 @@ def qemu_machines(qemu_path) -> set:
     return {m.name for m in list_machines(qemu_path)}
 
 
+@pytest.fixture(scope="session")
+def kit_qemu():
+    """(QEMU, its machines) of a machine: qemu-system-avr for AVR kits; each
+    binary is found, and skipped, on its own."""
+    from tools.pp.qemu import (QemuNotFound, find_qemu, list_machines,
+                               machine_target)
+
+    def pick(machine: str):
+        try:
+            qemu = find_qemu(target=machine_target(machine))
+        except QemuNotFound as exc:
+            pytest.skip(str(exc))
+        return qemu, {m.name for m in list_machines(qemu)}
+    return pick
+
+
 def _load_mps2_build():
     spec = importlib.util.spec_from_file_location("mps2_build",
                                                   MPS2_BUILD_SCRIPT)

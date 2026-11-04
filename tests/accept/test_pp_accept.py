@@ -51,13 +51,15 @@ def test_projects_one_repo_per_example(tmp_path):
     from tools.pp_accept.build import project_conf
     for rel in ["avr-blink/avr-blink.X/nbproject",
                 "avr-filters/iir/iir.X/nbproject",
-                "avr-filters/median/median.X/nbproject"]:
+                "avr-filters/median/median.X/nbproject",
+                "avr-gpio/Blink.X/nbproject", "avr-gpio/Wake.X/nbproject"]:
         (tmp_path / rel).mkdir(parents=True)
     (tmp_path / "avr-blink/avr-blink.X/nbproject/configurations.xml").write_text(
         '<conf name="free" type="2"><languageToolchain>XC8</languageToolchain>')
     found = projects(tmp_path, "avr64ea48_curiosity_nano")
     assert [n for n, _ in found] == ["avr-blink", "avr-filters__iir",
-                                     "avr-filters__median"]
+                                     "avr-filters__median", "avr-gpio__Blink",
+                                     "avr-gpio__Wake"]
     assert project_conf(found[0][1]) == ("free", "XC8")
     assert project_conf(found[1][1]) == ("default", "XC32")
 

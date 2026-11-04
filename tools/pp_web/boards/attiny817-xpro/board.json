@@ -1,0 +1,54 @@
+{
+  "id": "attiny817-xpro",
+  "name": "ATtiny817 Xplained Pro (ATTINY817-XPRO)",
+  "machine": "attiny817-xpro",
+  "device": "attiny817",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC and the QTouch buttons are not modelled. Microchip examples: acceptance/attiny817_xplained_pro.yaml."
+  },
+  "demo_elf": "firmware/avr-hello/build/attiny817_xpro/blinky.elf",
+  "crystals": {},
+  "vcom": "USART0 (PB2/PB3), EDBG virtual COM port",
+  "source": "User guide DS50002684B; no design zip found (the product page links none): the image and positions are the ATtiny3217 Xplained Pro's (rev 4), which DS50002765B calls identical except for the device, so its silk says ATTINY3217",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    60.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D301",
+      "at_mm": [
+        25.93,
+        48.05
+      ],
+      "pin": "PB4",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW300",
+      "at_mm": [
+        27.0,
+        55.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB5"
+    }
+  ],
+  "headers": []
+}

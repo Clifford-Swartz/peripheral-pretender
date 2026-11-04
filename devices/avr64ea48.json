@@ -7179,7 +7179,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/cpuint_int_8bit_v3.yaml",
-    "sha1": "a53b0b8b3e3026b02e252d40850386e4eeb6c17a",
+    "sha1": "ed978c79e9e9404b074339e7ed4cc0b2cef18b23",
     "status": "applied",
     "versions": [
      ""
@@ -12541,7 +12541,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/nvmctrl_nvm_ctrl_avr_v3.yaml",
-    "sha1": "84bfe595c9a002eb31bd7dd53212c639ae20e4cf",
+    "sha1": "446a9ab4116e442ea92867ec3d950582ca030b73",
     "status": "applied",
     "versions": [
      ""
@@ -15371,7 +15371,14 @@
    "version": "",
    "caption": "Reset controller",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rstctrl_i2111.yaml",
+    "sha1": "1d9cd2e0d744b5b2ff41742b48ab28f19a177426",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 4,
    "selector": null,
    "default_view": "",
@@ -15392,8 +15399,8 @@
        "access": "RW",
        "access_size": null,
        "impl": 63,
-       "wmask": 63,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 63,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
@@ -15455,7 +15462,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "all = 0x3F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "SWRR",
@@ -15475,7 +15488,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Software Reset",
@@ -15490,7 +15505,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       }
      ],
      "reset_overrides": [],
@@ -15504,7 +15525,14 @@
    "version": "",
    "caption": "Real-Time Counter",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rtc_tmr_16b_rtc_v1.yaml",
+    "sha1": "8fde0c4af4f029e4f08aee74be04701765eb12c4",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 24,
    "selector": null,
    "default_view": "",
@@ -15533,7 +15561,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -15653,7 +15683,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "STATUS",
@@ -15740,7 +15776,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Control",
@@ -15763,7 +15801,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "INTFLAGS",
@@ -15783,7 +15827,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Flags",
@@ -15809,8 +15855,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=None: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -15947,7 +15998,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Clock Select",
@@ -15983,7 +16036,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CNT",
@@ -16003,9 +16062,13 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Counter",
        "note": "",
        "fields": [],
@@ -16019,6 +16082,21 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -16040,7 +16118,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Period",
@@ -16051,6 +16131,11 @@
          "impl",
          "heuristic",
          "no ATDF bitfields: all bits implemented"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -16072,7 +16157,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare",
@@ -16088,6 +16175,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -16109,7 +16201,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "PIT Control A",
@@ -16208,7 +16302,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "PITSTATUS",
@@ -16271,7 +16371,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "PIT Interrupt Control",
@@ -16286,7 +16388,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "PITINTFLAGS",
@@ -16306,7 +16414,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "PIT Interrupt Flags",
@@ -16324,8 +16434,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=None: all fields W1C (0x1)"
+         "overlay",
+         "all = 0x1"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -17602,7 +17717,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/spi_spi_8bit_v2.yaml",
-    "sha1": "d4d1cc1635e1f7df4f1b0a39703cc307dba37ec5",
+    "sha1": "512544bad3e1049c5ba5dddecb804cd3f0c35fd4",
     "status": "applied",
     "versions": [
      ""
@@ -18162,7 +18277,14 @@
    "version": "",
    "caption": "16-bit Timer/Counter Type A",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/tca_tmr_16b_pwm_v1.yaml",
+    "sha1": "359ecc585cdfcc09fada245ece31691db1c2fe92",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 64,
    "selector": {
     "register": "CTRLD",
@@ -18198,7 +18320,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -18270,7 +18394,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLB",
@@ -18290,7 +18420,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control B",
@@ -18368,7 +18500,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLC",
@@ -18388,7 +18526,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control C",
@@ -18419,7 +18559,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLD",
@@ -18439,7 +18585,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control D",
@@ -18454,7 +18602,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLECLR",
@@ -18475,7 +18629,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CTRLESET",
        "read_side_effect": false,
@@ -18533,6 +18688,11 @@
          "alias",
          "heuristic",
          "CTRLESET/CTRLECLR pair: shared storage CTRLESET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -18555,7 +18715,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CTRLESET",
        "read_side_effect": false,
@@ -18624,6 +18785,11 @@
          "alias",
          "heuristic",
          "CTRLESET/CTRLECLR pair: shared storage CTRLESET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -18779,7 +18945,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Event Control",
@@ -18865,7 +19033,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "INTCTRL",
@@ -18885,7 +19059,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Control",
@@ -18924,7 +19100,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "INTFLAGS",
@@ -18944,9 +19126,12 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Interrupt Flags",
        "note": "",
        "fields": [
@@ -18986,8 +19171,18 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=None: all fields W1C (0x71)"
+         "overlay",
+         "all = 0x71"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19081,9 +19276,13 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Count",
        "note": "",
        "fields": [],
@@ -19097,6 +19296,21 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19118,7 +19332,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Period",
@@ -19134,6 +19350,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19155,7 +19376,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare 0",
@@ -19171,6 +19394,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19192,7 +19420,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare 1",
@@ -19208,6 +19438,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19229,7 +19464,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare 2",
@@ -19245,6 +19482,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19266,7 +19508,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Period Buffer",
@@ -19282,6 +19526,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19303,7 +19552,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare 0 Buffer",
@@ -19319,6 +19570,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19340,7 +19596,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare 1 Buffer",
@@ -19356,6 +19614,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19377,7 +19640,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Compare 2 Buffer",
@@ -19393,6 +19658,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       }
@@ -19424,7 +19694,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -19496,7 +19768,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLB",
@@ -19516,7 +19794,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control B",
@@ -19571,7 +19851,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLC",
@@ -19591,7 +19877,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control C",
@@ -19646,7 +19934,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLD",
@@ -19666,7 +19960,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control D",
@@ -19681,7 +19977,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLECLR",
@@ -19702,7 +20004,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CTRLESET",
        "read_side_effect": false,
@@ -19763,6 +20066,11 @@
          "alias",
          "heuristic",
          "CTRLESET/CTRLECLR pair: shared storage CTRLESET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19785,7 +20093,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CTRLESET",
        "read_side_effect": false,
@@ -19846,6 +20155,11 @@
          "alias",
          "heuristic",
          "CTRLESET/CTRLECLR pair: shared storage CTRLESET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19867,7 +20181,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Control",
@@ -19914,7 +20230,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "INTFLAGS",
@@ -19934,9 +20256,12 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Interrupt Flags",
        "note": "",
        "fields": [
@@ -19984,8 +20309,18 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=None: all fields W1C (0x73)"
+         "overlay",
+         "all = 0x73"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20042,9 +20377,13 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Low Count",
        "note": "",
        "fields": [],
@@ -20058,6 +20397,21 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20079,9 +20433,13 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "High Count",
        "note": "",
        "fields": [],
@@ -20095,6 +20453,21 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20116,7 +20489,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Low Period",
@@ -20132,6 +20507,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20153,7 +20533,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "High Period",
@@ -20169,6 +20551,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20190,7 +20577,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Low Compare",
@@ -20206,6 +20595,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20227,7 +20621,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "High Compare",
@@ -20243,6 +20639,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20264,7 +20665,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Low Compare",
@@ -20280,6 +20683,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20301,7 +20709,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "High Compare",
@@ -20317,6 +20727,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20338,7 +20753,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Low Compare",
@@ -20354,6 +20771,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -20375,7 +20797,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "High Compare",
@@ -20391,6 +20815,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       }
@@ -20408,7 +20837,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcb_tmr_16b_capture_v1.yaml",
-    "sha1": "adfae107e46f70ada94f205d3b31cb6c50ef3033",
+    "sha1": "653102753380c077d5e43b6f143c81cf6717b0d5",
     "status": "applied",
     "versions": [
      ""
@@ -21006,7 +21435,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/twi_i2c_8bit_avr_v3.yaml",
-    "sha1": "b527ba06c2811b10afc2bac79e2c9bc7e996ae69",
+    "sha1": "b4887039971eabbf19612ddb9d7d278ebf5c050b",
     "status": "applied",
     "versions": [
      ""
@@ -22128,7 +22557,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/usart_uart_autobd_v4.yaml",
-    "sha1": "cba5bd26ee5d0fe808b0dbf39883c051c2693edd",
+    "sha1": "e408a438099282b30115278485e5cedfaf34cb38",
     "status": "applied",
     "versions": [
      ""
@@ -25691,7 +26120,14 @@
    "version": "",
    "caption": "Watch-Dog Timer",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/wdt_i2127.yaml",
+    "sha1": "bce3387f14fdee545705b77fc35ca19abf517d52",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 4,
    "selector": null,
    "default_view": "",
@@ -25720,7 +26156,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -25865,7 +26303,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "STATUS",

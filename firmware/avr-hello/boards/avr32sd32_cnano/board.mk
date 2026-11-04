@@ -1,0 +1,3 @@
+# AVR32SD32 Curiosity Nano (EV75S16A)
+DEVICE  := avr32sd32
+DFP_DIR := AVR-Sx_DFP/1.2.26

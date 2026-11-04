@@ -25,7 +25,7 @@ REGISTER_KEYS = {
     "write_only", "read_only", "irq_source", "note", "optional",
     "optional_fields", "extra_fields",
 }
-TOP_KEYS = {"ip", "id", "variant", "versions", "references", "notes",
+TOP_KEYS = {"ip", "id", "variant", "also_ids", "versions", "references", "notes",
             "registers", "modes", "reset_overrides", "reset_from"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
@@ -90,6 +90,9 @@ class Overlay:
     # Versions of one IP id can be different register maps (OSCCTRL U2119
     # 1.1.0 and 2.1.0): a variant has its own overlay, constants and model
     variant: str = ""
+    # Other ids with the registers this overlay names: an AVR family renames
+    # an IP (USART I2108, uart_autobd_v4) and the one model serves them all
+    also_ids: tuple[str, ...] = ()
 
     @property
     def file(self) -> str:
@@ -259,7 +262,8 @@ def load(path: str) -> Overlay:
     ov = Overlay(path=os.path.abspath(path), ip=str(raw["ip"]), id=str(raw["id"]),
                  versions=versions, references=list(raw.get("references") or []),
                  notes=str(raw.get("notes", "")), views=views,
-                 variant=str(raw.get("variant", "")))
+                 variant=str(raw.get("variant", "")),
+                 also_ids=tuple(str(i) for i in raw.get("also_ids") or ()))
     ov.sha1 = hashlib.sha1(data).hexdigest()
     suffix = f"_{ov.variant}" if ov.variant else ""
     expected = f"{ov.ip.lower()}_{ov.id.lower()}{suffix}.yaml"
@@ -277,6 +281,8 @@ def load_dir(path: str) -> dict[tuple[str, str], Overlay]:
             ov = load(os.path.join(path, name))
             ip_id = f"{ov.id}_{ov.variant}" if ov.variant else ov.id
             out[(ov.ip, ip_id)] = ov
+            for other in ov.also_ids:
+                out[(ov.ip, other)] = ov
     return out
 
 

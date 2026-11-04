@@ -1,0 +1,3 @@
+# AVR128DA48 Curiosity Nano (DM164151)
+DEVICE  := avr128da48
+DFP_DIR := AVR-Dx_DFP/2.8.343

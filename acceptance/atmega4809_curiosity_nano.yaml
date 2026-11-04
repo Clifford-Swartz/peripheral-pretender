@@ -1,0 +1,43 @@
+# Acceptance: Microchip's examples for the ATmega4809 Curiosity Nano (DM320115) on the twin, 2026-11-04,
+# built with XC8 v2.50 from the repositories named below. No silicon: a kit without
+# a board on the desk stops at what the data sheet and the examples say.
+#
+#   py -m tools.pp_accept build <folder of example repos> --kit <kit> --out <elves>
+#   py -m tools.pp_accept suite acceptance/<kit>.yaml --elves <elves>
+
+kit: atmega4809_curiosity_nano
+machine: atmega4809-cnano
+examples_repo: github.com/microchip-pic-avr-examples (one repository per example)
+examples_commit:
+  atmega4809-adc-basics-mplab: 95e0131
+  atmega4809-cnano-getting-started-with-freertos-mplab: 5ca9419
+  atmega4809-getting-started-with-gpio-mplab: 6ab7bdd
+packs:
+- ATmega_DFP 3.1.264, 3.4.282
+examples:
+  atmega4809-cnano-getting-started-with-freertos-mplab:
+    should: 'FreeRTOS tasks: keys, LEDs, a clock on an OLED1 Xplained'
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 40
+      backlog_max: 12
+    verdict: pass
+    note: runs without a press. With SW0 pressed the task that formats the OLED line overflows
+      its 110-byte stack in sprintf and the PC leaves flash; rebuilt with configMINIMAL_STACK_SIZE
+      300 the press runs clean, so this is the example under XC8 v2.50, not the core. Whether
+      the kit crashes the same way is not checked
+  atmega4809-getting-started-with-gpio-mplab__Blink_an_LED:
+    should: 'PB5 blinks: an Xplained Pro pin'
+    steps: wait 1
+    verdict: nt
+    note: written for the ATmega4809 Xplained Pro; LED0 of this kit is PF5
+  atmega4809-adc-basics-mplab:
+    should: ADC basics
+    steps: wait 1
+    expect:
+      backlog_max: 0
+    verdict: pass
+    note: runs to its loop; no VCOM output in this example

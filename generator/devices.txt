@@ -16,3 +16,13 @@ Microchip/SAML21_DFP/3.8.229/saml21b/atdf/ATSAML21J18B.atdf
 Microchip/SAML22_DFP/3.9.215/atdf/ATSAML22N18A.atdf
 Microchip/SAMR34_DFP/2.2.187/atdf/ATSAMR34J18B.atdf
 Microchip/WLR089_DFP/1.1.26/atdf/WLR089U0.atdf
+Microchip/ATmega_DFP/3.6.299/atdf/ATmega4809.atdf
+Microchip/AVR-Dx_DFP/2.8.343/atdf/AVR128DA48.atdf
+Microchip/AVR-Dx_DFP/2.8.343/atdf/AVR128DB48.atdf
+Microchip/AVR-Dx_DFP/2.8.343/atdf/AVR64DD32.atdf
+Microchip/ATtiny_DFP/3.4.278/atdf/ATtiny1607.atdf
+Microchip/ATtiny_DFP/3.4.278/atdf/ATtiny3217.atdf
+Microchip/ATtiny_DFP/3.4.278/atdf/ATtiny3227.atdf
+Microchip/AVR-Sx_DFP/1.2.26/atdf/AVR32SD32.atdf
+Microchip/AVR-Lx_DFP/1.4.50/atdf/AVR32LA32.atdf
+Microchip/ATtiny_DFP/3.4.278/atdf/ATtiny817.atdf

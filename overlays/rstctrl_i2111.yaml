@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the AVR8X reset controller: RSTFR says why, SWRR
+# resets. MCC's init writes all ones to RSTFR to clear it.
+ip: RSTCTRL
+id: I2111
+also_ids: [rst_integration_v8, rst_integration_avr_v1, rst_integration_avr_v2,
+           rst_integration_avr_v3]
+versions: [""]
+references:
+  - "DS40002173C (ATmega4808/09) chapter RSTCTRL, register descriptions"
+registers:
+  RSTFR: {w1c: all}
+  SWRR: {hooks: [post_write]}

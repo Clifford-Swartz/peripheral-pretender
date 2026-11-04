@@ -29,14 +29,15 @@ def _run(elf, machine, qemu):
 
 @pytest.mark.qemu
 @pytest.mark.parametrize("board_id", KITS)
-def test_hello_on_every_kit(qemu_path, qemu_machines, board_id):
+def test_hello_on_every_kit(kit_qemu, board_id):
     board = json.loads((BOARDS / board_id / "board.json").read_text())
     elf = (ROOT / board["demo_elf"]).with_name("hello.elf")
-    if board["machine"] not in qemu_machines:
+    qemu, machines = kit_qemu(board["machine"])
+    if board["machine"] not in machines:
         pytest.skip(f"QEMU build has no {board['machine']} machine")
     if not elf.is_file():
         pytest.skip(f"{elf} not built")
-    res = _run(elf, board["machine"], qemu_path)
+    res = _run(elf, board["machine"], qemu)
     assert res.returncode == 0, res.stdout + res.stderr
     assert board_id.upper() in res.stdout
 
