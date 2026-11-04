@@ -11,3 +11,4 @@ Microchip/SAMC21_DFP/3.9.248/samc21/atdf/ATSAMC21J18A.atdf
 Microchip/SAMC21_DFP/3.9.248/samc21n/atdf/ATSAMC21N18A.atdf
 Microchip/SAME54_DFP/3.12.283/atdf/ATSAME54P20A.atdf
 Microchip/SAMV71_DFP/4.13.257/samv71b/atdf/ATSAMV71Q21B.atdf
+Microchip/SAME70_DFP/4.13.292/same70b/atdf/ATSAME70Q21B.atdf

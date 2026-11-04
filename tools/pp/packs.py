@@ -42,6 +42,7 @@ FAMILIES = {
     "atsamc21n18a": "samc2x",
     "atsame54p20a": "same5x",
     "atsamv71q21b": "samv71",
+    "atsame70q21b": "same70",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }
