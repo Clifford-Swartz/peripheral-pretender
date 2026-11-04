@@ -207,7 +207,13 @@ examples:
     expect: {uart: ["FREQM module Configured"], backlog_max: 0}
     verdict: pass
   rtc__rtc_tamper_detect:
-    should: time advances; a tamper event on a pin stamps the time
-    steps: wait 3
-    verdict: gap
-    note: "the RTC tamper unit (TAMPCTRL, TIMESTAMP) only stores"
+    should: "a tamper edge on IN0 (BKTRST) stamps the time, erases the backup registers and prints both, each time"
+    steps: set /machine/soc/rtc tamper-in 1; wait 1.5; set /machine/soc/rtc tamper-in 0; wait 1; set /machine/soc/rtc tamper-in 1; wait .5; set /machine/soc/rtc tamper-in 0; wait .5
+    expect:
+      uart: ["Backup reg is auto-erased after tamper & value is 0", "Backup reg value reloaded to 0xAA55AA55"]
+      uart_re: ["Tampered time is:   12:00:0[1-3]"]
+      uart_count: {"Tamper Detected": [2, 2]}
+      led_toggles: {LED0: [2, 2]}
+      backlog_max: 0
+    verdict: pass
+    note: "the bench's tamper-in property stands for the pin: IN0 has no PMUX, and external drive of an unmuxed pad reaches no peripheral on the twin"
