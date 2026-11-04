@@ -38,7 +38,8 @@ def test_all_spec_overlays_present_and_applied(ds_all, overlays):
 def test_variant_overlay_serves_its_versions(ds_all, overlays):
     """A layout that does not merge has its overlay and headers of its own."""
     assert [a.variant for a in overlays[("SERCOM", "U2201")].alternates] == ["v1"]
-    keys = {d.device.name: d.ip("SERCOM").key for d in ds_all}
+    keys = {d.device.name: d.ip("SERCOM").key for d in ds_all
+            if "SERCOM" in d.device.modules}
     assert keys["ATSAMD20J18"] == "sercom_u2201_v1"
     assert keys["ATSAMD21J18A"] == "sercom_u2201"
 

@@ -26,3 +26,7 @@ profile:
   reset_overrides:
     DSU: {DID: 0x10012698}
     NVMCTRL: {PARAM: 0x04030800}
+  nvm_rows:                       # DS20005841D: BOD33 level 0x22
+    user_row: [0xD8E0E2FF, 0xFFFFFC5A]
+    serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
