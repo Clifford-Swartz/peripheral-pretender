@@ -5214,7 +5214,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/adc_u2500.yaml",
-    "sha1": "87452af3d9abeca3a73a75c25a23cf406a50f5b1",
+    "sha1": "0b4bdd5c86fd1a9592897c5d48ebe35771839a36",
     "status": "applied",
     "versions": [
      "1.0.0"
@@ -5253,7 +5253,8 @@
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
        "flags": [
-        "PAC"
+        "PAC",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": null,
        "read_side_effect": false,
@@ -5382,6 +5383,11 @@
          "rdz",
          "overlay",
          "self_clearing SWRST"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ],
         [
          "enprot",
@@ -6702,6 +6708,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -6723,6 +6730,11 @@
          "access",
          "atdf",
          "WRITE_ONLY, reads 0 (ATDF rw=W)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -6744,7 +6756,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "DMA Sequential Control",
@@ -6831,7 +6846,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "DSEQSTAT",
@@ -6852,6 +6873,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -6945,6 +6967,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -16073,7 +16100,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/dmac_u2503.yaml",
-    "sha1": "1ecba457918b450080704187a2dfc5179c7f3228",
+    "sha1": "a5941f543825720d7d88393dc258afdd14989ddd",
     "status": "applied",
     "versions": [
      "1.0.1"
@@ -16196,7 +16223,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "CRC Control",
@@ -16449,7 +16479,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CRCDATAIN",
@@ -16469,7 +16505,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "CRC Data Input",
@@ -16484,7 +16522,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CRCCHKSUM",
@@ -16504,7 +16548,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "CRC Checksum",
@@ -16519,7 +16566,18 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CRCSTATUS",
@@ -16539,7 +16597,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "CRC Status",
@@ -16570,7 +16631,18 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "DBGCTRL",
