@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the AVR LA USART (uart_autobd_avr_v5), which the
+# avr8x-usart model runs through a second register map. W1C and read-only
+# flags from the rw of each bitfield in the ATDF.
+ip: USART
+id: uart_autobd_avr_v5
+versions: [""]
+references:
+  - "ATDF AVR32LA32 (AVR-Lx_DFP 1.4.50), module USART"
+  - "MCC driver for USART0 in avr32la32-cnano-getting-started-vscode-mcc"
+registers:
+  RXDATAL: {hooks: [pre_read]}             # pops the receive FIFO
+  RXDATAH: {hooks: [pre_read]}             # flags of the oldest character
+  TXDATAL: {hooks: [post_write]}           # starts a transmission
+  CTRLB: {hooks: [post_write]}             # TXEN/RXEN
+  INTFLAGS:
+    w1c: [TXC, RXS, RXBRK, CTSIC, ERROR]
+    ro: [DRE, RXC]            # DRE: buffer state; RXC: cleared by a read
+    hooks: [pre_read, post_write]

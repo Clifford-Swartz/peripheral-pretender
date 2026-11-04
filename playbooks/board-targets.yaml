@@ -79,7 +79,7 @@ kits:
   - {kit: EV35L43A, name: AVR128DB48 Curiosity Nano, device: AVR128DB48, checked: true, status: done, demand: high}
   - {kit: EV72Y42A, name: AVR64DD32 Curiosity Nano, device: AVR64DD32, checked: true, status: done}
   - {kit: EV75S16A, name: AVR32SD32 Curiosity Nano, device: AVR32SD32, checked: true, status: done}
-  - {kit: EV24D63A, name: AVR32LA32 Curiosity Nano, device: AVR32LA32}
+  - {kit: EV24D63A, name: AVR32LA32 Curiosity Nano, device: AVR32LA32, checked: true, status: done}
   - {kit: DM320115, name: ATmega4809 Curiosity Nano, device: ATmega4809, checked: true, status: done, demand: high}
   - {kit: DM080103, name: ATtiny1607 Curiosity Nano, device: ATtiny1607, checked: true, status: done}
   - {kit: EV50J96A, name: ATtiny3217 Curiosity Nano, device: ATtiny3217, checked: true, status: done}

@@ -18651,7 +18651,14 @@
    "version": "",
    "caption": "Universal Synchronous and Asynchronous Receiver and Transmitter",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/usart_uart_autobd_avr_v5.yaml",
+    "sha1": "38f2d39a9fdce22045f6e26271c197b2f023c8a9",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 32,
    "selector": null,
    "default_view": "",
@@ -18773,7 +18780,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control B",
@@ -18796,7 +18805,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLC",
@@ -19493,16 +19508,19 @@
        "access_size": null,
        "impl": 223,
        "wmask": 0,
-       "w1c": 223,
-       "ro": 0,
+       "w1c": 218,
+       "ro": 5,
        "rdz": 0,
        "enprot": 0,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Interrupt Flags",
        "note": "",
        "fields": [
@@ -19566,8 +19584,23 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=None: all fields W1C (0xDF)"
+         "overlay",
+         "TXC, RXS, RXBRK, CTSIC, ERROR = 0xDA"
+        ],
+        [
+         "ro",
+         "overlay",
+         "read-only DRE, RXC = 0x5"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -19673,10 +19706,11 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_PRE_READ",
         "READ_ONLY"
        ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Receive Data Low Byte",
        "note": "",
        "fields": [
@@ -19694,6 +19728,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
         ]
        ]
       },
@@ -19716,10 +19755,11 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_PRE_READ",
         "READ_ONLY"
        ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Receive Data",
        "note": "",
        "fields": [
@@ -19769,6 +19809,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
         ]
        ]
       },
@@ -19790,7 +19835,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Transmit Data Low Byte",
@@ -19805,7 +19852,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "TXDATAH",

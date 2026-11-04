@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**39 kits reachable: 108 h to bring up, plus 86 h of shared peripherals. 24 blocked.**
+**38 kits reachable: 103 h to bring up, plus 84 h of shared peripherals. 24 blocked.**
 
 ## Order
 
@@ -25,7 +25,6 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | 7 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 9.0 | 3.0 | ATSAMV71-XULT |
 | 8 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
 | 9 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 18.8 | 2.7 | DM320204 |
-| 10 | AVR Dx/Sx/Lx | 1 | 4.5 | 4.5 | EV24D63A |
 
 ## SAM D5x/E5x, PIC32CX SG
 
@@ -110,12 +109,6 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | EV76R77A | PIC32CM LS60 Curiosity Pro | PIC32CM5164LS60100\* | Cortex-M23 | 2.25 | 6 | DAC, EIC, NVMCTRL |
 | EV80P12A | PIC32CM LE00 Curiosity Pro | PIC32CM5164LE00100\* | Cortex-M23 | 2.25 | 6 | DAC, EIC, NVMCTRL |
 
-## AVR Dx/Sx/Lx
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| EV24D63A | AVR32LA32 Curiosity Nano | AVR32LA32\* | AVR8X | 4.50 | 4 | AC, ADC, BOD, CCL, CLKCTRL, EVSYS, PORT, PORTMUX, RSTCTRL, RTC, SLPCTRL, TCB, USART, WDT |
-
 ## Peripheral backlog
 
 No board has these yet; each is priced once. Boards come up without them.
@@ -123,7 +116,6 @@ No board has these yet; each is priced once. Boards come up without them.
 | Peripheral | Hours | Kits |
 |---|---|---|
 | OPAMP | 0.5 | 6 |
-| PTC | 2.5 | 26 |
 | ADCHS | 0.5 | 5 |
 | BTZBSYS | 0.5 | 5 |
 | DMA | 0.5 | 5 |
@@ -131,6 +123,7 @@ No board has these yet; each is priced once. Boards come up without them.
 | I2SC | 0.5 | 5 |
 | PCC | 0.5 | 5 |
 | PPS | 0.5 | 5 |
+| PTC | 2.5 | 25 |
 | RTT | 0.5 | 5 |
 | SPI_IXS | 0.5 | 5 |
 | ACC | 0.5 | 3 |
@@ -155,14 +148,11 @@ No board has these yet; each is priced once. Boards come up without them.
 | GMAC | 2.5 | 6 |
 | PUKCC | 2.5 | 6 |
 | BLE | 2.5 | 5 |
-| CRCSCAN | 0.5 | 1 |
 | MLB | 2.5 | 5 |
 | PUF | 0.5 | 1 |
 | QEI | 0.5 | 1 |
 | SDMMC | 2.5 | 5 |
 | SQI | 2.5 | 5 |
-| TCE | 0.5 | 1 |
-| VREF | 0.5 | 1 |
 | ZIGBEE | 2.5 | 5 |
 | HSM | 2.5 | 4 |
 | HSMCI | 2.5 | 3 |
