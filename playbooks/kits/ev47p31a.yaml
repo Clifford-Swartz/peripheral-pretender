@@ -17,7 +17,7 @@ led: {pin: PA00, active: low, ref: D300, at_mm: [26.10, 47.95]}
 sw: {pin: PB03, ref: SW300, at_mm: [26.85, 55.00]}
 vcom: {sercom: 1, tx: PA27, rx: PA28}
 checked: >-
-  Not run on silicon. Register maps and behaviour from DS20005841D. The LIN SBC is not modelled. The board picture is the guide's: no design files for this kit.
+  Not run on silicon. Register maps and behaviour from DS20005841D. The LIN SBC is not modelled. The board picture is the guide's: no design files for this kit. Microchip's csp_apps_sam_ha1 at 5b31f7d, for the SAM HA1G16A on the same pins, built with XC32 v4.45: 26 examples ran with no unmodelled accesses. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
 source: "the image in user guide DS50003184A"
 art: {size_mm: [60.0, 60.0]}
 profile:

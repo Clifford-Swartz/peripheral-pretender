@@ -5,7 +5,7 @@
   "device": "atsamda1j16b",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. The guide names the SAMDA1J16A; Harmony's sam_da1_xpro projects target the J16B. The LIN transceiver is not modelled."
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. The guide names the SAMDA1J16A; Harmony's sam_da1_xpro projects target the J16B. The LIN transceiver is not modelled. Microchip's csp_apps_sam_d21_da1 sam_da1_xpro projects at 9331e79, built with XC32 v4.45: 36 examples ran with no unmodelled accesses but the SERCOM I2C and SPI client ones'. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_da1_xpro/blinky.elf",
   "crystals": {

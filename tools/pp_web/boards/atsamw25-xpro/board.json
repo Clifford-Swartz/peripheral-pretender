@@ -5,7 +5,7 @@
   "device": "atsamd21g18a",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. The chip is the SAM D21G18A inside the ATSAMW25H18-MR510PB module; its WINC1500 is not modelled. The guide's VCOM table says PA22/PA23, which its own LED table contradicts; the schematic's CDC_UART is PB10/PB11."
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. The chip is the SAM D21G18A inside the ATSAMW25H18-MR510PB module; its WINC1500 is not modelled. The guide's VCOM table says PA22/PA23, which its own LED table contradicts; the schematic's CDC_UART is PB10/PB11. No Harmony examples or image for this kit were found: the hello and blinky images and firmware/hello/tests/gen2.c only. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_w25_xpro/blinky.elf",
   "crystals": {

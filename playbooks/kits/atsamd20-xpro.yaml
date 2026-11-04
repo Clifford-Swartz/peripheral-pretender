@@ -19,7 +19,7 @@ led: {pin: PA14, active: low, ref: D301, at_mm: [26.90, 88.00]}
 sw: {pin: PA15, ref: SW300, at_mm: [27.00, 95.10]}
 vcom: {sercom: 3, tx: PA24, rx: PA25}
 checked: >-
-  Not run on silicon. Register maps and behaviour from DS60001504E. The chip has no DMAC, TCC or USB.
+  Not run on silicon. Register maps and behaviour from DS60001504E. The chip has no DMAC, TCC or USB. Microchip's csp_apps_sam_d20 at d5d61a8, built with XC32 v4.45: 30 examples ran with no unmodelled accesses but the SERCOM I2C and SPI client ones'; USART echo by hand. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
 source: "Microchip design files (Gerbers), user guide 42102D"
 art: {size_mm: [60.0, 100.0]}
 profile:

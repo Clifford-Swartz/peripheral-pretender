@@ -19,7 +19,7 @@ led: {pin: PA24, active: low, ref: D200, at_mm: [61.65, 11.76]}
 sw: {pin: PB17, ref: SW200, at_mm: [68.25, 11.20]}
 vcom: {sercom: 2, tx: PA12, rx: PA13}
 checked: >-
-  Not run on silicon. Register maps and behaviour from the SAM D20 data sheet DS60001504E for its IP versions (no PDF of the PIC32CM GV00 data sheet was found). The QTouch button (PTC) is not modelled.
+  Not run on silicon. Register maps and behaviour from the SAM D20 data sheet DS60001504E for its IP versions (no PDF of the PIC32CM GV00 data sheet was found). The QTouch button (PTC) is not modelled. No Harmony examples for this chip were found: the hello and blinky images and firmware/hello/tests/gen2.c only. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
 source: "the image in user guide DS70005599"
 art: {size_mm: [87.46, 21.2]}
 profile:

@@ -30,4 +30,8 @@
 /* GCLK0 runs from the DFLL48M once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        48000000U
 
+/* The USART's synchronization and its 16x sampling */
+#define VCOM_SYNC_BUSY(u)   ((u)->SERCOM_SYNCBUSY != 0U)
+#define VCOM_CTRLA_SAMPR    SERCOM_USART_INT_CTRLA_SAMPR(0U)
+
 #endif /* BOARD_H */

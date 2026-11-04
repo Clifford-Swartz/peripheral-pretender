@@ -5,7 +5,7 @@
   "device": "atsamr21g18a",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from the SAM R21 data sheet. The AT86RF233 radio (RFCTRL, its SPI) is not modelled. The guide prints SERCOM1 PAD[1] for PA05; the ATDF has SERCOM0 PAD[1] there, and TX is on SERCOM0."
+    "checked": "Not run on silicon. Register maps and behaviour from the SAM R21 data sheet. The AT86RF233 radio (RFCTRL, its SPI) is not modelled. The guide prints SERCOM1 PAD[1] for PA05; the ATDF has SERCOM0 PAD[1] there, and TX is on SERCOM0. No Harmony examples or image for this kit were found: the hello and blinky images and firmware/hello/tests/gen2.c only. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_r21_xpro/blinky.elf",
   "crystals": {

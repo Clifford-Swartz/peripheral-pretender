@@ -5,7 +5,7 @@
   "device": "atsamd11d14am",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from DS40001895A. The guide names the ATSAMD11D14A; the pack calls the 24-pin QFN ATSAMD11D14AM."
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001895A. The guide names the ATSAMD11D14A; the pack calls the 24-pin QFN ATSAMD11D14AM. Microchip's csp_apps_sam_d11 at 55609c8, built with XC32 v4.45: 32 examples ran, 31 with no unmodelled accesses (not the I2C client). Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_d11_xpro/blinky.elf",
   "crystals": {},

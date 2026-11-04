@@ -5,7 +5,7 @@
   "device": "atsamd21j18a",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H."
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. Microchip's csp_apps_sam_d21_da1 at 9331e79, built with XC32 v4.45: 35 examples ran, 29 checks in acceptance/sam_d21_xpro.yaml pass; the WDT resets after its 4 s and RCAUSE reads it; the others need a wire or a part this machine lacks. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_d21_xpro/blinky.elf",
   "crystals": {

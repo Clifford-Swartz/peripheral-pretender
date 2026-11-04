@@ -5,7 +5,7 @@
   "device": "atsamd20j18",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from DS60001504E. The chip has no DMAC, TCC or USB."
+    "checked": "Not run on silicon. Register maps and behaviour from DS60001504E. The chip has no DMAC, TCC or USB. Microchip's csp_apps_sam_d20 at d5d61a8, built with XC32 v4.45: 30 examples ran with no unmodelled accesses but the SERCOM I2C and SPI client ones'; USART echo by hand. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_d20_xpro/blinky.elf",
   "crystals": {

@@ -5,7 +5,7 @@
   "device": "atsamha1g17ab",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on silicon. Register maps and behaviour from DS20005841D. The LIN SBC is not modelled. The board picture is the guide's: no design files for this kit."
+    "checked": "Not run on silicon. Register maps and behaviour from DS20005841D. The LIN SBC is not modelled. The board picture is the guide's: no design files for this kit. Microchip's csp_apps_sam_ha1 at 5b31f7d, for the SAM HA1G16A on the same pins, built with XC32 v4.45: 26 examples ran with no unmodelled accesses. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
   },
   "demo_elf": "firmware/hello/build/sam_ha1_xpro/blinky.elf",
   "crystals": {},

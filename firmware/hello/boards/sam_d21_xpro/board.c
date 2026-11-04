@@ -98,18 +98,18 @@ static void vcom_usart_initialize(void)
                           SERCOM_USART_INT_CTRLA_DORD_Msk |
                           SERCOM_USART_INT_CTRLA_IBON_Msk |
                           SERCOM_USART_INT_CTRLA_FORM(0U) |
-                          SERCOM_USART_INT_CTRLA_SAMPR(0U);
+                          VCOM_CTRLA_SAMPR;
     usart->SERCOM_BAUD =
         (uint16_t)SERCOM_USART_INT_BAUD_BAUD(VCOM_USART_INT_BAUD_VALUE);
     usart->SERCOM_CTRLB = SERCOM_USART_INT_CTRLB_CHSIZE_8_BIT |
                           SERCOM_USART_INT_CTRLB_SBMODE_1_BIT |
                           SERCOM_USART_INT_CTRLB_RXEN_Msk |
                           SERCOM_USART_INT_CTRLB_TXEN_Msk;
-    while (usart->SERCOM_SYNCBUSY != 0U) {
+    while (VCOM_SYNC_BUSY(usart)) {
     }
 
     usart->SERCOM_CTRLA |= SERCOM_USART_INT_CTRLA_ENABLE_Msk;
-    while (usart->SERCOM_SYNCBUSY != 0U) {
+    while (VCOM_SYNC_BUSY(usart)) {
     }
 }
 
