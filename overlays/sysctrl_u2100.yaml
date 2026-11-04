@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SYSCTRL U2100, the oscillators of the SAM D2x/D1x/DA1/
+# R21/HA1 and PIC32CM GV. Synchronization is instant, so PCLKSR.DFLLRDY reads 1.
+ip: SYSCTRL
+id: U2100
+versions: ["2.0.1", "2.0.2"]   # 2.0.2: SAM D11 (no VREG)
+references:
+  - "DS40001882H 17.8 (SYSCTRL registers), 17.6.14 (synchronization)"
+  - "DS40001882H 10.3.1 (NVM user row: BOD33 fields)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: all, irq_source: {enable: INTENSET}}
+  PCLKSR:
+    dynamic: true                 # ready and lock flags, from the oscillators
+    optional_fields: [DPLLLCKF, DPLLLCKR, DPLLLTO]
+  XOSC: {pac_protected: true, hooks: [post_write]}
+  XOSC32K: {pac_protected: true, hooks: [post_write]}
+  OSC32K: {pac_protected: true, hooks: [post_write]}
+  OSC8M: {pac_protected: true, hooks: [post_write]}
+  DFLLCTRL: {pac_protected: true, hooks: [post_write]}
+  DFLLVAL: {pac_protected: true, hooks: [post_write]}
+  DFLLMUL: {pac_protected: true, hooks: [post_write]}
+  DFLLSYNC: {pac_protected: true, self_clearing: [READREQ]}
+  BOD33: {pac_protected: true}
+  VREG: {pac_protected: true, optional: true}
+  VREF: {pac_protected: true}
+  DPLLCTRLA: {pac_protected: true, hooks: [post_write], optional: true}
+  DPLLRATIO: {pac_protected: true, hooks: [post_write], optional: true}
+  DPLLCTRLB: {pac_protected: true, hooks: [post_write], optional: true}
+  DPLLSTATUS: {dynamic: true, optional: true}
+reset_from:
+  BOD33.LEVEL: USER_FUSES.USER_WORD_0.BOD33USERLEVEL
+  BOD33.ENABLE: USER_FUSES.USER_WORD_0.BOD33_EN
+  BOD33.ACTION: USER_FUSES.USER_WORD_0.BOD33_ACTION

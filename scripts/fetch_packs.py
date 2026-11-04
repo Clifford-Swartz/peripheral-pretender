@@ -59,6 +59,12 @@ PACKS = [
         "check": "atdf/ATSAME54P20A.atdf",
     },
     {
+        "path": ("Microchip", "SAMD21_DFP", "3.8.270"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMD21_DFP.3.8.270.atpack",
+        "check": "samd21a/atdf/ATSAMD21J18A.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

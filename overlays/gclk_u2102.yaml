@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for GCLK U2102: GENCTRL, GENDIV and CLKCTRL are indirect,
+# through their ID fields. The regfile holds the selected element's value; the
+# model keeps every element.
+ip: GCLK
+id: U2102
+versions: ["2.1.0"]
+references:
+  - "DS40001882H 15.6.4.1 (indirect access), 15.8 (GCLK registers)"
+registers:
+  CTRL:
+    pac_protected: true
+    self_clearing: [SWRST]
+    hooks: [post_write]           # SWRST keeps locked channels
+  STATUS: {dynamic: true}         # instant sync: SYNCBUSY reads 0
+  CLKCTRL: {pac_protected: true, hooks: [post_write]}
+  GENCTRL: {pac_protected: true, hooks: [post_write]}
+  GENDIV: {pac_protected: true, hooks: [post_write]}

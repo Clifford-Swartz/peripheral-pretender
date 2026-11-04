@@ -5,7 +5,7 @@
 # RW, and has no enable-protection or SYNCBUSY mapping).
 ip: SERCOM
 id: U2201
-versions: ["3.1.1", "5.0.0", "3.2.0"]   # 5.0.0: SAM E51
+versions: ["3.1.1", "5.0.0", "3.2.0", "2.0.0", "2.2.0"]   # 5.0.0: SAM E51; 2.x: SAM D21, DA1
 references:
   - "DS60001632H 30.7 (USART registers), 31.7 (SPI), 32.7/32.8 (I2C client/host)"
   - "docs/research/microchip-data.md, Table: SERCOM USART_INT registers"
@@ -24,9 +24,10 @@ modes:
         enable_protected: {all_except: [RXEN, TXEN]}
         sync: {RXEN: CTRLB, TXEN: CTRLB, LINCMD: CTRLB}   # only while enabled
         strobe: [LINCMD]                    # "always read back as zero"
+        optional_fields: [LINCMD]           # no LIN on the SAM D2x
         write_while_syncbusy: bus_error     # DS 30.7.10: APB error
         hooks: [post_write]
-      CTRLC: {pac_protected: true, enable_protected: all}
+      CTRLC: {optional: true, pac_protected: true, enable_protected: all}
       BAUD: {pac_protected: true, enable_protected: all}
       RXPL: {pac_protected: true, enable_protected: all}
       INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
@@ -38,6 +39,7 @@ modes:
       STATUS:
         w1c: [PERR, FERR, BUFOVF, ISF, COLL, TXE]
         ro: [CTS]               # CTS pin level
+        optional_fields: [TXE]  # absent on the SAM D11
       SYNCBUSY: {dynamic: true}
       DATA:
         hooks: [pre_read, post_write]       # pop RX / push TX; DRE, TXC, RXC

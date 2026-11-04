@@ -1932,7 +1932,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/ac_u2245.yaml",
-    "sha1": "0d16d47bd37800e68305f437dcd40c0afebbef14",
+    "sha1": "967c775f9966736ecaf76402d75c7275d9d02695",
     "status": "applied",
     "versions": [
      "1.1.1"
@@ -6181,13 +6181,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/dmac_u2223.yaml",
-    "sha1": "054ef6d37de09ab746614551d6775f9fdff99f87",
+    "sha1": "0d9d1742607d02050106c749ab02157174605048",
     "status": "applied",
     "versions": [
      "2f0",
      "2.4.0",
      "2.2.3",
-     "2.3.0"
+     "2.3.0",
+     "1.0.0",
+     "1.1.0"
     ]
    },
    "size": 80,
@@ -8546,12 +8548,17 @@
    "core": false,
    "overlay": {
     "file": "overlays/dsu_u2209.yaml",
-    "sha1": "b5b56bf90da3fb68e77a4d536090d2c504f7a92e",
+    "sha1": "e4c89bd5cecb2cdb3fcb0f6b67d9eba259ced263",
     "status": "applied",
     "versions": [
      "3.0.0",
      "2.5.0",
-     "2.6.0"
+     "2.6.0",
+     "2.0.0",
+     "2.0.3",
+     "2.0.4",
+     "2.1.1",
+     "1.0.3"
     ]
    },
    "size": 8192,
@@ -14797,11 +14804,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/hmatrixb_i7638.yaml",
-    "sha1": "a4871b37e8aa7302b045201d53e71ea1951aa508",
+    "sha1": "9c79a6826369aada6db0c48833b5276274616d0c",
     "status": "applied",
     "versions": [
      "2.1.3",
-     "2.1.4"
+     "2.1.4",
+     "2.1.2"
     ]
    },
    "size": 336,
@@ -25086,12 +25094,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_u2210.yaml",
-    "sha1": "596776cf4ad4ef922a137b019e3a2e2fa13be6b4",
+    "sha1": "14dfa1e4582585ad8cf53512a5a79f66a586aea1",
     "status": "applied",
     "versions": [
      "2.1.1",
      "2.2.0",
-     "3.1.0"
+     "3.1.0",
+     "1.0.0"
     ]
    },
    "size": 256,
@@ -31579,12 +31588,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "a462383cdd32a5f74f0361a45ddaae9292324918",
+    "sha1": "2f7af9835a8035369633250a193a6292590daeef",
     "status": "applied",
     "versions": [
      "3.1.1",
      "5.0.0",
-     "3.2.0"
+     "3.2.0",
+     "2.0.0",
+     "2.2.0"
     ]
    },
    "size": 52,
@@ -43223,12 +43234,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_u2213.yaml",
-    "sha1": "42ec7bd2366792027e0da2ce3115f11a5eff74c8",
+    "sha1": "7d604424f7c0949422c5ef427432b8f38d583d82",
     "status": "applied",
     "versions": [
      "3.0.0",
      "3.1.0",
-     "4a0"
+     "4a0",
+     "1.0.1",
+     "1.1.1",
+     "1.2.2"
     ]
    },
    "size": 128,
@@ -45746,7 +45760,7 @@
         [
          "w1c",
          "overlay",
-         "UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1, CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3 = 0xFF0AC (no ATDF atomic-op)"
+         "UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1, CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3, PATTBV, PERBV, CCBV0, CCBV1, CCBV2, CCBV3 = 0xFF0AC (no ATDF atomic-op)"
         ],
         [
          "ro",

@@ -65994,11 +65994,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/hmatrixb_i7638.yaml",
-    "sha1": "a4871b37e8aa7302b045201d53e71ea1951aa508",
+    "sha1": "9c79a6826369aada6db0c48833b5276274616d0c",
     "status": "applied",
     "versions": [
      "2.1.3",
-     "2.1.4"
+     "2.1.4",
+     "2.1.2"
     ]
    },
    "size": 256,
@@ -80876,12 +80877,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_u2210.yaml",
-    "sha1": "596776cf4ad4ef922a137b019e3a2e2fa13be6b4",
+    "sha1": "14dfa1e4582585ad8cf53512a5a79f66a586aea1",
     "status": "applied",
     "versions": [
      "2.1.1",
      "2.2.0",
-     "3.1.0"
+     "3.1.0",
+     "1.0.0"
     ]
    },
    "size": 512,
@@ -96908,12 +96910,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "a462383cdd32a5f74f0361a45ddaae9292324918",
+    "sha1": "2f7af9835a8035369633250a193a6292590daeef",
     "status": "applied",
     "versions": [
      "3.1.1",
      "5.0.0",
-     "3.2.0"
+     "3.2.0",
+     "2.0.0",
+     "2.2.0"
     ]
    },
    "size": 52,
@@ -110708,12 +110712,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_u2213.yaml",
-    "sha1": "42ec7bd2366792027e0da2ce3115f11a5eff74c8",
+    "sha1": "7d604424f7c0949422c5ef427432b8f38d583d82",
     "status": "applied",
     "versions": [
      "3.0.0",
      "3.1.0",
-     "4a0"
+     "4a0",
+     "1.0.1",
+     "1.1.1",
+     "1.2.2"
     ]
    },
    "size": 136,
@@ -113383,7 +113390,7 @@
         [
          "w1c",
          "overlay",
-         "UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1, CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3 = 0xFF0AC (no ATDF atomic-op)"
+         "UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1, CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3, PATTBV, PERBV, CCBV0, CCBV1, CCBV2, CCBV3 = 0xFF0AC (no ATDF atomic-op)"
         ],
         [
          "ro",
@@ -115536,10 +115543,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/usb_u2222.yaml",
-    "sha1": "ecd7a17b603bbb834b39c16024665779f01d1763",
+    "sha1": "0100532b38cf086f9246747ce95dd5a4795b25de",
     "status": "applied",
     "versions": [
-     "1.2.0"
+     "1.2.0",
+     "1.0.1",
+     "1.0.2",
+     "1.0.3"
     ]
    },
    "size": 512,

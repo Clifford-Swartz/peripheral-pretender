@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# DAC U2214 1.x (SAM D2x, DA1, PIC32CM GV): STATUS.SYNCBUSY instead of the
+# SYNCBUSY register of 2.x, and no DBGCTRL.
+ip: DAC
+id: U2214
+variant: v1
+versions: ["1.0.1", "1.1.0"]
+references:
+  - "DS40001882H 35.8 (DAC registers)"
+registers:
+  CTRLA:
+    pac_protected: true
+    enable_protected: {all_except: [SWRST, ENABLE]}
+    self_clearing: [SWRST]
+  CTRLB: {pac_protected: true, enable_protected: all}
+  EVCTRL: {pac_protected: true, enable_protected: all}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: all, irq_source: {enable: INTENSET}}

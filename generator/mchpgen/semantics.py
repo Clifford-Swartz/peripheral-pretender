@@ -607,7 +607,7 @@ class _ViewBuilder:
         for r in regs:
             rule = rules.get(r.atdf_name)
             if rule and rule.sync is not None:
-                self._sync_overlay(r, rule.sync, by_name)
+                self._sync_overlay(r, rule.sync, by_name, rule.optional_fields)
             elif r.atdf_access in ("WSYNC", "RWSYNC"):
                 self._sync_heuristic(r, by_name)
         return ViewSem(mode=self.mode_name,
@@ -628,10 +628,13 @@ class _ViewBuilder:
             self.ctx.error(f"{r.name}: sync register {name} not found")
         return name, by_name[name].field_union
 
-    def _sync_overlay(self, r: RegSem, spec, by_name: dict[str, RegSem]):
+    def _sync_overlay(self, r: RegSem, spec, by_name: dict[str, RegSem],
+                      optional: list[str] = ()):
         if isinstance(spec, dict):
             mask, sync_reg = 0, None
             for fname, bit in spec.items():
+                if fname not in r.field_union and fname in optional:
+                    continue
                 if fname not in r.field_union:
                     self.ctx.error(f"{r.name}.{fname} (sync) is not an ATDF field")
                 regname, _, bitname = bit.rpartition(".")
@@ -881,6 +884,11 @@ def build_ip(device: atdf.Device, module: atdf.Module,
            else f"{module.name.lower()}_{module.id.lower()}")
     ctx = Context(key)
     ov = overlays.get((module.name, module.id or ""))
+    for alt in ov.alternates if ov else ():
+        if module.version in alt.versions:
+            ov = alt
+            key += f"_{alt.variant}"
+            ctx = Context(key)
     status = "none"
     if ov and module.version in ov.versions:
         status = "applied"

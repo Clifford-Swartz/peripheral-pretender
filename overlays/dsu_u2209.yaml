@@ -4,7 +4,7 @@
 # (DSU_EXT, external/debugger view); CoreSight ROM table at +0x1000.
 ip: DSU
 id: U2209
-versions: ["3.0.0", "2.5.0", "2.6.0"]
+versions: ["3.0.0", "2.5.0", "2.6.0", "2.0.0", "2.0.3", "2.0.4", "2.1.1", "1.0.3"]
 references:
   - "DS60001632H 13.12 (DSU registers)"
   - "Errata DS80001000H Table 2 (DID revision B0=1, C0=2)"

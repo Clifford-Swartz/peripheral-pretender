@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for EIC U2217 (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV).
+ip: EIC
+id: U2217
+versions: ["1.0.1"]
+references:
+  - "DS40001882H 21.8 (EIC registers)"
+registers:
+  CTRL:
+    pac_protected: true
+    self_clearing: [SWRST]
+    hooks: [post_write]           # enable: re-evaluate the inputs
+  STATUS: {dynamic: true}         # instant sync: SYNCBUSY reads 0
+  NMICTRL: {pac_protected: true, hooks: [post_write]}
+  NMIFLAG:
+    w1c: [NMI]
+    hooks: [post_write]           # a level NMI sets the flag again
+  EVCTRL: {pac_protected: true, enable_protected: all}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+    hooks: [post_write]           # a level EXTINT sets the flag again
+  WAKEUP: {pac_protected: true, enable_protected: all}
+  CONFIG: {pac_protected: true, enable_protected: all}

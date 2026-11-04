@@ -26,7 +26,7 @@ REGISTER_KEYS = {
     "optional_fields", "extra_fields",
 }
 TOP_KEYS = {"ip", "id", "versions", "references", "notes", "registers",
-            "modes", "reset_overrides", "reset_from"}
+            "modes", "reset_overrides", "reset_from", "variant"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -87,6 +87,11 @@ class Overlay:
     notes: str
     views: dict[str, View]          # mode name -> rules; "" when no modes
     sha1: str = ""
+    # An older layout of one IP id: its own overlay <ip>_<id>_<variant>.yaml
+    # and its own constant header, since the two do not merge (SERCOM U2201
+    # 1.x has every register at another offset than 2.x and up)
+    variant: str = ""
+    alternates: list = field(default_factory=list)
 
     @property
     def file(self) -> str:
@@ -255,9 +260,11 @@ def load(path: str) -> Overlay:
             view.reset_from.setdefault(key, item)
     ov = Overlay(path=os.path.abspath(path), ip=str(raw["ip"]), id=str(raw["id"]),
                  versions=versions, references=list(raw.get("references") or []),
-                 notes=str(raw.get("notes", "")), views=views)
+                 notes=str(raw.get("notes", "")), views=views,
+                 variant=str(raw.get("variant", "")))
     ov.sha1 = hashlib.sha1(data).hexdigest()
-    expected = f"{ov.ip.lower()}_{ov.id.lower()}.yaml"
+    expected = f"{ov.ip.lower()}_{ov.id.lower()}" + (
+        f"_{ov.variant}" if ov.variant else "") + ".yaml"
     if os.path.basename(path) != expected:
         _fail(where, f"file name must be {expected}")
     return ov
@@ -266,8 +273,14 @@ def load(path: str) -> Overlay:
 def load_dir(path: str) -> dict[tuple[str, str], Overlay]:
     """All overlays in a directory, keyed by (ip, id)."""
     out = {}
+    variants = []
     for name in sorted(os.listdir(path)):
         if name.endswith((".yaml", ".yml")):
             ov = load(os.path.join(path, name))
-            out[(ov.ip, ov.id)] = ov
+            if ov.variant:
+                variants.append(ov)
+            else:
+                out[(ov.ip, ov.id)] = ov
+    for ov in variants:
+        out[(ov.ip, ov.id)].alternates.append(ov)
     return out

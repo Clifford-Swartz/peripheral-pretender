@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# ATSAMD21J18A (SAM D21 Xplained Pro, ATSAMD21-XPRO). The calibration area stays
+# erased and the serial number is a placeholder until dumped from silicon.
+device: ATSAMD21J18A
+references:
+  - "DS40001882H 10.3.1 (NVM user row: the default of each field), 10.3.3 (serial number)"
+  - "ATDF ATSAMD21J18A (SAMD21_DFP 3.8.270): DSU_DID, memory segments"
+silicon_revisions: {atdf: 3}    # the revision in the ATDF's DSU_DID
+reset_overrides:
+  DSU: {DID: 0x10010300}
+  NVMCTRL: {PARAM: 0x00031000}  # NVMP 4096, PSZ 3 (64 B)
+nvm_rows:
+  user_row: [0xD8E0C7FF, 0xFFFFFC5A]
+  serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+  serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]

@@ -102,8 +102,8 @@ def vcom_values(kit: dict) -> dict[str, str]:
         raise SystemExit(f"no SERCOM{n}_IRQn in the device header")
     odd_mux = tx_mux if tx.number & 1 else rx_mux
     even_mux = rx_mux if tx.number & 1 else tx_mux
-    mclk = (pack_dir(kit) / "include" / "component" / "mclk.h").read_text(
-        encoding="utf-8")
+    mclk_h = pack_dir(kit) / "include" / "component" / "mclk.h"
+    mclk = mclk_h.read_text(encoding="utf-8") if mclk_h.is_file() else ""
     apb = re.search(rf"MCLK_(APB[A-D])MASK_SERCOM{n}_Msk", mclk)
     return {
         "APB": apb[1] if apb else "",
@@ -158,6 +158,13 @@ def firmware(kit: dict) -> None:
 
 /* DPLL0 at 120 MHz drives GCLK0 once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        120000000U
+"""
+    elif kit["template"] == "board_u2100.c":
+        tail = """/* The software calibration area (DS40001882H 10.3.2) */
+#define BOARD_CALROW_ADDR   0x00806020U
+
+/* GCLK0 runs from the DFLL48M once sys_initialize() returns. */
+#define CPU_CLOCK_HZ        48000000U
 """
     else:
         test = pin(kit["test_pin"]["pin"])

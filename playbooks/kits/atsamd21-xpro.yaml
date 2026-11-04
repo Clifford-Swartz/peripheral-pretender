@@ -1,0 +1,23 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: atsamd21-xpro
+kit: ATSAMD21-XPRO
+name: SAM D21 Xplained Pro
+device: ATSAMD21J18A
+dfp: SAMD21_DFP/3.8.270/samd21a
+family: samd2x
+machine: samd21-xpro
+firmware: sam_d21_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "Atmel-42220B (user guide)"
+debugger: EDBG
+did_note: 0x10010x00
+xosc32k_hz: 32768                 # 4.2.1: one crystal, 32.768 kHz
+led: {pin: PB30, active: low, ref: D301, at_mm: [26.6, 88.0]}
+sw: {pin: PA15, ref: SW300, at_mm: [27.0, 95.1]}
+vcom: {sercom: 3, tx: PA22, rx: PA23}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS40001882H.
+source: "Microchip design files rev 2 (Gerbers), user guide 42220B"
+art: {size_mm: [60.0, 100.0]}
+profile: {}

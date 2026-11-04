@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RTC U2202 (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV).
+ip: RTC
+id: U2202
+versions: ["1.0.1"]
+references:
+  - "DS40001882H 19.8, 19.9, 19.10 (RTC registers per mode)"
+modes:
+  MODE0:
+    registers:
+      CTRL: &ctrl
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE]}
+        self_clearing: [SWRST]
+        hooks: [post_write]
+      READREQ: &readreq {self_clearing: [RREQ]}
+      EVCTRL: &evctrl {pac_protected: true, enable_protected: all}
+      INTENCLR: &intenclr {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: &intenset {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG: &intflag
+        w1c: all
+        irq_source: {enable: INTENSET}
+        hooks: [post_write]           # cleared flags re-arm the timer
+      STATUS: &status {ro: [SYNCBUSY]}
+      DBGCTRL: &dbgctrl {pac_protected: true}
+      FREQCORR: &freqcorr {pac_protected: true, hooks: [post_write]}
+      COUNT:
+        pac_protected: true
+        hooks: [pre_read, post_write]   # live value; reload
+      COMP:
+        pac_protected: true
+        hooks: [post_write]
+  MODE1:
+    registers:
+      CTRL: *ctrl
+      READREQ: *readreq
+      EVCTRL: *evctrl
+      INTENCLR: *intenclr
+      INTENSET: *intenset
+      INTFLAG: *intflag
+      STATUS: *status
+      DBGCTRL: *dbgctrl
+      FREQCORR: *freqcorr
+      COUNT:
+        pac_protected: true
+        hooks: [pre_read, post_write]
+      PER: {pac_protected: true, hooks: [post_write]}
+      COMP:
+        pac_protected: true
+        hooks: [post_write]
+  MODE2:
+    registers:
+      CTRL: *ctrl
+      READREQ: *readreq
+      EVCTRL: *evctrl
+      INTENCLR: *intenclr
+      INTENSET: *intenset
+      INTFLAG: *intflag
+      STATUS: *status
+      DBGCTRL: *dbgctrl
+      FREQCORR: *freqcorr
+      CLOCK:
+        pac_protected: true
+        hooks: [pre_read, post_write]
+      ALARM:
+        pac_protected: true
+        hooks: [post_write]
+      MASK: {pac_protected: true, hooks: [post_write]}

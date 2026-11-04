@@ -1,0 +1,56 @@
+{
+  "id": "atsamd21-xpro",
+  "name": "SAM D21 Xplained Pro (ATSAMD21-XPRO)",
+  "machine": "samd21-xpro",
+  "device": "atsamd21j18a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H."
+  },
+  "demo_elf": "firmware/hello/build/sam_d21_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM3 (PA22/PA23), EDBG virtual COM port",
+  "source": "Microchip design files rev 2 (Gerbers), user guide 42220B",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D301",
+      "at_mm": [
+        26.6,
+        88.0
+      ],
+      "pin": "PB30",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW300",
+      "at_mm": [
+        27.0,
+        95.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA15"
+    }
+  ],
+  "headers": []
+}
