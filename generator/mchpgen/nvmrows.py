@@ -79,6 +79,8 @@ def _otp1(device: atdf.Device) -> list[NvmWord]:
     psz = (nvm.param_int("PAGE_SIZE") // 8).bit_length() - 1
     addr0, f0 = _fuse(device, "OTP1_FUSES", "OTP1_WORD_0")
     addr1, f1 = _fuse(device, "OTP1_FUSES", "OTP1_WORD_1")
+    if "NVMCTRL_NVMP" not in f0:
+        return []                   # PIC32CM Lx: other fields in OTP1
     w0 = _deposit(0xFFFFFFFF, f0["NVMCTRL_NVMP"], nvm.param_int("PAGES"))
     w0 = _deposit(w0, f0["NVMCTRL_PSZ"], psz)
     w1 = _deposit(0xFFFFFFFF, f1["NVMCTRL_DATAFLASHP"],

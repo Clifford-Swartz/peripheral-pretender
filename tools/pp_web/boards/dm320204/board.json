@@ -1,0 +1,56 @@
+{
+  "id": "dm320204",
+  "name": "SAM L10 Xplained Pro (DM320204)",
+  "machine": "saml10-xpro",
+  "device": "atsaml10e16a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "22 of Harmony's 37 examples for this kit do what they should (acceptance/sam_l10_xpro.yaml; 4 gaps, 11 not testable here). Microchip's prebuilt low-power image runs: banner, standby, SW0 to idle. Its getting- started image stops at the I/O1 Xplained sensor, which is not there: address 0x4F is tried and no reply comes. Not run on silicon. The Cortex-M23 is QEMU's Armv8-M support without the Main Extension: the 32-bit encodings Baseline lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is not modelled. Register maps and behaviour from DS60001513J and the ATDF. The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data sheet, and is unconfirmed. Calibration words and the serial number are placeholders. The Boot ROM is not modelled: reset runs the flash at 0. Not modelled: PTC, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP (MCLK CKSEL), sleep (no clock stops), the ATECC508A."
+  },
+  "demo_elf": "firmware/hello/build/sam_l10_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM0 (PA24/PA25), EDBG virtual COM port",
+  "source": "Microchip design files rev 5 (Gerbers, pick and place), user guide DS70005359C",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D700",
+      "at_mm": [
+        26.9,
+        88.0
+      ],
+      "pin": "PA07",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW701",
+      "at_mm": [
+        27.0,
+        95.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA27"
+    }
+  ],
+  "headers": []
+}

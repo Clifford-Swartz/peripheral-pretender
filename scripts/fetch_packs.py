@@ -258,6 +258,30 @@ PACKS = [
         "check": "PIC32WM_BZ6204/atdf/PIC32WM_BZ6204.atdf",
     },
     {
+        "path": ("Microchip", "SAML10_DFP", "3.12.277"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAML10_DFP.3.12.277.atpack",
+        "check": "atdf/ATSAML10E16A.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CM-LE_DFP", "1.4.336"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CM-LE_DFP.1.4.336.atpack",
+        "check": "atdf/PIC32CM5164LE00100.atdf",
+    },
+    {
+        "path": ("Microchip", "SAML11_DFP", "4.6.350"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAML11_DFP.4.6.350.atpack",
+        "check": "atdf/ATSAML11E16A.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CM-LS_DFP", "1.4.351"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CM-LS_DFP.1.4.351.atpack",
+        "check": "PIC32CM-LS00/atdf/PIC32CM5164LS00100.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

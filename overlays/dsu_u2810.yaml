@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for DSU U2810 (SAM L1x, PIC32CM Lx). No model: a register
+# block that holds the device id. CRC, memory test and the debug
+# communication channels are not modelled.
+ip: DSU
+id: U2810
+versions: ["1.0.0", "1.1.0"]     # 1.0.0: SAM L1x; 1.1.0: PIC32CM Lx
+references:
+  - "DS60001513J chapter 15 (DSU)"
+registers:
+  DID:
+    note: "From the profile; REVISION[11:8] from the silicon revision"

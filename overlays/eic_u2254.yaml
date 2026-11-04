@@ -5,7 +5,8 @@
 # NMI; filtering and debouncing are instantaneous.
 ip: EIC
 id: U2254
-versions: ["2.0.4", "3.0.0", "3.1.0", "2.0.2"]   # 2.0.4: MC00; 3.0.0: SAM E51; 3.1.0: JH01 (debouncer, PINSTATE)
+also_ids: [U2804]                # SAM L1x, PIC32CM Lx: the same map, and TrustZone's NSCHK and NONSEC
+versions: ["2.0.4", "3.0.0", "3.1.0", "2.0.2", "1.0.0"]   # 2.0.4: MC00; 3.0.0: SAM E51; 3.1.0: JH01 (debouncer, PINSTATE); 1.0.0: U2804
 references:
   - "DS60001638E 25 (PIC32CM MC00 EIC), DS60001632H 24 (PIC32CM JH01 EIC)"
 registers:
@@ -37,3 +38,6 @@ registers:
   PINSTATE:
     dynamic: true                 # debounced pin levels
     optional: true
+  # SAM L11, PIC32CM LS: stored
+  NSCHK: {pac_protected: true, optional: true}
+  NONSEC: {pac_protected: true, optional: true}

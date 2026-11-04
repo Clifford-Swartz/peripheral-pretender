@@ -51016,7 +51016,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/eic_03706.yaml",
-    "sha1": "c615c0a62e35f1bc637f51c95ca7dc836944f6fe",
+    "sha1": "5bd4c53f1008c7248aadcf651ebffc814ad9cf51",
     "status": "applied",
     "versions": [
      "1b0"
@@ -67976,7 +67976,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/evsys_03601.yaml",
-    "sha1": "cbabe4fb8ed471812a60525f0d01aad800415615",
+    "sha1": "bff19c1a4f56ff98d9e5bc5ce6d12f464acd6a25",
     "status": "applied",
     "versions": [
      "2b0"
@@ -93845,7 +93845,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_03720.yaml",
-    "sha1": "3afec7bf6e43d42d1133e2ab05dc2565ed3df425",
+    "sha1": "a0c3c88068686b05fc23d8318b2a176a16701a79",
     "status": "applied",
     "versions": [
      "4a0"
@@ -101190,7 +101190,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_03608_pic32c.yaml",
-    "sha1": "a46f4e26a4e1c37a181ffefb47ae9b3528865f3d",
+    "sha1": "459bcf3fc159580b6711c0fc3680a4a263aa00e1",
     "status": "applied",
     "versions": [
      "3b0"
@@ -112333,7 +112333,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_03715.yaml",
-    "sha1": "6dc498c453adc2ce805cfb07b4a3f52d0defe109",
+    "sha1": "be3ef91ab2491b9a3cf691e9903f1cbf3f145040",
     "status": "applied",
     "versions": [
      "6b0",
@@ -125539,7 +125539,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_03610.yaml",
-    "sha1": "ab5b1b5c018874b9560775a92f531d186ef3322a",
+    "sha1": "68bfb563e97c6e649a3271785df4d3a92de48ff2",
     "status": "applied",
     "versions": [
      "4b0",
@@ -130739,7 +130739,18 @@
    "version": "1d0",
    "caption": "True Random Generator",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/trng_u2242.yaml",
+    "sha1": "1bd4f065ff30c33b04820723bdd1bda51840a832",
+    "status": "applied",
+    "versions": [
+     "1.1.0",
+     "1.0.0",
+     "1.0.1",
+     "1.2.0",
+     "1d0"
+    ]
+   },
    "size": 36,
    "selector": null,
    "default_view": "",
@@ -130751,7 +130762,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -130772,7 +130783,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -130795,7 +130809,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "EVCTRL",
@@ -130811,11 +130831,13 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 0,
-       "enprot": 0,
+       "enprot": 1,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Event Control",
@@ -130830,7 +130852,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "enprot",
+         "overlay",
+         "all = 0x1"
+        ]
+       ]
       },
       {
        "name": "INTENCLR",
@@ -130851,6 +130879,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -130870,8 +130899,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -130894,6 +130923,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -130913,8 +130943,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -130936,7 +130966,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Flag Status and Clear",
@@ -130954,8 +130986,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0x1)"
+         "overlay",
+         "all = 0x1"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -130978,6 +131015,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -131004,6 +131042,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       }
@@ -146008,7 +146051,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/wdt_03611.yaml",
-    "sha1": "7533c6ec83e6603f5710717b4c9d604ee24d39c7",
+    "sha1": "72b9e1e43e16df8fb63201fa43b767473f63bbb6",
     "status": "applied",
     "versions": [
      "2b0"

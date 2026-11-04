@@ -1,0 +1,55 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm320205
+kit: DM320205
+name: SAM L11 Xplained Pro
+device: ATSAML11E16A
+dfp: SAML11_DFP/4.6.350
+family: saml1x
+machine: saml11-xpro
+firmware: sam_l11_xpro
+template: board_l1x.c
+core: Cortex-M23
+cpu: cortex-m23-tz
+mpu_regions: 4
+guide: "DS70005359C (user guide)"
+debugger: EDBG
+did_note: 0x2083xx00
+cpu_hz: 32000000
+cpu_source: FDPLL96M at 64 MHz divided by 2
+xosc32k_hz: 32768
+led: {pin: PA07, active: low, ref: D700, at_mm: [26.9, 88.0]}
+sw: {pin: PA27, ref: SW701, at_mm: [27.0, 95.1]}
+vcom: {sercom: 0, tx: PA24, rx: PA25}
+test_pin: {pin: PA22, extint: 1}
+checked: >-
+  hello, blinky and m23isa run; not run on silicon. Cortex-M23 with the
+  Security Extension: QEMU's Armv8-M support without the Main Extension; the
+  32-bit encodings Baseline lacks fault as they must, cycle timing is not
+  modelled.
+  Runs Secure only, the state the chip leaves the factory in (DS DS60001513J: flash
+  and SRAM all Secure, every peripheral's NONSEC 0). TrustZone proper does not
+  run: no IDAU is modelled, so nothing is ever Non-secure and the Harmony examples, all TrustZone pairs, do not run. The
+  peripherals' _SEC views are the same registers as their base addresses, and
+  NONSEC and NSCHK are stored only.
+  Register maps and behaviour from DS60001513J and the ATDF. The ATDF calls the core
+  r0p0 and the data sheet r1p0: CPUID follows the data sheet, unconfirmed.
+  Calibration words and the serial number are placeholders. The Boot ROM
+  (device integrity check, Secure Boot) is not modelled: reset runs the flash at 0, Secure. Not modelled: PTC, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP, sleep, the ATECC508A.
+source: "Microchip design files rev 7 (Gerbers, pick and place), user guide DS70005359C"
+art: {size_mm: [60.0, 100.0]}
+profile:
+  references:
+    - "DS60001513J 11.1 (Cortex-M23 r1p0; the ATDF's __ARMv8MBL_REV says r0p0)"
+    - "DS60001513J table 10-10 (user row), 10.3 (serial number)"
+    - "ATDF ATSAML11E16A (SAML11_DFP 4.6.350): DSU_DID, memory segments"
+  core_revision: 0x0100
+  silicon_revisions: {atdf: 0}
+  reset_overrides:
+    DSU: {DID: 0x20830000}
+    NVMCTRL: {PARAM: 0x02030400}    # FLASHP 1024, PSZ 3 (64 B), DFLASHP 32
+  nvm_rows:
+    # DS60001513J table 10-10: factory settings; reserved bits read 1
+    user_row: [0xB08F437F, 0xFFFFFCBB]
+    serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+    words: []

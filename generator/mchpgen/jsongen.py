@@ -101,15 +101,18 @@ def _avr_core(ds: DeviceSem) -> dict:
             "revisions": {n: v for n, v in ds.profile.silicon_revisions}}
 
 
-def _core_rev(p: dict) -> dict:
+def _core_rev(p: dict, core_revision: int | None) -> dict:
     """The core's revision: cm0p_rev, or cm4_rev, cm7_rev, cm33_rev with
-    fpu_present."""
+    fpu_present, or a Cortex-M23's cm23_rev from the profile, with secure."""
     if "__CM0P_REV" in p:
         return {"cm0p_rev": int(p["__CM0P_REV"], 0)}
     for core in ("CM4", "CM7", "CM33"):
         if f"__{core}_REV" in p:
             return {f"{core.lower()}_rev": int(p[f"__{core}_REV"], 0),
                     "fpu_present": p.get("__FPU_PRESENT") == "1"}
+    if "__ARMv8MBL_REV" in p or "__CM23_REV" in p:
+        return {"cm23_rev": core_revision or 0,
+                "secure": p.get("__SEC_ENABLED") == "1"}
     raise ValueError("no supported Arm core revision in the ATDF")
 
 
@@ -126,7 +129,7 @@ def device_json(ds: DeviceSem) -> str:
                    "variants": dev.variants},
         "core": _avr_core(ds) if dev.is_avr else {"num_irq": int(p["NUM_IRQ"]),
                  "nvic_prio_bits": int(p["__NVIC_PRIO_BITS"]),
-                 **_core_rev(p),
+                 **_core_rev(p, ds.profile.core_revision),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(

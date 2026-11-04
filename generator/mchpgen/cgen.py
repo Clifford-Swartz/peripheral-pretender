@@ -635,14 +635,20 @@ def device_header_path(ds: DeviceSem) -> str:
 ARM_CORES = (("__CM0P_REV", 0x410CC600, "Cortex-M0+"),
              ("__CM4_REV", 0x410FC240, "Cortex-M4"),
              ("__CM7_REV", 0x410FC270, "Cortex-M7"),
-             ("__CM33_REV", 0x410FD210, "Cortex-M33"))
+             ("__CM33_REV", 0x410FD210, "Cortex-M33"),
+             # SCB->CPUID: Arm DUI 1095A table 4-12. The ATDFs name the core
+             # either way
+             ("__ARMv8MBL_REV", 0x410CD200, "Cortex-M23"),
+             ("__CM23_REV", 0x410CD200, "Cortex-M23"))
 
 
-def arm_core(dev) -> tuple[str, int, int]:
-    """(core name, ATDF revision rXpY as 0xXY.., SCB->CPUID)"""
+def arm_core(dev, core_revision=None) -> tuple[str, int, int]:
+    """(core name, revision rXpY as 0xXY.., SCB->CPUID); a data sheet's
+    @core_revision outranks the ATDF's"""
     for param, base, name in ARM_CORES:
         if param in dev.params:
-            rev = int(dev.params[param], 0)
+            rev = int(dev.params[param], 0) if core_revision is None \
+                else core_revision
             return name, rev, base | (rev >> 8 & 0xF) << 20 | (rev & 0xF)
     raise ValueError(f"{dev.name}: no supported Arm core parameter "
                      f"({', '.join(c[0] for c in ARM_CORES)})")
@@ -660,12 +666,23 @@ def core_rev_defines(dev, SYM: str) -> list[str]:
     return out
 
 
+def _m23_items(dev) -> list[str]:
+    """What a Cortex-M23's configuration leaves to the chip: the Security
+    Extension and the MPU regions of each security state"""
+    p = dev.params
+    secure = p.get("__SEC_ENABLED") == "1"
+    ns = p.get("__MPU_NS_REGIONS", p.get("__MPU_REGIONS", "0"))
+    return [f".m23_security = {'true' if secure else 'false'}",
+            f".m23_mpu_ns_regions = {ns}",
+            f".m23_mpu_s_regions = {p.get('__MPU_S_REGIONS', '0')}"]
+
+
 def device_header(ds: DeviceSem) -> str:
     """The MchpDeviceInfo a generic PIC32CM SoC model is built from."""
     dev = ds.device
     sym, SYM = ds.symbol, ds.symbol.upper()
     g = guard(device_header_path(ds))
-    core, rev, cpuid = arm_core(dev)
+    core, rev, cpuid = arm_core(dev, ds.profile.core_revision)
     rev_reg = "CHIPID.VERSION" if dev.is_sam_classic else "DSU.DID.REVISION"
     out = file_header(f"{dev.name} device descriptor", ds,
                       [f"Profile: profiles/{ds.profile.file} "
@@ -692,6 +709,8 @@ def device_header(ds: DeviceSem) -> str:
     if dev.is_sam_classic:
         page = next(s.pagesize for s in dev.memory_segments if s.name == flash)
         items.append(f".flash_page_size = {page}")
+    if core == "Cortex-M23":
+        items += _m23_items(dev)
     # The second array: RWW on JH00 and SAM C2x, the boot flash on PIC32CK
     # and PIC32CZ; SAM D5x/E5x have none (SmartEEPROM instead)
     for name in ("DATAFLASH", "RWW", "FLASH_BFM", "FCR_BFM"):

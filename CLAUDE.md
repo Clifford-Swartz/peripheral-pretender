@@ -6,8 +6,9 @@ Curiosity Pro (EV81X90A, machine `pic32cm-jh01-cpro`) and PIC32CM1216MC00048 on 
 Curiosity Pro (EV15N46A, `pic32cm-mc00-cpro`); AVR64EA48 on the AVR64EA48 Curiosity Nano (EV66E56A,
 `avr64ea48-cnano`, QEMU's AVR build) on a Curiosity Nano Base for Click boards; ATSAME51J20A on the
 Curiosity CircuitPython board of the Curiosity PyKit Explorer (`curiosity-circuitpython`, running stock
-CircuitPython); the PIC32CM MC00, PIC32CM JH01 and SAM E51 Curiosity Nanos (EV10N93A, EV29G58A, EV76S68A:
-`hw/arm/mchp_kit.c`).
+CircuitPython). Those are the kits checked against silicon. 59 kits are on the bench in all
+(`playbooks/board-targets.yaml`): the others are data sheet fidelity, rows of `hw/arm/mchp_kit.c`,
+`hw/arm/mchp_sam_kit.c` or `hw/avr/avr8x_kit.c`, with their facts in `playbooks/kits/`.
 What comes next and what it costs: `docs/research/board-targets.md`. A personal side project by Clifford Swartz, not affiliated with or endorsed by
 Microchip. MIT License (see LICENSE); the QEMU fork is GPL-2.0-or-later.
 
@@ -35,7 +36,8 @@ falls short.
   → generated QEMU register tables, device descriptors and `devices/<device>.json`. Always generate
   every device in one run (the per-IP constant headers are merged); see `generator/README.md`.
 - `qemu/` — the pp-qemu fork as patches on QEMU v11.1.2; `qemu/setup.sh` recreates it at
-  `../pp-qemu`. QEMU's configure rejects paths with spaces.
+  `../pp-qemu`. QEMU's configure rejects paths with spaces. A build folder must sit on the same
+  drive as its sources: meson otherwise goes absolute and `ar` fails on `libqemuutil.a`.
 - `firmware/hello/` — bare-metal test image that runs unchanged on twin and silicon; ends with a
   `PP:EXIT <n>` line. One image per board: `make BOARD=pic32cm_jh01_cpro|pic32cm_mc00_cpro`,
   output in `build/<board>/`.

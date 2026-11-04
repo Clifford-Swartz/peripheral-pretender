@@ -405,6 +405,21 @@ def bz_firmware(kit: dict) -> None:
             shutil.copy(gcc / name, dfp / name)
 
 
+def fix_linker_script(path: Path) -> None:
+    """The PIC32CM-LE and -LS packs' scripts define the region "rom" twice,
+    the second time for the ROM segment at 0x00830000, and that one wins:
+    the code would link there, outside the flash. Keep the first."""
+    text = path.read_bytes().decode("utf-8")
+    fixed = re.sub(r"^ *rom +\(rw!x\) *: ORIGIN = 0x00830000.*\n", "", text,
+                   flags=re.M)
+    if fixed == text:
+        return
+    fixed = re.sub(r"^ *rom +PT_LOAD.*\n", "", fixed, flags=re.M)
+    fixed = re.sub(r"^ *\.rom :\n *\{\n.*\n *\} > rom :rom\n", "", fixed,
+                   flags=re.M)
+    path.write_bytes(fixed.encode("utf-8"))
+
+
 def firmware(kit: dict) -> None:
     if kit.get("sam"):
         sam_firmware(kit)
@@ -419,10 +434,15 @@ def firmware(kit: dict) -> None:
     n, led, sw = kit["vcom"]["sercom"], pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
     same5x = kit["template"] == "board_same5x.c"
     pic32c = kit["template"] == "board_pic32c.c"
-    # The DRE line on a SAM D5x/E5x, PIC32CK and PIC32CZ
-    line = "_0" if same5x or pic32c else ""
-    cpu = kit.get("cpu", "cortex-m4" if same5x else None)
-    arch = (f"# {kit['core']}; the hello image keeps to integer code\n"
+    m23 = kit["core"] == "Cortex-M23"
+    # The DRE line on a SAM D5x/E5x, PIC32CK, PIC32CZ and the Cortex-M23s
+    line = "_0" if same5x or pic32c or m23 else ""
+    # kit["cpu"] may be QEMU's cortex-m23-tz: the compiler has no such core
+    cpu = "cortex-m23" if m23 else kit.get(
+        "cpu", "cortex-m4" if same5x else None)
+    arch = ("ARCH         := -mcpu=cortex-m23 -mthumb\n"
+            "CMSIS_CORE   := core_cm23.h\n" if m23 else
+            f"# {kit['core']}; the hello image keeps to integer code\n"
             f"ARCH         := -mcpu={cpu} -mthumb -mfloat-abi=soft\n"
             f"CMSIS_CORE   := core_{cpu.replace('cortex-m', 'cm')}.h\n"
             if cpu else "")
@@ -475,7 +495,12 @@ def firmware(kit: dict) -> None:
 """
     else:
         test = pin(kit["test_pin"]["pin"])
-        tail = f"""/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
+        cal = ("/* The software calibration row (DS60001513J 10.2.2) */\n"
+               "#define BOARD_CALROW_ADDR   0x00806020U\n\n"
+               "/* MPU regions (table 11-1 of the data sheet) */\n"
+               f"#define BOARD_MPU_REGIONS   {kit['mpu_regions']}U\n\n"
+               if m23 else "")
+        tail = f"""{cal}/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        {kit.get('cpu_hz', 48000000)}U
 
 /* Peripheral tests: a free pin whose function A is EXTINT TEST_EXTINT */
@@ -520,6 +545,8 @@ def firmware(kit: dict) -> None:
     for name in (f"startup_{dev}.c", f"{dev}_flash.ld"):
         if not (dfp / name).is_file():
             shutil.copy(gcc / name, dfp / name)
+            if name.endswith(".ld"):
+                fix_linker_script(dfp / name)
 
 
 def avr_firmware(kit: dict) -> None:

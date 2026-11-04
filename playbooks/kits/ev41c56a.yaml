@@ -1,0 +1,46 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev41c56a
+kit: EV41C56A
+name: PIC32CM LS00 Curiosity Nano+ Touch
+device: PIC32CM5164LS00048
+dfp: PIC32CM-LS_DFP/1.4.351/PIC32CM-LS00
+family: pic32cm-lx
+machine: pic32cm-ls00-cnano
+firmware: pic32cm_ls00_cnano
+template: board_lx.c
+core: Cortex-M23
+cpu: cortex-m23-tz
+mpu_regions: 12
+guide: "DS70005567 (user guide)"
+debugger: nEDBG
+did_note: 0x2086xx02
+cpu_hz: 48000000
+cpu_source: the DFLL48M divided by 1
+# DS70005567 table 4-2 and Microchip's getting-started app say PA23; its table
+# 4-6 ties the button to DBG2 on PB23
+led: {pin: PA15, active: low, ref: LED1, at_mm: [58.69, 10.08]}
+sw: {pin: PA23, ref: SW1, at_mm: [64.31, 10.08]}
+vcom: {sercom: 3, tx: PB08, rx: PB09}
+test_pin: {pin: PA22, extint: 1}
+checked: >-
+  hello, blinky and m23isa run; not run on silicon. Cortex-M23 with the
+  Security Extension: QEMU's Armv8-M support without the Main Extension; the
+  32-bit encodings Baseline lacks fault as they must, cycle timing is not
+  modelled.
+  Runs Secure only, the state the chip leaves the factory in (DS DS60001615L: flash
+  and SRAM all Secure, every peripheral's NONSEC 0). TrustZone proper does not
+  run: no IDAU is modelled, so nothing is ever Non-secure and the kit's getting-started TrustZone image does not run. The
+  peripherals' _SEC views are the same registers as their base addresses, and
+  NONSEC and NSCHK are stored only.
+  Register maps and behaviour from DS60001615L and the ATDF. The ATDF calls the core
+  r0p0 and the data sheet r1p0: CPUID follows the data sheet, unconfirmed.
+  Calibration words and the serial number are placeholders. The Boot ROM
+  (Secure Boot, its chain of trust) is not modelled: reset runs the flash at 0, Secure. Not modelled: SERCOM FIFOs and 32-bit data, PTC, I2S, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP, sleep, TRNG beyond its registers.
+source: "the image in user guide DS70005567"
+art: {size_mm: [97.2, 20.15]}
+profile:
+  like: PIC32CM5164LS00100
+  silicon_revisions: {atdf: 1}
+  reset_overrides:
+    DSU: {DID: 0x20860102}
+    NVMCTRL: {PARAM: 0x10032000}

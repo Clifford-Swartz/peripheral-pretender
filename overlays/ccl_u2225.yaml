@@ -6,7 +6,7 @@
 # mchp-ccl model takes the per-device INSEL wiring from the SoC.
 ip: CCL
 id: U2225
-versions: ["1.0.1", "1.1.0", "2.0.0"]
+versions: ["1.0.1", "1.1.0", "2.0.0", "2.0.1"]
 references:
   - "PIC32CM MC00 data sheet DS60001638E, chapter 35 (CCL)"
   - "PIC32CM MC00 silicon, firmware/hello APP=cclprobe, cclprobe2 (2026-10-21)"

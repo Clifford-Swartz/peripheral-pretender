@@ -1,0 +1,57 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev80p12a
+kit: EV80P12A
+name: PIC32CM LE00 Curiosity Pro
+device: PIC32CM5164LE00100
+dfp: PIC32CM-LE_DFP/1.4.336
+family: pic32cm-lx
+machine: pic32cm-le00-cpro
+firmware: pic32cm_le00_cpro
+template: board_lx.c
+core: Cortex-M23
+cpu: cortex-m23
+mpu_regions: 12
+guide: "DS70005443E (user guide)"
+debugger: EDBG
+did_note: 0x2085xx00
+cpu_hz: 48000000
+cpu_source: the DFLL48M divided by 1
+xosc_hz: 12000000
+xosc32k_hz: 32768
+led: {pin: PC19, active: low, ref: LED0, at_mm: [3.7, 88.0]}
+sw: {pin: PC20, ref: SW400, at_mm: [26.9, 95.0]}
+vcom: {sercom: 3, tx: PB20, rx: PB21}
+test_pin: {pin: PB07, extint: 7}
+checked: >-
+  22 of Harmony's 42 examples for this kit do what they should
+  (acceptance/pic32cm_le00_curiosity_pro.yaml; 7 gaps, 13 not testable
+  here). Microchip's prebuilt getting-started image runs: LED0 at 500 ms,
+  1 s after SW0, messages by DMA. Not run on silicon. The Cortex-M23 is
+  QEMU's
+  Armv8-M support without the Main Extension: the 32-bit encodings Baseline
+  lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is
+  not modelled. Register maps and behaviour from DS60001615L and the ATDF. The
+  ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data
+  sheet, and is unconfirmed. Calibration words, BOD12 calibration and the
+  serial number are placeholders. The Boot ROM is not modelled: reset runs the
+  flash at 0. DMAC channels 12 to 15 are not modelled. Not modelled: SERCOM
+  FIFOs and 32-bit data, DAC U2244 here, PTC, I2S, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP (MCLK CKSEL), sleep.
+source: "Microchip design files R4 (Gerbers; positions measured on the render), user guide DS70005443E"
+art: {size_mm: [60.0, 100.0]}
+profile:
+  references:
+    - "DS60001615L 11.1 (Cortex-M23 r1p0; the ATDF's __ARMv8MBL_REV says r0p0)"
+    - "DS60001615L table 10-10 (user row), 10.3 (serial number)"
+    - "ATDF PIC32CM5164LE00100 (PIC32CM-LE_DFP 1.4.336): DSU_DID, memory segments"
+  core_revision: 0x0100
+  silicon_revisions: {atdf: 1}
+  reset_overrides:
+    DSU: {DID: 0x20850100}
+    NVMCTRL: {PARAM: 0x10032000}    # FLASHP 8192, PSZ 3 (64 B), DFLASHP 256
+  nvm_rows:
+    # DS60001615L table 10-10; BOD12 calibration 0x08F is a placeholder
+    user_row: [0xB08F4277, 0xFFFFFCBB]
+    serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+    words:
+      - {addr: 0x00806020, value: 0xBFFFFFFF, what: "Software calibration row, placeholder (DFLL48M COARSE 31)"}

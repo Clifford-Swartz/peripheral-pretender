@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for OSCCTRL U2119 of the PIC32CM LE00, LS00 and LS60: the
+# SAM L1x's oscillators and a DFLL48M, which moves the DPLL registers up by
+# 0x14. A variant, with its model in hw/misc/mchp_lx.c.
+ip: OSCCTRL
+id: U2119
+variant: lx
+versions: ["5.0.0"]
+references:
+  - "DS60001615L chapter 20 (OSCCTRL)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # ready and lock bits follow the enables
+  EVCTRL: {pac_protected: true}
+  XOSCCTRL: {pac_protected: true, hooks: [post_write]}
+  CFDPRESC: {pac_protected: true}
+  OSC16MCTRL: {pac_protected: true, hooks: [post_write]}
+  DFLLULPCTRL:
+    pac_protected: true
+    sync: {ENABLE: DFLLULPSYNCBUSY.ENABLE}
+    enable_protected: {all_except: [ENABLE, RUNSTDBY, ONDEMAND]}
+    hooks: [post_write]
+  DFLLULPDITHER: {pac_protected: true, enable_protected: all}
+  DFLLULPRREQ: {pac_protected: true, self_clearing: [RREQ]}
+  DFLLULPDLY:
+    pac_protected: true
+    sync: DFLLULPSYNCBUSY.DELAY
+    hooks: [post_write]
+  DFLLULPRATIO: {pac_protected: true, enable_protected: all, hooks: [post_write]}
+  DFLLULPSYNCBUSY: {dynamic: true}
+  DFLLCTRL: {pac_protected: true, hooks: [post_write]}
+  DFLLVAL: {pac_protected: true, hooks: [post_write]}
+  DFLLMUL: {pac_protected: true, hooks: [post_write]}
+  DFLLSYNC: {pac_protected: true, self_clearing: [READREQ]}
+  DPLLCTRLA:
+    pac_protected: true
+    sync: {ENABLE: DPLLSYNCBUSY.ENABLE}
+    hooks: [post_write]
+  DPLLRATIO:
+    pac_protected: true
+    sync: DPLLSYNCBUSY.DPLLRATIO
+    hooks: [post_write]
+  DPLLCTRLB: {pac_protected: true, hooks: [post_write]}
+  DPLLPRESC:
+    pac_protected: true
+    sync: DPLLSYNCBUSY.DPLLPRESC
+    hooks: [post_write]
+  DPLLSYNCBUSY: {dynamic: true}
+  DPLLSTATUS:
+    dynamic: true                 # LOCK|CLKRDY once enabled with a running reference
+reset_overrides:
+  # The fallback of a dynamic register: OSC16M runs from reset (DS 23.6.3),
+  # though the ATDF's initval is 0.
+  STATUS: 0x00000010

@@ -17100,14 +17100,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_u2210.yaml",
-    "sha1": "e541fc21d68ca037f61ca9c706839a6b49e4fd43",
+    "sha1": "b07af1576f23d207f0471734994052e219d1e385",
     "status": "applied",
     "versions": [
      "2.1.1",
      "2.2.0",
      "3.1.0",
      "2.0.1",
-     "1.0.0"
+     "1.0.0",
+     "3.0.0"
     ]
    },
    "size": 256,
@@ -21218,7 +21219,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "67e0ac4b71671d56d9c4413fab7361e21ae38b8a",
+    "sha1": "0c3055053aa641badaf52ceb9b9f194caee01854",
     "status": "applied",
     "versions": [
      "3.1.1",
@@ -21226,7 +21227,9 @@
      "3.2.0",
      "2.2.0",
      "4.0.0",
-     "2.0.0"
+     "2.0.0",
+     "4.1.0",
+     "6b0"
     ]
    },
    "size": 52,
@@ -33568,7 +33571,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_u2213.yaml",
-    "sha1": "7d604424f7c0949422c5ef427432b8f38d583d82",
+    "sha1": "ce6e7a13d1130a73c7f6e02da5da5f8769ca96a2",
     "status": "applied",
     "versions": [
      "3.0.0",

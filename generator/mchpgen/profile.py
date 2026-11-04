@@ -25,7 +25,7 @@ from .overlay import (Overlay, OverlayError, _parse_overrides,
 
 TOP_KEYS = {"device", "like", "references", "notes", "reset_overrides",
             "nvm_rows", "silicon_revisions", "data_rows", "reset_from",
-            "ip_as"}
+            "ip_as", "core_revision"}
 NVM_KEYS = {"user_row", "serial_addrs", "serial_default", "words"}
 
 
@@ -56,6 +56,8 @@ class Profile:
     # module -> (IP id, version): this device's module IS that IP under
     # another id (WBZ351: SERCOM 04707 A has SERCOM U2201 5.0.0's registers)
     ip_as: dict[str, tuple[str, str]] = field(default_factory=dict)
+    # 0xXY of the core's rXpY when the data sheet outranks the ATDF
+    core_revision: int | None = None
     sha1: str = ""
 
     @property
@@ -176,6 +178,7 @@ def load(path: str) -> Profile:
                    nvm_rows=(_nvm_rows(where + ".nvm_rows", nvm)
                              if nvm is not None else None),
                    silicon_revisions=[(str(k), v) for k, v in revs.items()],
+                   core_revision=raw.get("core_revision"),
                    data_rows=_data_rows(where + ".data_rows",
                                         raw.get("data_rows") or []),
                    ip_as={str(m): (str(v[0]), str(v[1]))

@@ -3,7 +3,8 @@
 # Behavior overlay for TRNG U2242 (SAM D5x/E5x true random number generator).
 ip: TRNG
 id: U2242
-versions: ["1.1.0", "1.0.0", "1.0.1"]   # 1.1.0: SAM E51; the others: SAM L21, L22 (same map)
+also_ids: ["03597"]   # the PIC32CM Lx's ATDFs file it under this id
+versions: ["1.1.0", "1.0.0", "1.0.1", "1.2.0", "1d0"]   # 1.1.0: SAM E51; the others: SAM L21, L22 (same map)
 references:
   - "DS60001507 (SAM D5x/E5x data sheet) TRNG chapter"
 registers:

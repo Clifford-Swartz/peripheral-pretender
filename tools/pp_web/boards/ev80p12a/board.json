@@ -1,0 +1,57 @@
+{
+  "id": "ev80p12a",
+  "name": "PIC32CM LE00 Curiosity Pro (EV80P12A)",
+  "machine": "pic32cm-le00-cpro",
+  "device": "pic32cm5164le00100",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "22 of Harmony's 42 examples for this kit do what they should (acceptance/pic32cm_le00_curiosity_pro.yaml; 7 gaps, 13 not testable here). Microchip's prebuilt getting-started image runs: LED0 at 500 ms, 1 s after SW0, messages by DMA. Not run on silicon. The Cortex-M23 is QEMU's Armv8-M support without the Main Extension: the 32-bit encodings Baseline lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is not modelled. Register maps and behaviour from DS60001615L and the ATDF. The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data sheet, and is unconfirmed. Calibration words, BOD12 calibration and the serial number are placeholders. The Boot ROM is not modelled: reset runs the flash at 0. DMAC channels 12 to 15 are not modelled. Not modelled: SERCOM FIFOs and 32-bit data, DAC U2244 here, PTC, I2S, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP (MCLK CKSEL), sleep."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_le00_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM3 (PB20/PB21), EDBG virtual COM port",
+  "source": "Microchip design files R4 (Gerbers; positions measured on the render), user guide DS70005443E",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED0",
+      "at_mm": [
+        3.7,
+        88.0
+      ],
+      "pin": "PC19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW400",
+      "at_mm": [
+        26.9,
+        95.0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PC20"
+    }
+  ],
+  "headers": []
+}

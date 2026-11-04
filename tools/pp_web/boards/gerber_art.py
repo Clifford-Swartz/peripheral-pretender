@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--mask", default="#a8101a")
     ap.add_argument("--palette", default="red")
     ap.add_argument("--edge", help="x,y,w,h of the board in SVG units")
+    ap.add_argument("--origin", default="0,0",
+                    help="with --crop: the board's lower left corner in mm")
     ap.add_argument("--unit", default="mm")
     ap.add_argument("--no-outline", action="store_true",
                     help="leave the mechanical layer out: board edges with "
@@ -83,6 +85,8 @@ def main() -> None:
                         str(mm)], check=True, cwd=RENDER)
         if args.crop:
             board = [float(v) for v in args.crop.split(",")]
+            if len(board) == 2:
+                board = [float(v) for v in args.origin.split(",")] + board
             crop(args.out, top.read_text(encoding="utf-8"), edge.split(","),
                  board, k)
             mm = board[-2]
@@ -90,17 +94,22 @@ def main() -> None:
 
 
 def crop(png: Path, svg: str, box: list[str], board: list[float],
-         k: float) -> None:
-    """Cut the board out of a render of the whole sheet, at 20 px/mm."""
+         k: float, origin: list[float]) -> None:
+    """Cut the board out of a render of the whole sheet, at 20 px/mm. @origin
+    is its lower left corner in Gerber mm: the SAM L1x's are all negative."""
     from PIL import Image
 
     flip = float(re.search(r"translate\(0,([-\d.]+)\)", svg)[1])
     x0, y0 = float(box[0]) / k, float(box[1]) / k
-    x, y, w, h = ([0.0, 0.0] + board)[-4:]
+    x, y, w, h = board
     left, upper = (x - x0) * 20, (flip / k - y - h - y0) * 20
     with Image.open(png) as im:
-        im.crop((round(left), round(upper), round(left + w * 20),
-                 round(upper + h * 20))).save(png)
+        cut = im.crop((round(left), round(upper), round(left + w * 20),
+                       round(upper + h * 20)))
+    # A crop that misses the board is the right size and fully transparent
+    if cut.mode == "RGBA" and not cut.getchannel("A").getbbox():
+        raise SystemExit(f"{png}: nothing at {x},{y}: see --origin")
+    cut.save(png)
 
 
 if __name__ == "__main__":

@@ -12883,12 +12883,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/ccl_u2225.yaml",
-    "sha1": "46346d17e568370c689efb039cc4d78be3f59ffa",
+    "sha1": "b9e7d3f930c5e15a63909fb7f8a4e37e3f148d91",
     "status": "applied",
     "versions": [
      "1.0.1",
      "1.1.0",
-     "2.0.0"
+     "2.0.0",
+     "2.0.1"
     ]
    },
    "size": 16,
@@ -44700,13 +44701,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/eic_u2254.yaml",
-    "sha1": "e22cbc23fac9fb1d72e3d127e686830ca6582755",
+    "sha1": "5dd9c118c7c24e0f166fa277ec6bf213f0a973e6",
     "status": "applied",
     "versions": [
      "2.0.4",
      "3.0.0",
      "3.1.0",
-     "2.0.2"
+     "2.0.2",
+     "1.0.0"
     ]
    },
    "size": 60,
@@ -47403,10 +47405,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/evsys_u2504.yaml",
-    "sha1": "77032e4f5d891a7fde0131ab1804b3b7d294fc5d",
+    "sha1": "3f71210289f64df5f26e606238cc2a5e497cabd7",
     "status": "applied",
     "versions": [
-     "1.0.0"
+     "1.0.0",
+     "2.0.0",
+     "2a1"
     ]
    },
    "size": 516,
@@ -59656,12 +59660,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/freqm_u2257.yaml",
-    "sha1": "13f6f4bcbfc70a334b58129b3f1b40038e7c9d6c",
+    "sha1": "65278709ec9af064fb3a161526ead7d812a73293",
     "status": "applied",
     "versions": [
      "1.0.1",
      "1.1.0",
-     "2.0.0"
+     "2.0.0",
+     "2.1.0",
+     "2.2.0"
     ]
    },
    "size": 20,
@@ -68081,11 +68087,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/pac_u2120.yaml",
-    "sha1": "68320f4092c78f4c1174b1f13e03b6d163337369",
+    "sha1": "d73285444a8ec1f4a5e006b5e99a4d19876f2011",
     "status": "applied",
     "versions": [
      "1.1.0",
-     "1.2.0"
+     "1.2.0",
+     "2.0.0"
     ]
    },
    "size": 64,
@@ -90262,13 +90269,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_u2250.yaml",
-    "sha1": "b49fe1ef39771392ce516c223d7381e23458d7f9",
+    "sha1": "350c2b2c7631ad8ab23f323a592a5f4be455129c",
     "status": "applied",
     "versions": [
      "1.1.1",
      "2.1.0",
      "1.1.0",
-     "2.0.1"
+     "2.0.1",
+     "3.0.0",
+     "3a1"
     ]
    },
    "size": 132,
@@ -95764,7 +95773,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "67e0ac4b71671d56d9c4413fab7361e21ae38b8a",
+    "sha1": "0c3055053aa641badaf52ceb9b9f194caee01854",
     "status": "applied",
     "versions": [
      "3.1.1",
@@ -95772,7 +95781,9 @@
      "3.2.0",
      "2.2.0",
      "4.0.0",
-     "2.0.0"
+     "2.0.0",
+     "4.1.0",
+     "6b0"
     ]
    },
    "size": 52,
@@ -108494,11 +108505,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/tc_u2249.yaml",
-    "sha1": "ce96af1bfb917fe2ed696e8e173ffdb40dd87e6b",
+    "sha1": "e9a1340c74797a953ce287d52ced5fd7946c8c79",
     "status": "applied",
     "versions": [
      "2.0.0",
-     "3.0.0"
+     "3.0.0",
+     "3.1.0",
+     "3.c.0"
     ]
    },
    "size": 56,
@@ -112635,7 +112648,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_u2213.yaml",
-    "sha1": "7d604424f7c0949422c5ef427432b8f38d583d82",
+    "sha1": "ce6e7a13d1130a73c7f6e02da5da5f8769ca96a2",
     "status": "applied",
     "versions": [
      "3.0.0",
