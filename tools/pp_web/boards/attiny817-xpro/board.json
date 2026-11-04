@@ -10,7 +10,7 @@
   "demo_elf": "firmware/avr-hello/build/attiny817_xpro/blinky.elf",
   "crystals": {},
   "vcom": "USART0 (PB2/PB3), EDBG virtual COM port",
-  "source": "User guide DS50002684B; no design files published: the image and positions are the ATtiny3217 Xplained Pro's (rev 4), which DS50002765B calls identical except for the device, so its silk says ATTINY3217",
+  "source": "User guide DS50002684B; no design zip found (the product page links none): the image and positions are the ATtiny3217 Xplained Pro's (rev 4), which DS50002765B calls identical except for the device, so its silk says ATTINY3217",
   "image": "top.png",
   "px_per_mm": 20,
   "origin_mm": [

@@ -41,7 +41,7 @@ examples:
     should: a tour of USART, ADC, TCB
     steps: wait 1; press; wait .5; release; wait .5
     verdict: gap
-    note: 'seven invalid accesses after the press: not analysed'
+    note: 'one run logged seven invalid accesses after the press, a later run none: not analysed'
   attiny817-getting-started-with-the-tinyavr-1-series-mplab__assignment2-generate-pwm-measure-duty-cycle-and-frequency:
     should: PWM from TCA, measured by TCB through EVSYS, reported on the VCOM
     steps: wait 1
