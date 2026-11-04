@@ -26,7 +26,11 @@ registers:
 reset_overrides:
   PMC_SCSR: 0x00000001
   CKGR_UCKR: 0x10200800
-  CKGR_MOR: 0x00000008
+  # DS 31.20.8 prints 0x00000008, MOSCRCF = 0: 4 MHz. Its own 30.5 ("After
+  # reset, the Main RC oscillator is enabled with the 12 MHz frequency
+  # selected"), 31.1 and Harmony's PLLA (MULA 24 for 300 MHz from the RC,
+  # with no write to MOSCRCF) all say 12 MHz, MOSCRCF = 2. Unchecked on silicon.
+  CKGR_MOR: 0x00000028
   CKGR_PLLAR: 0x00003F00
   PMC_MCKR: 0x00000001
   PMC_SR: 0x01030008

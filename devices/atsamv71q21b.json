@@ -56363,7 +56363,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/pmc_44006.yaml",
-    "sha1": "6f39154ba35b57b9e8c99a4bcfada69958c28f48",
+    "sha1": "dd19ce13b89cb2b601a9dbbcc24133effc264d8a",
     "status": "applied",
     "versions": [
      "P"
@@ -57551,7 +57551,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 8,
+       "reset": 40,
        "access": "RW",
        "access_size": null,
        "impl": 134217599,
@@ -57688,7 +57688,7 @@
         [
          "reset",
          "overlay",
-         "reset_overrides CKGR_MOR = 0x8 (ATDF initval 0x0)"
+         "reset_overrides CKGR_MOR = 0x28 (ATDF initval 0x0)"
         ]
        ]
       },

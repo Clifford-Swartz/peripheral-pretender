@@ -56,8 +56,8 @@ def _scaffolded_kits():
     for path in sorted((ROOT / "playbooks" / "kits").glob("*.yaml")):
         k = yaml.safe_load(path.read_text(encoding="utf-8"))
         v = k["vcom"]
-        kits.append((k["id"], k["machine"],
-                     f"SERCOM{v['sercom']} ({v['tx']}/{v['rx']})",
+        uart = f"USART{v['usart']}" if "usart" in v else f"SERCOM{v['sercom']}"
+        kits.append((k["id"], k["machine"], f"{uart} ({v['tx']}/{v['rx']})",
                      k["led"]["pin"], k["sw"]["pin"]))
     return kits
 

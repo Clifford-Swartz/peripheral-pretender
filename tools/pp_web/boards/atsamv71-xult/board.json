@@ -5,7 +5,7 @@
   "device": "atsamv71q21b",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Data sheet level: PMC, PIO, USART, TC, EFC, RSTC, WDT and SUPC from DS60001527J."
+    "checked": "Not run on this kit: the models come from the data sheet (DS60001527J): PMC, PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC. Oscillators lock at once; XDMAC, SPI, TWIHS, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC, SDRAM and the rest are register stores."
   },
   "demo_elf": "firmware/hello/build/sam_v71_xult/blinky.elf",
   "crystals": {
@@ -13,24 +13,24 @@
     "XOSC32K": 32768
   },
   "vcom": "USART1 (PB04/PA21), EDBG virtual COM port",
-  "source": "User guide Atelmel-42408C",
+  "source": "Microchip design files rev 16 (Gerbers rev 12; no pick and place file, positions measured on the render), user guide Atmel-42408C",
   "image": "top.png",
   "px_per_mm": 20,
   "origin_mm": [
     0.0,
-    170.0
+    135.0
   ],
   "size_mm": [
-    127.0,
-    170.0
+    90.0,
+    135.0
   ],
   "leds": [
     {
       "id": "LED0",
-      "ref": "D300",
+      "ref": "LED0",
       "at_mm": [
-        0,
-        0
+        56.9,
+        123.0
       ],
       "pin": "PA23",
       "active_low": true,
@@ -40,14 +40,14 @@
   "buttons": [
     {
       "id": "SW0",
-      "ref": "SW300",
+      "ref": "SW0",
       "at_mm": [
-        0,
-        0
+        57.0,
+        130.1
       ],
       "size_mm": [
-        6.2,
-        6.4
+        6.6,
+        8.5
       ],
       "action": "sw0",
       "pin": "PA09"
