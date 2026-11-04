@@ -27,7 +27,8 @@ checked: >-
   EIC, WDT and SERCOM (no FIFOs) match modelled IPs in register diffs of the
   ATDFs. OSCCTRL, OSC32KCTRL, MCLK, SUPC and RSTC are new, from DS60001795H. The
   Boot ROM is not modelled: the core starts from the boot flash. QEMU's core
-  keeps the Security Extension, which this part lacks. RTC, DMA, FCW flash
-  writes, CAN, Ethernet and USB are not modelled; sleep modes act as idle.
+  keeps the Security Extension, which this part lacks. The RTC runs on the mchp-rtc model and EVSYS on
+  the SAM E5x's, whose routing no example has confirmed here. DMA, ADC, AC,
+  FREQM, TRNG, FCW flash writes, SQI, CAN, Ethernet and USB are not modelled; sleep modes act as idle.
 source: "Microchip design files R2 (positions from the .PcbDoc, no Gerbers), user guide DS70005529 (Figure 2-1 for the art), data sheet DS60001795H, Harmony csp_apps_pic32ck_sg_gc"
 art: {size_mm: [90.0, 135.0]}

@@ -41208,7 +41208,14 @@
    "version": "2b0",
    "caption": "Event System Interface",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/evsys_03601.yaml",
+    "sha1": "cbabe4fb8ed471812a60525f0d01aad800415615",
+    "status": "applied",
+    "versions": [
+     "2b0"
+    ]
+   },
    "size": 392,
    "selector": null,
    "default_view": "",
@@ -41238,6 +41245,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -41262,8 +41271,13 @@
         ],
         [
          "rdz",
-         "heuristic",
-         "SWRST self-clearing"
+         "overlay",
+         "self_clearing SWRST"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -41286,6 +41300,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -41555,6 +41570,11 @@
          "access",
          "atdf",
          "WRITE_ONLY, reads 0 (ATDF rw=W)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -41619,7 +41639,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel Pending Interrupt",
@@ -41666,7 +41688,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ]
+       ]
       },
       {
        "name": "INTSTATUS",
@@ -41687,6 +41715,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -41796,6 +41825,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -41818,6 +41852,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -41927,6 +41962,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -41949,6 +41989,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -42063,6 +42104,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -42084,7 +42130,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -42163,7 +42212,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[0].CHINTENCLR",
@@ -42184,7 +42239,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[0].CHINTENSET",
        "read_side_effect": false,
@@ -42211,8 +42267,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42235,7 +42296,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[0].CHINTENSET",
        "read_side_effect": false,
@@ -42262,8 +42324,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42285,7 +42352,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -42311,8 +42380,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42335,6 +42409,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -42364,6 +42439,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -42385,7 +42465,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -42464,7 +42547,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[1].CHINTENCLR",
@@ -42485,7 +42574,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[1].CHINTENSET",
        "read_side_effect": false,
@@ -42512,8 +42602,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42536,7 +42631,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[1].CHINTENSET",
        "read_side_effect": false,
@@ -42563,8 +42659,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42586,7 +42687,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -42612,8 +42715,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42636,6 +42744,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -42665,6 +42774,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -42686,7 +42800,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -42765,7 +42882,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[2].CHINTENCLR",
@@ -42786,7 +42909,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[2].CHINTENSET",
        "read_side_effect": false,
@@ -42813,8 +42937,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42837,7 +42966,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[2].CHINTENSET",
        "read_side_effect": false,
@@ -42864,8 +42994,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42887,7 +43022,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -42913,8 +43050,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -42937,6 +43079,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -42966,6 +43109,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -42987,7 +43135,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -43066,7 +43217,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[3].CHINTENCLR",
@@ -43087,7 +43244,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[3].CHINTENSET",
        "read_side_effect": false,
@@ -43114,8 +43272,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43138,7 +43301,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[3].CHINTENSET",
        "read_side_effect": false,
@@ -43165,8 +43329,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43188,7 +43357,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -43214,8 +43385,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43238,6 +43414,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -43267,6 +43444,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -43288,7 +43470,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -43367,7 +43552,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[4].CHINTENCLR",
@@ -43388,7 +43579,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[4].CHINTENSET",
        "read_side_effect": false,
@@ -43415,8 +43607,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43439,7 +43636,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[4].CHINTENSET",
        "read_side_effect": false,
@@ -43466,8 +43664,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43489,7 +43692,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -43515,8 +43720,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43539,6 +43749,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -43568,6 +43779,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -43589,7 +43805,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -43668,7 +43887,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[5].CHINTENCLR",
@@ -43689,7 +43914,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[5].CHINTENSET",
        "read_side_effect": false,
@@ -43716,8 +43942,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43740,7 +43971,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[5].CHINTENSET",
        "read_side_effect": false,
@@ -43767,8 +43999,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43790,7 +44027,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -43816,8 +44055,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -43840,6 +44084,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -43869,6 +44114,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -43890,7 +44140,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -43969,7 +44222,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[6].CHINTENCLR",
@@ -43990,7 +44249,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[6].CHINTENSET",
        "read_side_effect": false,
@@ -44017,8 +44277,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44041,7 +44306,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[6].CHINTENSET",
        "read_side_effect": false,
@@ -44068,8 +44334,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44091,7 +44362,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -44117,8 +44390,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44141,6 +44419,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -44170,6 +44449,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -44191,7 +44475,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -44270,7 +44557,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[7].CHINTENCLR",
@@ -44291,7 +44584,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[7].CHINTENSET",
        "read_side_effect": false,
@@ -44318,8 +44612,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44342,7 +44641,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[7].CHINTENSET",
        "read_side_effect": false,
@@ -44369,8 +44669,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44392,7 +44697,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -44418,8 +44725,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44442,6 +44754,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -44471,6 +44784,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -44492,7 +44810,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -44571,7 +44892,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[8].CHINTENCLR",
@@ -44592,7 +44919,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[8].CHINTENSET",
        "read_side_effect": false,
@@ -44619,8 +44947,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44643,7 +44976,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[8].CHINTENSET",
        "read_side_effect": false,
@@ -44670,8 +45004,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44693,7 +45032,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -44719,8 +45060,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44743,6 +45089,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -44772,6 +45119,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -44793,7 +45145,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -44872,7 +45227,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[9].CHINTENCLR",
@@ -44893,7 +45254,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[9].CHINTENSET",
        "read_side_effect": false,
@@ -44920,8 +45282,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44944,7 +45311,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[9].CHINTENSET",
        "read_side_effect": false,
@@ -44971,8 +45339,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -44994,7 +45367,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -45020,8 +45395,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45044,6 +45424,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -45073,6 +45454,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -45094,7 +45480,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -45173,7 +45562,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[10].CHINTENCLR",
@@ -45194,7 +45589,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[10].CHINTENSET",
        "read_side_effect": false,
@@ -45221,8 +45617,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45245,7 +45646,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[10].CHINTENSET",
        "read_side_effect": false,
@@ -45272,8 +45674,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45295,7 +45702,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -45321,8 +45730,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45345,6 +45759,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -45374,6 +45789,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -45395,7 +45815,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -45474,7 +45897,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[11].CHINTENCLR",
@@ -45495,7 +45924,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[11].CHINTENSET",
        "read_side_effect": false,
@@ -45522,8 +45952,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45546,7 +45981,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[11].CHINTENSET",
        "read_side_effect": false,
@@ -45573,8 +46009,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45596,7 +46037,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -45622,8 +46065,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45646,6 +46094,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -45675,6 +46124,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -45696,7 +46150,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -45775,7 +46232,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[12].CHINTENCLR",
@@ -45796,7 +46259,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[12].CHINTENSET",
        "read_side_effect": false,
@@ -45823,8 +46287,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45847,7 +46316,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[12].CHINTENSET",
        "read_side_effect": false,
@@ -45874,8 +46344,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45897,7 +46372,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -45923,8 +46400,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -45947,6 +46429,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -45976,6 +46459,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -45997,7 +46485,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -46076,7 +46567,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[13].CHINTENCLR",
@@ -46097,7 +46594,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[13].CHINTENSET",
        "read_side_effect": false,
@@ -46124,8 +46622,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46148,7 +46651,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[13].CHINTENSET",
        "read_side_effect": false,
@@ -46175,8 +46679,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46198,7 +46707,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -46224,8 +46735,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46248,6 +46764,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -46277,6 +46794,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -46298,7 +46820,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -46377,7 +46902,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[14].CHINTENCLR",
@@ -46398,7 +46929,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[14].CHINTENSET",
        "read_side_effect": false,
@@ -46425,8 +46957,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46449,7 +46986,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[14].CHINTENSET",
        "read_side_effect": false,
@@ -46476,8 +47014,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46499,7 +47042,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -46525,8 +47070,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46549,6 +47099,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -46578,6 +47129,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -46599,7 +47155,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -46678,7 +47237,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[15].CHINTENCLR",
@@ -46699,7 +47264,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[15].CHINTENSET",
        "read_side_effect": false,
@@ -46726,8 +47292,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46750,7 +47321,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[15].CHINTENSET",
        "read_side_effect": false,
@@ -46777,8 +47349,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46800,7 +47377,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -46826,8 +47405,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -46850,6 +47434,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -46879,6 +47464,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -46900,7 +47490,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -46979,7 +47572,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[16].CHINTENCLR",
@@ -47000,7 +47599,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[16].CHINTENSET",
        "read_side_effect": false,
@@ -47027,8 +47627,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47051,7 +47656,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[16].CHINTENSET",
        "read_side_effect": false,
@@ -47078,8 +47684,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47101,7 +47712,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -47127,8 +47740,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47151,6 +47769,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -47180,6 +47799,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -47201,7 +47825,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -47280,7 +47907,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[17].CHINTENCLR",
@@ -47301,7 +47934,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[17].CHINTENSET",
        "read_side_effect": false,
@@ -47328,8 +47962,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47352,7 +47991,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[17].CHINTENSET",
        "read_side_effect": false,
@@ -47379,8 +48019,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47402,7 +48047,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -47428,8 +48075,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47452,6 +48104,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -47481,6 +48134,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -47502,7 +48160,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -47581,7 +48242,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[18].CHINTENCLR",
@@ -47602,7 +48269,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[18].CHINTENSET",
        "read_side_effect": false,
@@ -47629,8 +48297,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47653,7 +48326,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[18].CHINTENSET",
        "read_side_effect": false,
@@ -47680,8 +48354,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47703,7 +48382,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -47729,8 +48410,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47753,6 +48439,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -47782,6 +48469,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -47803,7 +48495,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -47882,7 +48577,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[19].CHINTENCLR",
@@ -47903,7 +48604,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[19].CHINTENSET",
        "read_side_effect": false,
@@ -47930,8 +48632,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47954,7 +48661,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[19].CHINTENSET",
        "read_side_effect": false,
@@ -47981,8 +48689,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48004,7 +48717,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -48030,8 +48745,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48054,6 +48774,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -48083,6 +48804,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -48104,7 +48830,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -48183,7 +48912,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[20].CHINTENCLR",
@@ -48204,7 +48939,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[20].CHINTENSET",
        "read_side_effect": false,
@@ -48231,8 +48967,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48255,7 +48996,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[20].CHINTENSET",
        "read_side_effect": false,
@@ -48282,8 +49024,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48305,7 +49052,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -48331,8 +49080,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48355,6 +49109,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -48384,6 +49139,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -48405,7 +49165,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -48484,7 +49247,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[21].CHINTENCLR",
@@ -48505,7 +49274,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[21].CHINTENSET",
        "read_side_effect": false,
@@ -48532,8 +49302,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48556,7 +49331,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[21].CHINTENSET",
        "read_side_effect": false,
@@ -48583,8 +49359,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48606,7 +49387,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -48632,8 +49415,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48656,6 +49444,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -48685,6 +49474,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -48706,7 +49500,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -48785,7 +49582,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[22].CHINTENCLR",
@@ -48806,7 +49609,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[22].CHINTENSET",
        "read_side_effect": false,
@@ -48833,8 +49637,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48857,7 +49666,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[22].CHINTENSET",
        "read_side_effect": false,
@@ -48884,8 +49694,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48907,7 +49722,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -48933,8 +49750,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -48957,6 +49779,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -48986,6 +49809,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -49007,7 +49835,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -49086,7 +49917,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[23].CHINTENCLR",
@@ -49107,7 +49944,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[23].CHINTENSET",
        "read_side_effect": false,
@@ -49134,8 +49972,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49158,7 +50001,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[23].CHINTENSET",
        "read_side_effect": false,
@@ -49185,8 +50029,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49208,7 +50057,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -49234,8 +50085,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49258,6 +50114,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -49287,6 +50144,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -49308,7 +50170,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -49387,7 +50252,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[24].CHINTENCLR",
@@ -49408,7 +50279,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[24].CHINTENSET",
        "read_side_effect": false,
@@ -49435,8 +50307,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49459,7 +50336,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[24].CHINTENSET",
        "read_side_effect": false,
@@ -49486,8 +50364,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49509,7 +50392,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -49535,8 +50420,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49559,6 +50449,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -49588,6 +50479,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -49609,7 +50505,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -49688,7 +50587,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[25].CHINTENCLR",
@@ -49709,7 +50614,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[25].CHINTENSET",
        "read_side_effect": false,
@@ -49736,8 +50642,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49760,7 +50671,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[25].CHINTENSET",
        "read_side_effect": false,
@@ -49787,8 +50699,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49810,7 +50727,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -49836,8 +50755,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -49860,6 +50784,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -49889,6 +50814,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -49910,7 +50840,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -49989,7 +50922,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[26].CHINTENCLR",
@@ -50010,7 +50949,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[26].CHINTENSET",
        "read_side_effect": false,
@@ -50037,8 +50977,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50061,7 +51006,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[26].CHINTENSET",
        "read_side_effect": false,
@@ -50088,8 +51034,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50111,7 +51062,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -50137,8 +51090,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50161,6 +51119,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -50190,6 +51149,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -50211,7 +51175,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -50290,7 +51257,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[27].CHINTENCLR",
@@ -50311,7 +51284,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[27].CHINTENSET",
        "read_side_effect": false,
@@ -50338,8 +51312,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50362,7 +51341,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[27].CHINTENSET",
        "read_side_effect": false,
@@ -50389,8 +51369,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50412,7 +51397,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -50438,8 +51425,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50462,6 +51454,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -50491,6 +51484,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -50512,7 +51510,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -50591,7 +51592,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[28].CHINTENCLR",
@@ -50612,7 +51619,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[28].CHINTENSET",
        "read_side_effect": false,
@@ -50639,8 +51647,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50663,7 +51676,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[28].CHINTENSET",
        "read_side_effect": false,
@@ -50690,8 +51704,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50713,7 +51732,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -50739,8 +51760,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50763,6 +51789,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -50792,6 +51819,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -50813,7 +51845,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -50892,7 +51927,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[29].CHINTENCLR",
@@ -50913,7 +51954,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[29].CHINTENSET",
        "read_side_effect": false,
@@ -50940,8 +51982,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -50964,7 +52011,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[29].CHINTENSET",
        "read_side_effect": false,
@@ -50991,8 +52039,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51014,7 +52067,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -51040,8 +52095,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51064,6 +52124,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -51093,6 +52154,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -51114,7 +52180,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -51193,7 +52262,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[30].CHINTENCLR",
@@ -51214,7 +52289,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[30].CHINTENSET",
        "read_side_effect": false,
@@ -51241,8 +52317,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51265,7 +52346,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[30].CHINTENSET",
        "read_side_effect": false,
@@ -51292,8 +52374,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51315,7 +52402,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -51341,8 +52430,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51365,6 +52459,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -51394,6 +52489,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -51415,7 +52515,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Control",
@@ -51494,7 +52597,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CHANNEL[31].CHINTENCLR",
@@ -51515,7 +52624,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_CLEAR"
+        "ALIAS_CLEAR",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[31].CHINTENSET",
        "read_side_effect": false,
@@ -51542,8 +52652,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "clear -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51566,7 +52681,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "ALIAS_SET"
+        "ALIAS_SET",
+        "HOOK_POST_WRITE"
        ],
        "alias_of": "CHANNEL[31].CHINTENSET",
        "read_side_effect": false,
@@ -51593,8 +52709,13 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "CHINTENSET/CHINTENCLR pair: shared storage CHINTENSET"
+         "overlay",
+         "set -> CHINTENSET"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51616,7 +52737,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Channel n Interrupt Flag Status and Clear",
@@ -51642,8 +52765,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:CHINTFLAG: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -51666,6 +52794,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -51695,6 +52824,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -51716,7 +52850,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "User Multiplexer n",
@@ -51731,7 +52868,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       }
      ],
      "reset_overrides": [],

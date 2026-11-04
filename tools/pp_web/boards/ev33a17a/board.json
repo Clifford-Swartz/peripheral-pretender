@@ -5,7 +5,7 @@
   "device": "pic32ck2051sg01144",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit, and no model was checked on PIC32CK silicon. The GC01's board and models. Runs Secure with the SAU off. No IDAU, no HSM and no non-secure PAC checks are modelled, so TrustZone images that hand over to a non-secure world through them are not expected to work; see the report of the kit's prebuilt image. RTC, DMA, FCW flash writes, CAN, Ethernet and USB are not modelled; sleep modes act as idle."
+    "checked": "Not run on this kit, and no model was checked on PIC32CK silicon. The GC01's board and models. Runs Secure with the SAU off. No IDAU, no HSM and no non-secure PAC checks are modelled, so TrustZone images that hand over to a non-secure world through them are not expected to work; see the report of the kit's prebuilt image. The RTC runs on the mchp-rtc model and EVSYS on the SAM E5x's, whose routing no example has confirmed here. DMA, ADC, AC, FREQM, TRNG, FCW flash writes, SQI, CAN, Ethernet and USB are not modelled; sleep modes act as idle."
   },
   "demo_elf": "firmware/hello/build/pic32ck_sg01_cultra/blinky.elf",
   "crystals": {

@@ -5,7 +5,7 @@
   "device": "pic32cz8110ca80208",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit, and no model was checked on PIC32CZ silicon. Register maps match the PIC32CK's in ATDF diffs, with PLL1, 16 generators, 64 channels and 10 SERCOMs; the data sheet's text does not settle which output FRACDIV1 feeds. The Boot ROM is not modelled: the core starts from the boot flash. TCMs are always on. RTC, DMA, FCW flash writes, CAN, Ethernet, MLB and USB are not modelled; sleep modes act as idle."
+    "checked": "Not run on this kit, and no model was checked on PIC32CZ silicon. Register maps match the PIC32CK's in ATDF diffs, with PLL1, 16 generators, 64 channels and 10 SERCOMs; the data sheet's text does not settle which output FRACDIV1 feeds. The Boot ROM is not modelled: the core starts from the boot flash. TCMs are always on. The RTC runs on the mchp-rtc model and EVSYS on the SAM E5x's, whose routing no example has confirmed here. DMA, ADC, AC, FREQM, TRNG, FCW flash writes, SQI, CAN, Ethernet, MLB and USB are not modelled; sleep modes act as idle."
   },
   "demo_elf": "firmware/hello/build/pic32cz_ca80_cultra/blinky.elf",
   "crystals": {

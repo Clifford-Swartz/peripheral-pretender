@@ -59,10 +59,10 @@ examples:
     steps: wait 1
     expect: {uart: ["RSTC DEMO"], backlog_max: 0}
     verdict: pass
-  ac__ac_sleepwalk_singleshot: {verdict: gap, note: "AC 03784 and EVSYS 03601 not modelled"}
+  ac__ac_sleepwalk_singleshot: {verdict: gap, note: "AC 03784 not modelled"}
   adc__adc_blocking: {verdict: gap, note: "ADC 03620 not modelled"}
-  adc__adc_dma_scan: {verdict: gap, note: "ADC 03620, DMA 03639, EVSYS 03601 not modelled"}
-  adc__adc_interrupt: {verdict: gap, note: "ADC 03620, EVSYS 03601 not modelled"}
+  adc__adc_dma_scan: {verdict: gap, note: "ADC 03620, DMA 03639 not modelled"}
+  adc__adc_interrupt: {verdict: gap, note: "ADC 03620 not modelled"}
   can__can_fd_operation_blocking: {verdict: gap, note: "CAN 03723 not modelled"}
   can__can_fd_operation_interrupt_timestamp: {verdict: gap, note: "CAN 03723 not modelled"}
   can__can_normal_operation_blocking: {verdict: gap, note: "CAN 03723 not modelled"}
@@ -70,7 +70,7 @@ examples:
   dma__dma_memory_transfer: {verdict: gap, note: "DMA 03639 not modelled"}
   dma__dma_usart_echo: {verdict: gap, note: "DMA 03639 not modelled"}
   dsu__dsu_crc32_generate: {verdict: gap, note: "DSU CRC not modelled: its registers only store"}
-  evsys__evsys_trigger: {verdict: gap, note: "EVSYS 03601 not modelled"}
+  evsys__evsys_trigger: {verdict: gap, note: "no LED edge and an empty backlog: event routing on EVSYS 03601 not triaged"}
   fcw__flash_read_write: {verdict: gap, note: "FCW 03433 not modelled: no flash programming"}
   freqm__freqm_measure_clock_freq: {verdict: gap, note: "FREQM 03707 not modelled"}
   mpu__mpu_coherent_region: {verdict: gap, note: "DMA 03639 not modelled"}
@@ -81,7 +81,7 @@ examples:
   sercom__spi__master__spi_self_loopback_interrupt: {verdict: nt, note: "needs a wire from MOSI to MISO"}
   sercom__usart__usart_ring_buffer_interrupt: {verdict: gap, note: "banner seen; input with the FIFOs off not triaged"}
   sqi__sqi_read_write: {verdict: gap, note: "SQI 04044 not modelled"}
-  tcc__tcc_capture_mode: {verdict: gap, note: "needs EVSYS 03601; the TCC itself not triaged"}
+  tcc__tcc_capture_mode: {verdict: gap, note: "input events through EVSYS 03601 not triaged"}
   tcc__tcc_compare_mode: {verdict: gap, note: "PWM on a pin, LED idle; not triaged"}
   tcc__tcc_synchronous_pwm_channels: {verdict: gap, note: "PWM on a pin, LED idle; not triaged"}
   tcc__tcc_timer_mode: {verdict: gap, note: "not triaged"}
