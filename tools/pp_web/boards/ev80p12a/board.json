@@ -5,7 +5,7 @@
   "device": "pic32cm5164le00100",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Bring-up."
+    "checked": "hello, blinky and m23isa run; not run on silicon. The Cortex-M23 is QEMU's Armv8-M support without the Main Extension: the 32-bit encodings Baseline lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is not modelled. Register maps and behaviour from DS60001615L and the ATDF. The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data sheet, and is unconfirmed. Calibration words, BOD12 calibration and the serial number are placeholders. The Boot ROM is not modelled: reset runs the flash at 0. Not modelled: SERCOM FIFOs and 32-bit data, PTC, I2S, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP (MCLK CKSEL), sleep."
   },
   "demo_elf": "firmware/hello/build/pic32cm_le00_cpro/blinky.elf",
   "crystals": {
@@ -13,7 +13,7 @@
     "XOSC32K": 32768
   },
   "vcom": "SERCOM3 (PB20/PB21), EDBG virtual COM port",
-  "source": "user guide DS70005443E",
+  "source": "Microchip design files R4 (Gerbers; positions measured on the render), user guide DS70005443E",
   "image": "top.png",
   "px_per_mm": 20,
   "origin_mm": [
@@ -29,8 +29,8 @@
       "id": "LED0",
       "ref": "LED0",
       "at_mm": [
-        0,
-        0
+        3.7,
+        88.0
       ],
       "pin": "PC19",
       "active_low": true,
@@ -40,10 +40,10 @@
   "buttons": [
     {
       "id": "SW0",
-      "ref": "SW0",
+      "ref": "SW400",
       "at_mm": [
-        0,
-        0
+        26.9,
+        95.0
       ],
       "size_mm": [
         6.2,

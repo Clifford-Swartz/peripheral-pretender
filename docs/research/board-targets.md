@@ -10,17 +10,38 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**22 kits reachable: 69 h to bring up, plus 77 h of shared peripherals. 24 blocked.**
+**21 kits reachable: 60 h to bring up, plus 77 h of shared peripherals. 24 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | Wireless: WBZ, PIC32CX BZ | 5 | 16.1 | 3.2 | EV96B94A |
-| 2 | SAM G5x | 2 | 6.8 | 3.4 | ATSAMG55-XPRO |
-| 3 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 9.0 | 3.0 | ATSAMV71-XULT |
-| 4 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
-| 5 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 19.5 | 2.8 | DM320204 |
+| 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 6 | 16.6 | 2.8 | DM320205 |
+| 2 | PIC32CK, PIC32CZ CA8x/9x | 5 | 11.5 | 2.3 | EV33A17A |
+| 3 | Wireless: WBZ, PIC32CX BZ | 5 | 16.1 | 3.2 | EV96B94A |
+| 4 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 10.0 | 3.3 | ATSAMV71-XULT |
+| 5 | SAM G5x | 2 | 5.2 | 2.6 | ATSAMG55-XPRO |
+
+## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| DM320205 | SAM L11 Xplained Pro | ATSAML11E16A\* | Cortex-M23 | 1.25 | 22 | - |
+| EV12U44A | PIC32CM LS00 Curiosity Pro | PIC32CM5164LS00100\* | Cortex-M23 | 2.50 | 23 | DAC |
+| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 7.15 | 0 | AC, ADC, CCL, DMAC, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SUPC, USB, WDT |
+| EV41C56A | PIC32CM LS00 Curiosity Nano+ Touch | PIC32CM5164LS00048 | Cortex-M23 | 1.25 | 23 | DAC |
+| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 2.25 | 0 | AC, ADC, CCL, DMAC, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SUPC, USB, WDT |
+| EV76R77A | PIC32CM LS60 Curiosity Pro | PIC32CM5164LS60100\* | Cortex-M23 | 2.25 | 23 | DAC |
+
+## PIC32CK, PIC32CZ CA8x/9x
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| EV33A17A | **PIC32CK SG01 Curiosity Ultra** | PIC32CK2051SG01144\* | Cortex-M33 | 4.00 | 1 | AC, ADC, CCL, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PDEC, PM, PORT, RSTC, RTC, SUPC, USB, WDT |
+| EV44P93A | **PIC32CK GC01 Curiosity Ultra** | PIC32CK2051GC01144\* | Cortex-M33 | 1.25 | 1 | AC, ADC, CCL, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PDEC, PM, PORT, RSTC, RTC, SUPC, USB, WDT |
+| EV51S73A | **PIC32CZ CA80 Curiosity Ultra** | PIC32CZ8110CA80208\* | Cortex-M7 | 2.75 | 2 | AC, ADC, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SUPC, WDT |
+| EV16W43A | PIC32CZ CA90 Curiosity Ultra | PIC32CZ8110CA90208\* | Cortex-M7 | 2.25 | 2 | AC, ADC, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SUPC, WDT |
+| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 1.25 | 2 | AC, ADC, EIC, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SUPC, WDT |
 
 ## Wireless: WBZ, PIC32CX BZ
 
@@ -32,42 +53,20 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
 | EV79Y91A | WBZ451HPE Curiosity | WBZ451H\* | Cortex-M4 | 2.25 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
 
-## SAM G5x
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| ATSAMG55-XPRO | SAM G55 Xplained Pro | ATSAMG55J19\* | Cortex-M4 | 5.50 | 0 | ADC, EFC, FLEXCOM, PIO, PMC, RSTC, RTC, SPI, SUPC, TC, TWI, USART, WDT |
-| EV78Y10A | SAM G55 Curiosity Audio | ATSAMG55J19\* | Cortex-M4 | 1.25 | 0 | ADC, EFC, FLEXCOM, PIO, PMC, RSTC, RTC, SPI, SUPC, TC, TWI, USART, WDT |
-
 ## SAM E7x/V7x, PIC32CZ CA70
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| ATSAMV71-XULT | **SAM V71 Xplained Ultra** | ATSAMV71Q21B\* | Cortex-M7 | 4.50 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
+| ATSAMV71-XULT | **SAM V71 Xplained Ultra** | ATSAMV71Q21B\* | Cortex-M7 | 5.50 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
 | DM320113 | **SAM E70 Xplained Ultra** | ATSAME70Q21B\* | Cortex-M7 | 2.25 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
 | EV56T44A | PIC32CZ CA70 Curiosity Ultra | PIC32CZ2051CA70144\* | Cortex-M7 | 2.25 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
 
-## PIC32CK, PIC32CZ CA8x/9x
+## SAM G5x
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV33A17A | **PIC32CK SG01 Curiosity Ultra** | PIC32CK2051SG01144\* | Cortex-M33 | 9.50 | 0 | AC, ADC, CCL, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PDEC, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, TRNG, USB, WDT |
-| EV44P93A | **PIC32CK GC01 Curiosity Ultra** | PIC32CK2051GC01144\* | Cortex-M33 | 2.25 | 0 | AC, ADC, CCL, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PDEC, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, TRNG, USB, WDT |
-| EV51S73A | **PIC32CZ CA80 Curiosity Ultra** | PIC32CZ8110CA80208\* | Cortex-M7 | 2.25 | 0 | AC, ADC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, TRNG, WDT |
-| EV16W43A | PIC32CZ CA90 Curiosity Ultra | PIC32CZ8110CA90208\* | Cortex-M7 | 2.25 | 0 | AC, ADC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, TRNG, WDT |
-| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 1.25 | 0 | AC, ADC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, TRNG, WDT |
-
-## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| DM320204 | SAM L10 Xplained Pro | ATSAML10E16A\* | Cortex-M23 | 7.40 | 6 | EIC, NVMCTRL |
-| DM320205 | SAM L11 Xplained Pro | ATSAML11E16A\* | Cortex-M23 | 1.25 | 6 | EIC, NVMCTRL |
-| EV12U44A | PIC32CM LS00 Curiosity Pro | PIC32CM5164LS00100\* | Cortex-M23 | 2.60 | 6 | DAC, EIC, NVMCTRL |
-| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 2.50 | 0 | AC, ADC, CCL, DMAC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, USB, WDT |
-| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 0 | AC, ADC, CCL, DMAC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, RTC, SERCOM, SUPC, TCC, USB, WDT |
-| EV76R77A | PIC32CM LS60 Curiosity Pro | PIC32CM5164LS60100\* | Cortex-M23 | 2.25 | 6 | DAC, EIC, NVMCTRL |
-| EV80P12A | PIC32CM LE00 Curiosity Pro | PIC32CM5164LE00100\* | Cortex-M23 | 2.25 | 6 | DAC, EIC, NVMCTRL |
+| ATSAMG55-XPRO | SAM G55 Xplained Pro | ATSAMG55J19\* | Cortex-M4 | 4.00 | 0 | ADC, EFC, FLEXCOM, PIO, PMC, RSTC, RTC, SPI, SUPC, TC, TWI, USART, WDT |
+| EV78Y10A | SAM G55 Curiosity Audio | ATSAMG55J19\* | Cortex-M4 | 1.25 | 0 | ADC, EFC, FLEXCOM, PIO, PMC, RSTC, RTC, SPI, SUPC, TC, TWI, USART, WDT |
 
 ## Peripheral backlog
 
@@ -80,17 +79,17 @@ No board has these yet; each is priced once. Boards come up without them.
 | DMA | 0.5 | 5 |
 | DSCON | 0.5 | 5 |
 | I2SC | 0.5 | 5 |
-| OPAMP | 0.5 | 5 |
 | PPS | 0.5 | 5 |
 | RTT | 0.5 | 5 |
 | SPI_IXS | 0.5 | 5 |
+| OPAMP | 0.5 | 4 |
 | ACC | 0.5 | 3 |
 | AFEC | 0.5 | 3 |
 | DACC | 0.5 | 3 |
 | PWM | 0.5 | 3 |
 | RSWDT | 0.5 | 3 |
 | UTMI | 0.5 | 3 |
-| PTC | 2.5 | 12 |
+| PTC | 2.5 | 11 |
 | CRCCU | 0.5 | 2 |
 | CVD | 0.5 | 2 |
 | DAC_CTRL | 0.5 | 2 |

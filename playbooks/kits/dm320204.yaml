@@ -17,13 +17,21 @@ did_note: 0x2084xx00
 cpu_hz: 32000000
 cpu_source: FDPLL96M at 64 MHz divided by 2
 xosc32k_hz: 32768
-led: {pin: PA07, active: low, ref: D300, at_mm: [0, 0]}
-sw: {pin: PA27, ref: SW0, at_mm: [0, 0]}
+led: {pin: PA07, active: low, ref: D700, at_mm: [26.9, 88.0]}
+sw: {pin: PA27, ref: SW701, at_mm: [27.0, 95.1]}
 vcom: {sercom: 0, tx: PA24, rx: PA25}
 test_pin: {pin: PA22, extint: 1}
 checked: >-
-  Bring-up.
-source: "user guide DS70005359C"
+  hello, blinky and m23isa run; not run on silicon. The Cortex-M23 is QEMU's
+  Armv8-M support without the Main Extension: the 32-bit encodings Baseline
+  lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is
+  not modelled. Register maps and behaviour from DS60001513J and the ATDF.
+  The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data
+  sheet, and is unconfirmed. Calibration words and the serial number are
+  placeholders. The Boot ROM is not modelled: reset runs the flash at 0. Not
+  modelled: PTC, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP (MCLK
+  CKSEL), sleep (no clock stops), the ATECC508A.
+source: "Microchip design files rev 5 (Gerbers, pick and place), user guide DS70005359C"
 art: {size_mm: [60.0, 100.0]}
 profile:
   references:

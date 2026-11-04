@@ -5,14 +5,14 @@
   "device": "atsaml10e16a",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Bring-up."
+    "checked": "hello, blinky and m23isa run; not run on silicon. The Cortex-M23 is QEMU's Armv8-M support without the Main Extension: the 32-bit encodings Baseline lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is not modelled. Register maps and behaviour from DS60001513J and the ATDF. The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data sheet, and is unconfirmed. Calibration words and the serial number are placeholders. The Boot ROM is not modelled: reset runs the flash at 0. Not modelled: PTC, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP (MCLK CKSEL), sleep (no clock stops), the ATECC508A."
   },
   "demo_elf": "firmware/hello/build/sam_l10_xpro/blinky.elf",
   "crystals": {
     "XOSC32K": 32768
   },
   "vcom": "SERCOM0 (PA24/PA25), EDBG virtual COM port",
-  "source": "user guide DS70005359C",
+  "source": "Microchip design files rev 5 (Gerbers, pick and place), user guide DS70005359C",
   "image": "top.png",
   "px_per_mm": 20,
   "origin_mm": [
@@ -26,10 +26,10 @@
   "leds": [
     {
       "id": "LED0",
-      "ref": "D300",
+      "ref": "D700",
       "at_mm": [
-        0,
-        0
+        26.9,
+        88.0
       ],
       "pin": "PA07",
       "active_low": true,
@@ -39,10 +39,10 @@
   "buttons": [
     {
       "id": "SW0",
-      "ref": "SW0",
+      "ref": "SW701",
       "at_mm": [
-        0,
-        0
+        27.0,
+        95.1
       ],
       "size_mm": [
         6.2,

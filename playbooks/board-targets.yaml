@@ -65,13 +65,14 @@ kits:
   - {kit: EV33A17A, name: PIC32CK SG01 Curiosity Ultra, device: PIC32CK2051SG01144, demand: high}
   - {kit: EV44P93A, name: PIC32CK GC01 Curiosity Ultra, device: PIC32CK2051GC01144, demand: high}
 
-  # Cortex-M23: QEMU has no such CPU
-  - {kit: EV80P12A, name: PIC32CM LE00 Curiosity Pro, device: PIC32CM5164LE00100}
+  # Cortex-M23: cortex-m23 and cortex-m23-tz in pp-qemu
+  - {kit: EV80P12A, name: PIC32CM LE00 Curiosity Pro, device: PIC32CM5164LE00100, checked: true, status: done}
   - {kit: EV12U44A, name: PIC32CM LS00 Curiosity Pro, device: PIC32CM5164LS00100}
+  - {kit: EV41C56A, name: PIC32CM LS00 Curiosity Nano+ Touch, device: PIC32CM5164LS00048, checked: true}
   - {kit: EV76R77A, name: PIC32CM LS60 Curiosity Pro, device: PIC32CM5164LS60100}
   - {kit: EV53V42A, name: PIC32CM SG00 Curiosity Pro, device: PIC32CM5112SG00100}
   - {kit: EV17V75A, name: PIC32CM GC00 Curiosity Pro, device: PIC32CM5112GC00100}
-  - {kit: DM320204, name: SAM L10 Xplained Pro, device: ATSAML10E16A}
+  - {kit: DM320204, name: SAM L10 Xplained Pro, device: ATSAML10E16A, checked: true, status: done}
   - {kit: DM320205, name: SAM L11 Xplained Pro, device: ATSAML11E16A}
 
   # 8-bit AVR, AVRxt core (the AVR64EA48's)

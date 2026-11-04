@@ -76,7 +76,7 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "CRYA", "CRYPTO", "XDMAC"}
 
 CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
-HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "AVR8X"}
+HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X"}
 BLOCKED = {
     "PIC": "no QEMU target: 8-bit PIC needs a CPU written from nothing",
     "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
