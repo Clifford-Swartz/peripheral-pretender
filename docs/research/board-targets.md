@@ -24,7 +24,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | 6 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
 | 7 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 19.4 | 2.8 | DM320204 |
 | 8 | AVR Dx/Sx/Lx | 5 | 21.0 | 4.2 | DM164151 |
-| 9 | Wireless: WBZ, PIC32CX BZ | 1 | 6.5 | 6.5 | EV31U42A |
+| 9 | PIC32WM_BZ6204 | 1 | 6.5 | 6.5 | EV31U42A |
 
 ## SAM D2x/D1x/DA1/R21/HA1
 
@@ -104,11 +104,11 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | EV72Y42A | AVR64DD32 Curiosity Nano | AVR64DD32\* | AVR8X | 3.00 | 5 | AC, ADC, BOD, CCL, CLKCTRL, DAC, EVSYS, NVMCTRL, PORT, PORTMUX, RSTCTRL, RTC, SLPCTRL, WDT |
 | EV75S16A | AVR32SD32 Curiosity Nano | AVR32SD32\* | AVR8X | 4.00 | 5 | AC, ADC, BOD, CCL, CLKCTRL, DAC, EVSYS, NVMCTRL, PORT, PORTMUX, RSTCTRL, RTC, SLPCTRL, WDT |
 
-## Wireless: WBZ, PIC32CX BZ
+## PIC32WM_BZ6204
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 6.50 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
+| EV31U42A | PIC32-BZ6 Curiosity | PIC32WM_BZ6204\* | Cortex-M4 | 6.50 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
 
 ## Peripheral backlog
 
