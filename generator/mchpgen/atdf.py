@@ -152,6 +152,7 @@ class MemorySegment:
     exec: bool
     pagesize: int | None
     address_space: str
+    external: bool = False
 
 
 @dataclass
@@ -325,7 +326,8 @@ def parse(path: str) -> Device:
                 size=parse_int(s.get("size")), type=s.get("type", ""),
                 rw=s.get("rw", ""), exec=s.get("exec") in ("true", "1"),
                 pagesize=parse_int(s.get("pagesize")),
-                address_space=space.get("id")))
+                address_space=space.get("id"),
+                external=s.get("external") == "true"))
     instances = []
     for mod_el in dev.findall("peripherals/module"):
         for inst_el in mod_el.findall("instance"):

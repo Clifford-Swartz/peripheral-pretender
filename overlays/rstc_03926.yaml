@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RSTC 03926 (PIC32CK, PIC32CZ): RCAUSE is 16 bits, with EXT,
+# WDT and SYST one bit higher than on RSTC U2239.
+ip: RSTC
+id: "03926"
+versions: ["1a0", "1b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) RSTC chapter"
+registers:
+  RCAUSE:
+    note: "The model pokes the cause after mchp_regfile_reset()."
+  DBGCTRL: {pac_protected: true}
+reset_overrides:
+  RCAUSE: 0x0001                  # POR; the ATDF has no initval

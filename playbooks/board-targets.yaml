@@ -57,13 +57,13 @@ kits:
   - {kit: ATSAMV71-XULT, name: SAM V71 Xplained Ultra, device: ATSAMV71Q21B, checked: true, status: done, demand: high}
   - {kit: DM320113, name: SAM E70 Xplained Ultra, device: ATSAME70Q21B, checked: true, status: done, demand: high}
   - {kit: EV56T44A, name: PIC32CZ CA70 Curiosity Ultra, device: PIC32CZ2051CA70144, checked: true, status: done}
-  - {kit: EV51S73A, name: PIC32CZ CA80 Curiosity Ultra, device: PIC32CZ8110CA80208, demand: high}
-  - {kit: EV16W43A, name: PIC32CZ CA90 Curiosity Ultra, device: PIC32CZ8110CA90208}
+  - {kit: EV51S73A, name: PIC32CZ CA80 Curiosity Ultra, device: PIC32CZ8110CA80208, checked: true, status: done}
+  - {kit: EV16W43A, name: PIC32CZ CA90 Curiosity Ultra, device: PIC32CZ8110CA90208, checked: true, status: done}
   - {kit: EV59J33A, name: PIC32CZ CA91 Curiosity Ultra, device: PIC32CZ4010CA91208}
 
   # Cortex-M33
-  - {kit: EV33A17A, name: PIC32CK SG01 Curiosity Ultra, device: PIC32CK2051SG01144, demand: high}
-  - {kit: EV44P93A, name: PIC32CK GC01 Curiosity Ultra, device: PIC32CK2051GC01144, demand: high}
+  - {kit: EV33A17A, name: PIC32CK SG01 Curiosity Ultra, device: PIC32CK2051SG01144, checked: true, status: done}
+  - {kit: EV44P93A, name: PIC32CK GC01 Curiosity Ultra, device: PIC32CK2051GC01144, checked: true, status: done}
 
   # Cortex-M23: QEMU has no such CPU
   - {kit: EV80P12A, name: PIC32CM LE00 Curiosity Pro, device: PIC32CM5164LE00100}

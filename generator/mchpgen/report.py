@@ -148,8 +148,9 @@ def _nvm(ds: DeviceSem) -> list[str]:
              for a, s in zip(ds.profile.nvm_rows.serial_addrs,
                              ds.profile.nvm_rows.serial_default)]
     return (_table(["address", "value", "content"], rows) +
-            ["", f"Everything else in 0x{nvmrows.BASE:08X}-"
-                 f"0x{nvmrows.BASE + nvmrows.SIZE - 1:08X} reads 0x{nvmrows.FILL:02X}. "
+            ["", f"Everything else in 0x{nvmrows.base(ds.device):08X}-"
+                 f"0x{nvmrows.base(ds.device) + nvmrows.SIZE - 1:08X} "
+                 f"reads 0x{nvmrows.FILL:02X}. "
                  + _nvm_param_text(ds)])
 
 

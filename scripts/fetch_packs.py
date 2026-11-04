@@ -196,6 +196,36 @@ PACKS = [
         "check": "samg55/atdf/ATSAMG55J19.atdf",
     },
     {
+        "path": ("Microchip", "PIC32CK-GC_DFP", "1.5.239"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CK-GC_DFP.1.5.239.atpack",
+        "check": "PIC32CK-GC01/atdf/PIC32CK2051GC01144.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CK-SG_DFP", "1.10.278"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CK-SG_DFP.1.10.278.atpack",
+        "check": "PIC32CK-SG01/atdf/PIC32CK2051SG01144.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CZ-CA80_DFP", "1.7.219"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CZ-CA80_DFP.1.7.219.atpack",
+        "check": "CA80/atdf/PIC32CZ8110CA80208.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CZ-CA90_DFP", "1.8.226"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CZ-CA90_DFP.1.8.226.atpack",
+        "check": "CA90/atdf/PIC32CZ8110CA90208.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CZ-CA91_DFP", "1.4.23"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CZ-CA91_DFP.1.4.23.atpack",
+        "check": "atdf/PIC32CZ4010CA91208.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

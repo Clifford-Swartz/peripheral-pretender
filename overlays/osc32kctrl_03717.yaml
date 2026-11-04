@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for OSC32KCTRL 03717 (PIC32CK, PIC32CZ): XOSC32K, OSCULP32K;
+# CLKSELCTRL picks the RTC clock.
+ip: OSC32KCTRL
+id: "03717"
+versions: ["2a0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) 22 (OSC32KCTRL)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # XOSC32KRDY once enabled with a crystal
+  CLKSELCTRL: {pac_protected: true, hooks: [post_write]}
+  XOSC32K: {pac_protected: true, hooks: [post_write]}
+  CFDCTRL: {pac_protected: true}
+  EVCTRL: {pac_protected: true}

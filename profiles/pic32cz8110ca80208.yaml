@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CZ8110CA80208 (PIC32CZ CA80 Curiosity Ultra, EV51S73A). No NVMCTRL: the
+# configuration flash at 0x0A000000 stands where other parts have NVM rows.
+# The unique ID is a placeholder until dumped from silicon.
+device: PIC32CZ8110CA80208
+references:
+- 'DS60001749 (PIC32CZ CA8x/CA9x data sheet): 11.5, unique ID words at
+  CAL OTP + 0x1E0'
+- 'ATDF PIC32CZ8110CA80208 (PIC32CZ-CA80_DFP 1.7.219): DSU_DID 0x09200053'
+silicon_revisions:
+  A0: 0     # the revision in the ATDF's DSU_DID
+reset_overrides:
+  DSU: {DID: 0x09200053}
+nvm_rows:
+  serial_addrs: [0x0A0071E0, 0x0A0071E4, 0x0A0071E8, 0x0A0071EC]
+  serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]

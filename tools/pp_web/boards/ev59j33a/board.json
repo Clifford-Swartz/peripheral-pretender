@@ -1,0 +1,57 @@
+{
+  "id": "ev59j33a",
+  "name": "PIC32CZ CA91 Curiosity Ultra (EV59J33A)",
+  "machine": "pic32cz-ca91-cultra",
+  "device": "pic32cz4010ca91208",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "The chip and every board fact here are ASSUMED from the catalog and from the CA80/CA90 board: no user guide for EV59J33A was found. Not run on this kit, and no model was checked on PIC32CZ silicon. Register maps match the PIC32CK's in ATDF diffs, with PLL1, 16 generators, 64 channels and 10 SERCOMs; the data sheet's text does not settle which output FRACDIV1 feeds. The Boot ROM is not modelled: the core starts from the boot flash. TCMs are always on. The RTC runs on the mchp-rtc model and EVSYS on the SAM E5x's, whose routing no example has confirmed here. DMA, ADC, AC, FREQM, TRNG, FCW flash writes, SQI, CAN, Ethernet, MLB and USB are not modelled; sleep modes act as idle."
+  },
+  "demo_elf": "firmware/hello/build/pic32cz_ca91_cultra/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM1 (PC04/PC07), PKoB4 virtual COM port",
+  "source": "Assumed from the CA80/CA90 kit: Microchip design files R4 (positions from the .PcbDoc, no Gerbers), user guide DS70005522 (Figure 2-1 for the art), data sheet DS60001749, Harmony csp_apps_pic32cz_ca8x_ca9x",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D300",
+      "at_mm": [
+        6.67,
+        109.95
+      ],
+      "pin": "PB21",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW300",
+      "at_mm": [
+        57.0,
+        129.3
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB24"
+    }
+  ],
+  "headers": []
+}

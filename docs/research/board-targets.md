@@ -10,47 +10,43 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**17 kits reachable: 53 h to bring up, plus 46 h of shared peripherals. 24 blocked.**
+**13 kits reachable: 39 h to bring up, plus 46 h of shared peripherals. 24 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | Wireless: WBZ, PIC32CX BZ | 5 | 15.8 | 3.2 | EV96B94A |
-| 2 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.8 | 3.6 | EV33A17A |
-| 3 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 19.3 | 2.8 | DM320204 |
+| 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 20.5 | 2.9 | DM320204 |
+| 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.2 | 2.2 | EV59J33A |
+| 3 | Wireless: WBZ, PIC32CX BZ | 5 | 15.8 | 3.2 | EV96B94A |
+
+## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| DM320204 | SAM L10 Xplained Pro | ATSAML10E16A\* | Cortex-M23 | 7.45 | 6 | EIC, NVMCTRL |
+| DM320205 | SAM L11 Xplained Pro | ATSAML11E16A\* | Cortex-M23 | 1.25 | 6 | EIC, NVMCTRL |
+| EV12U44A | PIC32CM LS00 Curiosity Pro | PIC32CM5164LS00100\* | Cortex-M23 | 2.40 | 6 | EIC, NVMCTRL |
+| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 3.65 | 10 | AC, ADC, CCL, DMAC, FCR, FCW, FREQM, GCLK, USB |
+| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 10 | AC, ADC, CCL, DMAC, FCR, FCW, FREQM, GCLK, USB |
+| EV76R77A | PIC32CM LS60 Curiosity Pro | PIC32CM5164LS60100\* | Cortex-M23 | 2.25 | 6 | EIC, NVMCTRL |
+| EV80P12A | PIC32CM LE00 Curiosity Pro | PIC32CM5164LE00100\* | Cortex-M23 | 2.25 | 6 | EIC, NVMCTRL |
+
+## PIC32CK, PIC32CZ CA8x/9x
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.25 | 14 | AC, ADC, FCR, FCW, FREQM, TRNG |
 
 ## Wireless: WBZ, PIC32CX BZ
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
 | EV96B94A | **WBZ451 Curiosity** | WBZ451\* | Cortex-M4 | 3.55 | 11 | CFG, CRU, DMT, RCON, WDT |
-| EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 5.05 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
+| EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 5.00 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
 | EV22L65A | WBZ450 Curiosity | WBZ450\* | Cortex-M4 | 2.25 | 11 | CFG, CRU, DMT, RCON, WDT |
 | EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
 | EV79Y91A | WBZ451HPE Curiosity | WBZ451H\* | Cortex-M4 | 2.25 | 11 | CFG, CRU, DMT, RCON, WDT |
-
-## PIC32CK, PIC32CZ CA8x/9x
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| EV33A17A | **PIC32CK SG01 Curiosity Ultra** | PIC32CK2051SG01144\* | Cortex-M33 | 9.30 | 0 | AC, ADC, CCL, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PDEC, PM, PORT, RSTC, SERCOM, SUPC, TCC, TRNG, USB, WDT |
-| EV44P93A | **PIC32CK GC01 Curiosity Ultra** | PIC32CK2051GC01144\* | Cortex-M33 | 2.25 | 0 | AC, ADC, CCL, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PDEC, PM, PORT, RSTC, SERCOM, SUPC, TCC, TRNG, USB, WDT |
-| EV51S73A | **PIC32CZ CA80 Curiosity Ultra** | PIC32CZ8110CA80208\* | Cortex-M7 | 2.75 | 0 | AC, ADC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, SERCOM, SUPC, TCC, TRNG, WDT |
-| EV16W43A | PIC32CZ CA90 Curiosity Ultra | PIC32CZ8110CA90208\* | Cortex-M7 | 2.25 | 0 | AC, ADC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, SERCOM, SUPC, TCC, TRNG, WDT |
-| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 1.25 | 0 | AC, ADC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, SERCOM, SUPC, TCC, TRNG, WDT |
-
-## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| DM320204 | SAM L10 Xplained Pro | ATSAML10E16A\* | Cortex-M23 | 7.40 | 6 | EIC, NVMCTRL |
-| DM320205 | SAM L11 Xplained Pro | ATSAML11E16A\* | Cortex-M23 | 1.25 | 6 | EIC, NVMCTRL |
-| EV12U44A | PIC32CM LS00 Curiosity Pro | PIC32CM5164LS00100\* | Cortex-M23 | 2.40 | 6 | EIC, NVMCTRL |
-| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 2.50 | 0 | AC, ADC, CCL, DMAC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, SERCOM, SUPC, TCC, USB, WDT |
-| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 0 | AC, ADC, CCL, DMAC, EIC, EVSYS, FCR, FCW, FREQM, GCLK, MCLK, OSC32KCTRL, OSCCTRL, PM, PORT, RSTC, SERCOM, SUPC, TCC, USB, WDT |
-| EV76R77A | PIC32CM LS60 Curiosity Pro | PIC32CM5164LS60100\* | Cortex-M23 | 2.25 | 6 | EIC, NVMCTRL |
-| EV80P12A | PIC32CM LE00 Curiosity Pro | PIC32CM5164LE00100\* | Cortex-M23 | 2.25 | 6 | EIC, NVMCTRL |
 
 ## Peripheral backlog
 
@@ -60,33 +56,32 @@ No board has these yet; each is priced once. Boards come up without them.
 |---|---|---|
 | ADCHS | 0.5 | 5 |
 | BTZBSYS | 0.5 | 5 |
-| DMA | 0.5 | 5 |
 | DSCON | 0.5 | 5 |
 | OPAMP | 0.5 | 5 |
 | PPS | 0.5 | 5 |
-| SPI_IXS | 0.5 | 5 |
-| PTC | 2.5 | 12 |
 | CVD | 0.5 | 2 |
 | DAC_CTRL | 0.5 | 2 |
-| PCC | 0.5 | 2 |
 | PDM | 0.5 | 2 |
-| CAN | 2.5 | 8 |
-| ETH | 2.5 | 6 |
+| PTC | 2.5 | 8 |
 | BLE | 2.5 | 5 |
-| EBI | 2.5 | 5 |
+| DMA | 0.5 | 1 |
 | PUF | 0.5 | 1 |
 | QEI | 0.5 | 1 |
-| SDMMC | 2.5 | 5 |
-| SQI | 2.5 | 5 |
-| USBHS | 2.5 | 5 |
+| SPI_IXS | 0.5 | 1 |
 | ZIGBEE | 2.5 | 5 |
-| HSM | 2.5 | 4 |
+| CAN | 2.5 | 4 |
 | AES | 2.5 | 3 |
 | I2S | 2.5 | 3 |
 | ICM | 2.5 | 3 |
-| MLB | 2.5 | 3 |
 | PUKCC | 2.5 | 3 |
+| ETH | 2.5 | 2 |
+| HSM | 2.5 | 2 |
 | CRYPTO | 2.5 | 1 |
+| EBI | 2.5 | 1 |
+| MLB | 2.5 | 1 |
+| SDMMC | 2.5 | 1 |
+| SQI | 2.5 | 1 |
+| USBHS | 2.5 | 1 |
 
 ## Blocked: 24 kits
 

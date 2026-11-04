@@ -1,0 +1,34 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev33a17a
+kit: EV33A17A
+name: PIC32CK SG01 Curiosity Ultra
+device: PIC32CK2051SG01144
+dfp: PIC32CK-SG_DFP/1.10.278/PIC32CK-SG01
+family: pic32c
+machine: pic32ck-sg01-cultra
+firmware: pic32ck_sg01_cultra
+template: board_pic32c.c
+cpu: cortex-m33
+core: Cortex-M33
+guide: "DS70005529 (user guide)"
+debugger: PKoB4
+did_note: 0x09506053
+cpu_hz: 120000000
+fbdiv: 240                        # as the GC01: one board, one user guide
+postdiv: 8
+avreg: 1
+xosc_hz: 12000000
+xosc32k_hz: 32768
+led: {pin: PD20, active: low, ref: D300, at_mm: [11.38, 109.92]}
+sw: {pin: PB26, ref: SW301, at_mm: [57.0, 129.3]}
+vcom: {sercom: 5, tx: PA24, rx: PA25}
+checked: >-
+  Not run on this kit, and no model was checked on PIC32CK silicon. The GC01's
+  board and models. Runs Secure with the SAU off. No IDAU, no HSM and no
+  non-secure PAC checks are modelled, so TrustZone images that hand over to a
+  non-secure world through them are not expected to work; see the report of
+  the kit's prebuilt image. The RTC runs on the mchp-rtc model and EVSYS on the SAM E5x's, whose
+  routing no example has confirmed here. DMA, ADC, AC, FREQM, TRNG, FCW flash
+  writes, SQI, CAN, Ethernet and USB are not modelled; sleep modes act as idle.
+source: "Microchip design files R2 (positions from the .PcbDoc, no Gerbers), user guide DS70005529 (Figure 2-1 for the art), data sheet DS60001795H"
+art: {size_mm: [90.0, 135.0]}

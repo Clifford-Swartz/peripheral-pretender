@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PORT 03720 (PIC32CK, PIC32CZ): the PORT U2210 register map; PINCFG has ODRAIN
+# and SLEWLIM in place of DRVSTR.
+ip: PORT
+id: "03720"
+like: port_u2210.yaml
+versions: ["4a0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) PORT chapter"

@@ -1,0 +1,57 @@
+{
+  "id": "ev33a17a",
+  "name": "PIC32CK SG01 Curiosity Ultra (EV33A17A)",
+  "machine": "pic32ck-sg01-cultra",
+  "device": "pic32ck2051sg01144",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit, and no model was checked on PIC32CK silicon. The GC01's board and models. Runs Secure with the SAU off. No IDAU, no HSM and no non-secure PAC checks are modelled, so TrustZone images that hand over to a non-secure world through them are not expected to work; see the report of the kit's prebuilt image. The RTC runs on the mchp-rtc model and EVSYS on the SAM E5x's, whose routing no example has confirmed here. DMA, ADC, AC, FREQM, TRNG, FCW flash writes, SQI, CAN, Ethernet and USB are not modelled; sleep modes act as idle."
+  },
+  "demo_elf": "firmware/hello/build/pic32ck_sg01_cultra/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM5 (PA24/PA25), PKoB4 virtual COM port",
+  "source": "Microchip design files R2 (positions from the .PcbDoc, no Gerbers), user guide DS70005529 (Figure 2-1 for the art), data sheet DS60001795H",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D300",
+      "at_mm": [
+        11.38,
+        109.92
+      ],
+      "pin": "PD20",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW301",
+      "at_mm": [
+        57.0,
+        129.3
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB26"
+    }
+  ],
+  "headers": []
+}

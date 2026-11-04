@@ -70,6 +70,11 @@ FAMILIES = {
     "atsame70q21b": "same70",
     "pic32cz2051ca70144": "pic32cz-ca70",
     "atsamg55j19": "samg55",
+    "pic32ck2051gc01144": "pic32c",
+    "pic32ck2051sg01144": "pic32c",
+    "pic32cz8110ca80208": "pic32c",
+    "pic32cz8110ca90208": "pic32c",
+    "pic32cz4010ca91208": "pic32c",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

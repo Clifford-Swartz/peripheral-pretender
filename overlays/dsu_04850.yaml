@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# DSU 04850 (PIC32CK): only the identification registers. DID is at 0x120, not at
+# the DSU U2209 offset. CRC, memory test and debug functions are not modelled.
+ip: DSU
+id: "04850"
+versions: ["3a0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) DSU chapter"
+registers: {}

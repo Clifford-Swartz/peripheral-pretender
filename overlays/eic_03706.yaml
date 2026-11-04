@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# EIC 03706 (PIC32CK, PIC32CZ): the EIC U2254 register map with CONFIG0/CONFIG1.
+ip: EIC
+id: "03706"
+like: eic_u2254.yaml
+versions: ["1b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) EIC chapter"

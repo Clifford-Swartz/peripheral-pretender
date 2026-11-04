@@ -170,7 +170,8 @@ def _build_instance(device: atdf.Device, inst: atdf.Instance, ip: IpSem,
                     irq_of: dict[str, tuple[IrqLine, int]]) -> InstanceSem:
     notes: list[str] = []
     flags = []
-    mmio = [g for g in inst.groups if g.address_space in atdf.MMIO_SPACES]
+    mmio = [g for g in inst.groups if g.address_space in atdf.MMIO_SPACES
+            and inst.module != "FUSES"]
     if ip.core or (device.is_avr and inst.module == "CPU"):
         # AVR: SP and SREG belong to the CPU model, CCP to the SoC
         flags.append("CORE")
@@ -361,7 +362,15 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
     known = {i.name for i in instances} | bare
     for line in lines:
         for name in line.instances:
-            if name not in known:
+            # PIC32CZ: the Cortex-M7 itself raises line 220 (CM7H)
+            if name.startswith("CM7"):
+                diags.append(Diag("info", device.name, f"IRQ {line.index} "
+                                  f"comes from the core ({name})"))
+            # PIC32CZ: the ADC's common lines name the module, not ADC0-3
+            elif name in device.modules:
+                diags.append(Diag("info", device.name, f"IRQ {line.index} "
+                                  f"names module {name}, not wired"))
+            elif name not in known:
                 raise ValueError(f"IRQ {line.index} names unknown instance {name}")
     instances.sort(key=lambda i: ("FUSES" in i.flags, "CORE" in i.flags,
                                   i.base, i.name))
@@ -369,6 +378,17 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
         _trim_avr_slots(instances)
     if device.is_sam_classic:
         _trim_slots(instances)
+    # PIC32CZ: ADC0-3 are one register block with four cores. The first
+    # instance maps it; the others keep their IRQ lines and signals
+    mapped: dict[tuple[str, int], InstanceSem] = {}
+    for inst in instances:
+        if not inst.slot_size:
+            continue
+        first = mapped.setdefault((inst.module, inst.base), inst)
+        if first is not inst:
+            inst.slot_size = 0
+            inst.flags.append("NO_REGS")
+            inst.notes.append(f"shares the register block of {first.name}")
     _check_overlaps(instances)
     signals = sorted((SignalSem(inst.name, s.group,
                                 s.index if s.index is not None else -1,

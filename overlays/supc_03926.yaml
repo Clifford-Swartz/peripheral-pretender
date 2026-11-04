@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SUPC 03926 (PIC32CK, PIC32CZ). No supply is modelled: BOR
+# and LVD hold their settings, the additional regulators are ready when enabled.
+ip: SUPC
+id: "03926"
+versions: ["1a0", "1b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) SUPC chapter"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # ADDVREGRDY follows VREGCTRL.AVREGEN
+  SYNCBUSY: {dynamic: true}     # instant synchronization: reads 0
+  BOR: {pac_protected: true}
+  LVD: {pac_protected: true}
+  VREGCTRL: {pac_protected: true, hooks: [post_write]}
+  VREFCTRL: {pac_protected: true}
+  BKOUT: {pac_protected: true}

@@ -1,0 +1,44 @@
+# Acceptance: Microchip's Harmony examples for the PIC32CZ CA80 Curiosity Ultra
+# (EV51S73A) on the twin. XC32 v4.45, PIC32CZ-CA80_DFP 1.4.158, CMSIS 5.9.0.
+#
+#   py -m tools.pp_accept build <clone> --kit pic32cz_ca80_curiosity_ultra --out <elves>
+#   py -m tools.pp_accept suite acceptance/pic32cz_ca80_curiosity_ultra.yaml --elves <elves>
+#
+# Keys as in acceptance/pic32cm_jh01_curiosity_pro.yaml. Nothing here has been
+# compared with silicon. Ranges say an example runs, not that its rate is exact.
+# Examples not listed were built but not triaged; acceptance/pic32ck_gc01_cult.yaml
+# names the same gaps, with CZ extras in FCR, TRAM and the SERCOM slave examples.
+
+kit: pic32cz_ca80_curiosity_ultra
+machine: pic32cz-ca80-cultra
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_pic32cz_ca8x_ca9x
+examples_commit: deaa35c
+packs: [PIC32CZ-CA80_DFP 1.4.158, CMSIS 5.9.0]
+
+examples:
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  clock__clock_config:
+    should: LED0 toggles every second, with the clocks from Harmony's plib_clock
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [2, 4]}, backlog_max: 0}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: LED0 toggles periodically from the SysTick callback
+    steps: wait 3
+    expect: {led_toggles: {LED0: [5, 80]}, backlog_max: 0}
+    verdict: pass
+  rtc__rtc_periodic_timeout:
+    should: LED0 toggles periodically from the RTC compare interrupt
+    steps: wait 3
+    expect: {led_toggles: {LED0: [5, 40]}, backlog_max: 0}
+    verdict: pass
+  tcc__tcc_timer_mode:
+    should: LED0 toggles from the TCC0 period interrupt
+    steps: wait 3
+    expect: {led_toggles: {LED0: [2, 40]}, backlog_max: 0}
+    verdict: pass
+  eic__eic_led_on_off: {verdict: gap, note: "no LED edge on a press: not triaged"}

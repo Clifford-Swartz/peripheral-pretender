@@ -50,7 +50,7 @@ CRTN     := $(shell $(CC) $(ARCH) -print-file-name=crtn.o)
 LDFLAGS  := $(ARCH) -T$(LDSCRIPT) -nostartfiles --specs=nano.specs \
             $(BOARD_LDFLAGS) -Wl,--entry=Reset_Handler -Wl,--gc-sections \
             -Wl,-Map=$(BUILD)/$(APP).map -Wl,--print-memory-usage \
-            -Wl,--no-warn-rwx-segments
+            -Wl,--no-warn-rwx-segments $(BOARD_LDFLAGS)
 
 .PHONY: all check clean packs
 

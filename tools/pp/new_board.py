@@ -124,7 +124,16 @@ def vcom_values(kit: dict) -> dict[str, str]:
     mclk_h = pack_dir(kit) / "include" / "component" / "mclk.h"
     mclk = mclk_h.read_text(encoding="utf-8") if mclk_h.is_file() else ""
     apb = re.search(rf"MCLK_(APB[A-D])MASK_SERCOM{n}_Msk", mclk)
+    clocks = {}
+    if kit.get("fbdiv"):
+        # PLL0 runs GCLK0; GCLK1, half of it, runs the SERCOM
+        clocks = {"CPU_MHZ": str(kit["cpu_hz"] // 1000000),
+                  "FBDIV": str(kit["fbdiv"]), "POSTDIV": str(kit["postdiv"]),
+                  "AVREG": str(kit["avreg"]),
+                  "BAUD": str(65536 * (kit["cpu_hz"] // 2 - 16 * 115200)
+                              // (kit["cpu_hz"] // 2))}
     return {
+        **clocks,
         "APB": apb[1] if apb else "",
         "CTRLA5X": f"0x{0x40000006 | rx_pad << 20 | txpo << 16:08X}",
         "NAME": kit["name"], "ID": kit["id"], "VCOM": str(n),
@@ -324,10 +333,19 @@ def firmware(kit: dict) -> None:
     values = vcom_values(kit)
     n, led, sw = kit["vcom"]["sercom"], pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
     same5x = kit["template"] == "board_same5x.c"
-    line = "_0" if same5x else ""       # the DRE line on a SAM D5x/E5x
-    arch = ("# Cortex-M4F; the hello image keeps to integer code\n"
-            "ARCH         := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft\n"
-            "CMSIS_CORE   := core_cm4.h\n" if same5x else "")
+    pic32c = kit["template"] == "board_pic32c.c"
+    # The DRE line on a SAM D5x/E5x, PIC32CK and PIC32CZ
+    line = "_0" if same5x or pic32c else ""
+    cpu = kit.get("cpu", "cortex-m4" if same5x else None)
+    arch = (f"# {kit['core']}; the hello image keeps to integer code\n"
+            f"ARCH         := -mcpu={cpu} -mthumb -mfloat-abi=soft\n"
+            f"CMSIS_CORE   := core_{cpu.replace('cortex-m', 'cm')}.h\n"
+            if cpu else "")
+    if pic32c:
+        # The pack's script takes the external bus for RAM: use the SRAM
+        ram = kit.get("ram", {"origin": 0x20000000, "length": 0x80000})
+        arch += (f"BOARD_LDFLAGS := -Wl,--defsym=RAM_ORIGIN={ram['origin']:#x} "
+                 f"-Wl,--defsym=RAM_LENGTH={ram['length']:#x}\n")
     (out / "board.mk").write_text(
         f"# {kit['name']} ({kit['kit']})\n"
         f"DEVICE       := {dev}\n"
@@ -361,6 +379,15 @@ def firmware(kit: dict) -> None:
 """ if v1 else """#define VCOM_SYNC_BUSY(u)   ((u)->SERCOM_SYNCBUSY != 0U)
 #define VCOM_CTRLA_SAMPR    SERCOM_USART_INT_CTRLA_SAMPR(0U)
 """))
+    elif pic32c:
+        tail = f"""/* The unique ID words and the start of CAL OTP (data sheet) */
+#define BOARD_SERIAL_ADDRS  {{ 0x0A0071E0U, 0x0A0071E4U, 0x0A0071E8U, \\
+                              0x0A0071ECU }}
+#define BOARD_CALROW_ADDR   0x0A007000U
+
+/* PLL0 drives GCLK0 once sys_initialize() returns. */
+#define CPU_CLOCK_HZ        {kit['cpu_hz']}U
+"""
     else:
         test = pin(kit["test_pin"]["pin"])
         tail = f"""/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
@@ -402,6 +429,8 @@ def firmware(kit: dict) -> None:
 """, newline="\n")
     (out / "board.c").write_text(fill(kit["template"], values), newline="\n")
     gcc = pack_dir(kit) / "gcc" / "gcc"
+    if not gcc.is_dir():
+        gcc = pack_dir(kit).parent / "gcc" / "gcc"
     dfp = ROOT / "firmware" / "hello" / "dfp"
     for name in (f"startup_{dev}.c", f"{dev}_flash.ld"):
         if not (dfp / name).is_file():
@@ -634,6 +663,8 @@ def qemu_row(kit: dict) -> None:
              f'        .soc = TYPE_{kit["device"].upper()}_SOC,']
     if kit.get("cortex_m4"):
         lines.append('        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),')
+    elif kit.get("cpu"):
+        lines.append(f'        .cpu = ARM_CPU_TYPE_NAME("{kit["cpu"]}"),')
     if kit.get("xosc_hz"):
         lines.append(f'        .xosc_hz = {kit["xosc_hz"]},')
     if kit.get("xosc1_hz"):
