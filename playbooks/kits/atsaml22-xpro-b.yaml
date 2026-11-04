@@ -20,7 +20,7 @@ sw: {pin: PC01, ref: SW300, at_mm: [27.0, 95.1]}
 vcom: {sercom: 4, tx: PC24, rx: PC25}
 test_pin: {pin: PA04, extint: 4}
 checked: >-
-  22 of Harmony's 36 examples for this kit run as they should
+  28 of Harmony's 36 examples for this kit run as they should
   (acceptance/sam_l22_xpro.yaml): clocks, USART, DMAC, RTC, TC, EIC, EVSYS, WDT,
   TRNG, FREQM, ADC and AC, idle and standby. Microchip's prebuilt data logger
   image starts, on register blocks only (no SD card, USB or LCD). From data

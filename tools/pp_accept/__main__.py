@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -22,9 +23,34 @@ def check(expect: dict, res) -> list[str]:
         n = res.toggles(led)
         if not lo <= n <= hi:
             fails.append(f"{led} toggled {n} times, expected {lo}..{hi}")
+    for led, on in expect.get("led_on", {}).items():
+        if res.led_on(led) != on:
+            fails.append(f"{led} ends {res.led_on(led)}, expected {on}")
     for text in expect.get("uart", []):
         if text not in res.uart:
             fails.append(f"UART lacks {text!r}")
+    for text, (lo, hi) in expect.get("uart_count", {}).items():
+        n = res.uart.count(text)
+        if not lo <= n <= hi:
+            fails.append(f"UART has {text!r} {n} times, expected {lo}..{hi}")
+    for text in expect.get("uart_not", []):
+        if text in res.uart:
+            fails.append(f"UART has {text!r}")
+    for text in expect.get("uart_re", []):
+        if not re.search(text, res.uart):
+            fails.append(f"UART does not match {text!r}")
+    for pad, want in expect.get("pads", {}).items():
+        got = res.pads.get(pad, {"edges": 0, "hz": 0, "duty": 0})
+        for key, (lo, hi) in want.items():
+            if not lo <= got[key] <= hi:
+                fails.append(f"{pad} {key} {got[key]}, expected {lo}..{hi}")
+    for name, want in expect.get("probe", {}).items():
+        got = res.probes.get(name, [])
+        for key, (lo, hi) in want.items():
+            v = {"min": min(got, default=None), "max": max(got, default=None),
+                 "distinct": len(set(got))}[key]
+            if v is None or not lo <= v <= hi:
+                fails.append(f"{name} {key} {v}, expected {lo}..{hi}")
     total = res.backlog.get("total", 0)
     if "backlog_max" in expect and total > expect["backlog_max"]:
         fails.append(f"backlog {total} > {expect['backlog_max']}")
@@ -50,6 +76,7 @@ def cmd_run(a) -> int:
         print("uart:", res.uart[-1500:].encode("ascii", "backslashreplace")
               .decode())
         print("backlog:", res.backlog.get("total", 0), res.backlog.get("instances", {}))
+        print("pads:", res.pads)
     return 0
 
 
@@ -63,8 +90,9 @@ def cmd_suite(a) -> int:
         if not elf.is_file():
             rows.append((name, "not built", ex.get("verdict", "")))
             continue
-        res = asyncio.run(play(elf, suite["machine"],
-                               parse_steps(ex.get("steps", "wait 2"))))
+        res = asyncio.run(play(elf, ex.get("machine", suite["machine"]),
+                               parse_steps(ex.get("steps", "wait 2")),
+                               qemu_args=tuple(ex.get("qemu_args", ()))))
         if "expect" in ex:
             fails = check(ex["expect"], res)
             result = "PASS" if not fails else "FAIL: " + "; ".join(fails)
@@ -73,7 +101,8 @@ def cmd_suite(a) -> int:
                       f"{res.backlog.get('total', 0)})")
         rows.append((name, result, ex.get("verdict", "")))
         out[name] = {"result": result, "leds": res.leds,
-                     "uart": res.uart[-1500:], "backlog": res.backlog}
+                     "uart": res.uart[-1500:], "backlog": res.backlog,
+                     "pads": res.pads}
         print(f"{name}: {result}", flush=True)
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=1), encoding="utf-8")

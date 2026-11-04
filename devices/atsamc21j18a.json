@@ -267,6 +267,16 @@
     "addr": 8413220,
     "value": 4294967040,
     "what": "OTP5 word 1, placeholder"
+   },
+   {
+    "addr": 8413232,
+    "value": 339876575,
+    "what": "TEMP_LOG word 0 (PIC32CM MC00 silicon's, a placeholder)"
+   },
+   {
+    "addr": 8413236,
+    "value": 4026680352,
+    "what": "TEMP_LOG word 1 (PIC32CM MC00 silicon's, a placeholder)"
    }
   ],
   "serial_addrs": [
@@ -29747,7 +29757,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_u2250.yaml",
-    "sha1": "ceab41fd970ef08c49dd169e22994343d65df71c",
+    "sha1": "b49fe1ef39771392ce516c223d7381e23458d7f9",
     "status": "applied",
     "versions": [
      "1.1.1",

@@ -1,0 +1,19 @@
+# Acceptance: Microchip's prebuilt getting-started image for the PIC32CM JH VL
+# Curiosity Nano+ Touch (EV16B95A) on the twin: hex/pic32cm_jh_vl_cnano.X.production.hex
+# of the product page's Getting Started application, turned into an ELF with
+# tools/pp/hex2elf.py. Keys as in acceptance/sam_e54_xpro.yaml.
+#
+#   py -m tools.pp_accept suite acceptance/pic32cm_jh_vl_curiosity_nano.yaml --elves <folder with gsapp.elf>
+
+kit: pic32cm_jh_vl_curiosity_nano
+machine: pic32cm-jh-vl-cnano
+
+examples:
+  gsapp:
+    should: LED0 toggles every 500 ms and a line says so each time
+    steps: wait 5
+    expect:
+      uart_count: {"Toggling LED at 500 milliseconds rate": [9, 11]}
+      led_toggles: {LED0: [9, 11]}
+      backlog_max: 0
+    verdict: pass

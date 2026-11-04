@@ -19,9 +19,13 @@ led: {pin: PC18, active: low, ref: D300, at_mm: [45.93, 88.05]}
 sw: {pin: PB31, ref: SW300, at_mm: [47.0, 95.1]}
 vcom: {sercom: 2, tx: PB25, rx: PB24}
 checked: >-
-  Not run on this kit yet. Its core IPs are the SAM E51's, which runs stock
-  CircuitPython here; Ethernet, CAN, SD, AES and the QTouch button are not
-  modelled.
+  40 of Harmony's 48 examples for this kit run as they should
+  (acceptance/sam_e54_xpro.yaml): clocks, PM to off, SUPC, USART, SPI, I2C
+  with the AT24MAC402, QSPI with the N25Q256, DMAC with CRC, ADC with
+  sequencing and events, DAC, AC, RTC with tamper, TC, TCC, EIC, EVSYS, WDT,
+  TRNG, FREQM, DSU, NVMCTRL with SmartEEPROM. From data sheet DS60001507,
+  never against silicon. Not modelled: Ethernet, CAN, SD, AES, the QTouch
+  button, SERCOM client modes, SPI waveforms on pads.
 source: "Microchip design files rev 9 (Gerbers, pick and place, the older blue PCB), user guide DS70005321A"
 art: {size_mm: [80.0, 100.0]}
 profile:

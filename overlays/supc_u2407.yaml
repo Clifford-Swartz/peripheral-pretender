@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SUPC U2407 (SAM D5x/E5x, PIC32CX SG): BOD33, VREG with
+# LDO and buck, VREF, the battery backup switch. No supply is modelled: the
+# regulators are ready at once, whichever is selected.
+ip: SUPC
+id: U2407
+versions: ["1.1.0"]
+references:
+  - "DS60001507 (SUPC chapter, registers)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS: {dynamic: true}         # BOD33RDY with ENABLE, B33SRDY, VREGRDY, VCORERDY
+  BOD33: {pac_protected: true, hooks: [post_write]}
+  VREG: {pac_protected: true, hooks: [post_write]}
+  VREF: {pac_protected: true}
+  BBPS: {pac_protected: true}
+  BKOUT: {pac_protected: true}
+  BKIN: {pac_protected: true}

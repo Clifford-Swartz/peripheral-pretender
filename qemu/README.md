@@ -101,6 +101,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0092 | Twelve AVR kits as rows of `hw/avr/avr8x_kit.c` (ATmega4809, AVR128DA48, AVR128DB48, AVR64DD32, ATtiny1607, 3217, 3227, AVR32SD32, AVR32LA32, ATtiny817): cores avrxt128 and avrxt8k, TCA, RTC, PIT, ADC for I2132 and Dx, WDT, RSTCTRL |
 | 0093 | The SAM D2x generation: SYSCTRL U2100, GCLK U2102, PM U2206, PAC U2211, EIC U2217, EVSYS U2208, WDT U2203, AC U2205, ADC U2204, TC U2212, RTC U2202, DAC and SERCOM 1.x; nine kits; DSU CRC32 on every U2209; SCR on ARMv6-M |
 | 0094 | Classic SAM: `hw/arm/mchp_sam_soc.c` and `mchp_sam_kit.c`, PMC, PIO, UART, USART, TC, TWIHS, SPI, XDMAC, PDC, FLEXCOM; SAM V71, E70, PIC32CZ CA70, SAM G55 kits |
+| 0095 | What the examples found: E5x PM, SUPC, AC, DSU, NVMCTRL programming and SmartEEPROM, ADC, DMAC CRC, sleep modes, RTC tamper, QSPI with its flash; DSU CRC32 on all chips; JH01 RTC; bench jumpers |
 
 ## Setting it up
 

@@ -5,7 +5,7 @@
   "device": "atsaml21j18b",
   "fidelity": {
     "level": "datasheet",
-    "checked": "22 of Harmony's 38 examples for this kit run as they should (acceptance/sam_l21_xpro.yaml): clocks, USART, DMAC, RTC, TC, EIC, EVSYS, WDT, TRNG, ADC and AC, idle and standby. Microchip's prebuilt low-power image runs too (standby, SW0 to idle; no I/O1 Xplained). From data sheet DS60001477C, never against silicon. Calibration words and the serial number are placeholders. Not modelled: BACKUP and OFF sleep, the time a USART byte takes, DSU CRC32, I2C client; DAC U2244, OPAMP and AES are register blocks; USB was not run; QTouch."
+    "checked": "30 of Harmony's 38 examples for this kit run as they should (acceptance/sam_l21_xpro.yaml): clocks, USART, DMAC, RTC, TC, EIC, EVSYS, WDT, TRNG, ADC and AC, idle and standby. Microchip's prebuilt low-power image runs too (standby, SW0 to idle; no I/O1 Xplained). From data sheet DS60001477C, never against silicon. Calibration words and the serial number are placeholders. Not modelled: BACKUP and OFF sleep, the time a USART byte takes, DSU CRC32, I2C client; DAC U2244, OPAMP and AES are register blocks; USB was not run; QTouch."
   },
   "demo_elf": "firmware/hello/build/sam_l21_xpro/blinky.elf",
   "crystals": {

@@ -1,0 +1,91 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RTC 03608 (PIC32CM JH01): U2250's map with one compare
+# named COMP0 and one alarm named ALARM0. The mchp-rtc model as for U2250.
+ip: RTC
+id: "03608"
+versions: ["3a1"]
+references:
+  - "DS60001632H (PIC32CM JH RTC chapter); ATDF rtc_03608 against rtc_u2250"
+modes:
+  MODE0:
+    registers:
+      CTRLA: &ctrla
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE, COUNTSYNC]}
+        sync: {SWRST: SWRST, ENABLE: ENABLE, COUNTSYNC: COUNTSYNC}
+        self_clearing: [SWRST]
+        hooks: [post_write]
+      EVCTRL: &evctrl {pac_protected: true, enable_protected: all}
+      INTENCLR: &intenclr {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: &intenset {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG: &intflag
+        w1c: all
+        irq_source: {enable: INTENSET}
+        hooks: [post_write]           # cleared flags re-arm the timer
+      DBGCTRL: &dbgctrl {pac_protected: true}
+      SYNCBUSY: &syncbusy {dynamic: true}
+      FREQCORR: &freqcorr {pac_protected: true, sync: FREQCORR}
+      COUNT:
+        pac_protected: true
+        sync: COUNT
+        hooks: [pre_read, post_write]   # valid with COUNTSYNC; reload
+      COMP0:
+        pac_protected: true
+        sync: COMP0
+        hooks: [post_write]
+  MODE1:
+    registers:
+      CTRLA: *ctrla
+      EVCTRL: *evctrl
+      INTENCLR: *intenclr
+      INTENSET: *intenset
+      INTFLAG: *intflag
+      DBGCTRL: *dbgctrl
+      SYNCBUSY: *syncbusy
+      FREQCORR: *freqcorr
+      COUNT:
+        pac_protected: true
+        sync: COUNT
+        hooks: [pre_read, post_write]
+      PER:
+        pac_protected: true
+        sync: PER
+        hooks: [post_write]
+      COMP:
+        pac_protected: true
+        sync: "COMP{n}"
+        hooks: [post_write]
+  MODE2:
+    registers:
+      CTRLA:
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE, CLOCKSYNC]}
+        sync: {SWRST: SWRST, ENABLE: ENABLE, CLOCKSYNC: CLOCKSYNC}
+        self_clearing: [SWRST]
+        hooks: [post_write]
+      EVCTRL: *evctrl
+      INTENCLR: *intenclr
+      INTENSET: *intenset
+      INTFLAG: *intflag
+      DBGCTRL: *dbgctrl
+      SYNCBUSY: *syncbusy
+      FREQCORR: *freqcorr
+      CLOCK:
+        pac_protected: true
+        sync: CLOCK
+        hooks: [pre_read, post_write]   # valid with CLOCKSYNC; reload
+      ALARM:
+        pac_protected: true
+        sync: ALARM0
+        hooks: [post_write]
+        optional: true                  # SAM E51: ALARM0/ALARM1
+      MASK:
+        pac_protected: true
+        sync: MASK0
+        hooks: [post_write]
+        optional: true                  # SAM E51: MASK0/MASK1
+      ALARM0: &alarm0 {pac_protected: true, sync: ALARM0, hooks: [post_write], optional: true}
+      MASK0: &mask0 {pac_protected: true, sync: MASK0, hooks: [post_write], optional: true}
+      ALARM1: {pac_protected: true, sync: ALARM1, hooks: [post_write], optional: true}
+      MASK1: {pac_protected: true, sync: MASK1, hooks: [post_write], optional: true}

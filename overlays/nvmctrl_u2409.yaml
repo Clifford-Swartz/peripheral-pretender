@@ -22,5 +22,6 @@ registers:
   STATUS:
     dynamic: true                 # READY, LOAD (page buffer loaded), BOOTPROT
   ADDR: {pac_protected: true}
+  SEESTAT: {dynamic: true}        # SBLK and PSZ from the user page's fuses
 reset_overrides:
   STATUS: 0x0001                  # READY

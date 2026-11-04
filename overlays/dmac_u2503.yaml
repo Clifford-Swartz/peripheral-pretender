@@ -13,6 +13,14 @@ registers:
     pac_protected: true
     self_clearing: [SWRST]
     hooks: [post_write]           # DMAENABLE starts pending channels
+  CRCCTRL: {pac_protected: true, hooks: [post_write]}
+  CRCDATAIN: {hooks: [post_write]}
+  CRCCHKSUM:
+    dynamic: true                 # the engine's, reversed and complemented
+    hooks: [post_write]           # the seed
+  CRCSTATUS:
+    dynamic: true                 # CRCBUSY, CRCZERO
+    hooks: [post_write]           # writing CRCBUSY ends I/O mode's data
   SWTRIGCTRL: {hooks: [post_write]}
   INTPEND:
     dynamic: true                 # lowest channel with a pending interrupt

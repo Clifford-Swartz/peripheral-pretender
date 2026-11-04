@@ -12,6 +12,7 @@ registers:
     pac_protected: true
     enable_protected: {all_except: [SWRST, ENABLE]}
     self_clearing: [SWRST]
+    hooks: [post_write]           # DMA sequencing starts and stops
   CTRLB: {pac_protected: true, hooks: [post_write]}   # FREERUN starts
   INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
   INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
@@ -22,3 +23,6 @@ registers:
   STATUS: {dynamic: true}         # never busy
   SYNCBUSY: {dynamic: true}       # instant synchronization
   RESULT: {hooks: [pre_read]}     # reading clears RESRDY
+  DSEQCTRL: {pac_protected: true, hooks: [post_write]}
+  DSEQDATA: {hooks: [post_write]} # refreshes the registers DSEQSTAT names
+  DSEQSTAT: {dynamic: true}       # the model's; its low byte triggers the DMA

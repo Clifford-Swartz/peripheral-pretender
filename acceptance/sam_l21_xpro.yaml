@@ -61,9 +61,13 @@ examples:
     verdict: pass
   sercom__usart__usart_ring_buffer_interrupt:
     should: ring buffer echo of 10 characters
-    steps: wait 1; send 0123456789; wait 1
-    verdict: gap
-    note: "stops before its prompt: USART transmission takes no time on the twin, so the TX ring is empty before the example enables the notification it then waits for (it prints free space 127, not 117)"
+    qemu_args: [-global, mchp-sercom.pace-tx=on]
+    steps: wait 1; send 0123456789; wait 1; send abcde; wait .3; send fghij; wait 1
+    expect:
+      uart: ["RX Buffer Size = 19", "Free Space in Transmit Buffer", "Enter 10 characters", "0123456789", "Now turning on RX notifications", "abcdefghij"]
+      backlog_max: 0
+    verdict: pass
+    note: "needs TX to take time: pace-tx. By default the twin's USART sends at once, and the example then waits for ever"
   sercom__usart__usart_sof_interrupt:
     should: wakes from standby on a start of frame
     steps: wait 1; send a; wait 1; send b; wait 1
@@ -71,19 +75,23 @@ examples:
     verdict: pass
   sercom__spi__spi_self_loopback_blocking:
     should: LED0 on if SPI data loops back (needs MOSI wired to MISO)
-    steps: wait 2
-    verdict: nt
-    note: "needs MOSI wired to MISO: reports a mismatch, LED0 stays off"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   sercom__spi__spi_self_loopback_interrupt:
     should: LED0 on if SPI data loops back (needs MOSI wired to MISO)
-    steps: wait 2
-    verdict: nt
-    note: "needs MOSI wired to MISO: reports a mismatch, LED0 stays off"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   sercom__spi__spi_ping_pong_with_dma:
     should: DMA ping-pong on SPI (needs MOSI wired to MISO)
-    steps: wait 2
-    verdict: nt
-    note: "needs MOSI wired to MISO"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on, -global, mchp-sercom.pace-tx=on]
+    steps: wait 1.5
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+    note: "needs SPI to take time: pace-tx. By default the DMA laps the buffers before the CPU can verify them"
   sercom__spi__spi_eeprom_write_read:
     should: SPI EEPROM on an extension board
     steps: wait 2
@@ -120,13 +128,16 @@ examples:
     steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
     expect: {uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting Standby mode"], backlog_max: 0}
     verdict: pass
-    note: "idle and standby only: BACKUP and OFF are not modelled (the CPU waits in WFI, nothing resets it)"
+    note: "idle and standby; backup and off are in pm__pm_wakeup_rtc"
   pm__pm_wakeup_rtc:
-    should: RTC compare wakes from idle or standby
-    steps: wait 1; send a; wait 6; send b; wait 6
-    expect: {uart: ["waking up device from Idle mode", "waking up device from Standby mode"], backlog_max: 0}
+    should: an RTC compare wakes from idle, standby and backup; off needs a reset
+    steps: wait 1; send a; wait 6; send b; wait 6; send c; wait 6; send d; wait 6; reset; wait 1
+    expect:
+      uart: ["waking up device from Idle mode", "waking up device from Standby mode", "Entering Backup Mode", "Device exited from Backup mode"]
+      uart_count: {"Device exited from OFF mode": [2, 2]}
+      backlog_max: 0
     verdict: pass
-    note: "idle and standby only: BACKUP and OFF are not modelled"
+    note: "what backup and off lose (RAM, I/O) is not modelled: only the wake-up and the reset cause"
   rstc__rstc_reset_cause:
     should: shows the reset cause (power-on, external, WDT after SW0)
     steps: wait 1; press; wait .3; release; wait 7
@@ -149,10 +160,13 @@ examples:
     expect: {uart: ["random number is"], backlog_max: 0}
     verdict: pass
   adc__adc_sample:
-    should: ADC readings of the DAC output
-    steps: wait 3
-    verdict: gap
-    note: "reads the DAC's output; DAC U2244 is a register block, so 0 V"
+    should: prints AIN1 every 500 ms; SW0 steps DAC1 by 124 counts (the reading follows only with a wire from the DAC's pin)
+    steps: set /machine/soc/adc ain 1=1650; wait 1.5
+    expect:
+      uart: ["ADC Count = 0x800, ADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
+    note: "the bench drives AIN1; the wire from the DAC is an analog jumper the twin lacks"
   adc__adc_window_sleepwalking:
     should: ADC window events while asleep
     steps: wait 3
@@ -172,15 +186,19 @@ examples:
     verdict: pass
     note: "PA04 is an open pin: below the level"
   dac__dac_wav_gen:
-    should: DAC waveform
-    steps: wait 2
-    verdict: gap
-    note: "DAC U2244 is a register block"
+    should: "a 100-sample sine, 0x100 to 0x300, on DAC channel 1"
+    steps: wait .7; probe /machine/soc/dac value1; wait 1
+    expect:
+      probe: {"/machine/soc/dac value1": {min: [0x100, 0x110], max: [0x2F0, 0x300], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
   dac__dac_wav_gen_dma:
-    should: DAC waveform by DMA
-    steps: wait 2
-    verdict: gap
-    note: "DAC U2244 is a register block"
+    should: "a 100-sample sine, 0x400 to 0xC00, by DMA on DAC channel 1"
+    steps: wait .7; probe /machine/soc/dac value1; wait 1
+    expect:
+      probe: {"/machine/soc/dac value1": {min: [0x400, 0x440], max: [0xBC0, 0xC00], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
   opamp__opamp_adc_gain_amp:
     should: OPAMP gain into the ADC
     steps: wait 2
@@ -194,8 +212,8 @@ examples:
   dsu__dsu_crc32_generate:
     should: LED0 on if hardware and software CRC32 match
     steps: wait 2
-    verdict: gap
-    note: "DSU CRC32 not modelled (hw/misc/mchp_sysctrl.c, every chip)"
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   tc__tc_capture_mode:
     should: prints the measured PWM
     steps: wait 3

@@ -5,7 +5,7 @@
   "device": "atsame54p20a",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit yet. Its core IPs are the SAM E51's, which runs stock CircuitPython here; Ethernet, CAN, SD, AES and the QTouch button are not modelled."
+    "checked": "40 of Harmony's 48 examples for this kit run as they should (acceptance/sam_e54_xpro.yaml): clocks, PM to off, SUPC, USART, SPI, I2C with the AT24MAC402, QSPI with the N25Q256, DMAC with CRC, ADC with sequencing and events, DAC, AC, RTC with tamper, TC, TCC, EIC, EVSYS, WDT, TRNG, FREQM, DSU, NVMCTRL with SmartEEPROM. From data sheet DS60001507, never against silicon. Not modelled: Ethernet, CAN, SD, AES, the QTouch button, SERCOM client modes, SPI waveforms on pads."
   },
   "demo_elf": "firmware/hello/build/sam_e54_xpro/blinky.elf",
   "crystals": {

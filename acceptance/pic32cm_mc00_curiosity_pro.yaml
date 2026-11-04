@@ -1,0 +1,48 @@
+# Acceptance: Microchip's Harmony examples for the PIC32CM MC00 Curiosity Pro
+# (EV15N46A) on the twin. XC32 v4.45.
+#
+#   py -m tools.pp_accept build <clone> --kit pic32cm_mc00_curiosity_pro --out <elves>
+#   py -m tools.pp_accept suite acceptance/pic32cm_mc00_curiosity_pro.yaml --elves <elves>
+#
+# Keys as in acceptance/sam_e54_xpro.yaml. The repository has five projects for
+# this kit. This kit's models were checked on silicon with firmware/hello, but
+# these examples have not been run on the board.
+
+kit: pic32cm_mc00_curiosity_pro
+machine: pic32cm-mc00-cpro
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_pic32cm_mc00
+examples_commit: 238dea7
+packs: [PIC32CM-MC_DFP]
+
+examples:
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  sdadc__sdadc_sample:
+    should: prints SDADC pair 1 every 500 ms against VDDANA; SW0 steps the DAC, which reaches it only by a wire
+    steps: set /machine/soc/sdadc ain 3=1650; wait 1.5
+    expect:
+      uart: ["SDADC Count = 0x4000, SDADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
+  sercom__spi__spi_eeprom_write_read:
+    should: writes and reads an SPI EEPROM on SERCOM1
+    steps: wait 1.5
+    verdict: nt
+    note: needs an SPI EEPROM on an extension board; the twin has no such part
+  sercom__spi__spi_self_loopback_interrupt:
+    should: with MOSI wired to MISO the data comes back by interrupt; LED0 on
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_echo_interrupt:
+    should: echoes 10 characters and toggles LED0
+    steps: wait 1; send 0123456789; wait 1
+    expect:
+      uart: ["0123456789"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
+    verdict: pass
