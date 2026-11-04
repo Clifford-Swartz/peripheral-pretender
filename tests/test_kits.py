@@ -56,7 +56,9 @@ def test_rwwee_array(qemu_path, qemu_machines):
 @pytest.mark.qemu
 @pytest.mark.parametrize("board,machine", [
     ("sam_d21_xpro", "samd21-xpro"), ("sam_d21_cnano", "samd21-cnano"),
-    ("sam_d20_xpro", "samd20-xpro")])
+    ("sam_d20_xpro", "samd20-xpro"), ("sam_da1_xpro", "samda1-xpro"),
+    ("sam_r21_xpro", "samr21-xpro"), ("sam_w25_xpro", "samw25-xpro"),
+    ("sam_ha1_xpro", "samha1-xpro"), ("pic32cm_gv_cnano", "pic32cm-gv-cnano")])
 def test_sysctrl_generation(qemu_path, qemu_machines, board, machine):
     """GCLK U2102, RTC U2202, TC U2212, EVSYS U2208, WDT U2203 and RCAUSE:
     firmware/hello/tests/gen2.c, from DS40001882H."""
