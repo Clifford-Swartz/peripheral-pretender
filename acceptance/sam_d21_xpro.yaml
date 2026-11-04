@@ -101,9 +101,9 @@ examples:
     expect: {uart: ["Emulating deadlock"], led_toggles: {LED0: [5, 400]}, backlog_max: 0}
     verdict: pass
   pm__pm_reset_cause:
-    should: prints the reset cause, then a WDT reset after SW0
-    steps: wait 1; press; wait .4; release; wait 1
-    expect: {uart: ["Reset Cause = 0x01"], backlog_max: 0}
+    should: prints the reset cause; SW0 stops feeding the WDT, which resets 4 s later
+    steps: wait 1; press; wait .4; release; wait 7
+    expect: {uart: ["Reset Cause = 0x01", "Reset type is Watch Dog Timer Reset"], backlog_max: 0}
     verdict: pass
   pm__pm_wakeup_eic:
     should: a menu of sleep modes; SW0 wakes from them
