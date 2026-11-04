@@ -64,47 +64,66 @@ examples:
   pm__pm_wakeup_eic:
     should: idle and standby sleep, SW0 wakes
     steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
+    expect:
+      uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting standby sleep mode"]
+      backlog_max: 0
     verdict: pass
   rstc__rstc_reset_cause:
-    should: shows the reset cause (power-on, external, WDT after SW0)
-    steps: wait 1; press; wait .3; release; wait 9
-    verdict: gap
-    note: power-on 0x01 and External Reset correct; WDT time-out not modelled
+    should: shows the reset cause (power-on, external after the reset button, WDT 4 s after SW0)
+    steps: wait 1; reset; wait 1; press; wait .3; release; wait 6
+    expect:
+      uart: ["Reset Cause = 0x01", "Reset type is External Reset", "Emulating deadlock", "Reset type is Watch Dog Timer Reset"]
+      backlog_max: 0
+    verdict: pass
   wdt__wdt_timeout:
     should: LED blinks; SW0 stalls the loop and the WDT resets in 4 s
-    steps: wait 2; press; wait .3; release; wait 9
-    verdict: gap
-    note: WDT time-out not modelled
+    steps: wait 2; press; wait .3; release; wait 6
+    expect:
+      uart_count: {"WDT DEMO": [2, 2]}
+      uart: ["Emulating deadlock"]
+      backlog_max: 0
+    verdict: pass
   rtc__rtc_alarm:
-    should: alarm prints the advancing time and toggles LED0
-    steps: wait 5
-    verdict: gap
-    note: JH01 RTC (rtc_03608) has no overlay or model; time never advances
+    should: clock counts from 12:00:00; the alarm at 12:00:20 prints and toggles LED0
+    steps: wait 21.5
+    expect:
+      uart: ["System time is:   12:00:19", "Alarm Triggered"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
+    verdict: pass
   pm__pm_wakeup_rtc:
     should: RTC compare wakes from idle or standby
     steps: wait 1; send a; wait 6; send b; wait 6
-    verdict: gap
-    note: RTC (rtc_03608)
+    expect:
+      uart: ["waking up device from Idle mode", "waking up device from Standby mode"]
+      backlog_max: 0
+    verdict: pass
   dmac__dmac_usart_echo:
-    should: DMA banner and echo
+    should: DMA banner, echoes 10 characters by DMA, LED0 toggles each time
     steps: wait 1; send 0123456789; wait 1
-    verdict: gap
-    note: DMAC not modelled; no output at all
+    expect:
+      uart: ["DMAC USART echo demo", "0123456789"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
+    verdict: pass
   dsu__dsu_crc32_generate:
     should: LED0 on if hardware and software CRC32 match
     steps: wait 2
-    verdict: gap
-    note: DSU CRC32 not modelled
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   nvmctrl__nvmctrl_flash_read_write:
     should: program and verify flash, LED0 on
     steps: wait 2
-    verdict: gap
-    note: NVMCTRL programming not modelled
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   nvmctrl__nvmctrl_data_flash:
-    should: counts reads during erase (read-while-write)
-    steps: wait 3
-    verdict: gap
-    note: NVMCTRL; prints counts of 0
+    should: counts polls while main flash and data flash erase, prints both, then toggles LED0
+    steps: wait 3.5
+    expect:
+      uart_re: ["main flash area = [1-9]\\d*", "data flash area = [1-9]\\d*"]
+      led_toggles: {LED0: [2, 4]}
+      backlog_max: 0
+    verdict: pass
   nvmctrl__nvmctrl_ecc_testing:
     should: ECC fault injection results
     steps: wait 1; send a; wait 2
@@ -118,63 +137,101 @@ examples:
   freqm__freqm_measure_clock_freq:
     should: measures 48 MHz
     steps: wait 3
-    verdict: gap
-    note: FREQM modelled since patch 0061 (checked on MC00 silicon); not re-run here yet
+    expect:
+      uart_re: ["Measured Clock Frequency = 4[78]\\d{6}Hz"]
+      backlog_max: 0
+    verdict: pass
   adc__adc_sample:
-    should: ADC readings
-    steps: wait 3
-    verdict: gap
-    note: ADC not modelled
+    should: prints AIN10 (PA10) of ADC0 every 500 ms; SW0 steps the DAC by 31 counts (the reading follows only with a wire from the DAC's PA02)
+    steps: set /machine/soc/adc0 ain 10=1650; wait 1.5
+    expect:
+      uart: ["ADC Count = 0x800, ADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
+    note: the bench drives AIN10; the wire from the DAC is an analog jumper the twin lacks
   adc__adc_window_sleepwalking:
-    should: ADC window events while asleep
-    steps: wait 3
-    verdict: gap
-    note: ADC, RTC
+    should: RTC events convert AIN10 in standby; the CPU wakes only when the result is below 1024
+    steps: set /machine/soc/adc0 ain 10=2000; wait 2; set /machine/soc/adc0 ain 10=500; wait 2
+    expect:
+      uart: ["ADC result is 620"]
+      uart_count: {"ADC Window detected": [1, 2]}
+      backlog_max: 0
+    verdict: pass
   adc__adc_dmac_sleepwalking:
-    should: ADC results by DMA while asleep
-    steps: wait 3
-    verdict: gap
-    note: ADC, DMAC
+    should: RTC events start conversions of AIN10 in standby; the CPU wakes after 16 DMA transfers and prints them
+    steps: set /machine/soc/adc0 ain 10=1650; wait 2.5
+    expect:
+      uart: ["Transferred 16 results", "ADC Count = 0x800, ADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
   ac__ac_sleepwalk_singleshot:
-    should: RTC-triggered AC comparisons
-    steps: wait 3
-    verdict: gap
-    note: AC, RTC
+    should: RTC compare every 2000 / 1024 s starts a single shot in standby; each result prints and toggles LED0
+    steps: set /machine/soc/ac ain 7=2000; wait 2.5; set /machine/soc/ac ain 7=200; wait 2.5
+    expect:
+      uart: ["Input voltage is above detect level", "Input voltage is below detect level"]
+      led_toggles: {LED0: [1, 2]}
+      backlog_max: 0
+    verdict: pass
   ac__ac_wav_gen:
-    should: AC comparing a DAC waveform
-    steps: wait 3
-    verdict: gap
-    note: AC, DAC
+    should: TC0 (1 kHz, 100 samples) drives the DAC, 0x100 to 0x300 of 1023 against VDDANA; the comparator sets its input against the scaled VDD and shows on PB30
+    steps: wait .6; probe /machine/soc/dac vout; set /machine/soc/ac ain 7=1650; wait .3; set /machine/soc/ac ain 7=300; wait .3; set /machine/soc/ac ain 7=1650; wait .4
+    expect:
+      probe: {"/machine/soc/dac vout": {min: [800, 880], max: [2420, 2480], distinct: [20, 100]}}
+      pads: {PB30: {edges: [3, 5]}}
+      backlog_max: 0
+    verdict: pass
+    note: the bench steps the input by hand; the wire from the DAC's PA02 is an analog jumper the twin lacks
   dac__dac_wav_gen:
-    should: DAC waveform
-    steps: wait 2
-    verdict: gap
-    note: DAC
+    should: TC0 clocks a 100-sample sine, 0x100 to 0x300 of 1023 against VDDANA, into the DAC
+    steps: wait .6; probe /machine/soc/dac vout; wait 1
+    expect:
+      probe: {"/machine/soc/dac vout": {min: [800, 880], max: [2420, 2480], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
   dac__dac_wav_gen_dma:
-    should: DAC waveform by DMA
-    steps: wait 2
-    verdict: gap
-    note: DAC, DMAC
+    should: DMA moves the same sine into the DAC, without the CPU
+    steps: wait .6; probe /machine/soc/dac vout; wait 1
+    expect:
+      probe: {"/machine/soc/dac vout": {min: [800, 880], max: [2420, 2480], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
   ccl__manchester_encoder:
     should: Manchester-encoded pin output
     steps: wait 2
     verdict: gap
     note: CCL
   tc__tc_capture_mode:
-    should: prints the measured PWM
-    steps: wait 3
-    verdict: gap
-    note: TC capture and event action 5
+    should: TC0 makes 800 Hz PWM on PB09, the duty rising by 1 % each 500 ms; with PB09 wired to PB08 the EIC event has TC1 capture it
+    machine: pic32cm-jh01-cpro,jumpers=PB09-PB08
+    steps: wait 3.5
+    expect:
+      uart_re: ["Frequency : (799|800) Hz\\s+Duty Cycle : [12] %", "Frequency : (799|800) Hz\\s+Duty Cycle : [45] %"]
+      pads: {PB09: {hz: [760, 840]}}
+      backlog_max: 0
+    verdict: pass
   tc__tc_compare_mode:
-    should: PWM on a pin
+    should: 48 MHz / 64 PWM on pins, 75 Hz (one inverted) and 37.5 Hz from MFRQ
     steps: wait 2
-    verdict: nt
-    note: pin waveform not checked yet (the twin has pad duty; add an expectation)
+    expect:
+      pads:
+        PB00: {hz: [35, 40], duty: [.47, .53]}
+        PB03: {hz: [71, 79], duty: [.68, .72]}
+        PB09: {hz: [71, 79], duty: [.28, .32]}
+      backlog_max: 0
+    verdict: pass
   tcc__tcc_synchronous_pwm_channels:
-    should: 3 PWM channels with dead time
+    should: TCC0 dual-slope at 10 kHz on three pairs with dead time
     steps: wait 2
-    verdict: gap
-    note: TCC dead time (WEXCTRL)
+    expect:
+      pads:
+        PA08: {hz: [9300, 10700]}
+        PA09: {hz: [9300, 10700]}
+        PA10: {hz: [9300, 10700]}
+        PA20: {hz: [9300, 10700]}
+        PA22: {hz: [9300, 10700]}
+        PA23: {hz: [9300, 10700]}
+      backlog_max: 0
+    verdict: pass
   can__can_fd_operation_blocking:
     should: menu, send over CAN
     steps: wait 1; send 0; wait 2

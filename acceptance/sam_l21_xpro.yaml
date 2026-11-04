@@ -194,8 +194,8 @@ examples:
   dsu__dsu_crc32_generate:
     should: LED0 on if hardware and software CRC32 match
     steps: wait 2
-    verdict: gap
-    note: "DSU CRC32 not modelled (hw/misc/mchp_sysctrl.c, every chip)"
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   tc__tc_capture_mode:
     should: prints the measured PWM
     steps: wait 3
