@@ -25,8 +25,8 @@ REGISTER_KEYS = {
     "write_only", "read_only", "irq_source", "note", "optional",
     "optional_fields", "extra_fields",
 }
-TOP_KEYS = {"ip", "id", "versions", "references", "notes", "registers",
-            "modes", "reset_overrides", "reset_from"}
+TOP_KEYS = {"ip", "id", "variant", "versions", "references", "notes",
+            "registers", "modes", "reset_overrides", "reset_from"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -87,6 +87,9 @@ class Overlay:
     notes: str
     views: dict[str, View]          # mode name -> rules; "" when no modes
     sha1: str = ""
+    # Versions of one IP id can be different register maps (OSCCTRL U2119
+    # 1.1.0 and 2.1.0): a variant has its own overlay, constants and model
+    variant: str = ""
 
     @property
     def file(self) -> str:
@@ -255,19 +258,34 @@ def load(path: str) -> Overlay:
             view.reset_from.setdefault(key, item)
     ov = Overlay(path=os.path.abspath(path), ip=str(raw["ip"]), id=str(raw["id"]),
                  versions=versions, references=list(raw.get("references") or []),
-                 notes=str(raw.get("notes", "")), views=views)
+                 notes=str(raw.get("notes", "")), views=views,
+                 variant=str(raw.get("variant", "")))
     ov.sha1 = hashlib.sha1(data).hexdigest()
-    expected = f"{ov.ip.lower()}_{ov.id.lower()}.yaml"
+    suffix = f"_{ov.variant}" if ov.variant else ""
+    expected = f"{ov.ip.lower()}_{ov.id.lower()}{suffix}.yaml"
     if os.path.basename(path) != expected:
         _fail(where, f"file name must be {expected}")
     return ov
 
 
 def load_dir(path: str) -> dict[tuple[str, str], Overlay]:
-    """All overlays in a directory, keyed by (ip, id)."""
+    """All overlays in a directory, keyed by (ip, id); a variant by
+    (ip, "<id>_<variant>")."""
     out = {}
     for name in sorted(os.listdir(path)):
         if name.endswith((".yaml", ".yml")):
             ov = load(os.path.join(path, name))
-            out[(ov.ip, ov.id)] = ov
+            ip_id = f"{ov.id}_{ov.variant}" if ov.variant else ov.id
+            out[(ov.ip, ip_id)] = ov
     return out
+
+
+def pick(overlays: dict[tuple[str, str], Overlay], ip: str, ip_id: str,
+         version: str) -> Overlay | None:
+    """The overlay of a module: the variant listing its version, or else the
+    overlay of its id."""
+    for key, ov in overlays.items():
+        if key[0] == ip and ov.id == ip_id and ov.variant and (
+                version in ov.versions):
+            return ov
+    return overlays.get((ip, ip_id))

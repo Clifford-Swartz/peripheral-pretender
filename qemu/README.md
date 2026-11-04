@@ -97,6 +97,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0088 | SAM C21, C21N and E54 Xplained Pro (`samc21-xpro`, `samc21n-xpro`, `same54-xpro`): rows of the kit table from `playbooks/kits`, a row can name XOSC1 |
 | 0089 | SAM E54 Curiosity Ultra v2, PIC32CX SG41 and SG61 Curiosity Ultra (`same54-cultra`, `pic32cx-sg41-cultra`, `pic32cx-sg61-cultra`): rows of the kit table |
 | 0090 | SAM E5x: OSCULP32K EN32K and EN1K on at reset (the ATDF says 0), so the RTC runs from ULP1K |
+| 0091 | SAM L21, L22, R34 and WLR089 Xplained Pro: the L2x clock system (`hw/misc/mchp_l2x.c`), SUPC, GCLK source tables per family, PM performance levels, LPRAM; SysTick restarts when SYST_RVR is set while enabled at 0; a stopped TRNG keeps a word in DATA |
 
 ## Setting it up
 

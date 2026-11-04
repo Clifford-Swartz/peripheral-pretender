@@ -5,7 +5,7 @@
 # channels, their users and their clocks.
 ip: EVSYS
 id: U2256
-versions: ["1.0.2", "1.1.0"]
+versions: ["1.0.2", "1.1.0", "1.0.1"]
 references:
   - "DS60001632H 28.6 (EVSYS registers), DS60001638E 27 (PIC32CM MC00 EVSYS)"
   - "silicon, PIC32CM1216MC00048 rev A1, firmware/hello/tests/evprobe.c, 2026-10-13"

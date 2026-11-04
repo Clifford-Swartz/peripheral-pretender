@@ -43585,12 +43585,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/eic_u2254.yaml",
-    "sha1": "99522e3f5cb7d2ed1d61d990b8744b9fd9e9eaa7",
+    "sha1": "e22cbc23fac9fb1d72e3d127e686830ca6582755",
     "status": "applied",
     "versions": [
      "2.0.4",
      "3.0.0",
-     "3.1.0"
+     "3.1.0",
+     "2.0.2"
     ]
    },
    "size": 60,
@@ -80911,12 +80912,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_u2210.yaml",
-    "sha1": "596776cf4ad4ef922a137b019e3a2e2fa13be6b4",
+    "sha1": "204137839933515eb9f0122606002135ca31b4e9",
     "status": "applied",
     "versions": [
      "2.1.1",
      "2.2.0",
-     "3.1.0"
+     "3.1.0",
+     "2.0.1"
     ]
    },
    "size": 512,
@@ -86270,11 +86272,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/rstc_u2239.yaml",
-    "sha1": "c94cccd315a81165781a95a2193b43e7c53289f3",
+    "sha1": "c746d98fc73e7c6078e1c630448ef850ac99f937",
     "status": "applied",
     "versions": [
      "2.0.2",
-     "4.0.0"
+     "4.0.0",
+     "1.1.0",
+     "3.0.0"
     ]
    },
    "size": 4,
@@ -86469,11 +86473,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_u2250.yaml",
-    "sha1": "4e81b3a6c97c0a2141d20003bab1ac0f58dded07",
+    "sha1": "ceab41fd970ef08c49dd169e22994343d65df71c",
     "status": "applied",
     "versions": [
      "1.1.1",
-     "2.1.0"
+     "2.1.0",
+     "1.1.0",
+     "2.0.1"
     ]
    },
    "size": 160,
@@ -96895,12 +96901,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "d96143f60ec4a145c7176e22f57ecb760914628b",
+    "sha1": "77554cceda21395bb9b882a5d275dc738104410e",
     "status": "applied",
     "versions": [
      "3.1.1",
      "5.0.0",
-     "3.2.0"
+     "3.2.0",
+     "2.2.0",
+     "4.0.0"
     ]
    },
    "size": 52,
@@ -115139,10 +115147,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/trng_u2242.yaml",
-    "sha1": "cc6b290b0389fc9ed70dfb257064c831667cd8fe",
+    "sha1": "a129538f528affe2ffe57f90971b91ac15d2f7d4",
     "status": "applied",
     "versions": [
-     "1.1.0"
+     "1.1.0",
+     "1.0.0",
+     "1.0.1"
     ]
    },
    "size": 36,
@@ -115453,10 +115463,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/usb_u2222.yaml",
-    "sha1": "ecd7a17b603bbb834b39c16024665779f01d1763",
+    "sha1": "2776ac806877bb5af9b28b1a332707907d775e7b",
     "status": "applied",
     "versions": [
-     "1.2.0"
+     "1.2.0",
+     "1.1.1"
     ]
    },
    "size": 512,

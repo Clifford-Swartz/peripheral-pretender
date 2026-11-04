@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 from . import atdf
+from . import overlay as overlay_mod
 from .overlay import Overlay, OverlayError, RegisterRules, View
 
 FLAG_ORDER = ("PAC", "ALIAS_SET", "ALIAS_CLEAR", "ALIAS_TOGGLE", "DYNAMIC",
@@ -369,6 +370,8 @@ class _RegBuilder:
         self.extra = {}
         for name, (lsb, width) in (rules.extra_fields if rules else {}).items():
             if name in self.fields:
+                if name in rules.optional_fields:
+                    continue            # in this version's ATDF after all
                 ctx.error(f"{slot.name}.{name}: extra_fields names an ATDF field")
             self.extra[name] = ((1 << width) - 1) << lsb
         self.fields.update(self.extra)
@@ -607,7 +610,7 @@ class _ViewBuilder:
         for r in regs:
             rule = rules.get(r.atdf_name)
             if rule and rule.sync is not None:
-                self._sync_overlay(r, rule.sync, by_name)
+                self._sync_overlay(r, rule.sync, by_name, rule.optional_fields)
             elif r.atdf_access in ("WSYNC", "RWSYNC"):
                 self._sync_heuristic(r, by_name)
         return ViewSem(mode=self.mode_name,
@@ -628,11 +631,14 @@ class _ViewBuilder:
             self.ctx.error(f"{r.name}: sync register {name} not found")
         return name, by_name[name].field_union
 
-    def _sync_overlay(self, r: RegSem, spec, by_name: dict[str, RegSem]):
+    def _sync_overlay(self, r: RegSem, spec, by_name: dict[str, RegSem],
+                      optional=()):
         if isinstance(spec, dict):
             mask, sync_reg = 0, None
             for fname, bit in spec.items():
                 if fname not in r.field_union:
+                    if fname in optional:
+                        continue
                     self.ctx.error(f"{r.name}.{fname} (sync) is not an ATDF field")
                 regname, _, bitname = bit.rpartition(".")
                 sync_reg, bits = self._sync_bits(r, regname or None, by_name)
@@ -877,10 +883,13 @@ def _check_overlay_modes(ctx: Context, ov: Overlay, group: atdf.RegisterGroup):
 def build_ip(device: atdf.Device, module: atdf.Module,
              overlays: dict[tuple[str, str], Overlay]) -> IpSem:
     core = module.id is None
+    ov = overlay_mod.pick(overlays, module.name, module.id or "",
+                          module.version)
     key = (module.name.lower() if core
            else f"{module.name.lower()}_{module.id.lower()}")
+    if ov and ov.variant:
+        key += f"_{ov.variant}"
     ctx = Context(key)
-    ov = overlays.get((module.name, module.id or ""))
     status = "none"
     if ov and module.version in ov.versions:
         status = "applied"

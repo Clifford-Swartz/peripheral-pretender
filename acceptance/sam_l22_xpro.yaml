@@ -1,0 +1,203 @@
+# Acceptance: Microchip's Harmony examples for the SAM L22 Xplained Pro
+# (ATSAML22-XPRO-B) on the twin. XC32 v4.45, SAML22_DFP 3.7.83, CMSIS 5.9.0.
+#
+#   py -m tools.pp_accept build <clone> --kit sam_l22_xpro --out <elves>
+#   py -m tools.pp_accept suite acceptance/sam_l22_xpro.yaml --elves <elves>
+#
+# Keys as in acceptance/pic32cm_jh01_curiosity_pro.yaml. Nothing here has been
+# compared with silicon.
+
+kit: sam_l22_xpro
+machine: saml22-xpro
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_sam_l22
+examples_commit: eb76d34
+packs: [SAML22_DFP 3.7.83, CMSIS 5.9.0]
+
+examples:
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  eic__eic_led_on_off:
+    should: each SW0 press toggles LED0
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  evsys__evsys_trigger:
+    should: an EIC event through EVSYS toggles LED0 on each SW0 edge
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: LED0 toggles every 200 ms
+    steps: wait 3
+    expect: {led_toggles: {LED0: [10, 18]}}
+    verdict: pass
+  tc__tc_timer_mode:
+    should: TC at 1 Hz toggles LED0
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [2, 4]}, backlog_max: 0}
+    verdict: pass
+  clock__clock_config:
+    should: LED0 toggles every 1 s; a GCLK on a pin (not observed)
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [2, 4]}}
+    verdict: pass
+  rtc__rtc_periodic_timeout:
+    should: RTC periodic interrupts toggle LED0
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [8, 16]}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_echo_blocking:
+    should: echoes a line and toggles LED0
+    steps: wait 1; send abc\r; wait 1
+    expect: {uart: ["abc"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_echo_interrupt:
+    should: echoes 10 characters and toggles LED0
+    steps: wait 1; send 0123456789; wait 1
+    expect: {uart: ["0123456789"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: ring buffer echo of 10 characters
+    steps: wait 1; send 0123456789; wait 1
+    verdict: gap
+    note: "stops before its prompt: USART transmission takes no time on the twin, so the TX ring is empty before the example enables the notification it then waits for (it prints free space 127, not 117)"
+  sercom__spi__master__spi_self_loopback_blocking:
+    should: LED0 on if SPI data loops back (needs MOSI wired to MISO)
+    steps: wait 2
+    verdict: nt
+    note: "needs MOSI wired to MISO: reports a mismatch, LED0 stays off"
+  sercom__spi__master__spi_self_loopback_interrupt:
+    should: LED0 on if SPI data loops back (needs MOSI wired to MISO)
+    steps: wait 2
+    verdict: nt
+    note: "needs MOSI wired to MISO: reports a mismatch, LED0 stays off"
+  sercom__spi__master__spi_ping_pong_with_dma:
+    should: DMA ping-pong on SPI (needs MOSI wired to MISO)
+    steps: wait 2
+    verdict: nt
+    note: "needs MOSI wired to MISO"
+  sercom__spi__master__spi_eeprom_write_read:
+    should: SPI EEPROM on an extension board
+    steps: wait 2
+    verdict: nt
+    note: "needs an SPI EEPROM part model"
+  sercom__i2c__master__i2c_eeprom:
+    should: write and read an AT24 on an extension board
+    steps: wait 2
+    verdict: nt
+    note: "needs an AT24 part model on EXT"
+  dmac__dmac_memory_transfer:
+    should: memory to memory DMA in two beat sizes, data match
+    steps: wait 2
+    expect: {uart: ["Successful with Data Match"], backlog_max: 0}
+    verdict: pass
+  dmac__dmac_usart_echo:
+    should: DMA banner, echoes 10 characters, LED0 toggles
+    steps: wait 1; send 0123456789; wait 1
+    expect: {uart: ["0123456789"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  nvmctrl__nvmctrl_flash_read_write:
+    should: program and verify a page; LED0 on
+    steps: wait 2
+    expect: {backlog_max: 0}
+    verdict: pass
+    note: "a weak proof: the example lights LED0 before it programs. firmware/hello APP=rwwee checks the commands"
+  pm__pm_wakeup_eic:
+    should: idle, standby, backup and off sleep; SW0 wakes
+    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
+    expect: {uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting Standby mode"], backlog_max: 0}
+    verdict: pass
+    note: "idle and standby only: BACKUP and OFF are not modelled (the CPU waits in WFI, nothing resets it)"
+  pm__pm_wakeup_rtc:
+    should: RTC compare wakes from idle or standby
+    steps: wait 1; send a; wait 6; send b; wait 6
+    expect: {uart: ["waking up device from Idle mode", "waking up device from Standby mode"], backlog_max: 0}
+    verdict: pass
+    note: "idle and standby only: BACKUP and OFF are not modelled"
+  rstc__rstc_reset_cause:
+    should: shows the reset cause (power-on, external, WDT after SW0)
+    steps: wait 1; press; wait .3; release; wait 7
+    expect: {uart: ["Reset Cause = 0x01", "Watch Dog Timer Reset"], backlog_max: 0}
+    verdict: pass
+  wdt__wdt_timeout:
+    should: LED blinks; SW0 stalls the loop and the WDT resets in 4 s
+    steps: wait 2; press; wait .3; release; wait 7
+    expect: {uart: ["Emulating deadlock"], backlog_max: 0}
+    verdict: pass
+    note: "the banner prints again after the WDT reset"
+  rtc__rtc_alarm:
+    should: time advances; alarm at 12:00:20 prints and toggles LED0
+    steps: wait 23
+    expect: {uart: ["Alarm Triggered"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  trng__random_number:
+    should: prints random numbers on SW0
+    steps: wait 1; press; wait .3; release; wait 1; press; wait .3; release; wait 1
+    expect: {uart: ["random number is"], backlog_max: 0}
+    verdict: pass
+  adc__adc_window_sleepwalking:
+    should: ADC window events while asleep
+    steps: wait 3
+    expect: {uart: ["ADC Window detected"], backlog_max: 0}
+    verdict: pass
+    note: "the input is an open pin: reads 0"
+  adc__adc_dmac_sleepwalking:
+    should: ADC results by DMA while asleep
+    steps: wait 3
+    expect: {uart: ["ADC Count"], backlog_max: 0}
+    verdict: pass
+    note: "the input is an open pin: reads 0"
+  ac__ac_sleepwalk_singleshot:
+    should: RTC-triggered AC comparisons print the level on PA02
+    steps: wait 4
+    expect: {uart: ["below detect level"], backlog_max: 0}
+    verdict: pass
+    note: "PA02 is an open pin: below the level"
+  ccl__manchester_encoder:
+    should: Manchester-encoded pin output
+    steps: wait 2
+    verdict: nt
+    note: "pin waveform not checked"
+  dsu__dsu_crc32_generate:
+    should: LED0 on if hardware and software CRC32 match
+    steps: wait 2
+    verdict: gap
+    note: "DSU CRC32 not modelled (hw/misc/mchp_sysctrl.c, every chip)"
+  tc__tc_capture_mode:
+    should: prints the measured PWM
+    steps: wait 3
+    verdict: nt
+    note: "needs a wire from the TC0 output to the capture input"
+  tc__tc_compare_mode:
+    should: PWM on a pin
+    steps: wait 2
+    verdict: nt
+    note: "pin waveform not checked"
+  tcc__tcc_synchronous_pwm_channels:
+    should: 3 PWM channels with dead time
+    steps: wait 2
+    verdict: nt
+    note: "pin waveform not checked"
+  sercom__spi__master__spi_write_read_test_app:
+    should: SPI host for the client example on a second board
+    steps: wait 2
+    verdict: nt
+    note: "needs a second board"
+  sercom__spi__slave__spi_write_read:
+    should: SPI client for a host on a second board
+    steps: wait 2
+    verdict: gap
+    note: "SPI client mode not modelled; needs a host"
+  freqm__freqm_measure_clock_freq:
+    should: measures its clock with FREQM and prints it
+    steps: wait 3
+    expect: {uart: ["FREQM module Configured"], backlog_max: 0}
+    verdict: pass
+  rtc__rtc_tamper_detect:
+    should: time advances; a tamper event on a pin stamps the time
+    steps: wait 3
+    verdict: gap
+    note: "the RTC tamper unit (TAMPCTRL, TIMESTAMP) only stores"

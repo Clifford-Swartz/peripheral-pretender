@@ -3,7 +3,7 @@
 # Behavior overlay for MCLK U2234 (shared IRQ 0 SYSTEM).
 ip: MCLK
 id: U2234
-versions: ["2.0.0"]
+versions: ["2.0.0", "1.0.1", "2.1.0"]
 references:
   - "DS60001632H 15.6 (MCLK registers)"
   - "docs/research/boot-path.md, Harmony busy-wait table (CKRDY)"
@@ -20,6 +20,9 @@ registers:
   APBAMASK: {pac_protected: true}
   APBBMASK: {pac_protected: true}
   APBCMASK: {pac_protected: true}
-  APBDMASK: {pac_protected: true, optional: true}   # JH only
+  APBDMASK: {pac_protected: true, optional: true}   # JH, SAM L21
+  APBEMASK: {pac_protected: true, optional: true}   # SAM L21
+  LPDIV: {pac_protected: true, optional: true}      # SAM L21
+  BUPDIV: {pac_protected: true, optional: true}     # SAM L21/L22
 reset_overrides:
   INTFLAG: 0x01                   # CKRDY: clocks are ready out of reset

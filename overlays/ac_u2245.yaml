@@ -6,7 +6,7 @@
 # so COMPCTRL is not enable_protected here.
 ip: AC
 id: U2245
-versions: ["1.1.1"]
+versions: ["1.1.1", "1.0.1"]
 references:
   - "DS60001638E chapter 38 (AC); docs/research/peripherals/ac-u2245.md"
   - "PIC32CM MC00 silicon, firmware/hello APP=acprobe, acprobe2 (2026-10-20)"
@@ -37,4 +37,5 @@ registers:
     # Silicon: bits 21:20 are writable (they read back) but change no
     # hysteresis; the MC00 data sheet and ATDF have no field there
     extra_fields: {HYST: [20, 2]}
+    optional_fields: [HYST]       # 1.0.1 (SAM L21) has the field in its ATDF
   SYNCBUSY: {dynamic: true}     # instant synchronization

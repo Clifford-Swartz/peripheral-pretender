@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 from . import atdf, semantics
 from . import profile as profile_mod
+from .overlay import pick
 from .profile import Profile
 from .semantics import Diag, IpSem
 
@@ -194,7 +195,10 @@ def _build_instance(device: atdf.Device, inst: atdf.Instance, ip: IpSem,
         notes.append(f"instance version {inst.module_version} differs from "
                      f"module version {ip.module.version}")
     return InstanceSem(
-        name=inst.name, module=inst.module, ip_id=inst.module_id or "",
+        name=inst.name, module=inst.module,
+        ip_id=(inst.module_id or "") + (
+            f"_{ip.overlay.variant}"
+            if ip.overlay and ip.overlay.variant else ""),
         ip_version=inst.module_version, base=main.base, slot_size=slot,
         bus=seg.name if seg else main.address_space, alias_name=alias_name,
         alias_base=alias_base, alias_size=alias_size, irq=irq,
@@ -283,6 +287,12 @@ def _refs(device: atdf.Device, prefix: str) -> list[PeriphRef]:
     return sorted(out, key=lambda r: (r.id, r.instance, r.param))
 
 
+def _overlay_id(overlays, mod: atdf.Module) -> str:
+    """The id a module's overlay is filed under: its IP id, or a variant's."""
+    ov = pick(overlays, mod.name, mod.id or "", mod.version)
+    return f"{ov.id}_{ov.variant}" if ov and ov.variant else mod.id or ""
+
+
 def build(device: atdf.Device, overlays, prof: Profile | None = None
           ) -> DeviceSem:
     if prof is not None:
@@ -298,13 +308,14 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
             raise ValueError(f"profile {prof.file} is for {prof.device}, not "
                              f"{device.name}")
         overlays = profile_mod.apply(
-            overlays, prof, {n: m.id or "" for n, m in device.modules.items()})
+            overlays, prof, {n: _overlay_id(overlays, m)
+                             for n, m in device.modules.items()})
     ips = {name: semantics.build_ip(device, mod, overlays)
            for name, mod in sorted(device.modules.items())}
     diags = [d for ip in ips.values() for d in ip.diags]
     for (ip_name, ip_id), ov in sorted(overlays.items()):
         mod = device.modules.get(ip_name)
-        if mod is None or mod.id != ip_id:
+        if mod is None or mod.id != ov.id:
             diags.append(Diag("info", ov.file,
                               f"no {ip_name} {ip_id} module in this ATDF"))
     lines, exceptions, irq_of, nirqs = _irq_map(device)

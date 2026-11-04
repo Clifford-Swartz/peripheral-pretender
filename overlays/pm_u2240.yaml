@@ -3,7 +3,7 @@
 # Behavior overlay for PM U2240 (sleep configuration; shared IRQ 0).
 ip: PM
 id: U2240
-versions: ["2.1.0", "2.1.1"]   # 2.1.0: MC00
+versions: ["2.1.0", "2.1.1", "1.0.2"]   # 2.1.0: MC00
 references:
   - "DS60001632H 19.6 (PM registers)"
 registers:
@@ -11,3 +11,10 @@ registers:
     pac_protected: true
     note: "Harmony reads SLEEPCFG back before WFI; store and read back"
   STDBYCFG: {pac_protected: true}
+  # SAM L21/L22 (DS60001477C 20.8): performance levels
+  CTRLA: {pac_protected: true, optional: true}
+  PLCFG: {pac_protected: true, optional: true, hooks: [post_write]}
+  INTENCLR: {pac_protected: true, optional: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, optional: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: [PLRDY], optional: true, irq_source: {enable: INTENSET}}
+  PWSAKDLY: {pac_protected: true, optional: true}

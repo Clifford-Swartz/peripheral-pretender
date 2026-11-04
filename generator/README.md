@@ -119,6 +119,14 @@ Table entries of a flattened nested group are named `GROUP[g].REG`, e.g.
 One file per IP id, `overlays/<ip-lowercase>_<id-lowercase>.yaml`. Facts come
 from the datasheet register descriptions. Unknown keys are errors.
 
+One id can cover different register maps: OSCCTRL U2119 2.x has OSC48M, 1.1.0
+has OSC16M and DFLL48M and its DPLL registers elsewhere. Such versions take a
+variant: `variant: l2x` in `overlays/oscctrl_u2119_l2x.yaml`, which lists them
+under `versions`. The module then gets its own constants
+(`oscctrl_u2119_l2x.h`), and its instances carry the IP id `U2119_l2x`, so the
+SoC's model table can give them a model of their own. Versions that only add or
+lose registers stay in one overlay, with `optional` and `optional_fields`.
+
 ```yaml
 ip: SERCOM
 id: U2201
@@ -153,7 +161,7 @@ reset_from: {CONFIG.PER: USER_FUSES.USER_WORD_0.WDT_PER}
 | `irq_source: {enable: R}` | recorded in JSON/report (IRQ = flag & enable) |
 | `note: text` | carried into JSON and the report |
 | `optional: true` | the register may be absent on some devices (skipped there); absent registers without it are errors |
-| `optional_fields: [F..]` | fields of this register that may be absent on some devices; other unknown field names are errors |
+| `optional_fields: [F..]` | fields of this register that may be absent on some devices; other unknown field names are errors. In `sync` too. An `extra_fields` entry listed here is dropped where the ATDF has the field |
 
 Top-level (or per-mode) keys:
 

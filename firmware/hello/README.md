@@ -27,6 +27,7 @@ BOARD=<board>` builds `tests/<test>.c` into `build/<board>/<test>.elf`.
 | `relay` | demo with a Relay Click on EXT1 (`-M pic32cm-mc00-cpro,ext1=relay`): SW0 toggles relay 1 (PB10), relay 2 (PA17) toggles every 2 s |
 | `breathe` | demo for the web board view: LED0 dimmed by a TCC1 PWM on PA24 (function F), duty rising and falling every 2 s; SW0 held for full brightness |
 | `blinky` | demo for the web board view (`tools/pp_web`): LED0 at 2 Hz, 8 Hz while SW0 is held, presses logged on VCOM; runs forever |
+| `l2xclk` | SAM L21, L22, R34: DFLL48M closed and open loop, FDPLL96M and OSC16M measured by TC0 against SysTick, DFLLRCS, PLRDY, SUPC ready flags and BOD33 |
 | `mpu` | Cortex-M0+ MPU: MPU_TYPE, register read-back, read-only, XN, subregion and background faults (HardFault on ARMv6-M), unprivileged mode against a privileged-only region |
 | `evprobe` | raw EVSYS observations for behaviour the data sheet leaves open (prints, checks nothing) |
 

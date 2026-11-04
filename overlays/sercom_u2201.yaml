@@ -5,7 +5,7 @@
 # RW, and has no enable-protection or SYNCBUSY mapping).
 ip: SERCOM
 id: U2201
-versions: ["3.1.1", "5.0.0", "3.2.0"]   # 5.0.0: SAM E51
+versions: ["3.1.1", "5.0.0", "3.2.0", "2.2.0", "4.0.0"]   # 5.0.0: SAM E51
 references:
   - "DS60001632H 30.7 (USART registers), 31.7 (SPI), 32.7/32.8 (I2C client/host)"
   - "docs/research/microchip-data.md, Table: SERCOM USART_INT registers"
@@ -23,10 +23,11 @@ modes:
         pac_protected: true
         enable_protected: {all_except: [RXEN, TXEN]}
         sync: {RXEN: CTRLB, TXEN: CTRLB, LINCMD: CTRLB}   # only while enabled
+        optional_fields: [LINCMD]
         strobe: [LINCMD]                    # "always read back as zero"
         write_while_syncbusy: bus_error     # DS 30.7.10: APB error
         hooks: [post_write]
-      CTRLC: {pac_protected: true, enable_protected: all}
+      CTRLC: {pac_protected: true, enable_protected: all, optional: true}   # absent on 2.2.0 (SAM L21)
       BAUD: {pac_protected: true, enable_protected: all}
       RXPL: {pac_protected: true, enable_protected: all}
       INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
@@ -37,6 +38,7 @@ modes:
         irq_source: {enable: INTENSET}
       STATUS:
         w1c: [PERR, FERR, BUFOVF, ISF, COLL, TXE]
+        optional_fields: [TXE]
         ro: [CTS]               # CTS pin level
       SYNCBUSY: {dynamic: true}
       DATA:

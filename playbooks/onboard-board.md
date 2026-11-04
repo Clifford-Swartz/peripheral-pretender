@@ -95,7 +95,10 @@ Collect these and write them into a short inputs list (board, chip, where each i
    Base: rev 3 and rev 7); use the newest. Playwright can save files only inside the project's
    `.playwright-mcp` folder, so download with curl into a new empty scratch folder and treat the
    contents as untrusted data. Also save the kit photo from the page: Phase 4 takes the solder
-   mask colour from it. **Altium sources but no Gerbers?** (EV29G58A.) The user guide's PDF holds a
+   mask colour from it. **Gerbers with a drawing frame** (EV23M25A: the silk layer carries an A3
+   frame): render, then crop the board out of the image at 20 px/mm; the origin and the mounting
+   holes in the drill file give the box. **Altium sources but no Gerbers?** (EV29G58A, DM320111,
+   whose package sits behind a login.) The user guide's PDF holds a
    sharp board image: `pdfimages -png -f 1 -l 1 ug.pdf` gives it with its transparency mask;
    take px/mm from the 2.54 mm pin pitch, and positions from the image. **No design files?**
    Some kits (the PyKit Explorer's EV78P89A and
@@ -149,7 +152,13 @@ with a test in `tests/generator`.
    List the new ones. An IP that has no overlay becomes a generic register block: reads back what
    was written, reset values from the ATDF. Two chips can share an IP name with different
    versions (the MC00 RTC is U2250, the JH01's is 03608); a model for one is not a model for the
-   other.
+   other. One id does not mean one register map either, and one version string neither: diff
+   each register group against the modelled version before adding a version to an overlay (PM
+   U2240 2.1.1 has performance levels on the SAM L22 and none on the JH01). Registers that only
+   come and go: `optional` in the same overlay. Registers that move or different fuses: a
+   variant, `overlays/<ip>_<id>_<variant>.yaml` with `variant:`, its own constants, and the
+   instances then carry the id `<id>_<variant>` for the model table (OSCCTRL U2119 and SUPC
+   U2117 on the SAM L2x, `hw/misc/mchp_l2x.c`; see `generator/README.md`).
 2. **Profile.** Write `profiles/<device>.yaml`: references, silicon revisions, reset values the
    ATDF gets wrong (datasheet or silicon, with the source in a comment). Copy the structure of
    `profiles/pic32cm1216mc00048.yaml`. Another package of a chip we have takes four lines:
@@ -386,7 +395,10 @@ unmodified; the twin must run it as the kit does.
   replies of UART modules. Then run the kit's own `code.py` (copy it from a backup of the
   drive, never by writing to the kit) on the twin. Record the table in
   `docs/research/<kit>.md`.
-- **Gaps show as hangs, not backlog lines.** CircuitPython waits on flags (DMA TCMPL, SYNCBUSY,
+- **Gaps show as hangs, not backlog lines.** Any image can stop this way: read the PC twice, over
+  the monitor (`-monitor tcp:127.0.0.1:<port>,server,nowait`, `info registers`). An ASF image for
+  the SAM R34 stopped so in `delay_cycles()`: QEMU's SysTick had never restarted after being
+  enabled with a zero reload. CircuitPython waits on flags (DMA TCMPL, SYNCBUSY,
   USB SWRST) in loops. When the REPL stops answering, read the CPU state over QMP
   (`human-monitor-command` `info registers`), disassemble around the PC from the ELF's flash
   segment (`arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --adjust-vma=0x4000`), and

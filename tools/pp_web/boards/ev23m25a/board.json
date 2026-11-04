@@ -1,0 +1,56 @@
+{
+  "id": "ev23m25a",
+  "name": "WLR089 Xplained Pro (EV23M25A)",
+  "machine": "wlr089-xpro",
+  "device": "wlr089u0",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Microchip's prebuilt LoRa P2P image (MicrochipTech/atsamr34_long_range_p2p) boots here and prints its banner; it stops there, because the LoRa radio inside the module is not modelled, so no LoRaWAN or P2P traffic. The MCU is the SAM R34's SAM L21 die, from DS60001477C and the WLR089U0 data sheet, never against silicon. Also not modelled: LED1, the TCXO, QTouch. Calibration words and the serial number are placeholders."
+  },
+  "demo_elf": "firmware/hello/build/wlr089_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM0 (PA04/PA05), EDBG virtual COM port",
+  "source": "Microchip design files (Gerbers; no pick-and-place file, positions measured from the render), user guide DS50003040A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    85.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D201",
+      "at_mm": [
+        43.9,
+        31.0
+      ],
+      "pin": "PA19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        52.2,
+        56.5
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA28"
+    }
+  ],
+  "headers": []
+}

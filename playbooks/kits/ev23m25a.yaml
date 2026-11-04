@@ -1,0 +1,35 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev23m25a
+kit: EV23M25A
+name: WLR089 Xplained Pro
+device: WLR089U0
+dfp: WLR089_DFP/1.1.26
+family: wlr089
+machine: wlr089-xpro
+firmware: wlr089_xpro
+template: board_l21.c
+core: Cortex-M0+
+guide: "DS50003040A (user guide)"
+debugger: EDBG
+did_note: 0x1081xx28
+xosc32k_hz: 32768                 # inside the module (WLR089U0 data sheet, section 3)
+led: {pin: PA19, active: low, ref: D201, at_mm: [43.9, 31.0]}
+sw: {pin: PA28, ref: SW0, at_mm: [52.2, 56.5]}
+vcom: {sercom: 0, tx: PA04, rx: PA05}
+test_pin: {pin: PA06, extint: 6}
+checked: >-
+  Microchip's prebuilt LoRa P2P image (MicrochipTech/atsamr34_long_range_p2p)
+  boots here and prints its banner; it stops there, because the LoRa radio
+  inside the module is not modelled, so no LoRaWAN or P2P traffic. The MCU is
+  the SAM R34's SAM L21 die, from DS60001477C and the WLR089U0 data sheet, never
+  against silicon. Also not modelled: LED1, the TCXO, QTouch. Calibration words
+  and the serial number are placeholders.
+source: "Microchip design files (Gerbers; no pick-and-place file, positions measured from the render), user guide DS50003040A"
+art: {size_mm: [85.0, 60.0]}
+profile:
+  like: ATSAML21J18B
+  references:
+    - "WLR089U0 data sheet section 3: the module contains the ATSAMR34J18B SiP"
+    - "ATDF WLR089U0 (WLR089_DFP 1.1.26): DSU_DID"
+  reset_overrides:
+    DSU: {DID: 0x10810228}

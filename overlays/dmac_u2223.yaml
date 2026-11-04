@@ -7,7 +7,7 @@
 # channel's ENABLE) and CTRL.SWRST (which keeps DBGCTRL) are its own.
 ip: DMAC
 id: U2223
-versions: ["2f0", "2.4.0", "2.2.3", "2.3.0"]
+versions: ["2f0", "2.4.0", "2.2.3", "2.3.0", "2.2.2"]
 references:
   - "DS60001638E chapter 24 (DMAC); docs/research/peripherals/dmac-u2223.md"
   - "PIC32CM MC00 silicon, firmware/hello APP=dmacprobe (2026-10-20)"

@@ -43,6 +43,10 @@ FAMILIES = {
     "atsame54p20a": "same5x",
     "pic32cx1025sg41128": "same5x",
     "pic32cx1025sg61128": "same5x",
+    "atsaml21j18b": "saml2x",
+    "atsaml22n18a": "saml2x",
+    "atsamr34j18b": "samr3x",
+    "wlr089u0": "wlr089",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

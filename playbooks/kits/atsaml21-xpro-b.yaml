@@ -1,0 +1,44 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: atsaml21-xpro-b
+kit: ATSAML21-XPRO-B
+name: SAM L21 Xplained Pro
+device: ATSAML21J18B
+dfp: SAML21_DFP/3.8.229/saml21b
+family: saml2x
+machine: saml21-xpro
+firmware: sam_l21_xpro
+template: board_l21.c
+core: Cortex-M0+
+guide: "Atmel-42405D (user guide)"
+debugger: EDBG
+did_note: 0x1081xx0F
+xosc32k_hz: 32768                 # the high-frequency footprint on PA14/PA15 is not mounted
+led: {pin: PB10, active: low, ref: D301, at_mm: [26.9, 88.0]}
+sw: {pin: PA02, ref: SW300, at_mm: [27.0, 95.1]}
+vcom: {sercom: 3, tx: PA22, rx: PA23}
+test_pin: {pin: PA04, extint: 4}
+checked: >-
+  22 of Harmony's 38 examples for this kit run as they should
+  (acceptance/sam_l21_xpro.yaml): clocks, USART, DMAC, RTC, TC, EIC, EVSYS, WDT,
+  TRNG, ADC and AC, idle and standby. Microchip's prebuilt low-power image runs
+  too (standby, SW0 to idle; no I/O1 Xplained). From data sheet DS60001477C,
+  never against
+  silicon. Calibration words and the serial number are placeholders. Not
+  modelled: BACKUP and OFF sleep, the time a USART byte takes, DSU CRC32, I2C
+  client; DAC U2244, OPAMP and AES are register blocks; USB was not run; QTouch.
+source: "Microchip design files rev 4 (Gerbers, pick and place), user guide Atmel-42405D"
+art: {size_mm: [60.0, 100.0]}
+profile:
+  references:
+    - "DS60001477C 11.3 (user row: factory settings), 11.4, 11.6 (serial number)"
+    - "ATDF ATSAML21J18B (SAML21_DFP 3.8.229): DSU_DID, memory segments"
+  silicon_revisions: {atdf: 2}   # the revision in the ATDF's DSU_DID
+  reset_overrides:
+    DSU: {DID: 0x1081020F}
+    NVMCTRL: {PARAM: 0x08031000}    # NVMP 4096, PSZ 3 (64 B), RWWEEP 128
+  nvm_rows:
+    user_row: [0xB11E86FF, 0xFFFFF8BB]
+    serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+    words:
+      - {addr: 0x00806020, value: 0x7C03F924, what: "OTP5 word 0, placeholder (COARSE 31)"}

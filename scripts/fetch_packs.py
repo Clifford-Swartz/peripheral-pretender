@@ -71,6 +71,30 @@ PACKS = [
         "check": "atdf/PIC32CX1025SG61128.atdf",
     },
     {
+        "path": ("Microchip", "SAML21_DFP", "3.8.229"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAML21_DFP.3.8.229.atpack",
+        "check": "saml21b/atdf/ATSAML21J18B.atdf",
+    },
+    {
+        "path": ("Microchip", "SAML22_DFP", "3.9.215"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAML22_DFP.3.9.215.atpack",
+        "check": "atdf/ATSAML22N18A.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMR34_DFP", "2.2.187"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMR34_DFP.2.2.187.atpack",
+        "check": "atdf/ATSAMR34J18B.atdf",
+    },
+    {
+        "path": ("Microchip", "WLR089_DFP", "1.1.26"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.WLR089_DFP.1.1.26.atpack",
+        "check": "atdf/WLR089U0.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",
