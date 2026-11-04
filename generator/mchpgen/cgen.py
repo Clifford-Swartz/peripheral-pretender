@@ -672,7 +672,8 @@ def device_header(ds: DeviceSem) -> str:
     items = [
         f".name = {c_str(dev.name)}", f".cpuid = {SYM}_CPUID",
         f".num_irq = {SYM}_NUM_IRQ", f".nvic_prio_bits = {SYM}_NVIC_PRIO_BITS",
-        f".flash_base = {SYM}_FLASH_BASE", f".flash_size = {SYM}_FLASH_SIZE",
+        f".flash_base = {SYM}_{_flash(ds)}_BASE",
+        f".flash_size = {SYM}_{_flash(ds)}_SIZE",
     ]
     # The second array: RWW on JH00 and SAM C2x; SAM D5x/E5x have none
     # (SmartEEPROM instead)
@@ -712,6 +713,12 @@ def device_header(ds: DeviceSem) -> str:
     out += [f"    {item}," for item in items]
     out += ["};", "", f"#endif /* {g} */"]
     return "\n".join(out) + "\n"
+
+
+def _flash(ds: DeviceSem) -> str:
+    """The program flash's segment: PFM on PIC32CX-BZ3, FLASH elsewhere"""
+    names = {s.name for s in ds.device.memory_segments}
+    return "FCR_PFM" if "FLASH" not in names and "FCR_PFM" in names else "FLASH"
 
 
 def _sram(ds: DeviceSem):

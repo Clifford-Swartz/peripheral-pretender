@@ -50,6 +50,7 @@ FAMILIES = {
     "wbz451": "wbz45",
     "wbz450": "wbz45",
     "wbz451h": "wbz45",
+    "wbz351": "wbz35",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

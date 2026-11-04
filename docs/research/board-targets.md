@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**40 kits reachable: 127 h to bring up, plus 81 h of shared peripherals. 24 blocked.**
+**39 kits reachable: 125 h to bring up, plus 81 h of shared peripherals. 24 blocked.**
 
 ## Order
 
@@ -24,7 +24,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | 6 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
 | 7 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 19.4 | 2.8 | DM320204 |
 | 8 | AVR Dx/Sx/Lx | 5 | 21.0 | 4.2 | DM164151 |
-| 9 | Wireless: WBZ, PIC32CX BZ | 2 | 8.8 | 4.4 | EV19J06A |
+| 9 | Wireless: WBZ, PIC32CX BZ | 1 | 6.5 | 6.5 | EV31U42A |
 
 ## SAM D2x/D1x/DA1/R21/HA1
 
@@ -108,8 +108,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 6.00 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
-| EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
+| EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 6.50 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
 
 ## Peripheral backlog
 
@@ -135,23 +134,23 @@ No board has these yet; each is priced once. Boards come up without them.
 | PWM | 0.5 | 3 |
 | RSWDT | 0.5 | 3 |
 | UTMI | 0.5 | 3 |
-| ADCHS | 0.5 | 2 |
-| BTZBSYS | 0.5 | 2 |
 | CRCCU | 0.5 | 2 |
-| CVD | 0.5 | 2 |
-| DAC_CTRL | 0.5 | 2 |
-| DSCON | 0.5 | 2 |
 | MEM2MEM | 0.5 | 2 |
 | PCC | 0.5 | 2 |
 | PDM | 0.5 | 2 |
 | PDMIC | 0.5 | 2 |
-| PPS | 0.5 | 2 |
 | CAN | 2.5 | 8 |
 | EBI | 2.5 | 8 |
 | USBHS | 2.5 | 8 |
 | I2S | 2.5 | 7 |
 | ETH | 2.5 | 6 |
+| ADCHS | 0.5 | 1 |
+| BTZBSYS | 0.5 | 1 |
+| CVD | 0.5 | 1 |
+| DAC_CTRL | 0.5 | 1 |
+| DSCON | 0.5 | 1 |
 | MLB | 2.5 | 5 |
+| PPS | 0.5 | 1 |
 | PUF | 0.5 | 1 |
 | QEI | 0.5 | 1 |
 | SDMMC | 2.5 | 5 |
@@ -169,12 +168,12 @@ No board has these yet; each is priced once. Boards come up without them.
 | SSC | 2.5 | 3 |
 | TWIHS | 2.5 | 3 |
 | XDMAC | 2.5 | 3 |
-| BLE | 2.5 | 2 |
 | UDP | 2.5 | 2 |
 | UHP | 2.5 | 2 |
-| ZIGBEE | 2.5 | 2 |
+| BLE | 2.5 | 1 |
 | CRYPTO | 2.5 | 1 |
 | RFCTRL | 2.5 | 1 |
+| ZIGBEE | 2.5 | 1 |
 
 ## Blocked: 24 kits
 

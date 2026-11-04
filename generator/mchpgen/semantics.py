@@ -898,7 +898,7 @@ def _check_overlay_modes(ctx: Context, ov: Overlay, group: atdf.RegisterGroup):
 
 def build_ip(device: atdf.Device, module: atdf.Module,
              overlays: dict[tuple[str, str], Overlay]) -> IpSem:
-    core = module.id is None
+    core = module.id in (None, "SYSTEM_IP")     # WBZ351 names Arm's blocks so
     ov = overlay_mod.pick(overlays, module.name, module.id or "",
                           module.version)
     key = (module.name.lower() if core

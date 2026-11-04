@@ -168,7 +168,9 @@ def bz_firmware(kit: dict) -> None:
         "ARCH         := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft\n"
         "CMSIS_CORE   := core_cm4.h\n"
         f"VCOM_IRQ     := {irq[1]}\n"
-        f"VCOM_HANDLER := SERCOM{n}_Handler\n", newline="\n")
+        f"VCOM_HANDLER := SERCOM{n}_Handler\n" + (
+            f"BOARD_LDFLAGS := {kit['ldflags']}\n"
+            if "ldflags" in kit else ""), newline="\n")
     high = "" if ACTIVE[kit["led"]["active"]] else (
         "#define LED0_ACTIVE_HIGH\n")
     (out / "board.h").write_text(f"""/*
@@ -217,7 +219,7 @@ def bz_firmware(kit: dict) -> None:
 
 
 def firmware(kit: dict) -> None:
-    if kit["template"] == "board_bz.c":
+    if kit["template"].startswith("board_bz"):
         bz_firmware(kit)
         return
     out = ROOT / "firmware" / "hello" / "boards" / kit["firmware"]
@@ -404,7 +406,7 @@ def qemu_row(kit: dict) -> None:
     lines.append(f"        .sw0 = MCHP_PORT_PIN('{letter(sw)}', {sw.number}),")
     if kit["sw"].get("pullup"):
         lines.append("        .sw0_pullup = true,")
-    if kit["template"] == "board_bz.c":
+    if kit["template"].startswith("board_bz"):
         tx, rx = pin(kit["vcom"]["tx"]), pin(kit["vcom"]["rx"])
         lines += [f"        .vcom_tx = MCHP_PORT_PIN('{letter(tx)}', {tx.number}),",
                   f"        .vcom_rx = MCHP_PORT_PIN('{letter(rx)}', {rx.number}),"]

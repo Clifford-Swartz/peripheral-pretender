@@ -318,6 +318,15 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
         if prof.device != device.name:
             raise ValueError(f"profile {prof.file} is for {prof.device}, not "
                              f"{device.name}")
+        for module, (ip_id, version) in prof.ip_as.items():
+            if module not in device.modules:
+                raise ValueError(f"profile {prof.file}: ip_as names {module}, "
+                                 "which the device does not have")
+            device.modules[module].id = ip_id
+            device.modules[module].version = version
+            for inst in device.instances:
+                if inst.module == module:
+                    inst.module_id, inst.module_version = ip_id, version
         overlays = profile_mod.apply(
             overlays, prof, {n: _overlay_id(overlays, m)
                              for n, m in device.modules.items()})

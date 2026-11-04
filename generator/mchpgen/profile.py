@@ -24,7 +24,8 @@ from .overlay import (Overlay, OverlayError, _parse_overrides,
                       _parse_reset_from)
 
 TOP_KEYS = {"device", "like", "references", "notes", "reset_overrides",
-            "nvm_rows", "silicon_revisions", "data_rows", "reset_from"}
+            "nvm_rows", "silicon_revisions", "data_rows", "reset_from",
+            "ip_as"}
 NVM_KEYS = {"user_row", "serial_addrs", "serial_default", "words"}
 
 
@@ -52,6 +53,9 @@ class Profile:
     # module -> {REG.FIELD: fuse spec}: where this device keeps the fuses
     # an overlay's reset_from names (SAM E51 WDT fuses sit in USER_WORD_1)
     reset_from: dict[str, dict] = field(default_factory=dict)
+    # module -> (IP id, version): this device's module IS that IP under
+    # another id (WBZ351: SERCOM 04707 A has SERCOM U2201 5.0.0's registers)
+    ip_as: dict[str, tuple[str, str]] = field(default_factory=dict)
     sha1: str = ""
 
     @property
@@ -171,7 +175,9 @@ def load(path: str) -> Profile:
                              if nvm is not None else None),
                    silicon_revisions=[(str(k), v) for k, v in revs.items()],
                    data_rows=_data_rows(where + ".data_rows",
-                                        raw.get("data_rows") or []))
+                                        raw.get("data_rows") or []),
+                   ip_as={str(m): (str(v[0]), str(v[1]))
+                          for m, v in (raw.get("ip_as") or {}).items()})
     prof.sha1 = hashlib.sha1(data).hexdigest()
     return prof
 
