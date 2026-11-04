@@ -335,6 +335,53 @@ wired into a header hole.
 
 **Gate 5:** the commit is pushed and the playbook is updated.
 
+## PIC32-style Arm chips: WBZ, PIC32CX BZ
+
+Learned on the WBZ451, WBZ450, WBZ451H and WBZ351 (2026-11-04). SAM SERCOM, TC,
+TCC, EIC, EVSYS, DMAC and RTC behind PIC32 clocks, resets and pins: no GCLK,
+MCLK, OSCCTRL, RSTC, PM or PORT. Everything above applies; this is what differs.
+
+- **Compare register maps, not ids.** WBZ351's ATDF numbers SERCOM 04707 where the
+  WBZ451 has U2201; the registers are the same. A profile says so with `ip_as`,
+  and the overlays and models then apply. Compare first (register by register,
+  field by field): the PIC32CX-BZ6 carries many of the same ids over a CRU and PPS
+  that have little in common with these (12 of 66 and 0 of 93 registers).
+- **Pads stay a mchp-port.** It is mapped nowhere, at `/machine/soc/port`, and the
+  GPIO instances translate TRIS, LAT and the rest into it, so the web page, the
+  bench, faults and the tools work unchanged.
+- **Every SFR has CLR, SET and INV shadows.** The generator treats X, XCLR, XSET
+  and XINV as one register, so a generic block handles them.
+- **Instances smaller than the merged IP header.** A model that loops to a header's
+  COUNT runs off a chip's register file and asserts at reset or on the first write
+  (CCL LUTs, DMAC channels, EVSYS users here). Size them from `rf.size`.
+- **The ATDF's GCLK_ID is the CFGPCLKGENn nibble**, 8 a register, not the channel of
+  the data sheet's clock table. SERCOM matches by luck, which hides a wrong map:
+  check with TC, whose clock is far from its table number.
+- **The ATDF's GPIO reset values are wrong:** every pin is an input after reset and
+  ANSEL is 0xFFFF (data sheet 6.2). With its zeros every pin is an output driving
+  low, and a switch reads pressed from boot, which looks like bad timing.
+- **Families differ in places the registers do not show.** SPLL1POSTDIV1 = 1 is 1.5
+  on BZ2 and 1 on BZ3, whose RFPLL is 64 MHz, not 96. Measure: Harmony's FREQM
+  example and a pad's period over QMP settle it. The baud constant of a USART
+  example gives the clock a SERCOM expects (63648 at 115200: 64 MHz).
+- **Fuses matter.** The `(L)` CFGCON registers load from the image's DEVCFGn; the
+  RTC's 1 kHz clock is chosen there, and without them time runs 32 times too fast.
+- **The boot ROM can be part of the API.** On BZ3 all 25 Harmony examples call a ROM
+  service through a pointer at 0xF2D0. Look for `(*(uint32_t*)0x...)` in the
+  examples before deciding that a ROM can stay out.
+- **Harmony's LED may not be the kit's LED0.** Here it is PB3, the RGB LED's green,
+  and `pp_accept` sees nothing on it: give the suite `extra_leds`. Pick SW0 from
+  Harmony's `SWITCH` macro and the schematic, not the guide's table alone (WBZ351:
+  the guide's SW2 shares PB9 with SWDIO, Harmony's switch is SW3 on PA4).
+- **A UART that takes no time hides bugs.** Harmony's ring buffer example waits for
+  a TX buffer to empty after turning notifications on. This family uses `pace-tx`.
+- **Kit:** `template: board_bz.c` (BZ2) or `board_bz3.c`, `vcom` with the PPS values
+  Harmony uses (`rp_out`, `pin_in`). A chip whose pack links the image in the wrong
+  place: `ldflags`. Gerbers with a drawing frame on every layer:
+  `gerber_art.py --crop x,y,w,h`; the route layer's tool offset gives the board box.
+- **Modelling more:** NVM, PIC32 WDT and DMT, ADCHS, and CCL outputs through the PPS
+  are what Harmony's examples want next.
+
 ## 8-bit AVR and other non-Arm families
 
 Learned on the AVR64EA48 Curiosity Nano (2026-10-14). Everything above applies; this is what

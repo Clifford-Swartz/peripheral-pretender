@@ -1,0 +1,141 @@
+# Acceptance: Microchip's Harmony examples for the WBZ351 Curiosity Board
+# (EV19J06A) on the twin, unmodified. XC32 v4.45 (the projects name v4.60),
+# PIC32CX-BZ3_DFP 1.3.216, CMSIS 5.9.0.
+#
+#   py -m tools.pp_accept build <clone> --kit wbz351_curiosity --out <elves>
+#   py -m tools.pp_accept suite acceptance/wbz351_curiosity.yaml --elves <elves>
+#
+# Harmony's "LED" here is PB3, so the suite watches it as HLED; "press" is SW3 on
+# PA4. Every example's SYS_Initialize calls the boot ROM's PCHE service through
+# 0xF2D0: the twin has a stand-in for that one call. Keys as in
+# acceptance/pic32cm_jh01_curiosity_pro.yaml. Nothing here has been compared
+# with silicon.
+
+kit: wbz351_curiosity
+machine: wbz351-curiosity
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_pic32cxbz3_wbz3
+packs: [PIC32CX-BZ3_DFP 1.3.216, CMSIS 5.9.0]
+extra_leds:
+  HLED: {pin: PB03}
+
+examples:
+  gpio__gpio_led_on_off_polling:
+    should: HLED on while the switch is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {HLED: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  eic__eic_led_on_off:
+    should: each release (a rising EXTINT1, PPS on RPA4) toggles HLED
+    steps: wait 1; press; wait .3; release; wait .5; press; wait .3; release; wait .5
+    expect: {led_toggles: {HLED: [1, 2]}, backlog_max: 0}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: HLED toggles at SysTick's full reload, 0xFFFFFE ticks at 64 MHz, 262 ms
+    steps: wait 3
+    expect: {led_toggles: {HLED: [8, 12]}, backlog_max: 0}
+    verdict: pass
+  tc__tc_timer_mode:
+    should: TC at 1 Hz toggles HLED
+    steps: wait 3.5
+    expect: {led_toggles: {HLED: [2, 4]}, backlog_max: 0}
+    verdict: pass
+  tc__tc_compare_mode:
+    should: TC waveforms on PA7, PA8 and PA14 through the PPS
+    steps: wait 1
+    expect: {backlog_max: 0}
+    verdict: pass
+    note: PA7 and PA8 toggling seen by hand over QMP (pX-levels); too fast for
+      the suite's 30 Hz frames
+  tcc__tcc_synchronous_pwm_channels:
+    should: TCC PWM on PPS pins
+    steps: wait 1
+    expect: {backlog_max: 0}
+    verdict: pass
+    note: PA7 toggling seen by hand over QMP; too fast for the suite's frames
+  clock__clock_config:
+    should: HLED toggles every 1 s; a REFO on a pin is not observed
+    steps: wait 3.5
+    expect: {backlog_max: 0}
+    verdict: pass
+  freqm__freqm_measure_clock_freq:
+    should: measures SPLL_CLK1 (64 MHz) against the low power clock
+    steps: wait 1.5
+    expect: {uart: ["Measured Clock Frequency = 64000000Hz"], backlog_max: 0}
+    verdict: pass
+  rtc__rtc_alarm:
+    should: the calendar counts seconds, from the image's fuses
+    steps: wait 3.5
+    expect: {uart: ["12:00:03"], backlog_max: 0}
+    verdict: pass
+  dmac__dmac_usart_echo:
+    should: 10 characters echo back by DMA through SERCOM0 and the PPS
+    steps: wait 1; send hello12345; wait 1
+    expect: {uart: ["hello12345"], led_toggles: {HLED: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: ring buffer with TX and RX notifications; free space 117, not 127,
+      since the bytes take time to leave
+    steps: wait 1.5; send 0123456789; wait 1; send abcde; wait .5; send fghij; wait .5
+    expect: {uart: ["Free Space in Transmit Buffer = 117", "Now turning on RX notifications", "abcdefghij"], backlog_max: 0}
+    verdict: pass
+  tc__tc_capture_mode:
+    should: measures a pulse width between TCs, wired on the board
+    steps: wait 2
+    verdict: gap
+    note: prints its banner, then waits; a TC's WO input through the PPS is not
+      followed
+  evsys__evsys_trigger:
+    should: EIC through EVSYS into the CCL, whose output is on a PPS pin
+    steps: wait 1; press; wait .3; release; wait .5
+    verdict: gap
+    note: runs, but a CCL output through the PPS drives no pad yet
+  ccl__manchester_encoder:
+    should: Manchester encoding on a CCL output
+    verdict: gap
+    note: the same CCL output gap
+  ac__ac_sleepwalk_singleshot:
+    should: RTC triggers the comparator in standby
+    verdict: gap
+    note: AC and DSCON are register blocks; sleep is not modelled
+  adchs__adchs_interrupt:
+    should: ADC samples on an interrupt
+    verdict: gap
+    note: ADCHS is a register block, no conversions
+  adchs__adchs_polled:
+    should: ADC samples, polled
+    verdict: gap
+    note: ADCHS is a register block, no conversions
+  dmt__dmt_timeout:
+    should: the deadman timer resets the part
+    steps: wait 3
+    verdict: gap
+    note: runs to "DMT should reset device"; DMT is a register block, no reset
+  wdt__wdt_timeout:
+    should: the PIC32 WDT resets the part
+    steps: wait 3
+    verdict: gap
+    note: runs to "WDT should reset device"; the WDT is a register block
+  dsu__dsu_crc32_generate:
+    should: DSU CRC32 of flash
+    verdict: gap
+    note: DSU is a register block; the backlog names it
+  nvm__flash_read_write:
+    should: programs and reads back a flash page
+    verdict: gap
+    note: NVM 03140 (the PIC32-style flash controller) is a register block
+  qspi__qspi_read_write:
+    should: reads and writes the board's QSPI flash
+    verdict: nt
+    note: no QSPI flash part on this machine yet
+  sercom__spi__spi_eeprom_write_read:
+    should: an SPI EEPROM Click
+    verdict: nt
+    note: needs a Click the machine does not have
+  sercom__i2c__master__i2c_eeprom:
+    should: an I2C EEPROM Click
+    verdict: nt
+    note: needs a Click the machine does not have
+  sercom__i2c__slave__i2c_eeprom_emulation:
+    should: an I2C host on the bus
+    verdict: nt
+    note: needs a second board

@@ -5,7 +5,7 @@
   "device": "wbz451",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Microchip's unmodified Harmony examples run here from the data sheet: clocks, USART through the PPS, DMA. Never against silicon. The factory boot code is not modelled (Harmony images start at the vectors they bring to boot flash). The 2.4 GHz radio (BLE, Zigbee) is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, QSPI flash, the RGB LED's PWM colours on the page."
+    "checked": "9 of Harmony's 22 examples for this kit run as they should, unmodified (acceptance/wbz451_curiosity.yaml): clocks, USART and DMA through the PPS, GPIO, EIC, SysTick, TC, RTC, FREQM. From data sheet DS70005504E, never against silicon. The factory boot code is not modelled (Harmony images start at the vectors they bring to boot flash). The 2.4 GHz radio (BLE, Zigbee) is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the AC, DSU CRC32, CCL outputs on pads, QSPI flash, the RGB LED's PWM colours on the page."
   },
   "demo_elf": "firmware/hello/build/wbz451_curiosity/blinky.elf",
   "crystals": {

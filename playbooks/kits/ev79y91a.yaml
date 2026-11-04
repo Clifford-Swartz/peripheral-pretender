@@ -32,7 +32,7 @@ vcom:
   note: "The MCP2200 is on PA5/PA6, reached here by SERCOM1 through the PPS."
   label: "SERCOM1 (PA05/PA06) through the PPS, SERCOM0 in the user guide; MCP2200 USB bridge"
 checked: >-
-  Runs its hello and blinky, and Harmony's WBZ451 examples, built for the
+  Runs its hello and blinky, and 9 of Harmony's WBZ451 examples, built for the
   WBZ451, on the same pins (Harmony ships none for this kit): same PIC32CX-BZ2
   register maps as the WBZ451. From the data sheet, never against silicon. The
   factory boot code is not modelled. The 2.4 GHz radio and its +20 dBm path are

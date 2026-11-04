@@ -5,7 +5,7 @@
   "device": "wbz351",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Microchip's unmodified Harmony examples run here from data sheet DS70005541E: never against silicon. The chip's IPs are the WBZ451's under new ATDF ids, compared register by register. The 64 KB secure boot ROM is not modelled: the twin starts at the image's vectors, without authentication, and a stand-in of three instructions answers the one ROM service Harmony calls (FUNC_PCHE_SETUP), inferred from that call, since the data sheet does not name it. The 2.4 GHz radio is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), eFuses, the crypto block, CVD touch, PIC32 WDT and DMT, sleep modes, ADCHS, QSPI flash, the RGB LED's PWM colours on the page."
+    "checked": "11 of Harmony's 25 examples for this kit run as they should, unmodified (acceptance/wbz351_curiosity.yaml): clocks, USART and DMA through the PPS, GPIO, EIC, SysTick, TC and TCC outputs, RTC, FREQM. From data sheet DS70005541E, never against silicon. The chip's IPs are the WBZ451's under new ATDF ids, compared register by register. The 64 KB secure boot ROM is not modelled: the twin starts at the image's vectors, without authentication, and a stand-in of three instructions answers the one ROM service Harmony calls (FUNC_PCHE_SETUP), inferred from that call, since the data sheet does not name it. The 2.4 GHz radio is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), eFuses, the crypto block, CVD touch, PIC32 WDT and DMT, sleep modes, ADCHS, QSPI flash, the RGB LED's PWM colours on the page."
   },
   "demo_elf": "firmware/hello/build/wbz351_curiosity/blinky.elf",
   "crystals": {

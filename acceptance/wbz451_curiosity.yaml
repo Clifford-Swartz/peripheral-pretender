@@ -1,0 +1,125 @@
+# Acceptance: Microchip's Harmony examples for the WBZ451 Curiosity Board
+# (EV96B94A) on the twin, unmodified. XC32 v4.45 (the projects name v4.60),
+# PIC32CX-BZ_DFP 1.4.243, CMSIS 5.9.0.
+#
+#   py -m tools.pp_accept build <clone> --kit wbz451_curiosity --out <elves>
+#   py -m tools.pp_accept suite acceptance/wbz451_curiosity.yaml --elves <elves>
+#
+# Harmony's "LED" here is PB3, the RGB LED's green, not the user LED on PB7, so
+# the suite watches it as HLED; "press" is SW2 on PB4. Keys as in
+# acceptance/pic32cm_jh01_curiosity_pro.yaml. Nothing here has been compared
+# with silicon.
+
+kit: wbz451_curiosity
+machine: wbz451-curiosity
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_pic32cxbz2_wbz45
+packs: [PIC32CX-BZ_DFP 1.4.243, CMSIS 5.9.0]
+extra_leds:
+  HLED: {pin: PB03}
+
+examples:
+  gpio__gpio_led_on_off_polling:
+    should: HLED on while the switch is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {HLED: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  eic__eic_led_on_off:
+    should: each release (a rising EXTINT0, PPS on RPB4) toggles HLED
+    steps: wait 1; press; wait .3; release; wait .5; press; wait .3; release; wait .5
+    expect: {led_toggles: {HLED: [1, 2]}, backlog_max: 0}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: HLED toggles every 100 ms (SysTick 0x61A800 at 64 MHz); the run
+      lasts 3.2 s with its last frame, so up to 32 toggles
+    steps: wait 3
+    expect: {led_toggles: {HLED: [14, 33]}, backlog_max: 0}
+    verdict: pass
+  tc__tc_timer_mode:
+    should: TC0 at 1 Hz toggles HLED
+    steps: wait 3.5
+    expect: {led_toggles: {HLED: [2, 4]}, backlog_max: 0}
+    verdict: pass
+  clock__clock_config:
+    should: HLED toggles every 1 s; a REFO on a pin is not observed
+    steps: wait 3.5
+    expect: {led_toggles: {HLED: [2, 4]}, backlog_max: 0}
+    verdict: pass
+  freqm__freqm_measure_clock_freq:
+    should: measures REFO1 (64 MHz) against the 32.768 kHz crystal
+    steps: wait 1.5
+    expect: {uart: ["Measured Clock Frequency = 64000000Hz"], backlog_max: 0}
+    verdict: pass
+  rtc__rtc_alarm:
+    should: the calendar counts seconds at 1024 Hz, from the image's fuses
+    steps: wait 3.5
+    expect: {uart: ["12:00:03"], backlog_max: 0}
+    verdict: pass
+    note: the alarm at 12:00:20 fires on time, checked by hand; 21 s is too long
+      for the suite
+  dmac__dmac_usart_echo:
+    should: 10 characters echo back by DMA through SERCOM1 and the PPS
+    steps: wait 1; send hello12345; wait 1
+    expect: {uart: ["hello12345"], led_toggles: {HLED: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: ring buffer with TX and RX notifications; free space 117, not 127,
+      since the bytes take time to leave
+    steps: wait 1.5; send 0123456789; wait 1; send abcde; wait .5; send fghij; wait .5
+    expect: {uart: ["Free Space in Transmit Buffer = 117", "Now turning on RX notifications", "abcdefghij"], backlog_max: 0}
+    verdict: pass
+  evsys__evsys_trigger:
+    should: EIC through EVSYS into the CCL, whose output is on PA7
+    steps: wait 1; press; wait .3; release; wait .5
+    verdict: gap
+    note: runs, but a CCL output through the PPS drives no pad yet (the PPS
+      table has CCL_OUT as owned, not driven)
+  ccl__manchester_encoder:
+    should: Manchester encoding on a CCL output
+    verdict: gap
+    note: the same CCL output gap
+  ac__ac_sleepwalk_singleshot:
+    should: RTC triggers the comparator in standby
+    verdict: gap
+    note: AC U2501 and DSCON are register blocks; sleep is not modelled
+  adchs__adchs_interrupt:
+    should: ADC samples on an interrupt
+    verdict: gap
+    note: ADCHS is a register block, no conversions
+  adchs__adchs_polled:
+    should: ADC samples, polled
+    verdict: gap
+    note: ADCHS is a register block, no conversions
+  dmt__dmt_timeout:
+    should: the deadman timer resets the part
+    steps: wait 3
+    verdict: gap
+    note: runs to "DMT should reset device"; DMT is a register block, no reset
+  wdt__wdt_timeout:
+    should: the PIC32 WDT resets the part
+    steps: wait 3
+    verdict: gap
+    note: runs to "WDT should reset device"; the WDT is a register block
+  dsu__dsu_crc32_generate:
+    should: DSU CRC32 of flash
+    verdict: gap
+    note: DSU U2410 is a register block; the backlog names it
+  nvm__flash_read_write:
+    should: programs and reads back a flash page
+    verdict: gap
+    note: NVM 03140 (the PIC32-style flash controller) is a register block
+  qspi__qspi_read_write:
+    should: reads and writes the board's SST26VF064B
+    verdict: nt
+    note: no QSPI flash part on this machine yet
+  sercom__spi__spi_eeprom_write_read:
+    should: an SPI EEPROM Click
+    verdict: nt
+    note: needs a Click the machine does not have
+  sercom__i2c__master__i2c_eeprom:
+    should: an I2C EEPROM Click
+    verdict: nt
+    note: needs a Click the machine does not have
+  sercom__i2c__slave__i2c_eeprom_emulation:
+    should: an I2C host on the bus
+    verdict: nt
+    note: needs a second board
