@@ -1,0 +1,57 @@
+{
+  "id": "ev22l65a",
+  "name": "WBZ450 Curiosity Board (EV22L65A)",
+  "machine": "wbz450-curiosity",
+  "device": "wbz450",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Runs its hello and blinky. Harmony ships no examples for this kit, so no Microchip code has run on it; the models are the WBZ451's, from the same data sheet, and the chip differs by its pins, PPS and two SERCOMs. Never against silicon. The factory boot code is not modelled. The 2.4 GHz radio is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the RGB LED's PWM colours on the page."
+  },
+  "demo_elf": "firmware/hello/build/wbz450_curiosity/blinky.elf",
+  "crystals": {
+    "XOSC": 16000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM1 (PA05/PA06) through the PPS, SERCOM0 in the user guide; PKoB4 virtual COM port",
+  "source": "Microchip design files R2 (Gerbers, pick and place, schematic 02-00548 R2), user guide DS50003639A, data sheet DS70005504E",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    30.0
+  ],
+  "size_mm": [
+    63.0,
+    30.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D4",
+      "at_mm": [
+        19.81,
+        5.52
+      ],
+      "pin": "PB07",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW2",
+      "at_mm": [
+        22.41,
+        16.0
+      ],
+      "size_mm": [
+        4.6,
+        2.8
+      ],
+      "action": "sw0",
+      "pin": "PB04"
+    }
+  ],
+  "headers": []
+}

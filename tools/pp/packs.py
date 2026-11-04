@@ -48,6 +48,8 @@ FAMILIES = {
     "atsamr34j18b": "samr3x",
     "wlr089u0": "wlr089",
     "wbz451": "wbz45",
+    "wbz450": "wbz45",
+    "wbz451h": "wbz45",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

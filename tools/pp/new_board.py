@@ -299,11 +299,12 @@ def profile(kit: dict) -> None:
     if path.is_file():
         return
     p = kit["profile"]
-    # atsamxx: the pack's folder of ATDFs; WBZ packs have one per device
     text = (f"# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE)."
             f"\n#\n# {kit['device']} ({kit['name']}, {kit['kit']}), generated "
-            f"by tools/pp/new_board.py.\n# Calibration words and the serial "
-            f"number are placeholders until dumped from\n# silicon.\n")
+            "by tools/pp/new_board.py.\n")
+    if "nvm_rows" in p:
+        text += ("# Calibration words and the serial number are placeholders "
+                 "until dumped from\n# silicon.\n")
     body = {"device": kit["device"], **p}
     path.write_text(text + yaml.safe_dump(body, sort_keys=False), newline="\n")
 

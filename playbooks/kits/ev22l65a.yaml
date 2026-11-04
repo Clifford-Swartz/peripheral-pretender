@@ -1,0 +1,49 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev22l65a
+kit: EV22L65A
+name: WBZ450 Curiosity Board
+device: WBZ450
+dfp: PIC32CX-BZ_DFP/1.4.243/WBZ450
+family: wbz45
+machine: wbz450-curiosity
+firmware: wbz450_curiosity
+template: board_bz.c
+core: Cortex-M4F
+cortex_m4: true
+guide: "DS50003639A (user guide)"
+debugger: PKoB4
+did_note: 0x....9B0B
+xosc_hz: 16000000                 # DS70005504E: the module's 16 MHz crystal
+xosc32k_hz: 32768
+led: {pin: PB07, active: low, ref: D4, at_mm: [19.81, 5.52]}
+sw: {pin: PB04, ref: SW2, at_mm: [22.41, 16.0], pullup: true, size_mm: [4.6, 2.8]}
+vcom:
+  # Harmony has no project for this kit. The guide's tables put SERCOM0 on the
+  # PKoB4's pads and SERCOM1 on J8 with the same PA5/PA6; the PPS values are
+  # the WBZ451's, in the same tables of the shared data sheet.
+  sercom: 1
+  tx: PA05
+  rx: PA06
+  rp_out: RPA5G1R
+  rp_out_value: 4           # DS70005504E Table 6-7: SERCOM1_PAD0
+  pin_in: SCOM1P1R
+  pin_in_value: 1           # Table 6-5: RPA6
+  tx_pad: 0
+  rx_pad: 1
+  note: "PKoB4's serial port is on PA5/PA6, reached here by SERCOM1 through the PPS."
+  label: "SERCOM1 (PA05/PA06) through the PPS, SERCOM0 in the user guide; PKoB4 virtual COM port"
+checked: >-
+  Runs its hello and blinky. Harmony ships no examples for this kit, so no
+  Microchip code has run on it; the models are the WBZ451's, from the same data
+  sheet, and the chip differs by its pins, PPS and two SERCOMs. Never against
+  silicon. The factory boot code is not modelled. The 2.4 GHz radio is not
+  modelled: only the status bits clock start-up waits on. Also not modelled:
+  flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the RGB
+  LED's PWM colours on the page.
+source: "Microchip design files R2 (Gerbers, pick and place, schematic 02-00548 R2), user guide DS50003639A, data sheet DS70005504E"
+art: {size_mm: [63.0, 30.0]}
+profile:
+  like: WBZ451
+  references:
+    - "DS70005504E (PIC32CX-BZ2 and WBZ45 Family Data Sheet) 12.13.8: DSU.DID"
+    - "ATDF WBZ450 (PIC32CX-BZ_DFP 1.4.243): DSU_DID 0x9B0B; upper bits not documented"
