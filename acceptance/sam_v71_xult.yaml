@@ -1,6 +1,6 @@
 # Acceptance: Microchip's Harmony examples for the SAM V71 Xplained Ultra
 # (ATSAMV71-XULT) on the twin. Triaged 2026-11-04 (XC32 v4.45, examples at commit
-# c594be0, as far as the remote's head then was: the clone is gone).
+# c594be0).
 #
 #   py -m tools.pp_accept build <clone> --kit sam_v71_xult --out <elves>
 #   py -m tools.pp_accept suite acceptance/sam_v71_xult.yaml --elves <elves>
