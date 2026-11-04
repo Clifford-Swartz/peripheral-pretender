@@ -1,285 +1,336 @@
-# Acceptance: Microchip's Harmony examples on the twin, kit sam_c21n_xpro.
-# Generated from the JH01 Pro's suite for the examples both have; the rest had
-# one plain run and await a triage of their own. Regenerate or edit by hand.
+# Acceptance: Microchip's Harmony examples for the SAM C21N Xplained Pro
+# (ATSAMC21N-XPRO) on the twin. XC32 v4.45.
 #
 #   py -m tools.pp_accept build <clone> --kit sam_c21n_xpro --out <elves>
 #   py -m tools.pp_accept suite acceptance/sam_c21n_xpro.yaml --elves <elves>
+#
+# Keys as in acceptance/sam_e54_xpro.yaml. Every should, rate and level is
+# computed from this project's own main.c and generated code, never carried
+# over from another kit: the CPU and GCLK0 run at 48 MHz here. Nothing here has
+# been compared with silicon.
 
 kit: sam_c21n_xpro
 machine: samc21n-xpro
 examples_repo: Microchip-MPLAB-Harmony/csp_apps_sam_c20_c21
 examples_commit: 8f3e8da
-packs:
-- SAMC21_DFP 3.8.119
+packs: [SAMC21_DFP 3.8.119]
+
 examples:
   ac__ac_sleepwalk_singleshot:
-    should: RTC-triggered AC comparisons
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 1}, backlog 0; JH01 Pro verdict gap'
-  ac__ac_wav_gen:
-    should: AC comparing a DAC waveform
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  adc__adc_dmac_sleepwalking:
-    should: ADC results by DMA while asleep
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  adc__adc_sample:
-    should: ADC readings
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  adc__adc_window_sleepwalking:
-    should: ADC window events while asleep
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  can__can_fd_operation_blocking:
-    should: menu, send over CAN
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 22; JH01 Pro verdict gap'
-  can__can_fd_operation_interrupt_timestamp:
-    should: menu, send over CAN with timestamps
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 26; JH01 Pro verdict gap'
-  can__can_normal_operation_blocking:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 13'
-  ccl__manchester_encoder:
-    should: Manchester-encoded pin output
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  clock__clock_config:
-    should: LED0 toggles every 1 s; a GCLK on a pin (not observed)
-    steps: wait 3.5
+    should: "RTC compare every 2000 / 1024 s starts a single shot of PA04 against the bandgap in standby; each result prints and toggles LED0"
+    steps: set /machine/soc/ac ain 0=2000; wait 2.5; set /machine/soc/ac ain 0=200; wait 2.5
     expect:
-      led_toggles:
-        LED0:
-        - 2
-        - 4
-    verdict: pass
-    note: scenario and expectation as on the JH01 Pro
-  dac__dac_wav_gen:
-    should: DAC waveform
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  dac__dac_wav_gen_dma:
-    should: DAC waveform by DMA
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  divas__divas_accelerate_computations:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  divas__divas_c_operator_override:
-    should: prints signed and unsigned divide results (-5 r1, 5 r2)
-    steps: wait 2
-    expect:
-      uart:
-      - Quotient = -5 Remainder = 1
-      - Quotient = 5, Remainder = 2
+      uart: ["PA04 voltage is above detect level", "PA04 voltage is below detect level"]
+      led_toggles: {LED0: [1, 2]}
       backlog_max: 0
     verdict: pass
-    note: scenario and expectation as on the JH01 Pro
+  ac__ac_wav_gen:
+    should: "TC0 (1 kHz sine, 100 samples) drives the DAC, 0x100 to 0x300; comparator 0 sets PA04 against VDD * 17 / 64 and shows on PA12; SW0 raises the scaler"
+    steps: wait .6; probe /machine/soc/dac vout; set /machine/soc/ac ain 0=1650; wait .3; set /machine/soc/ac ain 0=300; wait .3; set /machine/soc/ac ain 0=1650; wait .4
+    expect:
+      probe: {"/machine/soc/dac vout": {min: [0x100, 0x110], max: [0x2F0, 0x300], distinct: [20, 100]}}
+      pads: {PA12: {edges: [3, 5]}}
+      backlog_max: 0
+    verdict: pass
+    note: "the bench steps PA04 by hand; the demo's wire from the DAC's PA02 to PA04 is an analog jumper the twin lacks"
+  adc__adc_dmac_sleepwalking:
+    should: "RTC events (100 / 1024 s) start conversions of AIN2 in standby; the CPU wakes after 16 DMA transfers and prints them"
+    steps: set /machine/soc/adc0 ain 2=1650; wait 2.5
+    expect:
+      uart: ["Transferred 16 results", "ADC Count = 0x800, ADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
+  adc__adc_sample:
+    should: "prints AIN1 of ADC0 every 500 ms; SW0 steps the DAC by 31 counts (the reading follows only with a wire from the DAC's pin)"
+    steps: set /machine/soc/adc0 ain 1=1650; wait 1.5; set /machine/soc/adc0 ain 1=3300; wait 1
+    expect:
+      uart: ["ADC Count = 0x800, ADC Input Voltage = 1.65 V", "ADC Count = 0xfff"]
+      backlog_max: 0
+    verdict: pass
+    note: "the bench drives AIN1; the demo's wire from the DAC is an analog jumper the twin lacks"
+  adc__adc_window_sleepwalking:
+    should: "RTC events (1500 / 1024 s) convert AIN2 in standby; the CPU wakes only when the result is below 1024"
+    steps: set /machine/soc/adc0 ain 2=2000; wait 2; set /machine/soc/adc0 ain 2=500; wait 2
+    expect:
+      uart: ["ADC result is 620"]
+      uart_count: {"ADC Window detected": [1, 2]}
+      backlog_max: 0
+    verdict: pass
+  can__can_fd_operation_blocking:
+    should: "menu on the UART, sends CAN FD frames on CAN1"
+    steps: wait 1; send 0; wait 1
+    verdict: gap
+    note: "CAN U2003 has no model: registers only; the send never completes"
+  can__can_fd_operation_interrupt_timestamp:
+    should: "menu on the UART, CAN FD frames with timestamps by interrupt"
+    steps: wait 1; send 0; wait 1
+    verdict: gap
+    note: "CAN U2003 has no model"
+  can__can_normal_operation_blocking:
+    should: "'1' sends a classic CAN frame"
+    steps: wait 1; send 1; wait 1
+    verdict: gap
+    note: "CAN U2003 has no model"
+  ccl__manchester_encoder:
+    should: "CCL combines SPI clock and data into Manchester on a pad"
+    steps: wait 1.5
+    verdict: gap
+    note: "SPI is byte level on the twin: no SCK or MOSI edges reach the CCL, so no edges on its output"
+  clock__clock_config:
+    should: "LED0 toggles every 1 s; a GCLK on a pin (not observed)"
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [2, 4]}, backlog_max: 0}
+    verdict: pass
+    note: "GCLK_IO is not modelled"
+  dac__dac_wav_gen:
+    should: "TC0 clocks a 100-sample sine, 0x100 to 0x300, into the DAC; SW0 swaps it for a ramp"
+    steps: wait .6; probe /machine/soc/dac vout; wait 1
+    expect:
+      probe: {"/machine/soc/dac vout": {min: [0x100, 0x110], max: [0x2F0, 0x300], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
+  dac__dac_wav_gen_dma:
+    should: "DMA moves the same sine into the DAC, without the CPU"
+    steps: wait .6; probe /machine/soc/dac vout; wait 1
+    expect:
+      probe: {"/machine/soc/dac vout": {min: [0x100, 0x110], max: [0x2F0, 0x300], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
+  divas__divas_accelerate_computations:
+    should: "DIVAS: square root of 144, signed and unsigned divisions, one with a remainder"
+    steps: wait 1.5
+    expect:
+      uart: ["Square Root = 12", "Quotient = -5", "Quotient = 5, Remainder = 1"]
+      backlog_max: 0
+    verdict: pass
+  divas__divas_c_operator_override:
+    should: "prints signed and unsigned divide results (-5 r1, 5 r2)"
+    steps: wait 2
+    expect:
+      uart: ["Quotient = -5 Remainder = 1", "Quotient = 5, Remainder = 2"]
+      backlog_max: 0
+    verdict: pass
   dmac__dmac_memory_transfer:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
+    should: "1024 bytes by DMA in word and halfword beats match; LED0 on"
+    steps: wait 1.5
+    expect:
+      uart: ["DMAC Memory Transfer Successful with Data Match"]
+      led_on: {LED0: true}
+      backlog_max: 0
+    verdict: pass
   dmac__dmac_usart_echo:
-    should: DMA banner and echo
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  dsu__dsu_crc32_generate:
-    should: LED0 on if hardware and software CRC32 match
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 1; JH01 Pro verdict gap'
-  eic__eic_led_on_off:
-    should: each SW0 release (EXTINT rising edge) toggles LED0
-    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
-    expect:
-      led_toggles:
-        LED0:
-        - 2
-        - 2
-    verdict: pass
-    note: scenario and expectation as on the JH01 Pro
-  evsys__evsys_trigger:
-    should: an EIC event through EVSYS toggles PC05 (LED0) on each SW0 release
-    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
-    expect:
-      led_toggles:
-        LED0:
-        - 2
-        - 2
-    verdict: pass
-    note: scenario and expectation as on the JH01 Pro
-  freqm__freqm_measure_clock_freq:
-    should: measures 48 MHz
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  nvmctrl__nvmctrl_flash_read_while_write:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 3}, backlog 0'
-  nvmctrl__nvmctrl_flash_read_write:
-    should: program and verify flash, LED0 on
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  pm__pm_wakeup_eic:
-    should: idle and standby sleep, SW0 wakes
-    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release;
-      wait 1
-    verdict: pass
-    note: scenario and expectation as on the JH01 Pro
-  pm__pm_wakeup_rtc:
-    should: RTC compare wakes from idle or standby
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 23}, backlog 0; JH01 Pro verdict gap'
-  port__port_led_on_off_polling:
-    should: LED0 on while SW0 is held
-    steps: wait 1; press; wait .5; release; wait .5
-    expect:
-      led_toggles:
-        LED0:
-        - 2
-        - 2
-    verdict: pass
-    note: scenario and expectation as on the JH01 Pro
-  rstc__rstc_reset_cause:
-    should: shows the reset cause (power-on, external, WDT after SW0)
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 19}, backlog 0; JH01 Pro verdict gap'
-  rtc__rtc_alarm:
-    should: alarm prints the advancing time and toggles LED0
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  rtc__rtc_periodic_timeout:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 12}, backlog 0'
-  sdadc__sdadc_sample:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  sercom__i2c__master__i2c_eeprom:
-    should: write and read an AT24MAC at 0x54 on an extension board
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict nt'
-  sercom__i2c__slave__i2c_eeprom_emulation:
-    should: I2C client for an external host
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 1; JH01 Pro verdict gap'
-  sercom__spi__spi_eeprom_write_read:
-    should: SPI EEPROM on EXT1
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict nt'
-  sercom__spi__spi_ping_pong_with_dma:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  sercom__spi__spi_self_loopback_blocking:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  sercom__spi__spi_self_loopback_interrupt:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  sercom__usart__usart_echo_blocking:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  sercom__usart__usart_echo_interrupt:
-    should: echoes 10 characters and toggles LED0
+    should: "banner by DMA, echoes 10 characters by DMA, LED0 toggles each time"
     steps: wait 1; send 0123456789; wait 1
     expect:
-      uart:
-      - 0123456789
+      uart: ["DMAC USART echo demo", "0123456789"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
     verdict: pass
-    note: scenario and expectation as on the JH01 Pro
-  sercom__usart__usart_lin__master:
-    should: LIN master to a second board
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 1; JH01 Pro verdict gap'
-  sercom__usart__usart_lin__slave:
-    should: LIN slave for a second board
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 1; JH01 Pro verdict gap'
-  sercom__usart__usart_ring_buffer_interrupt:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
-  systick__systick_periodic_timeout:
-    should: LED0 toggles every 349.5 ms (this project's LOAD 0xFFFFFD at 48 MHz; the JH01's is 100 ms)
-    steps: wait 3
+  dsu__dsu_crc32_generate:
+    should: "DSU and software CRC32 of 2048 bytes of flash agree; LED0 on"
+    steps: wait 1.5
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+  eic__eic_led_on_off:
+    should: "each SW0 press toggles LED0"
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  evsys__evsys_trigger:
+    should: "an EIC event through EVSYS toggles LED0 on each SW0 edge"
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  freqm__freqm_measure_clock_freq:
+    should: "FREQM measures the 48 MHz clock against the 32 kHz crystal"
+    steps: wait 1.5
     expect:
-      led_toggles:
-        LED0: [8, 9]
+      uart_re: ["Measured Clock Frequency = 4[78]\\d{6}Hz"]
+      backlog_max: 0
     verdict: pass
-  tc__tc_capture_mode:
-    should: prints the measured PWM
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
-  tc__tc_compare_mode:
-    should: PWM on a pin
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict nt'
-  tc__tc_timer_mode:
-    should: TC0 at 1 Hz toggles LED0
+  nvmctrl__nvmctrl_flash_read_while_write:
+    should: "counts polls while a main row and an RWWEE row erase, prints both counts, then toggles LED0 every 1 s"
     steps: wait 3.5
     expect:
-      led_toggles:
-        LED0:
-        - 2
-        - 4
+      uart_re: ["main flash area = [1-9]\\d*", "RWWEE flash area = [1-9]\\d*"]
+      led_toggles: {LED0: [2, 4]}
+      backlog_max: 0
     verdict: pass
-    note: scenario and expectation as on the JH01 Pro
+  nvmctrl__nvmctrl_flash_read_write:
+    should: "erases a row, programs a page, reads it back; LED0 on if it matches"
+    steps: wait 1.5
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+  pm__pm_wakeup_eic:
+    should: "'a' idle, 'b' standby: SW0 wakes each"
+    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
+    expect:
+      uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting standby sleep mode"]
+      backlog_max: 0
+    verdict: pass
+  pm__pm_wakeup_rtc:
+    should: "'a' idle, 'b' standby: an RTC compare wakes each"
+    steps: wait 1; send a; wait 6; send b; wait 6
+    expect:
+      uart: ["waking up device from Idle mode", "waking up device from Standby mode"]
+      backlog_max: 0
+    verdict: pass
+  port__port_led_on_off_polling:
+    should: "LED0 on while SW0 is held"
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  rstc__rstc_reset_cause:
+    should: "shows the cause: power-on, external after the reset button, WDT 4 s after SW0"
+    steps: wait 1; reset; wait 1; press; wait .3; release; wait 6
+    expect:
+      uart: ["Reset Cause = 0x01", "Reset type is External Reset", "Emulating deadlock", "Reset type is Watch Dog Timer Reset"]
+      backlog_max: 0
+    verdict: pass
+  rtc__rtc_alarm:
+    should: "clock counts from 12:00:00; the alarm at 12:00:20 prints and toggles LED0"
+    steps: wait 21.5
+    expect:
+      uart: ["The Alarm will Trigger at 12:00:20", "System time is:   12:00:19", "Alarm Triggered"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
+    verdict: pass
+  rtc__rtc_periodic_timeout:
+    should: "LED0 toggles every 250 ms (COMP 0x100 at 1024 Hz)"
+    steps: wait 3
+    expect: {led_toggles: {LED0: [10, 13]}, backlog_max: 0}
+    verdict: pass
+  sdadc__sdadc_sample:
+    should: "prints SDADC pair 1 every 500 ms against VDDANA"
+    steps: set /machine/soc/sdadc ain 3=1650; wait 1.5
+    expect:
+      uart: ["SDADC Count = 0x4000, SDADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
+    note: "the bench drives INP1; the demo's wire from the DAC is an analog jumper the twin lacks"
+  sercom__i2c__master__i2c_eeprom:
+    should: "writes and reads an EEPROM at 0x54 with two address bytes on SERCOM1; LED0 on"
+    steps: wait 1.5
+    verdict: nt
+    note: "needs that EEPROM: the kit has none (user guide: only the crypto device on this bus), and the example's documentation does not name the part"
+  sercom__i2c__slave__i2c_eeprom_emulation:
+    should: "an I2C client for an external host"
+    steps: wait 1
+    verdict: gap
+    note: "I2C client mode not modelled; it also needs a host"
+  sercom__spi__spi_eeprom_write_read:
+    should: "writes and reads an SPI EEPROM on EXT1"
+    steps: wait 1.5
+    verdict: nt
+    note: "needs an SPI EEPROM on an extension board; the twin has no such part"
+  sercom__spi__spi_ping_pong_with_dma:
+    should: "DMA ping-pong buffers with MOSI wired to MISO; LED0 on while they match"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1.5
+    verdict: gap
+    note: "SPI takes no time on the twin: the DMA laps the buffers before the CPU can verify them, and it reports a mismatch"
+  sercom__spi__spi_self_loopback_blocking:
+    should: "with MOSI wired to MISO the data comes back; LED0 on"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+  sercom__spi__spi_self_loopback_interrupt:
+    should: "with MOSI wired to MISO the data comes back by interrupt; LED0 on"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_echo_blocking:
+    should: "echoes a line and toggles LED0"
+    steps: wait 1; send abc\r; wait 1
+    expect:
+      uart: ["USART Line Echo Demo", "abc"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
+    verdict: pass
+  sercom__usart__usart_echo_interrupt:
+    should: "echoes 10 characters and toggles LED0"
+    steps: wait 1; send 0123456789; wait 1
+    expect:
+      uart: ["0123456789"]
+      led_toggles: {LED0: [1, 1]}
+      backlog_max: 0
+    verdict: pass
+  sercom__usart__usart_lin__master:
+    should: "LIN master to a second board: polls its switch every 250 ms and sets its LED"
+    steps: wait 1
+    verdict: gap
+    note: "LIN mode not modelled (sercom0 logs it); it also needs a second board"
+  sercom__usart__usart_lin__slave:
+    should: "LIN slave for that master"
+    steps: wait 1
+    verdict: gap
+    note: "LIN mode not modelled; it also needs a second board"
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: "ring buffers: prints their sizes and the free space, then echoes 10 characters, then 10 again with RX notifications"
+    qemu_args: [-global, mchp-sercom.pace-tx=on]
+    steps: wait 1; send 0123456789; wait 1; send abcde; wait .3; send fghij; wait 1
+    expect:
+      uart: ["RX Buffer Size = 19", "Free Space in Transmit Buffer", "Enter 10 characters", "0123456789", "Now turning on RX notifications", "abcdefghij"]
+      backlog_max: 0
+    verdict: pass
+    note: "needs TX to take time: pace-tx. By default the twin's USART sends at once, and the example then waits for ever"
+  systick__systick_periodic_timeout:
+    should: "LED0 toggles every 349.5 ms (LOAD 0xFFFFFD at 48 MHz)"
+    steps: wait 3
+    expect:
+      led_toggles: {LED0: [8, 9]}
+      backlog_max: 0
+    verdict: pass
+  tc__tc_capture_mode:
+    should: "TC0 makes 800 Hz PWM on PA09, the duty rising by 1 % each 500 ms; with PA09 wired to PA21 the EIC event has TC1 capture it"
+    machine: samc21n-xpro,jumpers=PA09-PA21
+    steps: wait 3.5
+    expect:
+      uart_re: ["Frequency : (799|800) Hz\\s+Duty Cycle : 2 %", "Frequency : (799|800) Hz\\s+Duty Cycle : 4 %"]
+      pads: {PA09: {hz: [760, 840]}}
+      backlog_max: 0
+    verdict: pass
+  tc__tc_compare_mode:
+    should: "48 MHz / 64: TC0 PWM 75 Hz 30 % on PB31, TC3 the same inverted on PA15, TC4 MFRQ toggles PB12 at 37.5 Hz"
+    steps: wait 2
+    expect:
+      pads:
+        PB12: {hz: [35, 40], duty: [.47, .53]}
+        PA15: {hz: [71, 79], duty: [.68, .72]}
+        PB31: {hz: [71, 79], duty: [.28, .32]}
+      backlog_max: 0
+    verdict: pass
+  tc__tc_timer_mode:
+    should: "TC0 at 1 Hz (48 MHz / 1024 / 46875) toggles LED0"
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [2, 4]}, backlog_max: 0}
+    verdict: pass
   tcc__tcc_synchronous_pwm_channels:
-    should: 3 PWM channels with dead time
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0; JH01 Pro verdict gap'
+    should: "TCC0 dual-slope at 10 kHz (48 MHz / 2 / 2399) on two pairs with dead time; each period's interrupt moves the duties by 10"
+    steps: wait 2
+    expect:
+      pads:
+        PA10: {hz: [9300, 10700]}
+        PA11: {hz: [9300, 10700]}
+        PB12: {hz: [9300, 10700]}
+        PB13: {hz: [9300, 10700]}
+      backlog_max: 0
+    verdict: pass
   tsens__tsens_temp_measurement:
-    should: not triaged
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 0'
+    should: "TSENS converts on TC0 events and prints the temperature in hundredths of a degree"
+    steps: wait 1.5
+    expect:
+      uart: ["TSENS Count = 0x9c4    Temperature = 25.00 celcius"]
+      backlog_max: 0
+    verdict: pass
+    note: "the calibration words in the profile are the MC00's, a placeholder"
   wdt__wdt_timeout:
-    should: LED blinks; SW0 stalls the loop and the WDT resets in 4 s
-    steps: wait 1.5; press; wait .4; release; wait 1
-    verdict: nt
-    note: 'triage: plain wait and one press, LED toggles {''LED0'': 19}, backlog 0; JH01 Pro verdict gap'
+    should: "LED0 blinks and the loop clears the WDT; SW0 stalls the loop and the WDT resets in 4 s"
+    steps: wait 2; press; wait .3; release; wait 6
+    expect:
+      uart_count: {"WDT DEMO": [2, 2]}
+      uart: ["Emulating deadlock"]
+      backlog_max: 0
+    verdict: pass

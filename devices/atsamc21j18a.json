@@ -267,6 +267,16 @@
     "addr": 8413220,
     "value": 4294967040,
     "what": "OTP5 word 1, placeholder"
+   },
+   {
+    "addr": 8413232,
+    "value": 339876575,
+    "what": "TEMP_LOG word 0 (PIC32CM MC00 silicon's, a placeholder)"
+   },
+   {
+    "addr": 8413236,
+    "value": 4026680352,
+    "what": "TEMP_LOG word 1 (PIC32CM MC00 silicon's, a placeholder)"
    }
   ],
   "serial_addrs": [
