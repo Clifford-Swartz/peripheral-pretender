@@ -672,7 +672,8 @@ def device_header(ds: DeviceSem) -> str:
                        f"(sha1 {ds.profile.sha1[:12]})"])
     out += [f"#ifndef {g}", f"#define {g}", "",
             f'#include "{soc_header_path(ds)[len("include/"):]}"']
-    if not dev.is_sam_classic:
+    # PIC32-style parts (a CRU) and classic SAM have no SAM NVM rows
+    if ds.profile.nvm_rows:
         out.append(f'#include "{nvmrows_header_path(ds)[len("hw/arm/"):]}"')
     out += ["", define(f"{SYM}_CPUID", f"0x{cpuid:08X}",
                        f"{core} r{rev >> 8 & 0xF}p{rev & 0xF}"), "",
@@ -701,7 +702,7 @@ def device_header(ds: DeviceSem) -> str:
         f".sram_base = {SYM}_{_sram(ds).name}_BASE",
         f".sram_size = {SYM}_{_sram(ds).name}_SIZE",
     ]
-    if not dev.is_sam_classic:
+    if ds.profile.nvm_rows:
         items += [f".nvmrows_base = {SYM}_NVMROWS_BASE",
                   f".nvmrows_size = {SYM}_NVMROWS_SIZE",
                   f".nvmrows_fill = {sym}_nvmrows_fill",

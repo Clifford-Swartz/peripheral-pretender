@@ -98733,7 +98733,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_03715.yaml",
-    "sha1": "c69a21130ed358c9488034af6dbfdab679ad98f8",
+    "sha1": "6dc498c453adc2ce805cfb07b4a3f52d0defe109",
     "status": "applied",
     "versions": [
      "6b0",

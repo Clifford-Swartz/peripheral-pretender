@@ -341,6 +341,17 @@ def _describe(spec) -> str:
     return str(spec)
 
 
+def _pic32_shadow(name: str, names: set[str]) -> dict | None:
+    """PIC32-style SFRs (WBZ): X and its XCLR, XSET, XINV shadows, which
+    act on X. The fourth name tells them from SAM INTENSET/INTENCLR pairs."""
+    for suffix, op in (("CLR", "clear"), ("SET", "set"), ("INV", "toggle")):
+        stem = name[:-3]
+        if name.endswith(suffix) and stem and {
+                stem, stem + "CLR", stem + "SET", stem + "INV"} <= names:
+            return {"storage": stem, "op": op}
+    return None
+
+
 def _pair_storage(name: str, names: set[str]) -> str | None:
     """INTENSET/INTENCLR-style pairs: the storage is the <X>SET register."""
     for suffix in ("SET", "CLR"):
@@ -488,6 +499,11 @@ class _RegBuilder:
             prov.append(Provenance("alias", "heuristic",
                                    f"ATDF atomic-op={r.atomic_op}"))
             return {"storage": target, "op": op}
+        shadow = _pic32_shadow(r.name, self.names)
+        if shadow:
+            prov.append(Provenance("alias", "heuristic",
+                                   f"PIC32 shadow of {shadow['storage']}"))
+            return shadow
         pair = _pair_storage(r.name, self.names)
         if pair:
             prov.append(Provenance("alias", "heuristic",
@@ -896,7 +912,7 @@ def _check_overlay_modes(ctx: Context, ov: Overlay, group: atdf.RegisterGroup):
 
 def build_ip(device: atdf.Device, module: atdf.Module,
              overlays: dict[tuple[str, str], Overlay]) -> IpSem:
-    core = module.id in (None, "SYSTEM_IP")
+    core = module.id in (None, "SYSTEM_IP")     # WBZ351 names Arm's blocks so
     ov = overlay_mod.pick(overlays, module.name, module.id or "",
                           module.version)
     key = (module.name.lower() if core

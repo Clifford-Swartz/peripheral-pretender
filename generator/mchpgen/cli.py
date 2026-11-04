@@ -58,7 +58,7 @@ def outputs(dss, qemu_out: str | None, json_out: str | None,
                 continue
             files[os.path.join(qemu_out, cgen.soc_header_path(ds))] = \
                 cgen.soc_header(ds)
-            if not ds.device.is_sam_classic:
+            if ds.profile.nvm_rows:
                 files[os.path.join(qemu_out, cgen.nvmrows_header_path(ds))] = \
                     cgen.nvmrows_header(ds)
             files[os.path.join(qemu_out, cgen.device_header_path(ds))] = \

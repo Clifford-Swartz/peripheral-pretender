@@ -5,7 +5,7 @@
 # the bus, paced by the trigger flags of the peripherals.
 ip: DMAC
 id: U2503
-versions: ["1.0.1"]
+versions: ["1.0.1", "1.0.0"]   # 1.0.0: WBZ45x (16 channels, CTRL.CRCENABLE)
 references:
   - "DS60001507 (SAM D5x/E5x data sheet) DMAC chapter: descriptors, triggers, write-back"
 registers:

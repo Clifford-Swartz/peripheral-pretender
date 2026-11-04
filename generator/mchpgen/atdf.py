@@ -204,6 +204,11 @@ class Device:
         raise KeyError(name)
 
     @property
+    def has_cru(self) -> bool:
+        """PIC32-style clocks and resets (WBZ, PIC32CX BZ)"""
+        return any(i.module == "CRU" for i in self.instances)
+
+    @property
     def is_avr(self) -> bool:
         """8-bit AVR (architecture AVR8X): data/prog address spaces,
         several interrupt vectors per instance, no NVIC."""
@@ -284,8 +289,8 @@ def _parse_instance(mod_el: ET.Element, el: ET.Element) -> Instance:
                             size=parse_int(g.get("size")))
               for g in el.findall("register-group")]
     signals = [Signal(group=s.get("group"), index=parse_int(s.get("index")),
-                      function=s.get("function"), pad=s.get("pad"),
-                      field=s.get("field"))
+                      function=s.get("function", "default"),
+                      pad=s.get("pad"), field=s.get("field"))
                for s in el.findall("signals/signal")]
     params = {p.get("name"): p.get("value")
               for p in el.findall("parameters/param")}

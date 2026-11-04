@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# WBZ451 (WBZ451PE module on the WBZ451 Curiosity Board, EV96B94A). A
+# PIC32CX-BZ2 die in a module: the ATDF and the pack name the module. PIC32-style
+# clocks, resets and I/O around SAM peripherals; no SAM NVM rows.
+device: WBZ451
+references:
+  - "DS70005504E (PIC32CX-BZ2 and WBZ45 Family Data Sheet) 12.13.8: DSU.DID"
+  - "ATDF WBZ451 (PIC32CX-BZ_DFP 1.4.243): DSU_DID 0x9B8F, memory segments"
+  - "EDC WBZ451.PIC in the same pack: DeviceIDSector 0x41000018 0x9B8F, mask
+    0xFFFF, so DID's upper bits (REVISION, FAMILY, SERIES) are not known here"
+silicon_revisions: {atdf: 0}

@@ -1,0 +1,45 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev96b94a
+kit: EV96B94A
+name: WBZ451 Curiosity Board
+device: WBZ451
+dfp: PIC32CX-BZ_DFP/1.4.243/WBZ451
+family: wbz45
+machine: wbz451-curiosity
+firmware: wbz451_curiosity
+template: board_bz.c
+core: Cortex-M4F
+cortex_m4: true
+guide: "DS50003367 (user guide)"
+debugger: PKoB4
+did_note: 0x....9B8F
+xosc_hz: 16000000                 # DS70005504E: the module's 16 MHz crystal
+xosc32k_hz: 32768
+led: {pin: PB07, active: low, ref: D5, at_mm: [30.77, 8.37]}
+sw: {pin: PB04, ref: SW2, at_mm: [30.2, 18.88], pullup: true, size_mm: [4.6, 2.8]}
+vcom:
+  # What Harmony's usart_ring_buffer_interrupt routes for this kit. The user
+  # guide gives the same pads to SERCOM0 (direct); the twin takes either.
+  sercom: 1
+  tx: PA05
+  rx: PA06
+  rp_out: RPA5G1R
+  rp_out_value: 4           # DS70005504E Table 6-7: SERCOM1_PAD0
+  pin_in: SCOM1P1R
+  pin_in_value: 1           # Table 6-5: RPA6
+  tx_pad: 0
+  rx_pad: 1
+  note: "The MCP2200 is on PA5/PA6; Harmony routes SERCOM1 there."
+  label: "SERCOM1 (PA05/PA06) through the PPS as in Harmony, SERCOM0 in the user guide; MCP2200 USB bridge"
+checked: >-
+  9 of Harmony's 22 examples for this kit run as they should, unmodified
+  (acceptance/wbz451_curiosity.yaml): clocks, USART and DMA through the PPS,
+  GPIO, EIC, SysTick, TC, RTC, FREQM. From data sheet DS70005504E, never against
+  silicon. The factory boot code is not modelled (Harmony images start at the
+  vectors they bring to boot flash).
+  The 2.4 GHz radio (BLE, Zigbee) is not modelled: only the status bits clock
+  start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT
+  and DMT, sleep modes, ADCHS, the AC, DSU CRC32, CCL outputs on pads, QSPI
+  flash, the RGB LED's PWM colours on the page.
+source: "Microchip design files R7 (Gerbers R4, pick and place, schematic 03-00307 R7), user guide DS50003367, data sheet DS70005504E"
+art: {size_mm: [77.0, 30.0]}

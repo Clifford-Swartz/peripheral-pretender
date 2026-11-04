@@ -33,4 +33,4 @@ registers:
     pac_protected: true
     hooks: [pre_read, post_write]
   SYNCBUSY: {dynamic: true}     # instant synchronization
-  CALIB: {pac_protected: true}
+  CALIB: {pac_protected: true, optional: true}     # no such register on WBZ351

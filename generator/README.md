@@ -26,6 +26,11 @@ py generator/atdf2qemu.py \
     --report "generator/out/report-{device}.md"
 ```
 
+PIC32-style parts (a CRU: WBZ, PIC32CX BZ) have no SAM NVM rows, and a profile
+may leave `nvm_rows` out. Their `X`, `XCLR`, `XSET`, `XINV` registers are one
+register with three shadows. `ip_as` in a profile says a module is an IP we have
+under another id (`SERCOM: [U2201, "5.0.0"]`, after comparing the registers).
+
 Always pass every supported device: the per-IP constant headers are merged
 over all of them, so generating one device alone rewrites the shared headers
 for that device only. `--all` does that from `generator/devices.txt`, the

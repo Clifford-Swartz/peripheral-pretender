@@ -96,7 +96,7 @@ GENERATIONS = [
     ("SAM E7x/V7x, PIC32CZ CA70", r"ATSAM[EVS]7|PIC32CZ\d+CA70"),
     ("PIC32CK, PIC32CZ CA8x/9x", r"PIC32CK|PIC32CZ"),
     ("SAM G5x", r"ATSAMG"),
-    ("Wireless: WBZ, PIC32CX BZ", r"WBZ|PIC32CX\d+BZ"),
+    ("Wireless: WBZ, PIC32CX BZ", r"WBZ|PIC32CX\d+BZ|PIC32WM_BZ"),
     ("AVR Dx/Sx/Lx", r"AVR\d+(DA|DB|DD|SD|LA|EA|EB)"),
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
 ]

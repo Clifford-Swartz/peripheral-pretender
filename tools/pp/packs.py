@@ -75,6 +75,10 @@ FAMILIES = {
     "pic32cz8110ca80208": "pic32c",
     "pic32cz8110ca90208": "pic32c",
     "pic32cz4010ca91208": "pic32c",
+    "wbz451": "wbz45",
+    "wbz450": "wbz45",
+    "wbz451h": "wbz45",
+    "wbz351": "wbz35",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

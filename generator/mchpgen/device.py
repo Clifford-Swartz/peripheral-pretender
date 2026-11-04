@@ -124,7 +124,7 @@ def _pin(pad: str) -> int:
 
 
 def _pmux(function: str) -> int:
-    if len(function) == 1 and "A" <= function <= "Z":
+    if function and len(function) == 1 and "A" <= function <= "Z":
         return ord(function) - ord("A")
     return -1
 
@@ -136,6 +136,9 @@ def _slot(device: atdf.Device, ip: IpSem, base: int, notes: list[str]) -> int:
         # registers
         return ip.size
     size = APB_SLOT
+    if device.has_cru and base >> 24 == 0x44:
+        # WBZ PB bus (PB_PIC): blocks sit closer than the SAM APB slots
+        return ip.size
     if ip.size > APB_SLOT:
         size = _pow2_at_least(ip.size)
         notes.append(f"slot 0x{size:X}: registers extend to 0x{ip.size:X}")
@@ -238,7 +241,9 @@ def _trim_slots(instances: list[InstanceSem]):
 
 
 def _check_overlaps(instances: list[InstanceSem]):
-    mapped = sorted((i for i in instances if i.slot_size),
+    # RCON's registers fill a hole of the CRU at the same base
+    mapped = sorted((i for i in instances
+                     if i.slot_size and i.module != "RCON"),
                     key=lambda i: i.base)
     for a, b in zip(mapped, mapped[1:]):
         if a.base + a.slot_size > b.base:
@@ -271,6 +276,10 @@ def _irq_map(device: atdf.Device) -> tuple[list[IrqLine], list[IrqLine],
                     continue
                 if (len(it.instances) > 1 or len(first.instances) > 1 or
                         it.index != first.index + more):
+                    # WBZ: ADCHS (23, 34-36) and the radio's lines, on no
+                    # model yet: only the first is wired
+                    if device.has_cru:
+                        continue
                     raise ValueError(f"{name} drives IRQ {first.index} and "
                                      f"{it.index}: several lines per instance "
                                      "must be its own and consecutive")
@@ -326,10 +335,11 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
           ) -> DeviceSem:
     if prof is not None:
         none = device.is_avr or device.is_sam_classic
-        if (prof.nvm_rows is None) != none:
-            raise ValueError(f"profile {prof.file}: nvm_rows is "
-                             + ("not for this architecture" if none
-                                else "required"))
+        if none and prof.nvm_rows is not None:
+            raise ValueError(f"profile {prof.file}: nvm_rows is not for this "
+                             "architecture")
+        if prof.nvm_rows is None and not none and not device.has_cru:
+            raise ValueError(f"profile {prof.file}: nvm_rows is required")
         if not device.is_avr and any(v > 15 for _, v in
                                      prof.silicon_revisions):
             raise ValueError(f"profile {prof.file}: DSU.DID.REVISION values "
@@ -337,6 +347,15 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
         if prof.device != device.name:
             raise ValueError(f"profile {prof.file} is for {prof.device}, not "
                              f"{device.name}")
+        for module, (ip_id, version) in prof.ip_as.items():
+            if module not in device.modules:
+                raise ValueError(f"profile {prof.file}: ip_as names {module}, "
+                                 "which the device does not have")
+            device.modules[module].id = ip_id
+            device.modules[module].version = version
+            for inst in device.instances:
+                if inst.module == module:
+                    inst.module_id, inst.module_version = ip_id, version
         overlays = profile_mod.apply(
             overlays, prof, {n: _overlay_id(overlays, m)
                              for n, m in device.modules.items()})

@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**13 kits reachable: 39 h to bring up, plus 46 h of shared peripherals. 24 blocked.**
+**9 kits reachable: 29 h to bring up, plus 38 h of shared peripherals. 24 blocked.**
 
 ## Order
 
@@ -18,7 +18,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 |---|---|---|---|---|---|
 | 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 20.5 | 2.9 | DM320204 |
 | 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.2 | 2.2 | EV59J33A |
-| 3 | Wireless: WBZ, PIC32CX BZ | 5 | 15.8 | 3.2 | EV96B94A |
+| 3 | Wireless: WBZ, PIC32CX BZ | 1 | 6.5 | 6.5 | EV31U42A |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 
@@ -42,11 +42,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV96B94A | **WBZ451 Curiosity** | WBZ451\* | Cortex-M4 | 3.55 | 11 | CFG, CRU, DMT, RCON, WDT |
-| EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 5.00 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
-| EV22L65A | WBZ450 Curiosity | WBZ450\* | Cortex-M4 | 2.25 | 11 | CFG, CRU, DMT, RCON, WDT |
-| EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
-| EV79Y91A | WBZ451HPE Curiosity | WBZ451H\* | Cortex-M4 | 2.25 | 11 | CFG, CRU, DMT, RCON, WDT |
+| EV31U42A | PIC32-BZ6 Curiosity | PIC32WM_BZ6204\* | Cortex-M4 | 6.50 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
 
 ## Peripheral backlog
 
@@ -54,34 +50,31 @@ No board has these yet; each is priced once. Boards come up without them.
 
 | Peripheral | Hours | Kits |
 |---|---|---|
-| ADCHS | 0.5 | 5 |
-| BTZBSYS | 0.5 | 5 |
-| DSCON | 0.5 | 5 |
 | OPAMP | 0.5 | 5 |
-| PPS | 0.5 | 5 |
-| CVD | 0.5 | 2 |
-| DAC_CTRL | 0.5 | 2 |
 | PDM | 0.5 | 2 |
 | PTC | 2.5 | 8 |
-| BLE | 2.5 | 5 |
+| ADCHS | 0.5 | 1 |
+| BTZBSYS | 0.5 | 1 |
+| CVD | 0.5 | 1 |
+| DAC_CTRL | 0.5 | 1 |
 | DMA | 0.5 | 1 |
+| DSCON | 0.5 | 1 |
+| PPS | 0.5 | 1 |
 | PUF | 0.5 | 1 |
 | QEI | 0.5 | 1 |
 | SPI_IXS | 0.5 | 1 |
-| ZIGBEE | 2.5 | 5 |
 | CAN | 2.5 | 4 |
-| AES | 2.5 | 3 |
 | I2S | 2.5 | 3 |
-| ICM | 2.5 | 3 |
-| PUKCC | 2.5 | 3 |
 | ETH | 2.5 | 2 |
 | HSM | 2.5 | 2 |
+| BLE | 2.5 | 1 |
 | CRYPTO | 2.5 | 1 |
 | EBI | 2.5 | 1 |
 | MLB | 2.5 | 1 |
 | SDMMC | 2.5 | 1 |
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
+| ZIGBEE | 2.5 | 1 |
 
 ## Blocked: 24 kits
 

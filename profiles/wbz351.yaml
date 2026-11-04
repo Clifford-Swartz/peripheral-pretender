@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# WBZ351 (WBZ351PE module on the WBZ351 Curiosity Board, EV19J06A), a PIC32CX-BZ3
+# die. Its ATDF numbers the SAM IPs anew; compared register by register with the
+# WBZ451's they are these (a few bits apart, listed in the overlays).
+device: WBZ351
+references:
+  - "DS70005541 (PIC32CX-BZ3 and WBZ35x Family Data Sheet)"
+  - "ATDF WBZ351 (PIC32CX-BZ3_DFP 1.4.259): DSU_DID, memory segments"
+silicon_revisions: {atdf: 0}
+ip_as:
+  CCL: [U2225, "1.1.0"]
+  DMAC: [U2503, "1.0.0"]
+  EIC: [U2254, "3.0.0"]
+  EVSYS: [U2504, "1.0.0"]
+  FREQM: [U2257, "1.1.0"]
+  PAC: [U2120, "1.2.0"]
+  QSPI: [U2008, "1.6.3"]
+  RTC: [U2250, "2.1.0"]
+  SERCOM: [U2201, "5.0.0"]
+  TC: [U2249, "3.0.0"]
+  TCC: [U2213, "3.1.0"]

@@ -1,0 +1,51 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev19j06a
+kit: EV19J06A
+name: WBZ351 Curiosity Board
+device: WBZ351
+dfp: PIC32CX-BZ3_DFP/1.4.259/WBZ35
+family: wbz35
+machine: wbz351-curiosity
+firmware: wbz351_curiosity
+template: board_bz3.c
+core: Cortex-M4F
+cortex_m4: true
+guide: "DS50003580 (user guide)"
+debugger: PKoB4
+did_note: 0x....9E03
+xosc_hz: 16000000                 # DS70005541E: the SoC's 16 MHz crystal
+xosc32k_hz: 32768
+# The pack's linker script is for the OTP page; Harmony links at 0x1000200
+ldflags: "-Wl,--defsym=ROM_ORIGIN=0x01000200,--defsym=ROM_LENGTH=0x7FE00"
+led: {pin: PB07, active: low, ref: D5, at_mm: [30.24, 10.14]}
+# Harmony's SWITCH and EIC example: PA4, SW3 on the guide's table. SW2 is PB9,
+# which the schematic shares with the debug SWDIO.
+sw: {pin: PA04, ref: SW3, at_mm: [57.24, 33.75], pullup: true, size_mm: [2.8, 4.6]}
+vcom:
+  # What Harmony's usart_ring_buffer_interrupt routes for this kit
+  sercom: 0
+  tx: PA05
+  rx: PA06
+  rp_out: RPA5G3R
+  rp_out_value: 2           # DS70005541E Table 6-10: SERCOM0_PAD0
+  pin_in: SCOM0P1R
+  pin_in_value: 3           # Table 6-6: RPA6
+  tx_pad: 0
+  rx_pad: 1
+  note: "The PKoB4's serial port is on PA5/PA6, reached by SERCOM0 through the PPS."
+  label: "SERCOM0 (PA05/PA06) through the PPS; MCP2200 USB bridge"
+checked: >-
+  11 of Harmony's 25 examples for this kit run as they should, unmodified
+  (acceptance/wbz351_curiosity.yaml): clocks, USART and DMA through the PPS,
+  GPIO, EIC, SysTick, TC and TCC outputs, RTC, FREQM. From data sheet
+  DS70005541E, never against silicon. The chip's IPs are the WBZ451's under new
+  ATDF ids, compared register by register. The 64 KB secure boot ROM is not modelled:
+  the twin starts at the image's vectors, without authentication, and a stand-in
+  of three instructions answers the one ROM service Harmony calls
+  (FUNC_PCHE_SETUP), inferred from that call, since the data sheet does not
+  name it. The 2.4 GHz radio is not modelled: only the status bits clock
+  start-up waits on. Also not modelled: flash programming (NVM), eFuses, the
+  crypto block, CVD touch, PIC32 WDT and DMT, sleep modes, ADCHS, QSPI flash, the
+  RGB LED's PWM colours on the page.
+source: "Microchip design package R3 (Gerbers, pick and place, schematic 02-00376 R3), user guide DS50003580, data sheet DS70005541E"
+art: {size_mm: [77.0, 38.0]}

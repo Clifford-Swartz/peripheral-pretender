@@ -51,10 +51,11 @@ def main() -> None:
     ap.add_argument("--no-outline", action="store_true",
                     help="leave the mechanical layer out: board edges with "
                          "cut-outs clip wedges out of the render; pass --edge")
-    ap.add_argument("--crop", help="W,H of the board in mm from (0,0): newer "
-                    "Microchip releases draw a sheet frame in every layer, "
-                    "and resvg panics on a viewBox inside it; render the "
-                    "sheet and cut the board out")
+    ap.add_argument("--crop", help="W,H of the board in mm from (0,0), or "
+                    "x,y,w,h with x,y its lower left corner in Gerber mm (y "
+                    "up): newer Microchip releases draw a sheet frame in "
+                    "every layer, and resvg panics on a viewBox inside it; "
+                    "render the sheet and cut the board out")
     args = ap.parse_args()
 
     tool = RENDER / "node_modules" / ".bin" / (
@@ -81,8 +82,10 @@ def main() -> None:
         subprocess.run(["node", "rast.js", str(out_svg), str(args.out.resolve()),
                         str(mm)], check=True, cwd=RENDER)
         if args.crop:
-            crop(args.out, top.read_text(encoding="utf-8"), box[1].split(),
-                 [float(v) for v in args.crop.split(",")], k)
+            board = [float(v) for v in args.crop.split(",")]
+            crop(args.out, top.read_text(encoding="utf-8"), edge.split(","),
+                 board, k)
+            mm = board[-2]
     print(f"{args.out}: {mm:g} mm wide")
 
 
@@ -93,8 +96,8 @@ def crop(png: Path, svg: str, box: list[str], board: list[float],
 
     flip = float(re.search(r"translate\(0,([-\d.]+)\)", svg)[1])
     x0, y0 = float(box[0]) / k, float(box[1]) / k
-    w, h = board
-    left, upper = (0 - x0) * 20, (flip / k - h - y0) * 20
+    x, y, w, h = ([0.0, 0.0] + board)[-4:]
+    left, upper = (x - x0) * 20, (flip / k - y - h - y0) * 20
     with Image.open(png) as im:
         im.crop((round(left), round(upper), round(left + w * 20),
                  round(upper + h * 20))).save(png)

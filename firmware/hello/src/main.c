@@ -31,13 +31,17 @@
 #define BOARD_CALROW_ADDR   OTP5_ADDR
 #endif
 
+#ifndef BOARD_NO_NVM_ROWS
 static const uintptr_t serial_number_addr[] = BOARD_SERIAL_ADDRS;
+#endif
 
 /* Identity and factory data; only the DID's device bits are checked. */
 void report_identity(void)
 {
+#ifndef BOARD_NO_NVM_ROWS
     const volatile uint32_t *cal_row =
         (const volatile uint32_t *)BOARD_CALROW_ADDR;
+#endif
     uint32_t did = DSU_REGS->DSU_DID;
 
     console_puts("dsu: DID=0x");
@@ -53,6 +57,7 @@ void report_identity(void)
     console_put_hex(SCB->CPUID, 8);
     console_puts("\r\n");
 
+#ifndef BOARD_NO_NVM_ROWS
     console_puts("serial:");
     for (unsigned int i = 0; i < 4U; i++) {
         console_puts(" 0x");
@@ -64,6 +69,7 @@ void report_identity(void)
     console_put_hex(cal_row[1], 8);
     console_put_hex(cal_row[0], 8);
     console_puts("\r\n");
+#endif
 }
 #endif /* BOARD_HAS_IDENTITY */
 

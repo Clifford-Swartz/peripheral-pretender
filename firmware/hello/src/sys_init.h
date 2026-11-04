@@ -18,6 +18,17 @@
  * SW0_PRESSED() in board.h, and defines report_identity() in board.c.
  */
 #ifndef LED0_ON
+#ifdef BOARD_PIC32_GPIO
+/* PIC32-style pins: LAT, TRIS, PORT and their shadows (WBZ, PIC32CX BZ) */
+#define LED0_SET()          (LED0_GPIO->GPIO_LATSET = LED0_MASK)
+#define LED0_CLR()          (LED0_GPIO->GPIO_LATCLR = LED0_MASK)
+#define LED0_TOGGLE()       (LED0_GPIO->GPIO_LATINV = LED0_MASK)
+#define LED0_INIT()         (LED0_GPIO->GPIO_TRISCLR = LED0_MASK)
+#define SW0_PRESSED()       (((SW0_GPIO->GPIO_PORT >> SW0_PIN) & 1U) == 0U)
+#define SW0_INIT()          ((void)0)       /* the board's own pull-up */
+#else
+#define LED0_SET()          (LED0_GROUP->PORT_OUTSET = LED0_MASK)
+#define LED0_CLR()          (LED0_GROUP->PORT_OUTCLR = LED0_MASK)
 #define LED0_TOGGLE()       (LED0_GROUP->PORT_OUTTGL = LED0_MASK)
 #define LED0_INIT()         (LED0_GROUP->PORT_DIRSET = LED0_MASK)
 #define SW0_PRESSED()       ((SW0_GROUP->PORT_IN & (1U << SW0_PIN)) == 0U)
@@ -27,14 +38,14 @@
         SW0_GROUP->PORT_PINCFG[SW0_PIN] = PORT_PINCFG_INEN_Msk |        \
                                           PORT_PINCFG_PULLEN_Msk;       \
     } while (0)
-
+#endif
 /* LED0 on and off; boards with an active-high LED0 say LED0_ACTIVE_HIGH */
 #ifdef LED0_ACTIVE_HIGH
-#define LED0_ON()           (LED0_GROUP->PORT_OUTSET = LED0_MASK)
-#define LED0_OFF()          (LED0_GROUP->PORT_OUTCLR = LED0_MASK)
+#define LED0_ON()           LED0_SET()
+#define LED0_OFF()          LED0_CLR()
 #else
-#define LED0_ON()           (LED0_GROUP->PORT_OUTCLR = LED0_MASK)
-#define LED0_OFF()          (LED0_GROUP->PORT_OUTSET = LED0_MASK)
+#define LED0_ON()           LED0_CLR()
+#define LED0_OFF()          LED0_SET()
 #endif
 #endif /* LED0_ON */
 

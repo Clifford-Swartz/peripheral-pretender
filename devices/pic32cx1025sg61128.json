@@ -4070,7 +4070,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/ac_u2501.yaml",
-    "sha1": "3802e296251f39c1dca4711983cf12bfe3f7a3ce",
+    "sha1": "2d60da8edefb89e7dffa9f1cdea06b95e1e650c1",
     "status": "applied",
     "versions": [
      "1.0.0"
@@ -16100,10 +16100,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/dmac_u2503.yaml",
-    "sha1": "a5941f543825720d7d88393dc258afdd14989ddd",
+    "sha1": "4ce7705ee7b5af1b68f42406d56e01bbb255fa75",
     "status": "applied",
     "versions": [
-     "1.0.1"
+     "1.0.1",
+     "1.0.0"
     ]
    },
    "size": 576,
@@ -97144,7 +97145,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "98b99783556e1677507725162ddfdbca4c56f8ee",
+    "sha1": "67e0ac4b71671d56d9c4413fab7361e21ae38b8a",
     "status": "applied",
     "versions": [
      "3.1.1",
@@ -106821,7 +106822,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tc_u2249.yaml",
-    "sha1": "6e7030ff565973d178e99783368a3d724e089c2d",
+    "sha1": "ce96af1bfb917fe2ed696e8e173ffdb40dd87e6b",
     "status": "applied",
     "versions": [
      "2.0.0",

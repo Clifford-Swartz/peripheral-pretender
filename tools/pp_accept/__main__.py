@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 from .build import build_all
-from .scenario import parse_steps, play, to_json
+from .scenario import Led, board_leds, parse_steps, play, to_json
 
 
 def check(expect: dict, res) -> list[str]:
@@ -84,14 +84,21 @@ def cmd_suite(a) -> int:
     suite = yaml.safe_load(Path(a.suite).read_text(encoding="utf-8"))
     elves, rows, out = Path(a.elves), [], {}
     names = a.only or list(suite["examples"])
+    # Pads an example's "LED" is on besides the kit's own (WBZ: Harmony's
+    # LED is the RGB LED's green, PB3, not the user LED)
+    extra_leds = [
+        Led(k, v["pin"], v.get("active_low", False))
+        for k, v in (suite.get("extra_leds") or {}).items()]
     for name in names:
         ex = suite["examples"][name]
         elf = elves / f"{name}.elf"
         if not elf.is_file():
             rows.append((name, "not built", ex.get("verdict", "")))
             continue
-        res = asyncio.run(play(elf, ex.get("machine", suite["machine"]),
+        machine = ex.get("machine", suite["machine"])
+        res = asyncio.run(play(elf, machine,
                                parse_steps(ex.get("steps", "wait 2")),
+                               board_leds(machine) + extra_leds,
                                qemu_args=tuple(ex.get("qemu_args", ()))))
         if "expect" in ex:
             fails = check(ex["expect"], res)
