@@ -22,7 +22,12 @@ sw: {pin: PA27, ref: SW701, at_mm: [27.0, 95.1]}
 vcom: {sercom: 0, tx: PA24, rx: PA25}
 test_pin: {pin: PA22, extint: 1}
 checked: >-
-  hello, blinky and m23isa run; not run on silicon. The Cortex-M23 is QEMU's
+  22 of Harmony's 37 examples for this kit do what they should
+  (acceptance/sam_l10_xpro.yaml; 4 gaps, 11 not testable here). Microchip's
+  prebuilt low-power image runs: banner, standby, SW0 to idle. Its getting-
+  started image stops at the I/O1 Xplained sensor, which is not there:
+  address 0x4F is tried and no reply comes. Not run on silicon. The
+  Cortex-M23 is QEMU's
   Armv8-M support without the Main Extension: the 32-bit encodings Baseline
   lacks fault as they must (firmware/hello/tests/m23isa.c), cycle timing is
   not modelled. Register maps and behaviour from DS60001513J and the ATDF.

@@ -429,6 +429,55 @@ this is what differs.
   before you read the log.
 - **Sleep.** QEMU's NVIC refused SCR on ARMv6-M; it now takes it. No clock stops in STANDBY here.
 
+## The Cortex-M23 generation (SAM L1x, PIC32CM LE00/LS00/LS60)
+
+Learned on the SAM L10 Xplained Pro and five more kits (2026-11-04). Everything above applies; this
+is what differs.
+
+- **The core.** `cortex-m23` is Armv8-M without the Main Extension, `cortex-m23-tz` adds the
+  Security Extension; `kit.cpu` names one. QEMU's Thumb decoder takes every 32-bit encoding from V7
+  up, so Baseline has a list in `disas_thumb2_insn()`. `firmware/hello/tests/m23isa.c` is the check:
+  run it on any new M23 chip. The ATDF's `__ARMv8MBL_REV` says r0p0 and the data sheets r1p0: the
+  profile's `core_revision` outranks the ATDF. The MPU regions and the Security Extension come from
+  the ATDF (`__MPU_REGIONS`, `__SEC_ENABLED`) and were checked against table 11-1 of the data sheets.
+- **Two ids for one IP.** On the Lx the instance says `U2201` and the module `03715`; the register
+  tables take the module's. A model then runs on a table with no overlay and does nothing, with an
+  empty backlog: DRE never rose. Compare `devices/<device>.json` `ip` against the overlays. `also_ids`
+  serves them, and an id's own overlay keeps its key, so the PIC32CK's can sit beside these.
+- **Fixed counts break here.** These are the smallest chips of their IPs. EVSYS (8 channels, 1-byte
+  USER), CCL (2 LUTs) and the WDT's SYNCBUSY bits assumed the bigger chips', and `mchp_regfile_peek`
+  asserts past the end of a block. Take counts from `mchp_regfile_find()`.
+- **Several NVIC lines on an old IP.** DMAC U2223 had one line until these chips. Harmony's
+  `DMAC_0_Handler` serves channel 0 only, so a pending channel 1 on line 0 is an interrupt storm:
+  IPSR stays in the handler while the main loop looks hung. Read XPSR, not only the PC.
+- **The pack's linker script.** PIC32CM-LE and -LS define the region `rom` twice, and the second, at
+  0x00830000, wins: the image links outside the flash and the CPU resets to 0xFFFFFFFF.
+  `new_board.py` fixes the copy. Harmony's projects use their own script.
+- **Secure views.** `alias_base` in the generated tables already maps `EIC_SEC_REGS` and the others,
+  from the ATDF. Look before adding memory regions: a second mapping of mine re-initialized one
+  MemoryRegion, and the subregion list became a cycle that hung QEMU in `render_memory_region`
+  before the monitor came up. "Loaded reset SP 0xffffffff" is the early reset, on every kit: it
+  says nothing about the ELF. A hang before the monitor: gdb attached to the
+  process, `thread apply all bt`.
+- **TrustZone.** A factory part is all Secure (AS, RS at maximum, NONSEC 0), so firmware that stays
+  Secure runs as it is. Nothing is ever Non-secure without an IDAU model, and these chips have no
+  SAU, so a Secure image that calls into Non-secure code stops silently: EV41C56A's getting-started
+  image does, and Harmony's `trustZone/` examples are all such pairs. What the split needs:
+  an `IDAUInterface` on the SoC from the BOCOR and UROW fields (AS, ANSC, DS, RS, BS, BNSC) and
+  `IDAU.SCFGA`/`SCFGR`; PAC NONSEC honoured per peripheral; the `_SEC` views told apart from the
+  base addresses; SAU_CTRL.ALLNS, which QEMU's lookup reads as Secure when 0 (these chips have no
+  SAU to set it); and NVIC ITNS checked against it.
+- **Guides disagree with themselves.** DS70005567 puts the Nano's button on PA23 in table 4-2 and
+  ties it to DBG2 on PB23 in table 4-6; its UART TX and RX are named from the debugger's side. The
+  kit's own firmware settles it: read `plib_port.h` in the reference app.
+- **Art.** The SAM L1x's Gerbers are all negative: `--crop 60,100 --origin=-60,-100`. A crop that
+  misses the board used to save a transparent image of the right size, which passed every size
+  check; `gerber_art.py` now refuses. Look at each render. The Nano's art is the guide's image, with
+  px/mm taken from the 2.54 mm edge pitch.
+- **Working directory.** `cd x && a; b` runs `b` where you started if `cd` failed. In a shared
+  checkout that matters: start a command with `cd x || exit 1`, and give the generator absolute
+  output paths.
+
 ## CircuitPython boards
 
 Learned on the Curiosity PyKit Explorer (SAME51J20A, 2026-10-14). Everything above applies; this
