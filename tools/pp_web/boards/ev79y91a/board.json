@@ -5,7 +5,7 @@
   "device": "wbz451h",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Runs its hello and blinky, and 9 of Harmony's WBZ451 examples, built for the WBZ451, on the same pins (Harmony ships none for this kit): same PIC32CX-BZ2 register maps as the WBZ451. From the data sheet, never against silicon. The factory boot code is not modelled. The 2.4 GHz radio and its +20 dBm path are not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, QSPI flash, the RGB LED's PWM colours on the page."
+    "checked": "Runs its hello and blinky, and 9 of Harmony's WBZ451 examples, built for the WBZ451, on the same pins (Harmony ships none for this kit): same PIC32CX-BZ2 register maps as the WBZ451. From the data sheet, never against silicon. The factory boot code is not modelled. The 2.4 GHz radio and its +20 dBm path are not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the AC, DSU CRC32, CCL outputs on pads, QSPI flash, the RGB LED's PWM colours on the page."
   },
   "demo_elf": "firmware/hello/build/wbz451h_curiosity/blinky.elf",
   "crystals": {

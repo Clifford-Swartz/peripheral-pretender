@@ -72,6 +72,19 @@ def project_conf(proj: Path) -> tuple[str, str]:
             tool.group(1).strip() if tool else "XC32")
 
 
+def processor_override(proj: Path) -> list[str]:
+    """make arguments for a device MPLAB X's generator names wrongly.
+
+    prjMakefilesGenerator of MPLAB X 6.20 drops the "PIC" of PIC32WM_BZ6204;
+    xc32-gcc then takes 32WM_BZ6204 for a PIC32M and stops at "Could not open
+    resource file". Only the full name reaches the PIC32C compiler.
+    """
+    path = proj / "nbproject" / "configurations.xml"
+    text = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+    device = re.search(r"<targetDevice>(PIC32WM_[^<]+)<", text)
+    return [f"MP_PROCESSOR_OPTION={device.group(1)}"] if device else []
+
+
 def projects(clone: Path, kit: str) -> list[tuple[str, Path]]:
     """(app name, project folder): every <kit>.X under apps/ (Harmony), or
     the .X of every example repository in @clone."""
@@ -96,7 +109,10 @@ def build_one(proj: Path, kit: str, log: Path) -> Path | None:
     gen = MPLABX / "mplab_platform" / "bin" / "prjMakefilesGenerator.bat"
     make = MPLABX / "gnuBins" / "GnuWin32" / "bin" / "make.exe"
     conf, tool = project_conf(proj)
-    if proj.name == f"{kit}.X":
+    if proj.name == f"{kit}.X" and (proj / "nbproject").is_dir() and (
+            f'<conf name="{kit}"' in (proj / "nbproject" / "configurations.xml"
+                                      ).read_text(encoding="utf-8",
+                                                  errors="replace")):
         conf = kit                      # Harmony: one configuration per kit
     compiler = xc8_bin() if tool.upper() == "XC8" else xc32_bin()
     env = dict(os.environ)
@@ -107,6 +123,7 @@ def build_one(proj: Path, kit: str, log: Path) -> Path | None:
         if r.returncode != 0:
             return None
         r = subprocess.run([str(make), "-f", f"nbproject/Makefile-{conf}.mk",
+                            *processor_override(proj),
                             "SUBPROJECTS=", ".build-conf"], cwd=proj,
                            stdout=f, stderr=subprocess.STDOUT, env=env)
     elf = proj / "dist" / conf / "production" / f"{proj.name}.production.elf"

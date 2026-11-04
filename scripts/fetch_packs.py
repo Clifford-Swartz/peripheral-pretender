@@ -107,6 +107,26 @@ PACKS = [
         "check": "WBZ35/atdf/WBZ351.atdf",
     },
     {
+        # The pack Harmony's csp_apps_pic32cxbz3_wbz3 projects pin
+        "path": ("Microchip", "PIC32CX-BZ3_DFP", "1.3.216"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CX-BZ3_DFP.1.3.216.atpack",
+        "check": "Microchip.PIC32CX-BZ3_DFP.pdsc",
+    },
+    {
+        # The pack Harmony's csp_apps_pic32cxbz6_wmbz6 projects pin
+        "path": ("Microchip", "PIC32CX-BZ6_DFP", "1.3.38"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CX-BZ6_DFP.1.3.38.atpack",
+        "check": "Microchip.PIC32CX-BZ6_DFP.pdsc",
+    },
+    {
+        "path": ("Microchip", "PIC32CX-BZ6_DFP", "1.5.90"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CX-BZ6_DFP.1.5.90.atpack",
+        "check": "PIC32WM_BZ6204/atdf/PIC32WM_BZ6204.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

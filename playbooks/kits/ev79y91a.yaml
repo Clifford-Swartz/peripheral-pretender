@@ -38,7 +38,8 @@ checked: >-
   factory boot code is not modelled. The 2.4 GHz radio and its +20 dBm path are
   not modelled: only the status bits clock start-up waits on. Also not
   modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS,
-  QSPI flash, the RGB LED's PWM colours on the page.
+  the AC, DSU CRC32, CCL outputs on pads, QSPI flash, the RGB LED's PWM colours
+  on the page.
 source: "Microchip design files R1 (Gerbers, pick and place, schematic 02-00994 R1), user guide DS50003681A, data sheet DS70005504E"
 art: {size_mm: [87.0, 44.0]}
 profile:

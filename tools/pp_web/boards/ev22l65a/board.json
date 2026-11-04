@@ -5,7 +5,7 @@
   "device": "wbz450",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Runs its hello and blinky. Harmony ships no examples for this kit, so no Microchip code has run on it; the models are the WBZ451's, from the same data sheet, and the chip differs by its pins, PPS and two SERCOMs. Never against silicon. The factory boot code is not modelled. The 2.4 GHz radio is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the RGB LED's PWM colours on the page."
+    "checked": "Runs its hello and blinky. Harmony ships no examples for this kit, so no Microchip code has run on it; the models are the WBZ451's, from the same data sheet, and the chip differs by its pins, PPS and two SERCOMs. Never against silicon. The factory boot code is not modelled. The 2.4 GHz radio is not modelled: only the status bits clock start-up waits on. Also not modelled: flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the AC, DSU CRC32, CCL outputs on pads, the RGB LED's PWM colours on the page."
   },
   "demo_elf": "firmware/hello/build/wbz450_curiosity/blinky.elf",
   "crystals": {

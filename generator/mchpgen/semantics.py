@@ -620,8 +620,18 @@ class _ViewBuilder:
                 for s in self.slots]
         index = {r.name: i for i, r in enumerate(regs)}
         for r in regs:
-            if r.alias_of is not None:
-                r.alias_index = index[r.alias_of]
+            if r.alias_of is None:
+                continue
+            target = regs[index[r.alias_of]]
+            if target.count != r.count:
+                # PIC32CX-BZ6 ETH: IERQU[8] says atomic-op="set:IMRQ", the
+                # 7 of IMRQ, where IMRQU[8] is meant
+                self.ctx.warn(f"{r.name}: alias of {target.name} with another "
+                              f"element count: a plain register")
+                r.alias_of = None
+                r.flags = [f for f in r.flags if not f.startswith("ALIAS_")]
+                continue
+            r.alias_index = index[r.alias_of]
         by_name = {r.name: r for r in regs}
         for r in regs:
             rule = rules.get(r.atdf_name)

@@ -1,0 +1,55 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev31u42a
+kit: EV31U42A
+name: PIC32 BZ6 Curiosity Board
+device: PIC32WM_BZ6204
+dfp: PIC32CX-BZ6_DFP/1.5.90/PIC32WM_BZ6204
+family: pic32wm-bz6
+machine: pic32-bz6-curiosity
+firmware: pic32_bz6_curiosity
+template: board_bz6.c
+core: Cortex-M4F
+cortex_m4: true
+guide: "DS00006006 (user guide)"
+debugger: PKoB4
+did_note: 0x....A800
+cpu_hz: 128000000
+xosc_hz: 16000000                 # data sheet 00005998: integrated 16 MHz POSC
+xosc32k_hz: 32768
+ldflags: "-Wl,--defsym=ROM_ORIGIN=0x01000200,--defsym=ROM_LENGTH=0x1FFE00"
+led: {pin: PB07, active: low, ref: D801, at_mm: [16.82, 53.75]}
+# Harmony's SWITCH: PE3, the guide's user button 2. Button 1 is PB9, shared
+# with SWDIO.
+sw: {pin: PE03, ref: SW800, at_mm: [79.07, 73.15], pullup: true, size_mm: [6.0, 6.0]}
+vcom:
+  # The guide: MCP2200 on PA5/PA6, SERCOM0 pads 0 and 1. Harmony's images get
+  # there by the SCOM0_HSEN fuse; this image, without fuses, through the PPS.
+  sercom: 0
+  tx: PA05
+  rx: PA06
+  rp_out: RPA5G3R
+  rp_out_value: 2           # data sheet 00005998 Table 7-11: SERCOM0_PAD0
+  pin_in: SCOM0P1R
+  pin_in_value: 7           # Table 7-7: RPA6
+  tx_pad: 0
+  rx_pad: 1
+  note: "The MCP2200 is on PA5/PA6, SERCOM0's own pads."
+  label: "SERCOM0 (PA05/PA06), direct or through the PPS; MCP2200 USB bridge"
+checked: >-
+  Runs its hello and blinky, and 10 of Microchip's 25 Harmony examples meet
+  expectations taken from their own configuration: GPIO, EIC, SysTick, TC timer,
+  clock, RTC from the image's fuses, DMA echo and the USART ring buffer over
+  SERCOM0's direct pads, TC and TCC outputs on PPS pads (seen toggling, frequency
+  not measured). From data sheet 00005998 and user guide DS00006006, never against
+  silicon. Clocks and pads were worked out from the PIC32CX-BZ2 and BZ3 path and
+  corrected from the data sheet: its CRU, PPS and CFG offsets differ, port E is new,
+  the PLL's 128 MHz rests on the examples' own constants, no FREQM example here. The boot ROM is
+  not modelled, except a stand-in for the one service every example calls
+  (FUNC_PCHE_SETUP), inferred from that call. Secure boot is not modelled: images
+  run from flash + 0x200, with the header unchecked. The radio is not modelled:
+  only the status bits clock start-up waits on. Also not modelled: Ethernet, CAN,
+  USB, flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the AC,
+  DSU CRC32, TC capture through the PPS, CCL outputs on pads, QSPI flash, the LCD
+  connector, the RGB LED's PWM colours on the page.
+source: "Microchip design documentation v1 (Gerbers, pick and place), user guide DS00006006, data sheet 00005998"
+art: {size_mm: [133.0, 100.0]}

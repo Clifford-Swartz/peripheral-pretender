@@ -337,15 +337,18 @@ wired into a header hole.
 
 ## PIC32-style Arm chips: WBZ, PIC32CX BZ
 
-Learned on the WBZ451, WBZ450, WBZ451H and WBZ351 (2026-11-04). SAM SERCOM, TC,
+Learned on the WBZ451, WBZ450, WBZ451H, WBZ351 and PIC32-BZ6 (2026-11-04). SAM SERCOM, TC,
 TCC, EIC, EVSYS, DMAC and RTC behind PIC32 clocks, resets and pins: no GCLK,
 MCLK, OSCCTRL, RSTC, PM or PORT. Everything above applies; this is what differs.
 
 - **Compare register maps, not ids.** WBZ351's ATDF numbers SERCOM 04707 where the
   WBZ451 has U2201; the registers are the same. A profile says so with `ip_as`,
-  and the overlays and models then apply. Compare first (register by register,
-  field by field): the PIC32CX-BZ6 carries many of the same ids over a CRU and PPS
-  that have little in common with these (12 of 66 and 0 of 93 registers).
+  and the overlays and models then apply. Compare by name as well as by offset,
+  or a moved block reads as a different IP: the PIC32CX-BZ6's CRU and PPS looked
+  unrelated offset by offset (12 of 66 and 0 of 93 registers), yet its PPS keeps 99
+  of WBZ351's 105 names and its GPIO all 56. They are one design with moved offsets
+  and more of everything. Give such a block its own id in `ip_as`, so that the
+  merged per-IP headers keep the two layouts apart, and find registers by name.
 - **Pads stay a mchp-port.** It is mapped nowhere, at `/machine/soc/port`, and the
   GPIO instances translate TRIS, LAT and the rest into it, so the web page, the
   bench, faults and the tools work unchanged.
@@ -354,18 +357,39 @@ MCLK, OSCCTRL, RSTC, PM or PORT. Everything above applies; this is what differs.
 - **Instances smaller than the merged IP header.** A model that loops to a header's
   COUNT runs off a chip's register file and asserts at reset or on the first write
   (CCL LUTs, DMAC channels, EVSYS users here). Size them from `rf.size`.
-- **The ATDF's GCLK_ID is the CFGPCLKGENn nibble**, 8 a register, not the channel of
-  the data sheet's clock table. SERCOM matches by luck, which hides a wrong map:
-  check with TC, whose clock is far from its table number.
+- **The ATDF's GCLK_ID is the CFGPCLKGENn nibble on BZ2 and BZ3**, 8 a register, not
+  the channel of the data sheet's clock table. SERCOM matches by luck, which hides
+  a wrong map: check with TC, whose clock is far from its table number. On BZ6 the
+  same attribute is the table's channel, so that chip needs an explicit map from
+  the data sheet's table.
 - **The ATDF's GPIO reset values are wrong:** every pin is an input after reset and
   ANSEL is 0xFFFF (data sheet 6.2). With its zeros every pin is an output driving
   low, and a switch reads pressed from boot, which looks like bad timing.
 - **Families differ in places the registers do not show.** SPLL1POSTDIV1 = 1 is 1.5
-  on BZ2 and 1 on BZ3, whose RFPLL is 64 MHz, not 96. Measure: Harmony's FREQM
-  example and a pad's period over QMP settle it. The baud constant of a USART
-  example gives the clock a SERCOM expects (63648 at 115200: 64 MHz).
+  on BZ2 and 1 on BZ3, whose RFPLL is 64 MHz, not 96; BZ6's is 128 MHz. Measure:
+  Harmony's FREQM example and a pad's period over QMP settle it. The baud constant
+  of a USART example gives the clock a SERCOM expects (63648 at 115200: 64 MHz).
+  The SCOMn_HSEN bits of CFGCON1 are at 17+n on BZ2 and BZ3 and at 11+n on BZ6. RF
+  power control on BZ6 has a go bit (RFPWRMGMT bit 20) that the hardware clears, and
+  every Harmony example waits for it, although no radio is in use.
 - **Fuses matter.** The `(L)` CFGCON registers load from the image's DEVCFGn; the
   RTC's 1 kHz clock is chosen there, and without them time runs 32 times too fast.
+  They also choose a SERCOM's pads: 11 of BZ6's 25 Harmony projects set
+  `SCOM0_HSEN = DIRECT`, which reaches the MCP2200 on PA5 and PA6 whatever the
+  project's PPS writes say (the data sheet: "SERCOM uses dedicated pins"). Before
+  calling a UART example unreachable, read its `#pragma config` lines.
+- **Check that the fuses arrive; a passing test does not show it.** BZ3's and BZ6's
+  ATDFs put FUSES in the `base` address space, so it was mapped as a register block
+  of ATDF defaults over the image's bytes. BZ3 got away with it: its ELF has a
+  4-byte LOAD per fuse, inside that block, and QEMU keeps such blobs. BZ6's single
+  LOAD starts below it in ROM, and the image's fuses were simply lost: all 25
+  examples ran, and none printed a byte. Compare `CFGCONn` over the monitor with
+  the ELF's `.config_*` sections. The default of a fuse often equals the image's.
+- **`ANSELx` bits come from analog inputs only.** AC's CMPn and CMPTEN and ADCHS's
+  ADCSV* are digital functions through the PPS, on most pins. Counting them
+  made PE3 read 0 for ever, pressed. Harmony's project leaves ANSEL alone for pins
+  without the bit, so polling `PORT` shows it. Check all five ports against each
+  register's reset in the data sheet.
 - **The boot ROM can be part of the API.** On BZ3 all 25 Harmony examples call a ROM
   service through a pointer at 0xF2D0. Look for `(*(uint32_t*)0x...)` in the
   examples before deciding that a ROM can stay out.
@@ -373,6 +397,23 @@ MCLK, OSCCTRL, RSTC, PM or PORT. Everything above applies; this is what differs.
   and `pp_accept` sees nothing on it: give the suite `extra_leds`. Pick SW0 from
   Harmony's `SWITCH` macro and the schematic, not the guide's table alone (WBZ351:
   the guide's SW2 shares PB9 with SWDIO, Harmony's switch is SW3 on PA4).
+- **A fifth port.** BZ6 has GPIO A to E where SAM PORT stops at D. The tables are
+  sized per chip, so nothing else moved: `mchp-port` takes five groups, and a BZ6
+  gets a five-group copy of the SAM register table at run time.
+- **MPLAB X 6.20 cuts `PIC32WM_BZ6204` to `32WM_BZ6204`** in `MP_PROCESSOR_OPTION`.
+  xc32-gcc takes that for a PIC32M and stops with "Could not open resource file":
+  25 of 25 projects failed the same way, which points at the tool, not the pack.
+  `pp_accept` passes the full name to make. The pack's own folder is misspelt
+  (`PIC32WM_BZ6024` in 1.3.38), and the projects know that; do not rename it.
+- **Harmony's configuration need not be named after the kit.** BZ6's projects are
+  `apps/<group>/<app>/<kit>.X`, configuration `default`; `pp_accept` follows.
+- **An ATDF `atomic-op` can be a typo.** BZ6 ETH's `IERQU[8]` says `set:IMRQ`, the
+  7-element IMRQ, for IMRQU. The generator now keeps a shadow of another element
+  count as a plain register, with a warning, rather than asserting at start-up.
+- **Measure the board from the Gerbers' copper, not from a search box.** BZ6's sheet
+  frame is far larger than the board. A window guessed from the frame gave 130 x 90
+  and cut the board off; the mechanical layer and the top copper say 133 x 100.
+  Look at the rendered picture before going on. A negative `--crop` needs `--crop=`.
 - **A UART that takes no time hides bugs.** Harmony's ring buffer example waits for
   a TX buffer to empty after turning notifications on. This family uses `pace-tx`.
 - **Kit:** `template: board_bz.c` (BZ2) or `board_bz3.c`, `vcom` with the PPS values
