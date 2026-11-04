@@ -58,8 +58,9 @@ def outputs(dss, qemu_out: str | None, json_out: str | None,
                 continue
             files[os.path.join(qemu_out, cgen.soc_header_path(ds))] = \
                 cgen.soc_header(ds)
-            files[os.path.join(qemu_out, cgen.nvmrows_header_path(ds))] = \
-                cgen.nvmrows_header(ds)
+            if ds.profile.nvm_rows:
+                files[os.path.join(qemu_out, cgen.nvmrows_header_path(ds))] = \
+                    cgen.nvmrows_header(ds)
             files[os.path.join(qemu_out, cgen.device_header_path(ds))] = \
                 cgen.device_header(ds)
         for key, entries in by_key.items():

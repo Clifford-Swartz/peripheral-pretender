@@ -660,7 +660,8 @@ def device_header(ds: DeviceSem) -> str:
                        f"(sha1 {ds.profile.sha1[:12]})"])
     out += [f"#ifndef {g}", f"#define {g}", "",
             f'#include "{soc_header_path(ds)[len("include/"):]}"',
-            f'#include "{nvmrows_header_path(ds)[len("hw/arm/"):]}"', "",
+            *([f'#include "{nvmrows_header_path(ds)[len("hw/arm/"):]}"']
+              if ds.profile.nvm_rows else []), "",
             define(f"{SYM}_CPUID", f"0x{cpuid:08X}",
                    f"{core} r{rev >> 8 & 0xF}p{rev & 0xF}"), "",
             "/* Silicon revisions (DSU.DID.REVISION); the first is the default */",
@@ -682,11 +683,17 @@ def device_header(ds: DeviceSem) -> str:
     items += [
         f".sram_base = {SYM}_{_sram(ds).name}_BASE",
         f".sram_size = {SYM}_{_sram(ds).name}_SIZE",
-        f".nvmrows_base = {SYM}_NVMROWS_BASE",
-        f".nvmrows_size = {SYM}_NVMROWS_SIZE",
-        f".nvmrows_fill = {sym}_nvmrows_fill",
-        f".serial_addr = {sym}_serial_addr",
-        f".serial_default = {sym}_serial_default",
+    ]
+    # PIC32-style parts (a CRU) have no SAM NVM rows
+    if ds.profile.nvm_rows:
+        items += [
+            f".nvmrows_base = {SYM}_NVMROWS_BASE",
+            f".nvmrows_size = {SYM}_NVMROWS_SIZE",
+            f".nvmrows_fill = {sym}_nvmrows_fill",
+            f".serial_addr = {sym}_serial_addr",
+            f".serial_default = {sym}_serial_default",
+        ]
+    items += [
         f".mem_segments = {sym}_mem_segments",
         f".nmem_segments = {SYM}_NUM_MEM_SEGMENTS",
         f".instances = {sym}_instances", f".ninstances = {SYM}_NUM_INSTANCES",

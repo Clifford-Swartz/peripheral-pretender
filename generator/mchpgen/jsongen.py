@@ -128,7 +128,7 @@ def device_json(ds: DeviceSem) -> str:
                     "address_space": s.address_space}
                    for s in sorted(dev.memory_segments,
                                    key=lambda s: (s.address_space, s.start))],
-        "nvm_rows": None if dev.is_avr else {
+        "nvm_rows": None if not ds.profile.nvm_rows else {
             "base": nvmrows.BASE, "size": nvmrows.SIZE, "fill": nvmrows.FILL,
             "words": [{"addr": w.addr, "value": w.value, "what": w.what}
                       for w in nvmrows.default_words(dev, ds.profile.nvm_rows)],

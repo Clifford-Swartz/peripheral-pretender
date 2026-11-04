@@ -48,6 +48,9 @@ def main() -> None:
     ap.add_argument("--palette", default="red")
     ap.add_argument("--edge", help="x,y,w,h of the board in SVG units")
     ap.add_argument("--unit", default="mm")
+    ap.add_argument("--crop", help="x,y,w,h of the board in Gerber mm (y up, "
+                                   "x,y its lower left corner): a release "
+                                   "whose layers all carry a drawing frame")
     ap.add_argument("--no-outline", action="store_true",
                     help="leave the mechanical layer out: board edges with "
                          "cut-outs clip wedges out of the render; pass --edge")
@@ -76,6 +79,18 @@ def main() -> None:
         mm = float(edge.split(",")[2]) / k
         subprocess.run(["node", "rast.js", str(out_svg), str(args.out.resolve()),
                         str(mm)], check=True, cwd=RENDER)
+    if args.crop:
+        from PIL import Image
+
+        x, y, w, h = (float(v) for v in args.crop.split(","))
+        left, low, _, high = (float(v) / k for v in edge.split(","))
+        left, top = left, low + high    # the SVG's y runs up from its origin
+        im = Image.open(args.out)
+        px = im.size[0] / mm
+        box = (round((x - left) * px), round((top - y - h) * px))
+        im.crop((*box, box[0] + round(w * 20), box[1] + round(h * 20))).save(
+            args.out)
+        mm = w
     print(f"{args.out}: {mm:g} mm wide")
 
 

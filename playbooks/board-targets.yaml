@@ -47,7 +47,7 @@ kits:
   - {kit: EV09H35A, name: PIC32CX SG61 Curiosity Ultra, device: PIC32CX1025SG61128, checked: true, status: done}
   - {kit: ATSAMG55-XPRO, name: SAM G55 Xplained Pro, device: ATSAMG55J19}
   - {kit: EV78Y10A, name: SAM G55 Curiosity Audio, device: ATSAMG55J19}
-  - {kit: EV96B94A, name: WBZ451 Curiosity, device: WBZ451, demand: high}
+  - {kit: EV96B94A, name: WBZ451 Curiosity, device: WBZ451, demand: high, status: done}
   - {kit: EV22L65A, name: WBZ450 Curiosity, device: WBZ450}
   - {kit: EV79Y91A, name: WBZ451HPE Curiosity, device: WBZ451H}
   - {kit: EV19J06A, name: WBZ351 Curiosity, device: WBZ351}

@@ -13,7 +13,7 @@
 
 static int sw0_pressed(void)
 {
-    return (SW0_GROUP->PORT_IN & (1U << SW0_PIN)) == 0U;
+    return SW0_LEVEL() == 0U;
 }
 
 int main(void)
@@ -27,11 +27,13 @@ int main(void)
     console_puts("LED0 blinks at 2 Hz; hold SW0 for 8 Hz\r\n");
 
     LED0_OFF();
-    LED0_GROUP->PORT_DIRSET = LED0_MASK;
+    LED0_OUTPUT();
+#ifndef BOARD_PIC32_GPIO            /* there: the board's own pull-up */
     SW0_GROUP->PORT_DIRCLR = 1U << SW0_PIN;
     SW0_GROUP->PORT_OUTSET = 1U << SW0_PIN;         /* pull-up */
     SW0_GROUP->PORT_PINCFG[SW0_PIN] = PORT_PINCFG_INEN_Msk |
                                       PORT_PINCFG_PULLEN_Msk;
+#endif
 
     for (;;) {
         int now = sw0_pressed();
@@ -45,7 +47,7 @@ int main(void)
         was = now;
         if (++ms >= (now ? 62U : 250U)) {
             ms = 0;
-            LED0_GROUP->PORT_OUTTGL = LED0_MASK;
+            LED0_TOGGLE();
         }
         delay_ms(1);
     }

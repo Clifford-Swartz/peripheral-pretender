@@ -95,6 +95,12 @@ PACKS = [
         "check": "atdf/WLR089U0.atdf",
     },
     {
+        "path": ("Microchip", "PIC32CX-BZ_DFP", "1.4.243"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CX-BZ_DFP.1.4.243.atpack",
+        "check": "WBZ451/atdf/WBZ451.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

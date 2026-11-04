@@ -128,6 +128,7 @@ modes:
       STATUS:
         w1c: [BUSERR, COLL, LOWTOUT, SEXTTOUT, HS]
         ro: [RXNACK, DIR, SR, CLKHOLD]
+        optional_fields: [HS]     # no high speed on WBZ45x
       SYNCBUSY: {dynamic: true}
       ADDR: {pac_protected: true, enable_protected: all}
       DATA: {hooks: [pre_read, post_write]}

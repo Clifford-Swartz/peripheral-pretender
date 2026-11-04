@@ -26380,7 +26380,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "77554cceda21395bb9b882a5d275dc738104410e",
+    "sha1": "a37524248feb309a6a4b36af34186505cf090fa6",
     "status": "applied",
     "versions": [
      "3.1.1",
@@ -34570,7 +34570,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tc_u2249.yaml",
-    "sha1": "6e7030ff565973d178e99783368a3d724e089c2d",
+    "sha1": "ce96af1bfb917fe2ed696e8e173ffdb40dd87e6b",
     "status": "applied",
     "versions": [
      "2.0.0",

@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**43 kits reachable: 134 h to bring up, plus 84 h of shared peripherals. 24 blocked.**
+**42 kits reachable: 132 h to bring up, plus 84 h of shared peripherals. 24 blocked.**
 
 ## Order
 
@@ -18,9 +18,9 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 |---|---|---|---|---|---|
 | 1 | SAM D2x/D1x/DA1/R21/HA1 | 8 | 17.8 | 2.2 | ATSAMD21-XPRO |
 | 2 | PIC32CM GV | 1 | 2.2 | 2.2 | EV80D90A |
-| 3 | Wireless: WBZ, PIC32CX BZ | 5 | 16.1 | 3.2 | EV96B94A |
-| 4 | SAM G5x | 2 | 6.8 | 3.4 | ATSAMG55-XPRO |
-| 5 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 9.0 | 3.0 | ATSAMV71-XULT |
+| 3 | SAM G5x | 2 | 6.8 | 3.4 | ATSAMG55-XPRO |
+| 4 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 9.0 | 3.0 | ATSAMV71-XULT |
+| 5 | Wireless: WBZ, PIC32CX BZ | 4 | 13.8 | 3.5 | EV19J06A |
 | 6 | tinyAVR, megaAVR 0 | 7 | 24.2 | 3.5 | DM320115 |
 | 7 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
 | 8 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 19.4 | 2.8 | DM320204 |
@@ -45,16 +45,6 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 |---|---|---|---|---|---|---|
 | EV80D90A | **PIC32CM GV Curiosity Nano+ Touch** | PIC32CM3204GV00064\* | Cortex-M0+ | 2.25 | 0 | AC, ADC, EIC, EVSYS, GCLK, PM, RTC, SYSCTRL, TC, WDT |
 
-## Wireless: WBZ, PIC32CX BZ
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| EV96B94A | **WBZ451 Curiosity** | WBZ451\* | Cortex-M4 | 3.80 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
-| EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 5.05 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
-| EV22L65A | WBZ450 Curiosity | WBZ450\* | Cortex-M4 | 2.25 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
-| EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
-| EV79Y91A | WBZ451HPE Curiosity | WBZ451H\* | Cortex-M4 | 2.25 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
-
 ## SAM G5x
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
@@ -69,6 +59,15 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | ATSAMV71-XULT | **SAM V71 Xplained Ultra** | ATSAMV71Q21B\* | Cortex-M7 | 4.50 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
 | DM320113 | **SAM E70 Xplained Ultra** | ATSAME70Q21B\* | Cortex-M7 | 2.25 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
 | EV56T44A | PIC32CZ CA70 Curiosity Ultra | PIC32CZ2051CA70144\* | Cortex-M7 | 2.25 | 0 | EFC, PIO, PMC, QSPI, RSTC, RTC, SPI, SUPC, TC, TRNG, UART, USART, WDT |
+
+## Wireless: WBZ, PIC32CX BZ
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 6.05 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
+| EV22L65A | WBZ450 Curiosity | WBZ450\* | Cortex-M4 | 2.75 | 11 | AC, CFG, CRU, DMT, RCON, WDT |
+| EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
+| EV79Y91A | WBZ451HPE Curiosity | WBZ451H\* | Cortex-M4 | 2.25 | 11 | AC, CFG, CRU, DMT, RCON, WDT |
 
 ## tinyAVR, megaAVR 0
 
@@ -126,14 +125,14 @@ No board has these yet; each is priced once. Boards come up without them.
 | TCD | 0.5 | 8 |
 | OPAMP | 0.5 | 6 |
 | PTC | 2.5 | 27 |
-| ADCHS | 0.5 | 5 |
-| BTZBSYS | 0.5 | 5 |
 | DMA | 0.5 | 5 |
-| DSCON | 0.5 | 5 |
 | I2SC | 0.5 | 5 |
-| PPS | 0.5 | 5 |
 | RTT | 0.5 | 5 |
 | SPI_IXS | 0.5 | 5 |
+| ADCHS | 0.5 | 4 |
+| BTZBSYS | 0.5 | 4 |
+| DSCON | 0.5 | 4 |
+| PPS | 0.5 | 4 |
 | ZCD | 0.5 | 4 |
 | ACC | 0.5 | 3 |
 | AFEC | 0.5 | 3 |
@@ -153,10 +152,9 @@ No board has these yet; each is priced once. Boards come up without them.
 | EBI | 2.5 | 8 |
 | USBHS | 2.5 | 8 |
 | I2S | 2.5 | 7 |
-| AES | 2.5 | 6 |
 | ETH | 2.5 | 6 |
-| ICM | 2.5 | 6 |
-| BLE | 2.5 | 5 |
+| AES | 2.5 | 5 |
+| ICM | 2.5 | 5 |
 | MLB | 2.5 | 5 |
 | PUF | 0.5 | 1 |
 | QEI | 0.5 | 1 |
@@ -164,17 +162,18 @@ No board has these yet; each is priced once. Boards come up without them.
 | SQI | 2.5 | 5 |
 | SWDT | 0.5 | 1 |
 | TCE | 0.5 | 1 |
-| ZIGBEE | 2.5 | 5 |
+| BLE | 2.5 | 4 |
 | HSM | 2.5 | 4 |
+| ZIGBEE | 2.5 | 4 |
 | GMAC | 2.5 | 3 |
 | HSMCI | 2.5 | 3 |
 | ISI | 2.5 | 3 |
 | MCAN | 2.5 | 3 |
-| PUKCC | 2.5 | 3 |
 | SMC | 2.5 | 3 |
 | SSC | 2.5 | 3 |
 | TWIHS | 2.5 | 3 |
 | XDMAC | 2.5 | 3 |
+| PUKCC | 2.5 | 2 |
 | UDP | 2.5 | 2 |
 | UHP | 2.5 | 2 |
 | CRYPTO | 2.5 | 1 |

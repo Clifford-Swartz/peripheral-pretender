@@ -41,7 +41,10 @@ modes:
       WAVE: {pac_protected: true, enable_protected: all}
       DRVCTRL: {pac_protected: true, enable_protected: all}
       DBGCTRL: {pac_protected: true}
-      SYNCBUSY: {dynamic: true}
+      SYNCBUSY:
+        dynamic: true
+        extra_fields: {PER: [5, 1]}   # DS70005504E 40.7.2.12; WBZ ATDF lacks it
+        optional_fields: [PER]
       COUNT:
         pac_protected: true
         sync: COUNT
