@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for CMCC 11108 (SAM G55): no cache to model.
+ip: CMCC
+id: "11108"
+versions: ["F"]
+references:
+  - "Atmel-11289F chapter 14"
+registers:
+  CMCC_CTRL: {hooks: [post_write]}

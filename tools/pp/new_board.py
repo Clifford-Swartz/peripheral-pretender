@@ -145,7 +145,9 @@ VCOM_UART_REPORT = """    put_checked("MR", VCOM_USART->UART_MR, UART_MR_PAR_NO,
 def sam_vcom(kit: dict) -> str:
     """The instance on the debugger's serial port: USART1, UART1"""
     v = kit["vcom"]
-    return f"UART{v['uart']}" if "uart" in v else f"USART{v['usart']}"
+    if "uart" in v:
+        return f"UART{v['uart']}"
+    return f"USART{v['flexcom'] if 'flexcom' in v else v['usart']}"
 
 
 def sam_values(kit: dict) -> dict[str, str]:
@@ -154,13 +156,17 @@ def sam_values(kit: dict) -> dict[str, str]:
     tx, rx, led, sw = (pin(vcom["tx"]), pin(vcom["rx"]), pin(kit["led"]["pin"]),
                        pin(kit["sw"]["pin"]))
     pios = {p.group for p in (tx, rx, led, sw)}
-    pids = [PIO_PIDS[g] for g in sorted(pios)] + [vcom["pid"]]
+    pio_pids = kit.get("pio_pids", PIO_PIDS)
+    pids = [pio_pids[g] for g in sorted(pios)] + [vcom["pid"]]
     sysio = sum(1 << p.number for p in (tx, rx, led, sw)
                 if p.group == 1 and p.number in (4, 5, 6, 7, 12))
     mck = kit["plla_hz"] // 2
+    if "flexcom" in vcom:
+        mck *= 2                    # no MDIV on a G55
     func = {"A": (0, 0), "B": (1, 0), "C": (0, 1), "D": (1, 1)}
     return {
         "NAME": kit["name"], "ID": kit["id"],
+        "VCOM_N": str(vcom.get("flexcom", "")),
         "PLLA_MHZ": str(kit["plla_hz"] // 1000000),
         "PLLA_MULA": str(kit["plla_hz"] // 12000000 - 1),
         "VCOM_CD": str(mck // (16 * 115200)),
@@ -194,14 +200,20 @@ def sam_firmware(kit: dict) -> None:
     dev = kit["device"].lower().removeprefix("at")
     led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
     vcom = sam_vcom(kit)
-    regs = (("UART_SR", "UART_SR", "UART_THR", "UART_IER", "UART_IDR", "")
-            if "uart" in kit["vcom"] else
-            ("US_CSR", "US_CSR_USART", "US_THR", "US_IER_USART", "US_IDR_USART",
-             "_USART"))
-    sr, srb, thr, ier, idr, _ = regs
+    if "uart" in kit["vcom"]:
+        sr, srb, thr, ier, idr = ("UART_SR", "UART_SR", "UART_THR", "UART_IER",
+                                  "UART_IDR")
+    elif "flexcom" in kit["vcom"]:
+        sr, srb, thr, ier, idr = ("US_CSR", "US_CSR", "US_THR", "US_IER",
+                                  "US_IDR")
+    else:
+        sr, srb, thr, ier, idr = ("US_CSR", "US_CSR_USART", "US_THR",
+                                  "US_IER_USART", "US_IDR_USART")
     ier_reg = ier.split("_USART")[0]
     idr_reg = idr.split("_USART")[0]
-    mhz, kb = kit["plla_hz"] // 2, kit["sram_kb"]
+    irq = (f"FLEXCOM{kit['vcom']['flexcom']}" if "flexcom" in kit["vcom"]
+           else vcom)
+    mhz, kb = kit["plla_hz"] // 2, kit.get("sram_kb")
     (out / "board.mk").write_text(
         f"# {kit['name']} ({kit['kit']})\n"
         f"DEVICE       := {dev}\n"
@@ -209,12 +221,12 @@ def sam_firmware(kit: dict) -> None:
         f"# {kit['core']}; the hello image keeps to integer code\n"
         f"ARCH         := {kit['arch']}\n"
         f"CMSIS_CORE   := {kit['cmsis_core']}\n"
-        f"# The DFP's script puts RAM at 0, the ITCM: this kit's data goes in\n"
-        f"# the SRAM, which needs no GPNVM setting\n"
-        f"BOARD_LDFLAGS := -Wl,--defsym=RAM_ORIGIN=0x{kit['sram_base']:X} "
-        f"-Wl,--defsym=RAM_LENGTH=0x{kb * 1024:X}\n"
+        + (f"# The DFP's script puts RAM at 0, the ITCM: this kit's data goes "
+           f"in\n# the SRAM, which needs no GPNVM setting\n"
+           f"BOARD_LDFLAGS := -Wl,--defsym=RAM_ORIGIN=0x{kit['sram_base']:X} "
+           f"-Wl,--defsym=RAM_LENGTH=0x{kb * 1024:X}\n" if kb else "") +
         f"VCOM_IRQ     := {kit['vcom']['pid']}\n"
-        f"VCOM_HANDLER := {vcom}_Handler\n", newline="\n")
+        f"VCOM_HANDLER := {irq}_Handler\n", newline="\n")
     pio = lambda p: f"PIO{'ABCDE'[p.group]}_REGS"
     on, off = ("SODR", "CODR") if not ACTIVE[kit["led"]["active"]] else (
         "CODR", "SODR")
@@ -237,9 +249,9 @@ def sam_firmware(kit: dict) -> None:
 
 /* {kit['guide']}: VCOM on {vcom}, LED0 on {led.name}, SW0 on {sw.name}. */
 #define VCOM_USART          {vcom}_REGS
-#define VCOM_IRQn           {vcom}_IRQn
-#define VCOM_Handler        {vcom}_Handler
-#define VCOM_HANDLER_NAME   "{vcom}_Handler"
+#define VCOM_IRQn           {irq}_IRQn
+#define VCOM_Handler        {irq}_Handler
+#define VCOM_HANDLER_NAME   "{irq}_Handler"
 #define VCOM_IRQ_LABEL      "irq{kit['vcom']['pid']}"
 #define VCOM_TX_READY() \\
     ((VCOM_USART->{sr} & {srb}_TXRDY_Msk) != 0U)
@@ -273,9 +285,8 @@ def sam_firmware(kit: dict) -> None:
     }} while (0)
 #define SW0_PRESSED()       ((SW0_PIO->PIO_PDSR & SW0_MASK) == 0U)
 
-/* PLLA x{kit['plla_hz'] // 12000000} of the Main RC drives the core; MCK is half of it. */
+/* PLLA drives the core; see board.c. */
 #define CPU_CLOCK_HZ        {kit['plla_hz']}U
-#define MCK_HZ              {mhz}U
 
 #endif /* BOARD_H */
 """, newline="\n")

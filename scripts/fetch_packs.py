@@ -77,6 +77,12 @@ PACKS = [
         "check": "atdf/PIC32CZ2051CA70144.atdf",
     },
     {
+        "path": ("Microchip", "SAMG_DFP", "3.10.223"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMG_DFP.3.10.223.atpack",
+        "check": "samg55/atdf/ATSAMG55J19.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

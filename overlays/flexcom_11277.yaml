@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for FLEXCOM 11277 (SAM G55): FLEXCOM_MR selects the
+# USART, SPI or TWI inside; it stores. RHR and THR, the mirrors of the mode's
+# holding registers, are not modelled.
+ip: FLEXCOM
+id: "11277"
+versions: ["A"]
+references:
+  - "Atmel-11289F chapter 32"
+registers:
+  FLEXCOM_MR: {note: "stores: the USART works whatever OPMODE says"}

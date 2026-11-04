@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SUPC 11228 (SAM G55); the model is hw/misc/mchp_sam_sys.c.
+ip: SUPC
+id: "11228"
+versions: ["G"]
+references:
+  - "Atmel-11289F Table 25-2 and its revision history: SUPC_MR 0x00E05400"
+registers:
+  SUPC_CR: {hooks: [post_write]}
+reset_overrides:
+  SUPC_MR: 0x00E05400

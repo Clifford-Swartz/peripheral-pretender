@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PMC 11116 (SAM G55); the model is hw/misc/mchp_sam_pmc.c.
+ip: PMC
+id: "11116"
+versions: ["V"]
+references:
+  - "Atmel-11289F 18.20 (registers; Table 18-4 reset values)"
+registers:
+  PMC_SCSR: {hooks: [post_write]}
+  PMC_PCSR0: {hooks: [post_write]}
+  PMC_PCSR1: {hooks: [post_write]}
+  CKGR_MOR: {hooks: [post_write]}
+  CKGR_MCFR: {hooks: [post_write]}
+  CKGR_PLLAR: {hooks: [post_write]}
+  CKGR_PLLBR: {hooks: [post_write]}
+  PMC_MCKR: {hooks: [post_write]}
+  PMC_USB: {hooks: [post_write]}
+  PMC_PCK: {hooks: [post_write]}
+  PMC_IMR: {hooks: [post_write]}
+  PMC_FOCR: {hooks: [post_write]}
+reset_overrides:
+  PMC_SCSR: 0x00000001
+  CKGR_MOR: 0x00000008      # MOSCRCF 0: the 8 MHz of 17.5.1
+  CKGR_PLLAR: 0x00003F00
+  CKGR_PLLBR: 0x00003F00
+  PMC_MCKR: 0x00000001
+  PMC_SR: 0x00030008

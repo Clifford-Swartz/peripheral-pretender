@@ -13,3 +13,4 @@ Microchip/SAME54_DFP/3.12.283/atdf/ATSAME54P20A.atdf
 Microchip/SAMV71_DFP/4.13.257/samv71b/atdf/ATSAMV71Q21B.atdf
 Microchip/SAME70_DFP/4.13.292/same70b/atdf/ATSAME70Q21B.atdf
 Microchip/PIC32CZ-CA70_DFP/1.4.79/atdf/PIC32CZ2051CA70144.atdf
+Microchip/SAMG_DFP/3.10.223/samg55/atdf/ATSAMG55J19.atdf

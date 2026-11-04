@@ -53,8 +53,7 @@
     } while (0)
 #define SW0_PRESSED()       ((SW0_PIO->PIO_PDSR & SW0_MASK) == 0U)
 
-/* PLLA x25 of the Main RC drives the core; MCK is half of it. */
+/* PLLA drives the core; see board.c. */
 #define CPU_CLOCK_HZ        300000000U
-#define MCK_HZ              150000000U
 
 #endif /* BOARD_H */

@@ -277,6 +277,11 @@ def _merge_field(where: str, a: FieldDef, b: FieldDef) -> FieldDef | None:
                     [v for n, v in vals.items() if n not in clash])
 
 
+# Registers that sit elsewhere in another version of the IP (PIO V on the SAM
+# E70, T on the SAM G55): left out of the shared header, like a moved field
+MOVED_REGS = {("MCHP_PIO", "PIO_DRIVER")}
+
+
 def _merge_reg(where: str, a: RegConst, b: RegConst) -> RegConst:
     if a.offset != b.offset:
         raise ValueError(f"{where}_{a.name}: offset 0x{a.offset:X} on one "
@@ -307,7 +312,9 @@ def _merge_scope(a: ConstScope, b: ConstScope) -> ConstScope:
     regs = {r.name: r for r in a.regs}
     for r in b.regs:
         regs[r.name] = (_merge_reg(a.prefix, regs[r.name], r)
-                        if r.name in regs else r)
+                        if r.name in regs and (a.prefix, r.name) not in MOVED_REGS
+                        else r)
+    regs = {n: r for n, r in regs.items() if (a.prefix, n) not in MOVED_REGS}
     first = {r.name: n for n, r in enumerate(a.regs)}
     # Registers of the first device keep their order; others go by offset.
     order = sorted(regs.values(),
