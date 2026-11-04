@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for MEM2MEM 11211; the model is hw/misc/mchp_sam_bus.c.
+ip: MEM2MEM
+id: "11211"
+versions: ["B"]
+references:
+  - "Atmel-11289F chapters 21 and 22"
+registers:
+  MEM2MEM_THR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_MR: {hooks: [post_write]}
+  MEM2MEM_ISR: {dynamic: true}
+  MEM2MEM_RPR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_RCR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_TPR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_TCR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_RNPR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_RNCR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_TNPR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_TNCR: {dynamic: true, hooks: [post_write]}
+  MEM2MEM_PTCR: {hooks: [post_write]}
+  MEM2MEM_PTSR: {dynamic: true}

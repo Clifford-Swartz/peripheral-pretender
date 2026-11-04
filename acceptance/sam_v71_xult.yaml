@@ -1,0 +1,201 @@
+# Acceptance: Microchip's Harmony examples for the SAM V71 Xplained Ultra
+# (ATSAMV71-XULT) on the twin. Triaged 2026-11-04 (XC32 v4.45, examples at commit
+# c594be0, as far as the remote's head then was: the clone is gone).
+#
+#   py -m tools.pp_accept build <clone> --kit sam_v71_xult --out <elves>
+#   py -m tools.pp_accept suite acceptance/sam_v71_xult.yaml --elves <elves>
+#
+# should:  what the example does, from its main.c
+# steps:   the scenario (tools/pp_accept/scenario.py)
+# expect:  machine-checked; only for examples that pass today
+# verdict: pass | gap (model gap) | nt (not testable on this twin)
+# note:    the triage
+#
+# LED toggle counts are wide: the run is not on a fixed instruction clock, and
+# a loaded host stretches it.
+
+kit: sam_v71_xult
+machine: samv71-xult
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_sam_e70_s70_v70_v71
+examples_commit: c594be0
+packs: [SAMV71_DFP 4.10.230, CMSIS 5.9.0]
+
+examples:
+  pio__pio_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1.5; press; wait .5; release; wait 1
+    expect: {led_toggles: {LED0: [2, 2]}}
+    verdict: pass
+  pio__pio_led_on_off_interrupt:
+    should: the same through a PIO change interrupt
+    steps: wait 1.5; press; wait .5; release; wait 1
+    expect: {led_toggles: {LED0: [2, 2]}}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: LED0 toggles every 100 ms
+    steps: wait 4
+    expect: {led_toggles: {LED0: [20, 50]}}
+    verdict: pass
+  clock__clock_config:
+    should: LED0 toggles every 1 s
+    steps: wait 4
+    expect: {led_toggles: {LED0: [2, 6]}}
+    verdict: pass
+  rtt__rtt_periodic_timeout:
+    should: the RTT toggles LED0 every 1 s
+    steps: wait 4
+    expect: {led_toggles: {LED0: [2, 6]}}
+    verdict: pass
+  tc__tc_timer_mode:
+    should: TC0 toggles LED0 every 1 s
+    steps: wait 4
+    expect: {led_toggles: {LED0: [2, 6]}}
+    verdict: pass
+  usart__usart_echo_blocking:
+    should: echoes a line typed on the VCOM
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["USART Line Echo Demo"], backlog_max: 0}
+    verdict: pass
+  usart__usart_echo_interrupt:
+    should: echoes 10 characters, LED0 toggles
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  usart__usart_ring_buffer_interrupt:
+    should: echoes 10 characters through a ring buffer
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], backlog_max: 0}
+    verdict: pass
+  wdt__wdt_timeout:
+    should: LED0 blinks while the WDT is fed; SW0 stops feeding it and it resets
+    steps: wait 1.5; press; wait .5; release; wait 1.5
+    expect: {uart: ["WDT DEMO"], backlog_max: 0}
+    verdict: pass
+  rswdt__rswdt_timeout:
+    should: the same with the reinforced watchdog
+    steps: wait 1.5; press; wait .5; release; wait 1.5
+    expect: {uart: ["RSWDT DEMO"], backlog_max: 0}
+    verdict: pass
+  rtc__rtc_alarm:
+    should: prints the time; an alarm toggles LED0
+    steps: wait 3.5
+    expect: {uart: ["System time is"], backlog_max: 0}
+    verdict: pass
+  trng__random_number:
+    should: SW0 prints a random number
+    steps: wait 1.5; press; wait .5; release; wait 1
+    expect: {uart: ["The generated 32-bit random number is"], backlog_max: 0}
+    verdict: pass
+  xdmac__xdmac_memory_transfer:
+    should: a memory-to-memory XDMAC transfer, then a compare
+    steps: wait 2.5
+    expect: {uart: ["Successful with Data Match"], backlog_max: 0}
+    verdict: pass
+  twihs__master__twihs_eeprom:
+    should: writes a page of the AT24MAC402, reads it back, LED0 on if they match
+    steps: wait 2.5
+    expect: {backlog_max: 0}
+    verdict: pass
+    note: LED0 stays lit (PA23 low, ODSR read back), so no toggle to count
+  efc__flash_read_write:
+    should: programs a page of flash, compares, LED0 on
+    steps: wait 2.5
+    expect: {backlog_max: 0}
+    verdict: pass
+    note: LED0 stays lit; no toggle to count
+  tcm__data_tcm:
+    should: echoes 10 characters from the DTCM through XDMAC
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], backlog_max: 0}
+    verdict: pass
+  cache__cache_maintenance:
+    should: echoes 10 characters, cleaning and invalidating the cache by hand
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], backlog_max: 0}
+    verdict: pass
+  mpu__mpu_coherent_region:
+    should: echoes 10 characters from a non-cacheable region
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"]}
+    verdict: pass
+    note: QEMU logs DRBAR[0] misaligned 61 times (the example's region base)
+  rstc__led_switcher:
+    should: SW0 asks a reset of the kind picked; LED0 follows the reset cause
+    verdict: nt
+    note: runs; the behaviour wants a watch on the reset cause, not automated
+  tc__tc_compare_mode:
+    should: PWM-like waveforms on TC pins, not on an LED
+    verdict: nt
+    note: nothing on the bench looks at those pins
+  tc__tc_capture_mode:
+    should: measures a signal on PA00
+    verdict: nt
+    note: needs a wire from a signal to PA00
+  spi__master__spi_self_loopback_blocking:
+    should: MOSI wired to MISO, a transfer compares
+    verdict: nt
+    note: needs a wire the kit file cannot express yet
+  spi__master__spi_self_loopback_interrupt:
+    should: the same with interrupts
+    verdict: nt
+    note: needs a wire
+  spi__master__spi_ping_pong_with_dma:
+    should: the same through XDMAC
+    verdict: nt
+    note: needs a wire
+  spi__master__spi_eeprom_write_read:
+    should: writes and reads an AT25 on an extension board
+    verdict: nt
+    note: no such part on the twin
+  supc__supc_wakeup_rtc:
+    should: menu of sleep modes, RTC wakes the chip
+    verdict: gap
+    note: the menu runs; Sleep, Wait and Backup are not modelled
+  supc__supc_wakeup_rtt:
+    should: the same with the RTT
+    verdict: gap
+    note: the menu runs; Sleep, Wait and Backup are not modelled
+  pwm__pwm_synchronous_channels:
+    should: three synchronous PWM channels on pins
+    verdict: gap
+    note: PWM is a register store
+  qspi__qspi_read_write:
+    should: writes and reads the kit's QSPI flash
+    verdict: gap
+    note: QSPI is a register store; no flash part on the twin
+  afec__afec_polled_mode:
+    should: prints an AFEC reading
+    verdict: gap
+    note: AFEC is a register store; silent
+  afec__afec_user_sequence:
+    should: the same with a channel sequence
+    verdict: gap
+    note: AFEC is a register store
+  afec__afec_dma_striding:
+    should: the same through XDMAC
+    verdict: gap
+    note: AFEC is a register store
+  dacc__dacc_wav_gen:
+    should: a waveform on the DAC pin
+    verdict: gap
+    note: DACC is a register store; the example waits on its status
+  dacc__dacc_wav_gen_dma:
+    should: the same through XDMAC
+    verdict: gap
+    note: DACC is a register store
+  acc__acc_wav_gen:
+    should: the comparator compares the DAC's waveform
+    verdict: gap
+    note: ACC and DACC are register stores
+  mcan__mcan_normal_operation_blocking:
+    should: a CAN menu on the VCOM, frames in loopback or on a bus
+    verdict: gap
+    note: the menu prints; MCAN is a register store
+  mcan__mcan_fd_operation_blocking:
+    should: the same with CAN FD
+    verdict: gap
+    note: the menu prints; MCAN is a register store
+  mcan__mcan_fd_operation_interrupt_timestamp:
+    should: the same with interrupts and timestamps
+    verdict: gap
+    note: the menu prints; MCAN is a register store
