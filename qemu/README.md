@@ -96,6 +96,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0087 | PIC32CM JH-VL Curiosity Nano+ Touch (`pic32cm-jh-vl-cnano`, EV16B95A; chip PIC32CM6408JH00064, JH00 family): NVMCTRL U2207 runs on the 03929 model (RWWEEER, RWWEEWP are DFER, DFWP); a kit row can have an active-high LED |
 | 0088 | SAM C21, C21N and E54 Xplained Pro (`samc21-xpro`, `samc21n-xpro`, `same54-xpro`): rows of the kit table from `playbooks/kits`, a row can name XOSC1 |
 | 0089 | SAM E54 Curiosity Ultra v2, PIC32CX SG41 and SG61 Curiosity Ultra (`same54-cultra`, `pic32cx-sg41-cultra`, `pic32cx-sg61-cultra`): rows of the kit table |
+| 0090 | SAM E5x: OSCULP32K EN32K and EN1K on at reset (the ATDF says 0), so the RTC runs from ULP1K |
 
 ## Setting it up
 

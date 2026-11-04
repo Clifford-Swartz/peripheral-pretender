@@ -73736,7 +73736,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/osc32kctrl_u2400.yaml",
-    "sha1": "5c8fee5e5cf36b0be89a8907e6bbea4fc645558d",
+    "sha1": "10c6d4c0226f5c09e5356e8e634da8d8d9cb4f40",
     "status": "applied",
     "versions": [
      "1.0.0"
@@ -74290,7 +74290,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 0,
+       "reset": 6,
        "access": "RW",
        "access_size": null,
        "impl": 32774,
@@ -74341,6 +74341,11 @@
          "hooks",
          "overlay",
          "post_write"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides OSCULP32K = 0x6 (ATDF initval 0x0)"
         ]
        ]
       }

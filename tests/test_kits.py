@@ -86,3 +86,22 @@ def test_make_elf():
     ptype, off, vaddr = struct.unpack_from("<3I", elf, phoff + 32)
     assert (ptype, vaddr) == (1, 0x804000)
     assert elf[off:off + 4] == bytes.fromhex("12345678")
+
+
+def test_same5x_ulp_oscillator_outputs_on_at_reset():
+    """OSCULP32K's EN32K and EN1K reset to 1, whatever the ATDF says: with 0
+    the RTC of a SAM E5x firmware that keeps RTCSEL at ULP1K never counts."""
+    device = json.loads((ROOT / "devices" / "atsame54p20a.json").read_text())
+    text = json.dumps(device)
+    assert '"OSCULP32K"' in text
+    def regs(o):
+        if isinstance(o, dict):
+            if o.get("name") == "OSCULP32K" and "reset" in o:
+                yield o
+            for v in o.values():
+                yield from regs(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from regs(v)
+    found = list(regs(device))
+    assert found and all(int(str(r["reset"]), 0) == 6 for r in found)

@@ -1,0 +1,291 @@
+# Acceptance: Microchip's Harmony examples on the twin, kit sam_e54_xpro.
+# Generated from the JH01 Pro's suite for the examples both have; the rest had
+# one plain run and await a triage of their own. Regenerate or edit by hand.
+#
+#   py -m tools.pp_accept build <clone> --kit sam_e54_xpro --out <elves>
+#   py -m tools.pp_accept suite acceptance/sam_e54_xpro.yaml --elves <elves>
+
+kit: sam_e54_xpro
+machine: same54-xpro
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_sam_d5x_e5x
+examples_commit: 3e3e705
+packs:
+- SAME54_DFP 3.9.244
+- CMSIS 5.9.0
+examples:
+  ac__ac_sleepwalk_singleshot:
+    should: RTC-triggered AC comparisons
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 13; JH01 Pro verdict gap'
+  adc__adc_dma_sequencing:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  adc__adc_dma_sleepwalking:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 7'
+  adc__adc_sample:
+    should: ADC readings
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 5; JH01 Pro verdict gap'
+  adc__adc_window_sleepwalking:
+    should: ADC window events while asleep
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 7; JH01 Pro verdict gap'
+  can__can_fd_operation_blocking:
+    should: menu, send over CAN
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 25; JH01 Pro verdict gap'
+  can__can_fd_operation_interrupt_timestamp:
+    should: menu, send over CAN with timestamps
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 29; JH01 Pro verdict gap'
+  can__can_normal_operation_blocking:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 16'
+  ccl__manchester_encoder:
+    should: Manchester-encoded pin output
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  clock__clock_config:
+    should: LED0 toggles every 1 s; a GCLK on a pin (not observed)
+    steps: wait 3.5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 4
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  dac__dac_wav_gen:
+    should: DAC waveform
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  dac__dac_wav_gen_dma:
+    should: DAC waveform by DMA
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  dmac__dmac_crc32_generate:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  dmac__dmac_memory_transfer:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  dmac__dmac_usart_echo:
+    should: DMA banner and echo
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  dsu__dsu_crc32_generate:
+    should: LED0 on if hardware and software CRC32 match
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 8; JH01 Pro verdict gap'
+  eic__eic_led_on_off:
+    should: each SW0 release (EXTINT rising edge) toggles LED0
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 2
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  evsys__evsys_trigger:
+    should: an EIC event through EVSYS toggles PC05 (LED0) on each SW0 release
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 2
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  freqm__freqm_measure_clock_freq:
+    should: measures 48 MHz
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  nvmctrl__nvmctrl_flash_read_write:
+    should: program and verify flash, LED0 on
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 6; JH01 Pro verdict gap'
+  nvmctrl__nvmctrl_smarteeprom:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 8'
+  pm__pm_wakeup_eic:
+    should: idle and standby sleep, SW0 wakes
+    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release;
+      wait 1
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  pm__pm_wakeup_rtc:
+    should: RTC compare wakes from idle or standby
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 9; JH01 Pro verdict gap'
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 2
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  qspi__qspi_read_write:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 49457'
+  qspi__spi_read_write:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 224'
+  rstc__rstc_reset_cause:
+    should: shows the reset cause (power-on, external, WDT after SW0)
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 31}, backlog 3; JH01 Pro verdict gap'
+  rtc__rtc_alarm:
+    should: alarm prints the advancing time and toggles LED0
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  rtc__rtc_periodic_timeout:
+    should: LED0 toggles every 250 ms (COMP 0x100 at 1024 Hz from ULP1K, which Harmony never enables)
+    steps: wait 3
+    expect:
+      led_toggles:
+        LED0: [10, 13]
+    verdict: pass
+  rtc__rtc_tamper_detect:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__i2c__master__i2c_eeprom:
+    should: write and read an AT24MAC at 0x54 on an extension board
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict nt'
+  sercom__i2c__slave__i2c_eeprom_emulation:
+    should: I2C client for an external host
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 4; JH01 Pro verdict gap'
+  sercom__spi__master__spi_eeprom_write_read:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__spi__master__spi_ping_pong_with_dma:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__spi__master__spi_self_loopback_blocking:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__spi__master__spi_self_loopback_interrupt:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__spi__master__spi_write_read_test_app:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__spi__slave__spi_write_read:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 4'
+  sercom__usart__usart_echo_blocking:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  sercom__usart__usart_echo_interrupt:
+    should: echoes 10 characters and toggles LED0
+    steps: wait 1; send 0123456789; wait 1
+    expect:
+      uart:
+      - 0123456789
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  systick__systick_periodic_timeout:
+    should: LED0 toggles every 100 ms
+    steps: wait 3
+    expect:
+      led_toggles:
+        LED0:
+        - 24
+        - 32
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  tc__tc_capture_mode:
+    should: prints the measured PWM
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  tc__tc_compare_mode:
+    should: PWM on a pin
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict nt'
+  tc__tc_timer_mode:
+    should: TC0 at 1 Hz toggles LED0
+    steps: wait 3.5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 4
+    verdict: pass
+    note: scenario and expectation as on the JH01 Pro
+  tcc__tcc_synchronous_pwm_channels:
+    should: 3 PWM channels with dead time
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3; JH01 Pro verdict gap'
+  trng__random_number:
+    should: not triaged
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 0}, backlog 3'
+  wdt__wdt_timeout:
+    should: LED blinks; SW0 stalls the loop and the WDT resets in 4 s
+    steps: wait 1.5; press; wait .4; release; wait 1
+    verdict: nt
+    note: 'triage: plain wait and one press, LED toggles {''LED0'': 19}, backlog 3; JH01 Pro verdict gap'

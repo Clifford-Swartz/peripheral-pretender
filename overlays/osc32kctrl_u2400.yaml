@@ -20,3 +20,7 @@ registers:
   CFDCTRL: {pac_protected: true}
   EVCTRL: {pac_protected: true}
   OSCULP32K: {pac_protected: true, hooks: [post_write]}
+reset_overrides:
+  # EN32K and EN1K are on at reset (the ATDF says 0): Harmony's RTC examples
+  # select ULP1K and never write this register. CALIB is left at 0
+  OSCULP32K: 0x00000006
