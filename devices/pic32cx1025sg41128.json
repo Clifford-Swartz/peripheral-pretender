@@ -4068,7 +4068,14 @@
    "version": "1.0.0",
    "caption": "Analog Comparators",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/ac_u2501.yaml",
+    "sha1": "3802e296251f39c1dca4711983cf12bfe3f7a3ce",
+    "status": "applied",
+    "versions": [
+     "1.0.0"
+    ]
+   },
    "size": 40,
    "selector": null,
    "default_view": "",
@@ -4080,7 +4087,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -4101,7 +4108,10 @@
        "syncbusy": 3,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -4127,8 +4137,13 @@
        "provenance": [
         [
          "rdz",
-         "heuristic",
-         "SWRST self-clearing"
+         "overlay",
+         "self_clearing SWRST"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ],
         [
          "sync",
@@ -4156,6 +4171,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -4185,6 +4201,16 @@
          "access",
          "atdf",
          "WRITE_ONLY, reads 0 (ATDF rw=W)"
+        ],
+        [
+         "rdz",
+         "overlay",
+         "strobe START0, START1"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -4202,11 +4228,13 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 0,
-       "enprot": 0,
+       "enprot": 13075,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Event Control",
@@ -4269,7 +4297,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "enprot",
+         "overlay",
+         "all = 0x3313"
+        ]
+       ]
       },
       {
        "name": "INTENCLR",
@@ -4290,6 +4324,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -4325,8 +4360,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -4349,6 +4384,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -4384,8 +4420,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -4407,9 +4443,11 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_PRE_READ"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Interrupt Flag Status and Clear",
        "note": "",
        "fields": [
@@ -4441,8 +4479,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0x13)"
+         "overlay",
+         "all = 0x13"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
         ]
        ]
       },
@@ -4465,6 +4508,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -4518,6 +4562,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -4540,6 +4589,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -4569,6 +4619,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -4590,7 +4645,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Debug Control",
@@ -4625,7 +4682,10 @@
        "syncbusy": 4,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Window Control",
@@ -4671,6 +4731,11 @@
        ],
        "provenance": [
         [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
          "sync",
          "heuristic",
          "access=WSYNC; SYNCBUSY bits matched by name: 0x4"
@@ -4695,7 +4760,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Scaler n",
@@ -4710,7 +4778,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "COMPCTRL",
@@ -4730,9 +4804,13 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "Comparator Control n",
        "note": "",
        "fields": [
@@ -4985,7 +5063,18 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "SYNCBUSY",
@@ -5063,8 +5152,8 @@
         ],
         [
          "dynamic",
-         "heuristic",
-         "register named *SYNCBUSY: dynamic, reads 0"
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -5086,7 +5175,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Calibration",
@@ -41009,7 +41100,14 @@
    "version": "1.0.0",
    "caption": "Device Service Unit",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/dsu_u2410.yaml",
+    "sha1": "ca69913ff41b729ed5f7589339318cb0e5e57a39",
+    "status": "applied",
+    "versions": [
+     "1.0.0"
+    ]
+   },
    "size": 8192,
    "selector": null,
    "default_view": "",
@@ -41039,6 +41137,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -41089,6 +41189,11 @@
          "rdz",
          "heuristic",
          "SWRST self-clearing"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -41102,15 +41207,17 @@
        "access": "RW",
        "access_size": null,
        "impl": 31,
-       "wmask": 31,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 31,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Status A",
@@ -41157,7 +41264,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "DONE, CRSTEXT, BERR, FAIL, PERR = 0x1F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "STATUSB",
@@ -41268,7 +41381,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Address",
@@ -41311,7 +41426,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Length",
@@ -41346,7 +41463,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Data",
@@ -72337,7 +72456,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/nvmctrl_u2409.yaml",
-    "sha1": "fbbfaf7c1815036629edf0e93dbe2933422ad881",
+    "sha1": "2ca65789a2abf7e2fc56f4b0021a13def32ca094",
     "status": "applied",
     "versions": [
      "1.0.0"
@@ -73729,6 +73848,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -73790,6 +73910,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       }
@@ -80411,7 +80536,14 @@
    "version": "1.0.0",
    "caption": "Power Manager",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/pm_u2406.yaml",
+    "sha1": "4f049a68df559054762d032b315c2d4e38b933bc",
+    "status": "applied",
+    "versions": [
+     "1.0.0"
+    ]
+   },
    "size": 20,
    "selector": null,
    "default_view": "",
@@ -80423,7 +80555,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -80444,7 +80576,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -80479,7 +80613,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Sleep Configuration",
@@ -80541,6 +80677,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -80560,8 +80697,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -80584,6 +80721,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -80603,8 +80741,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -80614,7 +80752,7 @@
        "size": 1,
        "count": 1,
        "stride": 1,
-       "reset": 0,
+       "reset": 1,
        "access": "RW",
        "access_size": null,
        "impl": 1,
@@ -80644,8 +80782,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0x1)"
+         "overlay",
+         "SLEEPRDY = 0x1"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides INTFLAG = 0x1 (ATDF initval 0x0)"
         ]
        ]
       },
@@ -80667,7 +80810,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Standby Configuration",
@@ -80747,7 +80892,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Hibernate Configuration",
@@ -80822,7 +80969,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Backup Configuration",
@@ -80873,7 +81022,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Power Switch Acknowledge Delay",
@@ -103713,7 +103864,14 @@
    "version": "1.1.0",
    "caption": "Supply Controller",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/supc_u2407.yaml",
+    "sha1": "b607d6cfe79dc3b7eaa1e437fed106f10f209c63",
+    "status": "applied",
+    "versions": [
+     "1.1.0"
+    ]
+   },
    "size": 44,
    "selector": null,
    "default_view": "",
@@ -103725,7 +103883,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -103747,6 +103905,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -103798,8 +103957,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -103822,6 +103981,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -103873,8 +104033,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -103946,8 +104106,8 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0x507)"
+         "overlay",
+         "all = 0x507"
         ]
        ]
       },
@@ -103970,6 +104130,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -104023,6 +104184,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -104044,7 +104210,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "BOD33 Control",
@@ -104193,7 +104362,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "VREG",
@@ -104213,7 +104388,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "VREG Control",
@@ -104271,7 +104449,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "VREF",
@@ -104291,7 +104475,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "VREF Control",
@@ -104361,7 +104547,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Battery Backup Power Switch",
@@ -104415,7 +104603,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Backup Output Control",
@@ -104507,6 +104697,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "READ_ONLY"
        ],
        "alias_of": null,

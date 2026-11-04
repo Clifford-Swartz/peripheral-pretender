@@ -10,7 +10,13 @@ pass: a peripheral that only stores its registers can make an example
 print "Success".
 
 Steps, separated by ";":  wait <s> | press | release | send <text> | reset
-(<text> takes \\r and \\n escapes).
+| set <QOM path> <property> <value>
+(<text> takes \\r and \\n escapes; set drives what a bench would: an ADC
+input, a pad, e.g. "set /machine/soc/adc0 ain 4=1650").
+
+The event recorder, where the machine has one, also gives every pad that
+changed in the run: its edges, frequency and duty (ScenarioResult.pads),
+which the board's frame-rate LED view cannot see.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from tools.pp import trace as pptrace
 from tools.pp.unimp import summarize_log
 from tools.pp_web.session import Session
 
@@ -45,9 +52,15 @@ class ScenarioResult:
     uart: str = ""
     backlog: dict = field(default_factory=dict)
     stopped: str | None = None  # QEMU exited early: its last stderr
+    pads: dict[str, dict] = field(default_factory=dict)  # edges, hz, duty
 
     def toggles(self, led: str) -> int:
         return max(0, len(self.leds.get(led, [])) - 1)
+
+    def led_on(self, led: str) -> bool | None:
+        """The LED at the end of the run (None: never seen)"""
+        trace = self.leds.get(led)
+        return trace[-1][1] if trace else None
 
 
 def parse_steps(text: str) -> list[tuple[str, str]]:
@@ -58,13 +71,24 @@ def parse_steps(text: str) -> list[tuple[str, str]]:
             kind, arg = kind.strip(), arg.strip()
         if not kind:
             continue
-        if kind not in ("wait", "press", "release", "send", "reset"):
+        if kind not in ("wait", "press", "release", "send", "reset", "set"):
             raise ValueError(f"unknown step {part!r}")
+        if kind == "set" and len(arg.split()) != 3:
+            raise ValueError(f"set takes a path, a property, a value: {part!r}")
         if kind == "wait":
             float(arg)
         steps.append((kind, arg.encode().decode("unicode_escape")
                       if kind == "send" else arg))
     return steps
+
+
+def _qom_value(text: str) -> int | bool | str:
+    if text in ("true", "false"):
+        return text == "true"
+    try:
+        return int(text, 0)
+    except ValueError:
+        return text
 
 
 def board_leds(machine: str) -> list[Led]:
@@ -75,6 +99,38 @@ def board_leds(machine: str) -> list[Led]:
         if board["machine"] == base:
             return [Led(l["id"], l["pin"], l["active_low"]) for l in board["leds"]]
     return []
+
+
+def pad_summary(store: pptrace.Store) -> dict[str, dict]:
+    """Every pad that changed: edges, frequency in Hz and high fraction
+    over the time from its first edge to its last. Virtual time: the
+    firmware's own, whatever the host did."""
+    seen: dict[int, list] = {}          # pin: [t0, t1, edges, high ns, t, level]
+    for t, kind, src, a, b in store.records(0, store.now):
+        if src != pptrace.SRC_PORT or kind not in (pptrace.PAD,
+                                                   pptrace.PAD_BUSY):
+            continue
+        p = seen.setdefault(a, [t, t, 0, 0, t, 0])
+        if p[5]:
+            p[3] += t - p[4]
+        if kind == pptrace.PAD:
+            p[2] += 1
+            p[5] = b & 1
+            p[4] = t
+        else:
+            p[2] += b & 0xFFFFFF
+            p[3] += pptrace.WINDOW_NS * (b >> 24) // 255
+            p[5] = 0
+            p[4] = t + pptrace.WINDOW_NS
+        p[1] = p[4]
+    out = {}
+    for pin, (t0, t1, edges, high, _, _) in seen.items():
+        span = t1 - t0
+        out[store.pad_name(pin)] = {
+            "edges": edges,
+            "hz": round(edges / 2 * 1e9 / span, 1) if span else 0,
+            "duty": round(high / span, 3) if span else 0}
+    return out
 
 
 async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
@@ -117,9 +173,14 @@ async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
                     await s.uart_send(arg)
                 elif kind == "reset":
                     await s.press("reset", True)
+                elif kind == "set":
+                    path, prop, value = arg.split()
+                    await s.set_prop(path, prop, _qom_value(value))
             await asyncio.sleep(0.2)            # the last frame
         finally:
             await s.stop()
+        if s.trace_store:
+            res.pads = pad_summary(s.trace_store)
         res.backlog = summarize_log(log).as_dict()
     res.uart = "".join(uart).replace("\r", "")
     return res
