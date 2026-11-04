@@ -93,6 +93,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0084 | Ambient 2 Click: OPT3001 (`opt3001`) at 0x44: automatic and manual ranges, 100/800 ms single-shot and continuous conversions, latched and transparent limits with fault counts, end-of-conversion mode, open-drain INT; `lux`; qtests |
 | 0085 | Thermo K Click: MCP9600 (`mchp-mcp9600`) at 0x60: TH, TDELTA, TC, the raw ADC at 18-12 bits, normal/shutdown/burst, four alerts (ALERT1 on INT, ALERT2 PWM, ALERT3 RST, ALERT4 AN); `temperature`, `cold`; qtests |
 | 0086 | Microchip kits as a table (`hw/arm/mchp_kit.c`): a kit that is a chip, crystals, an LED, a switch and a VCOM is one row of `mchp_kits[]`. PIC32CM JH01 Curiosity Nano+ Touch (`pic32cm-jh01-cnano`), MC00 Curiosity Nano (`pic32cm-mc00-cnano`) and SAM E51 Curiosity Nano (`same51-cnano`); devices PIC32CM5164JH01048 and PIC32CM1216MC00032 |
+| 0087 | PIC32CM JH-VL Curiosity Nano+ Touch (`pic32cm-jh-vl-cnano`, EV16B95A; chip PIC32CM6408JH00064, JH00 family): NVMCTRL U2207 runs on the 03929 model (RWWEEER, RWWEEWP are DFER, DFWP); a kit row can have an active-high LED |
 
 ## Setting it up
 

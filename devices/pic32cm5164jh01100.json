@@ -12673,11 +12673,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/dmac_u2223.yaml",
-    "sha1": "3b028c44d4401b93c4047a9541d3b3bf6daec2cf",
+    "sha1": "8e06bba71a96e9b20ff30af4fc7c1b103bfd8714",
     "status": "applied",
     "versions": [
      "2f0",
-     "2.4.0"
+     "2.4.0",
+     "2.2.3"
     ]
    },
    "size": 80,
@@ -15116,10 +15117,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/dsu_u2209.yaml",
-    "sha1": "e59ee1e6af6e9d913ec1d9a43d4269ae3de98860",
+    "sha1": "a4a952edad06817587598d9e89e8033c9812f28c",
     "status": "applied",
     "versions": [
-     "3.0.0"
+     "3.0.0",
+     "2.5.0"
     ]
    },
    "size": 8192,

@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Device profile for PIC32CM6408JH00064 (PIC32CM JH-VL Curiosity Nano+ Touch,
+# EV16B95A), JH00 family: its own data sheet, not a sibling of the JH01.
+device: PIC32CM6408JH00064
+references:
+  - "PIC32CM64/32 JH00 data sheet 8.3 (user row: production settings)"
+  - "ATDF PIC32CM6408JH00064 (PIC32CM-JH_DFP 1.3.221): DSU_DID, memory segments"
+# DSU.DID.REVISION: the ATDF's DSU_DID, no errata read yet; "atdf" names that
+silicon_revisions: {atdf: 0}
+reset_overrides:
+  DSU:
+    DID: 0x11060018
+  NVMCTRL:
+    PARAM: 0x02030400               # NVMP 1024, PSZ 3 (64 B), RWWEEP 32
+nvm_rows:
+  # Production settings (BOOTPROT 7, EEPROM 7, BODVDD level 8 enabled with
+  # reset action, BODCORE 0x0A8, WDT off with PER/WINDOW/EWOFFSET 0xB, region
+  # locks 0xFFFF)
+  user_row: [0xB15088FF, 0xFFFFF8BB]
+  serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+  serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+  words:
+    # OTP5 as the JH01's (same fields); placeholders until dumped from silicon
+    - {addr: 0x00806020, value: 0x1103F924,
+       what: "OTP5 word 0: ADC bias mid-scale, OSC32K CAL 0x3F, CAL48M low"}
+    - {addr: 0x00806024, value: 0xFFFFFF00,
+       what: "OTP5 word 1: CAL48M high, reserved"}

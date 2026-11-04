@@ -217,7 +217,8 @@ def test_hello_on_renode():
 @pytest.mark.parametrize("board_id, build", [("ev15n46a", "pic32cm_mc00_cpro"),
                                              ("ev81x90a", "pic32cm_jh01_cpro"),
                                              ("ev10n93a", "pic32cm_mc00_cnano"),
-                                             ("ev29g58a", "pic32cm_jh01_cnano")])
+                                             ("ev29g58a", "pic32cm_jh01_cnano"),
+                                             ("ev16b95a", "pic32cm_jh_vl_cnano")])
 def test_blinky_on_the_bench(board_id, build):
     """Step R2: blinky on a RenodeSession blinks LED0, says so on the
     console, and SW0 (driven low) counts a press."""

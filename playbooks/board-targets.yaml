@@ -20,7 +20,7 @@ kits:
   # Chips we already model, new boards
   - {kit: EV10N93A, name: PIC32CM MC00 Curiosity Nano, device: PIC32CM1216MC00032, checked: true, status: done}
   - {kit: EV29G58A, name: PIC32CM JH01 Curiosity Nano+ Touch, device: PIC32CM5164JH01048, checked: true, status: done}
-  - {kit: EV16B95A, name: PIC32CM JH-VL Curiosity Nano+ Touch, device: PIC32CM6408JH00064, checked: true, demand: high}
+  - {kit: EV16B95A, name: PIC32CM JH-VL Curiosity Nano+ Touch, device: PIC32CM6408JH00064, checked: true, status: done}
   - {kit: EV76S68A, name: SAM E51 Curiosity Nano, device: ATSAME51J20A, checked: true, status: done}
   - {kit: ATSAME54-XPRO, name: SAM E54 Xplained Pro, device: ATSAME54P20A, demand: high}
   - {kit: EV66Z56A, name: SAM E54 Curiosity Ultra v2, device: ATSAME54P20A}

@@ -342,7 +342,8 @@ def parse(path: str) -> Device:
         variants=[{k: v for k, v in var.attrib.items() if not k.startswith("{")}
                   for var in root.findall("variants/variant")],
         memory_segments=segments,
-        params={p.get("name"): p.get("value")
+        # Some packs spell the Cortex-M0+ revision __CM0PLUS_REV
+        params={p.get("name").replace("__CM0PLUS_", "__CM0P_"): p.get("value")
                 for p in dev.findall("parameters/param")},
         instances=instances, interrupts=interrupts,
         event_generators=_parse_events(dev, "generators", "generator"),

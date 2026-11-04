@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for NVMCTRL U2207 (PIC32CM JH00, SAM C2x: read-while-write
+# EEPROM emulation array). The register map and command codes of 03929 without
+# ECC: RWWEEER and RWWEEWP are 03929's DFER and DFWP; READY and ERROR flags in
+# 8-bit interrupt registers.
+ip: NVMCTRL
+id: U2207
+versions: ["4.0.1.1"]
+references:
+  - "PIC32CM64/32 JH00 data sheet 26.6 (NVMCTRL), 26.8 (registers)"
+registers:
+  CTRLA:
+    pac_protected: true
+    strobe: [CMDEX]
+    hooks: [post_write]           # CMDEX=0xA5 runs CMD (hw/misc/mchp_sysctrl.c)
+  CTRLB: {pac_protected: true}    # RWS has no timing effect under TCG
+  PARAM:
+    pac_protected: true
+    read_only: true               # ATDF says RW
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: [ERROR]
+    ro: [READY]
+    irq_source: {enable: INTENSET}
+  STATUS:
+    w1c: [LOAD, PROGE, LOCKE, NVME]
+    ro: [PRM, SB]
+    dynamic: true                 # PRM: cleared by fetches (CPU reads only)
+  ADDR: {pac_protected: true, hooks: [post_write]}   # as wide as the main array needs
+  LOCK: {read_only: true}         # R, loaded from the user row
+reset_overrides:
+  CTRLB: 0x00000080               # MANW
+  INTFLAG: 0x01                   # READY: idle, ready for a command
+reset_from:
+  LOCK.LOCK: USER_FUSES.USER_WORD_1.NVMCTRL_REGION_LOCKS

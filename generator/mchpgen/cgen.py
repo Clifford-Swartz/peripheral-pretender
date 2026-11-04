@@ -133,14 +133,17 @@ def _scope_lines(scope: ConstScope) -> list[str]:
                                             str(f.width)], "    "))
         if rc.count > 1:
             out.append(define(f"{reg}_COUNT", str(rc.count)))
-        seen = set()
+        seen = {}
         for f in rc.fields:
             for v in f.values:
                 name = f"{reg}_{f.name}_{_value_name(v.name)}"
-                if name in seen:
+                # Merged devices may spell one value differently (Default,
+                # DEFAULT); the same constant twice is one line
+                if seen.get(name, v.value) != v.value:
                     raise ValueError(f"duplicate value constant {name}")
-                seen.add(name)
-                out.append(define(name, f"0x{v.value:X}"))
+                if name not in seen:
+                    out.append(define(name, f"0x{v.value:X}"))
+                seen[name] = v.value
     return out
 
 
@@ -670,10 +673,12 @@ def device_header(ds: DeviceSem) -> str:
         f".num_irq = {SYM}_NUM_IRQ", f".nvic_prio_bits = {SYM}_NVIC_PRIO_BITS",
         f".flash_base = {SYM}_FLASH_BASE", f".flash_size = {SYM}_FLASH_SIZE",
     ]
-    if any(s.name == "DATAFLASH" for s in dev.memory_segments):
-        # SAM D5x/E5x have none (SmartEEPROM instead)
-        items += [f".dataflash_base = {SYM}_DATAFLASH_BASE",
-                  f".dataflash_size = {SYM}_DATAFLASH_SIZE"]
+    # The second array: RWW on JH00 and SAM C2x; SAM D5x/E5x have none
+    # (SmartEEPROM instead)
+    for name in ("DATAFLASH", "RWW"):
+        if any(s.name == name for s in dev.memory_segments):
+            items += [f".dataflash_base = {SYM}_{name}_BASE",
+                      f".dataflash_size = {SYM}_{name}_SIZE"]
     items += [
         f".sram_base = {SYM}_{_sram(ds).name}_BASE",
         f".sram_size = {SYM}_{_sram(ds).name}_SIZE",

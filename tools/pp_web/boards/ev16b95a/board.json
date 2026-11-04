@@ -1,0 +1,262 @@
+{
+  "id": "ev16b95a",
+  "name": "PIC32CM JH-VL Curiosity Nano+ Touch (EV16B95A)",
+  "machine": "pic32cm-jh-vl-cnano",
+  "device": "pic32cm6408jh00064",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Microchip's prebuilt getting-started image runs on the twin: RTC, EIC, DMAC, SERCOM and PORT. IP versions differ from the chips checked on silicon."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_jh_vl_cnano/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM1 (PA16/PA17), nEDBG virtual COM port",
+  "source": "Microchip user guide DS70005600: top assembly drawing as the image, pins from it and the bottom silkscreen; no Gerbers published, positions measured on the image",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    83.82,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        58.75,
+        10.32
+      ],
+      "pin": "PB17",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        64.5,
+        10.57
+      ],
+      "size_mm": [
+        7.8,
+        7.8
+      ],
+      "action": "sw0",
+      "pin": "PB16"
+    }
+  ],
+  "headers": [],
+  "pin_headers": [
+    {
+      "id": "J-top",
+      "name": "Edge connector, top",
+      "first_mm": [
+        22.86,
+        17.78
+      ],
+      "step_mm": [
+        2.54,
+        0
+      ],
+      "pins": [
+        [
+          "PB03",
+          "PB03"
+        ],
+        [
+          "PB02",
+          "PB02"
+        ],
+        [
+          "PB01",
+          "PB01"
+        ],
+        [
+          "PB00",
+          "PB00"
+        ],
+        [
+          "PA21",
+          "PA21"
+        ],
+        [
+          "PB05",
+          "PB05"
+        ],
+        [
+          "PA03",
+          "PA03"
+        ],
+        [
+          "PA02",
+          "PA02"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "PB08",
+          "PB08"
+        ],
+        [
+          "PA19",
+          "PA19"
+        ],
+        [
+          "PB15",
+          "PB15"
+        ],
+        [
+          "PB14",
+          "PB14"
+        ],
+        [
+          "PB04",
+          "PB04"
+        ],
+        [
+          "PB06",
+          "PB06"
+        ],
+        [
+          "PB13",
+          "PB13"
+        ],
+        [
+          "PB30",
+          "PB30"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "PA28",
+          "PA28"
+        ],
+        [
+          "PA27",
+          "PA27"
+        ],
+        [
+          "PB23",
+          "PB23"
+        ],
+        [
+          "PB22",
+          "PB22"
+        ]
+      ]
+    },
+    {
+      "id": "J-bottom",
+      "name": "Edge connector, bottom",
+      "first_mm": [
+        22.86,
+        2.54
+      ],
+      "step_mm": [
+        2.54,
+        0
+      ],
+      "pins": [
+        [
+          "PA22",
+          "PA22"
+        ],
+        [
+          "PA23",
+          "PA23"
+        ],
+        [
+          "PA12",
+          "PA12"
+        ],
+        [
+          "PA13",
+          "PA13"
+        ],
+        [
+          "PA04",
+          "PA04"
+        ],
+        [
+          "PA06",
+          "PA06"
+        ],
+        [
+          "PA05",
+          "PA05"
+        ],
+        [
+          "PA07",
+          "PA07"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "PA08",
+          "PA08"
+        ],
+        [
+          "PA09",
+          "PA09"
+        ],
+        [
+          "PA10",
+          "PA10"
+        ],
+        [
+          "PA11",
+          "PA11"
+        ],
+        [
+          "PB09",
+          "PB09"
+        ],
+        [
+          "PB12",
+          "PB12"
+        ],
+        [
+          "PB07",
+          "PB07"
+        ],
+        [
+          "PA24",
+          "PA24"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "PB10",
+          "PB10"
+        ],
+        [
+          "PB11",
+          "PB11"
+        ],
+        [
+          "PA25",
+          "PA25"
+        ],
+        [
+          "PA14",
+          "PA14"
+        ]
+      ]
+    }
+  ]
+}

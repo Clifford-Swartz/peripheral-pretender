@@ -52,7 +52,8 @@ def test_board_description():
 @pytest.mark.parametrize("board_id, machine, vcom, led, sw0", [
     ("ev10n93a", "pic32cm-mc00-cnano", "SERCOM1 (PA00/PA01)", "PA23", "PA22"),
     ("ev29g58a", "pic32cm-jh01-cnano", "SERCOM1 (PA00/PA01)", "PA19", "PA27"),
-    ("ev76s68a", "same51-cnano", "SERCOM5 (PB16/PB17)", "PA14", "PA15")])
+    ("ev76s68a", "same51-cnano", "SERCOM5 (PB16/PB17)", "PA14", "PA15"),
+    ("ev16b95a", "pic32cm-jh-vl-cnano", "SERCOM1 (PA16/PA17)", "PB17", "PB16")])
 def test_board_description_kits(board_id, machine, vcom, led, sw0):
     """The kits of pp-qemu's table: pins from their user guides, parts
     inside the image."""
@@ -145,6 +146,7 @@ def test_pin_groups():
                         ("ev81x90a", ("a", "b", "c")),
                         ("ev10n93a", ("a",)),
                         ("ev29g58a", ("a", "b")),
+                        ("ev16b95a", ("a", "b")),
                         ("ev66e56a", ("a", "b", "d", "e", "f"))):
         board = json.loads((BOARDS / bid / "board.json").read_text())
         assert pin_groups(board) == groups, bid
@@ -257,7 +259,8 @@ def test_session_blinks_and_reads_sw0(qemu_path, qemu_machines):
 @pytest.mark.parametrize("board_id, name", [("ev81x90a", "EV81X90A"),
                                             ("ev10n93a", "EV10N93A"),
                                             ("ev29g58a", "EV29G58A"),
-                                            ("ev76s68a", "EV76S68A")])
+                                            ("ev76s68a", "EV76S68A"),
+                                            ("ev16b95a", "EV16B95A")])
 def test_session_blinks(qemu_path, qemu_machines, board_id, name):
     """Boards without a test of their own: LED0 blinks and SW0 speeds it
     up, through the same page path (pin_groups) the server uses."""
