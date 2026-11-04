@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# WDT 03611 (PIC32CK, PIC32CZ): the WDT U2251 register map; CTRLA.RUNSTDBY added, fuses in USERCFG1 not read.
+ip: WDT
+id: "03611"
+like: wdt_u2251.yaml
+versions: ["2b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) WDT chapter"

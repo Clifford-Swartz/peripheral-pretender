@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for CMCC 03708 (PIC32CK): the cache controller. QEMU does not
+# model cache contents: CTRL.CEN only shows in SR.CSTS, which Harmony's startup
+# polls.
+ip: CMCC
+id: "03708"
+versions: ["6e1"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) CMCC chapter, enable and disable sequences"
+registers:
+  CTRL: {hooks: [post_write]}
+  SR: {dynamic: true}

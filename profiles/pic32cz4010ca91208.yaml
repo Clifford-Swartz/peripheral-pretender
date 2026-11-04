@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CZ4010CA91208 (PIC32CZ CA91 Curiosity Ultra, EV59J33A): 4 MB of flash,
+# otherwise the CA90. The kit's chip is the catalog's expectation: no user guide
+# for EV59J33A was found.
+device: PIC32CZ4010CA91208
+like: PIC32CZ8110CA80208
+references:
+- 'DS60001749 (PIC32CZ CA8x/CA9x data sheet), device table'
+- 'ATDF PIC32CZ4010CA91208 (PIC32CZ-CA91_DFP 1.4.23): DSU_DID 0x19218053'
+silicon_revisions:
+  A1: 1     # the revision in the ATDF's DSU_DID
+reset_overrides:
+  DSU: {DID: 0x19218053}

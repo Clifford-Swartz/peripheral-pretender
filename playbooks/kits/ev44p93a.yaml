@@ -1,0 +1,30 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev44p93a
+kit: EV44P93A
+name: PIC32CK GC01 Curiosity Ultra
+device: PIC32CK2051GC01144
+dfp: PIC32CK-GC_DFP/1.5.239/PIC32CK-GC01
+family: pic32c
+machine: pic32ck-gc01-cultra
+firmware: pic32ck_gc01_cultra
+template: board_pic32c.c
+cpu: cortex-m33
+core: Cortex-M33
+guide: "DS70005529 (user guide)"
+debugger: PKoB4
+did_note: 0x09503053
+cpu_hz: 120000000
+fbdiv: 240                        # Harmony plib_clock: 48 MHz / 12 * 240 / 8
+postdiv: 8
+avreg: 1                          # SUPC_VREGCTRL.AVREGEN, one regulator
+xosc_hz: 12000000                 # DSC6011 12 MHz oscillator, user guide BOM
+xosc32k_hz: 32768                 # 32.768 kHz crystal on PB02/PB03
+led: {pin: PD20, active: low, ref: LED0, at_mm: [0, 0]}
+sw: {pin: PB26, ref: SW0, at_mm: [0, 0]}
+vcom: {sercom: 5, tx: PA24, rx: PA25}
+checked: >-
+  Not run on this kit yet, and no model was checked on PIC32CK silicon. PORT,
+  GCLK, EIC, WDT and SERCOM match their modelled IPs in register diffs of the
+  ATDFs. OSCCTRL, OSC32KCTRL, MCLK, SUPC and RSTC are new, from DS60001795H.
+source: "User guide DS70005529, data sheet DS60001795H, Harmony csp_apps_pic32ck_sg_gc"
+art: {size_mm: [120.0, 100.0]}

@@ -95,6 +95,12 @@ PACKS = [
         "check": "atdf/WLR089U0.atdf",
     },
     {
+        "path": ("Microchip", "PIC32CK-GC_DFP", "1.5.239"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CK-GC_DFP.1.5.239.atpack",
+        "check": "PIC32CK-GC01/atdf/PIC32CK2051GC01144.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

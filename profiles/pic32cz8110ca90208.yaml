@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CZ8110CA90208 (PIC32CZ CA90 Curiosity Ultra, EV16W43A): the CA80 with
+# the HSM.
+device: PIC32CZ8110CA90208
+like: PIC32CZ8110CA80208
+references:
+- 'DS60001749 (PIC32CZ CA8x/CA9x data sheet)'
+- 'ATDF PIC32CZ8110CA90208 (PIC32CZ-CA90_DFP 1.8.226): DSU_DID 0x0920C053'
+reset_overrides:
+  DSU: {DID: 0x0920C053}

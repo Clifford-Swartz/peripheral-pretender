@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CK2051GC01144 (PIC32CK GC01 Curiosity Ultra, EV44P93A). No NVMCTRL: the
+# configuration flash at 0x0A000000 stands where other parts have NVM rows.
+# The unique ID is a placeholder until dumped from silicon.
+device: PIC32CK2051GC01144
+references:
+- 'DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet): 11.8 Table 11-7, unique
+  ID words at CAL OTP + 0x1E0'
+- 'ATDF PIC32CK2051GC01144 (PIC32CK-GC_DFP 1.5.239): DSU_DID 0x09503053'
+silicon_revisions:
+  A0: 0     # the revision in the ATDF's DSU_DID
+reset_overrides:
+  DSU: {DID: 0x09503053}
+nvm_rows:
+  serial_addrs: [0x0A0071E0, 0x0A0071E4, 0x0A0071E8, 0x0A0071EC]
+  serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]

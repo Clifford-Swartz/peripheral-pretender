@@ -1,0 +1,57 @@
+{
+  "id": "ev44p93a",
+  "name": "PIC32CK GC01 Curiosity Ultra (EV44P93A)",
+  "machine": "pic32ck-gc01-cultra",
+  "device": "pic32ck2051gc01144",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet, and no model was checked on PIC32CK silicon. PORT, GCLK, EIC, WDT and SERCOM match their modelled IPs in register diffs of the ATDFs. OSCCTRL, OSC32KCTRL, MCLK, SUPC and RSTC are new, from DS60001795H."
+  },
+  "demo_elf": "firmware/hello/build/pic32ck_gc01_cultra/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM5 (PA24/PA25), PKoB4 virtual COM port",
+  "source": "User guide DS70005529, data sheet DS60001795H, Harmony csp_apps_pic32ck_sg_gc",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    120.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED0",
+      "at_mm": [
+        0,
+        0
+      ],
+      "pin": "PD20",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        0,
+        0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB26"
+    }
+  ],
+  "headers": []
+}

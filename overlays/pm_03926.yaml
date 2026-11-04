@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PM 03926 (PIC32CK, PIC32CZ). Sleep modes other than idle
+# are not modelled; the settings are stored and read back.
+ip: PM
+id: "03926"
+versions: ["1a0", "1b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) PM chapter"
+registers:
+  CTRLA: {pac_protected: true}
+  SLEEPCFG: {pac_protected: true}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: [SLEEPRDY]
+    irq_source: {enable: INTENSET}
+  STDBYCFG: {pac_protected: true}
+  HIBCFG: {pac_protected: true}

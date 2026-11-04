@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# SERCOM 03715 (PIC32CK, PIC32CZ): SERCOM U2201 with FIFOs added (CTRLB.FIFOCLR,
+# CTRLC.FIFOEN and thresholds, FIFOSPACE, FIFOPTR). The FIFOs are not modelled.
+ip: SERCOM
+id: "03715"
+like: sercom_u2201.yaml
+drop_modes: [USART_EXT]              # not in the ATDF
+# The ATDF's one USART mode has value 0; its CTRLA.MODE values say
+# USART_INT_CLK is 1, which is what Harmony's plib writes
+mode_values: {USART_INT: 1}
+versions: ["6b0", "6c0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) SERCOM chapters"

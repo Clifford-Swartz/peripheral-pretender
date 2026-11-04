@@ -101,6 +101,18 @@ def _avr_core(ds: DeviceSem) -> dict:
             "revisions": {n: v for n, v in ds.profile.silicon_revisions}}
 
 
+def _core_rev(p: dict) -> dict:
+    """The core's revision: cm0p_rev, or cm4_rev, cm7_rev, cm33_rev with
+    fpu_present."""
+    if "__CM0P_REV" in p:
+        return {"cm0p_rev": int(p["__CM0P_REV"], 0)}
+    for core in ("CM4", "CM7", "CM33"):
+        if f"__{core}_REV" in p:
+            return {f"{core.lower()}_rev": int(p[f"__{core}_REV"], 0),
+                    "fpu_present": p.get("__FPU_PRESENT") == "1"}
+    raise ValueError("no supported Arm core revision in the ATDF")
+
+
 def device_json(ds: DeviceSem) -> str:
     dev = ds.device
     p = dev.params
@@ -114,10 +126,7 @@ def device_json(ds: DeviceSem) -> str:
                    "variants": dev.variants},
         "core": _avr_core(ds) if dev.is_avr else {"num_irq": int(p["NUM_IRQ"]),
                  "nvic_prio_bits": int(p["__NVIC_PRIO_BITS"]),
-                 **({"cm0p_rev": int(p["__CM0P_REV"], 0)}
-                    if "__CM0P_REV" in p else
-                    {"cm4_rev": int(p["__CM4_REV"], 0),
-                     "fpu_present": p.get("__FPU_PRESENT") == "1"}),
+                 **_core_rev(p),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(
@@ -129,7 +138,7 @@ def device_json(ds: DeviceSem) -> str:
                    for s in sorted(dev.memory_segments,
                                    key=lambda s: (s.address_space, s.start))],
         "nvm_rows": None if dev.is_avr else {
-            "base": nvmrows.BASE, "size": nvmrows.SIZE, "fill": nvmrows.FILL,
+            "base": nvmrows.base(dev), "size": nvmrows.SIZE, "fill": nvmrows.FILL,
             "words": [{"addr": w.addr, "value": w.value, "what": w.what}
                       for w in nvmrows.default_words(dev, ds.profile.nvm_rows)],
             "serial_addrs": list(ds.profile.nvm_rows.serial_addrs),

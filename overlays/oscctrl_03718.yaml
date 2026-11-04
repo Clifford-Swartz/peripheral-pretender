@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for OSCCTRL 03718 (PIC32CK: XOSC, DFLL48M, PLL0; PIC32CZ adds
+# PLL1).
+ip: OSCCTRL
+id: "03718"
+versions: ["2a0", "2b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) 19 (OSCCTRL)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # ready and lock bits follow the controls
+  EVCTRL: {pac_protected: true}
+  XOSCCTRLA: {pac_protected: true, hooks: [post_write]}
+  XOSCCTRLB: {pac_protected: true}
+  DFLLCTRLA: {pac_protected: true, hooks: [post_write]}
+  DFLLCTRLB: {pac_protected: true, hooks: [post_write]}
+  DFLLTUNE: {pac_protected: true}
+  DFLLDIFF: {dynamic: true}
+  DFLLMUL: {pac_protected: true, hooks: [post_write]}
+  PLL0CTRL: {pac_protected: true, hooks: [post_write]}
+  PLL0FBDIV: {pac_protected: true, hooks: [post_write]}
+  PLL0REFDIV: {pac_protected: true, hooks: [post_write]}
+  PLL0POSTDIVA: {pac_protected: true, hooks: [post_write]}
+  PLL0POSTDIVB: {pac_protected: true, optional: true, hooks: [post_write]}
+  FRACDIV0: {pac_protected: true, hooks: [post_write]}
+  PLL1CTRL: {pac_protected: true, optional: true, hooks: [post_write]}
+  PLL1FBDIV: {pac_protected: true, optional: true, hooks: [post_write]}
+  PLL1REFDIV: {pac_protected: true, optional: true, hooks: [post_write]}
+  PLL1POSTDIVA: {pac_protected: true, optional: true, hooks: [post_write]}
+  FRACDIV1: {pac_protected: true, optional: true, hooks: [post_write]}
+  SYNCBUSY: {dynamic: true}     # instant synchronization: reads 0

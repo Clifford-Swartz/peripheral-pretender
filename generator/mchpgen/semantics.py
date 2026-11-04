@@ -580,6 +580,7 @@ class _ViewBuilder:
         self.module = module
         self.group = group
         self.mode = mode
+        self.mode_value = None      # the overlay's correction of mode.value
         self.rules = rules
         self.mode_name = mode.name if mode else ""
         self.slots = sorted(_flatten(module, group, self.mode_name),
@@ -614,7 +615,8 @@ class _ViewBuilder:
             elif r.atdf_access in ("WSYNC", "RWSYNC"):
                 self._sync_heuristic(r, by_name)
         return ViewSem(mode=self.mode_name,
-                       value=self.mode.value if self.mode else None,
+                       value=(self.mode_value if self.mode_value is not None
+                              else self.mode.value if self.mode else None),
                        caption=self.mode.caption if self.mode else "",
                        regs=regs, overrides=self._overrides(regs),
                        reset_from=self._reset_from(regs),
@@ -882,7 +884,7 @@ def _check_overlay_modes(ctx: Context, ov: Overlay, group: atdf.RegisterGroup):
 
 def build_ip(device: atdf.Device, module: atdf.Module,
              overlays: dict[tuple[str, str], Overlay]) -> IpSem:
-    core = module.id is None
+    core = module.id in (None, "SYSTEM_IP")
     ov = overlay_mod.pick(overlays, module.name, module.id or "",
                           module.version)
     key = (module.name.lower() if core
@@ -897,7 +899,10 @@ def build_ip(device: atdf.Device, module: atdf.Module,
         status = "version-mismatch"
         ctx.warn(f"overlay {ov.file} lists versions {ov.versions} but the ATDF "
                  f"has {module.version}: overlay NOT applied, heuristics only")
-    mmio = sorted(_mmio_groups(device, module))
+    # PIC32CK, PIC32CZ: fuses are configuration flash in the base address
+    # space, not registers
+    mmio = ([] if module.name == "FUSES"
+            else sorted(_mmio_groups(device, module)))
     if len(mmio) > 1:
         ctx.error(f"several MMIO register groups {mmio}")
     group = module.groups[mmio[0]] if mmio else None
@@ -918,6 +923,8 @@ def build_ip(device: atdf.Device, module: atdf.Module,
             ctx.where = key + (f"/{name}" if name else "")
             vb = _ViewBuilder(ctx, device, module, group, mode,
                               applied.views.get(name) if applied else None)
+            if applied:
+                vb.mode_value = applied.mode_values.get(name)
             if vb.slots:
                 prefix = f"MCHP_{module.name}" + (f"_{name}" if name else "")
                 views.append(vb.build(prefix))

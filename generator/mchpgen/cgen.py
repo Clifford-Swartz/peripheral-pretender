@@ -624,7 +624,9 @@ def device_header_path(ds: DeviceSem) -> str:
 
 # Arm cores: ATDF revision parameter, CPUID part number bits, name
 ARM_CORES = (("__CM0P_REV", 0x410CC600, "Cortex-M0+"),
-             ("__CM4_REV", 0x410FC240, "Cortex-M4"))
+             ("__CM4_REV", 0x410FC240, "Cortex-M4"),
+             ("__CM7_REV", 0x410FC270, "Cortex-M7"),
+             ("__CM33_REV", 0x410FD210, "Cortex-M33"))
 
 
 def arm_core(dev) -> tuple[str, int, int]:
@@ -671,11 +673,12 @@ def device_header(ds: DeviceSem) -> str:
     items = [
         f".name = {c_str(dev.name)}", f".cpuid = {SYM}_CPUID",
         f".num_irq = {SYM}_NUM_IRQ", f".nvic_prio_bits = {SYM}_NVIC_PRIO_BITS",
-        f".flash_base = {SYM}_FLASH_BASE", f".flash_size = {SYM}_FLASH_SIZE",
+        f".flash_base = {SYM}_{_flash(ds)}_BASE",
+        f".flash_size = {SYM}_{_flash(ds)}_SIZE",
     ]
-    # The second array: RWW on JH00 and SAM C2x; SAM D5x/E5x have none
-    # (SmartEEPROM instead)
-    for name in ("DATAFLASH", "RWW"):
+    # The second array: RWW on JH00 and SAM C2x, the boot flash on PIC32CK
+    # and PIC32CZ; SAM D5x/E5x have none (SmartEEPROM instead)
+    for name in ("DATAFLASH", "RWW", "FLASH_BFM", "FCR_BFM"):
         if any(s.name == name for s in dev.memory_segments):
             items += [f".dataflash_base = {SYM}_{name}_BASE",
                       f".dataflash_size = {SYM}_{name}_SIZE"]
@@ -707,13 +710,27 @@ def device_header(ds: DeviceSem) -> str:
     return "\n".join(out) + "\n"
 
 
+def _flash(ds: DeviceSem) -> str:
+    """The main flash segment: FLASH, or the program flash of a device with
+    separate boot and program flash (PIC32CK, PIC32CZ)."""
+    names = {s.name for s in ds.device.memory_segments}
+    for name in ("FLASH", "FLASH_PFM", "FCR_PFM"):
+        if name in names:
+            return name
+    raise ValueError(f"{ds.device.name}: no main flash segment")
+
+
 def _sram(ds: DeviceSem):
     """The main SRAM segment (DRAM on the JH01, HSRAM on the MC00 and the
     SAM E51). Segments inside another (SAM E51 HSRAM_ETB, HSRAM_RET1) are
     views of it; BKUPRAM (outside the code/SRAM regions) is not the main
     one."""
+    # Cache memories and external buses are not the SRAM; the Cortex-M7's
+    # tightly coupled memories are mapped beside it (PIC32CZ)
     rams = [s for s in ds.device.memory_segments
-            if s.type == "ram" and s.address_space == "base"]
+            if s.type == "ram" and s.address_space == "base" and
+            not s.external and not s.name.startswith("CMCC_") and
+            s.name not in ("ITCM", "DTCM")]
     rams = [s for s in rams
             if not any(o is not s and o.start <= s.start and
                        s.start + s.size <= o.start + o.size and
@@ -738,18 +755,19 @@ def nvmrows_header_path(ds: DeviceSem) -> str:
 def nvmrows_header(ds: DeviceSem) -> str:
     sym, SYM = ds.symbol, ds.symbol.upper()
     g = guard(nvmrows_header_path(ds))
-    last = nvmrows.BASE + nvmrows.SIZE - 1
+    first = nvmrows.base(ds.device)
+    last = first + nvmrows.SIZE - 1
     out = file_header(f"{ds.device.name} default NVM rows image "
-                      f"(0x{nvmrows.BASE:08X}-0x{last:08X})", ds,
+                      f"(0x{first:08X}-0x{last:08X})", ds,
                       ["Calibration and serial-number values are placeholders;",
                        "dump real ones from silicon before trusting them."])
     out += [f"#ifndef {g}", f"#define {g}", "", '#include "qemu/bswap.h"', "",
-            define(f"{SYM}_NVMROWS_BASE", f"0x{nvmrows.BASE:08X}"),
+            define(f"{SYM}_NVMROWS_BASE", f"0x{first:08X}"),
             define(f"{SYM}_NVMROWS_SIZE", f"0x{nvmrows.SIZE:X}")]
     for s in sorted(ds.device.memory_segments, key=lambda s: s.start):
         if s.type in ("fuses", "user_page") and s.address_space == "base":
             out.append(define(f"{SYM}_NVMROWS_{s.name}_OFFSET",
-                              f"0x{s.start - nvmrows.BASE:04X}"))
+                              f"0x{s.start - first:04X}"))
     rows = ds.profile.nvm_rows
     user0, user1 = rows.user_row
     out += ["", f"/* Production user row (profiles/{ds.profile.file}) */",

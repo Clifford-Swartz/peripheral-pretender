@@ -73,7 +73,8 @@ def _ints(where: str, value, n: int) -> tuple[int, ...]:
 def _nvm_rows(where: str, raw) -> NvmRows:
     if not isinstance(raw, dict) or set(raw) - NVM_KEYS:
         _fail(where, f"keys must be among {sorted(NVM_KEYS)}")
-    for key in ("user_row", "serial_addrs", "serial_default"):
+    # user_row: not on devices with configuration flash (PIC32CK, PIC32CZ)
+    for key in ("serial_addrs", "serial_default"):
         if key not in raw:
             _fail(where, f"missing '{key}'")
     words = []
@@ -84,7 +85,8 @@ def _nvm_rows(where: str, raw) -> NvmRows:
             _fail(f"{where}.words[{i}]", "expected {addr: int, value: int, "
                                          f"what: text}}, got {w!r}")
         words.append((w["addr"], w["value"], str(w.get("what", ""))))
-    return NvmRows(user_row=_ints(where + ".user_row", raw["user_row"], 2),
+    return NvmRows(user_row=_ints(where + ".user_row",
+                                  raw.get("user_row", [0xFFFFFFFF] * 2), 2),
                    serial_addrs=_ints(where + ".serial_addrs",
                                       raw["serial_addrs"], 4),
                    serial_default=_ints(where + ".serial_default",

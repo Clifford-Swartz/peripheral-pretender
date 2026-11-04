@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""Default image of the NVM rows region 0x00800000-0x0080FFFF (spec 4.3).
+"""Default image of the NVM rows region 0x00800000-0x0080FFFF (spec 4.3), or
+of the configuration flash at 0x0A000000 on PIC32CK and PIC32CZ.
 
 Words that the ATDF can describe are computed from its FUSES fields and
 NVMCTRL parameters; the rest (production user row, serial number, calibration
@@ -16,18 +17,25 @@ from . import atdf
 from .profile import NvmRows
 
 BASE = 0x00800000
+CFM_BASE = 0x0A000000
 SIZE = 0x10000
 FILL = 0xFF
+
+
+def has_cfm(device: atdf.Device) -> bool:
+    """Configuration flash pages in place of NVM rows (no NVMCTRL)."""
+    return any("_CFM_" in s.name for s in device.memory_segments)
+
+
+def base(device: atdf.Device) -> int:
+    return CFM_BASE if has_cfm(device) else BASE
+
 
 @dataclass
 class NvmWord:
     addr: int           # absolute address
     value: int          # 32-bit little-endian word
     what: str
-
-    @property
-    def offset(self) -> int:
-        return self.addr - BASE
 
 
 def _deposit(word: int, mask: int, value: int) -> int:
@@ -47,7 +55,9 @@ def _fuse(device: atdf.Device, group: str, reg: str) -> tuple[int, dict[str, int
 
 def nvm_param(device: atdf.Device) -> int | None:
     """NVMCTRL.PARAM implied by the NVMCTRL instance parameters (None when
-    the ATDF lacks them: SAM D5x/E5x)."""
+    the ATDF lacks them: SAM D5x/E5x, or the device has no NVMCTRL)."""
+    if has_cfm(device):
+        return None
     nvm = device.instance("NVMCTRL")
     if (nvm.param_int("PAGE_SIZE") is None or nvm.param_int("PAGES") is None
             or nvm.param_int("DATAFLASH_PAGES") is None):
@@ -79,6 +89,9 @@ def _otp1(device: atdf.Device) -> list[NvmWord]:
 
 def default_words(device: atdf.Device, rows: NvmRows) -> list[NvmWord]:
     """Words that differ from the 0xFF fill, excluding the serial number."""
+    if has_cfm(device):
+        return sorted((NvmWord(a, v, w) for a, v, w in rows.words
+                       if v != 0xFFFFFFFF), key=lambda w: w.addr)
     user0, _ = _fuse(device, "USER_FUSES", "USER_WORD_0")
     user1, _ = _fuse(device, "USER_FUSES", "USER_WORD_1")
     words = [NvmWord(user0, rows.user_row[0], "USER row word 0 (production)"),
@@ -92,9 +105,10 @@ def default_words(device: atdf.Device, rows: NvmRows) -> list[NvmWord]:
 def image(device: atdf.Device, rows: NvmRows, serial=None) -> bytes:
     """The full 64 KiB default image (used by tests and tools)."""
     buf = bytearray([FILL]) * SIZE
+    start = base(device)
     serial = rows.serial_default if serial is None else serial
     words = default_words(device, rows) + [
         NvmWord(a, s, "serial") for a, s in zip(rows.serial_addrs, serial)]
     for w in words:
-        buf[w.offset:w.offset + 4] = w.value.to_bytes(4, "little")
+        buf[w.addr - start:w.addr - start + 4] = w.value.to_bytes(4, "little")
     return bytes(buf)

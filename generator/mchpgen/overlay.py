@@ -26,7 +26,8 @@ REGISTER_KEYS = {
     "optional_fields", "extra_fields",
 }
 TOP_KEYS = {"ip", "id", "variant", "versions", "references", "notes",
-            "registers", "modes", "reset_overrides", "reset_from"}
+            "registers", "modes", "reset_overrides", "reset_from", "like",
+            "drop_modes", "mode_values"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -90,6 +91,8 @@ class Overlay:
     # Versions of one IP id can be different register maps (OSCCTRL U2119
     # 1.1.0 and 2.1.0): a variant has its own overlay, constants and model
     variant: str = ""
+    # Selector value of a mode, where the ATDF's <mode> is wrong: {mode: value}
+    mode_values: dict = field(default_factory=dict)
 
     @property
     def file(self) -> str:
@@ -222,6 +225,38 @@ def _parse_view(where: str, raw: dict) -> View:
                                              raw.get("reset_from")))
 
 
+def _inherit(path: str, raw: dict) -> tuple[dict, bytes]:
+    """@raw on top of the overlay it is "like": an IP whose id changed and
+    whose behaviour did not. Its own ip, id, versions and references stand;
+    its registers and reset values are laid over the sibling's."""
+    where = os.path.basename(path)
+    base_path = os.path.join(os.path.dirname(path), str(raw["like"]))
+    if not os.path.isfile(base_path):
+        _fail(where, f"like: no overlay {base_path}")
+    with open(base_path, "rb") as f:
+        data = f.read()
+    base = yaml.safe_load(data)
+    if "like" in base:
+        _fail(where, "like: the sibling must not be 'like' another")
+    if "registers" in raw and "modes" in base:
+        _fail(where, "like: a sibling with modes takes no 'registers'")
+    merged = {k: v for k, v in base.items() if k != "reset_from"}
+    merged.update({k: v for k, v in raw.items()
+                   if k not in ("like", "registers", "reset_overrides",
+                                "drop_modes")})
+    for mode in raw.get("drop_modes") or []:
+        if mode not in merged.get("modes", {}):
+            _fail(where, f"drop_modes: no mode {mode} in the sibling")
+        merged["modes"] = {k: v for k, v in merged["modes"].items()
+                           if k != mode}
+    if "registers" in base:
+        merged["registers"] = {**base["registers"],
+                               **(raw.get("registers") or {})}
+    # Fuses and reset values are the device's: only what this file says
+    merged["reset_overrides"] = raw.get("reset_overrides")
+    return merged, data
+
+
 def load(path: str) -> Overlay:
     import hashlib
     with open(path, "rb") as f:
@@ -230,6 +265,9 @@ def load(path: str) -> Overlay:
     where = os.path.basename(path)
     if not isinstance(raw, dict):
         _fail(where, "top level must be a mapping")
+    if "like" in raw:
+        raw, base = _inherit(path, raw)
+        data += base
     unknown = set(raw) - TOP_KEYS
     if unknown:
         _fail(where, f"unknown top-level keys {sorted(unknown)}")
@@ -259,7 +297,8 @@ def load(path: str) -> Overlay:
     ov = Overlay(path=os.path.abspath(path), ip=str(raw["ip"]), id=str(raw["id"]),
                  versions=versions, references=list(raw.get("references") or []),
                  notes=str(raw.get("notes", "")), views=views,
-                 variant=str(raw.get("variant", "")))
+                 variant=str(raw.get("variant", "")),
+                 mode_values=dict(raw.get("mode_values") or {}))
     ov.sha1 = hashlib.sha1(data).hexdigest()
     suffix = f"_{ov.variant}" if ov.variant else ""
     expected = f"{ov.ip.lower()}_{ov.id.lower()}{suffix}.yaml"

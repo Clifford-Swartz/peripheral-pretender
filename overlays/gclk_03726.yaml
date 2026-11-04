@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# GCLK 03726 (PIC32CK: 12 generators, 48 channels; PIC32CZ: 16 and 64): the GCLK
+# U2122 register map, SRC numbered for PLL outputs.
+ip: GCLK
+id: "03726"
+like: gclk_u2122.yaml
+versions: ["1d0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) 20.7, Tables 20-8 and 20-9"
+reset_overrides:
+  # Tables 20-9, 20-10: generator 0 runs from DFLL48M at reset (the ATDF says 0)
+  "GENCTRL[0]": 0x00000105

@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for MCLK 04158 (PIC32CK, PIC32CZ): dividers CLKDIV[n] and
+# clock masks CLKMSK[n], in place of CPUDIV and the AHB/APB masks.
+ip: MCLK
+id: "04158"
+versions: ["1a0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) 21 (MCLK)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: [CKRDY]
+    irq_source: {enable: INTENSET}
+  CLKDIV:
+    pac_protected: true
+    hooks: [post_write]           # CLKDIV[0]: cpuclk = GCLK0 / DIV; sets CKRDY
+  CLKMSK: {pac_protected: true}
+reset_overrides:
+  INTFLAG: 0x00000001             # CKRDY: clocks are ready out of reset
+  "CLKMSK[0]": 0x007FFFFF         # 21.7: CLKMSK0 at reset (ATDF: 0)
