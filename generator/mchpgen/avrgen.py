@@ -13,6 +13,8 @@ per instance, signature bytes. Outputs:
 
 from __future__ import annotations
 
+import re
+
 from . import cgen
 from .cgen import c_str, define, file_header, guard, struct_entry, wrap_items
 from .device import DeviceSem
@@ -37,6 +39,33 @@ def _segment(ds: DeviceSem, space: str, name: str):
         if s.name == name:
             return s
     raise ValueError(f"{ds.device.name}: no {space} segment {name}")
+
+
+def _routes(ds: DeviceSem) -> list[tuple]:
+    """(instance, WO index, PORTMUX offset, mask, value, pad number) of each
+    waveform output: the ATDF's signals name the PORTMUX field and function.
+    Mask 0: a signal without a choice."""
+    dev = ds.device
+    mux = dev.modules.get("PORTMUX")
+    regs = {r.name: r for g in mux.groups.values() for r in g.registers} \
+        if mux else {}
+    out = []
+    for inst in dev.instances:
+        for s in inst.signals:
+            if s.group != "WO" or not s.pad or s.index is None:
+                continue
+            offset, mask, value = 0, 0, 0
+            if s.field:
+                _, reg, name = s.field.split(".")
+                bf = next(b for b in regs[reg].bitfields if b.name == name)
+                offset, mask = regs[reg].offset, bf.mask
+                # "DEFAULT", "TCA0", "TCA_ALT3", "TCB0_ALT": the alternate's
+                # number is the field's value (values name ports or nothing)
+                alt = re.search(r"ALT(\d*)$", s.function)
+                value = int(alt[1] or 1) if alt else 0
+            pad = (ord(s.pad[1]) - ord("A")) * 8 + int(s.pad[2:])
+            out.append((inst.name, s.index, offset, mask, value, pad))
+    return sorted(out)
 
 
 def soc_header(ds: DeviceSem) -> str:
@@ -96,7 +125,19 @@ def soc_header(ds: DeviceSem) -> str:
                              f".instance = {inst}", f".vector = {line.index}"])
     last = max((l.index for l in ds.irqs), default=0)
     out += ["};", define(f"{SYM}_NUM_VECTORS", str(len(ds.irqs))),
-            define(f"{SYM}_LAST_VECTOR", str(last)), "",
+            define(f"{SYM}_LAST_VECTOR", str(last)), ""]
+    routes = _routes(ds)
+    out += ["/* Waveform outputs and the PORTMUX field that picks each pad */",
+            f"static const MchpAvrRoute {sym}_routes[] = {{"]
+    for name, index, offset, mask, value, pad in routes:
+        out += struct_entry([f".instance = {c_str(name)}",
+                             f".index = {index}",
+                             f".mux_offset = 0x{offset:02X}",
+                             f".mux_mask = 0x{mask:02X}",
+                             f".mux_value = 0x{value:02X}", f".pad = {pad}"])
+    if not routes:
+        out += ["    { 0 },"]
+    out += ["};", define(f"{SYM}_NUM_ROUTES", str(len(routes))), "",
             f"#endif /* {g} */"]
     return "\n".join(out) + "\n"
 
@@ -153,6 +194,7 @@ def device_header(ds: DeviceSem) -> str:
         f".ninstances = {SYM}_NUM_INSTANCES",
         f".vectors = {sym}_vectors", f".nvectors = {SYM}_NUM_VECTORS",
         f".last_vector = {SYM}_LAST_VECTOR",
+        f".routes = {sym}_routes", f".nroutes = {SYM}_NUM_ROUTES",
         f".revisions = {sym}_revisions",
         f".nrevisions = ARRAY_SIZE({sym}_revisions)",
         f".data_rows = {sym}_data_rows",

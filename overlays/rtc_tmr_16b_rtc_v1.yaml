@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the AVR8X RTC and PIT. STATUS and PITSTATUS keep
+# reading 0: writes take effect at once in the model.
+ip: RTC
+id: tmr_16b_rtc_v1
+also_ids: [tmr_16b_rtc_avr_v2, I2116]
+versions: [""]
+references:
+  - "DS40002183B (AVR128DA28/32/48/64) chapter RTC"
+registers:
+  CTRLA: {hooks: [post_write]}
+  CLKSEL: {hooks: [post_write]}
+  INTCTRL: {hooks: [post_write]}
+  INTFLAGS: {w1c: all, hooks: [post_write]}
+  CNT: {dynamic: true, hooks: [pre_read, post_write]}
+  PER: {hooks: [post_write]}
+  CMP: {hooks: [post_write]}
+  PITCTRLA: {hooks: [post_write]}
+  PITINTCTRL: {hooks: [post_write]}
+  PITINTFLAGS: {w1c: all, hooks: [post_write]}
