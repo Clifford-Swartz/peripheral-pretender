@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# RTC 03608 on PIC32CK and PIC32CZ (3b0): the RTC U2250 register map in the
+# modes it uses, with more tamper pins and two more GP registers. A variant, so
+# that the PIC32CM JH01's RTC 03608 (3a1) stays as it is. Tamper is not modelled.
+ip: RTC
+id: "03608"
+variant: pic32c
+like: rtc_u2250.yaml
+versions: ["3b0"]
+references:
+  - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) RTC chapter"
+modes:
+  MODE2:
+    registers:
+      # In the MODE2_ALARM group, which has no SYNCBUSY of its own
+      ALARM: {pac_protected: true, hooks: [post_write], optional: true}
+      MASK: {pac_protected: true, hooks: [post_write], optional: true}

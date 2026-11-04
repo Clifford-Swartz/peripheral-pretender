@@ -1,0 +1,89 @@
+# Acceptance: Microchip's Harmony examples for the PIC32CK GC01 Curiosity Ultra
+# (EV44P93A) on the twin. XC32 v4.45, PIC32CK-GC_DFP 1.5.239, CMSIS 5.9.0.
+#
+#   py -m tools.pp_accept build <clone> --kit pic32ck_gc01_cult --out <elves>
+#   py -m tools.pp_accept suite acceptance/pic32ck_gc01_cult.yaml --elves <elves>
+#
+# Keys as in acceptance/pic32cm_jh01_curiosity_pro.yaml. Nothing here has been
+# compared with silicon. Ranges say an example runs, not that its rate is exact.
+
+kit: pic32ck_gc01_cult
+machine: pic32ck-gc01-cultra
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_pic32ck_sg_gc
+examples_commit: 830d119
+packs: [PIC32CK-GC_DFP 1.5.239, CMSIS 5.9.0]
+
+examples:
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  eic__eic_led_on_off:
+    should: each SW0 press toggles LED0
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect: {led_toggles: {LED0: [2, 2]}, backlog_max: 0}
+    verdict: pass
+  clock__clock_config:
+    should: LED0 toggles every second, with the clocks from Harmony's plib_clock
+    steps: wait 3.5
+    expect: {led_toggles: {LED0: [2, 4]}, backlog_max: 0}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: LED0 toggles periodically from the SysTick callback
+    steps: wait 3
+    expect: {led_toggles: {LED0: [5, 60]}, backlog_max: 0}
+    verdict: pass
+  rtc__rtc_periodic_timeout:
+    should: LED0 toggles periodically from the RTC compare interrupt
+    steps: wait 3
+    expect: {led_toggles: {LED0: [5, 40]}, backlog_max: 0}
+    verdict: pass
+  rtc__rtc_alarm:
+    should: prints the time of the RTC clock as it runs
+    steps: wait 3
+    expect: {uart: ["System time is:"], backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_echo_blocking:
+    should: prints its banner over SERCOM5
+    steps: wait 1
+    expect: {uart: ["USART Line Echo Demo"], backlog_max: 0}
+    verdict: pass
+  sercom__usart__usart_echo_interrupt:
+    should: prints its banner through the USART interrupt
+    steps: wait 1
+    expect: {uart: ["USART echo demo"], backlog_max: 0}
+    verdict: pass
+  rstc__rstc_reset_cause:
+    should: prints the reset cause and its menu
+    steps: wait 1
+    expect: {uart: ["RSTC DEMO"], backlog_max: 0}
+    verdict: pass
+  ac__ac_sleepwalk_singleshot: {verdict: gap, note: "AC 03784 and EVSYS 03601 not modelled"}
+  adc__adc_blocking: {verdict: gap, note: "ADC 03620 not modelled"}
+  adc__adc_dma_scan: {verdict: gap, note: "ADC 03620, DMA 03639, EVSYS 03601 not modelled"}
+  adc__adc_interrupt: {verdict: gap, note: "ADC 03620, EVSYS 03601 not modelled"}
+  can__can_fd_operation_blocking: {verdict: gap, note: "CAN 03723 not modelled"}
+  can__can_fd_operation_interrupt_timestamp: {verdict: gap, note: "CAN 03723 not modelled"}
+  can__can_normal_operation_blocking: {verdict: gap, note: "CAN 03723 not modelled"}
+  dma__dma_crc32_generate: {verdict: gap, note: "DMA 03639 not modelled"}
+  dma__dma_memory_transfer: {verdict: gap, note: "DMA 03639 not modelled"}
+  dma__dma_usart_echo: {verdict: gap, note: "DMA 03639 not modelled"}
+  dsu__dsu_crc32_generate: {verdict: gap, note: "DSU CRC not modelled: its registers only store"}
+  evsys__evsys_trigger: {verdict: gap, note: "EVSYS 03601 not modelled"}
+  fcw__flash_read_write: {verdict: gap, note: "FCW 03433 not modelled: no flash programming"}
+  freqm__freqm_measure_clock_freq: {verdict: gap, note: "FREQM 03707 not modelled"}
+  mpu__mpu_coherent_region: {verdict: gap, note: "DMA 03639 not modelled"}
+  pm__pm_wakeup_eic: {verdict: gap, note: "sleep modes act as idle; not triaged further"}
+  pm__pm_wakeup_rtc: {verdict: gap, note: "sleep modes act as idle; not triaged further"}
+  sercom__i2c__Master__i2c_eeprom: {verdict: nt, note: "needs the kit's serial EEPROM, which the machine has not"}
+  sercom__spi__master__spi_eeprom_write_read: {verdict: nt, note: "needs an EEPROM Click, which the machine has not"}
+  sercom__spi__master__spi_self_loopback_interrupt: {verdict: nt, note: "needs a wire from MOSI to MISO"}
+  sercom__usart__usart_ring_buffer_interrupt: {verdict: gap, note: "banner seen; input with the FIFOs off not triaged"}
+  sqi__sqi_read_write: {verdict: gap, note: "SQI 04044 not modelled"}
+  tcc__tcc_capture_mode: {verdict: gap, note: "needs EVSYS 03601; the TCC itself not triaged"}
+  tcc__tcc_compare_mode: {verdict: gap, note: "PWM on a pin, LED idle; not triaged"}
+  tcc__tcc_synchronous_pwm_channels: {verdict: gap, note: "PWM on a pin, LED idle; not triaged"}
+  tcc__tcc_timer_mode: {verdict: gap, note: "not triaged"}
+  trng__random_number: {verdict: gap, note: "TRNG 03597 not modelled"}
+  wdt__wdt_timeout: {verdict: gap, note: "not triaged"}

@@ -2679,8 +2679,8 @@
   {
    "name": "RTC",
    "module": "RTC",
-   "ip": "rtc_03608",
-   "ip_id": "03608",
+   "ip": "rtc_03608_pic32c",
+   "ip_id": "03608_pic32c",
    "ip_version": "3b0",
    "base": 1141317632,
    "slot_size": 1024,
@@ -100039,13 +100039,20 @@
     }
    ]
   },
-  "rtc_03608": {
+  "rtc_03608_pic32c": {
    "module": "RTC",
    "id": "03608",
    "version": "3b0",
    "caption": "Real-Time Counter",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rtc_03608_pic32c.yaml",
+    "sha1": "235b8e1dac80d52dc26b05a92c4e93351c85345c",
+    "status": "applied",
+    "versions": [
+     "3b0"
+    ]
+   },
    "size": 112,
    "selector": {
     "register": "CTRLA",
@@ -100064,7 +100071,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -100081,11 +100088,14 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 1,
-       "enprot": 0,
+       "enprot": 20364,
        "syncbusy": 32771,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE0 Control A",
@@ -100228,13 +100238,23 @@
        "provenance": [
         [
          "rdz",
-         "heuristic",
-         "SWRST self-clearing"
+         "overlay",
+         "self_clearing SWRST"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "enprot",
+         "overlay",
+         "all except SWRST, ENABLE, COUNTSYNC = 0x4F8C"
         ],
         [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x8003"
+         "overlay",
+         "SWRST->SWRST, ENABLE->ENABLE, COUNTSYNC->COUNTSYNC: SYNCBUSY 0x8003"
         ]
        ]
       },
@@ -100433,11 +100453,13 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 0,
-       "enprot": 0,
+       "enprot": 16892927,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE0 Event Control",
@@ -100556,7 +100578,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "enprot",
+         "overlay",
+         "all = 0x101C3FF"
+        ]
+       ]
       },
       {
        "name": "INTENCLR",
@@ -100577,6 +100605,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -100684,8 +100713,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -100708,6 +100737,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -100815,8 +100845,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -100838,7 +100868,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE0 Interrupt Flag Status and Clear",
@@ -100944,8 +100976,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0xC3FF)"
+         "overlay",
+         "all = 0xC3FF"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -100967,7 +101004,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Debug Control",
@@ -101108,8 +101147,8 @@
         ],
         [
          "dynamic",
-         "heuristic",
-         "register named *SYNCBUSY: dynamic, reads 0"
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -101131,7 +101170,9 @@
        "syncbusy": 4,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Frequency Correction",
@@ -101157,8 +101198,8 @@
        "provenance": [
         [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x4"
+         "overlay",
+         "FREQCORR: SYNCBUSY 0x4"
         ]
        ]
       },
@@ -101177,12 +101218,16 @@
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
-       "syncbusy": 0,
-       "sync_register": null,
+       "syncbusy": 8,
+       "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "MODE0 Counter Value",
        "note": "",
        "fields": [
@@ -101195,7 +101240,23 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "sync",
+         "overlay",
+         "COUNT: SYNCBUSY 0x8"
+        ]
+       ]
       },
       {
        "name": "COMP",
@@ -101215,7 +101276,10 @@
        "syncbusy": 32,
        "sync_register": "SYNCBUSY",
        "sync_per_element": true,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE0 Compare n Value",
@@ -101232,9 +101296,14 @@
        ],
        "provenance": [
         [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x20 << element"
+         "overlay",
+         "COMP{n}: SYNCBUSY 0x20 << element"
         ]
        ]
       },
@@ -101916,7 +101985,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -101933,11 +102002,14 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 1,
-       "enprot": 0,
+       "enprot": 20236,
        "syncbusy": 32771,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE1 Control A",
@@ -102072,13 +102144,23 @@
        "provenance": [
         [
          "rdz",
-         "heuristic",
-         "SWRST self-clearing"
+         "overlay",
+         "self_clearing SWRST"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "enprot",
+         "overlay",
+         "all except SWRST, ENABLE, COUNTSYNC = 0x4F0C"
         ],
         [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x8003"
+         "overlay",
+         "SWRST->SWRST, ENABLE->ENABLE, COUNTSYNC->COUNTSYNC: SYNCBUSY 0x8003"
         ]
        ]
       },
@@ -102277,11 +102359,13 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 0,
-       "enprot": 0,
+       "enprot": 16895999,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE1 Event Control",
@@ -102416,7 +102500,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "enprot",
+         "overlay",
+         "all = 0x101CFFF"
+        ]
+       ]
       },
       {
        "name": "INTENCLR",
@@ -102437,6 +102527,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -102560,8 +102651,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -102584,6 +102675,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -102707,8 +102799,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -102730,7 +102822,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE1 Interrupt Flag Status and Clear",
@@ -102852,8 +102946,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0xCFFF)"
+         "overlay",
+         "all = 0xCFFF"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -102875,7 +102974,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Debug Control",
@@ -103040,8 +103141,8 @@
         ],
         [
          "dynamic",
-         "heuristic",
-         "register named *SYNCBUSY: dynamic, reads 0"
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -103063,7 +103164,9 @@
        "syncbusy": 4,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Frequency Correction",
@@ -103089,8 +103192,8 @@
        "provenance": [
         [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x4"
+         "overlay",
+         "FREQCORR: SYNCBUSY 0x4"
         ]
        ]
       },
@@ -103109,12 +103212,16 @@
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
-       "syncbusy": 0,
-       "sync_register": null,
+       "syncbusy": 8,
+       "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "MODE1 Counter Value",
        "note": "",
        "fields": [
@@ -103127,7 +103234,23 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "sync",
+         "overlay",
+         "COUNT: SYNCBUSY 0x8"
+        ]
+       ]
       },
       {
        "name": "PER",
@@ -103147,7 +103270,10 @@
        "syncbusy": 16,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE1 Counter Period",
@@ -103164,9 +103290,14 @@
        ],
        "provenance": [
         [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x10"
+         "overlay",
+         "PER: SYNCBUSY 0x10"
         ]
        ]
       },
@@ -103188,7 +103319,10 @@
        "syncbusy": 32,
        "sync_register": "SYNCBUSY",
        "sync_per_element": true,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE1 Compare n Value",
@@ -103205,9 +103339,14 @@
        ],
        "provenance": [
         [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x20 << element"
+         "overlay",
+         "COMP{n}: SYNCBUSY 0x20 << element"
         ]
        ]
       },
@@ -103889,7 +104028,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -103906,11 +104045,14 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 1,
-       "enprot": 0,
+       "enprot": 20428,
        "syncbusy": 32771,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2 Control A",
@@ -104061,13 +104203,23 @@
        "provenance": [
         [
          "rdz",
-         "heuristic",
-         "SWRST self-clearing"
+         "overlay",
+         "self_clearing SWRST"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "enprot",
+         "overlay",
+         "all except SWRST, ENABLE, CLOCKSYNC = 0x4FCC"
         ],
         [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x8003"
+         "overlay",
+         "SWRST->SWRST, ENABLE->ENABLE, CLOCKSYNC->CLOCKSYNC: SYNCBUSY 0x8003"
         ]
        ]
       },
@@ -104266,11 +104418,13 @@
        "w1c": 0,
        "ro": 0,
        "rdz": 0,
-       "enprot": 0,
+       "enprot": 16892927,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2 Event Control",
@@ -104389,7 +104543,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "enprot",
+         "overlay",
+         "all = 0x101C3FF"
+        ]
+       ]
       },
       {
        "name": "INTENCLR",
@@ -104410,6 +104570,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
        "alias_of": "INTENSET",
@@ -104517,8 +104678,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -104541,6 +104702,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "INTENSET",
@@ -104648,8 +104810,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "INTENSET/INTENCLR pair: shared storage INTENSET"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -104671,7 +104833,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2 Interrupt Flag Status and Clear",
@@ -104777,8 +104941,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0xC3FF)"
+         "overlay",
+         "all = 0xC3FF"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -104800,7 +104969,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Debug Control",
@@ -104957,8 +105128,8 @@
         ],
         [
          "dynamic",
-         "heuristic",
-         "register named *SYNCBUSY: dynamic, reads 0"
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -104980,7 +105151,9 @@
        "syncbusy": 4,
        "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Frequency Correction",
@@ -105006,8 +105179,8 @@
        "provenance": [
         [
          "sync",
-         "heuristic",
-         "access=WSYNC; SYNCBUSY bits matched by name: 0x4"
+         "overlay",
+         "FREQCORR: SYNCBUSY 0x4"
         ]
        ]
       },
@@ -105026,12 +105199,16 @@
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
-       "syncbusy": 0,
-       "sync_register": null,
+       "syncbusy": 8,
+       "sync_register": "SYNCBUSY",
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_PRE_READ",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "MODE2 Clock Value",
        "note": "",
        "fields": [
@@ -105084,7 +105261,23 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "sync",
+         "overlay",
+         "CLOCK: SYNCBUSY 0x8"
+        ]
+       ]
       },
       {
        "name": "MODE2_ALARM[0].ALARM",
@@ -105104,7 +105297,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2_ALARM Alarm n Value",
@@ -105170,7 +105366,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "MODE2_ALARM[0].MASK",
@@ -105190,7 +105392,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2_ALARM Alarm n Mask",
@@ -105241,7 +105446,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "MODE2_ALARM[1].ALARM",
@@ -105261,7 +105472,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2_ALARM Alarm n Value",
@@ -105327,7 +105541,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "MODE2_ALARM[1].MASK",
@@ -105347,7 +105567,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "MODE2_ALARM Alarm n Mask",
@@ -105398,7 +105621,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "GP",

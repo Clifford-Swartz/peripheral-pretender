@@ -243,7 +243,14 @@ def _inherit(path: str, raw: dict) -> tuple[dict, bytes]:
     merged = {k: v for k, v in base.items() if k != "reset_from"}
     merged.update({k: v for k, v in raw.items()
                    if k not in ("like", "registers", "reset_overrides",
-                                "drop_modes")})
+                                "drop_modes", "modes")})
+    for mode, body in (raw.get("modes") or {}).items():
+        if mode not in merged.get("modes", {}):
+            _fail(where, f"modes: no mode {mode} in the sibling")
+        mine = dict(merged["modes"][mode])
+        mine["registers"] = {**mine.get("registers", {}),
+                             **(body.get("registers") or {})}
+        merged["modes"] = {**merged["modes"], mode: mine}
     for mode in raw.get("drop_modes") or []:
         if mode not in merged.get("modes", {}):
             _fail(where, f"drop_modes: no mode {mode} in the sibling")

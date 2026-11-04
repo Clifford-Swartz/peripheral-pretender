@@ -368,6 +368,50 @@ differs.
 - **Simulator.** MPLAB SIM runs avr-gcc ELFs directly but its UART I/O stays silent for AVR8X;
   `harness.mdb_sim` reads the USART stores instead. It does not implement SIGROW (reads 0) or REVID.
 
+## PIC32CK and PIC32CZ
+
+Learned on the PIC32CK SG01/GC01 and PIC32CZ CA80/CA90/CA91 Curiosity Ultra kits
+(2026-11-04). Everything above applies; this is what differs.
+
+- **All the IP ids are new, most of the IPs are not.** Diff each one against the
+  modelled id before writing a model (a register-level ATDF diff takes a minute):
+  PORT 03720, GCLK 03726, EIC 03706, WDT 03611 and SERCOM 03715 are the old maps.
+  They take a four-line overlay: `like: <sibling>`, with `drop_modes`,
+  `mode_values` (a selector the ATDF has wrong) and `modes:` for one register.
+  OSCCTRL, OSC32KCTRL, MCLK, SUPC and RSTC are new: `hw/misc/mchp_pic32c.c`.
+- **An id can be shared across families.** The JH01 and the PIC32CK both have RTC
+  03608, in different versions: a `variant` keeps the older part as it is.
+- **Run Microchip's prebuilt image, not only your own firmware.** `hello` passed
+  on the GC01 while the kit's own image hung: it polls OSCCTRL.STATUS bit 24,
+  which the data sheet, the ATDF and the current DFP leave out (its DFP had it).
+  A hang with an empty backlog: read the PC (Before you start: "Gaps show as
+  hangs"), dump the flash to a binary and disassemble there, since an ELF from
+  `tools/pp/hex2elf.py` has no sections for `objdump -d`.
+- **Constants size arrays for the part the model was written for.** GCLK (16
+  generators, 64 channels), PORT (7 groups), SERCOM (10), NVIC (222 lines) and
+  `MchpRegInfo.count` (2048, it wrapped to 0: read compiler warnings on generated
+  tables) all had to grow. A new `<ip>_<id>.h` does not change what a model
+  includes. An assertion in `mchp_regfile_check_table` names no register: scan
+  the generated tables.
+- **Check SERCOM vectors per family.** PIC32CK: `_56`, `_0`..`_4`; PIC32CZ: `_6`,
+  `_5`, `_0`..`_4`. Harmony points them all at one handler, so only `hello`'s
+  per-line handler shows a wrong order.
+- **Read value names, not guesses.** GCLK SRC differs between the PIC32CK and the
+  PIC32CZ; RTCSEL 1 is ULP1K, not a crystal. The DFP's `*_Val` defines settle it.
+- **No Gerbers?** These kits ship Altium only. A `.PcbDoc` is OLE, but its records
+  are text: scan for `|X=..mil|Y=..mil|...SOURCEDESIGNATOR=`, and take the outline
+  from `|VX..=`. Net names in a `.SchDoc` (`PD20_LED0`) settle a garbled table in
+  the guide. `tools/pp_web/boards/ev44p93a/make_art.py` builds the art from the
+  guide's Figure 2-1; measure the board edges per axis, a figure can be stretched.
+- **Boot.** The Boot ROM at 0x04000000 is not modelled. Images keep vectors in the
+  boot flash at 0x08000000 and code at 0x0C000000. Reset starts at the boot flash.
+- **TrustZone.** The SG01 runs Secure with the SAU off. A non-secure call faults:
+  there is no IDAU, which the Boot ROM programs from FUCFG14/15.
+- **The pack's GCC script takes the external bus for RAM.** `ram` in the kit facts
+  sets the SRAM through `BOARD_LDFLAGS`.
+- **Editing.** `sed -i` in Git Bash strips CRs from a CRLF file, and so makes a
+  whole-file diff. Use an edit script that keeps the file's endings.
+
 ## CircuitPython boards
 
 Learned on the Curiosity PyKit Explorer (SAME51J20A, 2026-10-14). Everything above applies; this

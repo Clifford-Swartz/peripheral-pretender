@@ -119,6 +119,13 @@ Table entries of a flattened nested group are named `GROUP[g].REG`, e.g.
 One file per IP id, `overlays/<ip-lowercase>_<id-lowercase>.yaml`. Facts come
 from the datasheet register descriptions. Unknown keys are errors.
 
+An IP whose id changed and whose behaviour did not takes `like: <file>`: the
+sibling's registers and modes, with its own `ip`, `id` and `versions`. Its
+`registers` (or `modes: {<mode>: {registers: ...}}`) replace the sibling's entry
+by entry, and only its own `reset_overrides` hold: fuses and reset values are the
+device's. `drop_modes` removes modes its ATDF lacks. `mode_values: {<mode>: n}`
+corrects a selector value the ATDF has wrong.
+
 One id can cover different register maps: OSCCTRL U2119 2.x has OSC48M, 1.1.0
 has OSC16M and DFLL48M and its DPLL registers elsewhere. Such versions take a
 variant: `variant: l2x` in `overlays/oscctrl_u2119_l2x.yaml`, which lists them

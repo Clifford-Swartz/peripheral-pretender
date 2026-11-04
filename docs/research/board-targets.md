@@ -18,7 +18,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 |---|---|---|---|---|---|
 | 1 | SAM D2x/D1x/DA1/R21/HA1 | 8 | 17.8 | 2.2 | ATSAMD21-XPRO |
 | 2 | PIC32CM GV | 1 | 2.2 | 2.2 | EV80D90A |
-| 3 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 21.1 | 3.0 | DM320204 |
+| 3 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 20.8 | 3.0 | DM320204 |
 | 4 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.2 | 2.2 | EV59J33A |
 | 5 | Wireless: WBZ, PIC32CX BZ | 5 | 16.1 | 3.2 | EV96B94A |
 | 6 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 10.0 | 3.3 | ATSAMV71-XULT |
@@ -52,8 +52,8 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | DM320204 | SAM L10 Xplained Pro | ATSAML10E16A\* | Cortex-M23 | 7.35 | 6 | EIC, NVMCTRL |
 | DM320205 | SAM L11 Xplained Pro | ATSAML11E16A\* | Cortex-M23 | 1.25 | 6 | EIC, NVMCTRL |
 | EV12U44A | PIC32CM LS00 Curiosity Pro | PIC32CM5164LS00100\* | Cortex-M23 | 2.60 | 6 | DAC, EIC, NVMCTRL |
-| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 4.15 | 8 | AC, ADC, CCL, DMAC, EVSYS, FCR, FCW, FREQM, GCLK, RTC, USB |
-| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 8 | AC, ADC, CCL, DMAC, EVSYS, FCR, FCW, FREQM, GCLK, RTC, USB |
+| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 3.90 | 9 | AC, ADC, CCL, DMAC, EVSYS, FCR, FCW, FREQM, GCLK, USB |
+| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 9 | AC, ADC, CCL, DMAC, EVSYS, FCR, FCW, FREQM, GCLK, USB |
 | EV76R77A | PIC32CM LS60 Curiosity Pro | PIC32CM5164LS60100\* | Cortex-M23 | 2.25 | 6 | DAC, EIC, NVMCTRL |
 | EV80P12A | PIC32CM LE00 Curiosity Pro | PIC32CM5164LE00100\* | Cortex-M23 | 2.25 | 6 | DAC, EIC, NVMCTRL |
 
@@ -61,7 +61,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.25 | 12 | AC, ADC, EVSYS, FCR, FCW, FREQM, RTC, TRNG |
+| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.25 | 13 | AC, ADC, EVSYS, FCR, FCW, FREQM, TRNG |
 
 ## Wireless: WBZ, PIC32CX BZ
 
