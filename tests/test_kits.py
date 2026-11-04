@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""The kits of pp-qemu's table: each runs its board's hello image to PP:EXIT 0
+"""The kits that are data (tools/pp/kits.py): each runs its board's hello image to PP:EXIT 0
 under its own banner, and tools.pp.hex2elf turns a published image into one
 QEMU loads."""
 
@@ -15,7 +15,7 @@ from tools.pp.hex2elf import make_elf, parse_hex
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = ROOT / "tools" / "pp_web" / "boards"
-# The hand-written rows, then what tools/pp/new_board.py scaffolded
+# The hand-written boards, then what tools/pp/new_board.py scaffolded
 KITS = ("ev10n93a", "ev29g58a", "ev76s68a", "ev16b95a",
         *sorted(p.stem for p in (ROOT / "playbooks/kits").glob("*.yaml")))
 

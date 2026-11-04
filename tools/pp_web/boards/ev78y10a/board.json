@@ -2,6 +2,7 @@
   "id": "ev78y10a",
   "name": "SAM G55 Curiosity Audio (EV78Y10A)",
   "machine": "samg55-audio",
+  "kit": {"qemu": "mchp-sam-kit", "vcom": "USART7"},
   "device": "atsamg55j19",
   "fidelity": {
     "level": "datasheet",

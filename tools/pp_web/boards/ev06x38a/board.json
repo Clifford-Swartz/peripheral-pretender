@@ -2,6 +2,7 @@
   "id": "ev06x38a",
   "name": "PIC32CX SG41 Curiosity Ultra (EV06X38A)",
   "machine": "pic32cx-sg41-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 4},
   "device": "pic32cx1025sg41128",
   "fidelity": {
     "level": "datasheet",

@@ -2,6 +2,7 @@
   "id": "atsamda1-xpro",
   "name": "SAM DA1 Xplained Pro (ATSAMDA1-XPRO)",
   "machine": "samda1-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "atsamda1j16b",
   "fidelity": {
     "level": "datasheet",

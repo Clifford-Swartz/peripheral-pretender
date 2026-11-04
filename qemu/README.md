@@ -106,6 +106,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0097 | WBZ451, WBZ450, WBZ451HPE, WBZ351 Curiosity (`hw/misc/mchp_bz.c`): CFG, CRU, RCON, GPIO, PPS, VCOM routing; the radio is status bits only |
 | 0098 | PIC32-BZ6 Curiosity (`pic32-bz6-curiosity`, PIC32WM-BZ6204): port E, PPS tables, 128 MHz clock tree; only analog signals make a pin analog |
 | 0099 | Cortex-M23 (`cortex-m23`, `cortex-m23-tz`), `hw/misc/mchp_lx.c`, NVMCTRL U2802; SAM L10, L11, PIC32CM LE00, LS00, LS60 Curiosity Pro and LS00 Curiosity Nano+ Touch; Secure state only |
+| 0100 | Kits as data: the tables of `mchp_kit.c`, `mchp_sam_kit.c` and `avr8x_kit.c` become one generic machine each (`mchp-kit`, `mchp-sam-kit`, `avr8x-kit`) whose facts are properties, `chip=help` lists the chips; `tools/pp/kits.py` builds them from `board.json` |
 
 ## Setting it up
 

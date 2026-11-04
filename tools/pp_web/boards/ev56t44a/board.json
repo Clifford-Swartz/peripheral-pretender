@@ -2,6 +2,7 @@
   "id": "ev56t44a",
   "name": "PIC32CZ CA70 Curiosity Ultra (EV56T44A)",
   "machine": "pic32cz-ca70-cult",
+  "kit": {"qemu": "mchp-sam-kit", "vcom": "UART1"},
   "device": "pic32cz2051ca70144",
   "fidelity": {
     "level": "datasheet",

@@ -2,6 +2,7 @@
   "id": "atsamc21-xpro",
   "name": "SAM C21 Xplained Pro (ATSAMC21-XPRO)",
   "machine": "samc21-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 4},
   "device": "atsamc21j18a",
   "fidelity": {
     "level": "datasheet",

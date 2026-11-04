@@ -3,18 +3,20 @@
 #
 """Scaffold a kit from its facts: py -m tools.pp.new_board playbooks/kits/<id>.yaml
 
-A kit that is a chip, crystals, an LED, a switch and a VCOM (a row of pp-qemu's
-hw/arm/mchp_kit.c, or of hw/avr/avr8x_kit.c with "arch: avr") differs from
-the next in a page of facts. This writes what follows from those facts, so
-that onboarding is reading the user guide:
+A kit that is a chip, crystals, an LED, a switch and a VCOM differs from the
+next in a page of facts. This writes what follows from those facts, so that
+onboarding is reading the user guide:
 
   firmware/hello/boards/<fw>/    board.mk, board.h, board.c from a template
   firmware/hello/dfp/            the pack's startup and flash linker script
   firmware/avr-hello/boards/<fw>/  for an AVR kit, board.mk and board.h
-  tools/pp_web/boards/<id>/      board.json (art comes from the art tools)
+  tools/pp_web/boards/<id>/      board.json, whose "kit" block makes it a
+                                 machine (tools/pp/kits.py; art comes from
+                                 the art tools)
   profiles/<device>.yaml         when the chip is new
   generator/devices.txt, tools/pp/packs.py, scripts/fetch_packs.py
-  pp-qemu                        the SoC type, its descriptor and the kit row
+  pp-qemu                        when the chip is new: its SoC type and
+                                 descriptor
 
 Re-running changes nothing that is in place: each step looks first. It does
 not generate, build or test; see playbooks/onboard-board.md.
@@ -681,43 +683,6 @@ const MchpAvrDeviceInfo *const {dev}_info = &{dev}_device;
                             "        .name = TYPE_AVR64EA48_SOC,\n"))
 
 
-def avr_qemu_row(kit: dict) -> None:
-    src = QEMU / "hw" / "avr" / "avr8x_kit.c"
-    if contains(src, f'MACHINE_TYPE_NAME("{kit["machine"]}")'):
-        return
-    pin_of = lambda p: "AVR8X_PIN('{}', {})".format(*avr_pin(p))
-    lines = [f'        /* {kit["guide"]} */',
-             f'        .name = MACHINE_TYPE_NAME("{kit["machine"]}"),',
-             f'        .desc = "Microchip {kit["name"]} "',
-             f'                "({kit["kit"]}, {kit["core"]})",',
-             f'        .soc = TYPE_{kit["device"].upper()}_SOC,']
-    if kit.get("xoschf_hz"):
-        lines.append(f'        .xoschf_hz = {kit["xoschf_hz"]},')
-    lines.append(f'        .led0 = {pin_of(kit["led"]["pin"])},')
-    if not ACTIVE[kit["led"]["active"]]:
-        lines.append("        .led0_high = true,")
-    lines.append(f'        .sw0 = {pin_of(kit["sw"]["pin"])},')
-    if kit["sw"].get("pullup"):
-        lines.append("        .sw0_pullup = true,")
-    lines.append(f'        .vcom = {kit["vcom"]["usart"]},')
-    replace_keeping_eol(src, "    },\n};\n\n#define TYPE_AVR8X_KIT_MACHINE", (
-        "    }, {\n" + "\n".join(lines) +
-        "\n    },\n};\n\n#define TYPE_AVR8X_KIT_MACHINE"))
-    text = src.read_bytes().decode("utf-8")
-    last = max(int(n) for n in re.findall(r"AVR8X_KIT_TYPE\((\d+)\),", text))
-    replace_keeping_eol(src, f"    AVR8X_KIT_TYPE({last}),\n",
-                        f"    AVR8X_KIT_TYPE({last}),\n"
-                        f"    AVR8X_KIT_TYPE({last + 1}),\n")
-
-
-def avr_machines(kit: dict) -> None:
-    path = ROOT / "tools" / "pp" / "qemu.py"
-    if not contains(path, f'"{kit["machine"]}"'):
-        replace_keeping_eol(path, 'AVR_MACHINES = ("avr64ea48-cnano",',
-                            f'AVR_MACHINES = ("avr64ea48-cnano",\n'
-                            f'                "{kit["machine"]}",')
-
-
 def qemu_soc(kit: dict) -> None:
     dev = kit["device"].lower()
     up = kit["device"].upper()
@@ -762,49 +727,6 @@ const MchpDeviceInfo *const {dev}_info =
                             f"        .class_data = &{dev}_info,\n"
                             "    }, {\n"
                             "        .name = TYPE_ATSAME51J20A_SOC,\n"))
-
-
-def qemu_row(kit: dict) -> None:
-    src = QEMU / "hw" / "arm" / "mchp_kit.c"
-    if contains(src, f'MACHINE_TYPE_NAME("{kit["machine"]}")'):
-        return
-    led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
-    letter = lambda p: "ABCDE"[p.group]
-    lines = [f'        /* {kit["guide"]} */',
-             f'        .name = MACHINE_TYPE_NAME("{kit["machine"]}"),',
-             f'        .desc = "Microchip {kit["name"]} "',
-             f'                "({kit["kit"]}, {kit["core"]})",',
-             f'        .soc = TYPE_{kit["device"].upper()}_SOC,']
-    if kit.get("cortex_m4"):
-        lines.append('        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),')
-    elif kit.get("cpu"):
-        lines.append(f'        .cpu = ARM_CPU_TYPE_NAME("{kit["cpu"]}"),')
-    if kit.get("xosc_hz"):
-        lines.append(f'        .xosc_hz = {kit["xosc_hz"]},')
-    if kit.get("xosc1_hz"):
-        lines.append(f'        .xosc1_hz = {kit["xosc1_hz"]},')
-    if kit.get("xosc32k_hz"):
-        lines.append(f'        .xosc32k_hz = {kit["xosc32k_hz"]},')
-    lines.append(f"        .led0 = MCHP_PORT_PIN('{letter(led)}', {led.number}),")
-    if not ACTIVE[kit["led"]["active"]]:
-        lines.append("        .led0_high = true,")
-    lines.append(f"        .sw0 = MCHP_PORT_PIN('{letter(sw)}', {sw.number}),")
-    if kit["sw"].get("pullup"):
-        lines.append("        .sw0_pullup = true,")
-    if kit["template"].startswith("board_bz"):
-        tx, rx = pin(kit["vcom"]["tx"]), pin(kit["vcom"]["rx"])
-        lines += [f"        .vcom_tx = MCHP_PORT_PIN('{letter(tx)}', {tx.number}),",
-                  f"        .vcom_rx = MCHP_PORT_PIN('{letter(rx)}', {rx.number}),"]
-    else:
-        lines.append(f'        .vcom = {kit["vcom"]["sercom"]},')
-    replace_keeping_eol(src, "    },\n};\n\n#define TYPE_MCHP_KIT_MACHINE", (
-        "    }, {\n" + "\n".join(lines) +
-        "\n    },\n};\n\n#define TYPE_MCHP_KIT_MACHINE"))
-    text = src.read_bytes().decode("utf-8")
-    last = max(int(n) for n in re.findall(r"MCHP_KIT_TYPE\((\d+)\),", text))
-    replace_keeping_eol(src, f"    MCHP_KIT_TYPE({last}),\n",
-                        f"    MCHP_KIT_TYPE({last}),\n"
-                        f"    MCHP_KIT_TYPE({last + 1}),\n")
 
 
 def qemu_sam_soc(kit: dict) -> None:
@@ -854,34 +776,21 @@ const MchpDeviceInfo *const {dev}_info =
                             "        .name = TYPE_ATSAMV71Q21B_SOC,\n"))
 
 
-def qemu_sam_row(kit: dict) -> None:
-    src = QEMU / "hw" / "arm" / "mchp_sam_kit.c"
-    if contains(src, f'MACHINE_TYPE_NAME("{kit["machine"]}")'):
-        return
-    led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
-    letter = lambda p: "ABCDE"[p.group]
-    lines = [f'        /* {kit["guide"]} */',
-             f'        .name = MACHINE_TYPE_NAME("{kit["machine"]}"),',
-             f'        .desc = "Microchip {kit["name"]} "',
-             f'                "({kit["kit"]}, {kit["core"]})",',
-             f'        .soc = TYPE_{kit["device"].upper()}_SOC,']
-    if kit.get("xosc_hz"):
-        lines.append(f'        .xosc_hz = {kit["xosc_hz"]},')
-    if kit.get("xosc32k_hz"):
-        lines.append(f'        .xosc32k_hz = {kit["xosc32k_hz"]},')
-    lines.append(f"        .led0 = SAM_PIN('{letter(led)}', {led.number}),")
-    if not ACTIVE[kit["led"]["active"]]:
-        lines.append("        .led0_high = true,")
-    lines += [f"        .sw0 = SAM_PIN('{letter(sw)}', {sw.number}),",
-              f'        .vcom = "{sam_vcom(kit)}",']
-    replace_keeping_eol(src, "    },\n};\n\n#define TYPE_MCHP_SAM_KIT_MACHINE", (
-        "    }, {\n" + "\n".join(lines) +
-        "\n    },\n};\n\n#define TYPE_MCHP_SAM_KIT_MACHINE"))
-    text = src.read_bytes().decode("utf-8")
-    last = max(int(n) for n in re.findall(r"MCHP_SAM_KIT_TYPE\((\d+)\),", text))
-    replace_keeping_eol(src, f"    MCHP_SAM_KIT_TYPE({last}),\n",
-                        f"    MCHP_SAM_KIT_TYPE({last}),\n"
-                        f"    MCHP_SAM_KIT_TYPE({last + 1}),\n")
+def kit_block(kit: dict) -> dict:
+    """board.json's "kit": the generic machine and what board.json does not
+    say elsewhere, as that machine's properties. kit["parts"] holds what is
+    soldered on, in the same terms (tools/pp/kits.py)."""
+    vcom = kit["vcom"]
+    if kit.get("arch") == "avr":
+        block = {"qemu": "avr8x-kit", "vcom": vcom["usart"]}
+    elif kit.get("sam"):
+        block = {"qemu": "mchp-sam-kit", "vcom": sam_vcom(kit)}
+    elif kit["template"].startswith("board_bz"):
+        block = {"qemu": "mchp-kit", "vcom-tx": vcom["tx"],
+                 "vcom-rx": vcom["rx"]}
+    else:
+        block = {"qemu": "mchp-kit", "vcom": vcom["sercom"]}
+    return {**block, **kit.get("parts", {})}
 
 
 def board_json(kit: dict) -> None:
@@ -897,7 +806,8 @@ def board_json(kit: dict) -> None:
     avr = kit.get("arch") == "avr"
     board = {
         "id": kit["id"], "name": f"{kit['name']} ({kit['kit']})",
-        "machine": kit["machine"], "device": kit["device"].lower(),
+        "machine": kit["machine"], "kit": kit_block(kit),
+        "device": kit["device"].lower(),
         "fidelity": {"level": "datasheet", "checked": kit["checked"]},
         "demo_elf": (f"firmware/avr-hello/build/{kit['firmware']}/blinky.elf"
                      if avr else
@@ -918,6 +828,8 @@ def board_json(kit: dict) -> None:
                      "action": "sw0", "pin": sw["pin"]}],
         "headers": [],
     }
+    if sw.get("pullup"):
+        board["buttons"][0]["pullup"] = True
     for key in ("pin_headers",):
         if key in kit:
             board[key] = kit[key]
@@ -944,9 +856,6 @@ def main() -> None:
         registries(kit)
         sam = kit.get("sam")
         (avr_qemu_soc if avr else qemu_sam_soc if sam else qemu_soc)(kit)
-        (avr_qemu_row if avr else qemu_sam_row if sam else qemu_row)(kit)
-        if avr:
-            avr_machines(kit)
         board_json(kit)
         print(f"{kit['id']}: {kit['machine']}, firmware/"
               f"{'avr-hello' if avr else 'hello'}/boards/{kit['firmware']}")

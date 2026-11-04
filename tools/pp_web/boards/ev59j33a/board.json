@@ -2,6 +2,7 @@
   "id": "ev59j33a",
   "name": "PIC32CZ CA91 Curiosity Ultra (EV59J33A)",
   "machine": "pic32cz-ca91-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "pic32cz4010ca91208",
   "fidelity": {
     "level": "datasheet",

@@ -2,6 +2,7 @@
   "id": "dm164151",
   "name": "AVR128DA48 Curiosity Nano (DM164151)",
   "machine": "avr128da48-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 1},
   "device": "avr128da48",
   "fidelity": {
     "level": "datasheet",

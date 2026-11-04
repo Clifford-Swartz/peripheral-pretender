@@ -2,6 +2,7 @@
   "id": "ev19j06a",
   "name": "WBZ351 Curiosity Board (EV19J06A)",
   "machine": "wbz351-curiosity",
+  "kit": {"qemu": "mchp-kit", "vcom-tx": "PA05", "vcom-rx": "PA06"},
   "device": "wbz351",
   "fidelity": {
     "level": "datasheet",
@@ -50,6 +51,7 @@
         4.6
       ],
       "action": "sw0",
+      "pullup": true,
       "pin": "PA04"
     }
   ],

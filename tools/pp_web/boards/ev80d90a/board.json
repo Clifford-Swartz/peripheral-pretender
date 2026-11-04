@@ -2,6 +2,7 @@
   "id": "ev80d90a",
   "name": "PIC32CM GV Curiosity Nano+ Touch (EV80D90A)",
   "machine": "pic32cm-gv-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 2},
   "device": "pic32cm3204gv00064",
   "fidelity": {
     "level": "datasheet",

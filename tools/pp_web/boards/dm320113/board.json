@@ -2,6 +2,7 @@
   "id": "dm320113",
   "name": "SAM E70 Xplained Ultra (DM320113)",
   "machine": "same70-xult",
+  "kit": {"qemu": "mchp-sam-kit", "vcom": "USART1", "eeprom-twi": "TWIHS0", "eeprom-addr": "0x57"},
   "device": "atsame70q21b",
   "fidelity": {
     "level": "datasheet",

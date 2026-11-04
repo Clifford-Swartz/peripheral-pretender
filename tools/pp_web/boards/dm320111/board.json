@@ -2,6 +2,7 @@
   "id": "dm320111",
   "name": "SAM R34 Xplained Pro (DM320111)",
   "machine": "samr34-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 0},
   "device": "atsamr34j18b",
   "fidelity": {
     "level": "datasheet",

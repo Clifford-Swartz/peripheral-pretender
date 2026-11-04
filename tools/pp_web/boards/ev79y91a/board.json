@@ -2,6 +2,7 @@
   "id": "ev79y91a",
   "name": "WBZ451HPE Curiosity Board (EV79Y91A)",
   "machine": "wbz451h-curiosity",
+  "kit": {"qemu": "mchp-kit", "vcom-tx": "PA05", "vcom-rx": "PA06"},
   "device": "wbz451h",
   "fidelity": {
     "level": "datasheet",
@@ -50,6 +51,7 @@
         2.8
       ],
       "action": "sw0",
+      "pullup": true,
       "pin": "PB04"
     }
   ],

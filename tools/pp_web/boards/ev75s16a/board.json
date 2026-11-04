@@ -2,6 +2,7 @@
   "id": "ev75s16a",
   "name": "AVR32SD32 Curiosity Nano (EV75S16A)",
   "machine": "avr32sd32-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "avr32sd32",
   "fidelity": {
     "level": "datasheet",

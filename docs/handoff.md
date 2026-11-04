@@ -18,6 +18,10 @@ background work there kept raising admin prompts. The prompts were most likely W
 dialogs: some agent scratch scripts started QEMU with `-s`, which listens on all interfaces. The
 committed tools use `-gdb tcp:127.0.0.1:<port>`; keep it that way.
 
+**2026-11-04:** kits are data. The 56 kits that were rows of pp-qemu's tables are `"kit"` blocks
+in their `board.json` and run on three generic machines (`tools/pp/kits.py`,
+`docs/design/packs.md` section 6), so a kit on a chip the engine has needs no new engine.
+
 ## Where everything stands
 
 | piece | status | details |

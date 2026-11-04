@@ -2,6 +2,7 @@
   "id": "ev16b95a",
   "name": "PIC32CM JH-VL Curiosity Nano+ Touch (EV16B95A)",
   "machine": "pic32cm-jh-vl-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "pic32cm6408jh00064",
   "fidelity": {
     "level": "datasheet",

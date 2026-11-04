@@ -2,6 +2,7 @@
   "id": "ev58a83a",
   "name": "ATtiny3227 Curiosity Nano (EV58A83A)",
   "machine": "attiny3227-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "attiny3227",
   "fidelity": {
     "level": "datasheet",

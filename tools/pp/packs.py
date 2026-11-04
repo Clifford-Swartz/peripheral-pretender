@@ -21,7 +21,8 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .qemu import QemuNotFound, find_qemu, list_machines, machine_target, \
+from .qemu import QemuNotFound, find_qemu, list_chips, list_machines, \
+    machine_target, \
     qemu_env, qemu_version
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -181,7 +182,8 @@ def engine_info(target: str, boards: list[dict]) -> dict | None:
     except QemuNotFound:
         return None
     info = {"qemu": str(qemu), "version": qemu_version(qemu),
-            "machines": [m.name for m in list_machines(qemu)], "clicks": []}
+            "machines": [m.name for m in list_machines(qemu)],
+            "chips": list_chips(qemu, target), "clicks": []}
     for b in boards:
         slots = [h["slot"] for h in b.get("headers", []) if "slot" in h]
         if machine_target(b["machine"]) == target and slots:
@@ -224,6 +226,7 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
         packs.append(Pack(
             f"qemu-{target}", "engine", requires={"core": ">=0.6"},
             provides={"machines": info["machines"] if info else [],
+                      "chips": info["chips"] if info else [],
                       "clicks": info["clicks"] if info else []},
             built=[f"qemu/qemu-system-{target}.exe and the MSYS2 DLLs it "
                    "links (stripped, scripts/build_vsix.py)"],
@@ -241,10 +244,14 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
 
     for b in boards:
         target = machine_target(b["machine"])
+        # A kit that is data runs on any engine with the generic machines
+        # (0.7 on) and its chip; a compiled board needs its own machine
+        kit = b.get("kit")
         pack = Pack(b["id"], "board",
                     requires={"core": ">=0.6", FAMILIES[b["device"]]: ">=0.6",
-                              f"qemu-{target}": ">=0.6"},
+                              f"qemu-{target}": ">=0.7" if kit else ">=0.6"},
                     provides={"boards": [b["id"]], "machines": [b["machine"]],
+                              **({"chips": [f"{b['device']}-soc"]} if kit else {}),
                               "templates": [t["id"] for t in templates
                                             if t["board"] == b["id"]]},
                     files=tree(web / "boards" / b["id"], root),

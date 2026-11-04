@@ -2,6 +2,7 @@
   "id": "ev10n93a",
   "name": "PIC32CM MC00 Curiosity Nano (EV10N93A)",
   "machine": "pic32cm-mc00-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "pic32cm1216mc00032",
   "fidelity": {
     "level": "datasheet",

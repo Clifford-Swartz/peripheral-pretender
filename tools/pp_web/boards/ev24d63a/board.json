@@ -2,6 +2,7 @@
   "id": "ev24d63a",
   "name": "AVR32LA32 Curiosity Nano (EV24D63A)",
   "machine": "avr32la32-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "avr32la32",
   "fidelity": {
     "level": "datasheet",

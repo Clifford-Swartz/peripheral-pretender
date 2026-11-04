@@ -19,6 +19,7 @@ from typing import Iterator, Sequence
 # QEMU is located and launched exactly as by the runner (tools/pp/qemu.py):
 # --qemu / $PP_QEMU may name the binary or a pp-qemu checkout or build
 # directory, and $PP_MSYS2_BIN supplies the DLLs on Windows.
+from tools.pp import kits
 from tools.pp.qemu import DEFAULT_MACHINE as MACHINE
 from tools.pp.qemu import DEFAULT_QEMU as QEMU
 from tools.pp.qemu import QemuNotFound, find_qemu, qemu_env
@@ -53,7 +54,7 @@ def halted(machine: str = MACHINE, kernel: str | Path | None = None,
     can connect at once.
     """
     port = free_port()
-    cmd = [str(qemu_binary(qemu)), "-M", machine, "-S",
+    cmd = [str(qemu_binary(qemu)), "-M", kits.expand(machine), "-S",
            "-gdb", f"tcp:127.0.0.1:{port}",
            "-display", "none", "-monitor", "none", "-serial", "null"]
     if kernel:

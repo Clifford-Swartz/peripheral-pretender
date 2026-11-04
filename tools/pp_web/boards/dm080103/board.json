@@ -2,6 +2,7 @@
   "id": "dm080103",
   "name": "ATtiny1607 Curiosity Nano (DM080103)",
   "machine": "attiny1607-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "attiny1607",
   "fidelity": {
     "level": "datasheet",

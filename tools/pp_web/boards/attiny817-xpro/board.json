@@ -2,6 +2,7 @@
   "id": "attiny817-xpro",
   "name": "ATtiny817 Xplained Pro (ATTINY817-XPRO)",
   "machine": "attiny817-xpro",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "attiny817",
   "fidelity": {
     "level": "datasheet",

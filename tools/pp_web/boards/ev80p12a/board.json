@@ -2,6 +2,7 @@
   "id": "ev80p12a",
   "name": "PIC32CM LE00 Curiosity Pro (EV80P12A)",
   "machine": "pic32cm-le00-cpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "pic32cm5164le00100",
   "fidelity": {
     "level": "datasheet",

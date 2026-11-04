@@ -2,6 +2,7 @@
   "id": "ev33a17a",
   "name": "PIC32CK SG01 Curiosity Ultra (EV33A17A)",
   "machine": "pic32ck-sg01-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 5},
   "device": "pic32ck2051sg01144",
   "fidelity": {
     "level": "datasheet",

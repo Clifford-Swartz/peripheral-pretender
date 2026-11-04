@@ -120,7 +120,26 @@ install it, and its MIT licence makes it simpler to ship than GPL QEMU.
   `hello.elf` to its UART; then the adapter runs it from the bench. That measures the real cost
   before going further.
 
-## 6. Order
+## 6. A board is data
+
+A board pack can only ship without a new engine if a board is not compiled into the engine.
+Since 2026-11-04 a kit that is a chip, crystals, an LED, a switch and a virtual COM port is a
+`"kit"` block in its `board.json`: `tools/pp/kits.py` turns `samd21-xpro` into
+`mchp-kit,chip=atsamd21j18a-soc,xosc32k-hz=32768,led0-pad=PB30,sw0-pad=PA15,vcom=3`, on the three
+generic machines (`mchp-kit`, `mchp-sam-kit`, `avr8x-kit`). The kit keeps its name in every tool.
+Of 60 boards 56 are data; the MC00 and JH01 Curiosity Pro, the AVR64EA48 Nano and the PyKit keep
+compiled machines for the parts on them.
+
+- **The facts stay in one place.** LED0, SW0 and the crystals were already in `board.json`; the
+  block holds only the rest. All 56 were checked against the table rows they replaced before
+  those were removed.
+- **What still needs an engine:** a new chip, and a new peripheral model. `$PP_BOARDS` adds board
+  folders; the page does not read it yet (step 2's loader).
+- **What keeps an old engine honest:** a board pack needs `qemu-*` >= 0.7 and names its chip in
+  `provides.chips`; engine packs list theirs (`chip=help`). An unknown fact is an unknown
+  property and QEMU stops; it is never dropped.
+
+## 7. Order
 
 1. **Manifests.** Done: `tools/pp/packs.py` lists the packs a checkout makes (20 today) and
    writes their `pack.json` (`py -m tools.pp packs [--json] [--write DIR]`). Engine packs ask
@@ -284,7 +303,7 @@ Renode runs alongside, since it does not depend on steps 3-8:
     and pp-qemu fault). Next: the JH01's own parts, more Click models.
 - **R4** a `renode` engine pack.
 
-## 7. Open questions
+## 8. Open questions
 
 - Hosting: public release assets for public packs; how private packs (new boards before they are
   public) reach the people working on them.

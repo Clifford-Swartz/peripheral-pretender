@@ -2,6 +2,7 @@
   "id": "ev31u42a",
   "name": "PIC32 BZ6 Curiosity Board (EV31U42A)",
   "machine": "pic32-bz6-curiosity",
+  "kit": {"qemu": "mchp-kit", "vcom-tx": "PA05", "vcom-rx": "PA06"},
   "device": "pic32wm_bz6204",
   "fidelity": {
     "level": "datasheet",
@@ -50,6 +51,7 @@
         6.0
       ],
       "action": "sw0",
+      "pullup": true,
       "pin": "PE03"
     }
   ],

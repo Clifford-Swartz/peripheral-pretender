@@ -2,6 +2,7 @@
   "id": "ev12u44a",
   "name": "PIC32CM LS00 Curiosity Pro (EV12U44A)",
   "machine": "pic32cm-ls00-cpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "pic32cm5164ls00100",
   "fidelity": {
     "level": "datasheet",

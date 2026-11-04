@@ -2,6 +2,7 @@
   "id": "ev23m25a",
   "name": "WLR089 Xplained Pro (EV23M25A)",
   "machine": "wlr089-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 0},
   "device": "wlr089u0",
   "fidelity": {
     "level": "datasheet",

@@ -26,6 +26,8 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from . import kits
+
 REC = struct.Struct("<QBBHI")
 
 (PAD, PAD_BUSY, UART_TX, UART_RX, SPI, I2C_START, I2C_BYTE, I2C_HOST_NACK,
@@ -65,7 +67,7 @@ def pad_number(name: str, group: int = 32) -> int:
 @functools.lru_cache(maxsize=None)
 def _machine_help(qemu: str, mtime: float, machine: str, env: tuple) -> str:
     try:
-        return subprocess.run([qemu, "-M", f"{machine},help"],
+        return subprocess.run([qemu, "-M", kits.expand(f"{machine},help")],
                               capture_output=True, text=True, timeout=30,
                               env=dict(env)).stdout
     except (OSError, subprocess.SubprocessError):

@@ -2,6 +2,7 @@
   "id": "dm320205",
   "name": "SAM L11 Xplained Pro (DM320205)",
   "machine": "saml11-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 0},
   "device": "atsaml11e16a",
   "fidelity": {
     "level": "datasheet",

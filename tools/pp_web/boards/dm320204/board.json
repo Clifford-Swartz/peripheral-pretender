@@ -2,6 +2,7 @@
   "id": "dm320204",
   "name": "SAM L10 Xplained Pro (DM320204)",
   "machine": "saml10-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 0},
   "device": "atsaml10e16a",
   "fidelity": {
     "level": "datasheet",

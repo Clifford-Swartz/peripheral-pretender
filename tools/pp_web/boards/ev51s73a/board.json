@@ -2,6 +2,7 @@
   "id": "ev51s73a",
   "name": "PIC32CZ CA80 Curiosity Ultra (EV51S73A)",
   "machine": "pic32cz-ca80-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "pic32cz8110ca80208",
   "fidelity": {
     "level": "datasheet",

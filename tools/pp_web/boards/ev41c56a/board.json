@@ -2,6 +2,7 @@
   "id": "ev41c56a",
   "name": "PIC32CM LS00 Curiosity Nano+ Touch (EV41C56A)",
   "machine": "pic32cm-ls00-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "pic32cm5164ls00048",
   "fidelity": {
     "level": "datasheet",

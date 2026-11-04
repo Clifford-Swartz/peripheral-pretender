@@ -11,7 +11,7 @@ Read first: `CLAUDE.md` (rules), `docs/handoff.md` (status and machine setup),
 Which board next, and what it costs: `docs/research/board-targets.md`
 (`py -m tools.pp.board_gap`). Worked examples: the PIC32CM MC00 Curiosity Pro (EV15N46A,
 `pic32cm-mc00-cpro`) and the PIC32CM JH01 Curiosity Pro (EV81X90A, `pic32cm-jh01-cpro`); the
-kits of the table, such as the MC00 Curiosity Nano (EV10N93A, `pic32cm-mc00-cnano`); for 8-bit AVR, the AVR64EA48 Curiosity Nano on
+kits that are data, such as the MC00 Curiosity Nano (EV10N93A, `pic32cm-mc00-cnano`); for 8-bit AVR, the AVR64EA48 Curiosity Nano on
 a Curiosity Nano Base (EV66E56A, `avr64ea48-cnano`); for a CircuitPython kit and a Cortex-M4F, the
 Curiosity PyKit Explorer (SAME51J20A, `curiosity-circuitpython`). A chip that is not a Cortex-M0+
 PIC32CM: read "8-bit AVR and other non-Arm families" at the end first. A board whose firmware is
@@ -196,8 +196,15 @@ single machines in this build; run the whole test.
 2. **Positions.** From the pick-and-place file: each LED, button and header position in mm (the
    pick-and-place coordinates match the Gerbers).
 3. **QEMU machine.** A kit that is a chip, crystals, an LED, a switch and a virtual COM port is
-   one row of `mchp_kits[]` in pp-qemu's `hw/arm/mchp_kit.c` and one `MCHP_KIT_TYPE()`. qom-test
-   starts it. Only a kit with parts of its own needs a machine: copy
+   data: a `"kit"` block in its `board.json` makes it a machine, nothing is compiled for it
+   (`tools/pp/kits.py`). The block names the generic machine (`"qemu"`: `mchp-kit`,
+   `mchp-sam-kit` or `avr8x-kit`) and, as that machine's properties, what `board.json` does not
+   say elsewhere: `vcom`, and on-board parts (`parts:` in the kit file, as the E54 Xplained Pro's
+   QSPI flash and EEPROM). LED0, SW0 and the crystals come from `leds`, `buttons` and `crystals`;
+   a switch with an external pull-up says `"pullup": true`. A board in a folder on `$PP_BOARDS`
+   runs the same way, and a new chip is the only thing that needs a new engine. A fact the engine
+   does not know stops it ("Property not found"), and a chip it lacks says so. Only a kit with
+   parts of its own that need more than properties needs a machine: copy
    `hw/arm/pic32cm_mc00_cpro.c`, change the facts, add it to `hw/arm/meson.build` and
    `hw/arm/Kconfig`, and add a qtest (`tests/qtest/pic32cm-mc00-test.c` is the model). New files
    carry the provenance header (CLAUDE.md). External pull-ups are part of the board: model them (the LED's from VCC; a
@@ -338,8 +345,8 @@ wired into a header hole.
 ## Classic SAM: V71, E70, S70, CA70, G55
 
 The chips with a PMC, PIO and UART/USART/TWI instead of GCLK, PORT and SERCOM: a device is classic
-when its ATDF has a PMC (`Device.is_sam_classic`). The SoC is `hw/arm/mchp_sam_soc.c`, its kits are
-rows of `hw/arm/mchp_sam_kit.c`, written by `tools/pp/new_board.py` from a kit file with `sam: true`
+when its ATDF has a PMC (`Device.is_sam_classic`). The SoC is `hw/arm/mchp_sam_soc.c`, its kits run on
+`mchp-sam-kit`, and `tools/pp/new_board.py` takes a kit file with `sam: true`
 (`playbooks/kits/atsamv71-xult.yaml`; `vcom` names `usart`, `uart` or `flexcom`). What surprised us:
 
 - **The ATDF's PIO sense is backward for the pull registers:** PUDR/PPDDR need the overlay of
@@ -484,11 +491,11 @@ differs.
 - **Timing.** TCG has no cycle counts: `_delay_ms` busy loops run at host speed under
   `-icount shift=auto` (the web view). Demos for the page take time from a timer interrupt
   (TCB0), as `firmware/avr-hello/blinky.c` does.
-- **A kit of the table.** Write `playbooks/kits/<id>.yaml` with `arch: avr`, `usart:` and, for a
+- **A kit that is data.** Write `playbooks/kits/<id>.yaml` with `arch: avr`, `usart:` and, for a
   USART off its default pins, `route:` (the C statement that picks them), then
   `PP_QEMU_SRC=<worktree> py -m tools.pp.new_board playbooks/kits/<id>.yaml`. That writes
-  `firmware/avr-hello/boards/<fw>/`, the profile, `hw/avr/<device>.c`, the row of
-  `hw/avr/avr8x_kit.c` and `board.json`. Then generate, build, and
+  `firmware/avr-hello/boards/<fw>/`, the profile, `hw/avr/<device>.c` for a new chip, and
+  `board.json`. Then generate, build, and
   `make BOARD=<fw> APP="hello blinky" PACKS=<packs>` in `firmware/avr-hello`.
 - **One IP, many ids.** AVR families renumber an IP without moving it: USART is I2108 and
   `uart_autobd_v4`. Compare the ATDFs' registers first; when what the model touches is the same,

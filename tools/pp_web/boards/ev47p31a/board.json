@@ -2,6 +2,7 @@
   "id": "ev47p31a",
   "name": "SAM HA1G17A Xplained Pro (EV47P31A)",
   "machine": "samha1-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "atsamha1g17ab",
   "fidelity": {
     "level": "datasheet",

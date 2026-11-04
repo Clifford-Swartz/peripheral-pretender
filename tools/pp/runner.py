@@ -44,6 +44,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Sequence
 
+from . import kits
 from .protocol import ExitScanner, process_exit_status
 from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, find_qemu,
                    machine_target, qemu_env, trace_events)
@@ -286,7 +287,7 @@ def build_command(qemu: Path, elf: Path, options: RunOptions,
     extra = split_extra_args(options.extra_args)
     log_items = list(LOG_ITEMS)
     log_items += [i for i in extra.log_items if i not in log_items]
-    cmd = [str(qemu), "-M", options.machine,
+    cmd = [str(qemu), "-M", kits.expand(options.machine),
            "-display", "none", "-monitor", "none", *uart_args,
            "-d", ",".join(log_items), "-D", str(log_path),
            "-kernel", str(elf)]

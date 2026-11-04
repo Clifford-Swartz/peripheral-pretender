@@ -2,6 +2,7 @@
   "id": "ev50j96a",
   "name": "ATtiny3217 Curiosity Nano (EV50J96A)",
   "machine": "attiny3217-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "attiny3217",
   "fidelity": {
     "level": "datasheet",

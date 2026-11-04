@@ -2,6 +2,7 @@
   "id": "ev29g58a",
   "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
   "machine": "pic32cm-jh01-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "pic32cm5164jh01048",
   "fidelity": {
     "level": "datasheet",

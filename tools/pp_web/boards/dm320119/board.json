@@ -2,6 +2,7 @@
   "id": "dm320119",
   "name": "SAM D21 Curiosity Nano (DM320119)",
   "machine": "samd21-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 5},
   "device": "atsamd21g17d",
   "fidelity": {
     "level": "datasheet",

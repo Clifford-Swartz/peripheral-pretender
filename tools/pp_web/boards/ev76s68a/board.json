@@ -2,6 +2,7 @@
   "id": "ev76s68a",
   "name": "SAM E51 Curiosity Nano (EV76S68A)",
   "machine": "same51-cnano",
+  "kit": {"qemu": "mchp-kit", "vcom": 5},
   "device": "atsame51j20a",
   "fidelity": {
     "level": "datasheet",

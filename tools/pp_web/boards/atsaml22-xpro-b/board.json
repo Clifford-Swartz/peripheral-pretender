@@ -2,6 +2,7 @@
   "id": "atsaml22-xpro-b",
   "name": "SAM L22 Xplained Pro (ATSAML22-XPRO-B)",
   "machine": "saml22-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 4},
   "device": "atsaml22n18a",
   "fidelity": {
     "level": "datasheet",

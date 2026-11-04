@@ -2,6 +2,7 @@
   "id": "ev35l43a",
   "name": "AVR128DB48 Curiosity Nano (EV35L43A)",
   "machine": "avr128db48-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 3},
   "device": "avr128db48",
   "fidelity": {
     "level": "datasheet",

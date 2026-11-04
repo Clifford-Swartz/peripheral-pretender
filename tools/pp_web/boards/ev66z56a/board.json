@@ -2,6 +2,7 @@
   "id": "ev66z56a",
   "name": "SAM E54 Curiosity Ultra v2 (EV66Z56A)",
   "machine": "same54-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "atsame54p20a",
   "fidelity": {
     "level": "datasheet",

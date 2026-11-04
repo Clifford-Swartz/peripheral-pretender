@@ -2,6 +2,7 @@
   "id": "atsamv71-xult",
   "name": "SAM V71 Xplained Ultra (ATSAMV71-XULT)",
   "machine": "samv71-xult",
+  "kit": {"qemu": "mchp-sam-kit", "vcom": "USART1", "eeprom-twi": "TWIHS0", "eeprom-addr": "0x57"},
   "device": "atsamv71q21b",
   "fidelity": {
     "level": "datasheet",

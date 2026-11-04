@@ -2,6 +2,7 @@
   "id": "ev96b94a",
   "name": "WBZ451 Curiosity Board (EV96B94A)",
   "machine": "wbz451-curiosity",
+  "kit": {"qemu": "mchp-kit", "vcom-tx": "PA05", "vcom-rx": "PA06"},
   "device": "wbz451",
   "fidelity": {
     "level": "datasheet",
@@ -50,6 +51,7 @@
         2.8
       ],
       "action": "sw0",
+      "pullup": true,
       "pin": "PB04"
     }
   ],

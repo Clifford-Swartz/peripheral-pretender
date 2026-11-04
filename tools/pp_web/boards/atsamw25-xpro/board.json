@@ -2,6 +2,7 @@
   "id": "atsamw25-xpro",
   "name": "SAM W25 Xplained Pro (ATSAMW25-XPRO)",
   "machine": "samw25-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 4},
   "device": "atsamd21g18a",
   "fidelity": {
     "level": "datasheet",

@@ -87,6 +87,8 @@ def test_engines_have_what_the_content_needs(qemu_path):
             pytest.skip(f"no {engine} build here")
         assert set(m["provides"]["machines"]) <= \
             set(found[engine]["provides"]["machines"]), m["id"]
+        assert set(m["provides"].get("chips", [])) <= \
+            set(found[engine]["provides"]["chips"]), m["id"]
     for engine in ("qemu-arm", "qemu-avr"):
         if found[engine]["provides"]:
             assert clicks <= set(found[engine]["provides"]["clicks"]), engine

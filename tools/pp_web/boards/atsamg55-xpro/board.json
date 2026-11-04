@@ -2,6 +2,7 @@
   "id": "atsamg55-xpro",
   "name": "SAM G55 Xplained Pro (ATSAMG55-XPRO)",
   "machine": "samg55-xpro",
+  "kit": {"qemu": "mchp-sam-kit", "vcom": "USART7"},
   "device": "atsamg55j19",
   "fidelity": {
     "level": "datasheet",

@@ -2,6 +2,7 @@
   "id": "dm320115",
   "name": "ATmega4809 Curiosity Nano (DM320115)",
   "machine": "atmega4809-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 3},
   "device": "atmega4809",
   "fidelity": {
     "level": "datasheet",

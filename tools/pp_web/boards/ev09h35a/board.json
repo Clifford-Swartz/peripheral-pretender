@@ -2,6 +2,7 @@
   "id": "ev09h35a",
   "name": "PIC32CX SG61 Curiosity Ultra (EV09H35A)",
   "machine": "pic32cx-sg61-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 4},
   "device": "pic32cx1025sg61128",
   "fidelity": {
     "level": "datasheet",

@@ -18,6 +18,8 @@ xosc32k_hz: 32768
 led: {pin: PC18, active: low, ref: D300, at_mm: [45.93, 88.05]}
 sw: {pin: PB31, ref: SW300, at_mm: [47.0, 95.1]}
 vcom: {sercom: 2, tx: PB25, rx: PB24}
+parts: {qspi-flash: n25q256a13, qspi-cs: PB11, eeprom-sercom: 7,
+        eeprom-addr: "0x56", eeprom-size: 256}
 checked: >-
   40 of Harmony's 48 examples for this kit run as they should
   (acceptance/sam_e54_xpro.yaml): clocks, PM to off, SUPC, USART, SPI, I2C

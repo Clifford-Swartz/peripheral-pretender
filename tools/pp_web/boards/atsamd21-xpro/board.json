@@ -2,6 +2,7 @@
   "id": "atsamd21-xpro",
   "name": "SAM D21 Xplained Pro (ATSAMD21-XPRO)",
   "machine": "samd21-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "atsamd21j18a",
   "fidelity": {
     "level": "datasheet",

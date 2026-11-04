@@ -2,6 +2,7 @@
   "id": "attiny817-xmini",
   "name": "ATtiny817 Xplained Mini (ATTINY817-XMINI)",
   "machine": "attiny817-xmini",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "attiny817",
   "fidelity": {
     "level": "datasheet",
@@ -47,6 +48,7 @@
         6.4
       ],
       "action": "sw0",
+      "pullup": true,
       "pin": "PC5"
     }
   ],

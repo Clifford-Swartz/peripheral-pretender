@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Awaitable, Callable
 
+from tools.pp import kits
 from tools.pp.qemu import elf_target, find_qemu, machine_target, qemu_env
 from tools.pp.trace import Store, machine_has_trace
 
@@ -188,7 +189,7 @@ class Session:
         machine = self.machine + (",trace=pptrace" if trace_port else "")
         # QEMU waits for the VCOM client, then the recorder's, then runs
         # (a deterministic run: when go() says)
-        args = [str(qemu), "-M", machine,
+        args = [str(qemu), "-M", kits.expand(machine),
                 "-kernel", str(self.elf),
                 "-display", "none", "-monitor", "none",
                 "-icount", DETERMINISTIC_ICOUNT if self.deterministic

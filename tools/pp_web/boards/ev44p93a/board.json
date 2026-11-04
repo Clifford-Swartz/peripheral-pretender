@@ -2,6 +2,7 @@
   "id": "ev44p93a",
   "name": "PIC32CK GC01 Curiosity Ultra (EV44P93A)",
   "machine": "pic32ck-gc01-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 5},
   "device": "pic32ck2051gc01144",
   "fidelity": {
     "level": "datasheet",

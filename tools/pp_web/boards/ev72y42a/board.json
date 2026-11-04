@@ -2,6 +2,7 @@
   "id": "ev72y42a",
   "name": "AVR64DD32 Curiosity Nano (EV72Y42A)",
   "machine": "avr64dd32-cnano",
+  "kit": {"qemu": "avr8x-kit", "vcom": 0},
   "device": "avr64dd32",
   "fidelity": {
     "level": "datasheet",

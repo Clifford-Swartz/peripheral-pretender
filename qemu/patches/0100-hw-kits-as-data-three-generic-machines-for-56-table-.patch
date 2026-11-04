@@ -1,0 +1,1560 @@
+From faeadaca3a7e4160abee189856dbf50e4d45c63e Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Wed, 4 Nov 2026 12:40:03 -0700
+Subject: [PATCH] hw: kits as data, three generic machines for 56 table rows
+
+The tables of mchp_kit.c, mchp_sam_kit.c and avr8x_kit.c become mchp-kit,
+mchp-sam-kit and avr8x-kit, whose facts are machine properties: chip,
+crystals, LED0 and SW0 pads, the VCOM, on-board parts. A kit on a chip this
+build has then needs no new build. An unknown fact is an unknown property and
+stops QEMU; a chip this build lacks says so; chip=help lists them. With no
+facts under qtest the machine is empty, so qom-test still starts it.
+
+Peripheral Pretender: a personal project. AI-assisted code; not for
+submission to upstream QEMU.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docs/system/avr/avr8x-kits.rst   |  21 +-
+ hw/arm/mchp_kit.c                | 633 ++++---------------------------
+ hw/arm/mchp_sam_kit.c            | 170 +++------
+ hw/avr/avr8x_kit.c               | 211 ++---------
+ hw/misc/mchp_kit_props.c         | 113 ++++++
+ hw/misc/meson.build              |   1 +
+ include/hw/misc/mchp_kit_props.h |  39 ++
+ 7 files changed, 323 insertions(+), 865 deletions(-)
+ create mode 100644 hw/misc/mchp_kit_props.c
+ create mode 100644 include/hw/misc/mchp_kit_props.h
+
+diff --git a/docs/system/avr/avr8x-kits.rst b/docs/system/avr/avr8x-kits.rst
+index 0b8bf087..5c222be1 100644
+--- a/docs/system/avr/avr8x-kits.rst
++++ b/docs/system/avr/avr8x-kits.rst
+@@ -1,15 +1,16 @@
+-Microchip 8-bit AVR kits (``atmega4809-cnano``, ``avr128da48-cnano``, ...)
+-==========================================================================
++Microchip 8-bit AVR kits (``avr8x-kit``)
++========================================
+ 
+-One machine per row of ``hw/avr/avr8x_kit.c``: a chip, its crystals, a user LED,
+-a user switch and the debugger's virtual COM port on ``serial_hd(0)``. The
+-firmware comes from ``-kernel`` or ``-bios``. Hold the switch with
+-``-M <machine>,sw0-pressed=on`` or through the QOM property.
++One machine for every kit that is a chip, its crystals, a user LED, a user
++switch and the debugger's virtual COM port on ``serial_hd(0)``. The kit's facts
++are properties, which the Peripheral Pretender tools build from its
++``board.json``::
+ 
+-Machines: ``atmega4809-cnano``, ``avr128da48-cnano``, ``avr128db48-cnano``,
+-``avr64dd32-cnano``, ``attiny1607-cnano``, ``attiny3217-cnano``,
+-``attiny3227-cnano``, ``avr32sd32-cnano``, ``avr32la32-cnano``,
+-``attiny817-xpro``, ``attiny817-xmini``, ``attiny3217-xpro``.
++    -M avr8x-kit,chip=attiny817-soc,led0-pad=PC0,led0-high=on,sw0-pad=PC5,sw0-pullup=on,vcom=0
++
++``chip`` is the SoC type (``chip=help`` lists them), ``xoschf-hz`` the XTALHF
++crystal, ``vcom`` the USART. The firmware comes from ``-kernel`` or ``-bios``.
++Hold the switch with ``sw0-pressed=on`` or through the QOM property.
+ 
+ The SoCs are ``avr8x-soc`` built from generated descriptors, on the ``avrxt``
+ core, ``avrxt8k`` for 8 KB of flash and ``avrxt128`` for 128 KB. No model has
+diff --git a/hw/arm/mchp_kit.c b/hw/arm/mchp_kit.c
+index 3bbde05c..34045181 100644
+--- a/hw/arm/mchp_kit.c
++++ b/hw/arm/mchp_kit.c
+@@ -1,12 +1,13 @@
+ /*
+- * Microchip development kits as a table
++ * Microchip development kits as data
+  *
+  * Peripheral Pretender: a personal project. AI-assisted code;
+  * not for submission to upstream QEMU.
+  *
+  * A kit that is a chip, its crystals, a user LED, a user switch and a
+- * debugger's virtual COM port is one row of mchp_kits[]: each row is a
+- * machine. Facts come from the kit's user guide. Kits with parts of their
++ * debugger's virtual COM port needs no machine of its own: this one takes
++ * those facts as properties, which the tools build from the board's
++ * board.json. Facts come from the kit's user guide. Kits with parts of their
+  * own on the board keep a machine of their own (pic32cm_mc00_cpro.c).
+  * Click boards reach these kits through "wired".
+  *
+@@ -25,6 +26,7 @@
+ #include "hw/gpio/mchp_port.h"
+ #include "hw/i2c/i2c.h"
+ #include "hw/misc/led.h"
++#include "hw/misc/mchp_kit_props.h"
+ #include "hw/misc/pp_cosim.h"
+ #include "hw/nvram/eeprom_at24c.h"
+ #include "hw/ssi/mchp_qspi.h"
+@@ -34,490 +36,32 @@
+ #include "system/system.h"
+ 
+ typedef struct MchpKit {
+-    const char *name;           /* machine */
+-    const char *desc;
+-    const char *soc;
+-    const char *cpu;            /* NULL: the Cortex-M0+ */
++    char *chip;                 /* its SoC type */
+     uint32_t xosc_hz;           /* 0: no crystal connected */
+     uint32_t xosc1_hz;          /* SAM D5x/E5x: XOSC1; xosc_hz is XOSC0 */
+     uint32_t xosc32k_hz;
+-    unsigned led0;              /* a pad of the PORT */
++    char *led0;                 /* a pad: PB07 */
+     bool led0_high;             /* active high; the others from VCC */
+-    unsigned sw0;               /* to ground, no pull-up */
++    char *sw0;                  /* to ground, no pull-up */
+     bool sw0_pullup;            /* an external pull-up on the switch */
+-    unsigned vcom;              /* SERCOM of the virtual COM port */
+-    const char *qspi_flash;     /* m25p80 part on the QSPI bus (if=mtd) */
+-    unsigned qspi_cs;           /* its chip select pad, when qspi_flash */
+-    unsigned eeprom_sercom;     /* I2C EEPROM there, when eeprom_addr */
+-    uint8_t eeprom_addr;
++    uint32_t vcom;              /* SERCOM of the virtual COM port */
++    char *qspi_flash;           /* m25p80 part on the QSPI bus (if=mtd) */
++    char *qspi_cs;              /* its chip select pad, when qspi_flash */
++    uint32_t eeprom_sercom;     /* I2C EEPROM there, when eeprom_addr */
++    uint32_t eeprom_addr;
+     uint32_t eeprom_size;
+     /* WBZ45x: the USB bridge's pads, whatever SERCOM firmware routes there */
+-    unsigned vcom_tx;
+-    unsigned vcom_rx;
++    char *vcom_tx;
++    char *vcom_rx;
+ } MchpKit;
+ 
+-static const MchpKit mchp_kits[] = {
+-    {
+-        /*
+-         * DS50003367 (user guide): MCP2200 on PA5/PA6, user LED D5 on PB7
+-         * (active low), SW2 on PB4 with a pull-up, 32.768 kHz crystal.
+-         * WBZ451 data sheet DS70005504E: 16 MHz crystal
+-         */
+-        .name = MACHINE_TYPE_NAME("wbz451-curiosity"),
+-        .desc = "Microchip WBZ451 Curiosity Board (EV96B94A, Cortex-M4F)",
+-        .soc = TYPE_WBZ451_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc_hz = 16000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 7),
+-        .sw0 = MCHP_PORT_PIN('B', 4),
+-        .sw0_pullup = true,
+-        .vcom_tx = MCHP_PORT_PIN('A', 5),
+-        .vcom_rx = MCHP_PORT_PIN('A', 6),
+-    }, {
+-        /*
+-         * DS70005600: SERCOM1 on PA16/PA17, LED PB17 (active high in the
+-         * guide's schematic), switch PB16, 32.768 kHz crystal on PA00/PA01
+-         */
+-        .name = MACHINE_TYPE_NAME("pic32cm-jh-vl-cnano"),
+-        .desc = "Microchip PIC32CM JH-VL Curiosity Nano+ Touch "
+-                "(EV16B95A, Cortex-M0+)",
+-        .soc = TYPE_PIC32CM6408JH00064_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 17),
+-        .led0_high = true,
+-        .sw0 = MCHP_PORT_PIN('B', 16),
+-        .vcom = 1,
+-    }, {
+-        /* DS70005552: SERCOM1 on PA00/PA01, LED PA19, switch PA27 */
+-        .name = MACHINE_TYPE_NAME("pic32cm-jh01-cnano"),
+-        .desc = "Microchip PIC32CM JH01 Curiosity Nano+ Touch "
+-                "(EV29G58A, Cortex-M0+)",
+-        .soc = TYPE_PIC32CM5164JH01048_SOC,
+-        .led0 = MCHP_PORT_PIN('A', 19),
+-        .sw0 = MCHP_PORT_PIN('A', 27),
+-        .vcom = 1,
+-    }, {
+-        /*
+-         * DS70005445A: SERCOM1 on PA00/PA01, LED PA23, switch PA22; the
+-         * 32.768 kHz crystal is mounted but not connected
+-         */
+-        .name = MACHINE_TYPE_NAME("pic32cm-mc00-cnano"),
+-        .desc = "Microchip PIC32CM MC00 Curiosity Nano (EV10N93A, Cortex-M0+)",
+-        .soc = TYPE_PIC32CM1216MC00032_SOC,
+-        .led0 = MCHP_PORT_PIN('A', 23),
+-        .sw0 = MCHP_PORT_PIN('A', 22),
+-        .vcom = 1,
+-    }, {
+-        /* DS70005432: SERCOM5 on PB16/PB17, LED PA14, switch PA15 */
+-        .name = MACHINE_TYPE_NAME("same51-cnano"),
+-        .desc = "Microchip SAM E51 Curiosity Nano (EV76S68A, Cortex-M4F)",
+-        .soc = TYPE_ATSAME51J20A_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 14),
+-        .sw0 = MCHP_PORT_PIN('A', 15),
+-        .vcom = 5,
+-    }, {
+-        /* Atmel-42460D (user guide) */
+-        .name = MACHINE_TYPE_NAME("samc21-xpro"),
+-        .desc = "Microchip SAM C21 Xplained Pro "
+-                "(ATSAMC21-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMC21J18A_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 15),
+-        .sw0 = MCHP_PORT_PIN('A', 28),
+-        .vcom = 4,
+-    }, {
+-        /* DS70005318A (user guide) */
+-        .name = MACHINE_TYPE_NAME("samc21n-xpro"),
+-        .desc = "Microchip SAM C21N Xplained Pro "
+-                "(ATSAMC21N-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMC21N18A_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 5),
+-        .sw0 = MCHP_PORT_PIN('B', 19),
+-        .vcom = 4,
+-    }, {
+-        /* DS70005321A (user guide) */
+-        .name = MACHINE_TYPE_NAME("same54-xpro"),
+-        .desc = "Microchip SAM E54 Xplained Pro "
+-                "(ATSAME54-XPRO, Cortex-M4F)",
+-        .soc = TYPE_ATSAME54P20A_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc1_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 18),
+-        .sw0 = MCHP_PORT_PIN('B', 31),
+-        .vcom = 2,
+-        /* BOM rev 9: N25Q256A13EF840, AT24MAC402 (its 256-byte EEPROM) */
+-        .qspi_flash = "n25q256a13",
+-        .qspi_cs = MCHP_PORT_PIN('B', 11),
+-        .eeprom_sercom = 7,
+-        .eeprom_addr = 0x56,
+-        .eeprom_size = 256,
+-    }, {
+-        /* DS70005405B (user guide) */
+-        .name = MACHINE_TYPE_NAME("same54-cultra"),
+-        .desc = "Microchip SAM E54 Curiosity Ultra v2 "
+-                "(EV66Z56A, Cortex-M4F)",
+-        .soc = TYPE_ATSAME54P20A_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc1_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 21),
+-        .sw0 = MCHP_PORT_PIN('D', 0),
+-        .vcom = 1,
+-    }, {
+-        /* DS70005520B (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cx-sg41-cultra"),
+-        .desc = "Microchip PIC32CX SG41 Curiosity Ultra "
+-                "(EV06X38A, Cortex-M4F)",
+-        .soc = TYPE_PIC32CX1025SG41128_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc1_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 21),
+-        .sw0 = MCHP_PORT_PIN('D', 0),
+-        .vcom = 4,
+-    }, {
+-        /* DS70005520B (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cx-sg61-cultra"),
+-        .desc = "Microchip PIC32CX SG61 Curiosity Ultra "
+-                "(EV09H35A, Cortex-M4F)",
+-        .soc = TYPE_PIC32CX1025SG61128_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc1_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 21),
+-        .sw0 = MCHP_PORT_PIN('D', 0),
+-        .vcom = 4,
+-    }, {
+-        /* Atmel-42405D (user guide) */
+-        .name = MACHINE_TYPE_NAME("saml21-xpro"),
+-        .desc = "Microchip SAM L21 Xplained Pro "
+-                "(ATSAML21-XPRO-B, Cortex-M0+)",
+-        .soc = TYPE_ATSAML21J18B_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 10),
+-        .sw0 = MCHP_PORT_PIN('A', 2),
+-        .vcom = 3,
+-    }, {
+-        /* Atmel-42474 (user guide) */
+-        .name = MACHINE_TYPE_NAME("saml22-xpro"),
+-        .desc = "Microchip SAM L22 Xplained Pro "
+-                "(ATSAML22-XPRO-B, Cortex-M0+)",
+-        .soc = TYPE_ATSAML22N18A_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 27),
+-        .sw0 = MCHP_PORT_PIN('C', 1),
+-        .vcom = 4,
+-    }, {
+-        /* DS50002803D (user guide) */
+-        .name = MACHINE_TYPE_NAME("samr34-xpro"),
+-        .desc = "Microchip SAM R34 Xplained Pro "
+-                "(DM320111, Cortex-M0+)",
+-        .soc = TYPE_ATSAMR34J18B_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 19),
+-        .sw0 = MCHP_PORT_PIN('A', 28),
+-        .vcom = 0,
+-    }, {
+-        /* DS50003040A (user guide) */
+-        .name = MACHINE_TYPE_NAME("wlr089-xpro"),
+-        .desc = "Microchip WLR089 Xplained Pro "
+-                "(EV23M25A, Cortex-M0+)",
+-        .soc = TYPE_WLR089U0_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 19),
+-        .sw0 = MCHP_PORT_PIN('A', 28),
+-        .vcom = 0,
+-    }, {
+-        /* Atmel-42220B (user guide) */
+-        .name = MACHINE_TYPE_NAME("samd21-xpro"),
+-        .desc = "Microchip SAM D21 Xplained Pro "
+-                "(ATSAMD21-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMD21J18A_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 30),
+-        .sw0 = MCHP_PORT_PIN('A', 15),
+-        .vcom = 3,
+-    }, {
+-        /* DS70005409D (user guide) */
+-        .name = MACHINE_TYPE_NAME("samd21-cnano"),
+-        .desc = "Microchip SAM D21 Curiosity Nano "
+-                "(DM320119, Cortex-M0+)",
+-        .soc = TYPE_ATSAMD21G17D_SOC,
+-        .led0 = MCHP_PORT_PIN('B', 10),
+-        .sw0 = MCHP_PORT_PIN('B', 11),
+-        .vcom = 5,
+-    }, {
+-        /* Atmel-42102D (user guide) */
+-        .name = MACHINE_TYPE_NAME("samd20-xpro"),
+-        .desc = "Microchip SAM D20 Xplained Pro "
+-                "(ATSAMD20-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMD20J18_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 14),
+-        .sw0 = MCHP_PORT_PIN('A', 15),
+-        .vcom = 3,
+-    }, {
+-        /* Atmel-42349 (user guide) */
+-        .name = MACHINE_TYPE_NAME("samd11-xpro"),
+-        .desc = "Microchip SAM D11 Xplained Pro "
+-                "(ATSAMD11-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMD11D14AM_SOC,
+-        .led0 = MCHP_PORT_PIN('A', 16),
+-        .sw0 = MCHP_PORT_PIN('A', 14),
+-        .vcom = 2,
+-    }, {
+-        /* Atmel-9400B (user guide) */
+-        .name = MACHINE_TYPE_NAME("samda1-xpro"),
+-        .desc = "Microchip SAM DA1 Xplained Pro "
+-                "(ATSAMDA1-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMDA1J16B_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 30),
+-        .sw0 = MCHP_PORT_PIN('A', 15),
+-        .vcom = 3,
+-    }, {
+-        /* Atmel-42243 (user guide) */
+-        .name = MACHINE_TYPE_NAME("samr21-xpro"),
+-        .desc = "Microchip SAM R21 Xplained Pro "
+-                "(ATSAMR21-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMR21G18A_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 19),
+-        .sw0 = MCHP_PORT_PIN('A', 28),
+-        .vcom = 0,
+-    }, {
+-        /* Atmel-42463 (user guide), schematic rev 1 */
+-        .name = MACHINE_TYPE_NAME("samw25-xpro"),
+-        .desc = "Microchip SAM W25 Xplained Pro "
+-                "(ATSAMW25-XPRO, Cortex-M0+)",
+-        .soc = TYPE_ATSAMD21G18A_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 23),
+-        .sw0 = MCHP_PORT_PIN('B', 23),
+-        .vcom = 4,
+-    }, {
+-        /* DS50003184A (user guide) */
+-        .name = MACHINE_TYPE_NAME("samha1-xpro"),
+-        .desc = "Microchip SAM HA1G17A Xplained Pro "
+-                "(EV47P31A, Cortex-M0+)",
+-        .soc = TYPE_ATSAMHA1G17AB_SOC,
+-        .led0 = MCHP_PORT_PIN('A', 0),
+-        .sw0 = MCHP_PORT_PIN('B', 3),
+-        .vcom = 1,
+-    }, {
+-        /* DS70005599 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cm-gv-cnano"),
+-        .desc = "Microchip PIC32CM GV Curiosity Nano+ Touch "
+-                "(EV80D90A, Cortex-M0+)",
+-        .soc = TYPE_PIC32CM3204GV00064_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 24),
+-        .sw0 = MCHP_PORT_PIN('B', 17),
+-        .vcom = 2,
+-    }, {
+-        /* DS70005529 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32ck-gc01-cultra"),
+-        .desc = "Microchip PIC32CK GC01 Curiosity Ultra "
+-                "(EV44P93A, Cortex-M33)",
+-        .soc = TYPE_PIC32CK2051GC01144_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m33"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('D', 20),
+-        .sw0 = MCHP_PORT_PIN('B', 26),
+-        .vcom = 5,
+-    }, {
+-        /* DS70005529 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32ck-sg01-cultra"),
+-        .desc = "Microchip PIC32CK SG01 Curiosity Ultra "
+-                "(EV33A17A, Cortex-M33)",
+-        .soc = TYPE_PIC32CK2051SG01144_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m33"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('D', 20),
+-        .sw0 = MCHP_PORT_PIN('B', 26),
+-        .vcom = 5,
+-    }, {
+-        /* DS70005522 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cz-ca80-cultra"),
+-        .desc = "Microchip PIC32CZ CA80 Curiosity Ultra "
+-                "(EV51S73A, Cortex-M7)",
+-        .soc = TYPE_PIC32CZ8110CA80208_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m7"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 21),
+-        .sw0 = MCHP_PORT_PIN('B', 24),
+-        .vcom = 1,
+-    }, {
+-        /* DS70005522 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cz-ca90-cultra"),
+-        .desc = "Microchip PIC32CZ CA90 Curiosity Ultra "
+-                "(EV16W43A, Cortex-M7)",
+-        .soc = TYPE_PIC32CZ8110CA90208_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m7"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 21),
+-        .sw0 = MCHP_PORT_PIN('B', 24),
+-        .vcom = 1,
+-    }, {
+-        /* no user guide found: board facts assumed from DS70005522 */
+-        .name = MACHINE_TYPE_NAME("pic32cz-ca91-cultra"),
+-        .desc = "Microchip PIC32CZ CA91 Curiosity Ultra "
+-                "(EV59J33A, Cortex-M7)",
+-        .soc = TYPE_PIC32CZ4010CA91208_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m7"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 21),
+-        .sw0 = MCHP_PORT_PIN('B', 24),
+-        .vcom = 1,
+-    }, {
+-        /* DS50003639A (user guide) */
+-        .name = MACHINE_TYPE_NAME("wbz450-curiosity"),
+-        .desc = "Microchip WBZ450 Curiosity Board "
+-                "(EV22L65A, Cortex-M4F)",
+-        .soc = TYPE_WBZ450_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc_hz = 16000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 7),
+-        .sw0 = MCHP_PORT_PIN('B', 4),
+-        .sw0_pullup = true,
+-        .vcom_tx = MCHP_PORT_PIN('A', 5),
+-        .vcom_rx = MCHP_PORT_PIN('A', 6),
+-    }, {
+-        /* DS50003681A (user guide) */
+-        .name = MACHINE_TYPE_NAME("wbz451h-curiosity"),
+-        .desc = "Microchip WBZ451HPE Curiosity Board "
+-                "(EV79Y91A, Cortex-M4F)",
+-        .soc = TYPE_WBZ451H_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc_hz = 16000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 7),
+-        .sw0 = MCHP_PORT_PIN('B', 4),
+-        .sw0_pullup = true,
+-        .vcom_tx = MCHP_PORT_PIN('A', 5),
+-        .vcom_rx = MCHP_PORT_PIN('A', 6),
+-    }, {
+-        /* DS50003580 (user guide) */
+-        .name = MACHINE_TYPE_NAME("wbz351-curiosity"),
+-        .desc = "Microchip WBZ351 Curiosity Board "
+-                "(EV19J06A, Cortex-M4F)",
+-        .soc = TYPE_WBZ351_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc_hz = 16000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 7),
+-        .sw0 = MCHP_PORT_PIN('A', 4),
+-        .sw0_pullup = true,
+-        .vcom_tx = MCHP_PORT_PIN('A', 5),
+-        .vcom_rx = MCHP_PORT_PIN('A', 6),
+-    }, {
+-        /* DS00006006 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32-bz6-curiosity"),
+-        .desc = "Microchip PIC32 BZ6 Curiosity Board "
+-                "(EV31U42A, Cortex-M4F)",
+-        .soc = TYPE_PIC32WM_BZ6204_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),
+-        .xosc_hz = 16000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('B', 7),
+-        .sw0 = MCHP_PORT_PIN('E', 3),
+-        .sw0_pullup = true,
+-        .vcom_tx = MCHP_PORT_PIN('A', 5),
+-        .vcom_rx = MCHP_PORT_PIN('A', 6),
+-    }, {
+-        /* DS70005359C (user guide) */
+-        .name = MACHINE_TYPE_NAME("saml10-xpro"),
+-        .desc = "Microchip SAM L10 Xplained Pro "
+-                "(DM320204, Cortex-M23)",
+-        .soc = TYPE_ATSAML10E16A_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m23"),
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 7),
+-        .sw0 = MCHP_PORT_PIN('A', 27),
+-        .vcom = 0,
+-    }, {
+-        /* DS70005443E (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cm-le00-cpro"),
+-        .desc = "Microchip PIC32CM LE00 Curiosity Pro "
+-                "(EV80P12A, Cortex-M23)",
+-        .soc = TYPE_PIC32CM5164LE00100_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m23"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 19),
+-        .sw0 = MCHP_PORT_PIN('C', 20),
+-        .vcom = 3,
+-    }, {
+-        /* DS70005359C (user guide) */
+-        .name = MACHINE_TYPE_NAME("saml11-xpro"),
+-        .desc = "Microchip SAM L11 Xplained Pro "
+-                "(DM320205, Cortex-M23)",
+-        .soc = TYPE_ATSAML11E16A_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m23-tz"),
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('A', 7),
+-        .sw0 = MCHP_PORT_PIN('A', 27),
+-        .vcom = 0,
+-    }, {
+-        /* DS70005443E (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cm-ls00-cpro"),
+-        .desc = "Microchip PIC32CM LS00 Curiosity Pro "
+-                "(EV12U44A, Cortex-M23)",
+-        .soc = TYPE_PIC32CM5164LS00100_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m23-tz"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 19),
+-        .sw0 = MCHP_PORT_PIN('C', 20),
+-        .vcom = 3,
+-    }, {
+-        /* DS70005443E (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cm-ls60-cpro"),
+-        .desc = "Microchip PIC32CM LS60 Curiosity Pro "
+-                "(EV76R77A, Cortex-M23)",
+-        .soc = TYPE_PIC32CM5164LS60100_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m23-tz"),
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = MCHP_PORT_PIN('C', 19),
+-        .sw0 = MCHP_PORT_PIN('C', 20),
+-        .vcom = 3,
+-    }, {
+-        /* DS70005567 (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cm-ls00-cnano"),
+-        .desc = "Microchip PIC32CM LS00 Curiosity Nano+ Touch "
+-                "(EV41C56A, Cortex-M23)",
+-        .soc = TYPE_PIC32CM5164LS00048_SOC,
+-        .cpu = ARM_CPU_TYPE_NAME("cortex-m23-tz"),
+-        .led0 = MCHP_PORT_PIN('A', 15),
+-        .sw0 = MCHP_PORT_PIN('A', 23),
+-        .vcom = 3,
+-    },
+-};
+-
+-#define TYPE_MCHP_KIT_MACHINE "mchp-kit-machine"
+-OBJECT_DECLARE_TYPE(MchpKitState, MchpKitClass, MCHP_KIT_MACHINE)
+-
+-struct MchpKitClass {
+-    MachineClass parent_class;
+-
+-    const MchpKit *kit;
+-};
++#define TYPE_MCHP_KIT_MACHINE MACHINE_TYPE_NAME("mchp-kit")
++OBJECT_DECLARE_SIMPLE_TYPE(MchpKitState, MCHP_KIT_MACHINE)
+ 
+ struct MchpKitState {
+     MachineState parent_obj;
+ 
++    MchpKit kit;
+     Pic32cmSocState soc;
+     Clock *xosc;
+     Clock *xosc1;
+@@ -530,6 +74,7 @@ struct MchpKitState {
+     char *wired;                /* Clicks wired to pads on the bench */
+     char *jumpers;              /* wires between pads on the bench */
+     qemu_irq flash_cs;
++    unsigned qspi_cs;           /* the pad of kit.qspi_cs */
+     bool cs_ctrl;               /* the QSPI controller's chip select */
+     bool cs_pad;                /* the pad, while it is a GPIO */
+ };
+@@ -542,11 +87,10 @@ struct MchpKitState {
+ static void mchp_kit_flash_cs(void *opaque, int n, int level)
+ {
+     MchpKitState *s = opaque;
+-    const MchpKit *kit = MCHP_KIT_MACHINE_GET_CLASS(s)->kit;
+     MchpRegBlock *port = MCHP_REGBLOCK(pic32cm_soc_periph(&s->soc, "PORT"));
+     bool pmuxen = mchp_regfile_peek(&port->rf,
+-                                    (kit->qspi_cs / 32) * 0x80 + 0x40 +
+-                                    kit->qspi_cs % 32, 1) & 1;
++                                    (s->qspi_cs / 32) * 0x80 + 0x40 +
++                                    s->qspi_cs % 32, 1) & 1;
+ 
+     if (n) {
+         s->cs_pad = level;
+@@ -581,7 +125,8 @@ static void mchp_kit_add_parts(MchpKitState *s, const MchpKit *kit)
+         s->flash_cs = qdev_get_gpio_in_named(flash, SSI_GPIO_CS, 0);
+         s->cs_ctrl = s->cs_pad = true;
+         qdev_connect_gpio_out_named(qspi, MCHP_QSPI_CS, 0, cs[0]);
+-        qdev_connect_gpio_out_named(port, MCHP_PORT_PAD, kit->qspi_cs, cs[1]);
++        s->qspi_cs = mchp_kit_pad("qspi-cs", kit->qspi_cs, 32);
++        qdev_connect_gpio_out_named(port, MCHP_PORT_PAD, s->qspi_cs, cs[1]);
+     }
+     if (kit->eeprom_addr) {
+         g_autofree char *bus = g_strdup_printf("sercom%u.i2c",
+@@ -598,10 +143,8 @@ static void mchp_kit_add_parts(MchpKitState *s, const MchpKit *kit)
+ /* A pressed switch pulls its pad low; a released one leaves it undriven */
+ static void mchp_kit_update_sw0(MchpKitState *s)
+ {
+-    const MchpKit *kit = MCHP_KIT_MACHINE_GET_CLASS(s)->kit;
+-
+     if (s->sw0) {
+-        qemu_set_irq(s->sw0, s->sw0_pressed ? 0 : kit->sw0_pullup ? 1 : -1);
++        qemu_set_irq(s->sw0, s->sw0_pressed ? 0 : s->kit.sw0_pullup ? 1 : -1);
+     }
+ }
+ 
+@@ -673,8 +216,15 @@ static void mchp_kit_set_trace(Object *obj, const char *value, Error **errp)
+ static void mchp_kit_init(MachineState *machine)
+ {
+     MchpKitState *s = MCHP_KIT_MACHINE(machine);
+-    const MchpKit *kit = MCHP_KIT_MACHINE_GET_CLASS(machine)->kit;
++    const MchpKit *kit = &s->kit;
+     DeviceState *soc, *port;
++    unsigned led0, sw0;
++
++    if (!mchp_kit_check_chip(kit->chip, TYPE_PIC32CM_SOC)) {
++        return;
++    }
++    led0 = mchp_kit_pad("led0-pad", kit->led0, 32);
++    sw0 = mchp_kit_pad("sw0-pad", kit->sw0, 32);
+ 
+     s->xosc = clock_new(OBJECT(machine), "xosc");
+     clock_set_hz(s->xosc, kit->xosc_hz);
+@@ -683,7 +233,7 @@ static void mchp_kit_init(MachineState *machine)
+     s->xosc32k = clock_new(OBJECT(machine), "xosc32k");
+     clock_set_hz(s->xosc32k, kit->xosc32k_hz);
+ 
+-    object_initialize_child(OBJECT(machine), "soc", &s->soc, kit->soc);
++    object_initialize_child(OBJECT(machine), "soc", &s->soc, kit->chip);
+     soc = DEVICE(&s->soc);
+     qdev_connect_clock_in(soc, "xosc", s->xosc);
+     if (kit->xosc1_hz) {
+@@ -691,7 +241,9 @@ static void mchp_kit_init(MachineState *machine)
+     }
+     qdev_connect_clock_in(soc, "xosc32k", s->xosc32k);
+     if (kit->vcom_tx) {
+-        pic32cm_soc_connect_vcom(&s->soc, kit->vcom_tx, kit->vcom_rx,
++        pic32cm_soc_connect_vcom(&s->soc,
++                                 mchp_kit_pad("vcom-tx", kit->vcom_tx, 32),
++                                 mchp_kit_pad("vcom-rx", kit->vcom_rx, 32),
+                                  serial_hd(0));
+     } else {
+         pic32cm_soc_connect_serial(&s->soc, kit->vcom, serial_hd(0));
+@@ -703,13 +255,13 @@ static void mchp_kit_init(MachineState *machine)
+                                 GPIO_POLARITY_ACTIVE_HIGH :
+                                 GPIO_POLARITY_ACTIVE_LOW,
+                                 LED_COLOR_YELLOW, "LED0");
+-    qdev_connect_gpio_out_named(port, MCHP_PORT_PAD, kit->led0,
++    qdev_connect_gpio_out_named(port, MCHP_PORT_PAD, led0,
+                                 qdev_get_gpio_in(DEVICE(s->led0), 0));
+     /* An LED from VCC pulls its pad high while nothing drives it */
+     if (!kit->led0_high) {
+-        qemu_set_irq(qdev_get_gpio_in_named(port, MCHP_PORT_IN, kit->led0), 1);
++        qemu_set_irq(qdev_get_gpio_in_named(port, MCHP_PORT_IN, led0), 1);
+     }
+-    s->sw0 = qdev_get_gpio_in_named(port, MCHP_PORT_IN, kit->sw0);
++    s->sw0 = qdev_get_gpio_in_named(port, MCHP_PORT_IN, sw0);
+     mchp_kit_update_sw0(s);
+     mchp_kit_add_parts(s, kit);
+     if (s->jumpers) {
+@@ -733,6 +285,7 @@ static void mchp_kit_base_class_init(ObjectClass *oc, const void *data)
+ {
+     MachineClass *mc = MACHINE_CLASS(oc);
+ 
++    mc->desc = "Microchip development kit, its facts as properties";
+     mc->init = mchp_kit_init;
+     mc->max_cpus = 1;
+     /* SRAM is part of the SoC */
+@@ -764,95 +317,45 @@ static void mchp_kit_base_class_init(ObjectClass *oc, const void *data)
+         "exceptions in virtual time, for a timeline");
+ }
+ 
+-static void mchp_kit_class_init(ObjectClass *oc, const void *data)
++/* The kit's facts: what a table row used to hold */
++static void mchp_kit_instance_init(Object *obj)
+ {
+-    const MchpKit *kit = data;
+-    static const char *const cortex_m0plus[] = {
+-        ARM_CPU_TYPE_NAME("cortex-m0plus"),
+-        NULL
+-    };
+-    static const char *const cortex_m23[] = {
+-        ARM_CPU_TYPE_NAME("cortex-m23"),
+-        NULL,
+-    };
+-    static const char *const cortex_m23_tz[] = {
+-        ARM_CPU_TYPE_NAME("cortex-m23-tz"),
+-        NULL,
+-    };
+-    static const char *const cortex_m4[] = {
+-        ARM_CPU_TYPE_NAME("cortex-m4"),
+-        NULL
+-    };
+-
+-    MACHINE_CLASS(oc)->desc = kit->desc;
+-    if (kit->cpu && !strcmp(kit->cpu, ARM_CPU_TYPE_NAME("cortex-m23"))) {
+-        MACHINE_CLASS(oc)->valid_cpu_types = cortex_m23;
+-    } else if (kit->cpu &&
+-               !strcmp(kit->cpu, ARM_CPU_TYPE_NAME("cortex-m23-tz"))) {
+-        MACHINE_CLASS(oc)->valid_cpu_types = cortex_m23_tz;
+-    } else {
+-        MACHINE_CLASS(oc)->valid_cpu_types = kit->cpu ? cortex_m4 :
+-                                             cortex_m0plus;
+-    }
+-    MCHP_KIT_MACHINE_CLASS(oc)->kit = kit;
++    MchpKit *kit = &MCHP_KIT_MACHINE(obj)->kit;
++
++    mchp_kit_prop_str(obj, "chip", &kit->chip);
++    object_property_add_uint32_ptr(obj, "xosc-hz", &kit->xosc_hz,
++                                   OBJ_PROP_FLAG_READWRITE);
++    object_property_add_uint32_ptr(obj, "xosc1-hz", &kit->xosc1_hz,
++                                   OBJ_PROP_FLAG_READWRITE);
++    object_property_add_uint32_ptr(obj, "xosc32k-hz", &kit->xosc32k_hz,
++                                   OBJ_PROP_FLAG_READWRITE);
++    mchp_kit_prop_str(obj, "led0-pad", &kit->led0);
++    mchp_kit_prop_bool(obj, "led0-high", &kit->led0_high);
++    mchp_kit_prop_str(obj, "sw0-pad", &kit->sw0);
++    mchp_kit_prop_bool(obj, "sw0-pullup", &kit->sw0_pullup);
++    object_property_add_uint32_ptr(obj, "vcom", &kit->vcom,
++                                   OBJ_PROP_FLAG_READWRITE);
++    mchp_kit_prop_str(obj, "vcom-tx", &kit->vcom_tx);
++    mchp_kit_prop_str(obj, "vcom-rx", &kit->vcom_rx);
++    mchp_kit_prop_str(obj, "qspi-flash", &kit->qspi_flash);
++    mchp_kit_prop_str(obj, "qspi-cs", &kit->qspi_cs);
++    object_property_add_uint32_ptr(obj, "eeprom-sercom", &kit->eeprom_sercom,
++                                   OBJ_PROP_FLAG_READWRITE);
++    object_property_add_uint32_ptr(obj, "eeprom-addr", &kit->eeprom_addr,
++                                   OBJ_PROP_FLAG_READWRITE);
++    object_property_add_uint32_ptr(obj, "eeprom-size", &kit->eeprom_size,
++                                   OBJ_PROP_FLAG_READWRITE);
+ }
+ 
+-#define MCHP_KIT_TYPE(i) {                  \
+-        .name = mchp_kits[i].name,          \
+-        .parent = TYPE_MCHP_KIT_MACHINE,    \
+-        .class_init = mchp_kit_class_init,  \
+-        .class_data = &mchp_kits[i],        \
+-    }
+-
+ static const TypeInfo mchp_kit_types[] = {
+     {
+         .name = TYPE_MCHP_KIT_MACHINE,
+         .parent = TYPE_MACHINE,
+-        .abstract = true,
+         .instance_size = sizeof(MchpKitState),
+-        .class_size = sizeof(MchpKitClass),
++        .instance_init = mchp_kit_instance_init,
+         .class_init = mchp_kit_base_class_init,
+         .interfaces = arm_machine_interfaces,
+     },
+-    MCHP_KIT_TYPE(0),
+-    MCHP_KIT_TYPE(1),
+-    MCHP_KIT_TYPE(2),
+-    MCHP_KIT_TYPE(3),
+-    MCHP_KIT_TYPE(4),
+-    MCHP_KIT_TYPE(5),
+-    MCHP_KIT_TYPE(6),
+-    MCHP_KIT_TYPE(7),
+-    MCHP_KIT_TYPE(8),
+-    MCHP_KIT_TYPE(9),
+-    MCHP_KIT_TYPE(10),
+-    MCHP_KIT_TYPE(11),
+-    MCHP_KIT_TYPE(12),
+-    MCHP_KIT_TYPE(13),
+-    MCHP_KIT_TYPE(14),
+-    MCHP_KIT_TYPE(15),
+-    MCHP_KIT_TYPE(16),
+-    MCHP_KIT_TYPE(17),
+-    MCHP_KIT_TYPE(18),
+-    MCHP_KIT_TYPE(19),
+-    MCHP_KIT_TYPE(20),
+-    MCHP_KIT_TYPE(21),
+-    MCHP_KIT_TYPE(22),
+-    MCHP_KIT_TYPE(23),
+-    MCHP_KIT_TYPE(24),
+-    MCHP_KIT_TYPE(25),
+-    MCHP_KIT_TYPE(26),
+-    MCHP_KIT_TYPE(27),
+-    MCHP_KIT_TYPE(28),
+-    MCHP_KIT_TYPE(29),
+-    MCHP_KIT_TYPE(30),
+-    MCHP_KIT_TYPE(31),
+-    MCHP_KIT_TYPE(32),
+-    MCHP_KIT_TYPE(33),
+-    MCHP_KIT_TYPE(34),
+-    MCHP_KIT_TYPE(35),
+-    MCHP_KIT_TYPE(36),
+-    MCHP_KIT_TYPE(37),
+-    MCHP_KIT_TYPE(38),
+ };
+ 
+ DEFINE_TYPES(mchp_kit_types)
+diff --git a/hw/arm/mchp_sam_kit.c b/hw/arm/mchp_sam_kit.c
+index aec3da10..aadc7fee 100644
+--- a/hw/arm/mchp_sam_kit.c
++++ b/hw/arm/mchp_sam_kit.c
+@@ -1,20 +1,21 @@
+ /*
+- * Microchip development kits with a classic SAM, as a table
++ * Microchip development kits with a classic SAM, as data
+  *
+  * Peripheral Pretender: a personal project. AI-assisted code;
+  * not for submission to upstream QEMU.
+  *
+  * The same idea as hw/arm/mchp_kit.c for the SoCs of hw/arm/mchp_sam_soc.c:
+- * a kit that is a chip, its crystals, user LEDs, a user switch and a
+- * debugger's virtual COM port is one row, and each row is a machine, with
+- * the same interface ("sw0-pressed", "LED0", serial_hd(0), "trace"). Facts
+- * come from the kit's user guide.
++ * a kit that is a chip, its crystals, a user LED, a user switch and a
++ * debugger's virtual COM port is this machine with those facts as properties,
++ * with the same interface ("sw0-pressed", "LED0", serial_hd(0), "trace"). The
++ * tools build them from the board's board.json.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+ 
+ #include "qemu/osdep.h"
+ #include "qapi/error.h"
++#include "qemu/error-report.h"
+ #include "hw/arm/boot.h"
+ #include "hw/arm/machines-qom.h"
+ #include "hw/arm/mchp_sam_soc.h"
+@@ -24,103 +25,29 @@
+ #include "hw/gpio/mchp_pio.h"
+ #include "hw/i2c/i2c.h"
+ #include "hw/misc/led.h"
++#include "hw/misc/mchp_kit_props.h"
+ #include "hw/nvram/eeprom_at24c.h"
+ #include "system/system.h"
+ 
+-/* GPIO line of pin P<group><pin> */
+-#define SAM_PIN(group, pin) (((group) - 'A') * MCHP_PIO_GROUP_PINS + (pin))
+-
+ typedef struct MchpSamKit {
+-    const char *name;           /* machine */
+-    const char *desc;
+-    const char *soc;
++    char *chip;                 /* its SoC type */
+     uint32_t xosc_hz;           /* the main crystal; 0: none */
+     uint32_t xosc32k_hz;
+-    unsigned led0;
++    char *led0;                 /* a pad: PA23 */
+     bool led0_high;             /* active high; the others from VCC */
+-    unsigned sw0;               /* to ground, no pull-up */
+-    const char *vcom;           /* UART or USART of the virtual COM port */
+-    const char *eeprom_twi;     /* the AT24MAC402 on this I2C host, or NULL */
+-    uint8_t eeprom_addr;
++    char *sw0;                  /* to ground, no pull-up */
++    char *vcom;                 /* UART or USART of the virtual COM port */
++    char *eeprom_twi;           /* the AT24MAC402 on this I2C host, or NULL */
++    uint32_t eeprom_addr;
+ } MchpSamKit;
+ 
+-static const MchpSamKit mchp_sam_kits[] = {
+-    {
+-        /*
+-         * Atmel-42408C (user guide): USART1 on PB04/PA21, LED0 PA23 lit by
+-         * driving it low, SW0 PA09, 12 MHz and 32.768 kHz crystals
+-         */
+-        .name = MACHINE_TYPE_NAME("samv71-xult"),
+-        .desc = "Microchip SAM V71 Xplained Ultra (ATSAMV71-XULT, Cortex-M7)",
+-        .soc = TYPE_ATSAMV71Q21B_SOC,
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = SAM_PIN('A', 23),
+-        .sw0 = SAM_PIN('A', 9),
+-        .vcom = "USART1",
+-        .eeprom_twi = "TWIHS0",
+-        .eeprom_addr = 0x57,
+-    }, {
+-        /* DS70005389B (user guide) */
+-        .name = MACHINE_TYPE_NAME("same70-xult"),
+-        .desc = "Microchip SAM E70 Xplained Ultra "
+-                "(DM320113, Cortex-M7)",
+-        /* User guide 5.13: address pins high; schematic: TWD0, TWCK0 */
+-        .eeprom_twi = "TWIHS0",
+-        .eeprom_addr = 0x57,
+-        .soc = TYPE_ATSAME70Q21B_SOC,
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = SAM_PIN('A', 5),
+-        .sw0 = SAM_PIN('A', 11),
+-        .vcom = "USART1",
+-    }, {
+-        /* DS70005572B (user guide) */
+-        .name = MACHINE_TYPE_NAME("pic32cz-ca70-cult"),
+-        .desc = "Microchip PIC32CZ CA70 Curiosity Ultra "
+-                "(EV56T44A, Cortex-M7)",
+-        .soc = TYPE_PIC32CZ2051CA70144_SOC,
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = SAM_PIN('D', 23),
+-        .sw0 = SAM_PIN('A', 1),
+-        .vcom = "UART1",
+-    }, {
+-        /* Atmel-42389 (user guide) */
+-        .name = MACHINE_TYPE_NAME("samg55-xpro"),
+-        .desc = "Microchip SAM G55 Xplained Pro "
+-                "(ATSAMG55-XPRO, Cortex-M4F)",
+-        .soc = TYPE_ATSAMG55J19_SOC,
+-        .xosc32k_hz = 32768,
+-        .led0 = SAM_PIN('A', 6),
+-        .sw0 = SAM_PIN('A', 2),
+-        .vcom = "USART7",
+-    }, {
+-        /* DS70005488 (user guide) */
+-        .name = MACHINE_TYPE_NAME("samg55-audio"),
+-        .desc = "Microchip SAM G55 Curiosity Audio "
+-                "(EV78Y10A, Cortex-M4F)",
+-        .soc = TYPE_ATSAMG55J19_SOC,
+-        .xosc_hz = 12000000,
+-        .xosc32k_hz = 32768,
+-        .led0 = SAM_PIN('A', 6),
+-        .sw0 = SAM_PIN('B', 15),
+-        .vcom = "USART7",
+-    },
+-};
+-
+-#define TYPE_MCHP_SAM_KIT_MACHINE "mchp-sam-kit-machine"
+-OBJECT_DECLARE_TYPE(MchpSamKitState, MchpSamKitClass, MCHP_SAM_KIT_MACHINE)
+-
+-struct MchpSamKitClass {
+-    MachineClass parent_class;
+-
+-    const MchpSamKit *kit;
+-};
++#define TYPE_MCHP_SAM_KIT_MACHINE MACHINE_TYPE_NAME("mchp-sam-kit")
++OBJECT_DECLARE_SIMPLE_TYPE(MchpSamKitState, MCHP_SAM_KIT_MACHINE)
+ 
+ struct MchpSamKitState {
+     MachineState parent_obj;
+ 
++    MchpSamKit kit;
+     MchpSamSocState soc;
+     Clock *xosc;
+     Clock *xosc32k;
+@@ -168,15 +95,26 @@ static void mchp_sam_kit_set_trace(Object *obj, const char *value,
+ static void mchp_sam_kit_init(MachineState *machine)
+ {
+     MchpSamKitState *s = MCHP_SAM_KIT_MACHINE(machine);
+-    const MchpSamKit *kit = MCHP_SAM_KIT_MACHINE_GET_CLASS(machine)->kit;
++    const MchpSamKit *kit = &s->kit;
+     DeviceState *soc, *port;
++    unsigned led0, sw0;
++
++    if (!mchp_kit_check_chip(kit->chip, TYPE_MCHP_SAM_SOC)) {
++        return;
++    }
++    led0 = mchp_kit_pad("led0-pad", kit->led0, MCHP_PIO_GROUP_PINS);
++    sw0 = mchp_kit_pad("sw0-pad", kit->sw0, MCHP_PIO_GROUP_PINS);
++    if (!kit->vcom) {
++        error_report("a kit machine needs vcom=");
++        exit(1);
++    }
+ 
+     s->xosc = clock_new(OBJECT(machine), "xosc");
+     clock_set_hz(s->xosc, kit->xosc_hz);
+     s->xosc32k = clock_new(OBJECT(machine), "xosc32k");
+     clock_set_hz(s->xosc32k, kit->xosc32k_hz);
+ 
+-    object_initialize_child(OBJECT(machine), "soc", &s->soc, kit->soc);
++    object_initialize_child(OBJECT(machine), "soc", &s->soc, kit->chip);
+     soc = DEVICE(&s->soc);
+     qdev_connect_clock_in(soc, "xosc", s->xosc);
+     qdev_connect_clock_in(soc, "xosc32k", s->xosc32k);
+@@ -188,13 +126,13 @@ static void mchp_sam_kit_init(MachineState *machine)
+                                 GPIO_POLARITY_ACTIVE_HIGH :
+                                 GPIO_POLARITY_ACTIVE_LOW,
+                                 LED_COLOR_YELLOW, "LED0");
+-    qdev_connect_gpio_out_named(port, MCHP_PIO_PAD, kit->led0,
++    qdev_connect_gpio_out_named(port, MCHP_PIO_PAD, led0,
+                                 qdev_get_gpio_in(DEVICE(s->led0), 0));
+     /* An LED from VCC pulls its pad high while nothing drives it */
+     if (!kit->led0_high) {
+-        qemu_set_irq(qdev_get_gpio_in_named(port, MCHP_PIO_IN, kit->led0), 1);
++        qemu_set_irq(qdev_get_gpio_in_named(port, MCHP_PIO_IN, led0), 1);
+     }
+-    s->sw0 = qdev_get_gpio_in_named(port, MCHP_PIO_IN, kit->sw0);
++    s->sw0 = qdev_get_gpio_in_named(port, MCHP_PIO_IN, sw0);
+     mchp_sam_kit_update_sw0(s);
+     if (kit->eeprom_twi) {
+         /* 2 Kbits in the AT24MAC402's EEPROM block */
+@@ -214,6 +152,8 @@ static void mchp_sam_kit_base_class_init(ObjectClass *oc, const void *data)
+ {
+     MachineClass *mc = MACHINE_CLASS(oc);
+ 
++    mc->desc = "Microchip development kit with a classic SAM, its facts "
++               "as properties";
+     mc->init = mchp_sam_kit_init;
+     mc->max_cpus = 1;
+     /* SRAM is part of the SoC */
+@@ -229,42 +169,34 @@ static void mchp_sam_kit_base_class_init(ObjectClass *oc, const void *data)
+         "exceptions in virtual time, for a timeline");
+ }
+ 
+-static void mchp_sam_kit_class_init(ObjectClass *oc, const void *data)
++/* The kit's facts: what a table row used to hold */
++static void mchp_sam_kit_instance_init(Object *obj)
+ {
+-    const MchpSamKit *kit = data;
+-    static const char *const cortex_m[] = {
+-        ARM_CPU_TYPE_NAME("cortex-m7"),
+-        ARM_CPU_TYPE_NAME("cortex-m4"),
+-        NULL
+-    };
+-
+-    MACHINE_CLASS(oc)->desc = kit->desc;
+-    MACHINE_CLASS(oc)->valid_cpu_types = cortex_m;
+-    MCHP_SAM_KIT_MACHINE_CLASS(oc)->kit = kit;
++    MchpSamKit *kit = &MCHP_SAM_KIT_MACHINE(obj)->kit;
++
++    mchp_kit_prop_str(obj, "chip", &kit->chip);
++    object_property_add_uint32_ptr(obj, "xosc-hz", &kit->xosc_hz,
++                                   OBJ_PROP_FLAG_READWRITE);
++    object_property_add_uint32_ptr(obj, "xosc32k-hz", &kit->xosc32k_hz,
++                                   OBJ_PROP_FLAG_READWRITE);
++    mchp_kit_prop_str(obj, "led0-pad", &kit->led0);
++    mchp_kit_prop_bool(obj, "led0-high", &kit->led0_high);
++    mchp_kit_prop_str(obj, "sw0-pad", &kit->sw0);
++    mchp_kit_prop_str(obj, "vcom", &kit->vcom);
++    mchp_kit_prop_str(obj, "eeprom-twi", &kit->eeprom_twi);
++    object_property_add_uint32_ptr(obj, "eeprom-addr", &kit->eeprom_addr,
++                                   OBJ_PROP_FLAG_READWRITE);
+ }
+ 
+-#define MCHP_SAM_KIT_TYPE(i) {                  \
+-        .name = mchp_sam_kits[i].name,          \
+-        .parent = TYPE_MCHP_SAM_KIT_MACHINE,    \
+-        .class_init = mchp_sam_kit_class_init,  \
+-        .class_data = &mchp_sam_kits[i],        \
+-    }
+-
+ static const TypeInfo mchp_sam_kit_types[] = {
+     {
+         .name = TYPE_MCHP_SAM_KIT_MACHINE,
+         .parent = TYPE_MACHINE,
+-        .abstract = true,
+         .instance_size = sizeof(MchpSamKitState),
+-        .class_size = sizeof(MchpSamKitClass),
++        .instance_init = mchp_sam_kit_instance_init,
+         .class_init = mchp_sam_kit_base_class_init,
+         .interfaces = arm_machine_interfaces,
+     },
+-    MCHP_SAM_KIT_TYPE(0),
+-    MCHP_SAM_KIT_TYPE(1),
+-    MCHP_SAM_KIT_TYPE(2),
+-    MCHP_SAM_KIT_TYPE(3),
+-    MCHP_SAM_KIT_TYPE(4),
+ };
+ 
+ DEFINE_TYPES(mchp_sam_kit_types)
+diff --git a/hw/avr/avr8x_kit.c b/hw/avr/avr8x_kit.c
+index 90224ece..a038f996 100644
+--- a/hw/avr/avr8x_kit.c
++++ b/hw/avr/avr8x_kit.c
+@@ -1,13 +1,13 @@
+ /*
+- * Microchip 8-bit AVR development kits as a table
++ * Microchip 8-bit AVR development kits as data
+  *
+  * Peripheral Pretender: a personal project. AI-assisted code;
+  * not for submission to upstream QEMU.
+  *
+  * A kit that is a chip, its crystals, a user LED, a user switch and a
+- * debugger's virtual COM port is one row of avr8x_kits[]: each row is a
+- * machine, the same way hw/arm/mchp_kit.c does it for Arm kits. Facts come
+- * from the kit's user guide. The AVR64EA48 Curiosity Nano keeps a machine of
++ * debugger's virtual COM port is this machine with those facts as properties,
++ * the same way hw/arm/mchp_kit.c does it for Arm kits. The tools build them
++ * from the board's board.json. The AVR64EA48 Curiosity Nano keeps a machine of
+  * its own (avr64ea48_cnano.c): it has the Nano Base's Click sockets.
+  *
+  * serial_hd(0) is the virtual COM port. The firmware comes from -kernel or
+@@ -24,152 +24,28 @@
+ #include "hw/core/irq.h"
+ #include "hw/core/qdev-properties.h"
+ #include "hw/misc/led.h"
++#include "hw/misc/mchp_kit_props.h"
+ #include "system/qtest.h"
+ #include "system/system.h"
+ #include "boot.h"
+ 
+-#define AVR8X_PIN(g, n)     (((g) - 'A') * AVR8X_PORT_PINS + (n))
+-
+ typedef struct Avr8xKit {
+-    const char *name;           /* machine */
+-    const char *desc;
+-    const char *soc;
++    char *chip;                 /* its SoC type */
+     uint32_t xoschf_hz;         /* XTALHF crystal; 0: none connected */
+-    unsigned led0;              /* a pad of the PORT */
++    char *led0;                 /* a pad: PF5 */
+     bool led0_high;             /* active high; the others from VCC */
+-    unsigned sw0;               /* to ground */
++    char *sw0;                  /* to ground */
+     bool sw0_pullup;            /* an external pull-up on the board */
+-    unsigned vcom;              /* USART of the virtual COM port */
++    uint32_t vcom;              /* USART of the virtual COM port */
+ } Avr8xKit;
+ 
+-static const Avr8xKit avr8x_kits[] = {
+-    {
+-        /* DS50002804B: USART3 on PB0/PB1, LED PF5, switch PF6 */
+-        .name = MACHINE_TYPE_NAME("atmega4809-cnano"),
+-        .desc = "Microchip ATmega4809 Curiosity Nano (DM320115, AVRxt)",
+-        .soc = TYPE_ATMEGA4809_SOC,
+-        .led0 = AVR8X_PIN('F', 5),
+-        .sw0 = AVR8X_PIN('F', 6),
+-        .vcom = 3,
+-    }, {
+-        /* DS50002971B (user guide) */
+-        .name = MACHINE_TYPE_NAME("avr128da48-cnano"),
+-        .desc = "Microchip AVR128DA48 Curiosity Nano "
+-                "(DM164151, AVRxt)",
+-        .soc = TYPE_AVR128DA48_SOC,
+-        .led0 = AVR8X_PIN('C', 6),
+-        .sw0 = AVR8X_PIN('C', 7),
+-        .vcom = 1,
+-    }, {
+-        /* DS50003037A (hardware user guide) */
+-        .name = MACHINE_TYPE_NAME("avr128db48-cnano"),
+-        .desc = "Microchip AVR128DB48 Curiosity Nano "
+-                "(EV35L43A, AVRxt)",
+-        .soc = TYPE_AVR128DB48_SOC,
+-        .xoschf_hz = 16000000,
+-        .led0 = AVR8X_PIN('B', 3),
+-        .sw0 = AVR8X_PIN('B', 2),
+-        .vcom = 3,
+-    }, {
+-        /* DS50003323A (hardware user guide) */
+-        .name = MACHINE_TYPE_NAME("avr64dd32-cnano"),
+-        .desc = "Microchip AVR64DD32 Curiosity Nano "
+-                "(EV72Y42A, AVRxt)",
+-        .soc = TYPE_AVR64DD32_SOC,
+-        .xoschf_hz = 24000000,
+-        .led0 = AVR8X_PIN('F', 5),
+-        .sw0 = AVR8X_PIN('F', 6),
+-        .vcom = 0,
+-    }, {
+-        /* DS50002897C (hardware user guide) */
+-        .name = MACHINE_TYPE_NAME("attiny1607-cnano"),
+-        .desc = "Microchip ATtiny1607 Curiosity Nano "
+-                "(DM080103, AVRxt)",
+-        .soc = TYPE_ATTINY1607_SOC,
+-        .led0 = AVR8X_PIN('B', 7),
+-        .sw0 = AVR8X_PIN('C', 4),
+-        .vcom = 0,
+-    }, {
+-        /* DS40002193A (hardware user guide) */
+-        .name = MACHINE_TYPE_NAME("attiny3217-cnano"),
+-        .desc = "Microchip ATtiny3217 Curiosity Nano "
+-                "(EV50J96A, AVRxt)",
+-        .soc = TYPE_ATTINY3217_SOC,
+-        .led0 = AVR8X_PIN('A', 3),
+-        .sw0 = AVR8X_PIN('B', 7),
+-        .vcom = 0,
+-    }, {
+-        /* schematic rev 1 (no user guide fetched) */
+-        .name = MACHINE_TYPE_NAME("attiny3227-cnano"),
+-        .desc = "Microchip ATtiny3227 Curiosity Nano "
+-                "(EV58A83A, AVRxt)",
+-        .soc = TYPE_ATTINY3227_SOC,
+-        .led0 = AVR8X_PIN('B', 7),
+-        .sw0 = AVR8X_PIN('C', 4),
+-        .vcom = 0,
+-    }, {
+-        /* DS50003842B (user guide) */
+-        .name = MACHINE_TYPE_NAME("avr32sd32-cnano"),
+-        .desc = "Microchip AVR32SD32 Curiosity Nano "
+-                "(EV75S16A, AVRxt)",
+-        .soc = TYPE_AVR32SD32_SOC,
+-        .xoschf_hz = 20000000,
+-        .led0 = AVR8X_PIN('D', 2),
+-        .sw0 = AVR8X_PIN('F', 2),
+-        .vcom = 0,
+-    }, {
+-        /* schematic rev 4 and the online user guide */
+-        .name = MACHINE_TYPE_NAME("avr32la32-cnano"),
+-        .desc = "Microchip AVR32LA32 Curiosity Nano "
+-                "(EV24D63A, AVRxt)",
+-        .soc = TYPE_AVR32LA32_SOC,
+-        .led0 = AVR8X_PIN('F', 5),
+-        .sw0 = AVR8X_PIN('C', 0),
+-        .vcom = 0,
+-    }, {
+-        /* DS50002684B (user guide) */
+-        .name = MACHINE_TYPE_NAME("attiny817-xpro"),
+-        .desc = "Microchip ATtiny817 Xplained Pro "
+-                "(ATTINY817-XPRO, AVRxt)",
+-        .soc = TYPE_ATTINY817_SOC,
+-        .led0 = AVR8X_PIN('B', 4),
+-        .sw0 = AVR8X_PIN('B', 5),
+-        .vcom = 0,
+-    }, {
+-        /* DS50002657B (user guide) */
+-        .name = MACHINE_TYPE_NAME("attiny817-xmini"),
+-        .desc = "Microchip ATtiny817 Xplained Mini "
+-                "(ATTINY817-XMINI, AVRxt)",
+-        .soc = TYPE_ATTINY817_SOC,
+-        .led0 = AVR8X_PIN('C', 0),
+-        .led0_high = true,
+-        .sw0 = AVR8X_PIN('C', 5),
+-        .sw0_pullup = true,
+-        .vcom = 0,
+-    }, {
+-        /* DS50002765B (user guide) */
+-        .name = MACHINE_TYPE_NAME("attiny3217-xpro"),
+-        .desc = "Microchip ATtiny3217 Xplained Pro "
+-                "(ATTINY3217-XPRO, AVRxt)",
+-        .soc = TYPE_ATTINY3217_SOC,
+-        .led0 = AVR8X_PIN('B', 4),
+-        .sw0 = AVR8X_PIN('B', 5),
+-        .vcom = 0,
+-    },
+-};
+-
+-#define TYPE_AVR8X_KIT_MACHINE "avr8x-kit-machine"
+-OBJECT_DECLARE_TYPE(Avr8xKitState, Avr8xKitClass, AVR8X_KIT_MACHINE)
+-
+-struct Avr8xKitClass {
+-    MachineClass parent_class;
+-
+-    const Avr8xKit *kit;
+-};
++#define TYPE_AVR8X_KIT_MACHINE MACHINE_TYPE_NAME("avr8x-kit")
++OBJECT_DECLARE_SIMPLE_TYPE(Avr8xKitState, AVR8X_KIT_MACHINE)
+ 
+ struct Avr8xKitState {
+     MachineState parent_obj;
+ 
++    Avr8xKit kit;
+     Avr8xSocState soc;
+     LEDState *led0;
+     qemu_irq sw0;
+@@ -183,10 +59,8 @@ struct Avr8xKitState {
+  */
+ static void avr8x_kit_update_sw0(Avr8xKitState *s)
+ {
+-    const Avr8xKit *kit = AVR8X_KIT_MACHINE_GET_CLASS(s)->kit;
+-
+     if (s->sw0) {
+-        qemu_set_irq(s->sw0, s->sw0_pressed ? 0 : kit->sw0_pullup ? 1 : -1);
++        qemu_set_irq(s->sw0, s->sw0_pressed ? 0 : s->kit.sw0_pullup ? 1 : -1);
+     }
+ }
+ 
+@@ -219,11 +93,18 @@ static void avr8x_kit_set_trace(Object *obj, const char *value, Error **errp)
+ static void avr8x_kit_init(MachineState *machine)
+ {
+     Avr8xKitState *s = AVR8X_KIT_MACHINE(machine);
+-    const Avr8xKit *kit = AVR8X_KIT_MACHINE_GET_CLASS(machine)->kit;
++    const Avr8xKit *kit = &s->kit;
+     const char *firmware = machine->kernel_filename ?: machine->firmware;
+     DeviceState *soc, *port;
++    unsigned led0, sw0;
++
++    if (!mchp_kit_check_chip(kit->chip, TYPE_AVR8X_SOC)) {
++        return;
++    }
++    led0 = mchp_kit_pad("led0-pad", kit->led0, AVR8X_PORT_PINS);
++    sw0 = mchp_kit_pad("sw0-pad", kit->sw0, AVR8X_PORT_PINS);
+ 
+-    object_initialize_child(OBJECT(machine), "soc", &s->soc, kit->soc);
++    object_initialize_child(OBJECT(machine), "soc", &s->soc, kit->chip);
+     soc = DEVICE(&s->soc);
+     qdev_prop_set_uint32(soc, "xoschf-hz", kit->xoschf_hz);
+     avr8x_soc_connect_serial(&s->soc, kit->vcom, serial_hd(0));
+@@ -234,14 +115,13 @@ static void avr8x_kit_init(MachineState *machine)
+                                 GPIO_POLARITY_ACTIVE_HIGH :
+                                 GPIO_POLARITY_ACTIVE_LOW,
+                                 LED_COLOR_YELLOW, "LED0");
+-    qdev_connect_gpio_out_named(port, AVR8X_PORT_PAD, kit->led0,
++    qdev_connect_gpio_out_named(port, AVR8X_PORT_PAD, led0,
+                                 qdev_get_gpio_in(DEVICE(s->led0), 0));
+     /* An LED from VCC pulls its pad high while nothing drives it */
+     if (!kit->led0_high) {
+-        qemu_set_irq(qdev_get_gpio_in_named(port, AVR8X_PORT_IN, kit->led0),
+-                     1);
++        qemu_set_irq(qdev_get_gpio_in_named(port, AVR8X_PORT_IN, led0), 1);
+     }
+-    s->sw0 = qdev_get_gpio_in_named(port, AVR8X_PORT_IN, kit->sw0);
++    s->sw0 = qdev_get_gpio_in_named(port, AVR8X_PORT_IN, sw0);
+     avr8x_kit_update_sw0(s);
+     if (s->trace) {
+         avr8x_soc_trace(&s->soc, OBJECT(machine), s->trace);
+@@ -265,6 +145,7 @@ static void avr8x_kit_base_class_init(ObjectClass *oc, const void *data)
+ {
+     MachineClass *mc = MACHINE_CLASS(oc);
+ 
++    mc->desc = "Microchip AVR development kit, its facts as properties";
+     mc->init = avr8x_kit_init;
+     mc->default_cpus = 1;
+     mc->min_cpus = 1;
+@@ -285,42 +166,30 @@ static void avr8x_kit_base_class_init(ObjectClass *oc, const void *data)
+         "and interrupt vectors in virtual time, for a timeline");
+ }
+ 
+-static void avr8x_kit_class_init(ObjectClass *oc, const void *data)
++/* The kit's facts: what a table row used to hold */
++static void avr8x_kit_instance_init(Object *obj)
+ {
+-    const Avr8xKit *kit = data;
+-
+-    MACHINE_CLASS(oc)->desc = kit->desc;
+-    AVR8X_KIT_MACHINE_CLASS(oc)->kit = kit;
++    Avr8xKit *kit = &AVR8X_KIT_MACHINE(obj)->kit;
++
++    mchp_kit_prop_str(obj, "chip", &kit->chip);
++    object_property_add_uint32_ptr(obj, "xoschf-hz", &kit->xoschf_hz,
++                                   OBJ_PROP_FLAG_READWRITE);
++    mchp_kit_prop_str(obj, "led0-pad", &kit->led0);
++    mchp_kit_prop_bool(obj, "led0-high", &kit->led0_high);
++    mchp_kit_prop_str(obj, "sw0-pad", &kit->sw0);
++    mchp_kit_prop_bool(obj, "sw0-pullup", &kit->sw0_pullup);
++    object_property_add_uint32_ptr(obj, "vcom", &kit->vcom,
++                                   OBJ_PROP_FLAG_READWRITE);
+ }
+ 
+-#define AVR8X_KIT_TYPE(i) {                 \
+-        .name = avr8x_kits[i].name,         \
+-        .parent = TYPE_AVR8X_KIT_MACHINE,   \
+-        .class_init = avr8x_kit_class_init, \
+-        .class_data = &avr8x_kits[i],       \
+-    }
+-
+ static const TypeInfo avr8x_kit_types[] = {
+     {
+         .name = TYPE_AVR8X_KIT_MACHINE,
+         .parent = TYPE_MACHINE,
+-        .abstract = true,
+         .instance_size = sizeof(Avr8xKitState),
+-        .class_size = sizeof(Avr8xKitClass),
++        .instance_init = avr8x_kit_instance_init,
+         .class_init = avr8x_kit_base_class_init,
+     },
+-    AVR8X_KIT_TYPE(0),
+-    AVR8X_KIT_TYPE(1),
+-    AVR8X_KIT_TYPE(2),
+-    AVR8X_KIT_TYPE(3),
+-    AVR8X_KIT_TYPE(4),
+-    AVR8X_KIT_TYPE(5),
+-    AVR8X_KIT_TYPE(6),
+-    AVR8X_KIT_TYPE(7),
+-    AVR8X_KIT_TYPE(8),
+-    AVR8X_KIT_TYPE(9),
+-    AVR8X_KIT_TYPE(10),
+-    AVR8X_KIT_TYPE(11),
+ };
+ 
+ DEFINE_TYPES(avr8x_kit_types)
+diff --git a/hw/misc/mchp_kit_props.c b/hw/misc/mchp_kit_props.c
+new file mode 100644
+index 00000000..fac30ca7
+--- /dev/null
++++ b/hw/misc/mchp_kit_props.c
+@@ -0,0 +1,113 @@
++/*
++ * The facts of a Microchip development kit, as machine properties
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code;
++ * not for submission to upstream QEMU.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/ctype.h"
++#include "qemu/cutils.h"
++#include "qemu/error-report.h"
++#include "qapi/error.h"
++#include "qapi/visitor.h"
++#include "hw/misc/mchp_kit_props.h"
++#include "system/qtest.h"
++
++static void mchp_kit_get_str(Object *obj, Visitor *v, const char *name,
++                             void *opaque, Error **errp)
++{
++    g_autofree char *value = g_strdup(*(char **)opaque ?: "");
++
++    visit_type_str(v, name, &value, errp);
++}
++
++static void mchp_kit_set_str(Object *obj, Visitor *v, const char *name,
++                             void *opaque, Error **errp)
++{
++    char **field = opaque;
++    char *value;
++
++    if (visit_type_str(v, name, &value, errp)) {
++        g_free(*field);
++        *field = value;
++    }
++}
++
++void mchp_kit_prop_str(Object *obj, const char *name, char **value)
++{
++    object_property_add(obj, name, "str", mchp_kit_get_str, mchp_kit_set_str,
++                        NULL, value);
++}
++
++static void mchp_kit_get_bool(Object *obj, Visitor *v, const char *name,
++                              void *opaque, Error **errp)
++{
++    visit_type_bool(v, name, opaque, errp);
++}
++
++static void mchp_kit_set_bool(Object *obj, Visitor *v, const char *name,
++                              void *opaque, Error **errp)
++{
++    visit_type_bool(v, name, opaque, errp);
++}
++
++void mchp_kit_prop_bool(Object *obj, const char *name, bool *value)
++{
++    object_property_add(obj, name, "bool", mchp_kit_get_bool,
++                        mchp_kit_set_bool, NULL, value);
++}
++
++static void mchp_kit_list_chip(gpointer data, gpointer user_data)
++{
++    printf("%s\n", object_class_get_name(data));
++}
++
++bool mchp_kit_check_chip(const char *chip, const char *base)
++{
++    ObjectClass *oc;
++
++    if (!chip) {
++        /* qom-test and friends start every machine with no arguments */
++        if (qtest_enabled()) {
++            return false;
++        }
++        error_report("a kit machine needs its facts: chip=, led0-pad=, "
++                     "sw0-pad= and so on (the tools take them from the "
++                     "board's board.json)");
++        exit(1);
++    }
++    if (!strcmp(chip, "help")) {
++        g_autoptr(GSList) chips = object_class_get_list(base, false);
++
++        g_slist_foreach(chips, mchp_kit_list_chip, NULL);
++        exit(0);
++    }
++    oc = object_class_by_name(chip);
++    if (!oc || !object_class_dynamic_cast(oc, base) ||
++        object_class_is_abstract(oc)) {
++        error_report("this kit needs the chip \"%s\", which this build does "
++                     "not have: it needs a newer build", chip);
++        exit(1);
++    }
++    return true;
++}
++
++unsigned mchp_kit_pad(const char *prop, const char *pad, unsigned group_pins)
++{
++    unsigned long pin;
++
++    if (!pad) {
++        error_report("a kit machine needs %s=", prop);
++        exit(1);
++    }
++    if (pad[0] != 'P' || pad[1] < 'A' || pad[1] > 'Z' ||
++        !qemu_isdigit(pad[2]) || qemu_strtoul(pad + 2, NULL, 10, &pin) ||
++        pin >= group_pins) {
++        error_report("%s=%s is not a pad", prop, pad);
++        exit(1);
++    }
++    return (pad[1] - 'A') * group_pins + pin;
++}
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 880bc12a..6f530247 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -18,6 +18,7 @@ system_ss.add(when: 'CONFIG_ARM11SCU', if_true: files('arm11scu.c'))
+ 
+ system_ss.add(when: 'CONFIG_ARM_V7M', if_true: files('armv7m_ras.c'))
+ system_ss.add(when: 'CONFIG_MCHP_REGFILE', if_true: files(
++  'mchp_kit_props.c',
+   'mchp_regfile.c',
+   'mchp_regblock.c',
+ ))
+diff --git a/include/hw/misc/mchp_kit_props.h b/include/hw/misc/mchp_kit_props.h
+new file mode 100644
+index 00000000..a40f82f9
+--- /dev/null
++++ b/include/hw/misc/mchp_kit_props.h
+@@ -0,0 +1,39 @@
++/*
++ * The facts of a Microchip development kit, as machine properties
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code;
++ * not for submission to upstream QEMU.
++ *
++ * A kit that is a chip, its crystals, a user LED, a user switch and a
++ * debugger's virtual COM port is no machine of its own: the generic kit
++ * machines (mchp-kit, mchp-sam-kit, avr8x-kit) take those facts from the
++ * command line, which the tools build from the board's board.json. A kit on a
++ * chip this build has then needs no new build, and a fact this build does not
++ * know is refused as an unknown property.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef HW_MISC_MCHP_KIT_PROPS_H
++#define HW_MISC_MCHP_KIT_PROPS_H
++
++#include "qom/object.h"
++
++/* A string or boolean property of @obj held at @value */
++void mchp_kit_prop_str(Object *obj, const char *name, char **value);
++void mchp_kit_prop_bool(Object *obj, const char *name, bool *value);
++
++/*
++ * Stop with a message unless @chip names a chip of class @base this build has
++ * (a kit needs the newer build then). "help" lists them and exits. False
++ * only under qtest with no chip at all: an empty machine, for qom-test.
++ */
++bool mchp_kit_check_chip(const char *chip, const char *base);
++
++/*
++ * The pad number of @pad ("PA19", "PF5"; property @prop) with @group_pins pads
++ * to a port. Stops with a message if it is missing or not a pad.
++ */
++unsigned mchp_kit_pad(const char *prop, const char *pad, unsigned group_pins);
++
++#endif /* HW_MISC_MCHP_KIT_PROPS_H */
+-- 
+2.53.0.windows.2
+

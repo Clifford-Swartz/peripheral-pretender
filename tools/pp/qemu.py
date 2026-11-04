@@ -18,6 +18,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import kits
+
 DEFAULT_MACHINE = "pic32cm-jh01-cpro"
 DEFAULT_AVR_MACHINE = "avr64ea48-cnano"
 
@@ -30,20 +32,12 @@ EM_ARM = 40
 EM_AVR = 83
 _EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr"}
 
-# Machines of 8-bit AVR boards (everything else is Arm)
-AVR_MACHINES = ("avr64ea48-cnano",
-                "attiny3217-xpro",
-                "attiny817-xmini",
-                "attiny817-xpro",
-                "avr32la32-cnano",
-                "avr32sd32-cnano",
-                "attiny3227-cnano",
-                "attiny3217-cnano",
-                "attiny1607-cnano",
-                "avr64dd32-cnano",
-                "avr128db48-cnano",
-                "avr128da48-cnano",
-                "atmega4809-cnano",)
+# Compiled machines of 8-bit AVR boards (everything else is Arm); a kit that is
+# data says which generic machine it runs on (tools/pp/kits.py)
+AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit")
+
+# The generic kit machines of each target: they list their chips
+KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit"), "avr": ("avr8x-kit",)}
 
 
 def exe_name(target: str = "arm") -> str:
@@ -91,7 +85,8 @@ def elf_target(path: str | os.PathLike[str]) -> str | None:
 
 def machine_target(machine: str | None) -> str:
     """The target a machine runs on: AVR boards by name, else Arm."""
-    name = (machine or "").split(",")[0]
+    board = kits.find(machine)
+    name = board["kit"]["qemu"] if board else (machine or "").split(",")[0]
     return "avr" if name in AVR_MACHINES else "arm"
 
 DEFAULT_MSYS2_BIN = Path("C:/msys64/ucrt64/bin")
@@ -204,7 +199,21 @@ def parse_machine_list(text: str) -> list[Machine]:
 
 
 def list_machines(qemu: Path) -> list[Machine]:
-    return parse_machine_list(_query(qemu, "-M", "help"))
+    """What @qemu runs: its compiled machines and every kit on a generic
+    machine it has. A kit can still need a chip it lacks: see list_chips()."""
+    machines = parse_machine_list(_query(qemu, "-M", "help"))
+    names = {m.name for m in machines}
+    return machines + [Machine(name, board["name"])
+                       for name, board in sorted(kits.kits().items())
+                       if board["kit"]["qemu"] in names]
+
+
+def list_chips(qemu: Path, target: str = "arm") -> list[str]:
+    """The chips (SoC types) a kit can name on this @target's QEMU."""
+    return sorted(line.strip() for machine in KIT_MACHINES[target]
+                  for line in _query(qemu, "-display", "none", "-M",
+                                     f"{machine},chip=help").splitlines()
+                  if line.strip())
 
 
 def trace_events(qemu: Path) -> list[str]:

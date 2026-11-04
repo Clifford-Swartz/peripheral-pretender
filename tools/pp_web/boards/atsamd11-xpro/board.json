@@ -2,6 +2,7 @@
   "id": "atsamd11-xpro",
   "name": "SAM D11 Xplained Pro (ATSAMD11-XPRO)",
   "machine": "samd11-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 2},
   "device": "atsamd11d14am",
   "fidelity": {
     "level": "datasheet",

@@ -23,6 +23,7 @@ sram_kb: 384
 led: {pin: PA23, active: low, ref: LED0, at_mm: [56.9, 123.0]}
 sw: {pin: PA09, ref: SW0, at_mm: [57.0, 130.1], size_mm: [6.6, 8.5]}
 vcom: {usart: 1, pid: 14, tx: PB04, rx: PA21, tx_func: D, rx_func: A}
+parts: {eeprom-twi: TWIHS0, eeprom-addr: "0x57"}
 checked: >-
   Not run on this kit: the models come from the data sheet (DS60001527J): PMC,
   PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC,

@@ -2,6 +2,7 @@
   "id": "atsamd20-xpro",
   "name": "SAM D20 Xplained Pro (ATSAMD20-XPRO)",
   "machine": "samd20-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "atsamd20j18",
   "fidelity": {
     "level": "datasheet",

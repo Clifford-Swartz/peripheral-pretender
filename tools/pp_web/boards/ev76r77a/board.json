@@ -2,6 +2,7 @@
   "id": "ev76r77a",
   "name": "PIC32CM LS60 Curiosity Pro (EV76R77A)",
   "machine": "pic32cm-ls60-cpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 3},
   "device": "pic32cm5164ls60100",
   "fidelity": {
     "level": "datasheet",

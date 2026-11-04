@@ -2,6 +2,7 @@
   "id": "ev16w43a",
   "name": "PIC32CZ CA90 Curiosity Ultra (EV16W43A)",
   "machine": "pic32cz-ca90-cultra",
+  "kit": {"qemu": "mchp-kit", "vcom": 1},
   "device": "pic32cz8110ca90208",
   "fidelity": {
     "level": "datasheet",

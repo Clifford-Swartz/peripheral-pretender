@@ -2,6 +2,7 @@
   "id": "atsame54-xpro",
   "name": "SAM E54 Xplained Pro (ATSAME54-XPRO)",
   "machine": "same54-xpro",
+  "kit": {"qemu": "mchp-kit", "vcom": 2, "qspi-flash": "n25q256a13", "qspi-cs": "PB11", "eeprom-sercom": 7, "eeprom-addr": "0x56", "eeprom-size": 256},
   "device": "atsame54p20a",
   "fidelity": {
     "level": "datasheet",
