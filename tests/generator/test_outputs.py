@@ -79,3 +79,16 @@ def test_cli_check_mode(tmp_path):
     assert cli.main(args + ["--check"]) == 1          # nothing written yet
     assert cli.main(args) == 0
     assert cli.main(args + ["--check"]) == 0
+
+
+def test_fuses_are_never_a_register_block():
+    """Mapped as registers, FUSES hides the fuses an image brings, and on
+    PIC32-BZ6 no example reached its serial port. The BZ3 and BZ6 ATDFs put
+    FUSES in the "base" space, so the address space alone does not tell."""
+    seen = 0
+    for path in JSON_OUT.glob("*.json"):
+        for inst in json.loads(path.read_text(encoding="utf-8"))["instances"]:
+            if inst["name"] == "FUSES":
+                seen += 1
+                assert "FUSES" in inst["flags"], path.name
+    assert seen

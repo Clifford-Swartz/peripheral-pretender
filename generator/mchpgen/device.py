@@ -175,7 +175,9 @@ def _build_instance(device: atdf.Device, inst: atdf.Instance, ip: IpSem,
     if ip.core or (device.is_avr and inst.module == "CPU"):
         # AVR: SP and SREG belong to the CPU model, CCP to the SoC
         flags.append("CORE")
-    if not mmio:
+    if not mmio or inst.module == "FUSES":
+        # PIC32CX-BZ3 and BZ6 put FUSES in the "base" space: still NVM, not a
+        # register block over the image's fuses
         flags.append("FUSES")
     if not ip.views and mmio:
         flags.append("NO_REGS")
