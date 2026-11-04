@@ -36,6 +36,55 @@ def test_check():
     assert len(fails) == 3
 
 
+def test_parse_bench_steps():
+    assert parse_steps("set /machine/soc/adc0 ain 1=1650; probe /machine/soc/dac vout") == [
+        ("set", "/machine/soc/adc0 ain 1=1650"),
+        ("probe", "/machine/soc/dac vout")]
+    with pytest.raises(ValueError):
+        parse_steps("set /machine/soc/adc0 ain")
+    with pytest.raises(ValueError):
+        parse_steps("probe /machine/soc/dac")
+
+
+def test_check_new_keys():
+    res = ScenarioResult("m", "e.elf", leds={"LED0": [(0, False), (1, True)]},
+                         uart="a a b 42",
+                         pads={"PA04": {"edges": 8, "hz": 37.5, "duty": .5}},
+                         probes={"/d v": [1, 5, 9]})
+    good = {"led_on": {"LED0": True}, "uart_count": {"a": [2, 2]},
+            "uart_not": ["zz"], "uart_re": [r"\b\d+$"],
+            "pads": {"PA04": {"hz": [35, 40], "duty": [.4, .6]}},
+            "probe": {"/d v": {"min": [1, 1], "max": [9, 9],
+                               "distinct": [3, 3]}}}
+    assert check(good, res) == []
+    bad = {"led_on": {"LED0": False}, "uart_count": {"a": [3, 3]},
+           "uart_not": ["42"], "uart_re": ["^x"],
+           "pads": {"PB00": {"edges": [1, 2]}},
+           "probe": {"/d v": {"max": [10, 11]}, "/none p": {"min": [0, 1]}}}
+    assert len(check(bad, res)) == 7
+
+
+def test_pad_summary():
+    from tools.pp import trace as pt
+    from tools.pp_accept.scenario import pad_summary
+
+    class Store:
+        now = 10_000_000
+
+        def records(self, t0, t1):
+            return [(0, pt.PAD, pt.SRC_PORT, 4, 1),
+                    (1_000_000, pt.PAD, pt.SRC_PORT, 4, 0),
+                    (4_000_000, pt.PAD, pt.SRC_PORT, 4, 1),
+                    (5_000_000, pt.PAD, pt.SRC_PORT, 4, 0)]
+
+        def pad_name(self, pin):
+            return f"PA{pin:02d}"
+
+    got = pad_summary(Store())["PA04"]
+    assert got["edges"] == 4 and got["hz"] == 400
+    assert got["duty"] == .4
+
+
 def test_projects_naming(tmp_path):
     for rel in ["apps/port/port_led/firmware/kit.X",
                 "apps/sercom/usart/usart_lin/master/firmware/kit.X",
