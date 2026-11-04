@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for WDT U2203. Its reset values come from the NVM user row in
+# the model: CONFIG.WINDOW straddles two fuse words, which reset_from cannot say.
+ip: WDT
+id: U2203
+versions: ["2.0.0"]
+references:
+  - "DS40001882H 18.8 (WDT registers), 10.3.1 (NVM user row)"
+registers:
+  CTRL:
+    pac_protected: true
+    enable_protected: [WEN]
+    hooks: [post_write]
+  CONFIG: {pac_protected: true, enable_protected: all}
+  EWCTRL: {pac_protected: true, enable_protected: all}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: all, irq_source: {enable: INTENSET}}
+  STATUS: {ro: [SYNCBUSY]}
+  CLEAR: {pac_protected: true, hooks: [post_write]}

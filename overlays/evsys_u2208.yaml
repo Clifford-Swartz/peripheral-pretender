@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for EVSYS U2208: CHANNEL and USER are indirect, through their
+# CHANNEL and USER fields. The regfile holds the selected element's value.
+ip: EVSYS
+id: U2208
+versions: ["1.0.1"]
+references:
+  - "DS40001882H 24.8 (EVSYS registers)"
+registers:
+  CTRL: {pac_protected: true, self_clearing: [SWRST]}
+  CHANNEL: {pac_protected: true, hooks: [post_write]}
+  USER: {pac_protected: true, hooks: [post_write]}
+  CHSTATUS: {dynamic: true}       # USRRDY from the users; CHBUSY never set
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: all, irq_source: {enable: INTENSET}}
