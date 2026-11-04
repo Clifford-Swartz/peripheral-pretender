@@ -334,7 +334,7 @@ rows of `hw/arm/mchp_sam_kit.c`, written by `tools/pp/new_board.py` from a kit f
 (`playbooks/kits/atsamv71-xult.yaml`; `vcom` names `usart`, `uart` or `flexcom`). What surprised us:
 
 - **The ATDF's PIO sense is backward for the pull registers:** PUDR/PPDDR need the overlay of
-  DS60001527J 32.5.1. PIO_DRIVER sits at another offset on the V and T silicon (`MOVED_REGS`).
+  DS60001527J 32.5.1. PIO_DRIVER sits at another offset between versions of the same PIO IP (`MOVED_REGS`).
 - **CKGR_MOR's reset:** the data sheet's reset column gives MOSCRCF 4 MHz, its text and Harmony's
   clock code 12 MHz, and only 12 MHz makes SysTick land. The overlay says so; silicon has not said.
 - **The DFP's linker script puts RAM at the ITCM (address 0):** the firmware's Makefile moves it
@@ -352,7 +352,7 @@ rows of `hw/arm/mchp_sam_kit.c`, written by `tools/pp/new_board.py` from a kit f
   `-device tmp105,bus=TWIHS0,address=0x4f`, then `qom-set` the temperature in millidegrees.
 - **"Device pack missing" from `tools.pp_accept build`:** the project pins a DFP version that is
   not in `~/.mchp_packs`. Fetch it, or point the clone's `configurations.xml` at the one you have
-  and say so. Every example's objects stay in its `.X` folder, 2 to 5 MB each: clean as you go.
+  and say so. Every example's objects stay in its `.X` folder, a few MB each: clean as you go.
 - **`qom-test` instantiates every type without realizing it:** a property must not touch the
   register file before realize.
 
