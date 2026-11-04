@@ -53,6 +53,22 @@ def test_rwwee_array(qemu_path, qemu_machines):
     assert res.returncode == 0, res.stdout + res.stderr
 
 
+@pytest.mark.qemu
+@pytest.mark.parametrize("board,machine", [
+    ("sam_d21_xpro", "samd21-xpro"), ("sam_d21_cnano", "samd21-cnano"),
+    ("sam_d20_xpro", "samd20-xpro")])
+def test_sysctrl_generation(qemu_path, qemu_machines, board, machine):
+    """GCLK U2102, RTC U2202, TC U2212, EVSYS U2208, WDT U2203 and RCAUSE:
+    firmware/hello/tests/gen2.c, from DS40001882H."""
+    elf = ROOT / f"firmware/hello/build/{board}/gen2.elf"
+    if machine not in qemu_machines:
+        pytest.skip(f"QEMU build has no {machine} machine")
+    if not elf.is_file():
+        pytest.skip(f"{elf} not built")
+    res = _run(elf, machine, qemu_path)
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
 def _rec(kind, addr, body):
     rec = bytes([len(body), addr >> 8, addr & 0xFF, kind]) + body
     return ":" + (rec + bytes([-sum(rec) & 0xFF])).hex().upper()

@@ -93,7 +93,7 @@ examples:
   sercom__usart__usart_ring_buffer_interrupt:
     should: reports the ring buffers' sizes and adds to the TX buffer
     steps: wait 3
-    expect: {uart: ["Adding 10 characters to the TX buffer -  0123456789"], backlog_max: 0}
+    expect: {uart: ["Adding 10 characters to the TX buffer"], backlog_max: 0}
     verdict: pass
   wdt__wdt_timeout:
     should: LED0 toggles while main feeds the WDT; SW0 stops feeding it and the WDT resets

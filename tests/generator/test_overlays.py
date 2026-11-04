@@ -35,6 +35,14 @@ def test_all_spec_overlays_present_and_applied(ds_all, overlays):
             assert d.ip(ip).overlay_status == "applied", (d.device.name, ip)
 
 
+def test_variant_overlay_serves_its_versions(ds_all, overlays):
+    """A layout that does not merge has its overlay and headers of its own."""
+    assert [a.variant for a in overlays[("SERCOM", "U2201")].alternates] == ["v1"]
+    keys = {d.device.name: d.ip("SERCOM").key for d in ds_all}
+    assert keys["ATSAMD20J18"] == "sercom_u2201_v1"
+    assert keys["ATSAMD21J18A"] == "sercom_u2201"
+
+
 def test_version_guard_falls_back_to_heuristics(dev, tmp_path):
     ov = edited(tmp_path, "sercom_u2201.yaml",
                 lambda d: d.update(versions=["2.0.0"]))
