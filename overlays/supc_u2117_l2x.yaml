@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SUPC U2117 of the SAM L21/L22/R34 generation: BOD33,
+# BOD12, VREG with buck and LDO, VREF, the battery backup switch. A different
+# register map from 2.x of the same id (BODVDD, BODCORE), with other fuses.
+ip: SUPC
+id: U2117
+variant: l2x
+versions: ["1.1.0", "3.0.0"]   # 1.1.0: SAM L21, R34; 3.0.0: SAM L22
+references:
+  - "DS60001477C 23.8 (SUPC registers), 23.6.7 (synchronization), 11.3 (user row)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # BOD33RDY, B33SRDY, VREGRDY, APWSRDY, VCORERDY
+  BOD33:
+    pac_protected: true
+    enable_protected: {all_except: [ENABLE]}
+    hooks: [post_write]
+    note: >-
+      ENABLE is write-synchronized through STATUS.B33SRDY (DS 23.6.7), a ready
+      bit, not a SYNCBUSY bit, so no sync mask is given.
+  BOD12:
+    pac_protected: true
+    enable_protected: {all_except: [ENABLE]}
+  VREG: {pac_protected: true}
+  VREF: {pac_protected: true}
+  BBPS: {pac_protected: true, hooks: [post_write]}
+reset_overrides:
+  VREG: 0x00000002                # DS 23.8.6; the ATDF's initval is 0
+  # DS 23.8.3: 0x0000010X with BOD33RDY from the user row. Dynamic; the
+  # fallback of the production row, BOD33 enabled.
+  STATUS: 0x00000501
+reset_from:
+  BOD33.ENABLE: {fuse: USER_FUSES.USER_WORD_0.BOD33_DIS, invert: true}
+  BOD33.ACTION: USER_FUSES.USER_WORD_0.BOD33_ACTION
+  BOD33.LEVEL: USER_FUSES.USER_WORD_0.BOD33USERLEVEL
+  BOD33.HYST: USER_FUSES.USER_WORD_1.BOD33_HYST

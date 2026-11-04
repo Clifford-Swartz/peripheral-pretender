@@ -27,12 +27,30 @@ def test_all_spec_overlays_present_and_applied(ds_all, overlays):
     """Every overlay in overlays/ applies on each device that has its IP,
     and every overlaid IP exists on at least one device."""
     assert overlays
-    for ip, ip_id in overlays:
+    for (ip, _), ov in overlays.items():
         found = [d for d in ds_all
-                 if ip in d.device.modules and d.device.modules[ip].id == ip_id]
+                 if ip in d.device.modules and d.device.modules[ip].id == ov.id
+                 and (not ov.variant or
+                      d.device.modules[ip].version in ov.versions)]
         assert found, ip
         for d in found:
             assert d.ip(ip).overlay_status == "applied", (d.device.name, ip)
+
+
+def test_a_variant_takes_its_versions(overlays):
+    """OSCCTRL U2119: 2.x (OSC48M) and 1.1.0 (OSC16M, DFLL48M) are different
+    register maps under one id; the version picks the overlay."""
+    assert overlay.pick(overlays, "OSCCTRL", "U2119", "2.1.0").variant == ""
+    picked = overlay.pick(overlays, "OSCCTRL", "U2119", "1.1.0")
+    assert picked.variant == "l2x"
+    assert picked.file == "oscctrl_u2119_l2x.yaml"
+
+
+def test_a_variant_has_its_own_constants(ds_all):
+    keys = {d.device.name: d.ip("OSCCTRL").key for d in ds_all
+            if "OSCCTRL" in d.device.modules}
+    assert keys["PIC32CM1216MC00048"] == "oscctrl_u2119"
+    assert keys["ATSAML21J18B"] == "oscctrl_u2119_l2x"
 
 
 def test_version_guard_falls_back_to_heuristics(dev, tmp_path):

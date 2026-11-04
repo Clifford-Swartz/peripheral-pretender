@@ -6,7 +6,7 @@
 # event outputs, the RESRDY DMA request and ADC1 as ADC0's client.
 ip: ADC
 id: U2247
-versions: ["2.2.0", "2.4.0", "2.3.0"]
+versions: ["2.2.0", "2.4.0", "2.3.0", "1.1.1", "2.1.0"]
 references:
   - "PIC32CM MC00 data sheet (Low-Power, 32-bit Cortex-M0+ MCU with Advanced Analog and PWM), ADC chapter"
   - "PIC32CM MC00 silicon, firmware/hello APP=adc (2026-10-15)"

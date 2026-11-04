@@ -719,6 +719,8 @@ def _sram(ds: DeviceSem):
                        s.start + s.size <= o.start + o.size and
                        (o.size, o.name) != (s.size, s.name) for o in rams)]
     rams = [s for s in rams if s.start < 0x40000000] or rams
+    # SAM L21: the low-power SRAM is mapped beside the main one
+    rams = [s for s in rams if s.name != "LPRAM"]
     if len(rams) != 1:
         raise ValueError(f"{ds.device.name}: expected one RAM segment, got "
                          f"{[s.name for s in rams]}")

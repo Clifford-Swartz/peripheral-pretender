@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for OSCCTRL U2119 of the SAM L21/L22/R34 generation: XOSC,
+# OSC16M, DFLL48M, FDPLL96M. A different register map from 2.x of the same id
+# (OSC48M; its DPLL registers sit 0x0C lower), so it is a variant with its own
+# constants and model.
+ip: OSCCTRL
+id: U2119
+variant: l2x
+versions: ["1.1.0", "3.0.0"]   # 1.1.0: SAM L21, R34; 3.0.0: SAM L22 (clock failure)
+references:
+  - "DS60001477C 21.8 (OSCCTRL registers), 21.6.9 (synchronization)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # ready and lock bits follow the enables
+  XOSCCTRL: {pac_protected: true, hooks: [post_write]}
+  CFDPRESC: {pac_protected: true, optional: true}
+  EVCTRL: {pac_protected: true, optional: true}
+  OSC16MCTRL: {pac_protected: true, hooks: [post_write]}
+  DFLLCTRL: {pac_protected: true, hooks: [post_write]}
+  DFLLVAL: {pac_protected: true, hooks: [post_write]}
+  DFLLMUL: {pac_protected: true, hooks: [post_write]}
+  DFLLSYNC: {pac_protected: true, self_clearing: [READREQ]}
+  DPLLCTRLA:
+    pac_protected: true
+    sync: {ENABLE: DPLLSYNCBUSY.ENABLE}
+    hooks: [post_write]
+  DPLLRATIO:
+    pac_protected: true
+    sync: DPLLSYNCBUSY.DPLLRATIO
+    hooks: [post_write]
+  DPLLCTRLB: {pac_protected: true, hooks: [post_write]}
+  DPLLPRESC:
+    pac_protected: true
+    sync: DPLLSYNCBUSY.DPLLPRESC
+    hooks: [post_write]
+  DPLLSYNCBUSY: {dynamic: true}
+  DPLLSTATUS:
+    dynamic: true                 # LOCK|CLKRDY once enabled with a running reference
+reset_overrides:
+  # The fallback of a dynamic register. DS 21.8.4 gives 0x00000100; OSC16M is
+  # running at reset all the same (DS 21.6.3), so OSC16MRDY reads 1.
+  STATUS: 0x00000110
