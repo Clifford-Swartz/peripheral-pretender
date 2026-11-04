@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for AC U2205 (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV).
+ip: AC
+id: U2205
+versions: ["1.1.1", "1.1.2"]
+references:
+  - "DS40001882H 34.8 (AC registers)"
+registers:
+  CTRLA:
+    pac_protected: true
+    enable_protected: [LPMUX, RUNSTDBY]
+    self_clearing: [SWRST]
+    hooks: [post_write]
+  CTRLB: {pac_protected: true, hooks: [post_write]}   # STARTx strobes
+  EVCTRL: {pac_protected: true, enable_protected: all}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: all, irq_source: {enable: INTENSET}, hooks: [pre_read]}
+  STATUSA: {hooks: [pre_read]}
+  STATUSB: {hooks: [pre_read]}
+  STATUSC: {hooks: [pre_read]}
+  WINCTRL: {pac_protected: true, hooks: [post_write]}
+  COMPCTRL: {pac_protected: true, hooks: [post_write]}
+  SCALER: {pac_protected: true, hooks: [post_write]}
