@@ -2,7 +2,7 @@
 #
 # Behavior overlay for NVMCTRL U2802 (SAM L1x, PIC32CM Lx): flash, data flash
 # and the secure and non-secure lock keys. mchp-nvmctrl-u2802 executes the
-# commands; TrustZone's NONSEC and NSCHK registers are stored.
+# commands; the lock keys and TrustZone's NONSEC and NSCHK are stored.
 ip: NVMCTRL
 id: U2802
 versions: ["1.0.0", "1.1.0"]     # 1.0.0: SAM L1x; 1.1.0: PIC32CM Lx
@@ -20,8 +20,8 @@ registers:
     irq_source: {enable: INTENSET}
   STATUS: {dynamic: true}         # READY; PRM and LOAD follow the commands
   ADDR: {pac_protected: true}
-  SULCK: {pac_protected: true, hooks: [post_write]}
-  NSULCK: {pac_protected: true, hooks: [post_write]}
+  SULCK: {pac_protected: true}
+  NSULCK: {pac_protected: true}
   PARAM: {note: "The chip's sizes: profile reset_overrides"}
   SECCTRL: {pac_protected: true}
   SCFGB: {pac_protected: true}

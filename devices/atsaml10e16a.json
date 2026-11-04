@@ -20982,7 +20982,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/nvmctrl_u2802.yaml",
-    "sha1": "741bdef5786a8344b060880c769eda37635dc26b",
+    "sha1": "dff40e31480d466dffea3d8407d8f70e959ba6e1",
     "status": "applied",
     "versions": [
      "1.0.0",
@@ -21699,8 +21699,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "PAC",
-        "HOOK_POST_WRITE"
+        "PAC"
        ],
        "alias_of": null,
        "read_side_effect": false,
@@ -21751,11 +21750,6 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
-        ],
-        [
-         "hooks",
-         "overlay",
-         "post_write"
         ]
        ]
       },
@@ -21778,8 +21772,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
-        "PAC",
-        "HOOK_POST_WRITE"
+        "PAC"
        ],
        "alias_of": null,
        "read_side_effect": false,
@@ -21830,11 +21823,6 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
-        ],
-        [
-         "hooks",
-         "overlay",
-         "post_write"
         ]
        ]
       },
