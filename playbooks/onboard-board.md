@@ -406,3 +406,11 @@ unmodified; the twin must run it as the kit does.
   run a demo for several minutes with input changes (see `playbooks/peripherals/samd5x.md`).
 - **Web:** `board.json` `"circuitpython"` (version, board id, `drive` folder with the demo
   `code.py`) makes the page run CircuitPython with that drive and show the CIRCUITPY editor.
+- **Acceptance is judged example by example.** A plain run proves little: read each main.c and the
+  project's generated code, work out the rate or level from them (never from another kit: the C21N's
+  SysTick period is 349.5 ms, the JH01's 100 ms), and write `expect`. The bench lives in the
+  scenario: `set` for ADC inputs and the like, `machine: <m>,jumpers=PA05-PB04` for a wire,
+  `-global mchp-sercom.spi-loopback=on` for MOSI to MISO, `-global mchp-sercom.pace-tx=on` for
+  examples that need USART or SPI to take time, `probe` for a DAC, `pads` for PWM. Check a project's
+  pin setup before calling a silent button a gap: Harmony's SAM E54 `rstc_reset_cause` leaves SW0
+  without its pull-up, and the kit has none, so the twin rightly sees no edge.

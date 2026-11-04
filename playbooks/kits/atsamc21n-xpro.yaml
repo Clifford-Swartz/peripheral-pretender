@@ -18,8 +18,12 @@ sw: {pin: PB19, ref: SW700, at_mm: [27.0, 95.1]}
 vcom: {sercom: 4, tx: PB10, rx: PB11}
 test_pin: {pin: PA02, extint: 2}
 checked: >-
-  Not run on this kit yet. Its IP versions are the JH01's where the two share
-  one; CAN, the LIN transceiver and the QTouch button are not modelled.
+  38 of Harmony's 47 examples for this kit run as they should
+  (acceptance/sam_c21n_xpro.yaml): clocks, PM, USART, SPI, DMAC, ADC, SDADC,
+  DAC, AC, TSENS, DIVAS, RTC, TC, TCC, EIC, EVSYS, WDT, FREQM, DSU, NVMCTRL.
+  TEMP_LOG calibration words are the MC00's, placeholders. From the SAM C21
+  data sheet, never against silicon. Not modelled: CAN, LIN, the QTouch
+  button, SERCOM client modes, SPI waveforms on pads.
 source: "Microchip design files (Gerbers, pick and place), user guide DS70005318A"
 art: {size_mm: [60.0, 100.0]}
 profile:

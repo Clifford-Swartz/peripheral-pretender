@@ -304,10 +304,11 @@ examples:
     machine: same54-xpro,jumpers=PA05-PB04
     steps: wait 3.5
     expect:
-      uart_re: ["Frequency: (799|800) Hz\\s+Duty Cycle: 1 %", "Frequency: (799|800) Hz\\s+Duty Cycle: 4 %"]
+      uart_re: ["Frequency: (799|800) Hz\\s+Duty Cycle: [12] %", "Frequency: (799|800) Hz\\s+Duty Cycle: [45] %"]
       pads: {PA05: {hz: [760, 840]}}
       backlog_max: 0
     verdict: pass
+    note: "a duty of whole percents sits on the integer division's edge: a capture one count short prints 1 % low, so the check allows the neighbour"
   tc__tc_compare_mode:
     should: "60 MHz / 64: TC0 MFRQ toggles PA04 at 37.5 Hz, TC1 PWM 75 Hz on PA07 inverted, TC4 PWM 75 Hz 24 % on PB09"
     steps: wait 2
