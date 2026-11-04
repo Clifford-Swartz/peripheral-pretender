@@ -161,20 +161,22 @@ examples:
     note: "storage only: wear levelling and sectors do not show; SEEP fuses come from the image's pragma config"
   pm__pm_wakeup_eic:
     should: "'a' idle, 'b' standby: SW0 wakes each; 'c' hibernate and 'd' off: a reset wakes"
-    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
+    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1; send c; wait 1; reset; wait 1; send d; wait 1; reset; wait 1
     expect:
-      uart: ["Device exited from OFF mode", "SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting Standby mode"]
+      uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting Standby mode", "Entering HIBERNATE SLEEP Mode", "Device exited from Hibernate mode", "Entering OFF SLEEP Mode"]
+      uart_count: {"Device exited from OFF mode": [2, 2], "LOW power demo using EIC": [3, 3]}
       backlog_max: 0
     verdict: pass
-    note: "idle and standby"
+    note: "what hibernate and off lose (RAM, I/O) is not modelled: only the wake-up and the reset cause"
   pm__pm_wakeup_rtc:
-    should: "'a' idle, 'b' standby: an RTC compare wakes each"
-    steps: wait 1; send a; wait 6; send b; wait 6
+    should: "'a' idle, 'b' standby, 'c' hibernate, 'e' backup: an RTC compare wakes each, the last two through a reset; 'd' off: only a reset"
+    steps: wait 1; send a; wait 6; send b; wait 6; send c; wait 6; send e; wait 6; send d; wait 6; reset; wait 1
     expect:
-      uart: ["waking up device from Idle mode", "waking up device from Standby mode"]
+      uart: ["waking up device from Idle mode", "waking up device from Standby mode", "Entering Hibernate Mode", "Device exited from Hibernate mode", "Entering Backup Mode", "Entering OFF Mode"]
+      uart_count: {"Device exited from OFF mode": [2, 2], "Low power demo using RTC": [4, 4]}
       backlog_max: 0
     verdict: pass
-    note: "idle and standby"
+    note: "what hibernate, backup and off lose (RAM, I/O) is not modelled: only the wake-up and the reset cause"
   port__port_led_on_off_polling:
     should: "LED0 on while SW0 is held"
     steps: wait 1; press; wait .5; release; wait .5
