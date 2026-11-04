@@ -1,0 +1,29 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+
+id: atsamw25-xpro
+kit: ATSAMW25-XPRO
+name: SAM W25 Xplained Pro
+device: ATSAMD21G18A
+dfp: SAMD21_DFP/3.8.270/samd21a
+family: samd2x
+machine: samw25-xpro
+firmware: sam_w25_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "Atmel-42463 (user guide), schematic rev 1"
+debugger: EDBG
+did_note: 0x10010x05
+xosc32k_hz: 32768
+led: {pin: PA23, active: low, ref: D301, at_mm: [25.55, 48.30]}
+sw: {pin: PB23, ref: SW301, at_mm: [27.00, 55.10]}
+vcom: {sercom: 4, tx: PB10, rx: PB11}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS40001882H. The chip is the SAM D21G18A inside the ATSAMW25H18-MR510PB module; its WINC1500 is not modelled. The guide's VCOM table says PA22/PA23, which its own LED table contradicts; the schematic's CDC_UART is PB10/PB11. No Harmony examples or image for this kit were found: the hello and blinky images and firmware/hello/tests/gen2.c only. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
+source: "Microchip design files (Gerbers, pick and place), schematic rev 1"
+art: {size_mm: [60.0, 60.0]}
+profile:
+  like: ATSAMD21J18A
+  silicon_revisions: {atdf: 3}
+  reset_overrides:
+    DSU: {DID: 0x10010305}
+    NVMCTRL: {PARAM: 0x00031000}

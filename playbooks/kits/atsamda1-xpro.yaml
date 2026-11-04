@@ -1,0 +1,29 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+
+id: atsamda1-xpro
+kit: ATSAMDA1-XPRO
+name: SAM DA1 Xplained Pro
+device: ATSAMDA1J16B
+dfp: SAMDA1_DFP/2.8.196
+family: samd2x
+machine: samda1-xpro
+firmware: sam_da1_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "Atmel-9400B (user guide)"
+debugger: EDBG
+did_note: 0x10011x64
+xosc32k_hz: 32768
+led: {pin: PB30, active: low, ref: D301, at_mm: [26.60, 88.00]}
+sw: {pin: PA15, ref: SW300, at_mm: [27.00, 95.10]}
+vcom: {sercom: 3, tx: PA22, rx: PA23}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS40001882H. The guide names the SAMDA1J16A; Harmony's sam_da1_xpro projects target the J16B. The LIN transceiver is not modelled. Microchip's csp_apps_sam_d21_da1 sam_da1_xpro projects at 9331e79, built with XC32 v4.45: 36 examples ran with no unmodelled accesses but the SERCOM I2C and SPI client ones'. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
+source: "Microchip design files, user guide 9400B"
+art: {size_mm: [60.0, 100.0]}
+profile:
+  like: ATSAMD21J18A
+  silicon_revisions: {atdf: 5}
+  reset_overrides:
+    DSU: {DID: 0x10011564}
+    NVMCTRL: {PARAM: 0x02030400}

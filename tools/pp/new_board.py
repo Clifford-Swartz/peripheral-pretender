@@ -119,8 +119,8 @@ def vcom_values(kit: dict) -> dict[str, str]:
         f"    PORT_REGS->GROUP[{group}].PORT_PMUX[{reg}] =\n        "
         + " |\n        ".join(sorted(values)) + ";"
         for (group, reg), values in writes.items())
-    mclk = (pack_dir(kit) / "include" / "component" / "mclk.h").read_text(
-        encoding="utf-8")
+    mclk_h = pack_dir(kit) / "include" / "component" / "mclk.h"
+    mclk = mclk_h.read_text(encoding="utf-8") if mclk_h.is_file() else ""
     apb = re.search(rf"MCLK_(APB[A-D])MASK_SERCOM{n}_Msk", mclk)
     return {
         "APB": apb[1] if apb else "",
@@ -174,6 +174,22 @@ def firmware(kit: dict) -> None:
 /* DPLL0 at 120 MHz drives GCLK0 once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        120000000U
 """
+    elif kit["template"] == "board_u2100.c":
+        # SERCOM U2201 1.x: STATUS.SYNCBUSY, and CTRLA has no SAMPR
+        v1 = kit.get("sercom_v1")
+        tail = ("""/* The software calibration area (DS40001882H 10.3.2) */
+#define BOARD_CALROW_ADDR   0x00806020U
+
+/* GCLK0 runs from the DFLL48M once sys_initialize() returns. */
+#define CPU_CLOCK_HZ        48000000U
+
+/* The USART's synchronization and its 16x sampling */
+""" + ("""#define VCOM_SYNC_BUSY(u)   (((u)->SERCOM_STATUS & \\
+                              SERCOM_USART_INT_STATUS_SYNCBUSY_Msk) != 0U)
+#define VCOM_CTRLA_SAMPR    0U
+""" if v1 else """#define VCOM_SYNC_BUSY(u)   ((u)->SERCOM_SYNCBUSY != 0U)
+#define VCOM_CTRLA_SAMPR    SERCOM_USART_INT_CTRLA_SAMPR(0U)
+"""))
     else:
         test = pin(kit["test_pin"]["pin"])
         tail = f"""/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */

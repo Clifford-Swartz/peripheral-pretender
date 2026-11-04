@@ -166,6 +166,10 @@ reset_from: {CONFIG.PER: USER_FUSES.USER_WORD_0.WDT_PER}
 
 Top-level (or per-mode) keys:
 
+* `variant: v1` (top level): the overlay is `<ip>_<id>_v1.yaml` and serves its
+  `versions` of an IP whose other versions another overlay serves. Devices with
+  it get their own headers (`sercom_u2201_v1.h`), so a layout too different to
+  merge (SERCOM U2201 1.x, DAC U2214 1.x) needs no error and no merged header.
 * `reset_overrides`: `REG` patches the table's reset value. `REG[i]` and
   `GROUP[g].REG[i]` produce `MchpResetOverride` entries. Bits outside the
   ATDF bitfields are added to `impl`, with a warning, so they read back.

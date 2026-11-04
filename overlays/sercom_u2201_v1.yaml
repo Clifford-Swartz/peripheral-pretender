@@ -1,0 +1,112 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# SERCOM U2201 1.x (SAM D20, PIC32CM GV): the same behaviour as sercom_u2201.yaml,
+# with registers at other offsets and STATUS.SYNCBUSY instead of the SYNCBUSY
+# register, which instant synchronization leaves at 0.
+ip: SERCOM
+id: U2201
+variant: v1
+versions: ["1.0.2", "1.1.0"]
+references:
+  - "SAM D20 data sheet DS60001504E, SERCOM USART, SPI and I2C chapters"
+modes:
+  USART_INT:
+    registers: &usart
+      CTRLA:
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE]}
+        self_clearing: [SWRST]
+        hooks: [post_write]                 # enable, soft reset, MODE view
+      CTRLB:
+        pac_protected: true
+        enable_protected: {all_except: [RXEN, TXEN]}
+        hooks: [post_write]
+      BAUD: {pac_protected: true, enable_protected: all}
+      INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG:
+        w1c: [TXC, RXS]
+        ro: [DRE, RXC]          # DRE cleared by a DATA write, RXC by a DATA read
+        irq_source: {enable: INTENSET}
+      STATUS:
+        w1c: [PERR, FERR, BUFOVF]
+        ro: [SYNCBUSY]
+      DATA:
+        hooks: [pre_read, post_write]       # pop RX / push TX; DRE, TXC, RXC
+      DBGCTRL: {pac_protected: true, optional: true}   # absent on MC00
+  USART_EXT:
+    registers: *usart
+  SPIM:
+    registers: &spi
+      CTRLA:
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE]}
+        self_clearing: [SWRST]
+        hooks: [post_write]
+      CTRLB:
+        pac_protected: true
+        enable_protected: {all_except: [RXEN]}
+        hooks: [post_write]
+      BAUD: {pac_protected: true, enable_protected: all}
+      INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG:
+        w1c: [TXC]
+        ro: [DRE, RXC]
+        irq_source: {enable: INTENSET}
+      STATUS: {w1c: [BUFOVF]}
+      ADDR: {pac_protected: true, enable_protected: all}
+      DATA: {hooks: [pre_read, post_write]}
+      DBGCTRL: {pac_protected: true, optional: true}   # absent on MC00
+  SPIS:
+    registers: *spi
+  I2CM:
+    registers:
+      CTRLA:
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE]}
+        self_clearing: [SWRST]
+        hooks: [post_write]
+      CTRLB:
+        pac_protected: true
+        enable_protected: [SMEN, QCEN]
+        strobe: [CMD]
+        hooks: [post_write]
+      BAUD: {pac_protected: true, enable_protected: all}
+      INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG:
+        w1c: [MB, SB]
+        irq_source: {enable: INTENSET}
+        # a clear of SB right after a smart-mode DATA read targets the byte
+        # just read, not the next one (instant on the twin)
+        hooks: [pre_read, post_write]
+      STATUS:
+        w1c: [BUSERR, ARBLOST, LOWTOUT]
+        ro: [RXNACK, CLKHOLD]
+        hooks: [post_write]                 # writing BUSSTATE forces IDLE
+      ADDR: {hooks: [post_write]}            # starts a transfer
+      DATA: {hooks: [pre_read, post_write]}
+      DBGCTRL: {pac_protected: true, optional: true}   # absent on MC00
+  I2CS:
+    registers:
+      CTRLA:
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE]}
+        self_clearing: [SWRST]
+        hooks: [post_write]
+      CTRLB:
+        pac_protected: true
+        enable_protected: [SMEN, AMODE]
+        strobe: [CMD]
+        hooks: [post_write]
+      INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG:
+        w1c: [PREC, AMATCH, DRDY]
+        irq_source: {enable: INTENSET}
+      STATUS:
+        w1c: [BUSERR, COLL, LOWTOUT]
+        ro: [RXNACK, DIR, SR, CLKHOLD]
+      ADDR: {pac_protected: true, enable_protected: all}
+      DATA: {hooks: [pre_read, post_write]}

@@ -1,0 +1,54 @@
+{
+  "id": "dm320119",
+  "name": "SAM D21 Curiosity Nano (DM320119)",
+  "machine": "samd21-cnano",
+  "device": "atsamd21g17d",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. Microchip's prebuilt samd21n_getting_started image runs unmodified: RTC, EIC, DMAC, USART and LED0 as its main.c says (acceptance/dm320119.yaml). NVMCTRL RWWEE by firmware/hello/tests/rwwee.c. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
+  },
+  "demo_elf": "firmware/hello/build/sam_d21_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "SERCOM5 (PA22/PB22), nEDBG virtual COM port",
+  "source": "Microchip design files R4 (Gerbers, pick and place), user guide DS70005409D",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    22.225
+  ],
+  "size_mm": [
+    73.76,
+    22.225
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        64.11,
+        11.13
+      ],
+      "pin": "PB10",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        70.28,
+        11.11
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB11"
+    }
+  ],
+  "headers": []
+}

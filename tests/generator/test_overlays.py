@@ -51,6 +51,13 @@ def test_a_variant_has_its_own_constants(ds_all):
             if "OSCCTRL" in d.device.modules}
     assert keys["PIC32CM1216MC00048"] == "oscctrl_u2119"
     assert keys["ATSAML21J18B"] == "oscctrl_u2119_l2x"
+def test_variant_overlay_serves_its_versions(ds_all, overlays):
+    """A layout that does not merge has its overlay and headers of its own."""
+    assert overlay.pick(overlays, "SERCOM", "U2201", "1.1.0").variant == "v1"
+    keys = {d.device.name: d.ip("SERCOM").key for d in ds_all
+            if "SERCOM" in d.device.modules}
+    assert keys["ATSAMD20J18"] == "sercom_u2201_v1"
+    assert keys["ATSAMD21J18A"] == "sercom_u2201"
 
 
 def test_version_guard_falls_back_to_heuristics(dev, tmp_path):

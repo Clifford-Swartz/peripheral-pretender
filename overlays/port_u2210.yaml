@@ -4,7 +4,7 @@
 # (3 groups at a 0x80 stride: PA, PB, PC); rules apply to every group.
 ip: PORT
 id: U2210
-versions: ["2.1.1", "2.2.0", "3.1.0", "2.0.1"]   # 2.1.1: MC00; 2.2.0: SAM E51
+versions: ["2.1.1", "2.2.0", "3.1.0", "2.0.1", "1.0.0"]   # 2.1.1: MC00; 2.2.0: SAM E51; 2.0.1: SAM L21; 1.0.0: SAM D2x
 references:
   - "DS60001632H 27.7 (PORT registers), 7.4 (PA30 SWCLK after reset)"
   - "docs/research/microchip-data.md, Table: PORT group registers"
@@ -23,7 +23,7 @@ registers:
   WRCONFIG:
     pac_protected: true
     hooks: [post_write]           # bulk PINCFG/PMUX update (write-only per ATDF)
-  EVCTRL: {pac_protected: true}
+  EVCTRL: {pac_protected: true, optional: true}
   PMUX: {pac_protected: true, hooks: [post_write]}     # routes pads to peripherals
   PINCFG: {pac_protected: true, hooks: [post_write]}   # INEN/PULLEN affect IN
 reset_overrides:

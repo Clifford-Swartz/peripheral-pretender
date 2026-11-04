@@ -1,0 +1,29 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+
+id: atsamr21-xpro
+kit: ATSAMR21-XPRO
+name: SAM R21 Xplained Pro
+device: ATSAMR21G18A
+dfp: SAMR21_DFP/2.1.155
+family: samd2x
+machine: samr21-xpro
+firmware: sam_r21_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "Atmel-42243 (user guide)"
+debugger: EDBG
+did_note: 0x10010x19
+xosc32k_hz: 32768
+led: {pin: PA19, active: low, ref: D301, at_mm: [25.55, 48.30]}
+sw: {pin: PA28, ref: SW300, at_mm: [27.00, 55.10]}
+vcom: {sercom: 0, tx: PA04, rx: PA05}
+checked: >-
+  Not run on silicon. Register maps and behaviour from the SAM R21 data sheet. The AT86RF233 radio (RFCTRL, its SPI) is not modelled. The guide prints SERCOM1 PAD[1] for PA05; the ATDF has SERCOM0 PAD[1] there, and TX is on SERCOM0. No Harmony examples or image for this kit were found: the hello and blinky images and firmware/hello/tests/gen2.c only. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
+source: "Microchip design files, user guide 42243"
+art: {size_mm: [60.0, 60.0]}
+profile:
+  like: ATSAMD21J18A
+  silicon_revisions: {atdf: 3}
+  reset_overrides:
+    DSU: {DID: 0x10010319}
+    NVMCTRL: {PARAM: 0x00031000}

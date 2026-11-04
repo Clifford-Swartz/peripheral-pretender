@@ -276,6 +276,7 @@ def load_dir(path: str) -> dict[tuple[str, str], Overlay]:
     """All overlays in a directory, keyed by (ip, id); a variant by
     (ip, "<id>_<variant>")."""
     out = {}
+    variants = []
     for name in sorted(os.listdir(path)):
         if name.endswith((".yaml", ".yml")):
             ov = load(os.path.join(path, name))

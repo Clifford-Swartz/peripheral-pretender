@@ -1,0 +1,5 @@
+# PIC32CM GV Curiosity Nano+ Touch (EV80D90A)
+DEVICE       := pic32cm3204gv00064
+DFP_DIR      := PIC32CM-GV_DFP/1.3.47/PIC32CM-GV00
+VCOM_IRQ     := 9
+VCOM_HANDLER := SERCOM2_Handler

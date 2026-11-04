@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PM U2206: the CPU clock divider and RCAUSE; the masks
+# and the APB dividers store and read back.
+ip: PM
+id: U2206
+versions: ["2.0.1", "2.0.2", "2.1.1", "2.1.2"]
+references:
+  - "DS40001882H 16.8 (PM registers)"
+registers:
+  CTRL: {pac_protected: true}
+  SLEEP: {pac_protected: true}
+  EXTCTRL: {pac_protected: true, optional: true}
+  CPUSEL: {pac_protected: true, hooks: [post_write]}
+  APBASEL: {pac_protected: true, hooks: [post_write]}
+  APBBSEL: {pac_protected: true, hooks: [post_write]}
+  APBCSEL: {pac_protected: true, hooks: [post_write]}
+  AHBMASK: {pac_protected: true}
+  APBAMASK: {pac_protected: true}
+  APBBMASK: {pac_protected: true}
+  APBCMASK: {pac_protected: true}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG: {w1c: all, irq_source: {enable: INTENSET}}
+  RCAUSE: {note: "set by the model from the reset that happened"}

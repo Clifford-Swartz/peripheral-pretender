@@ -130,6 +130,48 @@ PACKS = [
         "check": "atdf/AVR32LA32.atdf",
     },
     {
+        "path": ("Microchip", "SAMD21_DFP", "3.8.270"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMD21_DFP.3.8.270.atpack",
+        "check": "samd21a/atdf/ATSAMD21J18A.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMD20_DFP", "3.7.231"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMD20_DFP.3.7.231.atpack",
+        "check": "samd20/atdf/ATSAMD20J18.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMD11_DFP", "2.7.195"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMD11_DFP.2.7.195.atpack",
+        "check": "atdf/ATSAMD11D14AM.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMDA1_DFP", "2.8.196"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMDA1_DFP.2.8.196.atpack",
+        "check": "atdf/ATSAMDA1J16B.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMR21_DFP", "2.1.155"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMR21_DFP.2.1.155.atpack",
+        "check": "atdf/ATSAMR21G18A.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMHA1_DFP", "2.5.190"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMHA1_DFP.2.5.190.atpack",
+        "check": "samha1ab/atdf/ATSAMHA1G17AB.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CM-GV_DFP", "1.3.47"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CM-GV_DFP.1.3.47.atpack",
+        "check": "PIC32CM-GV00/atdf/PIC32CM3204GV00064.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

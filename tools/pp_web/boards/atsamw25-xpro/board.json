@@ -1,0 +1,56 @@
+{
+  "id": "atsamw25-xpro",
+  "name": "SAM W25 Xplained Pro (ATSAMW25-XPRO)",
+  "machine": "samw25-xpro",
+  "device": "atsamd21g18a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001882H. The chip is the SAM D21G18A inside the ATSAMW25H18-MR510PB module; its WINC1500 is not modelled. The guide's VCOM table says PA22/PA23, which its own LED table contradicts; the schematic's CDC_UART is PB10/PB11. No Harmony examples or image for this kit were found: the hello and blinky images and firmware/hello/tests/gen2.c only. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S."
+  },
+  "demo_elf": "firmware/hello/build/sam_w25_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM4 (PB10/PB11), EDBG virtual COM port",
+  "source": "Microchip design files (Gerbers, pick and place), schematic rev 1",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    60.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D301",
+      "at_mm": [
+        25.55,
+        48.3
+      ],
+      "pin": "PA23",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW301",
+      "at_mm": [
+        27.0,
+        55.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB23"
+    }
+  ],
+  "headers": []
+}

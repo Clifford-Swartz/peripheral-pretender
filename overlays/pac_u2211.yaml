@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PAC U2211. Bookkeeping only: as with PAC U2120, protected
+# writes are not refused.
+ip: PAC
+id: U2211
+versions: ["1.0.1"]
+references:
+  - "DS40001882H 11.6 (PAC, WPCLR and WPSET)"
+registers:
+  WPCLR: {alias: {storage: WPSET, op: clear}}
+  WPSET: {alias: {storage: WPSET, op: set}}

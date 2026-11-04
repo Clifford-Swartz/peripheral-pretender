@@ -1,0 +1,28 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm320119
+kit: DM320119
+name: SAM D21 Curiosity Nano
+device: ATSAMD21G17D
+dfp: SAMD21_DFP/3.8.270/samd21d
+family: samd2x
+machine: samd21-cnano
+firmware: sam_d21_cnano
+template: board_u2100.c
+core: Cortex-M0+
+guide: "DS70005409D (user guide)"
+debugger: nEDBG
+did_note: 0x10012x93
+# DS70005409D 4.2.3: the 32.768 kHz crystal is optional and not connected
+led: {pin: PB10, active: low, ref: D200, at_mm: [64.11, 11.13]}
+sw: {pin: PB11, ref: SW0, at_mm: [70.28, 11.11]}
+vcom: {sercom: 5, tx: PA22, rx: PB22}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS40001882H. Microchip's prebuilt samd21n_getting_started image runs unmodified: RTC, EIC, DMAC, USART and LED0 as its main.c says (acceptance/dm320119.yaml). NVMCTRL RWWEE by firmware/hello/tests/rwwee.c. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
+source: "Microchip design files R4 (Gerbers, pick and place), user guide DS70005409D"
+art: {size_mm: [73.76, 22.225]}
+profile:
+  like: ATSAMD21J18A
+  silicon_revisions: {atdf: 6}   # the revision in the ATDF's DSU_DID
+  reset_overrides:
+    DSU: {DID: 0x10012693}
+    NVMCTRL: {PARAM: 0x04030800}    # NVMP 2048, PSZ 3 (64 B), RWWEEP 64

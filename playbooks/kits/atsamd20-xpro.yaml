@@ -1,0 +1,36 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+
+id: atsamd20-xpro
+kit: ATSAMD20-XPRO
+name: SAM D20 Xplained Pro
+device: ATSAMD20J18
+dfp: SAMD20_DFP/3.7.231/samd20
+family: samd2x
+machine: samd20-xpro
+firmware: sam_d20_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "Atmel-42102D (user guide)"
+debugger: EDBG
+did_note: 0x10001x00
+sercom_v1: true                   # SERCOM U2201 1.x: STATUS.SYNCBUSY
+xosc32k_hz: 32768
+led: {pin: PA14, active: low, ref: D301, at_mm: [26.90, 88.00]}
+sw: {pin: PA15, ref: SW300, at_mm: [27.00, 95.10]}
+vcom: {sercom: 3, tx: PA24, rx: PA25}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS60001504E. The chip has no DMAC, TCC or USB. Microchip's csp_apps_sam_d20 at d5d61a8, built with XC32 v4.45: 30 examples ran with no unmodelled accesses but the SERCOM I2C and SPI client ones'; USART echo by hand. Not modelled: ONDEMAND and sleep (no clock stops in STANDBY), the AHB and APB masks, BOD33 detection, comparison and conversion timing beyond the data sheet's formula, hysteresis, PTC, I2S.
+source: "Microchip design files (Gerbers), user guide 42102D"
+art: {size_mm: [60.0, 100.0]}
+profile:
+  references:
+    - "DS60001504E: NVM user row, each field's default"
+    - "ATDF ATSAMD20J18: DSU_DID, memory segments"
+  silicon_revisions: {atdf: 4}
+  reset_overrides:
+    DSU: {DID: 0x10001400}
+    NVMCTRL: {PARAM: 0x00031000}
+  nvm_rows:
+    user_row: [0xD8E0C7FF, 0xFFFFFF5D]
+    serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]

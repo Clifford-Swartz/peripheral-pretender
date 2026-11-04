@@ -80,7 +80,8 @@ def board_leds(machine: str) -> list[Led]:
 async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
                leds: list[Led] | None = None) -> ScenarioResult:
     leds = board_leds(machine) if leds is None else leds
-    groups = tuple(sorted({"a", "b"} | {l.pin[1].lower() for l in leds}))
+    # The LEDs' groups alone: a one-port chip (SAM D11) has no group b
+    groups = tuple(sorted({l.pin[1].lower() for l in leds})) or ("a",)
     res = ScenarioResult(machine, str(elf), leds={l.id: [] for l in leds})
     uart: list[str] = []
     t0 = time.monotonic()

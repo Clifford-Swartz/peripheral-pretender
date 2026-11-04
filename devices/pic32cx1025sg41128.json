@@ -66022,11 +66022,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/hmatrixb_i7638.yaml",
-    "sha1": "a4871b37e8aa7302b045201d53e71ea1951aa508",
+    "sha1": "9c79a6826369aada6db0c48833b5276274616d0c",
     "status": "applied",
     "versions": [
      "2.1.3",
-     "2.1.4"
+     "2.1.4",
+     "2.1.2"
     ]
    },
    "size": 256,
@@ -80912,13 +80913,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_u2210.yaml",
-    "sha1": "204137839933515eb9f0122606002135ca31b4e9",
+    "sha1": "e541fc21d68ca037f61ca9c706839a6b49e4fd43",
     "status": "applied",
     "versions": [
      "2.1.1",
      "2.2.0",
      "3.1.0",
-     "2.0.1"
+     "2.0.1",
+     "1.0.0"
     ]
    },
    "size": 512,
@@ -96901,14 +96903,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "77554cceda21395bb9b882a5d275dc738104410e",
+    "sha1": "98b99783556e1677507725162ddfdbca4c56f8ee",
     "status": "applied",
     "versions": [
      "3.1.1",
      "5.0.0",
      "3.2.0",
      "2.2.0",
-     "4.0.0"
+     "4.0.0",
+     "2.0.0"
     ]
    },
    "size": 52,
@@ -110633,12 +110636,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_u2213.yaml",
-    "sha1": "42ec7bd2366792027e0da2ce3115f11a5eff74c8",
+    "sha1": "7d604424f7c0949422c5ef427432b8f38d583d82",
     "status": "applied",
     "versions": [
      "3.0.0",
      "3.1.0",
-     "4a0"
+     "4a0",
+     "1.0.1",
+     "1.1.1",
+     "1.2.2"
     ]
    },
    "size": 136,
@@ -113308,7 +113314,7 @@
         [
          "w1c",
          "overlay",
-         "UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1, CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3 = 0xFF0AC (no ATDF atomic-op)"
+         "UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1, CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3, PATTBV, PERBV, CCBV0, CCBV1, CCBV2, CCBV3 = 0xFF0AC (no ATDF atomic-op)"
         ],
         [
          "ro",
@@ -115463,11 +115469,14 @@
    "core": false,
    "overlay": {
     "file": "overlays/usb_u2222.yaml",
-    "sha1": "2776ac806877bb5af9b28b1a332707907d775e7b",
+    "sha1": "ad7611ffe63491f937c50fc6549fea531f7efe4c",
     "status": "applied",
     "versions": [
      "1.2.0",
-     "1.1.1"
+     "1.1.1",
+     "1.0.1",
+     "1.0.2",
+     "1.0.3"
     ]
    },
    "size": 512,

@@ -398,6 +398,37 @@ differs.
 - **Simulator.** MPLAB SIM runs avr-gcc ELFs directly but its UART I/O stays silent for AVR8X;
   `harness.mdb_sim` reads the USART stores instead. It does not implement SIGROW (reads 0) or REVID.
 
+## The SYSCTRL generation (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV)
+
+Learned on the SAM D21 Xplained Pro and eight more kits (2026-11-04). Everything above applies;
+this is what differs.
+
+- **Clocks.** SYSCTRL, PM and an indirect GCLK (U2102) replace OSCCTRL, OSC32KCTRL, MCLK and RSTC:
+  `hw/misc/mchp_sysctrl_u2100.c`. GCLK's channels keep the names `gen[n]` and `pch[m]`, so
+  peripherals connect unchanged. The WDT's and RTC's channel numbers differ per chip (D20: 1 and 2;
+  D21: 3 and 4): the SoC passes them to the model. RSTC's job is in PM: `RCAUSE` has the same bits.
+- **One id, two layouts.** SERCOM U2201 1.x (D20, GV) has every register at another offset than
+  2.x, and DAC U2214 1.x lacks SYNCBUSY. An overlay with `variant: v1` gets its own headers, and the
+  model compiles a second time against them (`hw/char/mchp_sercom_v1.c`). `new_board.py`'s
+  `sercom_v1: true` picks the matching USART wait in `board.h`. Rows of `pic32cm_models[]` may name
+  a version prefix.
+- **Check versions per chip, not per family.** `ATSAMD21G17D` carries DMAC 1.2.0 where the G18A has
+  1.0.0. With no overlay for the version the register table has no hooks: the model runs, stores
+  and does nothing, and the example hangs without a backlog line. After generating, grep the
+  generator's output for `NOT applied`; a silent warning filter hid this for an hour.
+- **The chip and the tables.** Check them against the guide and then the schematic. The target list
+  had the wrong HA1 (EV47P31A carries the G17A). Atmel-42463's VCOM table says PA22/PA23 and its LED
+  table PA23: the schematic's CDC_UART is PB10/PB11. Atmel-42243 prints SERCOM1 on PA05 where the
+  ATDF has SERCOM0. A VCOM on two PMUX registers (DM320119: PA22, PB22) needs `@PMUX_LINES@`.
+- **Art.** A GM1 with a drawing cut a white wedge out of the D21: use `--no-outline` and take
+  `--edge` from the GM1's extents. Older zips hide the drill file as `NC Drill/*.txt`. Kits without
+  Gerbers often have a flat render in the guide: page 22 of DS70005599 is 6600 px wide.
+- **`hex2elf` output has no sections:** disassemble the hex
+  (`arm-none-eabi-objdump -D -b ihex -m arm -M force-thumb`).
+- **The monitor.** `-d guest_errors -D file` flushes at a clean quit only: send `quit` and wait
+  before you read the log.
+- **Sleep.** QEMU's NVIC refused SCR on ARMv6-M; it now takes it. No clock stops in STANDBY here.
+
 ## CircuitPython boards
 
 Learned on the Curiosity PyKit Explorer (SAME51J20A, 2026-10-14). Everything above applies; this

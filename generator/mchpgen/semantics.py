@@ -637,6 +637,8 @@ class _ViewBuilder:
         if isinstance(spec, dict):
             mask, sync_reg = 0, None
             for fname, bit in spec.items():
+                if fname not in r.field_union and fname in optional:
+                    continue
                 if fname not in r.field_union:
                     if fname in optional:
                         continue

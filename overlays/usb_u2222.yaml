@@ -6,7 +6,7 @@
 # CDC ACM interface to a chardev.
 ip: USB
 id: U2222
-versions: ["1.2.0", "1.1.1"]   # 1.1.1: SAM L21, L22 (no test modes)
+versions: ["1.2.0", "1.1.1", "1.0.1", "1.0.2", "1.0.3"]   # 1.1.1: SAM L21, L22 (no test modes)
 references:
   - "DS60001507 (SAM D5x/E5x data sheet) USB chapter: device mode, endpoint banks"
 modes:

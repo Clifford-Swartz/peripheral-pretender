@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for TC U2212 (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV). No SYNCBUSY
+# register: STATUS.SYNCBUSY, which instant synchronization leaves at 0.
+ip: TC
+id: U2212
+versions: ["1.1.2", "1.2.1", "1.3.1", "1.4.0"]
+references:
+  - "DS40001882H 30.8, 30.10, 30.12 (TC registers per counter mode)"
+modes:
+  COUNT16:
+    registers: &tc
+      CTRLA:
+        pac_protected: true
+        enable_protected: {all_except: [SWRST, ENABLE]}
+        self_clearing: [SWRST]
+        hooks: [post_write]           # start/stop, MODE view
+      READREQ: {self_clearing: [RREQ]}
+      CTRLBCLR:
+        pac_protected: true
+        alias: {storage: CTRLBSET, op: clear}
+        hooks: [post_write]           # direction change
+      CTRLBSET:
+        pac_protected: true
+        alias: {storage: CTRLBSET, op: set}
+        hooks: [post_write]           # commands, read back 0 when done
+      CTRLC: {pac_protected: true, enable_protected: all, hooks: [post_write]}
+      DBGCTRL: {pac_protected: true}
+      EVCTRL: {pac_protected: true, enable_protected: all}
+      INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+      INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+      INTFLAG:
+        w1c: all
+        irq_source: {enable: INTENSET}
+        hooks: [post_write]           # cleared flags re-arm the counter timer
+      STATUS:
+        ro: [STOP, SLAVE, SYNCBUSY]
+      COUNT:
+        pac_protected: true
+        hooks: [pre_read, post_write] # live value; reload
+      CC:
+        pac_protected: true
+        hooks: [pre_read, post_write] # TOP or a match moved
+  COUNT32:
+    registers: *tc
+  COUNT8:
+    registers:
+      <<: *tc
+      PER: {pac_protected: true, hooks: [post_write]}

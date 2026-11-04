@@ -1,0 +1,24 @@
+# Acceptance: Microchip's prebuilt image for the SAM D21 Curiosity Nano (DM320119)
+# on the twin. Not an MPLAB build: samd21n_getting_started.zip from the
+# Microchip-MPLAB-Harmony/reference_apps release holds
+# hex/sam_d21_cnano.X.production.hex; py -m tools.pp.hex2elf <hex> <elves>/getting_started.elf
+#
+#   py -m tools.pp_accept suite acceptance/dm320119.yaml --elves <elves>
+
+kit: sam_d21_cnano
+machine: samd21-cnano
+examples_repo: Microchip-MPLAB-Harmony/reference_apps
+examples_commit: latest release, 2026-11-04
+
+examples:
+  getting_started:
+    should: >-
+      The RTC toggles LED0 every 500 ms and the DMAC sends a line to the VCOM each time; SW0
+      (EIC) doubles the period.
+    steps: wait 2.2; press; wait .3; release; wait 2.5
+    expect:
+      uart: ["Toggling LED at 500 milliseconds rate", "LED Toggling rate is changed to 1 Second",
+             "Toggling LED at 1 Second rate"]
+      led_toggles: {LED0: [3, 12]}
+      backlog_max: 0
+    verdict: pass
