@@ -53,6 +53,24 @@ def test_rwwee_array(qemu_path, qemu_machines):
     assert res.returncode == 0, res.stdout + res.stderr
 
 
+@pytest.mark.qemu
+@pytest.mark.parametrize("board, machine", [
+    ("sam_l21_xpro", "saml21-xpro"), ("sam_l22_xpro", "saml22-xpro"),
+    ("sam_r34_xpro", "samr34-xpro"), ("wlr089_xpro", "wlr089-xpro")])
+def test_l2x_clocks(qemu_path, qemu_machines, board, machine):
+    """OSCCTRL and SUPC of the SAM L2x: firmware/hello/tests/l2xclk.c."""
+    elf = ROOT / "firmware/hello/build" / board / "l2xclk.elf"
+    if machine not in qemu_machines:
+        pytest.skip(f"QEMU build has no {machine} machine")
+    if not elf.is_file():
+        pytest.skip(f"{elf} not built")
+    res = subprocess.run(
+        [sys.executable, "-m", "tools.pp", "run", str(elf), "--machine",
+         machine, "--qemu", str(qemu_path), "--timeout", "30", "--icount", "5"],
+        cwd=ROOT, capture_output=True, text=True, timeout=50)
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
 def _rec(kind, addr, body):
     rec = bytes([len(body), addr >> 8, addr & 0xFF, kind]) + body
     return ":" + (rec + bytes([-sum(rec) & 0xFF])).hex().upper()

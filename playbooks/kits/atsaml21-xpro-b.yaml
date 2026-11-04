@@ -18,11 +18,12 @@ sw: {pin: PA02, ref: SW300, at_mm: [27.0, 95.1]}
 vcom: {sercom: 3, tx: PA22, rx: PA23}
 test_pin: {pin: PA04, extint: 4}
 checked: >-
-  Boots as Harmony brings it up: OSC16M at 4 MHz, DFLL48M in open loop or
-  closed loop, FDPLL96M, performance levels. From data sheet DS60001477C, not
-  from silicon. Calibration words and the serial number are placeholders;
-  BACKUP and OFF sleep, and USB, QTouch, the op amps, DAC U2244 and AES are
-  not modelled (register blocks).
+  22 of Harmony's 38 examples for this kit run as they should
+  (acceptance/sam_l21_xpro.yaml): clocks, USART, DMAC, RTC, TC, EIC, EVSYS, WDT,
+  TRNG, ADC and AC, idle and standby. From data sheet DS60001477C, never against
+  silicon. Calibration words and the serial number are placeholders. Not
+  modelled: BACKUP and OFF sleep, the time a USART byte takes, DSU CRC32, I2C
+  client; DAC U2244, OPAMP and AES are register blocks; USB was not run; QTouch.
 source: "Microchip design files rev 4 (Gerbers, pick and place), user guide Atmel-42405D"
 art: {size_mm: [60.0, 100.0]}
 profile:

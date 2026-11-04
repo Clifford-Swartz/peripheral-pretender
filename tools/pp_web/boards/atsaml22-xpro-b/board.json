@@ -5,7 +5,7 @@
   "device": "atsaml22n18a",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Boots as Harmony brings it up: OSC16M, GCLK1, FDPLL96M at 64 MHz, CPU at 32 MHz. From data sheet DS60001465D, not from silicon. Calibration words and the serial number are placeholders; BACKUP sleep, USB, the segment LCD and its Touch SLCD1 extension, QTouch, AES and the RTC tamper unit are not modelled."
+    "checked": "22 of Harmony's 36 examples for this kit run as they should (acceptance/sam_l22_xpro.yaml): clocks, USART, DMAC, RTC, TC, EIC, EVSYS, WDT, TRNG, FREQM, ADC and AC, idle and standby. From data sheet DS60001465D, never against silicon. Calibration words and the serial number are placeholders. Not modelled: BACKUP sleep, the time a USART byte takes, DSU CRC32, the RTC tamper unit, SPI client; the segment LCD (with its Touch SLCD1 extension) and AES are register blocks; USB was not run; QTouch."
   },
   "demo_elf": "firmware/hello/build/sam_l22_xpro/blinky.elf",
   "crystals": {
