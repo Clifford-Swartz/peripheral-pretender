@@ -160,10 +160,13 @@ examples:
     expect: {uart: ["random number is"], backlog_max: 0}
     verdict: pass
   adc__adc_sample:
-    should: ADC readings of the DAC output
-    steps: wait 3
-    verdict: gap
-    note: "reads the DAC's output; DAC U2244 is a register block, so 0 V"
+    should: prints AIN1 every 500 ms; SW0 steps DAC1 by 124 counts (the reading follows only with a wire from the DAC's pin)
+    steps: set /machine/soc/adc ain 1=1650; wait 1.5
+    expect:
+      uart: ["ADC Count = 0x800, ADC Input Voltage = 1.65 V"]
+      backlog_max: 0
+    verdict: pass
+    note: "the bench drives AIN1; the wire from the DAC is an analog jumper the twin lacks"
   adc__adc_window_sleepwalking:
     should: ADC window events while asleep
     steps: wait 3
@@ -183,15 +186,19 @@ examples:
     verdict: pass
     note: "PA04 is an open pin: below the level"
   dac__dac_wav_gen:
-    should: DAC waveform
-    steps: wait 2
-    verdict: gap
-    note: "DAC U2244 is a register block"
+    should: "a 100-sample sine, 0x100 to 0x300, on DAC channel 1"
+    steps: wait .7; probe /machine/soc/dac value1; wait 1
+    expect:
+      probe: {"/machine/soc/dac value1": {min: [0x100, 0x110], max: [0x2F0, 0x300], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
   dac__dac_wav_gen_dma:
-    should: DAC waveform by DMA
-    steps: wait 2
-    verdict: gap
-    note: "DAC U2244 is a register block"
+    should: "a 100-sample sine, 0x400 to 0xC00, by DMA on DAC channel 1"
+    steps: wait .7; probe /machine/soc/dac value1; wait 1
+    expect:
+      probe: {"/machine/soc/dac value1": {min: [0x400, 0x440], max: [0xBC0, 0xC00], distinct: [20, 100]}}
+      backlog_max: 0
+    verdict: pass
   opamp__opamp_adc_gain_amp:
     should: OPAMP gain into the ADC
     steps: wait 2

@@ -31347,7 +31347,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_u2250.yaml",
-    "sha1": "ceab41fd970ef08c49dd169e22994343d65df71c",
+    "sha1": "b49fe1ef39771392ce516c223d7381e23458d7f9",
     "status": "applied",
     "versions": [
      "1.1.1",

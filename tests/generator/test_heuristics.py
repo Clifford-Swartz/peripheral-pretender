@@ -85,8 +85,8 @@ def test_report_lists_heuristics(generated):
     text = (generated / "report.md").read_text(encoding="utf-8")
     heur = text[text.index("## Heuristics applied"):
                 text.index("## Missing ATDF initvals")]
-    assert "**dynamic: register named *SYNCBUSY" in heur
-    assert "rtc_03608/MODE0 SYNCBUSY" in heur
+    assert "**sync: access=WSYNC; SYNCBUSY bits matched by name**" in heur
+    assert "ac_u2245 COMPCTRL" in heur
     assert "**rdz: SWRST self-clearing**" in heur
     assert "**alias: <X>SET/<X>CLR pair, storage <X>SET**" in heur
     missing = text[text.index("## Missing ATDF initvals"):

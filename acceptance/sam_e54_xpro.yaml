@@ -215,11 +215,16 @@ examples:
     expect: {led_toggles: {LED0: [10, 13]}, backlog_max: 0}
     verdict: pass
   rtc__rtc_tamper_detect:
-    should: "a tamper edge on IN0 stamps the time, erases the backup registers and prints both"
-    steps: wait 2
-    expect: {uart: ["Backup reg value is 0xAA55AA55"], backlog_max: 0}
-    verdict: gap
-    note: "the clock and backup registers work; tamper input, timestamp and backup erase are not modelled"
+    should: "a falling edge on IN0 (TAMPCTRL 0x1000002: CAPTURE, BKTRST) stamps the time, erases the backup registers and prints both, each time"
+    steps: set /machine/soc/rtc tamper-in 1; wait 1.5; set /machine/soc/rtc tamper-in 0; wait 1; set /machine/soc/rtc tamper-in 1; wait .5; set /machine/soc/rtc tamper-in 0; wait .5
+    expect:
+      uart: ["Backup reg value is 0xAA55AA55", "Backup reg is auto-erased after tamper & value is 0", "Backup reg value reloaded to 0xAA55AA55"]
+      uart_re: ["Tampered time is:   12:00:0[1-3]"]
+      uart_count: {"Tamper Detected": [2, 2]}
+      led_toggles: {LED0: [2, 2]}
+      backlog_max: 0
+    verdict: pass
+    note: "the bench's tamper-in property stands for the pin PB00: IN0 has no PMUX, and external drive of an unmuxed pad reaches no peripheral on the twin"
   sercom__i2c__master__i2c_eeprom:
     should: "writes and reads the AT24MAC402 at 0x56 on SERCOM7; LED0 on"
     steps: wait 1.5

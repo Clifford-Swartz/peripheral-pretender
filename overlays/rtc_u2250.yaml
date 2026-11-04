@@ -27,6 +27,7 @@ modes:
         hooks: [post_write]           # cleared flags re-arm the timer
       DBGCTRL: &dbgctrl {pac_protected: true}
       SYNCBUSY: &syncbusy {dynamic: true}
+      TAMPID: &tampid {w1c: all, optional: true}   # SAM E51
       FREQCORR: &freqcorr {pac_protected: true, sync: FREQCORR}
       COUNT:
         pac_protected: true
@@ -45,6 +46,7 @@ modes:
       INTFLAG: *intflag
       DBGCTRL: *dbgctrl
       SYNCBUSY: *syncbusy
+      TAMPID: *tampid
       FREQCORR: *freqcorr
       COUNT:
         pac_protected: true
@@ -72,6 +74,7 @@ modes:
       INTFLAG: *intflag
       DBGCTRL: *dbgctrl
       SYNCBUSY: *syncbusy
+      TAMPID: *tampid
       FREQCORR: *freqcorr
       CLOCK:
         pac_protected: true

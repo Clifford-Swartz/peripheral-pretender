@@ -86666,7 +86666,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_u2250.yaml",
-    "sha1": "ceab41fd970ef08c49dd169e22994343d65df71c",
+    "sha1": "b49fe1ef39771392ce516c223d7381e23458d7f9",
     "status": "applied",
     "versions": [
      "1.1.1",
@@ -88261,8 +88261,8 @@
        "access": "RW",
        "access_size": null,
        "impl": 2147483679,
-       "wmask": 2147483679,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 2147483679,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
@@ -88324,7 +88324,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "all = 0x8000001F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "BKUP",
@@ -90069,8 +90075,8 @@
        "access": "RW",
        "access_size": null,
        "impl": 2147483679,
-       "wmask": 2147483679,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 2147483679,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
@@ -90132,7 +90138,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "all = 0x8000001F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "BKUP",
@@ -92195,8 +92207,8 @@
        "access": "RW",
        "access_size": null,
        "impl": 2147483679,
-       "wmask": 2147483679,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 2147483679,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
@@ -92258,7 +92270,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "all = 0x8000001F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "BKUP",
