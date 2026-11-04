@@ -27,6 +27,9 @@
 /* The software calibration row (DS60001513J 10.2.2) */
 #define BOARD_CALROW_ADDR   0x00806020U
 
+/* MPU regions (table 11-1 of the data sheet) */
+#define BOARD_MPU_REGIONS   12U
+
 /* GCLK0 runs from the DFLL48M divided by 1 once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        48000000U
 

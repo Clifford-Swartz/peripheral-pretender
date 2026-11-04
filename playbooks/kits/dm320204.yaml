@@ -10,6 +10,7 @@ firmware: sam_l10_xpro
 template: board_l1x.c
 core: Cortex-M23
 cpu: cortex-m23
+mpu_regions: 4
 guide: "DS70005359C (user guide)"
 debugger: EDBG
 did_note: 0x2084xx00

@@ -212,7 +212,10 @@ def firmware(kit: dict) -> None:
     else:
         test = pin(kit["test_pin"]["pin"])
         cal = ("/* The software calibration row (DS60001513J 10.2.2) */\n"
-               "#define BOARD_CALROW_ADDR   0x00806020U\n\n" if m23 else "")
+               "#define BOARD_CALROW_ADDR   0x00806020U\n\n"
+               "/* MPU regions (table 11-1 of the data sheet) */\n"
+               f"#define BOARD_MPU_REGIONS   {kit['mpu_regions']}U\n\n"
+               if m23 else "")
         tail = f"""{cal}/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        {kit.get('cpu_hz', 48000000)}U
 

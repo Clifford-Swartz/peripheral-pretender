@@ -10,6 +10,7 @@ firmware: pic32cm_le00_cpro
 template: board_lx.c
 core: Cortex-M23
 cpu: cortex-m23
+mpu_regions: 12
 guide: "DS70005443E (user guide)"
 debugger: EDBG
 did_note: 0x2085xx00
