@@ -61,9 +61,13 @@ examples:
     verdict: pass
   sercom__usart__usart_ring_buffer_interrupt:
     should: ring buffer echo of 10 characters
-    steps: wait 1; send 0123456789; wait 1
-    verdict: gap
-    note: "stops before its prompt: USART transmission takes no time on the twin, so the TX ring is empty before the example enables the notification it then waits for (it prints free space 127, not 117)"
+    qemu_args: [-global, mchp-sercom.pace-tx=on]
+    steps: wait 1; send 0123456789; wait 1; send abcde; wait .3; send fghij; wait 1
+    expect:
+      uart: ["RX Buffer Size = 19", "Free Space in Transmit Buffer", "Enter 10 characters", "0123456789", "Now turning on RX notifications", "abcdefghij"]
+      backlog_max: 0
+    verdict: pass
+    note: "needs TX to take time: pace-tx. By default the twin's USART sends at once, and the example then waits for ever"
   sercom__usart__usart_sof_interrupt:
     should: wakes from standby on a start of frame
     steps: wait 1; send a; wait 1; send b; wait 1
@@ -71,19 +75,23 @@ examples:
     verdict: pass
   sercom__spi__spi_self_loopback_blocking:
     should: LED0 on if SPI data loops back (needs MOSI wired to MISO)
-    steps: wait 2
-    verdict: nt
-    note: "needs MOSI wired to MISO: reports a mismatch, LED0 stays off"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   sercom__spi__spi_self_loopback_interrupt:
     should: LED0 on if SPI data loops back (needs MOSI wired to MISO)
-    steps: wait 2
-    verdict: nt
-    note: "needs MOSI wired to MISO: reports a mismatch, LED0 stays off"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on]
+    steps: wait 1
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   sercom__spi__spi_ping_pong_with_dma:
     should: DMA ping-pong on SPI (needs MOSI wired to MISO)
-    steps: wait 2
-    verdict: nt
-    note: "needs MOSI wired to MISO"
+    qemu_args: [-global, mchp-sercom.spi-loopback=on, -global, mchp-sercom.pace-tx=on]
+    steps: wait 1.5
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
+    note: "needs SPI to take time: pace-tx. By default the DMA laps the buffers before the CPU can verify them"
   sercom__spi__spi_eeprom_write_read:
     should: SPI EEPROM on an extension board
     steps: wait 2
@@ -120,13 +128,16 @@ examples:
     steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
     expect: {uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting Standby mode"], backlog_max: 0}
     verdict: pass
-    note: "idle and standby only: BACKUP and OFF are not modelled (the CPU waits in WFI, nothing resets it)"
+    note: "idle and standby; backup and off are in pm__pm_wakeup_rtc"
   pm__pm_wakeup_rtc:
-    should: RTC compare wakes from idle or standby
-    steps: wait 1; send a; wait 6; send b; wait 6
-    expect: {uart: ["waking up device from Idle mode", "waking up device from Standby mode"], backlog_max: 0}
+    should: an RTC compare wakes from idle, standby and backup; off needs a reset
+    steps: wait 1; send a; wait 6; send b; wait 6; send c; wait 6; send d; wait 6; reset; wait 1
+    expect:
+      uart: ["waking up device from Idle mode", "waking up device from Standby mode", "Entering Backup Mode", "Device exited from Backup mode"]
+      uart_count: {"Device exited from OFF mode": [2, 2]}
+      backlog_max: 0
     verdict: pass
-    note: "idle and standby only: BACKUP and OFF are not modelled"
+    note: "what backup and off lose (RAM, I/O) is not modelled: only the wake-up and the reset cause"
   rstc__rstc_reset_cause:
     should: shows the reset cause (power-on, external, WDT after SW0)
     steps: wait 1; press; wait .3; release; wait 7
