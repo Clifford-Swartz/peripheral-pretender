@@ -5,7 +5,7 @@
   "device": "atsamv71q21b",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit: the models come from the data sheet (DS60001527J): PMC, PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC. Oscillators lock at once; XDMAC, SPI, TWIHS, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC, SDRAM and the rest are register stores."
+    "checked": "Not run on this kit: the models come from the data sheet (DS60001527J): PMC, PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC, SPI and TWIHS as hosts, with the kit's AT24MAC402 as a plain EEPROM block. Oscillators lock at once; PWM, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC, ACC, SDRAM and the rest are register stores."
   },
   "demo_elf": "firmware/hello/build/sam_v71_xult/blinky.elf",
   "crystals": {

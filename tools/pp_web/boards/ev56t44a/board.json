@@ -5,7 +5,7 @@
   "device": "pic32cz2051ca70144",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit: the models come from the SAM E70/V71 data sheet (DS60001527J), the same IPs by the ATDF, not from the PIC32CZ CA70's own: PMC, PIO, UART, USART, TC, EFC, RSTC, WDT, RSWDT, SUPC. Oscillators lock at once; XDMAC, SPI, TWIHS, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC and the rest are register stores."
+    "checked": "Not run on this kit: the models come from the SAM E70/V71 data sheet (DS60001527J), the same IPs by the ATDF, not from the PIC32CZ CA70's own: PMC, PIO, UART, USART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC, SPI and TWIHS as hosts. Oscillators lock at once; PWM, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC, ACC and the rest are register stores, and the kit's AT24MAC402 is not on the model's bus."
   },
   "demo_elf": "firmware/hello/build/pic32cz_ca70_cult/blinky.elf",
   "crystals": {

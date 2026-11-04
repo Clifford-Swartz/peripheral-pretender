@@ -25,9 +25,10 @@ sw: {pin: PA11, ref: SW400, at_mm: [57.0, 130.1]}
 vcom: {usart: 1, pid: 14, tx: PB04, rx: PA21, tx_func: D, rx_func: A}
 checked: >-
   Not run on this kit: the models come from the data sheet (DS60001527J): PMC,
-  PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC. Oscillators lock at once;
-  XDMAC, SPI, TWIHS, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC, SDRAM and the
-  rest are register stores.
+  PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC,
+  SPI and TWIHS as hosts, with the kit's AT24MAC402 as a plain EEPROM block.
+  Oscillators lock at once; PWM, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC,
+  ACC, SDRAM and the rest are register stores.
 source: "Microchip design files R7 (Gerbers with the outline layer left out, cropped to 90 x 135 mm; pick and place), user guide DS70005389B"
 art: {size_mm: [90.0, 135.0]}
 profile:

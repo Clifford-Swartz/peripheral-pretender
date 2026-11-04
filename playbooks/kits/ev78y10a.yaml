@@ -24,10 +24,10 @@ sw: {pin: PB15, ref: SW200, at_mm: [56.5, 94.0]}
 vcom: {flexcom: 7, pid: 7, tx: PA28, rx: PA27, tx_func: B, rx_func: B}
 checked: >-
   Not run on this kit: the models come from the data sheet (Atmel-11289F) and
-  the SAM E70 models the ATDF says are the same IPs: PMC, PIO, FLEXCOM USART, TC,
-  EFC (lock regions as the E70's), RSTC, WDT, SUPC. Oscillators lock at once.
-  FLEXCOM SPI and TWI, the PDC, I2S, PDM, ADC, USB and the rest are register
-  stores.
+  the SAM E70 models the ATDF says are the same IPs: PMC, PIO, FLEXCOM USART, SPI
+  and TWI as hosts, the PDC on those three, TC, EFC (lock regions as the E70's),
+  RSTC, WDT, SUPC, RTC, RTT. Oscillators lock at once. I2S, PDM, ADC, MEM2MEM,
+  CRCCU, USB and the rest are register stores.
 source: "Microchip product photo and user guide DS70005488 (no design files are published): positions measured on the photo"
 art: {size_mm: [90.0, 100.0]}
 profile:

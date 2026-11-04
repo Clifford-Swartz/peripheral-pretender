@@ -326,6 +326,36 @@ wired into a header hole.
 
 **Gate 5:** the commit is pushed and the playbook is updated.
 
+## Classic SAM: V71, E70, S70, CA70, G55
+
+The chips with a PMC, PIO and UART/USART/TWI instead of GCLK, PORT and SERCOM: a device is classic
+when its ATDF has a PMC (`Device.is_sam_classic`). The SoC is `hw/arm/mchp_sam_soc.c`, its kits are
+rows of `hw/arm/mchp_sam_kit.c`, written by `tools/pp/new_board.py` from a kit file with `sam: true`
+(`playbooks/kits/atsamv71-xult.yaml`; `vcom` names `usart`, `uart` or `flexcom`). What surprised us:
+
+- **The ATDF's PIO sense is backward for the pull registers:** PUDR/PPDDR need the overlay of
+  DS60001527J 32.5.1. PIO_DRIVER sits at another offset on the V and T silicon (`MOVED_REGS`).
+- **CKGR_MOR's reset:** the data sheet's reset column gives MOSCRCF 4 MHz, its text and Harmony's
+  clock code 12 MHz, and only 12 MHz makes SysTick land. The overlay says so; silicon has not said.
+- **The DFP's linker script puts RAM at the ITCM (address 0):** the firmware's Makefile moves it
+  with `BOARD_LDFLAGS`.
+- **Harmony waits for a status bit to fall,** not only to rise: `TWIHS0_InitiateTransfer` spins
+  while TXRDY or TXCOMP is set after writing THR. A model that does a transfer at once hangs it;
+  TXRDY must drop for a byte time. Look for this first when firmware spins on a status register.
+- **On the G55, USART, SPI and TWI live inside a FLEXCOM,** which owns the peripheral ID and the
+  interrupt. Three devices on one PMC gate and one NVIC input need a split and an OR gate:
+  `qdev_connect_gpio_out` keeps one sink, so the last device wins and the first goes silent.
+- **The G55 has a PDC, the others an XDMAC.** The PDC's registers are in the peripheral's own table
+  at 0x100; a peripheral embeds `MchpSamPdc` (`hw/misc/mchp_sam_pdc.c`). V7x/E7x have none.
+- **Microchip's prebuilt getting-started images need an I/O1 Xplained Pro.** They read its
+  temperature sensor at 0x4F and print nothing without one:
+  `-device tmp105,bus=TWIHS0,address=0x4f`, then `qom-set` the temperature in millidegrees.
+- **"Device pack missing" from `tools.pp_accept build`:** the project pins a DFP version that is
+  not in `~/.mchp_packs`. Fetch it, or point the clone's `configurations.xml` at the one you have
+  and say so. Every example's objects stay in its `.X` folder, 2 to 5 MB each: clean as you go.
+- **`qom-test` instantiates every type without realizing it:** a property must not touch the
+  register file before realize.
+
 ## 8-bit AVR and other non-Arm families
 
 Learned on the AVR64EA48 Curiosity Nano (2026-10-14). Everything above applies; this is what

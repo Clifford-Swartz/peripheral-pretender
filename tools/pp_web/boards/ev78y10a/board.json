@@ -5,7 +5,7 @@
   "device": "atsamg55j19",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit: the models come from the data sheet (Atmel-11289F) and the SAM E70 models the ATDF says are the same IPs: PMC, PIO, FLEXCOM USART, TC, EFC (lock regions as the E70's), RSTC, WDT, SUPC. Oscillators lock at once. FLEXCOM SPI and TWI, the PDC, I2S, PDM, ADC, USB and the rest are register stores."
+    "checked": "Not run on this kit: the models come from the data sheet (Atmel-11289F) and the SAM E70 models the ATDF says are the same IPs: PMC, PIO, FLEXCOM USART, SPI and TWI as hosts, the PDC on those three, TC, EFC (lock regions as the E70's), RSTC, WDT, SUPC, RTC, RTT. Oscillators lock at once. I2S, PDM, ADC, MEM2MEM, CRCCU, USB and the rest are register stores."
   },
   "demo_elf": "firmware/hello/build/sam_g55_audio/blinky.elf",
   "crystals": {
