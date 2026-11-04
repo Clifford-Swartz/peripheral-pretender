@@ -1,0 +1,29 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev59j33a
+kit: EV59J33A
+name: PIC32CZ CA91 Curiosity Ultra
+device: PIC32CZ4010CA91208
+dfp: PIC32CZ-CA91_DFP/1.4.23
+family: pic32c
+machine: pic32cz-ca91-cultra
+firmware: pic32cz_ca91_cultra
+template: board_pic32c.c
+cpu: cortex-m7
+core: Cortex-M7
+guide: "no user guide found: board facts assumed from DS70005522"
+debugger: PKoB4
+did_note: 0x19218053
+cpu_hz: 300000000
+fbdiv: 225                        # Harmony plib_clock: 48 MHz / 12 * 225 / 3
+postdiv: 3
+avreg: 4                          # SUPC_VREGCTRL.AVREGEN value Harmony writes
+ram: {origin: 0x20020000, length: 0x100000}   # FLEXRAM
+xosc_hz: 12000000                 # DSC6011 12 MHz oscillator, user guide BOM
+xosc32k_hz: 32768
+led: {pin: PB21, active: low, ref: D300, at_mm: [6.67, 109.95]}
+sw: {pin: PB24, ref: SW300, at_mm: [57.0, 129.3]}
+vcom: {sercom: 1, tx: PC04, rx: PC07}
+checked: >-
+  The chip and every board fact here are ASSUMED from the catalog and from the CA80/CA90 board: no user guide for EV59J33A was found. Not run on this kit, and no model was checked on PIC32CZ silicon. Register maps match the PIC32CK's in ATDF diffs, with PLL1, 16 generators, 64 channels and 10 SERCOMs; the data sheet's text does not settle which output FRACDIV1 feeds. The Boot ROM is not modelled: the core starts from the boot flash. TCMs are always on. RTC, DMA, FCW flash writes, CAN, Ethernet, MLB and USB are not modelled; sleep modes act as idle.
+source: "Assumed from the CA80/CA90 kit: Microchip design files R4 (positions from the .PcbDoc, no Gerbers), user guide DS70005522 (Figure 2-1 for the art), data sheet DS60001749, Harmony csp_apps_pic32cz_ca8x_ca9x"
+art: {size_mm: [90.0, 135.0]}

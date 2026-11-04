@@ -63,7 +63,7 @@ kits:
 
   # Cortex-M33
   - {kit: EV33A17A, name: PIC32CK SG01 Curiosity Ultra, device: PIC32CK2051SG01144, demand: high}
-  - {kit: EV44P93A, name: PIC32CK GC01 Curiosity Ultra, device: PIC32CK2051GC01144, demand: high}
+  - {kit: EV44P93A, name: PIC32CK GC01 Curiosity Ultra, device: PIC32CK2051GC01144, checked: true, status: done}
 
   # Cortex-M23: QEMU has no such CPU
   - {kit: EV80P12A, name: PIC32CM LE00 Curiosity Pro, device: PIC32CM5164LE00100}

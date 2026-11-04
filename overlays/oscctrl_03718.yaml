@@ -15,6 +15,11 @@ registers:
     irq_source: {enable: INTENSET}
   STATUS:
     dynamic: true                 # ready and lock bits follow the controls
+    # PIC32CK: not in DS60001795H, the ATDF or DFP 1.5.239, but Microchip's
+    # prebuilt pic32ck_gc01_cult_getting_started image (DFP 1.0.131) blocks on
+    # it at startup. Taken from that image, not checked on silicon.
+    extra_fields: {PLL0LOCK: [24, 1]}
+    optional_fields: [PLL0LOCK]   # PIC32CZ: in the ATDF
   EVCTRL: {pac_protected: true}
   XOSCCTRLA: {pac_protected: true, hooks: [post_write]}
   XOSCCTRLB: {pac_protected: true}

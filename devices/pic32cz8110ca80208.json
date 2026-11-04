@@ -63181,10 +63181,8 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [
-        "ALIAS_SET"
-       ],
-       "alias_of": "IMRQ",
+       "flags": [],
+       "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Enable Queue N (upper)",
        "note": "",
@@ -63288,10 +63286,8 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [
-        "ALIAS_CLEAR"
-       ],
-       "alias_of": "IMRQ",
+       "flags": [],
+       "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Disable Queue N (upper)",
        "note": "",
@@ -88802,7 +88798,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/oscctrl_03718.yaml",
-    "sha1": "5ea24b92eda78751689b2df1cc6f49ab7d709b70",
+    "sha1": "bcfb4f78d7eb2c43b0a4a1668f89d0e5fa8263a9",
     "status": "applied",
     "versions": [
      "2a0",

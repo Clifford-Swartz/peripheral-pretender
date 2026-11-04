@@ -75743,7 +75743,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/oscctrl_03718.yaml",
-    "sha1": "5ea24b92eda78751689b2df1cc6f49ab7d709b70",
+    "sha1": "bcfb4f78d7eb2c43b0a4a1668f89d0e5fa8263a9",
     "status": "applied",
     "versions": [
      "2a0",
@@ -76155,10 +76155,10 @@
        "reset": 0,
        "access": "R",
        "access_size": null,
-       "impl": 16143,
+       "impl": 16793359,
        "wmask": 0,
        "w1c": 0,
-       "ro": 16143,
+       "ro": 16793359,
        "rdz": 0,
        "enprot": 0,
        "syncbusy": 0,
@@ -76255,6 +76255,11 @@
         }
        ],
        "provenance": [
+        [
+         "impl",
+         "overlay",
+         "PLL0LOCK = 0x1000000: on silicon, not in the ATDF"
+        ],
         [
          "access",
          "atdf",
