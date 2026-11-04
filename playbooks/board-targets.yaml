@@ -51,7 +51,7 @@ kits:
   - {kit: EV22L65A, name: WBZ450 Curiosity, device: WBZ450, status: done}
   - {kit: EV79Y91A, name: WBZ451HPE Curiosity, device: WBZ451H, status: done}
   - {kit: EV19J06A, name: WBZ351 Curiosity, device: WBZ351, status: done}
-  - {kit: EV31U42A, name: PIC32-BZ6 Curiosity, device: PIC32WM_BZ6204}
+  - {kit: EV31U42A, name: PIC32-BZ6 Curiosity, device: PIC32WM_BZ6204, status: done}
 
   # Cortex-M7
   - {kit: ATSAMV71-XULT, name: SAM V71 Xplained Ultra, device: ATSAMV71Q21B, checked: true, status: done, demand: high}

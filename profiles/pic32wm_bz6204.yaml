@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32WM_BZ6204 (PIC32WM-BZ6204UE module on the PIC32 BZ6 Curiosity Board,
+# EV31U42A), a PIC32CX-BZ6 die. Its ATDF numbers the SAM IPs anew; these are the
+# WBZ451's and WBZ351's, compared register by register.
+device: PIC32WM_BZ6204
+references:
+  - "00005998 (PIC32CX-BZ6 and PIC32WM-BZ6 Family Data Sheet)"
+  - "ATDF PIC32WM_BZ6204 (PIC32CX-BZ6_DFP 1.5.90): memory segments, DSU.DID"
+silicon_revisions: {atdf: 0}
+ip_as:
+  # Same registers by name, at other offsets than the WBZ351's: IPs of their own
+  CFG: [chip_cfg_bz6, "A"]
+  CRU: [03100_bz6, "A"]
+  RCON: [03100_bz6, "A"]
+  GPIO: [02467_bz6, "A"]
+  PPS: [pps_bz6, "A"]
+  EFUSE: ["EIP_00504_bz6", "1.0.0"]
+  CCL: [U2225, "1.1.0"]
+  DMAC: [U2503, "1.0.0"]
+  EIC: [U2254, "3.0.0"]
+  EVSYS: [U2504, "1.0.0"]
+  FREQM: [U2257, "1.1.0"]
+  PAC: [U2120, "1.2.0"]
+  QSPI: [U2008, "1.6.3"]
+  RTC: [U2250, "2.1.0"]
+  SERCOM: [U2201, "5.0.0"]
+  TC: [U2249, "3.0.0"]
+  TCC: [U2213, "3.1.0"]

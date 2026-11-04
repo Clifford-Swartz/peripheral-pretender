@@ -624,8 +624,9 @@ class _ViewBuilder:
         for r in regs:
             if r.alias_of is None:
                 continue
-            # PIC32CZ ETH: IERQU[8] sets IMRQ[7] by the ATDF's atomic-op. A
-            # storage of another shape cannot be an alias: keep it a register
+            # PIC32CZ, PIC32CX-BZ6 ETH: IERQU[8] sets IMRQ[7] by the ATDF's
+            # atomic-op. A storage of another shape cannot be an alias: keep
+            # it a register
             if regs[index[r.alias_of]].count != r.count:
                 self.ctx.warn(f"{r.name}: alias of {r.alias_of} with another "
                               f"element count dropped")

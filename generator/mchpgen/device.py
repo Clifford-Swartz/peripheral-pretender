@@ -173,6 +173,8 @@ def _build_instance(device: atdf.Device, inst: atdf.Instance, ip: IpSem,
                     irq_of: dict[str, tuple[IrqLine, int]]) -> InstanceSem:
     notes: list[str] = []
     flags = []
+    # PIC32CX-BZ3 and BZ6 put FUSES in the "base" space: still NVM, not a
+    # register block over the image's fuses
     mmio = [g for g in inst.groups if g.address_space in atdf.MMIO_SPACES
             and inst.module != "FUSES"]
     if ip.core or (device.is_avr and inst.module == "CPU"):

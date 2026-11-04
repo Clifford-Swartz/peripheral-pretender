@@ -38,8 +38,8 @@ checked: >-
   sheet, and the chip differs by its pins, PPS and two SERCOMs. Never against
   silicon. The factory boot code is not modelled. The 2.4 GHz radio is not
   modelled: only the status bits clock start-up waits on. Also not modelled:
-  flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the RGB
-  LED's PWM colours on the page.
+  flash programming (NVM), the PIC32 WDT and DMT, sleep modes, ADCHS, the AC,
+  DSU CRC32, CCL outputs on pads, the RGB LED's PWM colours on the page.
 source: "Microchip design files R2 (Gerbers, pick and place, schematic 02-00548 R2), user guide DS50003639A, data sheet DS70005504E"
 art: {size_mm: [63.0, 30.0]}
 profile:

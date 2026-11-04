@@ -387,13 +387,13 @@ def bz_firmware(kit: dict) -> None:
 #define VCOM_HANDLER_NAME   "SERCOM{n}_Handler"
 #define VCOM_IRQ_LABEL      "irq{irq[1]}"
 #define BOARD_PIC32_GPIO
-#define LED0_GPIO           GPIO{"AB"[led.group]}_REGS
+#define LED0_GPIO           GPIO{"ABCDE"[led.group]}_REGS
 #define LED0_MASK           (1U << {led.number}U)
-{high}#define SW0_GPIO            GPIO{"AB"[sw.group]}_REGS
+{high}#define SW0_GPIO            GPIO{"ABCDE"[sw.group]}_REGS
 #define SW0_PIN             {sw.number}U
 
 /* SPLL_CLK1 drives SYS_CLK once sys_initialize() returns. */
-#define CPU_CLOCK_HZ        64000000U
+#define CPU_CLOCK_HZ        {kit.get('cpu_hz', 64000000)}U
 
 #endif /* BOARD_H */
 """, newline="\n")
@@ -742,7 +742,7 @@ def qemu_row(kit: dict) -> None:
     if contains(src, f'MACHINE_TYPE_NAME("{kit["machine"]}")'):
         return
     led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
-    letter = lambda p: "ABCD"[p.group]
+    letter = lambda p: "ABCDE"[p.group]
     lines = [f'        /* {kit["guide"]} */',
              f'        .name = MACHINE_TYPE_NAME("{kit["machine"]}"),',
              f'        .desc = "Microchip {kit["name"]} "',

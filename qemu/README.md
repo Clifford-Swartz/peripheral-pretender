@@ -104,6 +104,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0095 | What the examples found: E5x PM, SUPC, AC, DSU, NVMCTRL programming and SmartEEPROM, ADC, DMAC CRC, sleep modes, RTC tamper, QSPI with its flash; DSU CRC32 on all chips; JH01 RTC; bench jumpers |
 | 0096 | PIC32CK SG01, GC01, PIC32CZ CA80, CA90, CA91 Curiosity Ultra (`hw/misc/mchp_pic32c.c`); M33 and M7 through `pic32cm_soc.c`, boot and configuration flash |
 | 0097 | WBZ451, WBZ450, WBZ451HPE, WBZ351 Curiosity (`hw/misc/mchp_bz.c`): CFG, CRU, RCON, GPIO, PPS, VCOM routing; the radio is status bits only |
+| 0098 | PIC32-BZ6 Curiosity (`pic32-bz6-curiosity`, PIC32WM-BZ6204): port E, PPS tables, 128 MHz clock tree; only analog signals make a pin analog |
 
 ## Setting it up
 
