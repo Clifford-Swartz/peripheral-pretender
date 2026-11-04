@@ -1,0 +1,56 @@
+{
+  "id": "ev23m25a",
+  "name": "WLR089 Xplained Pro (EV23M25A)",
+  "machine": "wlr089-xpro",
+  "device": "wlr089u0",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "The ATSAMR34J18B SiP of this module, itself the SAM L21 die, as on the SAM L21 Xplained Pro; the kit itself has not run Microchip's code here. The LoRa radio is not modelled: LoRaWAN firmware will not get past radio start-up. LED1, the TCXO and QTouch are not modelled either. Calibration words and the serial number are placeholders."
+  },
+  "demo_elf": "firmware/hello/build/wlr089_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM0 (PA04/PA05), EDBG virtual COM port",
+  "source": "Microchip design files (Gerbers; no pick-and-place file, positions measured from the render), user guide DS50003040A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    85.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D201",
+      "at_mm": [
+        43.9,
+        31.0
+      ],
+      "pin": "PA19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        52.2,
+        56.5
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA28"
+    }
+  ],
+  "headers": []
+}
