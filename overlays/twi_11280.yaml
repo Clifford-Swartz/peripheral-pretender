@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for TWI 11280; the model is hw/misc/mchp_sam_bus.c.
+ip: TWI
+id: "11280"
+versions: ["C"]
+references:
+  - "Atmel-11289F chapter 35"
+registers:
+  TWI_CR: {hooks: [post_write]}
+  TWI_THR: {hooks: [post_write]}
+  TWI_RHR: {dynamic: true}
+  TWI_SR: {dynamic: true}

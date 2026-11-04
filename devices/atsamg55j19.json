@@ -35578,7 +35578,15 @@
    "version": "T",
    "caption": "Real-time Clock",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rtc_6056.yaml",
+    "sha1": "362c95d6768342feace202f5f91d7edc5f297597",
+    "status": "applied",
+    "versions": [
+     "ZB",
+     "T"
+    ]
+   },
    "size": 232,
    "selector": null,
    "default_view": "",
@@ -35607,7 +35615,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control Register",
@@ -35688,6 +35698,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -35958,7 +35973,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Time Register",
@@ -36002,6 +36019,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -36011,7 +36033,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 0,
+       "reset": 31527712,
        "access": "RW",
        "access_size": null,
        "impl": 1073741695,
@@ -36023,7 +36045,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Calendar Register",
@@ -36075,6 +36099,16 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides RTC_CALR = 0x1E11320 (ATDF initval 0x0)"
         ]
        ]
       },
@@ -36173,7 +36207,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 0,
+       "reset": 16842752,
        "access": "RW",
        "access_size": null,
        "impl": 3214868480,
@@ -36229,6 +36263,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides RTC_CALALR = 0x1010000 (ATDF initval 0x0)"
         ]
        ]
       },
@@ -36251,6 +36290,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -36383,6 +36423,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -36405,6 +36450,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -36471,6 +36517,11 @@
          "access",
          "atdf",
          "WRITE_ONLY, reads 0 (ATDF rw=W)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -36937,7 +36988,14 @@
    "version": "M",
    "caption": "Real-time Timer",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rtt_6081.yaml",
+    "sha1": "3910548684f57c3c81ee7afc3765308d35ccc71c",
+    "status": "applied",
+    "versions": [
+     "M"
+    ]
+   },
    "size": 20,
    "selector": null,
    "default_view": "",
@@ -36954,7 +37012,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 0,
+       "reset": 32768,
        "access": "RW",
        "access_size": null,
        "impl": 24641535,
@@ -36966,7 +37024,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Mode Register",
@@ -37042,6 +37102,16 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides RTT_MR = 0x8000 (ATDF initval 0x0)"
         ]
        ]
       },
@@ -37051,7 +37121,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 0,
+       "reset": 4294967295,
        "access": "RW",
        "access_size": null,
        "impl": 4294967295,
@@ -37083,6 +37153,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides RTT_AR = 0xFFFFFFFF (ATDF initval 0x0)"
         ]
        ]
       },
@@ -37105,6 +37180,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -37131,6 +37207,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -37153,6 +37234,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -37195,6 +37277,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -37341,7 +37428,14 @@
    "version": "D",
    "caption": "Serial Peripheral Interface",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/spi_11279.yaml",
+    "sha1": "102b14cafaa84c647c0f5156b4e354436ba9a1e0",
+    "status": "applied",
+    "versions": [
+     "D"
+    ]
+   },
    "size": 296,
    "selector": null,
    "default_view": "",
@@ -37371,6 +37465,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -37434,6 +37529,11 @@
          "rdz",
          "heuristic",
          "SWRST self-clearing"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -37455,7 +37555,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "SPI Mode Register",
@@ -37569,6 +37671,11 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -37591,6 +37698,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -37625,6 +37733,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -37647,6 +37760,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -37689,6 +37803,11 @@
          "access",
          "atdf",
          "WRITE_ONLY, reads 0 (ATDF rw=W)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -37711,6 +37830,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -37833,6 +37953,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -46935,7 +47060,14 @@
    "version": "C",
    "caption": "Two-wire Interface",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/twi_11280.yaml",
+    "sha1": "33df17fcd14b4d0ffd5d4c4ec8a8ca0bb3710689",
+    "status": "applied",
+    "versions": [
+     "C"
+    ]
+   },
    "size": 296,
    "selector": null,
    "default_view": "",
@@ -46965,6 +47097,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -47148,6 +47281,11 @@
          "rdz",
          "heuristic",
          "SWRST self-clearing"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -47486,6 +47624,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -47696,6 +47835,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -48330,6 +48474,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -48356,6 +48501,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -48378,6 +48528,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -48404,6 +48555,11 @@
          "access",
          "atdf",
          "WRITE_ONLY, reads 0 (ATDF rw=W)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },

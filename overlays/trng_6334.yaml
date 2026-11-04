@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for TRNG 6334; the model is hw/misc/mchp_sam_timekeep.c.
+ip: TRNG
+id: "6334"
+versions: ["G"]
+references:
+  - "DS60001527J chapter 55"
+registers:
+  TRNG_CR: {hooks: [post_write]}
+  TRNG_ISR: {dynamic: true}
+  TRNG_ODATA: {dynamic: true}

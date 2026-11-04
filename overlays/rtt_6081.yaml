@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RTT 6081; the model is hw/misc/mchp_sam_timekeep.c.
+ip: RTT
+id: "6081"
+versions: ["M"]
+references:
+  - "DS60001527J 28.5 (registers)"
+registers:
+  RTT_MR: {hooks: [post_write]}
+  RTT_VR: {dynamic: true}
+  RTT_SR: {dynamic: true}               # the flags clear on read
+reset_overrides:
+  RTT_MR: 0x00008000
+  RTT_AR: 0xFFFFFFFF
