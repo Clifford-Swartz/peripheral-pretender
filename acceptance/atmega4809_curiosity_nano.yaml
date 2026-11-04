@@ -25,9 +25,10 @@ examples:
         - 40
       backlog_max: 12
     verdict: pass
-    note: 'runs without a press. With SW0 pressed the task that formats the OLED line (configMINIMAL_STACK_SIZE
-      110, sprintf) sends the PC out of flash: not analysed; a stack overflow in the example
-      is the first suspect, an AVRxt core bug is not ruled out'
+    note: runs without a press. With SW0 pressed the task that formats the OLED line overflows
+      its 110-byte stack in sprintf and the PC leaves flash; rebuilt with configMINIMAL_STACK_SIZE
+      300 the press runs clean, so this is the example under XC8 v2.50, not the core. Whether
+      the kit crashes the same way is not checked
   atmega4809-getting-started-with-gpio-mplab__Blink_an_LED:
     should: 'PB5 blinks: an Xplained Pro pin'
     steps: wait 1
