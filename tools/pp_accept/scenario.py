@@ -10,9 +10,12 @@ pass: a peripheral that only stores its registers can make an example
 print "Success".
 
 Steps, separated by ";":  wait <s> | press | release | send <text> | reset
-| set <QOM path> <property> <value>
+| set <QOM path> <property> <value> | probe <QOM path> <property>
 (<text> takes \\r and \\n escapes; set drives what a bench would: an ADC
 input, a pad, e.g. "set /machine/soc/adc0 ain 4=1650").
+
+probe samples a property from then on, every few milliseconds, into
+ScenarioResult.probes: a DAC's output, say.
 
 The event recorder, where the machine has one, also gives every pad that
 changed in the run: its edges, frequency and duty (ScenarioResult.pads),
@@ -53,6 +56,7 @@ class ScenarioResult:
     backlog: dict = field(default_factory=dict)
     stopped: str | None = None  # QEMU exited early: its last stderr
     pads: dict[str, dict] = field(default_factory=dict)  # edges, hz, duty
+    probes: dict[str, list] = field(default_factory=dict)  # "path prop": values
 
     def toggles(self, led: str) -> int:
         return max(0, len(self.leds.get(led, [])) - 1)
@@ -71,10 +75,13 @@ def parse_steps(text: str) -> list[tuple[str, str]]:
             kind, arg = kind.strip(), arg.strip()
         if not kind:
             continue
-        if kind not in ("wait", "press", "release", "send", "reset", "set"):
+        if kind not in ("wait", "press", "release", "send", "reset", "set",
+                        "probe"):
             raise ValueError(f"unknown step {part!r}")
         if kind == "set" and len(arg.split()) != 3:
             raise ValueError(f"set takes a path, a property, a value: {part!r}")
+        if kind == "probe" and len(arg.split()) != 2:
+            raise ValueError(f"probe takes a path and a property: {part!r}")
         if kind == "wait":
             float(arg)
         steps.append((kind, arg.encode().decode("unicode_escape")
@@ -133,8 +140,15 @@ def pad_summary(store: pptrace.Store) -> dict[str, dict]:
     return out
 
 
+async def _probe(s: Session, path: str, prop: str, out: list) -> None:
+    while True:
+        out.append(await s.qmp.execute("qom-get", path=path, property=prop))
+        await asyncio.sleep(0.003)
+
+
 async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
-               leds: list[Led] | None = None) -> ScenarioResult:
+               leds: list[Led] | None = None,
+               qemu_args: tuple[str, ...] = ()) -> ScenarioResult:
     leds = board_leds(machine) if leds is None else leds
     groups = tuple(sorted({"a", "b"} | {l.pin[1].lower() for l in leds}))
     res = ScenarioResult(machine, str(elf), leds={l.id: [] for l in leds})
@@ -160,8 +174,9 @@ async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
     with tempfile.TemporaryDirectory() as d:
         log = Path(d) / "qemu.log"
         s = Session(machine, elf, emit, groups=groups,
-                    extra_args=("-d", LOG_ITEMS, "-D", str(log)))
+                    extra_args=("-d", LOG_ITEMS, "-D", str(log), *qemu_args))
         await s.start()
+        probes = []
         try:
             for kind, arg in steps:
                 res.steps.append((now(), f"{kind} {arg}".strip()))
@@ -176,8 +191,15 @@ async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
                 elif kind == "set":
                     path, prop, value = arg.split()
                     await s.set_prop(path, prop, _qom_value(value))
+                elif kind == "probe":
+                    path, prop = arg.split()
+                    res.probes[arg] = []
+                    probes.append(asyncio.create_task(
+                        _probe(s, path, prop, res.probes[arg])))
             await asyncio.sleep(0.2)            # the last frame
         finally:
+            for task in probes:
+                task.cancel()
             await s.stop()
         if s.trace_store:
             res.pads = pad_summary(s.trace_store)

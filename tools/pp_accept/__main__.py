@@ -29,6 +29,10 @@ def check(expect: dict, res) -> list[str]:
     for text in expect.get("uart", []):
         if text not in res.uart:
             fails.append(f"UART lacks {text!r}")
+    for text, (lo, hi) in expect.get("uart_count", {}).items():
+        n = res.uart.count(text)
+        if not lo <= n <= hi:
+            fails.append(f"UART has {text!r} {n} times, expected {lo}..{hi}")
     for text in expect.get("uart_not", []):
         if text in res.uart:
             fails.append(f"UART has {text!r}")
@@ -40,6 +44,13 @@ def check(expect: dict, res) -> list[str]:
         for key, (lo, hi) in want.items():
             if not lo <= got[key] <= hi:
                 fails.append(f"{pad} {key} {got[key]}, expected {lo}..{hi}")
+    for name, want in expect.get("probe", {}).items():
+        got = res.probes.get(name, [])
+        for key, (lo, hi) in want.items():
+            v = {"min": min(got, default=None), "max": max(got, default=None),
+                 "distinct": len(set(got))}[key]
+            if v is None or not lo <= v <= hi:
+                fails.append(f"{name} {key} {v}, expected {lo}..{hi}")
     total = res.backlog.get("total", 0)
     if "backlog_max" in expect and total > expect["backlog_max"]:
         fails.append(f"backlog {total} > {expect['backlog_max']}")
@@ -80,7 +91,8 @@ def cmd_suite(a) -> int:
             rows.append((name, "not built", ex.get("verdict", "")))
             continue
         res = asyncio.run(play(elf, ex.get("machine", suite["machine"]),
-                               parse_steps(ex.get("steps", "wait 2"))))
+                               parse_steps(ex.get("steps", "wait 2")),
+                               qemu_args=tuple(ex.get("qemu_args", ()))))
         if "expect" in ex:
             fails = check(ex["expect"], res)
             result = "PASS" if not fails else "FAIL: " + "; ".join(fails)
