@@ -117,7 +117,10 @@ def device_json(ds: DeviceSem) -> str:
                  **({"cm0p_rev": int(p["__CM0P_REV"], 0)}
                     if "__CM0P_REV" in p else
                     {"cm4_rev": int(p["__CM4_REV"], 0),
-                     "fpu_present": p.get("__FPU_PRESENT") == "1"}),
+                     "fpu_present": p.get("__FPU_PRESENT") == "1"}
+                    if "__CM4_REV" in p else
+                    {"cm23_rev": ds.profile.core_revision or 0,
+                     "secure": p.get("__SEC_ENABLED") == "1"}),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(

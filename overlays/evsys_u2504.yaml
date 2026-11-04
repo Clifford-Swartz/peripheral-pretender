@@ -5,7 +5,8 @@
 # generators to users and flags events on the synchronous paths.
 ip: EVSYS
 id: U2504
-versions: ["1.0.0"]
+also_ids: ["03601"]   # the PIC32CM Lx's ATDFs file it under this id
+versions: ["1.0.0", "2.0.0", "2a1"]   # 2.x: SAM L1x, PIC32CM Lx: 8 or 12 channels, USER 1 byte
 references:
   - "DS60001507 (SAM D5x/E5x data sheet) EVSYS chapter"
 registers:

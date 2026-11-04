@@ -146,6 +146,21 @@ def fill(template: str, values: dict[str, str]) -> str:
     return text
 
 
+def fix_linker_script(path: Path) -> None:
+    """The PIC32CM-LE and -LS packs' scripts define the region "rom" twice,
+    the second time for the ROM segment at 0x00830000, and that one wins:
+    the code would link there, outside the flash. Keep the first."""
+    text = path.read_bytes().decode("utf-8")
+    fixed = re.sub(r"^ *rom +\(rw!x\) *: ORIGIN = 0x00830000.*\n", "", text,
+                   flags=re.M)
+    if fixed == text:
+        return
+    fixed = re.sub(r"^ *rom +PT_LOAD.*\n", "", fixed, flags=re.M)
+    fixed = re.sub(r"^ *\.rom :\n *\{\n.*\n *\} > rom :rom\n", "", fixed,
+                   flags=re.M)
+    path.write_bytes(fixed.encode("utf-8"))
+
+
 def firmware(kit: dict) -> None:
     out = ROOT / "firmware" / "hello" / "boards" / kit["firmware"]
     out.mkdir(parents=True, exist_ok=True)
@@ -153,10 +168,14 @@ def firmware(kit: dict) -> None:
     values = vcom_values(kit)
     n, led, sw = kit["vcom"]["sercom"], pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
     same5x = kit["template"] == "board_same5x.c"
-    line = "_0" if same5x else ""       # the DRE line on a SAM D5x/E5x
+    m23 = kit["core"] == "Cortex-M23"
+    # The DRE line, where a SERCOM has several: SAM D5x/E5x, the Cortex-M23s
+    line = "_0" if same5x or m23 else ""
     arch = ("# Cortex-M4F; the hello image keeps to integer code\n"
             "ARCH         := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft\n"
-            "CMSIS_CORE   := core_cm4.h\n" if same5x else "")
+            "CMSIS_CORE   := core_cm4.h\n" if same5x else
+            "ARCH         := -mcpu=cortex-m23 -mthumb\n"
+            "CMSIS_CORE   := core_cm23.h\n" if m23 else "")
     (out / "board.mk").write_text(
         f"# {kit['name']} ({kit['kit']})\n"
         f"DEVICE       := {dev}\n"
@@ -192,7 +211,9 @@ def firmware(kit: dict) -> None:
 """))
     else:
         test = pin(kit["test_pin"]["pin"])
-        tail = f"""/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
+        cal = ("/* The software calibration row (DS60001513J 10.2.2) */\n"
+               "#define BOARD_CALROW_ADDR   0x00806020U\n\n" if m23 else "")
+        tail = f"""{cal}/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        {kit.get('cpu_hz', 48000000)}U
 
 /* Peripheral tests: a free pin whose function A is EXTINT TEST_EXTINT */
@@ -235,6 +256,8 @@ def firmware(kit: dict) -> None:
     for name in (f"startup_{dev}.c", f"{dev}_flash.ld"):
         if not (dfp / name).is_file():
             shutil.copy(gcc / name, dfp / name)
+            if name.endswith(".ld"):
+                fix_linker_script(dfp / name)
 
 
 def avr_firmware(kit: dict) -> None:
@@ -463,6 +486,8 @@ def qemu_row(kit: dict) -> None:
              f'        .soc = TYPE_{kit["device"].upper()}_SOC,']
     if kit.get("cortex_m4"):
         lines.append('        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),')
+    if kit.get("cpu"):
+        lines.append(f'        .cpu = ARM_CPU_TYPE_NAME("{kit["cpu"]}"),')
     if kit.get("xosc_hz"):
         lines.append(f'        .xosc_hz = {kit["xosc_hz"]},')
     if kit.get("xosc1_hz"):

@@ -1,0 +1,56 @@
+{
+  "id": "dm320204",
+  "name": "SAM L10 Xplained Pro (DM320204)",
+  "machine": "saml10-xpro",
+  "device": "atsaml10e16a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Bring-up."
+  },
+  "demo_elf": "firmware/hello/build/sam_l10_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM0 (PA24/PA25), EDBG virtual COM port",
+  "source": "user guide DS70005359C",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D300",
+      "at_mm": [
+        0,
+        0
+      ],
+      "pin": "PA07",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        0,
+        0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA27"
+    }
+  ],
+  "headers": []
+}

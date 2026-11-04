@@ -172,6 +172,18 @@ PACKS = [
         "check": "PIC32CM-GV00/atdf/PIC32CM3204GV00064.atdf",
     },
     {
+        "path": ("Microchip", "SAML10_DFP", "3.12.277"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAML10_DFP.3.12.277.atpack",
+        "check": "atdf/ATSAML10E16A.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CM-LE_DFP", "1.4.336"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CM-LE_DFP.1.4.336.atpack",
+        "check": "atdf/PIC32CM5164LE00100.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

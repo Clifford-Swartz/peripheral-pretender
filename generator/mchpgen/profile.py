@@ -24,7 +24,8 @@ from .overlay import (Overlay, OverlayError, _parse_overrides,
                       _parse_reset_from)
 
 TOP_KEYS = {"device", "like", "references", "notes", "reset_overrides",
-            "nvm_rows", "silicon_revisions", "data_rows", "reset_from"}
+            "nvm_rows", "silicon_revisions", "data_rows", "reset_from",
+            "core_revision"}
 NVM_KEYS = {"user_row", "serial_addrs", "serial_default", "words"}
 
 
@@ -52,6 +53,8 @@ class Profile:
     # module -> {REG.FIELD: fuse spec}: where this device keeps the fuses
     # an overlay's reset_from names (SAM E51 WDT fuses sit in USER_WORD_1)
     reset_from: dict[str, dict] = field(default_factory=dict)
+    # 0xXY of the core's rXpY when the data sheet outranks the ATDF
+    core_revision: int | None = None
     sha1: str = ""
 
     @property
@@ -170,6 +173,7 @@ def load(path: str) -> Profile:
                    nvm_rows=(_nvm_rows(where + ".nvm_rows", nvm)
                              if nvm is not None else None),
                    silicon_revisions=[(str(k), v) for k, v in revs.items()],
+                   core_revision=raw.get("core_revision"),
                    data_rows=_data_rows(where + ".data_rows",
                                         raw.get("data_rows") or []))
     prof.sha1 = hashlib.sha1(data).hexdigest()

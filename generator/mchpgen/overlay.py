@@ -282,8 +282,10 @@ def load_dir(path: str) -> dict[tuple[str, str], Overlay]:
             ov = load(os.path.join(path, name))
             ip_id = f"{ov.id}_{ov.variant}" if ov.variant else ov.id
             out[(ov.ip, ip_id)] = ov
-            for other in ov.also_ids:
-                out[(ov.ip, other)] = ov
+    # An id's own overlay keeps its key, whatever the files' order
+    for ov in list(out.values()):
+        for other in ov.also_ids:
+            out.setdefault((ov.ip, other), ov)
     return out
 
 
@@ -295,4 +297,12 @@ def pick(overlays: dict[tuple[str, str], Overlay], ip: str, ip_id: str,
         if key[0] == ip and ov.id == ip_id and ov.variant and (
                 version in ov.versions):
             return ov
-    return overlays.get((ip, ip_id))
+    own = overlays.get((ip, ip_id))
+    if own and version in own.versions:
+        return own
+    # One id, two families: the PIC32CM Lx and the PIC32CK both file SERCOM
+    # under 03715. The overlay that lists the version serves it.
+    for ov in overlays.values():
+        if ov.ip == ip and ip_id in ov.also_ids and version in ov.versions:
+            return ov
+    return own

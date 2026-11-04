@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SUPC U2117 of the SAM L1x and PIC32CM Lx: BOD33, VREG,
+# VREF, no BOD12 and no backup domain. A variant: BOD33 where the PIC32CM JH01
+# has BODVDD, and where the SAM L21 keeps registers this one lacks.
+ip: SUPC
+id: U2117
+variant: l1x
+versions: ["4.0.0", "5a0"]       # 4.0.0: SAM L1x; 5a0: PIC32CM Lx (VREGPLL)
+references:
+  - "DS60001513J chapter 25 (SUPC)"
+registers:
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  STATUS:
+    dynamic: true                 # BOD33RDY, B33SRDY, VREGRDY, VCORERDY
+  BOD33:
+    pac_protected: true
+    enable_protected: {all_except: [ENABLE]}
+    hooks: [post_write]
+  VREG: {pac_protected: true}
+  VREF: {pac_protected: true}
+  EVCTRL: {pac_protected: true}
+  VREGPLL: {pac_protected: true, optional: true}   # PIC32CM Lx
+reset_overrides:
+  VREG: 0x00000002

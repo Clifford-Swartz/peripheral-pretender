@@ -11283,14 +11283,15 @@
    "core": false,
    "overlay": {
     "file": "overlays/port_u2210.yaml",
-    "sha1": "e541fc21d68ca037f61ca9c706839a6b49e4fd43",
+    "sha1": "b07af1576f23d207f0471734994052e219d1e385",
     "status": "applied",
     "versions": [
      "2.1.1",
      "2.2.0",
      "3.1.0",
      "2.0.1",
-     "1.0.0"
+     "1.0.0",
+     "3.0.0"
     ]
    },
    "size": 256,

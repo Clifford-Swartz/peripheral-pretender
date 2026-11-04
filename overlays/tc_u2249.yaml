@@ -6,7 +6,8 @@
 # capture (hw/timer/mchp_tc.c).
 ip: TC
 id: U2249
-versions: ["2.0.0", "3.0.0"]      # 2.0.0: MC00; 3.0.0: JH01 (capture modes)
+also_ids: ["03609"]   # the PIC32CM Lx's ATDFs file it under this id
+versions: ["2.0.0", "3.0.0", "3.1.0", "3.c.0"]      # 2.0.0: MC00; 3.0.0: JH01 (capture modes)
 references:
   - "DS60001638E 33 (PIC32CM MC00 TC), DS60001632H 41 (PIC32CM JH01 TC)"
 modes:

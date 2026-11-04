@@ -9,6 +9,7 @@
 # PWP) and the circular buffers.
 ip: TCC
 id: U2213
+also_ids: ["03610"]   # the PIC32CM Lx's ATDFs file it under this id
 versions: ["3.0.0", "3.1.0", "4a0", "1.0.1", "1.1.1", "1.2.2"]   # 3.0.0: MC00; 3.1.0: SAM E51; 4a0: JH01; 1.x: SAM D2x
 references:
   - "DS60001638E 31 (PIC32CM MC00 TCC), via Microchip's MCP server"

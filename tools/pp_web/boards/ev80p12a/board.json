@@ -1,0 +1,57 @@
+{
+  "id": "ev80p12a",
+  "name": "PIC32CM LE00 Curiosity Pro (EV80P12A)",
+  "machine": "pic32cm-le00-cpro",
+  "device": "pic32cm5164le00100",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Bring-up."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_le00_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM3 (PB20/PB21), EDBG virtual COM port",
+  "source": "user guide DS70005443E",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED0",
+      "at_mm": [
+        0,
+        0
+      ],
+      "pin": "PC19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        0,
+        0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PC20"
+    }
+  ],
+  "headers": []
+}
