@@ -1,0 +1,56 @@
+{
+  "id": "dm320205",
+  "name": "SAM L11 Xplained Pro (DM320205)",
+  "machine": "saml11-xpro",
+  "device": "atsaml11e16a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "hello, blinky and m23isa run; not run on silicon. Cortex-M23 with the Security Extension: QEMU's Armv8-M support without the Main Extension; the 32-bit encodings Baseline lacks fault as they must, cycle timing is not modelled. Runs Secure only, the state the chip leaves the factory in (DS DS60001513J: flash and SRAM all Secure, every peripheral's NONSEC 0). TrustZone proper does not run: no IDAU is modelled, so nothing is ever Non-secure and the Harmony examples, all TrustZone pairs, do not run. The peripherals' _SEC views are the same registers as their base addresses, and NONSEC and NSCHK are stored only. Register maps and behaviour from DS60001513J and the ATDF. The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data sheet, unconfirmed. Calibration words and the serial number are placeholders. The Boot ROM (device integrity check, Secure Boot) is not modelled: reset runs the flash at 0, Secure. Not modelled: PTC, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP, sleep, the ATECC508A."
+  },
+  "demo_elf": "firmware/hello/build/sam_l11_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM0 (PA24/PA25), EDBG virtual COM port",
+  "source": "Microchip design files rev 7 (Gerbers, pick and place), user guide DS70005359C",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D700",
+      "at_mm": [
+        26.9,
+        88.0
+      ],
+      "pin": "PA07",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW701",
+      "at_mm": [
+        27.0,
+        95.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA27"
+    }
+  ],
+  "headers": []
+}

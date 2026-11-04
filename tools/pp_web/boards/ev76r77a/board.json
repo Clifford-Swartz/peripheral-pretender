@@ -1,0 +1,57 @@
+{
+  "id": "ev76r77a",
+  "name": "PIC32CM LS60 Curiosity Pro (EV76R77A)",
+  "machine": "pic32cm-ls60-cpro",
+  "device": "pic32cm5164ls60100",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "hello, blinky and m23isa run; not run on silicon. Cortex-M23 with the Security Extension: QEMU's Armv8-M support without the Main Extension; the 32-bit encodings Baseline lacks fault as they must, cycle timing is not modelled. Runs Secure only, the state the chip leaves the factory in (DS DS60001615L: flash and SRAM all Secure, every peripheral's NONSEC 0). TrustZone proper does not run: no IDAU is modelled, so nothing is ever Non-secure and the Harmony TrustZone examples do not run. The peripherals' _SEC views are the same registers as their base addresses, and NONSEC and NSCHK are stored only. Register maps and behaviour from DS60001615L and the ATDF. The ATDF calls the core r0p0 and the data sheet r1p0: CPUID follows the data sheet, unconfirmed. Calibration words and the serial number are placeholders. The Boot ROM (Secure Boot, its chain of trust) is not modelled: reset runs the flash at 0, Secure. Not modelled: SERCOM FIFOs and 32-bit data, PTC, I2S, TRAM, OPAMP, DFLLULP tuning, CLK_MAIN from DFLLULP, sleep, TRNG beyond its registers, the stacked secure element."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_ls60_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM3 (PB20/PB21), EDBG virtual COM port",
+  "source": "Microchip design files R4 (the LE00/LS00/LS60 board; positions measured on the render), user guide DS70005443E",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED0",
+      "at_mm": [
+        3.7,
+        88.0
+      ],
+      "pin": "PC19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW400",
+      "at_mm": [
+        26.9,
+        95.0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PC20"
+    }
+  ],
+  "headers": []
+}
