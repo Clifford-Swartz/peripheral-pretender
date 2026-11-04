@@ -26,4 +26,4 @@ registers:
   DACCTRL: {pac_protected: true, enable_protected: all}
   DATA: {hooks: [post_write]}     # converts now
   DATABUF: {hooks: [post_write]}  # converts now, or at the next START
-  RESULT: {dynamic: true}
+  RESULT: {dynamic: true, optional: true}   # no such register on PIC32CX SG

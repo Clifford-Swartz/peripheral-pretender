@@ -23,7 +23,7 @@ kits:
   - {kit: EV16B95A, name: PIC32CM JH-VL Curiosity Nano+ Touch, device: PIC32CM6408JH00064, checked: true, status: done}
   - {kit: EV76S68A, name: SAM E51 Curiosity Nano, device: ATSAME51J20A, checked: true, status: done}
   - {kit: ATSAME54-XPRO, name: SAM E54 Xplained Pro, device: ATSAME54P20A, checked: true, status: done}
-  - {kit: EV66Z56A, name: SAM E54 Curiosity Ultra v2, device: ATSAME54P20A}
+  - {kit: EV66Z56A, name: SAM E54 Curiosity Ultra v2, device: ATSAME54P20A, checked: true, status: done}
 
   # Cortex-M0+
   - {kit: DM320119, name: SAM D21 Curiosity Nano, device: ATSAMD21G17D, demand: high}
@@ -43,8 +43,8 @@ kits:
   - {kit: EV80D90A, name: PIC32CM GV Curiosity Nano+ Touch, device: PIC32CM3204GV00064, demand: high}
 
   # Cortex-M4F
-  - {kit: EV06X38A, name: PIC32CX SG41 Curiosity Ultra, device: PIC32CX1025SG41128, demand: high}
-  - {kit: EV09H35A, name: PIC32CX SG61 Curiosity Ultra, device: PIC32CX1025SG61128}
+  - {kit: EV06X38A, name: PIC32CX SG41 Curiosity Ultra, device: PIC32CX1025SG41128, checked: true, status: done}
+  - {kit: EV09H35A, name: PIC32CX SG61 Curiosity Ultra, device: PIC32CX1025SG61128, checked: true, status: done}
   - {kit: ATSAMG55-XPRO, name: SAM G55 Xplained Pro, device: ATSAMG55J19}
   - {kit: EV78Y10A, name: SAM G55 Curiosity Audio, device: ATSAMG55J19}
   - {kit: EV96B94A, name: WBZ451 Curiosity, device: WBZ451, demand: high}

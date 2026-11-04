@@ -1,0 +1,43 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev09h35a
+kit: EV09H35A
+name: PIC32CX SG61 Curiosity Ultra
+device: PIC32CX1025SG61128
+dfp: PIC32CX-SG61_DFP/1.3.171
+family: same5x
+machine: pic32cx-sg61-cultra
+firmware: pic32cx_sg61_cultra
+template: board_same5x.c
+cortex_m4: true
+core: Cortex-M4F
+guide: "DS70005520B (user guide)"
+debugger: PKoB4
+did_note: 0x61820x00
+xosc1_hz: 12000000                # Y400, DSC6011 MEMS oscillator: XIN_12 into PB22 (XIN1)
+xosc32k_hz: 32768                 # Y403, VMK3 crystal on PA00/PA01
+led: {pin: PC21, active: low, ref: D400, at_mm: [6.23, 112.56]}
+sw: {pin: PD00, ref: SW400, at_mm: [57.0, 130.1]}
+vcom: {sercom: 4, tx: PB12, rx: PB13}
+checked: >-
+  Not run on this kit yet, and no model was checked on SG61 silicon. Going by the
+  ATDFs the chip is the SAM E54's register map, whose core IPs are the SAM E51's
+  that runs stock CircuitPython here, less the DAC's oversampling and TEMP_LOG;
+  Ethernet, CAN, QSPI flash, SD, X32 audio, the EEPROM, the temperature sensor and the secure subsystem (HSM) are not modelled.
+source: "Microchip design files R5 (Gerbers, pick and place, schematic 03-00576 R5), user guide DS70005520B, data sheet DS60001715"
+art: {size_mm: [90.0, 135.0]}
+profile:
+  like: ATSAME51J20A
+  references:
+    - "DS60001715 (PIC32CX SG41/SG60/SG61 data sheet): NVM rows (9.2), serial number words (9.3), DSU.DID"
+    - "ATDF PIC32CX1025SG61128 (PIC32CX-SG61_DFP/1.3.171): DSU.DID 0x61820500"
+  # The sibling's revision D (3) would give the wrong DSU.DID: the ATDF has
+  # revision 5. The data sheet gives no revision letters, so the name is ours
+  silicon_revisions: {R5: 5}
+  nvm_rows:
+    # The sibling's user page placeholder: the ATDF's user fuses match. Its
+    # serial number is one real board's, so a placeholder here. No TEMP_LOG
+    # words: this family has no such row (ATDF, DS60001715 9.2) and SUPC.VREF
+    # has no TSEN
+    user_row: [0xFE9A9239, 0xAEECFF80]
+    serial_addrs: [0x008061FC, 0x00806010, 0x00806014, 0x00806018]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]

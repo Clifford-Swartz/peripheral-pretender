@@ -59,6 +59,18 @@ PACKS = [
         "check": "atdf/ATSAME54P20A.atdf",
     },
     {
+        "path": ("Microchip", "PIC32CX-SG41_DFP", "1.6.172"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CX-SG41_DFP.1.6.172.atpack",
+        "check": "atdf/PIC32CX1025SG41128.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CX-SG61_DFP", "1.3.171"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CX-SG61_DFP.1.3.171.atpack",
+        "check": "atdf/PIC32CX1025SG61128.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

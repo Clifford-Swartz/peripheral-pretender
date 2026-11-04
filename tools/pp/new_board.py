@@ -93,15 +93,22 @@ def vcom_values(kit: dict) -> dict[str, str]:
     tx, rx = pin(vcom["tx"]), pin(vcom["rx"])
     tx_mux, tx_pad = sercom_mux(pio or head, tx, n)
     rx_mux, rx_pad = sercom_mux(pio or head, rx, n)
-    if tx_pad not in (0, 2) or tx.group != rx.group or (
-            tx.number >> 1 != rx.number >> 1):
-        raise SystemExit("VCOM pads this template does not cover")
+    if tx_pad not in (0, 2):
+        raise SystemExit("TX must be on PAD0 or PAD2")
     txpo = tx_pad // 2
     irq = re.search(rf"SERCOM{n}(?:_0)?_IRQn\s*=\s*(\d+)", head)
     if not irq:
         raise SystemExit(f"no SERCOM{n}_IRQn in the device header")
-    odd_mux = tx_mux if tx.number & 1 else rx_mux
-    even_mux = rx_mux if tx.number & 1 else tx_mux
+    # One PMUX register holds an even and an odd pin; EV66Z56A's are apart
+    writes: dict[tuple[int, int], list[str]] = {}
+    for p, mux in ((tx, tx_mux), (rx, rx_mux)):
+        field = "PMUXO" if p.number & 1 else "PMUXE"
+        writes.setdefault((p.group, p.number >> 1), []).append(
+            f"PORT_PMUX_{field}({mux})")
+    pmux_writes = "\n".join(
+        f"    PORT_REGS->GROUP[{group}].PORT_PMUX[{reg}] =\n        "
+        + " |\n        ".join(sorted(values)) + ";"
+        for (group, reg), values in writes.items())
     mclk = (pack_dir(kit) / "include" / "component" / "mclk.h").read_text(
         encoding="utf-8")
     apb = re.search(rf"MCLK_(APB[A-D])MASK_SERCOM{n}_Msk", mclk)
@@ -111,9 +118,7 @@ def vcom_values(kit: dict) -> dict[str, str]:
         "NAME": kit["name"], "ID": kit["id"], "VCOM": str(n),
         "TX_GROUP": str(tx.group), "TX_PIN": str(tx.number),
         "RX_GROUP": str(rx.group), "RX_PIN": str(rx.number),
-        "TX_PMUX": str(tx.number >> 1),
-        "PMUX_VALUE": f"PORT_PMUX_PMUXE({even_mux}) |\n"
-                      f"        PORT_PMUX_PMUXO({odd_mux})",
+        "PMUX_WRITES": pmux_writes,
         "LED_PIN": str(pin(kit["led"]["pin"]).number),
         "TX_PAD": str(tx_pad), "RX_PAD": str(rx_pad), "RXPO": str(rx_pad),
         "TXPO": str(txpo), "IRQ": irq[1],

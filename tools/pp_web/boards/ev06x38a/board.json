@@ -1,0 +1,57 @@
+{
+  "id": "ev06x38a",
+  "name": "PIC32CX SG41 Curiosity Ultra (EV06X38A)",
+  "machine": "pic32cx-sg41-cultra",
+  "device": "pic32cx1025sg41128",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet, and no model was checked on SG41 silicon. Going by the ATDFs the chip is the SAM E54's register map, whose core IPs are the SAM E51's that runs stock CircuitPython here, less the DAC's oversampling and TEMP_LOG; Ethernet, CAN, QSPI flash, SD, X32 audio, the EEPROM and temperature sensor are not modelled."
+  },
+  "demo_elf": "firmware/hello/build/pic32cx_sg41_cultra/blinky.elf",
+  "crystals": {
+    "XOSC1": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM4 (PB12/PB13), PKoB4 virtual COM port",
+  "source": "Microchip design files R5 (Gerbers, pick and place, schematic 03-00576 R5), user guide DS70005520B, data sheet DS60001715",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D400",
+      "at_mm": [
+        6.23,
+        112.56
+      ],
+      "pin": "PC21",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW400",
+      "at_mm": [
+        57.0,
+        130.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PD00"
+    }
+  ],
+  "headers": []
+}

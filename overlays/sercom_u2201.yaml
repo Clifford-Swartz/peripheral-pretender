@@ -115,6 +115,7 @@ modes:
       CTRLB:
         pac_protected: true
         enable_protected: [SMEN, GCMD, AACKEN, AMODE]
+        optional_fields: [AACKEN]   # not in the PIC32CX SG ATDFs
         strobe: [CMD]
         hooks: [post_write]
       INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}

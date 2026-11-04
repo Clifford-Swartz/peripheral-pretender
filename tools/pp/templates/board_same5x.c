@@ -30,8 +30,7 @@ static void port_initialize(void)
     LED0_GROUP->PORT_DIRSET = LED0_MASK;
     PORT_REGS->GROUP[@TX_GROUP@].PORT_PINCFG[@TX_PIN@] = PORT_PINCFG_PMUXEN_Msk;
     PORT_REGS->GROUP[@RX_GROUP@].PORT_PINCFG[@RX_PIN@] = PORT_PINCFG_PMUXEN_Msk;
-    PORT_REGS->GROUP[@TX_GROUP@].PORT_PMUX[@TX_PMUX@] =
-        @PMUX_VALUE@;
+@PMUX_WRITES@
 }
 
 static void clock_initialize(void)

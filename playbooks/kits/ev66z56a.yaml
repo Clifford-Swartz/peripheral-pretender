@@ -1,0 +1,40 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev66z56a
+kit: EV66Z56A
+name: SAM E54 Curiosity Ultra v2
+device: ATSAME54P20A
+dfp: SAME54_DFP/3.12.283
+family: same5x
+machine: same54-cultra
+firmware: same54_cultra
+template: board_same5x.c
+cortex_m4: true
+core: Cortex-M4F
+guide: "DS70005405B (user guide)"
+debugger: EDBG
+did_note: 0x61840x00
+xosc1_hz: 12000000                # Y401, DSC6003 MEMS oscillator: XIN_12 into PB22 (XIN1)
+xosc32k_hz: 32768                 # Y400, DSC6011 MEMS oscillator: XIN_32 into PA00 (XIN32)
+led: {pin: PC21, active: low, ref: D400, at_mm: [6.09, 112.56]}
+sw: {pin: PD00, ref: SW400, at_mm: [57.0, 130.1]}
+# TX and RX sit in two PMUX registers (13 and 14): board_same5x.c does not cover this yet
+vcom: {sercom: 1, tx: PC27, rx: PC28}
+checked: >-
+  Not run on this kit yet. The chip is the ATSAME54P20A of the SAM E54 Xplained
+  Pro row, whose core IPs are the SAM E51's, which runs stock CircuitPython here;
+  Ethernet, CAN, QSPI flash, SD, graphics, X32 audio, the EEPROM, ATECC608 and
+  temperature sensor are not modelled.
+source: "Microchip V2 design files R2 (Altium: LED and switch positions, board outline), user guide DS70005405B (schematics), product page render for the art"
+art: {size_mm: [90.0, 135.0]}
+profile:
+  like: ATSAME51J20A
+  nvm_rows:
+    # The sibling's user page and TEMP_LOG placeholders; its serial number is
+    # one real board's, so a placeholder here
+    user_row: [0xFE9A9239, 0xAEECFF80]
+    serial_addrs: [0x008061FC, 0x00806010, 0x00806014, 0x00806018]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+    words:
+      - {addr: 0x00800100, value: 0x00055019, what: "TEMP_LOG word 0 (placeholder)"}
+      - {addr: 0x00800104, value: 0xCB2A5A00, what: "TEMP_LOG word 1 (placeholder)"}
+      - {addr: 0x00800108, value: 0x009ECB90, what: "TEMP_LOG word 2 (placeholder)"}

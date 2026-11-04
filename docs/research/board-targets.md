@@ -10,31 +10,22 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**50 kits reachable: 148 h to bring up, plus 88 h of shared peripherals. 24 blocked.**
+**47 kits reachable: 142 h to bring up, plus 86 h of shared peripherals. 24 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | SAM D5x/E5x, PIC32CX SG | 3 | 6.2 | 2.1 | EV06X38A |
-| 2 | SAM D2x/D1x/DA1/R21/HA1 | 8 | 17.8 | 2.2 | ATSAMD21-XPRO |
-| 3 | SAM L2x/R3x, WLR089 | 4 | 8.8 | 2.2 | ATSAML21-XPRO-B |
-| 4 | PIC32CM GV | 1 | 2.2 | 2.2 | EV80D90A |
-| 5 | Wireless: WBZ, PIC32CX BZ | 5 | 15.8 | 3.2 | EV96B94A |
-| 6 | SAM G5x | 2 | 6.8 | 3.4 | ATSAMG55-XPRO |
-| 7 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 9.0 | 3.0 | ATSAMV71-XULT |
-| 8 | tinyAVR, megaAVR 0 | 7 | 24.2 | 3.5 | DM320115 |
-| 9 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
-| 10 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 18.8 | 2.7 | DM320204 |
-| 11 | AVR Dx/Sx/Lx | 5 | 21.0 | 4.2 | DM164151 |
-
-## SAM D5x/E5x, PIC32CX SG
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| EV06X38A | **PIC32CX SG41 Curiosity Ultra** | PIC32CX1025SG41128\* | Cortex-M4 | 3.00 | 23 | AC, PM, SUPC |
-| EV09H35A | PIC32CX SG61 Curiosity Ultra | PIC32CX1025SG61128\* | Cortex-M4 | 2.25 | 23 | AC, PM, SUPC |
-| EV66Z56A | SAM E54 Curiosity Ultra v2 | ATSAME54P20A\* | Cortex-M4 | 1.00 | 23 | AC, PM, SUPC |
+| 1 | SAM D2x/D1x/DA1/R21/HA1 | 8 | 17.8 | 2.2 | ATSAMD21-XPRO |
+| 2 | SAM L2x/R3x, WLR089 | 4 | 8.8 | 2.2 | ATSAML21-XPRO-B |
+| 3 | PIC32CM GV | 1 | 2.2 | 2.2 | EV80D90A |
+| 4 | Wireless: WBZ, PIC32CX BZ | 5 | 16.1 | 3.2 | EV96B94A |
+| 5 | SAM G5x | 2 | 6.8 | 3.4 | ATSAMG55-XPRO |
+| 6 | SAM E7x/V7x, PIC32CZ CA70 | 3 | 9.0 | 3.0 | ATSAMV71-XULT |
+| 7 | tinyAVR, megaAVR 0 | 7 | 24.2 | 3.5 | DM320115 |
+| 8 | PIC32CK, PIC32CZ CA8x/9x | 5 | 17.5 | 3.5 | EV33A17A |
+| 9 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 7 | 18.8 | 2.7 | DM320204 |
+| 10 | AVR Dx/Sx/Lx | 5 | 21.0 | 4.2 | DM164151 |
 
 ## SAM D2x/D1x/DA1/R21/HA1
 
@@ -68,7 +59,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV96B94A | **WBZ451 Curiosity** | WBZ451\* | Cortex-M4 | 3.55 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
+| EV96B94A | **WBZ451 Curiosity** | WBZ451\* | Cortex-M4 | 3.80 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
 | EV19J06A | WBZ351 Curiosity | WBZ351\* | Cortex-M4 | 5.00 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, SERCOM, TC, TCC, WDT |
 | EV22L65A | WBZ450 Curiosity | WBZ450\* | Cortex-M4 | 2.25 | 10 | AC, CFG, CRU, DMT, RCON, WDT |
 | EV31U42A | PIC32-BZ6 Curiosity | PIC32CX2051BZ66048\* | Cortex-M4 | 2.75 | 0 | AC, CCL, CFG, CRU, DMAC, DMT, EIC, EVSYS, FREQM, QSPI, RCON, RTC, SERCOM, TC, TCC, USB, WDT |
@@ -150,7 +141,6 @@ No board has these yet; each is priced once. Boards come up without them.
 | DMA | 0.5 | 5 |
 | DSCON | 0.5 | 5 |
 | I2SC | 0.5 | 5 |
-| PCC | 0.5 | 5 |
 | PPS | 0.5 | 5 |
 | RTT | 0.5 | 5 |
 | SPI_IXS | 0.5 | 5 |
@@ -162,21 +152,20 @@ No board has these yet; each is priced once. Boards come up without them.
 | PWM | 0.5 | 3 |
 | RSWDT | 0.5 | 3 |
 | UTMI | 0.5 | 3 |
-| AES | 2.5 | 13 |
-| CAN | 2.5 | 11 |
+| AES | 2.5 | 10 |
 | CRCCU | 0.5 | 2 |
 | CVD | 0.5 | 2 |
 | DAC_CTRL | 0.5 | 2 |
-| I2S | 2.5 | 10 |
 | MEM2MEM | 0.5 | 2 |
+| PCC | 0.5 | 2 |
 | PDM | 0.5 | 2 |
 | PDMIC | 0.5 | 2 |
-| ICM | 2.5 | 9 |
+| CAN | 2.5 | 8 |
 | EBI | 2.5 | 8 |
 | USBHS | 2.5 | 8 |
+| I2S | 2.5 | 7 |
 | ETH | 2.5 | 6 |
-| GMAC | 2.5 | 6 |
-| PUKCC | 2.5 | 6 |
+| ICM | 2.5 | 6 |
 | BLE | 2.5 | 5 |
 | MLB | 2.5 | 5 |
 | PUF | 0.5 | 1 |
@@ -187,10 +176,11 @@ No board has these yet; each is priced once. Boards come up without them.
 | TCE | 0.5 | 1 |
 | ZIGBEE | 2.5 | 5 |
 | HSM | 2.5 | 4 |
+| GMAC | 2.5 | 3 |
 | HSMCI | 2.5 | 3 |
 | ISI | 2.5 | 3 |
 | MCAN | 2.5 | 3 |
-| SDHC | 2.5 | 3 |
+| PUKCC | 2.5 | 3 |
 | SMC | 2.5 | 3 |
 | SSC | 2.5 | 3 |
 | TWIHS | 2.5 | 3 |

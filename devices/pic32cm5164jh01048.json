@@ -37611,7 +37611,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "a462383cdd32a5f74f0361a45ddaae9292324918",
+    "sha1": "d96143f60ec4a145c7176e22f57ecb760914628b",
     "status": "applied",
     "versions": [
      "3.1.1",

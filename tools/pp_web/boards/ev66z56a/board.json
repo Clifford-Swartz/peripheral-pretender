@@ -1,0 +1,57 @@
+{
+  "id": "ev66z56a",
+  "name": "SAM E54 Curiosity Ultra v2 (EV66Z56A)",
+  "machine": "same54-cultra",
+  "device": "atsame54p20a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. The chip is the ATSAME54P20A of the SAM E54 Xplained Pro row, whose core IPs are the SAM E51's, which runs stock CircuitPython here; Ethernet, CAN, QSPI flash, SD, graphics, X32 audio, the EEPROM, ATECC608 and temperature sensor are not modelled."
+  },
+  "demo_elf": "firmware/hello/build/same54_cultra/blinky.elf",
+  "crystals": {
+    "XOSC1": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM1 (PC27/PC28), EDBG virtual COM port",
+  "source": "Microchip V2 design files R2 (Altium: LED and switch positions, board outline), user guide DS70005405B (schematics), product page render for the art",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D400",
+      "at_mm": [
+        6.09,
+        112.56
+      ],
+      "pin": "PC21",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW400",
+      "at_mm": [
+        57.0,
+        130.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PD00"
+    }
+  ],
+  "headers": []
+}

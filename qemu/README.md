@@ -95,6 +95,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0086 | Microchip kits as a table (`hw/arm/mchp_kit.c`): a kit that is a chip, crystals, an LED, a switch and a VCOM is one row of `mchp_kits[]`. PIC32CM JH01 Curiosity Nano+ Touch (`pic32cm-jh01-cnano`), MC00 Curiosity Nano (`pic32cm-mc00-cnano`) and SAM E51 Curiosity Nano (`same51-cnano`); devices PIC32CM5164JH01048 and PIC32CM1216MC00032 |
 | 0087 | PIC32CM JH-VL Curiosity Nano+ Touch (`pic32cm-jh-vl-cnano`, EV16B95A; chip PIC32CM6408JH00064, JH00 family): NVMCTRL U2207 runs on the 03929 model (RWWEEER, RWWEEWP are DFER, DFWP); a kit row can have an active-high LED |
 | 0088 | SAM C21, C21N and E54 Xplained Pro (`samc21-xpro`, `samc21n-xpro`, `same54-xpro`): rows of the kit table from `playbooks/kits`, a row can name XOSC1 |
+| 0089 | SAM E54 Curiosity Ultra v2, PIC32CX SG41 and SG61 Curiosity Ultra (`same54-cultra`, `pic32cx-sg41-cultra`, `pic32cx-sg61-cultra`): rows of the kit table |
 
 ## Setting it up
 
