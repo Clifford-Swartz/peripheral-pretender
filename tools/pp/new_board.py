@@ -161,8 +161,8 @@ def firmware(kit: dict) -> None:
 """
     else:
         test = pin(kit["test_pin"]["pin"])
-        tail = f"""/* GCLK0 runs from OSC48M divided by 1 once sys_initialize() returns. */
-#define CPU_CLOCK_HZ        48000000U
+        tail = f"""/* GCLK0 runs from {kit.get('cpu_source', 'OSC48M divided by 1')} once sys_initialize() returns. */
+#define CPU_CLOCK_HZ        {kit.get('cpu_hz', 48000000)}U
 
 /* Peripheral tests: a free pin whose function A is EXTINT TEST_EXTINT */
 #define TEST_PIN_GROUP      (&PORT_REGS->GROUP[{test.group}])

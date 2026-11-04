@@ -65,6 +65,12 @@ PACKS = [
         "check": "saml21b/atdf/ATSAML21J18B.atdf",
     },
     {
+        "path": ("Microchip", "SAML22_DFP", "3.9.215"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAML22_DFP.3.9.215.atpack",
+        "check": "atdf/ATSAML22N18A.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",
