@@ -71,6 +71,12 @@ PACKS = [
         "check": "same70b/atdf/ATSAME70Q21B.atdf",
     },
     {
+        "path": ("Microchip", "PIC32CZ-CA70_DFP", "1.4.79"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CZ-CA70_DFP.1.4.79.atpack",
+        "check": "atdf/PIC32CZ2051CA70144.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

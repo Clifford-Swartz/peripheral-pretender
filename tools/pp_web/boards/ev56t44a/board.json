@@ -1,0 +1,57 @@
+{
+  "id": "ev56t44a",
+  "name": "PIC32CZ CA70 Curiosity Ultra (EV56T44A)",
+  "machine": "pic32cz-ca70-cult",
+  "device": "pic32cz2051ca70144",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit: the models come from the SAM E70/V71 data sheet (DS60001527J), the same IPs by the ATDF, not from the PIC32CZ CA70's own: PMC, PIO, UART, USART, TC, EFC, RSTC, WDT, RSWDT, SUPC. Oscillators lock at once; XDMAC, SPI, TWIHS, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC and the rest are register stores."
+  },
+  "demo_elf": "firmware/hello/build/pic32cz_ca70_cult/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "UART1 (PA06/PA05), PKoB4 virtual COM port",
+  "source": "User guide DS70005572B Figure 2-1 (no design files are published): positions measured on that figure, its callouts painted out",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D300",
+      "at_mm": [
+        11.2,
+        110.2
+      ],
+      "pin": "PD23",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW301",
+      "at_mm": [
+        56.9,
+        128.8
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA01"
+    }
+  ],
+  "headers": []
+}

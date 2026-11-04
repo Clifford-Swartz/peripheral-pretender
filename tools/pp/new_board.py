@@ -123,6 +123,31 @@ def vcom_values(kit: dict) -> dict[str, str]:
     }
 
 
+VCOM_USART_INIT = """    VCOM_USART->US_CR = US_CR_USART_RSTRX_Msk | US_CR_USART_RSTTX_Msk |
+                        US_CR_USART_RSTSTA_Msk;
+    VCOM_USART->US_CR = US_CR_USART_TXEN_Msk | US_CR_USART_RXEN_Msk;
+    VCOM_USART->US_MR = US_MR_USART_USCLKS_MCK | US_MR_USART_CHRL_8_BIT |
+                        US_MR_USART_PAR_NO | US_MR_USART_NBSTOP_1_BIT |
+                        US_MR_USART_OVER(0);
+    VCOM_USART->US_BRGR = US_BRGR_CD(VCOM_CD);"""
+VCOM_USART_REPORT = """    put_checked("MR", VCOM_USART->US_MR,
+                US_MR_USART_CHRL_8_BIT | US_MR_USART_PAR_NO, 8);
+    put_checked("BRGR", VCOM_USART->US_BRGR, VCOM_CD, 8);"""
+VCOM_UART_INIT = """    VCOM_USART->UART_CR = UART_CR_RSTRX_Msk | UART_CR_RSTTX_Msk |
+                          UART_CR_RSTSTA_Msk;
+    VCOM_USART->UART_CR = UART_CR_TXEN_Msk | UART_CR_RXEN_Msk;
+    VCOM_USART->UART_MR = UART_MR_BRSRCCK_PERIPH_CLK | UART_MR_PAR_NO;
+    VCOM_USART->UART_BRGR = UART_BRGR_CD(VCOM_CD);"""
+VCOM_UART_REPORT = """    put_checked("MR", VCOM_USART->UART_MR, UART_MR_PAR_NO, 8);
+    put_checked("BRGR", VCOM_USART->UART_BRGR, VCOM_CD, 8);"""
+
+
+def sam_vcom(kit: dict) -> str:
+    """The instance on the debugger's serial port: USART1, UART1"""
+    v = kit["vcom"]
+    return f"UART{v['uart']}" if "uart" in v else f"USART{v['usart']}"
+
+
 def sam_values(kit: dict) -> dict[str, str]:
     """The tokens of tools/pp/templates/board_sam7.c."""
     vcom = kit["vcom"]
@@ -147,6 +172,8 @@ def sam_values(kit: dict) -> dict[str, str]:
         "TX_SR1": str(func[vcom["tx_func"]][1]),
         "RX_SR0": str(func[vcom["rx_func"]][0]),
         "RX_SR1": str(func[vcom["rx_func"]][1]),
+        "VCOM_INIT": VCOM_UART_INIT if "uart" in vcom else VCOM_USART_INIT,
+        "VCOM_REPORT": VCOM_UART_REPORT if "uart" in vcom else VCOM_USART_REPORT,
     }
 
 
@@ -165,9 +192,15 @@ def sam_firmware(kit: dict) -> None:
     out = ROOT / "firmware" / "hello" / "boards" / kit["firmware"]
     out.mkdir(parents=True, exist_ok=True)
     dev = kit["device"].lower().removeprefix("at")
-    usart, led, sw = (kit["vcom"]["usart"], pin(kit["led"]["pin"]),
-                      pin(kit["sw"]["pin"]))
-    vcom = f"USART{usart}"
+    led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
+    vcom = sam_vcom(kit)
+    regs = (("UART_SR", "UART_SR", "UART_THR", "UART_IER", "UART_IDR", "")
+            if "uart" in kit["vcom"] else
+            ("US_CSR", "US_CSR_USART", "US_THR", "US_IER_USART", "US_IDR_USART",
+             "_USART"))
+    sr, srb, thr, ier, idr, _ = regs
+    ier_reg = ier.split("_USART")[0]
+    idr_reg = idr.split("_USART")[0]
     mhz, kb = kit["plla_hz"] // 2, kit["sram_kb"]
     (out / "board.mk").write_text(
         f"# {kit['name']} ({kit['kit']})\n"
@@ -209,12 +242,12 @@ def sam_firmware(kit: dict) -> None:
 #define VCOM_HANDLER_NAME   "{vcom}_Handler"
 #define VCOM_IRQ_LABEL      "irq{kit['vcom']['pid']}"
 #define VCOM_TX_READY() \\
-    ((VCOM_USART->US_CSR & US_CSR_USART_TXRDY_Msk) != 0U)
+    ((VCOM_USART->{sr} & {srb}_TXRDY_Msk) != 0U)
 #define VCOM_TX_DONE() \\
-    ((VCOM_USART->US_CSR & US_CSR_USART_TXEMPTY_Msk) != 0U)
-#define VCOM_PUT(c)         (VCOM_USART->US_THR = (uint8_t)(c))
-#define VCOM_TX_IRQ_ON()    (VCOM_USART->US_IER = US_IER_USART_TXRDY_Msk)
-#define VCOM_TX_IRQ_OFF()   (VCOM_USART->US_IDR = US_IDR_USART_TXRDY_Msk)
+    ((VCOM_USART->{sr} & {srb}_TXEMPTY_Msk) != 0U)
+#define VCOM_PUT(c)         (VCOM_USART->{thr} = (uint8_t)(c))
+#define VCOM_TX_IRQ_ON()    (VCOM_USART->{ier_reg} = {ier}_TXRDY_Msk)
+#define VCOM_TX_IRQ_OFF()   (VCOM_USART->{idr_reg} = {idr}_TXRDY_Msk)
 
 #define LED0_PIO            {pio(led)}
 #define LED0_MASK           (1U << {led.number}U)
@@ -436,7 +469,7 @@ def qemu_sam_row(kit: dict) -> None:
     if not ACTIVE[kit["led"]["active"]]:
         lines.append("        .led0_high = true,")
     lines += [f"        .sw0 = SAM_PIN('{letter(sw)}', {sw.number}),",
-              f'        .vcom = "USART{kit["vcom"]["usart"]}",']
+              f'        .vcom = "{sam_vcom(kit)}",']
     replace_keeping_eol(src, "    },\n};\n\n#define TYPE_MCHP_SAM_KIT_MACHINE", (
         "    }, {\n" + "\n".join(lines) +
         "\n    },\n};\n\n#define TYPE_MCHP_SAM_KIT_MACHINE"))
@@ -536,8 +569,7 @@ def board_json(kit: dict) -> None:
                                   ("XOSC32K", kit.get("xosc32k_hz"))) if v}
     vcom = kit["vcom"]
     led, sw = kit["led"], kit["sw"]
-    uart = (f"USART{vcom['usart']}" if kit.get("sam")
-            else f"SERCOM{vcom.get('sercom')}")
+    uart = sam_vcom(kit) if kit.get("sam") else f"SERCOM{vcom.get('sercom')}"
     board = {
         "id": kit["id"], "name": f"{kit['name']} ({kit['kit']})",
         "machine": kit["machine"], "device": kit["device"].lower(),
