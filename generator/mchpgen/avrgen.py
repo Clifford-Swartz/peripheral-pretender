@@ -18,6 +18,7 @@ import re
 from . import cgen
 from .cgen import c_str, define, file_header, guard, struct_entry, wrap_items
 from .device import DeviceSem
+from .semantics import Diag
 
 
 def soc_header_path(ds: DeviceSem) -> str:
@@ -52,19 +53,29 @@ def _routes(ds: DeviceSem) -> list[tuple]:
     out = []
     for inst in dev.instances:
         for s in inst.signals:
-            if s.group != "WO" or not s.pad or s.index is None:
+            # "WO" index 3 or "WO3": the families spell it either way
+            wo = re.fullmatch(r"WO(\d*)", s.group)
+            if not wo or not s.pad:
                 continue
+            index = int(wo[1]) if wo[1] else (s.index or 0)
             offset, mask, value = 0, 0, 0
             if s.field:
                 _, reg, name = s.field.split(".")
-                bf = next(b for b in regs[reg].bitfields if b.name == name)
+                bf = next((b for b in regs[reg].bitfields if b.name == name),
+                          None) if reg in regs else None
+                if bf is None:
+                    ds.diags.append(Diag("info", dev.name, f"{inst.name} "
+                                         f"{s.group}: no field {s.field}"))
+                    continue
                 offset, mask = regs[reg].offset, bf.mask
-                # "DEFAULT", "TCA0", "TCA_ALT3", "TCB0_ALT": the alternate's
-                # number is the field's value (values name ports or nothing)
+                # A value's name ("PORTC"); or "DEFAULT", "TCA", "TCA_ALT3",
+                # "TCB0_ALT": the alternate's number is the field's value
+                named = {v.name: v.value for v in
+                         mux.value_groups.get(bf.values, ())}
                 alt = re.search(r"ALT(\d*)$", s.function)
-                value = int(alt[1] or 1) if alt else 0
+                value = named.get(s.function, int(alt[1] or 1) if alt else 0)
             pad = (ord(s.pad[1]) - ord("A")) * 8 + int(s.pad[2:])
-            out.append((inst.name, s.index, offset, mask, value, pad))
+            out.append((inst.name, index, offset, mask, value, pad))
     return sorted(out)
 
 

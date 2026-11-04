@@ -1414,7 +1414,14 @@
    "version": "",
    "caption": "Analog to Digital Converter",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/adc_i2132.yaml",
+    "sha1": "175d04981211619535501a489390ce0e2aea0788",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 24,
    "selector": null,
    "default_view": "",
@@ -1443,7 +1450,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -1493,7 +1502,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CTRLB",
@@ -1992,7 +2007,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Command",
@@ -2007,7 +2024,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "EVCTRL",
@@ -2062,7 +2085,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Control",
@@ -2085,7 +2110,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "INTFLAGS",
@@ -2105,7 +2136,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Interrupt Flags",
@@ -2131,8 +2164,13 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=None: all fields W1C (0x3)"
+         "overlay",
+         "all = 0x3"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -2225,10 +2263,11 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "HOOK_PRE_READ",
         "READ_ONLY"
        ],
        "alias_of": null,
-       "read_side_effect": false,
+       "read_side_effect": true,
        "caption": "ADC Accumulator Result",
        "note": "",
        "fields": [],
@@ -2247,6 +2286,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "pre_read"
         ]
        ]
       },
@@ -8838,7 +8882,14 @@
    "version": "",
    "caption": "Reset controller",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rstctrl_i2111.yaml",
+    "sha1": "1d9cd2e0d744b5b2ff41742b48ab28f19a177426",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 4,
    "selector": null,
    "default_view": "",
@@ -8859,8 +8910,8 @@
        "access": "RW",
        "access_size": null,
        "impl": 63,
-       "wmask": 63,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 63,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
@@ -8922,7 +8973,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "all = 0x3F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "SWRR",
@@ -8942,7 +8999,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Software Reset",
@@ -8957,7 +9016,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       }
      ],
      "reset_overrides": [],
@@ -17656,7 +17721,14 @@
    "version": "",
    "caption": "Watch-Dog Timer",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/wdt_i2127.yaml",
+    "sha1": "bce3387f14fdee545705b77fc35ca19abf517d52",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 4,
    "selector": null,
    "default_view": "",
@@ -17685,7 +17757,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -17830,7 +17904,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "STATUS",

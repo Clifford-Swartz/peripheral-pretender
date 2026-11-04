@@ -12707,7 +12707,14 @@
    "version": "",
    "caption": "Reset controller",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/rstctrl_i2111.yaml",
+    "sha1": "1d9cd2e0d744b5b2ff41742b48ab28f19a177426",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 4,
    "selector": null,
    "default_view": "",
@@ -12728,8 +12735,8 @@
        "access": "RW",
        "access_size": null,
        "impl": 63,
-       "wmask": 63,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 63,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
@@ -12791,7 +12798,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "all = 0x3F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "SWRR",
@@ -12811,7 +12824,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Software Reset",
@@ -12826,7 +12841,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       }
      ],
      "reset_overrides": [],
@@ -20449,7 +20470,14 @@
    "version": "",
    "caption": "Watch-Dog Timer",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/wdt_i2127.yaml",
+    "sha1": "bce3387f14fdee545705b77fc35ca19abf517d52",
+    "status": "applied",
+    "versions": [
+     ""
+    ]
+   },
    "size": 4,
    "selector": null,
    "default_view": "",
@@ -20478,7 +20506,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Control A",
@@ -20623,7 +20653,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "STATUS",

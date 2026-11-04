@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the ADC of the megaAVR 0 and tinyAVR 0/1 (I2132) and
+# AVR Dx (adc_12b_diff_ctrl_v1): hw/adc/avr8x_adc1.c.
+ip: ADC
+id: I2132
+also_ids: [adc_12b_diff_ctrl_v1]
+versions: [""]
+references:
+  - "DS40002173C (ATmega4808/09) chapter ADC"
+  - "DS40002183B (AVR128DA28/32/48/64) chapter ADC"
+registers:
+  CTRLA: {hooks: [post_write]}
+  COMMAND: {hooks: [post_write]}
+  INTCTRL: {hooks: [post_write]}
+  INTFLAGS: {w1c: all, hooks: [post_write]}
+  RES: {hooks: [pre_read]}                 # reading clears RESRDY
