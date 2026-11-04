@@ -77,11 +77,15 @@ def projects(clone: Path, kit: str) -> list[tuple[str, Path]]:
     the .X of every example repository in @clone."""
     apps = clone / "apps"
     if not apps.is_dir():
-        # <repo>/<repo>.X, or several projects: <repo>/<sub>/<sub>.X
+        # <repo>/<repo>.X, or several projects: <repo>/<sub>/<sub>.X or
+        # <repo>/<name>.X side by side
         found = []
         for repo in sorted(p for p in clone.iterdir() if p.is_dir()):
-            for proj in sorted(repo.glob("*.X")) + sorted(repo.glob("*/*.X")):
+            top = sorted(repo.glob("*.X"))
+            for proj in top + sorted(repo.glob("*/*.X")):
                 sub = proj.parent.relative_to(repo).parts
+                if len(top) > 1 and proj in top:
+                    sub = (proj.stem,)
                 found.append(("__".join((repo.name, *sub)), proj))
         return found
     found = []

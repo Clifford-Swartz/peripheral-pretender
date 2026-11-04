@@ -17,7 +17,7 @@ led: {pin: PF5, active: low, ref: D200, at_mm: [58.9, 6.99]}
 sw: {pin: PF6, ref: SW200, at_mm: [58.3, 12.15]}
 vcom: {usart: 0, tx: PD4, rx: PD5, route: "PORTMUX.USARTROUTEA = PORTMUX_USART0_ALT3_gc"}
 checked: >-
-  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. MVIO is not modelled.
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. MVIO is not modelled. Microchip examples: acceptance/avr64dd32_curiosity_nano.yaml.
 source: "Microchip design files R2 (Gerbers, pick and place), user guide DS50003323A"
 art: {size_mm: [60.96, 20.32]}
 profile:

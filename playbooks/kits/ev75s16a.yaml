@@ -17,7 +17,7 @@ led: {pin: PD2, active: low, ref: D100, at_mm: [63.98, 6.99]}
 sw: {pin: PF2, ref: SW100, at_mm: [63.21, 12.15]}
 vcom: {usart: 0, tx: PD4, rx: PD5, route: "PORTMUX.USARTROUTEA = PORTMUX_USART0_ALT3_gc"}
 checked: >-
-  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. ERRCTRL, the safety watchdog, ECC, the lockstep core and the heartbeat LED are not modelled.
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. ERRCTRL, the safety watchdog, ECC, the lockstep core, the heartbeat LED and its 10-bit ADC are not modelled; no Microchip example was run.
 source: "Microchip design files rev 3 (Gerbers, pick and place), user guide DS50003842B"
 art: {size_mm: [66.04, 20.32]}
 profile:

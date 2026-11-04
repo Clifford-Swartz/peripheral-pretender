@@ -5,7 +5,7 @@
   "device": "attiny3217",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. PTC and the QTouch buttons are not modelled."
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC and the QTouch buttons are not modelled."
   },
   "demo_elf": "firmware/avr-hello/build/attiny3217_xpro/blinky.elf",
   "crystals": {},

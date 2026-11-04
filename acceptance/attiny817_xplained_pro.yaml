@@ -1,0 +1,59 @@
+# Acceptance: Microchip's examples for the ATtiny817 Xplained Pro (ATTINY817-XPRO) on the twin, 2026-11-04,
+# built with XC8 v2.50 from the repositories named below. No silicon: a kit without
+# a board on the desk stops at what the data sheet and the examples say.
+#
+#   py -m tools.pp_accept build <folder of example repos> --kit <kit> --out <elves>
+#   py -m tools.pp_accept suite acceptance/<kit>.yaml --elves <elves>
+
+kit: attiny817_xplained_pro
+machine: attiny817-xpro
+examples_repo: github.com/microchip-pic-avr-examples (one repository per example)
+examples_commit:
+  attiny817-adc-basics-mplab: 03fbd64
+  attiny817-basic-peripherals-mplab: 252fa91
+  attiny817-getting-started-with-the-tinyavr-1-series-mplab: 26c526f
+  attiny817-realistic-heartbeat-mplab: 47672de
+  attiny817-rtc-crystal-frequency-output-mplab: df07307
+packs:
+- ATtiny_DFP 3.1.260, 3.3.272
+examples:
+  attiny817-getting-started-with-the-tinyavr-1-series-mplab__assignment1-led-toggle-application:
+    should: LED0 off while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 2
+      backlog_max: 0
+    verdict: pass
+    note: ''
+  attiny817-adc-basics-mplab:
+    should: ADC0 voltage on the VCOM, LED0 alive
+    steps: wait 2
+    expect:
+      uart:
+      - 0.000V
+      backlog_max: 0
+    verdict: pass
+    note: '0 V: nothing drives the input. Needs RJMP wrapping 8 KB'
+  attiny817-basic-peripherals-mplab:
+    should: a tour of USART, ADC, TCB
+    steps: wait 1; press; wait .5; release; wait .5
+    verdict: gap
+    note: 'seven invalid accesses after the press: not analysed'
+  attiny817-getting-started-with-the-tinyavr-1-series-mplab__assignment2-generate-pwm-measure-duty-cycle-and-frequency:
+    should: PWM from TCA, measured by TCB through EVSYS, reported on the VCOM
+    steps: wait 1
+    verdict: gap
+    note: 'EVSYS is not modelled: it reports 0% 0Hz'
+  attiny817-realistic-heartbeat-mplab:
+    should: LED heartbeat from TCD and CCL
+    steps: wait 1
+    verdict: gap
+    note: TCD and CCL are not modelled
+  attiny817-rtc-crystal-frequency-output-mplab__xosc-clock-out-evsys-rtc:
+    should: RTC crystal output through EVSYS
+    steps: wait 1
+    verdict: gap
+    note: EVSYS is not modelled

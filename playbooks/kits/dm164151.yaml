@@ -16,7 +16,7 @@ led: {pin: PC6, active: low, ref: D100, at_mm: [74.17, 10.16]}
 sw: {pin: PC7, ref: SW100, at_mm: [80.39, 10.16]}
 vcom: {usart: 1, tx: PC0, rx: PC1}
 checked: >-
-  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet.
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC is not modelled. Microchip examples: acceptance/avr128da48_curiosity_nano.yaml.
 source: "Microchip design files rev 5 (Gerbers, pick and place), user guide DS50002971B"
 art: {size_mm: [83.82, 20.32]}
 profile:

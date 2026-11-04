@@ -16,7 +16,7 @@ led: {pin: PB7, active: low, ref: D200, at_mm: [46.28, 10.18]}
 sw: {pin: PC4, ref: SW200, at_mm: [52.45, 10.16]}
 vcom: {usart: 0, tx: PB2, rx: PB3}
 checked: >-
-  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet.
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes.
 source: "Microchip design files rev 2 (Gerbers, pick and place), user guide DS50002897C"
 art: {size_mm: [55.88, 20.32]}
 profile:

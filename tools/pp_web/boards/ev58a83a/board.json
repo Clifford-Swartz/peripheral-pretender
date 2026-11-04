@@ -5,7 +5,7 @@
   "device": "attiny3227",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet."
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. Its 12-bit ADC with PGA is not modelled, and no Microchip example targets this chip."
   },
   "demo_elf": "firmware/avr-hello/build/attiny3227_cnano/blinky.elf",
   "crystals": {},

@@ -5,7 +5,7 @@
   "device": "avr32la32",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. TCE and PTC are not modelled."
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. TCE, its 10-bit ADC and PTC are not modelled; SW0 is PC0 by the schematic, the silk is hard to read. Microchip examples: acceptance/avr32la32_curiosity_nano.yaml."
   },
   "demo_elf": "firmware/avr-hello/build/avr32la32_cnano/blinky.elf",
   "crystals": {},

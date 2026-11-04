@@ -16,7 +16,7 @@ led: {pin: PB4, active: low, ref: D301, at_mm: [25.93, 48.05]}
 sw: {pin: PB5, ref: SW300, at_mm: [27.0, 55.1]}
 vcom: {usart: 0, tx: PB2, rx: PB3}
 checked: >-
-  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. PTC and the QTouch buttons are not modelled.
+  Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. PTC and the QTouch buttons are not modelled.
 source: "Microchip design files rev 4 (Gerbers, pick and place), user guide DS50002765B"
 art: {size_mm: [60.0, 60.0]}
 profile:

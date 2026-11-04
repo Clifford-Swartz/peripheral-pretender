@@ -1,0 +1,138 @@
+# Acceptance: Microchip's examples for the AVR128DA48 Curiosity Nano (DM164151) on the twin, 2026-11-04,
+# built with XC8 v2.50 from the repositories named below. No silicon: a kit without
+# a board on the desk stops at what the data sheet and the examples say.
+#
+#   py -m tools.pp_accept build <folder of example repos> --kit <kit> --out <elves>
+#   py -m tools.pp_accept suite acceptance/<kit>.yaml --elves <elves>
+
+kit: avr128da48_curiosity_nano
+machine: avr128da48-cnano
+examples_repo: github.com/microchip-pic-avr-examples (one repository per example)
+examples_commit:
+  avr128da48-cnano-adc-single-conversion-mplab: ac3fb31
+  avr128da48-cnano-gpio-debouncing-mcc: a2a229f
+  avr128da48-cnano-led-blink-interrupt-mcc: 9d9cc37
+  avr128da48-cnano-led-blink-pwm-mcc: d2f4222
+  avr128da48-cnano-usart-mcc: 458b094
+  avr128da48-freertos-blinky-mplab-mcc: e1c2154
+  avr128da48-getting-started-with-tca-mplab-mcc: 6b7f4f0
+  avr128da48-getting-started-with-tcb-mplab-mcc: 2f0130e
+  avr128da48-getting-started-with-usart-mplab-mcc: c061ddd
+packs:
+- AVR-Dx_DFP 1.1.40 to 2.6.303
+examples:
+  avr128da48-cnano-usart-mcc:
+    should: prints Hello World! on USART1 (the VCOM), once a second
+    steps: wait 2
+    expect:
+      uart:
+      - Hello World!
+      backlog_max: 0
+    verdict: pass
+    note: Microchip image, unmodified, on the kit its name says
+  avr128da48-getting-started-with-usart-mplab-mcc__Send_Hello_World:
+    should: Hello World! on USART1, repeatedly
+    steps: wait 2
+    expect:
+      uart:
+      - Hello World!
+      backlog_max: 0
+    verdict: pass
+    note: MCC init of BOD, SLPCTRL and WDT is stored
+  avr128da48-getting-started-with-usart-mplab-mcc__Send_Formatted_Strings_Using_Printf:
+    should: printf counter on USART1
+    steps: wait 2
+    expect:
+      uart:
+      - 'Counter value is: 1'
+      backlog_max: 0
+    verdict: pass
+    note: avr-libc printf through the USART
+  avr128da48-getting-started-with-usart-mplab-mcc__Receive_Control_Commands:
+    should: ON and OFF commands on USART1 drive the LED; anything else asks again
+    steps: wait .5; send ON\n; wait .5; send OFF\n; wait .5
+    expect:
+      uart:
+      - Type ON/OFF
+      backlog_max: 0
+    verdict: pass
+    note: the prompt is checked; the reply depends on the terminator the scenario sends
+  avr128da48-getting-started-with-usart-mplab-mcc__One_Wire_Mode:
+    should: USART1 in one-wire mode
+    steps: wait 1
+    verdict: gap
+    note: LBME and ODME are logged, not modelled
+  avr128da48-getting-started-with-usart-mplab-mcc__Synchronous_Mode:
+    should: USART0 host and USART1 client in synchronous mode
+    steps: wait 1
+    verdict: gap
+    note: synchronous mode is not modelled
+  avr128da48-cnano-led-blink-interrupt-mcc:
+    should: LED0 toggles from a timer interrupt
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 20
+    verdict: pass
+    note: 'one backlog line: MCC sets TCA EVCTRL, the event inputs are not used'
+  avr128da48-freertos-blinky-mplab-mcc:
+    should: FreeRTOS task blinks LED0
+    steps: wait 2
+    expect:
+      led_toggles:
+        LED0:
+        - 4
+        - 40
+    verdict: pass
+    note: a FreeRTOS scheduler on the AVRxt128 core; two USART lines in the backlog
+  avr128da48-getting-started-with-tca-mplab-mcc__Generating_a_Dual-slope_PWM_Signal:
+    should: 'TCA0 dual-slope on PA0: CMP0 0xD0 of PER 0x1A0, 50%'
+    steps: wait 1
+    verdict: pass
+    note: 'measured on the pad with the session stats: 0.49 high. No expect: the suite watches
+      LED0 only'
+  avr128da48-getting-started-with-tca-mplab-mcc__Generating_Two_PWM_Signals_in_Split_Mode:
+    should: 'TCA0 split: PA0 LCMP0 0x68 of LPER 0xCF, PA3 HCMP0 0x11 of HPER 0x44'
+    steps: wait 1
+    verdict: pass
+    note: 'measured on the pads: 0.50 and 0.25 high, as the registers say'
+  avr128da48-getting-started-with-tca-mplab-mcc__Using_Periodic_Interrupt_Mode:
+    should: TCA0 overflow interrupt toggles PA0
+    steps: wait 1
+    verdict: pass
+    note: runs; PA0 is not LED0, so the suite cannot count it
+  avr128da48-getting-started-with-tcb-mplab-mcc__Using_TCB_in_8-bit_PWM_Mode:
+    should: TCB3 8-bit PWM on PC1 (route ALT1), CCMP 0x80FF
+    steps: wait 1
+    verdict: pass
+    note: the example clocks the chip from OSC32K / 64, so the period is a second; the output
+      toggles at that rate
+  avr128da48-getting-started-with-tcb-mplab-mcc__Using_TCB_in_Sleep_Mode:
+    should: LED toggles from TCB while the CPU sleeps
+    steps: wait 2
+    verdict: pass
+    note: LED0 toggles; sleep modes are not told apart
+  avr128da48-getting-started-with-tcb-mplab-mcc__Using_TCB_in_Time-out_Check_Mode:
+    should: TCB time-out check on an event
+    steps: wait 1; press; wait .5; release; wait .5
+    verdict: gap
+    note: EVSYS is not modelled, nor TCB modes other than periodic and 8-bit PWM
+  avr128da48-cnano-gpio-debouncing-mcc:
+    should: SW0 debounced by a timer through EVSYS
+    steps: wait 1; press; wait .5; release; wait .5
+    verdict: gap
+    note: EVSYS is not modelled
+  avr128da48-cnano-adc-single-conversion-mplab:
+    should: ADC0 results as Data Visualizer frames on USART1
+    steps: wait 1
+    expect:
+      backlog_max: 0
+    verdict: pass
+    note: frames arrive; the input reads 0 V (nothing drives it)
+  avr128da48-cnano-led-blink-pwm-mcc:
+    should: TCA1 PWM on the LED at 1 Hz
+    steps: wait 1
+    verdict: pass
+    note: clocked from a slow main clock; the output follows CMP2 0x7FEE of PER 0xFFDB

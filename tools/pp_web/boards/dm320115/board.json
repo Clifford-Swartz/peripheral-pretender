@@ -5,7 +5,7 @@
   "device": "atmega4809",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. Its 32.768 kHz crystal is a footprint, not mounted."
+    "checked": "Not run on this kit yet. Its USART, SPI, TCB, TWI, PORT and CPUINT keep the register maps of the AVR64EA48, whose models were checked on an EV66E56A; clocks, TCA, RTC, WDT and ADC come from the data sheets. Not modelled: EVSYS, CCL, AC, DAC, TCD, NVM writes. The 32.768 kHz crystal is a footprint, not mounted. Microchip examples: acceptance/atmega4809_curiosity_nano.yaml."
   },
   "demo_elf": "firmware/avr-hello/build/atmega4809_cnano/blinky.elf",
   "crystals": {},
