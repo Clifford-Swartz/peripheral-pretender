@@ -31,7 +31,19 @@ EM_AVR = 83
 _EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr"}
 
 # Machines of 8-bit AVR boards (everything else is Arm)
-AVR_MACHINES = ("avr64ea48-cnano",)
+AVR_MACHINES = ("avr64ea48-cnano",
+                "attiny3217-xpro",
+                "attiny817-xmini",
+                "attiny817-xpro",
+                "avr32la32-cnano",
+                "avr32sd32-cnano",
+                "attiny3227-cnano",
+                "attiny3217-cnano",
+                "attiny1607-cnano",
+                "avr64dd32-cnano",
+                "avr128db48-cnano",
+                "avr128da48-cnano",
+                "atmega4809-cnano",)
 
 
 def exe_name(target: str = "arm") -> str:

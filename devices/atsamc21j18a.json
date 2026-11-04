@@ -2141,7 +2141,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/ac_u2245.yaml",
-    "sha1": "0d16d47bd37800e68305f437dcd40c0afebbef14",
+    "sha1": "967c775f9966736ecaf76402d75c7275d9d02695",
     "status": "applied",
     "versions": [
      "1.1.1"

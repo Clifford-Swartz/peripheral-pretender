@@ -56,8 +56,9 @@ def _scaffolded_kits():
     for path in sorted((ROOT / "playbooks" / "kits").glob("*.yaml")):
         k = yaml.safe_load(path.read_text(encoding="utf-8"))
         v = k["vcom"]
-        kits.append((k["id"], k["machine"],
-                     f"SERCOM{v['sercom']} ({v['tx']}/{v['rx']})",
+        block = f"USART{v['usart']}" if "usart" in v else \
+            f"SERCOM{v['sercom']}"
+        kits.append((k["id"], k["machine"], f"{block} ({v['tx']}/{v['rx']})",
                      k["led"]["pin"], k["sw"]["pin"]))
     return kits
 
@@ -277,13 +278,13 @@ def test_session_blinks_and_reads_sw0(qemu_path, qemu_machines):
                                             ("ev16b95a", "EV16B95A"),
                                             *((k[0], k[0].upper()) for k in
                                               _scaffolded_kits())])
-def test_session_blinks(qemu_path, qemu_machines, board_id, name):
+def test_session_blinks(kit_qemu, board_id, name):
     """Boards without a test of their own: LED0 blinks and SW0 speeds it
     up, through the same page path (pin_groups) the server uses."""
     from tools.pp_web.server import pin_groups
     board = json.loads((BOARDS / board_id / "board.json").read_text())
     blinky = ROOT / board["demo_elf"]
-    if board["machine"] not in qemu_machines:
+    if board["machine"] not in kit_qemu(board["machine"])[1]:
         pytest.skip(f"QEMU build has no {board['machine']} machine")
     if not blinky.is_file():
         pytest.skip(f"{board['demo_elf']} not built")

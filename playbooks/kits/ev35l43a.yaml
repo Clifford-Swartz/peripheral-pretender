@@ -1,0 +1,27 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev35l43a
+kit: EV35L43A
+name: AVR128DB48 Curiosity Nano
+device: AVR128DB48
+arch: avr
+dfp: AVR-Dx_DFP/2.8.343
+family: avr-db
+machine: avr128db48-cnano
+firmware: avr128db48_cnano
+core: AVRxt
+guide: "DS50003037A (hardware user guide)"
+debugger: nEDBG
+cpu_hz: 4000000                # the reset clock
+xoschf_hz: 16000000
+led: {pin: PB3, active: low, ref: D100, at_mm: [74.17, 10.16]}
+sw: {pin: PB2, ref: SW100, at_mm: [80.39, 10.16]}
+vcom: {usart: 3, tx: PB0, rx: PB1}
+checked: >-
+  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. MVIO and the op-amps are not modelled.
+source: "Microchip design files rev 4 (Gerbers, pick and place), user guide DS50003037A"
+art: {size_mm: [83.82, 20.32]}
+profile:
+  references:
+    - "AVR DB family data sheet 12.3.3 (main clock after reset), 12.5.2"
+    - "ATDF AVR128DB48 (AVR-Dx_DFP 2.8.343): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

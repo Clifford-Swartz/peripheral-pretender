@@ -4,6 +4,7 @@
 # (tmr_16b_capture_v1). The model runs the periodic interrupt mode.
 ip: TCB
 id: tmr_16b_capture_v1
+also_ids: [I2119, tmr_16b_capture_avr_v3]
 versions: [""]
 references:
   - "DS40002324 (AVR64EA48) chapter TCB, register descriptions"

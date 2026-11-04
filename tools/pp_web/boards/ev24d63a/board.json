@@ -1,0 +1,54 @@
+{
+  "id": "ev24d63a",
+  "name": "AVR32LA32 Curiosity Nano (EV24D63A)",
+  "machine": "avr32la32-cnano",
+  "device": "avr32la32",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. TCE and PTC are not modelled."
+  },
+  "demo_elf": "firmware/avr-hello/build/avr32la32_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "USART0 (PC1/PC2), nEDBG virtual COM port",
+  "source": "Microchip design files rev 4 (Gerbers, pick and place, schematic)",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    76.2,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D100",
+      "at_mm": [
+        51.59,
+        10.16
+      ],
+      "pin": "PF5",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW100",
+      "at_mm": [
+        56.3,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PC0"
+    }
+  ],
+  "headers": []
+}

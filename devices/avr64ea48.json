@@ -7179,7 +7179,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/cpuint_int_8bit_v3.yaml",
-    "sha1": "a53b0b8b3e3026b02e252d40850386e4eeb6c17a",
+    "sha1": "ed978c79e9e9404b074339e7ed4cc0b2cef18b23",
     "status": "applied",
     "versions": [
      ""
@@ -12541,7 +12541,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/nvmctrl_nvm_ctrl_avr_v3.yaml",
-    "sha1": "84bfe595c9a002eb31bd7dd53212c639ae20e4cf",
+    "sha1": "446a9ab4116e442ea92867ec3d950582ca030b73",
     "status": "applied",
     "versions": [
      ""
@@ -17602,7 +17602,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/spi_spi_8bit_v2.yaml",
-    "sha1": "d4d1cc1635e1f7df4f1b0a39703cc307dba37ec5",
+    "sha1": "512544bad3e1049c5ba5dddecb804cd3f0c35fd4",
     "status": "applied",
     "versions": [
      ""
@@ -20408,7 +20408,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcb_tmr_16b_capture_v1.yaml",
-    "sha1": "adfae107e46f70ada94f205d3b31cb6c50ef3033",
+    "sha1": "653102753380c077d5e43b6f143c81cf6717b0d5",
     "status": "applied",
     "versions": [
      ""
@@ -21006,7 +21006,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/twi_i2c_8bit_avr_v3.yaml",
-    "sha1": "b527ba06c2811b10afc2bac79e2c9bc7e996ae69",
+    "sha1": "b4887039971eabbf19612ddb9d7d278ebf5c050b",
     "status": "applied",
     "versions": [
      ""
@@ -22128,7 +22128,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/usart_uart_autobd_v4.yaml",
-    "sha1": "cba5bd26ee5d0fe808b0dbf39883c051c2693edd",
+    "sha1": "e408a438099282b30115278485e5cedfaf34cb38",
     "status": "applied",
     "versions": [
      ""

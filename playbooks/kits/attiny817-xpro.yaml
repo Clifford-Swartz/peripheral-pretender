@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: attiny817-xpro
+kit: ATTINY817-XPRO
+name: ATtiny817 Xplained Pro
+device: ATtiny817
+arch: avr
+dfp: ATtiny_DFP/3.4.278
+family: tinyavr
+machine: attiny817-xpro
+firmware: attiny817_xpro
+core: AVRxt
+guide: "DS50002684B (user guide)"
+debugger: EDBG
+cpu_hz: 3333333                # the reset clock
+led: {pin: PB4, active: low, ref: D301, at_mm: [25.93, 48.05]}
+sw: {pin: PB5, ref: SW300, at_mm: [27.0, 55.1]}
+vcom: {usart: 0, tx: PB2, rx: PB3}
+checked: >-
+  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet. PTC and the QTouch buttons are not modelled.
+source: "User guide DS50002684B; no design files published: the image and positions are the ATtiny3217 Xplained Pro's (rev 4), which DS50002765B calls identical except for the device, so its silk says ATTINY3217"
+art: {size_mm: [60.0, 60.0]}
+profile:
+  references:
+    - "tinyAVR 1-series ATtiny3216/3217 data sheet"
+    - "ATDF ATtiny817 (ATtiny_DFP 3.4.278): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder

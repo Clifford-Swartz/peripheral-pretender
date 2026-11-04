@@ -1,0 +1,3 @@
+# AVR32LA32 Curiosity Nano (EV24D63A)
+DEVICE  := avr32la32
+DFP_DIR := AVR-Lx_DFP/1.4.50

@@ -1,0 +1,3 @@
+# AVR64DD32 Curiosity Nano (EV72Y42A)
+DEVICE  := avr64dd32
+DFP_DIR := AVR-Dx_DFP/2.8.343

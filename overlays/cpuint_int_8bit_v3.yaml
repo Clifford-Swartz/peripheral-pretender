@@ -5,6 +5,7 @@
 # takes the interrupts; the model mirrors the registers there.
 ip: CPUINT
 id: int_8bit_v3
+also_ids: [I2104]
 versions: [""]
 references:
   - "DS40002324 (AVR64EA48) chapter CPUINT, register descriptions"

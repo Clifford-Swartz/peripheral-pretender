@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for the AVR Dx/Sx/Lx clock controller (CLKCTRL avrda,
+# avrdb, avrdd, avrsd, avrla): OSCHF with FRQSEL, OSC32K, XOSC32K, XOSCHF.
+ip: CLKCTRL
+id: avrda
+also_ids: [avrdb, avrdd, avrsd, avrla]
+versions: [""]
+references:
+  - "DS40002183B (AVR128DA28/32/48/64) 11.5.5 OSCHFCTRLA; AVR DB 12.3.3"
+registers:
+  MCLKCTRLA: {hooks: [post_write]}         # CLKSEL: main clock source
+  MCLKCTRLB: {hooks: [post_write]}         # PDIV/PEN: prescaler
+  MCLKSTATUS:
+    ro: [SOSC, OSCHFS, OSC32KS, XOSC32KS, EXTS]
+    optional_fields: [PLLS]
+    dynamic: true
+  OSCHFCTRLA: {hooks: [post_write]}        # FRQSEL: 1-24 MHz
+  XOSC32KCTRLA: {hooks: [post_write]}
+  XOSCHFCTRLA: {hooks: [post_write], optional: true}

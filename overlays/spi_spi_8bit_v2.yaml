@@ -5,6 +5,7 @@
 # TXCIF, DREIF, SSIF, BUFOVF), so the model computes them.
 ip: SPI
 id: spi_8bit_v2
+also_ids: [I2107]
 versions: [""]
 references:
   - "DS40002324 (AVR64EA48) chapter SPI, register descriptions"

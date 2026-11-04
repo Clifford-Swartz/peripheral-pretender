@@ -1,0 +1,3 @@
+# AVR128DB48 Curiosity Nano (EV35L43A)
+DEVICE  := avr128db48
+DFP_DIR := AVR-Dx_DFP/2.8.343

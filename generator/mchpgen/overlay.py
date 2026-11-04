@@ -25,8 +25,8 @@ REGISTER_KEYS = {
     "write_only", "read_only", "irq_source", "note", "optional",
     "optional_fields", "extra_fields",
 }
-TOP_KEYS = {"ip", "id", "versions", "references", "notes", "registers",
-            "modes", "reset_overrides", "reset_from"}
+TOP_KEYS = {"ip", "id", "also_ids", "versions", "references", "notes",
+            "registers", "modes", "reset_overrides", "reset_from"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -87,6 +87,9 @@ class Overlay:
     notes: str
     views: dict[str, View]          # mode name -> rules; "" when no modes
     sha1: str = ""
+    # Other ids with the registers this overlay names: an AVR family renames
+    # an IP (USART I2108, uart_autobd_v4) and the one model serves them all
+    also_ids: tuple[str, ...] = ()
 
     @property
     def file(self) -> str:
@@ -255,7 +258,8 @@ def load(path: str) -> Overlay:
             view.reset_from.setdefault(key, item)
     ov = Overlay(path=os.path.abspath(path), ip=str(raw["ip"]), id=str(raw["id"]),
                  versions=versions, references=list(raw.get("references") or []),
-                 notes=str(raw.get("notes", "")), views=views)
+                 notes=str(raw.get("notes", "")), views=views,
+                 also_ids=tuple(str(i) for i in raw.get("also_ids") or ()))
     ov.sha1 = hashlib.sha1(data).hexdigest()
     expected = f"{ov.ip.lower()}_{ov.id.lower()}.yaml"
     if os.path.basename(path) != expected:
@@ -270,4 +274,6 @@ def load_dir(path: str) -> dict[tuple[str, str], Overlay]:
         if name.endswith((".yaml", ".yml")):
             ov = load(os.path.join(path, name))
             out[(ov.ip, ov.id)] = ov
+            for other in ov.also_ids:
+                out[(ov.ip, other)] = ov
     return out

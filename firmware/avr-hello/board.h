@@ -11,6 +11,10 @@
 #ifndef AVR_HELLO_BOARD_H
 #define AVR_HELLO_BOARD_H
 
+#ifdef PP_KIT_BOARD
+#include PP_KIT_BOARD
+#else
+
 /* Reset clock: OSCHF 20 MHz / 6 (DS40002324, Main Clock After Reset) */
 #define F_CPU 3333333UL
 
@@ -30,6 +34,18 @@
 #define MB1_CS_bm       PIN7_bm
 
 /* Virtual COM port: USART1, TX on PC0, 115200 8N1 */
+#define VCOM_USART      USART1
+#define VCOM_TX_PORT    PORTC
+#define VCOM_TX_bm      PIN0_bm
+
+#endif /* PP_KIT_BOARD */
+
+#ifdef LED0_ACTIVE_HIGH
+#define LED0_OFF()      (LED0_PORT.OUTCLR = LED0_bm)
+#else
+#define LED0_OFF()      (LED0_PORT.OUTSET = LED0_bm)
+#endif
+
 void console_init(void);
 void console_putc(char c);
 void console_puts(const char *s);

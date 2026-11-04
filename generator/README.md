@@ -84,7 +84,8 @@ is the merge:
   that means different numbers (DSU.DID.DEVSEL part codes), is left out, so
   a model that needs it fails to compile instead of being wrong on one
   device;
-- a register at different offsets is an error.
+- a register at different offsets is left out the same way: AVR ids can
+  cover different layouts (CCL `cla_ccl_v1`, 4 or 6 LUTs).
 
 Array counts (`_COUNT`) are the largest; models take the real count from
 the device's table at run time (`mchp-port` groups, `mchp-gclk` channels).

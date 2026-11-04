@@ -207,6 +207,17 @@ def _build_instance(device: atdf.Device, inst: atdf.Instance, ip: IpSem,
         params=dict(inst.params), notes=notes)
 
 
+def _trim_avr_slots(instances: list[InstanceSem]):
+    """A register extent is rounded up to 4 bytes, but AVR blocks sit back to
+    back on odd addresses (tinyAVR FUSE 0x1280 + 0xA, then LOCKBIT 0x128A)."""
+    mapped = sorted((i for i in instances if i.slot_size),
+                    key=lambda i: i.base)
+    for a, b in zip(mapped, mapped[1:]):
+        over = a.base + a.slot_size - b.base
+        if 0 < over < 4:
+            a.slot_size -= over
+
+
 def _check_overlaps(instances: list[InstanceSem]):
     mapped = sorted((i for i in instances if i.slot_size),
                     key=lambda i: i.base)
@@ -325,6 +336,8 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
                 raise ValueError(f"IRQ {line.index} names unknown instance {name}")
     instances.sort(key=lambda i: ("FUSES" in i.flags, "CORE" in i.flags,
                                   i.base, i.name))
+    if device.is_avr:
+        _trim_avr_slots(instances)
     _check_overlaps(instances)
     signals = sorted((SignalSem(inst.name, s.group,
                                 s.index if s.index is not None else -1,

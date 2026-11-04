@@ -5,6 +5,7 @@
 # so the overlay applies to the empty version.
 ip: USART
 id: uart_autobd_v4
+also_ids: [I2108]
 versions: [""]
 references:
   - "DS40002324 (AVR64EA48) chapter USART, register descriptions"

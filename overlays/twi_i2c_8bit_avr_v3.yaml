@@ -5,6 +5,7 @@
 # and MCTRLB.MCMD start bus transactions.
 ip: TWI
 id: i2c_8bit_avr_v3
+also_ids: [I2110, i2c_8bit_v2, i2c_8bit_avr_v1]
 versions: [""]
 references:
   - "DS40002324 (AVR64EA48) chapter TWI, host operation and register descriptions"

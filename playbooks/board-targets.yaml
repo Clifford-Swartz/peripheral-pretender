@@ -75,18 +75,18 @@ kits:
   - {kit: DM320205, name: SAM L11 Xplained Pro, device: ATSAML11E16A}
 
   # 8-bit AVR, AVRxt core (the AVR64EA48's)
-  - {kit: DM164151, name: AVR128DA48 Curiosity Nano, device: AVR128DA48, demand: high}
-  - {kit: EV35L43A, name: AVR128DB48 Curiosity Nano, device: AVR128DB48, demand: high}
-  - {kit: EV72Y42A, name: AVR64DD32 Curiosity Nano, device: AVR64DD32}
-  - {kit: EV75S16A, name: AVR32SD32 Curiosity Nano, device: AVR32SD32}
+  - {kit: DM164151, name: AVR128DA48 Curiosity Nano, device: AVR128DA48, checked: true, status: done, demand: high}
+  - {kit: EV35L43A, name: AVR128DB48 Curiosity Nano, device: AVR128DB48, checked: true, status: done, demand: high}
+  - {kit: EV72Y42A, name: AVR64DD32 Curiosity Nano, device: AVR64DD32, checked: true, status: done}
+  - {kit: EV75S16A, name: AVR32SD32 Curiosity Nano, device: AVR32SD32, checked: true, status: done}
   - {kit: EV24D63A, name: AVR32LA32 Curiosity Nano, device: AVR32LA32}
-  - {kit: DM320115, name: ATmega4809 Curiosity Nano, device: ATmega4809, demand: high}
-  - {kit: DM080103, name: ATtiny1607 Curiosity Nano, device: ATtiny1607}
-  - {kit: EV50J96A, name: ATtiny3217 Curiosity Nano, device: ATtiny3217}
-  - {kit: EV58A83A, name: ATtiny3227 Curiosity Nano, device: ATtiny3227}
-  - {kit: ATTINY817-XPRO, name: ATtiny817 Xplained Pro, device: ATtiny817}
-  - {kit: ATTINY817-XMINI, name: ATtiny817 Xplained Mini, device: ATtiny817}
-  - {kit: ATTINY3217-XPRO, name: ATtiny3217 Xplained Pro, device: ATtiny3217}
+  - {kit: DM320115, name: ATmega4809 Curiosity Nano, device: ATmega4809, checked: true, status: done, demand: high}
+  - {kit: DM080103, name: ATtiny1607 Curiosity Nano, device: ATtiny1607, checked: true, status: done}
+  - {kit: EV50J96A, name: ATtiny3217 Curiosity Nano, device: ATtiny3217, checked: true, status: done}
+  - {kit: EV58A83A, name: ATtiny3227 Curiosity Nano, device: ATtiny3227, checked: true, status: done}
+  - {kit: ATTINY817-XPRO, name: ATtiny817 Xplained Pro, device: ATtiny817, checked: true, status: done}
+  - {kit: ATTINY817-XMINI, name: ATtiny817 Xplained Mini, device: ATtiny817, checked: true, status: done}
+  - {kit: ATTINY3217-XPRO, name: ATtiny3217 Xplained Pro, device: ATtiny3217, checked: true, status: done}
 
   # 8-bit PIC: no QEMU target
   - {kit: DM164150, name: PIC18F57Q43 Curiosity Nano, device: PIC18F57Q43, demand: high}

@@ -66,6 +66,7 @@ class ConstScope:
     offset: int = 0                 # subgroup: offset of element 0
     stride: int = 0                 # subgroup: bytes between elements
     count: int = 0                  # subgroup: number of elements
+    dropped: tuple = ()             # names left out of a merge of devices
 
 
 @dataclass

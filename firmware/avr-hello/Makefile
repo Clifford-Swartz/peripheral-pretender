@@ -3,6 +3,8 @@
 #
 # Builds with the avr-gcc in MPLAB XC8 and the AVR-Ex device pack:
 #   make -C firmware/avr-hello [APP=hello|blinky|matrix|scroll|dgigpio|adc|nanobase]   (MSYS2 UCRT64)
+# Other kits: make BOARD=<boards/ folder> APP="hello blinky" PACKS=<packs>,
+# output in build/<board>/. tools/pp/new_board.py writes boards/<board>/.
 # Applications: hello (first light, golden/avr64ea48-b1/hello-vcom.bin),
 # blinky (LED0/SW0 demo for the web view, TCB0 interrupt), matrix (8x8 G
 # Click on mikroBUS socket 1 of a Curiosity Nano Base), scroll ("MICROCHIP"
@@ -12,27 +14,45 @@
 # PACKS= (the folder scripts/fetch_packs.py fills) to use its AVR-Ex DFP.
 
 XC8    ?= /c/Program Files/Microchip/xc8/v4.00
+CC     := "$(XC8)/avr/bin/avr-gcc"
+OBJCOPY:= "$(XC8)/avr/bin/avr-objcopy"
+ifdef BOARD
+include boards/$(BOARD)/board.mk
+DFP    := $(PACKS)/Microchip/$(DFP_DIR)
+BUILD  := build/$(BOARD)
+APPS   := hello blinky
+BOARD_FLAGS := -DPP_KIT_BOARD='"boards/$(BOARD)/board.h"'
+HELLO  := kithello.c console.c
+else
 ifdef PACKS
 DFP    ?= $(PACKS)/Microchip/AVR-Ex_DFP/2.8.189
 endif
 DFP    ?= /c/Program Files/Microchip/MPLABX/v6.20/packs/Microchip/AVR-Ex_DFP/2.8.189
 DEVICE := avr64ea48
-CC     := "$(XC8)/avr/bin/avr-gcc"
-OBJCOPY:= "$(XC8)/avr/bin/avr-objcopy"
 BUILD  := build
 APPS   := hello blinky matrix scroll dgigpio adc nanobase
+HELLO  := hello.c
+endif
 APP    ?= $(APPS)
 
-CFLAGS := -mmcu=$(DEVICE) -B "$(DFP)/gcc/dev/$(DEVICE)" -isystem "$(DFP)/include" \
+# Packs lay the device's specs and start-up out in gcc/dev/<device>; the AVR
+# Sx pack only as xc8/avr
+ifeq ($(shell test -d "$(DFP)/gcc/dev/$(DEVICE)" && echo yes),yes)
+SPECS  := -B "$(DFP)/gcc/dev/$(DEVICE)"
+else
+SPECS  := -B "$(DFP)/xc8/avr" -B "$(DFP)/xc8/avr/lib/avrxmega3" -L "$(DFP)/xc8/avr/lib/avrxmega3"
+endif
+
+CFLAGS := -mmcu=$(DEVICE) $(SPECS) -isystem "$(DFP)/include" $(BOARD_FLAGS) \
           -Os -g -std=gnu11 -Wall -Wextra -ffunction-sections -fdata-sections
 LDFLAGS:= -Wl,--gc-sections
 
 all: $(foreach a,$(APP),$(BUILD)/$(a).elf $(BUILD)/$(a).hex)
 
 # hello is self-contained (first light); the others share the console
-$(BUILD)/hello.elf: hello.c Makefile
+$(BUILD)/hello.elf: $(HELLO) board.h Makefile
 	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ hello.c
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(HELLO)
 
 $(BUILD)/%.elf: %.c console.c board.h Makefile
 	@mkdir -p $(BUILD)

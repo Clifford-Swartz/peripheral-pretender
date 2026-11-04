@@ -1,0 +1,26 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm080103
+kit: DM080103
+name: ATtiny1607 Curiosity Nano
+device: ATtiny1607
+arch: avr
+dfp: ATtiny_DFP/3.4.278
+family: tinyavr
+machine: attiny1607-cnano
+firmware: attiny1607_cnano
+core: AVRxt
+guide: "DS50002897C (hardware user guide)"
+debugger: nEDBG
+cpu_hz: 3333333                # the reset clock
+led: {pin: PB7, active: low, ref: D200, at_mm: [46.28, 10.18]}
+sw: {pin: PC4, ref: SW200, at_mm: [52.45, 10.16]}
+vcom: {usart: 0, tx: PB2, rx: PB3}
+checked: >-
+  Not run on this kit yet. Register maps of its USART, SPI, TCB, TWI, PORT and CPUINT match the AVR64EA48, whose models were checked on an EV66E56A; clocks from the data sheet.
+source: "Microchip design files rev 2 (Gerbers, pick and place), user guide DS50002897C"
+art: {size_mm: [55.88, 20.32]}
+profile:
+  references:
+    - "tinyAVR 0-series ATtiny807/1607 data sheet (CLKCTRL)"
+    - "ATDF ATtiny1607 (ATtiny_DFP 3.4.278): signature, memory segments"
+  silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder
