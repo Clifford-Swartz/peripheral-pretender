@@ -93,8 +93,9 @@ def vcom_values(kit: dict) -> dict[str, str]:
     tx, rx = pin(vcom["tx"]), pin(vcom["rx"])
     tx_mux, tx_pad = sercom_mux(pio or head, tx, n)
     rx_mux, rx_pad = sercom_mux(pio or head, rx, n)
-    if tx_pad not in (0, 2) or tx.group != rx.group or (
-            tx.number >> 1 != rx.number >> 1):
+    same_pmux = tx.group == rx.group and tx.number >> 1 == rx.number >> 1
+    if tx_pad not in (0, 2) or (not same_pmux and
+                                kit["template"] != "board_u2100.c"):
         raise SystemExit("VCOM pads this template does not cover")
     txpo = tx_pad // 2
     irq = re.search(rf"SERCOM{n}(?:_0)?_IRQn\s*=\s*(\d+)", head)
@@ -105,8 +106,16 @@ def vcom_values(kit: dict) -> dict[str, str]:
     mclk_h = pack_dir(kit) / "include" / "component" / "mclk.h"
     mclk = mclk_h.read_text(encoding="utf-8") if mclk_h.is_file() else ""
     apb = re.search(rf"MCLK_(APB[A-D])MASK_SERCOM{n}_Msk", mclk)
+    pmux_lines = (f"PORT_REGS->GROUP[{tx.group}].PORT_PMUX[{tx.number >> 1}] ="
+                  f"\n        PORT_PMUX_PMUXE({even_mux}) |"
+                  f"\n        PORT_PMUX_PMUXO({odd_mux});") if same_pmux else (
+        "\n    ".join(
+            f"PORT_REGS->GROUP[{p.group}].PORT_PMUX[{p.number >> 1}] ="
+            f"\n        PORT_PMUX_PMUX{'O' if p.number & 1 else 'E'}({mux});"
+            for p, mux in ((tx, tx_mux), (rx, rx_mux))))
     return {
         "APB": apb[1] if apb else "",
+        "PMUX_LINES": pmux_lines,
         "CTRLA5X": f"0x{0x40000006 | rx_pad << 20 | txpo << 16:08X}",
         "NAME": kit["name"], "ID": kit["id"], "VCOM": str(n),
         "TX_GROUP": str(tx.group), "TX_PIN": str(tx.number),
