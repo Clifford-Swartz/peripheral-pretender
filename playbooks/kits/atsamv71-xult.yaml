@@ -1,0 +1,30 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: atsamv71-xult
+kit: ATSAMV71-XULT
+name: SAM V71 Xplained Ultra
+device: ATSAMV71Q21B
+dfp: SAMV71_DFP/4.13.257/samv71b
+family: samv71
+machine: samv71-xult
+firmware: sam_v71_xult
+sam: true
+template: board_sam7.c
+arch: -mcpu=cortex-m7 -mthumb -mfloat-abi=soft
+cmsis_core: core_cm7.h
+core: Cortex-M7
+guide: "Atmel-42408C (user guide)"
+debugger: EDBG
+did_note: 0xA1220E01              # ATDF CHIPID_CIDR
+xosc_hz: 12000000                 # XIN/XOUT, user guide 1.1
+xosc32k_hz: 32768
+plla_hz: 300000000                # Harmony's: MULA 24 on the 12 MHz Main RC
+sram_base: 0x20400000
+sram_kb: 384
+led: {pin: PA23, active: low, ref: D300, at_mm: [0, 0]}
+sw: {pin: PA09, ref: SW300, at_mm: [0, 0]}
+vcom: {usart: 1, pid: 14, tx: PB04, rx: PA21, tx_func: D, rx_func: A}
+checked: >-
+  Data sheet level: PMC, PIO, USART, TC, EFC, RSTC, WDT and SUPC from DS60001527J.
+source: "User guide Atelmel-42408C"
+art: {size_mm: [127.0, 170.0]}
+profile: {}

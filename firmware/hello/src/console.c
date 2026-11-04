@@ -1,5 +1,7 @@
 /*
- * EDBG VCOM console on the board's SERCOM (VCOM_USART).
+ * EDBG VCOM console on the board's SERCOM (VCOM_USART). A board with another
+ * UART says how in board.h: VCOM_TX_READY(), VCOM_TX_DONE(), VCOM_PUT(),
+ * VCOM_TX_IRQ_ON() and VCOM_TX_IRQ_OFF().
  *
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
  */
@@ -9,16 +11,26 @@
 #include "console.h"
 #include "sys_init.h"
 
+#ifndef VCOM_TX_READY
+#define VCOM_TX_READY() \
+    ((VCOM_USART->SERCOM_INTFLAG & SERCOM_USART_INT_INTFLAG_DRE_Msk) != 0U)
+#define VCOM_TX_DONE() \
+    ((VCOM_USART->SERCOM_INTFLAG & SERCOM_USART_INT_INTFLAG_TXC_Msk) != 0U)
+#define VCOM_PUT(c)         (VCOM_USART->SERCOM_DATA = (uint8_t)(c))
+#define VCOM_TX_IRQ_ON() \
+    (VCOM_USART->SERCOM_INTENSET = SERCOM_USART_INT_INTENSET_DRE_Msk)
+#define VCOM_TX_IRQ_OFF() \
+    (VCOM_USART->SERCOM_INTENCLR = SERCOM_USART_INT_INTENCLR_DRE_Msk)
+#endif
+
 /* Rest of the text VCOM_Handler still has to send; NULL when idle. */
 static const char *volatile irq_text;
 
 void console_putc(char c)
 {
-    sercom_usart_int_registers_t *usart = VCOM_USART;
-
-    while ((usart->SERCOM_INTFLAG & SERCOM_USART_INT_INTFLAG_DRE_Msk) == 0U) {
+    while (!VCOM_TX_READY()) {
     }
-    usart->SERCOM_DATA = (uint8_t)c;
+    VCOM_PUT(c);
 }
 
 void console_puts(const char *s)
@@ -54,15 +66,14 @@ void console_put_dec(uint32_t value)
 
 void console_flush(void)
 {
-    while ((VCOM_USART->SERCOM_INTFLAG &
-            SERCOM_USART_INT_INTFLAG_TXC_Msk) == 0U) {
+    while (!VCOM_TX_DONE()) {
     }
 }
 
 void console_irq_write(const char *s)
 {
     irq_text = s;
-    VCOM_USART->SERCOM_INTENSET = SERCOM_USART_INT_INTENSET_DRE_Msk;
+    VCOM_TX_IRQ_ON();
 }
 
 bool console_irq_busy(void)
@@ -74,7 +85,7 @@ const char *console_irq_cancel(void)
 {
     const char *rest;
 
-    VCOM_USART->SERCOM_INTENCLR = SERCOM_USART_INT_INTENCLR_DRE_Msk;
+    VCOM_TX_IRQ_OFF();
     rest = irq_text;
     irq_text = NULL;
     return rest;
@@ -88,17 +99,16 @@ const char *console_irq_cancel(void)
  */
 void VCOM_Handler(void)
 {
-    sercom_usart_int_registers_t *usart = VCOM_USART;
     const char *p = irq_text;
 
-    if ((usart->SERCOM_INTFLAG & SERCOM_USART_INT_INTFLAG_DRE_Msk) == 0U) {
+    if (!VCOM_TX_READY()) {
         return;
     }
     if (p != NULL && *p != '\0') {
-        usart->SERCOM_DATA = (uint8_t)*p++;
+        VCOM_PUT(*p++);
     }
     if (p == NULL || *p == '\0') {
-        usart->SERCOM_INTENCLR = SERCOM_USART_INT_INTENCLR_DRE_Msk;
+        VCOM_TX_IRQ_OFF();
         p = NULL;
     }
     irq_text = p;

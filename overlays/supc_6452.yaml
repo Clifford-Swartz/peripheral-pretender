@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SUPC 6452; the model is in hw/misc/mchp_sam_sys.c.
+ip: SUPC
+id: "6452"
+versions: ["ZE"]
+references:
+  - "DS60001527J 23.5 (registers)"
+registers:
+  SUPC_CR: {hooks: [post_write]}        # KEY 0xA5, XTALSEL
+reset_overrides:
+  SUPC_MR: 0x00005000

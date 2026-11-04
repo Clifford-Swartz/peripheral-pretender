@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RSWDT 11110; the model is hw/misc/mchp_sam_sys.c's WDT.
+ip: RSWDT
+id: "11110"
+versions: ["G"]
+references:
+  - "DS60001527J 25.5 (registers: RSWDT_MR is write-once, reset 0x3FFFAFFF)"
+registers:
+  RSWDT_CR: {hooks: [post_write]}
+  RSWDT_MR: {hooks: [post_write]}
+  RSWDT_SR: {dynamic: true}
+reset_overrides:
+  RSWDT_MR: 0x3FFFAFFF

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for USART 6089; the model is hw/char/mchp_sam_uart.c, the
+# asynchronous mode only.
+ip: USART
+id: "6089"
+versions: ["ZW"]
+references:
+  - "DS60001527J 45.6 (functional), 45.7 (registers)"
+registers:
+  US_CR: {hooks: [post_write]}
+  US_MR: {hooks: [post_write]}
+  US_IMR: {hooks: [post_write]}
+  US_CSR: {dynamic: true}
+  US_RHR: {dynamic: true}
+  US_THR: {hooks: [post_write]}
+  US_BRGR: {hooks: [post_write]}
+reset_overrides:
+  US_FIDI: 0x00000174

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RSTC 11009; the model is in hw/misc/mchp_sam_sys.c.
+ip: RSTC
+id: "11009"
+versions: ["N", "I"]
+references:
+  - "DS60001527J 26.4.5 (registers)"
+registers:
+  RSTC_CR: {hooks: [post_write]}        # KEY 0xA5, PROCRST
+  RSTC_MR: {hooks: [post_write]}        # writes need the KEY
+reset_overrides:
+  RSTC_MR: 0x00000001

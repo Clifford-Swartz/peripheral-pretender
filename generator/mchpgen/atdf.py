@@ -207,6 +207,13 @@ class Device:
         several interrupt vectors per instance, no NVIC."""
         return self.architecture.startswith("AVR")
 
+    @property
+    def is_sam_classic(self) -> bool:
+        """Cortex-M parts of the classic SAM architecture (SAM E7x/V7x,
+        SAM G5x, PIC32CZ CA70): PMC, PIO and EFC rather than GCLK, PORT and
+        NVMCTRL; no NVM rows, no DSU, peripheral ids instead of PAC ids."""
+        return "PMC" in self.modules and not self.is_avr
+
 
 def _parse_mode(el: ET.Element) -> Mode:
     # AVR ATDFs give a mode several selector values ("0x1 0x2": AC WINDOW
@@ -349,5 +356,8 @@ def parse(path: str) -> Device:
         event_generators=_parse_events(dev, "generators", "generator"),
         event_users=_parse_events(dev, "users", "user"),
         property_groups=props, modules=modules)
+    # Classic SAM ATDFs do not state the NVIC size: one past the last line
+    if device.is_sam_classic and "NUM_IRQ" not in device.params:
+        device.params["NUM_IRQ"] = str(max(i.index for i in interrupts) + 1)
     device.dfp_name, device.dfp_version = find_dfp(path)
     return device

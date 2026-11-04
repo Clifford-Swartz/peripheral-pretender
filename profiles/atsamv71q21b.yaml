@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Device profile for ATSAMV71Q21B (SAM V71 Xplained Ultra, ATSAMV71-XULT).
+device: ATSAMV71Q21B
+references:
+  - "ATDF ATSAMV71Q21B (SAMV71_DFP 4.13.257): CHIPID_CIDR 0xA1220E01, CHIPID_EXID 0x00000002"
+# CHIPID_CIDR.VERSION per silicon revision; default first
+silicon_revisions: {B: 1}
+reset_overrides:
+  CHIPID: {CHIPID_CIDR: 0xA1220E01, CHIPID_EXID: 0x00000002}

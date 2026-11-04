@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PMC 44006 (SAM E7x/V7x, PIC32CZ CA70); the clock tree
+# is in hw/misc/mchp_sam_pmc.c. Register reset values: the data sheet (the ATDF
+# has none).
+ip: PMC
+id: "44006"
+versions: ["P"]
+references:
+  - "DS60001527J 31.20 (registers)"
+registers:
+  PMC_SCSR: {hooks: [post_write]}
+  PMC_PCSR0: {hooks: [post_write]}
+  PMC_PCSR1: {hooks: [post_write]}
+  CKGR_UCKR: {hooks: [post_write]}
+  CKGR_MOR: {hooks: [post_write]}       # KEY, oscillators, MAINCK source
+  CKGR_MCFR: {hooks: [post_write]}      # RCMEAS
+  CKGR_PLLAR: {hooks: [post_write]}
+  PMC_MCKR: {hooks: [post_write]}
+  PMC_USB: {hooks: [post_write]}
+  PMC_PCK: {hooks: [post_write]}
+  PMC_IMR: {hooks: [post_write]}
+  PMC_FOCR: {hooks: [post_write]}
+  PMC_PCR: {hooks: [post_write]}
+  PMC_SR: {dynamic: true}               # CFDEV clears on read
+reset_overrides:
+  PMC_SCSR: 0x00000001
+  CKGR_UCKR: 0x10200800
+  CKGR_MOR: 0x00000008
+  CKGR_PLLAR: 0x00003F00
+  PMC_MCKR: 0x00000001
+  PMC_SR: 0x01030008
+  PMC_OCR: 0x00404040

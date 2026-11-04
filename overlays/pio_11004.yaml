@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PIO 11004 (SAM E7x/V7x V, SAM G55 T). One regblock per
+# controller (PIOA..); the pads, shared by all of them, are in hw/gpio/mchp_pio.c.
+# The set/clear aliases come from the ATDF's atomic-op, except the pull
+# registers, where it has the sense backwards (see below).
+ip: PIO
+id: "11004"
+versions: ["V", "T"]
+references:
+  - "DS60001527J 32.5 (functional), 32.6 (registers)"
+registers:
+  PIO_PSR: {hooks: [post_write]}
+  PIO_OSR: {hooks: [post_write]}
+  PIO_ODSR: {hooks: [post_write]}       # masked by PIO_OWSR, in the model
+  PIO_PDSR: {dynamic: true}             # the pads, or as frozen (32.5.8)
+  PIO_IMR: {hooks: [post_write]}
+  PIO_ISR: {dynamic: true}              # cleared on read (32.5.10)
+  PIO_MDSR: {hooks: [post_write]}
+  # DS 32.5.1: PIO_PUSR and PIO_PPDSR read 1 while the resistor is off, so
+  # the disable registers set them. The ATDF's atomic-op says the opposite.
+  PIO_PUDR: {alias: {storage: PIO_PUSR, op: set}}
+  PIO_PUER: {alias: {storage: PIO_PUSR, op: clear}, hooks: [post_write]}
+  PIO_PUSR: {hooks: [post_write]}
+  PIO_PPDDR: {alias: {storage: PIO_PPDSR, op: set}}
+  PIO_PPDER: {alias: {storage: PIO_PPDSR, op: clear}, hooks: [post_write]}
+  PIO_PPDSR: {hooks: [post_write]}
+  PIO_ABCDSR: {hooks: [post_write]}
+  PIO_AIMMR: {hooks: [post_write]}
+  PIO_ELSR: {hooks: [post_write]}
+  PIO_FRLHSR: {hooks: [post_write]}
+reset_overrides:
+  # DS 32.5.2: lines reset under the PIO; 6.1 says "resets low" in the same
+  # breath, against 32.6.3 (1: PIO active). Pull-ups on, pull-downs off (the
+  # "PU" of the pinout tables; PIO_PUSR reads 0 while on).
+  PIO_PSR: 0xFFFFFFFF
+  PIO_PPDSR: 0xFFFFFFFF

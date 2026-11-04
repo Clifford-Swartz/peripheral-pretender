@@ -129,8 +129,10 @@ def _pmux(function: str) -> int:
 
 
 def _slot(device: atdf.Device, ip: IpSem, base: int, notes: list[str]) -> int:
-    if device.is_avr:
-        # AVR I/O modules sit back to back; map just their registers
+    if device.is_avr or device.is_sam_classic:
+        # AVR I/O modules sit back to back, and so do the system controllers
+        # of a classic SAM (RSTC, SUPC, RTT, WDT, RTC, GPBR): just their
+        # registers
         return ip.size
     size = APB_SLOT
     if ip.size > APB_SLOT:
@@ -207,6 +209,18 @@ def _build_instance(device: atdf.Device, inst: atdf.Instance, ip: IpSem,
         params=dict(inst.params), notes=notes)
 
 
+def _trim_slots(instances: list[InstanceSem]):
+    """Classic SAM: an instance's slot ends where the next one starts. SUPC's
+    last register (SYSC_WPMR, 0xD4) lies past RTT, WDT, RTC and GPBR."""
+    mapped = sorted((i for i in instances if i.slot_size),
+                    key=lambda i: i.base)
+    for a, b in zip(mapped, mapped[1:]):
+        if a.base + a.slot_size > b.base:
+            a.slot_size = b.base - a.base
+            a.notes.append(f"slot 0x{a.slot_size:X}: limited by {b.name}; the "
+                           "registers above it are not mapped")
+
+
 def _check_overlaps(instances: list[InstanceSem]):
     mapped = sorted((i for i in instances if i.slot_size),
                     key=lambda i: i.base)
@@ -235,7 +249,10 @@ def _irq_map(device: atdf.Device) -> tuple[list[IrqLine], list[IrqLine],
                 more = nirqs.get(name, 1)
                 # SAM D5x/E5x: an instance with several lines of its own,
                 # consecutive (SERCOMn_0..3); a shared line among them is
-                # not supported
+                # not supported. Classic SAM: GMAC's queues 3-5 come after
+                # the others' lines; GMAC has no model, so they stay open
+                if device.is_sam_classic and it.index != first.index + more:
+                    continue
                 if (len(it.instances) > 1 or len(first.instances) > 1 or
                         it.index != first.index + more):
                     raise ValueError(f"{name} drives IRQ {first.index} and "
@@ -286,9 +303,10 @@ def _refs(device: atdf.Device, prefix: str) -> list[PeriphRef]:
 def build(device: atdf.Device, overlays, prof: Profile | None = None
           ) -> DeviceSem:
     if prof is not None:
-        if (prof.nvm_rows is None) != device.is_avr:
+        none = device.is_avr or device.is_sam_classic
+        if (prof.nvm_rows is None) != none:
             raise ValueError(f"profile {prof.file}: nvm_rows is "
-                             + ("for Arm parts only" if device.is_avr
+                             + ("not for this architecture" if none
                                 else "required"))
         if not device.is_avr and any(v > 15 for _, v in
                                      prof.silicon_revisions):
@@ -325,6 +343,8 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
                 raise ValueError(f"IRQ {line.index} names unknown instance {name}")
     instances.sort(key=lambda i: ("FUSES" in i.flags, "CORE" in i.flags,
                                   i.base, i.name))
+    if device.is_sam_classic:
+        _trim_slots(instances)
     _check_overlaps(instances)
     signals = sorted((SignalSem(inst.name, s.group,
                                 s.index if s.index is not None else -1,

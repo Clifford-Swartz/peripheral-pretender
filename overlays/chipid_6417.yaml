@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for CHIPID 6417: read-only identity. CIDR and EXID are the
+# device's: each profile gives them, from the ATDF's CHIPID_CIDR and CHIPID_EXID
+# properties.
+ip: CHIPID
+id: "6417"
+versions: ["ZK", "Z"]
+references:
+  - "DS60001527J 21.3"
+registers:
+  CHIPID_CIDR: {read_only: true}
+  CHIPID_EXID: {read_only: true}
