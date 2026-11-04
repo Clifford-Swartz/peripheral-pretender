@@ -169,12 +169,21 @@ def firmware(kit: dict) -> None:
 #define CPU_CLOCK_HZ        120000000U
 """
     elif kit["template"] == "board_u2100.c":
-        tail = """/* The software calibration area (DS40001882H 10.3.2) */
+        # SERCOM U2201 1.x: STATUS.SYNCBUSY, and CTRLA has no SAMPR
+        v1 = kit.get("sercom_v1")
+        tail = ("""/* The software calibration area (DS40001882H 10.3.2) */
 #define BOARD_CALROW_ADDR   0x00806020U
 
 /* GCLK0 runs from the DFLL48M once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        48000000U
-"""
+
+/* The USART's synchronization and its 16x sampling */
+""" + ("""#define VCOM_SYNC_BUSY(u)   (((u)->SERCOM_STATUS & \\
+                              SERCOM_USART_INT_STATUS_SYNCBUSY_Msk) != 0U)
+#define VCOM_CTRLA_SAMPR    0U
+""" if v1 else """#define VCOM_SYNC_BUSY(u)   ((u)->SERCOM_SYNCBUSY != 0U)
+#define VCOM_CTRLA_SAMPR    SERCOM_USART_INT_CTRLA_SAMPR(0U)
+"""))
     else:
         test = pin(kit["test_pin"]["pin"])
         tail = f"""/* GCLK0 runs from OSC48M divided by 1 once sys_initialize() returns. */

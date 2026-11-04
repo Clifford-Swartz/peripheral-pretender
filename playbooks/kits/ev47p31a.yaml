@@ -1,0 +1,28 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+
+id: ev47p31a
+kit: EV47P31A
+name: SAM HA1G17A Xplained Pro
+device: ATSAMHA1G17AB
+dfp: SAMHA1_DFP/2.5.190/samha1ab
+family: samd2x
+machine: samha1-xpro
+firmware: sam_ha1_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "DS50003184A (user guide)"
+debugger: EDBG
+did_note: 0x10012x98
+led: {pin: PA00, active: low, ref: D300, at_mm: [26.10, 47.95]}
+sw: {pin: PB03, ref: SW300, at_mm: [26.85, 55.00]}
+vcom: {sercom: 1, tx: PA27, rx: PA28}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS20005841D. The LIN SBC is not modelled. The board picture is the guide's: no design files for this kit.
+source: "the image in user guide DS50003184A"
+art: {size_mm: [60.0, 60.0]}
+profile:
+  like: ATSAMD21J18A
+  silicon_revisions: {atdf: 6}
+  reset_overrides:
+    DSU: {DID: 0x10012698}
+    NVMCTRL: {PARAM: 0x04030800}

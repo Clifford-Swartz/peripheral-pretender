@@ -1,0 +1,54 @@
+{
+  "id": "ev47p31a",
+  "name": "SAM HA1G17A Xplained Pro (EV47P31A)",
+  "machine": "samha1-xpro",
+  "device": "atsamha1g17ab",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Register maps and behaviour from DS20005841D. The LIN SBC is not modelled. The board picture is the guide's: no design files for this kit."
+  },
+  "demo_elf": "firmware/hello/build/sam_ha1_xpro/blinky.elf",
+  "crystals": {},
+  "vcom": "SERCOM1 (PA27/PA28), EDBG virtual COM port",
+  "source": "the image in user guide DS50003184A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    60.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D300",
+      "at_mm": [
+        26.1,
+        47.95
+      ],
+      "pin": "PA00",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW300",
+      "at_mm": [
+        26.85,
+        55.0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB03"
+    }
+  ],
+  "headers": []
+}

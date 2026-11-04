@@ -1,0 +1,54 @@
+{
+  "id": "atsamd11-xpro",
+  "name": "SAM D11 Xplained Pro (ATSAMD11-XPRO)",
+  "machine": "samd11-xpro",
+  "device": "atsamd11d14am",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Register maps and behaviour from DS40001895A. The guide names the ATSAMD11D14A; the pack calls the 24-pin QFN ATSAMD11D14AM."
+  },
+  "demo_elf": "firmware/hello/build/sam_d11_xpro/blinky.elf",
+  "crystals": {},
+  "vcom": "SERCOM2 (PA10/PA11), EDBG virtual COM port",
+  "source": "Microchip design files (Gerbers), user guide 42349",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    60.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D302",
+      "at_mm": [
+        26.9,
+        48.0
+      ],
+      "pin": "PA16",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW301",
+      "at_mm": [
+        27.0,
+        55.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA14"
+    }
+  ],
+  "headers": []
+}

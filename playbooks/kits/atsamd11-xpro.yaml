@@ -1,0 +1,28 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+
+id: atsamd11-xpro
+kit: ATSAMD11-XPRO
+name: SAM D11 Xplained Pro
+device: ATSAMD11D14AM
+dfp: SAMD11_DFP/2.7.195
+family: samd2x
+machine: samd11-xpro
+firmware: sam_d11_xpro
+template: board_u2100.c
+core: Cortex-M0+
+guide: "Atmel-42349 (user guide)"
+debugger: EDBG
+did_note: 0x10030x00
+led: {pin: PA16, active: low, ref: D302, at_mm: [26.90, 48.00]}
+sw: {pin: PA14, ref: SW301, at_mm: [27.00, 55.10]}
+vcom: {sercom: 2, tx: PA10, rx: PA11}
+checked: >-
+  Not run on silicon. Register maps and behaviour from DS40001895A. The guide names the ATSAMD11D14A; the pack calls the 24-pin QFN ATSAMD11D14AM.
+source: "Microchip design files (Gerbers), user guide 42349"
+art: {size_mm: [60.0, 60.0]}
+profile:
+  like: ATSAMD21J18A
+  silicon_revisions: {atdf: 1}
+  reset_overrides:
+    DSU: {DID: 0x10030100}
+    NVMCTRL: {PARAM: 0x00030100}

@@ -1,0 +1,56 @@
+{
+  "id": "atsamr21-xpro",
+  "name": "SAM R21 Xplained Pro (ATSAMR21-XPRO)",
+  "machine": "samr21-xpro",
+  "device": "atsamr21g18a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Register maps and behaviour from the SAM R21 data sheet. The AT86RF233 radio (RFCTRL, its SPI) is not modelled. The guide prints SERCOM1 PAD[1] for PA05; the ATDF has SERCOM0 PAD[1] there, and TX is on SERCOM0."
+  },
+  "demo_elf": "firmware/hello/build/sam_r21_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM0 (PA04/PA05), EDBG virtual COM port",
+  "source": "Microchip design files, user guide 42243",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    60.0,
+    60.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D301",
+      "at_mm": [
+        25.55,
+        48.3
+      ],
+      "pin": "PA19",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW300",
+      "at_mm": [
+        27.0,
+        55.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA28"
+    }
+  ],
+  "headers": []
+}

@@ -26,21 +26,21 @@ kits:
   - {kit: EV66Z56A, name: SAM E54 Curiosity Ultra v2, device: ATSAME54P20A}
 
   # Cortex-M0+
-  - {kit: DM320119, name: SAM D21 Curiosity Nano, device: ATSAMD21G17D, demand: high}
-  - {kit: ATSAMD21-XPRO, name: SAM D21 Xplained Pro, device: ATSAMD21J18A, demand: high}
-  - {kit: ATSAMD20-XPRO, name: SAM D20 Xplained Pro, device: ATSAMD20J18}
-  - {kit: ATSAMD11-XPRO, name: SAM D11 Xplained Pro, device: ATSAMD11D14AM}
-  - {kit: ATSAMDA1-XPRO, name: SAM DA1 Xplained Pro, device: ATSAMDA1J16B}
+  - {kit: DM320119, name: SAM D21 Curiosity Nano, device: ATSAMD21G17D, demand: high, checked: true, status: done}
+  - {kit: ATSAMD21-XPRO, name: SAM D21 Xplained Pro, device: ATSAMD21J18A, demand: high, checked: true, status: done}
+  - {kit: ATSAMD20-XPRO, name: SAM D20 Xplained Pro, device: ATSAMD20J18, checked: true, status: done}
+  - {kit: ATSAMD11-XPRO, name: SAM D11 Xplained Pro, device: ATSAMD11D14AM, checked: true, status: done}
+  - {kit: ATSAMDA1-XPRO, name: SAM DA1 Xplained Pro, device: ATSAMDA1J16B, checked: true, status: done}
   - {kit: ATSAMC21-XPRO, name: SAM C21 Xplained Pro, device: ATSAMC21J18A, checked: true, status: done}
   - {kit: ATSAMC21N-XPRO, name: SAM C21N Xplained Pro, device: ATSAMC21N18A, checked: true, status: done}
   - {kit: ATSAML21-XPRO-B, name: SAM L21 Xplained Pro, device: ATSAML21J18B}
   - {kit: ATSAML22-XPRO-B, name: SAM L22 Xplained Pro, device: ATSAML22N18A}
-  - {kit: ATSAMR21-XPRO, name: SAM R21 Xplained Pro, device: ATSAMR21G18A}
+  - {kit: ATSAMR21-XPRO, name: SAM R21 Xplained Pro, device: ATSAMR21G18A, checked: true, status: done}
   - {kit: DM320111, name: SAM R34 Xplained Pro, device: ATSAMR34J18B}
   - {kit: EV23M25A, name: WLR089 Xplained Pro, device: WLR089U0}
-  - {kit: ATSAMW25-XPRO, name: SAM W25 Xplained Pro, device: ATSAMD21G18A}
-  - {kit: EV47P31A, name: SAM HA1 Xplained Pro, device: ATSAMHA1G16A}
-  - {kit: EV80D90A, name: PIC32CM GV Curiosity Nano+ Touch, device: PIC32CM3204GV00064, demand: high}
+  - {kit: ATSAMW25-XPRO, name: SAM W25 Xplained Pro, device: ATSAMD21G18A, checked: true, status: done}
+  - {kit: EV47P31A, name: SAM HA1G17A Xplained Pro, device: ATSAMHA1G17AB, checked: true, status: done}
+  - {kit: EV80D90A, name: PIC32CM GV Curiosity Nano+ Touch, device: PIC32CM3204GV00064, demand: high, checked: true, status: done}
 
   # Cortex-M4F
   - {kit: EV06X38A, name: PIC32CX SG41 Curiosity Ultra, device: PIC32CX1025SG41128, demand: high}
