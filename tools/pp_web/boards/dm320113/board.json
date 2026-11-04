@@ -1,0 +1,57 @@
+{
+  "id": "dm320113",
+  "name": "SAM E70 Xplained Ultra (DM320113)",
+  "machine": "same70-xult",
+  "device": "atsame70q21b",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit: the models come from the data sheet (DS60001527J): PMC, PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC, SPI and TWIHS as hosts, with the kit's AT24MAC402 as a plain EEPROM block. Oscillators lock at once; PWM, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC, ACC, SDRAM and the rest are register stores."
+  },
+  "demo_elf": "firmware/hello/build/sam_e70_xult/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "USART1 (PB04/PA21), EDBG virtual COM port",
+  "source": "Microchip design files R7 (Gerbers with the outline layer left out, cropped to 90 x 135 mm; pick and place), user guide DS70005389B",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D400",
+      "at_mm": [
+        6.71,
+        122.02
+      ],
+      "pin": "PA05",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW400",
+      "at_mm": [
+        57.0,
+        130.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA11"
+    }
+  ],
+  "headers": []
+}

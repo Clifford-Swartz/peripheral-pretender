@@ -1,0 +1,135 @@
+# Acceptance: Microchip's Harmony examples for the SAM G55 Xplained Pro (ATSAMG55-XPRO)
+# on the twin. Triaged 2026-11-04 (XC32 v4.45, examples at commit 9e80e68).
+# The projects pin SAMG_DFP 3.9.204; built with SAMG_DFP 3.10.223, the pack
+# installed here, by editing the clone's configurations.xml. Only the examples
+# below were built: the disk was short that night.
+#
+#   py -m tools.pp_accept build <clone> --kit sam_g55_xpro --out <elves>
+#   py -m tools.pp_accept suite acceptance/sam_g55_xpro.yaml --elves <elves>
+#
+# should:  what the example does, from its main.c
+# steps:   the scenario (tools/pp_accept/scenario.py)
+# expect:  machine-checked; only for examples that pass today
+# verdict: pass | gap (model gap) | nt (not testable on this twin)
+# note:    the triage
+#
+# LED toggle counts are wide: a loaded host stretches the run.
+
+kit: sam_g55_xpro
+machine: samg55-xpro
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_sam_g55
+examples_commit: 9e80e68
+packs: [SAMG_DFP 3.10.223, CMSIS 5.9.0]
+
+examples:
+  pio__pio_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1.5; press; wait .5; release; wait 1
+    expect: {led_toggles: {LED0: [2, 2]}}
+    verdict: pass
+  pio__pio_led_on_off_interrupt:
+    should: the same through a PIO change interrupt
+    steps: wait 1.5; press; wait .5; release; wait 1
+    expect: {led_toggles: {LED0: [2, 2]}}
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: LED0 toggles every 100 ms
+    steps: wait 4
+    expect: {led_toggles: {LED0: [20, 50]}}
+    verdict: pass
+  rtt__rtt_periodic_timeout:
+    should: the RTT toggles LED0 every 1 s
+    steps: wait 4
+    expect: {led_toggles: {LED0: [2, 6]}}
+    verdict: pass
+  tc__tc_timer_mode:
+    should: TC0 toggles LED0 every 1 s
+    steps: wait 4
+    expect: {led_toggles: {LED0: [2, 6]}}
+    verdict: pass
+  rtc__rtc_alarm:
+    should: prints the time; an alarm toggles LED0
+    steps: wait 3.5
+    expect: {uart: ["System time is"], backlog_max: 0}
+    verdict: pass
+  wdt__wdt_timeout:
+    should: LED0 blinks while the WDT is fed; SW0 stops feeding it
+    steps: wait 1.5; press; wait .5; release; wait 1
+    expect: {uart: ["WDT DEMO"], backlog_max: 0}
+    verdict: pass
+  efc__flash_read_write:
+    should: programs a page of flash, compares, LED0 on
+    steps: wait 2.5
+    expect: {backlog_max: 0}
+    verdict: pass
+    note: LED0 stays lit, so no toggle to count
+  rstc__led_switcher:
+    should: SW0 asks a reset; LED0 follows the reset cause
+    verdict: nt
+    note: runs; the behaviour wants a watch on the reset cause
+  tc__tc_compare_mode:
+    should: waveforms on TC pins, not on an LED
+    verdict: nt
+    note: nothing on the bench looks at those pins
+  clock__clock_config:
+    should: LED0 toggles every 1 s
+    steps: wait 4
+    expect: {led_toggles: {LED0: [2, 6]}}
+    verdict: pass
+  flexcom__usart__flexcom_usart_echo_blocking:
+    should: echoes a line typed on the VCOM
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["FLEXCOM USART Line Echo Demo"], backlog_max: 0}
+    verdict: pass
+  flexcom__usart__flexcom_usart_echo_interrupt:
+    should: echoes 10 characters, LED0 toggles
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  flexcom__usart__flexcom_usart_echo_dma:
+    should: the same through the PDC
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], led_toggles: {LED0: [1, 1]}, backlog_max: 0}
+    verdict: pass
+  flexcom__usart__flexcom_usart_ring_buffer_interrupt:
+    should: echoes through a ring buffer
+    steps: wait 2; send hello world; wait .5
+    expect: {uart: ["hello worl"], backlog_max: 0}
+    verdict: pass
+  mem2mem__mem2mem_memory_transfer:
+    should: a MEM2MEM copy through the PDC, then a compare
+    steps: wait 2.5
+    expect: {uart: ["Successful with Data Match"], backlog_max: 0}
+    verdict: pass
+  flexcom__twi__master__flexcom_twi_eeprom:
+    should: writes and reads an AT24 at 0x54
+    verdict: nt
+    note: needs an EEPROM on an extension; with -device at24c-eeprom,bus=TWI6,address=0x54,rom-size=8192,address-size=2 it read MCHP back and lit LED0, by hand
+  flexcom__spi__master__flexcom_spi_self_loopback_blocking:
+    should: MOSI wired to MISO
+    verdict: nt
+    note: needs a wire
+  flexcom__spi__master__flexcom_spi_self_loopback_interrupt:
+    should: the same with interrupts
+    verdict: nt
+    note: needs a wire
+  flexcom__spi__master__flexcom_spi_self_loopback_dma:
+    should: the same through the PDC
+    verdict: nt
+    note: needs a wire
+  tc__tc_capture_mode:
+    should: measures a signal on PA23
+    verdict: nt
+    note: needs a wire
+  supc__supc_wakeup_rtt:
+    should: menu of sleep modes, the RTT wakes the chip
+    verdict: gap
+    note: the menu runs; Sleep, Wait and Backup are not modelled
+  adc__adc_polled_mode:
+    should: prints an ADC reading
+    verdict: gap
+    note: ADC is a register store
+  crccu__crccu_crc32_generate:
+    should: a CRC of a buffer
+    verdict: gap
+    note: CRCCU is a register store

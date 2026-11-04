@@ -19,6 +19,7 @@
 #define BLINK_COUNT             3U
 #define BLINK_HALF_PERIOD_MS    200U
 
+#ifndef BOARD_HAS_IDENTITY
 /* The 128-bit serial number (DS 10.3 / 8.3); the DFP does not name it. */
 /* The four serial-number words; boards on other families say where */
 #ifndef BOARD_SERIAL_ADDRS
@@ -33,7 +34,7 @@
 static const uintptr_t serial_number_addr[] = BOARD_SERIAL_ADDRS;
 
 /* Identity and factory data; only the DID's device bits are checked. */
-static void report_identity(void)
+void report_identity(void)
 {
     const volatile uint32_t *cal_row =
         (const volatile uint32_t *)BOARD_CALROW_ADDR;
@@ -64,6 +65,7 @@ static void report_identity(void)
     console_put_hex(cal_row[0], 8);
     console_puts("\r\n");
 }
+#endif /* BOARD_HAS_IDENTITY */
 
 /* The one interrupt-driven print: NVIC, the VCOM IRQ and INTENSET/CLR.DRE */
 static void irq_print(void)

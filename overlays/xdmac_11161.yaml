@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for XDMAC 11161; the model is hw/dma/mchp_sam_xdmac.c.
+ip: XDMAC
+id: "11161"
+versions: ["K"]
+references:
+  - "DS60001527J chapter 35"
+registers:
+  XDMAC_GE: {hooks: [post_write]}
+  XDMAC_GD: {hooks: [post_write]}
+  XDMAC_GIS: {dynamic: true}
+  XDMAC_CIS: {dynamic: true}            # flags clear on read
+  XDMAC_CUBC: {dynamic: true}           # the data left

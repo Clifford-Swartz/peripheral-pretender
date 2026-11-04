@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Device profile for ATSAMG55J19 (SAM G55 Xplained Pro, SAM G55 Curiosity Audio).
+device: ATSAMG55J19
+references:
+  - "ATDF ATSAMG55J19 (SAMG_DFP 3.10.223): CHIPID_CIDR 0x24570AE0, CHIPID_EXID 0"
+# CHIPID_CIDR.VERSION per silicon revision; default first
+silicon_revisions: {A: 0}
+reset_overrides:
+  CHIPID: {CHIPID_CIDR: 0x24570AE0, CHIPID_EXID: 0x00000000}

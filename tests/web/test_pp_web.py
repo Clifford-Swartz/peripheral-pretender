@@ -56,9 +56,11 @@ def _scaffolded_kits():
     for path in sorted((ROOT / "playbooks" / "kits").glob("*.yaml")):
         k = yaml.safe_load(path.read_text(encoding="utf-8"))
         v = k["vcom"]
-        block = f"USART{v['usart']}" if "usart" in v else \
-            f"SERCOM{v['sercom']}"
-        kits.append((k["id"], k["machine"], f"{block} ({v['tx']}/{v['rx']})",
+        uart = next(f"{name}{v[key]}" for key, name in
+                    (("usart", "USART"), ("flexcom", "USART"), ("uart", "UART"),
+                     ("sercom", "SERCOM"))
+                    if key in v)
+        kits.append((k["id"], k["machine"], f"{uart} ({v['tx']}/{v['rx']})",
                      k["led"]["pin"], k["sw"]["pin"]))
     return kits
 

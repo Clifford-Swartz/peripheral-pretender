@@ -36,6 +36,8 @@ TEMPLATES = Path(__file__).parent / "templates"
 PACKS = Path(os.environ.get("PP_PACKS", Path.home() / ".mchp_packs"))
 QEMU = Path(os.environ.get("PP_QEMU_SRC", "C:/pp/pp-qemu"))
 ACTIVE = {"low": True, "high": False}
+# Classic SAM: the peripheral ids of PIOA..PIOE (DS60001527J Table 14-1)
+PIO_PIDS = {0: 10, 1: 11, 2: 12, 3: 16, 4: 17}
 
 
 @dataclass
@@ -46,7 +48,7 @@ class Pin:
 
 
 def pin(name: str) -> Pin:
-    m = re.fullmatch(r"P([A-D])(\d\d)", name)
+    m = re.fullmatch(r"P([A-E])(\d\d)", name)
     if not m:
         raise SystemExit(f"not a pin: {name}")
     return Pin(ord(m[1]) - ord("A"), int(m[2]), name)
@@ -136,6 +138,66 @@ def vcom_values(kit: dict) -> dict[str, str]:
     }
 
 
+VCOM_USART_INIT = """    VCOM_USART->US_CR = US_CR_USART_RSTRX_Msk | US_CR_USART_RSTTX_Msk |
+                        US_CR_USART_RSTSTA_Msk;
+    VCOM_USART->US_CR = US_CR_USART_TXEN_Msk | US_CR_USART_RXEN_Msk;
+    VCOM_USART->US_MR = US_MR_USART_USCLKS_MCK | US_MR_USART_CHRL_8_BIT |
+                        US_MR_USART_PAR_NO | US_MR_USART_NBSTOP_1_BIT |
+                        US_MR_USART_OVER(0);
+    VCOM_USART->US_BRGR = US_BRGR_CD(VCOM_CD);"""
+VCOM_USART_REPORT = """    put_checked("MR", VCOM_USART->US_MR,
+                US_MR_USART_CHRL_8_BIT | US_MR_USART_PAR_NO, 8);
+    put_checked("BRGR", VCOM_USART->US_BRGR, VCOM_CD, 8);"""
+VCOM_UART_INIT = """    VCOM_USART->UART_CR = UART_CR_RSTRX_Msk | UART_CR_RSTTX_Msk |
+                          UART_CR_RSTSTA_Msk;
+    VCOM_USART->UART_CR = UART_CR_TXEN_Msk | UART_CR_RXEN_Msk;
+    VCOM_USART->UART_MR = UART_MR_BRSRCCK_PERIPH_CLK | UART_MR_PAR_NO;
+    VCOM_USART->UART_BRGR = UART_BRGR_CD(VCOM_CD);"""
+VCOM_UART_REPORT = """    put_checked("MR", VCOM_USART->UART_MR, UART_MR_PAR_NO, 8);
+    put_checked("BRGR", VCOM_USART->UART_BRGR, VCOM_CD, 8);"""
+
+
+def sam_vcom(kit: dict) -> str:
+    """The instance on the debugger's serial port: USART1, UART1"""
+    v = kit["vcom"]
+    if "uart" in v:
+        return f"UART{v['uart']}"
+    return f"USART{v['flexcom'] if 'flexcom' in v else v['usart']}"
+
+
+def sam_values(kit: dict) -> dict[str, str]:
+    """The tokens of tools/pp/templates/board_sam7.c."""
+    vcom = kit["vcom"]
+    tx, rx, led, sw = (pin(vcom["tx"]), pin(vcom["rx"]), pin(kit["led"]["pin"]),
+                       pin(kit["sw"]["pin"]))
+    pios = {p.group for p in (tx, rx, led, sw)}
+    pio_pids = kit.get("pio_pids", PIO_PIDS)
+    pids = [pio_pids[g] for g in sorted(pios)] + [vcom["pid"]]
+    sysio = sum(1 << p.number for p in (tx, rx, led, sw)
+                if p.group == 1 and p.number in (4, 5, 6, 7, 12))
+    mck = kit["plla_hz"] // 2
+    if "flexcom" in vcom:
+        mck *= 2                    # no MDIV on a G55
+    func = {"A": (0, 0), "B": (1, 0), "C": (0, 1), "D": (1, 1)}
+    return {
+        "NAME": kit["name"], "ID": kit["id"],
+        "VCOM_N": str(vcom.get("flexcom", "")),
+        "PLLA_MHZ": str(kit["plla_hz"] // 1000000),
+        "PLLA_MULA": str(kit["plla_hz"] // 12000000 - 1),
+        "VCOM_CD": str(mck // (16 * 115200)),
+        "PCER0": f"0x{sum(1 << p for p in pids):X}",
+        "SYSIO": f"0x{sysio:X}",
+        "TX_PIO": f"PIO{'ABCDE'[tx.group]}_REGS", "TX_PIN": str(tx.number),
+        "RX_PIO": f"PIO{'ABCDE'[rx.group]}_REGS", "RX_PIN": str(rx.number),
+        "TX_SR0": str(func[vcom["tx_func"]][0]),
+        "TX_SR1": str(func[vcom["tx_func"]][1]),
+        "RX_SR0": str(func[vcom["rx_func"]][0]),
+        "RX_SR1": str(func[vcom["rx_func"]][1]),
+        "VCOM_INIT": VCOM_UART_INIT if "uart" in vcom else VCOM_USART_INIT,
+        "VCOM_REPORT": VCOM_UART_REPORT if "uart" in vcom else VCOM_USART_REPORT,
+    }
+
+
 def fill(template: str, values: dict[str, str]) -> str:
     text = (TEMPLATES / template).read_text(encoding="utf-8")
     for key, value in values.items():
@@ -146,7 +208,116 @@ def fill(template: str, values: dict[str, str]) -> str:
     return text
 
 
+def sam_firmware(kit: dict) -> None:
+    """board.mk, board.h, board.c of a classic SAM kit (kit "sam": true)"""
+    out = ROOT / "firmware" / "hello" / "boards" / kit["firmware"]
+    out.mkdir(parents=True, exist_ok=True)
+    dev = kit["device"].lower().removeprefix("at")
+    led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
+    vcom = sam_vcom(kit)
+    if "uart" in kit["vcom"]:
+        sr, srb, thr, ier, idr = ("UART_SR", "UART_SR", "UART_THR", "UART_IER",
+                                  "UART_IDR")
+    elif "flexcom" in kit["vcom"]:
+        sr, srb, thr, ier, idr = ("US_CSR", "US_CSR", "US_THR", "US_IER",
+                                  "US_IDR")
+    else:
+        sr, srb, thr, ier, idr = ("US_CSR", "US_CSR_USART", "US_THR",
+                                  "US_IER_USART", "US_IDR_USART")
+    ier_reg = ier.split("_USART")[0]
+    idr_reg = idr.split("_USART")[0]
+    irq = (f"FLEXCOM{kit['vcom']['flexcom']}" if "flexcom" in kit["vcom"]
+           else vcom)
+    mhz, kb = kit["plla_hz"] // 2, kit.get("sram_kb")
+    (out / "board.mk").write_text(
+        f"# {kit['name']} ({kit['kit']})\n"
+        f"DEVICE       := {dev}\n"
+        f"DFP_DIR      := {kit['dfp']}\n"
+        f"# {kit['core']}; the hello image keeps to integer code\n"
+        f"ARCH         := {kit['arch']}\n"
+        f"CMSIS_CORE   := {kit['cmsis_core']}\n"
+        + (f"# The DFP's script puts RAM at 0, the ITCM: this kit's data goes "
+           f"in\n# the SRAM, which needs no GPNVM setting\n"
+           f"BOARD_LDFLAGS := -Wl,--defsym=RAM_ORIGIN=0x{kit['sram_base']:X} "
+           f"-Wl,--defsym=RAM_LENGTH=0x{kb * 1024:X}\n" if kb else "") +
+        f"VCOM_IRQ     := {kit['vcom']['pid']}\n"
+        f"VCOM_HANDLER := {irq}_Handler\n", newline="\n")
+    pio = lambda p: f"PIO{'ABCDE'[p.group]}_REGS"
+    on, off = ("SODR", "CODR") if not ACTIVE[kit["led"]["active"]] else (
+        "CODR", "SODR")
+    (out / "board.h").write_text(f"""/*
+ * {kit['name']} ({kit['kit']}) wiring for the hello image, generated by
+ * tools/pp/new_board.py from playbooks/kits/{kit['id']}.yaml.
+ *
+ * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+ */
+
+#ifndef BOARD_H
+#define BOARD_H
+
+#include "{dev}.h"
+
+#define BOARD_BANNER     "{kit['device']} on {kit['name']} ({kit['kit']})"
+#define BOARD_DID_EXPECTED  "(expected {kit['did_note']})"
+#define BOARD_CIDR          {kit['did_note']}U
+#define BOARD_HAS_IDENTITY
+
+/* {kit['guide']}: VCOM on {vcom}, LED0 on {led.name}, SW0 on {sw.name}. */
+#define VCOM_USART          {vcom}_REGS
+#define VCOM_IRQn           {irq}_IRQn
+#define VCOM_Handler        {irq}_Handler
+#define VCOM_HANDLER_NAME   "{irq}_Handler"
+#define VCOM_IRQ_LABEL      "irq{kit['vcom']['pid']}"
+#define VCOM_TX_READY() \\
+    ((VCOM_USART->{sr} & {srb}_TXRDY_Msk) != 0U)
+#define VCOM_TX_DONE() \\
+    ((VCOM_USART->{sr} & {srb}_TXEMPTY_Msk) != 0U)
+#define VCOM_PUT(c)         (VCOM_USART->{thr} = (uint8_t)(c))
+#define VCOM_TX_IRQ_ON()    (VCOM_USART->{ier_reg} = {ier}_TXRDY_Msk)
+#define VCOM_TX_IRQ_OFF()   (VCOM_USART->{idr_reg} = {idr}_TXRDY_Msk)
+
+#define LED0_PIO            {pio(led)}
+#define LED0_MASK           (1U << {led.number}U)
+#define SW0_PIO             {pio(sw)}
+#define SW0_MASK            (1U << {sw.number}U)
+#define LED0_ON()           (LED0_PIO->PIO_{on} = LED0_MASK)
+#define LED0_OFF()          (LED0_PIO->PIO_{off} = LED0_MASK)
+#define LED0_TOGGLE() do {{                                       \\
+        if ((LED0_PIO->PIO_ODSR & LED0_MASK) != 0U) {{            \\
+            LED0_PIO->PIO_CODR = LED0_MASK;                      \\
+        }} else {{                                                 \\
+            LED0_PIO->PIO_SODR = LED0_MASK;                      \\
+        }}                                                        \\
+    }} while (0)
+#define LED0_INIT() do {{                                         \\
+        LED0_PIO->PIO_PER = LED0_MASK;                           \\
+        LED0_PIO->PIO_OER = LED0_MASK;                           \\
+    }} while (0)
+#define SW0_INIT() do {{                                          \\
+        SW0_PIO->PIO_PER = SW0_MASK;                             \\
+        SW0_PIO->PIO_ODR = SW0_MASK;                             \\
+        SW0_PIO->PIO_PUER = SW0_MASK;                            \\
+    }} while (0)
+#define SW0_PRESSED()       ((SW0_PIO->PIO_PDSR & SW0_MASK) == 0U)
+
+/* PLLA drives the core; see board.c. */
+#define CPU_CLOCK_HZ        {kit['plla_hz']}U
+
+#endif /* BOARD_H */
+""", newline="\n")
+    (out / "board.c").write_text(fill(kit["template"], sam_values(kit)),
+                                 newline="\n")
+    gcc = pack_dir(kit) / "gcc" / "gcc"
+    dfp = ROOT / "firmware" / "hello" / "dfp"
+    for name in (f"startup_{dev}.c", f"{dev}_flash.ld"):
+        if not (dfp / name).is_file():
+            shutil.copy(gcc / name, dfp / name)
+
+
 def firmware(kit: dict) -> None:
+    if kit.get("sam"):
+        sam_firmware(kit)
+        return
     out = ROOT / "firmware" / "hello" / "boards" / kit["firmware"]
     out.mkdir(parents=True, exist_ok=True)
     dev = kit["device"].lower().removeprefix("at")
@@ -484,6 +655,83 @@ def qemu_row(kit: dict) -> None:
                         f"    MCHP_KIT_TYPE({last + 1}),\n")
 
 
+def qemu_sam_soc(kit: dict) -> None:
+    """The SoC type of a classic SAM device (hw/arm/mchp_sam_soc.c)."""
+    dev = kit["device"].lower()
+    up = kit["device"].upper()
+    typ = f"TYPE_{up}_SOC"
+    head = QEMU / "include" / "hw" / "arm" / "mchp_sam_soc.h"
+    if contains(head, typ):
+        return
+    (QEMU / "hw" / "arm" / f"{dev}.c").write_text(f"""/*
+ * Microchip {kit['device']} device descriptor
+ *
+ * Peripheral Pretender: a personal project. AI-assisted code;
+ * not for submission to upstream QEMU.
+ *
+ * The generated tables of one device live in their own translation unit:
+ * devices with different versions of an IP define the same register
+ * constants differently.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#include "qemu/osdep.h"
+#include "hw/arm/mchp_sam_soc.h"
+#include "{dev}_device.h"
+
+const MchpDeviceInfo *const {dev}_info =
+    &{dev}_device;
+""", newline="\n")
+    replace_keeping_eol(QEMU / "hw" / "arm" / "meson.build",
+                        "  'mchp_sam_soc.c',\n",
+                        f"  'mchp_sam_soc.c',\n  '{dev}.c',\n")
+    replace_keeping_eol(head, '#define TYPE_ATSAMV71Q21B_SOC',
+                        f'#define {typ} "{dev}-soc"\n'
+                        '#define TYPE_ATSAMV71Q21B_SOC')
+    replace_keeping_eol(head, 'extern const MchpDeviceInfo *const atsamv71q21b_info;',
+                        f'extern const MchpDeviceInfo *const {dev}_info;\n'
+                        'extern const MchpDeviceInfo *const atsamv71q21b_info;')
+    replace_keeping_eol(QEMU / "hw" / "arm" / "mchp_sam_soc.c",
+                        "        .name = TYPE_ATSAMV71Q21B_SOC,\n", (
+                            f"        .name = {typ},\n"
+                            "        .parent = TYPE_MCHP_SAM_SOC,\n"
+                            "        .class_init = mchp_sam_soc_device_class_init,\n"
+                            f"        .class_data = &{dev}_info,\n"
+                            "    }, {\n"
+                            "        .name = TYPE_ATSAMV71Q21B_SOC,\n"))
+
+
+def qemu_sam_row(kit: dict) -> None:
+    src = QEMU / "hw" / "arm" / "mchp_sam_kit.c"
+    if contains(src, f'MACHINE_TYPE_NAME("{kit["machine"]}")'):
+        return
+    led, sw = pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
+    letter = lambda p: "ABCDE"[p.group]
+    lines = [f'        /* {kit["guide"]} */',
+             f'        .name = MACHINE_TYPE_NAME("{kit["machine"]}"),',
+             f'        .desc = "Microchip {kit["name"]} "',
+             f'                "({kit["kit"]}, {kit["core"]})",',
+             f'        .soc = TYPE_{kit["device"].upper()}_SOC,']
+    if kit.get("xosc_hz"):
+        lines.append(f'        .xosc_hz = {kit["xosc_hz"]},')
+    if kit.get("xosc32k_hz"):
+        lines.append(f'        .xosc32k_hz = {kit["xosc32k_hz"]},')
+    lines.append(f"        .led0 = SAM_PIN('{letter(led)}', {led.number}),")
+    if not ACTIVE[kit["led"]["active"]]:
+        lines.append("        .led0_high = true,")
+    lines += [f"        .sw0 = SAM_PIN('{letter(sw)}', {sw.number}),",
+              f'        .vcom = "{sam_vcom(kit)}",']
+    replace_keeping_eol(src, "    },\n};\n\n#define TYPE_MCHP_SAM_KIT_MACHINE", (
+        "    }, {\n" + "\n".join(lines) +
+        "\n    },\n};\n\n#define TYPE_MCHP_SAM_KIT_MACHINE"))
+    text = src.read_bytes().decode("utf-8")
+    last = max(int(n) for n in re.findall(r"MCHP_SAM_KIT_TYPE\((\d+)\),", text))
+    replace_keeping_eol(src, f"    MCHP_SAM_KIT_TYPE({last}),\n",
+                        f"    MCHP_SAM_KIT_TYPE({last}),\n"
+                        f"    MCHP_SAM_KIT_TYPE({last + 1}),\n")
+
+
 def board_json(kit: dict) -> None:
     out = ROOT / "tools" / "pp_web" / "boards" / kit["id"]
     out.mkdir(parents=True, exist_ok=True)
@@ -541,8 +789,9 @@ def main() -> None:
         (avr_firmware if avr else firmware)(kit)
         profile(kit)
         registries(kit)
-        (avr_qemu_soc if avr else qemu_soc)(kit)
-        (avr_qemu_row if avr else qemu_row)(kit)
+        sam = kit.get("sam")
+        (avr_qemu_soc if avr else qemu_sam_soc if sam else qemu_soc)(kit)
+        (avr_qemu_row if avr else qemu_sam_row if sam else qemu_row)(kit)
         if avr:
             avr_machines(kit)
         board_json(kit)

@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for EFC 6450 (EEFC); the model is in hw/misc/mchp_sam_sys.c.
+ip: EFC
+id: "6450"
+versions: ["Y", "U"]
+references:
+  - "DS60001527J 22.4.3 (commands), 22.5 (registers)"
+registers:
+  EEFC_FMR: {hooks: [post_write]}
+  EEFC_FCR: {hooks: [post_write]}
+  EEFC_FSR: {dynamic: true}             # FCMDE and FLOCKE clear on read
+  EEFC_FRR: {dynamic: true}             # steps through a multi-word result
+reset_overrides:
+  EEFC_FSR: 0x00000001                  # FRDY: no command running

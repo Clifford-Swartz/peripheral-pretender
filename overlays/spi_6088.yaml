@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SPI 6088; the model is hw/misc/mchp_sam_bus.c.
+ip: SPI
+id: "6088"
+versions: ["ZM"]
+references:
+  - "DS60001527J chapter 41"
+registers:
+  SPI_CR: {hooks: [post_write]}
+  SPI_MR: {hooks: [post_write]}
+  SPI_RDR: {dynamic: true}
+  SPI_TDR: {hooks: [post_write]}
+  SPI_SR: {dynamic: true}

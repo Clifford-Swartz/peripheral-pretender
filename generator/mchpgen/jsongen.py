@@ -116,6 +116,9 @@ def device_json(ds: DeviceSem) -> str:
                  "nvic_prio_bits": int(p["__NVIC_PRIO_BITS"]),
                  **({"cm0p_rev": int(p["__CM0P_REV"], 0)}
                     if "__CM0P_REV" in p else
+                    {"cm7_rev": int(p["__CM7_REV"], 0),
+                     "fpu_present": p.get("__FPU_PRESENT") == "1"}
+                    if "__CM7_REV" in p else
                     {"cm4_rev": int(p["__CM4_REV"], 0),
                      "fpu_present": p.get("__FPU_PRESENT") == "1"}),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
@@ -128,7 +131,7 @@ def device_json(ds: DeviceSem) -> str:
                     "address_space": s.address_space}
                    for s in sorted(dev.memory_segments,
                                    key=lambda s: (s.address_space, s.start))],
-        "nvm_rows": None if dev.is_avr else {
+        "nvm_rows": None if dev.is_avr or dev.is_sam_classic else {
             "base": nvmrows.BASE, "size": nvmrows.SIZE, "fill": nvmrows.FILL,
             "words": [{"addr": w.addr, "value": w.value, "what": w.what}
                       for w in nvmrows.default_words(dev, ds.profile.nvm_rows)],
@@ -158,6 +161,8 @@ def device_json(ds: DeviceSem) -> str:
                       for e in sorted(dev.event_users, key=lambda e: e.index)],
         },
     }
+    if dev.is_sam_classic:
+        del doc["nvm_rows"]
     if dev.is_avr:
         del doc["nvm_rows"]
         doc["data_rows"] = [{"addr": a, "bytes": list(b), "what": w}

@@ -45,8 +45,8 @@ kits:
   # Cortex-M4F
   - {kit: EV06X38A, name: PIC32CX SG41 Curiosity Ultra, device: PIC32CX1025SG41128, checked: true, status: done}
   - {kit: EV09H35A, name: PIC32CX SG61 Curiosity Ultra, device: PIC32CX1025SG61128, checked: true, status: done}
-  - {kit: ATSAMG55-XPRO, name: SAM G55 Xplained Pro, device: ATSAMG55J19}
-  - {kit: EV78Y10A, name: SAM G55 Curiosity Audio, device: ATSAMG55J19}
+  - {kit: ATSAMG55-XPRO, name: SAM G55 Xplained Pro, device: ATSAMG55J19, checked: true, status: done}
+  - {kit: EV78Y10A, name: SAM G55 Curiosity Audio, device: ATSAMG55J19, checked: true, status: done}
   - {kit: EV96B94A, name: WBZ451 Curiosity, device: WBZ451, demand: high}
   - {kit: EV22L65A, name: WBZ450 Curiosity, device: WBZ450}
   - {kit: EV79Y91A, name: WBZ451HPE Curiosity, device: WBZ451H}
@@ -54,9 +54,9 @@ kits:
   - {kit: EV31U42A, name: PIC32-BZ6 Curiosity, device: PIC32CX2051BZ66048}
 
   # Cortex-M7
-  - {kit: ATSAMV71-XULT, name: SAM V71 Xplained Ultra, device: ATSAMV71Q21B, demand: high}
-  - {kit: DM320113, name: SAM E70 Xplained Ultra, device: ATSAME70Q21B, demand: high}
-  - {kit: EV56T44A, name: PIC32CZ CA70 Curiosity Ultra, device: PIC32CZ2051CA70144}
+  - {kit: ATSAMV71-XULT, name: SAM V71 Xplained Ultra, device: ATSAMV71Q21B, checked: true, status: done, demand: high}
+  - {kit: DM320113, name: SAM E70 Xplained Ultra, device: ATSAME70Q21B, checked: true, status: done, demand: high}
+  - {kit: EV56T44A, name: PIC32CZ CA70 Curiosity Ultra, device: PIC32CZ2051CA70144, checked: true, status: done}
   - {kit: EV51S73A, name: PIC32CZ CA80 Curiosity Ultra, device: PIC32CZ8110CA80208, demand: high}
   - {kit: EV16W43A, name: PIC32CZ CA90 Curiosity Ultra, device: PIC32CZ8110CA90208}
   - {kit: EV59J33A, name: PIC32CZ CA91 Curiosity Ultra, device: PIC32CZ4010CA91208}

@@ -172,6 +172,30 @@ PACKS = [
         "check": "PIC32CM-GV00/atdf/PIC32CM3204GV00064.atdf",
     },
     {
+        "path": ("Microchip", "SAMV71_DFP", "4.13.257"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMV71_DFP.4.13.257.atpack",
+        "check": "samv71b/atdf/ATSAMV71Q21B.atdf",
+    },
+    {
+        "path": ("Microchip", "SAME70_DFP", "4.13.292"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAME70_DFP.4.13.292.atpack",
+        "check": "same70b/atdf/ATSAME70Q21B.atdf",
+    },
+    {
+        "path": ("Microchip", "PIC32CZ-CA70_DFP", "1.4.79"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32CZ-CA70_DFP.1.4.79.atpack",
+        "check": "atdf/PIC32CZ2051CA70144.atdf",
+    },
+    {
+        "path": ("Microchip", "SAMG_DFP", "3.10.223"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMG_DFP.3.10.223.atpack",
+        "check": "samg55/atdf/ATSAMG55J19.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

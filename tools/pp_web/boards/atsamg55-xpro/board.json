@@ -1,0 +1,56 @@
+{
+  "id": "atsamg55-xpro",
+  "name": "SAM G55 Xplained Pro (ATSAMG55-XPRO)",
+  "machine": "samg55-xpro",
+  "device": "atsamg55j19",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit: the models come from the data sheet (Atmel-11289F) and the SAM E70 models the ATDF says are the same IPs: PMC, PIO, FLEXCOM USART, SPI and TWI as hosts, the PDC on those three, TC, EFC (lock regions as the E70's), RSTC, WDT, SUPC, RTC, RTT. Oscillators lock at once. I2S, PDM, ADC, MEM2MEM, CRCCU, USB and the rest are register stores."
+  },
+  "demo_elf": "firmware/hello/build/sam_g55_xpro/blinky.elf",
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "vcom": "USART7 (PA28/PA27), EDBG virtual COM port",
+  "source": "Microchip product photo (the design documentation is a PDF, no Gerbers), user guide Atmel-42389: positions measured on the photo, scale from the 2.54 mm EXT header",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    61.1
+  ],
+  "size_mm": [
+    61.8,
+    61.1
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED0",
+      "at_mm": [
+        20.2,
+        46.7
+      ],
+      "pin": "PA06",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        26.2,
+        55.8
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA02"
+    }
+  ],
+  "headers": []
+}

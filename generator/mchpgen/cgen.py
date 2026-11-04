@@ -148,8 +148,10 @@ def _scope_lines(scope: ConstScope) -> list[str]:
 
 
 def _reg_entry(r: RegSem, regs: list[RegSem]) -> list[str]:
+    # MchpRegInfo.count is 8 bits: HSMCI_FIFO's 256 words stop one short
     items = [f".name = {c_str(r.name)}", f".offset = 0x{r.offset:02X}",
-             f".size = {r.size}", f".count = {r.count}", f".stride = {r.stride}"]
+             f".size = {r.size}", f".count = {min(r.count, 255)}",
+             f".stride = {r.stride}"]
     if r.alias_index >= 0:
         items.append(f".alias_of = {r.alias_index} /* {regs[r.alias_index].name} */")
     else:
@@ -631,7 +633,8 @@ def device_header_path(ds: DeviceSem) -> str:
 
 # Arm cores: ATDF revision parameter, CPUID part number bits, name
 ARM_CORES = (("__CM0P_REV", 0x410CC600, "Cortex-M0+"),
-             ("__CM4_REV", 0x410FC240, "Cortex-M4"))
+             ("__CM4_REV", 0x410FC240, "Cortex-M4"),
+             ("__CM7_REV", 0x410FC270, "Cortex-M7"))
 
 
 def arm_core(dev) -> tuple[str, int, int]:
@@ -662,15 +665,17 @@ def device_header(ds: DeviceSem) -> str:
     sym, SYM = ds.symbol, ds.symbol.upper()
     g = guard(device_header_path(ds))
     core, rev, cpuid = arm_core(dev)
+    rev_reg = "CHIPID.VERSION" if dev.is_sam_classic else "DSU.DID.REVISION"
     out = file_header(f"{dev.name} device descriptor", ds,
                       [f"Profile: profiles/{ds.profile.file} "
                        f"(sha1 {ds.profile.sha1[:12]})"])
     out += [f"#ifndef {g}", f"#define {g}", "",
-            f'#include "{soc_header_path(ds)[len("include/"):]}"',
-            f'#include "{nvmrows_header_path(ds)[len("hw/arm/"):]}"', "",
-            define(f"{SYM}_CPUID", f"0x{cpuid:08X}",
-                   f"{core} r{rev >> 8 & 0xF}p{rev & 0xF}"), "",
-            "/* Silicon revisions (DSU.DID.REVISION); the first is the default */",
+            f'#include "{soc_header_path(ds)[len("include/"):]}"']
+    if not dev.is_sam_classic:
+        out.append(f'#include "{nvmrows_header_path(ds)[len("hw/arm/"):]}"')
+    out += ["", define(f"{SYM}_CPUID", f"0x{cpuid:08X}",
+                       f"{core} r{rev >> 8 & 0xF}p{rev & 0xF}"), "",
+            f"/* Silicon revisions ({rev_reg}); the first is the default */",
             f"static const MchpSiliconRev {sym}_revisions[] = {{"]
     for name, value in ds.profile.silicon_revisions:
         out += struct_entry([f".name = {c_str(name)}", f".revision = {value}"])
@@ -678,8 +683,13 @@ def device_header(ds: DeviceSem) -> str:
     items = [
         f".name = {c_str(dev.name)}", f".cpuid = {SYM}_CPUID",
         f".num_irq = {SYM}_NUM_IRQ", f".nvic_prio_bits = {SYM}_NVIC_PRIO_BITS",
-        f".flash_base = {SYM}_FLASH_BASE", f".flash_size = {SYM}_FLASH_SIZE",
     ]
+    flash = "IFLASH" if dev.is_sam_classic else "FLASH"
+    items += [f".flash_base = {SYM}_{flash}_BASE",
+              f".flash_size = {SYM}_{flash}_SIZE"]
+    if dev.is_sam_classic:
+        page = next(s.pagesize for s in dev.memory_segments if s.name == flash)
+        items.append(f".flash_page_size = {page}")
     # The second array: RWW on JH00 and SAM C2x; SAM D5x/E5x have none
     # (SmartEEPROM instead)
     for name in ("DATAFLASH", "RWW"):
@@ -689,11 +699,14 @@ def device_header(ds: DeviceSem) -> str:
     items += [
         f".sram_base = {SYM}_{_sram(ds).name}_BASE",
         f".sram_size = {SYM}_{_sram(ds).name}_SIZE",
-        f".nvmrows_base = {SYM}_NVMROWS_BASE",
-        f".nvmrows_size = {SYM}_NVMROWS_SIZE",
-        f".nvmrows_fill = {sym}_nvmrows_fill",
-        f".serial_addr = {sym}_serial_addr",
-        f".serial_default = {sym}_serial_default",
+    ]
+    if not dev.is_sam_classic:
+        items += [f".nvmrows_base = {SYM}_NVMROWS_BASE",
+                  f".nvmrows_size = {SYM}_NVMROWS_SIZE",
+                  f".nvmrows_fill = {sym}_nvmrows_fill",
+                  f".serial_addr = {sym}_serial_addr",
+                  f".serial_default = {sym}_serial_default"]
+    items += [
         f".mem_segments = {sym}_mem_segments",
         f".nmem_segments = {SYM}_NUM_MEM_SEGMENTS",
         f".instances = {sym}_instances", f".ninstances = {SYM}_NUM_INSTANCES",
@@ -728,6 +741,8 @@ def _sram(ds: DeviceSem):
     rams = [s for s in rams if s.start < 0x40000000] or rams
     # SAM L21: the low-power SRAM is mapped beside the main one
     rams = [s for s in rams if s.name != "LPRAM"]
+    # Classic SAM: the on-chip SRAM beside the ITCM and DTCM views
+    rams = [s for s in rams if s.name == "IRAM"] or rams
     if len(rams) != 1:
         raise ValueError(f"{ds.device.name}: expected one RAM segment, got "
                          f"{[s.name for s in rams]}")

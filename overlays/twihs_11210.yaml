@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for TWIHS 11210; the model is hw/misc/mchp_sam_bus.c.
+ip: TWIHS
+id: "11210"
+versions: ["Z"]
+references:
+  - "DS60001527J chapter 43"
+registers:
+  TWIHS_CR: {hooks: [post_write]}
+  TWIHS_THR: {hooks: [post_write]}
+  TWIHS_RHR: {dynamic: true}
+  TWIHS_SR: {dynamic: true}

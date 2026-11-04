@@ -46,8 +46,9 @@ CFLAGS   := $(ARCH) -std=gnu11 -Os -g -ffunction-sections -fdata-sections \
 # has no ENTRY().
 CRTI     := $(shell $(CC) $(ARCH) -print-file-name=crti.o)
 CRTN     := $(shell $(CC) $(ARCH) -print-file-name=crtn.o)
+# board.mk may set BOARD_LDFLAGS (the DFP's RAM for this kit, for example)
 LDFLAGS  := $(ARCH) -T$(LDSCRIPT) -nostartfiles --specs=nano.specs \
-            -Wl,--entry=Reset_Handler -Wl,--gc-sections \
+            $(BOARD_LDFLAGS) -Wl,--entry=Reset_Handler -Wl,--gc-sections \
             -Wl,-Map=$(BUILD)/$(APP).map -Wl,--print-memory-usage \
             -Wl,--no-warn-rwx-segments
 

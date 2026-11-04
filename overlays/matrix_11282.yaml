@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for MATRIX 11282: arbitration is not modelled, so the
+# registers just hold what is written; CCFG_SYSIO routes the system pins.
+ip: MATRIX
+id: "11282"
+versions: ["L"]
+references:
+  - "DS60001527J 19.4 (registers)"
+registers:
+  CCFG_SYSIO: {hooks: [post_write]}     # PB4-PB7, PB12 to the PIO
+reset_overrides:
+  CCFG_SYSIO: 0x20400000
+  CCFG_CAN0: 0x2040019D
+  CCFG_PCCR: 0x00022224
+  CCFG_DYNCKG: 0x00000007

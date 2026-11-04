@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for TC 6082 (SAM E7x/V7x ZL, SAM G55 ZB): three channels
+# in one instance; the model is hw/timer/mchp_sam_tc.c.
+ip: TC
+id: "6082"
+versions: ["ZL", "ZB"]
+references:
+  - "DS60001527J 49.6 (functional), 49.7 (registers)"
+registers:
+  TC_CCR: {hooks: [post_write]}
+  TC_CMR: {hooks: [post_write]}
+  TC_RA: {hooks: [pre_read, post_write]}
+  TC_RB: {hooks: [pre_read, post_write]}
+  TC_RC: {hooks: [post_write]}
+  TC_IMR: {hooks: [post_write]}
+  TC_CV: {dynamic: true}
+  TC_SR: {dynamic: true}     # the event flags clear on read
+  TC_BCR: {hooks: [post_write]}

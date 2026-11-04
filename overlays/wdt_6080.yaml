@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for WDT 6080; the model is in hw/misc/mchp_sam_sys.c.
+ip: WDT
+id: "6080"
+versions: ["N", "H"]
+references:
+  - "DS60001527J 24.5 (registers: WDT_MR is write-once, reset 0x3FFF2FFF)"
+registers:
+  WDT_CR: {hooks: [post_write]}
+  WDT_MR: {hooks: [post_write]}
+  WDT_SR: {dynamic: true}               # flags clear on read
+reset_overrides:
+  WDT_MR: 0x3FFF2FFF

@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for MATRIX 11049 (SAM G55): arbitration is not modelled;
+# CCFG_SYSIO routes PB4-PB7 and PB12.
+ip: MATRIX
+id: "11049"
+versions: ["F"]
+references:
+  - "Atmel-11289F chapter 15 (CCFG_SYSIO resets to 0: the system functions)"
+registers:
+  CCFG_SYSIO: {hooks: [post_write]}

@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for UART 6418; the model is hw/char/mchp_sam_uart.c.
+ip: UART
+id: "6418"
+versions: ["R"]
+references:
+  - "DS60001527J 46.6 (registers)"
+registers:
+  UART_CR: {hooks: [post_write]}
+  UART_MR: {hooks: [post_write]}
+  UART_IMR: {hooks: [post_write]}
+  UART_SR: {dynamic: true}
+  UART_RHR: {dynamic: true}             # reading clears RXRDY
+  UART_THR: {hooks: [post_write]}
+  UART_BRGR: {hooks: [post_write]}

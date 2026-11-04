@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for USART 11278 (the G55's FLEXCOM USART); the model is
+# hw/char/mchp_sam_uart.c, the asynchronous mode only.
+ip: USART
+id: "11278"
+versions: ["C"]
+references:
+  - "Atmel-11289F chapter 21 (the PDC)"
+  - "Atmel-11289F chapter 33 (the FLEXCOM USART)"
+registers:
+  US_CR: {hooks: [post_write]}
+  US_MR: {hooks: [post_write]}
+  US_IMR: {hooks: [post_write]}
+  US_CSR: {dynamic: true}
+  US_RHR: {dynamic: true}
+  US_THR: {hooks: [post_write]}
+  US_BRGR: {hooks: [post_write]}
+  US_RPR: {dynamic: true, hooks: [post_write]}
+  US_RCR: {dynamic: true, hooks: [post_write]}
+  US_TPR: {dynamic: true, hooks: [post_write]}
+  US_TCR: {dynamic: true, hooks: [post_write]}
+  US_RNPR: {dynamic: true, hooks: [post_write]}
+  US_RNCR: {dynamic: true, hooks: [post_write]}
+  US_TNPR: {dynamic: true, hooks: [post_write]}
+  US_TNCR: {dynamic: true, hooks: [post_write]}
+  US_PTCR: {hooks: [post_write]}
+  US_PTSR: {dynamic: true}
+reset_overrides:
+  US_FIDI: 0x00000174

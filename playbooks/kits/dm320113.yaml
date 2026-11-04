@@ -1,0 +1,39 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm320113
+kit: DM320113
+name: SAM E70 Xplained Ultra
+device: ATSAME70Q21B
+dfp: SAME70_DFP/4.13.292/same70b
+family: same70
+machine: same70-xult
+firmware: sam_e70_xult
+sam: true
+template: board_sam7.c
+arch: -mcpu=cortex-m7 -mthumb -mfloat-abi=soft
+cmsis_core: core_cm7.h
+core: Cortex-M7
+guide: "DS70005389B (user guide)"
+debugger: EDBG
+did_note: 0xA1020E01              # ATDF CHIPID_CIDR
+xosc_hz: 12000000                 # DS6003 12 MHz oscillator, DS70005389B
+xosc32k_hz: 32768
+plla_hz: 300000000                # Harmony's: MULA 24 on the 12 MHz Main RC
+sram_base: 0x20400000
+sram_kb: 384
+led: {pin: PA05, active: low, ref: D400, at_mm: [6.71, 122.02]}   # schematic R7: from VCC
+sw: {pin: PA11, ref: SW400, at_mm: [57.0, 130.1]}
+vcom: {usart: 1, pid: 14, tx: PB04, rx: PA21, tx_func: D, rx_func: A}
+checked: >-
+  Not run on this kit: the models come from the data sheet (DS60001527J): PMC,
+  PIO, USART, UART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC,
+  SPI and TWIHS as hosts, with the kit's AT24MAC402 as a plain EEPROM block.
+  Oscillators lock at once; PWM, QSPI, MCAN, GMAC, USBHS, HSMCI, AFEC, DACC,
+  ACC, SDRAM and the rest are register stores.
+source: "Microchip design files R7 (Gerbers with the outline layer left out, cropped to 90 x 135 mm; pick and place), user guide DS70005389B"
+art: {size_mm: [90.0, 135.0]}
+profile:
+  references:
+    - "ATDF ATSAME70Q21B (SAME70_DFP 4.13.292): CHIPID_CIDR, CHIPID_EXID"
+  silicon_revisions: {B: 1}
+  reset_overrides:
+    CHIPID: {CHIPID_CIDR: 0xA1020E01, CHIPID_EXID: 0x00000002}

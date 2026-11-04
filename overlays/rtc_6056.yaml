@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for RTC 6056; the model is hw/misc/mchp_sam_timekeep.c.
+ip: RTC
+id: "6056"
+versions: ["ZB", "T"]
+references:
+  - "DS60001527J 27.6 (registers)"
+registers:
+  RTC_CR: {hooks: [post_write]}
+  RTC_TIMR: {hooks: [post_write]}
+  RTC_CALR: {hooks: [post_write]}
+  RTC_SR: {dynamic: true}
+  RTC_SCCR: {hooks: [post_write]}
+reset_overrides:
+  RTC_CALR: 0x01E11320
+  RTC_CALALR: 0x01010000

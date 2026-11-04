@@ -1,0 +1,41 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev56t44a
+kit: EV56T44A
+name: PIC32CZ CA70 Curiosity Ultra
+device: PIC32CZ2051CA70144
+dfp: PIC32CZ-CA70_DFP/1.4.79
+family: pic32cz-ca70
+machine: pic32cz-ca70-cult
+firmware: pic32cz_ca70_cult
+sam: true
+template: board_sam7.c
+arch: -mcpu=cortex-m7 -mthumb -mfloat-abi=soft
+cmsis_core: core_cm7.h
+core: Cortex-M7
+guide: "DS70005572B (user guide)"
+debugger: PKoB4
+did_note: 0xA1AF0E00              # ATDF CHIPID_CIDR
+xosc_hz: 12000000                 # the 12 MHz crystal, DS70005572B Figure 2-1
+xosc32k_hz: 32768
+plla_hz: 300000000                # Harmony's: MULA 24 on the 12 MHz Main RC
+sram_base: 0x20400000
+sram_kb: 512
+# DS70005572B 2.11: LED0 from VCC through 330R, SW0 with a 10k pull-up
+led: {pin: PD23, active: low, ref: D300, at_mm: [11.2, 110.2]}
+sw: {pin: PA01, ref: SW301, at_mm: [56.9, 128.8]}
+vcom: {uart: 1, pid: 8, tx: PA06, rx: PA05, tx_func: C, rx_func: C}
+checked: >-
+  Not run on this kit: the models come from the SAM E70/V71 data sheet
+  (DS60001527J), the same IPs by the ATDF, not from the PIC32CZ CA70's own: PMC,
+  PIO, UART, USART, TC, EFC, RSTC, WDT, RSWDT, SUPC, RTC, RTT, TRNG, XDMAC, SPI
+  and TWIHS as hosts. Oscillators lock at once; PWM, QSPI, MCAN, GMAC, USBHS,
+  HSMCI, AFEC, DACC, ACC and the rest are register stores, and the kit's
+  AT24MAC402 is not on the model's bus.
+source: "User guide DS70005572B Figure 2-1 (no design files are published): positions measured on that figure, its callouts painted out"
+art: {size_mm: [90.0, 135.0]}
+profile:
+  references:
+    - "ATDF PIC32CZ2051CA70144 (PIC32CZ-CA70_DFP 1.4.79): CHIPID_CIDR, CHIPID_EXID"
+  silicon_revisions: {A: 0}
+  reset_overrides:
+    CHIPID: {CHIPID_CIDR: 0xA1AF0E00, CHIPID_EXID: 0x00000002}
