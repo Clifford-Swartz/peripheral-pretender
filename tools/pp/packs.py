@@ -38,13 +38,16 @@ FAMILIES = {
     "pic32cm5164jh01048": "pic32cm-jh",
     "pic32cm5164jh01100": "pic32cm-jh",
     "pic32cm6408jh00064": "pic32cm-jh",
+    "atsamc21j18a": "samc2x",
+    "atsamc21n18a": "samc2x",
+    "atsame54p20a": "same5x",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes
 SKIP = ("__pycache__", "*.pyc", "make_art.py", "render_click.py",
-        "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "*.md")
+        "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py", "*.md")
 GPL = "GPL-2.0-or-later"
 
 

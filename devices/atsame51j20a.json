@@ -58781,11 +58781,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/freqm_u2257.yaml",
-    "sha1": "69a51fae9892d8ff63cb11d4b472a7ed90e321f3",
+    "sha1": "13f6f4bcbfc70a334b58129b3f1b40038e7c9d6c",
     "status": "applied",
     "versions": [
      "1.0.1",
-     "1.1.0"
+     "1.1.0",
+     "2.0.0"
     ]
    },
    "size": 20,
@@ -88621,11 +88622,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "2328f1940f23119f4ff15f88e719e03ad730401b",
+    "sha1": "a462383cdd32a5f74f0361a45ddaae9292324918",
     "status": "applied",
     "versions": [
      "3.1.1",
-     "5.0.0"
+     "5.0.0",
+     "3.2.0"
     ]
    },
    "size": 52,

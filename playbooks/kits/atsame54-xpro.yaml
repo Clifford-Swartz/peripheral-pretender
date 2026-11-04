@@ -1,0 +1,38 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: atsame54-xpro
+kit: ATSAME54-XPRO
+name: SAM E54 Xplained Pro
+device: ATSAME54P20A
+dfp: SAME54_DFP/3.12.283
+family: same5x
+machine: same54-xpro
+firmware: sam_e54_xpro
+template: board_same5x.c
+cortex_m4: true
+core: Cortex-M4F
+guide: "DS70005321A (user guide)"
+debugger: EDBG
+did_note: 0x61840x00
+xosc1_hz: 12000000                # XIN1/XOUT1, PB22/PB23
+xosc32k_hz: 32768
+led: {pin: PC18, active: low, ref: D300, at_mm: [45.93, 88.05]}
+sw: {pin: PB31, ref: SW300, at_mm: [47.0, 95.1]}
+vcom: {sercom: 2, tx: PB25, rx: PB24}
+checked: >-
+  Not run on this kit yet. Its core IPs are the SAM E51's, which runs stock
+  CircuitPython here; Ethernet, CAN, SD, AES and the QTouch button are not
+  modelled.
+source: "Microchip design files rev 9 (Gerbers, pick and place, the older blue PCB), user guide DS70005321A"
+art: {size_mm: [80.0, 100.0]}
+profile:
+  like: ATSAME51J20A
+  nvm_rows:
+    # The sibling's user page and TEMP_LOG placeholders; its serial number is
+    # one real board's, so a placeholder here
+    user_row: [0xFE9A9239, 0xAEECFF80]
+    serial_addrs: [0x008061FC, 0x00806010, 0x00806014, 0x00806018]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+    words:
+      - {addr: 0x00800100, value: 0x00055019, what: "TEMP_LOG word 0 (placeholder)"}
+      - {addr: 0x00800104, value: 0xCB2A5A00, what: "TEMP_LOG word 1 (placeholder)"}
+      - {addr: 0x00800108, value: 0x009ECB90, what: "TEMP_LOG word 2 (placeholder)"}

@@ -49,11 +49,25 @@ def test_board_description():
         round(v * board["px_per_mm"]) for v in board["size_mm"])
 
 
+def _scaffolded_kits():
+    """(board, machine, vcom, LED pin, switch pin) from playbooks/kits."""
+    import yaml
+    kits = []
+    for path in sorted((ROOT / "playbooks" / "kits").glob("*.yaml")):
+        k = yaml.safe_load(path.read_text(encoding="utf-8"))
+        v = k["vcom"]
+        kits.append((k["id"], k["machine"],
+                     f"SERCOM{v['sercom']} ({v['tx']}/{v['rx']})",
+                     k["led"]["pin"], k["sw"]["pin"]))
+    return kits
+
+
 @pytest.mark.parametrize("board_id, machine, vcom, led, sw0", [
     ("ev10n93a", "pic32cm-mc00-cnano", "SERCOM1 (PA00/PA01)", "PA23", "PA22"),
     ("ev29g58a", "pic32cm-jh01-cnano", "SERCOM1 (PA00/PA01)", "PA19", "PA27"),
     ("ev76s68a", "same51-cnano", "SERCOM5 (PB16/PB17)", "PA14", "PA15"),
-    ("ev16b95a", "pic32cm-jh-vl-cnano", "SERCOM1 (PA16/PA17)", "PB17", "PB16")])
+    ("ev16b95a", "pic32cm-jh-vl-cnano", "SERCOM1 (PA16/PA17)", "PB17", "PB16"),
+    *_scaffolded_kits()])
 def test_board_description_kits(board_id, machine, vcom, led, sw0):
     """The kits of pp-qemu's table: pins from their user guides, parts
     inside the image."""
@@ -260,7 +274,9 @@ def test_session_blinks_and_reads_sw0(qemu_path, qemu_machines):
                                             ("ev10n93a", "EV10N93A"),
                                             ("ev29g58a", "EV29G58A"),
                                             ("ev76s68a", "EV76S68A"),
-                                            ("ev16b95a", "EV16B95A")])
+                                            ("ev16b95a", "EV16B95A"),
+                                            *((k[0], k[0].upper()) for k in
+                                              _scaffolded_kits())])
 def test_session_blinks(qemu_path, qemu_machines, board_id, name):
     """Boards without a test of their own: LED0 blinks and SW0 speeds it
     up, through the same page path (pin_groups) the server uses."""
@@ -1170,6 +1186,8 @@ def test_session_pykit_audio(tmp_path, qemu_path, qemu_machines):
             r, _, b64 = c.split(" ", 2)
             pcm = base64.b64decode(b64)
             v = struct.unpack("<%dh" % (len(pcm) // 2), pcm)
+            if not v:                   # a tick with no samples
+                continue
             mean = sum(v) / len(v)
             ups = [i for i, (a, b) in enumerate(zip(v, v[1:]))
                    if a < mean <= b]

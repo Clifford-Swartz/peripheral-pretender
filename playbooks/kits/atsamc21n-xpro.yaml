@@ -1,0 +1,39 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: atsamc21n-xpro
+kit: ATSAMC21N-XPRO
+name: SAM C21N Xplained Pro
+device: ATSAMC21N18A
+dfp: SAMC21_DFP/3.9.248/samc21n
+family: samc2x
+machine: samc21n-xpro
+firmware: sam_c21n_xpro
+template: board_u2119.c
+core: Cortex-M0+
+guide: "DS70005318A (user guide)"
+debugger: EDBG
+did_note: 0x11011x20
+xosc32k_hz: 32768                 # the 16 MHz footprint is not mounted
+led: {pin: PC05, active: low, ref: D700, at_mm: [27.23, 88.09]}
+sw: {pin: PB19, ref: SW700, at_mm: [27.0, 95.1]}
+vcom: {sercom: 4, tx: PB10, rx: PB11}
+test_pin: {pin: PA02, extint: 2}
+checked: >-
+  Not run on this kit yet. Its IP versions are the JH01's where the two share
+  one; CAN, the LIN transceiver and the QTouch button are not modelled.
+source: "Microchip design files (Gerbers, pick and place), user guide DS70005318A"
+art: {size_mm: [60.0, 100.0]}
+profile:
+  references:
+    - "SAM C20/C21 data sheet 9.3 (user row: production settings)"
+    - "ATDF ATSAMC21N18A (SAMC21_DFP 3.9.248): DSU_DID, memory segments"
+  silicon_revisions: {atdf: 4}   # the revision in the ATDF's DSU_DID
+  reset_overrides:
+    DSU: {DID: 0x11011420}
+    NVMCTRL: {PARAM: 0x08031000}    # NVMP 4096, PSZ 3 (64 B), RWWEEP 128
+  nvm_rows:
+    user_row: [0xB15088FF, 0xFFFFF8BB]
+    serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
+    serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+    words:
+      - {addr: 0x00806020, value: 0x1103F924, what: "OTP5 word 0, placeholder"}
+      - {addr: 0x00806024, value: 0xFFFFFF00, what: "OTP5 word 1, placeholder"}

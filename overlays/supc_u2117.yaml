@@ -3,7 +3,7 @@
 # Behavior overlay for SUPC U2117 (BODVDD, VREG, VREF; shared IRQ 0).
 ip: SUPC
 id: U2117
-versions: ["2.1.1"]
+versions: ["2.1.1", "2.2.0"]
 references:
   - "DS60001632H 18.6 (SUPC registers), 10.2.1 Table 10-3 (user row)"
 registers:

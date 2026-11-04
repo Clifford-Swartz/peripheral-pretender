@@ -39,7 +39,7 @@ MSYS2 = Path(os.environ.get("PP_MSYS2_ROOT", "C:/msys64"))
 # Not needed at run time: art and catalog tools, notes
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "make_art.py",
                               "render_click.py", "dxf_pads.py",
-                              "compose_carrier.py", "recolor_board.py",
+                              "compose_carrier.py", "recolor_board.py", "gerber_art.py",
                               "*.md")
 
 

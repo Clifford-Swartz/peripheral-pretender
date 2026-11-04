@@ -6,7 +6,7 @@
 # 8-bit interrupt registers.
 ip: NVMCTRL
 id: U2207
-versions: ["4.0.1.1"]
+versions: ["4.0.1.1", "4.0.2"]
 references:
   - "PIC32CM64/32 JH00 data sheet 26.6 (NVMCTRL), 26.8 (registers)"
 registers:

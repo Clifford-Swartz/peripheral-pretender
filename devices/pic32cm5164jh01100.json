@@ -3706,11 +3706,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/adc_u2247.yaml",
-    "sha1": "735cd5bbdd95099a668f610ae74631c909ac3fac",
+    "sha1": "e763d5a9ff37ab2d9b1ff1e7f090219828c928f9",
     "status": "applied",
     "versions": [
      "2.2.0",
-     "2.4.0"
+     "2.4.0",
+     "2.3.0"
     ]
    },
    "size": 48,
@@ -12673,12 +12674,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/dmac_u2223.yaml",
-    "sha1": "8e06bba71a96e9b20ff30af4fc7c1b103bfd8714",
+    "sha1": "054ef6d37de09ab746614551d6775f9fdff99f87",
     "status": "applied",
     "versions": [
      "2f0",
      "2.4.0",
-     "2.2.3"
+     "2.2.3",
+     "2.3.0"
     ]
    },
    "size": 80,
@@ -15117,11 +15119,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/dsu_u2209.yaml",
-    "sha1": "a4a952edad06817587598d9e89e8033c9812f28c",
+    "sha1": "b5b56bf90da3fb68e77a4d536090d2c504f7a92e",
     "status": "applied",
     "versions": [
      "3.0.0",
-     "2.5.0"
+     "2.5.0",
+     "2.6.0"
     ]
    },
    "size": 8192,
@@ -19145,10 +19148,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/evsys_u2256.yaml",
-    "sha1": "b18fca80fc0d3c0f75c389cb59c5de321d304ebb",
+    "sha1": "5ccb2ab9b43cc8ec3195045059d3df83a467b077",
     "status": "applied",
     "versions": [
-     "1.0.2"
+     "1.0.2",
+     "1.1.0"
     ]
    },
    "size": 332,
@@ -20448,11 +20452,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/freqm_u2257.yaml",
-    "sha1": "69a51fae9892d8ff63cb11d4b472a7ed90e321f3",
+    "sha1": "13f6f4bcbfc70a334b58129b3f1b40038e7c9d6c",
     "status": "applied",
     "versions": [
      "1.0.1",
-     "1.1.0"
+     "1.1.0",
+     "2.0.0"
     ]
    },
    "size": 20,
@@ -38660,11 +38665,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_u2201.yaml",
-    "sha1": "2328f1940f23119f4ff15f88e719e03ad730401b",
+    "sha1": "a462383cdd32a5f74f0361a45ddaae9292324918",
     "status": "applied",
     "versions": [
      "3.1.1",
-     "5.0.0"
+     "5.0.0",
+     "3.2.0"
     ]
    },
    "size": 52,
@@ -44828,10 +44834,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/supc_u2117.yaml",
-    "sha1": "ecb10b73de26ce30162ef573ebfd651cb7c92e64",
+    "sha1": "2a1f12219f0abca6cd43c79d25727373f0c03307",
     "status": "applied",
     "versions": [
-     "2.1.1"
+     "2.1.1",
+     "2.2.0"
     ]
    },
    "size": 32,

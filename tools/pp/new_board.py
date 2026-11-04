@@ -304,6 +304,8 @@ def qemu_row(kit: dict) -> None:
         lines.append('        .cpu = ARM_CPU_TYPE_NAME("cortex-m4"),')
     if kit.get("xosc_hz"):
         lines.append(f'        .xosc_hz = {kit["xosc_hz"]},')
+    if kit.get("xosc1_hz"):
+        lines.append(f'        .xosc1_hz = {kit["xosc1_hz"]},')
     if kit.get("xosc32k_hz"):
         lines.append(f'        .xosc32k_hz = {kit["xosc32k_hz"]},')
     lines.append(f"        .led0 = MCHP_PORT_PIN('{letter(led)}', {led.number}),")
@@ -326,6 +328,7 @@ def board_json(kit: dict) -> None:
     out.mkdir(parents=True, exist_ok=True)
     art = kit["art"]
     crystals = {k: v for k, v in (("XOSC", kit.get("xosc_hz")),
+                                  ("XOSC1", kit.get("xosc1_hz")),
                                   ("XOSC32K", kit.get("xosc32k_hz"))) if v}
     vcom = kit["vcom"]
     led, sw = kit["led"], kit["sw"]

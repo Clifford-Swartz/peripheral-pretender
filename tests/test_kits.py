@@ -15,7 +15,9 @@ from tools.pp.hex2elf import make_elf, parse_hex
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = ROOT / "tools" / "pp_web" / "boards"
-KITS = ("ev10n93a", "ev29g58a", "ev76s68a", "ev16b95a")
+# The hand-written rows, then what tools/pp/new_board.py scaffolded
+KITS = ("ev10n93a", "ev29g58a", "ev76s68a", "ev16b95a",
+        *sorted(p.stem for p in (ROOT / "playbooks/kits").glob("*.yaml")))
 
 
 def _run(elf, machine, qemu):
