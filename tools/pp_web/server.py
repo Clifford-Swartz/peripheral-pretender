@@ -66,6 +66,9 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
+import tools
+from tools import store
+
 from . import bench as benchlib
 from . import timeline as tl
 from .dgiview import DgiView
@@ -74,15 +77,10 @@ from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
 from tools.pp import circuitpython, fatfs
 from tools.pp import trace as tr
-from tools.pp_renode.platform import CLICK_MODELS as RENODE_CLICKS
-from tools.pp_renode.session import RenodeSession
-from tools.pp_renode.session import available as renode_available
 
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
-BOARDS = HERE / "boards"
 MAX_ELF = 4 * 1024 * 1024
-ROOT = HERE.parents[1]
 WATCH_S = 1.0
 FAULT_KINDS = ("short: pad, level (0 GND, 1 VDD); nack: addr (7-bit) or "
                "slot (its I2C Click); miso: host (an SPI host: sercom1, "
@@ -91,12 +89,47 @@ FAULT_KINDS = ("short: pad, level (0 GND, 1 VDD); nack: addr (7-bit) or "
 # (MPLAB X) folder of the watched project
 WATCH_DIRS = {"out", "dist"}
 WATCH_SKIP = {"node_modules", "__pycache__", "venv"}
-DEVICES = ROOT / "devices"
-TEMPLATES = json.loads((HERE / "templates.json").read_text(encoding="utf-8"))
+TEMPLATES = store.templates()
 # A wired Click's pins the twin routes (pp-qemu "wired"); RX/TX are not
 WIRED_ROLES = ("an", "rst", "cs", "sck", "miso", "mosi", "pwm", "int",
                "scl", "sda")
 BOARD_IMAGE = {".png", ".jpg", ".jpeg", ".svg", ".webp"}
+
+
+def reload_packs() -> None:
+    """The installed packs changed: what they bring reaches what was read
+    at the start."""
+    store.changed()
+    tools.refresh()
+    TEMPLATES[:] = store.templates()
+    CLICKS.clear()
+    CLICKS.update(store.clicks())
+    benchlib.CLICK_IDS.clear()
+    benchlib.CLICK_IDS.update(CLICKS)
+
+
+def device_file(device: str | None) -> Path:
+    return store.path(f"devices/{device}.json")
+
+
+def renode_session():
+    """Renode's adapter (tools/pp_renode), where this install has one: the
+    renode pack brings it. None without."""
+    try:
+        from tools.pp_renode import session
+    except ImportError:
+        return None
+    return session
+
+
+def renode_available(board: dict) -> bool:
+    session = renode_session()
+    return bool(session) and session.available(board)
+
+
+def renode_clicks() -> list[str]:
+    from tools.pp_renode.platform import CLICK_MODELS
+    return sorted(CLICK_MODELS)
 
 
 def bench_dir() -> Path:
@@ -113,7 +146,7 @@ def engines_dir() -> Path:
 
 def sercom_pads(device: str | None) -> dict[str, dict[str, int]]:
     """Per SERCOM, its PAD index on each pad: {"SERCOM1": {"PA16": 0}}."""
-    path = DEVICES / f"{device}.json"
+    path = device_file(device)
     if not device or not path.is_file():
         return {}
     out: dict[str, dict[str, int]] = {}
@@ -127,7 +160,7 @@ def bus_hosts(device: str | None) -> dict[str, list[str]]:
     """The models that host each bus, as the QOM names them: {"spi":
     ["sercom0", ...], "i2c": [...]} (SERCOMs host both; on AVR SPIn and
     TWIn)."""
-    path = DEVICES / f"{device}.json"
+    path = device_file(device)
     out: dict[str, list[str]] = {"spi": [], "i2c": []}
     if not device or not path.is_file():
         return out
@@ -171,7 +204,7 @@ def click_i2c_address(click: str) -> int | None:
 def device_pads(device: str | None) -> tuple[list[str], dict]:
     """The pads of @device (devices/<device>.json), and per pad the ADC
     channels on it: {pad: [(QOM path of the ADC, channel)]}."""
-    path = DEVICES / f"{device}.json"
+    path = device_file(device)
     if not device or not path.is_file():
         return [], {}
     dev = json.loads(path.read_text(encoding="utf-8"))
@@ -226,7 +259,7 @@ def build_stamp(elf: Path) -> list | None:
     return [str(elf), st.st_mtime_ns, st.st_size]
 
 
-CLICKS =json.loads((HERE / "clicks.json").read_text(encoding="utf-8"))
+CLICKS = store.clicks()
 ADAPTERS = json.loads((HERE / "adapters.json").read_text(encoding="utf-8"))
 
 
@@ -296,8 +329,8 @@ def part_watch(board: dict) -> list[tuple[str, ...]]:
 def board_list() -> list[dict]:
     """Every board the page can show: id and name, from boards/*/board.json."""
     boards = []
-    for path in sorted(BOARDS.glob("*/board.json")):
-        b = json.loads(path.read_text(encoding="utf-8"))
+    for folder in store.boards().values():
+        b = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         boards.append({"id": b["id"], "name": b["name"],
                        "device": b.get("device"), "machine": b["machine"],
                        "image": f"/boards/{b['id']}/{b['image']}"})
@@ -308,8 +341,8 @@ def template_list() -> list[dict]:
     """The templates the page offers, each with whether its firmware is
     built here (else the board's own firmware runs)."""
     return [{**t, "built": bool(t.get("firmware")) and
-             (ROOT / t["firmware"]).is_file()}
-            for t in TEMPLATES if (BOARDS / t["board"] / "board.json").is_file()]
+             store.find(t["firmware"]) is not None}
+            for t in TEMPLATES if store.board(t["board"])]
 
 
 def pin_groups(board: dict) -> tuple[str, ...]:
@@ -326,7 +359,7 @@ def pin_groups(board: dict) -> tuple[str, ...]:
 def chip_ports(board: dict) -> set[str]:
     """The ports of the board's chip, from its pads in the device's signal
     table; A and B when it has no device file."""
-    path = DEVICES / f"{board.get('device')}.json"
+    path = device_file(board.get("device"))
     if not path.is_file():
         return {"a", "b"}
     dev = json.loads(path.read_text(encoding="utf-8"))
@@ -349,7 +382,7 @@ class Twin:
     def __init__(self, app: "App", key: str, board: str,
                  at: list[float] | tuple[float, float] = (0.0, 0.0)):
         self.app, self.key = app, key
-        self.board_dir = BOARDS / board
+        self.board_dir = store.board(board)
         self.board = json.loads((self.board_dir / "board.json").read_text(
             encoding="utf-8"))
         self.at = [float(at[0]), float(at[1])]
@@ -434,7 +467,7 @@ class Twin:
                 "name": self.board["name"], "spi_hosts": self.hosts["spi"],
                 "engine": self.engine, "engines": self.engines,
                 # The Clicks a Renode run has a model of
-                "renode_clicks": sorted(RENODE_CLICKS) if "renode" in self.engines
+                "renode_clicks": renode_clicks() if "renode" in self.engines
                 else []}
 
     async def set_engine(self, engine: str) -> None:
@@ -607,8 +640,8 @@ class Twin:
         (board.json "demo_elf", if built), else its stock CircuitPython,
         downloaded once into the cache."""
         demo = self.board.get("demo_elf")
-        if demo and (ROOT / demo).is_file():
-            return ROOT / demo
+        if demo and store.find(demo):
+            return store.find(demo)
         cp = self.board.get("circuitpython")
         if not cp or self.circuitpython_elf():
             return self.circuitpython_elf()
@@ -1032,7 +1065,7 @@ class Twin:
             self.emit({"type": "reset"})
             self.elf = elf
             self.frame = {}
-            self.session = RenodeSession(
+            self.session = renode_session().RenodeSession(
                 self.board, elf, self.emit, groups=tuple(pin_groups(self.board)),
                 clicks={s: c["id"] for s, c in self.clicks.items() if c})
             try:
@@ -1130,13 +1163,16 @@ class App:
         self.tmp = Path(tempfile.mkdtemp(prefix="pp_web_"))
         self.lock = asyncio.Lock()
         self.twins: list[Twin] = []
+        self.offers: list[dict] = store.offers()    # what can be downloaded
+        self.installing: str | None = None
+        self.pack_task: asyncio.Task | None = None
         entries = [e for e in saved.get("boards") or [] if isinstance(e, dict)]
         if board is not None:
             # --board: that board alone (its Clicks if it was there)
             entries = [next((e for e in entries if e.get("type") == board),
                             {"type": board})]
         for e in entries:
-            if not (BOARDS / str(e.get("type")) / "board.json").is_file():
+            if not store.board(e.get("type")):
                 continue
             key = e.get("key") if e.get("key") and \
                 not self.twin(e.get("key")) else self._next_key()
@@ -1581,6 +1617,7 @@ class App:
                 "board": self.board,
                 "boards": board_list(), "templates": template_list(),
                 "catalog": CLICKS, "adapters": ADAPTERS,
+                "offers": self.offers,
                 "bench_lib": {t: {"name": d["name"],
                                   "terminals": d["terminals"],
                                   "props": d["props"]}
@@ -1589,6 +1626,68 @@ class App:
                 "bench_holes": self.bench.holes}
 
     board_message = workspace_message
+
+    # -- packs ----------------------------------------------------------------
+
+    async def read_offers(self) -> None:
+        """What can be downloaded. A checkout has everything and asks no one,
+        unless $PP_PACK_INDEX says where; no network is no offers, not an
+        error."""
+        if os.environ.get("PP_PACK_INDEX") or \
+                not (store.ROOT / ".git").exists():
+            try:
+                await asyncio.to_thread(store.read_index)
+            except store.PackError as e:
+                print(f"[pp_web] no pack index: {e}", flush=True)
+        fresh = await asyncio.to_thread(store.offers)
+        if fresh != self.offers:
+            self.offers = fresh
+            self.emit(self.workspace_message())
+
+    def packs_changed(self) -> None:
+        reload_packs()
+        self.offers = store.offers()
+        for t in self.twins:
+            t.engines = ["qemu"] + (["renode"] if renode_available(t.board)
+                                    else [])
+        self.emit(self.workspace_message())
+
+    async def install_pack(self, pack_id: str, add: bool = False,
+                           at: list[float] | None = None) -> None:
+        """Fetch a pack and what it needs; @add puts the board it is on the
+        bench. The page follows by "packs" messages."""
+        index = store.cached_index()
+        if self.installing or not index:
+            self.emit({"type": "packs", "state": "failed", "id": pack_id,
+                       "text": f"installing {self.installing}, one moment"
+                       if self.installing else "no pack index here"})
+            return
+        self.installing = pack_id
+        loop = asyncio.get_running_loop()
+        last = [0.0]
+
+        def progress(entry: dict, done: int, total: int) -> None:
+            now = time.monotonic()
+            if done == total or now - last[0] > 0.25:
+                last[0] = now
+                loop.call_soon_threadsafe(self.emit, {
+                    "type": "packs", "state": "installing", "id": entry["id"],
+                    "title": entry.get("title") or entry["id"],
+                    "done": done, "total": total})
+
+        try:
+            await asyncio.to_thread(store.install, [pack_id], index, False,
+                                    progress)
+        except (store.PackError, OSError) as e:
+            self.emit({"type": "packs", "state": "failed", "id": pack_id,
+                       "text": str(e)})
+            return
+        finally:
+            self.installing = None
+        self.packs_changed()
+        self.emit({"type": "packs", "state": "done", "id": pack_id})
+        if add and store.board(pack_id):
+            await self.add_board(pack_id, at)
 
     def _changed(self) -> None:
         """The boards changed: the bench follows, the page redraws"""
@@ -1608,7 +1707,7 @@ class App:
         """Put @board on the workspace (at @at, bench mm; else right of
         the others) with @clicks ({slot: Click}), and start it on @elf
         (else its default firmware)."""
-        if not (BOARDS / str(board) / "board.json").is_file():
+        if not store.board(board):
             return None
         async with self.lock:
             t = Twin(self, self._next_key(), board)
@@ -1665,7 +1764,7 @@ class App:
             self.emit(self.workspace_message())
             self.emit(self.status_message())
             return
-        if not (BOARDS / board / "board.json").is_file():
+        if not store.board(board):
             return
         if not cur:
             await self.add_board(board)
@@ -1685,9 +1784,9 @@ class App:
         Clicks, the bench (replacing the workspace's) and firmware (the
         board's own if that is not built)."""
         tpl = next((x for x in TEMPLATES if x["id"] == tid), None)
-        if not tpl or not (BOARDS / tpl["board"] / "board.json").is_file():
+        if not tpl or not store.board(tpl["board"]):
             return
-        fw = ROOT / tpl["firmware"] if tpl.get("firmware") else None
+        fw = store.path(tpl["firmware"]) if tpl.get("firmware") else None
         for t in list(self.twins):
             await t.stop()
         self.twins, self.selected = [], None
@@ -1726,18 +1825,21 @@ class App:
         board = request.query.get("board") or (self.board or {}).get("id")
         if not board:
             raise web.HTTPNotFound()
-        root = (BOARDS / board).resolve()
-        path = (root / name).resolve()
-        if root.parent != BOARDS.resolve() or path.parent != root or \
-                not path.is_file():
+        root = store.board(board)
+        if root is None or (root / name).resolve().parent != root.resolve() \
+                or not (root / name).is_file():
             raise web.HTTPNotFound()
+        path = root / name
         return web.FileResponse(path)
 
     async def board_picture(self, request: web.Request) -> web.StreamResponse:
         """Any board's picture (the palette shows them all)."""
         board = request.match_info["board"]
-        path = (BOARDS / board / request.match_info["name"]).resolve()
-        if path.parent.parent != BOARDS.resolve() or \
+        root = store.board(board)
+        if root is None:
+            raise web.HTTPNotFound()
+        path = root / request.match_info["name"]
+        if path.resolve().parent != root.resolve() or \
                 path.suffix.lower() not in BOARD_IMAGE or not path.is_file():
             raise web.HTTPNotFound()
         return web.FileResponse(path)
@@ -1750,8 +1852,7 @@ class App:
         except ValueError:
             raise web.HTTPBadRequest(text="expected JSON") from None
         board = req.get("board")
-        if board is not None and \
-                not (BOARDS / str(board) / "board.json").is_file():
+        if board is not None and not store.board(board):
             raise web.HTTPBadRequest(text=f"no board {board}")
         if board and req.get("add"):
             await self.add_board(str(board))
@@ -1828,7 +1929,12 @@ class App:
         """One message from the page; what was wrong with it, if anything"""
         kind = req.get("type")
         t = self.twin(req.get("twin"))
-        if kind == "select-board":
+        if kind == "install-pack":
+            self.pack_task = asyncio.create_task(self.install_pack(
+                str(req.get("id")), bool(req.get("add")), req.get("at")))
+        elif kind == "packs-changed":
+            self.packs_changed()
+        elif kind == "select-board":
             b = req.get("board")
             await self.select_board(str(b) if b else None)
         elif kind == "add-board":
@@ -1953,8 +2059,7 @@ class App:
                 "parts": [{k: v for k, v in p.items() if k != "pressed"}
                           for p in self.bench.data["parts"]],
                 "wires": self.bench.data["wires"],
-                "board_types": sorted(p.parent.name for p in
-                                      BOARDS.glob("*/board.json")),
+                "board_types": sorted(store.boards()),
                 "clicks": sorted(CLICKS),
                 "templates": [t["id"] for t in TEMPLATES],
                 "faults_help": FAULT_KINDS}
@@ -2086,6 +2191,7 @@ class App:
 
     async def on_startup(self, app: web.Application) -> None:
         self.announce()
+        self.pack_task = asyncio.create_task(self.read_offers())
         await self.bench_frame(None)
         if not self.twins:
             self.emit(self.status_message())
@@ -2107,6 +2213,8 @@ class App:
             path.unlink(missing_ok=True)
         if getattr(self, "watcher", None):
             self.watcher.cancel()
+        if self.pack_task:
+            self.pack_task.cancel()
         for t in self.twins:
             await t.stop()
         self._stop_analog()
@@ -2124,9 +2232,12 @@ async def revalidate(request: web.Request, handler) -> web.StreamResponse:
 
 async def part_image(request: web.Request) -> web.StreamResponse:
     """A Click's or adapter's rendered image (clicks/<id>/top.png)."""
-    root = (HERE / request.match_info["kind"]).resolve()
-    path = (root / request.match_info["id"] / request.match_info["name"]).resolve()
-    if path.parent.parent != root or path.suffix != ".png" or not path.is_file():
+    kind, part, name = (request.match_info[k] for k in ("kind", "id", "name"))
+    if any(x in (".", "..") or Path(x).name != x for x in (part, name)) or \
+            not name.endswith(".png"):
+        raise web.HTTPNotFound()
+    path = store.find(f"tools/pp_web/{kind}/{part}/{name}")
+    if path is None or not path.is_file():
         raise web.HTTPNotFound()
     return web.FileResponse(path)
 

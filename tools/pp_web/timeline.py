@@ -16,16 +16,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tools import store
 from tools.pp import trace as tr
 
-ROOT = Path(__file__).resolve().parents[2]
 MAX_ITEMS = 400                 # bus items a row, before they merge
 MAX_EDGES = 4000                # pad edges a row, before they squeeze
 
 
 def device(name: str | None) -> dict:
     try:
-        return json.loads((ROOT / "devices" / f"{name}.json").read_text(
+        return json.loads(store.path(f"devices/{name}.json").read_text(
             encoding="utf-8")) if name else {}
     except (OSError, ValueError):
         return {}

@@ -40,6 +40,8 @@ import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tools import store
+
 R_RAIL = 0.01           # a supply rail's output resistance
 R_PAD = 40.0            # an MCU output pad's output resistance (typical)
 R_PULL = 40e3           # an MCU pull resistor (typical)
@@ -91,8 +93,7 @@ PARTS = {
         "pwm", "int", "rx", "tx", "scl", "sda", "5v", "gnd2"],
         "props": {"click": ""}},
 }
-CLICK_IDS = set(json.loads((Path(__file__).resolve().parent / "clicks.json")
-                           .read_text(encoding="utf-8")))
+CLICK_IDS = set(store.clicks())
 # Parts that change in time: a bench with one runs in ngspice
 DYNAMIC = {"capacitor", "inductor"}
 # Properties a running circuit takes live (ngspice external sources)

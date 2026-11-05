@@ -1242,6 +1242,7 @@ function onWorkspace(msg) {
 function handle(msg) {
   switch (msg.type) {
   case "workspace": onWorkspace(msg); return;
+  case "packs": if (typeof Workspace !== "undefined") Workspace.packs(msg); return;
   case "bench": if (typeof Bench !== "undefined") Bench.bench(msg.bench); return;
   case "benchstate": if (typeof Bench !== "undefined") Bench.state(msg); return;
   case "timeline": if (typeof Timeline !== "undefined") Timeline.data(msg); return;

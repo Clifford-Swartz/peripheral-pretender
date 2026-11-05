@@ -47,6 +47,11 @@ falls short.
   `tests/`. Timeline, faults, exact replay: `docs/design/timeline.md`.
 - `tools/pp_analog` — analog co-simulation: SPICE circuits in ngspice, in lockstep with the twin
   over pp-qemu's `pp-cosim` port (`docs/design/analog.md`).
+- `tools/store.py` — packs at run time: reading is an overlay of the checkout and the installed
+  packs (`~/.pp/packs`), so read boards, devices, catalogs and firmware through it, never by a
+  path from the root. `tools/pp/packs.py` makes them; `scripts/build_vsix.py` builds them all into
+  `build/packs/` and the slim VSIX (`docs/design/packs.md`). `tests/test_store.py` runs on a slim
+  root: a reader that goes round the store only fails there.
 - `scripts/fetch_packs.py` — pins and fetches the device packs (PIC32CM-JH, PIC32CM-MC, AVR-Ex, SAME51)
   and CMSIS into `~/.mchp_packs`.
 

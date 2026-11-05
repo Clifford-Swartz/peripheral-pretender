@@ -30,9 +30,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-DEVICES = ROOT / "devices"
-BOARDS = ROOT / "tools" / "pp_web" / "boards"
+from tools import store
+
 
 PAD_NODE = re.compile(r"^p[a-d]\d{1,2}$", re.IGNORECASE)
 R_PAD = 40.0            # a driven pad's output resistance (typical)
@@ -163,9 +162,10 @@ def load(path: str | Path) -> Circuit:
 
 def machine_device(machine: str) -> str | None:
     """The device a machine type simulates (from the boards' board.json)."""
-    for board in sorted(BOARDS.glob("*/board.json")):
+    for folder in store.boards().values():
         try:
-            data = json.loads(board.read_text(encoding="utf-8"))
+            data = json.loads((folder / "board.json").read_text(
+                encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if data.get("machine") == machine:
@@ -176,7 +176,7 @@ def machine_device(machine: str) -> str | None:
 def adc_inputs(device: str | None) -> dict[str, list[tuple[str, int]]]:
     """Per pad, the ADC inputs on it: {pad: [(QOM path, channel)]}. The
     SDADC's channel 2n is INNn, 2n + 1 INPn."""
-    path = DEVICES / f"{device}.json"
+    path = store.path(f"devices/{device}.json")
     if not device or not path.is_file():
         return {}
     dev = json.loads(path.read_text(encoding="utf-8"))

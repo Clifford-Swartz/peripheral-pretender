@@ -39,6 +39,15 @@ async function main() {
     if (!fs.existsSync(path.join(ext, "engine", "app"))) {
         throw new Error("no staged engine: py scripts/build_vsix.py --skip-package");
     }
+    /* A home of its own with the debug pack, as a user gets it from the
+       index build_vsix.py wrote: the slim VSIX has no gdb */
+    const packs = path.join(profile, "packs");
+    const index = path.resolve(ext, "..", "build", "packs", "packs.json");
+    const packsEnv = { PP_PACKS: packs, PP_PACK_INDEX: index };
+    cp.execFileSync(path.join(ext, "engine", "python", "python.exe"),
+                    ["-m", "tools.pp", "packs", "install", "debug"],
+                    { cwd: path.join(ext, "engine", "app"), stdio: "inherit",
+                      env: { ...process.env, ...packsEnv } });
     const exe = process.env.VSCODE_EXE || await downloadAndUnzipVSCode();
     if (!fs.existsSync(EXTENSIONS) ||
         !fs.readdirSync(EXTENSIONS).some((d) => d.startsWith(CPPTOOLS))) {
@@ -55,6 +64,7 @@ async function main() {
             vscodeExecutablePath: exe,
             extensionDevelopmentPath: noSpaces(ext),
             extensionTestsPath: noSpaces(path.join(__dirname, "suite.js")),
+            extensionTestsEnv: packsEnv,
             launchArgs: [
                 "--user-data-dir", path.join(profile, "user"),
                 "--extensions-dir", noSpaces(EXTENSIONS),

@@ -10,8 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from tools.pp_web.server import ADAPTERS, BOARDS, CLICKS, slot_watch
+from tools import store
+from tools.pp_web.server import ADAPTERS, CLICKS, slot_watch
 from tools.pp_web.session import Session
+
+BOARDS = store.ROOT / store.BOARDS
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "firmware" / "hello" / "build" / "pic32cm_mc00_cpro"

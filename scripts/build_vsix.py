@@ -1,18 +1,26 @@
 # Copyright (c) 2026 Clifford Swartz.
-"""Build the platform VSIX (win32-x64): the VS Code extension with the
-engine bundled, so installing it is all a user does.
+"""Build the packs and the platform VSIX (win32-x64): the VS Code extension
+with a slim engine, so installing it is all a user does and the rest comes
+when it is needed (docs/design/packs.md).
 
 vscode/engine/ (staged here, not in git):
-  python/   the python.org embeddable Python, with aiohttp and mcp
-  app/      the project root the engine needs: tools/pp, tools/pp_web,
-            tools/pp_analog (ngspice is not bundled: without it a bench
-            with a capacitor stays on the DC solve), tools/pp_mcp (the MCP
-            server the extension registers), devices/*.json and each
-            board's demo and each template's firmware (all must be built)
-  qemu/     qemu-system-arm and -avr (stripped) and their MSYS2 DLLs
-  gdb/      gdb-multiarch (Arm, AVR) with its Python and data directory
+  python/       the python.org embeddable Python, with aiohttp
+  app/          the core pack: tools/pp, tools/pp_web, tools/pp_analog
+                (ngspice is not bundled: without it a bench with a capacitor
+                stays on the DC solve)
+  app/packs/    the packs it carries (tools/pp/packs.py BUNDLED, and what they
+                need); --full carries them all
 
-  py scripts/build_vsix.py [--qemu C:/pp/pp-qemu] [--skip-package]
+build/ (not in git):
+  pack-stage/<id>/  what each pack holds that is not in the repository: QEMU,
+                    gdb, the MCP server's wheels, Renode
+  packs/            every pack as a zip, and packs.json, the index; a release
+                    of these is what users download from
+
+Every board's demo and every template's firmware must be built.
+
+  py scripts/build_vsix.py [--qemu C:/pp/pp-qemu] [--renode DIR] [--full]
+                           [--skip-package]
 """
 
 from __future__ import annotations
@@ -24,17 +32,27 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools import store                 # noqa: E402
+from tools.pp import packs              # noqa: E402
+
+SMOKE_KIT = "atsamd21-xpro"
 EXT = ROOT / "vscode"
 STAGE = EXT / "engine"
+PACK_STAGE = ROOT / "build" / "pack-stage"
+PACKS = ROOT / "build" / "packs"
 CACHE = Path.home() / ".cache" / "pp-vsix"
 PYTHON = "3.12.10"
 PY_TAG = "312"
-WHEELS = ["aiohttp==3.13.5", "mcp==2.3.0"]  # as the test suite runs with
+WHEELS = ["aiohttp==3.13.5"]        # as the test suite runs with
+ASSISTANT_WHEELS = ["mcp==2.3.0"]
 MSYS2 = Path(os.environ.get("PP_MSYS2_ROOT", "C:/msys64"))
 # Not needed at run time: art and catalog tools, notes
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "make_art.py",
@@ -70,34 +88,45 @@ def stage_python() -> None:
     (out / f"python{PY_TAG}._pth").write_text(
         f"python{PY_TAG}.zip\n.\nLib/site-packages\n../app\nimport site\n",
         encoding="ascii")
-    site = out / "Lib" / "site-packages"
-    log("install " + " ".join(WHEELS))
+    pip_install(WHEELS, out / "Lib" / "site-packages")
+
+
+def pip_install(wheels: list[str], site: Path) -> None:
+    log("install " + " ".join(wheels))
     subprocess.run([sys.executable, "-m", "pip", "install", "--quiet",
                     "--target", str(site), "--platform", "win_amd64",
                     "--python-version", PYTHON.rsplit(".", 1)[0],
                     "--implementation", "cp", "--only-binary=:all:",
-                    *WHEELS], check=True)
+                    *wheels], check=True)
+
+
+def stage_assistant() -> None:
+    """The MCP server's wheels, less what the core's Python already has (it
+    comes first on the path)."""
+    site = PACK_STAGE / "assistant" / "site-packages"
+    pip_install(ASSISTANT_WHEELS, site)
+    core = STAGE / "python" / "Lib" / "site-packages"
+    for name in {p.name for p in core.iterdir()}:
+        path = site / name
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
 
 
 def stage_app() -> None:
     app = STAGE / "app"
-    (app / "tools").mkdir(parents=True)
-    shutil.copy2(ROOT / "tools" / "__init__.py", app / "tools")
-    for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp"):
-        shutil.copytree(ROOT / "tools" / pkg, app / "tools" / pkg,
-                        ignore=SKIP)
-    (app / "devices").mkdir()
-    for f in (ROOT / "devices").glob("*.json"):
-        shutil.copy2(f, app / "devices")
     firmware = bundled_firmware()
     missing = [f for f in firmware if not (ROOT / f).is_file()]
     if missing:
         raise SystemExit("not built (a board or template would run "
                          "something else):\n  " + "\n  ".join(missing))
-    for f in firmware:
+    core = next(p for p in packs.inventory() if p.kind == "core")
+    for f in core.files:
         (app / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / f, app / f)
-        log(f"firmware {f}")
+    (app / "pack.json").write_text(json.dumps(
+        core.manifest(packs.release_version()), indent=1), encoding="utf-8")
 
 
 def bundled_firmware() -> list[str]:
@@ -121,25 +150,21 @@ def msys(cmd: str) -> str:
 
 
 def stage_qemu(src: Path) -> None:
-    out = STAGE / "qemu"
-    out.mkdir()
+    """Each QEMU a pack of its own, with the DLLs it links beside it."""
     ucrt = MSYS2 / "ucrt64" / "bin"
-    dlls: set[str] = set()
-    for build, exe in (("build", "qemu-system-arm.exe"),
-                       ("build-avr", "qemu-system-avr.exe")):
+    for target, build in (("arm", "build"), ("avr", "build-avr")):
+        exe = f"qemu-system-{target}.exe"
         binary = src / build / exe
         if not binary.is_file():
             raise SystemExit(f"{binary} not built")
+        out = PACK_STAGE / f"qemu-{target}" / "qemu"
+        out.mkdir(parents=True)
         subprocess.run([str(ucrt / "strip.exe"), "-o", str(out / exe),
                         str(binary)], check=True)
-        posix = binary.as_posix()
-        for line in msys(f"ldd '{posix}'").splitlines():
-            m = re.match(r"\s*(\S+\.dll) => /ucrt64/bin/", line, re.I)
-            if m:
-                dlls.add(m.group(1))
-    for dll in sorted(dlls):
-        shutil.copy2(ucrt / dll, out / dll)
-    log(f"qemu: 2 binaries, {len(dlls)} DLLs")
+        dlls = ucrt_dlls(binary)
+        for dll in dlls:
+            shutil.copy2(ucrt / dll, out / dll)
+        log(f"qemu-{target}: {len(dlls)} DLLs")
 
 
 def ucrt_dlls(binary: Path) -> list[str]:
@@ -156,7 +181,7 @@ def stage_gdb() -> None:
     its Python (lib/python3.14) and data directory (share/gdb) relative to
     bin/, so the layout must stay."""
     ucrt = MSYS2 / "ucrt64"
-    out = STAGE / "gdb"
+    out = PACK_STAGE / "debug" / "gdb"
     (out / "bin").mkdir(parents=True)
     exe = ucrt / "bin" / "gdb-multiarch.exe"
     subprocess.run([str(ucrt / "bin" / "strip.exe"), "-o",
@@ -175,18 +200,83 @@ def stage_gdb() -> None:
     log(f"gdb: gdb-multiarch, {len(dlls)} DLLs, Python {pyver}")
 
 
-def smoke() -> None:
+def stage_renode(src: Path | None) -> None:
+    """The portable Renode build, unpacked; without one the pack is left
+    out."""
+    if src is None or not (src / "renode.exe").is_file():
+        log("renode: no portable build, pack left out")
+        return
+    shutil.copytree(src, PACK_STAGE / "renode" / "renode")
+    log(f"renode: {src.name}")
+
+
+def default_renode() -> Path | None:
+    found = sorted(Path("C:/pp/renode").glob("*/renode.exe"), reverse=True)
+    return found[0].parent if found else None
+
+
+def carried(index: dict, full: bool) -> list[dict]:
+    """The packs the VSIX carries: what was asked for and what that needs."""
+    entries = {e["id"]: e for e in index["packs"]}
+    if full:
+        return list(entries.values())
+    chosen: dict[str, dict] = {}
+
+    def add(pack: str) -> None:
+        if pack != "core" and pack not in chosen:
+            chosen[pack] = entries[pack]
+            for dep in entries[pack]["requires"]:
+                add(dep)
+
+    for pack in packs.BUNDLED:
+        add(pack)
+    return list(chosen.values())
+
+
+def stage_packs(full: bool, qemu_src: Path) -> dict:
+    """Build every pack and unpack those the VSIX carries."""
+    if PACKS.exists():
+        shutil.rmtree(PACKS)
+    os.environ.setdefault("PP_QEMU_SRC", str(qemu_src))
+    index = packs.build(PACKS, PACK_STAGE)
+    if [s for s in index["skipped"] if s != "renode"]:
+        raise SystemExit(f"not staged: {index['skipped']}")
+    size = sum(e["download"] for e in index["packs"])
+    log(f"{len(index['packs'])} packs in {PACKS}, {size / 2**20:.0f} MiB")
+    base = STAGE / "app" / "packs"
+    base.mkdir()
+    bundled = carried(index, full)
+    for entry in bundled:
+        store.unpack(PACKS / entry["url"], entry, base)
+    log(f"the VSIX carries {len(bundled)} packs, "
+        f"{sum(e['download'] for e in bundled) / 2**20:.0f} MiB zipped")
+    return index
+
+
+def smoke(full: bool) -> None:
     """The staged engine imports, and its QEMU starts, with no MSYS2 or
-    system Python in sight."""
+    system Python in sight; then what a user does, from the packs just built:
+    a board, the debugger and the assistant, fetched and working."""
     env = {k: v for k, v in os.environ.items()
-           if k.upper() not in ("PATH", "PYTHONPATH", "PP_QEMU",
+           if k.upper() not in ("PATH", "PYTHONPATH", "PP_QEMU", "PP_QEMU_SRC",
                                 "PP_QEMU_AVR", "PP_MSYS2_BIN")}
     env["PATH"] = os.environ.get("SystemRoot", "C:/Windows") + "/System32"
-    qemu = STAGE / "qemu"
-    env.update(PP_QEMU=str(qemu / "qemu-system-arm.exe"),
-               PP_QEMU_AVR=str(qemu / "qemu-system-avr.exe"),
-               PP_MSYS2_BIN=str(qemu), PYTHONNOUSERSITE="1")
-    code = ("import aiohttp, tools.pp_web.server as s, tools.pp_mcp.server; "
+    home = Path(tempfile.mkdtemp(prefix="pp-smoke-"))
+    # PP_MSYS2_BIN: nowhere, or qemu_env() puts this machine's MSYS2 on the
+    # path and a DLL missing from a pack goes unseen
+    env.update(PYTHONNOUSERSITE="1", PP_PACKS=str(home),
+               PP_PACK_INDEX=str(PACKS / "packs.json"),
+               PP_MSYS2_BIN=str(home / "no-msys2"))
+    python = str(STAGE / "python" / "python.exe")
+
+    def run(*args: str) -> str:
+        r = subprocess.run([python, *args], cwd=STAGE / "app", env=env,
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"smoke test: {' '.join(args)[:60]}: {r.stderr}")
+        return r.stdout
+
+    code = ("import aiohttp, tools.pp_web.server as s; "
             "from tools.pp.qemu import find_qemu, qemu_env; "
             "from tools.pp.trace import machine_has_trace; "
             "import subprocess; "
@@ -200,16 +290,32 @@ def smoke() -> None:
             "capture_output=True, text=True); "
             "assert 'avr64ea48-cnano' in r.stdout, r.stderr; "
             "assert machine_has_trace(q, 'avr64ea48-cnano', qemu_env()); "
+            "assert s.board_list(); "
             "print('ok')")
-    subprocess.run([str(STAGE / "python" / "python.exe"), "-c", code],
-                   cwd=STAGE / "app", env=env, check=True)
+    run("-c", code)
+    if full:
+        return
+    run("-m", "tools.pp", "packs", "install", "debug", "assistant", "samd2x",
+        SMOKE_KIT)
+    run("-c", "import tools.pp_mcp.server")
     gdb = subprocess.run(
-        [str(STAGE / "gdb" / "bin" / "gdb-multiarch.exe"), "-q", "-batch",
+        [run("-m", "tools.pp", "packs", "find",
+             "gdb/bin/gdb-multiarch.exe").strip(), "-q", "-batch",
          "-ex", "python import gdb; print('gdb', gdb.VERSION)",
          "-ex", "set architecture avr", "-ex", "set architecture arm"],
         env=env, capture_output=True, text=True)
     assert gdb.returncode == 0 and "gdb " in gdb.stdout, gdb.stderr
-    log("smoke test: engine, both QEMUs and gdb start standalone")
+    board = json.loads((ROOT / "tools" / "pp_web" / "boards" / SMOKE_KIT /
+                        "board.json").read_text(encoding="utf-8"))
+    r = subprocess.run(
+        [python, "-m", "tools.pp", "run",
+         run("-m", "tools.pp", "packs", "find", board["demo_elf"]).strip(),
+         "--machine", board["machine"], "--timeout", "3"],
+        cwd=STAGE / "app", env=env, capture_output=True, text=True)
+    assert "PP blinky" in r.stdout, r.stdout + r.stderr
+    shutil.rmtree(home, ignore_errors=True)
+    log("smoke test: engine, both QEMUs, a downloaded kit, gdb and the MCP "
+        "server start standalone")
 
 
 def package() -> Path:
@@ -231,19 +337,29 @@ def main(argv: list[str] | None = None) -> int:
                     default=Path(os.environ.get("PP_QEMU_SRC") or
                                  ROOT.parent / "pp-qemu"),
                     help="pp-qemu checkout with build/ and build-avr/")
+    ap.add_argument("--renode", type=Path, default=default_renode(),
+                    help="unpacked portable Renode build (default: the "
+                         "newest in C:/pp/renode)")
+    ap.add_argument("--full", action="store_true",
+                    help="carry every pack, for use with no network")
     ap.add_argument("--skip-package", action="store_true",
                     help="stage and smoke-test the engine only")
     args = ap.parse_args(argv)
     if sys.platform != "win32":
         raise SystemExit("only the win32-x64 VSIX is built so far")
-    if STAGE.exists():
-        shutil.rmtree(STAGE)
+    for folder in (STAGE, PACK_STAGE):
+        if folder.exists():
+            shutil.rmtree(folder)
     STAGE.mkdir(parents=True)
+    PACK_STAGE.mkdir(parents=True)
     stage_python()
+    stage_assistant()
     stage_app()
     stage_qemu(args.qemu)
     stage_gdb()
-    smoke()
+    stage_renode(args.renode)
+    stage_packs(args.full, args.qemu)
+    smoke(args.full)
     if not args.skip_package:
         vsix = package()
         log(f"{vsix} ({vsix.stat().st_size / 2**20:.1f} MiB)")

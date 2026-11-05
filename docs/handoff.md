@@ -18,6 +18,14 @@ background work there kept raising admin prompts. The prompts were most likely W
 dialogs: some agent scratch scripts started QEMU with `-s`, which listens on all interfaces. The
 committed tools use `-gdb tcp:127.0.0.1:<port>`; keep it that way.
 
+**2026-11-04:** packs work end to end. The engine reads everything through `tools/store.py`, an
+overlay of the checkout and the installed packs; `pp packs` installs, removes and bundles them;
+the page offers what is not installed and the extension fetches gdb and MCP when needed. The VSIX
+is 30.2 MiB (0.6.3: 66.5) with both QEMUs and the four silicon-checked boards aboard; everything
+else is packs. Nothing is published, so a release needs the packs in
+`build/packs/` uploaded to the `packs` tag first (`docs/design/packs.md`). Without them a user gets
+the bundled boards and no offers, and no debugger or assistant.
+
 **2026-11-04:** kits are data. The 56 kits that were rows of pp-qemu's tables are `"kit"` blocks
 in their `board.json` and run on three generic machines (`tools/pp/kits.py`,
 `docs/design/packs.md` section 6), so a kit on a chip the engine has needs no new engine.

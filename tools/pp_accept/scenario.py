@@ -31,11 +31,11 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from tools import store
 from tools.pp import trace as pptrace
 from tools.pp.unimp import summarize_log
 from tools.pp_web.session import Session
 
-BOARDS = Path(__file__).resolve().parents[1] / "pp_web" / "boards"
 LOG_ITEMS = "unimp,guest_errors,invalid_mem"
 
 
@@ -101,8 +101,8 @@ def _qom_value(text: str) -> int | bool | str:
 def board_leds(machine: str) -> list[Led]:
     """The LEDs of the web board file that uses @machine."""
     base = machine.split(",")[0]
-    for path in sorted(BOARDS.glob("*/board.json")):
-        board = json.loads(path.read_text(encoding="utf-8"))
+    for folder in store.boards().values():
+        board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         if board["machine"] == base:
             return [Led(l["id"], l["pin"], l["active_low"]) for l in board["leds"]]
     return []

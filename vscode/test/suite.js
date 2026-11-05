@@ -37,7 +37,7 @@ async function until(what, fn, ms) {
 
 /*
  * Debug on the twin: a "twin" launch stops at main (the C/C++ extension's
- * gdb session on the bundled gdb-multiarch), a step moves on, and when the
+ * gdb session on the debug pack's gdb-multiarch), a step moves on, and when the
  * session ends the firmware runs on undebugged
  */
 async function debugBlinky(elf, qemuDir) {
@@ -93,7 +93,13 @@ async function run() {
     await cfg.update("board", "ev15n46a", vscode.ConfigurationTarget.Global);
     await cfg.update("watch", false, vscode.ConfigurationTarget.Global);
     const api = await ext.activate();
-    const qemuDir = path.join(ext.extensionPath, "engine", "qemu");
+    /* The engine resolves its paths; the test host runs on a short (8.3) one */
+    const packs = fs.realpathSync.native(
+        path.join(ext.extensionPath, "engine", "app", "packs"));
+    const qemuDir = path.join(packs, "qemu-arm");
+    const commands = await vscode.commands.getCommands(true);
+    assert.ok(commands.includes("peripheralPretender.installPack"),
+              "no command to install a pack");
 
     /* The sidebar (activity bar icon) exists; its board items open a board
        through peripheralPretender.open with the board id */
@@ -114,7 +120,8 @@ async function run() {
                     () => fs.existsSync(process.env.PP_SUITE_HOLD), 600000);
     }
 
-    const elf = path.join(ext.extensionPath, "engine", "app", "firmware",
+    const board = path.join(packs, "ev15n46a");
+    const elf = path.join(board, fs.readdirSync(board)[0], "firmware",
                           "hello", "build", "pic32cm_mc00_cpro", "blinky.elf");
     const r = await fetch(`http://127.0.0.1:${port}/api/firmware`, {
         method: "POST", body: fs.readFileSync(elf),

@@ -18,6 +18,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from .. import store
 from . import kits
 
 DEFAULT_MACHINE = "pic32cm-jh01-cpro"
@@ -106,7 +107,7 @@ def find_qemu(explicit: str | os.PathLike[str] | None = None,
               target: str = "arm") -> Path:
     """Return the QEMU binary for @target ("arm", "avr"): explicit path,
     then $PP_QEMU ($PP_QEMU_AVR), then the pp-qemu build next to this
-    project, then qemu-system-<target> on PATH.
+    project, then an engine pack, then qemu-system-<target> on PATH.
 
     The explicit path and the variable may also name a pp-qemu checkout or
     its build directory. For AVR, a $PP_QEMU that names the Arm binary,
@@ -128,6 +129,9 @@ def find_qemu(explicit: str | os.PathLike[str] | None = None,
     default = default_qemu(target)
     if default.is_file():
         return default
+    packed = store.find(f"qemu/{exe_name(target)}")
+    if packed:
+        return packed
     found = shutil.which(f"qemu-system-{target}")
     if found:
         return Path(found)

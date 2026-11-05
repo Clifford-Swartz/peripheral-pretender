@@ -1,7 +1,8 @@
 # Packs: a slim core, and the rest when you need it
 
-Status: step 1 built (2026-10-29: manifests and fidelity labels, no change in behaviour); the
-rest is a plan. Owner's asks:
+Status: steps 1, 2, 5 and 6 built (2026-11-04: the loader, the pack manager, the page's and the
+extension's installs, the slim VSIX); nothing is published yet, so a slim VSIX can only fetch from
+an index you point it at. Steps 3, 4, 7 and 8 are still a plan. Owner's asks:
 - make the VS Code extension modular, so people download what they need and the emulator stays
   slim;
 - a standalone program for people without VS Code, and for sales demos to audiences of every
@@ -16,9 +17,10 @@ server. The engine stays headless: it owns the packs, and every front end asks i
 Not yet included: the work on the other computer (a PCB and circuit layout, more boards that are
 not device-tested). Reconcile before building step 1.
 
-## 1. What the 63 MB VSIX holds today
+## 1. What the weight is
 
-Measured from the 0.6.3 staging folder (`vscode/engine/`, uncompressed, about 202 MB):
+Measured from the 0.6.3 staging folder (`vscode/engine/`, uncompressed, about 202 MB, a 63 MB
+VSIX), with 4 boards:
 
 | Part | Size | Who needs it |
 |---|---|---|
@@ -31,9 +33,23 @@ Measured from the 0.6.3 staging folder (`vscode/engine/`, uncompressed, about 20
 | Board art | 3.4 MB | 4 boards, 0.5-1.4 MB each |
 | Engine code, page, demo firmware | about 1.5 MB | everyone |
 
-**The runtime is the weight, not the content.** Splitting boards into packs alone would save
-little; making gdb, MCP and each QEMU optional is what makes the core slim. Content packs still
-matter for growth: at hundreds of boards and Clicks, the content grows past the runtime.
+At 4 boards the runtime was the weight. At 60 it is not: board art hardly compresses, while the
+device files, 89 MB on disk, zip to 5. Measured from the packs of 2026-11-04 (98 packs, 213 MiB
+zipped):
+
+| Packs | Zipped | Note |
+|---|---|---|
+| 60 boards | 57 MiB | median 0.5 MiB, largest 6.4 MiB |
+| 27 families | 5.3 MiB | |
+| 6 Click groups | 4.2 MiB | |
+| `debug` (gdb) | 20 MiB | 60 MiB on disk |
+| `assistant` (MCP) | 15 MiB | 39 MiB on disk |
+| `qemu-arm`, `qemu-avr` | 7, 3.7 MiB | |
+| `renode` | 102 MiB | 293 MiB on disk; never was in the VSIX |
+
+The slim VSIX is 30.2 MiB: Python and aiohttp, the core, both QEMUs, the four boards checked
+against silicon and the families and Click groups they need (`packs.BUNDLED`, 13 packs). Without
+packs the next VSIX would have been about 125 MiB, and growing by a megabyte a board.
 
 ## 2. The packs
 
@@ -77,8 +93,14 @@ A zip with a `pack.json` at its root:
 - **engine packs** carry `licence: GPL-2.0-or-later` and the QEMU version and patch range they
   were built from, which is how the source offer travels with the binary.
 - **runs_on** names the engines a board runs on, each with how far the board is modelled on it:
-  the same board can be silicon-checked on QEMU and registers-only on Renode. (Step 1's manifests
-  still name one `qemu-*` engine in `requires`; the loader moves it here.)
+  the same board can be silicon-checked on QEMU and registers-only on Renode. Not built: a board
+  `requires` its one `qemu-*` engine, and the bench works out at run time whether Renode can take
+  it (`renode_available`). This matters once a board can run on Renode alone.
+- **Catalog entries travel in the manifest.** A board pack's `pack.json` holds its templates, a
+  Click group's its catalog entries, so a new board needs no new core. A board `requires` the
+  Click groups its templates use: without them a template sets up with its sockets empty.
+- **Built packs** carry `platform` (`win32-x64`); content packs are `any`. Zips are deterministic:
+  the same tree makes the same bytes.
 - Packs are built from the repo by a script that also writes the index; nothing is hand-edited.
 
 ## 4. Where packs come from and go
@@ -86,13 +108,27 @@ A zip with a `pack.json` at its root:
 - **Index:** a `packs.json` listing every pack, its versions, sizes, hashes and download URLs.
   First host: GitHub release assets (public repo for public packs). Later: wherever Microchip
   hosts tools.
-- **Install:** `~/.pp/packs/<id>/<version>/`. The engine reads content from installed packs; in
-  a development checkout it reads the repo as today (no packs needed to work on the code).
-- **CLI:** `pp packs list | install <id> | remove <id> | bundle <file> | import <file>`.
-  `bundle` writes one offline file with chosen packs, for a sales laptop, a workshop, or a CI
-  container; `import` installs it without a network.
-- **VS Code:** the VSIX carries core only (plus, while packs settle, a "full" VSIX as today).
-  On first use the extension asks the engine to fetch what the chosen board or template needs.
+- **Install:** `~/.pp/packs/<id>/<version>/` (`$PP_PACKS` moves it); an install can carry
+  read-only ones in `<root>/packs/`. The newest version of an id is the one read.
+- **Reading:** `tools/store.py`. A pack keeps its files at their repository paths, so reading is an
+  overlay: `store.find("devices/x.json")` looks in the checkout, then each pack. The checkout
+  comes first, so a stale pack never hides the code being worked on, and a slim install, whose
+  root has only the core, reads the rest from packs. `$PP_BOARDS` folders go ahead of both, on the
+  page too. Python in a pack joins the `tools` package and `sys.path` in `tools/__init__.py`.
+- **Trust:** an index comes over HTTPS (plain HTTP only from this machine). Every download is
+  checked against the index's sha256 and size before anything unpacks, and all of them are
+  fetched before the first goes in. A pack with a path leaving it, a symlink or a name of its own
+  that is not plain is refused. Signing is an open question (section 8).
+- **CLI:** `pp packs list | install <id> | remove <id> | bundle <file> <id> | import <file> |
+  find <path> | build <dir>`. `bundle` writes one offline file with chosen packs, for a sales
+  laptop, a workshop, or a CI container; `import` installs it without a network.
+- **The page:** what is not installed is in the palette with its size; clicking fetches it, and
+  a board goes on the bench. Add-ons (gdb, MCP, Renode, Click groups) have their own section. The
+  engine reads the index in the background at start, except in a checkout unless
+  `$PP_PACK_INDEX` is set; no network means no offers, not an error.
+- **VS Code:** the VSIX carries `packs.BUNDLED`; `--full` carries everything. **Twin: Install a
+  Board or Add-on** lists the rest, and F5 offers the debugger the first time it is needed. The
+  MCP server registers once `assistant` is here.
 - **Standalone app:** the same core with a launcher that starts the engine and opens the bench
   in a window. A demo build ships with a bundle pre-imported and opens on a scenario list.
 
@@ -146,13 +182,19 @@ compiled machines for the parts on them.
    their QEMU build for its machines and Click models. `tests/test_packs.py`: every file the
    VSIX ships is in exactly one pack, needs resolve, every board and Click has a fidelity and
    every Click a category, each engine has the machines and Clicks its content needs.
-2. **Engine pack loader.** Read boards, Clicks, devices, templates and firmware from installed
-   packs, falling back to the repo. Tests run both ways. Board packs gain `runs_on`, and the
-   bench talks to its engine through one interface (QEMU behind it).
-3. **Fidelity badges** in the palette and side panel.
-4. **Build and index packs** in CI; publish as release assets.
-5. **Pack manager:** `pp packs` commands, on-demand install from the page, offline bundles.
-6. **Slim VSIX:** core only, with first-use fetching; drop gdb, MCP and QEMU from the core.
+2. **Engine pack loader.** Done: `tools/store.py` reads boards, Clicks, devices, templates,
+   firmware, tools and engines from installed packs. `tests/test_store.py` runs on a slim root,
+   the core's files alone in a temp folder, since in a checkout the repository answers first and
+   would hide anything still reading it directly. Not done: `runs_on` (section 3), one engine
+   interface.
+3. **Fidelity badges** in the palette and side panel. A download's line shows its level.
+4. **Build and index packs** in CI; publish as release assets. Built here by
+   `scripts/build_vsix.py` into `build/packs/`; not in CI, not published.
+5. **Pack manager:** done, as section 4. Missing: `update` (today `install --force`), and removing
+   a pack from the page or the extension (`pp packs remove`).
+6. **Slim VSIX:** done, 30.2 MiB, with the emulators and the silicon-checked boards aboard. QEMU
+   is a pack like the rest, so taking it out of `BUNDLED` is one line, once first-use fetching
+   has been tried on real users.
 7. **Standalone launcher and demo build.**
 8. **Opt-in feedback data** (separate design): which packs, boards and features people use,
    anonymous and off unless chosen.
@@ -301,10 +343,15 @@ Renode runs alongside, since it does not depend on steps 3-8:
     checks (26 of 27; 0 before R3). Left: `mpu` differs in Renode's core, which does not fault
     an access no region covers while MPU_CTRL.PRIVDEFENA is clear (a load from PORT; silicon
     and pp-qemu fault). Next: the JH01's own parts, more Click models.
-- **R4** a `renode` engine pack.
+- **R4, done (2026-11-04):** the `renode` pack holds the portable build and `tools/pp_renode`, which
+  the core no longer imports until it is there. 102 MiB. Tried by hand from a slim install, with
+  `C:/pp/renode` out of the path: `hello` reaches `PP:EXIT 0` on the pack's Renode. The build's
+  smoke test covers `debug` and `assistant`, not this one, for its size; `tests/test_store.py`
+  checks its command line on a stand-in. Its silicon scoreboard (`check`) stays a checkout's.
 
 ## 8. Open questions
 
+- The default index is a release of the public repository, tag `packs`, which does not exist yet.
 - Hosting: public release assets for public packs; how private packs (new boards before they are
   public) reach the people working on them.
 - Signing packs, beyond the index's hashes.

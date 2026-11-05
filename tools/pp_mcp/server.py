@@ -24,7 +24,8 @@ except ImportError:     # mcp 1.x
 
 from ..pp import (DEFAULT_MACHINE, QemuNotFound, RunnerError, RunOptions,
                   machines_info, run)
-from ..pp.qemu import DEFAULT_AVR_MACHINE, PROJECT_ROOT, elf_target
+from .. import store
+from ..pp.qemu import DEFAULT_AVR_MACHINE, elf_target
 from .bench import BENCH, BenchError
 
 MAX_TIMEOUT_S = 600.0
@@ -90,8 +91,7 @@ def resolve_elf(elf_path: str) -> Path:
     path = Path(elf_path).expanduser()
     if path.is_absolute() or path.exists():
         return path
-    in_project = PROJECT_ROOT / path
-    return in_project if in_project.exists() else path
+    return store.find(path) or path
 
 
 def bound_uart(text: str, limit: int = MAX_UART_CHARS) -> tuple[str, bool]:

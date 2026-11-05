@@ -7,7 +7,6 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import check
 from .platform import generate
 from .run import RenodeNotFound, run
 
@@ -33,8 +32,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--board", default="ev15n46a")
     c.add_argument("--app", action="append", help="only this application "
                    "(again for more)")
-    c.add_argument("--seconds", type=float, default=check.SECONDS,
-                   help=f"virtual seconds each (default {check.SECONDS:g})")
+    c.add_argument("--seconds", type=float, default=None,
+                   help="virtual seconds each (default: check.py's)")
     c.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     if args.command == "platform":
@@ -43,8 +42,10 @@ def main(argv: list[str] | None = None) -> int:
               f"{plat.console or 'none'})")
         return 0
     if args.command == "check":
+        from . import check     # a checkout's: it needs the goldens and yaml
         try:
-            outcomes = check.check(args.board, args.app, args.seconds)
+            outcomes = check.check(args.board, args.app,
+                                   args.seconds or check.SECONDS)
         except RenodeNotFound as exc:
             print(f"pp_renode: {exc}", file=sys.stderr)
             return 127

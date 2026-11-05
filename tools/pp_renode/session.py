@@ -36,7 +36,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from .platform import (BOARDS, CPU_TYPES, DEFAULT_CPU_HZ, DEVICES,
+from tools import store
+
+from .platform import (CPU_TYPES, DEFAULT_CPU_HZ,
                        console_sercom, generate)
 from .run import _monitor_path, find_renode, own_config
 
@@ -310,7 +312,7 @@ class RenodeSession:
 
 @functools.lru_cache(maxsize=None)
 def _architecture(device: str) -> str | None:
-    dev = DEVICES / f"{device}.json"
+    dev = store.path(f"devices/{device}.json")
     if not dev.is_file():
         return None
     return json.loads(dev.read_text(encoding="utf-8"))["device"]["architecture"]
@@ -324,7 +326,7 @@ def available(board: dict) -> bool:
     except Exception:
         return False
     return (_architecture(board.get("device", "")) in CPU_TYPES and
-            bool(console_sercom(board)) and (BOARDS / board["id"]).is_dir())
+            bool(console_sercom(board)) and store.board(board["id"]) is not None)
 
 
 async def _monitor(board_id: str, commands: list[str]) -> list[str]:

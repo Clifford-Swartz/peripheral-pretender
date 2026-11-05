@@ -18,8 +18,8 @@ The block names the generic machine ("qemu") and whatever board.json does not
 say elsewhere ("vcom", on-board parts), as properties of that machine. LED0,
 SW0 and the crystals come from the board's own lists.
 
-Boards are read from tools/pp_web/boards and, ahead of them, from each
-directory in $PP_BOARDS.
+Boards are read from each directory in $PP_BOARDS, then this checkout, then
+the installed packs (tools/store.py).
 """
 
 from __future__ import annotations
@@ -27,9 +27,8 @@ from __future__ import annotations
 import functools
 import json
 import os
-from pathlib import Path
 
-BOARDS = Path(__file__).resolve().parents[1] / "pp_web" / "boards"
+from .. import store
 
 # board.json "crystals" -> the machines' properties
 CRYSTALS = {"XOSC": "xosc-hz", "XOSC1": "xosc1-hz", "XOSC32K": "xosc32k-hz",
@@ -37,20 +36,20 @@ CRYSTALS = {"XOSC": "xosc-hz", "XOSC1": "xosc1-hz", "XOSC32K": "xosc32k-hz",
 
 
 @functools.lru_cache(maxsize=None)
-def _read(extra: str) -> dict[str, dict]:
+def _read(*_key: object) -> dict[str, dict]:
     found: dict[str, dict] = {}
-    dirs = [Path(d) for d in extra.split(os.pathsep) if d]
-    for folder in [BOARDS, *reversed(dirs)]:
+    for folder in store.board_folders():
         for path in sorted(folder.glob("*/board.json")):
             board = json.loads(path.read_text(encoding="utf-8"))
             if "kit" in board:
-                found[board["machine"]] = board
+                found.setdefault(board["machine"], board)
     return found
 
 
 def kits() -> dict[str, dict]:
     """Machine name -> board.json, for every board that is data."""
-    return _read(os.environ.get("PP_BOARDS", ""))
+    return _read(os.environ.get("PP_BOARDS", ""), os.environ.get("PP_PACKS"),
+                 store.generation())
 
 
 def find(machine: str | None) -> dict | None:

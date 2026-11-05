@@ -1,14 +1,16 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Packs: the engine, the boards, the Clicks and the tools as units that
-install on their own (docs/design/packs.md).
+install on their own (docs/design/packs.md). This makes them, from a
+checkout; tools/store.py installs and reads them.
 
 ``inventory()`` lists the packs a checkout makes and what each holds:
 repository files (paths from the root, as the engine resolves them) and
-build products that are staged elsewhere (Python, QEMU, gdb). Engine packs
-ask their QEMU binary which machines and Click models it has. Nothing
-reads packs yet; this only describes today's content in pack terms.
+build products that are staged elsewhere (QEMU, gdb, wheels, Renode). Engine
+packs ask their QEMU binary which machines and Click models it has.
+``build()`` writes each as a zip, and the index that lists them.
 
     py -m tools.pp packs [--json] [--write DIR] [--no-qemu]
+    py -m tools.pp packs build OUT [--stage DIR] [--only ID ...]
 """
 
 from __future__ import annotations
@@ -18,9 +20,11 @@ import hashlib
 import json
 import re
 import subprocess
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .. import store
 from .qemu import QemuNotFound, find_qemu, list_chips, list_machines, \
     machine_target, \
     qemu_env, qemu_version
@@ -95,6 +99,13 @@ FAMILIES = {
 SKIP = ("__pycache__", "*.pyc", "make_art.py", "render_click.py",
         "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py", "*.md")
 GPL = "GPL-2.0-or-later"
+# Earliest engine that reads packs, and whose QEMU has the generic kits
+CORE = ">=0.7"
+ENGINE = ">=0.7"
+# What the VSIX carries (scripts/build_vsix.py): the emulators and the boards
+# checked against silicon, so it runs the moment it is installed, offline
+BUNDLED = ("qemu-arm", "qemu-avr", "ev15n46a", "ev81x90a", "ev66e56a",
+           "pykit")
 
 
 @dataclass
@@ -108,6 +119,8 @@ class Pack:
     fidelity: dict[str, dict[str, str]] = field(default_factory=dict)
     licence: str = "MIT"
     notes: str = ""
+    title: str = ""
+    extra: dict = field(default_factory=dict)    # catalog entries it brings
 
     def manifest(self, version: str, root: Path = ROOT) -> dict:
         """pack.json: what the pack is, needs and holds; sha256 and size
@@ -130,6 +143,9 @@ class Pack:
             m["fidelity"] = dict(sorted(self.fidelity.items()))
         if self.notes:
             m["notes"] = self.notes
+        if self.title:
+            m["title"] = self.title
+        m.update(self.extra)
         return m
 
 
@@ -204,33 +220,31 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
     engines = engines or {}
 
     core_dirs = [root / "tools" / d for d in ("pp", "pp_analog")]
-    core = Pack("core", "core", files=["tools/__init__.py"], built=[
-        "python: the python.org embeddable Python with aiohttp "
-        "(scripts/build_vsix.py)"],
-        provides={"templates": [t["id"] for t in templates]},
-        notes="The engine, the page, the analog bench (ngspice is the "
-              "'analog' pack) and the catalogs; templates.json, clicks.json "
-              "and adapters.json move into the packs that provide them "
-              "when the engine reads packs.")
+    core = Pack("core", "core", files=["tools/__init__.py", "tools/store.py"],
+                built=["python: the python.org embeddable Python with aiohttp "
+                       "(scripts/build_vsix.py)"],
+                notes="The engine, the page and the analog bench (ngspice is "
+                      "the 'analog' pack). Templates and Clicks come with the "
+                      "packs that provide them.")
     for d in core_dirs:
         core.files += tree(d, root)
     for p in tree(web, root):
         rel = p[len("tools/pp_web/"):]
-        if not rel.startswith(("boards/", "clicks/")) or \
-                (rel.startswith("clicks/") and "/" not in rel[len("clicks/"):]):
+        if not rel.startswith(("boards/", "clicks/")) and \
+                rel not in ("clicks.json", "templates.json"):
             core.files.append(p)
     packs = [core]
 
     for target in ("arm", "avr"):
         info = engines.get(target)
         packs.append(Pack(
-            f"qemu-{target}", "engine", requires={"core": ">=0.6"},
+            f"qemu-{target}", "engine", requires={"core": CORE},
             provides={"machines": info["machines"] if info else [],
                       "chips": info["chips"] if info else [],
                       "clicks": info["clicks"] if info else []},
             built=[f"qemu/qemu-system-{target}.exe and the MSYS2 DLLs it "
                    "links (stripped, scripts/build_vsix.py)"],
-            licence=GPL,
+            licence=GPL, title=f"QEMU for {target.upper()} boards",
             notes=f"Built from QEMU v11.1.2 and qemu/patches/ "
                   f"({_patch_range(root)})" +
                   (f"; {info['version']}" if info else "")))
@@ -238,8 +252,8 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
     devices = sorted(p.stem for p in (root / "devices").glob("*.json"))
     for family in sorted(set(FAMILIES[d] for d in devices)):
         ours = [d for d in devices if FAMILIES[d] == family]
-        packs.append(Pack(family, "family", requires={"core": ">=0.6"},
-                          provides={"devices": ours},
+        packs.append(Pack(family, "family", requires={"core": CORE},
+                          provides={"devices": ours}, title=f"{family} devices",
                           files=[f"devices/{d}.json" for d in ours]))
 
     for b in boards:
@@ -247,42 +261,56 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
         # A kit that is data runs on any engine with the generic machines
         # (0.7 on) and its chip; a compiled board needs its own machine
         kit = b.get("kit")
+        # A template's Clicks come with its board: without them it would
+        # set up with its sockets empty and say nothing
+        ours = [t for t in templates if t["board"] == b["id"]]
+        click_packs = {f"clicks-{clicks[c]['category']}": ENGINE for t in ours
+                       for c in (t.get("clicks") or {}).values()}
         pack = Pack(b["id"], "board",
-                    requires={"core": ">=0.6", FAMILIES[b["device"]]: ">=0.6",
-                              f"qemu-{target}": ">=0.7" if kit else ">=0.6"},
+                    requires={"core": CORE, FAMILIES[b["device"]]: ENGINE,
+                              f"qemu-{target}": ENGINE, **click_packs},
                     provides={"boards": [b["id"]], "machines": [b["machine"]],
                               **({"chips": [f"{b['device']}-soc"]} if kit else {}),
-                              "templates": [t["id"] for t in templates
-                                            if t["board"] == b["id"]]},
+                              "templates": [t["id"] for t in ours]},
                     files=tree(web / "boards" / b["id"], root),
-                    fidelity={b["id"]: b["fidelity"]})
-        firmware = [b.get("demo_elf")] + [t.get("firmware") for t in templates
-                                          if t["board"] == b["id"]]
+                    fidelity={b["id"]: b["fidelity"]}, title=b["name"],
+                    extra={"templates": ours})
+        firmware = [b.get("demo_elf")] + [t.get("firmware") for t in ours]
         pack.files += sorted({f for f in firmware if f})
         packs.append(pack)
 
     for category in CLICK_CATEGORIES:
         ids = sorted(c for c, e in clicks.items() if e["category"] == category)
         packs.append(Pack(
-            f"clicks-{category}", "clicks", requires={"core": ">=0.6"},
-            provides={"clicks": ids},
+            f"clicks-{category}", "clicks", requires={"core": CORE},
+            provides={"clicks": ids}, title=f"{category.title()} Click boards",
+            extra={"clicks": {c: clicks[c] for c in ids}},
             files=[f for c in ids for f in tree(web / "clicks" / c, root)],
             fidelity={c: clicks[c]["fidelity"] for c in ids},
             notes="Art and catalog only: each Click's model is in the engine "
                   "(any qemu-* pack whose 'clicks' lists it)."))
 
     packs += [
-        Pack("debug", "tool", requires={"core": ">=0.6"},
+        Pack("debug", "tool", requires={"core": CORE},
+             title="Firmware debugger (gdb)",
              built=["gdb: gdb-multiarch (Arm, AVR) with its Python and data "
                     "directory (scripts/build_vsix.py)"],
              licence="GPL-3.0-or-later",
              notes="Only for debugging firmware on the twin."),
-        Pack("assistant", "tool", requires={"core": ">=0.6"},
+        Pack("assistant", "tool", requires={"core": CORE},
+             title="AI assistant bridge (MCP)",
              files=tree(root / "tools" / "pp_mcp", root),
-             built=["python wheels: mcp and what it pulls in (pywin32, "
+             built=["site-packages: mcp and what it pulls in (pywin32, "
                     "cryptography, pydantic: about 35 MB)"],
              notes="The MCP server an AI assistant drives the bench through."),
-        Pack("analog", "tool", requires={"core": ">=0.6"},
+        Pack("renode", "engine", requires={"core": CORE},
+             title="Renode, a second emulator",
+             provides={"engines": ["renode"]},
+             files=tree(root / "tools" / "pp_renode", root),
+             built=["renode: the portable Renode build (MIT), unpacked"],
+             notes="Boards with a Renode CPU and console run on it from the "
+                   "side panel's Engine choice."),
+        Pack("analog", "tool", requires={"core": CORE},
              notes="ngspice's shared library, installed separately (MSYS2 "
                    "mingw-w64-ucrt-x86_64-ngspice or $PP_NGSPICE): not "
                    "bundled, FFTW is GPL. The bench solves DC without it."),
@@ -305,6 +333,76 @@ def manifests(qemu: bool = True, root: Path = ROOT) -> list[dict]:
         else {}
     version = release_version(root)
     return [p.manifest(version, root) for p in inventory(root, engines)]
+
+
+def _zip_add(z: zipfile.ZipFile, name: str, data: bytes) -> int:
+    """Add @name so that the same content always makes the same zip."""
+    info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    z.writestr(info, data)
+    return len(data)
+
+
+def _built_files(folder: Path) -> list[tuple[str, Path]]:
+    return [(p.relative_to(folder).as_posix(), p)
+            for p in sorted(folder.rglob("*")) if p.is_file() and
+            not any(_skipped(part) for part in p.relative_to(folder).parts)]
+
+
+def build_pack(pack: Pack, out: Path, stage: Path | None, version: str,
+               root: Path = ROOT) -> dict:
+    """Write @pack's zip into @out; returns its index entry. @stage/<id>/
+    holds what it has that is not in the repository."""
+    built = _built_files(stage / pack.id) if pack.built and stage else []
+    tag = store.platform_tag() if pack.built else "any"
+    m = pack.manifest(version, root)
+    m["platform"] = tag
+    suffix = "" if tag == "any" else f"-{tag}"
+    name = f"{pack.id}-{version}{suffix}.zip"
+    size = 0
+    with zipfile.ZipFile(out / name, "w") as z:
+        size += _zip_add(z, "pack.json", json.dumps(m, indent=1).encode())
+        for f in sorted(pack.files):
+            size += _zip_add(z, f, (root / f).read_bytes())
+        for rel, path in built:
+            size += _zip_add(z, rel, path.read_bytes())
+    data = (out / name).read_bytes()
+    entry = {k: m[k] for k in ("id", "kind", "version", "platform", "requires",
+                               "provides", "licence")}
+    entry.update(url=name, size=size, download=len(data),
+                 sha256=hashlib.sha256(data).hexdigest())
+    for k in ("title", "fidelity", "notes"):
+        if k in m:
+            entry[k] = m[k]
+    return entry
+
+
+def build(out: Path, stage: Path | None = None,
+          only: list[str] | None = None, qemu: bool = True,
+          root: Path = ROOT) -> dict:
+    """Write the packs into @out with their index, packs.json. A pack whose
+    build products are not in @stage is left out and listed in "skipped"."""
+    boards = [_json(p) for p in
+              sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
+    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
+        else {}
+    version = release_version(root)
+    out.mkdir(parents=True, exist_ok=True)
+    entries, skipped = [], []
+    for pack in inventory(root, engines):
+        if pack.kind == "core" or (only and pack.id not in only) or \
+                not (pack.files or pack.built):
+            continue
+        if pack.built and not (stage and (stage / pack.id).is_dir()):
+            skipped.append(pack.id)
+            continue
+        entries.append(build_pack(pack, out, stage, version, root))
+    index = {"format": store.INDEX_FORMAT, "version": version,
+             "packs": entries}
+    (out / "packs.json").write_text(json.dumps(index, indent=1) + "\n",
+                                    encoding="utf-8")
+    return {**index, "skipped": skipped}
 
 
 def write(manifests_: list[dict], out: Path) -> None:

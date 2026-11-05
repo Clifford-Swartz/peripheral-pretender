@@ -5,16 +5,19 @@
  * the pp-qemu binaries) runs as a child process on a free loopback port,
  * and the panel shows its page: the workspace, with the board, Click
  * boards, parts and firmware it had last time (or an empty bench with
- * templates). Picking a board switches the running engine to it. The platform VSIX bundles the engine
- * (engine/python, engine/app, engine/qemu: scripts/build_vsix.py), so
- * installing the extension is all a user does. For development,
- * peripheralPretender.engineRoot runs a checkout with a system Python.
+ * templates). Picking a board switches the running engine to it. The
+ * platform VSIX bundles a slim engine (engine/python, engine/app, and the
+ * packs it carries in engine/app/packs: scripts/build_vsix.py), so installing
+ * the extension is all a user does, and the rest comes when it is needed
+ * (tools/store.py). For development, peripheralPretender.engineRoot runs a
+ * checkout with a system Python.
  *
  * Copyright (c) 2026 Clifford Swartz.
  */
 
 import * as cp from "child_process";
 import * as fs from "fs";
+import * as http from "http";
 import * as net from "net";
 import * as os from "os";
 import * as path from "path";
@@ -62,12 +65,7 @@ function layout(ctx: vscode.ExtensionContext): Layout {
         return { python: py, root: dev, env };
     }
     const base = path.join(ctx.extensionPath, "engine");
-    const qemu = path.join(base, "qemu");
-    const exe = process.platform === "win32" ? ".exe" : "";
 
-    env.PP_QEMU = path.join(qemu, `qemu-system-arm${exe}`);
-    env.PP_QEMU_AVR = path.join(qemu, `qemu-system-avr${exe}`);
-    env.PP_MSYS2_BIN = qemu;    /* the DLLs sit beside the binaries */
     env.PYTHONNOUSERSITE = "1";
     return {
         python: path.join(base, "python",
@@ -78,37 +76,189 @@ function layout(ctx: vscode.ExtensionContext): Layout {
     };
 }
 
-/* The bundled gdb-multiarch (Arm and AVR), or a configured one */
-function gdbPath(ctx: vscode.ExtensionContext): string {
+function versionKey(version: string): number[] {
+    return version.split(".").map((n) => parseInt(n, 10) || 0);
+}
+
+function newerFirst(a: string, b: string): number {
+    const x = versionKey(a), y = versionKey(b);
+    for (let i = 0; i < 3; i++) {
+        if ((x[i] || 0) !== (y[i] || 0)) {
+            return (y[i] || 0) - (x[i] || 0);
+        }
+    }
+    return 0;
+}
+
+/*
+ * Where the engine's files may be, in order: its root, then each installed
+ * pack, newest version (as tools/store.py reads them).
+ */
+function packRoots(root: string): string[] {
+    const home = process.env.PP_PACKS ||
+        path.join(os.homedir(), ".pp", "packs");
+    const seen = new Set<string>();
+    const out = [root];
+
+    for (const base of [home, path.join(root, "packs")]) {
+        if (!fs.existsSync(base)) {
+            continue;
+        }
+        for (const id of fs.readdirSync(base)) {
+            const dir = path.join(base, id);
+            if (seen.has(id) || !fs.statSync(dir).isDirectory()) {
+                continue;
+            }
+            const version = fs.readdirSync(dir)
+                .filter((v) => !v.startsWith(".") &&
+                        fs.existsSync(path.join(dir, v, "pack.json")))
+                .sort(newerFirst)[0];
+            if (version) {
+                seen.add(id);
+                out.push(path.join(dir, version));
+            }
+        }
+    }
+    return out;
+}
+
+function findFile(root: string, rel: string): string | undefined {
+    return packRoots(root).map((r) => path.join(r, rel))
+        .find((p) => fs.existsSync(p));
+}
+
+/* gdb-multiarch (Arm and AVR): configured, or the debug pack's */
+function gdbPath(ctx: vscode.ExtensionContext): string | undefined {
     const cfg = vscode.workspace.getConfiguration("peripheralPretender");
     const exe = process.platform === "win32" ? ".exe" : "";
+    const set = cfg.get<string>("gdbPath", "");
 
-    return cfg.get<string>("gdbPath", "") ||
+    if (set) {
+        return set;
+    }
+    return findFile(layout(ctx).root, `gdb/bin/gdb-multiarch${exe}`) ||
         (cfg.get<string>("engineRoot", "") ?
             (process.platform === "win32" ?
                 "C:/msys64/ucrt64/bin/gdb-multiarch.exe" : "gdb-multiarch") :
-            path.join(ctx.extensionPath, "engine", "gdb", "bin",
-                      `gdb-multiarch${exe}`));
+            undefined);
+}
+
+/* Run the engine's pack manager; what it printed, or throws what it said */
+function packs(ctx: vscode.ExtensionContext, args: string[]): Promise<string> {
+    const lay = layout(ctx);
+
+    return new Promise((resolve, reject) => {
+        cp.execFile(lay.python, ["-m", "tools.pp", "packs", ...args],
+                    { cwd: lay.root, env: lay.env, windowsHide: true,
+                      maxBuffer: 1 << 24 },
+                    (err, stdout, stderr) => {
+            if (err) {
+                reject(new Error(stderr.trim() || err.message));
+            } else {
+                resolve(stdout);
+            }
+        });
+    });
+}
+
+/* Install packs, with a notification while it runs; whether it worked */
+async function installPacks(ctx: vscode.ExtensionContext, ids: string[],
+                            title: string): Promise<boolean> {
+    try {
+        await vscode.window.withProgress(
+            { location: vscode.ProgressLocation.Notification,
+              title: `Installing ${title}` },
+            () => packs(ctx, ["install", ...ids]));
+    } catch (err) {
+        vscode.window.showErrorMessage(
+            `Twin: could not install ${title}: ${(err as Error).message}`);
+        return false;
+    }
+    mcpChanged.fire();
+    if (engine) {
+        await requestEngine(engine.port, { type: "packs-changed" });
+    }
+    return true;
+}
+
+/* gdb, offering the debug pack the first time it is needed */
+async function gdbOrInstall(ctx: vscode.ExtensionContext):
+        Promise<string | undefined> {
+    const found = gdbPath(ctx);
+    if (found) {
+        return found;
+    }
+    const pick = await vscode.window.showInformationMessage(
+        "Debugging on the twin needs the debugger pack, which is a separate " +
+        "download.", "Install");
+    if (pick !== "Install" ||
+            !await installPacks(ctx, ["debug"], "the debugger")) {
+        return undefined;
+    }
+    return gdbPath(ctx);
+}
+
+/* Pick something not installed and install it */
+async function installPack(ctx: vscode.ExtensionContext): Promise<void> {
+    let rows: { id: string; kind: string; title: string;
+                installed: string | null; download: number | null }[];
+    try {
+        rows = JSON.parse(await packs(ctx, ["list", "--json"]));
+    } catch (err) {
+        vscode.window.showErrorMessage(
+            `Twin: no pack list: ${(err as Error).message}`);
+        return;
+    }
+    const items = rows.filter((r) => !r.installed && r.kind !== "family")
+        .map((r) => ({
+            label: r.title || r.id,
+            description: `${r.kind}, ${((r.download || 0) / 1e6).toFixed(1)} MB`,
+            id: r.id,
+        }));
+    if (!items.length) {
+        vscode.window.showInformationMessage(
+            "Twin: nothing more to install (or no network).");
+        return;
+    }
+    const pick = await vscode.window.showQuickPick(items, {
+        placeHolder: "Install a board, Click group or add-on" });
+    if (pick) {
+        await installPacks(ctx, [pick.id], pick.label);
+    }
+}
+
+function requestEngine(port: number, body: object): Promise<void> {
+    return new Promise((resolve) => {
+        const req = http.request({ host: "127.0.0.1", port, method: "POST",
+                                   path: "/api/request",
+                                   headers: { "Content-Type":
+                                              "application/json" } },
+                                 (res) => { res.resume(); resolve(); });
+        req.on("error", () => resolve());
+        req.end(JSON.stringify(body));
+    });
 }
 
 function boards(root: string): Board[] {
-    const dir = path.join(root, "tools", "pp_web", "boards");
-    const out: Board[] = [];
+    const found = new Map<string, Board>();
 
-    for (const id of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
-        const file = path.join(dir, id, "board.json");
-        if (!fs.existsSync(file)) {
-            continue;
-        }
-        try {
-            const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-            out.push({ id: doc.id || id, name: doc.name || id,
-                       machine: doc.machine || "" });
-        } catch {
-            /* not a board */
+    for (const base of packRoots(root)) {
+        const dir = path.join(base, "tools", "pp_web", "boards");
+        for (const id of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+            const file = path.join(dir, id, "board.json");
+            if (found.has(id) || !fs.existsSync(file)) {
+                continue;
+            }
+            try {
+                const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+                found.set(id, { id: doc.id || id, name: doc.name || id,
+                                machine: doc.machine || "" });
+            } catch {
+                /* not a board */
+            }
         }
     }
-    return out.sort((a, b) => a.name.localeCompare(b.name));
+    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function freePort(): Promise<number> {
@@ -461,6 +611,8 @@ export function activate(ctx: vscode.ExtensionContext): Api {
             stopEngine();
             panel?.dispose();
         }),
+        vscode.commands.registerCommand("peripheralPretender.installPack",
+                                        () => installPack(ctx)),
         vscode.commands.registerCommand("peripheralPretender.showLog",
                                         () => log.show()),
         { dispose: stopEngine }, changed);
@@ -480,7 +632,7 @@ export function activate(ctx: vscode.ExtensionContext): Api {
         boards: () => boards(layout(ctx).root),
         pickBoard: (only) => pickBoard(layout(ctx).root, false, only),
         open: (board) => open(ctx, board),
-        gdb: () => gdbPath(ctx),
+        gdb: () => gdbOrInstall(ctx),
     });
     registerMcp(ctx);
     return { port: () => engine?.port };
@@ -491,6 +643,8 @@ export function activate(ctx: vscode.ExtensionContext): Api {
  * the bench the user sees. VS Code 1.101 brought the provider API; older
  * ones go without.
  */
+const mcpChanged = new vscode.EventEmitter<void>();
+
 function registerMcp(ctx: vscode.ExtensionContext): void {
     const lm = (vscode as any).lm;
     const Def = (vscode as any).McpStdioServerDefinition;
@@ -499,12 +653,16 @@ function registerMcp(ctx: vscode.ExtensionContext): void {
     }
     ctx.subscriptions.push(lm.registerMcpServerDefinitionProvider(
         "peripheralPretender.mcp", {
+            onDidChangeMcpServerDefinitions: mcpChanged.event,
             provideMcpServerDefinitions: () => {
                 const lay = layout(ctx);
                 const env: Record<string, string> = {};
+                if (!findFile(lay.root, "tools/pp_mcp/__main__.py")) {
+                    return [];  /* the assistant pack is not installed */
+                }
                 for (const k of ["PP_WEB_BENCH_DIR", "PP_QEMU", "PP_QEMU_AVR",
-                                 "PP_MSYS2_BIN", "PYTHONNOUSERSITE",
-                                 "PYTHONUNBUFFERED"]) {
+                                 "PP_MSYS2_BIN", "PP_PACKS", "PP_PACK_INDEX",
+                                 "PYTHONNOUSERSITE", "PYTHONUNBUFFERED"]) {
                     if (lay.env[k]) {
                         env[k] = lay.env[k] as string;
                     }

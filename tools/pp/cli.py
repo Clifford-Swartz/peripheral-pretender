@@ -118,6 +118,38 @@ def build_parser() -> argparse.ArgumentParser:
                    help="write DIR/<id>/pack.json for each pack")
     k.add_argument("--no-qemu", action="store_true",
                    help="do not ask the QEMU builds what they provide")
+    verbs = k.add_subparsers(dest="verb")
+    v = verbs.add_parser("list", help="what is installed, and on offer")
+    v.add_argument("--index", help="pack index, a URL or a file")
+    v.add_argument("--json", dest="as_json", action="store_true",
+                   help="print JSON")
+    v = verbs.add_parser("install", help="install packs and what they need")
+    v.add_argument("ids", nargs="+", metavar="ID")
+    v.add_argument("--index", help="pack index, a URL or a file")
+    v.add_argument("--force", action="store_true",
+                   help="install the newest version even if one is here")
+    v = verbs.add_parser("remove", help="remove packs")
+    v.add_argument("ids", nargs="+", metavar="ID")
+    v.add_argument("--force", action="store_true",
+                   help="even if other packs need them")
+    v = verbs.add_parser("bundle", help="write packs and what they need to "
+                                        "one file, for use with no network")
+    v.add_argument("file", type=Path)
+    v.add_argument("ids", nargs="+", metavar="ID")
+    v.add_argument("--index", help="pack index, a URL or a file")
+    v = verbs.add_parser("import", help="install a file made by 'bundle'")
+    v.add_argument("file", type=Path)
+    v = verbs.add_parser("find", help="print where a file of the project is, "
+                                      "in this checkout or in a pack")
+    v.add_argument("rel", metavar="PATH")
+    v = verbs.add_parser("build", help="write the packs and their index, "
+                                       "from a checkout")
+    v.add_argument("out", type=Path)
+    v.add_argument("--stage", type=Path,
+                   help="folder of build products, STAGE/<id>/")
+    v.add_argument("--only", nargs="+", metavar="ID")
+    v.add_argument("--no-qemu", action="store_true", default=argparse.SUPPRESS,
+                   help="do not ask the QEMU builds what they provide")
     return parser
 
 
@@ -298,7 +330,93 @@ def cmd_machines(args: argparse.Namespace) -> int:
     return 0
 
 
+def _megabytes(n: int) -> str:
+    return f"{n / 1e6:.1f} MB"
+
+
+def _show_install(entry: dict, done: int, total: int) -> None:
+    if done == total:
+        print(f"{entry['id']} {entry['version']}: {_megabytes(total)}",
+              file=sys.stderr)
+
+
+def cmd_packs_verb(args: argparse.Namespace) -> int:
+    """pp packs list|install|remove|bundle|import|find|build"""
+    from .. import store
+    if args.verb == "build":
+        from .packs import build
+        index = build(args.out, args.stage, args.only,
+                      qemu=not args.no_qemu)
+        print(f"# {len(index['packs'])} packs in {args.out}, "
+              f"{_megabytes(sum(e['download'] for e in index['packs']))}",
+              file=sys.stderr)
+        if index["skipped"]:
+            print(f"# not built here: {' '.join(index['skipped'])}",
+                  file=sys.stderr)
+    elif args.verb == "find":
+        found = store.find(args.rel)
+        if found is None:
+            print(f"pp: {args.rel}: not here", file=sys.stderr)
+            return 1
+        print(found)
+    elif args.verb == "install":
+        done = store.install(args.ids, store.read_index(args.index),
+                             args.force, _show_install)
+        if not done:
+            print("# already installed", file=sys.stderr)
+    elif args.verb == "remove":
+        for pack in args.ids:
+            if not store.remove(pack, args.force):
+                print(f"pp: {pack} is not installed", file=sys.stderr)
+    elif args.verb == "bundle":
+        done = store.bundle(args.ids, args.file, store.read_index(args.index),
+                            _show_install)
+        print(f"# {len(done)} packs in {args.file}", file=sys.stderr)
+    elif args.verb == "import":
+        done = store.import_bundle(args.file)
+        print(f"# installed {' '.join(e['id'] for e in done)}",
+              file=sys.stderr)
+    else:
+        return _packs_list(args, store)
+    return 0
+
+
+def _packs_list(args: argparse.Namespace, store) -> int:
+    try:
+        index = store.read_index(args.index)
+    except store.PackError as e:
+        index = store.cached_index()
+        print(f"# {e}", file=sys.stderr)
+    here = {m["id"]: m for m in store.installed()}
+    offered = {e["id"]: e for e in (index or {}).get("packs", [])
+               if e.get("platform", "any") in ("any", store.platform_tag())}
+    rows = [{"id": i, "kind": (here.get(i) or offered[i])["kind"],
+             "installed": here[i]["version"] if i in here else None,
+             "available": offered[i]["version"] if i in offered else None,
+             "download": offered[i]["download"] if i in offered else None,
+             "title": (here.get(i) or offered[i]).get("title", "")}
+            for i in sorted(set(here) | set(offered))]
+    if args.as_json:
+        json.dump(rows, sys.stdout, indent=1)
+        sys.stdout.write("\n")
+        return 0
+    width = max((len(r["id"]) for r in rows), default=2)
+    for r in rows:
+        print(f"{r['id'].ljust(width)}  {r['kind']:<7} "
+              f"{r['installed'] or '-':<8} {r['available'] or '-':<8} "
+              f"{_megabytes(r['download']) if r['download'] else '':>9}  "
+              f"{r['title']}")
+    return 0
+
+
 def cmd_packs(args: argparse.Namespace) -> int:
+    from .. import store
+    if args.verb:
+        try:
+            return cmd_packs_verb(args)
+        except store.PackError as e:
+            print(f"pp: {e}", file=sys.stderr)
+            return 2
     from .packs import manifests, write
     found = manifests(qemu=not args.no_qemu)
     if args.write:

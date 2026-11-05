@@ -2,7 +2,7 @@
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
   "description": "Run firmware on a digital twin of Microchip boards: the board, its LEDs, buttons, console, Click boards and a parts bench, live in VS Code.",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "publisher": "cliffordswartz",
   "private": true,
   "engines": {
@@ -63,6 +63,12 @@
         "title": "Show Engine Log",
         "category": "Twin",
         "icon": "$(output)"
+      },
+      {
+        "command": "peripheralPretender.installPack",
+        "title": "Install a Board or Add-on",
+        "category": "Twin",
+        "icon": "$(cloud-download)"
       },
       {
         "command": "peripheralPretender.debug",

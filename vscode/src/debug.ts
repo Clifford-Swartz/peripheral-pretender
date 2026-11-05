@@ -2,7 +2,7 @@
  * Debug on the twin: a "twin" launch configuration (or plain F5 on a
  * workspace with a build) runs the ELF on the twin paused, with QEMU's
  * gdbstub on a free port, and hands VS Code a cppdbg configuration for
- * the bundled gdb-multiarch to attach. The board view keeps running
+ * gdb-multiarch of the debug pack to attach. The board view keeps running
  * beside the debugger; when the session ends, the firmware runs on.
  *
  * Copyright (c) 2026 Clifford Swartz.
@@ -21,7 +21,7 @@ export interface DebugHooks {
     boards(): Board[];
     pickBoard(only: (b: Board) => boolean): Promise<string | undefined>;
     open(board: string): Promise<boolean>;
-    gdb(): string;
+    gdb(): Promise<string | undefined>;
 }
 
 const CPPTOOLS = "ms-vscode.cpptools";
@@ -151,6 +151,10 @@ class TwinDebug implements vscode.DebugConfigurationProvider {
         if (!port) {
             return undefined;
         }
+        const gdb = config.gdbPath || await h.gdb();
+        if (!gdb) {
+            return undefined;
+        }
         const gdbPort = await freePort();
         try {
             await post(port, program, { debug: String(gdbPort) });
@@ -169,7 +173,7 @@ class TwinDebug implements vscode.DebugConfigurationProvider {
             program,
             cwd: folder?.uri.fsPath || path.dirname(program),
             MIMode: "gdb",
-            miDebuggerPath: config.gdbPath || h.gdb(),
+            miDebuggerPath: gdb,
             miDebuggerServerAddress: `127.0.0.1:${gdbPort}`,
             ...(arch === "arm" ? { targetArchitecture: "arm" } : {}),
             stopAtConnect: false,

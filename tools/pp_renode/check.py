@@ -34,7 +34,9 @@ import yaml
 
 from tools.periph.cli import fields
 
-from .platform import BOARDS, ROOT
+from tools import store
+
+from .platform import ROOT
 from .run import run
 
 GOLDEN = ROOT / "golden"
@@ -115,7 +117,7 @@ def judge(app: str, kind: str, uart: str, exit_code: int | None,
 
 def check(board_id: str = "ev15n46a", apps: list[str] | None = None,
           seconds: float = SECONDS) -> list[Outcome]:
-    board = json.loads((BOARDS / board_id / "board.json")
+    board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     gdir = golden_dir(board)
     if not gdir:

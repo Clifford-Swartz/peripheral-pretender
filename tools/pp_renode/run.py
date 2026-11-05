@@ -4,7 +4,8 @@ console (docs/design/packs.md section 5, step R1).
 
     py -m tools.pp_renode run <elf> --board ev15n46a [--seconds 3]
 
-Renode comes from $PP_RENODE (renode.exe) or C:/pp/renode/*/renode.exe.
+Renode comes from $PP_RENODE (renode.exe), the renode pack, or
+C:/pp/renode/*/renode.exe.
 The platform is generated into a temporary folder for each run; the
 console UART writes to a file there, read back when the run ends.
 """
@@ -19,6 +20,8 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+from tools import store
 
 from .platform import generate
 
@@ -41,6 +44,9 @@ def find_renode() -> Path:
     env = os.environ.get("PP_RENODE")
     if env and Path(env).is_file():
         return Path(env)
+    packed = store.find("renode/renode.exe")
+    if packed:
+        return packed
     for p in sorted(Path("C:/pp/renode").glob("*/renode.exe"), reverse=True):
         return p
     found = shutil.which("renode")

@@ -26,10 +26,12 @@ def _build_vsix():
 
 
 def _shipped() -> set[str]:
-    """The repository files build_vsix.py stages into the engine's app/."""
+    """What an install can need from the repository: each tool package (less
+    the catalogs, whose entries travel in their packs' manifests), the
+    devices and the firmware."""
     bv = _build_vsix()
-    files = {"tools/__init__.py"}
-    for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp"):
+    files = {"tools/__init__.py", "tools/store.py"}
+    for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp", "pp_renode"):
         for dirpath, dirnames, filenames in os.walk(ROOT / "tools" / pkg):
             skip = bv.SKIP(dirpath, dirnames + filenames)
             dirnames[:] = [d for d in dirnames if d not in skip]
@@ -38,7 +40,7 @@ def _shipped() -> set[str]:
     files |= {p.relative_to(ROOT).as_posix()
               for p in (ROOT / "devices").glob("*.json")}
     files |= set(bv.bundled_firmware())
-    return files
+    return files - {"tools/pp_web/clicks.json", "tools/pp_web/templates.json"}
 
 
 def test_every_shipped_file_in_exactly_one_pack():
@@ -50,6 +52,31 @@ def test_every_shipped_file_in_exactly_one_pack():
     shipped = _shipped()
     assert set(seen) == shipped, (sorted(shipped - set(seen))[:10],
                                   sorted(set(seen) - shipped)[:10])
+
+
+def test_catalogs_travel_with_their_packs():
+    """Every template and Click reaches a slim install through a manifest."""
+    found = packs.manifests(qemu=False)
+    templates = [t["id"] for m in found for t in m.get("templates", [])]
+    clicks = [c for m in found for c in m.get("clicks", {})]
+    catalog = json.loads((WEB / "templates.json").read_text(encoding="utf-8"))
+    assert sorted(templates) == sorted(t["id"] for t in catalog)
+    assert sorted(clicks) == sorted(json.loads(
+        (WEB / "clicks.json").read_text(encoding="utf-8")))
+
+
+def test_a_templates_clicks_come_with_its_board():
+    """Else the template sets up with empty sockets and says nothing."""
+    catalog = json.loads((WEB / "clicks.json").read_text(encoding="utf-8"))
+    templates = json.loads((WEB / "templates.json").read_text(encoding="utf-8"))
+    found = {p.id: p for p in packs.inventory()}
+    used = 0
+    for t in templates:
+        for click in (t.get("clicks") or {}).values():
+            used += 1
+            assert f"clicks-{catalog[click]['category']}" in \
+                found[t["board"]].requires, (t["id"], click)
+    assert used
 
 
 def test_needs_resolve_and_kinds():

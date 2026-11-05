@@ -110,6 +110,16 @@ const Workspace = (() => {
                  keys: `${b.name} ${b.device} ${b.machine} board`,
                  thumb: `<img src="${b.image}" alt="">` });
     }
+    for (const o of msg.offers || []) {
+      const board = o.kind === "board";
+      const size = o.blocked ? "needs an update" : `download ${megabytes(o.download)}`;
+      out.push({ kind: board ? "board" : "pack", id: o.id, offer: o,
+                 name: board ? o.title.replace(/\s*\(.*$/, "") : o.title,
+                 sub: [size, board ? (o.title.match(/\(([^)]*)\)/) || [])[1] : "", o.fidelity]
+                   .filter(Boolean).join(" · "),
+                 keys: `${o.title} ${o.id} ${o.kind} download`,
+                 thumb: `<span class="pal-tag">↓</span>` });
+    }
     for (const [id, c] of Object.entries(msg.catalog || {})) {
       out.push({ kind: "click", id, name: c.name, sub: `${c.chip} · ${c.bus}`,
                  keys: `${c.name} ${c.chip} ${c.bus} ${c.description} click`,
@@ -136,13 +146,17 @@ const Workspace = (() => {
     return out;
   }
 
+  function megabytes(n) {
+    return `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`;
+  }
+
   function boardImage(id) {
     const b = (msg.boards || []).find((x) => x.id === id);
     return b ? b.image : "";
   }
 
   const SECTIONS = [["template", "Templates"], ["board", "Boards"], ["click", "Click boards"],
-                    ["part", "Parts"], ["pin", "Pins and rails"]];
+                    ["part", "Parts"], ["pin", "Pins and rails"], ["pack", "Add-ons"]];
 
   function renderPalette() {
     const list = document.getElementById("pal-list"), q = document.getElementById("pal-q").value
@@ -200,6 +214,27 @@ const Workspace = (() => {
     return msg && msg.twins.length || (typeof Bench !== "undefined" && Bench.boxes().length);
   }
 
+  // Something not installed: fetch it (and what it needs), then a board
+  // goes on the bench
+  async function install(e, at) {
+    const o = e.offer;
+    if (o.blocked) { hint(o.blocked); return; }
+    if (!await ask(`Download ${e.name}? About ${megabytes(o.download)}.`, "Download")) return;
+    send({ type: "install-pack", id: o.id, add: o.kind === "board", ...(at ? { at } : {}) });
+  }
+
+  // How an install is going ("packs" messages)
+  function packs(m) {
+    if (m.state === "installing") {
+      setStatus("idle", `downloading ${m.title}: ${megabytes(m.done)} of ${megabytes(m.total)}`);
+    } else if (m.state === "failed") {
+      setStatus("idle", "");
+      hint(`Could not install it: ${m.text}`);
+    } else {
+      setStatus("idle", "installed");
+    }
+  }
+
   async function useTemplate(id) {
     const t = (msg.templates || []).find((x) => x.id === id);
     if (benchBusy() && !await ask(`Set up "${t ? t.name : id}"? It replaces the boards, their Click boards and the bench.`,
@@ -245,6 +280,7 @@ const Workspace = (() => {
   }
 
   function add(e, at) {
+    if (e.offer) { install(e, at); return; }
     switch (e.kind) {
     case "template": useTemplate(e.id); break;
     case "board": useBoard(e.id, at); break;
@@ -433,6 +469,7 @@ const Workspace = (() => {
 
   return {
     init,
+    packs,
     PX,
     toWorld,
     fit,

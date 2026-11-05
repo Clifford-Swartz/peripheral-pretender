@@ -19,7 +19,15 @@ py -m tools.pp run tests/assets/mps2/build/exit.elf -M mps2-an385 --json
 py -m tools.pp run tests/assets/mps2/build/echo.elf -M mps2-an385 --input "hi\r\nexit 5\r\n"
 py -m tools.pp machines                                             # what the QEMU build offers
 py -m tools.pp_mcp                                                  # MCP server on stdio
+py -m tools.pp packs list                                           # packs here and on offer
+py -m tools.pp packs install atsamd21-xpro debug                    # and what they need
+py -m tools.pp packs bundle laptop.zip ev15n46a                     # one file, for no network
+py -m tools.pp packs import laptop.zip
+py -m tools.pp packs build build/packs --stage build/pack-stage     # from a checkout
 ```
+
+`--index` or `$PP_PACK_INDEX` names another index (a URL or a file), `$PP_PACKS` moves
+`~/.pp/packs`. See `docs/design/packs.md`.
 
 ## `pp run`
 

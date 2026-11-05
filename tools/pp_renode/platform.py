@@ -29,10 +29,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+from tools import store
+
+ROOT = store.ROOT
 MODELS = Path(__file__).resolve().parent / "models"
-BOARDS = ROOT / "tools" / "pp_web" / "boards"
-DEVICES = ROOT / "devices"
 
 CPU_TYPES = {"CORTEX-M0PLUS": "cortex-m0+", "CORTEX-M4": "cortex-m4f"}
 # Modelled by Renode's CortexM and NVIC
@@ -74,7 +74,6 @@ CLICK_MODELS = {
     "thermo8": {"model": "PP_Mcp9808", "pins": {"alertPin": "int"},
                 "params": {"pullUp": "true"}},
 }
-CLICKS = ROOT / "tools" / "pp_web" / "clicks.json"
 
 
 @dataclass
@@ -274,7 +273,7 @@ def _pin(pad: str) -> int:
 def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]:
     """The platform lines of the Clicks plugged in @clicks (slot -> catalog
     id) that have a Renode model, and their monitor paths by slot."""
-    catalog = json.loads(CLICKS.read_text(encoding="utf-8"))
+    catalog = store.clicks()
     buses = board.get("mikrobus_buses", {})
     lines, paths = [], {}
     for slot, cid in sorted(clicks.items()):
@@ -301,9 +300,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
     the Clicks @clicks (slot -> catalog id) that have a Renode model."""
-    board = json.loads((BOARDS / board_id / "board.json")
+    board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
-    dev = json.loads((DEVICES / f"{board['device']}.json")
+    dev = json.loads(store.path(f"devices/{board['device']}.json")
                      .read_text(encoding="utf-8"))
     arch = dev["device"]["architecture"]
     if arch not in CPU_TYPES:

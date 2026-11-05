@@ -5,15 +5,21 @@ panel: LEDs light as your pins drive them, buttons click, the virtual COM port s
 console, and you can plug Click boards and everyday parts (resistors, LEDs, pots, a voltmeter…)
 into its headers.
 
-Everything the twin needs comes with the extension: QEMU with the Microchip models and the
-engine that runs it. Nothing else to install.
+The extension stays small, and you download what you use. QEMU with the Microchip models, the
+engine that runs it and the boards below come with it, ready offline. Every other board, the
+debugger and the assistant bridge are in the palette or under **Twin: Install a Board or Add-on**,
+and go in `~/.pp/packs`.
 
 ## Boards
+
+These four are checked against real hardware and come with the extension:
 
 - PIC32CM MC00 Curiosity Pro (EV15N46A)
 - PIC32CM JH01 Curiosity Pro (EV81X90A)
 - AVR64EA48 Curiosity Nano (EV66E56A) on a Curiosity Nano Base
 - Curiosity PyKit Explorer (ATSAME51J20A, stock CircuitPython, downloaded on first use)
+
+56 more are a click away, built from their data sheets; each says so in the palette.
 
 ## Use
 
@@ -64,7 +70,8 @@ engine that runs it. Nothing else to install.
 
 ## Assistants (MCP)
 
-The extension registers an MCP server, **Peripheral Pretender**, with VS Code (1.101 or later).
+Install the **AI assistant bridge** add-on, and the extension registers an MCP server,
+**Peripheral Pretender**, with VS Code (1.101 or later).
 Assistants in VS Code can then use your bench:
 - read the boards, LEDs and console;
 - run firmware;
@@ -79,7 +86,8 @@ They drive the same bench you see. Outside VS Code (Claude Code, for one), run
 ## Debug on the twin
 
 Breakpoints, stepping, variables, the call stack and memory, on the twin instead of a board,
-with the board view live beside the debugger. Arm (PIC32CM, SAM E51) and AVR firmware.
+with the board view live beside the debugger. Arm (PIC32CM, SAM E51) and AVR firmware. The first
+time, the extension offers to fetch the debugger, about 20 MB.
 
 - Press **F5** in a workspace with a build and pick **Peripheral Pretender Twin**: the newest
   `out/**/*.elf` or `dist/**/*.elf` runs on the twin and stops at `main`.
@@ -107,16 +115,18 @@ lines.
 |---|---|
 | `peripheralPretender.board` | board id to open without asking (`ev15n46a`, `ev81x90a`, `ev66e56a`, `pykit`) |
 | `peripheralPretender.watch` | run new builds of the workspace (default on) |
-| `peripheralPretender.gdbPath` | the gdb to debug with (default: the bundled gdb-multiarch) |
+| `peripheralPretender.gdbPath` | the gdb to debug with (default: the debugger add-on's) |
 | `peripheralPretender.engineRoot`, `.python` | development: run a source checkout instead of the bundled engine |
 
 ## Building the extension
 
 ```
-py scripts/build_vsix.py            # stages vscode/engine, smoke-tests it, packages the VSIX
+py scripts/build_vsix.py            # every pack in build/packs, then the slim VSIX, smoke-tested
 cd vscode && npm test               # end to end in a downloaded VS Code
-code --install-extension vscode/peripheral-pretender-win32-x64-0.6.3.vsix
+code --install-extension vscode/peripheral-pretender-win32-x64-0.7.0.vsix
 ```
+
+`--full` carries every pack, for a machine with no network.
 
 Windows x64 only so far. The bundle holds QEMU (GPL-2.0-or-later) built from the pp-qemu fork,
 whose patches are in `qemu/patches/` of the source repository.
