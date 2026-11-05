@@ -94,6 +94,73 @@ def test_an_rtc_event_years_away_is_not_in_the_past(kit_qemu):
         wait_s=5) is None
 
 
+class _Nvm:
+    """NVMCTRL U2802 on the LE00, by qtest."""
+    CTRLA, STATUS, INTFLAG, ADDR = 0x41004000, 0x41004018, 0x41004014, 0x4100401C
+    ERASE, WRITE, READY, DONE = 0xA502, 0xA504, 0x4, 0x1
+
+    def __init__(self):
+        self.q = sweep.QTest("pic32cm-le00-cpro")
+
+    def program(self, addr, word):
+        for i in range(0, 64, 4):
+            self.q.write(addr + i, 4, word)
+        self.q.write(self.ADDR, 4, addr)
+        self.q.write(self.CTRLA, 2, self.WRITE)
+        self.q.step(3_000_000)
+
+    def erase(self, addr):
+        self.q.write(self.INTFLAG, 1, 0xFF)
+        self.q.write(self.ADDR, 4, addr)
+        self.q.write(self.CTRLA, 2, self.ERASE)
+
+    def close(self):
+        self.q.proc.kill()
+        self.q.close()
+
+
+@pytest.mark.qemu
+def test_an_erase_past_64k_leaves_the_vector_table(kit_qemu):
+    """The offset is 22 bits. At 16, an erase at 0x10000 took row 0, and the
+    next interrupt found erased vectors and locked the CPU up."""
+    kit_qemu("pic32cm-le00-cpro")
+    nvm = _Nvm()
+    try:
+        # Row 0 last: a load leaves its own offset in ADDR, past the write mask
+        nvm.program(0x10000, 0x12345678)
+        nvm.program(0x0, 0x20001000)
+        nvm.erase(0x10000)
+        assert nvm.q.read(0x0, 4) == 0x20001000
+        assert nvm.q.read(0x10000, 4) == 0xFFFFFFFF
+    finally:
+        nvm.close()
+
+
+@pytest.mark.qemu
+def test_data_flash_takes_its_time_and_main_flash_does_not(kit_qemu):
+    """Read-while-write: code runs on through a data flash erase, READY low
+    for 6 ms, DONE at the end. A main flash erase stalls the fetching CPU, so
+    it sees none of that. Microchip's nvmctrl_data_flash shows the difference
+    and flashes LED0 only if it saw it."""
+    kit_qemu("pic32cm-le00-cpro")
+    nvm = _Nvm()
+    try:
+        nvm.erase(0x10000)
+        assert nvm.q.read(nvm.STATUS, 2) & nvm.READY
+        assert nvm.q.read(nvm.INTFLAG, 1) & nvm.DONE
+
+        nvm.erase(0x400000)
+        assert not nvm.q.read(nvm.STATUS, 2) & nvm.READY
+        assert not nvm.q.read(nvm.INTFLAG, 1) & nvm.DONE
+        nvm.q.step(5_900_000)
+        assert not nvm.q.read(nvm.STATUS, 2) & nvm.READY
+        nvm.q.step(200_000)
+        assert nvm.q.read(nvm.STATUS, 2) & nvm.READY
+        assert nvm.q.read(nvm.INTFLAG, 1) & nvm.DONE
+    finally:
+        nvm.close()
+
+
 def test_a_watchdog_at_zero_stays_in_the_list():
     """A kind of death the baseline may never explain."""
     rules = sweep.load_known(KNOWN)

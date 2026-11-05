@@ -119,10 +119,14 @@ examples:
       backlog_max: 0
     verdict: pass
   nvmctrl__nvmctrl_data_flash:
-    should: 'not read: the suite only ran it'
-    steps: wait 2
-    verdict: nt
-    note: ran with no expectation to check; backlog 0
+    should: erases main flash at 0x10000, then data flash; counts what ran meanwhile; LED0 flashes if data flash let code run
+    steps: wait 4.5
+    expect:
+      uart: ["from main flash area = 0 "]
+      uart_re: ["from data flash area = [1-9]"]
+      led_toggles: {LED0: [2, 5]}
+      backlog_max: 0
+    verdict: pass
   nvmctrl__nvmctrl_dataflash_SA_TE:
     should: 'not read: the suite only ran it'
     steps: wait 2

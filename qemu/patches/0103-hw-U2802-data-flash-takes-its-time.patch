@@ -1,0 +1,160 @@
+From 4bcb4d6db9480d20fe39d9c0bdd87d09fb493461 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Thu, 5 Nov 2026 04:12:01 -0700
+Subject: [PATCH 103/103] hw: U2802 data flash takes its time
+
+Data flash is read-while-write: READY stays low and DONE waits for the data
+sheet's 6 ms Erase Row or 2.5 ms Write Page, with code running on. Main flash
+stalls the fetching CPU, so its commands still look instant. Microchip's
+nvmctrl_data_flash measures that difference and flashes LED0 on it.
+---
+ hw/misc/mchp_nvmctrl_u2802.c | 58 +++++++++++++++++++++++++++++++-----
+ 1 file changed, 51 insertions(+), 7 deletions(-)
+
+diff --git a/hw/misc/mchp_nvmctrl_u2802.c b/hw/misc/mchp_nvmctrl_u2802.c
+index bcf60658..c5787a64 100644
+--- a/hw/misc/mchp_nvmctrl_u2802.c
++++ b/hw/misc/mchp_nvmctrl_u2802.c
+@@ -13,8 +13,14 @@
+  * command that does not exist or an array location that cannot be written
+  * PROGE.
+  *
+- * Approximate: commands finish at once, so STATUS.READY always reads 1 and
+- * DONE rises before the write to CTRLA returns. The region lock bits (SULCK,
++ * Data flash is read-while-write: code runs on while it erases or programs,
++ * READY low and DONE to come, for the data sheet's longest Erase Row (6 ms) or
++ * Write Page (2.5 ms, DS60001615L NVM_9, NVM_11). Main flash stalls the CPU
++ * that fetches from it, so from the CPU's side its commands take no time: READY
++ * reads 1 and DONE is up before the write to CTRLA returns. The array changes
++ * at once in both cases. A command during a busy spell is taken, not refused.
++ *
++ * The region lock bits (SULCK,
+  * NSULCK) are stored: no write is refused for them, so LOCKE never rises.
+  * Tamper erase, the data scrambling key, DAL and TrustZone's NONSEC and NSCHK
+  * only hold their values. Events (AUTOWEI) are not connected.
+@@ -25,6 +31,7 @@
+ #include "qemu/osdep.h"
+ #include "qemu/bswap.h"
+ #include "qemu/log.h"
++#include "qemu/timer.h"
+ #include "system/memory.h"
+ #include "hw/mchp/gen/nvmctrl_u2802.h"
+ #include "hw/misc/mchp_sysctrl.h"
+@@ -33,6 +40,8 @@
+ #define U2802_PAGE          64
+ #define U2802_ROW           256
+ #define U2802_KEY           0xA5
++#define U2802_ERASE_NS      (6 * SCALE_MS)
++#define U2802_WRITE_NS      (2500 * SCALE_US)
+ #define U2802_ARRAY_SHIFT   22
+ #define U2802_OFFSET_MASK   ((1U << U2802_ARRAY_SHIFT) - 1)
+ 
+@@ -50,6 +59,7 @@ struct MchpNvmU2802State {
+     uint32_t pb[U2802_PAGE / 4];
+     bool loaded;                /* STATUS.LOAD */
+     bool prm;                   /* STATUS.PRM */
++    QEMUTimer busy;             /* data flash at work: READY low */
+ };
+ 
+ static void u2802_flag(MchpNvmU2802State *s, uint32_t flag)
+@@ -94,6 +104,24 @@ static bool u2802_target(MchpNvmU2802State *s, MchpNvmArray *a, hwaddr *off)
+            (*off & ~(hwaddr)(U2802_ROW - 1)) == U2802_BOCOR;
+ }
+ 
++/* A command on array @a has done its work: DONE, now or when the time is up */
++static void u2802_done(MchpNvmU2802State *s, MchpNvmArray a, int64_t ns)
++{
++    if (a == MCHP_NVM_DATAFLASH) {
++        timer_mod(&s->busy, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
++    } else {
++        u2802_flag(s, R_MCHP_NVMCTRL_INTFLAG_DONE_MASK);
++    }
++}
++
++static void u2802_ready(void *opaque)
++{
++    MchpNvmU2802State *s = opaque;
++
++    u2802_flag(s, R_MCHP_NVMCTRL_INTFLAG_DONE_MASK);
++    mchp_regblock_update_irq(MCHP_REGBLOCK(s));
++}
++
+ static void u2802_store(MchpNvmU2802State *s, MchpNvmArray a, hwaddr off,
+                         const uint8_t *data, unsigned size)
+ {
+@@ -119,7 +147,7 @@ static void u2802_write_page(MchpNvmU2802State *s)
+     }
+     u2802_store(s, a, off, page, sizeof(page));
+     u2802_pb_clear(s);
+-    u2802_flag(s, R_MCHP_NVMCTRL_INTFLAG_DONE_MASK);
++    u2802_done(s, a, U2802_WRITE_NS);
+ }
+ 
+ static void u2802_erase_row(MchpNvmU2802State *s)
+@@ -134,7 +162,7 @@ static void u2802_erase_row(MchpNvmU2802State *s)
+     }
+     memset(row, 0xFF, sizeof(row));
+     u2802_store(s, a, off & ~(hwaddr)(U2802_ROW - 1), row, sizeof(row));
+-    u2802_flag(s, R_MCHP_NVMCTRL_INTFLAG_DONE_MASK);
++    u2802_done(s, a, U2802_ERASE_NS);
+ }
+ 
+ MemTxResult mchp_nvmctrl_u2802_load(DeviceState *dev, MchpNvmArray a,
+@@ -233,7 +261,7 @@ static uint32_t u2802_pre_read(MchpRegFile *rf, const MchpRegInfo *ri,
+     if (ri->offset != A_MCHP_NVMCTRL_STATUS) {
+         return stored;
+     }
+-    return R_MCHP_NVMCTRL_STATUS_READY_MASK |
++    return (timer_pending(&s->busy) ? 0 : R_MCHP_NVMCTRL_STATUS_READY_MASK) |
+            (s->loaded ? R_MCHP_NVMCTRL_STATUS_LOAD_MASK : 0) |
+            (s->prm ? R_MCHP_NVMCTRL_STATUS_PRM_MASK : 0);
+ }
+@@ -242,20 +270,34 @@ static void u2802_reset_hold(MchpRegBlock *rb)
+ {
+     MchpNvmU2802State *s = MCHP_NVMCTRL_U2802(rb);
+ 
++    timer_del(&s->busy);
+     u2802_pb_clear(s);
+     s->prm = false;
+ }
+ 
++static void u2802_init(Object *obj)
++{
++    MchpNvmU2802State *s = MCHP_NVMCTRL_U2802(obj);
++
++    timer_init_ns(&s->busy, QEMU_CLOCK_VIRTUAL, u2802_ready, s);
++}
++
++static void u2802_finalize(Object *obj)
++{
++    timer_del(&MCHP_NVMCTRL_U2802(obj)->busy);
++}
++
+ static const VMStateDescription vmstate_u2802 = {
+     .name = TYPE_MCHP_NVMCTRL_U2802,
+-    .version_id = 1,
+-    .minimum_version_id = 1,
++    .version_id = 2,
++    .minimum_version_id = 2,
+     .fields = (const VMStateField[]) {
+         VMSTATE_STRUCT(parent_obj, MchpNvmU2802State, 1,
+                        vmstate_mchp_regblock, MchpRegBlock),
+         VMSTATE_UINT32_ARRAY(pb, MchpNvmU2802State, U2802_PAGE / 4),
+         VMSTATE_BOOL(loaded, MchpNvmU2802State),
+         VMSTATE_BOOL(prm, MchpNvmU2802State),
++        VMSTATE_TIMER(busy, MchpNvmU2802State),
+         VMSTATE_END_OF_LIST()
+     },
+ };
+@@ -276,6 +318,8 @@ static const TypeInfo mchp_u2802_types[] = {
+         .name = TYPE_MCHP_NVMCTRL_U2802,
+         .parent = TYPE_MCHP_REGBLOCK,
+         .instance_size = sizeof(MchpNvmU2802State),
++        .instance_init = u2802_init,
++        .instance_finalize = u2802_finalize,
+         .class_init = u2802_class_init,
+     },
+ };
+-- 
+2.53.0.windows.2
+
