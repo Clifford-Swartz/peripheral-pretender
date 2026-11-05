@@ -115,7 +115,7 @@ examples:
     note: "a weak proof: the example lights LED0 before it programs. firmware/hello APP=rwwee checks the commands"
   pm__pm_wakeup_eic:
     should: idle, standby, backup and off sleep; SW0 wakes
-    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 1
+    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press; wait .3; release; wait 2.5
     expect: {uart: ["SW0 Pressed exiting Sleep mode", "SW0 Pressed exiting Standby mode"], backlog_max: 0}
     verdict: pass
     note: "idle and standby only: BACKUP and OFF are not modelled (the CPU waits in WFI, nothing resets it)"

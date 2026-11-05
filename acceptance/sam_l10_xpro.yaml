@@ -78,8 +78,8 @@ examples:
   dsu__dsu_crc32_generate:
     should: LED0 on if hardware and software CRC32 match
     steps: wait 2
-    verdict: gap
-    note: 'DSU U2810 is a register block: no CRC32; backlog 5'
+    expect: {led_on: {LED0: true}, backlog_max: 0}
+    verdict: pass
   eic__eic_led_on_off:
     should: each SW0 press toggles LED0
     steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
@@ -122,7 +122,7 @@ examples:
   pm__pm_wakeup_eic:
     should: idle, standby, backup and off sleep; SW0 wakes
     steps: wait 1; send a; wait 1; press; wait .3; release; wait 1; send b; wait 1; press;
-      wait .3; release; wait 1
+      wait .3; release; wait 2.5
     expect:
       uart:
       - SW0 Pressed exiting Sleep mode

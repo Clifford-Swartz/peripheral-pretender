@@ -9367,7 +9367,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/dsu_u2810.yaml",
-    "sha1": "13990e416f04d68687845aff5847ccb7a464d0b9",
+    "sha1": "f65686682e2de1774a4382f10c28ad9151aaf4b3",
     "status": "applied",
     "versions": [
      "1.0.0",
@@ -9403,6 +9403,8 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
+        "HOOK_POST_WRITE",
         "WRITE_ONLY"
        ],
        "alias_of": null,
@@ -9445,6 +9447,11 @@
          "rdz",
          "heuristic",
          "SWRST self-clearing"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
         ]
        ]
       },
@@ -9458,15 +9465,17 @@
        "access": "RW",
        "access_size": null,
        "impl": 63,
-       "wmask": 63,
-       "w1c": 0,
+       "wmask": 0,
+       "w1c": 63,
        "ro": 0,
        "rdz": 0,
        "enprot": 0,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Status A",
@@ -9521,7 +9530,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "w1c",
+         "overlay",
+         "DONE, CRSTEXT, BERR, FAIL, PERR, BREXT = 0x3F (no ATDF atomic-op)"
+        ]
+       ]
       },
       {
        "name": "STATUSB",
@@ -9643,7 +9658,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Address",
@@ -9686,7 +9703,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Length",
@@ -9721,7 +9740,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "PAC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "Data",

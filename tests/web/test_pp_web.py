@@ -365,7 +365,9 @@ def test_session_pwm_brightness(qemu_path, qemu_machines):
 
     levels = asyncio.run(scenario())
     assert any(0.1 < f < 0.9 for f in levels), levels
-    assert max(levels) > 0.8 and min(levels) < 0.1, levels
+    # Past 0.9 near the top of a breath. A wrapped 32-bit duty once took it
+    # to 4 % from 0.9 up, so that it never got there: this stayed under 0.85.
+    assert max(levels) > 0.9 and min(levels) < 0.1, levels
 
 
 @pytest.mark.qemu

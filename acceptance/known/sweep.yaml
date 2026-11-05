@@ -84,3 +84,11 @@ known:
     kinds: [mask]
     ip: ^port
     reg: ^(PIN\dCTRL|PINCONFIG|EVGENCTRLA?)$
+  - why: the DMT stays on until a reset, and its count and status are computed
+    kinds: [mask, reset]
+    ip: ^dmt
+    reg: ^DMT(CON|CNT|PSCNT|STAT|PSINTV|HOLDREG|PRECLR|CLR)$
+  - why: WDTCLRKEY acts and is gone; it never reads back
+    kinds: [mask]
+    ip: ^wdt_02674
+    reg: ^WDTCON$

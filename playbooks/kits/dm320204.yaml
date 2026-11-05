@@ -23,7 +23,7 @@ vcom: {sercom: 0, tx: PA24, rx: PA25}
 test_pin: {pin: PA22, extint: 1}
 checked: >-
   22 of Harmony's 37 examples for this kit do what they should
-  (acceptance/sam_l10_xpro.yaml; 4 gaps, 11 not testable here). Microchip's
+  (acceptance/sam_l10_xpro.yaml; 3 gaps, 11 not testable here). Microchip's
   prebuilt low-power image runs: banner, standby, SW0 to idle. Its getting-
   started image stops at the I/O1 Xplained sensor, which is not there:
   address 0x4F is tried and no reply comes. Not run on silicon. The

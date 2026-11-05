@@ -115,19 +115,27 @@ examples:
     verdict: gap
     note: prints its menu; CAN is a register block, and a second node is needed
   dmt__dmt_timeout:
-    should: the deadman timer resets the part
-    steps: wait 3
-    verdict: gap
-    note: runs to "DMT should reset device"; DMT is a register block, no reset
+    should: SW0 stops the clearing; the DMT, 2^29 cycles by its fuses, resets the part
+    steps: wait 2.5; press; wait .2; release; wait 12
+    expect:
+      uart: [Emulating deadlock]
+      uart_count: {DEADMAN Timer DEMO: [2, 2]}
+      backlog_max: 0
+    verdict: pass
   wdt__wdt_timeout:
-    should: the PIC32 WDT resets the part
-    steps: wait 3
-    verdict: gap
-    note: runs to "WDT should reset device"; the WDT is a register block
+    should: SW0 stops the clearing; the WDT, 4 s by its fuses, resets the part
+    steps: wait 2.5; press; wait .2; release; wait 6
+    expect:
+      uart: [Emulating deadlock]
+      uart_count: {WATCHDOG Timer DEMO: [2, 2]}
+      backlog_max: 0
+    verdict: pass
   dsu__dsu_crc32_generate:
-    should: DSU CRC32 of flash
-    verdict: gap
-    note: DSU is a register block; the backlog names it
+    should: the LED on if the DSU's CRC32 of flash matches software's
+    steps: wait 2
+    expect: {led_on: {HLED: true}, backlog_max: 1}
+    verdict: pass
+    note: 'backlog: pac.WRCTRL, the example clears a protection already clear'
   nvm__flash_read_write:
     should: programs and reads back a flash page
     verdict: gap

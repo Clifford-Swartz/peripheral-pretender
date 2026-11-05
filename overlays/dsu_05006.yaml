@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for DSU 05006 (WBZ351, PIC32WM-BZ6): the mchp-dsu model of
+# U2209, at the same offsets for what it models. STATUSB and the debug
+# communication channels are not modelled.
+ip: DSU
+id: "05006"
+versions: ["A"]
+references:
+  - "ATDF WBZ351, PIC32WM_BZ6204: the registers of U2410 less MBIST"
+registers:
+  CTRL:
+    pac_protected: true
+    hooks: [post_write]           # SWRST/CRC strobes (write-only per ATDF)
+  STATUSA:
+    pac_protected: true
+    w1c: [DONE, CRSTEXT, BERR, FAIL, PERR]
+  ADDR: {pac_protected: true}
+  LENGTH: {pac_protected: true}
+  DATA: {pac_protected: true}

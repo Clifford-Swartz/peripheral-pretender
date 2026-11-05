@@ -24,7 +24,7 @@ vcom: {sercom: 3, tx: PB20, rx: PB21}
 test_pin: {pin: PB07, extint: 7}
 checked: >-
   22 of Harmony's 42 examples for this kit do what they should
-  (acceptance/pic32cm_le00_curiosity_pro.yaml; 7 gaps, 13 not testable
+  (acceptance/pic32cm_le00_curiosity_pro.yaml; 6 gaps, 13 not testable
   here). Microchip's prebuilt getting-started image runs: LED0 at 500 ms,
   1 s after SW0, messages by DMA. Not run on silicon. The Cortex-M23 is
   QEMU's

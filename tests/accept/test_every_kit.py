@@ -59,6 +59,41 @@ def test_no_register_write_brings_a_kit_down(kit_qemu):
     assert not found, [(f.kind, f.board, f.detail[:200]) for f in found]
 
 
+@pytest.mark.qemu
+@pytest.mark.parametrize("set_on, cause", [
+    (0x44000508, 0x10),                 # WDTCONSET.ON: RCON.WDTO
+    (0x44000E08, 0x20),                 # DMTCONSET.ON: RCON.DMTO
+])
+def test_a_pic32_watchdog_says_it_reset_the_part(kit_qemu, set_on, cause):
+    """RCON survives the reset it reports. Fuses erased: the longest periods."""
+    RCON = 0x44000A30
+    kit_qemu("wbz451-curiosity")
+    q = sweep.QTest("wbz451-curiosity")
+    try:
+        assert not q.read(RCON, 4) & cause
+        q.write(set_on, 4, 0x8000)
+        q.step(1200 * 10**9)            # 2^20 ms; 2^31 cycles of a slow clock
+        assert q.read(RCON, 4) & cause
+    finally:
+        q.proc.kill()
+        q.close()
+
+
+@pytest.mark.qemu
+def test_an_rtc_event_years_away_is_not_in_the_past(kit_qemu):
+    """The next overflow at DIV16384 of 1 kHz is 2^66 ns off; the sum wrapped,
+    the timer landed in the past and fired for ever, with time standing
+    still: a hang under replay. Reduced from fuzz seed 3 on the WBZ451."""
+    rtc, cfgcon4, nvic_iser = 0x42010000, 0x44000040, 0xE000E108
+    kit_qemu("wbz451-curiosity")
+    assert sweep.play_ops("wbz451-curiosity", [
+        ("w", rtc, 2, 0xAAAA, "RTC.CTRLA"), ("s", 65_200_000),
+        ("w", cfgcon4, 4, 0xFFFF, "CFG.CFGCON4"),
+        ("w", rtc, 2, 0, "RTC.CTRLA"), ("w", rtc, 2, 0xF0E, "RTC.CTRLA"),
+        ("w", nvic_iser, 4, 0x5D74A5A1, "any write, to be answered")],
+        wait_s=5) is None
+
+
 def test_a_watchdog_at_zero_stays_in_the_list():
     """A kind of death the baseline may never explain."""
     rules = sweep.load_known(KNOWN)

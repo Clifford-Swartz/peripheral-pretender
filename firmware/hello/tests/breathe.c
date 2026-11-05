@@ -62,9 +62,13 @@ int main(void)
         uint32_t level = phase < 1000U ? phase : 2000U - phase;   /* 0..1000 */
         int pressed = !(PORT_REGS->GROUP[0].PORT_IN & (1U << SW0_PIN));
 
-        /* Perceived brightness: square the linear ramp */
+        /*
+         * Perceived brightness: square the linear ramp. Divide first: the
+         * product at 1000 is past 32 bits, which the twin showed as the LED
+         * going out for 100 ms at the top of each breath.
+         */
         T->TCC_CCBUF[0] = pressed ? TOP + 1U
-                                  : level * level * (TOP + 1U) / 1000000U;
+                                  : level * level / 1000U * (TOP + 1U) / 1000U;
         delay_ms(10);
         ms += 10U;
     }

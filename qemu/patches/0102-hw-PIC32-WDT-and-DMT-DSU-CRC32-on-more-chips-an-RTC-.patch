@@ -1,0 +1,862 @@
+From ed6dd96c1885348a6085d934276ac88b4231dbcc Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Thu, 5 Nov 2026 02:23:22 -0700
+Subject: [PATCH 102/102] hw: PIC32 WDT and DMT, DSU CRC32 on more chips, an
+ RTC event years away
+
+WDT and DMT on WBZ and PIC32WM-BZ6: periods from the fuses, a reset with
+WDTO or DMTO in RCON. Their windows are not modelled.
+
+DSU CRC32 on U2810 (SAM L1x, PIC32CM Lx) and 05006 (WBZ351, BZ6), and on the
+WBZ45's U2410, whose whole DID is the table's.
+
+RTC: at DIV16384 of 1 kHz the next overflow is 2^66 ns off. The saturated
+time plus t_base wrapped, the timer landed in the past and fired for ever.
+---
+ hw/arm/pic32cm_soc.c                          |  13 +-
+ hw/misc/mchp_bz.c                             | 241 ++++++++++++++++++
+ hw/misc/mchp_sysctrl.c                        |   5 +
+ hw/rtc/mchp_rtc.c                             |   9 +-
+ hw/rtc/mchp_rtc_u2202.c                       |   9 +-
+ include/hw/mchp/gen/atsaml10e16a/dsu_u2810.h  |  13 +-
+ include/hw/mchp/gen/atsaml11e16a/dsu_u2810.h  |  13 +-
+ include/hw/mchp/gen/dsu_05006.h               |   2 +-
+ include/hw/mchp/gen/dsu_u2810.h               |   2 +-
+ .../mchp/gen/pic32cm5164le00100/dsu_u2810.h   |  13 +-
+ .../mchp/gen/pic32cm5164ls00048/dsu_u2810.h   |  13 +-
+ .../mchp/gen/pic32cm5164ls00100/dsu_u2810.h   |  13 +-
+ .../mchp/gen/pic32cm5164ls60100/dsu_u2810.h   |  13 +-
+ .../hw/mchp/gen/pic32wm_bz6204/dsu_05006.h    |  13 +-
+ include/hw/mchp/gen/wbz351/dsu_05006.h        |  13 +-
+ include/hw/misc/mchp_bz.h                     |   5 +
+ 16 files changed, 336 insertions(+), 54 deletions(-)
+
+diff --git a/hw/arm/pic32cm_soc.c b/hw/arm/pic32cm_soc.c
+index bf51981f..acfaaf64 100644
+--- a/hw/arm/pic32cm_soc.c
++++ b/hw/arm/pic32cm_soc.c
+@@ -99,6 +99,7 @@ static const struct {
+     { "DMAC", TYPE_MCHP_DMAC_U2223, "U2223" },
+     { "DSU", TYPE_MCHP_DSU, "U2209" },
+     { "DSU", TYPE_MCHP_DSU, "U2410" },
++    { "DSU", TYPE_MCHP_DSU, "U2810" },
+     { "DSU", TYPE_MCHP_PIC32C_STORED, "04850" },
+     { "DSU", TYPE_MCHP_PIC32C_STORED, "03716" },
+     { "EIC", TYPE_MCHP_EIC, "U2254" },
+@@ -175,12 +176,13 @@ static const struct {
+     { "CFG", TYPE_MCHP_BZ_CFG },
+     { "CMCC", TYPE_MCHP_BZ_SFR },
+     { "CRU", TYPE_MCHP_BZ_CRU },
+-    { "DSU", TYPE_MCHP_REGBLOCK },      /* DID: all 16 low bits identify it */
++    { "DMT", TYPE_MCHP_BZ_DMT },
++    { "DSU", TYPE_MCHP_DSU },           /* keep-did: its REVISION is elsewhere */
+     { "GPIO", TYPE_MCHP_BZ_GPIO },
+     { "PCHE", TYPE_MCHP_BZ_SFR },
+     { "PPS", TYPE_MCHP_BZ_PPS },
+     { "RCON", TYPE_MCHP_BZ_RCON },
+-    { "WDT", TYPE_MCHP_REGBLOCK },      /* a PIC32 WDT, not the SAM's */
++    { "WDT", TYPE_MCHP_BZ_WDT },        /* a PIC32 WDT, not the SAM's */
+ };
+ 
+ /*
+@@ -744,6 +746,12 @@ static void pic32cx_bz_init(Pic32cmSocState *s)
+     mchp_bz_cfg_link(cfg, cru, pps, pic32cm_instance(s->dev, "FUSES")->base);
+     mchp_bz_cru_link(cru, cfg);
+     mchp_bz_rcon_link(pic32cm_periph(s, "RCON"), cfg);
++    for (unsigned i = 0; i < 2; i++) {
++        mchp_bz_watch_link(pic32cm_periph(s, i ? "DMT" : "WDT"),
++                           pic32cm_periph(s, "RCON"),
++                           qdev_get_clock_out(cru, "sys"),
++                           pic32cm_instance(s->dev, "FUSES")->base);
++    }
+     mchp_bz_pps_link(pps, s->bz_port, cfg);
+     for (unsigned g = 0; g < groups; g++) {
+         g_autofree char *name = g_strdup_printf("GPIO%c", 'A' + g);
+@@ -1740,6 +1748,7 @@ static bool pic32cm_realize_periph(Pic32cmSocState *s, uint8_t rev,
+         if (!strcmp(info->module, "DSU") &&
+             object_property_find(OBJECT(dev), "revision")) {
+             qdev_prop_set_uint8(dev, "revision", rev);
++            qdev_prop_set_bit(dev, "keep-did", pic32cm_is_bz(s->dev));
+         } else if (!strcmp(info->module, "SERCOM")) {
+             pic32cm_connect_sercom(s, dev, info);
+         } else if (object_dynamic_cast(OBJECT(dev), TYPE_MCHP_DMAC) ||
+diff --git a/hw/misc/mchp_bz.c b/hw/misc/mchp_bz.c
+index edc19bf1..5ba3dbe4 100644
+--- a/hw/misc/mchp_bz.c
++++ b/hw/misc/mchp_bz.c
+@@ -64,6 +64,7 @@
+ #include "hw/core/irq.h"
+ #include "hw/core/loader.h"
+ #include "hw/core/qdev-clock.h"
++#include "qemu/timer.h"
+ #include "hw/gpio/mchp_port.h"
+ #include "hw/misc/mchp_bz.h"
+ #include "hw/misc/mchp_eic.h"
+@@ -584,6 +585,231 @@ void mchp_bz_rcon_link(DeviceState *rcon, DeviceState *cfg)
+     MCHP_BZ_RCON(rcon)->cfg = MCHP_BZ_CFG(cfg);
+ }
+ 
++/* --- WDT, DMT --------------------------------------------------------- */
++
++/*
++ * The PIC32 watchdog and deadman timer. Each resets the chip with its bit in
++ * RCON. Their periods are fuses, read from the image when they start:
++ *
++ *   WDT   2^WDTPSR ms (LPRC / 32): PS4096 is the 4 s Harmony's example prints
++ *   DMT   2^(DMTCNT + 8) cycles of SYSCLK
++ *
++ * WDT_Clear writes 0x5743 to the top half of WDTCON. The DMT clears on STEP1
++ * 0x40 then STEP2 0x08; anything else is an event, and on this family a reset,
++ * and once on it stays on until a reset.
++ *
++ * Not modelled: the WDT's window and sleep postscaler, and the DMT's window:
++ * WINOPN reads 1 and a clear is taken at any count. FWDTEN and DMTEN, fuses
++ * that start them at reset, are not read.
++ */
++#define BZ_RCON_WDTO        BIT(4)
++#define BZ_RCON_DMTO        BIT(5)
++#define BZ_DEVCFG2          0x110       /* from the FUSES instance */
++#define BZ_WDT_ON           BIT(15)
++#define BZ_WDT_CLRKEY       0x5743
++#define BZ_DMT_ON           BIT(15)
++#define BZ_DMT_STEP1        0x40
++#define BZ_DMT_STEP2        0x08
++#define BZ_DMTSTAT_WINOPN   BIT(0)
++#define BZ_DMTSTAT_EVENT    BIT(5)
++#define BZ_DMTSTAT_BAD2     BIT(6)
++#define BZ_DMTSTAT_BAD1     BIT(7)
++
++OBJECT_DECLARE_SIMPLE_TYPE(MchpBzWatch, MCHP_BZ_WATCH)
++
++struct MchpBzWatch {
++    MchpRegBlock parent_obj;
++
++    QEMUTimer timer;
++    MchpRegBlock *rcon;
++    Clock *sysclk;
++    hwaddr devcfg2;
++    uint32_t cause;             /* its bit in RCON */
++    int64_t started;
++    bool step1;                 /* DMT: STEP1 taken */
++};
++
++static uint32_t bz_devcfg2(MchpBzWatch *s)
++{
++    uint32_t v = 0;
++
++    address_space_read(&address_space_memory, s->devcfg2,
++                       MEMTXATTRS_UNSPECIFIED, &v, sizeof(v));
++    return le32_to_cpu(v);
++}
++
++static uint64_t bz_dmt_cycles(MchpBzWatch *s)
++{
++    return 1ull << (MIN(extract32(bz_devcfg2(s), 26, 5), 23) + 8);
++}
++
++static uint64_t bz_sysclk_hz(MchpBzWatch *s)
++{
++    return (s->sysclk ? clock_get_hz(s->sysclk) : 0) ?: 1;
++}
++
++static uint64_t bz_watch_ns(MchpBzWatch *s)
++{
++    if (s->cause == BZ_RCON_WDTO) {
++        return (1ull << MIN(extract32(bz_devcfg2(s), 16, 5), 20)) * SCALE_MS;
++    }
++    return muldiv64(bz_dmt_cycles(s), NANOSECONDS_PER_SECOND, bz_sysclk_hz(s));
++}
++
++static void bz_watch_start(MchpBzWatch *s)
++{
++    s->started = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    timer_mod(&s->timer, s->started + bz_watch_ns(s));
++}
++
++static void bz_watch_fire(void *opaque)
++{
++    MchpBzWatch *s = opaque;
++    MchpRegFile *rf = &s->rcon->rf;
++
++    mchp_regfile_set(rf, mchp_regfile_find(rf, "RCON"), 0,
++                     bz_get(s->rcon, "RCON") | s->cause);
++    qemu_system_reset_request(SHUTDOWN_CAUSE_GUEST_RESET);
++}
++
++static void bz_wdt_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
++                              unsigned idx, uint32_t old_value,
++                              uint32_t written, uint32_t we)
++{
++    MchpBzWatch *s = MCHP_BZ_WATCH(rf->opaque);
++    const MchpRegInfo *target = bz_target(rf, ri);
++    uint32_t con = mchp_regfile_get(rf, target, idx);
++
++    /* The key acts and is gone; it never reads back */
++    mchp_regfile_set(rf, target, idx, con & 0xFFFF);
++    if (!(con & BZ_WDT_ON)) {
++        timer_del(&s->timer);
++    } else if (!timer_pending(&s->timer) || con >> 16 == BZ_WDT_CLRKEY) {
++        bz_watch_start(s);
++    }
++}
++
++static void bz_dmt_bad(MchpBzWatch *s, uint32_t flag)
++{
++    MchpRegFile *rf = &MCHP_REGBLOCK(s)->rf;
++
++    mchp_regfile_set(rf, mchp_regfile_find(rf, "DMTSTAT"), 0,
++                     bz_get(MCHP_REGBLOCK(s), "DMTSTAT") | flag |
++                     BZ_DMTSTAT_EVENT);
++    bz_watch_fire(s);
++}
++
++static void bz_dmt_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
++                              unsigned idx, uint32_t old_value,
++                              uint32_t written, uint32_t we)
++{
++    MchpBzWatch *s = MCHP_BZ_WATCH(rf->opaque);
++    const MchpRegInfo *target = bz_target(rf, ri);
++    uint32_t value = mchp_regfile_get(rf, target, idx);
++
++    if (!strcmp(target->name, "DMTCON")) {
++        bool was_on = timer_pending(&s->timer);
++
++        if (was_on) {
++            mchp_regfile_set(rf, target, idx, value | BZ_DMT_ON);
++        } else if (value & BZ_DMT_ON) {
++            bz_watch_start(s);
++        }
++    } else if (!strcmp(target->name, "DMTPRECLR")) {
++        mchp_regfile_set(rf, target, idx, 0);
++        if (timer_pending(&s->timer)) {
++            s->step1 = value >> 8 == BZ_DMT_STEP1;
++            if (!s->step1) {
++                bz_dmt_bad(s, BZ_DMTSTAT_BAD1);
++            }
++        }
++    } else if (!strcmp(target->name, "DMTCLR")) {
++        mchp_regfile_set(rf, target, idx, 0);
++        if (timer_pending(&s->timer)) {
++            if (s->step1 && value == BZ_DMT_STEP2) {
++                s->step1 = false;
++                bz_watch_start(s);
++            } else {
++                bz_dmt_bad(s, BZ_DMTSTAT_BAD2);
++            }
++        }
++    }
++}
++
++static uint32_t bz_dmt_pre_read(MchpRegFile *rf, const MchpRegInfo *ri,
++                                unsigned idx, uint32_t stored,
++                                bool side_effects)
++{
++    MchpBzWatch *s = MCHP_BZ_WATCH(rf->opaque);
++    const char *name = bz_target(rf, ri)->name;
++
++    if (!strcmp(name, "DMTSTAT")) {
++        return stored | BZ_DMTSTAT_WINOPN;
++    }
++    if (!strcmp(name, "DMTPSCNT")) {
++        return MIN(bz_dmt_cycles(s), UINT32_MAX);
++    }
++    if (!strcmp(name, "DMTCNT") && timer_pending(&s->timer)) {
++        return muldiv64(qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) - s->started,
++                        bz_sysclk_hz(s), NANOSECONDS_PER_SECOND);
++    }
++    return stored;
++}
++
++static void bz_watch_reset_hold(MchpRegBlock *rb)
++{
++    MchpBzWatch *s = MCHP_BZ_WATCH(rb);
++
++    timer_del(&s->timer);
++    s->step1 = false;
++}
++
++static void bz_watch_init(Object *obj)
++{
++    MchpBzWatch *s = MCHP_BZ_WATCH(obj);
++
++    timer_init_ns(&s->timer, QEMU_CLOCK_VIRTUAL, bz_watch_fire, s);
++}
++
++static void bz_watch_finalize(Object *obj)
++{
++    timer_del(&MCHP_BZ_WATCH(obj)->timer);
++}
++
++static void bz_wdt_class_init(ObjectClass *klass, const void *data)
++{
++    MchpRegBlockClass *c = MCHP_REGBLOCK_CLASS(klass);
++
++    c->realize = bz_sfr_realize;
++    c->pre_read = bz_sfr_pre_read;
++    c->post_write = bz_wdt_post_write;
++    c->reset_hold = bz_watch_reset_hold;
++    c->log_writes = false;
++}
++
++static void bz_dmt_class_init(ObjectClass *klass, const void *data)
++{
++    MchpRegBlockClass *c = MCHP_REGBLOCK_CLASS(klass);
++
++    c->realize = bz_sfr_realize;
++    c->pre_read = bz_dmt_pre_read;
++    c->post_write = bz_dmt_post_write;
++    c->reset_hold = bz_watch_reset_hold;
++    c->log_writes = false;
++}
++
++void mchp_bz_watch_link(DeviceState *watch, DeviceState *rcon, Clock *sysclk,
++                        hwaddr fuses)
++{
++    MchpBzWatch *s = MCHP_BZ_WATCH(watch);
++
++    s->rcon = MCHP_REGBLOCK(rcon);
++    s->sysclk = sysclk;
++    s->devcfg2 = fuses + BZ_DEVCFG2;
++    s->cause = object_dynamic_cast(OBJECT(watch), TYPE_MCHP_BZ_WDT) ?
++               BZ_RCON_WDTO : BZ_RCON_DMTO;
++}
++
+ /* --- GPIO ------------------------------------------------------------- */
+ 
+ #define BZ_PORT_STRIDE      0x80        /* PORT group */
+@@ -1563,6 +1789,21 @@ static const TypeInfo mchp_bz_types[] = {
+         .parent = TYPE_MCHP_REGBLOCK,
+         .instance_size = sizeof(MchpBzRcon),
+         .class_init = bz_rcon_class_init,
++    }, {
++        .name = TYPE_MCHP_BZ_WATCH,
++        .parent = TYPE_MCHP_REGBLOCK,
++        .instance_size = sizeof(MchpBzWatch),
++        .instance_init = bz_watch_init,
++        .instance_finalize = bz_watch_finalize,
++        .abstract = true,
++    }, {
++        .name = TYPE_MCHP_BZ_WDT,
++        .parent = TYPE_MCHP_BZ_WATCH,
++        .class_init = bz_wdt_class_init,
++    }, {
++        .name = TYPE_MCHP_BZ_DMT,
++        .parent = TYPE_MCHP_BZ_WATCH,
++        .class_init = bz_dmt_class_init,
+     }, {
+         .name = TYPE_MCHP_BZ_GPIO,
+         .parent = TYPE_MCHP_REGBLOCK,
+diff --git a/hw/misc/mchp_sysctrl.c b/hw/misc/mchp_sysctrl.c
+index fed09a0d..3de04427 100644
+--- a/hw/misc/mchp_sysctrl.c
++++ b/hw/misc/mchp_sysctrl.c
+@@ -1208,6 +1208,7 @@ struct MchpDsuState {
+     MchpRegBlock parent_obj;
+ 
+     uint8_t revision;
++    bool keep_did;              /* the table's DID is whole (WBZ, BZ6) */
+ };
+ 
+ /*
+@@ -1271,6 +1272,9 @@ static void mchp_dsu_reset_hold(MchpRegBlock *rb)
+     MchpDsuState *s = MCHP_DSU(rb);
+     uint32_t did = mchp_reg(rb, A_MCHP_DSU_DID, 4);
+ 
++    if (s->keep_did) {
++        return;
++    }
+     mchp_regfile_poke(&rb->rf, A_MCHP_DSU_DID, 4,
+                       FIELD_DP32(did, MCHP_DSU_DID, REVISION, s->revision));
+ }
+@@ -1290,6 +1294,7 @@ static bool mchp_dsu_realize(MchpRegBlock *rb, Error **errp)
+ 
+ static const Property mchp_dsu_properties[] = {
+     DEFINE_PROP_UINT8("revision", MchpDsuState, revision, 1),
++    DEFINE_PROP_BOOL("keep-did", MchpDsuState, keep_did, false),
+ };
+ 
+ static void mchp_dsu_class_init(ObjectClass *klass, const void *data)
+diff --git a/hw/rtc/mchp_rtc.c b/hw/rtc/mchp_rtc.c
+index d8d68283..61e19f55 100644
+--- a/hw/rtc/mchp_rtc.c
++++ b/hw/rtc/mchp_rtc.c
+@@ -377,7 +377,14 @@ static uint64_t rtc_osc_at(MchpRtcState *s, int64_t now)
+ 
+ static int64_t rtc_time_of(MchpRtcState *s, uint64_t osc)
+ {
+-    return s->t_base + clock_ticks_to_ns(rtc_clk(s), osc - s->osc) + 1;
++    /*
++     * Saturating: 2^32 counts at DIV16384 of a 1 kHz clock is 2^66 ns, past
++     * what clock_ticks_to_ns() can say, and a sum that wrapped would be a
++     * time long gone, with the timer firing at it for ever.
++     */
++    uint64_t ns = clock_ticks_to_ns(rtc_clk(s), osc - s->osc);
++
++    return ns >= INT64_MAX - s->t_base ? INT64_MAX : s->t_base + ns + 1;
+ }
+ 
+ /* Bring the RTC up to @now and schedule the next event that matters */
+diff --git a/hw/rtc/mchp_rtc_u2202.c b/hw/rtc/mchp_rtc_u2202.c
+index 65062a09..6a2051ec 100644
+--- a/hw/rtc/mchp_rtc_u2202.c
++++ b/hw/rtc/mchp_rtc_u2202.c
+@@ -366,7 +366,14 @@ static uint64_t rtc_osc_at(MchpRtcU2202State *s, int64_t now)
+ 
+ static int64_t rtc_time_of(MchpRtcU2202State *s, uint64_t osc)
+ {
+-    return s->t_base + clock_ticks_to_ns(rtc_clk(s), osc - s->osc) + 1;
++    /*
++     * Saturating: 2^32 counts at DIV16384 of a 1 kHz clock is 2^66 ns, past
++     * what clock_ticks_to_ns() can say, and a sum that wrapped would be a
++     * time long gone, with the timer firing at it for ever.
++     */
++    uint64_t ns = clock_ticks_to_ns(rtc_clk(s), osc - s->osc);
++
++    return ns >= INT64_MAX - s->t_base ? INT64_MAX : s->t_base + ns + 1;
+ }
+ 
+ /* Bring the RTC up to @now and schedule the next event that matters */
+diff --git a/include/hw/mchp/gen/atsaml10e16a/dsu_u2810.h b/include/hw/mchp/gen/atsaml10e16a/dsu_u2810.h
+index 7263a4af..6c4357cf 100644
+--- a/include/hw/mchp/gen/atsaml10e16a/dsu_u2810.h
++++ b/include/hw/mchp/gen/atsaml10e16a/dsu_u2810.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAML10E16A.atdf
+  * (SAML10_DFP 3.12.277). Do not edit.
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo atsaml10e16a_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x0D, .wmask = 0x0D, .rdz = 0x0D,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x3F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x00, .w1c = 0x3F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo atsaml10e16a_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/atsaml11e16a/dsu_u2810.h b/include/hw/mchp/gen/atsaml11e16a/dsu_u2810.h
+index 962ddc23..ed96ef21 100644
+--- a/include/hw/mchp/gen/atsaml11e16a/dsu_u2810.h
++++ b/include/hw/mchp/gen/atsaml11e16a/dsu_u2810.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAML11E16A.atdf
+  * (SAML11_DFP 4.6.350). Do not edit.
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo atsaml11e16a_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x0D, .wmask = 0x0D, .rdz = 0x0D,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x3F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x00, .w1c = 0x3F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo atsaml11e16a_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/dsu_05006.h b/include/hw/mchp/gen/dsu_05006.h
+index 4243d14b..4da340a3 100644
+--- a/include/hw/mchp/gen/dsu_05006.h
++++ b/include/hw/mchp/gen/dsu_05006.h
+@@ -9,7 +9,7 @@
+  * PIC32WM_BZ6204.atdf (PIC32CX-BZ6_DFP 1.5.90)
+  * Do not edit.
+  * Devices: WBZ351, PIC32WM_BZ6204
+- * No overlay: ATDF facts and heuristics only
++ * Overlay: overlays/dsu_05006.yaml (sha1 0206cb53501d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/dsu_u2810.h b/include/hw/mchp/gen/dsu_u2810.h
+index e18354f5..88ddf14f 100644
+--- a/include/hw/mchp/gen/dsu_u2810.h
++++ b/include/hw/mchp/gen/dsu_u2810.h
+@@ -13,7 +13,7 @@
+  * PIC32CM5164LS00048.atdf (PIC32CM-LS_DFP 1.4.351)
+  * Do not edit.
+  * Devices: ATSAML10E16A, PIC32CM5164LE00100, ATSAML11E16A, PIC32CM5164LS00100, PIC32CM5164LS60100, PIC32CM5164LS00048
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5164le00100/dsu_u2810.h b/include/hw/mchp/gen/pic32cm5164le00100/dsu_u2810.h
+index 22ef2b73..8676ee1c 100644
+--- a/include/hw/mchp/gen/pic32cm5164le00100/dsu_u2810.h
++++ b/include/hw/mchp/gen/pic32cm5164le00100/dsu_u2810.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LE00100.atdf
+  * (PIC32CM-LE_DFP 1.4.336). Do not edit.
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo pic32cm5164le00100_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x0D, .wmask = 0x0D, .rdz = 0x0D,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x3F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x00, .w1c = 0x3F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo pic32cm5164le00100_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/pic32cm5164ls00048/dsu_u2810.h b/include/hw/mchp/gen/pic32cm5164ls00048/dsu_u2810.h
+index 7d871792..a63351b3 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls00048/dsu_u2810.h
++++ b/include/hw/mchp/gen/pic32cm5164ls00048/dsu_u2810.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS00048.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo pic32cm5164ls00048_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x0D, .wmask = 0x0D, .rdz = 0x0D,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x3F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x00, .w1c = 0x3F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo pic32cm5164ls00048_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/pic32cm5164ls00100/dsu_u2810.h b/include/hw/mchp/gen/pic32cm5164ls00100/dsu_u2810.h
+index 57a2f83c..5d7f6662 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls00100/dsu_u2810.h
++++ b/include/hw/mchp/gen/pic32cm5164ls00100/dsu_u2810.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS00100.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo pic32cm5164ls00100_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x0D, .wmask = 0x0D, .rdz = 0x0D,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x3F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x00, .w1c = 0x3F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo pic32cm5164ls00100_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/pic32cm5164ls60100/dsu_u2810.h b/include/hw/mchp/gen/pic32cm5164ls60100/dsu_u2810.h
+index 06130d87..9c930c06 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls60100/dsu_u2810.h
++++ b/include/hw/mchp/gen/pic32cm5164ls60100/dsu_u2810.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS60100.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/dsu_u2810.yaml (sha1 13990e416f04)
++ * Overlay: overlays/dsu_u2810.yaml (sha1 f65686682e2d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo pic32cm5164ls60100_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x0D, .wmask = 0x0D, .rdz = 0x0D,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x3F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x3F, .wmask = 0x00, .w1c = 0x3F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo pic32cm5164ls60100_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/pic32wm_bz6204/dsu_05006.h b/include/hw/mchp/gen/pic32wm_bz6204/dsu_05006.h
+index 24fe7a8a..5186dfca 100644
+--- a/include/hw/mchp/gen/pic32wm_bz6204/dsu_05006.h
++++ b/include/hw/mchp/gen/pic32wm_bz6204/dsu_05006.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32WM_BZ6204.atdf
+  * (PIC32CX-BZ6_DFP 1.5.90). Do not edit.
+- * No overlay: ATDF facts and heuristics only
++ * Overlay: overlays/dsu_05006.yaml (sha1 0206cb53501d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo pic32wm_bz6204_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0x15, .wmask = 0x15, .rdz = 0x15,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x1F, .wmask = 0x1F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x1F, .wmask = 0x00, .w1c = 0x1F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo pic32wm_bz6204_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/mchp/gen/wbz351/dsu_05006.h b/include/hw/mchp/gen/wbz351/dsu_05006.h
+index 1c241ac9..ea0853f1 100644
+--- a/include/hw/mchp/gen/wbz351/dsu_05006.h
++++ b/include/hw/mchp/gen/wbz351/dsu_05006.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from WBZ351.atdf
+  * (PIC32CX-BZ3_DFP 1.4.259). Do not edit.
+- * No overlay: ATDF facts and heuristics only
++ * Overlay: overlays/dsu_05006.yaml (sha1 0206cb53501d)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -23,11 +23,12 @@ static const MchpRegInfo wbz351_dsu_regs[] = {
+     {
+         .name = "CTRL", .offset = 0x00, .size = 1, .count = 1, .stride = 1,
+         .alias_of = -1, .reset = 0x00, .impl = 0xD5, .wmask = 0xD5, .rdz = 0xD5,
+-        .flags = MCHP_F_WRITE_ONLY,
++        .flags = MCHP_F_PAC | MCHP_F_HOOK_POST_WRITE | MCHP_F_WRITE_ONLY,
+     },
+     {
+         .name = "STATUSA", .offset = 0x01, .size = 1, .count = 1, .stride = 1,
+-        .alias_of = -1, .reset = 0x00, .impl = 0x1F, .wmask = 0x1F, .flags = 0,
++        .alias_of = -1, .reset = 0x00, .impl = 0x1F, .wmask = 0x00, .w1c = 0x1F,
++        .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "STATUSB", .offset = 0x02, .size = 1, .count = 1, .stride = 1,
+@@ -37,17 +38,17 @@ static const MchpRegInfo wbz351_dsu_regs[] = {
+     {
+         .name = "ADDR", .offset = 0x04, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "LENGTH", .offset = 0x08, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFC,
+-        .wmask = 0xFFFFFFFC, .flags = 0,
++        .wmask = 0xFFFFFFFC, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DATA", .offset = 0x0C, .size = 4, .count = 1, .stride = 4,
+         .alias_of = -1, .reset = 0x00000000, .impl = 0xFFFFFFFF,
+-        .wmask = 0xFFFFFFFF, .flags = 0,
++        .wmask = 0xFFFFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "DCC", .offset = 0x10, .size = 4, .count = 2, .stride = 4,
+diff --git a/include/hw/misc/mchp_bz.h b/include/hw/misc/mchp_bz.h
+index 40723c4f..91a37d8d 100644
+--- a/include/hw/misc/mchp_bz.h
++++ b/include/hw/misc/mchp_bz.h
+@@ -22,6 +22,9 @@
+ #define TYPE_MCHP_BZ_CFG "mchp-bz-cfg"
+ #define TYPE_MCHP_BZ_CRU "mchp-bz-cru"
+ #define TYPE_MCHP_BZ_RCON "mchp-bz-rcon"
++#define TYPE_MCHP_BZ_WATCH "mchp-bz-watch"
++#define TYPE_MCHP_BZ_WDT "mchp-bz-wdt"
++#define TYPE_MCHP_BZ_DMT "mchp-bz-dmt"
+ #define TYPE_MCHP_BZ_GPIO "mchp-bz-gpio"
+ #define TYPE_MCHP_BZ_PPS "mchp-bz-pps"
+ #define TYPE_MCHP_BZ_RADIO "mchp-bz-radio"
+@@ -42,6 +45,8 @@ void mchp_bz_cfg_link(DeviceState *cfg, DeviceState *cru, DeviceState *pps,
+                       hwaddr fuses);
+ void mchp_bz_cru_link(DeviceState *cru, DeviceState *cfg);
+ void mchp_bz_rcon_link(DeviceState *rcon, DeviceState *cfg);
++void mchp_bz_watch_link(DeviceState *watch, DeviceState *rcon, Clock *sysclk,
++                        hwaddr fuses);
+ void mchp_bz_gpio_link(DeviceState *gpio, DeviceState *port, unsigned group);
+ void mchp_bz_gpio_set_analog(DeviceState *gpio, uint32_t mask);
+ void mchp_bz_pps_link(DeviceState *pps, DeviceState *port, DeviceState *cfg);
+-- 
+2.53.0.windows.2
+
