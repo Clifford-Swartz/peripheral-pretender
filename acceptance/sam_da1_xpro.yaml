@@ -1,0 +1,289 @@
+# Acceptance: Microchip's examples for sam_da1_xpro on the twin, drafted
+# from sam_d21_xpro by tools.pp_accept draft. Expectations here held
+# when drafted; a verdict gap with "draft, unread" has not been read.
+
+kit: sam_da1_xpro
+machine: samda1-xpro
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_sam_d21_da1
+examples_commit: 9331e79
+drafted_from: sam_d21_xpro
+examples:
+  ac__ac_sleepwalk_singleshot:
+    should: the RTC's event starts single shots on PA04 and the result prints
+    steps: wait 2.5
+    expect:
+      uart:
+      - PA04 voltage is below detect level
+      backlog_max: 0
+    verdict: pass
+  ac__ac_wav_gen:
+    should: compares the DAC's wave on PA02, wired to PA04, and shows it on PA12
+    steps: wait 1.5
+    expect:
+      backlog_max: 0
+    verdict: nt
+    note: needs a wire on the board
+  adc__adc_dmac_sleepwalking:
+    should: 16 samples to memory by the DMAC, triggered by the RTC, then prints
+    steps: wait 3
+    expect:
+      uart:
+      - ADC Count = 0x000
+      backlog_max: 0
+    verdict: pass
+  adc__adc_sample:
+    should: converts AIN18, wired to the DAC, and prints it
+    steps: wait 2
+    expect:
+      uart:
+      - ADC Sample Demo
+      - ADC Count = 0x
+      backlog_max: 0
+    verdict: nt
+    note: needs a wire on the board; without it the pad reads 0 V
+  adc__adc_window_sleepwalking:
+    should: wakes on the window
+    steps: wait 2.5
+    expect:
+      uart:
+      - ADC Window detected
+      backlog_max: 0
+    verdict: pass
+  clock__clock_config:
+    should: LED0 toggles; GCLK on a pin not observed
+    steps: wait 3.5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 6
+      backlog_max: 0
+    verdict: pass
+  dac__dac_wav_gen:
+    should: a wave on VOUT
+    steps: wait 1.5
+    expect:
+      backlog_max: 0
+    verdict: nt
+    note: VOUT is not observed here
+  dac__dac_wav_gen_dma:
+    should: a wave on VOUT by the DMAC
+    steps: wait 1.5
+    expect:
+      backlog_max: 0
+    verdict: nt
+    note: VOUT is not observed here
+  dmac__dmac_memory_transfer:
+    should: copies memory with the DMAC at three beat sizes and compares
+    steps: wait 1.5
+    expect:
+      uart:
+      - DMAC Memory Transfer Successful with Data Match
+      backlog_max: 0
+    verdict: pass
+  dmac__dmac_usart_echo:
+    should: echoes 10 characters through the DMAC and toggles LED0
+    steps: wait 1; send 0123456789; wait 1
+    expect:
+      uart:
+      - 0123456789
+      led_toggles:
+        LED0:
+        - 1
+        - 3
+      backlog_max: 0
+    verdict: pass
+  dsu__dsu_crc32_generate:
+    should: the DSU's CRC32 equals software's; LED0 on
+    steps: wait 1.5
+    expect:
+      backlog_max: 0
+    verdict: pass
+  eic__eic_led_on_off:
+    should: each SW0 edge the EIC is set to toggles LED0
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 2
+      backlog_max: 0
+    verdict: pass
+  nvmctrl__nvmctrl_flash_read_write:
+    should: erases a row, writes pages and compares; LED0 on
+    steps: wait 2
+    expect:
+      backlog_max: 0
+    verdict: pass
+  pm__pm_reset_cause:
+    should: prints the reset cause; SW0 stops feeding the WDT, which resets 4 s later
+    steps: wait 1; press; wait .4; release; wait 7
+    expect:
+      uart:
+      - Reset Cause = 0x01
+      - Reset type is Watch Dog Timer Reset
+      backlog_max: 0
+    verdict: pass
+  pm__pm_wakeup_eic:
+    should: a menu of sleep modes; SW0 wakes from them
+    steps: wait 1; send a; wait 1; press; wait .3; release; wait 1
+    expect:
+      uart:
+      - Idle Sleep Mode
+      backlog_max: 0
+    verdict: pass
+  pm__pm_wakeup_rtc:
+    should: a menu of sleep modes; the RTC wakes from them
+    steps: wait 1; send a; wait 2
+    expect:
+      uart:
+      - Idle Mode
+      backlog_max: 0
+    verdict: pass
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    expect:
+      led_toggles:
+        LED0:
+        - 2
+        - 2
+      backlog_max: 0
+    verdict: pass
+  rtc__rtc_alarm:
+    should: prints the time, set to 12:00, from CLOCK; an alarm toggles LED0
+    steps: wait 3
+    expect:
+      uart:
+      - 'System time is:   12:00:0'
+      backlog_max: 0
+    verdict: pass
+  rtc__rtc_periodic_timeout:
+    should: the RTC toggles LED0 from its periodic event
+    steps: wait 3
+    expect:
+      led_toggles:
+        LED0:
+        - 3
+        - 40
+      backlog_max: 0
+    verdict: pass
+  sercom__i2c__master__i2c_eeprom:
+    should: writes and reads an EEPROM on I2C
+    steps: wait 1.5
+    verdict: nt
+    note: no I2C EEPROM on this machine
+  sercom__i2c__slave__i2c_eeprom_emulation:
+    should: an I2C client
+    steps: wait 1.5
+    verdict: nt
+    note: needs a second board
+  sercom__spi__master__spi_eeprom_write_read:
+    should: writes and reads an EEPROM on SPI
+    steps: wait 1.5
+    verdict: nt
+    note: no SPI EEPROM on this machine
+  sercom__spi__master__spi_ping_pong_with_dma:
+    should: SPI with the DMAC and a wire from MOSI to MISO
+    steps: wait 1.5
+    verdict: nt
+    note: needs a wire on the board
+  sercom__spi__master__spi_self_loopback_blocking:
+    should: SPI with a wire from MOSI to MISO
+    steps: wait 1.5
+    verdict: nt
+    note: needs a wire on the board
+  sercom__spi__master__spi_self_loopback_interrupt:
+    should: SPI with a wire from MOSI to MISO
+    steps: wait 1.5
+    verdict: nt
+    note: needs a wire on the board
+  sercom__spi__master__spi_write_read_test_app:
+    should: not read
+    steps: wait 2
+    verdict: nt
+    note: no sibling to go by; ran only
+  sercom__spi__slave__spi_write_read:
+    should: not read
+    steps: wait 2
+    verdict: nt
+    note: no sibling to go by; ran only
+  sercom__usart__usart_echo_blocking:
+    should: echoes a line and toggles LED0
+    steps: wait 1; send hello; wait 1
+    expect:
+      uart:
+      - Blocking Transfer
+      backlog_max: 0
+    verdict: pass
+  sercom__usart__usart_echo_interrupt:
+    should: echoes 10 characters
+    steps: wait 1; send 0123456789; wait 1
+    expect:
+      uart:
+      - 0123456789
+      backlog_max: 0
+    verdict: pass
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: reports the ring buffers' sizes and adds to the TX buffer
+    steps: wait 3
+    expect:
+      uart:
+      - Adding 10 characters to the TX buffer
+      backlog_max: 0
+    verdict: pass
+  systick__systick_periodic_timeout:
+    should: LED0 toggles every 100 ms
+    steps: wait 3
+    expect:
+      led_toggles:
+        LED0:
+        - 15
+        - 32
+      backlog_max: 0
+    verdict: pass
+  tc__tc_capture_mode:
+    should: captures a PWM from a pin through EIC and EVSYS and prints it
+    steps: wait 2
+    expect:
+      uart:
+      - TC Capture Demo
+      backlog_max: 0
+    verdict: nt
+    note: needs a wire from the PWM pin to the input
+  tc__tc_compare_mode:
+    should: PWM on a pad
+    steps: wait 1.5
+    expect:
+      backlog_max: 0
+    verdict: nt
+    note: the pad is not observed here
+  tc__tc_timer_mode:
+    should: TC3 toggles LED0 at a fixed rate
+    steps: wait 3.5
+    expect:
+      led_toggles:
+        LED0:
+        - 1
+        - 8
+      backlog_max: 0
+    verdict: pass
+  tcc__tcc_synchronous_pwm_channels:
+    should: PWM on pads
+    steps: wait 1.5
+    expect:
+      backlog_max: 0
+    verdict: nt
+    note: the pads are not observed here
+  wdt__wdt_timeout:
+    should: LED0 toggles while main feeds the WDT; SW0 stops feeding it and the WDT resets
+    steps: wait 1.5; press; wait .4; release; wait 6
+    expect:
+      uart:
+      - Emulating deadlock
+      led_toggles:
+        LED0:
+        - 5
+        - 400
+      backlog_max: 0
+    verdict: pass

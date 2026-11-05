@@ -6,57 +6,16 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import re
 import sys
+import time
 from pathlib import Path
 
 import yaml
 
 from .build import build_all
-from .scenario import Led, board_leds, parse_steps, play, to_json
-
-
-def check(expect: dict, res) -> list[str]:
-    """Failed expectations of one run (empty = all met)."""
-    fails = []
-    for led, (lo, hi) in expect.get("led_toggles", {}).items():
-        n = res.toggles(led)
-        if not lo <= n <= hi:
-            fails.append(f"{led} toggled {n} times, expected {lo}..{hi}")
-    for led, on in expect.get("led_on", {}).items():
-        if res.led_on(led) != on:
-            fails.append(f"{led} ends {res.led_on(led)}, expected {on}")
-    for text in expect.get("uart", []):
-        if text not in res.uart:
-            fails.append(f"UART lacks {text!r}")
-    for text, (lo, hi) in expect.get("uart_count", {}).items():
-        n = res.uart.count(text)
-        if not lo <= n <= hi:
-            fails.append(f"UART has {text!r} {n} times, expected {lo}..{hi}")
-    for text in expect.get("uart_not", []):
-        if text in res.uart:
-            fails.append(f"UART has {text!r}")
-    for text in expect.get("uart_re", []):
-        if not re.search(text, res.uart):
-            fails.append(f"UART does not match {text!r}")
-    for pad, want in expect.get("pads", {}).items():
-        got = res.pads.get(pad, {"edges": 0, "hz": 0, "duty": 0})
-        for key, (lo, hi) in want.items():
-            if not lo <= got[key] <= hi:
-                fails.append(f"{pad} {key} {got[key]}, expected {lo}..{hi}")
-    for name, want in expect.get("probe", {}).items():
-        got = res.probes.get(name, [])
-        for key, (lo, hi) in want.items():
-            v = {"min": min(got, default=None), "max": max(got, default=None),
-                 "distinct": len(set(got))}[key]
-            if v is None or not lo <= v <= hi:
-                fails.append(f"{name} {key} {v}, expected {lo}..{hi}")
-    total = res.backlog.get("total", 0)
-    if "backlog_max" in expect and total > expect["backlog_max"]:
-        fails.append(f"backlog {total} > {expect['backlog_max']}")
-    if res.stopped is not None:
-        fails.append(f"QEMU stopped: {res.stopped[-200:]}")
-    return fails
+from . import fleet, sweep
+from .fleet import check, extra_leds
+from .scenario import board_leds, parse_steps, play, to_json
 
 
 def cmd_build(a) -> int:
@@ -84,11 +43,6 @@ def cmd_suite(a) -> int:
     suite = yaml.safe_load(Path(a.suite).read_text(encoding="utf-8"))
     elves, rows, out = Path(a.elves), [], {}
     names = a.only or list(suite["examples"])
-    # Pads an example's "LED" is on besides the kit's own (WBZ: Harmony's
-    # LED is the RGB LED's green, PB3, not the user LED)
-    extra_leds = [
-        Led(k, v["pin"], v.get("active_low", False))
-        for k, v in (suite.get("extra_leds") or {}).items()]
     for name in names:
         ex = suite["examples"][name]
         elf = elves / f"{name}.elf"
@@ -98,7 +52,7 @@ def cmd_suite(a) -> int:
         machine = ex.get("machine", suite["machine"])
         res = asyncio.run(play(elf, machine,
                                parse_steps(ex.get("steps", "wait 2")),
-                               board_leds(machine) + extra_leds,
+                               board_leds(machine) + extra_leds(suite),
                                qemu_args=tuple(ex.get("qemu_args", ()))))
         if "expect" in ex:
             fails = check(ex["expect"], res)
@@ -120,6 +74,53 @@ def cmd_suite(a) -> int:
     return 1 if failed else 0
 
 
+def cmd_one(a) -> int:
+    print(json.dumps(fleet.one(Path(a.suite), a.name, Path(a.elves))))
+    return 0
+
+
+def cmd_fleet(a) -> int:
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    last = out / "fleet.json"
+    old = json.loads(last.read_text(encoding="utf-8")) if last.is_file() else {}
+    files = fleet.suite_files(a.suites)
+    t0 = time.monotonic()
+    results = fleet.run(files, Path(a.elves or fleet.elves_home()), a.jobs,
+                        a.retry, a.only)
+    if not a.only:
+        last.write_text(json.dumps(results, indent=1), encoding="utf-8")
+    print(fleet.summary(results))
+    print(f"\n{time.monotonic() - t0:.0f} s")
+    moved = fleet.changes(old, results)
+    if moved:
+        print(f"\n{len(moved)} changed since the last run:")
+        print("\n".join("  " + m for m in moved))
+    bad = sum(fleet.tally(r)[s] for r in results.values() for s in fleet.BAD)
+    return 1 if bad else 0
+
+
+def cmd_draft(a) -> int:
+    rows = fleet.draft(a.stem, a.kit, a.machine, Path(a.like),
+                       Path(a.elves or fleet.elves_home()), a.repo, a.commit, a.jobs)
+    print(fleet.summary({a.stem: rows}))
+    return 0
+
+
+def cmd_sweep(a) -> int:
+    kinds = tuple(a.kinds.split(","))
+    found = sweep.run(a.boards, a.seed, a.writes, a.jobs, kinds, a.reduce)
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(sweep.to_json(found), encoding="utf-8")
+    groups = sweep.grouped(found)
+    for (kind, ip, reg), e in sorted(groups.items()):
+        print(f"{kind:6} {ip:14} {reg:20} {len(e['boards']):3} boards  "
+              f"{e['detail'][:110]}")
+    print(f"\n{len(found)} findings, {len(groups)} distinct")
+    return 1 if any(f.kind in ("crash", "hang") for f in found) else 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="pp_accept")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -139,8 +140,39 @@ def main(argv=None) -> int:
     s.add_argument("--elves", required=True, help="folder with <app>.elf")
     s.add_argument("--only", nargs="*")
     s.add_argument("--json", help="write results here")
+    f = sub.add_parser("fleet", help="every suite, against its verdicts")
+    f.add_argument("--elves", help="folder of <suite>/<app>.elf (default $PP_ELVES, ~/.pp/elves)")
+    f.add_argument("--suites", nargs="*", help="acceptance file stems")
+    f.add_argument("--only", nargs="*", help="examples whose names contain these")
+    f.add_argument("--jobs", type=int, default=8)
+    f.add_argument("--retry", type=int, default=1, help="plays of a failure, alone")
+    f.add_argument("--out", default="build/fleet", help="folder for fleet.json")
+    w = sub.add_parser("sweep", help="every register of every kit, no firmware")
+    w.add_argument("--boards", nargs="*")
+    w.add_argument("--seed", type=int, default=1)
+    w.add_argument("--writes", type=int, default=20000, help="fuzz writes per board")
+    w.add_argument("--jobs", type=int, default=8)
+    w.add_argument("--kinds", default="reset,mask,fuzz")
+    w.add_argument("--reduce", action="store_true",
+                   help="shrink each death to the fewest operations that repeat it")
+    w.add_argument("--json", help="write the findings here")
+    d = sub.add_parser("draft", help="a new acceptance file from a sibling's")
+    d.add_argument("stem", help="acceptance/<stem>.yaml; images in <elves>/<stem>")
+    d.add_argument("--kit", required=True)
+    d.add_argument("--machine", required=True)
+    d.add_argument("--like", required=True, help="the sibling's acceptance file")
+    d.add_argument("--elves")
+    d.add_argument("--repo", default="")
+    d.add_argument("--commit", default="")
+    d.add_argument("--jobs", type=int, default=8)
+    o = sub.add_parser("one", help=argparse.SUPPRESS)
+    o.add_argument("suite")
+    o.add_argument("name")
+    o.add_argument("--elves", required=True)
     a = ap.parse_args(argv)
-    return {"build": cmd_build, "run": cmd_run, "suite": cmd_suite}[a.cmd](a)
+    return {"build": cmd_build, "run": cmd_run, "suite": cmd_suite,
+            "fleet": cmd_fleet, "one": cmd_one, "sweep": cmd_sweep,
+            "draft": cmd_draft}[a.cmd](a)
 
 
 if __name__ == "__main__":

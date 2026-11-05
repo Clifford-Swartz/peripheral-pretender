@@ -57,8 +57,9 @@ def parse_hex(text: str) -> list[tuple[int, bytes]]:
     return [(a, bytes(b)) for a, b in runs]
 
 
-def make_elf(runs: list[tuple[int, bytes]], entry: int | None = None) -> bytes:
-    """A little-endian ARM ELF32 with one PT_LOAD per run."""
+def make_elf(runs: list[tuple[int, bytes]], entry: int | None = None,
+             machine: int = EM_ARM, flags: int = EF_ARM_EABI5) -> bytes:
+    """A little-endian ELF32, for Arm unless told, with one PT_LOAD per run."""
     if entry is None:
         vectors = next((b for a, b in runs if a == 0 and len(b) >= 8), None)
         entry = struct.unpack_from("<I", vectors, 4)[0] if vectors else 0
@@ -71,8 +72,8 @@ def make_elf(runs: list[tuple[int, bytes]], entry: int | None = None) -> bytes:
         blobs += blob
         offset += len(blob)
     ident = b"\x7fELF\x01\x01\x01" + bytes(9)
-    ehdr = ident + struct.pack("<2H5I6H", 2, EM_ARM, 1, entry, phoff, 0,
-                               EF_ARM_EABI5, EHDR, PHDR, len(runs), 0, 0, 0)
+    ehdr = ident + struct.pack("<2H5I6H", 2, machine, 1, entry, phoff, 0,
+                               flags, EHDR, PHDR, len(runs), 0, 0, 0)
     return ehdr + phdrs + blobs
 
 

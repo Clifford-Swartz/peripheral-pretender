@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""Every kit, with no compiler and no image from anywhere else: it sleeps, its
+registers do what the chip's tables say, and random writes cannot bring it
+down. hello never sleeps and never touches most of a chip, which is how nine
+kits could pass it and die on their first WFI.
+
+The findings a person has read are in acceptance/known/sweep.yaml. Anything
+else, or a rule that no longer explains anything, fails here."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from tools.pp_accept import fleet, sweep, tiny
+
+ROOT = Path(__file__).resolve().parents[2]
+KNOWN = ROOT / "acceptance" / "known" / "sweep.yaml"
+SEED = 7                # fixed: a failure here repeats
+WRITES = 4000
+
+
+@pytest.fixture(scope="module")
+def registers(kit_qemu):
+    kit_qemu("samd21-xpro")
+    kit_qemu("avr64ea48-cnano")
+    return sweep.run(writes=0, jobs=8, kinds=("reset", "mask"))
+
+
+@pytest.mark.qemu
+def test_every_kit_survives_a_sleep(kit_qemu):
+    kit_qemu("samd21-xpro")
+    kit_qemu("avr64ea48-cnano")
+    died, skipped = tiny.every_kit()
+    assert not died
+    assert skipped == ["pykit"]         # stock CircuitPython: no hello
+
+
+@pytest.mark.qemu
+def test_every_register_is_explained(registers):
+    rules = sweep.load_known(KNOWN)
+    left = sorted({(f.kind, f.ip, f.reg, f.detail) for f in registers
+                   if not sweep.explained(f, rules)})
+    assert not left, f"{len(left)} new: {left[:12]}"
+
+
+@pytest.mark.qemu
+def test_every_rule_still_explains_something(registers):
+    rules = sweep.load_known(KNOWN)
+    used = {r["why"] for f in registers if (r := sweep.explained(f, rules))}
+    assert not [r["why"] for r in rules if r["why"] not in used]
+
+
+@pytest.mark.qemu
+def test_no_register_write_brings_a_kit_down(kit_qemu):
+    kit_qemu("samd21-xpro")
+    kit_qemu("avr64ea48-cnano")
+    found = sweep.run(seed=SEED, writes=WRITES, jobs=8, kinds=("fuzz",))
+    assert not found, [(f.kind, f.board, f.detail[:200]) for f in found]
+
+
+def test_a_watchdog_at_zero_stays_in_the_list():
+    """A kind of death the baseline may never explain."""
+    rules = sweep.load_known(KNOWN)
+    assert all(set(r["kinds"]) <= {"reset", "mask"} for r in rules)
+    dead = sweep.Finding("crash", "b", "d", "wdt", "WDT.MR", "")
+    assert sweep.explained(dead, rules) is None
+
+
+def test_reduction_keeps_the_death():
+    """ddmin down to the two operations that matter, with a stand-in QEMU."""
+    ops = [("w", i, 4, 0, f"R{i}") for i in range(40)]
+
+    def dies(_, trial, wait):
+        return "no answer" if {3, 31} <= {op[1] for op in trial} else None
+
+    real = sweep.play_ops
+    sweep.play_ops = dies
+    try:
+        small = sweep.reduce_ops("m", ops, "no answer")
+    finally:
+        sweep.play_ops = real
+    assert [op[1] for op in small] == [3, 31]
+
+
+def test_fuzz_is_decided_before_it_runs():
+    """A seed is the whole of a run: that is what makes it replayable."""
+    device = json.loads((ROOT / "devices/atsamd21j18a.json").read_text())
+    a = sweep.fuzz_ops(device, "b", 1, 500)
+    assert a == sweep.fuzz_ops(device, "b", 1, 500)
+    assert a != sweep.fuzz_ops(device, "b", 2, 500)
+
+
+def test_a_blip_at_boot_is_not_a_toggle():
+    from tools.pp_accept.scenario import ScenarioResult
+    # Seen on the JH01 under load, 25 runs in 60: on, off 50 ms later, then SW0
+    blip = [(1.11, True), (1.16, False), (2.17, True), (2.67, False)]
+    assert ScenarioResult("m", "e", leds={"LED0": blip}).toggles("LED0") == 2
+    plain = [(0.83, False), (1.88, True), (2.36, False)]
+    assert ScenarioResult("m", "e", leds={"LED0": plain}).toggles("LED0") == 2
+
+
+def test_a_verdict_is_checked_against_the_run():
+    class Res:
+        stopped = None
+        uart = "hello"
+        backlog = {}
+
+    ok = {"verdict": "pass", "expect": {"uart": ["hello"]}}
+    assert fleet.judge(ok, Res)[0] == "pass"
+    assert fleet.judge({"verdict": "pass", "expect": {"uart": ["no"]}}, Res)[0] == "FAIL"
+    # A floor: holding it says nothing new, losing it is a regression
+    assert fleet.judge({"verdict": "nt", "expect": {"uart": ["hello"]}}, Res)[0] == "nt"
+    assert fleet.judge({"verdict": "gap", "expect": {"uart": ["no"]}}, Res)[0] == "FAIL"
+    assert fleet.judge({"verdict": "gap"}, Res)[0] == "gap"
+    assert fleet.judge({"verdict": "pass"}, Res)[0] == "unchecked"
+    Res.stopped = "assertion failed"
+    assert fleet.judge({"verdict": "nt"}, Res)[0] == "CRASH"

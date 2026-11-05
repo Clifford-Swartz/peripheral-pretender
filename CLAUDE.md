@@ -76,6 +76,8 @@ python scripts/fetch_packs.py                 # device packs → ~/.mchp_packs
 qemu/setup.sh                                 # pp-qemu fork → ../pp-qemu, built
 make -C firmware/hello [BOARD=pic32cm_mc00_cpro]   # hello.elf (arm-none-eabi-gcc)
 python -m pytest tests harness/tests          # Python test suites
+python -m tools.pp_accept fleet               # Microchip's examples, every kit (docs/design/testing.md)
+python -m tools.pp_accept sweep --reduce      # every register of every kit, no firmware
 python -m tools.pp run firmware/hello/build/pic32cm_jh01_cpro/hello.elf
 python -m tools.pp run firmware/hello/build/pic32cm_mc00_cpro/hello.elf --machine pic32cm-mc00-cpro
 python -m tools.pp run firmware/hello/build/pic32cm_mc00_cpro/rcstep.elf --machine pic32cm-mc00-cpro \

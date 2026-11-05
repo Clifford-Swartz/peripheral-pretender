@@ -382,6 +382,30 @@ def _avr_qemu():
         pytest.skip("matrix.elf not built (make -C firmware/avr-hello)")
 
 
+class _Records:
+    def __init__(self, records):
+        self.items = records
+
+    def records(self, t0, t1):
+        return iter(self.items)
+
+
+def test_events_at_one_instant_have_no_order():
+    """Seen in about one AVR replay in fifteen: SW0's release and a TCB
+    interrupt at the same nanosecond, either way round, the run identical."""
+    pad, irq = (636970016, 14, 0, 2, 0), (636970016, 10, 1, 13, 0)
+    before, after = (636000000, 11, 1, 13, 0), (639969744, 11, 1, 13, 0)
+    assert tr.digests(_Records([before, pad, irq, after]), 1 << 40) == \
+        tr.digests(_Records([before, irq, pad, after]), 1 << 40)
+    # Time still counts, and so does what happened
+    moved = (636970017, 10, 1, 13, 0)
+    assert tr.digests(_Records([before, pad, moved, after]), 1 << 40) != \
+        tr.digests(_Records([before, pad, irq, after]), 1 << 40)
+    other = (636970016, 10, 1, 14, 0)
+    assert tr.digests(_Records([before, pad, other, after]), 1 << 40) != \
+        tr.digests(_Records([before, pad, irq, after]), 1 << 40)
+
+
 @pytest.mark.qemu
 def test_avr_recorder_faults_and_replay():
     """The AVR64EA48 Nano: SPI0's frames to the 8x8 G Click with its CS

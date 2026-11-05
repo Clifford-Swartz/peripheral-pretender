@@ -19,7 +19,12 @@ registers:
     w1c: all
     irq_source: {enable: INTENSET}
   STATUS: {dynamic: true}         # READY; PRM and LOAD follow the commands
-  ADDR: {pac_protected: true}
+  # DS60001615L 29.6.9 and the ATDF give AOFFSET[15:0], a byte offset, which
+  # cannot reach 512 KB of flash. ARRAY is at bit 22 and data flash at 0x400000,
+  # so the offset is bits 21:0; Harmony writes it so. Not checked on silicon.
+  ADDR:
+    pac_protected: true
+    extra_fields: {AOFFSET_HI: [16, 6]}
   SULCK: {pac_protected: true}
   NSULCK: {pac_protected: true}
   PARAM: {note: "The chip's sizes: profile reset_overrides"}

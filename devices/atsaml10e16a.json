@@ -20982,7 +20982,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/nvmctrl_u2802.yaml",
-    "sha1": "dff40e31480d466dffea3d8407d8f70e959ba6e1",
+    "sha1": "4e28c9b97827acc35a5e9a4ffcb1b4152bf6da33",
     "status": "applied",
     "versions": [
      "1.0.0",
@@ -21628,8 +21628,8 @@
        "reset": 0,
        "access": "RW",
        "access_size": null,
-       "impl": 12648447,
-       "wmask": 12648447,
+       "impl": 16777215,
+       "wmask": 16777215,
        "w1c": 0,
        "ro": 0,
        "rdz": 0,
@@ -21678,7 +21678,13 @@
          ]
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "impl",
+         "overlay",
+         "AOFFSET_HI = 0x3F0000: on silicon, not in the ATDF"
+        ]
+       ]
       },
       {
        "name": "SULCK",

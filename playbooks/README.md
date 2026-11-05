@@ -72,6 +72,7 @@ security bit or anything else that cannot be undone.
 | `py -m tools.periph` | A peripheral model: scaffold, probe on silicon, diff with the twin, checked app and golden, gate, patch export |
 | `py -m tools.pp run` | Run an ELF that prints `PP:EXIT` (test firmware) |
 | `py -m tools.pp_accept build / run / suite` | Microchip's examples: build with XC32, play scenarios, check expectations |
+| `py -m tools.pp_accept fleet / draft / sweep` | Every suite against its verdicts; a new suite from a sibling's; every register of every kit, no firmware (`docs/design/testing.md`) |
 | `py -m harness.hw_run` | Silicon: program, reset, capture the VCOM |
 | `py -m harness.nano_run` | Silicon on Curiosity Nano kits: drag-and-drop programming, VCOM capture |
 | `py -m harness.mdb_sim` | MPLAB simulator: USART output of an ELF (8-bit parts) |

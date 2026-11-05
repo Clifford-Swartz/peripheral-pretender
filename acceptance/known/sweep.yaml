@@ -1,0 +1,86 @@
+# What `py -m tools.pp_accept sweep` finds that someone has read and let stand.
+# The gate fails on any finding not explained here, and on any rule that no
+# longer explains anything, so this list only ever says what is true today.
+#
+# kinds: reset, mask. crash and hang are never explained: fix them.
+# ip, reg: regular expressions, searched.
+# why: the reason. "table" is devices/<chip>.json, that is the ATDF and overlays.
+
+known:
+  # The chip at power-on, which the ATDF's reset column does not describe
+  - why: ready flags; the ATDF lists 0, the chip has them up before firmware runs
+    kinds: [reset]
+    ip: .
+    reg: ^(STATUS|INTFLAG|PCLKSR|CLKSTAT|MCLKSTATUS|SPI_SR|TWI_SR|TWIHS_SR|US_CSR|MEM2MEM_ISR|CHSTATUS|SUBSYS_STATUS_REG1|MISCSTAT)$
+  - why: pad levels, not storage; SW0's pull-up reads high
+    kinds: [reset, mask]
+    ip: ^(v?port|gpio)
+    reg: ^(IN|PORT)$
+  - why: power-on reset flag
+    kinds: [reset]
+    ip: ^rstctrl
+    reg: ^RSTFR$
+  - why: the AVR's SP resets to the top of its RAM
+    kinds: [reset]
+    ip: ^cpu
+    reg: ^SP[HL]?$
+  - why: the chip's identity, from the device table, where the ATDF has 0 or another revision
+    kinds: [reset]
+    ip: ^(sigrow|syscfg|dsu)
+    reg: ^(DEVICEID\d|REVID|DID|TEMPSENSE\d)$
+  - why: erased NVM rows read 0xFF, the table says 0
+    kinds: [reset]
+    ip: ^(userrow|bootrow)
+    reg: .
+  - why: PIC-style ports reset as analog inputs (WBZ, BZ6)
+    kinds: [reset]
+    ip: ^gpio
+    reg: ^(ANSEL|TRIS)$
+  - why: GCLK.GENCTRL on the D2x is indirect; it reads generator 0, on OSC8M
+    kinds: [reset]
+    ip: ^gclk
+    reg: ^GENCTRL$
+  - why: WDT.CONFIG on the D2x comes from the user row, whose factory WINDOW is 0x5
+    kinds: [reset]
+    ip: ^wdt_u2203
+    reg: ^CONFIG$
+  - why: PERBUF is 24 bits and the ATDF's reset is 32; bits above read 0
+    kinds: [reset]
+    ip: ^tcc
+    reg: ^PERBUF$
+
+  # Not modelled: the data sheet's registers exist and read 0
+  - why: crypto engine not modelled
+    kinds: [reset, mask]
+    ip: ^(crypto|silex)
+    reg: .
+  - why: USER-row writes need the NVM controller; direct stores do nothing, as on the chip
+    kinds: [mask]
+    ip: ^(userrow|bootrow)
+    reg: .
+  - why: AVR LA's and SD's CPU.CTRLA and SPLIM, and the LA's VDDCTRL, not modelled
+    kinds: [mask, reset]
+    ip: ^(cpu_cpu|syscfg)
+    reg: ^(CTRLA|SPLIM|VDDCTRL)$
+
+  # Registers that are not storage in a way the table cannot say
+  - why: status the model computes; a store does not reach it
+    kinds: [mask]
+    ip: ^(ble|btzbsys|cfg|clkctrl|cru|usb|xdmac)
+    reg: ^(RFPWRMGMT|SUBSYS_STATUS_REG1|MISCSTAT|MCLKSTATUS|CLKSTAT|FNUM|XDMAC_CHID.*CUBC)$
+  - why: CRU registers are locked until the CFG.SYSKEY sequence, which the sweep does not play
+    kinds: [mask]
+    ip: ^cru
+    reg: ^(OSCCON|OSCTUN|PB\dDIV|REFO\dCON|SPLLCON)$
+  - why: writing these acts on a channel; they read that channel's state
+    kinds: [mask]
+    ip: ^(dmac|evsys)
+    reg: (CHSTATUS|INTPEND)$
+  - why: TrustRAM holds nothing until TRAM.CTRLA.ENABLE
+    kinds: [mask]
+    ip: ^tram
+    reg: ^RAM$
+  - why: the AVR port model stores reserved bits; INLVL differs by chip and nothing reads them back
+    kinds: [mask]
+    ip: ^port
+    reg: ^(PIN\dCTRL|PINCONFIG|EVGENCTRLA?)$

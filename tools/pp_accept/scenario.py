@@ -37,6 +37,9 @@ from tools.pp.unimp import summarize_log
 from tools.pp_web.session import Session
 
 LOG_ITEMS = "unimp,guest_errors,invalid_mem"
+# Harmony's PORT_Initialize leaves a pad low for a moment before main turns the
+# LED off. The firmware does that, and a short frame on a busy host catches it.
+BOOT_BLIP_S = 0.2
 
 
 @dataclass
@@ -59,7 +62,11 @@ class ScenarioResult:
     probes: dict[str, list] = field(default_factory=dict)  # "path prop": values
 
     def toggles(self, led: str) -> int:
-        return max(0, len(self.leds.get(led, [])) - 1)
+        """Changes of @led, without a blip as the first thing seen"""
+        trace = self.leds.get(led, [])
+        if len(trace) > 1 and trace[1][0] - trace[0][0] < BOOT_BLIP_S:
+            trace = trace[1:]
+        return max(0, len(trace) - 1)
 
     def led_on(self, led: str) -> bool | None:
         """The LED at the end of the run (None: never seen)"""

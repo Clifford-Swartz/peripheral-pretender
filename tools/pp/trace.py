@@ -498,19 +498,30 @@ def digests(store: Store, t1: int,
     """Everything recorded up to @t1, @bucket ns at a time: [[bucket's
     start, hash, events]] for each bucket with events. Two runs that went
     the same way have the same digests; the first that differs says
-    where they parted."""
+    where they parted.
+
+    Sorted within a bucket: events at one virtual instant have no order.
+    A recorded input lands between two instructions and its replay from a
+    timer, so an interrupt taken at that nanosecond can come either side
+    of it. If the order mattered, what follows differs, and that shows."""
     out: list[list] = []
-    cur, h, n = None, None, 0
+
+    def close(index: int, records: list) -> None:
+        h = hashlib.sha1()
+        for r in sorted(records):
+            h.update(REC.pack(*r))
+        out.append([index * bucket, h.hexdigest()[:16], len(records)])
+
+    cur, held = None, []
     for r in store.records(0, t1):
         b = r[0] // bucket
         if b != cur:
             if cur is not None:
-                out.append([cur * bucket, h.hexdigest()[:16], n])
-            cur, h, n = b, hashlib.sha1(), 0
-        h.update(REC.pack(*r))
-        n += 1
+                close(cur, held)
+            cur, held = b, []
+        held.append(r)
     if cur is not None:
-        out.append([cur * bucket, h.hexdigest()[:16], n])
+        close(cur, held)
     return out
 
 

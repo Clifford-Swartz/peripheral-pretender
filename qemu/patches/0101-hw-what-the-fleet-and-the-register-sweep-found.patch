@@ -1,0 +1,302 @@
+From 519900d1644cc87e9e68252cd9aff41074c9365d Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Thu, 5 Nov 2026 01:49:19 -0700
+Subject: [PATCH 101/101] hw: what the fleet and the register sweep found
+
+Every WFI on the SAM D2x generation asserted: the deep sleep check looked up
+RSTC, which those chips lack, before asking if the chip has deep sleeps.
+
+DMAC INTPEND.ID and CRCCTRL.CRCSRC past the last channel asserted (WBZ, BZ6).
+A WDT with WDV 0 re-armed at no delay for ever (V71, E70, CA70, G55).
+A circular PDC to a peripheral that stays ready held the iothread for good.
+
+U2802 ADDR keeps 22 offset bits: 16 cannot reach the Lx's 512 KB, and an erase
+at 0x10000 took the vector table.
+---
+ hw/arm/pic32cm_soc.c                               |  4 +++-
+ hw/dma/mchp_dmac.c                                 | 13 +++++++++----
+ hw/misc/mchp_sam_pdc.c                             | 14 ++++++++++++--
+ hw/misc/mchp_sam_sys.c                             |  3 ++-
+ include/hw/mchp/gen/atsaml10e16a/nvmctrl_u2802.h   |  6 +++---
+ include/hw/mchp/gen/atsaml11e16a/nvmctrl_u2802.h   |  6 +++---
+ include/hw/mchp/gen/nvmctrl_u2802.h                |  2 +-
+ .../hw/mchp/gen/pic32cm5164le00100/nvmctrl_u2802.h |  6 +++---
+ .../hw/mchp/gen/pic32cm5164ls00048/nvmctrl_u2802.h |  6 +++---
+ .../hw/mchp/gen/pic32cm5164ls00100/nvmctrl_u2802.h |  6 +++---
+ .../hw/mchp/gen/pic32cm5164ls60100/nvmctrl_u2802.h |  6 +++---
+ 11 files changed, 45 insertions(+), 27 deletions(-)
+
+diff --git a/hw/arm/pic32cm_soc.c b/hw/arm/pic32cm_soc.c
+index 85eff114..bf51981f 100644
+--- a/hw/arm/pic32cm_soc.c
++++ b/hw/arm/pic32cm_soc.c
+@@ -2400,14 +2400,16 @@ static void pic32cm_set_standby(Pic32cmSocState *s, bool standby)
+  */
+ static bool pic32cm_deep_sleep(Pic32cmSocState *s, uint32_t mode)
+ {
+-    DeviceState *rstc = pic32cm_periph(s, "RSTC");
++    DeviceState *rstc;
+     unsigned hibernate = pic32cm_is_same5x(s->dev) ? 5 : 0;
+     unsigned backup = pic32cm_is_same5x(s->dev) ? 6 : 5;
+     unsigned off = pic32cm_is_same5x(s->dev) ? 7 : 6;
+ 
++    /* Before RSTC: the SAM D2x has none, and every WFI comes through here */
+     if (!pic32cm_is_same5x(s->dev) && !pic32cm_is_l2x(s->dev)) {
+         return false;
+     }
++    rstc = pic32cm_periph(s, "RSTC");
+     if (mode == hibernate && hibernate) {
+         mchp_rstc_arm_sleep_exit(rstc, 0, MCHP_RSTC_BKUPEXIT_HIB);
+     } else if (mode == backup) {
+diff --git a/hw/dma/mchp_dmac.c b/hw/dma/mchp_dmac.c
+index 36fca03e..27b4aa41 100644
+--- a/hw/dma/mchp_dmac.c
++++ b/hw/dma/mchp_dmac.c
+@@ -163,7 +163,9 @@ static bool dmac_crc_is_busy(MchpDmacState *s)
+     unsigned src = dmac_crc_src(s);
+ 
+     if (src >= CRCSRC_CH0) {
+-        return dmac_ch_enabled(s, src - CRCSRC_CH0);
++        /* A CRCSRC past the last channel names nothing */
++        return src - CRCSRC_CH0 < dmac_nch(s) &&
++               dmac_ch_enabled(s, src - CRCSRC_CH0);
+     }
+     return src == CRCSRC_IO && s->crc_busy;
+ }
+@@ -697,9 +699,12 @@ static void dmac_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+     if (off == A_MCHP_DMAC_INTPEND) {
+         /* Writing TERR/TCMPL/SUSP clears them in channel ID */
+         ch = FIELD_EX32(written, MCHP_DMAC_INTPEND, ID);
+-        reg = DMAC_CH(ch, A_MCHP_DMAC_CHANNEL_CHINTFLAG);
+-        dmac_set_reg(s, reg, 1, dmac_reg(s, reg, 1) &
+-                     ~((written & we) >> R_MCHP_DMAC_INTPEND_TERR_SHIFT & 7));
++        if (ch < dmac_nch(s)) {
++            reg = DMAC_CH(ch, A_MCHP_DMAC_CHANNEL_CHINTFLAG);
++            dmac_set_reg(s, reg, 1, dmac_reg(s, reg, 1) &
++                         ~((written & we) >>
++                           R_MCHP_DMAC_INTPEND_TERR_SHIFT & 7));
++        }
+         dmac_set_reg(s, A_MCHP_DMAC_INTPEND, 2, 0);
+     } else if (off >= MCHP_DMAC_CHANNEL_OFFSET) {
+         ch = (off - MCHP_DMAC_CHANNEL_OFFSET) / MCHP_DMAC_CHANNEL_STRIDE;
+diff --git a/hw/misc/mchp_sam_pdc.c b/hw/misc/mchp_sam_pdc.c
+index 0ea1ff9a..eddd9b08 100644
+--- a/hw/misc/mchp_sam_pdc.c
++++ b/hw/misc/mchp_sam_pdc.c
+@@ -40,6 +40,12 @@
+ #define PT_TXCBEN   BIT(18)
+ 
+ #define COUNT_MASK  0xFFFFu
++/*
++ * Items a direction moves before the main loop gets a turn. A whole buffer
++ * fits. A circular one to a peripheral that stays ready never ends: on the
++ * chip that costs bus cycles, here it must not hold the iothread for good.
++ */
++#define PDC_BURST   (COUNT_MASK + 1)
+ 
+ static void pdc_next(uint32_t *ptr, uint32_t *count, uint32_t *nptr,
+                      uint32_t *ncount, bool circular)
+@@ -59,8 +65,9 @@ static void pdc_run(void *opaque)
+ {
+     MchpSamPdc *p = opaque;
+     bool moved = false;
++    unsigned rx_left = PDC_BURST, tx_left = PDC_BURST;
+ 
+-    while ((p->ptsr & PT_RXTEN) && p->rx_req && p->rcr) {
++    while ((p->ptsr & PT_RXTEN) && p->rx_req && p->rcr && rx_left--) {
+         uint32_t v = 0;
+ 
+         dma_memory_read(&address_space_memory, p->rhr, &v, sizeof(v),
+@@ -73,7 +80,7 @@ static void pdc_run(void *opaque)
+                  p->ptsr & PT_RXCBEN);
+         moved = true;
+     }
+-    while ((p->ptsr & PT_TXTEN) && p->tx_req && p->tcr) {
++    while ((p->ptsr & PT_TXTEN) && p->tx_req && p->tcr && tx_left--) {
+         uint32_t v = 0;
+ 
+         dma_memory_read(&address_space_memory, p->tpr, &v, p->width,
+@@ -89,6 +96,9 @@ static void pdc_run(void *opaque)
+     if (moved) {
+         p->update(p->opaque);
+     }
++    if (!rx_left || !tx_left) {
++        qemu_bh_schedule(p->bh);
++    }
+ }
+ 
+ void mchp_sam_pdc_init(MchpSamPdc *p, bool present, hwaddr rhr, hwaddr thr,
+diff --git a/hw/misc/mchp_sam_sys.c b/hw/misc/mchp_sam_sys.c
+index 90fd5620..ed83b0aa 100644
+--- a/hw/misc/mchp_sam_sys.c
++++ b/hw/misc/mchp_sam_sys.c
+@@ -181,7 +181,8 @@ static uint32_t wdt_mr(MchpSamWdtState *s)
+ static void wdt_restart(MchpSamWdtState *s)
+ {
+     uint32_t mr = wdt_mr(s);
+-    uint64_t ticks = FIELD_EX32(mr, MCHP_WDT_WDT_MR, WDV);
++    /* WDV 0 underflows on the next tick of SLCK / 128, not at once */
++    uint64_t ticks = MAX(FIELD_EX32(mr, MCHP_WDT_WDT_MR, WDV), 1);
+ 
+     if (mr & R_MCHP_WDT_WDT_MR_WDDIS_MASK) {
+         timer_del(&s->timer);
+diff --git a/include/hw/mchp/gen/atsaml10e16a/nvmctrl_u2802.h b/include/hw/mchp/gen/atsaml10e16a/nvmctrl_u2802.h
+index d0375632..c1daaa3d 100644
+--- a/include/hw/mchp/gen/atsaml10e16a/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/atsaml10e16a/nvmctrl_u2802.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAML10E16A.atdf
+  * (SAML10_DFP 3.12.277). Do not edit.
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -63,8 +63,8 @@ static const MchpRegInfo atsaml10e16a_nvmctrl_regs[] = {
+     },
+     {
+         .name = "ADDR", .offset = 0x1C, .size = 4, .count = 1, .stride = 4,
+-        .alias_of = -1, .reset = 0x00000000, .impl = 0x00C0FFFF,
+-        .wmask = 0x00C0FFFF, .flags = MCHP_F_PAC,
++        .alias_of = -1, .reset = 0x00000000, .impl = 0x00FFFFFF,
++        .wmask = 0x00FFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "SULCK", .offset = 0x20, .size = 2, .count = 1, .stride = 2,
+diff --git a/include/hw/mchp/gen/atsaml11e16a/nvmctrl_u2802.h b/include/hw/mchp/gen/atsaml11e16a/nvmctrl_u2802.h
+index e8d7793f..32140add 100644
+--- a/include/hw/mchp/gen/atsaml11e16a/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/atsaml11e16a/nvmctrl_u2802.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAML11E16A.atdf
+  * (SAML11_DFP 4.6.350). Do not edit.
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -63,8 +63,8 @@ static const MchpRegInfo atsaml11e16a_nvmctrl_regs[] = {
+     },
+     {
+         .name = "ADDR", .offset = 0x1C, .size = 4, .count = 1, .stride = 4,
+-        .alias_of = -1, .reset = 0x00000000, .impl = 0x00C0FFFF,
+-        .wmask = 0x00C0FFFF, .flags = MCHP_F_PAC,
++        .alias_of = -1, .reset = 0x00000000, .impl = 0x00FFFFFF,
++        .wmask = 0x00FFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "SULCK", .offset = 0x20, .size = 2, .count = 1, .stride = 2,
+diff --git a/include/hw/mchp/gen/nvmctrl_u2802.h b/include/hw/mchp/gen/nvmctrl_u2802.h
+index 84466dae..d5d8e19b 100644
+--- a/include/hw/mchp/gen/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/nvmctrl_u2802.h
+@@ -14,7 +14,7 @@
+  * Do not edit.
+  * Non-Volatile Memory Controller
+  * Devices: ATSAML10E16A, PIC32CM5164LE00100, ATSAML11E16A, PIC32CM5164LS00100, PIC32CM5164LS60100, PIC32CM5164LS00048
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5164le00100/nvmctrl_u2802.h b/include/hw/mchp/gen/pic32cm5164le00100/nvmctrl_u2802.h
+index ed44f2b3..9808dae9 100644
+--- a/include/hw/mchp/gen/pic32cm5164le00100/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/pic32cm5164le00100/nvmctrl_u2802.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LE00100.atdf
+  * (PIC32CM-LE_DFP 1.4.336). Do not edit.
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -63,8 +63,8 @@ static const MchpRegInfo pic32cm5164le00100_nvmctrl_regs[] = {
+     },
+     {
+         .name = "ADDR", .offset = 0x1C, .size = 4, .count = 1, .stride = 4,
+-        .alias_of = -1, .reset = 0x00000000, .impl = 0x00C0FFFF,
+-        .wmask = 0x00C0FFFF, .flags = MCHP_F_PAC,
++        .alias_of = -1, .reset = 0x00000000, .impl = 0x00FFFFFF,
++        .wmask = 0x00FFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "SULCK", .offset = 0x20, .size = 2, .count = 1, .stride = 2,
+diff --git a/include/hw/mchp/gen/pic32cm5164ls00048/nvmctrl_u2802.h b/include/hw/mchp/gen/pic32cm5164ls00048/nvmctrl_u2802.h
+index c658dc56..aff5e8f5 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls00048/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/pic32cm5164ls00048/nvmctrl_u2802.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS00048.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -63,8 +63,8 @@ static const MchpRegInfo pic32cm5164ls00048_nvmctrl_regs[] = {
+     },
+     {
+         .name = "ADDR", .offset = 0x1C, .size = 4, .count = 1, .stride = 4,
+-        .alias_of = -1, .reset = 0x00000000, .impl = 0x00C0FFFF,
+-        .wmask = 0x00C0FFFF, .flags = MCHP_F_PAC,
++        .alias_of = -1, .reset = 0x00000000, .impl = 0x00FFFFFF,
++        .wmask = 0x00FFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "SULCK", .offset = 0x20, .size = 2, .count = 1, .stride = 2,
+diff --git a/include/hw/mchp/gen/pic32cm5164ls00100/nvmctrl_u2802.h b/include/hw/mchp/gen/pic32cm5164ls00100/nvmctrl_u2802.h
+index 4542b5ee..542fe70e 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls00100/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/pic32cm5164ls00100/nvmctrl_u2802.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS00100.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -63,8 +63,8 @@ static const MchpRegInfo pic32cm5164ls00100_nvmctrl_regs[] = {
+     },
+     {
+         .name = "ADDR", .offset = 0x1C, .size = 4, .count = 1, .stride = 4,
+-        .alias_of = -1, .reset = 0x00000000, .impl = 0x00C0FFFF,
+-        .wmask = 0x00C0FFFF, .flags = MCHP_F_PAC,
++        .alias_of = -1, .reset = 0x00000000, .impl = 0x00FFFFFF,
++        .wmask = 0x00FFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "SULCK", .offset = 0x20, .size = 2, .count = 1, .stride = 2,
+diff --git a/include/hw/mchp/gen/pic32cm5164ls60100/nvmctrl_u2802.h b/include/hw/mchp/gen/pic32cm5164ls60100/nvmctrl_u2802.h
+index 46a03db0..adf96ae6 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls60100/nvmctrl_u2802.h
++++ b/include/hw/mchp/gen/pic32cm5164ls60100/nvmctrl_u2802.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS60100.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/nvmctrl_u2802.yaml (sha1 dff40e31480d)
++ * Overlay: overlays/nvmctrl_u2802.yaml (sha1 4e28c9b97827)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -63,8 +63,8 @@ static const MchpRegInfo pic32cm5164ls60100_nvmctrl_regs[] = {
+     },
+     {
+         .name = "ADDR", .offset = 0x1C, .size = 4, .count = 1, .stride = 4,
+-        .alias_of = -1, .reset = 0x00000000, .impl = 0x00C0FFFF,
+-        .wmask = 0x00C0FFFF, .flags = MCHP_F_PAC,
++        .alias_of = -1, .reset = 0x00000000, .impl = 0x00FFFFFF,
++        .wmask = 0x00FFFFFF, .flags = MCHP_F_PAC,
+     },
+     {
+         .name = "SULCK", .offset = 0x20, .size = 2, .count = 1, .stride = 2,
+-- 
+2.53.0.windows.2
+
