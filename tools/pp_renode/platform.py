@@ -35,6 +35,9 @@ ROOT = store.ROOT
 MODELS = Path(__file__).resolve().parent / "models"
 
 CPU_TYPES = {"CORTEX-M0PLUS": "cortex-m0+", "CORTEX-M4": "cortex-m4f"}
+# -- group sam7: the Cortex-M7 (SAM E70/V71, PIC32CZ CA) ----------------------
+CPU_TYPES.update({"CORTEX-M7": "cortex-m7"})
+# -- end group sam7 -----------------------------------------------------------
 # Modelled by Renode's CortexM and NVIC
 CORE_IPS = {"systemcontrol", "systick", "nvic", "mpu"}
 DEFAULT_CPU_HZ = 48_000_000
@@ -94,7 +97,7 @@ def _hex(v: int) -> str:
 
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
-    m = re.match(r"(SERCOM\d+)\b", board.get("vcom", ""))
+    m = re.match(r"((?:SERCOM|USART|UART)\d+)\b", board.get("vcom", ""))  # sam7: (US)ART
     return m.group(1) if m else None
 
 
@@ -308,6 +311,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)
+    # -- group sam7: a classic SAM (a PMC) has its own generator, sam.py -----
+    from . import sam
+    if sam.is_classic_sam(dev):
+        lines, setup, models, tables, console, port = sam.generate(
+            board_id, board, dev, out, MODELS, regblock_table, CPU_TYPES)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        return Platform(repl, console, [], models, port, tables, setup, {})
+    # -- end group sam7 -------------------------------------------------------
     (out / "pydev").mkdir(exist_ok=True)
     (out / "regs").mkdir(exist_ok=True)
     console = console_sercom(board)
