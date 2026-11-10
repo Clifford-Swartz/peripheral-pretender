@@ -202,6 +202,16 @@ I examined PIC32CM-JH DFP 1.3.221 (about 91 MB, 24 parts). For each part it ship
      START; MC0/MC1 flag a count arriving at CCx only; a second CCBUFx write before the copy is
      dropped; the index did not behave as 42.6.2.6.1 describes (`pdec-u2263.md` section 8).
 
+22. (high) [PIC24FJ128GA204 EDC pin list (PIC24F-GA-GB_DFP 1.11.479)] The EDC's PinList gives
+   RB5 and RB6 no remappable pin: RB5 carries an empty VirtualPin name and USBID (a GB part's
+   function), RB6 PMPD6/ASCL1/CN24 only. Its own SFRs say otherwise: RPOR2 has RP5R and RPOR3
+   RP6R. Microchip's PIM sheet for the part, "Introducing the PIC24FJ128GA204 PIM" DS50002244B
+   Table 1, lists pin 41 as PGD3/RP5/ASDA1/PMD7/CN27/RB5 and pin 42 as PGC3/RP6/ASCL1/PMD6/CN24/RB6,
+   and the PIC24F Curiosity's console (RP6R = U1TX on RB6) relies on it. The family data sheet
+   (DS30010038) was not reachable to check its pin table. `profiles/pic24fj128ga204.yaml`
+   `pin_rp` puts RP5 and RP6 back (generator/mchpgen/pic24gen.py lists the correction in the
+   report).
+
 ## Table: DFP inventory
 | folder / file | contents | approx size | contribution to a QEMU twin |
 | Microchip.PIC32CM-JH_DFP.pdsc (+ package.content, .sha1) | CMSIS-Pack index of 24 devices (JH00: 14, JH01: 10): memories IROM1 0x0/0x80000, IROM2 0x400000/0x2000, IRAM1 0x20000000/0x10000; flash algorithms; Microchip extension pointing at atdf/edc/xc32/hwtools | 332 KB (+336 KB, 80 KB) | Device list and file index for the generator front-end; memory cross-check |

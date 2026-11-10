@@ -71,9 +71,11 @@ KITS = {
     # PIC24 and dsPIC33C kits: UART1 TX on an RPn pin by RPORx (the EDC's
     # ppsval: 3, or 1 on the dsPIC33C), BRGH, UxBRG 7 at Fcy 4 MHz:
     # firmware/pic24-hello's console asks 115200 and gets 125000 baud
-    # (The PIC24F Curiosity's console, RP6R on RB6, is left out: the
-    # PIC24FJ128GA204's EDC gives RB6 no RPn, so the twin routes nothing
-    # there. Which is right needs the data sheet's pin table or silicon.)
+    # PIC24F Curiosity: RP6R on RB6. The EDC gave RB6 no RPn; the profile
+    # puts RP6 back from DS50002244B Table 1 (docs/research/microchip-data.md)
+    "pic24f-cur": ("pic24f-curiosity",
+                   "firmware/pic24-hello/build/dm240004/hello.elf",
+                   "RB6", "uart1", 125000),
     "pic24fj256": ("pic24fj256ga7-curiosity",
                    "firmware/pic24-hello/build/dm240016/hello.elf",
                    "RB0", "uart1", 125000),
@@ -117,7 +119,7 @@ BIT_NS = {
                                          "pic16f17146", "pic16f18076",
                                          "pic16f15276")},
     # Fcy / (4 (UxBRG + 1)) (DS70000582E, BRGH)
-    **{k: 4 * 8 * 1e9 / 4e6 for k in ("pic24fj256",
+    **{k: 4 * 8 * 1e9 / 4e6 for k in ("pic24f-cur", "pic24fj256",
                                        "dspic33mp", "pic24fj64gu",
                                        "dspic33mc")},
     # Fosc / (4 (BRG + 1)) (DS40002147H 34.4, DS40002043F Table 29-3)

@@ -14677,7 +14677,7 @@
   {
    "pad": "RB5",
    "pin": 41,
-   "function": "",
+   "function": "RP5",
    "pmux": -1,
    "instance": "",
    "group": "",
@@ -14686,7 +14686,7 @@
   {
    "pad": "RB6",
    "pin": 42,
-   "function": "",
+   "function": "RP6",
    "pmux": -1,
    "instance": "",
    "group": "",

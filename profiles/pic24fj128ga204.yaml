@@ -6,3 +6,17 @@ references:
 - 'EDC PIC24FJ128GA204.PIC (PIC24F-GA-GB_DFP 1.11.479): SFRs, vectors, configuration
   words, pins, PPS output values'
 - 'PIC24F FRM section 6 (DS39700C), Register 6-2: CLKDIV.RCDIV, the FRC postscaler'
+# The EDC's pin list gives RB5 and RB6 no RPn (RB5 carries an empty name
+# and USBID, as on the GB parts), though its own RPOR2/RPOR3 have RP5R and
+# RP6R. Microchip's PIM sheet for this part, DS50002244B Table 1, lists
+# pin 41 as PGD3/RP5/ASDA1/PMD7/CN27/RB5 and pin 42 as
+# PGC3/RP6/ASCL1/PMD6/CN24/RB6 (docs/research/microchip-data.md).
+pin_rp:
+  RB5:
+    rp: 5
+    source: 'DS50002244B Table 1 (pin 41: PGD3/RP5/ASDA1/PMD7/CN27/RB5); the EDC
+      has RPOR2.RP5R'
+  RB6:
+    rp: 6
+    source: 'DS50002244B Table 1 (pin 42: PGC3/RP6/ASCL1/PMD6/CN24/RB6); the EDC
+      has RPOR3.RP6R'

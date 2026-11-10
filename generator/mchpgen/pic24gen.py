@@ -111,6 +111,16 @@ class Pic24Device:
                 continue
             rp = next((int(f[2:]) for f in funcs
                        if re.fullmatch(r"RP\d+", f)), -1)
+            # The data sheet over the EDC's pin list: profile "pin_rp"
+            # {RB6: {rp: 6, source: "..."}}
+            fix = self.profile.get("pin_rp", {}).get(pad)
+            if fix is not None and fix["rp"] != rp:
+                note = (f"{pad} is RP{fix['rp']}, not the EDC's "
+                        f"{'RP%d' % rp if rp >= 0 else 'no RPn'}: "
+                        f"{fix['source']}")
+                if note not in self.diags:
+                    self.diags.append(note)
+                rp = fix["rp"]
             out.append((pad, n, rp))
         return sorted(out, key=lambda p: (p[0][1], int(p[0][2:])))
 
