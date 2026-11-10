@@ -936,7 +936,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     console = console_sercom(board)
     if "crystals" not in board and board.get("machine") in MACHINE_CRYSTALS:
         board["crystals"] = MACHINE_CRYSTALS[board["machine"]]      # [e5x]
-    if revision is None:
+    # [e5x] the profile's default silicon revision; not on the BZ parts,
+    # whose DSU keeps its DID (pp-qemu's keep-did; integration)
+    if revision is None and not is_bz(dev):
         revision = default_revision(board["device"])         # [e5x]
     # [e5x] A board whose console is its USB device's CDC port (the PyKit's
     # CircuitPython REPL): PP_Usb's built-in host is the serial port
