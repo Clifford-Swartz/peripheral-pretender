@@ -82,6 +82,8 @@ def test_core_facts_match_the_generated_headers():
         text = h.read_text(encoding="utf-8")
         m = re.search(r"#define \w+_CPUID (0x[0-9A-F]+)", text)
         assert m and int(m.group(1), 16) == core["cpuid"], name
+        revs = re.findall(r'\{ \.name = "(\w+)", \.revision = (\d+) \}', text)
+        assert [(n, int(v)) for n, v in revs] == list(core["revisions"].items()), name
         if "mpu_ns_regions" in core:
             ns = re.search(r"\.m23_mpu_ns_regions = (\d+)", text)
             s = re.search(r"\.m23_mpu_s_regions = (\d+)", text)
