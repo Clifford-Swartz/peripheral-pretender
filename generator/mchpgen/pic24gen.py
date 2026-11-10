@@ -35,6 +35,8 @@ CPU_TYPES = {
     "pic24e": "pic24e",
     "dspic33c": "dspic33",
     "dspic33e": "dspic33",
+    # dsPIC33C: the CPU module is DOS-02551_cpu_16bit_v7
+    "cpu_16bit_v7": "dspic33",
 }
 
 
@@ -50,13 +52,30 @@ class Pic24Device:
         if self.cpu is None:
             raise ValueError(f"{edc.name}: instruction set "
                              f"{edc.instruction_set!r} has no CPU type")
+        # The data sheet over the EDC's POR string: profile "sfr_reset"
+        # {REG: {value: 0x8000, source: "..."}}
+        for name, fix in self.profile.get("sfr_reset", {}).items():
+            sfr = next((x for x in edc.sfrs if x.name == name), None)
+            if sfr is None:
+                raise ValueError(f"{edc.name}: sfr_reset: no SFR {name}")
+            bits = "".join("1" if fix["value"] >> i & 1 else
+                           ("-" if c == "-" else "0")
+                           for i, c in zip(range(sfr.width - 1, -1, -1),
+                                           sfr.por))
+            self.diags.append(f"{name} resets to 0x{fix['value']:04X}, not "
+                              f"the EDC's {sfr.por}: {fix['source']}")
+            sfr.por = bits
 
     @property
     def core_end(self) -> int:
         """First data address past the CPU's own registers (WREGx, SR,
         TBLPAG...): the PIC24FJ128GA204 has CN registers from 0x56."""
+        first = min((s.addr for s in self.edc.sfrs
+                     if "CPU" not in s.module.upper()), default=0x10000)
+        # The dsPIC33C's CPU module also has registers high up (APPS,
+        # STROUTL at 0xFD6): only the block below the first other SFR
         cpu = [s.addr + s.width // 8 for s in self.edc.sfrs
-               if "CPU" in s.module.upper()]
+               if "CPU" in s.module.upper() and s.addr < first]
         return (max(cpu) + 1) & ~1 if cpu else 0x80
 
     def config_field(self, name: str) -> tuple[int, int]:
@@ -67,6 +86,15 @@ class Pic24Device:
                 if f.name == name:
                     return c.addr, f.shift
         return 0, 0
+
+    def field_shift(self, reg: str, field: str) -> int:
+        """Bit of SFR @reg's field @field, or -1."""
+        for s in self.edc.sfrs:
+            if s.name == reg:
+                for f in s.fields:
+                    if f.name == field:
+                        return f.shift
+        return -1
 
     def has_field(self, reg: str, field: str) -> bool:
         return any(s.name == reg and any(f.name == field for f in s.fields)
@@ -199,6 +227,7 @@ def header(d: Pic24Device) -> str:
             f"    .sfr_end = {SYM}_SFR_END,",
             f"    .core_end = {SYM}_CORE_END,",
             f"    .intcon2_gie = {'true' if d.has_field('INTCON2', 'GIE') else 'false'},",
+            f"    .intcon1_div0err = {d.field_shift('INTCON1', 'DIV0ERR')},",
             f"    .fnosc_addr = {_hex(d.config_field('FNOSC')[0], 6)},",
             f"    .fnosc_shift = {d.config_field('FNOSC')[1]},",
             f"    .sfrs = {sym}_sfrs,",
@@ -288,6 +317,8 @@ def report(d: Pic24Device) -> str:
              "sheet.", ""]
     for r in d.profile.get("references", []):
         lines.append(f"- {r}")
+    if d.diags:
+        lines += ["", "Corrections:", ""] + [f"- {x}" for x in d.diags]
     return "\n".join(lines) + "\n"
 
 

@@ -694,6 +694,22 @@ on target/pic24. Everything above applies; this is what differs.
   Table 4-4) reads as if RC9 were the target's RX; the schematic's net names
   (`RC9_RP25_TX`, `RA11_RPIN29_RX`) and the pin list (RA11 is RPIN29, input
   only) say otherwise. Trust the nets.
+- **dsPIC33C** (EV88G73A): CPU type `dspic33` (EDC instruction set
+  `cpu_16bit_v7`). XC16 emits what the PIC24F never sees: BFEXT/BFINS (two
+  words), CPBEQ/CPBNE/CPBGT/CPBLT (the assembler's CPSxx is CPBxx with
+  n = 1), and reads of the DSP registers at 0x22-0x5A. Its CPU module also
+  lists registers at 0xFD6 (APPS, STROUT*): core_end is the low block only.
+  The UART is the newer one (UxMODEH, UxSTAH: `vcom.uart_v2`), ports have
+  ANSELx and CNPUx, and a switch pin may be analog at reset (`sw.init`).
+  EDC file names are capitals (`DSPIC33CK64MC105.PIC`).
+- **GIE at reset.** The dsPIC33CK data sheets reset INTCON2.GIE to 1; the
+  EDC's POR string and the MPLAB X simulator have 0 (interrupts never
+  fire). A profile's `sfr_reset` sets the data sheet's value and the
+  report lists it; the instruction test sets GIE itself.
+- **Simulator vs manual.** BFINS Wns, Wd: the PRM shifts the field up from
+  Wns<0>; the simulator does not for this form (it does for f and #lit8).
+  The twin follows the manual; tests/test_pic24_isa.py lists the words as
+  DISPUTED. Look for such cases before trusting either.
 - **PLL modes differ by family.** GU205 has a 96 MHz USB PLL and 4x/6x/8x
   modes (DS30010221C FOSCSEL.PLLMODE); the SoC's FRCPLL is 32 MHz only.
 

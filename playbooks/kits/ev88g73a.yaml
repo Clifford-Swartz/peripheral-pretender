@@ -1,0 +1,67 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev88g73a
+kit: EV88G73A
+name: dsPIC33CK64MC105 Curiosity Nano
+device: dsPIC33CK64MC105
+arch: pic24
+dfp: dsPIC33CK-MC_DFP/1.11.412
+family: dspic33ck-mc
+machine: dspic33ck64mc105-cnano
+firmware: ev88g73a
+core: dsPIC33C
+guide: "DS70005517B (user guide), schematics (03-11356)"
+debugger: nEDBG
+# FRC 8 MHz (config FNOSC = FRC; data sheet Table 9-1); FCY = FOSC / 2
+fcy: 4000000
+# Y201 (8 MHz) is a footprint only: RB0/RB1 go to the edge (DS70005517B 4.2.3)
+led: {pin: PD10, active: low, ref: LED0, at_mm: [74.3, 10.2]}     # RD10, schematic "Active Low"
+sw:
+  pin: PD13
+  ref: SW0
+  at_mm: [80.9, 10.2]
+  size_mm: [6.1, 6.1]
+  # No pull-up on the board (DS70005517B 4.2.2); RD13 is an analog pin at reset (ANSELD)
+  init:
+    - ANSELDbits.ANSELD13 = 0
+    - CNPUDbits.CNPUD13 = 1
+vcom:
+  uart: 1
+  uart_v2: true
+  tx: RC10
+  rx: RC11
+  # Schematic nets RC10_RP58_UART_TX, RC11_RP59_UART_RX; U1TX is output function 1 (EDC PPS values)
+  init:
+    - TRISCbits.TRISC10 = 0
+    - RPOR13bits.RP58R = 1
+    - RPINR18bits.U1RXR = 59
+config:
+  - FNOSC = FRC
+  - IESO = OFF
+  - POSCMD = NONE
+  - OSCIOFNC = ON
+  - FCKSM = CSECMD
+  - FWDTEN = ON_SW
+  - ICS = PGD3
+  - JTAGEN = OFF
+  - DMTDIS = OFF
+checked: >-
+  Not run on silicon. target/pic24's dspic33 CPU (16-bit MCU and DSC Programmer's Reference
+  Manual DS70000157G): the instruction and interrupt tests built for this chip match the MPLAB X
+  simulator. Modelled from the data sheet and the family reference manuals: interrupt
+  controller, oscillator (FRC, FRCDIVN, LPRC, the high-speed PLL by its divider equation),
+  Timer1, ports with ANSELx and CNPUx/CNPDx, the UART (no baud timing, no FIFO depth, no LIN or
+  protocol modes). Not modelled: the DSP engine's instructions where the tests do not reach,
+  PWM, ADC, op amps, comparator, DAC, SCCP, SPI, I2C, SENT, CRC, DMA, CLC, PTG, QEI, NVM writes,
+  the watchdog and deadman timer, sleep timing, change notification interrupts, PPS routing of
+  peripherals to pins.
+source: "Schematics 03-11356 (LED0 RD10 active low, SW0 RD13 active low, nets RC10_RP58_UART_TX and RC11_RP59_UART_RX), user guide DS70005517B (4.2.2: no pull-up on SW0), product page render for the art"
+art: {size_mm: [84.1, 20.3], px_per_mm: 10}
+profile:
+  references:
+    - "dsPIC33CK64MC105 family data sheet: oscillator (Table 9-1, FOSCSEL), UART registers"
+    - "dsPIC33/PIC24 FRM, Oscillator Module with High-Speed PLL (FPLLO = FPLLI x M / (N1 x N2 x N3))"
+    - "EDC DSPIC33CK64MC105.PIC (dsPIC33CK-MC_DFP 1.11.412): SFRs, vectors, configuration words, pins"
+  sfr_reset:
+    INTCON2:
+      value: 0x8000
+      source: "GIE resets to 1 in the dsPIC33CK data sheets (DS70005363B Register 7-4, DS70005452B 7.7.74); the EDC's POR string and the MPLAB X simulator have 0"

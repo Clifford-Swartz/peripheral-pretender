@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**5 kits reachable: 17 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
+**4 kits reachable: 15 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
 
 ## Order
 
@@ -18,7 +18,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 |---|---|---|---|---|---|
 | 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
 | 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
-| 3 | PIC24, dsPIC33C/E (16-bit, target/pic24) | 2 | 10.5 | 5.2 | DM330030 |
+| 3 | PIC24, dsPIC33C/E (16-bit, target/pic24) | 1 | 8.2 | 8.2 | DM330030 |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 
@@ -38,7 +38,6 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
 | DM330030 | dsPIC33CK Curiosity | dsPIC33CK256MP508\* | 33xxxx | 8.25 | 0 | - |
-| EV88G73A | dsPIC33CK Curiosity Nano | dsPIC33CK64MC105\* | 33xxxx | 2.25 | 0 | - |
 
 ## Peripheral backlog
 

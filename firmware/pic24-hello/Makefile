@@ -23,6 +23,10 @@ APPS   := hello blinky
 APP    ?= $(APPS)
 TESTS  := $(patsubst tests/%.s,%,$(wildcard tests/*.s)) \
           $(patsubst tests/%.c,%,$(wildcard tests/isa_*.c))
+# dsPIC33C-only tests (tests/dsp/): bit fields, CPBxx, the DSP registers
+ifneq ($(findstring 33C,$(DEVICE)),)
+TESTS  += $(patsubst tests/dsp/%.s,%,$(wildcard tests/dsp/*.s))
+endif
 
 CFLAGS := -mcpu=$(DEVICE) -mdfp="$(DFP)/xc16" -O1 -g -std=gnu99 -Wall \
           -I. -Iboards/$(BOARD)
@@ -37,6 +41,10 @@ $(BUILD)/%.elf: %.c console.c board.h Makefile boards/$(BOARD)/kit.h boards/$(BO
 
 # Instruction tests: assembly with the console's C around it
 $(BUILD)/%.elf: tests/%.s tests/isa.c console.c board.h Makefile boards/$(BOARD)/config.c
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ tests/isa.c $< console.c boards/$(BOARD)/config.c
+
+$(BUILD)/%.elf: tests/dsp/%.s tests/isa.c console.c board.h Makefile boards/$(BOARD)/config.c
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ tests/isa.c $< console.c boards/$(BOARD)/config.c
 

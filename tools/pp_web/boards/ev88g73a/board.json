@@ -1,0 +1,58 @@
+{
+  "id": "ev88g73a",
+  "name": "dsPIC33CK64MC105 Curiosity Nano (EV88G73A)",
+  "machine": "dspic33ck64mc105-cnano",
+  "kit": {
+    "qemu": "pic24-kit",
+    "vcom": 1
+  },
+  "device": "dspic33ck64mc105",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. target/pic24's dspic33 CPU (16-bit MCU and DSC Programmer's Reference Manual DS70000157G): the instruction and interrupt tests built for this chip match the MPLAB X simulator. Modelled from the data sheet and the family reference manuals: interrupt controller, oscillator (FRC, FRCDIVN, LPRC, the high-speed PLL by its divider equation), Timer1, ports with ANSELx and CNPUx/CNPDx, the UART (no baud timing, no FIFO depth, no LIN or protocol modes). Not modelled: the DSP engine's instructions where the tests do not reach, PWM, ADC, op amps, comparator, DAC, SCCP, SPI, I2C, SENT, CRC, DMA, CLC, PTG, QEI, NVM writes, the watchdog and deadman timer, sleep timing, change notification interrupts, PPS routing of peripherals to pins."
+  },
+  "demo_elf": "firmware/pic24-hello/build/ev88g73a/blinky.elf",
+  "crystals": {},
+  "vcom": "UART1 (RC10/RC11), nEDBG virtual COM port",
+  "source": "Schematics 03-11356 (LED0 RD10 active low, SW0 RD13 active low, nets RC10_RP58_UART_TX and RC11_RP59_UART_RX), user guide DS70005517B (4.2.2: no pull-up on SW0), product page render for the art",
+  "image": "top.png",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    20.3
+  ],
+  "size_mm": [
+    84.1,
+    20.3
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED0",
+      "at_mm": [
+        74.3,
+        10.2
+      ],
+      "pin": "PD10",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        80.9,
+        10.2
+      ],
+      "size_mm": [
+        6.1,
+        6.1
+      ],
+      "action": "sw0",
+      "pin": "PD13"
+    }
+  ],
+  "headers": []
+}

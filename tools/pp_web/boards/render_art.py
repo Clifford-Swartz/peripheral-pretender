@@ -32,7 +32,8 @@ def render_art(src: Path, out: Path, box: tuple[int, int, int, int],
     px_mm = (last - first) / (pins - 1) / PITCH_MM
     w = round((box[2] - box[0]) / px_mm, 1)
     h = round((box[3] - box[1]) / px_mm, 1)
-    img = Image.open(src).convert("RGB").crop(box)
+    # Keep transparency: product renders are cut out (holes, corners)
+    img = Image.open(src).convert("RGBA").crop(box)
     img = img.resize((round(w * px_mm_out), round(h * px_mm_out)),
                      Image.LANCZOS)
     img.save(out)

@@ -54,17 +54,35 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 }
 
 /*
- * IC1's vector, in assembly so nothing is pushed before it looks: the
+ * A spare source: IC1 (IFS0<1>) on the PIC24F, CNA (IFS0<2>) on the
+ * dsPIC33C, which has no IC1
+ */
+#ifdef _IC1IF
+#define SPARE_IF    IFS0bits.IC1IF
+#define SPARE_IE    IEC0bits.IC1IE
+#define SPARE_IP    IPC0bits.IC1IP
+#define SPARE_ISR   "__IC1Interrupt"
+#define SPARE_BIT   "1"
+#else
+#define SPARE_IF    IFS0bits.CNAIF
+#define SPARE_IE    IEC0bits.CNAIE
+#define SPARE_IP    IPC0bits.CNAIP
+#define SPARE_ISR   "__CNAInterrupt"
+#define SPARE_BIT   "2"
+#endif
+
+/*
+ * Its vector, in assembly so nothing is pushed before it looks: the
  * frame is [W15-4] PC<15:0>, [W15-2] SRL:IPL3:PC<22:16>
  */
-__asm__(".global __IC1Interrupt\n"
-        "__IC1Interrupt:\n"
+__asm__(".global " SPARE_ISR "\n"
+        SPARE_ISR ":\n"
         "    push w0\n"
         "    mov [w15-6], w0\n"
         "    mov w0, _frame\n"
         "    mov [w15-4], w0\n"
         "    mov w0, _frame+2\n"
-        "    bclr _IFS0, #1\n"
+        "    bclr _IFS0, #" SPARE_BIT "\n"
         "    pop w0\n"
         "    retfie\n");
 
@@ -85,10 +103,17 @@ void isa_test(void)
     volatile uint16_t a = 7, z = 0, one = 1;
     volatile uint16_t *odd;
 
+#ifndef _IC1IF
+    /*
+     * dsPIC33C: the data sheets reset GIE to 1, the simulator (and the
+     * EDC) to 0; set it so both run the same test
+     */
+    INTCON2bits.GIE = 1;
+#endif
     IPC0bits.T1IP = 4;
     IPC0bits.INT0IP = 6;
     IPC2bits.U1RXIP = 2;
-    IPC0bits.IC1IP = 3;
+    SPARE_IP = 3;
     IEC0bits.T1IE = 1;
     IEC0bits.INT0IE = 1;
     IEC0bits.U1RXIE = 1;
@@ -133,9 +158,9 @@ void isa_test(void)
     put(0x0009);
 
     /* 7. the stack frame: return PC, then SRL:IPL3:PC<22:16> */
-    IEC0bits.IC1IE = 1;
+    SPARE_IE = 1;
     SR = 0x0005;                      /* C and OV set, IPL 0 */
-    IFS0bits.IC1IF = 1;
+    SPARE_IF = 1;
     put(frame[1]);
     put(frame[0]);
 

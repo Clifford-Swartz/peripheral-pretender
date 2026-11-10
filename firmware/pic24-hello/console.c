@@ -6,6 +6,28 @@
 
 #include "board.h"
 
+#ifdef CONSOLE_UART_V2
+/*
+ * The dsPIC33C's UART (dsPIC33CK64MC105 family data sheet, UxMODE,
+ * UxMODEH, UxSTA, UxSTAH): the baud clock is FP = FOSC / 2 = FCY
+ * (BCLKSEL 00), divided by 4 with BRGH (BCLKMOD 0).
+ */
+void console_init(void)
+{
+    BOARD_PINS_INIT();
+    CONSOLE_BRG = (FCY / 4 / 115200) - 1;   /* BRGH = 1: 4 clocks a bit */
+    CONSOLE_MODE = 0x80b0;                  /* UARTEN, BRGH, UTXEN, URXEN */
+}
+
+void console_putc(char c)
+{
+    while (CONSOLE_STAH & 0x0010) {         /* UTXBF */
+    }
+    CONSOLE_TXREG = (uint8_t)c;
+}
+
+#define CONSOLE_TRMT 0x0080
+#else
 void console_init(void)
 {
     BOARD_PINS_INIT();
@@ -20,6 +42,9 @@ void console_putc(char c)
     }
     CONSOLE_TXREG = (uint8_t)c;
 }
+
+#define CONSOLE_TRMT 0x0100
+#endif
 
 void console_puts(const char *s)
 {
@@ -39,7 +64,7 @@ void console_hex4(uint16_t v)
 
 void console_flush(void)
 {
-    while (!(CONSOLE_STA & 0x0100)) {       /* TRMT */
+    while (!(CONSOLE_STA & CONSOLE_TRMT)) {
     }
 }
 

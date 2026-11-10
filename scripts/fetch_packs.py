@@ -296,6 +296,12 @@ PACKS = [
         "check": "edc/PIC24FJ64GU205.PIC",
     },
     {
+        "path": ("Microchip", "dsPIC33CK-MC_DFP", "1.11.412"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.dsPIC33CK-MC_DFP.1.11.412.atpack",
+        "check": "edc/DSPIC33CK64MC105.PIC",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",
