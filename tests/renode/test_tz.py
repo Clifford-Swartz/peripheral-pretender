@@ -1,0 +1,163 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""Renode group tz: the ARMv8-M boards (SAM L10/L11, PIC32CM LE00/LS00/
+LS60, PIC32CK SG01/GC01) on Renode's cortex-m23 and cortex-m33, and the
+models they brought: the SAM L1x / PIC32CM Lx OSCCTRL and SUPC (PP_Lx.cs,
+pp-qemu's mchp_lx.c), GCLK sources by name and the CPU clock to SysTick
+(PP_Gclk), PM's PLCFG, a CCL with two LUTs. Platform tests run anywhere;
+the Renode runs skip without Renode or without the images."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from tools.pp_renode.platform import generate, v8m_cpuid
+from tools.pp_renode.run import RenodeNotFound, find_renode, run
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = ROOT / "firmware" / "hello" / "build"
+
+# board id -> firmware/hello BOARD
+BOARDS = {"dm320204": "sam_l10_xpro", "dm320205": "sam_l11_xpro",
+          "ev80p12a": "pic32cm_le00_cpro", "ev12u44a": "pic32cm_ls00_cpro",
+          "ev41c56a": "pic32cm_ls00_cnano", "ev76r77a": "pic32cm_ls60_cpro",
+          "ev33a17a": "pic32ck_sg01_cultra", "ev44p93a": "pic32ck_gc01_cultra"}
+
+
+def _renode():
+    try:
+        find_renode()
+    except RenodeNotFound as exc:
+        pytest.skip(str(exc))
+
+
+def _elf(board_id: str, app: str) -> Path:
+    elf = BUILD / BOARDS[board_id] / f"{app}.elf"
+    if not elf.is_file():
+        pytest.skip(f"{elf.name} not built (make -C firmware/hello "
+                    f"BOARD={BOARDS[board_id]} APP={app})")
+    return elf
+
+
+def _block(repl: str, name: str) -> str:
+    m = re.search(rf"^{name}: .*?(?=^\S|\Z)", repl, re.S | re.M)
+    assert m, name
+    return m.group(0)
+
+
+@pytest.mark.parametrize("board_id", sorted(BOARDS))
+def test_v8m_platform(board_id, tmp_path):
+    """Every board of the group generates: the core Renode has, the MPU,
+    the NVIC's priority bits, nothing else in the System Control Space."""
+    plat = generate(board_id, tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    cpu = _block(repl, "cpu")
+    assert re.search(r'cpuType: "cortex-m(23|33)"', cpu), cpu
+    regions = 16 if board_id in ("ev33a17a", "ev44p93a") else \
+        4 if board_id.startswith("dm3202") else 12
+    assert f"numberOfMPURegions: {regions}" in cpu
+    assert re.search(r"^    priorityMask: 0x[0-9A-F]+$", repl, re.M)
+    for block in ("scb", "icb", "dwt", "coredebug", "dib"):
+        assert not re.search(rf"^{block}: ", repl, re.M), block
+
+
+@pytest.mark.parametrize("board_id, secure", [("dm320204", False),
+                                              ("dm320205", True),
+                                              ("ev80p12a", False),
+                                              ("ev76r77a", True),
+                                              ("ev33a17a", True),
+                                              ("ev44p93a", False)])
+def test_trustzone_where_the_chip_has_it(board_id, secure, tmp_path):
+    """__SEC_ENABLED chips get Renode's TrustZone, no SAU (they attribute by
+    IDAU) and the NVIC's non-secure alias; the others a plain core."""
+    repl = generate(board_id, tmp_path).repl.read_text(encoding="utf-8")
+    assert ("enableTrustZone: true" in repl) == secure
+    assert ("numberOfSAURegions: 0" in repl) == secure
+    assert ("address: 0xE002E000" in repl) == secure
+
+
+def test_cpuid_and_clock_family(tmp_path):
+    """SCB.CPUID as the chip's (Renode's cortex-m33 is r1p0, the PIC32CK
+    r0p0); the L1x GCLK numbers XOSC32K at 4 (DS60001513J table 18-4) and
+    the Lx a DFLL48M at 7 (DS60001615L table 17-4)."""
+    import json
+    from tools import store
+    ck = json.loads(store.path("devices/pic32ck2051sg01144.json").read_text())
+    l10 = json.loads(store.path("devices/atsaml10e16a.json").read_text())
+    assert v8m_cpuid(ck) == 0x410FD210 and v8m_cpuid(l10) == 0x411CD200
+    plat = generate("ev33a17a", tmp_path / "ck")
+    assert any("0x410FD210 if offset == 0xD00" in s for s in plat.setup)
+    l1x = _block(generate("dm320204", tmp_path / "l10").repl.read_text(), "gclk")
+    assert 'sources: "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,fdpll96m"' in l1x
+    assert "cpuClock: true" in l1x
+    lx = _block(generate("ev80p12a", tmp_path / "le").repl.read_text(), "oscctrl")
+    assert "PP_LxOscctrl" in lx and "dfllRefChannel: 3" in lx
+    assert "dpllRefChannel: 0" in lx and "dfllUlpRefChannel: 2" in lx
+
+
+def test_lx_oscillators_and_pm():
+    """PP_LxOscctrl as mchp_lx.c: OSC16M at 4 MHz from reset and FSEL
+    steps of 4 MHz, ready at once; the DPLL locks on a reference and
+    FDPLL96M feeds a generator; PLCFG raises PLRDY, PL3 is discarded;
+    SysTick runs at generator 0."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    out = monitor("dm320204", [
+        # GENCTRL0 on OSC16M (its reset value here is the MC00's 0x106, the
+        # U2122 overlay's: SRC 6 is DFLLULP on the L1x)
+        "sysbus WriteDoubleWord 0x40001C20 0x00000105",
+        "gclk GeneratorPeriod 0",                          # OSC16M 4 MHz
+        "sysbus WriteByte 0x40001018 0x0E",                # OSC16MCTRL FSEL 16 MHz
+        "gclk GeneratorPeriod 0",
+        "sysbus ReadDoubleWord 0x40001010",                # STATUS
+        "sysbus WriteByte 0x40000402 0x02",                # PM PLCFG PL2
+        "sysbus ReadByte 0x40000406",                      # PM INTFLAG
+        "sysbus WriteByte 0x40000406 0x01",                # clear PLRDY
+        "sysbus WriteByte 0x40000402 0x03",                # PL3: discarded
+        "sysbus ReadByte 0x40000402",
+        "nvic Frequency",
+    ])
+    vals = [o for o in out if o.startswith("0x") or o.isdigit()]
+    hz = [round(1e9 * 2**32 / int(v, 16)) for v in vals[:2]]
+    assert hz == [4_000_000, 16_000_000], out
+    assert int(vals[2], 16) & 0x10, out                    # OSC16MRDY
+    assert int(vals[3], 16) & 0x01, out                    # PLRDY
+    assert int(vals[4], 16) == 0x02, out                   # PL2 kept
+    assert int(out[-1].strip(), 16) == 16_000_000, out
+
+
+@pytest.mark.parametrize("board_id", sorted(BOARDS))
+def test_hello_on_renode(board_id):
+    """hello.elf passes every check on the board's Renode platform."""
+    _renode()
+    res = run(_elf(board_id, "hello"), board_id, seconds=3)
+    assert res.firmware_exit == 0, res.uart + res.log[-2000:]
+    assert "led0: blink 3/3" in res.uart, res.uart
+
+
+@pytest.mark.parametrize("board_id", ["dm320204"])
+def test_blinky_rate(board_id):
+    """blinky's LED0 toggles every 250 ms of virtual time (2 Hz), every
+    62 ms with SW0 held: SysTick at the CPU clock (32 MHz on the L10)."""
+    import json
+    from tools import store
+    from tools.pp_renode.session import monitor
+    _renode()
+    elf = _elf(board_id, "blinky")
+    board = json.loads((store.board(board_id) / "board.json").read_text())
+    led, sw = board["leds"][0]["pin"], board["buttons"][0]["pin"]
+    g, n = ord(led[1]) - ord("A"), int(led[2:])
+    swpin = (ord(sw[1]) - ord("A")) * 32 + int(sw[2:])
+    cmds = [f"sysbus LoadELF @{elf.as_posix()}"]
+    for i in range(160):                                   # 1.6 s by 10 ms
+        if i == 100:
+            cmds.append(f"port Drive {swpin} 0")
+        cmds += ['emulation RunFor "0.01"', "port State"]
+    out = monitor(board_id, cmds)
+    lv = [(int(o.split()[3 * g + 1], 16) >> n) & 1 for o in out
+          if re.fullmatch(r"([0-9A-F]{8} ?)+", o.strip())]
+    edges = [i for i in range(1, len(lv)) if lv[i] != lv[i - 1]]
+    slow = [b - a for a, b in zip(edges, edges[1:]) if b <= 100]
+    fast = [b - a for a, b in zip(edges, edges[1:]) if a > 105]
+    assert slow and all(24 <= d <= 26 for d in slow), edges
+    assert fast and all(5 <= d <= 7 for d in fast), edges

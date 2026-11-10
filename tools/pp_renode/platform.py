@@ -51,7 +51,10 @@ V8M_MPU_REGIONS = {"SAML1": 4, "PIC32CML": 12, "PIC32CK": 16}
 # The SAM L1x and PIC32CM Lx system controllers (pp-qemu's mchp_lx.c)
 TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
                 "oscctrl_u2119_lx": "PP_LxOscctrl",
-                "supc_u2117_l1x": "PP_LxSupc"}
+                "supc_u2117_l1x": "PP_LxSupc",
+                "nvmctrl_u2802": "PP_NvmctrlU2802",
+                # pp-qemu's TYPE_MCHP_EIC is U2254, 03706 and U2804 alike
+                "eic_u2804": "PP_Eic"}
 # Each model's file when it is not named after the model
 TZ_MODEL_FILES = {"PP_LxOscctrl": "PP_Lx", "PP_LxSupc": "PP_Lx"}
 # GENCTRL.SRC per clock family, by OSCCTRL IP (pp-qemu's mchp_gclk_src_l1x
@@ -378,6 +381,19 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     return lines[:head] + cpu + [""] + nvic + tail, setup
 
 
+def tz_model(inst: dict) -> str:
+    """The model of @inst: BEHAVIOUR's by its IP; else the one of the IP its
+    module and IP id name (pp-qemu picks models by module and IP id: the
+    PIC32CM LE00's TC is "tc_03609" in the descriptor but TC U2249, so
+    TYPE_MCHP_TC there and PP_Tc here)."""
+    if inst["ip"] in TZ_BEHAVIOUR:
+        return TZ_BEHAVIOUR[inst["ip"]]
+    if inst["ip"] in BEHAVIOUR:
+        return BEHAVIOUR[inst["ip"]]
+    key = f"{inst['module']}_{inst.get('ip_id', '')}".lower()
+    return TZ_BEHAVIOUR.get(key) or BEHAVIOUR.get(key, "PP_RegBlock")
+
+
 def tz_params(model: str, inst: dict, dev: dict, board: dict,
               channels: dict) -> list[str]:
     """The platform lines of the models group tz added: OSCCTRL's crystals
@@ -392,6 +408,12 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
                 f"{channels.get('GCLK_ID_DPLL', channels.get('GCLK_ID_FDPLL', -1))}",
                 f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48M', -1)}",
                 f"    dfllUlpRefChannel: {channels.get('GCLK_ID_DFLLULP', -1)}"]
+    if model == "PP_NvmctrlU2802":
+        # The arrays it programs: main flash, then data flash
+        flash = [m for m in dev["memory"] if m["type"] == "flash"]
+        return ['    arrays: "' + ",".join(
+            f"{m['name'].lower()}:{_hex(m['base'])}:{_hex(m['size'])}"
+            for m in flash) + '"']
     if model == "PP_Gclk" and v8m:
         osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
         src = TZ_GCLK_SOURCES.get(osc["ip_id"]) if osc else None
@@ -484,7 +506,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         re.fullmatch(r"P[A-Z]\d+", s["pad"]) and
         (s["group"] == "NMI" or s["group"] == "EXTINT" and s["index"] >= 0))
     eic = next((i["name"].lower() for i in dev["instances"]
-                if i["ip"] in BEHAVIOUR and BEHAVIOUR[i["ip"]] == "PP_Eic"), "")
+                if tz_model(i) == "PP_Eic"), "")                    # group tz
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
@@ -515,7 +537,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                            for o in _view(ip).get("reset_overrides", []))
             lines += [f'    signals: "{sig}"'] + ([f'    resetValues: "{ovr}"'] if ovr else [])
             inputs = ",".join(f"{i['name'].lower()}:{g}" for i in dev["instances"]
-                              for g in PAD_INPUTS.get(BEHAVIOUR.get(i["ip"], ""), []))
+                              for g in PAD_INPUTS.get(tz_model(i), []))   # group tz
             if inputs:
                 lines += [f'    inputs: "{inputs}"']
             lines += [""]
@@ -527,7 +549,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                          encoding="utf-8")
         tables.append(table)
         model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
-        model = TZ_BEHAVIOUR.get(inst["ip"], model)                 # group tz
+        model = tz_model(inst)                                      # group tz
         cs = MODELS / f"{TZ_MODEL_FILES.get(model, model)}.cs"     # group tz
         if model != "PP_RegBlock" and cs not in models:             # group tz
             models.append(cs)                                       # group tz
