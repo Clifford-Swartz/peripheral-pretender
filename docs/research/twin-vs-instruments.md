@@ -13,7 +13,14 @@ can compare what the twin's pins do with what a real board's wires do. Tools: `t
     (capture, analyzers, exports, .sal save and reload) but their data is noise, so decoded SPI/I2C/UART
     on them proves nothing. Decode tests need .sal captures of known traffic from real hardware.
   - Sample rates must be an exact (digital, analog) pair the device allows; `InvalidRequestError` lists
-    them. A helper should pick the nearest pair.
+    them. `tools/instruments/saleae_export.py`: `nearest_sample_rates()` picks the nearest allowed
+    pair from that error's text or a list of pairs (unit-tested without a Saleae).
+  - Logic 2 cannot import data and calls .sal undocumented and unstable, so the twin is compared
+    with Saleae's documented binary export: `saleae_export.read_digital()` reads digital version 0
+    (Logic 8, Logic Pro 8, Logic Pro 16) and version 1 (the 2025 format, in chunks with gaps), and
+    `compare_uart_edges()` lines a capture up with a probed twin pad on the first start bit and
+    reports each edge's timing error and any bit that differs. Tested on files written to the
+    published layouts; no real capture has been through it yet.
   - `tools/instruments/saleae_smoke.py`: 8/8 on a simulated Logic Pro 16.
 - **sigrok-cli** (0.7.2): decodes a VCD (`-I vcd`) with 112 decoders; an independent decoder for twin
   pads. VCD timescale sets sigrok's sample rate, so use the coarsest that resolves a bit (1 us for 9600
@@ -46,9 +53,36 @@ can compare what the twin's pins do with what a real board's wires do. Tools: `t
    onto the pads with the timing the BAUD register and the clock give, at least in a probe mode on the
    pads being probed. Pacing bytes at the baud rate would also make throughput realistic.
 
+   **Fixed for probed pads (2026-11-10).** `-global pp-trace.probe=PC0` (or the recorder line
+   `probe PC0`): a model that reaches a probed pad draws each frame on it bit by bit in virtual
+   time (`hw/misc/pp_wire.c`; docs/design/timeline.md, Probes). Done: AVR8X USART (TxD through
+   PORTMUX), SERCOM USART (TXPO, DORD, parity, stop bits), SERCOM 1.x, the classic SAM UART and
+   USART, and the SERCOM SPI host (SCK and DO: DOPO, CPOL, CPHA, DORD). `tests/instruments/
+   test_probe_wire.py`: on the AVR64EA48 Nano, MC00 Pro, SAM D20 and SAM E70 the decode of the TX
+   pad (in-test, and sigrok) equals the model's UART_TX bytes, with the bit time the registers
+   give within 1 ns; a BAUD poked to 95.9 kbaud by GDB garbles a 115200 decode and decodes clean
+   at 95923 baud; the OLED C demo's SPI decodes to the model's bytes at 8 MHz. Edges land on the
+   first instruction at or after their time (-icount: up to 2^shift ns late, not accumulated).
+   Not drawn yet: the AVR LA USART (no frame timing there), AVR SPI0 and TWI0, I2C on any part
+   (open drain, ACK from the device, stretching: a model of its own), FLEXCOM USARTs (G55) and
+   the MPU's DBGU (their SoCs do not route TXD to the PIO yet); the PIC24 and PIC32MX UARTs
+   (byte-level, no PPS routing, no frame timing); PIC16 and PIC18 (no event recorder; the PIC18
+   UART already times frames and routes TX by PPS, so it is the cheapest of these).
+   Pacing outside probe mode stays opt-in (`pace-tx` on the SERCOM and the AVR8X USART; the SAM
+   UART and the PIC18 UART always pace). Measured with it on by default: the gate passed as
+   without it (1230 passed, the 2 known failures; 21:47 against 22:40 off, within the machine's
+   noise), but the fleet moved one example: `avr64ea48-digital-filters-mplab-mcc__iir` writes
+   TXDATAL without waiting for DREIF and loses 1975 characters (`backlog 1350 > 9`), where it
+   passes unpaced. The silicon capture of that example got 7 bytes, so pacing may be the faithful
+   one; deciding needs the board.
+
 3. **The recorder summarises a pad above 64 edges per ms** (`pp_trace.c`: PP_TRACE_BURST,
    PP_TRACE_WINDOW_NS). With finding 2 fixed, SPI and fast UART would still arrive as PAD_BUSY windows. A
    probe mode should lift the limit on the probed pads.
+
+   **Fixed (2026-11-10):** a probed pad's edges always come singly; unprobed pads keep the
+   summary (`test_recorder_lifts_the_burst_limit_on_probed_pads`: probing PC4, another pad
+   USART1 can reach, draws the frames on PC0, which is then summarised).
 
 ## What works now
 
@@ -56,4 +90,6 @@ can compare what the twin's pins do with what a real board's wires do. Tools: `t
   (1.00 s lines) when the firmware does unlock CCP.
 - The recorder can stream to a file and be read with `Store` outside the web engine.
 - Byte-level comparison works today: the twin's model bytes against a Saleae decode of the real wire.
-  Waveform-level comparison needs findings 2 and 3.
+- Waveform-level comparison on probed pads: `twin_vs_sigrok.py` reports MATCH on the AVR64EA48 Nano's
+  hello (it reported 1 edge and MISMATCH before), and `saleae_export.compare_uart_edges()` compares a
+  Saleae binary export with the twin bit by bit. Comparing real .sal captures needs silicon.
