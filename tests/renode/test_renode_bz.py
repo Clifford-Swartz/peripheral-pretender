@@ -13,7 +13,7 @@ import pytest
 from tools.pp_renode.platform import generate
 from tools.pp_renode.run import RenodeNotFound, find_renode, run
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 BOARDS = ROOT / "tools" / "pp_web" / "boards"
 BUILD = ROOT / "firmware" / "hello" / "build"
 
