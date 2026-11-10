@@ -26,7 +26,7 @@ import re
 
 from . import GENERATOR
 from .cgen import c_str, struct_entry
-from .edc import EdcDevice, parse
+from .edc_pic24 import EdcDevice, parse
 
 # The cores, from the EDC instruction set id
 CPU_TYPES = {

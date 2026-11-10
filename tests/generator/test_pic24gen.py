@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from gen_support import ALL_EDCS, QEMU, ROOT
-from mchpgen import edc, pic24gen
+from mchpgen import edc_pic24 as edc, pic24gen
 
 GA705 = next((p for p in ALL_EDCS if p.name == "PIC24FJ256GA705.PIC"), None)
 
