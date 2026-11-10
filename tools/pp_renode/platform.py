@@ -488,7 +488,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     flash = [m for m in dev["memory"] if m["type"] == "flash" and not bz]
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
-    rows = dev["nvm_rows"] or BZ_NO_ROWS                    # [bz] none there
+    rows = BZ_NO_ROWS if bz else dev["nvm_rows"]            # [bz] none there
     words = {w["addr"] - rows["base"]: w["value"] for w in rows["words"]}
     for addr, value in zip(rows["serial_addrs"],
                            serial or rows["serial_default"]):
