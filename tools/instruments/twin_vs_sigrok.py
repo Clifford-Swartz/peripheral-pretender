@@ -5,13 +5,15 @@ Runs firmware on the twin with the event recorder writing to a file, then
 compares two independent views of the same transmission:
   model:  the UART_TX records the USART model emitted (bytes it sent)
   pins:   the TX pad's edges, written to a VCD and decoded by sigrok-cli
-They must agree byte for byte. Today they cannot: the twin's UART is
-byte-level and never drives the TX pad (docs/research/twin-vs-instruments.md,
-finding 2), so this reports MISMATCH until the twin serializes onto pads.
+They must agree byte for byte. The TX pad is probed
+(-global pp-trace.probe=<pad>), so the USART draws each frame on it bit by
+bit and the recorder sends every edge (docs/research/twin-vs-instruments.md,
+findings 2 and 3). A pp-qemu without probes rejects the option.
 
   py tools/instruments/twin_vs_sigrok.py ELF [--seconds 5] [--pad PC0] [--usart usart1] [--baud 9600]
 
-Needs pp-qemu's AVR build (PP_QEMU_AVR, as tools.pp.qemu finds it) and
+Needs pp-qemu's AVR build (PP_QEMU_AVR, as tools.pp.qemu finds it; the Arm
+build for an Arm --machine) and
 sigrok-cli (SIGROK_CLI, default ~/tools/sigrok-cli/sigrok-cli.exe).
 """
 import argparse
@@ -26,7 +28,7 @@ PP = Path(__file__).resolve().parents[2]     # the repository root
 SIGROK = Path(os.environ.get("SIGROK_CLI", Path.home() / "tools" / "sigrok-cli" / "sigrok-cli.exe"))
 sys.path.insert(0, str(PP))
 from tools.pp import kits, trace  # noqa: E402
-from tools.pp.qemu import find_qemu, qemu_env  # noqa: E402
+from tools.pp.qemu import find_qemu, machine_target, qemu_env  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("elf")
@@ -44,10 +46,11 @@ out.mkdir(parents=True, exist_ok=True)
 rec_file, vcom_file = out / "trace.bin", out / "vcom.txt"
 for f in (rec_file, vcom_file):
     f.unlink(missing_ok=True)
-qemu = find_qemu(target="avr")
+qemu = find_qemu(target=machine_target(args.machine))
 cmd = [str(qemu), "-M", kits.expand(args.machine + ",trace=pptrace"),
        "-kernel", args.elf, "-display", "none", "-monitor", "none",
        "-icount", "shift=auto,sleep=on",
+       "-global", f"pp-trace.probe={args.pad}",
        "-chardev", f"file,id=pptrace,path={rec_file}",
        "-chardev", f"file,id=vcom,path={vcom_file}", "-serial", "chardev:vcom"]
 proc = subprocess.Popen(cmd, env=qemu_env(), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)

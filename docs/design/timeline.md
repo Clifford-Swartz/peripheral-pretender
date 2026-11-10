@@ -34,7 +34,27 @@ the sources, then attaches it.
 - `LOST` counts what was dropped if the reader fell behind. The buffer holds 8 MiB and QEMU never
   blocks.
 - A pad toggling more than 64 times a millisecond switches to one `PAD_BUSY` record per ms
-  (edges and high time) until it calms.
+  (edges and high time) until it calms, unless it is probed.
+
+**Probes** (a logic analyzer's pads; `hw/misc/pp_wire.c`):
+- Set with `-global pp-trace.probe=PC0,PA05` (pad names or numbers), the reader's line
+  `probe <pads>` (empty: none), or `set /machine/pp-trace probe ...` at a time.
+- A probed pad's edges always come singly, never as `PAD_BUSY`.
+- The SoC tells the recorder which pads each model's outputs can reach (`pp_trace_reach()`,
+  from its pad routing: PORTMUX on AVR, the PMUX signals on Arm, the PIO functions on the
+  classic SAMs). A model that reaches a probed pad draws its frames on its pads bit by bit, in
+  virtual time, at the bit time its registers and clock give, and its characters then take
+  that time (TXC, DRE). An edge lands on the first instruction at or after its time (up to
+  2^shift ns late under `-icount`), never accumulated: back-to-back frames start where the
+  last one ended.
+- Drawn: the UART TxD of the AVR8X USART, the SERCOM USART and the classic SAM UART/USART
+  (start bit, data in the configured order, parity, stop bits, idle high), and the SERCOM SPI
+  host's SCK and data out (CPOL, CPHA, DORD). Not yet: PIC UARTs, AVR SPI0 and TWI0, I2C on
+  any part (`docs/research/twin-vs-instruments.md`).
+- Without probes nothing is drawn and nothing changes.
+- `tools/instruments/wire.py` runs firmware with probes and decodes the pads (UART, SPI, VCD
+  for sigrok); `tools/instruments/saleae_export.py` reads Saleae Logic 2's binary export and
+  compares it with a probed pad bit by bit.
 
 **The engine:**
 - `tools/pp_web/session.py` starts every machine that has the recorder with it; the probe is
@@ -67,8 +87,9 @@ The page (`static/timeline.js`) is a drawer under the bench:
 - **Requests** go to the engine over the page's WebSocket, and `POST /api/timeline` takes the
   same request.
 
-Transfers are instants on the twin: the serial models move a whole character at once, with no
-bus timing. A transaction is about a microsecond wide, so its label is drawn beside it.
+Transfers are instants on the twin unless their pads are probed (see Probes): the serial models
+move a whole character at once, with no bus timing. A transaction is about a microsecond wide,
+so its label is drawn beside it.
 
 ## 3. Injected faults
 
@@ -175,7 +196,8 @@ once.
 
 ## 6. Next
 
-- Bus timing in the serial models, so transfers take their real time.
+- Bus timing in the serial models, so transfers take their real time: done for probed pads
+  (UART, SERCOM SPI); I2C and the PIC UARTs remain.
 - The AVR models' remaining sources: TCA/TCB waveform pads are traced (they drive pads), but
   the ADC, the event system and CCL report nothing of their own.
 - Board-to-board links and the analog host inside a deterministic run.
