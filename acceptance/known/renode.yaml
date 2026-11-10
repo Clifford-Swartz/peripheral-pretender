@@ -48,3 +48,10 @@ known:
     kinds: [reset]
     ip: ^usb
     reg: EPSTATUS$
+  # renode/tz: the PIC32CK's parallel capture controller (PCC 03711, a plain
+  # register file on both engines): IMR.DRDY and ISR.DRDY are read-only and
+  # end in RDY
+  - why: "Renode deviation: PCC IMR/ISR.DRDY read 1 at reset on the PIC32CK (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+    kinds: [reset]
+    ip: ^pcc
+    reg: ^(IMR|ISR)$

@@ -405,6 +405,13 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     tail = rest[rest.index("    -> cpu@0") + 1:]
     setup = [f'sysbus SetHookAfterPeripheralRead nvic "value = '
              f'{_hex(v8m_cpuid(dev))} if offset == 0xD00 else value"']
+    # The PIC32CK starts from the vector table in its boot flash (pp-qemu's
+    # init-svtor: the Boot ROM, not modelled, leaves it there), not from 0
+    bfm = next((m for m in dev["memory"] if m["name"] == "FLASH_BFM"), None)
+    if bfm:
+        setup += [f"cpu InitVectorTableOffset {_hex(bfm['base'])}"]
+        if secure:
+            setup += [f"cpu InitVectorTableOffsetNonSecure {_hex(bfm['base'])}"]
     return lines[:head] + cpu + [""] + nvic + tail, setup
 
 

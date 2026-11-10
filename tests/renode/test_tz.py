@@ -87,6 +87,9 @@ def test_cpuid_and_clock_family(tmp_path):
     assert v8m_cpuid(ck) == 0x410FD210 and v8m_cpuid(l10) == 0x411CD200
     plat = generate("ev33a17a", tmp_path / "ck")
     assert any("0x410FD210 if offset == 0xD00" in s for s in plat.setup)
+    # It starts from its boot flash, as pp-qemu's init-svtor (the sleep
+    # image of the every-kit gate has no other way to say so)
+    assert "cpu InitVectorTableOffset 0x8000000" in plat.setup
     l1x = _block(generate("dm320204", tmp_path / "l10").repl.read_text(), "gclk")
     assert 'sources: "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,fdpll96m"' in l1x
     assert "cpuClock: true" in l1x
