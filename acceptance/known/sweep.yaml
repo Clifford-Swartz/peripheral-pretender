@@ -74,6 +74,11 @@ known:
     kinds: [mask]
     ip: ^(userrow|bootrow)
     reg: .
+  - why: AVR CPU.CCP reads the open protection window (bit 0 IOREG, bit 1 SPM; DS40002324
+      7.6.1), not the value written; 0xFF is no signature, so it reads 0
+    kinds: [mask]
+    ip: ^cpu_
+    reg: ^CCP$
   - why: AVR LA's and SD's CPU.CTRLA and SPLIM, and the LA's VDDCTRL, not modelled
     kinds: [mask, reset]
     ip: ^(cpu_cpu|syscfg)
