@@ -161,3 +161,52 @@ def test_blinky_rate(board_id):
     fast = [b - a for a, b in zip(edges, edges[1:]) if a > 105]
     assert slow and all(24 <= d <= 26 for d in slow), edges
     assert fast and all(5 <= d <= 7 for d in fast), edges
+
+
+def test_pic32c_sercom_lines(tmp_path):
+    """A PIC32CK SERCOM's NVIC lines as pp-qemu's SoC wires them: the
+    upper line (_56) first, so DRE (regblock line 0) is SERCOMn_0; the
+    EIC's 17 lines capped at 16 (MCHP_REGBLOCK_MAX_LINES)."""
+    repl = generate("ev33a17a", tmp_path).repl.read_text(encoding="utf-8")
+    sercom5 = _block(repl, "sercom5")
+    assert "    0 -> nvic@103" in sercom5 and "    5 -> nvic@102" in sercom5
+    assert "[0-15] -> nvic@[13-28]" in _block(repl, "eic")
+
+
+def test_nvmctrl_u2802_data_flash_busy():
+    """PP_NvmctrlU2802 as mchp_nvmctrl_u2802.c on the PIC32CM LE00: a data
+    flash row erase leaves READY low and DONE to come for 6 ms, then the
+    row reads ones; Write Page ANDs the page buffer into the page; a main
+    flash erase is done at once; a wrong key raises KEYE."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    nvm = 0x41004000
+    out = monitor("ev80p12a", [
+        "cpu IsHalted true",
+        f"sysbus WriteDoubleWord {nvm + 0x1C:#x} 0x00400000",   # ADDR: data flash 0
+        f"sysbus WriteWord {nvm:#x} 0xA502",                    # ER
+        f"sysbus ReadWord {nvm + 0x18:#x}",                     # STATUS: busy
+        f"sysbus ReadByte {nvm + 0x14:#x}",                     # INTFLAG: no DONE
+        'emulation RunFor "0.007"',
+        f"sysbus ReadWord {nvm + 0x18:#x}",                     # READY
+        f"sysbus ReadByte {nvm + 0x14:#x}",                     # DONE
+        f"sysbus WriteByte {nvm + 0x14:#x} 0x01",
+        "sysbus WriteDoubleWord 0x400000 0x12345678",           # page buffer
+        f"sysbus WriteWord {nvm:#x} 0xA504",                    # WP
+        'emulation RunFor "0.003"',
+        "sysbus ReadDoubleWord 0x400000",
+        f"sysbus WriteByte {nvm + 0x14:#x} 0x01",
+        f"sysbus WriteDoubleWord {nvm + 0x1C:#x} 0x00000100",   # main flash
+        f"sysbus WriteWord {nvm:#x} 0xA502",
+        f"sysbus ReadWord {nvm + 0x18:#x}",
+        f"sysbus ReadByte {nvm + 0x14:#x}",
+        f"sysbus WriteWord {nvm:#x} 0x1202",                    # wrong key
+        f"sysbus ReadByte {nvm + 0x14:#x}",
+    ])
+    vals = [int(o.strip(), 16) for o in out if o.strip().startswith("0x")]
+    busy, flag0, ready, done, page, mready, mdone, keye = vals
+    assert busy & 0x4 == 0 and flag0 & 0x1 == 0, out
+    assert ready & 0x4 and done & 0x1, out
+    assert page == 0x12345678, out
+    assert mready & 0x4 and mdone & 0x1, out
+    assert keye & 0x10, out

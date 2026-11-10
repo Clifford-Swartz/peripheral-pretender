@@ -414,6 +414,25 @@ def tz_model_file(model: str) -> str:
     return TZ_MODEL_FILES.get(model) or         globals().get("MODEL_FILES", {}).get(model, model)
 
 
+def tz_wire(inst: dict, dev: dict, wire: list[str]) -> list[str]:
+    """@wire, the instance's NVIC wiring, as pp-qemu's SoC connects it:
+    at most MCHP_REGBLOCK_MAX_LINES (16) lines (the PIC32CK EIC's 17th,
+    EIC_NSCHK, stays unconnected); a PIC32C SERCOM's upper line first
+    (PIC32CK: _56, then _0.._4; PIC32CZ: _6, _5, _0.._4), so regblock line
+    k is NVIC line k + n - 5 for k < 5, n - 1 - k above."""
+    irq = inst.get("irq") or {}
+    n = irq.get("lines", 1)
+    if irq.get("shared") or n <= 1:
+        return wire
+    n = min(n, 16)
+    pic32c = dev["device"]["architecture"] in ("CORTEX-M33", "CORTEX-M7") and \
+        dev["device"].get("family", "").startswith("PIC32C")
+    if inst["module"] == "SERCOM" and pic32c and n >= 5:
+        return [f"    {k} -> nvic@{irq['line'] + (k + n - 5 if k < 5 else n - 1 - k)}"
+                for k in range(n)]
+    return [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+
+
 def in_nvm_rows(m: dict, dev: dict) -> bool:
     """Whether memory @m lies in the NVM rows, which the Python peripheral
     serves (the PIC32CK's configuration flash at 0x0A000000)."""
@@ -517,7 +536,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     for m in dev["memory"]:
         if m["type"] in ("flash", "ram") and not in_nvm_rows(m, dev):  # group tz
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
-                      f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
+                      f"{_hex(m['base'])}",
+                      # group tz: Renode maps whole 1 KiB pages (the
+                      # PIC32CK's 64-byte CMCC_VALIDRAM)
+                      f"    size: {_hex(-(-m['size'] // 0x400) * 0x400)}", ""]
     # Erased flash reads as ones (pp-qemu's arrays); the image loads over it
     flash = [m for m in dev["memory"] if m["type"] == "flash"
              and not in_nvm_rows(m, dev)]                         # group tz
@@ -573,6 +595,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         if irq and not irq.get("shared") and irq.get("lines", 1) > 1:
             n = irq["lines"]
             wire = [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+        wire = tz_wire(inst, dev, wire)                             # group tz
         if inst["ip"].startswith("port_u2210") or tz_model(inst) == "PP_Port":  # group tz
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}

@@ -126,6 +126,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return 0;
         }
 
+        // STATUS.PLLnLOCK, bits 24 and 25 (pp-qemu's merged constants; the
+        // PIC32CK ATDF names no field there)
+        private uint PllLock(int n)
+        {
+            var m = Mask("STATUS", $"PLL{n}LOCK");
+            return m != 0 ? m : HasPll(n) ? 1u << (24 + n) : 0;
+        }
+
         private uint Status()
         {
             uint s = 0;
@@ -137,7 +145,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             for(var n = 0; n < 2; n++)
             {
-                if(VcoHz(n) != 0) s |= Mask("STATUS", $"PLL{n}LOCK");
+                if(VcoHz(n) != 0) s |= PllLock(n);
             }
             return s;
         }
@@ -154,7 +162,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 // PLLnLOCKR sits elsewhere in INTFLAG than PLLnLOCK in STATUS
                 for(var n = 0; n < 2; n++)
                 {
-                    if((rise & Mask("STATUS", $"PLL{n}LOCK")) != 0) flags |= Mask("INTFLAG", $"PLL{n}LOCKR");
+                    if((rise & PllLock(n)) != 0) flags |= Mask("INTFLAG", $"PLL{n}LOCKR");
                 }
                 if(flags != 0) SetReg32("INTFLAG", Reg32("INTFLAG") | flags);
                 status = now;
