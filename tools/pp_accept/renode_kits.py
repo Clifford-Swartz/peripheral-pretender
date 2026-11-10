@@ -29,6 +29,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,7 @@ from tools import store
 
 from . import sweep, tiny
 
+VECTORS = 256           # 16 exceptions and 240 interrupts: every Cortex-M here
 START_S = 180           # compiling the models, on a busy host
 ANSWER_S = 60           # one monitor command
 FATAL = re.compile(r"CPU abort|Unhandled exception|\[ERROR\]")
@@ -196,6 +198,10 @@ class Bench:
             self.ask(command)
         if elf:
             self.ask(f"sysbus LoadELF @{_monitor_path(elf)}")
+        else:
+            # No firmware: the CPU stays out of it, as under qtest (it would
+            # fetch erased flash and lock up while time is stepped)
+            self.ask("cpu IsHalted true")
 
     def clear(self) -> None:
         """Remove the current machine ("mach clear" only deselects it)."""
@@ -208,12 +214,12 @@ class Bench:
             text = self.console.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return ""
-        found = list(re.finditer(r"(?:Inner exception:|Unhandled exception"
-                                 r"[^\n]*)\s*\n\s*([^\n]+)\s*\n\s*(at [^\n]+)",
+        found = list(re.finditer(r"Inner exception:|Unhandled exception",
                                  text))
         if not found:
             return " ".join(text.split())[-200:]
-        return f"{found[-1].group(1).strip()} {found[-1].group(2).strip()}"
+        # The message, then the first frames
+        return " ".join(text[found[-1].start():].split())[:300]
 
     def log_size(self) -> int:
         return self.log.stat().st_size if self.log.is_file() else 0
@@ -300,6 +306,17 @@ def every_kit(boards: list[str] | None = None, home: Path | None = None
     return died, sorted(skipped)
 
 
+def parked_image(hello: Path) -> bytes:
+    """tiny's sleep image with every vector on its loop: whatever a fuzz
+    write enables or resets, the CPU comes back to sleep. Under qtest the
+    CPU never runs; on Renode it does, after any reset."""
+    from tools.pp.hex2elf import make_elf
+    addr, sp = tiny.vectors(hello.read_bytes())
+    loop = addr + 4 * VECTORS
+    table = struct.pack("<I", sp) + struct.pack("<I", loop | 1) * (VECTORS - 1)
+    return make_elf([(addr, table + tiny.ARM_WFI)], loop | 1)
+
+
 def sweep_board(bench: Bench, key: str, board: dict, kinds, seed: int,
                 writes: int) -> list[sweep.Finding]:
     device = json.loads(store.path(
@@ -317,8 +334,14 @@ def sweep_board(bench: Bench, key: str, board: dict, kinds, seed: int,
     if "fuzz" in kinds and writes:
         ops = sweep.fuzz_ops(device, key, seed, writes)
         mark = bench.log_size()
+        hello = tiny.hello_of(board)
         try:
-            bench.load(key)
+            if hello:
+                parked = bench.home / f"parked-{key}.elf"
+                parked.write_bytes(parked_image(hello))
+                bench.load(key, parked)
+            else:
+                bench.load(key)
             for op in ops:
                 if op[0] == "w":
                     bench.write(op[1], op[2], op[3])
@@ -376,9 +399,11 @@ def run(keys: list[str] | None = None, seed: int = 1, writes: int = 0,
 def loaded(findings: list[sweep.Finding],
            boards: list[str] | None = None) -> list[str]:
     """Of @boards swept on Renode (default: those with findings), the ones
-    whose platform loaded: no crash, no hang."""
+    whose platform loaded: no death outside a register (a fuzz death
+    names one; a platform that does not load names none)."""
     swept = set(boards) if boards else {f.board for f in findings}
-    dead = {f.board for f in findings if f.kind in ("crash", "hang")}
+    dead = {f.board for f in findings
+            if f.kind in ("crash", "hang") and not f.ip}
     return sorted(swept - dead)
 
 

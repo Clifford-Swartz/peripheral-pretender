@@ -106,6 +106,31 @@ def test_renode_against_qemu_register_by_register():
     assert text.endswith("1 findings on both, 1 on Renode only, 1 on QEMU only")
 
 
+def test_the_sweep_cli_takes_the_engine(monkeypatch, capsys):
+    """`sweep --engine renode --versus`: Renode's sweep with Renode's write
+    count, then QEMU's on the boards that loaded, without fuzz."""
+    from tools.pp_accept.__main__ import main
+    F = sweep.Finding
+    calls = {}
+
+    def fake_renode(boards, seed, writes, kinds, log=None):
+        calls["renode"] = (boards, writes, kinds)
+        return [F("reset", "a", "d", "oscctrl", "STATUS", "STATUS reads 0x11")]
+
+    def fake_qemu(boards, seed, writes, jobs, kinds, reduce=False):
+        calls["qemu"] = (boards, writes, kinds)
+        return []
+
+    monkeypatch.setattr(renode_kits, "run", fake_renode)
+    monkeypatch.setattr(sweep, "run", fake_qemu)
+    assert main(["sweep", "--engine", "renode", "--boards", "a",
+                 "--versus"]) == 0
+    assert calls["renode"] == (["a"], 2000, ("reset", "mask", "fuzz"))
+    assert calls["qemu"] == (["a"], 0, ("reset", "mask"))
+    out = capsys.readouterr().out
+    assert "renode only  a" in out and "0 on QEMU only" in out
+
+
 def test_a_bench_answer_is_read_as_a_number():
     """The monitor's answers, as the bench reads them."""
     class Fake(renode_kits.Bench):
