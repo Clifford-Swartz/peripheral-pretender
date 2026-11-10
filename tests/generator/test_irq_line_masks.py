@@ -61,6 +61,36 @@ def test_numbered_lines_keep_the_old_split(ds_all):
         0xFFFFFFE0, 0x1, 0x2, 0x4, 0x8, 0x10]
 
 
+def test_evsys_lines_are_channel_masks(ds_all):
+    """EVSYS lines are raised by channels: masks over INTSTATUS (bit n is
+    channel n), from each data sheet's interrupt line mapping."""
+    one_each = [1 << n for n in range(12)]
+    # PIC32CM SG00/GC00 data sheet 11.4: EVSYS_EVD0..11, EVDn/OVRn
+    for dev in ("PIC32CM5112SG00100", "PIC32CM5112GC00100"):
+        assert _masks(ds_all, dev, "EVSYS") == (one_each, "overlay"), dev
+    # DS60001749L Table 10-2: channel n = 0..11; 12-31 asynchronous only
+    for dev in ("PIC32CZ8110CA80208", "PIC32CZ8110CA90208",
+                "PIC32CZ4010CA91208"):
+        assert _masks(ds_all, dev, "EVSYS") == (one_each, "overlay"), dev
+    # DS60001615 11.2.2: EVSYS_0..7, then EVSYS_NSCHK (no channel) on LS
+    assert _masks(ds_all, "PIC32CM5164LE00100", "EVSYS") == (
+        one_each[:8], "overlay")
+    for dev in ("PIC32CM5164LS00100", "PIC32CM5164LS00048",
+                "PIC32CM5164LS60100"):
+        assert _masks(ds_all, dev, "EVSYS") == (one_each[:8] + [0],
+                                                "overlay"), dev
+    # DS60001513 11.2.2: EVSYS_0..3, EVSYS_NSCHK; channels 4-7 none
+    assert _masks(ds_all, "ATSAML10E16A", "EVSYS") == (
+        one_each[:4] + [0], "overlay")
+    # WBZ35x 9.2.2, PIC32WM-BZ6 10.2.2: EVSYS_0_3 and EVSYS_4_11
+    for dev in ("WBZ351", "WBZ451", "PIC32WM_BZ6204"):
+        assert _masks(ds_all, dev, "EVSYS") == ([0xF, 0xFF0], "overlay"), dev
+    # DS60001507 10.2.2, DS60001795H Table 10-2: EVSYS_0..3, EVSYS_OTHER
+    for dev in ("ATSAME54P20A", "PIC32CK2051GC01144"):
+        assert _masks(ds_all, dev, "EVSYS") == (
+            one_each[:4] + [0xFFFFFFF0], "names"), dev
+
+
 def test_every_overlay_layout_is_used(ds_all, overlays):
     """A layout that matches no instance is a typo or a stale line name."""
     used = set()

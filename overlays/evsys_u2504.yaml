@@ -9,6 +9,32 @@ also_ids: ["03601"]   # the PIC32CM Lx's ATDFs file it under this id
 versions: ["1.0.0", "2.0.0", "2a1"]   # 2.x: SAM L1x, PIC32CM Lx: 8 or 12 channels, USER 1 byte
 references:
   - "DS60001507 (SAM D5x/E5x data sheet) EVSYS chapter"
+  - "DS60001513 (SAM L10/L11 data sheet) 11.2.2 Interrupt Line Mapping"
+  - "DS60001615 (PIC32CM LE00/LS00/LS60 data sheet) 11.2.2 Interrupt Line Mapping"
+  - "PIC32CX-BZ3/WBZ35x data sheet 9.2.2, PIC32WM-BZ6 data sheet 10.2.2 Interrupt Line Mapping"
+# NVIC lines. A channel raises them, so their masks are over INTSTATUS:
+# CHINTn is channel n with an enabled EVD or OVR flag (data sheets' EVSYS
+# "Interrupt Status Register" figure). SAM D5x/E5x and PIC32CX SG
+# (DS60001507 10.2.2): EVSYS_0..3 are channels 0-3, EVSYS_OTHER the rest;
+# the names say so. A channel the data sheet gives no line (asynchronous
+# only: SAM L1x 4-7, PIC32CM Lx 8-11) raises none. NSCHK is an INTFLAG
+# flag, not a channel, and is not modelled: no channel drives its line.
+irq_flags: INTSTATUS
+irq_lines:
+  # PIC32CM LS00/LS60 (DS60001615 11.2.2): EVSYS_0..7 (21-28) are EVDn/OVRn,
+  # EVSYS_NSCHK (29) NSCHK
+  - {"0": [CHINT0], "1": [CHINT1], "2": [CHINT2], "3": [CHINT3],
+     "4": [CHINT4], "5": [CHINT5], "6": [CHINT6], "7": [CHINT7], NSCHK: []}
+  # PIC32CM LE00: the same, no NSCHK line
+  - {"0": [CHINT0], "1": [CHINT1], "2": [CHINT2], "3": [CHINT3],
+     "4": [CHINT4], "5": [CHINT5], "6": [CHINT6], "7": [CHINT7]}
+  # SAM L10/L11 (DS60001513 11.2.2): EVSYS_0..3 (16-19), EVSYS_NSCHK (20)
+  - {"0": [CHINT0], "1": [CHINT1], "2": [CHINT2], "3": [CHINT3], NSCHK: []}
+  # WBZ35x/WBZ45x, PIC32WM-BZ6: EVSYS_0_3 is EVD/OVR 0..3, EVSYS_4_11
+  # EVD/OVR 4..11
+  - {"0_3": [CHINT0, CHINT1, CHINT2, CHINT3],
+     "4_11": [CHINT4, CHINT5, CHINT6, CHINT7, CHINT8, CHINT9, CHINT10,
+              CHINT11]}
 registers:
   CTRLA:
     pac_protected: true

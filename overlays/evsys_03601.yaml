@@ -8,3 +8,18 @@ like: evsys_u2504.yaml
 versions: ["2b0"]
 references:
   - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) EVSYS chapter"
+  - "DS60001749L (PIC32CZ CA8x/CA9x data sheet) Table 10-2 NVIC Interrupt Mapping"
+  - "PIC32CM SG00 family data sheet 11.4 NVIC Interrupt Mapping"
+# NVIC lines, over INTSTATUS as in evsys_u2504.yaml (irq_flags). PIC32CK
+# SG01/GC01 (DS60001795H Table 10-2): 39-42 are EVD_0..3/OVR_0..3, 43
+# (EVSYS_OTHER) EVD/OVR 4..11 and NSCHK; the names say so.
+irq_lines:
+  # PIC32CZ CA8x/CA9x (DS60001749L Table 10-2): 43-54 are EVDn/OVRn of
+  # channel n = 0..11; channels 12-31 are asynchronous only
+  - {"0": [CHINT0], "1": [CHINT1], "2": [CHINT2], "3": [CHINT3],
+     "4": [CHINT4], "5": [CHINT5], "6": [CHINT6], "7": [CHINT7],
+     "8": [CHINT8], "9": [CHINT9], "10": [CHINT10], "11": [CHINT11]}
+  # PIC32CM SG00/GC00 (data sheet 11.4): 48-59 are EVDn/OVRn, n = 0..11
+  - {EVD0: [CHINT0], EVD1: [CHINT1], EVD2: [CHINT2], EVD3: [CHINT3],
+     EVD4: [CHINT4], EVD5: [CHINT5], EVD6: [CHINT6], EVD7: [CHINT7],
+     EVD8: [CHINT8], EVD9: [CHINT9], EVD10: [CHINT10], EVD11: [CHINT11]}
