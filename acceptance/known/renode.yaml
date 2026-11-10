@@ -19,7 +19,12 @@ known:
     kinds: [reset]
     ip: ^oscctrl
     reg: ^DPLLSTATUS$
-  # USB EPSTATUS (BK0RDY, BK1RDY): PP_Usb (U2222) clears them from the rule
+  # USB EPSTATUS (BK0RDY, BK1RDY): PP_Usb (U2222) clears them from the rule;
+  # the PIC32CK's USB (03613) has no model on Renode and keeps the rule
+  - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset on the PIC32CK's USB 03613, a plain register file (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+    kinds: [reset]
+    ip: ^usb_03613
+    reg: EPSTATUS$
   # The parallel capture controller (PCC, a plain register file on both
   # engines; renode/e5x on the SAM E5x, renode/tz on the PIC32CK): IMR.DRDY
   # and ISR.DRDY are read-only and end in RDY
