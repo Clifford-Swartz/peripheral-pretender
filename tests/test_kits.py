@@ -55,6 +55,21 @@ def test_rwwee_array(qemu_path, qemu_machines):
 
 
 @pytest.mark.qemu
+def test_sqi_flash(kit_qemu):
+    """SQI 04044 and the CA91 kit's SST26VF032BA: firmware/hello/tests/sqi.c,
+    from DS60001749L, DS60001244D and DS20005218E."""
+    elf = ROOT / "firmware/hello/build/pic32cz_ca91_cultra/sqi.elf"
+    qemu, machines = kit_qemu("pic32cz-ca91-cultra")
+    if "pic32cz-ca91-cultra" not in machines:
+        pytest.skip("QEMU build has no pic32cz-ca91-cultra machine")
+    if not elf.is_file():
+        pytest.skip(f"{elf} not built")
+    res = _run(elf, "pic32cz-ca91-cultra", qemu)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "PP:EXIT 0" in res.stdout
+
+
+@pytest.mark.qemu
 @pytest.mark.parametrize("board, machine", [
     ("sam_l21_xpro", "saml21-xpro"), ("sam_l22_xpro", "saml22-xpro"),
     ("sam_r34_xpro", "samr34-xpro"), ("wlr089_xpro", "wlr089-xpro")])

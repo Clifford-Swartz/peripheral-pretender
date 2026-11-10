@@ -13,7 +13,7 @@
 #define BOARD_BANNER     "PIC32CZ4010CA91208 on PIC32CZ CA91 Curiosity Ultra (EV59J33A)"
 #define BOARD_DID_EXPECTED  "(expected 421625939)"
 
-/* no user guide found: board facts assumed from DS70005522: VCOM on SERCOM1, LED0 on PB21, SW0 on PB24. */
+/* DS70005522 (CA80/CA90 user guide; the CA91 kit is the same board, design files R4): VCOM on SERCOM1, LED0 on PB21, SW0 on PB24. */
 #define VCOM_USART          (&SERCOM1_REGS->USART_INT)
 #define VCOM_IRQn           SERCOM1_0_IRQn
 #define VCOM_Handler        SERCOM1_0_Handler

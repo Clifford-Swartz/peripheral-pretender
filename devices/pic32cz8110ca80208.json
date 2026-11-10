@@ -120416,7 +120416,15 @@
    "version": "4a0",
    "caption": "Polaris Serial Quad Interface SIB",
    "core": false,
-   "overlay": null,
+   "overlay": {
+    "file": "overlays/sqi_04044.yaml",
+    "sha1": "f4661034083db76c568d266c7417a0b7190b6661",
+    "status": "applied",
+    "versions": [
+     "4a0",
+     "4b0"
+    ]
+   },
    "size": 364,
    "selector": null,
    "default_view": "",
@@ -120428,7 +120436,7 @@
      "irq": {
       "flag": "INTFLAG",
       "enable": "INTENSET",
-      "source": "heuristic"
+      "source": "overlay"
      },
      "registers": [
       {
@@ -120450,6 +120458,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
        "alias_of": "CTRLA",
@@ -120504,8 +120513,8 @@
         ],
         [
          "rdz",
-         "heuristic",
-         "SWRST self-clearing"
+         "overlay",
+         "self_clearing SWRST"
         ]
        ]
       },
@@ -120528,9 +120537,10 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_CLEAR"
        ],
-       "alias_of": "INTEN",
+       "alias_of": "INTENSET",
        "read_side_effect": false,
        "caption": "Interrupt Enable Clear Register",
        "note": "",
@@ -120558,8 +120568,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:INTEN"
+         "overlay",
+         "clear -> INTENSET"
         ]
        ]
       },
@@ -120582,9 +120592,10 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "PAC",
         "ALIAS_SET"
        ],
-       "alias_of": "INTEN",
+       "alias_of": "INTENSET",
        "read_side_effect": false,
        "caption": "Interrupt Enable Set Register",
        "note": "",
@@ -120612,8 +120623,8 @@
        "provenance": [
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:INTEN"
+         "overlay",
+         "set -> INTENSET"
         ]
        ]
       },
@@ -120653,8 +120664,8 @@
        "provenance": [
         [
          "w1c",
-         "heuristic",
-         "ATDF atomic-op=clear:INTFLAG: all fields W1C (0x1)"
+         "overlay",
+         "all = 0x1"
         ]
        ]
       },
@@ -120713,8 +120724,8 @@
         ],
         [
          "dynamic",
-         "heuristic",
-         "register named *SYNCBUSY: dynamic, reads 0"
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -120914,7 +120925,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 16809473,
+       "reset": 0,
        "access": "RW",
        "access_size": null,
        "impl": 4290674239,
@@ -120926,7 +120937,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "SPI Configuration Register",
@@ -121061,7 +121074,18 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides CFG = 0x0 (ATDF initval 0x1007E01)"
+        ]
+       ]
       },
       {
        "name": "CON",
@@ -121081,7 +121105,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "SPI Control register",
@@ -121152,7 +121178,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "CLKCON",
@@ -121160,7 +121192,7 @@
        "size": 4,
        "count": 1,
        "stride": 4,
-       "reset": 1,
+       "reset": 0,
        "access": "RW",
        "access_size": null,
        "impl": 524035,
@@ -121172,7 +121204,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "SPI Clock Control register",
@@ -121203,7 +121237,18 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "reset",
+         "overlay",
+         "reset_overrides CLKCON = 0x0 (ATDF initval 0x1)"
+        ]
+       ]
       },
       {
        "name": "CMDTHR",
@@ -121432,7 +121477,10 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC",
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "SPI Interrupt Status Register",
@@ -121535,7 +121583,18 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "TXDATA",
@@ -121555,7 +121614,9 @@
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "SPI Transmit Data Register",
@@ -121570,7 +121631,13 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "RXDATA",
@@ -121591,6 +121658,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -121617,6 +121685,11 @@
          "w1c",
          "heuristic",
          "ATDF atomic-op=clear:RXDATA: all fields W1C (0xFFFFFFFF)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -121639,6 +121712,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -121668,6 +121742,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -121690,6 +121769,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -121767,6 +121847,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -121783,12 +121868,14 @@
        "wmask": 7,
        "w1c": 0,
        "ro": 0,
-       "rdz": 0,
+       "rdz": 4,
        "enprot": 0,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "HOOK_POST_WRITE"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "BD_CTRL Register",
@@ -121819,7 +121906,18 @@
          "values": []
         }
        ],
-       "provenance": []
+       "provenance": [
+        [
+         "rdz",
+         "overlay",
+         "strobe START"
+        ],
+        [
+         "hooks",
+         "overlay",
+         "post_write"
+        ]
+       ]
       },
       {
        "name": "BDCURADD",
@@ -121840,6 +121938,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -121861,6 +121960,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -121918,6 +122022,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -121968,6 +122073,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -122022,15 +122132,17 @@
        "access": "RW",
        "access_size": null,
        "impl": 16777215,
-       "wmask": 16777215,
+       "wmask": 0,
        "w1c": 0,
-       "ro": 0,
+       "ro": 16777215,
        "rdz": 0,
        "enprot": 0,
        "syncbusy": 0,
        "sync_register": null,
        "sync_per_element": false,
-       "flags": [],
+       "flags": [
+        "DYNAMIC"
+       ],
        "alias_of": null,
        "read_side_effect": false,
        "caption": "BD_TX_DMA_STATUS Register",
@@ -122058,6 +122170,16 @@
          "reset",
          "heuristic",
          "no ATDF initval: 0"
+        ],
+        [
+         "ro",
+         "overlay",
+         "read-only TXCURBUFLEN, TXBUFCNT = 0xFFFFFF"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },
@@ -122080,6 +122202,7 @@
        "sync_register": null,
        "sync_per_element": false,
        "flags": [
+        "DYNAMIC",
         "READ_ONLY"
        ],
        "alias_of": null,
@@ -122114,6 +122237,11 @@
          "access",
          "atdf",
          "READ_ONLY (ATDF rw=R)"
+        ],
+        [
+         "dynamic",
+         "overlay",
+         "dynamic"
         ]
        ]
       },

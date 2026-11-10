@@ -596,6 +596,21 @@ Learned on the PIC32CK SG01/GC01 and PIC32CZ CA80/CA90/CA91 Curiosity Ultra kits
   sets the SRAM through `BOARD_LDFLAGS`.
 - **Editing.** `sed -i` in Git Bash strips CRs from a CRLF file, and so makes a
   whole-file diff. Use an edit script that keeps the file's endings.
+- **No user guide? Read the sibling's design files.** EV59J33A (CA91) has no
+  guide of its own, but the CAxx R4 design files' Target MCU sheet says U300
+  is a CA80, CA90 or CA91 part ("see device variant label"): one board, and
+  DS70005522 holds for it. Grep the `.SchDoc` for the part number.
+- **CA91 examples are crypto ones.** `crypto_apps_pic32cz_ca9x` has
+  `apps/benchmarks/*/pic32czca91` projects (`--kit rng` etc.). They pin
+  PIC32CZ-CA91_DFP 1.3.20, which the pack index does not have: repin the
+  copy's `configurations.xml` to the installed DFP and say so. RNG runs on
+  the twin; hash and the rest need the HSM.
+- **An overlay's `also_ids` is not a model binding.** TRNG 03597 had the
+  U2242 overlay but ran as a register block until `pic32cm_models` got a
+  row for "03597". When an IP shows in the backlog, check the model table.
+- **A part model may already exist.** `hw/block/sst26vf.c` (the PyKit's
+  flash) is the board's SST26VF032BA too: extend a model, do not write a
+  second one with the same type name (QEMU aborts on the duplicate).
 
 ## The Cortex-M23 generation (SAM L1x, PIC32CM LE00/LS00/LS60)
 

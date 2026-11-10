@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 #
 # PIC32CZ4010CA91208 (PIC32CZ CA91 Curiosity Ultra, EV59J33A): 4 MB of flash,
-# otherwise the CA90. The kit's chip is the catalog's expectation: no user guide
-# for EV59J33A was found.
+# otherwise the CA90. No EV59J33A user guide is published; the kit's chip is
+# U300 of the CAxx Curiosity Ultra R4 design files (CA80, CA90 or CA91).
 device: PIC32CZ4010CA91208
 like: PIC32CZ8110CA80208
 references:

@@ -1,0 +1,37 @@
+# Acceptance: Microchip's examples for the PIC32CZ CA91 Curiosity Ultra
+# (EV59J33A) on the twin. XC32 v4.45, CMSIS 5.8.0, PIC32CZ-CA91_DFP 1.4.23
+# (the projects pin 1.3.20, which the pack index does not have; the
+# configurations were repinned to the installed pack).
+#
+#   git clone --depth 1 --filter=blob:none --sparse \
+#       https://github.com/Microchip-MPLAB-Harmony/crypto_apps_pic32cz_ca9x
+#   py -m tools.pp_accept build <clone> --kit rng --out <elves>   (and --kit hash)
+#   py -m tools.pp_accept suite acceptance/pic32cz_ca91_curiosity_ultra.yaml --elves <elves>
+#
+# csp_apps_pic32cz_ca8x_ca9x has projects for the CA80 kit only; the CA9x
+# crypto benchmarks are the CA91's own (apps/benchmarks/*/pic32czca91). Keys
+# as in acceptance/pic32cm_jh01_curiosity_pro.yaml. Nothing here has been
+# compared with silicon.
+
+kit: pic32czca91
+machine: pic32cz-ca91-cultra
+examples_repo: Microchip-MPLAB-Harmony/crypto_apps_pic32cz_ca9x
+examples_commit: 9d699bc
+packs: [PIC32CZ-CA91_DFP 1.4.23 (pinned 1.3.20), CMSIS 5.8.0]
+
+examples:
+  benchmarks__rng__pic32czca91:
+    should: >-
+      TRNG through the crypto hardware wrapper, then wolfCrypt's PRNG; prints
+      each result and "Tests successful: 2" on SERCOM1
+    steps: wait 3
+    expect: {uart: ["TRNG", "PRNG", "Tests successful: 2"], backlog_max: 0}
+    verdict: pass
+  benchmarks__hash__pic32czca91:
+    should: hashes through the HSM, then wolfCrypt, with timings
+    steps: wait 3
+    verdict: gap
+    note: >-
+      No output: it waits on the HSM mailbox (MBFIFO, MBCONFIG, MBTXHEAD in
+      the backlog). The HSM is not modelled; it runs Microchip's HSM firmware
+      (hsmbootstrap/pic32cz_ca91_4m.hex in the repository).

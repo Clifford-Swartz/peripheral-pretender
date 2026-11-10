@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for SQI 04044 (PIC32CZ CA8x/CA9x serial quad interface).
+# The mchp-sqi model runs DMA buffer descriptors, PIO commands and XIP reads
+# on its SSI bus; the XIP window is SQIn_XIP (0x80000000, 0x90000000).
+# 4b0 (PIC32CK SG01/GC01) is the same map without CTRLA.SWRST in an ATDF
+# diff; it was not checked against the PIC32CK data sheet.
+ip: SQI
+id: "04044"
+versions: ["4a0", "4b0"]
+references:
+  - "DS60001749L (PIC32CZ CA8x/CA9x data sheet) chapter 36 (SQI)"
+  - "DS60001244D (PIC32 Family Reference Manual) section 46: descriptor bits, INTEN"
+registers:
+  CTRLA: {pac_protected: true, self_clearing: [SWRST], optional_fields: [SWRST]}
+  INTENCLR: {pac_protected: true, alias: {storage: INTENSET, op: clear}}
+  INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
+  INTFLAG:
+    w1c: all
+    irq_source: {enable: INTENSET}
+  SYNCBUSY: {dynamic: true}         # SWRST completes at once
+  CFG: {hooks: [post_write]}        # buffer resets, XIP init commands
+  CON: {hooks: [post_write]}        # a write queues a PIO command
+  CLKCON: {dynamic: true}           # STABLE follows EN
+  INTSTAT:
+    dynamic: true                   # buffer levels, latched DMA flags
+    hooks: [post_write]             # BDDONEIF, PKTCOMPIF, DMAEIF: write 1 to clear
+  TXDATA: {hooks: [post_write]}     # one byte per written lane
+  RXDATA: {dynamic: true}           # takes up to four bytes
+  STAT1: {dynamic: true}
+  STAT2: {dynamic: true}
+  BDCON:
+    strobe: [START]
+    hooks: [post_write]             # START walks the descriptor chain
+  BDCURADD: {dynamic: true}
+  BDSTAT: {dynamic: true}
+  BDTXDSTAT: {dynamic: true, ro: [TXCURBUFLEN, TXBUFCNT]}   # DS: read-only
+  BDRXDSTAT: {dynamic: true}
+reset_overrides:
+  CFG: 0x00000000                   # DS60001749L 36.6.8 (the ATDF: 0x01007E01)
+  CLKCON: 0x00000000                # DS60001749L 36.6.10 (the ATDF: 0x00000001)
