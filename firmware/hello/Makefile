@@ -28,10 +28,13 @@ APP_SRC  := $(if $(filter hello,$(APP)),src/main.c,tests/$(APP).c)
 
 BUILD    := build/$(BOARD)
 ELF      := $(BUILD)/$(APP).elf
-LDSCRIPT := dfp/$(DEVICE)_flash.ld
+# board.mk may set LDSCRIPT and STARTUP (a microprocessor's are not the
+# flash script and C startup of a microcontroller)
+LDSCRIPT ?= dfp/$(DEVICE)_flash.ld
+STARTUP  ?= dfp/startup_$(DEVICE).c
 SRCS     := $(APP_SRC) src/console.c src/util.c boards/$(BOARD)/board.c \
-            dfp/startup_$(DEVICE).c
-OBJS     := $(SRCS:%.c=$(BUILD)/%.o)
+            $(STARTUP)
+OBJS     := $(patsubst %.S,$(BUILD)/%.o,$(SRCS:%.c=$(BUILD)/%.o))
 
 # board.mk may set ARCH (core) and CMSIS_CORE (its CMSIS core header)
 ARCH     ?= -mcpu=cortex-m0plus -mthumb
@@ -64,6 +67,10 @@ $(BUILD)/%.o: %.c Makefile | packs
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
+$(BUILD)/%.o: %.S Makefile | packs
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(ARCH) -g -c $< -o $@
+
 $(BUILD)/$(APP).hex: $(ELF)
 	$(OBJCOPY) -O ihex $< $@
 
@@ -80,7 +87,7 @@ clean:
 packs:
 	@test -f "$(DFP)/include/$(DEVICE).h" || \
 	    { echo "DFP not found at $(DFP); set PACKS= or DFP=" >&2; exit 1; }
-	@test -f "$(CMSIS)/$(CMSIS_CORE)" || \
+	@test -z "$(CMSIS_CORE)" || test -f "$(CMSIS)/$(CMSIS_CORE)" || \
 	    { echo "CMSIS not found at $(CMSIS); set PACKS= or CMSIS=" >&2; exit 1; }
 
 -include $(OBJS:.o=.d)

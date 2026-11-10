@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for MATRIX 6342 (SAM9X7; its instance says 44156):
+# arbitration is not modelled; MATRIX_MRCR's remap puts SRAM0 at address 0
+# (DS60001813E 15.9.5, 18.1.1). The model is hw/misc/mchp_mpu.c.
+ip: MATRIX
+id: "6342"
+versions: ["550", "530"]            # 530: SAMA7D6, 10 clients
+references:
+  - "DS60001813E 15.9 (registers)"
+registers:
+  MATRIX_MRCR: {hooks: [post_write]}

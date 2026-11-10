@@ -1,0 +1,62 @@
+{
+  "id": "ev29j11a",
+  "name": "SAM9X75 Curiosity Pro (EV29J11A)",
+  "machine": "sam9x75-cpro",
+  "kit": {
+    "qemu": "mchp-mpu-kit",
+    "vcom": "DBGU"
+  },
+  "device": "sam9x75d2g",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit. The SAM9X75D2G runs on a microprocessor SoC (mchp-mpu-kit): an ARM926EJ-S (QEMU's arm926, revision from QEMU, not the data sheet) behind an AIC written from DS60001813E 27, SRAM0 remapped to 0 by MATRIX_MRCR, and the 256 MB DDR of the package. The boot ROM, AT91Bootstrap and DDR training are not modelled: an ELF linked for the DDR starts at its entry in Supervisor mode with the MMU off, the PMC as the boot chain leaves it (PLLA 800 MHz, MCK 266 MHz; PLL registers are not decoded). PMC peripheral clocks, PIT, PIO (the SAM V71's model), DBGU (the UART model), RTT and RTC follow the data sheet; WDT, RSTC, TC, PIT64B, FLEXCOM, XDMAC, SDMMC, QSPI, GMAC, LCD, USB and the rest store their registers."
+  },
+  "demo_elf": "firmware/hello/build/sam_9x75_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "DBGU (PA27/PA26), J63 serial header (FTDI or MCP2221A)",
+  "source": "Microchip design files rev 1 (Gerbers and pick and place), user guide DS50004158A, data sheet DS60001813E, Harmony csp_apps_sam_9x7",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    150.0
+  ],
+  "size_mm": [
+    215.0,
+    150.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D12",
+      "at_mm": [
+        95.03,
+        35.88
+      ],
+      "pin": "PC20",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW3",
+      "at_mm": [
+        107.11,
+        18.62
+      ],
+      "size_mm": [
+        4.5,
+        4.5
+      ],
+      "action": "sw0",
+      "pin": "PC9",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

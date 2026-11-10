@@ -3,7 +3,7 @@
 # Behavior overlay for RTT 6081; the model is hw/misc/mchp_sam_timekeep.c.
 ip: RTT
 id: "6081"
-versions: ["M"]
+versions: ["M", "0"]                # "0": SAM9X7 (RTTINC2: not modelled)
 references:
   - "DS60001527J 28.5 (registers)"
 registers:

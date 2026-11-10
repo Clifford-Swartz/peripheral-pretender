@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for DBGU 6059 (SAM9X7); the model is hw/char/mchp_sam_uart.c,
+# the UART model: DBGU_CR..DBGU_BRGR sit at the UART's offsets with the bits
+# the model uses in the same places (DS60001813E 37.6 against the UART of
+# DS60001527J 46.6, compared field by field in the ATDFs). Not modelled: the
+# receiver time-out (RTOR, SR.TIMEOUT), the debug communication channel
+# (COMMTX/COMMRX), FNR.
+ip: DBGU
+id: "6059"
+versions: ["212"]
+references:
+  - "DS60001813E 37.6 (registers)"
+registers:
+  DBGU_CR: {hooks: [post_write]}
+  DBGU_MR: {hooks: [post_write]}
+  DBGU_IMR: {hooks: [post_write]}
+  DBGU_SR: {dynamic: true}
+  DBGU_RHR: {dynamic: true}             # reading clears RXRDY
+  DBGU_THR: {hooks: [post_write]}
+  DBGU_BRGR: {hooks: [post_write]}

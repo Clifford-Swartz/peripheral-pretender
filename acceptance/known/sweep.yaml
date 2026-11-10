@@ -49,6 +49,12 @@ known:
     ip: ^tcc
     reg: ^PERBUF$
 
+  - why: a microprocessor starts where its boot chain leaves the PMC (DS60001813E 25, main
+      crystal, PLLA, MCK = CPU_CLK / 3, the DDR clock), not at the power-on reset
+    kinds: [reset]
+    ip: ^pmc_44112
+    reg: ^(CKGR_MOR|PMC_CPU_CKR|PMC_SCSR|PMC_SR)$
+
   # Not modelled: the data sheet's registers exist and read 0
   - why: crypto engine not modelled
     kinds: [reset, mask]
@@ -62,6 +68,38 @@ known:
     kinds: [mask, reset]
     ip: ^(cpu_cpu|syscfg)
     reg: ^(CTRLA|SPLIM|VDDCTRL)$
+
+  - why: the SAM9X7 ATDF gives RTC 222 tamper registers past the RTC's window, which
+      DS60001813E Table 26.1 ends at 0xD8 (SYSC_WPMR follows); nothing is there
+    kinds: [mask]
+    ip: ^rtc_6056
+    reg: ^RTC_(TMR|TDPR)$
+  - why: the SAMA7G5's DWDT has its secure half at 0xE001D180 (DWDT_SECURE in DS60001765D's
+      memory map), past RSTC, SHDWC, RTT, SCKC, GPBR, RTC and SYSCWP; the DWDT's slot ends at
+      RSTC (0xE001D000) and the registers above it are not mapped
+    kinds: [mask, reset]
+    ip: ^dwdt_44149
+    reg: ^(PS_WDT_(IL|MR|VR|WL)|NS_WDT_(LVLLIM|PLIM|RLIM))$
+  - why: the SAMA7G5 ATDF puts RSTC_GRSTR at RSTC + 0xE4, under SYSCWP; DS60001765D's memory
+      map gives RSTC 0x10 bytes (SHDWC follows), so its slot ends there; not mapped
+    kinds: [mask, reset]
+    ip: ^rstc_44161
+    reg: ^RSTC_GRSTR$
+  - why: the tables keep 255 elements of an array (MchpRegInfo.count was 8 bits); the
+      XLCDC's 256-entry colour tables lose their last entry
+    kinds: [mask]
+    ip: ^lcdc_05049
+    reg: CLUT$
+
+  - why: the SAMA7's NIC-400 GPV is not mapped; its tables' offsets pass 16 bits
+    kinds: [reset, mask]
+    ip: ^nicgpv_44146
+    reg: .
+  - why: a microprocessor's FLEXCOM USART is the UART model on a SAM V71 USART
+      table, whose FIFO, MAN and MR reset values and masks differ; nothing reads them
+    kinds: [reset, mask]
+    ip: ^flexcom_11268
+    reg: ^FLEX_US_(MAN|MR|CMPR|FIDI|FMR|TTGR)$
 
   # Registers that are not storage in a way the table cannot say
   - why: status the model computes; a store does not reach it

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Device profile for SAM9X75D2G (SAM9X75 with 2 Gbit DDR3L in the package;
+# SAM9X75 Curiosity Pro, EV29J11A).
+device: SAM9X75D2G
+references:
+  - "ATDF SAM9X75D2G (SAM9X7_DFP 1.14.258): CHIPID_CIDR 0x89750030, CHIPID_EXID 0x00000020"
+  - "DS60001813E 37.5.8 Table 37.3: DBGU_CIDR 0x8975003X (X = revision); the SiP's EXID is not in the table, the ATDF's is kept"
+  - "DS50004158A 3.2.4: the SAM9X75 Curiosity Pro carries the SAM9X75D2G SiP"
+# DBGU_CIDR.VERSION per silicon revision; default first
+silicon_revisions: {A: 0}
+reset_overrides:
+  DBGU: {DBGU_CIDR: 0x89750030, DBGU_EXID: 0x00000020}

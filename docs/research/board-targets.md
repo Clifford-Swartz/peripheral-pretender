@@ -10,19 +10,27 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**1 kits reachable: 3 h to bring up, plus 24 h of shared peripherals. 24 blocked.**
+**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 21 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.8 | 2.8 | EV59J33A |
+| 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
+| 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
+
+## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 3.65 | 10 | AC, ADC, CCL, DMAC, FCR, FCW, FREQM, GCLK, USB |
+| EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 10 | AC, ADC, CCL, DMAC, FCR, FCW, FREQM, GCLK, USB |
 
 ## PIC32CK, PIC32CZ CA8x/9x
 
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
-| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.75 | 15 | AC, ADC, FCR, FCW, FREQM |
+| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.00 | 15 | AC, ADC, FCR, FCW, FREQM |
 
 ## Peripheral backlog
 
@@ -30,19 +38,21 @@ No board has these yet; each is priced once. Boards come up without them.
 
 | Peripheral | Hours | Kits |
 |---|---|---|
+| PDM | 0.5 | 2 |
 | DMA | 0.5 | 1 |
+| PUF | 0.5 | 1 |
 | SPI_IXS | 0.5 | 1 |
-| CAN | 2.5 | 1 |
+| CAN | 2.5 | 3 |
+| PTC | 2.5 | 3 |
+| HSM | 2.5 | 2 |
 | EBI | 2.5 | 1 |
 | ETH | 2.5 | 1 |
-| HSM | 2.5 | 1 |
 | MLB | 2.5 | 1 |
-| PTC | 2.5 | 1 |
 | SDMMC | 2.5 | 1 |
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
 
-## Blocked: 24 kits
+## Blocked: 21 kits
 
 | Kit | Board | Why |
 |---|---|---|
@@ -67,8 +77,5 @@ No board has these yet; each is priced once. Boards come up without them.
 | EV87D54A | PIC32MZ DA Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
-| EV29J11A | SAM9X75 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
-| EV75M38A | SAMA7D65 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
-| EV53H00A | SAMA7G54 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
 
 \* the expected chip; Phase 0 confirms it from the kit's user guide. **Bold**: high demand.

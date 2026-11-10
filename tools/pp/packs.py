@@ -93,6 +93,9 @@ FAMILIES = {
     "pic32cm5164ls00048": "pic32cm-lx",
     "pic32cm5112sg00100": "pic32c",
     "pic32cm5112gc00100": "pic32c",
+    "sam9x75d2g": "sam9x7",
+    "sama7d65": "sama7d6",
+    "sama7g54": "sama7g5",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

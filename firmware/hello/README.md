@@ -346,4 +346,5 @@ fork, and binary-distribution obligations. SHA-256:
 84b4aac6c70d9ec767b541e7a4a618d76ca1b6f21bd99a5907ae314e066b2693  pic32cm5164jh01100_flash.ld
 f6b72eed27ec76e57404986eeb0d215ba73f7976a3331ed2e5ea131ff88b41bd  startup_same51j20a.c
 dca69e5f1a38fd422f74df04e4e9b3f53889678aa05a052aa66775be2953ff59  same51j20a_flash.ld
+9fa6f223287db1f55ed4108dd5b9e49b5bbd32623d2acaff3572ef4e06149c30  startup_sam9x75d2g.S (SAM9X7_DFP 1.14.258 gcc/gcc)
 ```

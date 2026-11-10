@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PIO 11264 (SAMA7D6): one controller, I/O groups of
+# 0x40 configured line by line through PIO_MSKR and PIO_CFGR (DS60001851E
+# 43.5.1). The model is hw/gpio/mchp_pio4.c; the secure view (S_PIO_*)
+# stores.
+ip: PIO
+id: "11264"
+versions: ["204"]
+references:
+  - "DS60001851E 43.5 (functional), 43.7 (registers)"
+registers:
+  PIO_CFGR: {dynamic: true, hooks: [post_write]}   # the lowest line in MSKR
+  PIO_PDSR: {dynamic: true}
+  PIO_SODR: {hooks: [post_write]}
+  PIO_CODR: {hooks: [post_write]}
+  PIO_ODSR: {dynamic: true, hooks: [post_write]}   # writes: MSKR lines only
+  PIO_IER: {hooks: [post_write]}
+  PIO_IDR: {hooks: [post_write]}
+  PIO_IMR: {dynamic: true}
+  PIO_ISR: {dynamic: true}                          # cleared on read

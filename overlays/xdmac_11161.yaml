@@ -3,7 +3,7 @@
 # Behavior overlay for XDMAC 11161; the model is hw/dma/mchp_sam_xdmac.c.
 ip: XDMAC
 id: "11161"
-versions: ["K"]
+versions: ["K", "293"]               # 293: SAM9X7, 16 channels (no model there yet)
 references:
   - "DS60001527J chapter 35"
 registers:

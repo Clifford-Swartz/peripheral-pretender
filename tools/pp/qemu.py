@@ -38,7 +38,8 @@ _EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr"}
 AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit")
 
 # The generic kit machines of each target: they list their chips
-KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit"), "avr": ("avr8x-kit",)}
+KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit", "mchp-mpu-kit"),
+                "avr": ("avr8x-kit",)}
 
 
 def exe_name(target: str = "arm") -> str:

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PIT 6079 (SAM9X7); the model is hw/misc/mchp_mpu.c.
+ip: PIT
+id: "6079"
+versions: ["0"]
+references:
+  - "DS60001813E 35.4 (functional), 35.6 (registers)"
+registers:
+  PIT_MR: {hooks: [post_write]}
+  PIT_SR: {dynamic: true}
+  PIT_PIVR: {dynamic: true}             # reading clears PICNT and PITS
+  PIT_PIIR: {dynamic: true}

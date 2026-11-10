@@ -41864,11 +41864,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/pio_11004.yaml",
-    "sha1": "3690206adb5ab632ceda65b3c7a4bd9524f38cb1",
+    "sha1": "8d0cce0c8110256dd5d9db6d4ca644018782b9f8",
     "status": "applied",
     "versions": [
      "V",
-     "T"
+     "T",
+     "304"
     ]
    },
    "size": 360,
@@ -42178,8 +42179,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_PSR"
+         "overlay",
+         "set -> PIO_PSR"
         ]
        ]
       },
@@ -42480,8 +42481,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_PSR"
+         "overlay",
+         "clear -> PIO_PSR"
         ]
        ]
       },
@@ -43089,8 +43090,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_OSR"
+         "overlay",
+         "set -> PIO_OSR"
         ]
        ]
       },
@@ -43391,8 +43392,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_OSR"
+         "overlay",
+         "clear -> PIO_OSR"
         ]
        ]
       },
@@ -43995,8 +43996,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_IFSR"
+         "overlay",
+         "set -> PIO_IFSR"
         ]
        ]
       },
@@ -44297,8 +44298,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_IFSR"
+         "overlay",
+         "clear -> PIO_IFSR"
         ]
        ]
       },
@@ -44895,8 +44896,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_ODSR"
+         "overlay",
+         "set -> PIO_ODSR"
         ]
        ]
       },
@@ -45197,8 +45198,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_ODSR"
+         "overlay",
+         "clear -> PIO_ODSR"
         ]
        ]
       },
@@ -46097,8 +46098,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_IMR"
+         "overlay",
+         "set -> PIO_IMR"
         ]
        ]
       },
@@ -46399,8 +46400,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_IMR"
+         "overlay",
+         "clear -> PIO_IMR"
         ]
        ]
       },
@@ -47310,8 +47311,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_MDSR"
+         "overlay",
+         "set -> PIO_MDSR"
         ]
        ]
       },
@@ -47612,8 +47613,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_MDSR"
+         "overlay",
+         "clear -> PIO_MDSR"
         ]
        ]
       },
@@ -49424,8 +49425,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_IFSCSR"
+         "overlay",
+         "clear -> PIO_IFSCSR"
         ]
        ]
       },
@@ -49726,8 +49727,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_IFSCSR"
+         "overlay",
+         "set -> PIO_IFSCSR"
         ]
        ]
       },
@@ -51282,8 +51283,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_OWSR"
+         "overlay",
+         "set -> PIO_OWSR"
         ]
        ]
       },
@@ -51584,8 +51585,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_OWSR"
+         "overlay",
+         "clear -> PIO_OWSR"
         ]
        ]
       },
@@ -52182,8 +52183,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_AIMMR"
+         "overlay",
+         "set -> PIO_AIMMR"
         ]
        ]
       },
@@ -52484,8 +52485,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_AIMMR"
+         "overlay",
+         "clear -> PIO_AIMMR"
         ]
        ]
       },
@@ -53088,8 +53089,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_ELSR"
+         "overlay",
+         "clear -> PIO_ELSR"
         ]
        ]
       },
@@ -53390,8 +53391,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_ELSR"
+         "overlay",
+         "set -> PIO_ELSR"
         ]
        ]
       },
@@ -53994,8 +53995,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=clear:PIO_FRLHSR"
+         "overlay",
+         "clear -> PIO_FRLHSR"
         ]
        ]
       },
@@ -54296,8 +54297,8 @@
         ],
         [
          "alias",
-         "heuristic",
-         "ATDF atomic-op=set:PIO_FRLHSR"
+         "overlay",
+         "set -> PIO_FRLHSR"
         ]
        ]
       },
@@ -72766,11 +72767,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_6056.yaml",
-    "sha1": "362c95d6768342feace202f5f91d7edc5f297597",
+    "sha1": "a80032fa726fae703d7fabaf4a519e21d4163fc9",
     "status": "applied",
     "versions": [
      "ZB",
-     "T"
+     "T",
+     "222",
+     "0"
     ]
    },
    "size": 48,
@@ -74073,10 +74076,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtt_6081.yaml",
-    "sha1": "3910548684f57c3c81ee7afc3765308d35ccc71c",
+    "sha1": "0ea4554e06cb6ed4b40326f5bc5a382b84b13be6",
     "status": "applied",
     "versions": [
-     "M"
+     "M",
+     "0"
     ]
    },
    "size": 16,
@@ -88459,10 +88463,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/trng_6334.yaml",
-    "sha1": "e0551e413ab59cda191daac58949a4b3e6ccc1b8",
+    "sha1": "9d76befbd7ab9e781f51ba8edee1c6f8740c1c87",
     "status": "applied",
     "versions": [
-     "G"
+     "G",
+     "307",
+     "305"
     ]
    },
    "size": 84,
@@ -102872,10 +102878,11 @@
    "core": false,
    "overlay": {
     "file": "overlays/xdmac_11161.yaml",
-    "sha1": "7776505e6823ce522ff4d7061e3be44d2afd0fbe",
+    "sha1": "90a045103c355bfc56ef2f12a5a13bdc20a9d220",
     "status": "applied",
     "versions": [
-     "K"
+     "K",
+     "293"
     ]
    },
    "size": 1616,

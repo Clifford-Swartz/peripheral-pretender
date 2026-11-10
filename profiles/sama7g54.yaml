@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Device profile for SAMA7G54 (SAMA7G54 Curiosity Pro, EV53H00A: the chip and
+# an external 8 Gbit DDR3L, M15T8G16512A in the kit's REV1 bill of materials).
+device: SAMA7G54
+references:
+  - "ATDF SAMA7G54 (SAMA7G5_DFP 1.16.352): CHIPID_CIDR 0x80162110, CHIPID_EXID 0x00000000"
+# CHIPID_CIDR.VERSION per silicon revision; default first
+silicon_revisions: {A: 0}

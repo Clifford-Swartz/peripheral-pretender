@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# XDMAC 11161 475 (SAMA7D6): 32 channels from 0x60, where the SAM E7x/V7x
+# and SAM9X7 versions have theirs from 0x50; its own constants. No model.
+ip: XDMAC
+id: "11161"
+variant: sama7
+versions: ["475"]
+references:
+  - "DS60001851E (XDMAC registers)"
+registers: {}

@@ -3,7 +3,7 @@
 # Behavior overlay for TRNG 6334; the model is hw/misc/mchp_sam_timekeep.c.
 ip: TRNG
 id: "6334"
-versions: ["G"]
+versions: ["G", "307", "305"]        # 307 SAM9X7, 305 SAMA7D6 (KEY is WAKEY, same bits; MR, PKBCR, HTMR, the private key bus: stores)
 references:
   - "DS60001527J chapter 55"
 registers:

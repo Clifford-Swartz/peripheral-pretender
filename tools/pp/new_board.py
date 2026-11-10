@@ -806,7 +806,12 @@ def kit_block(kit: dict) -> dict:
     say elsewhere, as that machine's properties. kit["parts"] holds what is
     soldered on, in the same terms (tools/pp/kits.py)."""
     vcom = kit["vcom"]
-    if kit.get("arch") == "avr":
+    if kit.get("mpu"):
+        block = {"qemu": "mchp-mpu-kit",
+                 "vcom": "DBGU" if "dbgu" in vcom else
+                         f"FLEXCOM{vcom['flexcom']}" if "flexcom" in vcom
+                         else vcom["uart"]}
+    elif kit.get("arch") == "avr":
         block = {"qemu": "avr8x-kit", "vcom": vcom["usart"]}
     elif kit.get("sam"):
         block = {"qemu": "mchp-sam-kit", "vcom": sam_vcom(kit)}
@@ -862,6 +867,23 @@ def board_json(kit: dict) -> None:
                                     newline="\n")
 
 
+def mpu_checks(kit: dict) -> None:
+    """A microprocessor kit (kit "mpu": true): its firmware folder (board.c
+    brings the chip up from where the boot chain leaves it, ddr.ld places the
+    image in the DDR) and its SoC type (hw/arm/<device>.c: the SRAM sizes and
+    the DDR in the package, from the data sheets) are written by hand, the
+    first time for a chip; see firmware/hello/boards/sam_9x75_cpro."""
+    fw = ROOT / "firmware" / "hello" / "boards" / kit["firmware"]
+    if not (fw / "board.mk").is_file():
+        raise SystemExit(f"{fw}: write the board files by hand (see "
+                         "firmware/hello/boards/sam_9x75_cpro)")
+    head = QEMU / "include" / "hw" / "arm" / "mchp_mpu_soc.h"
+    typ = f"TYPE_{kit['device'].upper()}_SOC"
+    if head.is_file() and not contains(head, typ):
+        raise SystemExit(f"{head}: add {typ} and hw/arm/"
+                         f"{kit['device'].lower()}.c by hand")
+
+
 def load(path: str | Path) -> dict:
     kit = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if Path(path).stem != kit["id"]:
@@ -876,6 +898,14 @@ def main() -> None:
     for path in args.kit:
         kit = load(path)
         avr = kit.get("arch") == "avr"
+        if kit.get("mpu"):
+            mpu_checks(kit)
+            profile(kit)
+            registries(kit)
+            board_json(kit)
+            print(f"{kit['id']}: {kit['machine']}, firmware/hello/boards/"
+                  f"{kit['firmware']}")
+            continue
         (avr_firmware if avr else firmware)(kit)
         profile(kit)
         registries(kit)

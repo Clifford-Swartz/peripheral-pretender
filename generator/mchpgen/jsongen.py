@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 
 from . import GENERATOR, nvmrows
+from .cgen import MPU_CORES
 from .device import DeviceSem, InstanceSem
 from .semantics import IpSem, RegSem, ViewSem
 
@@ -129,7 +130,9 @@ def device_json(ds: DeviceSem) -> str:
                    "variants": dev.variants},
         "core": _avr_core(ds) if dev.is_avr else {"num_irq": int(p["NUM_IRQ"]),
                  "nvic_prio_bits": int(p["__NVIC_PRIO_BITS"]),
-                 **_core_rev(p, ds.profile.core_revision),
+                 **({"core": MPU_CORES[dev.architecture][1],
+                     "midr": MPU_CORES[dev.architecture][0]} if dev.is_mpu
+                    else _core_rev(p, ds.profile.core_revision)),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(

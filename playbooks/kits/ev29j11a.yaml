@@ -1,0 +1,35 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev29j11a
+kit: EV29J11A
+name: SAM9X75 Curiosity Pro
+device: SAM9X75D2G                # DS50004158A 3.2.4: the SiP with 2 Gbits DDR3L
+dfp: SAM9X7_DFP/1.14.258
+family: sam9x7
+machine: sam9x75-cpro
+firmware: sam_9x75_cpro           # written by hand (MPU: board.c, ddr.ld)
+mpu: true
+core: ARM926EJ-S
+guide: "DS50004158A (user guide)"
+debugger: none (JTAG header, FTDI or MCP2221A serial)
+xosc_hz: 24000000                 # Y2, DS50004158A 3.2.3
+xosc32k_hz: 32768                 # Y1
+# The RGB LED D12's blue (Table 3-21), through a TN2106 MOSFET: active high
+led: {pin: PC20, active: high, ref: D12, at_mm: [95.03, 35.88]}
+# SW3 USER to ground, 10 kOhm pull-up R273 (Figure 3-42); PnP size 4.5 mm
+sw: {pin: PC9, ref: SW3, at_mm: [107.11, 18.62], size_mm: [4.5, 4.5], pullup: true}
+# The console: the DBGU on PA27/PA26, function A (Table 3-19), J63
+vcom: {dbgu: "", tx: PA27, rx: PA26, label: "DBGU (PA27/PA26), J63 serial header (FTDI or MCP2221A)"}
+checked: >-
+  Not run on this kit. The SAM9X75D2G runs on a microprocessor SoC
+  (mchp-mpu-kit): an ARM926EJ-S (QEMU's arm926, revision from QEMU, not the
+  data sheet) behind an AIC written from DS60001813E 27, SRAM0 remapped to 0 by
+  MATRIX_MRCR, and the 256 MB DDR of the package. The boot ROM, AT91Bootstrap
+  and DDR training are not modelled: an ELF linked for the DDR starts at its
+  entry in Supervisor mode with the MMU off, the PMC as the boot chain leaves
+  it (PLLA 800 MHz, MCK 266 MHz; PLL registers are not decoded). PMC peripheral
+  clocks, PIT, PIO (the SAM V71's model), DBGU (the UART model), RTT and RTC
+  follow the data sheet; WDT, RSTC, TC, PIT64B, FLEXCOM, XDMAC, SDMMC, QSPI,
+  GMAC, LCD, USB and the rest store their registers.
+source: "Microchip design files rev 1 (Gerbers and pick and place), user guide DS50004158A, data sheet DS60001813E, Harmony csp_apps_sam_9x7"
+art: {size_mm: [215.0, 150.0]}
+profile: {}

@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Device profile for SAMA7D65 (SAMA7D65 Curiosity Pro, EV75M38A: the chip and
+# an external 8 Gbit DDR3L, DS50004143A 3.2.4).
+device: SAMA7D65
+references:
+  - "ATDF SAMA7D65 (SAMA7D65_DFP 1.13.139): CHIPID_CIDR 0x80262110, CHIPID_EXID 0x00000080"
+# CHIPID_CIDR.VERSION per silicon revision; default first
+silicon_revisions: {A: 0}
