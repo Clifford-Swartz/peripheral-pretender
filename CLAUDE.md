@@ -6,8 +6,9 @@ Curiosity Pro (EV81X90A, machine `pic32cm-jh01-cpro`) and PIC32CM1216MC00048 on 
 Curiosity Pro (EV15N46A, `pic32cm-mc00-cpro`); AVR64EA48 on the AVR64EA48 Curiosity Nano (EV66E56A,
 `avr64ea48-cnano`, QEMU's AVR build) on a Curiosity Nano Base for Click boards; ATSAME51J20A on the
 Curiosity CircuitPython board of the Curiosity PyKit Explorer (`curiosity-circuitpython`, running stock
-CircuitPython). Those are the kits checked against silicon. 59 kits are on the bench in all
-(`playbooks/board-targets.yaml`): the others are data sheet fidelity. Those are data: a `"kit"` block in a board's
+CircuitPython). Those are the kits checked against silicon. 81 kits are on the bench in all
+(`playbooks/board-targets.yaml`), on Arm, AVR, PIC32 MIPS, PIC16, PIC18 and PIC24/dsPIC cores: the
+others are data sheet fidelity. Those are data: a `"kit"` block in a board's
 `board.json` runs on a generic machine with nothing compiled for it (`tools/pp/kits.py`), and new
 ones start from a page of facts in `playbooks/kits/`.
 What comes next and what it costs: `docs/research/board-targets.md`. A personal side project by Clifford Swartz, not affiliated with or endorsed by
