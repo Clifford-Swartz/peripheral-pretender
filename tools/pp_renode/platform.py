@@ -37,6 +37,30 @@ MODELS = Path(__file__).resolve().parent / "models"
 CPU_TYPES = {"CORTEX-M0PLUS": "cortex-m0+", "CORTEX-M4": "cortex-m4f"}
 # Modelled by Renode's CortexM and NVIC
 CORE_IPS = {"systemcontrol", "systick", "nvic", "mpu"}
+# --- group tz: ARMv8-M (Cortex-M23, Cortex-M33) ---
+CPU_TYPES.update({"CORTEX-M23": "cortex-m23", "CORTEX-M33": "cortex-m33"})
+# The ARMv8-M descriptors name the System Control Space by block (pp-qemu's
+# armv7m provides them all, MCHP_INST_CORE); DWT, FPB, ITM and TPIU are not
+# modelled there either
+CORE_IPS |= {"scb", "icb", "coredebug", "dib", "fpu", "dwt", "fpb", "itm",
+             "tpiu"}
+# MPU regions per security state, by series prefix (pp-qemu's
+# m23_mpu_ns_regions: ATDF __MPU_[NS_]REGIONS; PIC32CK: its data sheet's 16,
+# the ATDF says 8). Renode has one count for both banks
+V8M_MPU_REGIONS = {"SAML1": 4, "PIC32CML": 12, "PIC32CK": 16}
+# The SAM L1x and PIC32CM Lx system controllers (pp-qemu's mchp_lx.c)
+TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
+                "oscctrl_u2119_lx": "PP_LxOscctrl",
+                "supc_u2117_l1x": "PP_LxSupc"}
+# Each model's file when it is not named after the model
+TZ_MODEL_FILES = {"PP_LxOscctrl": "PP_Lx", "PP_LxSupc": "PP_Lx"}
+# GENCTRL.SRC per clock family, by OSCCTRL IP (pp-qemu's mchp_gclk_src_l1x
+# (DS60001513J table 18-4) and mchp_gclk_src_lx (DS60001615L table 17-4))
+TZ_GCLK_SOURCES = {
+    "U2119_l1x": "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,fdpll96m",
+    "U2119_lx": "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,dfll48m,fdpll96m",
+}
+# --- end group tz ---
 DEFAULT_CPU_HZ = 48_000_000
 
 # MCHP_F_* of pp-qemu's include/hw/misc/mchp_regfile.h
@@ -294,6 +318,90 @@ def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]
     return lines, paths
 
 
+# --- group tz: ARMv8-M core ---
+def v8m_secure(dev: dict) -> bool:
+    """Whether the chip's core has the Security Extension (TrustZone-M):
+    the ATDF's __SEC_ENABLED, which the descriptor keeps as core.secure on
+    the Cortex-M23s; of the PIC32CKs the SG has it, the GC not."""
+    if "secure" in dev["core"]:
+        return bool(dev["core"]["secure"])
+    return dev["device"].get("series", "").startswith("PIC32CKSG")
+
+
+def v8m_cpuid(dev: dict) -> int:
+    """SCB.CPUID with the chip's core revision (rNpM as 0xN0M)."""
+    rev = dev["core"].get("cm23_rev", dev["core"].get("cm33_rev", 0))
+    part = 0xD20 if dev["device"]["architecture"] == "CORTEX-M23" else 0xD21
+    arch = 0xC if part == 0xD20 else 0xF
+    return (0x41 << 24 | ((rev >> 8) & 0xF) << 20 | arch << 16 | part << 4 |
+            (rev & 0xF))
+
+
+def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
+             ) -> tuple[list[str], list[str]]:
+    """The CPU and NVIC lines of a Cortex-M23 or M33 in place of @lines'
+    (the M0+'s), and the monitor commands after them.
+
+    - The MPU regions of the chip (V8M_MPU_REGIONS), the NVIC's priority
+      bits (priorityMask).
+    - With the Security Extension: Renode's TrustZone, reset in Secure state
+      at VTOR_S (as pp-qemu: no Boot ROM, no IDAU modelled, so with the SAU
+      off everything is Secure), the NVIC's non-secure alias at 0xE002E000
+      (banked SysTick, SCB). No SAU: these chips attribute by IDAU
+      (__SAU_PRESENT 0; PIC32CM LS00/LS60 data sheet section 14).
+    - SCB.CPUID as the chip's: Renode's cortex-m33 is r1p0, the PIC32CK's
+      r0p0 (its cortex-m23 is r1p0 as the SAM L1x and PIC32CM L parts)."""
+    series = dev["device"].get("series", "")
+    regions = next((n for p, n in V8M_MPU_REGIONS.items()
+                    if series.startswith(p)), 8)
+    secure = v8m_secure(dev)
+    bits = dev["core"].get("nvic_prio_bits", 8)
+    cpu = ["cpu: CPU.CortexM @ sysbus",
+           f'    cpuType: "{CPU_TYPES[dev["device"]["architecture"]]}"',
+           "    nvic: nvic", f"    numberOfMPURegions: {regions}"]
+    if secure:
+        cpu += ["    enableTrustZone: true", "    numberOfSAURegions: 0"]
+        nvic = ["nvic: IRQControllers.NVIC @ {",
+                "    sysbus new Bus.BusPointRegistration { address: 0xE000E000; cpu: cpu };",
+                "    sysbus new Bus.BusMultiRegistration { address: 0xE002E000; "
+                'size: 0x1000; region: "NonSecure"; cpu: cpu }', "}"]
+    else:
+        nvic = ["nvic: IRQControllers.NVIC @ sysbus 0xE000E000"]
+    nvic += [f"    systickFrequency: {cpu_hz}",
+             f"    priorityMask: {_hex((0xFF << (8 - bits)) & 0xFF)}",
+             "    -> cpu@0"]
+    head = lines.index("cpu: CPU.CortexM @ sysbus")
+    rest = lines[head:]
+    tail = rest[rest.index("    -> cpu@0") + 1:]
+    setup = [f'sysbus SetHookAfterPeripheralRead nvic "value = '
+             f'{_hex(v8m_cpuid(dev))} if offset == 0xD00 else value"']
+    return lines[:head] + cpu + [""] + nvic + tail, setup
+
+
+def tz_params(model: str, inst: dict, dev: dict, board: dict,
+              channels: dict) -> list[str]:
+    """The platform lines of the models group tz added: OSCCTRL's crystals
+    and reference channels; GCLK's source numbering and the CPU clock to
+    SysTick; MCLK's CPUDIV changes the CPU clock."""
+    xtal = board.get("crystals", {})
+    v8m = dev["device"]["architecture"] in ("CORTEX-M23", "CORTEX-M33")
+    if model == "PP_LxOscctrl":
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                "    dpllRefChannel: "
+                f"{channels.get('GCLK_ID_DPLL', channels.get('GCLK_ID_FDPLL', -1))}",
+                f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48M', -1)}",
+                f"    dfllUlpRefChannel: {channels.get('GCLK_ID_DFLLULP', -1)}"]
+    if model == "PP_Gclk" and v8m:
+        osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
+        src = TZ_GCLK_SOURCES.get(osc["ip_id"]) if osc else None
+        return ([f'    sources: "{src}"'] if src else []) + ["    cpuClock: true"]
+    if inst["name"] == "MCLK" and v8m:
+        return ["    clockSource: true"]
+    return []
+# --- end group tz ---
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
              clicks: dict[str, str] | None = None) -> Platform:
@@ -333,6 +441,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              "nvic: IRQControllers.NVIC @ sysbus 0xE000E000",
              f"    systickFrequency: {cpu_hz}",
              "    -> cpu@0", ""]
+    if arch in ("CORTEX-M23", "CORTEX-M33"):            # group tz
+        lines, v8m_setup = v8m_core(dev, cpu_hz, lines)
+        setup += v8m_setup
     for m in dev["memory"]:
         if m["type"] in ("flash", "ram"):
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
@@ -416,8 +527,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                          encoding="utf-8")
         tables.append(table)
         model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
-        if model != "PP_RegBlock" and MODELS / f"{model}.cs" not in models:
-            models.append(MODELS / f"{model}.cs")
+        model = TZ_BEHAVIOUR.get(inst["ip"], model)                 # group tz
+        cs = MODELS / f"{TZ_MODEL_FILES.get(model, model)}.cs"     # group tz
+        if model != "PP_RegBlock" and cs not in models:             # group tz
+            models.append(cs)                                       # group tz
         lines += [f"{name}: Miscellaneous.{model} @ sysbus {_hex(inst['base'])}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
@@ -496,6 +609,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f'    standby: "{",".join(standby_users(dev))}"']
+        lines += tz_params(model, inst, dev, board, channels)      # group tz
         lines += [*wire, ""]
     if dgi:
         addr = int(dgi["address"], 0)

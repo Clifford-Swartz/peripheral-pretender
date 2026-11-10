@@ -59,7 +59,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private static int Bit(int v, int n) => (v >> n) & 1;
 
-        private uint Lut(int n) => Get(Find("LUTCTRL"), n);
+        // A LUT the instance lacks reads as never enabled (the SAM L1x and
+        // WBZ45x have 2; pp-qemu's ccl_lut())
+        private uint Lut(int n)
+        {
+            var r = Find("LUTCTRL");
+            return n < r.Count ? Get(r, n) : 0;
+        }
 
         private uint LutField(uint ctrl, string field)
         {
@@ -67,7 +73,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return (ctrl & m) >> (int)Ctz(m);
         }
 
-        private uint SeqSel(int pair) => Field("SEQCTRL", "SEQSEL", pair);
+        private uint SeqSel(int pair) => pair < Find("SEQCTRL").Count ? Field("SEQCTRL", "SEQSEL", pair) : 0;
 
         private bool On() => Field("CTRL", "ENABLE") != 0;
 

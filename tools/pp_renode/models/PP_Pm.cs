@@ -22,6 +22,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override void AfterWrite() => TellNvic();
 
+        // group tz: PLCFG (SAM L1x/L2x, PIC32CM LE/LS), pp-qemu's
+        // mchp_pm_post_write(): a level change completes at once and raises
+        // PLRDY (writing the current level too); with PLDIS set, a level
+        // above 0 is discarded, as is a level above PL2
+        protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
+        {
+            if(r.Name != "PLCFG") return;
+            var val = Get(r, idx);
+            var pl = (val & Mask("PLCFG", "PLSEL")) >> (int)Ctz(Mask("PLCFG", "PLSEL"));
+            var pldis = Mask("PLCFG", "PLDIS");
+            if(pl > 2 || (pl != 0 && ((oldValue & pldis) != 0 || (val & pldis) != 0)))
+            {
+                Set(r, idx, oldValue);
+                return;
+            }
+            SetReg32("INTFLAG", Reg32("INTFLAG") | Mask("INTFLAG", "PLRDY"));
+            UpdateIrq();
+        }
+
         protected override void ResetHold() => TellNvic();
 
         private void TellNvic()
