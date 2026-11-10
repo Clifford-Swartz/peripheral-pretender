@@ -1,0 +1,97 @@
+From 704d37d3fa2474bd9a8de4ffe3de900b0b649bd5 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 11:24:53 -0700
+Subject: hw/char/avr8x_usart: frame timing for the AVR LA USART too
+
+The AVR LA's USART keeps BAUD at 0x0A, the sample rate in CTRLC.SAMPR
+and the frame in CTRLD (ATDF); its baud generator is the Dx/Ex one,
+64 f_per / (S BAUD) (DS40002684 25.3.2.2.1). So pace-tx and probed pads
+now work there as well.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/char/avr8x_usart.c | 33 ++++++++++++++++++++++++---------
+ 1 file changed, 24 insertions(+), 9 deletions(-)
+
+diff --git a/hw/char/avr8x_usart.c b/hw/char/avr8x_usart.c
+index 94eb01e8..2be95859 100644
+--- a/hw/char/avr8x_usart.c
++++ b/hw/char/avr8x_usart.c
+@@ -30,8 +30,11 @@
+  * The AVR LA's USART (uart_autobd_avr_v5) keeps this behaviour in another
+  * register map: CTRLA holds ENABLE, CTRLB TXEN and RXEN, INTCTRL and INTFLAGS
+  * the DRE, TXC and RXC enables and flags, with the error vector first
+- * (AVR32LA32 ATDF; its data sheet was not at hand). pace-tx and
+- * the logging of unmodelled bits do not apply there.
++ * (AVR32LA32 ATDF). Its frame timing: BAUD at 0x0A with the same
++ * fractional generator, f_baud = 64 f_per / (S BAUD), S 16 or 8 by
++ * CTRLC.SAMPR (DS40002684, 25.3.2.2.1; ATDF), and CTRLD holds CHSIZE,
++ * SBMODE and PMODE where CTRLC does on the Dx/Ex. The logging of
++ * unmodelled bits does not apply there.
+  *
+  * Every character goes to the event recorder (pp_trace_event()).
+  * "rx-inject" (hex characters) feeds the receiver as the chardev would, as
+@@ -73,6 +76,9 @@ typedef struct Avr8xUsartMap {
+     uint8_t dre, txc, rxc;      /* same bits in flags and enables */
+     uint8_t txen, rxen;
+     uint8_t rx_data8, rx_valid, rx_bufovf;
++    /* The baud rate: BAUD; 8 samples a bit when rate & rate_mask is rate_8x */
++    hwaddr baud, rate, frame;   /* frame: CHSIZE 2:0, SBMODE 3, PMODE 5:4 */
++    uint8_t rate_mask, rate_8x;
+ } Avr8xUsartMap;
+ 
+ static const Avr8xUsartMap avr8x_usart_map_v4 = {
+@@ -90,6 +96,12 @@ static const Avr8xUsartMap avr8x_usart_map_v4 = {
+     .rx_data8 = R_MCHP_USART_RXDATAH_DATA8_MASK,
+     .rx_valid = R_MCHP_USART_RXDATAH_RXCIF_MASK,
+     .rx_bufovf = R_MCHP_USART_RXDATAH_BUFOVF_MASK,
++    .baud = A_MCHP_USART_BAUD,
++    .rate = A_MCHP_USART_CTRLB,
++    .rate_mask = R_MCHP_USART_CTRLB_RXMODE_MASK,
++    .rate_8x = MCHP_USART_CTRLB_RXMODE_CLK2X <<
++               R_MCHP_USART_CTRLB_RXMODE_SHIFT,
++    .frame = A_MCHP_USART_CTRLC,
+ };
+ 
+ static const Avr8xUsartMap avr8x_usart_map_v5 = {
+@@ -98,6 +110,9 @@ static const Avr8xUsartMap avr8x_usart_map_v5 = {
+     .dre = 0x01, .txc = 0x02, .rxc = 0x04,
+     .txen = 0x01, .rxen = 0x02,
+     .rx_data8 = 0x01, .rx_valid = 0x04, .rx_bufovf = 0x20,
++    /* BAUD at 0x0A, CTRLC.SAMPR (0x08: 8x), CTRLD the frame (ATDF) */
++    .baud = 0x0a, .rate = 0x02, .rate_mask = 0x08, .rate_8x = 0x08,
++    .frame = 0x03,
+ };
+ 
+ OBJECT_DECLARE_SIMPLE_TYPE(Avr8xUsartState, AVR8X_USART)
+@@ -182,20 +197,20 @@ static unsigned avr8x_usart_frame(Avr8xUsartState *s, uint16_t ch,
+                                   uint64_t *bits, uint64_t *num,
+                                   uint64_t *den)
+ {
++    const Avr8xUsartMap *m = s->map;
+     uint64_t fper = clock_get_hz(MCHP_REGBLOCK(s)->gclk);
+-    uint16_t baud = avr8x_usart_reg(s, A_MCHP_USART_BAUD) |
+-                    avr8x_usart_reg(s, A_MCHP_USART_BAUD + 1) << 8;
+-    uint8_t ctrlb = avr8x_usart_reg(s, A_MCHP_USART_CTRLB);
+-    uint8_t ctrlc = avr8x_usart_reg(s, A_MCHP_USART_CTRLC);
+-    unsigned samples = FIELD_EX8(ctrlb, MCHP_USART_CTRLB, RXMODE) ==
+-                       MCHP_USART_CTRLB_RXMODE_CLK2X ? 8 : 16;
++    uint16_t baud = avr8x_usart_reg(s, m->baud) |
++                    avr8x_usart_reg(s, m->baud + 1) << 8;
++    uint8_t ctrlc = avr8x_usart_reg(s, m->frame);
++    unsigned samples = (avr8x_usart_reg(s, m->rate) & m->rate_mask) ==
++                       m->rate_8x ? 8 : 16;
+     unsigned chsize = FIELD_EX8(ctrlc, MCHP_USART_CTRLC_NORMAL, CHSIZE);
+     unsigned pmode = FIELD_EX8(ctrlc, MCHP_USART_CTRLC_NORMAL, PMODE);
+     unsigned stop = 1 + FIELD_EX8(ctrlc, MCHP_USART_CTRLC_NORMAL, SBMODE);
+     unsigned data = chsize >= 4 ? 9 : 5 + chsize;
+     unsigned n;
+ 
+-    if (!fper || baud < 64 || s->map != &avr8x_usart_map_v4) {
++    if (!fper || baud < 64) {
+         return 0;
+     }
+     /* Start (0), 5-9 data bits LSB first, parity, 1 or 2 stop bits (1) */
+-- 
+2.53.0.windows.2
+

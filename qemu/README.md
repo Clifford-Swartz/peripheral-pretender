@@ -131,6 +131,14 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0123 | Probed pads: back-to-back frames start from the previous frame's nominal end, so `-icount` lateness never adds up |
 | 0124 | Probed pads: classic SAM UART and USART frames, timed from BRGR (DS60001527J) |
 | 0125 | Probed pads: SERCOM SPI host SCK and DO, pads from DOPO, with CPOL, CPHA and DORD |
+| 0126 | Probed pads on the PIC18: `pic18-kit` takes `trace=` (pad levels, UART/EUSART bytes), and frames are drawn on RxyPPS-routed pads at Fosc/(div·(BRG+1)) (DS40002147H ch. 34, DS40002043F ch. 29), inverted by TXPOL/SCKP |
+| 0127 | AVR LA USART frame timing: BAUD, CTRLC.SAMPR and CTRLD frame format, 64·f_per/(S·BAUD) (DS40002684 25.3.2.2.1) |
+| 0128 | AVR SPI0 host frames on probed pads: MODE, DORD, PRESC/CLK2X (DS40002324); IF at the end of the byte, WRCOL on a write meanwhile |
+| 0129 | SAM9X75 DBGU and FLEXCOM USART TXD on probed pads, routed through PIO functions A-D |
+| 0130 | pp_wire: segments of any length; frames queue behind frames |
+| 0131 | SERCOM I2C host transfers on probed pads: open-drain SDA/SCL with START, repeated START, STOP, ACK/NACK as answered; SCL low BAUDLOW+5, high BAUD+5 GCLK cycles |
+| 0132 | pp_wire: the I2C drawing shared as `pp_i2c_*`, no change in output |
+| 0133 | AVR TWI0 host transfers on probed pads, SCL low and high MBAUD+5 cycles (DS40002324); avr8x-port input `periph-drive` lets a peripheral own a pin's direction |
 
 ## Setting it up
 

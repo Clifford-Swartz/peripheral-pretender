@@ -1,0 +1,411 @@
+From 4399b67d72610646a1c8123e5f4b0143d8b5eab4 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 11:39:43 -0700
+Subject: hw/misc/pp_wire: the I2C drawing, shared (pp_i2c_*)
+
+The SERCOM's I2C drawing moves to pp_wire as PpI2cDraw, for the AVR
+TWI to use too. No change in what is drawn.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/char/mchp_sercom.c     | 154 +++++++++-----------------------------
+ hw/misc/pp_wire.c         |  89 ++++++++++++++++++++++
+ include/hw/misc/pp_wire.h |  31 ++++++++
+ 3 files changed, 154 insertions(+), 120 deletions(-)
+
+diff --git a/hw/char/mchp_sercom.c b/hw/char/mchp_sercom.c
+index 30d15431..89f90e3c 100644
+--- a/hw/char/mchp_sercom.c
++++ b/hw/char/mchp_sercom.c
+@@ -168,7 +168,7 @@ struct MchpSercomState {
+     bool i2c_sb_unseen;         /* SB of a smart-mode next byte, unread */
+     QEMUTimer *i2c_stop_timer;
+     /* Probes: SDA (s->wire) and SCL (s->sck) as the operations draw them */
+-    struct MchpSercomI2cDraw *i2c_draw;
++    PpI2cDraw *i2c_draw;
+     QEMUTimer *i2c_flag_timer;  /* MB or SB at the end of the drawing */
+     uint32_t i2c_flag_pending;
+     bool i2c_ack_drawn;         /* the host's ACK/NACK of a byte read */
+@@ -734,100 +734,19 @@ static uint32_t mchp_sercom_spi_read(MchpSercomState *s, bool side_effects)
+ 
+ /* -- I2C host ------------------------------------------------------------ */
+ 
+-/* An operation's drawing: both lines, in GCLK cycles from its start */
+-#define I2C_DRAW_SEGS   256
+-
+-typedef struct MchpSercomI2cDraw {
+-    PpWireSeg sda[I2C_DRAW_SEGS], scl[I2C_DRAW_SEGS];
+-    unsigned nsda, nscl;
+-    uint32_t t;
+-    int sda_l, scl_l;           /* the levels so far */
+-    uint32_t tl, th;            /* SCL low and high, in GCLK cycles */
+-    bool active;
+-} MchpSercomI2cDraw;
+-
+ /* Drawing while a pad the SERCOM reaches is probed and the clock runs */
+-static MchpSercomI2cDraw *mchp_sercom_i2c_draw(MchpSercomState *s)
++static PpI2cDraw *mchp_sercom_i2c_draw(MchpSercomState *s)
+ {
+-    MchpSercomI2cDraw *d = s->i2c_draw;
+-    uint32_t baud;
++    uint32_t baud = mchp_sercom_reg(s, A_MCHP_SERCOM_I2CM_BAUD, 4);
++    unsigned b = FIELD_EX32(baud, MCHP_SERCOM_I2CM_BAUD, BAUD);
++    unsigned bl = FIELD_EX32(baud, MCHP_SERCOM_I2CM_BAUD, BAUDLOW);
+ 
+     if (!pp_wire_on(&s->wire) || !clock_get_hz(MCHP_REGBLOCK(s)->gclk)) {
+         return NULL;
+     }
+-    if (!d->active) {
+-        baud = mchp_sercom_reg(s, A_MCHP_SERCOM_I2CM_BAUD, 4);
+-        d->th = FIELD_EX32(baud, MCHP_SERCOM_I2CM_BAUD, BAUD) + 5;
+-        d->tl = (FIELD_EX32(baud, MCHP_SERCOM_I2CM_BAUD, BAUDLOW) ?:
+-                 FIELD_EX32(baud, MCHP_SERCOM_I2CM_BAUD, BAUD)) + 5;
+-        d->t = 0;
+-        /* Where the last drawing leaves the lines (it may not be done) */
+-        d->sda_l = pp_wire_last_level(&s->wire) >= 0 ?
+-                   pp_wire_last_level(&s->wire) : 1;
+-        d->scl_l = pp_wire_last_level(&s->sck) >= 0 ?
+-                   pp_wire_last_level(&s->sck) : 1;
+-        d->sda[0] = (PpWireSeg) { 0, d->sda_l };
+-        d->scl[0] = (PpWireSeg) { 0, d->scl_l };
+-        d->nsda = d->nscl = 1;
+-        d->active = true;
+-    }
+-    return d;
+-}
+-
+-/* @ticks of SDA at @sda and SCL at @scl */
+-static void mchp_sercom_i2c_phase(MchpSercomI2cDraw *d, uint32_t ticks,
+-                                  int sda, int scl)
+-{
+-    if (sda != d->sda_l && d->nsda < I2C_DRAW_SEGS) {
+-        d->sda[d->nsda++] = (PpWireSeg) { d->t, sda };
+-        d->sda_l = sda;
+-    }
+-    if (scl != d->scl_l && d->nscl < I2C_DRAW_SEGS) {
+-        d->scl[d->nscl++] = (PpWireSeg) { d->t, scl };
+-        d->scl_l = scl;
+-    }
+-    d->t += ticks;
+-}
+-
+-/* A bit: SDA changes mid SCL low and holds while SCL is high */
+-static void mchp_sercom_i2c_bit(MchpSercomI2cDraw *d, int b)
+-{
+-    mchp_sercom_i2c_phase(d, d->tl / 2, d->sda_l, 0);
+-    mchp_sercom_i2c_phase(d, d->tl - d->tl / 2, b, 0);
+-    mchp_sercom_i2c_phase(d, d->th, b, 1);
+-}
+-
+-static void mchp_sercom_i2c_byte(MchpSercomI2cDraw *d, uint8_t v)
+-{
+-    for (int k = 7; k >= 0; k--) {
+-        mchp_sercom_i2c_bit(d, extract32(v, k, 1));
+-    }
+-}
+-
+-/* START: SDA falls while SCL is high (after SCL rises, if it was held) */
+-static void mchp_sercom_i2c_start_cond(MchpSercomI2cDraw *d)
+-{
+-    if (!d->scl_l) {
+-        mchp_sercom_i2c_phase(d, d->tl / 2, d->sda_l, 0);
+-        mchp_sercom_i2c_phase(d, d->tl - d->tl / 2, 1, 0);
+-        mchp_sercom_i2c_phase(d, d->th, 1, 1);
+-    }
+-    mchp_sercom_i2c_phase(d, d->tl, 0, 1);
+-}
+-
+-/* STOP: SDA rises while SCL is high; the bus is free after T_LOW */
+-static void mchp_sercom_i2c_stop_cond(MchpSercomI2cDraw *d)
+-{
+-    mchp_sercom_i2c_phase(d, d->tl / 2, d->sda_l, 0);
+-    mchp_sercom_i2c_phase(d, d->tl - d->tl / 2, 0, 0);
+-    mchp_sercom_i2c_phase(d, d->th, 0, 1);
+-    mchp_sercom_i2c_phase(d, d->tl, 1, 1);
+-}
+-
+-/* The host holds SCL low after a byte and its acknowledge */
+-static void mchp_sercom_i2c_hold(MchpSercomI2cDraw *d)
+-{
+-    mchp_sercom_i2c_phase(d, 0, d->sda_l, 0);
++    /* T_LOW = (BAUDLOW + 5) / f_GCLK (BAUD's when 0), T_HIGH (BAUD + 5) */
++    pp_i2c_begin(s->i2c_draw, &s->wire, &s->sck, (bl ?: b) + 5, b + 5);
++    return s->i2c_draw;
+ }
+ 
+ static void mchp_sercom_i2c_flag_end(void *opaque)
+@@ -846,30 +765,25 @@ static void mchp_sercom_i2c_flag_end(void *opaque)
+  */
+ static void mchp_sercom_i2c_flush(MchpSercomState *s)
+ {
+-    MchpSercomI2cDraw *d = s->i2c_draw;
+     uint32_t flags = mchp_sercom_reg(s, A_INTFLAG, 1) &
+                      (I2CM(INTFLAG, MB) | I2CM(INTFLAG, SB));
+     uint64_t den = clock_get_hz(MCHP_REGBLOCK(s)->gclk);
+-    int64_t start = MAX(qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL),
+-                        MAX(s->wire.end, s->sck.end));
++    int64_t end;
+ 
+-    if (!d || !d->active) {
++    if (!s->i2c_draw || !s->i2c_draw->active) {
+         return;
+     }
+-    d->active = false;
+     if (!den) {
++        s->i2c_draw->active = false;
+         return;
+     }
+-    pp_wire_send_segs(&s->wire, s->pad[0], d->sda, d->nsda, d->t,
+-                      NANOSECONDS_PER_SECOND, den, start);
+-    pp_wire_send_segs(&s->sck, s->pad[1], d->scl, d->nscl, d->t,
+-                      NANOSECONDS_PER_SECOND, den, start);
++    end = pp_i2c_flush(s->i2c_draw, &s->wire, s->pad[0], &s->sck,
++                       s->pad[1], NANOSECONDS_PER_SECOND, den);
+     if (flags) {
+         mchp_sercom_set_reg(s, A_INTFLAG, 1,
+                             mchp_sercom_reg(s, A_INTFLAG, 1) & ~flags);
+         s->i2c_flag_pending |= flags;
+-        timer_mod(s->i2c_flag_timer,
+-                  start + pp_wire_ns(d->t, NANOSECONDS_PER_SECOND, den));
++        timer_mod(s->i2c_flag_timer, end);
+     }
+ }
+ 
+@@ -909,16 +823,16 @@ static void mchp_sercom_i2c_start(MchpSercomState *s)
+     trace_mchp_sercom_i2c_start(MCHP_REGBLOCK(s)->name, dev, s->i2c_read,
+                                 nack);
+     if (mchp_sercom_i2c_draw(s)) {
+-        MchpSercomI2cDraw *d = mchp_sercom_i2c_draw(s);
++        PpI2cDraw *d = mchp_sercom_i2c_draw(s);
+ 
+-        mchp_sercom_i2c_start_cond(d);
+-        mchp_sercom_i2c_byte(d, dev << 1 | s->i2c_read);
+-        mchp_sercom_i2c_bit(d, nack);
++        pp_i2c_start(d);
++        pp_i2c_byte(d, dev << 1 | s->i2c_read);
++        pp_i2c_bit(d, nack);
+         if (s->i2c_read && !nack) {
+-            mchp_sercom_i2c_byte(d, s->i2c_rx);
++            pp_i2c_byte(d, s->i2c_rx);
+             s->i2c_ack_drawn = false;
+         }
+-        mchp_sercom_i2c_hold(d);
++        pp_i2c_hold(d);
+     }
+     pp_trace_event(PP_TRACE_I2C_START, s->trace_src, dev,
+                    s->i2c_read | nack << 1);
+@@ -938,11 +852,11 @@ static void mchp_sercom_i2c_write(MchpSercomState *s, uint8_t data)
+     nack = i2c_send(s->i2c, data) != 0;
+     trace_mchp_sercom_i2c_byte(MCHP_REGBLOCK(s)->name, data, nack);
+     if (mchp_sercom_i2c_draw(s)) {
+-        MchpSercomI2cDraw *d = mchp_sercom_i2c_draw(s);
++        PpI2cDraw *d = mchp_sercom_i2c_draw(s);
+ 
+-        mchp_sercom_i2c_byte(d, data);
+-        mchp_sercom_i2c_bit(d, nack);
+-        mchp_sercom_i2c_hold(d);
++        pp_i2c_byte(d, data);
++        pp_i2c_bit(d, nack);
++        pp_i2c_hold(d);
+     }
+     pp_trace_event(PP_TRACE_I2C_BYTE, s->trace_src, data, nack);
+     mchp_sercom_i2c_flag(s, I2CM(INTFLAG, MB));
+@@ -955,13 +869,13 @@ static void mchp_sercom_i2c_next(MchpSercomState *s)
+     s->i2c_rx = i2c_recv(s->i2c);
+     trace_mchp_sercom_i2c_byte(MCHP_REGBLOCK(s)->name, s->i2c_rx, 0);
+     if (mchp_sercom_i2c_draw(s)) {
+-        MchpSercomI2cDraw *d = mchp_sercom_i2c_draw(s);
++        PpI2cDraw *d = mchp_sercom_i2c_draw(s);
+ 
+         if (!s->i2c_ack_drawn) {
+-            mchp_sercom_i2c_bit(d, 0);          /* the host's ACK */
++            pp_i2c_bit(d, 0);          /* the host's ACK */
+         }
+-        mchp_sercom_i2c_byte(d, s->i2c_rx);
+-        mchp_sercom_i2c_hold(d);
++        pp_i2c_byte(d, s->i2c_rx);
++        pp_i2c_hold(d);
+         s->i2c_ack_drawn = false;
+     }
+     pp_trace_event(PP_TRACE_I2C_BYTE, s->trace_src, s->i2c_rx, 2);
+@@ -994,7 +908,7 @@ static void mchp_sercom_i2c_command(MchpSercomState *s, unsigned cmd)
+     if (s->i2c_read && cmd != 2 && !s->i2c_ack_drawn &&
+         mchp_sercom_i2c_draw(s)) {
+         /* The host's ACK or NACK of the last byte, then Sr or P */
+-        mchp_sercom_i2c_bit(mchp_sercom_i2c_draw(s), nack);
++        pp_i2c_bit(mchp_sercom_i2c_draw(s), nack);
+         s->i2c_ack_drawn = true;
+     }
+     switch (cmd) {
+@@ -1010,7 +924,7 @@ static void mchp_sercom_i2c_command(MchpSercomState *s, unsigned cmd)
+         i2c_end_transfer(s->i2c);
+         pp_trace_event(PP_TRACE_I2C_STOP, s->trace_src, 0, 0);
+         if (mchp_sercom_i2c_draw(s)) {
+-            mchp_sercom_i2c_stop_cond(mchp_sercom_i2c_draw(s));
++            pp_i2c_stop(mchp_sercom_i2c_draw(s));
+         }
+         s->i2c_active = false;
+         mchp_sercom_i2c_flag(s, 0);
+@@ -1035,10 +949,10 @@ static uint32_t mchp_sercom_i2c_read(MchpSercomState *s, bool side_effects)
+                 i2c_nack(s->i2c);
+                 pp_trace_event(PP_TRACE_I2C_HOST_NACK, s->trace_src, 0, 0);
+                 if (mchp_sercom_i2c_draw(s)) {
+-                    MchpSercomI2cDraw *d = mchp_sercom_i2c_draw(s);
++                    PpI2cDraw *d = mchp_sercom_i2c_draw(s);
+ 
+-                    mchp_sercom_i2c_bit(d, 1);  /* the host's NACK */
+-                    mchp_sercom_i2c_hold(d);
++                    pp_i2c_bit(d, 1);  /* the host's NACK */
++                    pp_i2c_hold(d);
+                     s->i2c_ack_drawn = true;
+                 }
+             } else {
+@@ -1289,7 +1203,7 @@ static bool mchp_sercom_realize(MchpRegBlock *rb, Error **errp)
+                                      mchp_sercom_i2c_stop_done, s);
+     pp_wire_init(&s->wire, OBJECT(s));
+     pp_wire_init(&s->sck, OBJECT(s));
+-    s->i2c_draw = g_new0(MchpSercomI2cDraw, 1);
++    s->i2c_draw = g_new0(PpI2cDraw, 1);
+     s->i2c_flag_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                      mchp_sercom_i2c_flag_end, s);
+     s->probes.notify = mchp_sercom_probes_changed;
+diff --git a/hw/misc/pp_wire.c b/hw/misc/pp_wire.c
+index 6af180ef..61e7d724 100644
+--- a/hw/misc/pp_wire.c
++++ b/hw/misc/pp_wire.c
+@@ -162,3 +162,92 @@ int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits,
+     pp_wire_send_at(w, line, bits, nbits, num, den, now);
+     return now;
+ }
++
++/* -- I2C ----------------------------------------------------------------- */
++
++void pp_i2c_begin(PpI2cDraw *d, PpWire *sda, PpWire *scl, uint32_t tl,
++                  uint32_t th)
++{
++    if (d->active) {
++        return;
++    }
++    d->tl = tl;
++    d->th = th;
++    d->t = 0;
++    /* Where the last drawing leaves the lines (it may not be done) */
++    d->sda_l = pp_wire_last_level(sda) >= 0 ? pp_wire_last_level(sda) : 1;
++    d->scl_l = pp_wire_last_level(scl) >= 0 ? pp_wire_last_level(scl) : 1;
++    d->sda[0] = (PpWireSeg) { 0, d->sda_l };
++    d->scl[0] = (PpWireSeg) { 0, d->scl_l };
++    d->nsda = d->nscl = 1;
++    d->active = true;
++}
++
++/* @ticks of SDA at @sda and SCL at @scl */
++static void pp_i2c_phase(PpI2cDraw *d, uint32_t ticks, int sda, int scl)
++{
++    if (sda != d->sda_l && d->nsda < PP_I2C_SEGS) {
++        d->sda[d->nsda++] = (PpWireSeg) { d->t, sda };
++        d->sda_l = sda;
++    }
++    if (scl != d->scl_l && d->nscl < PP_I2C_SEGS) {
++        d->scl[d->nscl++] = (PpWireSeg) { d->t, scl };
++        d->scl_l = scl;
++    }
++    d->t += ticks;
++}
++
++void pp_i2c_bit(PpI2cDraw *d, int b)
++{
++    pp_i2c_phase(d, d->tl / 2, d->sda_l, 0);
++    pp_i2c_phase(d, d->tl - d->tl / 2, b, 0);
++    pp_i2c_phase(d, d->th, b, 1);
++}
++
++void pp_i2c_byte(PpI2cDraw *d, uint8_t v)
++{
++    for (int k = 7; k >= 0; k--) {
++        pp_i2c_bit(d, extract32(v, k, 1));
++    }
++}
++
++/* SDA falls while SCL is high (after SCL rises, if it was held low) */
++void pp_i2c_start(PpI2cDraw *d)
++{
++    if (!d->scl_l) {
++        pp_i2c_phase(d, d->tl / 2, d->sda_l, 0);
++        pp_i2c_phase(d, d->tl - d->tl / 2, 1, 0);
++        pp_i2c_phase(d, d->th, 1, 1);
++    }
++    pp_i2c_phase(d, d->tl, 0, 1);
++}
++
++/* SDA rises while SCL is high */
++void pp_i2c_stop(PpI2cDraw *d)
++{
++    pp_i2c_phase(d, d->tl / 2, d->sda_l, 0);
++    pp_i2c_phase(d, d->tl - d->tl / 2, 0, 0);
++    pp_i2c_phase(d, d->th, 0, 1);
++    pp_i2c_phase(d, d->tl, 1, 1);
++}
++
++void pp_i2c_hold(PpI2cDraw *d)
++{
++    pp_i2c_phase(d, 0, d->sda_l, 0);
++}
++
++int64_t pp_i2c_flush(PpI2cDraw *d, PpWire *sda, qemu_irq sda_line,
++                     PpWire *scl, qemu_irq scl_line, uint64_t num,
++                     uint64_t den)
++{
++    int64_t start = MAX(qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL),
++                        MAX(sda->end, scl->end));
++
++    if (!d->active) {
++        return 0;
++    }
++    d->active = false;
++    pp_wire_send_segs(sda, sda_line, d->sda, d->nsda, d->t, num, den, start);
++    pp_wire_send_segs(scl, scl_line, d->scl, d->nscl, d->t, num, den, start);
++    return start + pp_wire_ns(d->t, num, den);
++}
+diff --git a/include/hw/misc/pp_wire.h b/include/hw/misc/pp_wire.h
+index 78723746..3a1e830d 100644
+--- a/include/hw/misc/pp_wire.h
++++ b/include/hw/misc/pp_wire.h
+@@ -99,4 +99,35 @@ int pp_wire_last_level(PpWire *w);
+ /* @n bit times in ns (@n * @num / @den), what a frame of @n bits takes */
+ uint64_t pp_wire_ns(uint64_t n, uint64_t num, uint64_t den);
+ 
++/*
++ * An I2C host's operation on SDA and SCL, open-drain lines drawn high
++ * when released (the bus's pull-ups): SCL low for @tl and high for @th
++ * ticks a bit, SDA changing in the middle of SCL low. The model starts a
++ * drawing (pp_i2c_begin(): nothing if one is open), adds conditions,
++ * bits and bytes, and draws them with pp_i2c_flush() after what its wires
++ * still draw; the flags the operation sets belong at the returned end.
++ */
++#define PP_I2C_SEGS 256
++
++typedef struct PpI2cDraw {
++    PpWireSeg sda[PP_I2C_SEGS], scl[PP_I2C_SEGS];
++    unsigned nsda, nscl;
++    uint32_t t;
++    int sda_l, scl_l;           /* the levels so far */
++    uint32_t tl, th;
++    bool active;
++} PpI2cDraw;
++
++void pp_i2c_begin(PpI2cDraw *d, PpWire *sda, PpWire *scl, uint32_t tl,
++                  uint32_t th);
++void pp_i2c_bit(PpI2cDraw *d, int b);
++void pp_i2c_byte(PpI2cDraw *d, uint8_t v);              /* MSB first */
++void pp_i2c_start(PpI2cDraw *d);    /* START, or repeated START */
++void pp_i2c_stop(PpI2cDraw *d);     /* STOP and the bus-free time T_LOW */
++void pp_i2c_hold(PpI2cDraw *d);     /* the host holds SCL low */
++/* Draw it; the end of what was drawn (0: nothing was open) */
++int64_t pp_i2c_flush(PpI2cDraw *d, PpWire *sda, qemu_irq sda_line,
++                     PpWire *scl, qemu_irq scl_line, uint64_t num,
++                     uint64_t den);
++
+ #endif /* HW_MISC_PP_WIRE_H */
+-- 
+2.53.0.windows.2
+

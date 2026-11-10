@@ -1,0 +1,943 @@
+From 68006c95452e254c99b5cbbe6d8db5136b4b52f3 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 11:27:26 -0700
+Subject: hw/ssi/avr8x_spi: SPI host frames on probed pads
+
+While a pad SPI0 reaches is probed, the host drives MOSI and SCK
+(GPIO "pad"[2], routed through PORTMUX like TxD; the generator emits
+the SPI MOSI and SCK routes) and draws each byte: MODE 0-3, DORD, SCK
+at f_per / PRESC, doubled by CLK2X (DS40002324, SPI). The byte then
+takes its eight SCK periods: IF/TXCIF/RXCIF at the end, WRCOL for a
+write meanwhile in normal mode, the one-byte transmit buffer in
+buffered mode. Without probes transfers stay instant.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/avr/avr8x_soc.c              |   3 +
+ hw/ssi/avr8x_spi.c              | 202 +++++++++++++++++++++++++++++---
+ include/hw/avr/atmega4809_gen.h |  28 ++++-
+ include/hw/avr/attiny1607_gen.h |  20 +++-
+ include/hw/avr/attiny3217_gen.h |  20 +++-
+ include/hw/avr/attiny3227_gen.h |  20 +++-
+ include/hw/avr/attiny817_gen.h  |  20 +++-
+ include/hw/avr/avr128da48_gen.h |  40 ++++++-
+ include/hw/avr/avr128db48_gen.h |  40 ++++++-
+ include/hw/avr/avr32la32_gen.h  |  44 ++++++-
+ include/hw/avr/avr32sd32_gen.h  |  52 +++++++-
+ include/hw/avr/avr64dd32_gen.h  |  44 ++++++-
+ include/hw/avr/avr64ea48_gen.h  |  52 +++++++-
+ include/hw/ssi/avr8x_spi.h      |   5 +-
+ 14 files changed, 553 insertions(+), 37 deletions(-)
+
+diff --git a/hw/avr/avr8x_soc.c b/hw/avr/avr8x_soc.c
+index 519e7543..f57fc105 100644
+--- a/hw/avr/avr8x_soc.c
++++ b/hw/avr/avr8x_soc.c
+@@ -701,6 +701,9 @@ static bool avr8x_realize_periph(Avr8xSocState *s, uint8_t rev, Error **errp)
+         } else if (object_dynamic_cast(OBJECT(dev), TYPE_AVR8X_USART)) {
+             /* TxD: route index 0 (generator/mchpgen/avrgen.py) */
+             avr8x_connect_wo(s, dev, info, AVR8X_USART_TXD, 1);
++        } else if (object_dynamic_cast(OBJECT(dev), TYPE_AVR8X_SPI)) {
++            /* MOSI and SCK: route index 0 and 1 */
++            avr8x_connect_wo(s, dev, info, AVR8X_SPI_PAD, 2);
+         }
+     }
+     if (nvmctrl) {
+diff --git a/hw/ssi/avr8x_spi.c b/hw/ssi/avr8x_spi.c
+index d8ac80b6..27196efd 100644
+--- a/hw/ssi/avr8x_spi.c
++++ b/hw/ssi/avr8x_spi.c
+@@ -14,7 +14,19 @@
+  * while the 2-byte receive FIFO holds data, BUFOVF when it overflows.
+  * One interrupt vector (sysbus IRQ 0). Chip selects are GPIOs of the
+  * board. Not modelled: client mode, the SS pin's host-mode fault
+- * (CTRLB.SSD), clock modes and timing (transfers take no time).
++ * (CTRLB.SSD); outside probes, clock modes and timing (transfers take no
++ * time).
++ *
++ * While a pad the SPI reaches is probed (pp_trace_probing()), it drives
++ * MOSI and SCK (GPIO outputs "pad"[0] and [1], which the SoC takes through
++ * PORTMUX) while enabled as host, SCK idling at the mode's CPOL, and draws
++ * each byte on them: CTRLB.MODE 0-3 (CPOL = MODE bit 1, CPHA = MODE bit
++ * 0), DORD, SCK at f_per / PRESC, doubled by CLK2X (DS40002324, SPI). The
++ * byte then takes its eight SCK periods: IF (TXCIF, RXCIF) at the end; a
++ * DATA write meanwhile sets WRCOL in normal mode and is lost, waits in
++ * the one-byte transmit buffer in buffered mode (DREIF clear while it
++ * waits). MOSI holds the last bit between bytes and starts low (the data
++ * sheet does not say).
+  *
+  * Every transfer goes to the event recorder (pp_trace_event()). Injected
+  * fault: "fault-miso" (a byte in hex, empty for none) replaces what the
+@@ -30,6 +42,7 @@
+ #include "hw/core/irq.h"
+ #include "hw/avr/avr8x_periph.h"
+ #include "hw/misc/pp_trace.h"
++#include "hw/misc/pp_wire.h"
+ #include "hw/mchp/gen/spi_spi_8bit_v2.h"
+ #include "hw/ssi/avr8x_spi.h"
+ #include "hw/ssi/ssi.h"
+@@ -52,6 +65,16 @@ struct Avr8xSpiState {
+ 
+     unsigned trace_src;         /* this SPI in the event recorder */
+     int fault_miso;             /* -1: none; not migrated */
++
++    /* Probes: MOSI and SCK on the pads, bytes in their time */
++    qemu_irq pad[2];            /* MOSI, SCK */
++    PpWire mosi, sck;
++    Notifier probes;
++    QEMUTimer *byte_timer;      /* the end of the byte on the wire */
++    bool busy;
++    uint8_t busy_in;            /* what the byte on the wire brings in */
++    bool txbuf_full;            /* buffered mode: a byte waits */
++    uint8_t txbuf;
+ };
+ 
+ static uint8_t avr8x_spi_reg(Avr8xSpiState *s, hwaddr reg)
+@@ -74,7 +97,7 @@ static uint8_t avr8x_spi_flags(Avr8xSpiState *s)
+     return (s->flags & (R_MCHP_SPI_INTFLAGS_BUFFERED_TXCIF_MASK |
+                         R_MCHP_SPI_INTFLAGS_BUFFERED_SSIF_MASK |
+                         R_MCHP_SPI_INTFLAGS_BUFFERED_BUFOVF_MASK)) |
+-           R_MCHP_SPI_INTFLAGS_BUFFERED_DREIF_MASK |
++           (s->txbuf_full ? 0 : R_MCHP_SPI_INTFLAGS_BUFFERED_DREIF_MASK) |
+            (s->rx_count ? R_MCHP_SPI_INTFLAGS_BUFFERED_RXCIF_MASK : 0);
+ }
+ 
+@@ -100,6 +123,116 @@ static uint8_t avr8x_spi_order(Avr8xSpiState *s, uint8_t byte)
+     return byte;
+ }
+ 
++static bool avr8x_spi_host_on(Avr8xSpiState *s)
++{
++    uint8_t ctrla = avr8x_spi_reg(s, A_MCHP_SPI_CTRLA);
++
++    return FIELD_EX8(ctrla, MCHP_SPI_CTRLA, ENABLE) &&
++           FIELD_EX8(ctrla, MCHP_SPI_CTRLA, MASTER);
++}
++
++/* SCK idles at CPOL (CTRLB.MODE bit 1) */
++static bool avr8x_spi_cpol(Avr8xSpiState *s)
++{
++    return FIELD_EX8(avr8x_spi_reg(s, A_MCHP_SPI_CTRLB), MCHP_SPI_CTRLB,
++                     MODE) >> 1;
++}
++
++/* MOSI and SCK while probed: driven by an enabled host, else released */
++static void avr8x_spi_pads_idle(Avr8xSpiState *s)
++{
++    if (pp_wire_on(&s->mosi) && avr8x_spi_host_on(s)) {
++        if (!s->busy) {
++            pp_wire_set(&s->mosi, s->pad[0], s->mosi.line &&
++                        s->mosi.level >= 0 ? s->mosi.level : 0);
++            pp_wire_set(&s->sck, s->pad[1], avr8x_spi_cpol(s));
++        }
++        return;
++    }
++    if (s->mosi.line) {
++        pp_wire_set(&s->mosi, s->pad[0], -1);
++    }
++    if (s->sck.line) {
++        pp_wire_set(&s->sck, s->pad[1], -1);
++    }
++}
++
++static void avr8x_spi_probes_changed(Notifier *n, void *data)
++{
++    avr8x_spi_pads_idle(container_of(n, Avr8xSpiState, probes));
++}
++
++/* The byte is out and @in is in: the flags, as at the end of a transfer */
++static void avr8x_spi_done(Avr8xSpiState *s, uint8_t in)
++{
++    if (!avr8x_spi_buffered(s)) {
++        s->data = in;
++        s->flags |= R_MCHP_SPI_INTFLAGS_IF_MASK;
++        return;
++    }
++    if (s->rx_count == AVR8X_SPI_RX_DEPTH) {
++        s->flags |= R_MCHP_SPI_INTFLAGS_BUFFERED_BUFOVF_MASK;
++    } else {
++        s->rx[s->rx_count++] = in;
++    }
++    if (!s->txbuf_full) {
++        s->flags |= R_MCHP_SPI_INTFLAGS_BUFFERED_TXCIF_MASK;
++    }
++}
++
++static void avr8x_spi_transfer(Avr8xSpiState *s, uint8_t out);
++
++static void avr8x_spi_byte_end(void *opaque)
++{
++    Avr8xSpiState *s = opaque;
++
++    s->busy = false;
++    avr8x_spi_done(s, s->busy_in);
++    if (s->txbuf_full) {
++        s->txbuf_full = false;
++        avr8x_spi_transfer(s, s->txbuf);
++    }
++    mchp_regblock_update_irq(MCHP_REGBLOCK(s));
++}
++
++/*
++ * Draw @out on MOSI and SCK and time the byte: a half SCK period is
++ * PRESC / (2 f_per), halved by CLK2X; false when CLK_PER does not run
++ */
++static bool avr8x_spi_draw(Avr8xSpiState *s, uint8_t out)
++{
++    static const unsigned presc[] = { 4, 16, 64, 128 };
++    uint8_t ctrla = avr8x_spi_reg(s, A_MCHP_SPI_CTRLA);
++    unsigned mode = FIELD_EX8(avr8x_spi_reg(s, A_MCHP_SPI_CTRLB),
++                              MCHP_SPI_CTRLB, MODE);
++    bool cpol = mode >> 1, cpha = mode & 1;
++    bool lsb = FIELD_EX8(ctrla, MCHP_SPI_CTRLA, DORD);
++    uint64_t fper = clock_get_hz(MCHP_REGBLOCK(s)->gclk);
++    uint64_t num, den, mosi = 0, sck = 0;
++    int64_t start;
++
++    if (!fper) {
++        return false;
++    }
++    num = presc[FIELD_EX8(ctrla, MCHP_SPI_CTRLA, PRESC)] *
++          NANOSECONDS_PER_SECOND;
++    den = 2 * fper * (FIELD_EX8(ctrla, MCHP_SPI_CTRLA, CLK2X) ? 2 : 1);
++    /* Two half bits a bit; SCK leads mid-bit (CPHA 0) or at its start */
++    for (unsigned k = 0; k < 8; k++) {
++        uint64_t b = extract32(out, lsb ? k : 7 - k, 1);
++
++        mosi |= (b << (2 * k)) | (b << (2 * k + 1));
++        sck |= (uint64_t)(cpol ^ cpha) << (2 * k) |
++               (uint64_t)(cpol ^ !cpha) << (2 * k + 1);
++    }
++    sck |= (uint64_t)cpol << 16;
++    start = pp_wire_send(&s->mosi, s->pad[0], mosi, 16, num, den);
++    pp_wire_send_at(&s->sck, s->pad[1], sck, 17, num, den, start);
++    s->busy = true;
++    timer_mod(s->byte_timer, start + pp_wire_ns(16, num, den));
++    return true;
++}
++
+ static void avr8x_spi_transfer(Avr8xSpiState *s, uint8_t out)
+ {
+     MchpRegBlock *rb = MCHP_REGBLOCK(s);
+@@ -121,17 +254,24 @@ static void avr8x_spi_transfer(Avr8xSpiState *s, uint8_t out)
+     }
+     trace_avr8x_spi_transfer(rb->name, out, in);
+     pp_trace_event(PP_TRACE_SPI, s->trace_src, out, in);
+-    if (!avr8x_spi_buffered(s)) {
+-        s->data = in;
+-        s->flags |= R_MCHP_SPI_INTFLAGS_IF_MASK;
++    if (pp_wire_on(&s->mosi) && avr8x_spi_draw(s, out)) {
++        s->busy_in = in;
+         return;
+     }
+-    if (s->rx_count == AVR8X_SPI_RX_DEPTH) {
+-        s->flags |= R_MCHP_SPI_INTFLAGS_BUFFERED_BUFOVF_MASK;
+-    } else {
+-        s->rx[s->rx_count++] = in;
++    avr8x_spi_done(s, in);
++}
++
++/* A DATA write: out now, or while a byte is on the wire (probes) */
++static void avr8x_spi_write(Avr8xSpiState *s, uint8_t out)
++{
++    if (!s->busy) {
++        avr8x_spi_transfer(s, out);
++    } else if (!avr8x_spi_buffered(s)) {
++        s->flags |= R_MCHP_SPI_INTFLAGS_WRCOL_MASK;     /* lost */
++    } else if (!s->txbuf_full) {
++        s->txbuf = out;
++        s->txbuf_full = true;
+     }
+-    s->flags |= R_MCHP_SPI_INTFLAGS_BUFFERED_TXCIF_MASK;
+ }
+ 
+ static uint32_t avr8x_spi_pre_read(MchpRegFile *rf, const MchpRegInfo *ri,
+@@ -192,7 +332,7 @@ static void avr8x_spi_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+         if (avr8x_spi_buffered(s)) {
+             s->flags &= ~R_MCHP_SPI_INTFLAGS_BUFFERED_TXCIF_MASK;
+         }
+-        avr8x_spi_transfer(s, written & 0xff);
++        avr8x_spi_write(s, written & 0xff);
+         break;
+     case A_MCHP_SPI_CTRLB:
+         if ((written ^ old) & R_MCHP_SPI_CTRLB_BUFEN_MASK) {
+@@ -204,9 +344,15 @@ static void avr8x_spi_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+         if (!FIELD_EX8(written, MCHP_SPI_CTRLA, ENABLE)) {
+             s->flags = 0;
+             s->rx_count = 0;
++            timer_del(s->byte_timer);
++            s->busy = false;
++            s->txbuf_full = false;
+         }
+         break;
+     }
++    if (ri->offset == A_MCHP_SPI_CTRLA || ri->offset == A_MCHP_SPI_CTRLB) {
++        avr8x_spi_pads_idle(s);
++    }
+ }
+ 
+ static void avr8x_spi_reset_hold(MchpRegBlock *rb)
+@@ -217,14 +363,25 @@ static void avr8x_spi_reset_hold(MchpRegBlock *rb)
+     s->data = 0;
+     s->rx_count = 0;
+     s->if_read = false;
++    timer_del(s->byte_timer);
++    s->busy = false;
++    s->txbuf_full = false;
++    avr8x_spi_pads_idle(s);
+ }
+ 
+ static bool avr8x_spi_realize(MchpRegBlock *rb, Error **errp)
+ {
+     g_autofree char *bus = g_strdup_printf("%s.spi", rb->name);
+ 
+-    AVR8X_SPI(rb)->trace_src = pp_trace_source(rb->name);
+-    AVR8X_SPI(rb)->bus = ssi_create_bus(DEVICE(rb), bus);
++    Avr8xSpiState *s = AVR8X_SPI(rb);
++
++    s->trace_src = pp_trace_source(rb->name);
++    s->bus = ssi_create_bus(DEVICE(rb), bus);
++    s->byte_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, avr8x_spi_byte_end, s);
++    pp_wire_init(&s->mosi, OBJECT(s));
++    pp_wire_init(&s->sck, OBJECT(s));
++    s->probes.notify = avr8x_spi_probes_changed;
++    pp_trace_probe_notifier(&s->probes);
+     return true;
+ }
+ 
+@@ -258,7 +415,23 @@ static void avr8x_spi_set_fault_miso(Object *obj, const char *value,
+ 
+ static void avr8x_spi_init(Object *obj)
+ {
+-    AVR8X_SPI(obj)->fault_miso = -1;
++    Avr8xSpiState *s = AVR8X_SPI(obj);
++
++    s->fault_miso = -1;
++    qdev_init_gpio_out_named(DEVICE(obj), s->pad, AVR8X_SPI_PAD,
++                             ARRAY_SIZE(s->pad));
++}
++
++static void avr8x_spi_finalize(Object *obj)
++{
++    Avr8xSpiState *s = AVR8X_SPI(obj);
++
++    if (s->byte_timer) {
++        timer_free(s->byte_timer);
++        notifier_remove(&s->probes);
++        pp_wire_finalize(&s->mosi);
++        pp_wire_finalize(&s->sck);
++    }
+ }
+ 
+ static const VMStateDescription vmstate_avr8x_spi = {
+@@ -301,6 +474,7 @@ static const TypeInfo avr8x_spi_types[] = {
+         .parent = TYPE_MCHP_REGBLOCK,
+         .instance_size = sizeof(Avr8xSpiState),
+         .instance_init = avr8x_spi_init,
++        .instance_finalize = avr8x_spi_finalize,
+         .class_init = avr8x_spi_class_init,
+     },
+ };
+diff --git a/include/hw/avr/atmega4809_gen.h b/include/hw/avr/atmega4809_gen.h
+index a74af0bb..81e6e63d 100644
+--- a/include/hw/avr/atmega4809_gen.h
++++ b/include/hw/avr/atmega4809_gen.h
+@@ -610,8 +610,32 @@ static const MchpAvrVector atmega4809_vectors[] = {
+ #define ATMEGA4809_NUM_VECTORS 39
+ #define ATMEGA4809_LAST_VECTOR 39
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute atmega4809_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x02, .pad = 32,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x02, .pad = 34,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x04, .mux_mask = 0x07,
+         .mux_value = 0x00, .pad = 0,
+@@ -813,6 +837,6 @@ static const MchpAvrRoute atmega4809_routes[] = {
+         .mux_value = 0x01, .pad = 12,
+     },
+ };
+-#define ATMEGA4809_NUM_ROUTES 50
++#define ATMEGA4809_NUM_ROUTES 56
+ 
+ #endif /* HW_AVR_ATMEGA4809_GEN_H */
+diff --git a/include/hw/avr/attiny1607_gen.h b/include/hw/avr/attiny1607_gen.h
+index 5fbdafaa..80502810 100644
+--- a/include/hw/avr/attiny1607_gen.h
++++ b/include/hw/avr/attiny1607_gen.h
+@@ -479,8 +479,24 @@ static const MchpAvrVector attiny1607_vectors[] = {
+ #define ATTINY1607_NUM_VECTORS 23
+ #define ATTINY1607_LAST_VECTOR 30
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute attiny1607_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x00, .pad = 1,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x01, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x00, .pad = 3,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x01, .pad = 16,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x02, .mux_mask = 0x01,
+         .mux_value = 0x00, .pad = 8,
+@@ -546,6 +562,6 @@ static const MchpAvrRoute attiny1607_routes[] = {
+         .mux_value = 0x01, .pad = 1,
+     },
+ };
+-#define ATTINY1607_NUM_ROUTES 16
++#define ATTINY1607_NUM_ROUTES 20
+ 
+ #endif /* HW_AVR_ATTINY1607_GEN_H */
+diff --git a/include/hw/avr/attiny3217_gen.h b/include/hw/avr/attiny3217_gen.h
+index 3acaa0bc..0f91c93b 100644
+--- a/include/hw/avr/attiny3217_gen.h
++++ b/include/hw/avr/attiny3217_gen.h
+@@ -565,8 +565,24 @@ static const MchpAvrVector attiny3217_vectors[] = {
+ #define ATTINY3217_NUM_VECTORS 30
+ #define ATTINY3217_LAST_VECTOR 30
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute attiny3217_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x00, .pad = 1,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x01, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x00, .pad = 3,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x01, .pad = 16,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x02, .mux_mask = 0x01,
+         .mux_value = 0x00, .pad = 8,
+@@ -640,6 +656,6 @@ static const MchpAvrRoute attiny3217_routes[] = {
+         .mux_value = 0x01, .pad = 1,
+     },
+ };
+-#define ATTINY3217_NUM_ROUTES 18
++#define ATTINY3217_NUM_ROUTES 22
+ 
+ #endif /* HW_AVR_ATTINY3217_GEN_H */
+diff --git a/include/hw/avr/attiny3227_gen.h b/include/hw/avr/attiny3227_gen.h
+index 32bca0d8..f90e4b84 100644
+--- a/include/hw/avr/attiny3227_gen.h
++++ b/include/hw/avr/attiny3227_gen.h
+@@ -529,8 +529,24 @@ static const MchpAvrVector attiny3227_vectors[] = {
+ #define ATTINY3227_NUM_VECTORS 29
+ #define ATTINY3227_LAST_VECTOR 29
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute attiny3227_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 1,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 3,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x03, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 16,
++    },
+     {
+         .instance = "TCB0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x01,
+         .mux_value = 0x00, .pad = 5,
+@@ -564,6 +580,6 @@ static const MchpAvrRoute attiny3227_routes[] = {
+         .mux_value = 0x01, .pad = 18,
+     },
+ };
+-#define ATTINY3227_NUM_ROUTES 8
++#define ATTINY3227_NUM_ROUTES 12
+ 
+ #endif /* HW_AVR_ATTINY3227_GEN_H */
+diff --git a/include/hw/avr/attiny817_gen.h b/include/hw/avr/attiny817_gen.h
+index 0407ff7c..4f654ca1 100644
+--- a/include/hw/avr/attiny817_gen.h
++++ b/include/hw/avr/attiny817_gen.h
+@@ -501,8 +501,24 @@ static const MchpAvrVector attiny817_vectors[] = {
+ #define ATTINY817_NUM_VECTORS 25
+ #define ATTINY817_LAST_VECTOR 25
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute attiny817_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x00, .pad = 1,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x01, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x00, .pad = 3,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x01, .mux_mask = 0x04,
++        .mux_value = 0x01, .pad = 16,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x02, .mux_mask = 0x01,
+         .mux_value = 0x00, .pad = 8,
+@@ -568,6 +584,6 @@ static const MchpAvrRoute attiny817_routes[] = {
+         .mux_value = 0x01, .pad = 1,
+     },
+ };
+-#define ATTINY817_NUM_ROUTES 16
++#define ATTINY817_NUM_ROUTES 20
+ 
+ #endif /* HW_AVR_ATTINY817_GEN_H */
+diff --git a/include/hw/avr/avr128da48_gen.h b/include/hw/avr/avr128da48_gen.h
+index 0534be13..14ca3fce 100644
+--- a/include/hw/avr/avr128da48_gen.h
++++ b/include/hw/avr/avr128da48_gen.h
+@@ -778,8 +778,44 @@ static const MchpAvrVector avr128da48_vectors[] = {
+ #define AVR128DA48_NUM_VECTORS 57
+ #define AVR128DA48_LAST_VECTOR 57
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute avr128da48_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 32,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 34,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x00, .pad = 16,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x01, .pad = 20,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x02, .pad = 12,
++    },
++    {
++        .instance = "SPI1", .index = 1, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x00, .pad = 18,
++    },
++    {
++        .instance = "SPI1", .index = 1, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x01, .pad = 22,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x06, .mux_mask = 0x07,
+         .mux_value = 0x00, .pad = 0,
+@@ -1021,6 +1057,6 @@ static const MchpAvrRoute avr128da48_routes[] = {
+         .mux_value = 0x00, .pad = 32,
+     },
+ };
+-#define AVR128DA48_NUM_ROUTES 60
++#define AVR128DA48_NUM_ROUTES 69
+ 
+ #endif /* HW_AVR_AVR128DA48_GEN_H */
+diff --git a/include/hw/avr/avr128db48_gen.h b/include/hw/avr/avr128db48_gen.h
+index 5a1a3e37..f3b0620d 100644
+--- a/include/hw/avr/avr128db48_gen.h
++++ b/include/hw/avr/avr128db48_gen.h
+@@ -812,8 +812,44 @@ static const MchpAvrVector avr128db48_vectors[] = {
+ #define AVR128DB48_NUM_VECTORS 59
+ #define AVR128DB48_LAST_VECTOR 60
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute avr128db48_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 32,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x04, .mux_mask = 0x03,
++        .mux_value = 0x01, .pad = 34,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x00, .pad = 16,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x01, .pad = 20,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x02, .pad = 12,
++    },
++    {
++        .instance = "SPI1", .index = 1, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x00, .pad = 18,
++    },
++    {
++        .instance = "SPI1", .index = 1, .mux_offset = 0x04, .mux_mask = 0x0C,
++        .mux_value = 0x01, .pad = 22,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x06, .mux_mask = 0x07,
+         .mux_value = 0x00, .pad = 0,
+@@ -1055,6 +1091,6 @@ static const MchpAvrRoute avr128db48_routes[] = {
+         .mux_value = 0x00, .pad = 32,
+     },
+ };
+-#define AVR128DB48_NUM_ROUTES 60
++#define AVR128DB48_NUM_ROUTES 69
+ 
+ #endif /* HW_AVR_AVR128DB48_GEN_H */
+diff --git a/include/hw/avr/avr32la32_gen.h b/include/hw/avr/avr32la32_gen.h
+index d82a99bd..f8859d7f 100644
+--- a/include/hw/avr/avr32la32_gen.h
++++ b/include/hw/avr/avr32la32_gen.h
+@@ -563,8 +563,48 @@ static const MchpAvrVector avr32la32_vectors[] = {
+ #define AVR32LA32_NUM_VECTORS 28
+ #define AVR32LA32_LAST_VECTOR 28
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute avr32la32_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 0,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 28,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 17,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 30,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 19,
++    },
+     {
+         .instance = "TCB0", .index = 0, .mux_offset = 0x08, .mux_mask = 0x01,
+         .mux_value = 0x00, .pad = 2,
+@@ -754,6 +794,6 @@ static const MchpAvrRoute avr32la32_routes[] = {
+         .mux_value = 0x04, .pad = 17,
+     },
+ };
+-#define AVR32LA32_NUM_ROUTES 47
++#define AVR32LA32_NUM_ROUTES 57
+ 
+ #endif /* HW_AVR_AVR32LA32_GEN_H */
+diff --git a/include/hw/avr/avr32sd32_gen.h b/include/hw/avr/avr32sd32_gen.h
+index 5d7d40fd..1cf4a85c 100644
+--- a/include/hw/avr/avr32sd32_gen.h
++++ b/include/hw/avr/avr32sd32_gen.h
+@@ -773,8 +773,56 @@ static const MchpAvrVector avr32sd32_vectors[] = {
+ #define AVR32SD32_NUM_VECTORS 55
+ #define AVR32SD32_LAST_VECTOR 55
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute avr32sd32_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 0,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 28,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 17,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 30,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 19,
++    },
++    {
++        .instance = "SPI1", .index = 0, .mux_offset = 0x05, .mux_mask = 0x38,
++        .mux_value = 0x00, .pad = 16,
++    },
++    {
++        .instance = "SPI1", .index = 1, .mux_offset = 0x05, .mux_mask = 0x38,
++        .mux_value = 0x00, .pad = 18,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x07, .mux_mask = 0x07,
+         .mux_value = 0x00, .pad = 0,
+@@ -912,6 +960,6 @@ static const MchpAvrRoute avr32sd32_routes[] = {
+         .mux_value = 0x02, .pad = 30,
+     },
+ };
+-#define AVR32SD32_NUM_ROUTES 34
++#define AVR32SD32_NUM_ROUTES 46
+ 
+ #endif /* HW_AVR_AVR32SD32_GEN_H */
+diff --git a/include/hw/avr/avr64dd32_gen.h b/include/hw/avr/avr64dd32_gen.h
+index 8ef2c2fd..f80e7b11 100644
+--- a/include/hw/avr/avr64dd32_gen.h
++++ b/include/hw/avr/avr64dd32_gen.h
+@@ -607,8 +607,48 @@ static const MchpAvrVector avr64dd32_vectors[] = {
+ #define AVR64DD32_NUM_VECTORS 35
+ #define AVR64DD32_LAST_VECTOR 35
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute avr64dd32_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 0,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 28,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 17,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 30,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 19,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x07, .mux_mask = 0x07,
+         .mux_value = 0x00, .pad = 0,
+@@ -742,6 +782,6 @@ static const MchpAvrRoute avr64dd32_routes[] = {
+         .mux_value = 0x02, .pad = 30,
+     },
+ };
+-#define AVR64DD32_NUM_ROUTES 33
++#define AVR64DD32_NUM_ROUTES 43
+ 
+ #endif /* HW_AVR_AVR64DD32_GEN_H */
+diff --git a/include/hw/avr/avr64ea48_gen.h b/include/hw/avr/avr64ea48_gen.h
+index a104bb44..a1f138de 100644
+--- a/include/hw/avr/avr64ea48_gen.h
++++ b/include/hw/avr/avr64ea48_gen.h
+@@ -688,8 +688,56 @@ static const MchpAvrVector avr64ea48_vectors[] = {
+ #define AVR64EA48_NUM_VECTORS 44
+ #define AVR64EA48_LAST_VECTOR 44
+ 
+-/* Waveform outputs and USART TxD (0): PORTMUX field and pad */
++/* WO outputs, USART TxD (0), SPI MOSI (0) and SCK (1): pads */
+ static const MchpAvrRoute avr64ea48_routes[] = {
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 4,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x01, .pad = 32,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 0,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 28,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 0, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x00, .pad = 6,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x01, .pad = 34,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x03, .pad = 16,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x04, .pad = 30,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x05, .pad = 18,
++    },
++    {
++        .instance = "SPI0", .index = 1, .mux_offset = 0x05, .mux_mask = 0x07,
++        .mux_value = 0x06, .pad = 19,
++    },
+     {
+         .instance = "TCA0", .index = 0, .mux_offset = 0x07, .mux_mask = 0x07,
+         .mux_value = 0x00, .pad = 0,
+@@ -951,6 +999,6 @@ static const MchpAvrRoute avr64ea48_routes[] = {
+         .mux_value = 0x02, .pad = 30,
+     },
+ };
+-#define AVR64EA48_NUM_ROUTES 65
++#define AVR64EA48_NUM_ROUTES 77
+ 
+ #endif /* HW_AVR_AVR64EA48_GEN_H */
+diff --git a/include/hw/ssi/avr8x_spi.h b/include/hw/ssi/avr8x_spi.h
+index d8154572..98ea5a13 100644
+--- a/include/hw/ssi/avr8x_spi.h
++++ b/include/hw/ssi/avr8x_spi.h
+@@ -5,7 +5,9 @@
+  * not for submission to upstream QEMU.
+  *
+  * An mchp-regblock subclass with an SSI bus "<instance>.spi" (e.g.
+- * "spi0.spi"). sysbus IRQ 0: the SPI interrupt.
++ * "spi0.spi"). sysbus IRQ 0: the SPI interrupt. GPIO outputs "pad"[0]
++ * (MOSI) and [1] (SCK), driven only while a pad the SPI reaches is probed
++ * (pp_trace_probing()); -1: released.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -14,5 +16,6 @@
+ #define HW_SSI_AVR8X_SPI_H
+ 
+ #define TYPE_AVR8X_SPI "avr8x-spi"
++#define AVR8X_SPI_PAD  "pad"
+ 
+ #endif /* HW_SSI_AVR8X_SPI_H */
+-- 
+2.53.0.windows.2
+

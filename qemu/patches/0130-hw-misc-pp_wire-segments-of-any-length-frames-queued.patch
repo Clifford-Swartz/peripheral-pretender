@@ -1,0 +1,247 @@
+From 65f9b3990a267ace5c69f2b166e99853671af808 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 11:38:14 -0700
+Subject: hw/misc/pp_wire: segments of any length, frames queued behind frames
+
+A frame is now a queue of level changes at virtual times: segments of
+any number of ticks (pp_wire_send_segs(), for buses whose phases differ
+in length, as I2C's SCL low and high), and a frame sent to start where
+the one being drawn ends waits behind it instead of cutting it.
+pp_wire_last_level() gives where the queue leaves the line. The bit API
+draws as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/misc/pp_wire.c         | 98 +++++++++++++++++++++++++++------------
+ include/hw/misc/pp_wire.h | 35 ++++++++++++--
+ 2 files changed, 99 insertions(+), 34 deletions(-)
+
+diff --git a/hw/misc/pp_wire.c b/hw/misc/pp_wire.c
+index 109e4236..6af180ef 100644
+--- a/hw/misc/pp_wire.c
++++ b/hw/misc/pp_wire.c
+@@ -4,8 +4,10 @@
+  * Peripheral Pretender: a personal project. AI-assisted code;
+  * not for submission to upstream QEMU.
+  *
+- * See include/hw/misc/pp_wire.h. A timer wakes only where the level
+- * changes: a run of equal bits costs one edge.
++ * See include/hw/misc/pp_wire.h. A frame becomes a queue of level changes
++ * at their virtual times; a timer wakes only for the next change, so a
++ * run of equal bits costs one edge, and a frame sent to start where the
++ * one being drawn ends waits behind it.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -35,32 +37,22 @@ static void pp_wire_drive(PpWire *w, int level)
+     }
+ }
+ 
+-/* The level of bit @i of the frame */
+-static int pp_wire_bit(PpWire *w, unsigned i)
++/* Draw the changes that are due; wake for the next */
++static void pp_wire_run(PpWire *w)
+ {
+-    return extract64(w->bits, i, 1);
+-}
+-
+-/* Draw bit w->pos now; wake at the next bit with another level */
+-static void pp_wire_step(PpWire *w)
+-{
+-    int level = pp_wire_bit(w, w->pos);
+-    unsigned next = w->pos + 1;
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+ 
+-    pp_wire_drive(w, level);
+-    while (next < w->nbits && pp_wire_bit(w, next) == level) {
+-        next++;
++    while (w->pos < w->nedges && w->edges[w->pos].t <= now) {
++        pp_wire_drive(w, w->edges[w->pos++].level);
+     }
+-    if (next >= w->nbits) {
+-        return;                 /* the line keeps the last level */
++    if (w->pos < w->nedges) {
++        timer_mod(w->timer, w->edges[w->pos].t);
+     }
+-    w->pos = next;
+-    timer_mod(w->timer, w->start + pp_wire_ns(next, w->num, w->den));
+ }
+ 
+ static void pp_wire_tick(void *opaque)
+ {
+-    pp_wire_step(opaque);
++    pp_wire_run(opaque);
+ }
+ 
+ void pp_wire_init(PpWire *w, Object *owner)
+@@ -69,6 +61,8 @@ void pp_wire_init(PpWire *w, Object *owner)
+     w->line = NULL;
+     w->level = -1;
+     w->end = 0;
++    w->edges = NULL;
++    w->nedges = w->cap = w->pos = 0;
+     w->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, pp_wire_tick, w);
+ }
+ 
+@@ -76,6 +70,8 @@ void pp_wire_finalize(PpWire *w)
+ {
+     timer_free(w->timer);
+     w->timer = NULL;
++    g_free(w->edges);
++    w->edges = NULL;
+ }
+ 
+ bool pp_wire_on(PpWire *w)
+@@ -83,9 +79,15 @@ bool pp_wire_on(PpWire *w)
+     return pp_trace_probing(w->owner);
+ }
+ 
++int pp_wire_last_level(PpWire *w)
++{
++    return w->pos < w->nedges ? w->edges[w->nedges - 1].level : w->level;
++}
++
+ void pp_wire_set(PpWire *w, qemu_irq line, int level)
+ {
+     timer_del(w->timer);
++    w->nedges = w->pos = 0;
+     if (w->line != line) {
+         pp_wire_drive(w, -1);
+         w->line = line;
+@@ -94,21 +96,57 @@ void pp_wire_set(PpWire *w, qemu_irq line, int level)
+     pp_wire_drive(w, level);
+ }
+ 
++void pp_wire_send_segs(PpWire *w, qemu_irq line, const PpWireSeg *segs,
++                       unsigned n, uint32_t ticks, uint64_t num,
++                       uint64_t den, int64_t start)
++{
++    bool queued = w->line == line && w->pos < w->nedges &&
++                  start >= w->edges[w->nedges - 1].t;
++    int last;
++
++    if (!n || !den) {
++        return;
++    }
++    if (queued) {
++        /* Behind the frame being drawn: keep what is still to come */
++        memmove(w->edges, w->edges + w->pos,
++                (w->nedges - w->pos) * sizeof(*w->edges));
++        w->nedges -= w->pos;
++        w->pos = 0;
++        last = w->edges[w->nedges - 1].level;
++    } else {
++        pp_wire_set(w, line, w->line == line ? w->level : -1);
++        last = -3;              /* the first segment is always queued */
++    }
++    if (w->nedges + n > w->cap) {
++        w->cap = w->nedges + n;
++        w->edges = g_renew(PpWireEdge, w->edges, w->cap);
++    }
++    for (unsigned i = 0; i < n; i++) {
++        if (segs[i].level != last) {
++            last = segs[i].level;
++            w->edges[w->nedges++] = (PpWireEdge) {
++                .t = start + pp_wire_ns(segs[i].at, num, den),
++                .level = last,
++            };
++        }
++    }
++    w->end = start + pp_wire_ns(ticks, num, den);
++    pp_wire_run(w);
++}
++
+ void pp_wire_send_at(PpWire *w, qemu_irq line, uint64_t bits,
+                      unsigned nbits, uint64_t num, uint64_t den, int64_t start)
+ {
+-    if (!nbits || nbits > 64 || !den) {
++    PpWireSeg segs[64];
++
++    if (!nbits || nbits > 64) {
+         return;
+     }
+-    pp_wire_set(w, line, w->line == line ? w->level : -1);
+-    w->bits = bits;
+-    w->nbits = nbits;
+-    w->pos = 0;
+-    w->num = num;
+-    w->den = den;
+-    w->start = start;
+-    w->end = start + pp_wire_ns(nbits, num, den);
+-    pp_wire_step(w);
++    for (unsigned i = 0; i < nbits; i++) {
++        segs[i] = (PpWireSeg) { .at = i, .level = extract64(bits, i, 1) };
++    }
++    pp_wire_send_segs(w, line, segs, nbits, nbits, num, den, start);
+ }
+ 
+ int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits,
+diff --git a/include/hw/misc/pp_wire.h b/include/hw/misc/pp_wire.h
+index f970ebff..78723746 100644
+--- a/include/hw/misc/pp_wire.h
++++ b/include/hw/misc/pp_wire.h
+@@ -17,6 +17,10 @@
+  * at the first instruction at or after its time, and back-to-back frames
+  * would otherwise drift by that much each.
+  *
++ * A frame is either bits, each one bit time, or segments of any number of
++ * ticks (a tick is the fraction; pp_wire_send_segs()), for buses whose
++ * phases differ in length (I2C's SCL low and high times).
++ *
+  * The wire only draws: the model times the frame itself (its frame timer,
+  * which migrates), so a frame in flight at a snapshot finishes on time
+  * after loadvm, without the rest of its edges.
+@@ -30,16 +34,26 @@
+ #include "hw/core/irq.h"
+ #include "qemu/timer.h"
+ 
++/* A level from tick @at of the frame on, until the next segment's */
++typedef struct PpWireSeg {
++    uint32_t at;
++    uint8_t level;
++} PpWireSeg;
++
++/* A level change at virtual time @t (what a wire has queued) */
++typedef struct PpWireEdge {
++    int64_t t;
++    int level;
++} PpWireEdge;
++
+ typedef struct PpWire {
+     Object *owner;
+     QEMUTimer *timer;
+     qemu_irq line;              /* the line driven now, or NULL */
+     int level;                  /* its level; -1: released */
+-    uint64_t bits;              /* the frame, first bit in bit 0 */
+-    unsigned nbits, pos;
+-    int64_t start;
++    PpWireEdge *edges;          /* queued; from @pos on, still to come */
++    unsigned nedges, cap, pos;
+     int64_t end;                /* the last frame's end, as drawn */
+-    uint64_t num, den;          /* a bit lasts num / den ns */
+ } PpWire;
+ 
+ void pp_wire_init(PpWire *w, Object *owner);
+@@ -69,6 +83,19 @@ int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
+ void pp_wire_send_at(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
+                      uint64_t num, uint64_t den, int64_t start);
+ 
++/*
++ * Draw the @n segments @segs on @line from @start, a tick every @num /
++ * @den ns; the frame lasts @ticks (its end, for pp_wire_send()'s
++ * back-to-back frames). A frame that starts where a frame still being
++ * drawn on the same line ends is queued behind it.
++ */
++void pp_wire_send_segs(PpWire *w, qemu_irq line, const PpWireSeg *segs,
++                       unsigned n, uint32_t ticks, uint64_t num,
++                       uint64_t den, int64_t start);
++
++/* The level @w's line has once what is queued is drawn (-1: released) */
++int pp_wire_last_level(PpWire *w);
++
+ /* @n bit times in ns (@n * @num / @den), what a frame of @n bits takes */
+ uint64_t pp_wire_ns(uint64_t n, uint64_t num, uint64_t den);
+ 
+-- 
+2.53.0.windows.2
+

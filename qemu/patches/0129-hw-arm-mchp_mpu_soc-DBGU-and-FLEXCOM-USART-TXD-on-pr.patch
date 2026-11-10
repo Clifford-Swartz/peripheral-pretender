@@ -1,0 +1,112 @@
+From d92df903e1e7573f29767b06792f31d77a7884fe Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 11:30:37 -0700
+Subject: hw/arm/mchp_mpu_soc: DBGU and FLEXCOM USART TXD on probed pads
+
+The MPU SoCs (SAM9X7, SAMA7) now take the DBGU's DTXD and each
+FLEXCOM's IO0 (its USART's TXD) to the PIO through the pad's function,
+and tell the recorder which pads they reach, so the UART model draws
+its frames there while one is probed. The PIO 11264's functions E and
+up (the SAMA7 consoles' FLEXCOM3 on function F) have no such path yet.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/arm/mchp_mpu_soc.c | 55 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 55 insertions(+)
+
+diff --git a/hw/arm/mchp_mpu_soc.c b/hw/arm/mchp_mpu_soc.c
+index 5c5e4bc7..bc70daad 100644
+--- a/hw/arm/mchp_mpu_soc.c
++++ b/hw/arm/mchp_mpu_soc.c
+@@ -26,6 +26,9 @@
+  * table (FLEX_US_* keeps the US_* map and bits the model uses; FIFOs,
+  * SPI and TWI modes are not modelled). Peripherals clock from their
+  * MCKx as the boot chain sets them (MchpMpuInfo.pid_mck, mck_hz).
++ * The DBGU's DTXD and a FLEXCOM USART's TXD (IO0) reach their pads through
++ * the PIO functions A to D (mchp_mpu_connect_txd()), for probes; the PIO
++ * 11264's functions E and up have no such path yet.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -39,6 +42,7 @@
+ #include "hw/core/qdev-properties.h"
+ #include "hw/core/qdev-properties-system.h"
+ #include "hw/core/or-irq.h"
++#include "hw/core/split-irq.h"
+ #include "hw/cpu/a15mpcore.h"
+ #include "hw/arm/mchp_sam_soc.h"
+ #include "hw/gpio/mchp_pio4.h"
+@@ -506,6 +510,8 @@ static bool mchp_mpu_realize_gic(MchpMpuSocState *s, Error **errp)
+     return true;
+ }
+ 
++static void mchp_mpu_connect_txd(MchpMpuSocState *s);
++
+ static void mchp_mpu_soc_realize(DeviceState *dev, Error **errp)
+ {
+     MchpMpuSocState *s = MCHP_MPU_SOC(dev);
+@@ -551,12 +557,61 @@ static void mchp_mpu_soc_realize(DeviceState *dev, Error **errp)
+         !sysbus_realize(SYS_BUS_DEVICE(s->port), errp)) {
+         return;
+     }
++    mchp_mpu_connect_txd(s);
+     if (matrix && object_dynamic_cast(OBJECT(matrix), TYPE_MCHP_MPU_MATRIX)) {
+         qdev_connect_gpio_out_named(matrix, MCHP_MPU_REMAP, 0,
+             qdev_get_gpio_in_named(dev, MCHP_MPU_REMAP, 0));
+     }
+ }
+ 
++/*
++ * TXD on the pads: the DBGU's DTXD and each FLEXCOM's IO0 (its USART's
++ * TXD), through the pad's function; the recorder learns which pads each
++ * reaches (pp_trace_reach())
++ */
++static void mchp_mpu_connect_txd(MchpMpuSocState *s)
++{
++    for (unsigned i = 0; i < s->dev->ninstances; i++) {
++        const MchpInstanceInfo *info = &s->dev->instances[i];
++        DeviceState *dev = !strcmp(info->module, "FLEXCOM") ? s->usart[i] :
++                           s->periph[i];
++        g_autofree char *io0 = g_strdup_printf("%s_IO0", info->name);
++        g_autofree char *split_name = g_strdup_printf("%s-txd-split",
++                                                      info->name);
++        unsigned lines[8], n = 0;
++        Object *split;
++
++        if (!dev || !object_dynamic_cast(OBJECT(dev), TYPE_MCHP_SAM_UART)) {
++            continue;
++        }
++        for (unsigned k = 0; k < s->dev->nsignals; k++) {
++            const MchpSignalInfo *sig = &s->dev->signals[k];
++
++            if (!strcmp(sig->instance, info->name) &&
++                (!strcmp(sig->group, "DTXD") || !strcmp(sig->group, io0)) &&
++                sig->pmux >= 0 && sig->pmux < MCHP_PIO_FUNCS &&
++                sig->pin >= 0 && n < ARRAY_SIZE(lines)) {
++                lines[n++] = sig->pin * MCHP_PIO_FUNCS + sig->pmux;
++                pp_trace_reach(OBJECT(dev), sig->pin);
++            }
++        }
++        if (!n) {
++            continue;
++        }
++        split = object_new(TYPE_SPLIT_IRQ);
++        object_property_add_child(OBJECT(s), split_name, split);
++        object_unref(split);
++        object_property_set_int(split, "num-lines", n, &error_abort);
++        qdev_realize(DEVICE(split), NULL, &error_abort);
++        qdev_connect_gpio_out_named(dev, MCHP_SAM_UART_TXD, 0,
++                                    qdev_get_gpio_in(DEVICE(split), 0));
++        for (unsigned k = 0; k < n; k++) {
++            qdev_connect_gpio_out(DEVICE(split), k,
++                qdev_get_gpio_in_named(s->port, MCHP_PIO_PMUX_IN, lines[k]));
++        }
++    }
++}
++
+ static const Property mchp_mpu_soc_properties[] = {
+     DEFINE_PROP_UINT64("ddr-size", MchpMpuSocState, ddr_size, 0),
+ };
+-- 
+2.53.0.windows.2
+

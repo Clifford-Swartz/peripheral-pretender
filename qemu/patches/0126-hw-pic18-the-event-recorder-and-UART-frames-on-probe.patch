@@ -1,0 +1,368 @@
+From 386f2c7c075a880807b26aec81ef431ae84ea55f Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 11:23:19 -0700
+Subject: hw/pic18: the event recorder, and UART frames on probed pads
+
+pic18-kit takes trace=<chardev>: the pads (every level change, and all
+of them for a reader that connects) and each UART's and EUSART's bytes.
+While a pad with an RxyPPS register is probed, a UART draws each frame
+on the pad PPS routes its TX to, at Fosc / (div (BRG + 1)) (DS40002147H
+34, DS40002043F 29): start, 8 data bits LSB first, stop, inverted by
+TXPOL or SCKP. The recorder's probe also takes PIC pad names (RF0).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/misc/pp_trace.c           |   4 +-
+ hw/pic18/Kconfig             |   1 +
+ hw/pic18/pic18_kit.c         |  24 +++++++++
+ hw/pic18/pic18_periph.c      | 102 ++++++++++++++++++++++++++++++++---
+ include/hw/pic18/pic18_soc.h |   9 ++++
+ 5 files changed, 131 insertions(+), 9 deletions(-)
+
+diff --git a/hw/misc/pp_trace.c b/hw/misc/pp_trace.c
+index b77bf381..fc4807ea 100644
+--- a/hw/misc/pp_trace.c
++++ b/hw/misc/pp_trace.c
+@@ -183,7 +183,9 @@ static bool pp_trace_parse_pad(const char *name, unsigned *pin)
+     char *end;
+     unsigned long n;
+ 
+-    if (g_ascii_toupper(name[0]) == 'P' && g_ascii_isalpha(name[1])) {
++    /* "PC0", or "RF0" as PIC data sheets name pads */
++    if ((g_ascii_toupper(name[0]) == 'P' || g_ascii_toupper(name[0]) == 'R') &&
++        g_ascii_isalpha(name[1])) {
+         group = g_ascii_toupper(name[1]) - 'A';
+         digits = name + 2;
+     } else {
+diff --git a/hw/pic18/Kconfig b/hw/pic18/Kconfig
+index 5b4a08cc..2438e1f1 100644
+--- a/hw/pic18/Kconfig
++++ b/hw/pic18/Kconfig
+@@ -2,6 +2,7 @@ config PIC18_SOC
+     bool
+     select LED
+     select MCHP_REGFILE
++    select PP_TRACE
+ 
+ config PIC18_KIT
+     bool
+diff --git a/hw/pic18/pic18_kit.c b/hw/pic18/pic18_kit.c
+index 30c30940..971a7330 100644
+--- a/hw/pic18/pic18_kit.c
++++ b/hw/pic18/pic18_kit.c
+@@ -16,6 +16,7 @@
+  * whose TX PPS routes to vcom-tx-pad reaches it.  The firmware comes from
+  * -kernel or -bios: an XC8 ELF (e_machine 204) or an Intel HEX file, both
+  * with program memory byte addresses (configuration at 0x300000).
++ * "trace=<chardev>" adds the event recorder (pads, UART bytes).
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -43,6 +44,7 @@ typedef struct Pic18Kit {
+     bool sw0_pullup;
+     char *vcom_tx;
+     char *vcom_rx;
++    char *trace;            /* chardev id of the event recorder */
+     uint32_t xosc_hz;
+     uint32_t sosc_hz;
+ } Pic18Kit;
+@@ -215,6 +217,19 @@ static void pic18_kit_set_sw0(Object *obj, bool value, Error **errp)
+     pic18_kit_update_sw0(s);
+ }
+ 
++static char *pic18_kit_get_trace(Object *obj, Error **errp)
++{
++    return g_strdup(PIC18_KIT_MACHINE(obj)->kit.trace);
++}
++
++static void pic18_kit_set_trace(Object *obj, const char *value, Error **errp)
++{
++    Pic18KitState *s = PIC18_KIT_MACHINE(obj);
++
++    g_free(s->kit.trace);
++    s->kit.trace = g_strdup(value);
++}
++
+ static int pic18_kit_pad(const char *prop, const char *pad)
+ {
+     int n = pic18_pad_number(pad);
+@@ -254,6 +269,9 @@ static void pic18_kit_init(MachineState *machine)
+         qdev_prop_set_string(soc, "vcom-rx-pad", kit->vcom_rx);
+     }
+     sysbus_realize(SYS_BUS_DEVICE(soc), &error_fatal);
++    if (kit->trace) {
++        pic18_soc_trace(s->soc, OBJECT(machine), kit->trace);
++    }
+ 
+     port = DEVICE(&s->soc->port);
+     s->led0 = led_create_simple(OBJECT(machine), kit->led0_high ?
+@@ -281,6 +299,7 @@ static void pic18_kit_init(MachineState *machine)
+     }
+ }
+ 
++
+ static void pic18_kit_class_init(ObjectClass *oc, const void *data)
+ {
+     MachineClass *mc = MACHINE_CLASS(oc);
+@@ -298,6 +317,11 @@ static void pic18_kit_class_init(ObjectClass *oc, const void *data)
+                                    pic18_kit_set_sw0);
+     object_class_property_set_description(oc, "sw0-pressed",
+                                           "Hold the user switch down");
++    object_class_property_add_str(oc, "trace", pic18_kit_get_trace,
++                                  pic18_kit_set_trace);
++    object_class_property_set_description(oc, "trace",
++        "Chardev id of the event recorder: pads and UART traffic in "
++        "virtual time, for a timeline");
+ }
+ 
+ static void pic18_kit_instance_init(Object *obj)
+diff --git a/hw/pic18/pic18_periph.c b/hw/pic18/pic18_periph.c
+index c1146add..1d153a3b 100644
+--- a/hw/pic18/pic18_periph.c
++++ b/hw/pic18/pic18_periph.c
+@@ -11,7 +11,7 @@
+  * digital input read 0, WPUx pulls an input up, ODCONx drives low only.  A
+  * peripheral output selected by RxyPPS drives its pad (21.3): the UART TX
+  * pins here.  INLVL and SLRCON are stored; interrupt-on-change is not
+- * modelled.
++ * modelled.  The event recorder (pic18_soc_trace()) gets every pad's level.
+  *
+  * UART (34), asynchronous modes: UxTXB into a one-character buffer ahead of
+  * the shift register, each character taking 10 bit times at
+@@ -20,7 +20,10 @@
+  * a two-character receive FIFO with UxRXIF, RXBE/RXBF, RXFOIF.  Parity, 9-bit,
+  * LIN, DMX, DALI, auto-baud, flow control and break are not modelled.  The
+  * board's virtual COM port is wired to pads; a UART reaches it only when PPS
+- * routes its TX to that pad (and its RX input from the other one).
++ * routes its TX to that pad (and its RX input from the other one).  While a
++ * pad with an RxyPPS register is probed (pp_trace_probing()), each frame
++ * goes on the TX pad bit by bit at that rate: a start bit, eight data bits
++ * LSB first, a stop bit, inverted by TXPOL or SCKP (34.3, 29.1.1.1).
+  *
+  * Timer0 (24): 8-bit mode with the TMR0H period, 16-bit mode with the
+  * buffered TMR0H, Fosc/4, HFINTOSC, LFINTOSC, MFINTOSC (500 kHz) and SOSC
+@@ -38,6 +41,7 @@
+ #include "hw/core/irq.h"
+ #include "hw/core/qdev-properties.h"
+ #include "hw/pic18/pic18_soc.h"
++#include "hw/misc/pp_trace.h"
+ #include "chardev/char-fe.h"
+ 
+ /*
+@@ -68,8 +72,11 @@ static void pic18_port_periph(Pic18SocState *s, unsigned gi, uint8_t *mask,
+ 
+             if (a && s->sfr[a] == x->tx_code && pic18_uart_tx_on(x)) {
+                 /* An idle transmitter holds TX at its idle level */
++                bool l = x->wire_level >= 0 ? x->wire_level
++                                            : pic18_uart_idle_level(x);
++
+                 *mask |= BIT(pad % 8);
+-                *level |= pic18_uart_idle_level(x) ? BIT(pad % 8) : 0;
++                *level |= l ? BIT(pad % 8) : 0;
+             }
+         }
+     }
+@@ -144,9 +151,36 @@ void pic18_port_update(Pic18SocState *s)
+         }
+         g->pad_mask = driven;
+         g->pad_level = pads & driven;
++        for (unsigned pin = 0; pin < PIC18_PORT_PINS; pin++) {
++            if (extract32(pads ^ g->trace_pads, pin, 1)) {
++                pp_trace_pad(gi * PIC18_PORT_PINS + pin,
++                             extract32(pads, pin, 1));
++            }
++        }
++        g->trace_pads = pads;
+     }
+ }
+ 
++/* Every pad's level, for a reader of the event recorder */
++static unsigned pic18_port_trace_levels(void *opaque, uint32_t *levels,
++                                        unsigned max)
++{
++    Pic18SocState *s = opaque;
++    unsigned n = MIN(s->port.ngroups, max);
++
++    for (unsigned gi = 0; gi < n; gi++) {
++        levels[gi] = pic18_port_pads(s, gi);
++    }
++    return n;
++}
++
++void pic18_soc_trace(Pic18SocState *s, Object *machine, const char *chardev)
++{
++    /* The pads first: a reader already there gets them in the HELLO */
++    pp_trace_pads(pic18_port_trace_levels, s, PIC18_PORT_PINS);
++    pp_trace_attach(machine, chardev, PP_TRACE_IRQ_VECTORS);
++}
++
+ static uint8_t pic18_port_read(void *opaque, unsigned addr)
+ {
+     Pic18SocState *s = opaque;
+@@ -266,6 +300,10 @@ void pic18_port_init(Pic18SocState *s)
+         snprintf(name, sizeof(name), "R%c%uPPS", 'A' + pad / 8, pad % 8);
+         a = pic18_sfr_addr(s, name);
+         p->pps[pad] = a > 0 ? a : 0;
++        if (a > 0) {
++            /* A UART's TX can reach any pad with an RxyPPS (probes) */
++            pp_trace_reach(OBJECT(s), pad);
++        }
+     }
+     for (unsigned gi = 0; gi < PIC18_PORTS; gi++) {
+         char name[16];
+@@ -373,7 +411,11 @@ static bool pic18_uart_idle_level(Pic18UartState *u)
+     return !(r[u->a_con2] & UCON2_TXPOL);
+ }
+ 
+-static int64_t pic18_uart_char_ns(Pic18UartState *u)
++/*
++ * The bit time (*num / *den ns) at BRG and Fosc; false while Fosc does not
++ * run
++ */
++static bool pic18_uart_bit(Pic18UartState *u, uint64_t *num, uint64_t *den)
+ {
+     Pic18SocState *s = u->soc;
+     uint64_t fosc = pic18_soc_fosc(s);
+@@ -381,7 +423,7 @@ static int64_t pic18_uart_char_ns(Pic18UartState *u)
+     unsigned div;
+ 
+     if (!fosc) {
+-        return 0;
++        return false;
+     }
+     if (u->eusart) {
+         bool brgh = s->sfr[u->a_con0] & TXSTA_BRGH;
+@@ -394,8 +436,29 @@ static int64_t pic18_uart_char_ns(Pic18UartState *u)
+     } else {
+         div = (s->sfr[u->a_con0] & UCON0_BRGS) ? 4 : 16;
+     }
+-    /* Start, eight data bits, stop */
+-    return muldiv64(10ULL * div * (brg + 1), NANOSECONDS_PER_SECOND, fosc);
++    *num = (uint64_t)div * (brg + 1) * NANOSECONDS_PER_SECOND;
++    *den = fosc;
++    return true;
++}
++
++/* Start, eight data bits, stop */
++#define PIC18_UART_FRAME_BITS 10
++
++static int64_t pic18_uart_char_ns(Pic18UartState *u)
++{
++    uint64_t num, den;
++
++    return pic18_uart_bit(u, &num, &den) ?
++           pp_wire_ns(PIC18_UART_FRAME_BITS, num, den) : 0;
++}
++
++/* The wire's level for the TX pad (-1: the transmitter's idle level) */
++static void pic18_uart_wire(void *opaque, int n, int level)
++{
++    Pic18UartState *u = opaque;
++
++    u->wire_level = level;
++    pic18_port_update(u->soc);
+ }
+ 
+ static void pic18_uart_flags(Pic18UartState *u)
+@@ -438,13 +501,26 @@ static void pic18_uart_shift(Pic18UartState *u, uint8_t c)
+ {
+     Pic18SocState *s = u->soc;
+     int64_t ns = pic18_uart_char_ns(u);
++    int64_t start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    uint64_t num, den;
+ 
+     if (pic18_uart_routed(u, s->vcom_tx_pad) &&
+         qemu_chr_fe_backend_connected(&s->vcom)) {
+         qemu_chr_fe_write_all(&s->vcom, &c, 1);
+     }
++    pp_trace_event(PP_TRACE_UART_TX, u->trace_src, c, 0);
++    if (pp_wire_on(&u->wire) && pic18_uart_bit(u, &num, &den)) {
++        /* Start (0), data LSB first, stop (1); TXPOL/SCKP invert them */
++        uint64_t bits = (uint64_t)c << 1 | BIT(9);
++
++        if (!pic18_uart_idle_level(u)) {
++            bits ^= MAKE_64BIT_MASK(0, PIC18_UART_FRAME_BITS);
++        }
++        start = pp_wire_send(&u->wire, u->wire_line, bits,
++                             PIC18_UART_FRAME_BITS, num, den);
++    }
+     u->tsr_busy = true;
+-    timer_mod(u->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
++    timer_mod(u->tx_timer, start + ns);
+ }
+ 
+ static void pic18_uart_tx_done(void *opaque)
+@@ -455,6 +531,8 @@ static void pic18_uart_tx_done(void *opaque)
+     if (u->txb_full && pic18_uart_tx_on(u)) {
+         u->txb_full = false;
+         pic18_uart_shift(u, u->txb);
++    } else if (u->wire.line) {
++        pp_wire_set(&u->wire, u->wire_line, -1);    /* back to idle */
+     }
+     pic18_uart_flags(u);
+ }
+@@ -689,7 +767,14 @@ void pic18_uart_init(Pic18SocState *s)
+     for (int i = 0; i < k; i++) {
+         Pic18UartState *u = &s->uart[i];
+ 
++        g_autofree char *name = g_strdup_printf("%s%d", u->eusart ?
++                                                "EUSART" : "UART", u->index);
++
+         u->tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, pic18_uart_tx_done, u);
++        pp_wire_init(&u->wire, OBJECT(s));
++        u->wire_line = qemu_allocate_irq(pic18_uart_wire, u, 0);
++        u->wire_level = -1;
++        u->trace_src = pp_trace_source(name);
+         pic18_uart_hooks(s, u);
+     }
+     qemu_chr_fe_set_handlers(&s->vcom, pic18_vcom_can_receive,
+@@ -705,6 +790,7 @@ void pic18_uart_reset(Pic18SocState *s)
+             continue;
+         }
+         timer_del(u->tx_timer);
++        pp_wire_set(&u->wire, u->wire_line, -1);
+         u->tsr_busy = false;
+         u->txb_full = false;
+         u->rx_count = 0;
+diff --git a/include/hw/pic18/pic18_soc.h b/include/hw/pic18/pic18_soc.h
+index ff46ba6d..eb92c6b7 100644
+--- a/include/hw/pic18/pic18_soc.h
++++ b/include/hw/pic18/pic18_soc.h
+@@ -22,6 +22,7 @@
+ #include "hw/core/sysbus.h"
+ #include "chardev/char-fe.h"
+ #include "hw/pic18/pic18_device.h"
++#include "hw/misc/pp_wire.h"
+ #include "target/pic18/cpu.h"
+ #include "qom/object.h"
+ 
+@@ -65,6 +66,7 @@ typedef struct Pic18PortGroup {
+     uint8_t per_level;
+     uint8_t pad_mask;       /* driven pads as last signalled */
+     uint8_t pad_level;
++    uint8_t trace_pads;     /* levels as last given to the recorder */
+     int64_t acc_time;
+     uint64_t high_ns[PIC18_PORT_PINS];
+     uint64_t low_ns[PIC18_PORT_PINS];
+@@ -95,6 +97,10 @@ typedef struct Pic18UartState {
+     int irq_rx, irq_tx, irq_e, irq_u;
+     CharFrontend *chr;       /* the virtual COM port, when routed here */
+     QEMUTimer *tx_timer;
++    PpWire wire;            /* frames on the TX pad while probed */
++    qemu_irq wire_line;
++    int wire_level;         /* what the wire draws; -1: the idle level */
++    unsigned trace_src;     /* this UART in the event recorder */
+     bool tsr_busy;
+     bool txb_full;
+     uint8_t txb;
+@@ -218,4 +224,7 @@ void pic18_tmr0_init(Pic18SocState *s);
+ void pic18_tmr0_reset(Pic18SocState *s);
+ void pic18_clock_changed(Pic18SocState *s);
+ 
++/* The event recorder on chardev @chardev: the pads and the UARTs' bytes */
++void pic18_soc_trace(Pic18SocState *s, Object *machine, const char *chardev);
++
+ #endif /* HW_PIC18_PIC18_SOC_H */
+-- 
+2.53.0.windows.2
+
