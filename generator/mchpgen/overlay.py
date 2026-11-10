@@ -27,7 +27,7 @@ REGISTER_KEYS = {
 }
 TOP_KEYS = {"ip", "id", "variant", "also_ids", "versions", "references", "notes",
             "registers", "modes", "reset_overrides", "reset_from", "like",
-            "drop_modes", "mode_values", "mode_names"}
+            "drop_modes", "mode_values", "mode_names", "irq_lines"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -100,6 +100,11 @@ class Overlay:
     # The overlay's mode for an ATDF mode of another name: {ATDF mode: mode}
     # (PIC32CM SG00 SERCOM: USART is USART_INT, SPI is SPIM)
     mode_names: dict = field(default_factory=dict)
+    # NVIC lines of an instance with several, where the line names do not
+    # say which INTFLAG fields drive them: a list of layouts, each {line
+    # name without the instance prefix: [FIELD, ..] or "rest"}, applied to
+    # an instance that has every line the layout names (irqlines.py)
+    irq_lines: list = field(default_factory=list)
 
     @property
     def file(self) -> str:
@@ -271,6 +276,25 @@ def _inherit(path: str, raw: dict) -> tuple[dict, bytes]:
     return merged, data
 
 
+def _parse_irq_lines(where: str, raw) -> list[dict]:
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        _fail(where, f"irq_lines must be a list of layouts, got {raw!r}")
+    out = []
+    for layout in raw:
+        if not isinstance(layout, dict) or not layout:
+            _fail(where, f"irq_lines: a layout is {{LINE: [FIELD, ..] | rest}}, "
+                         f"got {layout!r}")
+        entry = {}
+        for line, want in layout.items():
+            if want != "rest":
+                want = _name_list(f"{where}.irq_lines.{line}", want)
+            entry[str(line)] = want
+        out.append(entry)
+    return out
+
+
 def load(path: str) -> Overlay:
     import hashlib
     with open(path, "rb") as f:
@@ -315,7 +339,8 @@ def load(path: str) -> Overlay:
                  also_ids=tuple(str(i) for i in raw.get("also_ids") or ()),
                  mode_values=dict(raw.get("mode_values") or {}),
                  mode_names={str(k): str(v) for k, v in
-                             (raw.get("mode_names") or {}).items()})
+                             (raw.get("mode_names") or {}).items()},
+                 irq_lines=_parse_irq_lines(where, raw.get("irq_lines")))
     ov.sha1 = hashlib.sha1(data).hexdigest()
     suffix = f"_{ov.variant}" if ov.variant else ""
     expected = f"{ov.ip.lower()}_{ov.id.lower()}{suffix}.yaml"

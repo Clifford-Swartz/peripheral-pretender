@@ -16,3 +16,12 @@ modes:
       # In the MODE2_ALARM group, which has no SYNCBUSY of its own
       ALARM: {pac_protected: true, hooks: [post_write], optional: true}
       MASK: {pac_protected: true, hooks: [post_write], optional: true}
+# NVIC lines. PIC32CM SG00/GC00 (data sheet 11.4 NVIC Interrupt Mapping):
+# TAMPER, OVF, PER0-7 on RTC_PER0, CMP0-3 on RTC_CMP0; PIC32CZ CA names the
+# last two PERIOD and COMPARE (ATDF captions). The model's irq_lines hook
+# does the same split.
+irq_lines:
+  - {PER0: [PER0, PER1, PER2, PER3, PER4, PER5, PER6, PER7],
+     CMP0: [CMP0, CMP1, CMP2, CMP3, ALARM0, ALARM1]}
+  - {PERIOD: [PER0, PER1, PER2, PER3, PER4, PER5, PER6, PER7],
+     COMPARE: [CMP0, CMP1, CMP2, CMP3, ALARM0, ALARM1]}

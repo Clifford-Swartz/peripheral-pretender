@@ -25,3 +25,8 @@ registers:
   SEESTAT: {dynamic: true}        # SBLK and PSZ from the user page's fuses
 reset_overrides:
   STATUS: 0x0001                  # READY
+# NVIC lines (DS60001507 10.2.2 Interrupt Line Mapping): NVMCTRL_0 takes
+# DONE..SUSP, NVMCTRL_1 the SmartEEPROM flags
+irq_lines:
+  - {"0": [DONE, ADDRE, PROGE, LOCKE, ECCSE, ECCDE, NVME, SUSP],
+     "1": [SEESFULL, SEESOVF, SEEWRC]}

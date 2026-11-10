@@ -2367,7 +2367,12 @@
     "name": "FCR_ECCERR",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 2,
    "gclk_core": -1,
@@ -2554,7 +2559,15 @@
     "name": "OSCCTRL_FAIL",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     6,
+     1,
+     256,
+     4211080952,
+     83886080
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 6,
    "gclk_core": -1,
@@ -2603,7 +2616,12 @@
     "name": "OSC32KCTRL_FAIL",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     4,
+     1
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 7,
    "gclk_core": -1,
@@ -2757,7 +2775,14 @@
     "name": "RTC_TAMPER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     16384,
+     32768,
+     255,
+     3840
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 12,
    "gclk_core": -1,
@@ -2820,7 +2845,26 @@
     "name": "EIC_EXTINT_0",
     "input": 0,
     "shared": false,
-    "lines": 16
+    "lines": 16,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096,
+     8192,
+     16384,
+     32768
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 13,
    "gclk_core": 5,
@@ -3014,7 +3058,14 @@
     "name": "DMA_PRI3",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 19,
    "gclk_core": -1,
@@ -3049,7 +3100,22 @@
     "name": "EVSYS_0",
     "input": 0,
     "shared": false,
-    "lines": 12
+    "lines": 12,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     4294965248
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 22,
    "gclk_core": -1,
@@ -3132,7 +3198,17 @@
     "name": "SERCOM7_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 30,
    "gclk_core": 28,
@@ -3193,7 +3269,17 @@
     "name": "SERCOM8_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 31,
    "gclk_core": 29,
@@ -3254,7 +3340,17 @@
     "name": "SERCOM9_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 32,
    "gclk_core": 30,
@@ -3315,7 +3411,20 @@
     "name": "TCC0_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 10
+    "lines": 10,
+    "line_flags": [
+     4278255609,
+     6,
+     65536,
+     131072,
+     262144,
+     524288,
+     1048576,
+     2097152,
+     4194304,
+     8388608
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 33,
    "gclk_core": 31,
@@ -3364,7 +3473,20 @@
     "name": "TCC1_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 10
+    "lines": 10,
+    "line_flags": [
+     4278255609,
+     6,
+     65536,
+     131072,
+     262144,
+     524288,
+     1048576,
+     2097152,
+     4194304,
+     8388608
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 34,
    "gclk_core": 32,
@@ -3413,7 +3535,18 @@
     "name": "TCC2_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 8
+    "lines": 8,
+    "line_flags": [
+     4290838521,
+     6,
+     65536,
+     131072,
+     262144,
+     524288,
+     1048576,
+     2097152
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 35,
    "gclk_core": 33,
@@ -3563,7 +3696,16 @@
     "name": "ETH_PRI_Q_0",
     "input": 0,
     "shared": false,
-    "lines": 6
+    "lines": 6,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     4294967264
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 56,
    "gclk_core": -1,
@@ -3600,7 +3742,17 @@
     "name": "SERCOM2_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 25,
    "gclk_core": 23,
@@ -3661,7 +3813,17 @@
     "name": "SERCOM3_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 26,
    "gclk_core": 24,
@@ -3722,7 +3884,17 @@
     "name": "SERCOM5_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 28,
    "gclk_core": 26,
@@ -3783,7 +3955,17 @@
     "name": "SERCOM6_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 29,
    "gclk_core": 27,
@@ -3844,7 +4026,14 @@
     "name": "TCC3_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 36,
    "gclk_core": 34,
@@ -3887,7 +4076,14 @@
     "name": "TCC4_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 37,
    "gclk_core": 35,
@@ -4061,7 +4257,12 @@
     "name": "MLB_GENERAL",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 66,
    "gclk_core": 62,
@@ -4096,7 +4297,17 @@
     "name": "SERCOM0_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 23,
    "gclk_core": 21,
@@ -4157,7 +4368,17 @@
     "name": "SERCOM1_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 24,
    "gclk_core": 22,
@@ -4218,7 +4439,17 @@
     "name": "SERCOM4_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 27,
    "gclk_core": 25,
@@ -4279,7 +4510,14 @@
     "name": "TCC5_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 38,
    "gclk_core": 36,
@@ -4322,7 +4560,14 @@
     "name": "TCC6_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 39,
    "gclk_core": 37,
@@ -4528,7 +4773,14 @@
     "name": "TCC7_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 40,
    "gclk_core": 38,
@@ -4571,7 +4823,14 @@
     "name": "TCC8_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 41,
    "gclk_core": 39,
@@ -4614,7 +4873,18 @@
     "name": "TCC9_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 8
+    "lines": 8,
+    "line_flags": [
+     4290838521,
+     6,
+     65536,
+     131072,
+     262144,
+     524288,
+     1048576,
+     2097152
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 42,
    "gclk_core": 40,
@@ -5071,7 +5341,13 @@
     "name": "HSM_TAMPER",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -51100,7 +51376,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/eic_03706.yaml",
-    "sha1": "5bd4c53f1008c7248aadcf651ebffc814ad9cf51",
+    "sha1": "a8d930befbb864ec352e43b2b6fc70edbdc3e6f8",
     "status": "applied",
     "versions": [
      "1b0"
@@ -90109,7 +90385,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/osc32kctrl_03717.yaml",
-    "sha1": "fb7a4f0e724ffb0d5164f80ba7602e2711d5dcf2",
+    "sha1": "67e1d568c51d85f8aa5ff190e85e4abc63824ad2",
     "status": "applied",
     "versions": [
      "2a0"
@@ -90772,7 +91048,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/oscctrl_03718.yaml",
-    "sha1": "341b9137b859aad65ed215a8acb81ca17151aae1",
+    "sha1": "75935c65affb274af18acf20172df0186194afac",
     "status": "applied",
     "versions": [
      "2a0",
@@ -102023,7 +102299,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_03608_pic32c.yaml",
-    "sha1": "459bcf3fc159580b6711c0fc3680a4a263aa00e1",
+    "sha1": "e42176765f0dd079fa592ddaa43893149a703a95",
     "status": "applied",
     "versions": [
      "3b0"
@@ -126500,7 +126776,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_03610.yaml",
-    "sha1": "3ec5792f153658e531605299bc463bfabb45981a",
+    "sha1": "7c23bb198c55995d65b3419001b4aef4c8625e2b",
     "status": "applied",
     "versions": [
      "4b0",

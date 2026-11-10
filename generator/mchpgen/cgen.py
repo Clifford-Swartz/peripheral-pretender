@@ -477,6 +477,7 @@ def _inst_entry(ds: DeviceSem, i: InstanceSem) -> list[str]:
     items += [f".irq = {i.irq}", f".irq_input = {i.irq_input}"]
     if i.nirqs > 1:
         items.append(f".nirqs = {i.nirqs}")
+        items.append(f".irq_masks = {ds.symbol}_{i.name.lower()}_irq_masks")
     items += [f".pac_id = {i.pac_id}", f".gclk_core = {i.gclk_core}",
               f".gclk_slow = {i.gclk_slow}", f".dmac_rx = {i.dmac_rx}",
               f".dmac_tx = {i.dmac_tx}",
@@ -568,6 +569,19 @@ def soc_header(ds: DeviceSem) -> str:
             " as MMIO.", " */"]
     for n, i in enumerate(ds.instances):
         out.append(define(f"{SYM}_INST_{i.name.upper()}", str(n)))
+    multi = [i for i in ds.instances if i.nirqs > 1]
+    if multi:
+        out += ["", "/*", " * INTFLAG bits driving each NVIC line of the "
+                "instances with several", " * (generator/mchpgen/irqlines.py)",
+                " */"]
+    for i in multi:
+        how = {"names": "by the line names", "overlay": "by the IP's overlay",
+               "default": "unknown: bit k drives line k"}[i.irq_masks_from]
+        out.append(f"/* {i.name}: {how} */")
+        out.append(f"static const uint32_t {sym}_{i.name.lower()}_irq_masks[] = "
+                   "{")
+        out += wrap_items([f"0x{m:08X}" for m in i.irq_masks], "    ")
+        out.append("};")
     out += ["", f"static const MchpInstanceInfo {sym}_instances[] = {{"]
     for i in ds.instances:
         out += _inst_entry(ds, i)

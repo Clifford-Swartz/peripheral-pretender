@@ -32,3 +32,10 @@ reset_overrides:
   DFLLCTRLA: 0x82
   STATUS: 0x00000100              # DFLLRDY
   INTFLAG: 0x00000100             # DFLLRDY
+# NVIC lines (DS60001507 10.2.2 Interrupt Line Mapping); the model's
+# irq_lines hook does the same split
+irq_lines:
+  - {XOSC0: [XOSCRDY0, XOSCFAIL0], XOSC1: [XOSCRDY1, XOSCFAIL1],
+     DFLL: [DFLLRDY, DFLLOOB, DFLLLCKF, DFLLLCKC, DFLLRCS],
+     DPLL0: [DPLL0LCKR, DPLL0LCKF, DPLL0LTO, DPLL0LDRTO],
+     DPLL1: [DPLL1LCKR, DPLL1LCKF, DPLL1LTO, DPLL1LDRTO]}

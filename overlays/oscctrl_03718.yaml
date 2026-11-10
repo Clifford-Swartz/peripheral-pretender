@@ -40,3 +40,17 @@ registers:
   PLL1POSTDIVA: {pac_protected: true, optional: true, hooks: [post_write]}
   FRACDIV1: {pac_protected: true, optional: true, hooks: [post_write]}
   SYNCBUSY: {dynamic: true}     # instant synchronization: reads 0
+# NVIC lines. PIC32CM SG00/GC00 (data sheet 11.4 NVIC Interrupt Mapping):
+# XOSCRDY/XOSCFAIL/CLKFAIL, the DFLL flags, PLLLOCKR_0/PLLLOCKF_0.
+# PIC32CK (ATDF captions "External Oscillator", "DFLL", "PLL"): the same
+# split. PIC32CZ CA (ATDF captions): "External Oscillator Fail", "External
+# Oscillator Ready", "DFLL Ready", "DFLL Other Interrupt", "PLL Lock".
+irq_lines:
+  - {XOSCRDY: [XOSCRDY, XOSCFAIL, CLKFAIL],
+     DFLLRDY: [DFLLRDY, DFLLLOCK, DFLLOVF, DFLLUNF, DFLLRCS, DFLLFAIL],
+     PLLLOCKR_0: [PLL0LOCKR, PLL0LOCKF]}
+  - {XOSC: [XOSCRDY, XOSCFAIL, CLKFAIL],
+     DFLL: [DFLLRDY, DFLLLOCK, DFLLOVF, DFLLUNF, DFLLRCS, DFLLFAIL],
+     PLL0: [PLL0LOCKR, PLL0LOCKF]}
+  - {FAIL: [XOSCFAIL, CLKFAIL], XOSCRDY: [XOSCRDY], DFLLRDY: [DFLLRDY],
+     OTHER: rest, LOCK: [PLL0LOCKR, PLL1LOCKR]}

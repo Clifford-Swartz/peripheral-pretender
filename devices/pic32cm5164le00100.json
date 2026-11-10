@@ -1233,7 +1233,19 @@
     "name": "EIC_EXTINT_0",
     "input": 0,
     "shared": false,
-    "lines": 9
+    "lines": 9,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     4294967040
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 10,
    "gclk_core": 4,
@@ -1428,7 +1440,15 @@
     "name": "DMAC_0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 35,
    "gclk_core": -1,
@@ -1528,7 +1548,18 @@
     "name": "EVSYS_0",
     "input": 0,
     "shared": false,
-    "lines": 8
+    "lines": 8,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     4294967168
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 64,
    "gclk_core": -1,
@@ -1576,7 +1607,14 @@
     "name": "SERCOM0_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 65,
    "gclk_core": 17,
@@ -1638,7 +1676,14 @@
     "name": "SERCOM1_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 66,
    "gclk_core": 18,
@@ -1700,7 +1745,14 @@
     "name": "SERCOM2_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 67,
    "gclk_core": 19,
@@ -1762,7 +1814,14 @@
     "name": "SERCOM3_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 68,
    "gclk_core": 20,
@@ -1824,7 +1883,14 @@
     "name": "SERCOM4_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 69,
    "gclk_core": 21,
@@ -1886,7 +1952,14 @@
     "name": "SERCOM5_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 70,
    "gclk_core": 22,
@@ -2217,7 +2290,12 @@
     "name": "ADC_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     4294967294,
+     1
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 78,
    "gclk_core": 28,
@@ -2251,7 +2329,12 @@
     "name": "DAC_UNDERRUN",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     3,
+     12
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 79,
    "gclk_core": 30,

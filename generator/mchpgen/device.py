@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from . import atdf, semantics
+from . import atdf, irqlines, semantics
 from . import profile as profile_mod
 from .overlay import pick
 from .profile import Profile
@@ -51,6 +51,10 @@ class InstanceSem:
     # NVIC lines of the instance, consecutive from irq (SAM D5x/E5x: SERCOM
     # has four, DMAC five, EIC sixteen); 1 on parts with one line each
     nirqs: int = 1
+    # Per line (nirqs > 1): the INTFLAG bits driving it, and how they were
+    # found ("names", "overlay" or "default", the old rule; irqlines.py)
+    irq_masks: list[int] = field(default_factory=list)
+    irq_masks_from: str = ""
 
 
 @dataclass
@@ -395,8 +399,15 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
                           "in the ATDF, not mapped"))
     instances = [_build_instance(device, inst, ips[inst.module], irq_of)
                  for inst in device.instances if inst.name not in bare]
+    by_index = {l.index: l for l in lines}
     for i in instances:
         i.nirqs = nirqs.get(i.name, 1)
+        if i.nirqs > 1 and i.irq >= 0:
+            names = [by_index[i.irq + k].name if i.irq + k in by_index else ""
+                     for k in range(i.nirqs)]
+            i.irq_masks, i.irq_masks_from, more = irqlines.line_masks(
+                i.ip, i.name, i.module, names)
+            diags += more
     known = {i.name for i in instances} | bare
     for line in lines:
         for name in line.instances:
