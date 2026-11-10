@@ -1,0 +1,257 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""Renode, group pic32cm: the PIC32CM JH01, JH-VL, MC00 Nano and GV boards
+and the SAM L21, L22, R34 and WLR089 ones (docs/design/packs.md section 5).
+
+What it adds over the MC00's tests (tests/test_pp_renode.py): the SERCOM
+1.x and the RTC 03608, NVMCTRL U2207 and DSU on the models of their pp-qemu
+siblings, the oscillator controllers (PP_Oscctrl: OSCCTRL U2119 and its SAM
+L2x variant) with the GCLK source numbering of each family, the SAM L2x SUPC
+and PM.PLCFG, and hello and blinky on every board of the group."""
+
+import asyncio
+import json
+from pathlib import Path
+
+import pytest
+
+from tools.pp_renode.platform import generate
+from tools.pp_renode.run import RenodeNotFound, find_renode, run
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = ROOT / "firmware" / "hello" / "build"
+BOARDS = ROOT / "tools" / "pp_web" / "boards"
+
+# board id: firmware/hello BOARD
+GROUP = {"ev81x90a": "pic32cm_jh01_cpro", "ev29g58a": "pic32cm_jh01_cnano",
+         "ev16b95a": "pic32cm_jh_vl_cnano", "ev10n93a": "pic32cm_mc00_cnano",
+         "ev80d90a": "pic32cm_gv_cnano", "atsaml21-xpro-b": "sam_l21_xpro",
+         "atsaml22-xpro-b": "sam_l22_xpro", "dm320111": "sam_r34_xpro",
+         "ev23m25a": "wlr089_xpro"}
+
+
+def _renode():
+    try:
+        find_renode()
+    except RenodeNotFound as exc:
+        pytest.skip(str(exc))
+
+
+def _device(board_id: str) -> dict:
+    board = json.loads((BOARDS / board_id / "board.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "devices" / f"{board['device']}.json")
+                      .read_text(encoding="utf-8"))
+
+
+def _inst(dev: dict, name: str) -> dict:
+    return next(i for i in dev["instances"] if i["name"] == name)
+
+
+def _reg(dev: dict, inst: str, reg: str) -> tuple[int, dict]:
+    """(address, {field: mask}) of @inst.@reg in its default view."""
+    i = _inst(dev, inst)
+    r = next(r for r in dev["ips"][i["ip"]]["views"][0]["registers"]
+             if r["name"] == reg)
+    return i["base"] + r["offset"], {f["name"]: f["mask"] for f in r["fields"]}
+
+
+def _block(repl: str, name: str) -> str:
+    return repl[repl.index(f"\n{name}:"):].split("\n\n")[0]
+
+
+@pytest.mark.parametrize("board_id", sorted(GROUP))
+def test_platform_generates(board_id, tmp_path):
+    plat = generate(board_id, tmp_path)
+    assert plat.console and plat.port, board_id
+
+
+def test_models_of_the_siblings(tmp_path):
+    """Each IP version on the C# model of its pp-qemu model."""
+    gv = generate("ev80d90a", tmp_path / "gv").repl.read_text(encoding="utf-8")
+    assert "sercom2: Miscellaneous.PP_Sercom @ sysbus 0x42001000" in gv
+    jh = generate("ev81x90a", tmp_path / "jh").repl.read_text(encoding="utf-8")
+    assert "rtc: Miscellaneous.PP_Rtc @" in jh
+    assert "dsu: Miscellaneous.PP_Dsu @" in jh
+    osc = _block(jh, "oscctrl")
+    assert "Miscellaneous.PP_Oscctrl" in osc and "    dpllRefChannel: 0" in osc
+    l21 = generate("atsaml21-xpro-b", tmp_path / "l21").repl.read_text(encoding="utf-8")
+    nvm = _block(l21, "nvmctrl")
+    assert "Miscellaneous.PP_Nvmctrl" in nvm and "    gclkChannel: " in nvm
+    assert '    arrays: "flash:0x0:0x40000,rww:0x400000:0x2000"' in nvm
+    osc = _block(l21, "oscctrl")
+    assert "    dpllRefChannel: 1" in osc and "    dfllRefChannel: 0" in osc
+    assert "supc: Miscellaneous.PP_Supc @" in l21
+    assert ('    sources: "xosc,gclk-in,gen1,osculp32k,osc32k,xosc32k,osc16m,'
+            'dfll48m,fdpll96m"') in _block(l21, "gclk")
+    l22 = generate("atsaml22-xpro-b", tmp_path / "l22").repl.read_text(encoding="utf-8")
+    assert ('    sources: "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfll48m,'
+            'fdpll96m"') in _block(l22, "gclk")
+    # The PIC32CM keeps PP_Gclk's own numbering
+    assert "sources:" not in _block(jh, "gclk")
+
+
+def _w(size: str, addr: int, v: int) -> str:
+    return f"sysbus Write{size} {addr:#x} {v:#x}"
+
+
+def _r(size: str, addr: int) -> str:
+    return f"sysbus Read{size} {addr:#x}"
+
+
+def _reads(out: list[str]) -> list[int]:
+    return [int(o, 16) for o in out if o.startswith("0x")]
+
+
+def test_l22_oscillators_and_clock_tree():
+    """SAM L22: OSC16M feeds GCLK0 from reset (4 MHz); FDPLL96M locks on its
+    GCLK reference (DPLLSTATUS, STATUS.DPLLLCKR, the INTFLAG edge) and runs
+    at 4 MHz * (LDR + 1), the source GENCTRL.SRC 7 selects on this chip."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    dev = _device("atsaml22-xpro-b")
+    gclk = _inst(dev, "GCLK")["base"]
+    dpllstatus, _ = _reg(dev, "OSCCTRL", "DPLLSTATUS")
+    status, smask = _reg(dev, "OSCCTRL", "STATUS")
+    intflag, _ = _reg(dev, "OSCCTRL", "INTFLAG")
+    ctrla, _ = _reg(dev, "OSCCTRL", "DPLLCTRLA")
+    ctrlb, _ = _reg(dev, "OSCCTRL", "DPLLCTRLB")
+    ratio, _ = _reg(dev, "OSCCTRL", "DPLLRATIO")
+    out = monitor("atsaml22-xpro-b", [
+        "gclk ChannelPeriod 1",                       # GCLK_ID_FDPLL: off
+        _w("DoubleWord", gclk + 0x80 + 4, 0x40),      # PCHCTRL1: GEN0, CHEN
+        "gclk ChannelPeriod 1",                       # OSC16M, 4 MHz
+        _r("Byte", dpllstatus),
+        _w("DoubleWord", ctrlb, 0x20),                # REFCLK GCLK
+        _w("DoubleWord", ratio, 11),                  # LDR 11
+        _w("Byte", ctrla, 0x02),                      # ENABLE
+        _r("Byte", dpllstatus),
+        _r("DoubleWord", status),
+        _r("DoubleWord", intflag),
+        _w("DoubleWord", gclk + 0x24, 0x107),         # GEN1: SRC 7, GENEN
+        _w("DoubleWord", gclk + 0x80 + 8, 0x41),      # PCHCTRL2: GEN1
+        "gclk ChannelPeriod 2",
+    ])
+    reads = _reads(out)
+    hz = [round(1e9 * 2**32 / v) if v else 0 for v in (reads[0], reads[1], reads[6])]
+    assert hz == [0, 4_000_000, 48_000_000], out
+    assert reads[2] == 0 and reads[3] == 3, out           # LOCK | CLKRDY
+    want = smask["DPLLLCKR"] | smask["OSC16MRDY"] | smask["DFLLRDY"]
+    assert reads[4] & want == want, out
+    assert reads[5] & smask["DPLLLCKR"], out               # the rising edge
+
+
+def test_l2x_system_controllers():
+    """SAM L21: PM.PLCFG raises PLRDY (the firmware waits for it); SUPC:
+    B33SRDY reads 0 from reset and 1 after the first BOD33 write, VREGRDY
+    and VCORERDY always."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    dev = _device("atsaml21-xpro-b")
+    plcfg, _ = _reg(dev, "PM", "PLCFG")
+    pmflag, pm = _reg(dev, "PM", "INTFLAG")
+    bod33, _ = _reg(dev, "SUPC", "BOD33")
+    status, st = _reg(dev, "SUPC", "STATUS")
+    out = monitor("atsaml21-xpro-b", [
+        _r("Byte", pmflag), _w("Byte", plcfg, 2), _r("Byte", pmflag),
+        _r("Byte", plcfg),
+        _r("DoubleWord", status), _w("DoubleWord", bod33, 0),
+        _r("DoubleWord", status)])
+    reads = _reads(out)
+    assert reads[0] & pm["PLRDY"] == 0 and reads[1] & pm["PLRDY"], out
+    assert reads[2] == 2, out
+    ready = st["VREGRDY"] | st["VCORERDY"]
+    assert reads[3] & ready == ready and not reads[3] & st["B33SRDY"], out
+    assert reads[4] & st["B33SRDY"], out
+
+
+def _crc32(data: bytes, crc: int) -> int:
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = crc >> 1 ^ 0xEDB88320 if crc & 1 else crc >> 1
+    return crc
+
+
+def test_dsu_crc32():
+    """PIC32CM JH01: DSU.CTRL.CRC over 64 bytes of SRAM (zeros at start),
+    seeded by DATA, as pp-qemu's mchp_dsu_crc32(); an unmapped range sets
+    STATUSA.BERR."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    dev = _device("ev81x90a")
+    ctrl, c = _reg(dev, "DSU", "CTRL")
+    statusa, s = _reg(dev, "DSU", "STATUSA")
+    addr, _ = _reg(dev, "DSU", "ADDR")
+    length, _ = _reg(dev, "DSU", "LENGTH")
+    data, _ = _reg(dev, "DSU", "DATA")
+    out = monitor("ev81x90a", [
+        _w("DoubleWord", addr, 0x20000000), _w("DoubleWord", length, 64),
+        _w("DoubleWord", data, 0xFFFFFFFF), _w("Byte", ctrl, c["CRC"]),
+        _r("DoubleWord", data), _r("Byte", statusa),
+        _w("Byte", statusa, 0xFF),                    # W1C
+        _w("DoubleWord", addr, 0x10000000), _w("Byte", ctrl, c["CRC"]),
+        _r("Byte", statusa)])
+    reads = _reads(out)
+    assert reads[0] == _crc32(bytes(64), 0xFFFFFFFF), out
+    assert reads[1] & s["DONE"] and not reads[1] & s["BERR"], out
+    assert reads[2] & s["BERR"] and reads[2] & s["DONE"], out
+
+
+@pytest.mark.parametrize("board_id", sorted(GROUP))
+def test_hello_on_renode(board_id):
+    """hello.elf passes its checks on every board of the group (its UART is
+    QEMU's, byte for byte, when run by hand: see the group's report)."""
+    _renode()
+    elf = BUILD / GROUP[board_id] / "hello.elf"
+    if not elf.is_file():
+        pytest.skip(f"hello.elf not built (make -C firmware/hello "
+                    f"BOARD={GROUP[board_id]})")
+    res = run(elf, board_id, seconds=3, timeout_s=300)
+    assert res.firmware_exit == 0, res.uart + res.log[-2000:]
+    assert "led0: blink 3/3" in res.uart, res.uart
+
+
+# The boards test_pp_renode.py's blinky test does not cover
+BLINKY = ["ev80d90a", "atsaml21-xpro-b", "atsaml22-xpro-b", "dm320111",
+          "ev23m25a"]
+
+
+@pytest.mark.parametrize("board_id", BLINKY)
+def test_blinky_on_the_bench(board_id):
+    """Blinky on a RenodeSession: LED0's pad toggles, the console says so,
+    SW0 (driven low) counts a press."""
+    from tools.pp_renode.session import RenodeSession, available
+    _renode()
+    elf = BUILD / GROUP[board_id] / "blinky.elf"
+    if not elf.is_file():
+        pytest.skip(f"blinky.elf not built (make -C firmware/hello "
+                    f"BOARD={GROUP[board_id]})")
+    board = json.loads((BOARDS / board_id / "board.json")
+                       .read_text(encoding="utf-8"))
+    assert available(board)
+    led = board["leds"][0]["pin"]
+    group, bit = led[1].lower(), int(led[2:])
+
+    async def scenario():
+        seen, uart = [], []
+
+        def emit(m):
+            if m["type"] == "levels" and group in m["levels"]:
+                seen.append(m["levels"][group] >> bit & 1)
+            elif m["type"] == "uart":
+                uart.append(m["data"])
+        s = RenodeSession(board, elf, emit)
+        await s.start()
+        try:
+            await asyncio.sleep(3)
+            await s.press("sw0", True)
+            await asyncio.sleep(1)
+            await s.press("sw0", False)
+            await asyncio.sleep(0.5)
+        finally:
+            await s.stop()
+        return seen, "".join(uart)
+
+    seen, uart = asyncio.run(scenario())
+    assert "PP blinky: " in uart, uart
+    assert {0, 1} <= set(seen), seen
+    assert "SW0 pressed" in uart, uart

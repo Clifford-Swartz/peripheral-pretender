@@ -22,6 +22,10 @@
 // mask:ENABLE mask", offset -1 for an instance without RUNSTDBY. Not here:
 // the ready flags and interrupts of the oscillators, the CPU clock (MCLK)
 // in standby.
+// renode/pic32cm: @sources numbers GENCTRL.SRC per family (pp-qemu's
+// mchp_gclk_src_*[]: the SAM L21/R34 and L22 ones; empty: the PIC32CM JH/MC
+// one), and an OSCCTRL model with its own outputs (PP_Oscctrl, through
+// IPP_ClockOutputs: OSC16M, DFLL48M of the SAM L2x) gives their frequencies.
 //
 
 using System;
@@ -35,11 +39,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Gclk : PP_RegBlock, IPP_ClockTree
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
-            long xoscHz = 0, long xosc32kHz = 0, string standby = "")
+            long xoscHz = 0, long xosc32kHz = 0, string standby = "",
+            string sources = "")
             : base(machine, table, size)
         {
             this.xoscHz = (ulong)xoscHz;
             this.xosc32kHz = (ulong)xosc32kHz;
+            // GENCTRL.SRC per family (pp-qemu's mchp_gclk_src_*[]): the
+            // sources' names in SRC order, "gen1" for GCLK_GEN1, "-" reserved
+            if(sources != "") srcNames = sources.Split(',');
             foreach(var item in standby.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 standbyUsers.Add(item.Split(':'));
@@ -159,10 +167,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private const int Gen1 = 1;
-        private const int SrcGen1 = -2;
         // GENCTRL.SRC to source (PIC32CM JH/MC, DS60001632H Table 14-4):
         // XOSC, GCLK_IN, GCLK_GEN1, OSCULP32K, OSC32K, XOSC32K, OSC48M, FDPLL96M
-        private static readonly int[] SrcMap = { 0, 1, SrcGen1, 2, 3, 4, 5, 6 };
+        private readonly string[] srcNames =
+            { "xosc", "gclk-in", "gen1", "osculp32k", "osc32k", "xosc32k", "osc48m", "fdpll96m" };
         private const ulong Osc48mHz = 48000000, Osc32kHz = 32768;
 
         // Generator @n's period: its source's times the divider
@@ -171,8 +179,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(Field("GENCTRL", "GENEN", n) == 0) return 0;
             var src = (int)Field("GENCTRL", "SRC", n);
             var div = Field("GENCTRL", "DIV", n);
-            var idx = src < SrcMap.Length ? SrcMap[src] : -1;
-            ulong period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) : SourcePeriod(idx);
+            var name = src < srcNames.Length ? srcNames[src] : "-";
+            ulong period = name == "gen1" ? (n == Gen1 ? 0 : gen1) : SourcePeriod(name);
             if(Field("GENCTRL", "DIVSEL", n) != 0)
             {
                 if(div + 1 >= 64 || (period >> (int)(63 - div)) != 0) return 0;
@@ -183,16 +191,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return period * mul;
         }
 
-        private ulong SourcePeriod(int idx)
+        private ulong SourcePeriod(string name)
         {
-            switch(idx)
+            // An OSCCTRL model with its own outputs (PP_Oscctrl) gives them
+            var osc = Osc as IPP_ClockOutputs;
+            switch(name)
             {
-                case 0: return PeriodFromHz(XoscHz());
-                case 2: return PeriodFromHz(Osc32kHz);           // OSCULP32K
-                case 3: return PeriodFromHz(Osc32kEnabled() ? Osc32kHz : 0);
-                case 4: return PeriodFromHz(Xosc32kHz());
-                case 5: return PeriodFromHz(Osc48mHzNow());
-                case 6: return PeriodFromHz(FdpllHz());
+                case "osculp32k": return PeriodFromHz(Osc32kHz);
+                case "osc32k": return PeriodFromHz(Osc32kEnabled() ? Osc32kHz : 0);
+                case "xosc32k": return PeriodFromHz(Xosc32kHz());
+                case "xosc": return PeriodFromHz(osc != null ? osc.OutputHz(name) : XoscHz());
+                case "osc48m": return PeriodFromHz(osc != null ? osc.OutputHz(name) : Osc48mHzNow());
+                case "fdpll96m": return PeriodFromHz(osc != null ? osc.OutputHz(name) : FdpllHz());
+                case "osc16m":
+                case "dfll48m": return PeriodFromHz(osc != null ? osc.OutputHz(name) : 0);
                 default: return 0;                               // GCLK_IN, reserved
             }
         }

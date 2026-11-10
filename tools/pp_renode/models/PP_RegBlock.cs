@@ -59,6 +59,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void OnClocksChanged();
     }
 
+    // -- renode/pic32cm
+    // An oscillator controller that computes its outputs (PP_Oscctrl): the
+    // frequency of output @name ("xosc", "osc48m", "osc16m", "dfll48m",
+    // "fdpll96m", as pp-qemu's clock outputs), 0 stopped or absent
+    public interface IPP_ClockOutputs : IPeripheral
+    {
+        ulong OutputHz(string name);
+    }
+    // -- end renode/pic32cm
+
     // The PORT (PP_Port, compiled after this file), for models whose
     // signals are on pads: pp-qemu's PORT "pmux-in" and "pmux-active"
     public interface IPP_Port : IPeripheral

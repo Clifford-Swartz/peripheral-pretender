@@ -59,6 +59,47 @@ BEHAVIOUR.update({"supc_u2117": "PP_Supc", "rstc_u2239": "PP_Rstc",
                   "divas_u2258": "PP_Divas", "pm_u2240": "PP_Pm"})
 BEHAVIOUR.update({"ac_u2245": "PP_Ac", "pdec_u2263": "PP_Pdec",
                   "ccl_u2225": "PP_Ccl", "nvmctrl_03929": "PP_Nvmctrl"})
+# -- renode/pic32cm: sibling IP versions on the same models (pp-qemu does the
+# same with variant flags: mchp_sercom_v1.c is mchp_sercom.c recompiled)
+BEHAVIOUR.update({"sercom_u2201_v1": "PP_Sercom"})
+# The oscillator controllers (pp-qemu's mchp_clock.c and mchp_l2x.c), the
+# SAM L2x SUPC (mchp_l2x.c)
+BEHAVIOUR.update({"oscctrl_u2119": "PP_Oscctrl", "oscctrl_u2119_l2x": "PP_Oscctrl",
+                  "supc_u2117_l2x": "PP_Supc"})
+# The same models as pp-qemu's for the SAM L2x and JH01 IP versions: RTC
+# 03608 is mchp_rtc.c's, NVMCTRL U2207 mchp_sysctrl.c's
+BEHAVIOUR.update({"rtc_03608": "PP_Rtc", "nvmctrl_u2207": "PP_Nvmctrl"})
+# The DSU's CRC32 (pp-qemu's mchp_sysctrl.c)
+BEHAVIOUR.update({"dsu_u2209": "PP_Dsu"})
+# GENCTRL.SRC per clock family, by OSCCTRL IP and version (pp-qemu's
+# mchp_gclk_src_*[] and pic32cm_gclk_family()); others: PP_Gclk's default
+GCLK_SOURCES = {
+    # SAM L21, R34 (ATDF GCLK_GENCTRL__SRC)
+    ("U2119_l2x", ""): "xosc,gclk-in,gen1,osculp32k,osc32k,xosc32k,osc16m,dfll48m,fdpll96m",
+    # SAM L22 (OSCCTRL 3.0.0), which has no OSC32K
+    ("U2119_l2x", "3.0.0"): "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfll48m,fdpll96m",
+}
+
+
+def pic32cm_params(model: str, inst: dict, dev: dict, board: dict,
+                   channels: dict) -> list[str]:
+    """The platform lines of the models renode/pic32cm added: OSCCTRL's
+    crystals and reference channels, GCLK's source numbering."""
+    xtal = board.get("crystals", {})
+    if model == "PP_Oscctrl":
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                f"    dpllRefChannel: {channels.get('GCLK_ID_FDPLL', -1)}",
+                f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48', -1)}"]
+    if model == "PP_Gclk":
+        osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
+        if osc:
+            key = (osc["ip_id"], osc.get("ip_version", ""))
+            src = GCLK_SOURCES.get(key) or GCLK_SOURCES.get((key[0], ""))
+            if src:
+                return [f'    sources: "{src}"']
+    return []
+# -- end renode/pic32cm
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
 PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
@@ -496,6 +537,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f'    standby: "{",".join(standby_users(dev))}"']
+        # -- renode/pic32cm: the oscillator controllers and the GCLK sources
+        # of each clock family
+        lines += pic32cm_params(model, inst, dev, board, channels)
+        # -- end renode/pic32cm
         lines += [*wire, ""]
     if dgi:
         addr = int(dgi["address"], 0)
