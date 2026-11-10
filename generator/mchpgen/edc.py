@@ -251,6 +251,10 @@ class Device:
     package: str
     pps_flavor: str
     pps_out: dict[str, int] = field(default_factory=dict)  # RPnR values
+    # PIC32MX "complex-grouped" PPS: an output's group and each remappable
+    # pin's ("RPF0": 2); RPnR takes an output of the pin's own group only
+    pps_out_group: dict[str, int] = field(default_factory=dict)
+    pps_pin_group: dict[str, int] = field(default_factory=dict)
 
     @property
     def symbol(self) -> str:
@@ -496,10 +500,16 @@ def parse(path: str) -> Device:
                 traps.append(Vector(name, -1, _a(el, "desc")))
 
     pl = root.find(E + "PinList")
-    pins, pps_out = [], {}
+    pins, pps_out, pps_out_group, pps_pin_group = [], {}, {}, {}
     if pl is not None:
         pins = [[_a(v, "name") for v in p.findall(E + "VirtualPin")]
                 for p in pl.findall(E + "Pin")]
+        # Remappable pins' groups (PIC32MX: VirtualPin RPF0 ppsgroup 2)
+        for p in pl.findall(E + "Pin"):
+            for v in p.findall(E + "VirtualPin"):
+                if (re.fullmatch(r"RP[A-K]\d+", _a(v, "name")) and
+                        _a(v, "ppsgroup", None) is not None):
+                    pps_pin_group[_a(v, "name")] = _int(_a(v, "ppsgroup"))
         # Peripheral outputs a remappable pin can take (RPORx.RPnR values)
         for rp in pl.findall(E + "RemappablePin"):
             if _a(rp, "direction") != "out":
@@ -507,6 +517,9 @@ def parse(path: str) -> Device:
             for v in rp.findall(E + "VirtualPin"):
                 if _a(v, "ppsval", None) is not None:
                     pps_out[_a(v, "name")] = _int(_a(v, "ppsval"))
+                    if _a(v, "ppsgroup", None) is not None:
+                        pps_out_group[_a(v, "name")] = \
+                            _int(_a(v, "ppsgroup"))
 
     traits = root.find(f"{E}ArchDef/{E}MemTraits")
     iset = root.find(E + "InstructionSet")
@@ -525,7 +538,8 @@ def parse(path: str) -> Device:
         gpr=sorted(gpr), gpr_regions=gpr_regions, sfr_regions=sfr_regions,
         linear=_span(lin) if lin is not None else (0, 0), sfrs=sfrs,
         vectors=vectors, traps=traps, pins=pins, package=_a(pl, "desc"),
-        pps_flavor=_a(pl, "ppsflavor"), pps_out=pps_out)
+        pps_flavor=_a(pl, "ppsflavor"), pps_out=pps_out,
+        pps_out_group=pps_out_group, pps_pin_group=pps_pin_group)
 
 
 # PIC18: interrupt sources and their PIR/PIE/IPR bits
@@ -751,3 +765,12 @@ def apply(dev: atdf.Device, path: str) -> None:
     dev.modules = modules
     dev.instances = instances
     dev.extra["edc"] = os.path.basename(path)
+    # PPS outputs (PIC32MX: grouped): each remappable pin's RPnR register,
+    # pad and group; each output's group and value
+    dev.pps = {
+        "pins": sorted((name, name[2:], g)
+                       for name, g in pic.pps_pin_group.items()),
+        "outs": sorted((name, pic.pps_out_group[name], v)
+                       for name, v in pic.pps_out.items()
+                       if name in pic.pps_out_group),
+    }
