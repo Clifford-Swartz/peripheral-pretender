@@ -243,3 +243,30 @@ def test_probed_spi_decodes_to_the_models_bytes(kit_qemu, tmp_path):
     rises = [t for t, v in sck["edges"] if v == 1]
     periods = [b - a for a, b in zip(rises, rises[1:]) if b - a < 200]
     assert sum(periods) / len(periods) == pytest.approx(125, abs=1)
+
+
+def test_avr_la_usart_frames_follow_ctrld(kit_qemu, tmp_path):
+    """The AVR LA USART (uart_autobd_avr_v5) keeps the frame in CTRLD,
+    whose reset value is 0x00: CHSIZE 0, 5-bit characters (AVR32LA32 ATDF:
+    initval 0x00, USART_CHSIZE 0 "5 bit"). avr-hello's console never sets
+    it, so its frames carry the low 5 bits of each character: what a
+    receiver at 115200 8N1 reads as garbage. The bit time is the AVR Dx/Ex
+    fractional generator's, 64 f_per / (S BAUD) (DS40002684 25.3.2.2.1):
+    BAUD 116 at 20 MHz / 6."""
+    machine = "avr32la32-cnano"
+    elf = ROOT / "firmware/avr-hello/build/avr32la32_cnano/hello.elf"
+    if not elf.exists():
+        pytest.skip(f"{elf.relative_to(ROOT)} not built")
+    kit_qemu(machine)
+    run = wire.run_probed(elf, machine, ["PC1"], workdir=tmp_path)
+    model = run.uart_tx("USART0")
+    p = run.pad("PC1")
+    got = wire.uart_decode(p["edges"], p["level"], 115200, data_bits=5,
+                           t_end=run.store.now)
+    assert len(model) > 100
+    assert all(c.framing_ok for c in got)
+    assert bytes(c.value for c in got) == bytes(b & 0x1F
+                                               for b in model[:len(got)])
+    assert len(model) - len(got) <= 1
+    measured = wire.bit_period_ns(p["edges"], 1e9 / 115200)
+    assert measured == pytest.approx(16 * 116 * 1e9 / (64 * 3333333), abs=1)
