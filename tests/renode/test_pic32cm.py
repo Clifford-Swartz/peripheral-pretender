@@ -349,7 +349,9 @@ def test_the_images_user_row(tmp_path):
         pytest.skip("the SAM L21 fleet images are not built")
     assert elf_rows(elf, 0x800000, 0x10000) == {0x4000: b"w\x06\x00\x94\xbb\x00\xff\xff"}
     generate("atsaml21-xpro-b", tmp_path, elf=elf)
-    fuses = [l for l in (tmp_path / "regs" / "wdt.txt").read_text().splitlines()
+    # The fuse lines' first five fields ([e5x] adds where the fuse lives)
+    fuses = [" ".join(l.split()[:5])
+             for l in (tmp_path / "regs" / "wdt.txt").read_text().splitlines()
              if l.startswith("fuse ")]
     assert "fuse 0 1 0x2 0x2" in fuses and "fuse 1 1 0xF 0x9" in fuses, fuses
 
