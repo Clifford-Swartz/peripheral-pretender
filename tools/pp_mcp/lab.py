@@ -94,20 +94,36 @@ class Approval(BaseModel):
     approve: bool = False
 
 
-async def _ask(ctx: Context | None, question: str) -> bool:
-    """A person's yes, through the client; False if it cannot ask."""
-    if ctx is None:
-        return False
+def _can_ask(ctx) -> bool:
+    """Did the client say it can ask its user (the elicitation capability)?"""
+    for path in ("request_context.session", "session"):
+        obj = ctx
+        try:
+            for name in path.split("."):
+                obj = getattr(obj, name)
+            caps = obj.client_params.capabilities
+        except AttributeError:
+            continue
+        return getattr(caps, "elicitation", None) is not None
+    return True                     # cannot tell: ask, and see
+
+
+async def _ask(ctx: Context | None, question: str) -> bool | None:
+    """A person's answer, through the client; None if it cannot ask (the
+    safety layer then refuses: nobody to approve)."""
+    if ctx is None or not _can_ask(ctx):
+        return None
     try:
         res = await ctx.elicit(question, Approval)
     except Exception:
-        return False
+        return None
     return getattr(res, "action", "") == "accept" and \
         bool(getattr(res.data, "approve", False))
 
 
 async def _approved(ctx, b, change) -> bool | None:
-    """None: no approval needed; else the person's answer."""
+    """None: no approval needed, or nobody could be asked; else the
+    person's answer."""
     if not b.guard.needs_approval(change) or change.net in b.guard.armed \
             and change.action == "arm":
         return None

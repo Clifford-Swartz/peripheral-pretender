@@ -106,6 +106,7 @@ class SessionResult:
             if side.get("error"):
                 lines.append(f"{name}: FAILED: {side['error']}")
                 continue
+            lines += [f"{name}: note: {n}" for n in side.get("notes", [])]
             for f in side.get("frames", []):
                 lines.append(f"{name} {f.protocol}: {len(f.frames)} frames: "
                              f"{f.text()[:80]!r}")
@@ -127,7 +128,7 @@ class SessionResult:
         def side(s):
             if s is None:
                 return None
-            out = {"error": s.get("error")}
+            out = {"error": s.get("error"), "notes": s.get("notes", [])}
             if s.get("capture") is not None:
                 out["capture"] = s["capture"].to_json()
             out["frames"] = [f.to_json() for f in s.get("frames", [])]
