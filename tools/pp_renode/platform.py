@@ -116,6 +116,45 @@ BEHAVIOUR.update({"supc_u2117": "PP_Supc", "rstc_u2239": "PP_Rstc",
                   "divas_u2258": "PP_Divas", "pm_u2240": "PP_Pm"})
 BEHAVIOUR.update({"ac_u2245": "PP_Ac", "pdec_u2263": "PP_Pdec",
                   "ccl_u2225": "PP_Ccl", "nvmctrl_03929": "PP_Nvmctrl"})
+# [e5x] The SAM D5x/E5x system controllers (pp-qemu's mchp_same5x.c) and
+# the IP versions of theirs that an existing model covers
+BEHAVIOUR.update({"oscctrl_u2401": "PP_Oscctrl5x",
+                  "osc32kctrl_u2400": "PP_Osc32kctrl5x",
+                  "mclk_u2408": "PP_Mclk5x", "supc_u2407": "PP_Supc5x",
+                  "trng_u2242": "PP_Trng5x", "nvmctrl_u2409": "PP_Nvmctrl5x",
+                  "pm_u2406": "PP_Pm5x", "evsys_u2504": "PP_Evsys5x",
+                  "dmac_u2503": "PP_Dmac5x", "adc_u2500": "PP_Adc5x",
+                  "dac_u2502": "PP_Dac5x", "dsu_u2410": "PP_Dsu",
+                  "qspi_u2008": "PP_Qspi", "usb_u2222": "PP_Usb",
+                  "cmcc_u2015": "PP_Store", "ac_u2501": "PP_Ac"})
+# [e5x] Serial flash parts on a QSPI bus: the C# model and its parameters,
+# by QEMU type (pp-qemu's mchp-kit qspi-flash, the PyKit's SST26VF032B)
+QSPI_FLASH = {"n25q256a13": ("PP_N25q", {"sizeMiB": 32, "nonvolatileCfg": 0xFFFF}),
+              "sst26vf032b": ("PP_Sst26", {"sizeMiB": 4})}
+# [e5x] Boards whose machine puts a serial flash on the QSPI bus (pp-qemu's
+# hw/arm/curiosity_circuitpython.c), beyond the kits' qspi-flash
+MACHINE_QSPI_FLASH = {"curiosity-circuitpython": "sst26vf032b"}
+# [e5x] Crystals a machine fits that its board.json does not list (pp-qemu's
+# hw/arm/curiosity_circuitpython.c: XIN32/XOUT32, no main crystal)
+MACHINE_CRYSTALS = {"curiosity-circuitpython": {"XOSC32K": 32768}}
+# [e5x] Pads a machine's pull-up resistors hold high while nothing drives
+# them (pp-qemu's hw/arm/curiosity_circuitpython.c: SCL R3, SDA R18, USER
+# R20, TFT_CS R17, LCD_BL R23, BLE_CLR R13)
+MACHINE_PULLUPS = {"curiosity-circuitpython": ["PB30", "PB31", "PA27", "PA07",
+                                               "PA06", "PA14"]}
+
+
+def serial_flash(board: dict) -> str | None:
+    """[e5x] The QEMU type of the flash on @board's QSPI bus, if any."""
+    return (board.get("kit") or {}).get("qspi-flash") or         MACHINE_QSPI_FLASH.get(board.get("machine", ""))
+
+
+# [e5x] Models that share a file (models/<file>.cs), by model
+MODEL_FILES = {m: "PP_Same5x.cs" for m in (
+    "PP_Oscctrl5x", "PP_Osc32kctrl5x", "PP_Mclk5x", "PP_Supc5x", "PP_Trng5x",
+    "PP_Nvmctrl5x", "PP_SeeWindow5x", "PP_Store", "PP_Pm5x")}
+MODEL_FILES.update({"PP_QspiWindow": "PP_Qspi.cs", "PP_N25q": "PP_SerialFlash.cs",
+                    "PP_Sst26": "PP_SerialFlash.cs"})
 # -- group sam7: the PIC32CZ CA8x/CA9x (pp-qemu's mchp_pic32c.c, GCLK 03726,
 # SERCOM 03715 with its lines); on PIC32CZ devices only ----------------------
 PIC32CZ_BEHAVIOUR = {"oscctrl_03718": "PP_Pic32cOscctrl",
@@ -127,7 +166,7 @@ PIC32CZ_BEHAVIOUR = {"oscctrl_03718": "PP_Pic32cOscctrl",
                      "rtc_03608_pic32c": "PP_Pic32cRtc", "tcc_03610": "PP_Pic32cTcc"}
 # The C# file of a model not in a file of its own name, and the files a
 # model's file needs first
-MODEL_FILES = {m: "PP_Pic32c.cs" for m in PIC32CZ_BEHAVIOUR.values()}
+MODEL_FILES.update({m: "PP_Pic32c.cs" for m in PIC32CZ_BEHAVIOUR.values()})
 MODEL_FILES.update({m: f"{m}.cs" for m in ("PP_Pic32cSercom", "PP_Pic32cRtc",
                                             "PP_Pic32cTcc")})
 MODEL_DEPS = {"PP_Pic32cSercom": ["PP_Sercom.cs"], "PP_Pic32cRtc": ["PP_Rtc.cs"],
@@ -382,6 +421,13 @@ def dmac_level_triggers(dev: dict) -> list[str]:
             addr, mask = i["base"] + 0x07, 0x01
         elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip == "U2214":
             addr, mask = i["base"] + 0x06, 0x02
+        # [e5x] The SAM D5x/E5x ADC (INTFLAG.RESRDY; DSEQSTAT's low byte) and
+        # DAC (INTFLAG.EMPTY0/1)
+        elif mod == "ADC" and ip == "U2500" and p in ("DMAC_ID_RESRDY", "DMAC_ID_SEQ"):
+            addr, mask = (i["base"] + 0x2E, 0x01) if p == "DMAC_ID_RESRDY"                 else (i["base"] + 0x3C, 0xFF)
+        elif p in ("DMAC_ID_EMPTY0", "DMAC_ID_EMPTY_0", "DMAC_ID_EMPTY1",
+                   "DMAC_ID_EMPTY_1") and ip in ("U2502", "U2244"):
+            addr, mask = i["base"] + 0x06, 0x04 if p[-1] == "0" else 0x08
         elif mod == "SERCOM" and p in ("DMAC_ID_TX", "DMAC_ID_RX"):
             addr, mask = i["base"] + 0x18, 0x01 if p == "DMAC_ID_TX" else 0x04
         else:
@@ -455,7 +501,12 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
         for f in view.get("reset_from", []):
             out.append(f"fuse {f['reg_offset']} {f['reg_size']} "
                        f"{_hex(f['reg_mask'])} "
-                       f"{_hex(fuse_field(f, nvm_word(f['fuse_addr'])))}")
+                       f"{_hex(fuse_field(f, nvm_word(f['fuse_addr'])))}"
+                       # [e5x] where the fuse lives, read again at each reset
+                       # once firmware has loaded the rows (Harmony's config
+                       # words), as pp-qemu's mchp_regblock_apply_fuses()
+                       f" {_hex(f['fuse_addr'])} {_hex(f['fuse_mask'])} "
+                       f"{int(bool(f['invert']))}")
     return "\n".join(out) + "\n"
 
 
@@ -464,7 +515,12 @@ NVM_ROWS = '''\
 # the NVM rows (user row, factory rows, serial number), read-only.
 # Regenerated, never edited.
 if request.IsInit:
-    WORDS = {words}
+    # [e5x] Non-volatile: a machine reset (init again) keeps what was
+    # loaded or programmed
+    try:
+        WORDS
+    except NameError:
+        WORDS = {words}
     FILL = {fill}
 else:
     if request.IsRead:
@@ -473,6 +529,15 @@ else:
         v = WORDS.get(base, FILL) | (WORDS.get(base + 4, FILL) << 32)
         shift = 8 * (off - base)
         request.Value = (v >> shift) & ((1 << (8 * request.Length)) - 1)
+    elif request.IsWrite and {writable}:
+        # [e5x] Loaded with the image (Harmony's configuration words), or
+        # programmed by the D5x NVMCTRL (PP_Nvmctrl5x)
+        for i in range(request.Length):
+            a = request.Offset + i
+            base = a & ~3
+            shift = 8 * (a - base)
+            w = WORDS.get(base, FILL) & ~(0xFF << shift)
+            WORDS[base] = w | (((request.Value >> (8 * i)) & 0xFF) << shift)
 '''
 
 
@@ -678,13 +743,34 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
 # --- end group tz ---
 
 
+def default_revision(device: str) -> int | None:
+    """[e5x] DSU.DID.REVISION of the device profile's first (default)
+    silicon revision, following its "like" chain, as pp-qemu's machines
+    take it; None without one."""
+    import yaml
+    seen = set()
+    while device and device not in seen:
+        seen.add(device)
+        f = store.find(f"profiles/{device.lower()}.yaml")
+        if f is None:
+            return None
+        prof = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+        revs = prof.get("silicon_revisions")
+        if isinstance(revs, dict) and revs:
+            return int(next(iter(revs.values())))
+        device = str(prof.get("like") or "")
+    return None
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
              clicks: dict[str, str] | None = None,
-             elf: Path | None = None) -> Platform:          # group tz: @elf
+             elf: Path | None = None,                       # group tz: @elf
+             qspi_image: Path | None = None) -> Platform:   # [e5x]
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
-    the Clicks @clicks (slot -> catalog id) that have a Renode model."""
+    the Clicks @clicks (slot -> catalog id) that have a Renode model;
+    [e5x] @qspi_image: the contents of the flash on the QSPI bus."""
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
@@ -705,6 +791,14 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     (out / "pydev").mkdir(exist_ok=True)
     (out / "regs").mkdir(exist_ok=True)
     console = console_sercom(board)
+    if "crystals" not in board and board.get("machine") in MACHINE_CRYSTALS:
+        board["crystals"] = MACHINE_CRYSTALS[board["machine"]]      # [e5x]
+    if revision is None:
+        revision = default_revision(board["device"])         # [e5x]
+    # [e5x] A board whose console is its USB device's CDC port (the PyKit's
+    # CircuitPython REPL): PP_Usb's built-in host is the serial port
+    if console is None and board.get("vcom", "").startswith("USB") and             any(i["ip"] == "usb_u2222" for i in dev["instances"]):
+        console = "USB"
     # SCB.CPUID: Renode's "cortex-m0+" reports a Cortex-M3's (0x410FC231),
     # and its CortexM.ModelID does not reach the SCB; the M0+'s is
     # 0x410CC600 with the core's revision (r0pN). The MPU as on an M0+
@@ -743,6 +837,13 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                   'if offset == 0xD00 else value & 0xFFFFFF1F if offset == 0xD9C '
                   'else value & 0x1707FF3F if offset == 0xDA0 else value" <0xD00 0xA4>']
+    # [e5x] SCB.CPUID of a Cortex-M4: Renode's "cortex-m4f" reports a
+    # Cortex-M7's (0x411FC272); the chip's is 0x410FC24n, r0pN its revision
+    # (integration: the BZ parts set the same hook above)
+    if arch == "CORTEX-M4" and "cm4_rev" in dev["core"] and not bz:
+        cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
+        setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
+                  'if offset == 0xD00 else value" <0xD00 0x4>']
     lines = [f"// Generated by tools/pp_renode/platform.py for {board_id} "
              f"({board['device']}). Regenerated, never edited.",
              "",
@@ -759,10 +860,18 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         mem_lines, mem_setup = bz_memory(dev)
         lines += mem_lines
         setup += mem_setup
-    # group sam7 / tz: memory inside the NVM rows (a PIC32CZ's FCR_CFM_*
-    # pages, the PIC32CK's configuration flash) is the rows' to give
+    mapped: list[tuple[int, int]] = []
     for m in [] if bz else dev["memory"]:
-        if m["type"] in ("flash", "ram") and not in_nvm_rows(m, dev):
+        # group sam7 / tz: memory inside the NVM rows (a PIC32CZ's FCR_CFM_*
+        # pages, the PIC32CK's configuration flash) is the rows' to give;
+        # [e5x] views of a RAM inside another (HSRAM_ETB, HSRAM_RET1 in
+        # HSRAM on the D5x/E5x) are not memories of their own
+        if m["type"] in ("flash", "ram") and (in_nvm_rows(m, dev) or any(
+                b <= m["base"] and m["base"] + m["size"] <= e
+                for b, e in mapped)):
+            continue
+        if m["type"] in ("flash", "ram"):
+            mapped.append((m["base"], m["base"] + m["size"]))
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
                       f"{_hex(m['base'])}",
                       # group tz: Renode maps whole 1 KiB pages (the
@@ -787,7 +896,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
                                         words=repr(dict(sorted(words.items()))),
-                                        fill=fill), encoding="utf-8")
+                                        fill=fill,
+                                        # [e5x] the D5x's NVMCTRL programs them
+                                        writable=any(i["ip"] == "nvmctrl_u2409"
+                                                     for i in dev["instances"])),
+                        encoding="utf-8")
     if bz:                                                  # [bz]
         pydev = []
     else:
@@ -837,6 +950,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             continue
         # -- group sam7: a PIC32CZ's core blocks and ADC1-3 (ADC0's block)
         if pic32cz and set(inst.get("flags", [])) & {"CORE", "FUSES", "NO_REGS"}:
+            continue
+        # [e5x] The Cortex-M4's other core blocks (ITM, DWT, FPU, ...): no
+        # slot of their own here, as pp-qemu leaves them to its Arm core
+        if ip.get("core"):
             continue
         irq = inst.get("irq")
         # A line several instances share (SYSTEM) needs a combiner: not yet
@@ -939,7 +1056,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    channels: {int(p.get('CC_NUM', 0))}",
                       f"    outputs: {int(p.get('OW_NUM', 0))}",
                       f'    features: "{",".join(feats)}"']
-        if model == "PP_Evsys":
+        if model in ("PP_Evsys", "PP_Evsys5x"):         # [e5x] U2504 too
             events = ",".join(
                 f"{kind}:{e['index']}:{e['instance'].lower()}:"
                 f"{event_signal(e)[0]}:{event_signal(e)[1]}"
@@ -951,7 +1068,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             n = max(clocks, default=-1) + 1
             lines += [f'    events: "{events}"',
                       f'    channelClocks: "{",".join(str(clocks.get(i, -1)) for i in range(n))}"']
-        if model == "PP_Dmac":
+        if model in ("PP_Dmac", "PP_Dmac5x"):           # [e5x] U2503 too
             lines += [f'    levelTriggers: "{",".join(dmac_level_triggers(dev))}"',
                       '    triggers: "' + ",".join(
                           f"{t['id']}:{t['instance'].lower()}:{t['param']}"
@@ -981,6 +1098,28 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f'    standby: "{",".join(standby_users(dev))}"']
+            # [e5x] The SAM D5x/E5x's sources (OSCCTRL U2401)
+            if any(i["ip"] == "oscctrl_u2401" for i in dev["instances"]):
+                lines += ['    family: "same5x"']
+        # [e5x] The SAM D5x/E5x oscillators: the board's crystals, the GCLK
+        # channels of their references
+        if model == "PP_Oscctrl5x":
+            xtal = board.get("crystals", {})
+            lines += [f"    xosc0Hz: {xtal.get('XOSC0', 0)}",
+                      f"    xosc1Hz: {xtal.get('XOSC1', 0)}",
+                      f"    dfllChannel: {channels.get('GCLK_ID_DFLL48', -1)}",
+                      f"    dpll0Channel: {channels.get('GCLK_ID_FDPLL0', -1)}",
+                      f"    dpll1Channel: {channels.get('GCLK_ID_FDPLL1', -1)}"]
+        if model == "PP_Osc32kctrl5x":
+            lines += [f"    xosc32kHz: {board.get('crystals', {}).get('XOSC32K', 0)}"]
+        if model == "PP_Qspi":
+            # The flash's chip select pad (pp-qemu's mchp-kit qspi-cs)
+            cs = (board.get("kit") or {}).get("qspi-cs")
+            if cs:
+                lines += [f"    csPad: {_pin(cs)}"]
+        if model == "PP_Nvmctrl5x":
+            lines += [f'    flash: "{flash[0]["name"].lower()}"',
+                      f"    flashSize: {_hex(flash[0]['size'])}"]
         # -- group sam7: the PIC32C clock tree, a SERCOM's lines
         if model == "PP_Pic32cOscctrl":
             ch = {c["param"]: c["id"] for c in dev["gclk_channels"]
@@ -1013,6 +1152,36 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                   f"    groups: {groups}", ""]
         models.insert(1, MODELS / "PP_Port.cs")
         port = "port"
+    # [e5x] The QSPI's memory window, and the serial flash on its bus: the
+    # kit's (board.json "kit": qspi-flash, qspi-cs) as pp-qemu's mchp-kit
+    # puts it there
+    qspi = next((i for i in dev["instances"] if i["ip"] == "qspi_u2008"), None)
+    window = next((m for m in dev["memory"] if m["name"] == "QSPI"), None)
+    if qspi and window:
+        lines += [f"qspi_window: Miscellaneous.PP_QspiWindow @ sysbus {_hex(window['base'])}",
+                  f"    size: {_hex(window['size'])}", ""]
+        part = QSPI_FLASH.get(serial_flash(board) or "")
+        if part:
+            lines += [f"qspi_flash: Miscellaneous.{part[0]} @ qspi",
+                      *[f"    {k}: {v}" for k, v in part[1].items()]]
+            if qspi_image:          # its contents (pp-qemu: -drive if=mtd)
+                lines += [f'    image: "{Path(qspi_image).resolve().as_posix()}"']
+            lines += [""]
+            if MODELS / "PP_SerialFlash.cs" not in models:
+                models.append(MODELS / "PP_SerialFlash.cs")
+    # [e5x] The kit's I2C EEPROM (board.json "kit": eeprom-sercom, -addr,
+    # -size), QEMU's at24c-eeprom on pp-qemu's mchp-kit
+    kit = board.get("kit") or {}
+    if kit.get("eeprom-addr"):
+        addr = int(str(kit["eeprom-addr"]), 0)
+        lines += [f"eeprom: Miscellaneous.PP_At24 @ sercom{kit.get('eeprom-sercom', 0)} {_hex(addr)}",
+                  f"    address: {addr}", f"    size: {kit.get('eeprom-size', 256)}", ""]
+        models.append(MODELS / "PP_At24.cs")
+    # [e5x] NVMCTRL U2409's SmartEEPROM window
+    see = next((m for m in dev["memory"] if m["name"] == "SEEPROM"), None)
+    if see and any(i["ip"] == "nvmctrl_u2409" for i in dev["instances"]):
+        lines += [f"seeprom: Miscellaneous.PP_SeeWindow5x @ sysbus {_hex(see['base'])}",
+                  "    size: 0x10000", ""]
     if dgi:
         addr = int(dgi["address"], 0)
         lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
@@ -1027,6 +1196,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # (pp-qemu's sw0-pullup; RenodeSession.press lets go to 1)
         setup += [f"sysbus.{port} Drive {_pin(b['pin'])} 1"
                   for b in board.get("buttons", []) if b.get("pullup") and b.get("pin")]
+        setup += [f"sysbus.{port} Drive {_pin(pad)} 1"            # [e5x]
+                  for pad in MACHINE_PULLUPS.get(board.get("machine", ""), [])]
     click_lines, click_paths = click_entries(board, clicks or {})
     lines += click_lines
     for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):

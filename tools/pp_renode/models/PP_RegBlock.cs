@@ -155,6 +155,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void SystemReset(string cause);
     }
 
+    // [e5x] The reset controller's side of the sleeps past standby (SAM
+    // D5x/E5x hibernate, backup, off; pp-qemu's mchp_rstc_arm_sleep_exit()
+    // and mchp_rstc_backup_exit()): what the next reset reports (@cause, null:
+    // as it comes; @bkupexit: BKUPEXIT), and a wake-up from hibernate or
+    // backup, a backup reset
+    public interface IPP_SleepExit : IPeripheral
+    {
+        void ArmSleepExit(string cause, uint bkupexit);
+        void BackupExit();
+    }
+
     // A model with event inputs (users)
     public interface IPP_EventUser : IPeripheral
     {
@@ -180,6 +191,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public interface IPP_SpiDevice : IPeripheral
     {
         uint SpiTransfer(uint tx);
+    }
+
+    // [e5x] A serial flash on the QSPI bus (PP_Qspi), as pp-qemu's SSI
+    // peripherals: chip select (true: selected, the line low), and a byte
+    // each way per transfer
+    public interface IPP_SerialFlash : IPeripheral
+    {
+        void Select(bool selected);
+        byte Transfer(byte data);
     }
 
     // A model told when one of its signals gets or loses its pad, and of
@@ -333,7 +353,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         break;
                     case "ovr": view.Overrides.Add(new[] { Num(f[1]), Num(f[2]), Num(f[3]) }); break;
                     case "fuse":
-                        view.Fuses.Add(new[] { Num(f[1]), Num(f[2]), Num(f[3]), Num(f[4]) });
+                        // [e5x] optionally the fuse's address, mask and invert:
+                        // read live once the rows hold the image's words
+                        view.Fuses.Add(f.Length >= 8
+                            ? new[] { Num(f[1]), Num(f[2]), Num(f[3]), Num(f[4]), Num(f[5]), Num(f[6]), Num(f[7]) }
+                            : new[] { Num(f[1]), Num(f[2]), Num(f[3]), Num(f[4]) });
+                        if(f.Length >= 8) liveFuses = true;
                         break;
                     default:
                         throw new ArgumentException($"{path}: unknown line '{line}'");
@@ -411,10 +436,40 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             foreach(var f in active.Fuses)
             {
                 var reg = Peek((int)f[0], (int)f[1]);
-                Poke((int)f[0], (int)f[1], (reg & ~f[2]) | (f[3] & f[2]));
+                Poke((int)f[0], (int)f[1], (reg & ~f[2]) | (FuseValue(f) & f[2]));
             }
             if(hasSelector) viewSel = Selector();
         }
+
+        // -- [e5x] fuses read live -------------------------------------------------
+
+        // A fuse field's register bits: from the NVM rows once the machine
+        // runs (its image loaded them), else as the platform resolved them
+        private uint FuseValue(uint[] f)
+        {
+            if(f.Length < 7 || !busReady) return f[3];
+            var word = machine.SystemBus.ReadDoubleWord(f[4]);
+            var fmask = f[5];
+            var v = (word & fmask) >> (int)Ctz(fmask);
+            if(f[6] != 0) v = ~v & (fmask >> (int)Ctz(fmask));
+            return (v << (int)Ctz(f[2])) & f[2];
+        }
+
+        // The first access: the image is in the rows now; a block whose fuse
+        // fields read otherwise starts again from reset with them
+        private void FirstAccess()
+        {
+            busReady = true;
+            if(!liveFuses) return;
+            var changed = false;
+            foreach(var f in views[0].Fuses)
+            {
+                if(f.Length >= 7 && (FuseValue(f) & f[2]) != (f[3] & f[2])) changed = true;
+            }
+            if(changed) SoftReset();
+        }
+
+        private bool busReady, liveFuses;
 
         private void SoftReset()
         {
@@ -806,6 +861,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private ulong Read(long addr, int size)
         {
+            if(!busReady) FirstAccess();        // [e5x]
             // A model with timers brings time up to this access first, so
             // that a timer due by now has fired (as QEMU's icount does at
             // an I/O instruction); otherwise it waits for the CPU's block
@@ -873,6 +929,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void Write(long addr, int size, uint val)
         {
+            if(!busReady) FirstAccess();        // [e5x]
             if(timed) NowNs();
             long pos = addr, end = addr + size;
             while(pos < end)

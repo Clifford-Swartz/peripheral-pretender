@@ -356,6 +356,58 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // COUNT/CLOCK register image of the current value
         private uint Image() => Mode() == Mode2 ? SecsToClock(value) : (uint)value;
 
+        // -- [e5x] tamper (SAM D5x/E5x, pp-qemu's rtc_tamper()) -----------------
+
+        // The bench's tamper inputs, a bit each (pp-qemu's "tamper-in"): the
+        // edge TAMPCTRL.TAMLVLn selects on input n sets TAMPID.TAMPIDn and
+        // INTFLAG.TAMPER when INnACT is WAKE, CAPTURE or ACTL; CAPTURE also
+        // takes COUNT/CLOCK into TIMESTAMP unless the last one is still
+        // flagged; CTRLA.BKTRST and GPTRST erase BKUP and GP. Not modelled:
+        // debouncing, ACTL's active layer, the tamper event.
+        public uint TamperIn
+        {
+            get => tamperIn;
+            set
+            {
+                var old = tamperIn;
+                tamperIn = value;
+                for(var n = 0; n < NTamper; n++)
+                {
+                    var rising = ((Peek(ATampctrl, 4) >> (16 + n)) & 1) != 0;
+                    if((((old ^ value) >> n) & 1) != 0 && (((value >> n) & 1) != 0) == rising) Tamper(n);
+                }
+            }
+        }
+
+        private const int ATampctrl = 0x60, ATimestamp = 0x64, ATampid = 0x68, AGp = 0x40, ABkup = 0x80;
+        private const int NTamper = 5;
+
+        private void Tamper(int n)
+        {
+            var act = (Peek(ATampctrl, 4) >> (2 * n)) & 3;
+            var tamperFlag = Mask("INTFLAG", "TAMPER");
+            if(act == 0 || tamperFlag == 0) return;
+            Advance(NowNs());
+            var flags = Peek(AIntflag, 2);
+            if(act == 2 && (flags & tamperFlag) == 0) Poke(ATimestamp, 4, Image());
+            Poke(ATampid, 4, Peek(ATampid, 4) | (1u << n));
+            var ctrla = Peek(ACtrla, 2);
+            var bkup = Find("BKUP");
+            var gp = Find("GP");
+            if((ctrla & Mask("CTRLA", "BKTRST")) != 0 && bkup != null)
+            {
+                for(var i = 0; i < bkup.Count; i++) Poke(ABkup + 4 * i, 4, 0);
+            }
+            if((ctrla & Mask("CTRLA", "GPTRST")) != 0 && gp != null)
+            {
+                for(var i = 0; i < gp.Count; i++) Poke(AGp + 4 * i, 4, 0);
+            }
+            Poke(AIntflag, 2, flags | tamperFlag);
+            UpdateIrq();
+        }
+
+        private uint tamperIn;
+
         // -- register hooks ----------------------------------------------------
 
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)

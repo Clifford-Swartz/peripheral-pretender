@@ -18,14 +18,6 @@ dead:
   atsamw25-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
   dm320119: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
   ev47p31a: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  # Two SRAM regions at 0x20000000 (HSRAM and its ETB alias) in the descriptor:
-  # Renode will not map the second over the first
-  atsame54-xpro: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
-  ev06x38a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
-  ev09h35a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
-  ev66z56a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
-  ev76s68a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
-  pykit: "platform: MappedMemory at 0x20000000 conflicts with HSRAM (no hello: seen by the register check)"
   # platform.py cannot generate them
 
 
@@ -38,14 +30,11 @@ known:
     kinds: [reset]
     ip: ^oscctrl
     reg: ^DPLLSTATUS$
-  - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
-    kinds: [reset]
-    ip: ^usb
-    reg: EPSTATUS$
-  # renode/tz: the PIC32CK's parallel capture controller (PCC 03711, a plain
-  # register file on both engines): IMR.DRDY and ISR.DRDY are read-only and
-  # end in RDY
-  - why: "Renode deviation: PCC IMR/ISR.DRDY read 1 at reset on the PIC32CK (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+  # USB EPSTATUS (BK0RDY, BK1RDY): PP_Usb (U2222) clears them from the rule
+  # The parallel capture controller (PCC, a plain register file on both
+  # engines; renode/e5x on the SAM E5x, renode/tz on the PIC32CK): IMR.DRDY
+  # and ISR.DRDY are read-only and end in RDY
+  - why: "Renode deviation: PCC ISR/IMR.DRDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
     kinds: [reset]
     ip: ^pcc
-    reg: ^(IMR|ISR)$
+    reg: ^I[SM]R$
