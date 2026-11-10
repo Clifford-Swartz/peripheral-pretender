@@ -1,0 +1,224 @@
+# Acceptance: Microchip's Harmony examples for the PIC32CM GC00 Curiosity Pro
+# (EV17V75A) on the twin. XC32 v4.45, PIC32CM-GC00_DFP 1.0.27, CMSIS 5.9.0.
+# Drafted from pic32ck_gc01_cult by tools.pp_accept draft, then read: should and
+# expect come from each example's main.c and plib configuration.
+#
+#   py -m tools.pp_accept build <clone> --kit pic32cm_gc_curiosity_pro --out <elves>/pic32cm_gc00_curiosity_pro
+#   py -m tools.pp_accept suite acceptance/pic32cm_gc00_curiosity_pro.yaml --elves <elves>
+#
+# Nothing here has been compared with silicon. The SG00 kit (EV53V42A) is the
+# same board; its only Harmony examples are TrustZone pairs, which need an IDAU
+# the twin does not model.
+
+kit: pic32cm_gc_curiosity_pro
+machine: pic32cm-gc00-cpro
+examples_repo: Microchip-MPLAB-Harmony/csp_apps_pic32cm_sg00_gc00
+examples_commit: b50474c
+packs: [PIC32CM-GC00_DFP 1.0.27, CMSIS 5.9.0]
+drafted_from: pic32ck_gc01_cult
+examples:
+  ac__ac_sleepwalk_singleshot:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: AC 03784 not modelled
+  adc__adc_blocking:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: ADC 03620 not modelled
+  adc__adc_dma_scan:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: ADC 03620 not modelled
+  adc__adc_interrupt:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: ADC 03620 not modelled
+  can__can_fd_operation_blocking:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: CAN 05010 not modelled
+  can__can_fd_operation_interrupt_timestamp:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: CAN 05010 not modelled
+  clock__clock_config:
+    should: LED0 toggles every second, with the clocks from Harmony's plib_clock
+    steps: wait 3.5
+    verdict: pass
+    expect:
+      led_toggles:
+        LED0: [2, 4]
+      backlog_max: 0
+  dmac__dmac_crc32_generate:
+    should: a DMAC copy, then CRC-32 of the same data by the CRC engine in IO and DMA mode and in software
+    steps: wait 3
+    verdict: pass
+    expect:
+      uart: [DMAC Memory Transfer Successful with Data Match, "IO Mode CRC-32   = 0xcbf43926", "DMA Mode CRC-32  = 0xcbf43926"]
+      backlog_max: 0
+    note: 0xcbf43926 is CRC-32 of "123456789"; main.c compares the engine with its software CRC
+  dmac__dmac_memory_transfer:
+    should: memory to memory transfers by DMAC with 32- and 16-bit beats, data checked
+    steps: wait 3
+    verdict: pass
+    expect:
+      uart: [DMAC Memory Transfer Successful with Data Match, Beat Size 16]
+      backlog_max: 0
+  dmac__dmac_usart_echo:
+    should: DMAC receives 10 characters from SERCOM4 and sends them back; LED0 toggles per echo
+    steps: wait 1; send hello1234\r; wait 1
+    verdict: pass
+    expect:
+      uart: [DMAC USART echo demo, hello1234]
+      led_toggles:
+        LED0: [1, 1]
+      backlog_max: 0
+  eic__eic_led_on_off:
+    should: each SW0 press toggles LED0
+    steps: wait 1; press; wait .5; release; wait .5; press; wait .5; release; wait .5
+    verdict: pass
+    expect:
+      led_toggles:
+        LED0: [2, 2]
+      backlog_max: 0
+  evsys__evsys_trigger:
+    should: an EIC event (generator 29) routed through EVSYS channel 0 to user 2
+    steps: wait 2
+    verdict: gap
+    note: 'no LED edge and an empty backlog: event routing on EVSYS 03601 not triaged'
+  fcw__flash_read_write:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: 'FCW 04971 not modelled: no flash programming (backlog 6)'
+  freqm__freqm_measure_clock_freq:
+    should: FREQM measures the 72 MHz clock against the 32 kHz crystal
+    steps: wait 2
+    verdict: gap
+    note: FREQM 03707 not modelled (backlog 3); its banner prints
+  mcramc__mcramc_ecc_testing:
+    should: a menu of single and double fault injection into the ECC RAM
+    steps: wait 2
+    verdict: gap
+    note: MCRAMC 04921 ECC not modelled (backlog 2); the menu prints
+  pm__pm_wakeup_eic:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: sleep modes act as idle; not triaged further
+  pm__pm_wakeup_rtc:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: sleep modes act as idle; not triaged further
+  port__port_led_on_off_polling:
+    should: LED0 on while SW0 is held
+    steps: wait 1; press; wait .5; release; wait .5
+    verdict: pass
+    expect:
+      led_toggles:
+        LED0: [2, 2]
+      backlog_max: 0
+  rstc__rstc_reset_cause:
+    should: prints the reset cause and its menu
+    steps: wait 1
+    verdict: pass
+    expect:
+      uart: [RSTC DEMO]
+      backlog_max: 0
+  rtc__rtc_alarm:
+    should: prints the time of the RTC clock as it runs
+    steps: wait 3
+    verdict: pass
+    expect:
+      uart: ['System time is:']
+      backlog_max: 0
+  rtc__rtc_periodic_timeout:
+    should: LED0 toggles periodically from the RTC compare interrupt
+    steps: wait 3
+    verdict: pass
+    expect:
+      led_toggles:
+        LED0: [5, 40]
+      backlog_max: 0
+  rtc__rtc_tamper_detect:
+    should: prints the time; a tamper input stamps it
+    steps: wait 2
+    verdict: nt
+    note: the time prints; no tamper input on the bench
+  sercom__i2c__master__i2c_eeprom:
+    should: not read
+    steps: wait 2
+    verdict: nt
+    note: needs an I2C EEPROM, which the machine has not
+  sercom__spi__master__spi_eeprom_write_read:
+    should: not read
+    steps: wait 2
+    verdict: nt
+    note: needs an EEPROM Click, which the machine has not
+  sercom__spi__master__spi_self_loopback_interrupt:
+    should: not read
+    steps: wait 2
+    verdict: nt
+    note: needs a wire from MOSI to MISO
+  sercom__usart__usart_echo_blocking:
+    should: prints its banner over SERCOM4
+    steps: wait 1
+    verdict: pass
+    expect:
+      uart: [USART Line Echo Demo]
+      backlog_max: 0
+  sercom__usart__usart_echo_interrupt:
+    should: prints its banner through the USART interrupt
+    steps: wait 1
+    verdict: pass
+    expect:
+      uart: [USART echo demo]
+      backlog_max: 0
+  sercom__usart__usart_ring_buffer_interrupt:
+    should: not read
+    steps: wait 2
+    verdict: gap
+    note: banner seen; input with the FIFOs off not triaged
+  systick__systick_periodic_timeout:
+    should: LED0 toggles periodically from the SysTick callback
+    steps: wait 3
+    verdict: pass
+    expect:
+      led_toggles:
+        LED0: [5, 60]
+      backlog_max: 0
+  tcc__tcc_capture_mode:
+    should: TCC0 PWM on PC00 captured by TCC6 through EIC EXTINT1 (PC01) and EVSYS; frequency and duty printed
+    steps: wait 4
+    machine: pic32cm-gc00-cpro,jumpers=PC00-PC01
+    verdict: gap
+    note: 'banner only: the EIC to TCC6 event through EVSYS 03601 was not seen; not triaged'
+  tcc__tcc_compare_mode:
+    should: 36 MHz / 64 square waves, TCC0 NFRQ with PER 1576 (178 Hz) and TCC6 MFRQ with CC0 2250 (125 Hz)
+    steps: wait 2
+    verdict: pass
+    expect:
+      pads: {PC00: {hz: [170, 186]}, PA01: {hz: [119, 131]}}
+      backlog_max: 0
+  tcc__tcc_timer_mode:
+    should: LED0 toggles on TCC0 overflow, 36 MHz / 1024 / 35156, every second
+    steps: wait 4
+    verdict: pass
+    expect:
+      led_toggles:
+        LED0: [3, 5]
+      backlog_max: 0
+  wdt__wdt_timeout:
+    should: LED0 toggles while the WDT is cleared; SW0 stops clearing, and the WDT (4096 cycles of 1 kHz) resets the chip
+    steps: wait 2; press; wait .3; release; wait 5
+    verdict: pass
+    expect:
+      uart_re: ["WDT DEMO[\\s\\S]*WDT should reset device[\\s\\S]*WDT DEMO"]
+      backlog_max: 0

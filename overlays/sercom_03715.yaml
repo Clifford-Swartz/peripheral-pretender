@@ -9,6 +9,6 @@ drop_modes: [USART_EXT]              # not in the ATDF
 # The ATDF's one USART mode has value 0; its CTRLA.MODE values say
 # USART_INT_CLK is 1, which is what Harmony's plib writes
 mode_values: {USART_INT: 1}
-versions: ["6b0", "6c0"]
+versions: ["6b0"]
 references:
   - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) SERCOM chapters"

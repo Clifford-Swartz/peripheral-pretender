@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# DSU 04465 (PIC32CM SG00/GC00): only the identification registers. DID is at
+# 0x120, as on the PIC32CK. CRC, memory test and debug functions are not
+# modelled.
+ip: DSU
+id: "04465"
+versions: ["1a0"]
+references:
+  - "PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5) DSU chapter"
+registers: {}

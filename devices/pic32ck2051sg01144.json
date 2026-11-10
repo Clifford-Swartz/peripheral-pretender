@@ -74934,7 +74934,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/mclk_04158.yaml",
-    "sha1": "c1d4beb1a6a4fa3d25cb43f14dec67155c63a223",
+    "sha1": "e76f67e9e089e98a48cf1d68d2180559ae66b105",
     "status": "applied",
     "versions": [
      "1a0"
@@ -76890,7 +76890,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/oscctrl_03718.yaml",
-    "sha1": "bcfb4f78d7eb2c43b0a4a1668f89d0e5fa8263a9",
+    "sha1": "341b9137b859aad65ed215a8acb81ca17151aae1",
     "status": "applied",
     "versions": [
      "2a0",
@@ -81343,11 +81343,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/pm_03926.yaml",
-    "sha1": "8f452b67f1a377fe8b017660fe3e1c2f83a11bbb",
+    "sha1": "901fcad02f8b3db27279171083b0ad7eaf66663b",
     "status": "applied",
     "versions": [
      "1a0",
-     "1b0"
+     "1b0",
+     "1c0"
     ]
    },
    "size": 12,
@@ -86628,11 +86629,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/rstc_03926.yaml",
-    "sha1": "7c077c51023e72c5b95a71e88ae59e5496147dcf",
+    "sha1": "7a2fcce97edd4c69d635736f7bdce30f12f58d7b",
     "status": "applied",
     "versions": [
      "1a0",
-     "1b0"
+     "1b0",
+     "1c0"
     ]
    },
    "size": 8,
@@ -100769,11 +100771,10 @@
    "core": false,
    "overlay": {
     "file": "overlays/sercom_03715.yaml",
-    "sha1": "be3ef91ab2491b9a3cf691e9903f1cbf3f145040",
+    "sha1": "0af4d7a53f700d6b465c23a3e37485923b0d1afb",
     "status": "applied",
     "versions": [
-     "6b0",
-     "6c0"
+     "6b0"
     ]
    },
    "size": 56,
@@ -110987,11 +110988,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/supc_03926.yaml",
-    "sha1": "377f0a290eb75b5889b96030cfa2716b7b6718e3",
+    "sha1": "42bbb3ac18cb31782e3e61ad0364f037151e1153",
     "status": "applied",
     "versions": [
      "1a0",
-     "1b0"
+     "1b0",
+     "1c0"
     ]
    },
    "size": 48,
@@ -112151,7 +112153,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_03610.yaml",
-    "sha1": "68bfb563e97c6e649a3271785df4d3a92de48ff2",
+    "sha1": "3ec5792f153658e531605299bc463bfabb45981a",
     "status": "applied",
     "versions": [
      "4b0",

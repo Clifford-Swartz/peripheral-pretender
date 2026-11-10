@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# GCLK 03588 (PIC32CM SG00/GC00: 12 generators, 39 channels): the GCLK U2122
+# register map, with the PIC32CK's SRC numbering (PLL0 outputs from 6).
+ip: GCLK
+id: "03588"
+like: gclk_u2122.yaml
+versions: ["1d0"]
+references:
+  - "PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5) 22 (GCLK), 20.1.3.3 (clocks after reset)"
+  - "ATDF PIC32CM5112SG00100: GENCTRL__SRC values (DFLL48M 5, PLL0_CLKOUT1..5 6..10)"
+reset_overrides:
+  # 20.1.3.3: generator 0 runs from DFLL48M at reset (the ATDF says 0)
+  "GENCTRL[0]": 0x00000105

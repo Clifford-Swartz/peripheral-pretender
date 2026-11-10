@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CM5112GC00100 (PIC32CM GC00 Curiosity Pro, EV17V75A): the SG00 without
+# TrustZone (the ATDF's __SEC_ENABLED 0): no HSM, IDAU, PUF or TRAM.
+device: PIC32CM5112GC00100
+like: PIC32CM5112SG00100
+references:
+- 'ATDF PIC32CM5112GC00100 (PIC32CM-GC00_DFP 1.0.27): DSU_DID 0x0AC00053'
+reset_overrides:
+  DSU: {DID: 0x0AC00053}

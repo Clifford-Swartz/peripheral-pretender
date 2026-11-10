@@ -1,0 +1,62 @@
+{
+  "id": "ev53v42a",
+  "name": "PIC32CM SG00 Curiosity Pro (EV53V42A)",
+  "machine": "pic32cm-sg00-cpro",
+  "kit": {
+    "qemu": "mchp-kit",
+    "vcom": 4
+  },
+  "device": "pic32cm5112sg00100",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "hello, blinky and m23isa run. Harmony has only TrustZone pairs for this kit; none was run. Not run on the physical kit, and no model was checked on PIC32CM SG00 silicon. The chip is the PIC32CK's generation behind a Cortex-M23 with TrustZone: PORT, EIC, EVSYS, WDT, RTC, TCC, OSCCTRL, OSC32KCTRL, MCLK, SUPC, PM and RSTC run on the PIC32CK's models after register diffs of the ATDFs; GCLK 03588 is the GCLK U2122 map with the PIC32CK's source numbers (data sheet chapter 22); SERCOM's ATDF names its modes USART and SPI, which the generator maps to the modelled views. The Boot ROM is not modelled: the core starts Secure from the boot flash at 0x08000000, with no IDAU and no SAU regions, so everything is Secure and Harmony's TrustZone pairs cannot run. The core revision is the ATDF's r0p0; the data sheet does not give one. DMAC runs on the U2223 model (8 channels). ADC, AC, CCL, FREQM, FCR/FCW flash writes, CAN, USB, PTC, HSM, PUF, TRAM, the anti-tamper and the MCRAMC ECC are not modelled; sleep modes act as idle."
+  },
+  "demo_elf": "firmware/hello/build/pic32cm_sg00_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM4 (PD19/PD20), PKoB4 virtual COM port",
+  "source": "Microchip design files R2 (Gerbers, pick-and-place), user guide DS70005578B, PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5), Harmony csp_apps_pic32cm_sg00_gc00",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    100.0
+  ],
+  "size_mm": [
+    60.0,
+    100.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D300",
+      "at_mm": [
+        3.82,
+        88.01
+      ],
+      "pin": "PA20",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW301",
+      "at_mm": [
+        27.0,
+        94.5
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PB07",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

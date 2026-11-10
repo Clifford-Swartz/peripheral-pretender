@@ -435,7 +435,10 @@ def firmware(kit: dict) -> None:
     values = vcom_values(kit)
     n, led, sw = kit["vcom"]["sercom"], pin(kit["led"]["pin"]), pin(kit["sw"]["pin"])
     same5x = kit["template"] == "board_same5x.c"
-    pic32c = kit["template"] == "board_pic32c.c"
+    # board_pic32cm_sg.c: the same chips behind a Cortex-M23, whose pack
+    # names the USART view USART, not USART_INT
+    pic32c = kit["template"].startswith("board_pic32c")
+    usart = "USART" if kit["template"] == "board_pic32cm_sg.c" else "USART_INT"
     m23 = kit["core"] == "Cortex-M23"
     # The DRE line on a SAM D5x/E5x, PIC32CK, PIC32CZ and the Cortex-M23s
     line = "_0" if same5x or pic32c or m23 else ""
@@ -495,6 +498,28 @@ def firmware(kit: dict) -> None:
 /* PLL0 drives GCLK0 once sys_initialize() returns. */
 #define CPU_CLOCK_HZ        {kit['cpu_hz']}U
 """
+        if m23:
+            tail += ("\n/* MPU regions (Cortex-M23 configuration in the data "
+                     "sheet) */\n"
+                     f"#define BOARD_MPU_REGIONS   {kit['mpu_regions']}U\n")
+        if usart == "USART":
+            tail += """
+/* The pack's USART names (src/console.c has the USART_INT ones) */
+#define VCOM_TX_READY() \\
+    ((VCOM_USART->SERCOM_INTFLAG & SERCOM_USART_INTFLAG_DRE_Msk) != 0U)
+#define VCOM_TX_DONE() \\
+    ((VCOM_USART->SERCOM_INTFLAG & SERCOM_USART_INTFLAG_TXC_Msk) != 0U)
+#define VCOM_PUT(c)         (VCOM_USART->SERCOM_DATA = (uint8_t)(c))
+#define VCOM_TX_IRQ_ON() \\
+    (VCOM_USART->SERCOM_INTENSET = SERCOM_USART_INTENSET_DRE_Msk)
+#define VCOM_TX_IRQ_OFF() \\
+    (VCOM_USART->SERCOM_INTENCLR = SERCOM_USART_INTENCLR_DRE_Msk)
+
+/* DSU.DID calls the die revision VER here */
+#ifndef DSU_DID_REVISION_Msk
+#define DSU_DID_REVISION_Msk DSU_DID_VER_Msk
+#endif
+"""
     else:
         test = pin(kit["test_pin"]["pin"])
         cal = ("/* The software calibration row (DS60001513J 10.2.2) */\n"
@@ -526,7 +551,7 @@ def firmware(kit: dict) -> None:
 #define BOARD_DID_EXPECTED  "(expected {kit['did_note']})"
 
 /* {kit['guide']}: VCOM on SERCOM{n}, LED0 on {led.name}, SW0 on {sw.name}. */
-#define VCOM_USART          (&SERCOM{n}_REGS->USART_INT)
+#define VCOM_USART          (&SERCOM{n}_REGS->{usart})
 #define VCOM_IRQn           SERCOM{n}{line}_IRQn
 #define VCOM_Handler        SERCOM{n}{line}_Handler
 #define VCOM_HANDLER_NAME   "SERCOM{n}{line}_Handler"

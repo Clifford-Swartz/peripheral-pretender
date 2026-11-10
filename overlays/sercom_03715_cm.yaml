@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# SERCOM 03715 6c0 (PIC32CM SG00/GC00): the PIC32CK's SERCOM, but its ATDF has
+# one SPI mode for master and slave (CTRLA.MODE 2 or 3) and one USART mode for
+# both clocks (0 or 1), under other names. Harmony's plibs write MODE 1 for the
+# USART and 3 for the SPI host, which these views serve; the registers are the
+# same in both values of each pair. The FIFOs are not modelled.
+ip: SERCOM
+id: "03715"
+variant: cm
+like: sercom_u2201.yaml
+drop_modes: [USART_EXT, SPIS]
+mode_names: {USART: USART_INT, SPI: SPIM}
+mode_values: {USART_INT: 1, SPIM: 3}
+versions: ["6c0"]
+references:
+  - "PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5) SERCOM chapters"
+  - "ATDF PIC32CM5112SG00100 (PIC32CM-SG00_DFP 1.2.83): <mode> SPI mask 6 value 2, USART mask 6 value 0"

@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# DMAC dma_u2223_v2 (PIC32CM SG00/GC00): the DMAC U2223 register map with 8
+# channels, under the IP's internal name. The mchp-dmac-u2223 model takes the
+# channel count from the register file.
+ip: DMAC
+id: dma_u2223_v2
+like: dmac_u2223.yaml
+versions: ["2i0"]
+references:
+  - "PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5) 28 (DMAC)"
+  - "ATDF PIC32CM5112SG00100: register diff against the PIC32CM LE00's U2223 2f0"

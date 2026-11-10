@@ -468,12 +468,16 @@ class _RegBuilder:
             src = "atdf" if r.rw == "R" else "overlay"
             prov.append(Provenance("access", src,
                                    f"READ_ONLY (ATDF rw={r.rw})"))
-        if r.rw == "W" or (rules and rules.write_only):
+        readable = bool(rules and rules.readable)
+        if (r.rw == "W" and not readable) or (rules and rules.write_only):
             flags.add("WRITE_ONLY")
             sem.rdz |= sem.impl
             src = "atdf" if r.rw == "W" else "overlay"
             prov.append(Provenance("access", src,
                                    f"WRITE_ONLY, reads 0 (ATDF rw={r.rw})"))
+        elif r.rw == "W":
+            prov.append(Provenance("access", "overlay",
+                                   "readable, although the ATDF says rw=W"))
         return flags
 
     def _alias(self, prov: list) -> dict | None:
@@ -600,6 +604,7 @@ class _ViewBuilder:
         self.mode_value = None      # the overlay's correction of mode.value
         self.rules = rules
         self.mode_name = mode.name if mode else ""
+        self.view_name = self.mode_name     # the overlay's name for the mode
         self.slots = sorted(_flatten(module, group, self.mode_name),
                             key=lambda s: (s.offset, s.name))
 
@@ -641,7 +646,7 @@ class _ViewBuilder:
                 self._sync_overlay(r, rule.sync, by_name, rule.optional_fields)
             elif r.atdf_access in ("WSYNC", "RWSYNC"):
                 self._sync_heuristic(r, by_name)
-        return ViewSem(mode=self.mode_name,
+        return ViewSem(mode=self.view_name,
                        value=(self.mode_value if self.mode_value is not None
                               else self.mode.value if self.mode else None),
                        caption=self.mode.caption if self.mode else "",
@@ -903,7 +908,7 @@ def _const_prefix(module: atdf.Module, group: atdf.RegisterGroup) -> str:
 
 def _check_overlay_modes(ctx: Context, ov: Overlay, group: atdf.RegisterGroup):
     ov_modes = set(ov.views) - {""}
-    atdf_modes = {m.name for m in group.modes}
+    atdf_modes = {ov.mode_names.get(m.name, m.name) for m in group.modes}
     if bool(ov_modes) != bool(atdf_modes) or ov_modes - atdf_modes:
         ctx.error(f"overlay modes {sorted(ov_modes)} do not match ATDF modes "
                   f"{sorted(atdf_modes)}")
@@ -950,12 +955,14 @@ def build_ip(device: atdf.Device, module: atdf.Module,
         for mode in group.modes or [None]:
             name = mode.name if mode else ""
             ctx.where = key + (f"/{name}" if name else "")
+            view = applied.mode_names.get(name, name) if applied else name
             vb = _ViewBuilder(ctx, device, module, group, mode,
-                              applied.views.get(name) if applied else None)
+                              applied.views.get(view) if applied else None)
+            vb.view_name = view
             if applied:
-                vb.mode_value = applied.mode_values.get(name)
+                vb.mode_value = applied.mode_values.get(view)
             if vb.slots:
-                prefix = f"MCHP_{module.name}" + (f"_{name}" if name else "")
+                prefix = f"MCHP_{module.name}" + (f"_{view}" if view else "")
                 views.append(vb.build(prefix))
             size = max(size, _group_extent(module, group, name))
         ctx.where = key
