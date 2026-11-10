@@ -6,7 +6,7 @@
 // HA1 (DS40001882H chapter 15), for the models that ask the clock tree
 // (IPP_ClockTree, as PP_Gclk does for the newer generation):
 //
-//   SYSCTRL's oscillators (PP_Sysctrl, IPP_SysctrlOscillators) -> 9 generators
+//   SYSCTRL's oscillators (PP_Sysctrl, IPP_ClockSources) -> 9 generators
 //   (GENCTRL, GENDIV) -> 64 channels (CLKCTRL) -> peripherals
 //
 // GENCTRL, GENDIV and CLKCTRL are indirect: an access that reaches only the
@@ -78,7 +78,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return false;
         }
 
-        private IPP_SysctrlOscillators Sysctrl => Peer<IPP_SysctrlOscillators>("sysctrl");
+        private IPP_ClockSources Sysctrl => Peer<IPP_ClockSources>("sysctrl");
+
+        // GENCTRL.SRC (DS 15.8.4): XOSC, GCLK_IN, GCLKGEN1, OSCULP32K, OSC32K,
+        // XOSC32K, OSC8M, DFLL48M, FDPLL96M
+        private static readonly string[] SrcNames =
+            { "xosc", "gclk-in", "gen1", "osculp32k", "osc32k", "xosc32k", "osc8m", "dfll48m", "fdpll96m" };
 
         private static ulong PeriodFromHz(ulong hz) => hz == 0 ? 0 : (1000000000UL << 32) / hz;
 
@@ -91,7 +96,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(F("GENCTRL", "GENEN", ctrl) == 0) return 0;
             ulong period;
             if(src == SrcGen1) period = n == Gen1 ? 0 : gen1;
-            else if(src <= 8) period = src == 1 ? 0 : PeriodFromHz(Sysctrl?.SourceHz(src) ?? 0);
+            else if(src <= 8) period = src == 1 ? 0 : PeriodFromHz(Sysctrl?.SourceHz(SrcNames[src]) ?? 0);
             else return 0;                          // reserved
             if(F("GENCTRL", "DIVSEL", ctrl) != 0)
             {
@@ -155,12 +160,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // writes). A stopped generator 0 leaves SysTick's rate as it was
         private void UpdateSysTick()
         {
-            var period = GeneratorPeriod(0);
-            var nvic = Peer<IPeripheral>("nvic") as Antmicro.Renode.Peripherals.IRQControllers.NVIC;
-            if(period == 0 || nvic == null) return;
             var cpudiv = Peer<PP_RegBlock>("pm")?.Field("CPUSEL", "CPUDIV") ?? 0;
-            var hz = (ulong)Math.Round(1e9 * 4294967296.0 / period) >> (int)cpudiv;
-            if(hz > 0 && nvic.Frequency != hz) nvic.Frequency = hz;
+            SetCpuClock(PP_Clocks.HzFromPeriod(GeneratorPeriod(0)) >> (int)cpudiv);
         }
 
         // An access naming only the ID byte selects; one reaching other

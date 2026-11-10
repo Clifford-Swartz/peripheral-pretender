@@ -224,9 +224,15 @@ def test_pic32cz_ca_platform(tmp_path):
         assert ("port: GPIOPort.PP_Port @ { sysbus 0x40000000; sysbus 0x44840000 }"
                 "\n    groups: 7") in repl                # IOBUS and APB
         osc = _entry(repl, "oscctrl")
-        for line in ("xoscHz: 12000000", "dfllRef: 0", "pll0Ref: 1", "pll1Ref: 2"):
+        for line in ("xoscHz: 12000000", "dfllRefChannel: 0", "pll0RefChannel: 1",
+                     "pll1RefChannel: 2"):
             assert f"    {line}" in osc, osc
-        assert "PP_Pic32cGclk" in _entry(repl, "gclk")
+        # The PIC32C system controllers (PP_Pic32c.cs, the PIC32CK's too) on
+        # PP_Gclk with the PIC32CZ's GENCTRL.SRC numbering
+        gclk = _entry(repl, "gclk")
+        assert "PP_Gclk" in gclk and ('sources: "xosc,gclk-in,gen1,osculp32k,xosc32k,'
+                                      'dfll48m,pll0-0,pll0-1,pll0-2,pll0-3,pll1-0,'
+                                      'pll1-1,pll1-2,pll1-3"') in gclk, gclk
         assert "PP_Pic32cMclk" in _entry(repl, "mclk")
         assert "PP_Pic32cSupc" in _entry(repl, "supc")
         s1 = _entry(repl, "sercom1")

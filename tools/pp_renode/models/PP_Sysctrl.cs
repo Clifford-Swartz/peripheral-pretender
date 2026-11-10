@@ -24,7 +24,7 @@ using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Sysctrl : PP_RegBlock, IPP_SysctrlOscillators
+    public class PP_Sysctrl : PP_RegBlock, IPP_ClockSources
     {
         public PP_Sysctrl(IMachine machine, string table, long size = 0x400,
             long xoscHz = 0, long xosc32kHz = 0, int dfllRef = -1, int dpllRef = -1)
@@ -114,19 +114,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return DpllRefHz() * mul16 / 16;
         }
 
-        // GENCTRL.SRC (DS 15.8.4): XOSC, GCLK_IN, GCLKGEN1, OSCULP32K, OSC32K,
-        // XOSC32K, OSC8M, DFLL48M, FDPLL96M
-        public ulong SourceHz(int src)
+        // The GENCTRL.SRC sources by name (PP_GclkU2102 numbers them)
+        public ulong SourceHz(string name)
         {
-            switch(src)
+            switch(name)
             {
-                case 0: return XoscHz();
-                case 3: return Osc32kHz;
-                case 4: return Osc32kRdy() && Field("OSC32K", "EN32K") != 0 ? Osc32kHz : 0;
-                case 5: return Xosc32kHz();
-                case 6: return Osc8mHzNow();
-                case 7: return DfllHz();
-                case 8: return DpllHz();
+                case "xosc": return XoscHz();
+                case "osculp32k": return Osc32kHz;
+                case "osc32k": return Osc32kRdy() && Field("OSC32K", "EN32K") != 0 ? Osc32kHz : 0;
+                case "xosc32k": return Xosc32kHz();
+                case "osc8m": return Osc8mHzNow();
+                case "dfll48m": return DfllHz();
+                case "fdpll96m": return DpllHz();
                 default: return 0;
             }
         }

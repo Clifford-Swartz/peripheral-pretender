@@ -34,10 +34,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             timer = new VTimer(this, "wdt", _ => Update());
             ctrlaDone = clearDone = resetAt = None;
-            // group tz: power-on is a reset too (QEMU resets every device
-            // before the CPU starts; Renode calls Reset() only on a later
-            // reset), so a WDT the user row enables counts from time 0
-            ResetExit();
+            // A WDT the user row enables counts from power-on: PP_RegBlock's
+            // power-on reset runs ResetExit when the machine starts
         }
 
         private const long Hz = 1024;

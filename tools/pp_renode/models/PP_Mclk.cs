@@ -13,7 +13,6 @@
 //
 
 using Antmicro.Renode.Core;
-using Antmicro.Renode.Peripherals.IRQControllers;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
@@ -39,17 +38,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override void ResetExit() => Update();
 
-        // SysTick at the CPU clock: GCLK generator 0 / CPUDIV
+        // SysTick at the CPU clock: GCLK generator 0 / CPUDIV (stopped:
+        // SysTick keeps its rate)
         private void Update()
         {
             var div = Value("CPUDIV");
-            var gens = Clocks as IPP_Generators;
-            var nvic = Peer<IPeripheral>("nvic") as NVIC;
-            if(gens == null || nvic == null || div == 0) return;
-            var period = gens.GeneratorPeriod(0);
-            if(period == 0) return;             // stopped: SysTick keeps its rate
-            var hz = (ulong)System.Math.Round(1e9 * 4294967296.0 / period) / div;
-            if(hz > 0 && nvic.Frequency != hz) nvic.Frequency = hz;
+            var gclk = Clocks;
+            if(gclk == null || div == 0) return;
+            SetCpuClock(PP_Clocks.HzFromPeriod(gclk.GeneratorPeriod(0)) / div);
         }
     }
 }

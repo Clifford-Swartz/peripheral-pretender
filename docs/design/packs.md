@@ -350,6 +350,18 @@ Renode runs alongside, since it does not depend on steps 3-8:
   `C:/pp/renode` out of the path: `hello` reaches `PP:EXIT 0` on the pack's Renode. The build's
   smoke test covers `debug` and `assistant`, not this one, for its size; `tests/test_store.py`
   checks its command line on a stand-in. Its silicon scoreboard (`check`) stays a checkout's.
+- **Cleanup after the seven Renode groups (2026-11-10, branch `renode/cleanup`):** one design
+  where the groups had two. The oscillator controllers give their outputs by name through one
+  interface (`IPP_ClockSources`: OSCCTRL, OSC32KCTRL, SYSCTRL alike, CLK_RTC_OSC as `"rtc"`), and
+  every GCLK generator count is `IPP_ClockTree.GeneratorPeriod`. The PIC32C generation (PIC32CK,
+  PIC32CZ, PIC32CM SG00/GC00) has one set of system controllers (`PP_Pic32c.cs`) on `PP_Gclk`
+  with its family's GENCTRL.SRC numbering (`platform.GCLK_SOURCES`). The CPU clock reaches SysTick
+  from the MCLK model only (`PP_RegBlock.SetCpuClock`; GCLK's `cpuClock` is gone). Ready bits:
+  a model computes its own and a plain register file stores them, on every device; the stopgap
+  (`ready_stopgap()`) stays only where pp-qemu has a model and Renode none. One fuse reader
+  (`elf_nvm_words()`: section bytes, or segment bytes for an image without section headers), and
+  `PP_RegBlock` reads the fuse fields from the rows again at the first access. One DSU (`PP_Dsu`,
+  the BZ parts' too) and one power-on path (`PP_RegBlock`'s machine start runs `ResetExit`).
 
 ## 8. Open questions
 

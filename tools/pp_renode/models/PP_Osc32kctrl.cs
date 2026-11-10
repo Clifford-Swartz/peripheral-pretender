@@ -6,15 +6,18 @@
 // each read: XOSC32KRDY while XOSC32K is enabled and its crystal
 // (@xosc32kHz, the board's) is fitted, OSC32KRDY while OSC32K is enabled;
 // a rising ready bit sets its INTFLAG bit. A register whose WRTLOCK is set
-// ignores writes. The frequencies (the 32 kHz sources, CLK_RTC_OSC) are
-// PP_Gclk's, read from these registers.
+// ignores writes. The frequencies of its outputs (IPP_ClockSources, for
+// PP_Gclk): OSCULP32K always runs; OSC32K and XOSC32K give 32.768 kHz while
+// enabled with EN32K (XOSC32K: and its crystal); CLK_RTC_OSC as
+// RTCCTRL.RTCSEL selects it (PP_Clocks.RtcHz). (PP_Gclk read these
+// registers itself until the 2026-11-10 cleanup.)
 //
 
 using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Osc32kctrl : PP_RegBlock
+    public class PP_Osc32kctrl : PP_RegBlock, IPP_ClockSources
     {
         public PP_Osc32kctrl(IMachine machine, string table, long size = 0x400,
             bool clockSource = true, long xosc32kHz = 0)
@@ -25,6 +28,23 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private uint Ready => Mask("STATUS", "XOSC32KRDY") | Mask("STATUS", "OSC32KRDY");
+
+        private const ulong Osc32kHz = 32768;
+
+        public ulong SourceHz(string name)
+        {
+            switch(name)
+            {
+                case "osculp32k": return Osc32kHz;
+                case "osc32k":
+                    return Field("OSC32K", "ENABLE") != 0 && Field("OSC32K", "EN32K") != 0 ? Osc32kHz : 0;
+                case "xosc32k":
+                    return Field("XOSC32K", "ENABLE") != 0 && Field("XOSC32K", "EN32K") != 0 ?
+                        (ulong)xosc32kHz : 0;
+                case "rtc": return PP_Clocks.RtcHz(this, (ulong)xosc32kHz);
+                default: return 0;
+            }
+        }
 
         private uint Status()
         {
