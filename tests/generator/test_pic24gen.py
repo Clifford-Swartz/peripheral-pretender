@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from gen_support import ALL_EDCS, QEMU, ROOT
-from mchpgen import edc_pic24 as edc, pic24gen
+from mchpgen import pic24gen
 
 GA705 = next((p for p in ALL_EDCS if p.name == "PIC24FJ256GA705.PIC"), None)
 
@@ -26,14 +26,16 @@ def test_ga705_facts(ga705):
     sfr = {s.name: s for s in e.sfrs}
     assert sfr["IFS0"].addr == 0x88 and sfr["IEC0"].addr == 0x98
     assert sfr["IPC0"].addr == 0xA8 and sfr["U1MODE"].addr == 0x398
-    assert sfr["CORCON"].reset == 0x0004 and sfr["WREG15"].reset == 0x0800
-    assert sfr["TRISA"].reset == 0x7F9F and sfr["PR1"].reset == 0xFFFF
+    assert sfr["CORCON"].por_value == 0x0004
+    assert sfr["WREG15"].por_value == 0x0800
+    assert sfr["TRISA"].por_value == 0x7F9F
+    assert sfr["PR1"].por_value == 0xFFFF
     vec = {v.name: v.irq for v in e.vectors}
     assert vec["INT0"] == 0 and vec["T1"] == 3 and vec["U1RX"] == 11
     assert [t.name for t in e.traps][:5] == [
         "OscillatorFail", "AddressError", "NVMError", "StackError",
         "MathError"]
-    assert e.code_end == 0x2AF00 and e.gpr == (0x800, 0x4800)
+    assert e.code[1] == 0x2AF00 and e.ram == (0x800, 0x4800)
     assert e.devid == 0x750F
     pins = {pad: rp for pad, _, rp in ga705.port_pins()}
     assert pins["RB0"] == 0 and pins["RB1"] == 1 and pins["RA8"] == -1
@@ -71,7 +73,7 @@ def test_ga204_differs_where_the_tools_must_look():
     if path is None or not path.exists():
         pytest.skip(f"EDC not found: {path}")
     d = pic24gen.build(str(path), str(ROOT / "profiles"))
-    assert d.core_end == 0x56 and d.edc.code_end == 0x157F8
+    assert d.core_end == 0x56 and d.edc.code[1] == 0x157F8
     assert d.config_field("FNOSC") == (0x157FC, 8)
     assert not d.has_field("INTCON2", "GIE")
     assert d.edc.pps_out["U1TX"] == 3

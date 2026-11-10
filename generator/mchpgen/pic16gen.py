@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Enhanced mid-range PIC16 devices: an EDC file (.PIC) to QEMU and tools.
 
-PIC16 parts have no ATDF; edc.parse() reads their .PIC file. The outputs
+PIC16 parts have no ATDF; edc.parse() reads their .PIC file (see its PIC16
+notes). The outputs
 match the ATDF path's in kind:
 
   hw/pic16/<device>_device.h    the Pic16DeviceInfo the pic16-soc model is
@@ -28,8 +29,8 @@ from dataclasses import dataclass, field
 import yaml
 
 from . import GENERATOR
-from .edc_pic16 import PicDevice
-from . import edc_pic16 as edc
+from . import edc
+from .edc import Device
 
 PROFILE_KEYS = {"device", "references", "notes", "revision_id", "like",
                 "clock"}
@@ -48,7 +49,7 @@ class Diag:
 @dataclass
 class PicSem:
     """A PIC16 device and its profile, ready to emit (cli.outputs)."""
-    device: PicDevice
+    device: Device
     profile: dict
     diags: list[Diag] = field(default_factory=list)
 
@@ -85,10 +86,10 @@ def build(path: str, profile_dir: str) -> PicSem:
         sem.diags.append(Diag("warning", "profile",
                               "no revision_id: REVISION ID reads 0x3FFF"))
     for s in dev.sfrs:
-        if s.implemented != s.impl:
+        if s.impl != s.impl_attr:
             sem.diags.append(Diag(
                 "info", f"sfrs.{s.name}",
-                f"edc:impl 0x{s.impl:02X} disagrees with access "
+                f"edc:impl 0x{s.impl_attr:02X} disagrees with access "
                 f"{s.access}: the access string is used"))
     for name in ("STATUS", "INTCON", "PIR0", "PIE0", "STKPTR", "TOSL",
                  "TOSH", "STATUS_SHAD", "PCON0"):
@@ -127,7 +128,7 @@ def device_header(sem: PicSem) -> str:
     out.append(f"static const Pic16SfrInfo {sym}_sfrs[] = {{")
     for s in dev.sfrs:
         out.append(f"    {{ 0x{s.addr:04x}, {_c_str(s.name)}, "
-                   f"0x{s.por_value:02x}, 0x{s.implemented:02x}, "
+                   f"0x{s.por_impl:02x}, 0x{s.impl:02x}, "
                    f"0x{s.wmask:02x}, "
                    f"0x{s.wonly:02x} }},")
     out += ["};", ""]
@@ -139,7 +140,7 @@ def device_header(sem: PicSem) -> str:
                     for f in s.fields if f.width == 1]
     out += ["};", ""]
     out.append(f"static const Pic16Range {sym}_gpr[] = {{")
-    out += [f"    {{ 0x{b:04x}, 0x{e:04x} }}," for b, e in dev.gpr]
+    out += [f"    {{ 0x{b:04x}, 0x{e:04x} }}," for b, e in dev.banked_gpr]
     out += ["};", ""]
     out.append(f"static const uint16_t {sym}_config_default[] = {{")
     out.append("    " + ", ".join(f"0x{c.default:04x}" for c in dev.configs)
@@ -165,11 +166,12 @@ def device_header(sem: PicSem) -> str:
             out.append(f"    [{value}] = {{ {CLOCK_SOURCES[src]}, {frqv}, "
                        f"{div} }},")
         out += ["};", ""]
-    ee = dev.eeprom[1] - dev.eeprom[0]
+    eeprom = dev.span("EEDataSector")
+    ee = eeprom[1] - eeprom[0]
     rev = sem.profile.get("revision_id", 0x3fff)
     out += [f"static const Pic16DeviceInfo {sym}_device = {{",
             f"    .name = {_c_str(dev.name)},",
-            f"    .flash_words = 0x{dev.flash_words:x},",
+            f"    .flash_words = 0x{dev.code[1]:x},",
             f"    .eeprom_size = {ee},",
             f"    .devid = 0x{dev.devid:04x},",
             f"    .revid = 0x{rev:04x},",
@@ -199,6 +201,7 @@ def _bits(fields) -> list[dict]:
 
 def device_json(sem: PicSem) -> str:
     dev = sem.device
+    eeprom = dev.span("EEDataSector")
     signals = []
     for names in dev.pins:
         pad = names[0] if names and names[0][:1] == "R" and \
@@ -217,27 +220,28 @@ def device_json(sem: PicSem) -> str:
                    "family": "PIC16", "data_sheet": f"DS{dev.dsid}",
                    "programming_spec": f"DS{dev.psid}",
                    "package": dev.package},
-        "core": {"type": "pic16f1", "hwstack": dev.hwstack,
+        "core": {"type": "pic16f1", "hwstack": dev.stack_depth,
                  "devid": dev.devid,
                  "revid": sem.profile.get("revision_id")},
         "memory": [
-            {"name": "FLASH", "base": 0, "size": dev.flash_words,
+            {"name": "FLASH", "base": 0, "size": dev.code[1],
              "unit": "word", "address_space": "program"},
-            {"name": "EEPROM", "base": dev.eeprom[0],
-             "size": dev.eeprom[1] - dev.eeprom[0], "unit": "byte",
+            {"name": "EEPROM", "base": eeprom[0],
+             "size": eeprom[1] - eeprom[0], "unit": "byte",
              "address_space": "program"},
             {"name": "COMMON", "base": dev.common[0],
              "size": dev.common[1] - dev.common[0],
              "address_space": "data"},
         ] + [{"name": f"GPR{n}", "base": b, "size": e - b,
-              "address_space": "data"} for n, (b, e) in enumerate(dev.gpr)],
+              "address_space": "data"}
+             for n, (b, e) in enumerate(dev.banked_gpr)],
         "configs": [{"name": c.name, "addr": c.addr, "default": c.default,
                      "impl": c.impl, "fields": _bits(c.fields)}
                     for c in dev.configs],
-        "dia": [{"name": n, "addr": a, "words": w} for n, a, w in dev.dia],
+        "dia": [{"name": n, "addr": a, "words": w} for n, a, w in dev.arrays],
         "sfrs": [{"name": s.name, "addr": s.addr, "access": s.access,
-                  "por": s.por, "mclr": s.mclr, "impl": s.implemented,
-                  "reset": s.por_value, "module": s.module,
+                  "por": s.por, "mclr": s.mclr, "impl": s.impl,
+                  "reset": s.por_impl, "module": s.module,
                   "fields": _bits(s.fields)} for s in dev.sfrs],
         "instances": [],
         "interrupts": [],
@@ -248,18 +252,19 @@ def device_json(sem: PicSem) -> str:
 
 def report(sem: PicSem) -> str:
     dev = sem.device
+    eeprom = dev.span("EEDataSector")
     lines = [f"# {dev.name}", "",
              f"Generated by `{GENERATOR}` from `{dev.file}` "
              f"({dev.dfp_name} {dev.dfp_version}), data sheet DS{dev.dsid}.",
              "", "| what | value | from |", "|---|---|---|",
-             f"| program flash | {dev.flash_words} words | EDC CodeSector |",
-             f"| EEPROM | {dev.eeprom[1] - dev.eeprom[0]} bytes | "
+             f"| program flash | {dev.code[1]} words | EDC CodeSector |",
+             f"| EEPROM | {eeprom[1] - eeprom[0]} bytes | "
              "EDC EEDataSector |",
              f"| device ID | 0x{dev.devid:04X} | EDC DeviceIDSector |",
              f"| revision ID | {sem.profile.get('revision_id', 'none')} | "
              "profile |",
              f"| SFRs | {len(dev.sfrs)} | EDC SFRDef |",
-             f"| GPR sectors | {len(dev.gpr)} | EDC GPRDataSector |",
+             f"| GPR sectors | {len(dev.banked_gpr)} | EDC GPRDataSector |",
              f"| configuration words | {len(dev.configs)} | EDC DCRDef |",
              "", "## Diagnostics", ""]
     lines += [f"- {d.level}: {d.where}: {d.msg}" for d in sem.diags] or \

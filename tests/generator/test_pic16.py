@@ -6,7 +6,7 @@ import json
 import pytest
 
 from gen_support import PACKS, PROFILES
-from mchpgen import cli, edc_pic16 as edc, pic16gen as picgen
+from mchpgen import cli, edc, pic16gen as picgen
 
 EDC = (PACKS / "Microchip/PIC16F1xxxx_DFP/1.32.471/edc/PIC16F18446.PIC")
 
@@ -20,13 +20,13 @@ def dev():
 
 def test_program_space(dev):
     # DS40001985B Table 5-1: 16384 words; 4.9.2: device ID 30D4h
-    assert dev.flash_words == 0x4000 and dev.devid == 0x30D4
+    assert dev.code == (0, 0x4000) and dev.devid == 0x30D4
     assert dev.arch == "16Exxx" and dev.dsid == "40001985"
     assert [c.addr for c in dev.configs] == list(range(0x8007, 0x800C))
     fields = {f.name: (n, f.shift, f.width) for n, c in enumerate(dev.configs)
               for f in c.fields}
     assert fields["RSTOSC"] == (0, 4, 3) and fields["STVREN"] == (1, 12, 1)
-    assert dev.eeprom == (0xF000, 0xF100)
+    assert dev.span("EEDataSector") == (0xF000, 0xF100)
 
 
 def test_data_space(dev):
@@ -39,7 +39,7 @@ def test_data_space(dev):
     assert dev.sfr("STATUS_SHAD").addr == 0x1FE4
     assert dev.sfr("FSR1H_SHAD").addr == 0x1FEB
     # 2048 bytes of RAM: 2032 in banks, 16 common (Table 5-4)
-    assert sum(e - b for b, e in dev.gpr) == 2032
+    assert sum(e - b for b, e in dev.banked_gpr) == 2032
     assert dev.common == (0x70, 0x80)
     pir0 = dev.sfr("PIR0")
     assert [(f.name, f.shift) for f in pir0.fields] == [
@@ -50,7 +50,7 @@ def test_data_space(dev):
 def test_implemented_from_access(dev):
     """edc:impl says 0xC0 for PORTC; RC0..RC7 are all there."""
     portc = dev.sfr("PORTC")
-    assert portc.impl == 0xC0 and portc.implemented == 0xFF
+    assert portc.impl_attr == 0xC0 and portc.impl == 0xFF
     assert [f.name for f in portc.fields] == [f"RC{n}" for n in range(8)]
 
 

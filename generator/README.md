@@ -27,11 +27,19 @@ py generator/atdf2qemu.py \
 ```
 
 PIC32 MIPS parts (ATDF architecture `MIPS`: PIC32MX, MM, MK, MZ) take their
-SFRs from the pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc_pic32.py`): the ATDF
+SFRs from the pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc.py`): the ATDF
 gives memory, the IRQ -> vector map and the configuration words. Registers take
 the data sheet's x form (`UxMODE`, `ANSEL`, `TMR`), each with its CLR/SET/INV
 portals; `mchpgen/mipsgen.py` writes `include/hw/mips/<device>_gen.h` and
 `hw/mips/<device>_device.h`, and the profile names the QEMU CPU (`cpu: M4K`).
+
+PIC16, PIC18 and PIC24/dsPIC parts have no ATDF: a `.PIC` line in `devices.txt`
+is read by the same EDC reader, `mchpgen/edc.py`, and written by
+`mchpgen/pic16gen.py`, `pic18gen.py` or `pic24gen.py` by the file's `edc:arch`.
+One data model serves all four families; what differs between them (PIC16
+implemented bits from the access string, PIC18 legacy interrupts from the
+PIR/PIE/IPR fields, PIC24 dual partitions and `sfr_reset`, PIC32 portals and
+family names) is listed in that module's docstring.
 
 PIC32-style parts (a CRU: WBZ, PIC32CX BZ) have no SAM NVM rows, and a profile
 may leave `nvm_rows` out. Their `X`, `XCLR`, `XSET`, `XINV` registers are one
