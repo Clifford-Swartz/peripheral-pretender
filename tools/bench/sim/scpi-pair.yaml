@@ -1,0 +1,187 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Simulated instruments for PyVISA's simulation backend (pyvisa-sim): the
+# SCPI pair of tools/bench/models (a Keysight E36103B supply and a RIGOL
+# DS1104Z scope), answering the commands their model files send. Open it
+# with visa_backend "<this file>@sim" in a bench file.
+#
+# What a simulation cannot be:
+# - every refused command queues one error text per device (the supply
+#   -222 "Data out of range", the scope -113 "Undefined header"), where a
+#   real instrument says why;
+# - readbacks are fixed numbers (the supply always measures 3.3 V and
+#   12 mA), and the scope always holds one capture: a 10 kHz, 25 % duty
+#   square wave, 0 V to 3.28 V, on CH1 and CH2;
+# - only CH1 and CH2 of the scope are simulated.
+# The supply's voltage and current setters accept what the real one does
+# (up to 3 % over the rating, p. 20 of its guide), so a limit test shows
+# that the bench's own limits, not the instrument, refuse first.
+spec: "1.1"
+
+devices:
+  keysight-e36103b:
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Keysight Technologies,E36103B,MY00000001,1.0.0-1.0"
+      - q: "*CLS"
+      - q: "*RST"
+      - q: "MEAS:VOLT?"
+        r: "+3.30000000E+00"
+      - q: "MEAS:CURR?"
+        r: "+1.20000000E-02"
+      - q: "VOLT:PROT:STAT ON"
+      - q: "CURR:PROT:STAT ON"
+      - q: "CURR:PROT:STAT OFF"
+      - q: "OUTP:PROT:CLE"
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:+.8E}"}
+        setter: {q: "VOLT {:.3f}"}
+        specs: {min: 0, max: 20.6, type: float}
+      current:
+        default: 2.0
+        getter: {q: "CURR?", r: "{:+.8E}"}
+        setter: {q: "CURR {:.3f}"}
+        specs: {min: 0, max: 2.06, type: float}
+      ovp:
+        default: 22.0
+        getter: {q: "VOLT:PROT?", r: "{:+.8E}"}
+        setter: {q: "VOLT:PROT {:.3f}"}
+        specs: {min: 0, max: 22.0, type: float}
+      output:
+        default: 0
+        getter: {q: "OUTP?", r: "{:d}"}
+        setter: {q: "OUTP {:d}"}
+        specs: {valid: [0, 1], type: int}
+
+  rigol-ds1104z:
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: ":SYST:ERR?"
+          default: '0,"No error"'
+          command_error: '-113,"Undefined header; command cannot be found"'
+    dialogues:
+      - q: "*IDN?"
+        r: "RIGOL TECHNOLOGIES,DS1104Z,DS1ZA000000001,00.04.04.SP3"
+      - q: "*CLS"
+      - q: ":SINGle"
+      - q: ":RUN"
+      - q: ":STOP"
+      - q: ":CHANnel1:DISPlay ON"
+      - q: ":CHANnel2:DISPlay ON"
+      - q: ":WAVeform:FORMat BYTE"
+      - q: ":TRIGger:STATus?"
+        r: "STOP"
+      - q: ":ACQuire:SRATe?"
+        r: "1.000000e+06"
+      # NORMal mode: 1200 points, 1 us apart from -0.6 ms; volts =
+      # (code - YORigin - YREFerence) * YINCrement = (code - 40) * 0.04
+      - q: ":WAVeform:PREamble?"
+        r: "0,0,1200,1,1.000000e-06,-6.000000e-04,0,4.000000e-02,-87,127"
+      - q: ":WAVeform:DATA?"
+        r: "#9000001200zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzz((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("
+      - q: ":MEASure:ITEM? FREQuency,CHANnel1"
+        r: "1.000000e+04"
+      - q: ":MEASure:ITEM? PERiod,CHANnel1"
+        r: "1.000000e-04"
+      - q: ":MEASure:ITEM? PDUTy,CHANnel1"
+        r: "2.500000e-01"
+      - q: ":MEASure:ITEM? VMAX,CHANnel1"
+        r: "3.280000e+00"
+      - q: ":MEASure:ITEM? VMIN,CHANnel1"
+        r: "0.000000e+00"
+      # Not measurable on this capture: the instrument's "invalid"
+      - q: ":MEASure:ITEM? RTIMe,CHANnel1"
+        r: "9.9E37"
+    properties:
+      ch1_probe:
+        default: "10"
+        getter: {q: ":CHANnel1:PROBe?", r: "{:s}"}
+        setter: {q: ":CHANnel1:PROBe {:s}"}
+        specs: {valid: ["0.01", "0.02", "0.05", "0.1", "0.2", "0.5", "1", "2", "5", "10", "20", "50", "100", "200", "500", "1000"], type: str}
+      ch2_probe:
+        default: "10"
+        getter: {q: ":CHANnel2:PROBe?", r: "{:s}"}
+        setter: {q: ":CHANnel2:PROBe {:s}"}
+        specs: {valid: ["0.01", "0.02", "0.05", "0.1", "0.2", "0.5", "1", "2", "5", "10", "20", "50", "100", "200", "500", "1000"], type: str}
+      ch1_scale:
+        default: "1"
+        getter: {q: ":CHANnel1:SCALe?", r: "{:s}"}
+        setter: {q: ":CHANnel1:SCALe {:s}"}
+      ch2_scale:
+        default: "1"
+        getter: {q: ":CHANnel2:SCALe?", r: "{:s}"}
+        setter: {q: ":CHANnel2:SCALe {:s}"}
+      ch1_offset:
+        default: "0"
+        getter: {q: ":CHANnel1:OFFSet?", r: "{:s}"}
+        setter: {q: ":CHANnel1:OFFSet {:s}"}
+      ch2_offset:
+        default: "0"
+        getter: {q: ":CHANnel2:OFFSet?", r: "{:s}"}
+        setter: {q: ":CHANnel2:OFFSet {:s}"}
+      ch1_coupling:
+        default: "DC"
+        getter: {q: ":CHANnel1:COUPling?", r: "{:s}"}
+        setter: {q: ":CHANnel1:COUPling {:s}"}
+        specs: {valid: ["AC", "DC", "GND"], type: str}
+      ch2_coupling:
+        default: "DC"
+        getter: {q: ":CHANnel2:COUPling?", r: "{:s}"}
+        setter: {q: ":CHANnel2:COUPling {:s}"}
+        specs: {valid: ["AC", "DC", "GND"], type: str}
+      ch1_bwlimit:
+        default: "OFF"
+        getter: {q: ":CHANnel1:BWLimit?", r: "{:s}"}
+        setter: {q: ":CHANnel1:BWLimit {:s}"}
+        specs: {valid: ["20M", "OFF"], type: str}
+      ch2_bwlimit:
+        default: "OFF"
+        getter: {q: ":CHANnel2:BWLimit?", r: "{:s}"}
+        setter: {q: ":CHANnel2:BWLimit {:s}"}
+        specs: {valid: ["20M", "OFF"], type: str}
+      timebase:
+        default: "0.001"
+        getter: {q: ":TIMebase:MAIN:SCALe?", r: "{:s}"}
+        setter: {q: ":TIMebase:MAIN:SCALe {:s}"}
+      trigger_source:
+        default: "1"
+        getter: {q: ":TRIGger:EDGe:SOURce?", r: "{:s}"}
+        setter: {q: ":TRIGger:EDGe:SOURce CHANnel{:s}"}
+        specs: {valid: ["1", "2", "3", "4"], type: str}
+      trigger_slope:
+        default: "POSitive"
+        getter: {q: ":TRIGger:EDGe:SLOPe?", r: "{:s}"}
+        setter: {q: ":TRIGger:EDGe:SLOPe {:s}"}
+        specs: {valid: ["POSitive", "NEGative", "RFALl"], type: str}
+      trigger_level:
+        default: "0"
+        getter: {q: ":TRIGger:EDGe:LEVel?", r: "{:s}"}
+        setter: {q: ":TRIGger:EDGe:LEVel {:s}"}
+      wave_source:
+        default: "1"
+        getter: {q: ":WAVeform:SOURce?", r: "{:s}"}
+        setter: {q: ":WAVeform:SOURce CHANnel{:s}"}
+        specs: {valid: ["1", "2"], type: str}
+      wave_mode:
+        default: "NORMal"
+        getter: {q: ":WAVeform:MODE?", r: "{:s}"}
+        setter: {q: ":WAVeform:MODE {:s}"}
+        specs: {valid: ["NORMal", "MAXimum", "RAW"], type: str}
+
+resources:
+  USB0::0x2A8D::0x1602::MY00000001::0::INSTR:
+    device: keysight-e36103b
+  USB0::0x1AB1::0x04CE::DS1ZA000000001::INSTR:
+    device: rigol-ds1104z

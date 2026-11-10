@@ -1,0 +1,80 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight E36100B Series programmable DC power supplies (one output).
+# Every fact below is from the manual cited; page numbers are the guide's.
+schema: pp-instrument/1
+id: keysight-e36100b
+name: Keysight E36100B Series programmable DC power supply
+manufacturer: Keysight Technologies
+driver: scpi
+manual:
+  - title: "Keysight E36100B Series Programmable DC Power Supplies, Operating and Service Guide"
+    document: E36100-90002
+    edition: "Edition 5, November 2022"
+    url: https://www.keysight.com/us/en/assets/9018-04660/user-manuals/9018-04660.pdf
+    used: >-
+      Programming Ranges and resolutions (p. 20); USB address and product IDs
+      (p. 29); SCPI terminators (p. 36); Error Messages (p. 38); APPLy, CURRent,
+      IEEE-488 (*IDN?, *RST defaults), MEASure, OUTPut, SYSTem:ERRor and VOLTage
+      subsystems (pp. 45-61); E36103B test record form (p. 81).
+# *IDN? -> "Keysight Technologies,E36102B,MY87654321,0.3.2-0.32" (p. 50)
+idn:
+  manufacturer: "Keysight Technologies"
+  model: "E3610[2-6]B"
+capabilities: [supply]
+# The family default is the E36103B; each variant below overrides its
+# ratings (Programming Ranges, p. 20: max voltage, max current). The
+# programmable values go 3 % higher, but specifications hold only up to
+# these, so these are the limits.
+channels:
+  - id: "1"
+    capability: supply
+    max_v: 20.0
+    max_a: 2.0
+    resolution_v: 0.001       # voltage programming resolution (p. 20)
+    resolution_a: 0.001
+    # Voltage readback limits of the E36103B test record form (p. 81):
+    # +/-5 mV at zero, +/-4 mV at full scale. The current readback limits
+    # in the same form are not legible in this edition: unknown.
+    readback_uncertainty_v: 0.005
+variants:
+  "E36102B": {channels: {"supply:1": {max_v: 6.0, max_a: 5.0}}}
+  "E36103B": {channels: {"supply:1": {max_v: 20.0, max_a: 2.0}}}
+  "E36104B": {channels: {"supply:1": {max_v: 35.0, max_a: 1.0}}}
+  "E36105B": {channels: {"supply:1": {max_v: 60.0, max_a: 0.6, readback_resolution_v: 0.01}}}
+  "E36106B": {channels: {"supply:1": {max_v: 100.0, max_a: 0.4, readback_resolution_v: 0.01}}}
+scpi:
+  # Commands end with a newline (p. 36); replies too.
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # *CLS clears the error queue (p. 50); nothing else: opening must not
+  # change the output (*RST would also turn it off, p. 51, but resets the
+  # protection settings the person may rely on).
+  init: ["*CLS"]
+  # SYSTem:ERRor? replies +0,"No error" when the queue is empty, else
+  # e.g. -222,"Data out of range" (pp. 38, 57)
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    # [SOURce:]VOLTage[:LEVel][:IMMediate][:AMPLitude] <voltage> (p. 60)
+    set_voltage: "VOLT {volts:.3f}"
+    # [SOURce:]CURRent[:LEVel][:IMMediate][:AMPLitude] <current> (p. 48);
+    # beyond the rating: error -222
+    set_current_limit: "CURR {amps:.3f}"
+    # OUTPut[:STATe] ON|1|OFF|0, OUTPut? returns 0 or 1 (p. 54)
+    output_on: "OUTP 1"
+    output_off: "OUTP 0"
+    output_query: "OUTP?"
+    # MEASure[:VOLTage][:DC]? and MEASure:CURRent[:DC]?, replies like
+    # 1.23456789E+00 (p. 53)
+    measure_voltage: "MEAS:VOLT?"
+    measure_current: "MEAS:CURR?"
+    # Over-voltage protection level and state, over-current protection
+    # state (trips in constant-current mode) (pp. 48, 60)
+    set_ovp: "VOLT:PROT {volts:.3f}"
+    ovp_on: "VOLT:PROT:STAT ON"
+    ocp_on: "CURR:PROT:STAT ON"
+    ocp_off: "CURR:PROT:STAT OFF"
+    # Clears an OVP/OCP latch (p. 54)
+    clear_protection: "OUTP:PROT:CLE"
