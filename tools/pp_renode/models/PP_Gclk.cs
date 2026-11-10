@@ -36,7 +36,7 @@ using Antmicro.Renode.Peripherals.CPU;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Gclk : PP_RegBlock, IPP_ClockTree
+    public class PP_Gclk : PP_RegBlock, IPP_ClockTree, IPP_Generators     // renode/pic32cm: IPP_Generators
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
             long xoscHz = 0, long xosc32kHz = 0, string standby = "",
@@ -263,6 +263,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public void ClockChanged()
         {
             if(notifying) return;
+            // renode/pic32cm: MCLK (PP_Mclk) follows generator 0 from the start
+            if(!mclkSubscribed && Peer<PP_RegBlock>("mclk") is IPP_ClockUser mclk)
+            {
+                mclkSubscribed = true;
+                Subscribe(mclk);
+            }
             notifying = true;
             try
             {
@@ -289,6 +295,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong keep = ulong.MaxValue;
         private readonly List<IPP_ClockUser> users = new List<IPP_ClockUser>();
         private bool notifying;
+        private bool mclkSubscribed;    // renode/pic32cm
         private int depth;
     }
 }

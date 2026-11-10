@@ -67,6 +67,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         ulong OutputHz(string name);
     }
+
+    // The GCLK generators (PP_Gclk): generator @n's period in Clock units,
+    // 0 stopped; PP_Mclk takes the CPU clock from generator 0
+    public interface IPP_Generators : IPeripheral
+    {
+        ulong GeneratorPeriod(int n);
+    }
     // -- end renode/pic32cm
 
     // The PORT (PP_Port, compiled after this file), for models whose

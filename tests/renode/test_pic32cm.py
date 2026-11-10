@@ -163,6 +163,27 @@ def test_l2x_system_controllers():
     assert reads[4] & st["B33SRDY"], out
 
 
+def test_systick_at_the_cpu_clock():
+    """PP_Mclk: SysTick counts the CPU clock, GCLK generator 0 / CPUDIV, as
+    QEMU's armv7m cpuclk (SAM L22: OSC16M at 16 MHz, then CPUDIV 2), not
+    Renode's fixed rate; a reserved CPUDIV is ignored and CKRDY sets."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    dev = _device("atsaml22-xpro-b")
+    osc16m, f = _reg(dev, "OSCCTRL", "OSC16MCTRL")
+    cpudiv, _ = _reg(dev, "MCLK", "CPUDIV")
+    flag, m = _reg(dev, "MCLK", "INTFLAG")
+    fsel = 3 << (f["FSEL"] & -f["FSEL"]).bit_length() - 1
+    out = monitor("atsaml22-xpro-b", [
+        _w("Byte", osc16m, f["ENABLE"] | f["ONDEMAND"] | fsel),
+        "nvic Frequency",
+        _w("Byte", flag, 0xFF), _w("Byte", cpudiv, 2), "nvic Frequency",
+        _w("Byte", cpudiv, 3), _r("Byte", cpudiv), _r("Byte", flag)])
+    nums = [int(o.split()[-1], 0) for o in out if o.strip()]
+    assert nums[:2] == [16_000_000, 8_000_000], out
+    assert nums[2] == 2 and nums[3] & m["CKRDY"], out
+
+
 def _crc32(data: bytes, crc: int) -> int:
     for b in data:
         crc ^= b

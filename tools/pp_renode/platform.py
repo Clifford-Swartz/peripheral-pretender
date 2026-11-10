@@ -71,6 +71,8 @@ BEHAVIOUR.update({"oscctrl_u2119": "PP_Oscctrl", "oscctrl_u2119_l2x": "PP_Oscctr
 BEHAVIOUR.update({"rtc_03608": "PP_Rtc", "nvmctrl_u2207": "PP_Nvmctrl"})
 # The DSU's CRC32 (pp-qemu's mchp_sysctrl.c)
 BEHAVIOUR.update({"dsu_u2209": "PP_Dsu"})
+# MCLK (SysTick at the CPU clock) and OSC32KCTRL (pp-qemu's mchp_clock.c)
+BEHAVIOUR.update({"mclk_u2234": "PP_Mclk", "osc32kctrl_u2246": "PP_Osc32kctrl"})
 # GENCTRL.SRC per clock family, by OSCCTRL IP and version (pp-qemu's
 # mchp_gclk_src_*[] and pic32cm_gclk_family()); others: PP_Gclk's default
 GCLK_SOURCES = {
@@ -91,6 +93,8 @@ def pic32cm_params(model: str, inst: dict, dev: dict, board: dict,
                 f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                 f"    dpllRefChannel: {channels.get('GCLK_ID_FDPLL', -1)}",
                 f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48', -1)}"]
+    if model == "PP_Osc32kctrl":
+        return [f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
     if model == "PP_Gclk":
         osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
         if osc:
