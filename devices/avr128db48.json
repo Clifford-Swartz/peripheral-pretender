@@ -35453,5 +35453,747 @@
   "generators": [],
   "users": []
  },
- "data_rows": []
+ "data_rows": [],
+ "routes": [
+  {
+   "instance": "SPI0",
+   "index": 0,
+   "mux_offset": 4,
+   "mux_mask": 3,
+   "mux_value": 0,
+   "pad": 4
+  },
+  {
+   "instance": "SPI0",
+   "index": 0,
+   "mux_offset": 4,
+   "mux_mask": 3,
+   "mux_value": 1,
+   "pad": 32
+  },
+  {
+   "instance": "SPI0",
+   "index": 1,
+   "mux_offset": 4,
+   "mux_mask": 3,
+   "mux_value": 0,
+   "pad": 6
+  },
+  {
+   "instance": "SPI0",
+   "index": 1,
+   "mux_offset": 4,
+   "mux_mask": 3,
+   "mux_value": 1,
+   "pad": 34
+  },
+  {
+   "instance": "SPI1",
+   "index": 0,
+   "mux_offset": 4,
+   "mux_mask": 12,
+   "mux_value": 0,
+   "pad": 16
+  },
+  {
+   "instance": "SPI1",
+   "index": 0,
+   "mux_offset": 4,
+   "mux_mask": 12,
+   "mux_value": 1,
+   "pad": 20
+  },
+  {
+   "instance": "SPI1",
+   "index": 0,
+   "mux_offset": 4,
+   "mux_mask": 12,
+   "mux_value": 2,
+   "pad": 12
+  },
+  {
+   "instance": "SPI1",
+   "index": 1,
+   "mux_offset": 4,
+   "mux_mask": 12,
+   "mux_value": 0,
+   "pad": 18
+  },
+  {
+   "instance": "SPI1",
+   "index": 1,
+   "mux_offset": 4,
+   "mux_mask": 12,
+   "mux_value": 1,
+   "pad": 22
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 0,
+   "pad": 0
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 1,
+   "pad": 8
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 2,
+   "pad": 16
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 3,
+   "pad": 24
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 4,
+   "pad": 32
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 5,
+   "pad": 40
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 0,
+   "pad": 1
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 1,
+   "pad": 9
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 2,
+   "pad": 17
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 3,
+   "pad": 25
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 4,
+   "pad": 33
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 5,
+   "pad": 41
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 0,
+   "pad": 2
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 1,
+   "pad": 10
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 2,
+   "pad": 18
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 3,
+   "pad": 26
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 4,
+   "pad": 34
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 5,
+   "pad": 42
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 0,
+   "pad": 3
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 1,
+   "pad": 11
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 2,
+   "pad": 19
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 3,
+   "pad": 27
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 4,
+   "pad": 35
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 5,
+   "pad": 43
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 0,
+   "pad": 4
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 1,
+   "pad": 12
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 2,
+   "pad": 20
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 3,
+   "pad": 28
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 5,
+   "pad": 44
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 0,
+   "pad": 5
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 1,
+   "pad": 13
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 2,
+   "pad": 21
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 3,
+   "pad": 29
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 6,
+   "mux_mask": 7,
+   "mux_value": 5,
+   "pad": 45
+  },
+  {
+   "instance": "TCA1",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 0,
+   "pad": 8
+  },
+  {
+   "instance": "TCA1",
+   "index": 0,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 1,
+   "pad": 20
+  },
+  {
+   "instance": "TCA1",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 0,
+   "pad": 9
+  },
+  {
+   "instance": "TCA1",
+   "index": 1,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 1,
+   "pad": 21
+  },
+  {
+   "instance": "TCA1",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 0,
+   "pad": 10
+  },
+  {
+   "instance": "TCA1",
+   "index": 2,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 1,
+   "pad": 22
+  },
+  {
+   "instance": "TCA1",
+   "index": 3,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 0,
+   "pad": 11
+  },
+  {
+   "instance": "TCA1",
+   "index": 4,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 0,
+   "pad": 12
+  },
+  {
+   "instance": "TCA1",
+   "index": 5,
+   "mux_offset": 6,
+   "mux_mask": 56,
+   "mux_value": 0,
+   "pad": 13
+  },
+  {
+   "instance": "TCB0",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 1,
+   "mux_value": 0,
+   "pad": 2
+  },
+  {
+   "instance": "TCB0",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 1,
+   "mux_value": 1,
+   "pad": 44
+  },
+  {
+   "instance": "TCB1",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 2,
+   "mux_value": 0,
+   "pad": 3
+  },
+  {
+   "instance": "TCB1",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 2,
+   "mux_value": 1,
+   "pad": 45
+  },
+  {
+   "instance": "TCB2",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 4,
+   "mux_value": 0,
+   "pad": 16
+  },
+  {
+   "instance": "TCB2",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 4,
+   "mux_value": 1,
+   "pad": 12
+  },
+  {
+   "instance": "TCB3",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 8,
+   "mux_value": 0,
+   "pad": 13
+  },
+  {
+   "instance": "TCB3",
+   "index": 0,
+   "mux_offset": 7,
+   "mux_mask": 8,
+   "mux_value": 1,
+   "pad": 17
+  },
+  {
+   "instance": "TWI0",
+   "index": 0,
+   "mux_offset": 5,
+   "mux_mask": 3,
+   "mux_value": 0,
+   "pad": 2
+  },
+  {
+   "instance": "TWI0",
+   "index": 0,
+   "mux_offset": 5,
+   "mux_mask": 3,
+   "mux_value": 1,
+   "pad": 2
+  },
+  {
+   "instance": "TWI0",
+   "index": 0,
+   "mux_offset": 5,
+   "mux_mask": 3,
+   "mux_value": 2,
+   "pad": 18
+  },
+  {
+   "instance": "TWI0",
+   "index": 1,
+   "mux_offset": 5,
+   "mux_mask": 3,
+   "mux_value": 0,
+   "pad": 3
+  },
+  {
+   "instance": "TWI0",
+   "index": 1,
+   "mux_offset": 5,
+   "mux_mask": 3,
+   "mux_value": 1,
+   "pad": 3
+  },
+  {
+   "instance": "TWI0",
+   "index": 1,
+   "mux_offset": 5,
+   "mux_mask": 3,
+   "mux_value": 2,
+   "pad": 19
+  },
+  {
+   "instance": "TWI1",
+   "index": 0,
+   "mux_offset": 5,
+   "mux_mask": 12,
+   "mux_value": 0,
+   "pad": 42
+  },
+  {
+   "instance": "TWI1",
+   "index": 0,
+   "mux_offset": 5,
+   "mux_mask": 12,
+   "mux_value": 1,
+   "pad": 42
+  },
+  {
+   "instance": "TWI1",
+   "index": 0,
+   "mux_offset": 5,
+   "mux_mask": 12,
+   "mux_value": 2,
+   "pad": 10
+  },
+  {
+   "instance": "TWI1",
+   "index": 1,
+   "mux_offset": 5,
+   "mux_mask": 12,
+   "mux_value": 0,
+   "pad": 43
+  },
+  {
+   "instance": "TWI1",
+   "index": 1,
+   "mux_offset": 5,
+   "mux_mask": 12,
+   "mux_value": 1,
+   "pad": 43
+  },
+  {
+   "instance": "TWI1",
+   "index": 1,
+   "mux_offset": 5,
+   "mux_mask": 12,
+   "mux_value": 2,
+   "pad": 11
+  },
+  {
+   "instance": "USART0",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 3,
+   "mux_value": 0,
+   "pad": 0
+  },
+  {
+   "instance": "USART0",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 3,
+   "mux_value": 1,
+   "pad": 4
+  },
+  {
+   "instance": "USART1",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 12,
+   "mux_value": 0,
+   "pad": 16
+  },
+  {
+   "instance": "USART1",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 12,
+   "mux_value": 1,
+   "pad": 20
+  },
+  {
+   "instance": "USART2",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 48,
+   "mux_value": 0,
+   "pad": 40
+  },
+  {
+   "instance": "USART2",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 48,
+   "mux_value": 1,
+   "pad": 44
+  },
+  {
+   "instance": "USART3",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 192,
+   "mux_value": 0,
+   "pad": 8
+  },
+  {
+   "instance": "USART3",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 192,
+   "mux_value": 1,
+   "pad": 12
+  },
+  {
+   "instance": "USART4",
+   "index": 0,
+   "mux_offset": 3,
+   "mux_mask": 3,
+   "mux_value": 0,
+   "pad": 32
+  }
+ ],
+ "ccp_regs": [
+  {
+   "addr": 65,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 81,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 96,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 97,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 98,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 99,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 104,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 112,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 120,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 124,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 128,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 160,
+   "mask": 3,
+   "key": "IOREG"
+  },
+  {
+   "addr": 256,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 257,
+   "mask": 128,
+   "key": "IOREG"
+  },
+  {
+   "addr": 272,
+   "mask": 96,
+   "key": "IOREG"
+  },
+  {
+   "addr": 2962,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 4096,
+   "mask": 255,
+   "key": "SPM"
+  },
+  {
+   "addr": 4097,
+   "mask": 135,
+   "key": "IOREG"
+  }
+ ]
 }

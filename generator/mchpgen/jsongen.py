@@ -213,4 +213,36 @@ def device_json(ds: DeviceSem) -> str:
         del doc["nvm_rows"]
         doc["data_rows"] = [{"addr": a, "bytes": list(b), "what": w}
                             for a, b, w in ds.profile.data_rows]
+        doc |= _avr_tables(ds)
+    if dev.is_mips:
+        doc["pps"] = _mips_pps(ds)
     return json.dumps(doc, indent=1) + "\n"
+
+
+def _avr_tables(ds: DeviceSem) -> dict:
+    """What MchpAvrDeviceInfo has beyond the instances: the routes of the
+    waveform outputs, USART TxD, SPI MOSI/SCK and TWI SDA/SCL (pad 8 *
+    group + pin while PORTMUX & mux_mask reads mux_value), and the
+    registers under Configuration Change Protection (key "IOREG" 0xD8 or
+    "SPM" 0x9D), the same tables avrgen.py writes for pp-qemu."""
+    from . import avrgen
+    n = len(ds.diags)       # avrgen's diagnostics: once, from its header
+    routes = avrgen._routes(ds)
+    del ds.diags[n:]
+    return {"routes": [{"instance": i, "index": k, "mux_offset": o,
+                        "mux_mask": m, "mux_value": v, "pad": p}
+                       for i, k, o, m, v, p in routes],
+            "ccp_regs": [{"addr": a, "mask": m, "key": k}
+                         for a, m, k in avrgen._ccp_regs(ds)]}
+
+
+def _mips_pps(ds: DeviceSem) -> dict:
+    """PIC32 MIPS PPS as mipsgen.py writes MchpMipsDeviceInfo's: each
+    remappable pin's RPnR register, pad (port * 32 + bit) and group; each
+    output's group and RPnR value."""
+    pps = ds.device.pps or {"pins": [], "outs": []}
+    return {"pins": [{"reg": name + "R",
+                      "pad": (ord(pad[0]) - ord("A")) * 32 + int(pad[1:]),
+                      "group": group} for name, pad, group in pps["pins"]],
+            "outs": [{"name": name, "group": group, "value": value}
+                     for name, group, value in pps["outs"]]}

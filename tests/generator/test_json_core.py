@@ -34,6 +34,43 @@ def test_every_cortex_m_descriptor_has_its_cpuid():
             "CORTEX-M33"} <= archs
 
 
+def test_avr_and_mips_tables_match_the_generated_headers():
+    """AVR routes and CCP registers, PIC32 MIPS PPS pins and outputs: the
+    descriptor has the tables pp-qemu's headers have, entry for entry."""
+    if not (QEMU / "hw" / "avr").is_dir():
+        pytest.skip(f"no pp-qemu tree at {QEMU} (PP_QEMU_SRC)")
+    seen = set()
+    for f in sorted((ROOT / "devices").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if "routes" in d:
+            gen = (QEMU / "include" / "hw" / "avr" / f"{f.stem}_gen.h").read_text(
+                encoding="utf-8")
+            dh = (QEMU / "hw" / "avr" / f"{f.stem}_device.h").read_text(encoding="utf-8")
+            n = int(re.search(r"#define \w+_NUM_ROUTES (\d+)", gen).group(1))
+            routes = re.findall(r'\.instance = "(\w+)", \.index = (\d+), '
+                                r'\.mux_offset = 0x([0-9A-F]+), \.mux_mask = '
+                                r'0x([0-9A-F]+),\s*\.mux_value = 0x([0-9A-F]+), '
+                                r'\.pad = (\d+)', gen)
+            assert len(d["routes"]) == n == len(routes), f.stem
+            assert [(r["instance"], r["index"], r["mux_offset"], r["mux_mask"],
+                     r["mux_value"], r["pad"]) for r in d["routes"]] == \
+                [(i, int(k), int(o, 16), int(m, 16), int(v, 16), int(p))
+                 for i, k, o, m, v, p in routes], f.stem
+            ccp = re.findall(r"\.addr = 0x([0-9A-F]+),\s*\.mask = 0x([0-9A-F]+),\s*"
+                             r"\.key = MCHP_AVR_CCP_(\w+)", dh)
+            assert [(int(a, 16), int(m, 16), k) for a, m, k in ccp] == \
+                [(c["addr"], c["mask"], c["key"]) for c in d["ccp_regs"]], f.stem
+            seen.add("avr")
+        if "pps" in d:
+            dh = (QEMU / "hw" / "mips" / f"{f.stem}_device.h").read_text(encoding="utf-8")
+            pins = re.findall(r'\{ "(RP\w+)", (\d+), (\d+) \}', dh)
+            assert [(p["reg"], p["pad"], p["group"]) for p in d["pps"]["pins"]] == \
+                [(r, int(a), int(g)) for r, a, g in pins], f.stem
+            assert f".npps_outs = {len(d['pps']['outs'])}," in dh, f.stem
+            seen.add("mips")
+    assert seen == {"avr", "mips"}
+
+
 def test_core_facts_match_the_generated_headers():
     if not (QEMU / "hw" / "arm").is_dir():
         pytest.skip(f"no pp-qemu tree at {QEMU} (PP_QEMU_SRC)")
