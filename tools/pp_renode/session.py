@@ -38,8 +38,8 @@ from typing import Callable
 
 from tools import store
 
-from .platform import (CPU_TYPES, DEFAULT_CPU_HZ,
-                       console_sercom, generate)
+from .platform import (DEFAULT_CPU_HZ, console_sercom, generate,
+                       has_cpu)
 from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
@@ -358,7 +358,7 @@ def available(board: dict) -> bool:
         find_renode()
     except Exception:
         return False
-    return (_architecture(board.get("device", "")) in CPU_TYPES and
+    return (has_cpu(_architecture(board.get("device", "")), board.get("device", "")) and
             bool(console_sercom(board)) and store.board(board["id"]) is not None)
 
 

@@ -37,6 +37,8 @@ using Endianess = ELFSharp.ELF.Endianess;
 
 namespace Antmicro.Renode.Peripherals.CPU
 {
+    // Input n: interrupt source n (on AVRxt, vector n)
+    [GPIO(NumberOfInputs = 64)]
     public class PP_AvrCpu : TranslationCPU
     {
         public PP_AvrCpu(string cpuType, IMachine machine, uint initSp = 0)

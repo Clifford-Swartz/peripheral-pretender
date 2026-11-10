@@ -210,6 +210,29 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
             p.wait()
 
 
+def renode_at(elf: Path, core_name: str = "avr", until: str = "done",
+              out: Path | None = None) -> dict:
+    """Renode alone: run @elf to the symbol @until, its registers there
+    (for checks against the data sheet where pp-qemu differs)."""
+    core = CORES[core_name]
+    tmp = Path(out or tempfile.mkdtemp(prefix="pp-lockstep-"))
+    tmp.mkdir(parents=True, exist_ok=True)
+    port = free_port()
+    proc = start_renode(core, elf, port, tmp, tmp / "renode.log")
+    r = None
+    try:
+        r = Rsp(port, 120)
+        r.command("?")
+        r.command(f"Z0,{symbol(elf, until):x},2", lambda p: p in ("OK", "") or p.startswith("E"))
+        r.command("c", lambda p: p[:1] in ("S", "T"))
+        return decode(core.reg_layout, r.regs())
+    finally:
+        if r:
+            r.close()
+        proc.kill()
+        proc.wait()
+
+
 @dataclass
 class Result:
     steps: int

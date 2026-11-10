@@ -417,6 +417,14 @@ def _hex(v: int) -> str:
     return f"0x{v:X}"
 
 
+def has_cpu(arch: str | None, device: str) -> bool:
+    """Whether Renode has a CPU (and the models) for @device of @arch: the
+    Cortex-M cores Renode brings, and the AVR8X parts tlib's AVR core and
+    avr.py cover (renode/avr)."""
+    from .avr import AVR_DEVICES
+    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES)
+
+
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
     m = re.match(r"((?:SERCOM|USART|UART)\d+)\b", board.get("vcom", ""))  # sam7: (US)ART
@@ -920,6 +928,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     dev = json.loads(store.path(f"devices/{board['device']}.json")
                      .read_text(encoding="utf-8"))
     arch = dev["device"]["architecture"]
+    # -- renode/avr: an AVR8X device has its own generator, avr.py -----------
+    from . import avr
+    if avr.is_avr8x(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = avr.generate(
+            board_id, board, dev, out, MODELS, regblock_table, revision)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        return Platform(repl, console, [], models, port, tables, setup, {})
+    # -- end renode/avr -------------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)
