@@ -92,6 +92,7 @@ FAMILIES = {
     "pic32cm5164ls60100": "pic32cm-lx",
     "pic32cm5164ls00048": "pic32cm-lx",
     "pic24fj256ga705": "pic24f-ga",
+    "pic24fj128ga204": "pic24f-ga",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }

@@ -1,0 +1,56 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm240004
+kit: DM240004
+name: PIC24F Curiosity
+device: PIC24FJ128GA204
+arch: pic24
+dfp: PIC24F-GA-GB_DFP/1.11.479
+family: pic24f-ga
+machine: pic24f-curiosity
+firmware: dm240004
+core: PIC24F
+guide: "DS50002534A (quick start guide: schematics rev 1.0, Figure 2)"
+debugger: PKOB
+# FRC 8 MHz (config FNOSC = FRC); FCY = FOSC / 2
+fcy: 4000000
+sosc_hz: 32768                  # X2, 32.768 kHz crystal on SOSCI/SOSCO (RB4/RA4)
+# No primary oscillator; the PKOB's UART lines to RC1/RC2 (R23, R25) are DNP
+led: {pin: PA09, active: high, ref: LED1, at_mm: [97.7, 13.8]}  # RA9 - R47 820R - LED1 - GND
+sw: {pin: PC09, ref: S1, at_mm: [97.7, 6.2], pullup: true}     # RC9, R40 10k to 3V3, S1 to GND
+vcom:
+  uart: 1
+  tx: RB6
+  rx: RB5
+  # PPS: U1TX is RPnR value 3 (EDC PIC24FJ128GA204.PIC RemappablePin list);
+  # mikroBUS TX is RB6/RP6 (RPOR3), RX is RB5/RP5 through R46 1k
+  init:
+    - TRISBbits.TRISB6 = 0
+    - RPOR3bits.RP6R = 3
+    - RPINR18bits.U1RXR = 5
+  label: "UART1 (RB6/RB5) on mikroBUS (TX RP6, RX RP5); the PKOB has no virtual COM port"
+config:
+  - FNOSC = FRC
+  - POSCMD = NONE
+  - OSCIOFCN = ON
+  - FCKSM = CSECMD
+  - IESO = OFF
+  - IOL1WAY = OFF
+  - FWDTEN = OFF
+  - ICS = PGx1
+  - JTAGEN = OFF
+  - SOSCSEL = ON
+checked: >-
+  Not run on silicon. The CPU is target/pic24, checked against the MPLAB X simulator on the
+  PIC24FJ256GA705 (firmware/pic24-hello/tests); this chip's SFRs, vectors and pins come from
+  its EDC file. Modelled: interrupt controller, oscillator (FRC, FRCDIV, FRCPLL, LPRC, SOSC),
+  Timer1-5 (16-bit), ports, UART1/UART2 (no baud timing). The kit's debugger (PKOB) has no
+  virtual COM port: the console is UART1 on the mikroBUS socket. Not modelled: the
+  cryptographic engine, Timer2/3 as a 32-bit timer, output compare (the RGB LED's PWM), ADC
+  (the potentiometer), SPI, I2C, DMA, CLC, RTCC, CRC, NVM writes, the watchdog, deep sleep,
+  change notification, PPS routing of peripherals to pins.
+source: "Quick start guide DS50002534A (schematics rev 1.0: LED1/RA9, S1/RC9 with R40 pull-up, mikroBUS UART on RB5/RB6, X2), Microchip's DM240004 demo code (leds.c), product page render for the art (tools/pp_web/boards/render_art.py --box 54,69,744,444 --header 244.5,426,14: J3's pitch, 5.50 px/mm)"
+art: {size_mm: [125.5, 68.2], px_per_mm: 10}
+profile:
+  references:
+    - "EDC PIC24FJ128GA204.PIC (PIC24F-GA-GB_DFP 1.11.479): SFRs, vectors, configuration words, pins, PPS output values"
+    - "PIC24F FRM section 6 (DS39700C), Register 6-2: CLKDIV.RCDIV, the FRC postscaler"

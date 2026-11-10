@@ -83,6 +83,7 @@ class EdcConfigWord:
     addr: int
     default: int
     impl: int
+    fields: list[EdcField] = field(default_factory=list)
 
 
 @dataclass
@@ -107,15 +108,16 @@ class EdcDevice:
     config: list[EdcConfigWord]
     pins: list[list[str]]   # each package pin's functions
     pps_flavor: str
+    pps_out: dict[str, int] = field(default_factory=dict)  # RPnR values
 
 
-def _fields(sfrdef, width: int) -> list[EdcField]:
+def _fields(sfrdef, width: int, kind: str = "SFR") -> list[EdcField]:
     """The first mode's fields, laid out from bit 0 with AdjustPoints."""
     out = []
-    modes = sfrdef.find(NS + "SFRModeList")
+    modes = sfrdef.find(NS + f"{kind}ModeList")
     if modes is None:
         return out
-    mode = modes.find(NS + "SFRMode")
+    mode = modes.find(NS + f"{kind}Mode")
     if mode is None:
         return out
     pos = 0
@@ -123,7 +125,7 @@ def _fields(sfrdef, width: int) -> list[EdcField]:
         tag = el.tag[len(NS):]
         if tag == "AdjustPoint":
             pos += _int(_a(el, "offset"))
-        elif tag == "SFRFieldDef":
+        elif tag in ("SFRFieldDef", "DCRFieldDef"):
             w = _int(_a(el, "nzwidth"), 1)
             out.append(EdcField(_a(el, "cname"), pos, w))
             pos += w
@@ -145,7 +147,10 @@ def parse(path: str) -> EdcDevice:
     name = _a(root, "name")
     iset = root.find(NS + "InstructionSet")
     ps = root.find(NS + "ProgramSpace")
-    code = ps.find(NS + "CodeSector")
+    # The user code sector (some parts reserve a small one before it)
+    code = max((c for c in ps.findall(NS + "CodeSector")
+                if _a(c, "isreserved") != "true"),
+               key=lambda c: _int(_a(c, "endaddr")))
     ivt = ps.find(NS + "VectorSector")
     devid = ps.find(NS + "DeviceIDSector")
     ds = root.find(NS + "DataSpace")
@@ -180,13 +185,21 @@ def parse(path: str) -> EdcDevice:
             config.append(EdcConfigWord(_a(el, "cname"),
                                         _int(_a(el, "_addr")),
                                         _int(_a(el, "default"), 0xffffff),
-                                        _int(_a(el, "impl"), 0xffffff)))
+                                        _int(_a(el, "impl"), 0xffffff),
+                                        _fields(el, 24, "DCR")))
 
-    pins = []
+    pins, pps_out = [], {}
     pl = root.find(NS + "PinList")
     if pl is not None:
         for pin in pl.findall(NS + "Pin"):
             pins.append([_a(v, "name") for v in pin.findall(NS + "VirtualPin")])
+        # Peripheral outputs a remappable pin can take (RPORx.RPnR values)
+        for rp in pl.findall(NS + "RemappablePin"):
+            if _a(rp, "direction") != "out":
+                continue
+            for v in rp.findall(NS + "VirtualPin"):
+                if _a(v, "ppsval") is not None:
+                    pps_out[_a(v, "name")] = _int(_a(v, "ppsval"))
 
     dfp, ver = _pack(path)
     devid_value = _int(_a(devid, "value")) if devid is not None else 0
@@ -203,4 +216,5 @@ def parse(path: str) -> EdcDevice:
         gpr=(_int(_a(gpr, "beginaddr")), _int(_a(gpr, "endaddr"))),
         sfr=(_int(_a(sfrsec, "beginaddr")), _int(_a(sfrsec, "endaddr"))),
         sfrs=sfrs, traps=traps, vectors=vectors, config=config, pins=pins,
-        pps_flavor=_a(pl, "ppsflavor", "") if pl is not None else "")
+        pps_flavor=_a(pl, "ppsflavor", "") if pl is not None else "",
+        pps_out=pps_out)

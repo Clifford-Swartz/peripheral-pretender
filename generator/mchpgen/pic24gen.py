@@ -53,11 +53,24 @@ class Pic24Device:
 
     @property
     def core_end(self) -> int:
-        """First data address that is not the CPU's own (WREGx, SR...)."""
-        cpu = [s.addr for s in self.edc.sfrs if "CPU" in s.module.upper()]
-        other = [s.addr for s in self.edc.sfrs
-                 if "CPU" not in s.module.upper() and s.addr > max(cpu)]
-        return min(other) & ~0x7f if other else 0x80
+        """First data address past the CPU's own registers (WREGx, SR,
+        TBLPAG...): the PIC24FJ128GA204 has CN registers from 0x56."""
+        cpu = [s.addr + s.width // 8 for s in self.edc.sfrs
+               if "CPU" in s.module.upper()]
+        return (max(cpu) + 1) & ~1 if cpu else 0x80
+
+    def config_field(self, name: str) -> tuple[int, int]:
+        """(program address, shift) of configuration field @name, or
+        (0, 0): FNOSC is in FOSCSEL on one part, CONFIG2 on another."""
+        for c in self.edc.config:
+            for f in c.fields:
+                if f.name == name:
+                    return c.addr, f.shift
+        return 0, 0
+
+    def has_field(self, reg: str, field: str) -> bool:
+        return any(s.name == reg and any(f.name == field for f in s.fields)
+                   for s in self.edc.sfrs)
 
     @property
     def sfrs(self):
@@ -185,6 +198,9 @@ def header(d: Pic24Device) -> str:
             f"    .ram_end = {SYM}_RAM_END,",
             f"    .sfr_end = {SYM}_SFR_END,",
             f"    .core_end = {SYM}_CORE_END,",
+            f"    .intcon2_gie = {'true' if d.has_field('INTCON2', 'GIE') else 'false'},",
+            f"    .fnosc_addr = {_hex(d.config_field('FNOSC')[0], 6)},",
+            f"    .fnosc_shift = {d.config_field('FNOSC')[1]},",
             f"    .sfrs = {sym}_sfrs,",
             f"    .nsfrs = {SYM}_NUM_SFRS,",
             f"    .vectors = {sym}_vectors,",
@@ -243,6 +259,7 @@ def device_json(d: Pic24Device) -> str:
                     for pad, n, rp in d.port_pins()],
         "pins": [{"pin": n, "functions": funcs}
                  for n, funcs in enumerate(e.pins, 1)],
+        "pps_out": dict(sorted(e.pps_out.items(), key=lambda kv: kv[1])),
         "gclk_channels": [], "dmac_triggers": [],
         "events": {"generators": [], "users": []},
     }

@@ -22,7 +22,7 @@ def ga705():
 def test_ga705_facts(ga705):
     """DS30010118E: Table 4-4 (SFRs), Table 8-2 (vectors), Figure 4-1."""
     e = ga705.edc
-    assert ga705.cpu == "pic24f" and ga705.core_end == 0x80
+    assert ga705.cpu == "pic24f" and ga705.core_end == 0x56
     sfr = {s.name: s for s in e.sfrs}
     assert sfr["IFS0"].addr == 0x88 and sfr["IEC0"].addr == 0x98
     assert sfr["IPC0"].addr == 0xA8 and sfr["U1MODE"].addr == 0x398
@@ -61,3 +61,17 @@ def test_device_json_schema(ga705):
     assert doc["schema"] == "pp-device/1"
     assert doc["device"]["architecture"] == "PIC24"
     assert {"memory", "interrupts", "signals", "registers"} <= set(doc)
+
+
+def test_ga204_differs_where_the_tools_must_look():
+    """PIC24FJ128GA204: CN registers right after the CPU's (0x56), a
+    reserved code sector before the user's, FNOSC in CONFIG2, no GIE, U1TX
+    as PPS output 3."""
+    path = next((p for p in ALL_EDCS if p.name == "PIC24FJ128GA204.PIC"), None)
+    if path is None or not path.exists():
+        pytest.skip(f"EDC not found: {path}")
+    d = pic24gen.build(str(path), str(ROOT / "profiles"))
+    assert d.core_end == 0x56 and d.edc.code_end == 0x157F8
+    assert d.config_field("FNOSC") == (0x157FC, 8)
+    assert not d.has_field("INTCON2", "GIE")
+    assert d.edc.pps_out["U1TX"] == 3
