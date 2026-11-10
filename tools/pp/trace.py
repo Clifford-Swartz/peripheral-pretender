@@ -48,7 +48,7 @@ SYSTEM_EXCEPTIONS = {2: "NMI", 3: "HardFault", 11: "SVCall", 14: "PendSV",
                      15: "SysTick"}
 
 
-GROUPS = "ABCDEF"
+GROUPS = "ABCDEFGHIJKLMNOP"      # PORTA.. (PIC32MX to G, PIC24 to K)
 VECTORS = 1 << 8                # HELLO: interrupts are AVR vectors
 
 
