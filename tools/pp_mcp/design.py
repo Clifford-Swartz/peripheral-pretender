@@ -125,6 +125,16 @@ async def circuit_catalog()->dict[str,Any]:
             'property_rules':'Numeric values must be finite; positive except vth >= 0 and pot position 0..1. ohms/ron/rpm_per_volt >= 0.001; farads/henries >= 1e-15.'}
 
 
+async def model_coverage(device:str|None=None,board:str|None=None)->dict[str,Any]:
+    """Read model coverage, assumptions and scoped evidence from the active engine.
+    Exact device or board IDs only. Coverage is not a validation pass; missing
+    features remain unsupported and board evidence never inherits from siblings.
+    """
+    from urllib.parse import urlencode
+    query=urlencode({k:v for k,v in {'device':device,'board':board}.items() if v is not None})
+    return await _call(BENCH.call,'GET','/api/models'+('?' + query if query else ''))
+
+
 async def circuit_add_part(part_type:str,ref:str,properties:dict[str,Any]|None=None)->dict[str,Any]:
     """Add one part without replacing other parts or wiring. ref is unique, 1..64 letters/digits/_/-, starting with letter/_. Properties must match circuit_catalog. Returns its stable UUID; use circuit_move for schematic placement."""
     await _document();data=await _edit({'type':'circuit-part','action':'add','part_type':part_type,'ref':ref,'properties':properties or {}})
@@ -243,10 +253,10 @@ async def pcb_export(output_path:str,mode:Literal['review','fabrication']='revie
     return await _call(BENCH.export,output_path,mode,overwrite)
 
 
-TOOLS=[project_status,project_component,project_net,circuit_catalog,circuit_add_part,circuit_update_part,
+TOOLS=[model_coverage,project_status,project_component,project_net,circuit_catalog,circuit_add_part,circuit_update_part,
        circuit_remove_part,circuit_connect,circuit_disconnect,circuit_move,circuit_history,
        pcb_footprints,pcb_assign_footprint,pcb_outline,pcb_place,pcb_route,pcb_routes,pcb_remove_route,pcb_checks,pcb_export]
-READ_ONLY={'project_status','project_component','project_net','circuit_catalog','pcb_footprints','pcb_routes','pcb_checks'}
+READ_ONLY={'model_coverage','project_status','project_component','project_net','circuit_catalog','pcb_footprints','pcb_routes','pcb_checks'}
 
 
 def register(mcp):

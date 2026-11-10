@@ -19,9 +19,9 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../out/docks.js'),'utf8'
     fetch:async(url,options)=>{requests.push({url,options});return {ok:!rejectRequest,text:async()=>"choose two different pins",headers:{get:()=>'attachment; filename="board-manufacturing.zip"'},arrayBuffer:async()=>new Uint8Array([80,75,3,4]).buffer};},
     exports:exportsForTest, require(name){assert.equal(name,'vscode');return fake;},
 });
-let changed, port=12345;
+let changed, port=12345;const opened=[];
 const host=new exportsForTest.DockViews({port:()=>port, html:async(p,s)=>`surface:${s}:${p}`,
-    open:async()=>true,changed(callback){changed=callback;return disposable();}});
+    open:async()=>true,openDesign:async(...args)=>opened.push(args),changed(callback){changed=callback;return disposable();}});
 function webview(){return {sent:[],postMessage(m){this.sent.push(m);return Promise.resolve(true);},
     onDidReceiveMessage(f){this.receive=f;return disposable();}};}
 function view(){return {webview:webview(),visible:true,onDidDispose:disposable,onDidChangeVisibility:disposable};}
@@ -40,6 +40,12 @@ function view(){return {webview:webview(),visible:true,onDidDispose:disposable,o
     assert.equal(canvas.sent.at(-1).start,start);
     assert.equal(inspector.webview.sent.length,0,'sender must not receive its own state');
     const late=webview();host.attachCanvas(late);
+    await late.receive({type:'open-design',view:'pcb',beside:true});
+    assert.equal(opened[0][0],'pcb');assert.equal(opened[0][1],true);assert.equal(opened[0][2],late);
+    await late.receive({type:'open-design',view:'arbitrary'});assert.equal(opened.length,1);
+    const before=canvas.sent.length;
+    await late.receive({type:'wire-state',start,connection:null});
+    assert.equal(canvas.sent.length,before+1,'all design canvases stay subscribed');
     await late.receive({type:'tools-ready'});
     assert.equal(late.sent.at(-1).start,start,'late canvas receives the pending pin');
     await late.receive({type:'show-tool',surface:'console'});

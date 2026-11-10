@@ -194,6 +194,36 @@ More: [`docs/handoff.md`](docs/handoff.md) (status and next steps),
 The QEMU fork is built next to this repository (`../pp-qemu`), because QEMU's configure script
 rejects paths that contain spaces.
 
+## Model coverage and the MC00 Nano reference
+
+The **Model coverage** button, `GET /api/models`, MCP `model_coverage`, and
+`python -m tools.model_registry --board ev10n93a` read the same versioned
+`models/registry.json`. Entries identify exact devices, scoped evidence and
+limitations. Unlisted features are unsupported. A software implementation,
+generated register map or sibling-board measurement is not silicon validation.
+Recorded example runs are separate from feature coverage; changed or missing
+fingerprinted inputs make a recorded run stale. Runtime fingerprints identify
+the tested binary, not an assurance about every installed QEMU build.
+
+The **MC00 Nano: PWM → RC → ADC** template runs real-board-compatible firmware:
+PA14 / TCC0 WO4 at 100 Hz, through 10 kohm to PA02 / ADC0 AIN0, with 10 uF
+from PA02 to GND. At nominal 3.3 V it checks 40 ADC readings each at 25%,
+50% and 75% duty after settling. Build and validate:
+
+```
+make -C firmware/hello BOARD=pic32cm_mc00_cnano APP=pwm_rc_adc
+python -m tools.validate_pwm_rc_adc --output pwm-rc-report.json --record
+```
+
+The validator requires the ELF, QEMU and ngspice; missing dependencies fail
+rather than skip. It checks firmware completion, model/solver errors, sample
+identity/count/range, observed ripple and independent analytic RC envelopes.
+`--require-silicon` intentionally fails while physical validation is pending.
+This example retains the existing 40-ohm pad and ideal R/C model; it does not
+qualify ADC loading/noise, voltage/temperature corners, supply/reset wiring or
+absolute pin timing. Physical Nano comparison remains pending. Programming or
+resetting a real board requires the owner's explicit authorization.
+
 ## Fine print
 
 A personal side project by Clifford Swartz, not affiliated with or endorsed by Microchip

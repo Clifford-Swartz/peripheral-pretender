@@ -1,0 +1,3 @@
+MC00 Nano PWM RC ADC: 10k and 10uF, ideal capacitor and modeled pad
+Rfilter PA14 PA02 10k
+Cfilter PA02 0 10u IC=0

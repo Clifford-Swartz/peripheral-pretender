@@ -1,7 +1,7 @@
 // Shared electronics workspace. Copyright (c) 2026 Clifford Swartz. MIT License.
 "use strict";
 const Studio = (() => {
-  let project = null, view = "simulation", chosen = null, drag = null;
+  let project = null, view = Panels.designView || "simulation", chosen = null, drag = null;
   let box = [0, 0, 900, 520], signature = "";
   let wireStart = null, connection = null, busy = false, pinGesture = null;
   let pinLocations = {};
@@ -19,6 +19,10 @@ const Studio = (() => {
     send({ type: "project-view", view, selected: chosen, ...req });
   }
   function setView(next, persist = true) {
+    if(Panels.designView){
+      if(persist&&next!==Panels.designView){Panels.openDesign(next);return;}
+      next=Panels.designView;
+    }
     if (next !== view) { wireStart = null; connection = null; }
     view = next;
     document.body.dataset.designView = view;
@@ -257,6 +261,7 @@ const Studio = (() => {
   }
   function addOnBench() {
     setView("simulation");
+    if(Panels.designView&&Panels.designView!=="simulation")return;
     document.body.classList.remove("palette-closed");
     $("pal-q").focus();
   }

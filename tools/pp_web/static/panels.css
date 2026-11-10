@@ -1,4 +1,10 @@
 /* Tool surfaces and browser fallback. Copyright (c) 2026 Clifford Swartz. MIT License. */
+#design-window-tools { display:flex; gap:8px; align-items:center; padding:7px 12px;
+  border-bottom:1px solid #303844; flex:none; background:var(--panel); }
+#design-window-tools select { color:var(--text); background:var(--vscode-dropdown-background,#252d38);
+  border:1px solid #354151; padding:4px 7px; border-radius:3px; }
+#design-window-target { font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body:is([data-surface="circuit"],[data-surface="pcb"],[data-surface="simulation"]) > :is(header,#design-bar) { display:none; }
 #firmware-bar { display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:7px 16px;
   background:var(--panel); border-bottom:1px solid #303844; font-size:12px; flex:none; }
 #firmware-bar button, #browser-instruments button { color:var(--text); background:#252d38;
@@ -61,3 +67,32 @@ body:is([data-surface="inspector"],[data-surface="console"],[data-surface="timel
   #browser-instruments { flex:none; height:310px; max-height:none; }
   #dock-root { min-height:100vh; }
 }
+
+/* Editor groups are bounded work surfaces, even below the browser's mobile
+   breakpoint. Let the canvas consume remaining space rather than assigning
+   mobile page heights or a fixed minimum to the whole design view. */
+body:is([data-surface="circuit"],[data-surface="pcb"],[data-surface="simulation"]) {
+  height:100vh; height:100dvh; min-height:0; overflow:hidden;
+}
+body:is([data-surface="circuit"],[data-surface="pcb"],[data-surface="simulation"]) main {
+  flex:1 1 0; min-height:0; min-width:0; overflow:hidden;
+}
+body:is([data-surface="circuit"],[data-surface="pcb"],[data-surface="simulation"]) :is(.design-view,#left) {
+  flex:1 1 0; min-height:0; min-width:0; overflow:hidden;
+}
+body:is([data-surface="circuit"],[data-surface="pcb"],[data-surface="simulation"]) :is(#canvas,#circuit-canvas,#pcb-canvas) {
+  flex:1 1 0; height:auto; min-height:0;
+}
+body[data-surface="simulation"] #palette { height:auto; max-height:100%; top:0; bottom:0; }
+body[data-host="vscode"]:is([data-surface="inspector"],[data-surface="console"],[data-surface="timeline"]) {
+  height:100vh; height:100dvh; min-height:0; overflow:hidden;
+}
+body[data-host="vscode"] #dock-root { min-height:0; }
+#pcb-toolbox, #circuit-toolbox { display:contents; }
+body[data-surface="pcb"] #pcb-toolbox, body[data-surface="circuit"] #circuit-toolbox {
+  display:block; flex:0 1 auto; min-height:0; max-height:48%; overflow:auto;
+}
+body:is([data-surface="circuit"],[data-surface="pcb"]) .design-caption {
+  flex:none; max-height:20%; overflow:auto;
+}
+body[data-surface="simulation"] #bench-pane { max-height:30%; overflow:auto; }

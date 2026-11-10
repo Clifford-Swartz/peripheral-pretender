@@ -72,6 +72,7 @@ from . import timeline as tl
 from .dgiview import DgiView
 from .project import Project
 from . import pcb, pcb_export
+from tools.model_registry import coverage
 from tools.pp_analog import ngspice as ngspice_lib
 from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
@@ -2182,6 +2183,12 @@ class App:
     async def api_project(self, request: web.Request) -> web.Response:
         return web.json_response(self.project_document())
 
+    async def api_models(self, request: web.Request) -> web.Response:
+        try:
+            return web.json_response(coverage(request.query.get('device'), request.query.get('board')))
+        except ValueError as error:
+            raise web.HTTPBadRequest(text=str(error))
+
     async def api_timeline(self, request: web.Request) -> web.Response:
         """POST the timeline request as JSON (see timeline_message())"""
         try:
@@ -2352,6 +2359,7 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.get("/api/state", state.api_state),
         web.get("/api/bench", state.api_bench),
         web.get("/api/project", state.api_project),
+        web.get("/api/models", state.api_models),
         web.get("/api/pcb/export", state.api_pcb_export),
         web.get("/api/pcb/export-report", state.api_pcb_export_report),
         web.post("/api/request", state.api_request),

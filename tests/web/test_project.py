@@ -140,3 +140,18 @@ def test_project_api_selection_persists_and_validates():
             assert invalid.status == 400
             assert (await (await client.get("/api/project")).json()) == result
     asyncio.run(scenario())
+
+
+def test_coverage_api_is_read_only_and_rejects_unknown_targets():
+    async def scenario():
+        app = make_app(None)
+        async with TestClient(TestServer(app)) as client:
+            before = await (await client.get('/api/project')).json()
+            response = await client.get('/api/models?board=ev10n93a')
+            assert response.status == 200
+            data = await response.json()
+            assert data['board']['hardware_compared'] is False
+            assert data['models'][0]['device'] == 'pic32cm1216mc00032'
+            assert (await client.get('/api/models?device=pic32cm')).status == 400
+            assert await (await client.get('/api/project')).json() == before
+    asyncio.run(scenario())

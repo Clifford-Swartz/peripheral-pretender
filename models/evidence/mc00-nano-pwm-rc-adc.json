@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "example": "mc00-nano-pwm-rc-adc",
+  "created_utc": "2026-11-03T22:15:20.156786+00:00",
+  "simulation": "passed",
+  "physical_validation": "pending",
+  "limitations": [
+    "40 ohm pad, ideal R/C, nominal 3.3V, no ADC input loading/noise/PVT qualification.",
+    "PWM frequency and duty are indirectly checked through ADC response; pin-timing qualification remains separate."
+  ],
+  "analog": {
+    "samples": 242,
+    "ticks": 3734,
+    "events": 753,
+    "steps": 56629,
+    "errors": []
+  },
+  "model_backlog": {
+    "total": 0,
+    "counts": {
+      "unimp": 0,
+      "guest_error": 0,
+      "other": 0
+    },
+    "instances": {},
+    "groups": []
+  },
+  "runtime": {
+    "machine": "pic32cm-mc00-cnano",
+    "command": [
+      "C:\\Users\\cliff\\Documents\\Codex\\2026-10-27\\hi\\work\\pp-qemu\\build\\qemu-system-arm.exe",
+      "-M",
+      "pic32cm-mc00-cnano",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "socket,id=pp_uart0,host=127.0.0.1,port=64725",
+      "-serial",
+      "chardev:pp_uart0",
+      "-qmp",
+      "tcp:127.0.0.1:64726",
+      "-chardev",
+      "socket,id=cosim,host=127.0.0.1,port=64724,nodelay=on",
+      "-machine",
+      "cosim=cosim",
+      "-d",
+      "unimp,guest_errors,invalid_mem",
+      "-D",
+      "C:\\Users\\cliff\\AppData\\Local\\Temp\\pp-run-1c8bjcrj\\qemu.log",
+      "-kernel",
+      "C:\\Users\\cliff\\Documents\\Codex\\2026-10-27\\hi\\work\\peripheral-pretender\\firmware\\hello\\build\\pic32cm_mc00_cnano\\pwm_rc_adc.elf",
+      "-icount",
+      "shift=5,sleep=off"
+    ],
+    "duration_s": 20.891,
+    "qemu_sha256": "424455d7bd55f02f9166ea69013efae4f4dc58dae17e96d4b788f5d57e223c63"
+  },
+  "stages": [
+    {
+      "duty_percent": 25,
+      "samples": 40,
+      "mean_volts_at_3v3": 0.8249194139194139,
+      "observed_code_range": [
+        986,
+        1055
+      ],
+      "analytic_voltage_envelope": [
+        0.7944462285749068,
+        0.8560651639268432
+      ]
+    },
+    {
+      "duty_percent": 50,
+      "samples": 40,
+      "mean_volts_at_3v3": 1.650080586080586,
+      "observed_code_range": [
+        1997,
+        2098
+      ],
+      "analytic_voltage_envelope": [
+        1.608922831968564,
+        1.6910771680314365
+      ]
+    },
+    {
+      "duty_percent": 75,
+      "samples": 40,
+      "mean_volts_at_3v3": 2.474697802197802,
+      "observed_code_range": [
+        3033,
+        3104
+      ],
+      "analytic_voltage_envelope": [
+        2.4439348360731565,
+        2.505553771425093
+      ]
+    }
+  ],
+  "inputs": {
+    "firmware/hello/build/pic32cm_mc00_cnano/pwm_rc_adc.elf": "0e05d86ce5232269d967f6acc57055e54f8d0b287e2b20fb712ae7f24e85050f",
+    "firmware/hello/circuits/pwm_rc_adc.cir": "1baba7103fa0fdc5787058e6f01eda90cae64d21f4d8def31c9b00f39db59ef0",
+    "firmware/hello/tests/pwm_rc_adc.c": "24d64644caefac0e4378ff8576f0c5c8410fe813097bb0e36be575022b911d34",
+    "tools/validate_pwm_rc_adc.py": "856c474c1abc22b80531e0aa56ffec4d4bd19525542080c7e35c3c31159c6e11",
+    "models/registry.json": "c04223e517cdefa63473d051a3f2ca02f04b602f759e6fdafd28d12547e203b9",
+    "tools/pp_analog/host.py": "3db9e5c21012ae33b17ec7f0b9d43994310124110ca3ba64ca93d55bfb21e20d",
+    "tools/pp_analog/circuit.py": "1e96b97a60381aa9e4217a9521f3f7d1a2d7d35cea86179995adbf8f72ff2a5d",
+    "devices/pic32cm1216mc00032.json": "15e48043fd7ebe6bce96ec62fde22426d8d9fe6f669b39dae48a37f7fe87d897"
+  }
+}

@@ -83,6 +83,15 @@ def stage_app() -> None:
     app = STAGE / "app"
     (app / "tools").mkdir(parents=True)
     shutil.copy2(ROOT / "tools" / "__init__.py", app / "tools")
+    for name in ("model_registry.py", "validate_pwm_rc_adc.py"):
+        shutil.copy2(ROOT / "tools" / name, app / "tools")
+    for folder in ("models", "profiles"):
+        shutil.copytree(ROOT / folder, app / folder, ignore=SKIP)
+    for path in [ROOT / "docs/chip-packages.md", *sorted((ROOT / "board_support").glob("*/manifest.json")),
+                 ROOT / "firmware/hello/tests/pwm_rc_adc.c", ROOT / "firmware/hello/circuits/pwm_rc_adc.cir"]:
+        dest = app / path.relative_to(ROOT)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dest)
     for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp"):
         shutil.copytree(ROOT / "tools" / pkg, app / "tools" / pkg,
                         ignore=SKIP)

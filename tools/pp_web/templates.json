@@ -106,5 +106,64 @@
     "board": "ev81x90a",
     "clicks": {},
     "firmware": null
+  },
+  {
+    "id": "mc00-nano-pwm-rc-adc",
+    "name": "MC00 Nano: PWM → RC → ADC",
+    "description": "100 Hz at 25/50/75% duty; firmware reads the filtered voltage on PA02. Simulation reference; physical validation pending. Requires ngspice.",
+    "board": "ev10n93a",
+    "clicks": {},
+    "firmware": "firmware/hello/build/pic32cm_mc00_cnano/pwm_rc_adc.elf",
+    "bench": {
+      "parts": [
+        {
+          "id": "Rfilter",
+          "type": "resistor",
+          "x": 80,
+          "y": 40,
+          "ohms": 10000
+        },
+        {
+          "id": "Cfilter",
+          "type": "capacitor",
+          "x": 110,
+          "y": 40,
+          "farads": 1e-05
+        },
+        {
+          "id": "Vfilter",
+          "type": "voltmeter",
+          "x": 110,
+          "y": 65
+        }
+      ],
+      "wires": [
+        [
+          "pin:PA14",
+          "Rfilter.a"
+        ],
+        [
+          "Rfilter.b",
+          "pin:PA02"
+        ],
+        [
+          "Rfilter.b",
+          "Cfilter.a"
+        ],
+        [
+          "Cfilter.b",
+          "rail:GND"
+        ],
+        [
+          "Vfilter.p",
+          "Rfilter.b"
+        ],
+        [
+          "Vfilter.n",
+          "rail:GND"
+        ]
+      ],
+      "anchors": {}
+    }
   }
 ]

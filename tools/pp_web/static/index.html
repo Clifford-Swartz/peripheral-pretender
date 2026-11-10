@@ -5,6 +5,7 @@
 -->
 <html lang="en">
 <head>
+  <meta name="pp-window-api" content="3">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peripheral Pretender</title>
@@ -40,6 +41,7 @@
     <button id="firmware-restart" title="Run the loaded firmware from reset">Run</button>
     <button id="firmware-stop" disabled>Stop</button>
     <span class="firmware-spacer"></span>
+    <button id="open-coverage">Model coverage</button>
     <button id="open-inspector" aria-pressed="false">Inspector</button>
     <button id="open-console">Serial / Data</button>
     <span id="firmware-error" role="alert"></span>
@@ -58,18 +60,22 @@
       <div class="pal-foot">Click to add · drag onto the bench</div>
     </aside>
     <section id="circuit-view" class="design-view" role="tabpanel" aria-labelledby="tab-circuit" hidden>
+      <div id="circuit-toolbox">
       <div class="design-view-head"><b>Circuit</b><span>Click or drag between pin circles · drag a symbol to move</span><button id="circuit-fit">Fit</button></div>
       <div id="circuit-tools"><div id="circuit-power" aria-label="Power connections"></div><div class="circuit-edit-actions"><button id="circuit-undo" disabled>Undo wire</button><button id="circuit-redo" disabled>Redo wire</button><button id="circuit-delete" disabled>Remove wire</button><button id="circuit-cancel" hidden>Cancel wire</button></div></div>
+      </div>
       <div id="circuit-canvas"><svg id="circuit-svg" role="group" aria-label="Shared circuit components and connections"></svg><div id="circuit-empty" hidden><h2>Start with a component</h2><p>Add a chip, development board, or part to begin your project.</p><button id="circuit-add">Add components</button></div></div>
       <div class="design-caption"><span id="circuit-instruction" aria-live="polite">Connect pins here; the same circuit runs in Simulation.</span><span id="circuit-error" role="alert"></span></div>
     </section>
     <section id="pcb-view" class="design-view" role="tabpanel" aria-labelledby="tab-pcb" hidden>
+      <div id="pcb-toolbox">
       <div class="design-view-head"><b>PCB</b><span>Placement · millimetres</span><button id="pcb-fit">Fit board</button><button id="pcb-export">Export fabrication ZIP</button><button id="pcb-export-review">Export review ZIP</button></div>
       <details id="pcb-setup"><summary>Board &amp; footprint setup</summary><div id="pcb-controls"><b id="pcb-selected">Choose a component</b><select id="pcb-footprint" aria-label="Footprint"></select><button id="pcb-assign">Assign footprint</button><button id="pcb-rotate">Rotate 90° (R)</button><span id="pcb-assignment-note"></span><form id="pcb-size"><label>Width <input id="pcb-width" type="number" min="10" max="500" value="50" step="0.5"> mm</label><label>Height <input id="pcb-height" type="number" min="10" max="500" value="40" step="0.5"> mm</label><button>Apply board size</button></form></div></details>
       <div id="pcb-routing-controls"><button id="pcb-route-mode" aria-pressed="false">Route tracks</button><label>Width <input id="pcb-track-width" type="number" value="0.25" min="0.15" max="3" step="0.05"> mm</label><span id="pcb-active-layer">F.Cu</span><button id="pcb-route-via">Via (V)</button><button id="pcb-route-cancel" hidden>Cancel route</button><button id="pcb-route-delete" disabled>Delete route</button><span id="pcb-route-hint"></span></div>
       <div id="pcb-layer-controls"><label><input id="pcb-layer-copper" type="checkbox" checked>F.Cu</label><label><input id="pcb-layer-bottom" type="checkbox" checked>B.Cu</label><label><input id="pcb-layer-silk" type="checkbox" checked>F.SilkS</label><label><input id="pcb-layer-edge" type="checkbox" checked>Edge.Cuts</label><label><input id="pcb-layer-air" type="checkbox" checked>Airwires</label><label>Snap <select id="pcb-grid"><option value="0.25">0.25 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></label></div>
       <details id="pcb-checks"><summary id="pcb-issues-title">Copper checks</summary><div id="pcb-issues"></div></details>
       <div id="pcb-unassigned" aria-label="Components awaiting footprints"></div>
+      </div>
       <div id="pcb-canvas"><svg id="pcb-svg" role="group" aria-label="PCB layout in millimetres"></svg></div>
       <div class="design-caption"><span id="pcb-summary"></span><span id="pcb-export-status" role="status"></span><span> · Drag to place; wheel to zoom. Checks cover copper clearance and board edges.</span><span id="pcb-error" role="alert"></span></div>
     </section>
@@ -161,6 +167,14 @@
       <form id="send"><input id="send-text" placeholder="send to the UART" autocomplete="off"><button>Send</button></form>
     </section>
   </main>
+  <dialog id="coverage-dialog" aria-labelledby="coverage-title" style="max-width:850px;width:85vw;max-height:80vh;overflow:auto;background:#1b2229;color:#e2e8ef;border:1px solid #536372;border-radius:8px">
+    <form method="dialog"><button style="float:right">Close</button></form>
+    <h2 id="coverage-title">Model coverage</h2>
+    <p>What is modeled, what is approximated, and what still needs validation.</p>
+    <label>Target <select id="coverage-target"></select></label>
+    <div id="coverage-content" aria-live="polite"></div>
+  </dialog>
+  <script src="/static/coverage.js?v=1"></script>
   <script src="/static/app.js?v=0.17.0"></script>
   <script src="/static/workspace.js?v=0.17.0"></script>
   <script src="/static/wire-bundles.js?v=0.17.0"></script>
@@ -169,8 +183,8 @@
   <script src="/static/timeline.js?v=0.17.0"></script>
   <script src="/static/schematic.js?v=0.17.0"></script>
   <script src="/static/pcb.js?v=0.17.0"></script>
-  <script src="/static/studio.js?v=0.17.0"></script>
   <script src="/static/panels.js?v=0.17.0"></script>
+  <script src="/static/studio.js?v=0.17.0"></script>
   <script>Panels.init(); if (!Panels.isDock) { Workspace.init(); Bench.init(); } Timeline.init(); PCB.init(); Studio.init(); Panels.afterInit(); connect();</script>
 </body>
 </html>

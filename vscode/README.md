@@ -1,6 +1,53 @@
 # Peripheral Pretender
 
-The workspace now has **Circuit**, **PCB**, and **Simulation** tabs. Select a
+The extension now opens **Circuit**, **PCB**, and **Simulation** as independent
+native VS Code editors. Use **Twin: Open Circuit**, **Twin: Open PCB**, or
+**Twin: Open Simulation** from the Command Palette. Each window's view selector
+focuses another workspace; **Open beside…** opens it in a neighboring editor
+group. Drag editor tabs and dividers to arrange the workspace. Reopening a view
+reuses it. Closing a design editor leaves the shared engine and firmware running;
+**Twin: Stop** explicitly stops the engine. VS Code restores serialized editors.
+
+**Twin: Open Code** opens a source/header picker and uses the native text editor.
+The editor-title split action **Twin: Open Workspace Beside…** is also available
+from normal source editors. **Twin: Open AI Assistant** opens a separate dockable
+chat editor, also available from the workspace selectors.
+
+## AI Assistant
+
+Open **Twin: Open AI Assistant**. If no OpenRouter key is saved, the welcome screen
+shows **Connect OpenRouter**: click it, paste your key in the secure field, then
+choose a model. The model selector at the top switches models without
+re-entering your key. Tool-capable models appear first; the full catalog remains
+available. Settings keeps advanced provider options; local compatible endpoints
+also load their `/models` catalog.
+API keys stay in VS Code SecretStorage, scoped to that endpoint.
+The selected provider receives your prompts and the project/tool content the
+agent reads. No JAC desktop configuration or credentials are imported.
+
+AI Assistant streams replies and uses the extension's real local MCP tools against the
+active bench: inspect components and model coverage, edit circuits, place and
+route PCBs, run checks, export manufacturing ZIPs, and control simulated firmware.
+It can also read/create/edit project source and headers, open native editors,
+save files, inspect diagnostics, and launch existing VS Code build tasks.
+File tools are restricted to open project folders. Edits respect document
+versions and use VS Code undo; replacements remain unsaved until explicitly saved.
+New-file creation uses VS Code's file-edit operation; inspect the returned dirty state.
+
+Reads run directly; changes present **Allow / Deny** cards. **Allow project
+changes this reply** skips those cards for that reply; build tasks still require
+approval. **Stop** cancels streaming, pending approvals, the MCP connection,
+and any build task started by this chat. Already completed changes remain.
+Closing Chat preserves the bench. The workspace keeps its conversation across
+reloads; **New chat** clears it. Configure a provider before using live AI;
+the integration suite uses a deterministic local provider with real MCP calls.
+
+This first harness adapts JAC Workbench's MIT-licensed agent loop and stdio MCP
+client. It does not yet import desktop voice, session management, or additional
+MCP servers. It operates on the simulated bench; physical programming is not
+exposed. Existing model-coverage and manufacturing-validation limits still apply.
+
+In the standalone browser, the workspace retains its original view tabs. Select a
 component once and keep that selection across views. Circuit uses schematic
 symbols: click two pin terminals to connect them, or choose pins from the
 inspector's searchable list. Use the VDD/GND controls for supply connections;

@@ -4,7 +4,8 @@
 const Panels = (() => {
   const $=id=>document.getElementById(id);
   const requested=document.body.dataset.surface||new URLSearchParams(location.search).get("surface");
-  const surface=["canvas","inspector","console","timeline"].includes(requested)?requested:"browser";
+  const surface=["canvas","circuit","pcb","simulation","inspector","console","timeline"].includes(requested)?requested:"browser";
+  const designView=["circuit","pcb","simulation"].includes(surface)?surface:null;
   const isDock=["inspector","console","timeline"].includes(surface);
   const native=document.body.dataset.host==="vscode";
   let host=null, lastWire="", inspectorOpen=false, instrument=null, ready=false, synced=!native;
@@ -44,6 +45,7 @@ const Panels = (() => {
     return {downloaded:true};
   }
   function post(message){if(host)host.postMessage(message);}
+  function openDesign(view,beside=false){if(native)post({type:"open-design",view,beside});}
   function update(){
     $("inspector-pane").hidden=(native||isDock)?surface!=="inspector":!inspectorOpen;
     $("project-inspector").hidden=false;$("side").hidden=false;
@@ -78,6 +80,7 @@ const Panels = (() => {
   }
   function refresh(){
     const tv=twins[selected], board=tv?.board;
+    if($("design-window-target"))$("design-window-target").textContent=board?.name||"Electronics workspace";
     $("panel-target").textContent=tv?`${tv.key} · ${board.name}`:"No firmware target selected";
     const chosen=workspaceMsg?.project?.components.find(c=>c.id===workspaceMsg.project.ui.selected);
     const isChip=!!tv&&board.kind==="chip"&&(!chosen||chosen.source.startsWith("twin:"));
@@ -106,6 +109,20 @@ const Panels = (() => {
   function init(){
     document.body.dataset.surface=surface;
     if(native&&typeof acquireVsCodeApi==="function")host=acquireVsCodeApi();
+    if(native&&designView){
+      const toolbar=document.createElement("div");toolbar.id="design-window-tools";
+      const picker=document.createElement("select");picker.setAttribute("aria-label","Workspace view");
+      const beside=document.createElement("select");beside.setAttribute("aria-label","Open beside");
+      beside.add(new Option("Open beside…",""));
+      for(const [value,label] of [["circuit","Circuit"],["pcb","PCB"],["simulation","Simulation"],["code","Code…"],["chat","AI Assistant"]]){
+        picker.add(new Option(label,value));beside.add(new Option(label,value));
+      }
+      picker.value=designView;
+      picker.onchange=()=>{openDesign(picker.value);picker.value=designView;};
+      beside.onchange=()=>{if(beside.value)openDesign(beside.value,true);beside.value="";};
+      const target=document.createElement("span");target.id="design-window-target";
+      toolbar.append(picker,beside,target);$("design-bar").after(toolbar);
+    }
     try{inspectorOpen=JSON.parse(localStorage.getItem("pp.inspector.open")||"false");}catch(_){/* private */}
     const inspector=document.createElement("aside");inspector.id="inspector-pane";inspector.setAttribute("aria-label","Inspector");
     const target=document.createElement("p");target.id="panel-target";target.className="tool-target";inspector.append(target);
@@ -164,18 +181,18 @@ const Panels = (() => {
     });
     update();
   }
-  return {init,isDock,surface,native,update,refresh,show,request,exportBoard,
+  return {init,isDock,surface,native,designView,openDesign,update,refresh,show,request,exportBoard,
     afterInit(){Timeline.toggle(surface==="timeline");update();},
     selection(c){
       // The graph message is more recent than the workspace snapshot on simple selection changes.
       if(workspaceMsg?.project)workspaceMsg.project.ui.selected=c?.id||null;
       refresh();
-      if(native&&!ready&&["canvas","inspector"].includes(surface)){
+      if(native&&!ready&&(["canvas","inspector"].includes(surface)||designView)){
         ready=true;post({type:"tools-ready"});
       }
     },
     wireState(start,connection){
-      if(!native||!synced||!["canvas","inspector"].includes(surface))return;
+      if(!native||!synced||(!["canvas","inspector"].includes(surface)&&!designView))return;
       const value=JSON.stringify({start,connection});if(lastWire===value)return;
       lastWire=value;post({type:"wire-state",start,connection});
     },

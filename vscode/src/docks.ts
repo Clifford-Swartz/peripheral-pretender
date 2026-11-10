@@ -2,7 +2,8 @@
  * Copyright (c) 2026 Clifford Swartz. */
 import * as vscode from "vscode";
 
-export type Surface = "canvas" | "inspector" | "console" | "timeline";
+export type DesignView = "circuit" | "pcb" | "simulation";
+export type Surface = "canvas" | DesignView | "inspector" | "console" | "timeline";
 const ids = {
     inspector: "peripheralPretender.inspector",
     console: "peripheralPretender.console",
@@ -13,13 +14,14 @@ interface Hooks {
     html(port: number, surface: Surface): Promise<string>;
     open(): Promise<boolean>;
     changed: vscode.Event<void>;
+    openDesign?(view: DesignView | "code" | "chat", beside: boolean, sender?: vscode.Webview): Promise<void>;
 }
 type WireState = { start: string | null; connection: string | null };
 
 export class DockViews implements vscode.Disposable {
     private views = new Map<string, vscode.WebviewView>();
     private ports = new Map<string, number | undefined>();
-    private canvas?: vscode.Webview;
+    private canvases = new Set<vscode.Webview>();
     private wire: WireState = { start: null, connection: null };
     private disposables: vscode.Disposable[] = [];
 
@@ -42,9 +44,9 @@ export class DockViews implements vscode.Disposable {
         }));
     }
     attachCanvas(webview: vscode.Webview): vscode.Disposable {
-        this.canvas = webview;
+        this.canvases.add(webview);
         const listener = webview.onDidReceiveMessage(message => this.message(message, webview));
-        return {dispose:()=>{listener.dispose(); if(this.canvas===webview)this.canvas=undefined;}};
+        return {dispose:()=>{listener.dispose(); this.canvases.delete(webview);}};
     }
     async reveal(surface: keyof typeof ids): Promise<void> {
         await vscode.commands.executeCommand(`${ids[surface]}.focus`);
@@ -71,6 +73,10 @@ export class DockViews implements vscode.Disposable {
     private async message(message: unknown, sender: vscode.Webview): Promise<void> {
         if (!message || typeof message !== "object") return;
         const m = message as Record<string, unknown>;
+        if (m.type === "open-design" && ["circuit", "pcb", "simulation", "code", "chat"].includes(String(m.view))) {
+            await this.hooks.openDesign?.(m.view as DesignView | "code" | "chat", m.beside === true, sender);
+            return;
+        }
         if (m.type === "pcb-export" && typeof m.id === "string" && m.id.length < 100) {
             let error: string | undefined, result: {cancelled?:boolean;path?:string}|undefined;
             try {
@@ -126,7 +132,7 @@ export class DockViews implements vscode.Disposable {
         }
     }
     private broadcast(message: object, sender: vscode.Webview): void {
-        const recipients = [this.canvas, ...Array.from(this.views.values(), v => v.webview)];
+        const recipients = [...this.canvases, ...Array.from(this.views.values(), v => v.webview)];
         for (const recipient of recipients) if (recipient && recipient !== sender) void recipient.postMessage(message);
     }
     dispose(): void { for (const item of this.disposables) item.dispose(); }
