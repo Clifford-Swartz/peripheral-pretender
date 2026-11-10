@@ -165,6 +165,23 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             watchStates.Add(PadState(pin));
         }
 
+        // [bz] A pad's level, whoever drives it: now, then at each change
+        public void WatchLevel(int pin, Action<bool> changed)
+        {
+            var level = PadLevel(pin);
+            levelPins.Add(pin);
+            levelActions.Add(changed);
+            levelStates.Add(level);
+            changed(level);
+        }
+
+        private bool PadLevel(int pin) => pin / 32 < groups && ((Pads(pin / 32) >> (pin % 32)) & 1) != 0;
+
+        private readonly List<int> levelPins = new List<int>();
+        private readonly List<bool> levelStates = new List<bool>();
+        private readonly List<Action<bool>> levelActions = new List<Action<bool>>();
+        // [bz] end
+
         // 0 not driven, 1 driven low, 2 driven high
         private int PadState(int pin) => PadDriven(pin, out var level) ? (level ? 2 : 1) : 0;
 
@@ -186,6 +203,15 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                         watchStates[i] = st;
                         changed++;
                         watchActions[i]();
+                    }
+                    // [bz] pad level watchers
+                    for(var i = 0; i < levelPins.Count; i++)
+                    {
+                        var level = PadLevel(levelPins[i]);
+                        if(level == levelStates[i]) continue;
+                        levelStates[i] = level;
+                        changed++;
+                        levelActions[i](level);
                     }
                 }
             }

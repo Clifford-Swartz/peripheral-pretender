@@ -260,8 +260,11 @@ class RenodeSession:
             return
         pin = self._button_pin(button)
         if pin is not None:
+            # [bz] a board pull-up holds a released switch at 1 (sw0-pullup)
+            release = 1 if any(b.get("action") == button and b.get("pullup")
+                               for b in self.board.get("buttons", [])) else -1
             await self.monitor.execute(
-                f"sysbus.{self._port} Drive {pin} {0 if pressed else -1}")
+                f"sysbus.{self._port} Drive {pin} {0 if pressed else release}")
 
     async def set_click(self, slot: str, prop: str, value) -> None:
         """Set property @prop ("temperature") of the Click in @slot, if it

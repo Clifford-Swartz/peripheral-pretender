@@ -82,6 +82,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Call @changed when PadDriven(@pin) changes (pp-qemu's
         // mchp_port_watch(): the AC compares again)
         void Watch(int pin, Action changed);
+
+        // [bz] Call @changed with pad @pin's level now and at each change,
+        // whoever drives it (pp-qemu's mchp_port_watch() as the BZ PPS and
+        // GPIO use it: change notification, EXTINT, NMI)
+        void WatchLevel(int pin, Action<bool> changed);
     }
 
     // An analog output other models read (PP_Dac: VOUT and the internal
@@ -418,7 +423,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             get
             {
-                if(clocks == null && (clocks = Peer<IPP_ClockTree>("gclk")) != null &&
+                // [bz] the PIC32-style parts have a CRU (PP_BzCru) for a GCLK
+                if(clocks == null && (clocks = Peer<IPP_ClockTree>("gclk") ?? Peer<IPP_ClockTree>("cru")) != null &&
                    !ReferenceEquals(clocks, this))
                 {
                     clocks.Subscribe(this);
