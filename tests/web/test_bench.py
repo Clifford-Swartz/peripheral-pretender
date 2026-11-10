@@ -193,12 +193,32 @@ def _board(name):
 
 
 def test_header_holes_mc00_nano():
-    """The Nano's edge rows, by the silkscreen: holes at the drills' pitch."""
+    """The Nano's edge rows, by the silkscreen: holes at the drills' pitch.
+
+    The edge connector is J200, pins 1-34 (DS70005445A Figure 4-2): 1-17
+    along the bottom edge from the USB end, 18-34 back along the top. Each
+    pin is a drill, staggered 0.2032 mm about its row, and a castellated
+    hole on the board edge (R2 drill file, RoundHoles.TXT)."""
     from tools.pp_web.bench import header_holes
     holes = header_holes(_board("ev10n93a"))
-    assert holes["hole:J-top.1"]["net"] == "pin:PA11"
-    assert holes["hole:J-bottom.11"]["net"] == "pin:PA25"
-    assert holes["hole:J-top.9"]["net"] == "rail:GND"
+    # DS70005445A Figure 4-1: the top row's first target pin is PA11, the
+    # bottom row ends with PA25, GND sits between PA02 and PA28
+    assert holes["hole:J200.28.1"]["net"] == "pin:PA11"
+    assert holes["hole:J200.17.1"]["net"] == "pin:PA25"
+    assert holes["hole:J200.20.1"]["net"] == "rail:GND"
+    assert holes["hole:J200.15.1"]["net"] == "rail:GND"
+    assert holes["hole:J200.7.1"]["net"] == "pin:PA14"
+    for n in range(1, 35):
+        bottom = n <= 17
+        x = 7.62 + 2.54 * ((n - 1) if bottom else (34 - n))
+        y = (2.3368 if n % 2 else 2.7432) if bottom else \
+            (17.5768 if n % 2 else 17.9832)
+        assert holes[f"hole:J200.{n}.1"]["at_mm"] == \
+            pytest.approx([x, y], abs=1e-3)
+        assert holes[f"hole:J200.{n}.1a"]["at_mm"] == \
+            pytest.approx([x, 0.0 if bottom else 20.32], abs=1e-3)
+        assert holes[f"hole:J200.{n}.1a"]["net"] == \
+            holes[f"hole:J200.{n}.1"]["net"]
 
 
 def test_header_holes_mc00_and_pykit():
