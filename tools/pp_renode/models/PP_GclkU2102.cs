@@ -140,12 +140,27 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             notifying = true;
             try
             {
+                UpdateSysTick();
                 foreach(var u in users.ToArray()) u.OnClocksChanged();
             }
             finally
             {
                 notifying = false;
             }
+        }
+
+        // SysTick counts the CPU clock, GCLK_MAIN (generator 0) / 2^PM.CPUSEL.
+        // CPUDIV (DS 16.8.3), as QEMU's armv7m cpuclk does; Renode's NVIC
+        // has a frequency of its own, set here (PP_PmU2206 tells of CPUSEL
+        // writes). A stopped generator 0 leaves SysTick's rate as it was
+        private void UpdateSysTick()
+        {
+            var period = GeneratorPeriod(0);
+            var nvic = Peer<IPeripheral>("nvic") as Antmicro.Renode.Peripherals.IRQControllers.NVIC;
+            if(period == 0 || nvic == null) return;
+            var cpudiv = Peer<PP_RegBlock>("pm")?.Field("CPUSEL", "CPUDIV") ?? 0;
+            var hz = (ulong)Math.Round(1e9 * 4294967296.0 / period) >> (int)cpudiv;
+            if(hz > 0 && nvic.Frequency != hz) nvic.Frequency = hz;
         }
 
         // An access naming only the ID byte selects; one reaching other

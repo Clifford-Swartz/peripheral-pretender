@@ -7,8 +7,9 @@
 // takes effect (at once); RCAUSE describes the reset it survives (16.8.15),
 // as the RSTC's does on the newer generation: power-on first, then the
 // cause a source announced (SystemReset("WDT")), else the reset pin (EXT).
-// Not on Renode: the CPU clock (GCLK_MAIN / 2^CPUDIV), as the CPU runs at
-// the platform's fixed rate; the APB and AHB masks only store, as in pp-qemu.
+// The CPU clock (GCLK_MAIN / 2^CPUDIV) reaches SysTick only (PP_GclkU2102
+// sets the NVIC's frequency): Renode's CPU runs at the platform's rate. The
+// APB and AHB masks only store, as in pp-qemu.
 //
 
 using Antmicro.Renode.Core;
@@ -31,6 +32,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
             SetReg32("INTFLAG", Reg32("INTFLAG") | Mask("INTFLAG", "CKRDY"));
+            if(r.Name == "CPUSEL") Clocks?.ClockChanged();      // SysTick's rate
         }
 
         protected override void ResetHold()
