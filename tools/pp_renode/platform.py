@@ -368,12 +368,18 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              "nvic: IRQControllers.NVIC @ sysbus 0xE000E000",
              f"    systickFrequency: {cpu_hz}",
              "    -> cpu@0", ""]
+    # -- group sam7: on a PIC32CZ the configuration flash pages (FCR_CFM_*)
+    # lie inside the NVM rows, which give them (read-only, as described)
+    nr = dev.get("nvm_rows") or {}
+    in_rows = (lambda m: pic32cz and nr and
+               nr["base"] <= m["base"] < nr["base"] + nr["size"])
+    # -- end group sam7
     for m in dev["memory"]:
-        if m["type"] in ("flash", "ram"):
+        if m["type"] in ("flash", "ram") and not in_rows(m):      # sam7
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
                       f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
     # Erased flash reads as ones (pp-qemu's arrays); the image loads over it
-    flash = [m for m in dev["memory"] if m["type"] == "flash"]
+    flash = [m for m in dev["memory"] if m["type"] == "flash" and not in_rows(m)]
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
     rows = dev["nvm_rows"]
@@ -417,6 +423,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # Renode's core, no registers known (the PTC), or inside the
             # NVM rows
             continue
+        # -- group sam7: a PIC32CZ's core blocks and ADC1-3 (ADC0's block)
+        if pic32cz and set(inst.get("flags", [])) & {"CORE", "FUSES", "NO_REGS"}:
+            continue
         irq = inst.get("irq")
         # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
@@ -424,7 +433,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         if inst["ip"].startswith("port_u2210") or                 pic32cz and inst["ip"] == "port_03720":       # sam7: PORT 03720
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
-            lines += [f"{name}: GPIOPort.PP_Port @ sysbus {_hex(inst['base'])}",
+            at = f"sysbus {_hex(inst['base'])}"
+            if pic32cz and (inst.get("alias") or {}).get("base"):
+                # sam7: the PORT at its IOBUS and its APB addresses
+                at = f"{{ {at}; sysbus {_hex(inst['alias']['base'])} }}"
+            lines += [f"{name}: GPIOPort.PP_Port @ {at}",
                       f"    groups: {len(groups) or 1}"]
             if eic and extint:
                 lines += [f'    extint: "{extint}"', f"    [0-16] -> {eic}@[0-16]"]
