@@ -235,5 +235,6 @@ def test_pic32cz_ca_platform(tmp_path):
         assert "    Line5 -> nvic@63" in s1 and "    Line6 -> nvic@62" in s1
         assert plat.setup[0].startswith('sysbus SetHookAfterPeripheralRead nvic '
                                         '"value = 0x411FC271 ')
+        assert "cpu VectorTableOffset 0x8000000" in plat.setup    # the BFM
         names = [m.name for m in plat.models]
         assert names.index("PP_Sercom.cs") < names.index("PP_Pic32cSercom.cs")

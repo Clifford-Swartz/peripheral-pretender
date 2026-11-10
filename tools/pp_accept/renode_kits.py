@@ -68,11 +68,14 @@ class Bench:
                 self.plats[b] = generate(b, home / b)
             except Exception as exc:        # a board Renode cannot generate
                 self.unbuilt[b] = f"{type(exc).__name__}: {exc}"[:300]
-        models = {m for p in self.plats.values() for m in p.models}
         base = MODELS / "PP_RegBlock.cs"
         # PP_RegBlock first: the others derive from it and meet only
-        # through its interfaces
-        self.models = [base] + sorted(m for m in models if m != base)
+        # through its interfaces. [sam7] Then each platform's models in its
+        # own order: a model can derive from another file's (PP_SamBlock.cs
+        # before PP_SamPmc.cs, PP_Sercom.cs before PP_Pic32cSercom.cs)
+        self.models = [base]
+        for p in self.plats.values():
+            self.models += [m for m in p.models if m not in self.models]
         self.starts = 0
         self.log = home / "renode-0.log"
         self.loop = None

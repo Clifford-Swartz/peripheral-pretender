@@ -353,6 +353,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                   f'{_hex(0x411FC270 & ~0xF0000F | (rev >> 8 & 0xF) << 20 | (rev & 0xF))} '
                   'if offset == 0xD00 else value" <0xD00 0x4>']
     pic32cz = board["device"].lower().startswith("pic32cz")
+    # The reset vector table: the boot flash (pp-qemu's init-nsvtor, the
+    # PIC32C's dataflash_base), whatever image is loaded
+    bfm = next((m for m in dev["memory"] if m["name"] == "FCR_BFM"), None)
+    if pic32cz and bfm:
+        setup += [f"cpu VectorTableOffset {_hex(bfm['base'])}"]
     # -- end group sam7
     if arch == "CORTEX-M0PLUS" and "cm0p_rev" in dev["core"]:
         cpuid = _hex(0x410CC600 | dev["core"]["cm0p_rev"])
