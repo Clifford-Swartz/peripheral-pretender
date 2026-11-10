@@ -126,6 +126,38 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             UpdateFunc();
         }
 
+        // -- [e5x] pp-qemu's "p<g>-in" and "p<g>-in-mask": a group's external
+        // levels (setting them drives every pad of the group) and which pads
+        // they drive ------------------------------------------------------------
+
+        private uint GetIn(int g) => g < groups ? extLevel[g] & extMask[g] : 0;
+
+        private void SetIn(int g, uint value)
+        {
+            if(g >= groups) return;
+            extLevel[g] = value;
+            extMask[g] = uint.MaxValue;
+            UpdateFunc();
+        }
+
+        private uint GetInMask(int g) => g < groups ? extMask[g] : 0;
+
+        private void SetInMask(int g, uint value)
+        {
+            if(g >= groups) return;
+            extMask[g] = value;
+            UpdateFunc();
+        }
+
+        public uint PaIn { get => GetIn(0); set => SetIn(0, value); }
+        public uint PbIn { get => GetIn(1); set => SetIn(1, value); }
+        public uint PcIn { get => GetIn(2); set => SetIn(2, value); }
+        public uint PdIn { get => GetIn(3); set => SetIn(3, value); }
+        public uint PaInMask { get => GetInMask(0); set => SetInMask(0, value); }
+        public uint PbInMask { get => GetInMask(1); set => SetInMask(1, value); }
+        public uint PcInMask { get => GetInMask(2); set => SetInMask(2, value); }
+        public uint PdInMask { get => GetInMask(3); set => SetInMask(3, value); }
+
         public string State()
         {
             return string.Join(" ", Enumerable.Range(0, groups).Select(g =>
@@ -165,6 +197,23 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             watchStates.Add(PadState(pin));
         }
 
+        // [bz] A pad's level, whoever drives it: now, then at each change
+        public void WatchLevel(int pin, Action<bool> changed)
+        {
+            var level = PadLevel(pin);
+            levelPins.Add(pin);
+            levelActions.Add(changed);
+            levelStates.Add(level);
+            changed(level);
+        }
+
+        private bool PadLevel(int pin) => pin / 32 < groups && ((Pads(pin / 32) >> (pin % 32)) & 1) != 0;
+
+        private readonly List<int> levelPins = new List<int>();
+        private readonly List<bool> levelStates = new List<bool>();
+        private readonly List<Action<bool>> levelActions = new List<Action<bool>>();
+        // [bz] end
+
         // 0 not driven, 1 driven low, 2 driven high
         private int PadState(int pin) => PadDriven(pin, out var level) ? (level ? 2 : 1) : 0;
 
@@ -186,6 +235,19 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                         watchStates[i] = st;
                         changed++;
                         watchActions[i]();
+                    }
+                    // [bz] pad level watchers (each group's pads once a pass)
+                    var padsNow = levelPins.Count == 0 ? null : new uint?[groups];
+                    for(var i = 0; i < levelPins.Count; i++)
+                    {
+                        var pg = levelPins[i] / 32;
+                        if(pg >= groups) continue;
+                        var gp = padsNow[pg] ?? (padsNow[pg] = Pads(pg)).Value;
+                        var level = ((gp >> (levelPins[i] % 32)) & 1) != 0;
+                        if(level == levelStates[i]) continue;
+                        levelStates[i] = level;
+                        changed++;
+                        levelActions[i](level);
                     }
                 }
             }
@@ -453,6 +515,12 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
 
         private uint ReadLanes(long offset, int width)
         {
+            // [bz] IN as a word: the pads once, not per lane (GPIO PORT polls)
+            if(width == 4 && (offset & 0x7F) == 0x20 && offset / 0x80 < groups)
+            {
+                var g = (int)(offset / 0x80);
+                return Pads(g) & Mask(g, PincfgInen);
+            }
             var v = 0u;
             for(var i = 0; i < width; i++)
             {

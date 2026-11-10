@@ -1,0 +1,31 @@
+# What the every-kit gate finds on Renode that someone has read and let stand
+# (tests/renode/test_renode_kits.py; tools/pp_accept/renode_kits.py). The gate
+# fails on anything not here, and on an entry that no longer explains anything:
+# when your change makes a board run, take it off.
+#
+# dead: boards Renode generates (a CPU in tools/pp_renode/platform.CPU_TYPES)
+#   that do not survive the tiny sleep image, and why. Measured at 847434e.
+# known: register findings on Renode that acceptance/known/sweep.yaml (QEMU's,
+#   which applies here too) does not explain; same format as there.
+
+dead: {}
+
+known:
+  # Not the chip: PP_RegBlock's old rule reads every read-only ...RDY bit
+  # as 1 (an oscillator is ready at once), and these are not oscillators. The
+  # data sheet and pp-qemu have 0. (DPLLSTATUS.CLKRDY left the list at
+  # integration: renode/pic32cm's PP_Oscctrl and RDY stopgap cover every
+  # OSCCTRL that read it.)
+  # USB EPSTATUS (BK0RDY, BK1RDY): PP_Usb (U2222) clears them from the rule;
+  # the PIC32CK's USB (03613) has no model on Renode and keeps the rule
+  - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset on the PIC32CK's USB 03613, a plain register file (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+    kinds: [reset]
+    ip: ^usb_03613
+    reg: EPSTATUS$
+  # The parallel capture controller (PCC, a plain register file on both
+  # engines; renode/e5x on the SAM E5x, renode/tz on the PIC32CK): IMR.DRDY
+  # and ISR.DRDY are read-only and end in RDY
+  - why: "Renode deviation: PCC ISR/IMR.DRDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+    kinds: [reset]
+    ip: ^pcc
+    reg: ^I[SM]R$

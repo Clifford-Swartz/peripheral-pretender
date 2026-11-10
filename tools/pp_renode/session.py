@@ -48,6 +48,12 @@ STOP_S = 3.0
 IAC = re.compile(rb"\xff\xfa.*?\xff\xf0|\xff[\xfb-\xfe].|\xff[\xf0-\xfa]", re.S)
 TIME = re.compile(r"Elapsed (Virtual|Host) Time: (\d+):(\d+):([\d.]+)")
 HEX3 = re.compile(r"([0-9A-F]{8}) ([0-9A-F]{8}) ([0-9A-F]{8})")
+# What the monitor says when a command fails (pp_accept, tools group)
+MONITOR_ERROR = "There was an error executing command"
+
+
+class SetupError(RuntimeError):
+    """A command before start failed: the board cannot do what was asked."""
 
 
 def _free_port() -> int:
@@ -128,12 +134,26 @@ class RenodeSession:
     _tmp: tempfile.TemporaryDirectory | None = None
     _port: str = ""
     _click_paths: dict[str, str] = field(default_factory=dict)
+    # pp_accept (tools group): Renode's log to this file; monitor commands
+    # after the platform loads and before the CPU starts, each of which
+    # must succeed (start() raises SetupError with Renode's words if not)
+    log_file: Path | None = None
+    before_start: tuple[str, ...] = ()
+    # False: the CPU stays at the chip's rate and virtual time goes as fast
+    # as the host can carry it (acceptance waits in virtual time)
+    pace: bool = True
+
+    async def virtual_s(self) -> float | None:
+        """Renode's virtual time in seconds (pp_accept, tools group)."""
+        t = await self._times()
+        return t[0] if t else None
 
     async def start(self) -> None:
         renode = find_renode()
         self._tmp = tempfile.TemporaryDirectory(prefix="pp-renode-")
         out = Path(self._tmp.name)
-        plat = generate(self.board["id"], out, self.cpu_hz, clicks=self.clicks)
+        plat = generate(self.board["id"], out, self.cpu_hz, clicks=self.clicks,
+                        elf=self.elf)               # group tz, samdc, pic32cm: its fuses
         self._click_paths = plat.clicks
         if not plat.console or not plat.port:
             raise RuntimeError(f"{self.board['id']}: no console or PORT on "
@@ -143,7 +163,9 @@ class RenodeSession:
         mport, uport = _free_port(), _free_port()
         resc = out / "bench.resc"
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            [f"include @{_monitor_path(m)}" for m in plat.models] +
+            ([f"logFile @{_monitor_path(self.log_file)} true"]
+             if self.log_file else []) + [
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
@@ -151,7 +173,8 @@ class RenodeSession:
                 f"cpu PerformanceInMips {int(self.mips)}",
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom",
-                "start", ""]), encoding="utf-8")
+                *([] if self.before_start else ["start"]), ""]),
+            encoding="utf-8")
         self.proc = await asyncio.create_subprocess_exec(
             str(renode), "--disable-gui", "--plain", "--port", str(mport),
             *own_config(out), _monitor_path(resc),
@@ -161,11 +184,18 @@ class RenodeSession:
         self.monitor = Monitor(reader, writer, self.board["id"])
         # The script has run once its machine's prompt shows
         await asyncio.wait_for(self.monitor.wait_prompt(), 60)
+        for command in self.before_start:
+            said = await self.monitor.execute(command)
+            if MONITOR_ERROR in said:
+                raise SetupError(f"{command}: {said.strip()[-300:]}")
         ureader, self.uart_writer = await _connect(uport, self.proc, "console")
+        if self.before_start:
+            await self.monitor.execute("start")
         self.running = True
         self.tasks = [asyncio.create_task(self._uart(ureader)),
                       asyncio.create_task(self._poll()),
-                      asyncio.create_task(self._pace()),
+                      *([asyncio.create_task(self._pace())] if self.pace
+                        else []),
                       asyncio.create_task(self._watch())]
         self.emit({"type": "status", "state": "running",
                    "elf": self.elf.name, "engine": "renode"})
@@ -260,8 +290,11 @@ class RenodeSession:
             return
         pin = self._button_pin(button)
         if pin is not None:
+            # [bz] a board pull-up holds a released switch at 1 (sw0-pullup)
+            release = 1 if any(b.get("action") == button and b.get("pullup")
+                               for b in self.board.get("buttons", [])) else -1
             await self.monitor.execute(
-                f"sysbus.{self._port} Drive {pin} {0 if pressed else -1}")
+                f"sysbus.{self._port} Drive {pin} {0 if pressed else release}")
 
     async def set_click(self, slot: str, prop: str, value) -> None:
         """Set property @prop ("temperature") of the Click in @slot, if it

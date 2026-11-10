@@ -19,8 +19,10 @@
 // - Reset values: the table's, its overrides, then fields loaded from the
 //   NVM fuses (resolved when the platform is generated).
 // - IRQ is INTFLAG & INTENSET of the view.
-// - Read-only status bits named ...RDY read 1: oscillators and PLLs are
-//   ready at once (pp-qemu's clock models do the same in their own way).
+// - The table's READY bits read 1. platform.py sets them only as a stopgap
+//   (ready_stopgap()): the ...RDY bits of a status register that pp-qemu's
+//   model computes, on an instance with no model here yet (an oscillator
+//   ready at once). pp-qemu's generic block has no such rule.
 //
 // Models of a peripheral's behaviour derive from it and override the hooks
 // (PreRead, PostWrite, ResetHold, IsEnabled, IrqPending), as pp-qemu's
@@ -52,12 +54,65 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void Subscribe(IPP_ClockUser user);
 
         void ClockChanged();
+
+        // [e5x] Generator @n's period (MCLK's CPU clock: generator 0)
+        ulong GeneratorPeriod(int n);
+    }
+
+    // [e5x] An oscillator controller whose outputs feed the GCLK generators
+    // by name (pp-qemu's clock outputs: "xosc0", "dfll48m", "dpll0",
+    // "xosc32k", "osculp32k"), in Hz, 0 stopped
+    public interface IPP_ClockSources : IPeripheral
+    {
+        ulong SourceHz(string name);
     }
 
     public interface IPP_ClockUser : IPeripheral
     {
         void OnClocksChanged();
     }
+
+    // --- group tz (the same interface as renode/pic32cm's: keep one)
+    // An oscillator controller that computes its outputs: the frequency of
+    // output @name ("xosc", "osc16m", "dfllulp", "dfll48m", "fdpll96m", as
+    // pp-qemu's clock outputs), 0 stopped or absent
+    public interface IPP_Oscillators : IPeripheral
+    {
+        ulong SourceHz(string name);
+    }
+    // --- end group tz
+
+    // samdc (renamed IPP_SysctrlOscillators at integration: group tz's
+    // IPP_Oscillators is by name): the oscillators of the older clock
+    // generation (PP_Sysctrl,
+    // SYSCTRL U2100) for its GCLK (PP_GclkU2102): the frequency of the
+    // source GENCTRL.SRC @src selects (0 XOSC .. 8 FDPLL96M; 1 GCLK_IN and 2
+    // generator 1 are the GCLK's own), 0 stopped
+    public interface IPP_SysctrlOscillators : IPeripheral
+    {
+        ulong SourceHz(int src);
+    }
+    // samdc: end
+
+    // -- renode/pic32cm
+    // An oscillator controller that computes its outputs (PP_Oscctrl): the
+    // frequency of output @name ("xosc", "osc48m", "osc16m", "dfll48m",
+    // "fdpll96m", as pp-qemu's clock outputs), 0 stopped or absent
+    public interface IPP_ClockOutputs : IPeripheral
+    {
+        ulong OutputHz(string name);
+    }
+
+    // The GCLK generators (PP_Gclk): generator @n's period in Clock units,
+    // 0 stopped; PP_Mclk takes the CPU clock from generator 0
+    public interface IPP_Generators : IPeripheral
+    {
+        ulong GeneratorPeriod(int n);
+    }
+
+    // (renode/pic32cm's IPP_SleepExit is [e5x]'s, below: one interface at
+    // integration, ArmSleepExit(cause, bkupexit))
+    // -- end renode/pic32cm
 
     // The PORT (PP_Port, compiled after this file), for models whose
     // signals are on pads: pp-qemu's PORT "pmux-in" and "pmux-active"
@@ -82,6 +137,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Call @changed when PadDriven(@pin) changes (pp-qemu's
         // mchp_port_watch(): the AC compares again)
         void Watch(int pin, Action changed);
+
+        // [bz] Call @changed with pad @pin's level now and at each change,
+        // whoever drives it (pp-qemu's mchp_port_watch() as the BZ PPS and
+        // GPIO use it: change notification, EXTINT, NMI)
+        void WatchLevel(int pin, Action<bool> changed);
     }
 
     // An analog output other models read (PP_Dac: VOUT and the internal
@@ -129,6 +189,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void SystemReset(string cause);
     }
 
+    // [e5x] The reset controller's side of the sleeps past standby (SAM
+    // D5x/E5x hibernate, backup, off; pp-qemu's mchp_rstc_arm_sleep_exit()
+    // and mchp_rstc_backup_exit()): what the next reset reports (@cause, null:
+    // as it comes; @bkupexit: BKUPEXIT), and a wake-up from hibernate or
+    // backup, a backup reset
+    public interface IPP_SleepExit : IPeripheral
+    {
+        void ArmSleepExit(string cause, uint bkupexit);
+        void BackupExit();
+    }
+
     // A model with event inputs (users)
     public interface IPP_EventUser : IPeripheral
     {
@@ -156,6 +227,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         uint SpiTransfer(uint tx);
     }
 
+    // [e5x] A serial flash on the QSPI bus (PP_Qspi), as pp-qemu's SSI
+    // peripherals: chip select (true: selected, the line low), and a byte
+    // each way per transfer
+    public interface IPP_SerialFlash : IPeripheral
+    {
+        void Select(bool selected);
+        byte Transfer(byte data);
+    }
+
     // A model told when one of its signals gets or loses its pad, and of
     // the level of its pad inputs (pp-qemu's "pad-<group>-in": the pad's
     // level while the pin is muxed to it; PP_Port's @inputs lists them)
@@ -167,7 +247,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     }
 
     public class PP_RegBlock : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser, IPP_DmaUser
+        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser, IPP_DmaUser,
+        INumberedGPIOOutput     // [e5x] the lines of a multi-line instance
     {
         public PP_RegBlock(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, bool clockSource = false)
@@ -177,11 +258,28 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             this.clockSource = clockSource;
             Size = size;
             IRQ = new GPIO();
+            // [e5x] An instance with consecutive NVIC lines (SAM D5x/E5x)
+            var lines = new Dictionary<int, IGPIO>();
+            for(var k = 0; k < MaxLines; k++) lines[k] = new GPIO();
+            Connections = lines;
             Load(table);
             storage = new byte[regsSize];
             ResetRegisters();
             ResetHold();
+            // renode/pic32cm: the power-on reset's exit phase, when the
+            // machine first starts (QEMU resets every device before it runs;
+            // Renode builds them and starts): a WDT the user row enables
+            // counts from power-on, MCLK gives SysTick the reset clock
+            machine.StateChanged += (m, e) =>
+            {
+                if(e.CurrentState != MachineStateChangedEventArgs.State.Started || exited) return;
+                exited = true;
+                ResetExit();
+                UpdateIrq();
+            };
         }
+
+        private bool exited;        // renode/pic32cm: ResetExit ran since power-on
 
         public GPIO IRQ { get; }
 
@@ -197,6 +295,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
+            exited = true;      // renode/pic32cm
             UpdateIrq();
         }
 
@@ -302,7 +401,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         break;
                     case "ovr": view.Overrides.Add(new[] { Num(f[1]), Num(f[2]), Num(f[3]) }); break;
                     case "fuse":
-                        view.Fuses.Add(new[] { Num(f[1]), Num(f[2]), Num(f[3]), Num(f[4]) });
+                        // [e5x] optionally the fuse's address, mask and invert:
+                        // read live once the rows hold the image's words
+                        view.Fuses.Add(f.Length >= 8
+                            ? new[] { Num(f[1]), Num(f[2]), Num(f[3]), Num(f[4]), Num(f[5]), Num(f[6]), Num(f[7]) }
+                            : new[] { Num(f[1]), Num(f[2]), Num(f[3]), Num(f[4]) });
+                        if(f.Length >= 8) liveFuses = true;
                         break;
                     default:
                         throw new ArgumentException($"{path}: unknown line '{line}'");
@@ -380,16 +484,47 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             foreach(var f in active.Fuses)
             {
                 var reg = Peek((int)f[0], (int)f[1]);
-                Poke((int)f[0], (int)f[1], (reg & ~f[2]) | (f[3] & f[2]));
+                Poke((int)f[0], (int)f[1], (reg & ~f[2]) | (FuseValue(f) & f[2]));
             }
             if(hasSelector) viewSel = Selector();
         }
+
+        // -- [e5x] fuses read live -------------------------------------------------
+
+        // A fuse field's register bits: from the NVM rows once the machine
+        // runs (its image loaded them), else as the platform resolved them
+        private uint FuseValue(uint[] f)
+        {
+            if(f.Length < 7 || !busReady) return f[3];
+            var word = machine.SystemBus.ReadDoubleWord(f[4]);
+            var fmask = f[5];
+            var v = (word & fmask) >> (int)Ctz(fmask);
+            if(f[6] != 0) v = ~v & (fmask >> (int)Ctz(fmask));
+            return (v << (int)Ctz(f[2])) & f[2];
+        }
+
+        // The first access: the image is in the rows now; a block whose fuse
+        // fields read otherwise starts again from reset with them
+        private void FirstAccess()
+        {
+            busReady = true;
+            if(!liveFuses) return;
+            var changed = false;
+            foreach(var f in views[0].Fuses)
+            {
+                if(f.Length >= 7 && (FuseValue(f) & f[2]) != (f[3] & f[2])) changed = true;
+            }
+            if(changed) SoftReset();
+        }
+
+        private bool busReady, liveFuses;
 
         private void SoftReset()
         {
             ResetRegisters();
             ResetHold();
             ResetExit();
+            exited = true;      // renode/pic32cm
             UpdateIrq();
         }
 
@@ -418,7 +553,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             get
             {
-                if(clocks == null && (clocks = Peer<IPP_ClockTree>("gclk")) != null &&
+                // [bz] the PIC32-style parts have a CRU (PP_BzCru) for a GCLK
+                if(clocks == null && (clocks = Peer<IPP_ClockTree>("gclk") ?? Peer<IPP_ClockTree>("cru")) != null &&
                    !ReferenceEquals(clocks, this))
                 {
                     clocks.Subscribe(this);
@@ -688,7 +824,50 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return Get(intflag, 0) & Get(Storage(intenset), 0);
         }
 
-        public void UpdateIrq() => IRQ.Set(IrqPending());
+        public void UpdateIrq()
+        {
+            IRQ.Set(IrqPending());
+            // [e5x] An instance with several lines (the platform connects
+            // [0-n] instead of IRQ): pp-qemu's mchp_regblock_update_irq()
+            var n = LineCount();
+            if(n > 1)
+            {
+                var lines = IrqLines(n);
+                for(var k = 0; k < n; k++) Connections[k].Set(((lines >> k) & 1) != 0);
+            }
+        }
+
+        // -- [e5x] multi-line interrupts ----------------------------------------
+
+        public const int MaxLines = 16;     // MCHP_REGBLOCK_MAX_LINES
+
+        public IReadOnlyDictionary<int, IGPIO> Connections { get; }
+
+        // The lines the platform connected (the instance's nirqs)
+        protected int LineCount()
+        {
+            // Not cached while none is: the platform connects them after the
+            // constructor runs
+            if(lineCount <= 0)
+            {
+                lineCount = 0;
+                for(var k = 0; k < MaxLines; k++) if(Connections[k].IsConnected) lineCount = k + 1;
+            }
+            return lineCount;
+        }
+
+        private int lineCount = -1;
+
+        // Each of the @n lines' level, a bit per line (pp-qemu's irq_lines
+        // hook); by default INTFLAG bit k is line k and the last line takes
+        // the bits above it
+        protected virtual uint IrqLines(int n)
+        {
+            var flags = PendingFlags();
+            var lines = flags & ((1u << (n - 1)) - 1);
+            if((flags >> (n - 1)) != 0) lines |= 1u << (n - 1);
+            return lines;
+        }
 
         // -- views -------------------------------------------------------------
 
@@ -731,6 +910,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private ulong Read(long addr, int size)
         {
+            if(!busReady) FirstAccess();        // [e5x]
             // A model with timers brings time up to this access first, so
             // that a timer due by now has fired (as QEMU's icount does at
             // an I/O instruction); otherwise it waits for the CPU's block
@@ -798,6 +978,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void Write(long addr, int size, uint val)
         {
+            if(!busReady) FirstAccess();        // [e5x]
             if(timed) NowNs();
             long pos = addr, end = addr + size;
             while(pos < end)

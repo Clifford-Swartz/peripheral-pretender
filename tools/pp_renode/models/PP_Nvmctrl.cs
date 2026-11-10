@@ -43,8 +43,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Nvmctrl : PP_RegBlock
     {
         public PP_Nvmctrl(IMachine machine, string table, long size = 0x400,
-            string arrays = "", int bootprot = 7)
-            : base(machine, table, size)
+            string arrays = "", int bootprot = 7,
+            int gclkChannel = -1)   // samdc: the SAM C21's instance names one
+            : base(machine, table, size, gclkChannel)
         {
             foreach(var item in arrays.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
@@ -70,7 +71,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             try
             {
-                return EnumOf("CTRLA", "CMD", name);
+                var v = EnumOf("CTRLA", "CMD", name);
+                // -- renode/pic32cm: NVMCTRL U2207 (SAM L2x, PIC32CM JH00)
+                // names the data flash commands after its RWWEE array; pp-qemu
+                // takes them by code, the 03929 ones (0x1A, 0x1C)
+                if(v == uint.MaxValue && name == "DFER") v = EnumOf("CTRLA", "CMD", "RWWEEER");
+                if(v == uint.MaxValue && name == "DFWP") v = EnumOf("CTRLA", "CMD", "RWWEEWP");
+                // -- end renode/pic32cm
+                return v;
             }
             catch(Exception)
             {
@@ -104,11 +112,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             UpdateIrq();
         }
 
+        // samdc: U2207 before 4.x has no PBLDATA registers (SAM D2x): the
+        // page buffer alone (pp-qemu's mchp_nvm_has_pbl())
+        private bool HasPbl() => Find("PBLDATA0") != null;
+
         private void PbClear()
         {
             for(var i = 0; i < pb.Length; i++) pb[i] = uint.MaxValue;
-            SetReg32("PBLDATA0", uint.MaxValue);
-            SetReg32("PBLDATA1", uint.MaxValue);
+            if(HasPbl())
+            {
+                SetReg32("PBLDATA0", uint.MaxValue);
+                SetReg32("PBLDATA1", uint.MaxValue);
+            }
             SetReg32("STATUS", Reg32("STATUS") & ~St("LOAD"));
         }
 
@@ -235,7 +250,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             int word = (int)((off >> 2) & 1), lane = (int)((off >> 1) & 1);
             var sec = (int)((off % Page) / 8);
-            uint[] pbl = { Reg32("PBLDATA0"), Reg32("PBLDATA1") };
+            var regs = HasPbl();
+            uint[] pbl = { regs ? Reg32("PBLDATA0") : pb[2 * sec], regs ? Reg32("PBLDATA1") : pb[2 * sec + 1] };
             if(a != pblArray || off / 8 != pblSection)
             {
                 pbl[0] = pbl[1] = uint.MaxValue;
@@ -252,8 +268,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var half = size == 2 ? val & 0xFFFF : (val & 0xFF) * 0x0101;
                 pbl[word] = (pbl[word] & ~(0xFFFFu << (16 * lane))) | (half << (16 * lane));
             }
-            SetReg32("PBLDATA0", pbl[0]);
-            SetReg32("PBLDATA1", pbl[1]);
+            if(regs)
+            {
+                SetReg32("PBLDATA0", pbl[0]);
+                SetReg32("PBLDATA1", pbl[1]);
+            }
             pb[2 * sec] = pbl[0];
             pb[2 * sec + 1] = pbl[1];
             SetReg32("ADDR", (uint)(off >> 1) & AddrMask());
