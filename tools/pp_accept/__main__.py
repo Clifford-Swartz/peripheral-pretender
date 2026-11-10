@@ -15,6 +15,7 @@ import yaml
 from .build import build_all
 from . import fleet, sweep
 from .fleet import check, extra_leds
+from .renode import Unsupported
 from .scenario import board_leds, parse_steps, play, to_json
 
 
@@ -26,7 +27,8 @@ def cmd_build(a) -> int:
 
 
 def cmd_run(a) -> int:
-    res = asyncio.run(play(Path(a.elf), a.machine, parse_steps(a.steps)))
+    res = asyncio.run(play(Path(a.elf), a.machine, parse_steps(a.steps),
+                           engine=a.engine))
     if a.json:
         print(to_json(res))
     else:
@@ -50,10 +52,16 @@ def cmd_suite(a) -> int:
             rows.append((name, "not built", ex.get("verdict", "")))
             continue
         machine = ex.get("machine", suite["machine"])
-        res = asyncio.run(play(elf, machine,
-                               parse_steps(ex.get("steps", "wait 2")),
-                               board_leds(machine) + extra_leds(suite),
-                               qemu_args=tuple(ex.get("qemu_args", ()))))
+        try:
+            res = asyncio.run(play(elf, machine,
+                                   parse_steps(ex.get("steps", "wait 2")),
+                                   board_leds(machine) + extra_leds(suite),
+                                   qemu_args=tuple(ex.get("qemu_args", ())),
+                                   engine=a.engine))
+        except Unsupported as exc:
+            rows.append((name, f"skip: {exc}", ex.get("verdict", "")))
+            print(f"{name}: skip: {exc}", flush=True)
+            continue
         if "expect" in ex:
             fails = check(ex["expect"], res)
             result = "PASS" if not fails else "FAIL: " + "; ".join(fails)
@@ -75,19 +83,24 @@ def cmd_suite(a) -> int:
 
 
 def cmd_one(a) -> int:
-    print(json.dumps(fleet.one(Path(a.suite), a.name, Path(a.elves))))
+    print(json.dumps(fleet.one(Path(a.suite), a.name, Path(a.elves),
+                               a.engine)))
     return 0
 
 
 def cmd_fleet(a) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    last = out / "fleet.json"
+    # Each engine its own record: Renode's run is not QEMU's last one
+    last = out / ("fleet.json" if a.engine == "qemu"
+                  else f"fleet-{a.engine}.json")
     old = json.loads(last.read_text(encoding="utf-8")) if last.is_file() else {}
     files = fleet.suite_files(a.suites)
     t0 = time.monotonic()
-    results = fleet.run(files, Path(a.elves or fleet.elves_home()), a.jobs,
-                        a.retry, a.only)
+    # Renode is heavy: one at a time unless asked
+    jobs = a.jobs or (8 if a.engine == "qemu" else 1)
+    results = fleet.run(files, Path(a.elves or fleet.elves_home()), jobs,
+                        a.retry, a.only, engine=a.engine)
     if not a.only:
         last.write_text(json.dumps(results, indent=1), encoding="utf-8")
     print(fleet.summary(results))
@@ -96,6 +109,10 @@ def cmd_fleet(a) -> int:
     if moved:
         print(f"\n{len(moved)} changed since the last run:")
         print("\n".join("  " + m for m in moved))
+    if a.versus:
+        base = json.loads(Path(a.versus).read_text(encoding="utf-8"))
+        print(f"\nagainst {a.versus}:")
+        print(fleet.versus(base, results, ("there", a.engine)))
     bad = sum(fleet.tally(r)[s] for r in results.values() for s in fleet.BAD)
     return 1 if bad else 0
 
@@ -135,18 +152,28 @@ def main(argv=None) -> int:
     r.add_argument("--machine", required=True)
     r.add_argument("--steps", default="wait 2")
     r.add_argument("--json", action="store_true")
+    r.add_argument("--engine", choices=fleet.ENGINES, default="qemu")
     s = sub.add_parser("suite", help="play a kit's acceptance file")
     s.add_argument("suite", help="acceptance/<kit>.yaml")
     s.add_argument("--elves", required=True, help="folder with <app>.elf")
     s.add_argument("--only", nargs="*")
     s.add_argument("--json", help="write results here")
+    s.add_argument("--engine", choices=fleet.ENGINES, default="qemu")
     f = sub.add_parser("fleet", help="every suite, against its verdicts")
     f.add_argument("--elves", help="folder of <suite>/<app>.elf (default $PP_ELVES, ~/.pp/elves)")
     f.add_argument("--suites", nargs="*", help="acceptance file stems")
     f.add_argument("--only", nargs="*", help="examples whose names contain these")
-    f.add_argument("--jobs", type=int, default=8)
+    f.add_argument("--jobs", type=int, default=None,
+                   help="plays at once (default 8; 1 on Renode)")
     f.add_argument("--retry", type=int, default=1, help="plays of a failure, alone")
-    f.add_argument("--out", default="build/fleet", help="folder for fleet.json")
+    f.add_argument("--out", default="build/fleet",
+                   help="folder for fleet.json (fleet-renode.json on Renode)")
+    f.add_argument("--engine", choices=fleet.ENGINES, default="qemu",
+                   help="the emulator that plays them (renode: the board's "
+                        "Renode platform, tools/pp_accept/renode.py)")
+    f.add_argument("--versus", metavar="FLEET_JSON",
+                   help="then each row against another run's (QEMU's "
+                        "fleet.json): what differs")
     w = sub.add_parser("sweep", help="every register of every kit, no firmware")
     w.add_argument("--boards", nargs="*")
     w.add_argument("--seed", type=int, default=1)
@@ -169,6 +196,7 @@ def main(argv=None) -> int:
     o.add_argument("suite")
     o.add_argument("name")
     o.add_argument("--elves", required=True)
+    o.add_argument("--engine", choices=fleet.ENGINES, default="qemu")
     a = ap.parse_args(argv)
     return {"build": cmd_build, "run": cmd_run, "suite": cmd_suite,
             "fleet": cmd_fleet, "one": cmd_one, "sweep": cmd_sweep,
