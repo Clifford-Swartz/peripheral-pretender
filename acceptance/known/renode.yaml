@@ -11,14 +11,11 @@
 dead: {}
 
 known:
-  # Not the chip: PP_RegBlock reads every read-only ...RDY bit as 1 (an
-  # oscillator is ready at once), and these are not oscillators. The data sheet
-  # and pp-qemu have 0 until the DPLL locks or a USB bank is filled. To fix in
-  # PP_RegBlock's rule, not here
-  - why: "Renode deviation: DPLLSTATUS.CLKRDY reads 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
-    kinds: [reset]
-    ip: ^oscctrl
-    reg: ^DPLLSTATUS$
+  # Not the chip: PP_RegBlock's old rule reads every read-only ...RDY bit
+  # as 1 (an oscillator is ready at once), and these are not oscillators. The
+  # data sheet and pp-qemu have 0. (DPLLSTATUS.CLKRDY left the list at
+  # integration: renode/pic32cm's PP_Oscctrl and RDY stopgap cover every
+  # OSCCTRL that read it.)
   # USB EPSTATUS (BK0RDY, BK1RDY): PP_Usb (U2222) clears them from the rule;
   # the PIC32CK's USB (03613) has no model on Renode and keeps the rule
   - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset on the PIC32CK's USB 03613, a plain register file (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
