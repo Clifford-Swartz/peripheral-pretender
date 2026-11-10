@@ -153,6 +153,46 @@ def soc_header(ds: DeviceSem) -> str:
     return "\n".join(out) + "\n"
 
 
+def _ccp_regs(ds: DeviceSem) -> list[tuple[int, int, str]]:
+    """(data address, protected bits, signature key) of each instance's
+    register the profile puts under Configuration Change Protection."""
+    dev = ds.device
+    masks: dict[tuple[int, str], int] = {}
+    for key, spec in ds.profile.ccp:
+        module, reg, *fld = spec.split(".")
+        mod = dev.modules.get(module)
+        insts = [i for i in dev.instances if i.module == module]
+        if mod is None or not insts:
+            raise ValueError(f"{dev.name}: profile ccp {spec}: no module "
+                             f"{module}")
+        for inst in insts:
+            hits = [(g.base + r.offset, r) for g in inst.groups
+                    if g.name_in_module in mod.groups
+                    for r in mod.groups[g.name_in_module].registers
+                    if r.name == reg]
+            if len(hits) != 1:
+                raise ValueError(f"{dev.name}: profile ccp {spec}: "
+                                 f"{len(hits)} registers {reg} in "
+                                 f"{inst.name}")
+            addr, r = hits[0]
+            if r.count != 1:
+                raise ValueError(f"{dev.name}: profile ccp {spec}: an "
+                                 f"array register")
+            mask = (1 << 8 * r.size) - 1
+            if fld:
+                bf = next((b for b in r.bitfields if b.name == fld[0]), None)
+                if bf is None:
+                    raise ValueError(f"{dev.name}: profile ccp {spec}: no "
+                                     f"field {fld[0]}")
+                mask = bf.mask
+            # One entry per byte (little-endian) the protected bits touch
+            for n in range(r.size):
+                byte = (mask >> 8 * n) & 0xFF
+                if byte:
+                    masks[(addr + n, key)] =                         masks.get((addr + n, key), 0) | byte
+    return sorted((a, m, k) for (a, k), m in masks.items())
+
+
 def device_header(ds: DeviceSem) -> str:
     """The MchpAvrDeviceInfo the generic avr8x-soc model is built from."""
     dev = ds.device
@@ -185,6 +225,19 @@ def device_header(ds: DeviceSem) -> str:
                              f".len = {len(data)}"])
     if not prof.data_rows:
         out += ["    { 0 },"]
+    ccp = _ccp_regs(ds)
+    out += ["};", "", "/*",
+            " * Registers under Configuration Change Protection, from the "
+            "data sheet",
+            f" * (profiles/{prof.file}): protected bits and the CPU.CCP "
+            "signature",
+            " */",
+            f"static const MchpAvrCcpReg {sym}_ccp_regs[] = {{"]
+    for addr, mask, key in ccp:
+        out += struct_entry([f".addr = 0x{addr:04X}", f".mask = 0x{mask:02X}",
+                             f".key = MCHP_AVR_CCP_{key}"])
+    if not ccp:
+        out += ["    { 0 },"]
     out += ["};", "", f"static const MchpAvrDeviceInfo {sym}_device = {{"]
     items = [
         f".name = {c_str(dev.name)}",
@@ -210,6 +263,8 @@ def device_header(ds: DeviceSem) -> str:
         f".nrevisions = ARRAY_SIZE({sym}_revisions)",
         f".data_rows = {sym}_data_rows",
         f".ndata_rows = {len(prof.data_rows)}",
+        f".ccp_regs = {sym}_ccp_regs",
+        f".nccp_regs = {len(ccp)}",
     ]
     out += [f"    {item}," for item in items]
     out += ["};", "", f"#endif /* {g} */"]

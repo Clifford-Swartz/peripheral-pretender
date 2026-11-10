@@ -9,3 +9,56 @@ references:
 - 'ATDF AVR32SD32 (AVR-Sx_DFP 1.2.26): signature, memory segments'
 silicon_revisions:
   A: 0
+
+# Configuration Change Protection: the registers (or fields) a CPU write
+# changes only within four instructions of the CPU.CCP signature,
+# IOREG 0xD8 or SPM 0x9D. ATDF and EDC do not mark them. From
+# AVR32SD20/28/32 Preliminary Data Sheet Rev A (onlinedocs): CPU 10.7.3-4,
+# NVMCTRL 16.6 (Table 16-9; CTRLB: FLMAP not under CCP), CLKCTRL 18.5, SLPCTRL
+# 19.6.2-3, RSTCTRL.SWRR 20.5.2, CPUINT 21.5.1, ERRCTRL 22.5.1, 22.5.7, BOD
+# 27.5.1, WDT 29.5.1, 29.5.3, TCD0.FAULTCTRL 33.5.13, CRCSCAN.CTRLB 38.6.2
+# Not here: SWDT (30.5), protected only while its own CTRLA enables CCP or LOCK;
+# the CPUINT.CTRLA and BOD.CTRLA bit text was not read, so the whole
+# registers are listed as their headers say.
+ccp:
+  IOREG:
+    - CPU.CTRLA
+    - CPU.INTFLAGS
+    - NVMCTRL.CTRLB.APPCODEWP
+    - NVMCTRL.CTRLB.BOOTRP
+    - NVMCTRL.CTRLB.APPDATAWP
+    - NVMCTRL.CTRLB.EEWP
+    - NVMCTRL.CTRLB.FLMAPLOCK
+    - NVMCTRL.CTRLC
+    - NVMCTRL.CTRLD
+    - NVMCTRL.INTFLAGSB
+    - CLKCTRL.MCLKCTRLA
+    - CLKCTRL.MCLKCTRLB
+    - CLKCTRL.MCLKCTRLC
+    - CLKCTRL.MCLKINTCTRL
+    - CLKCTRL.MCLKINTFLAGS
+    - CLKCTRL.MCLKTIMEBASE
+    - CLKCTRL.MCLKCFD0CTRLA
+    - CLKCTRL.MCLKCFD1CTRLA
+    - CLKCTRL.MCLKCFM0CTRLA
+    - CLKCTRL.MCLKCFM1CTRLA
+    - CLKCTRL.MCLKCFM0CTRLB
+    - CLKCTRL.MCLKCFM1CTRLB
+    - CLKCTRL.OSCHFCTRLA
+    - CLKCTRL.PLLCTRLA
+    - CLKCTRL.OSC32KCTRLA
+    - CLKCTRL.XOSC32KCTRLA
+    - CLKCTRL.XOSCHFCTRLA
+    - SLPCTRL.CTRLB
+    - SLPCTRL.VREGCTRL
+    - RSTCTRL.SWRR
+    - ERRCTRL.CTRLA
+    - ERRCTRL.ESFTEST
+    - TCD.FAULTCTRL
+    - CRCSCAN.CTRLB
+    - CPUINT.CTRLA
+    - BOD.CTRLA
+    - WDT.CTRLA
+    - WDT.STATUS.LOCK
+  SPM:
+    - NVMCTRL.CTRLA

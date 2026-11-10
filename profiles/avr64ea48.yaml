@@ -19,3 +19,29 @@ silicon_revisions: {B1: 0x21}
 data_rows:
   - {addr: 0x1104, bytes: [0xCE, 0xFD, 0x7E, 0xEC],
      what: "SIGROW.TEMPSENSE0/1 of the desk EV66E56A"}
+
+# Configuration Change Protection: the registers (or fields) a CPU write
+# changes only within four instructions of the CPU.CCP signature,
+# IOREG 0xD8 or SPM 0x9D. ATDF and EDC do not mark them. From
+# DS40002324A (AVR64EA28/32/48, onlinedocs): CPU.CCP 7.6.1; NVMCTRL 11.5.1-2,
+# CLKCTRL 12.5 (MCLKTIMEBASE 12.5.7: no CCP), RSTCTRL.SWRR 14.5.2, CPUINT
+# 15.5.1 (Table 15-3), BOD Table 19-2, WDT 21.5.1-2
+ccp:
+  IOREG:
+    - NVMCTRL.CTRLB
+    - CLKCTRL.MCLKCTRLA
+    - CLKCTRL.MCLKCTRLB
+    - CLKCTRL.MCLKCTRLC
+    - CLKCTRL.MCLKINTCTRL
+    - CLKCTRL.OSCHFCTRLA
+    - CLKCTRL.OSC32KCTRLA
+    - CLKCTRL.XOSC32KCTRLA
+    - CLKCTRL.XOSCHFCTRLA
+    - RSTCTRL.SWRR
+    - CPUINT.CTRLA.IVSEL
+    - CPUINT.CTRLA.CVT
+    - BOD.CTRLA.SLEEP
+    - WDT.CTRLA
+    - WDT.STATUS.LOCK
+  SPM:
+    - NVMCTRL.CTRLA
