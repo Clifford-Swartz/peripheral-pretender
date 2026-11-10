@@ -200,6 +200,8 @@ class Device:
     dfp_name: str = ""
     dfp_version: str = ""
     extra: dict[str, str] = field(default_factory=dict)
+    # PIC32 MIPS: PPS outputs from the EDC (edc.apply)
+    pps: dict = field(default_factory=dict)
 
     def module_of(self, inst: Instance) -> Module:
         return self.modules[inst.module]

@@ -42,6 +42,52 @@ KITS = {
     # at MCK 266.67 MHz (the boot chain's)
     "9x75": ("sam9x75-cpro", "firmware/hello/build/sam_9x75_cpro/hello.elf",
              "PA27", "DBGU", 115200),
+    # SAMA7G54 Curiosity Pro: FLEXCOM3 IO0 on PD16, PIO function F (the
+    # PIO 11264's E..G); CD 108, FP 4 at MCK1 200 MHz
+    "a7g54": ("sama7g54-cpro", "firmware/hello/build/sam_a7g54_cpro/hello.elf",
+              "PD16", "FLEXCOM3", 115200),
+    # SAMA7D65 Curiosity Pro: FLEXCOM6 IO0 on PD18, function B; CD 54,
+    # FP 2 at MCK8 100 MHz
+    "a7d65": ("sama7d65-cpro", "firmware/hello/build/sam_a7d65_cpro/hello.elf",
+              "PD18", "FLEXCOM6", 115200),
+    # PIC16 Curiosity Nanos: EUSARTn TX by PPS (the .PIC's ppsval, as the
+    # data sheets give them in firmware/pic16-hello/boards), BRG16 and
+    # BRGH, SPnBRG 68 at Fosc 32 MHz
+    "pic16f18446": ("pic16f18446-cnano",
+                    "firmware/pic16-hello/build/pic16f18446_cnano/hello.elf",
+                    "RB4", "EUSART1", 115200),
+    "pic16f15376": ("pic16f15376-cnano",
+                    "firmware/pic16-hello/build/pic16f15376_cnano/hello.elf",
+                    "RD0", "EUSART2", 115200),
+    "pic16f17146": ("pic16f17146-cnano",
+                    "firmware/pic16-hello/build/pic16f17146_cnano/hello.elf",
+                    "RB7", "EUSART1", 115200),
+    "pic16f18076": ("pic16f18076-cnano",
+                    "firmware/pic16-hello/build/pic16f18076_cnano/hello.elf",
+                    "RB4", "EUSART1", 115200),
+    "pic16f15276": ("pic16f15276-cnano",
+                    "firmware/pic16-hello/build/pic16f15276_cnano/hello.elf",
+                    "RB0", "EUSART1", 115200),
+    # PIC24 and dsPIC33C kits: UART1 TX on an RPn pin by RPORx (the EDC's
+    # ppsval: 3, or 1 on the dsPIC33C), BRGH, UxBRG 7 at Fcy 4 MHz:
+    # firmware/pic24-hello's console asks 115200 and gets 125000 baud
+    # PIC24F Curiosity: RP6R on RB6. The EDC gave RB6 no RPn; the profile
+    # puts RP6 back from DS50002244B Table 1 (docs/research/microchip-data.md)
+    "pic24f-cur": ("pic24f-curiosity",
+                   "firmware/pic24-hello/build/dm240004/hello.elf",
+                   "RB6", "uart1", 125000),
+    "pic24fj256": ("pic24fj256ga7-curiosity",
+                   "firmware/pic24-hello/build/dm240016/hello.elf",
+                   "RB0", "uart1", 125000),
+    "dspic33mp": ("dspic33ck256mp508-curiosity",
+                  "firmware/pic24-hello/build/dm330030/hello.elf",
+                  "RD4", "uart1", 125000),
+    "pic24fj64gu": ("pic24fj64gu205-cnano",
+                    "firmware/pic24-hello/build/ev10k72a/hello.elf",
+                    "RC9", "uart1", 125000),
+    "dspic33mc": ("dspic33ck64mc105-cnano",
+                  "firmware/pic24-hello/build/ev88g73a/hello.elf",
+                  "RC10", "uart1", 125000),
     # PIC18F57Q43 Curiosity Nano: UART1 TX on RF0 by PPS, BRGS at Fosc
     # 64 MHz; U1BRG 137 (firmware/pic18-hello/console.c: 64 MHz / (4 *
     # 115200) - 1 in integers; its comment says 138)
@@ -52,6 +98,12 @@ KITS = {
     "pic18q10": ("pic18f47q10-curiosity-hpc",
                  "firmware/pic18-hello/build/pic18f47q10_hpc/hello.elf",
                  "RC6", "EUSART1", 115200),
+    # PIC32MX470 Curiosity: UART1 TX on RPF0 (PF00) by RPF0R = 3 (the
+    # EDC's ppsval in group 2), BRGH, U1BRG 103 at PBCLK 48 MHz
+    # (firmware/pic32m-hello/console.c rounds 48 MHz / (4 * 115200) - 1)
+    "pic32mx470": ("pic32mx470-curiosity",
+                   "firmware/pic32m-hello/build/pic32mx470_curiosity/"
+                   "hello.elf", "PF00", "UART1", 115200),
 }
 
 # The bit time each kit's registers give, in ns (data sheet formulas)
@@ -66,11 +118,29 @@ BIT_NS = {
     # MCK / (16 (CD + FP / 8)) (DS60001527J 46.6.1.2; G55: Atmel-11289)
     "g55": 16 * 54.25 * 1e9 / (32000 * 3052),
     "9x75": 16 * 144 * 1e9 / (800e6 / 3),
+    "a7g54": 16 * 108.5 * 1e9 / 200e6,
+    "a7d65": 16 * 54.25 * 1e9 / 100e6,
+    # Fosc / (4 (SPBRG + 1)) (DS40001985B, EUSART baud rate formulas)
+    **{k: 4 * 69 * 1e9 / 32e6 for k in ("pic16f18446", "pic16f15376",
+                                         "pic16f17146", "pic16f18076",
+                                         "pic16f15276")},
+    # Fcy / (4 (UxBRG + 1)) (DS70000582E, BRGH)
+    **{k: 4 * 8 * 1e9 / 4e6 for k in ("pic24f-cur", "pic24fj256",
+                                       "dspic33mp", "pic24fj64gu",
+                                       "dspic33mc")},
     # Fosc / (4 (BRG + 1)) (DS40002147H 34.4, DS40002043F Table 29-3)
     "pic18q43": 4 * 138 * 1e9 / 64e6,
     "pic18q10": 4 * 138 * 1e9 / 64e6,
+    # PBCLK / (4 (UxBRG + 1)) (DS60001107H Equation 21-2)
+    "pic32mx470": 4 * 104 * 1e9 / 48e6,
 }
 
+
+# The PIC16 target takes a timer up to about 80 ns (a few 125 ns
+# instructions' worth of icount) late, so its edges scatter more and their
+# least-squares bit time comes within a few ns rather than one
+BIT_TOL = {k: 8 for k in ("pic16f18446", "pic16f15376", "pic16f17146",
+                          "pic16f18076", "pic16f15276")}
 
 # Kits whose firmware's clock assumption the chip does not meet
 SLOW = {"g55": 32768 / 32000}
@@ -123,7 +193,7 @@ def test_probed_uart_decodes_to_the_models_bytes(kit_qemu, runs, name):
     assert got == model[:len(got)] and len(model) - len(got) <= 1
     # Bit time: 1/baud as BAUD and the clock round it, to the nanosecond
     measured = wire.bit_period_ns(p["edges"], 1e9 / baud)
-    assert measured == pytest.approx(BIT_NS[name], abs=1.0)
+    assert measured == pytest.approx(BIT_NS[name], abs=BIT_TOL.get(name, 1))
     # Near 1/baud, but for the G55 firmware: its CD and FP assume PLLA x3052
     # of the 32.768 kHz crystal, and it never switches SLCK from the 32 kHz
     # RC (ATDF CHIP_FREQ_SLCK_RC), so its line runs 2.4 % slow

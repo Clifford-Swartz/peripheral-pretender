@@ -161,6 +161,22 @@ def device_header(ds: DeviceSem) -> str:
     for name, value in prof.silicon_revisions:
         out += struct_entry([f".name = {c_str(name)}",
                              f".revision = {value}"])
+    pps = dev.pps or {"pins": [], "outs": []}
+    out += ["};", "",
+            "/* PPS: remappable pins (RPnR register, pad, group), outputs",
+            " * (name, group, RPnR value); an RPnR takes outputs of its pin's",
+            " * group (the EDC's ppsgroup) */",
+            f"static const MchpMipsPpsPin {sym}_pps_pins[] = {{"]
+    for name, pad, group in pps["pins"]:
+        out += [f"    {{ {c_str(name + 'R')}, "
+                f"{(ord(pad[0]) - ord('A')) * 32 + int(pad[1:])}, {group} }},"]
+    if not pps["pins"]:
+        out += ["    { 0 },"]
+    out += ["};", f"static const MchpMipsPpsOut {sym}_pps_outs[] = {{"]
+    for name, group, value in pps["outs"]:
+        out += [f"    {{ {c_str(name)}, {group}, {value} }},"]
+    if not pps["outs"]:
+        out += ["    { 0 },"]
     out += ["};", "", f"static const MchpMipsDeviceInfo {sym}_device = {{"]
     items = [
         f".name = {c_str(dev.name)}",
@@ -183,6 +199,10 @@ def device_header(ds: DeviceSem) -> str:
         f".shadow_sets = {SYM}_INT_NUM_SHADOW_SETS",
         f".revisions = {sym}_revisions",
         f".nrevisions = ARRAY_SIZE({sym}_revisions)",
+        f".pps_pins = {sym}_pps_pins",
+        f".npps_pins = {len(pps['pins'])}",
+        f".pps_outs = {sym}_pps_outs",
+        f".npps_outs = {len(pps['outs'])}",
     ]
     out += [f"    {item}," for item in items]
     out += ["};", "", f"#endif /* {g} */"]
