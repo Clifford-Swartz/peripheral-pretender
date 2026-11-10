@@ -90,7 +90,7 @@ These four are checked against real hardware and come with the extension:
   package supply/reset wiring is not yet power/reset simulation. See
   [`docs/chip-packages.md`](../docs/chip-packages.md).
 
-- Click the **chip icon** in the activity bar (the left edge). The bench opens beside your editor
+- Run **Twin: Open the Bench** from the Command Palette or click **Twin** in the status bar. The bench opens
   as you left it: its boards, Click boards, parts, wires and firmware. The first time it is empty
   and offers templates, such as a rotary angle on an OLED or text scrolling on an 8x8 matrix.
 - The **palette** on the left of the bench holds everything you can add: templates, boards,
@@ -112,8 +112,8 @@ These four are checked against real hardware and come with the extension:
   built while it was closed.
 - Right-click any `.elf` in the Explorer: **Run on Twin** (on an empty bench it asks which
   board).
-- The sidebar lists the boards too: clicking one puts it on the bench in place of the selected
-  board. **Twin: Stop** ends the twin; **Twin: Show Engine Log** shows what the engine did.
+- Choose boards from the workbench palette; there is no dedicated board sidebar.
+  **Twin: Stop** ends the twin; **Twin: Show Engine Log** shows what the engine did.
 
 ## Timeline, faults and replay
 

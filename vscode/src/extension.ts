@@ -24,7 +24,6 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { AgentChat } from "./chat";
 import { boardArch, elfArch, registerDebug } from "./debug";
-import { registerSidebar } from "./sidebar";
 import { DockViews, Surface, DesignView } from "./docks";
 
 interface Engine {
@@ -375,7 +374,7 @@ async function runningEngine(lay: Layout): Promise<Engine | undefined> {
     return undefined;
 }
 
-/* Engine started or stopped: the status bar and the sidebar follow */
+/* Engine started or stopped: the status bar and docked views follow */
 const changed = new vscode.EventEmitter<void>();
 
 function refresh(): void {
@@ -394,7 +393,7 @@ function refresh(): void {
     changed.fire();
 }
 
-/* Which board the engine has, for the status bar and the sidebar */
+/* Which board the engine has, for the status bar and docked views */
 async function poll(e: Engine): Promise<void> {
     try {
         const r = await fetch(`http://127.0.0.1:${e.port}/api/state`);
@@ -553,7 +552,7 @@ async function openDesign(ctx: vscode.ExtensionContext, view: DesignView | "code
 async function open(ctx: vscode.ExtensionContext,
                     choice?: string, view: DesignView = "simulation"): Promise<boolean> {
     if (starting) {
-        /* The sidebar and a command can both ask at once: one engine */
+        /* Multiple views and commands can ask at once: one engine */
         await starting;
     }
     if (engine) {
@@ -712,15 +711,11 @@ export function activate(ctx: vscode.ExtensionContext): Api {
                                         () => installPack(ctx)),
         vscode.commands.registerCommand("peripheralPretender.showLog",
                                         () => log.show()),
+        vscode.commands.registerCommand("peripheralPretender.debug", () =>
+            vscode.debug.startDebugging(
+                vscode.workspace.workspaceFolders?.[0],
+                { type: "twin", request: "launch", name: "Debug on the twin" })),
         { dispose: stopEngine }, changed);
-    registerSidebar(ctx, {
-        boards: () => boards(layout(ctx).root),
-        board: () => engine?.board,
-        running: () => !!engine,
-        panelOpen: () => panels.size > 0,
-        open: () => open(ctx),
-        changed: changed.event,
-    });
     refresh();
     registerDebug(ctx, {
         log,

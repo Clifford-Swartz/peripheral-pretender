@@ -161,26 +161,6 @@
       ],
       "view/title": [
         {
-          "command": "peripheralPretender.debug",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@1"
-        },
-        {
-          "command": "peripheralPretender.runElf",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@2"
-        },
-        {
-          "command": "peripheralPretender.stop",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@3"
-        },
-        {
-          "command": "peripheralPretender.showLog",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@4"
-        },
-        {
           "command": "peripheralPretender.closeTools",
           "when": "view == peripheralPretender.inspector || view == peripheralPretender.console || view == peripheralPretender.timeline",
           "group": "navigation@99"
@@ -317,23 +297,9 @@
           "title": "Timeline",
           "icon": "media/twin.svg"
         }
-      ],
-      "activitybar": [
-        {
-          "id": "peripheralPretender",
-          "title": "Peripheral Pretender",
-          "icon": "media/twin.svg"
-        }
       ]
     },
     "views": {
-      "peripheralPretender": [
-        {
-          "id": "peripheralPretender.boards",
-          "name": "Boards",
-          "icon": "media/twin.svg"
-        }
-      ],
       "peripheralPretender-inspection": [
         {
           "id": "peripheralPretender.inspector",
