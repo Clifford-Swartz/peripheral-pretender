@@ -12,7 +12,7 @@
   "crystals": {},
   "vcom": "SERCOM1 (PA27/PA28), EDBG virtual COM port",
   "source": "the image in user guide DS50003184A",
-  "image": "top.png",
+  "image": "top.svg",
   "px_per_mm": 20,
   "origin_mm": [
     0.0,

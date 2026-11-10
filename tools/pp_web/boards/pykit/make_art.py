@@ -94,6 +94,9 @@ def main(argv: list[str]) -> int:
     out = Path(argv[1]) if len(argv) > 1 else Path(__file__).with_name(
         "top.png")
     compose(Path(argv[0])).save(out, optimize=True)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    from scripts.board_art_transparency import write_svg
+    write_svg(out)
     print(f"wrote {out}")
     for name, mm in (("RESET", board_mm(87, 118)), ("USER", board_mm(636, 127)),
                      ("D13", board_mm(94, 93)), ("NEO D3", board_mm(458, 81)),
