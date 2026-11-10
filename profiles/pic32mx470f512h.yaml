@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32MX470F512H (PIC32MX470 Curiosity Development Board, DM320103). A
+# PIC32 MIPS part: the ATDF gives memory, interrupt vectors and the
+# configuration space; the SFRs come from the pack's EDC file (edc.py),
+# with DEVID from its DeviceIDSector (0x0580A053).
+device: PIC32MX470F512H
+references:
+  - "DS60001185H (PIC32MX330/350/370/430/450/470 data sheet) 3.0: the MIPS32
+    M4K core with one shadow register set; Table 7-1: IRQs and vectors"
+  - "DS61113E (PIC32 Family Reference Manual section 2, CPU for devices with
+    M4K core) 2.12: the CP0 registers of the M4K model"
+  - "EDC PIC32MX470F512H.PIC (PIC32MX_DFP 1.7.380): SFR addresses, access,
+    reset values, CLR/SET/INV portals, DeviceIDSector"
+# DEVID.VER of the silicon is not known here: 0 until read from a part
+silicon_revisions: {unknown: 0}
+cpu: M4K

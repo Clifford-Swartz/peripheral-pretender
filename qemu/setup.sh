@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Recreate the pp-qemu fork next to this repo and build qemu-system-arm
-# (build/) and qemu-system-avr (build-avr/, the 8-bit AVR boards).
+# (build/), qemu-system-avr (build-avr/, the 8-bit AVR boards) and
+# qemu-system-mipsel (build-mips/, the PIC32 MIPS boards).
 #
 #   qemu/setup.sh [QEMU_DIR]      default: <repo>/../pp-qemu
 #
@@ -77,3 +78,19 @@ exe=qemu-system-avr
     exit 1
 }
 echo "built $QEMU_DIR/build-avr/$exe"
+
+# PIC32 MIPS boards (pic32m-kit) run on qemu-system-mipsel: tools.pp picks the
+# binary from the ELF ($PP_QEMU_MIPS, or build-mips/ beside $PP_QEMU).
+mkdir -p "$QEMU_DIR/build-mips"
+cd "$QEMU_DIR/build-mips"
+if [ ! -f build.ninja ]; then
+    ../configure --target-list=mipsel-softmmu --without-default-features         --disable-docs --disable-werror
+fi
+ninja
+exe=qemu-system-mipsel
+[ -f qemu-system-mipsel.exe ] && exe=qemu-system-mipsel.exe
+"./$exe" -M help | grep -i pic32m-kit || {
+    echo "error: pic32m-kit machine missing from the build" >&2
+    exit 1
+}
+echo "built $QEMU_DIR/build-mips/$exe"

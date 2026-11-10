@@ -25,7 +25,7 @@ from .overlay import (Overlay, OverlayError, _parse_overrides,
 
 TOP_KEYS = {"device", "like", "references", "notes", "reset_overrides",
             "nvm_rows", "silicon_revisions", "data_rows", "reset_from",
-            "ip_as", "core_revision"}
+            "ip_as", "core_revision", "cpu"}
 NVM_KEYS = {"user_row", "serial_addrs", "serial_default", "words"}
 
 
@@ -58,6 +58,8 @@ class Profile:
     ip_as: dict[str, tuple[str, str]] = field(default_factory=dict)
     # 0xXY of the core's rXpY when the data sheet outranks the ATDF
     core_revision: int | None = None
+    # PIC32 MIPS: the QEMU CPU model of the core (M4K, microAptiv...)
+    cpu: str | None = None
     sha1: str = ""
 
     @property
@@ -179,6 +181,7 @@ def load(path: str) -> Profile:
                              if nvm is not None else None),
                    silicon_revisions=[(str(k), v) for k, v in revs.items()],
                    core_revision=raw.get("core_revision"),
+                   cpu=raw.get("cpu"),
                    data_rows=_data_rows(where + ".data_rows",
                                         raw.get("data_rows") or []),
                    ip_as={str(m): (str(v[0]), str(v[1]))

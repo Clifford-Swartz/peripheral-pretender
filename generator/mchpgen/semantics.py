@@ -409,7 +409,11 @@ class _RegBuilder:
         for name, m in self.extra.items():
             prov.append(Provenance("impl", "overlay",
                                    f"{name} = 0x{m:X}: on silicon, not in the ATDF"))
-        if not self.fields:
+        if r.impl_mask is not None:
+            impl = r.impl_mask
+            prov.append(Provenance("impl", "edc",
+                                   f"implemented bits 0x{impl:X} (EDC access)"))
+        elif not self.fields:
             impl = r.size_mask
             prov.append(Provenance("impl", "heuristic",
                                    "no ATDF bitfields: all bits implemented"))
@@ -430,6 +434,11 @@ class _RegBuilder:
                      caption=r.caption, note=rules.note if rules else "",
                      fields=_field_defs(self.module, r, None),
                      field_union=dict(self.fields), provenance=prov)
+        if r.ro_mask & sem.wmask:
+            prov.append(Provenance("ro", "edc",
+                                   f"read-only bits 0x{r.ro_mask & sem.wmask:X} "
+                                   "(EDC access 'r')"))
+            sem.wmask &= ~r.ro_mask
         flags = self._access(sem, prov)
         self._w1c_and_alias(sem, flags, prov)
         self._read_as_zero(sem, prov)

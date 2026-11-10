@@ -11,6 +11,11 @@ the transcript. Simulator warnings (W0035 unimplemented memory, W0102
 missing peripherals) are reported alongside.
 
   py -m harness.mdb_sim firmware/avr-hello/build/hello.elf --device AVR64EA48 --txdata 0x0822 --out sim.bin
+
+PIC32 MIPS parts (PIC32MX checked) do have UART I/O in the simulator: --uart N
+sends UARTN's output to a file (uartNio.*) and returns it, no breakpoints:
+
+  py -m harness.mdb_sim firmware/pic32m-hello/build/pic32mx470_curiosity/isa.elf --device PIC32MX470F512H --uart 1
 """
 from __future__ import annotations
 
@@ -117,20 +122,63 @@ def run(elf: Path, device: str, txdata: int, max_chars: int = 400,
     return parse(proc.stdout + proc.stderr, sites)
 
 
+def uart_command_file(device: str, elf: Path, uart: int, out: Path,
+                      wait_ms: int) -> str:
+    """Run @elf for @wait_ms with UART@uart's output going to @out"""
+    return "\n".join([
+        f"device {device}",
+        f"set uart{uart}io.uartioenabled true",
+        f"set uart{uart}io.output file",
+        f"set uart{uart}io.outputfile {out.as_posix()}",
+        "hwtool SIM", f"program {elf.as_posix()}", "run",
+        f"wait {wait_ms}", "halt", "quit"]) + "\n"
+
+
+def run_uart(elf: Path, device: str, uart: int, wait_ms: int = 15000,
+             mplabx: Path = MPLABX) -> SimResult:
+    """What @elf writes to UART@uart in the simulator (PIC32 MIPS)."""
+    mdb = mplabx / "mplab_platform" / "bin" / "mdb.bat"
+    if not mdb.is_file():
+        raise MdbError(f"MDB not found: {mdb}")
+    with tempfile.TemporaryDirectory(prefix="pp-mdb-") as tmp:
+        cmd, out = Path(tmp) / "cmd.txt", Path(tmp) / "uart.txt"
+        cmd.write_text(uart_command_file(device, elf.resolve(), uart, out,
+                                         wait_ms))
+        proc = subprocess.run(["cmd.exe", "/c", str(mdb), str(cmd)],
+                              capture_output=True, text=True,
+                              errors="replace", timeout=1800)
+        log = proc.stdout + proc.stderr
+        data = out.read_bytes() if out.is_file() else b""
+    warnings = sorted(set(re.findall(r"^(W\d{4}-\w+: .*)$", log, re.M)))
+    return SimResult(data, 0, warnings, log)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="py -m harness.mdb_sim",
                                  description=__doc__.splitlines()[0])
     ap.add_argument("elf")
     ap.add_argument("--device", required=True, help="e.g. AVR64EA48")
-    ap.add_argument("--txdata", type=lambda s: int(s, 0), required=True,
+    ap.add_argument("--txdata", type=lambda s: int(s, 0),
                     help="data address of the USART TXDATAL (USART1 on "
                          "AVR64EA48: 0x0822)")
+    ap.add_argument("--uart", type=int,
+                    help="PIC32 MIPS: the UART whose output to return (the "
+                         "simulator's UART I/O), instead of --txdata")
+    ap.add_argument("--wait-ms", type=int, default=15000,
+                    help="with --uart: how long to let the image run")
     ap.add_argument("--max-chars", type=int, default=400)
     ap.add_argument("--out", help="write the recovered bytes here")
     ap.add_argument("--log", help="keep the MDB log here")
     args = ap.parse_args(argv)
+    if (args.uart is None) == (args.txdata is None):
+        ap.error("give --txdata (AVR) or --uart (PIC32 MIPS)")
     try:
-        res = run(Path(args.elf), args.device, args.txdata, args.max_chars)
+        if args.uart is not None:
+            res = run_uart(Path(args.elf), args.device, args.uart,
+                           args.wait_ms)
+        else:
+            res = run(Path(args.elf), args.device, args.txdata,
+                      args.max_chars)
     except (MdbError, subprocess.SubprocessError, OSError) as exc:
         print(f"mdb_sim: {exc}", file=sys.stderr)
         return 2

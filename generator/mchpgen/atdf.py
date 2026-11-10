@@ -18,10 +18,11 @@ MMIO_SPACES = ("base", "data")
 
 
 def parse_int(text: str | None) -> int | None:
-    """ATDF numbers are '0x..' hex or decimal; returns None for missing."""
+    """ATDF numbers are '0x..' hex or decimal; returns None for missing.
+    PIC32 MIPS ATDFs write some masks as C literals ('0x80000000L')."""
     if text is None:
         return None
-    return int(text.strip(), 0)
+    return int(text.strip().rstrip("UuLl"), 0)
 
 
 def _modes(attr: str | None) -> tuple[str, ...]:
@@ -62,6 +63,9 @@ class Register:
     caption: str
     bitfields: list[Bitfield]
     regmodes: list[Mode]
+    # PIC32 MIPS (edc.py): the implemented and read-only bits, bit by bit
+    impl_mask: int | None = None
+    ro_mask: int = 0
 
     @property
     def size_mask(self) -> int:
@@ -161,6 +165,9 @@ class Interrupt:
     name: str
     caption: str
     instances: list[str]
+    # PIC32 MIPS: index is the vector; irq is the interrupt's flag (IFSx bit)
+    irq: int | None = None
+    irq_name: str = ""
 
 
 @dataclass
@@ -207,6 +214,13 @@ class Device:
     def has_cru(self) -> bool:
         """PIC32-style clocks and resets (WBZ, PIC32CX BZ)"""
         return any(i.module == "CRU" for i in self.instances)
+
+    @property
+    def is_mips(self) -> bool:
+        """PIC32 MIPS (PIC32MX/MM/MK/MZ): an interrupt controller of its own
+        (flags, enables, priorities per IRQ, vectors) instead of an NVIC; no
+        SAM NVM rows."""
+        return self.architecture == "MIPS"
 
     @property
     def is_avr(self) -> bool:
@@ -324,7 +338,13 @@ def parse(path: str) -> Device:
     root = ET.parse(path).getroot()
     dev = root.find("devices/device")
     segments = []
+    extra = {}
     for space in dev.findall("address-spaces/address-space"):
+        # PIC32 MIPS: the configuration words are a space of their own
+        # with no segment ("config", at the end of the boot flash)
+        if space.get("id") == "config" and space.find("memory-segment") is None:
+            extra[f"config_space{len(extra) or ''}"] = \
+                f"{space.get('start')}:{space.get('size')}"
         for s in space.findall("memory-segment"):
             segments.append(MemorySegment(
                 name=s.get("name"), start=parse_int(s.get("start")),
@@ -339,7 +359,9 @@ def parse(path: str) -> Device:
             instances.append(_parse_instance(mod_el, inst_el))
     interrupts = [Interrupt(index=parse_int(i.get("index")), name=i.get("name"),
                             caption=i.get("caption", ""),
-                            instances=i.get("module-instance", "").split())
+                            instances=i.get("module-instance", "").split(),
+                            irq=parse_int(i.get("irq-index")),
+                            irq_name=i.get("irq-name", ""))
                   for i in dev.findall("interrupts/interrupt")]
     props = {}
     for pg in dev.findall("property-groups/property-group"):
@@ -364,9 +386,17 @@ def parse(path: str) -> Device:
         instances=instances, interrupts=interrupts,
         event_generators=_parse_events(dev, "generators", "generator"),
         event_users=_parse_events(dev, "users", "user"),
-        property_groups=props, modules=modules)
+        property_groups=props, modules=modules, extra=extra)
     # Classic SAM ATDFs do not state the NVIC size: one past the last line
     if device.is_sam_classic and "NUM_IRQ" not in device.params:
         device.params["NUM_IRQ"] = str(max(i.index for i in interrupts) + 1)
     device.dfp_name, device.dfp_version = find_dfp(path)
+    if device.is_mips:
+        # PIC32 MIPS: the SFRs come from the pack's EDC file (edc.py)
+        from . import edc
+        pic = edc.edc_path(path, device.name)
+        if pic is None:
+            raise ValueError(f"{device.name}: no edc/{device.name}.PIC beside "
+                             "the ATDF: the SFRs come from it")
+        edc.apply(device, pic)
     return device
