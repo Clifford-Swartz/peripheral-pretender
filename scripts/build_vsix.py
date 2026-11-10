@@ -226,7 +226,13 @@ def stage_renode(src: Path | None) -> None:
         log("renode: no portable build, pack left out")
         return
     shutil.copytree(src, PACK_STAGE / "renode" / "renode")
-    log(f"renode: {src.name}")
+    # Our C# models, compiled once by the staged Renode: an install loads
+    # them, it never compiles (tools/pp_renode/assembly.py)
+    from tools.pp_renode import assembly
+    dll = assembly.build(PACK_STAGE / "renode" / "renode" / "renode.exe",
+                         PACK_STAGE / "renode" / assembly.PACKED)
+    log(f"renode: {src.name}, models {dll.name} "
+        f"({dll.stat().st_size / 2**20:.1f} MiB)")
 
 
 def default_renode() -> Path | None:

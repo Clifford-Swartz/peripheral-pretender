@@ -340,7 +340,9 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
              title="Renode, a second emulator",
              provides={"engines": ["renode"]},
              files=tree(root / "tools" / "pp_renode", root),
-             built=["renode: the portable Renode build (MIT), unpacked"],
+             built=["renode: the portable Renode build (MIT), unpacked",
+                    "renode-models: our C# models compiled by it, one DLL "
+                    "(tools/pp_renode/assembly.py)"],
              notes="Boards with a Renode CPU and console run on it from the "
                    "side panel's Engine choice."),
         Pack("analog", "tool", requires={"core": CORE},
