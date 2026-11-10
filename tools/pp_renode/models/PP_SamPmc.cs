@@ -13,9 +13,11 @@
 //
 // Models ask Hz() and PeripheralClock() (IPP_SamPmc); every change is told
 // to the IPP_SamClockUser peripherals, before and after. The NVIC's SysTick
-// runs at HCLK here (CLKSOURCE = 1, the processor clock, as Harmony sets
-// it): Renode's NVIC has one SysTick frequency, so the external reference
-// (HCLK / 2, G55 MCK / 8) is not modelled.
+// runs at HCLK. Renode's NVIC ignores SYST_CSR.CLKSOURCE: firmware that
+// picks the external reference (HCLK / 2, G55 MCK / 8: pp-qemu's
+// "systick" clock) sees SysTick run 2 (G55: 8) times too fast; a sysbus
+// write hook on the NVIC does not see the CPU's stores, so this is left
+// as Renode's limit.
 // Not modelled (as in pp-qemu): the clock failure detector, the 32 kHz
 // monitor, Wait mode, write protection (PMC_WPMR just stores).
 //

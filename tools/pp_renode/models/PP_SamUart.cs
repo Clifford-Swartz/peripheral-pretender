@@ -269,13 +269,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             if(pdc.Owns(r.Offset)) return pdc.Read(r.Offset);
             if(r.Offset == 0x14) return Status();   // SR, CSR
-            // RHR
+            // RHR: the character read, before the next one comes in (on
+            // QEMU the chardev's next character arrives after the read)
+            var c = rhr;
             if(sideEffects)
             {
                 sr &= ~SrRxrdy;
                 Update();
             }
-            return rhr;
+            return c;
         }
 
         protected override bool IrqPending() => (Status() & Peek(0x10, 4)) != 0;   // IMR

@@ -26,6 +26,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             : base(machine, table, size, pid)
         {
             timer = new VTimer(this, "rtt", _ => Tick());
+            Arm();              // counting from power-on, as the RTC
         }
 
         private const uint MrRtpres = 0xFFFF, MrAlmien = 1u << 16, MrRttincien = 1u << 17;
@@ -108,6 +109,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             : base(machine, table, size, pid)
         {
             timer = new VTimer(this, "rtc", _ => Tick());
+            // Running from power-on: Renode resets peripherals only on a
+            // machine reset, so the first second starts here
+            ResetExit();
         }
 
         private const long Second = 1000000000L;
