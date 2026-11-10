@@ -49,9 +49,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             this.group = group;
         }
 
-        public uint R(string name) => Value(name);
+        // The registers by name, at their offsets (DS 32.6): the bank reads
+        // them at every pad update, too often for a lookup by name
+        private static readonly Dictionary<string, int> Off = new Dictionary<string, int>
+        {
+            { "PIO_PSR", 0x08 }, { "PIO_OSR", 0x18 }, { "PIO_ODSR", 0x38 }, { "PIO_PDSR", 0x3C },
+            { "PIO_IMR", 0x48 }, { "PIO_ISR", 0x4C }, { "PIO_MDSR", 0x58 }, { "PIO_PUSR", 0x68 },
+            { "PIO_ABCDSR0", 0x70 }, { "PIO_ABCDSR1", 0x74 }, { "PIO_PPDSR", 0x98 },
+            { "PIO_OWSR", 0xA8 }, { "PIO_AIMMR", 0xB8 }, { "PIO_ELSR", 0xC8 }, { "PIO_FRLHSR", 0xD8 },
+        };
 
-        public void PokeReg(string name, uint value) => SetReg32(name, value);
+        public uint R(string name) => Peek(Off[name], 4);
+
+        private void W(string name, uint value) => Poke(Off[name], 4, value);
 
         public bool ClockOn => Pclk();
 
@@ -80,7 +90,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
         {
-            if(r.Name == "PIO_PDSR") return Pclk() ? In() : frozen;
+            if(r.Offset == 0x3C) return Pclk() ? In() : frozen;
             var v = isr;                // PIO_ISR
             if(sideEffects)
             {
@@ -102,17 +112,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case "PIO_ODSR":
                     // A direct write reaches only the lines PIO_OWSR lets through
                     var ows = R("PIO_OWSR");
-                    SetReg32("PIO_ODSR", (oldValue & ~ows) | (written & ows));
+                    W("PIO_ODSR", (oldValue & ~ows) | (written & ows));
                     break;
                 case "PIO_PUER":
                     // DS 32.5.1: the pull-up and the pull-down exclude each
                     // other: a line with its pull-down on keeps its pull-up off
-                    SetReg32("PIO_PUSR", R("PIO_PUSR") | (oldValue & ~R("PIO_PPDSR")));
+                    W("PIO_PUSR", R("PIO_PUSR") | (oldValue & ~R("PIO_PPDSR")));
                     break;
                 case "PIO_PPDER":
-                    SetReg32("PIO_PPDSR", R("PIO_PPDSR") | (oldValue & ~R("PIO_PUSR")));
+                    W("PIO_PPDSR", R("PIO_PPDSR") | (oldValue & ~R("PIO_PUSR")));
                     break;
             }
+            // A write that changed nothing changes no pad (the polling loops
+            // of Harmony's examples write the LED's level again and again)
+            if(Get(Storage(r), idx) == oldValue) return;
             bank?.Update(group);
         }
 
@@ -183,6 +196,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             padLevel = new uint[groups];
             sysMask = new uint[groups];
             finSel = new int[groups * 32];
+            finKey = new uint[groups][];
+            padsNow = new uint[groups];
             var outs = new Dictionary<int, IGPIO>();
             pio = new PP_SamPio[groups];
             for(var g = 0; g < groups; g++)
@@ -222,6 +237,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public void Reset()
         {
             Array.Clear(finSel, 0, finSel.Length);
+            started = true;
+            Array.Clear(finKey, 0, finKey.Length);
             for(var g = 0; g < groups; g++) pio[g].Reset();
             UpdateSysio();
         }
@@ -239,8 +256,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private uint Periph(int g, out uint level)
         {
             var psr = pio[g].R("PIO_PSR");
-            var sr0 = pio[g].Value("PIO_ABCDSR", 0);
-            var sr1 = pio[g].Value("PIO_ABCDSR", 1);
+            var sr0 = pio[g].R("PIO_ABCDSR0");
+            var sr1 = pio[g].R("PIO_ABCDSR1");
             uint mask = 0;
             level = 0;
             for(var f = 0; f < Funcs; f++)
@@ -263,8 +280,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private uint Pulldown(int g) => ~pio[g].R("PIO_PPDSR");
 
-        // The level of every pad of group @g
-        public uint Pads(int g)
+        // The level of every pad of group @g, as the last update left it
+        // (every change of a pad's drivers updates its group)
+        public uint Pads(int g) => padsNow[g];
+
+        private uint ComputePads(int g)
         {
             var odsr = pio[g].R("PIO_ODSR");
             var drive = Drive(g);
@@ -287,18 +307,23 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             var p = pio[g];
             if(((p.R("PIO_PSR") >> pin) & 1) != 0) return -1;
-            return (int)(((p.Value("PIO_ABCDSR", 0) >> pin) & 1) | (((p.Value("PIO_ABCDSR", 1) >> pin) & 1) << 1));
+            return (int)(((p.R("PIO_ABCDSR0") >> pin) & 1) | (((p.R("PIO_ABCDSR1") >> pin) & 1) << 1));
         }
 
         public void Update(int g)
         {
             if(g >= groups) return;
-            var pads = Pads(g);
+            var pads = padsNow[g] = ComputePads(g);
             var driven = Driven(g);
             padMask[g] = driven;
             padLevel[g] = pads & driven;
-            // "func-in": a pad's level to the function it is muxed to
-            for(var pin = 0; pin < 32; pin++)
+            // "func-in": a pad's level to the function it is muxed to (only
+            // when a pad, PIO_PSR or PIO_ABCDSR changed, and someone listens)
+            var key = new[] { pads, pio[g].R("PIO_PSR"), pio[g].R("PIO_ABCDSR0"), pio[g].R("PIO_ABCDSR1") };
+            var muxChanged = inKeys.Count != 0 &&
+                (finKey[g] == null || !System.Linq.Enumerable.SequenceEqual(key, finKey[g]));
+            finKey[g] = key;
+            for(var pin = 0; muxChanged && pin < 32; pin++)
             {
                 var n = g * 32 + pin;
                 var f = Function(g, pin);
@@ -442,9 +467,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // -- register accesses ---------------------------------------------------
 
+        // At the first access: the matrix's SYSIO, every group's pads
         private void HookMatrix()
         {
             if(!matrixHooked) UpdateSysio();
+            if(started) return;
+            started = true;
+            UpdateAll();
         }
 
         private PP_SamPio At(long offset, out long off)
@@ -476,6 +505,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly uint[] extMask, extLevel, padMask, padLevel, sysMask;
         private readonly uint[,] fnMask, fnLevel;
         private readonly int[] finSel;
+        private readonly uint[][] finKey;
+        private readonly uint[] padsNow;
+        private bool started;
         private readonly Dictionary<string, List<int[]>> sigPins = new Dictionary<string, List<int[]>>();
         private readonly Dictionary<string, string[]> sigOwner = new Dictionary<string, string[]>();
         private readonly Dictionary<int, List<string>> sigAt = new Dictionary<int, List<string>>();

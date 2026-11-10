@@ -53,16 +53,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             switch(clock)
             {
-                case "slck": return SlckHz();
-                case "mainck": return MainHz();
-                case "hclk": return FclkHz();
-                case "mck": return MckHzOwn();
-                case "systick": return g55 ? MckHzOwn() / 8 : FclkHz() / 2;
+                case "slck": return cSlck;
+                case "mainck": return cMain;
+                case "hclk": return cHclk;
+                case "mck": return cMck;
+                case "systick": return g55 ? cMck / 8 : cHclk / 2;
             }
-            if(clock.StartsWith("pck", StringComparison.Ordinal) &&
-               int.TryParse(clock.Substring(3), out var n) && n >= 0 && n < 8)
+            if(clock.Length == 4 && clock.StartsWith("pck", StringComparison.Ordinal) &&
+               clock[3] >= '0' && clock[3] <= '7')
             {
-                return PckHz(n);
+                return cPck[clock[3] - '0'];
             }
             return 0;
         }
@@ -70,7 +70,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public bool PeripheralClock(int id)
         {
             if(id < 0 || id >= Pids) return false;
-            if(id < 64) return ((Reg32(id < 32 ? "PMC_PCSR0" : "PMC_PCSR1") >> (id % 32)) & 1) != 0;
+            // PMC_PCSR0 at 0x18, PMC_PCSR1 at 0x108 (DS 31.20)
+            if(id < 64) return ((Peek(id < 32 ? 0x18 : 0x108, 4) >> (id % 32)) & 1) != 0;
             return (pcr[id] & Mask("PMC_PCR", "EN")) != 0;
         }
 
@@ -176,9 +177,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return hz / (pres + 1);
         }
 
+        // The clocks the models ask for, computed at each change
+        private void Recalc()
+        {
+            cSlck = SlckHz();
+            cMain = MainHz();
+            cHclk = FclkHz();
+            cMck = MckHzOwn();
+            for(var n = 0; n < 8; n++) cPck[n] = PckHz(n);
+        }
+
         // PMC_SR from the clock tree (DS 31.20.16)
         private void UpdateSr()
         {
+            Recalc();
             uint sr = g55 ? 0 : SrFixed;
             if(XtalReady()) sr |= Mask("PMC_SR", "MOSCXTS");
             if(PllaHz() != 0) sr |= Mask("PMC_SR", "LOCKA");
@@ -298,6 +310,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly ulong xoscHz, xosc32kHz;
         private readonly bool g55;
         private readonly uint[] pcr = new uint[Pids];
+        private readonly ulong[] cPck = new ulong[8];
+        private ulong cSlck, cMain, cHclk, cMck;
         private bool slowXtal;
     }
 }
