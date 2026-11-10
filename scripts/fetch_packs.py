@@ -288,6 +288,12 @@ PACKS = [
         "check": "atdf/SAM9X75D2G.atdf",
     },
     {
+        "path": ("Microchip", "SAMA7D65_DFP", "1.13.139"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.SAMA7D65_DFP.1.13.139.atpack",
+        "check": "atdf/SAMA7D65.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

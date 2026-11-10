@@ -72767,12 +72767,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_6056.yaml",
-    "sha1": "09153a1f06e84941a130e4445f6cb98c900a8ff3",
+    "sha1": "a80032fa726fae703d7fabaf4a519e21d4163fc9",
     "status": "applied",
     "versions": [
      "ZB",
      "T",
-     "222"
+     "222",
+     "0"
     ]
    },
    "size": 48,
@@ -88462,11 +88463,12 @@
    "core": false,
    "overlay": {
     "file": "overlays/trng_6334.yaml",
-    "sha1": "765bf419334403d62fb79af58f7576b0cc5f19a9",
+    "sha1": "9d76befbd7ab9e781f51ba8edee1c6f8740c1c87",
     "status": "applied",
     "versions": [
      "G",
-     "307"
+     "307",
+     "305"
     ]
    },
    "size": 84,

@@ -1,0 +1,63 @@
+{
+  "id": "ev75m38a",
+  "name": "SAMA7D65 Curiosity Pro (EV75M38A)",
+  "machine": "sama7d65-cpro",
+  "kit": {
+    "qemu": "mchp-mpu-kit",
+    "vcom": "FLEXCOM6",
+    "ddr-mb": 1024
+  },
+  "device": "sama7d65",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit. The SAMA7D65 runs on the microprocessor SoC (mchp-mpu-kit): QEMU's Cortex-A7 (r0p5, QEMU's, not the data sheet's) and its GIC, the kit's 1 GB of DDR. The boot ROM, AT91Bootstrap and DDR training are not modelled: an ELF linked for the DDR starts at its entry in Secure Supervisor mode with the MMU off. Peripherals clock from their MCKx at the frequencies of the data sheet's clock figure (DS60001851E); PMC peripheral clocks follow the data sheet, the PLLs and CPU/MCK dividers are not decoded. PIO 11264 is a front end over the PIO 11004 model (functions A to D; E to G, input filters and the secure view are not modelled); FLEXCOM's USART is the UART model (no FIFOs, no SPI or TWI mode). RTC, RTT and TRNG take the classic SAM models. PIT64B, TC, the system counter, XDMAC, SDMMC, QSPI, GMAC, LCD, USB and the rest store their registers."
+  },
+  "demo_elf": "firmware/hello/build/sam_a7d65_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "FLEXCOM6 (PD18/PD19), J63 serial header (FTDI or MCP2221A)",
+  "source": "Microchip design files rev 1 (Gerbers and pick and place), user guide DS50004143A, data sheet DS60001851E, Harmony csp_apps_sama7d65",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    150.0
+  ],
+  "size_mm": [
+    215.0,
+    150.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D12",
+      "at_mm": [
+        95.03,
+        34.61
+      ],
+      "pin": "PA21",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW3",
+      "at_mm": [
+        107.11,
+        18.62
+      ],
+      "size_mm": [
+        4.5,
+        4.5
+      ],
+      "action": "sw0",
+      "pin": "PC10",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

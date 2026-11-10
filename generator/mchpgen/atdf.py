@@ -381,6 +381,10 @@ def parse(path: str) -> Device:
         # core has the M-profile MPU or VTOR
         if device.architecture == "ARM926EJ-S":
             device.params.setdefault("__NVIC_PRIO_BITS", "3")
+        else:
+            # The Cortex-A7's GIC-400: 32 levels (Arm's Cortex-A7 MPCore TRM,
+            # which DS60001851E 15 refers to); the SoC model does not use it
+            device.params.setdefault("__NVIC_PRIO_BITS", "5")
         device.params.setdefault("__MPU_PRESENT", "0")
         device.params.setdefault("__VTOR_PRESENT", "0")
     device.dfp_name, device.dfp_version = find_dfp(path)

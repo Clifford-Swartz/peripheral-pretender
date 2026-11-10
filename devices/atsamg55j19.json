@@ -35730,12 +35730,13 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_6056.yaml",
-    "sha1": "09153a1f06e84941a130e4445f6cb98c900a8ff3",
+    "sha1": "a80032fa726fae703d7fabaf4a519e21d4163fc9",
     "status": "applied",
     "versions": [
      "ZB",
      "T",
-     "222"
+     "222",
+     "0"
     ]
    },
    "size": 232,

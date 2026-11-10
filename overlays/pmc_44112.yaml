@@ -5,7 +5,7 @@
 # names, one without selects it for reading (DS60001813E 41.16.23).
 ip: PMC
 id: "44112"
-versions: ["12D"]
+versions: ["12D", "183MF4"]          # 183MF4: SAMA7D6 (more PCKs, CPU_RATIO, MCR: stores)
 references:
   - "DS60001813E 41.16 (registers)"
 registers:
@@ -20,3 +20,5 @@ registers:
   PMC_PCR: {dynamic: true, hooks: [post_write]}
   PMC_CSR0: {dynamic: true}
   PMC_CSR1: {dynamic: true}
+  PMC_GCSR0: {dynamic: true}            # GCLKEN of each PID's PMC_PCR
+  PMC_GCSR1: {dynamic: true}

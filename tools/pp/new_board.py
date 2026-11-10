@@ -783,7 +783,9 @@ def kit_block(kit: dict) -> dict:
     vcom = kit["vcom"]
     if kit.get("mpu"):
         block = {"qemu": "mchp-mpu-kit",
-                 "vcom": "DBGU" if "dbgu" in vcom else vcom["uart"]}
+                 "vcom": "DBGU" if "dbgu" in vcom else
+                         f"FLEXCOM{vcom['flexcom']}" if "flexcom" in vcom
+                         else vcom["uart"]}
     elif kit.get("arch") == "avr":
         block = {"qemu": "avr8x-kit", "vcom": vcom["usart"]}
     elif kit.get("sam"):

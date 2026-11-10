@@ -80,6 +80,16 @@ known:
     ip: ^lcdc_05049
     reg: CLUT$
 
+  - why: the SAMA7's NIC-400 GPV is not mapped; its tables' offsets pass 16 bits
+    kinds: [reset, mask]
+    ip: ^nicgpv_44146
+    reg: .
+  - why: a microprocessor's FLEXCOM USART is the UART model on a SAM V71 USART
+      table, whose FIFO, MAN and MR reset values and masks differ; nothing reads them
+    kinds: [reset, mask]
+    ip: ^flexcom_11268
+    reg: ^FLEX_US_(MAN|MR|CMPR|FIDI|FMR|TTGR)$
+
   # Registers that are not storage in a way the table cannot say
   - why: status the model computes; a store does not reach it
     kinds: [mask]

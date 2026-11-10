@@ -680,9 +680,25 @@ chain and starts the ELF where it would be left.
 - **Harmony's PIT restart is timing.** `PIT_TimerRestart` clears PITEN and waits for CPIV to read 0;
   right after re-enabling it often does at once. Whether an iteration takes a period depends on bus
   cycles the twin does not count; read the LED's rate with that in mind.
-- **The SAMA7 (Cortex-A7)** needs a second engine on the same pattern: a GIC-400 (QEMU's
-  `arm_gic`), the PIO4-style PIO 11264 (one block, groups of 0x40: a new pad model), PMC 44112 with
-  more PLLs, the generic timer. See the SAMA7 note in `docs/research/`.
+- **The SAMA7 (Cortex-A7, SAMA7D65 Curiosity Pro).** The same SoC with `MchpMpuInfo.gic`:
+  QEMU's `a15mpcore_priv` at PERIPHBASE (the ATDF's `GIC_DISTRIBUTOR_BASE` is +0x1000), which
+  wires the generic timers. ATDF interrupt numbers are GIC ids; peripheral ids are those less 32
+  (the table's `pac_id` is often missing). Every peripheral clocks from its own MCKx
+  (DS60001851E Table 12.1): `pid_mck` and `mck_hz` in `hw/arm/<device>.c`; FLEXCOM6 runs on
+  MCK8 at 100 MHz, which Harmony's BRGR (CD 54, FP 2) confirms.
+- **PIO4 over PIO 11004.** The PIO 11264 (one block, groups of 0x40, MSKR then CFGR) is a front
+  end, `hw/gpio/mchp_pio4.c`, that keeps each group's lines in a hidden PIO 11004 controller, so
+  the pad bank and every tool work unchanged. Reading CFGR gives the lowest line in MSKR. A
+  FLEXCOM's USART is the UART model at +0x200 on a SAM V71 USART table: the bits it uses match.
+- **qtest is Non-secure.** The GIC hides Secure (group 0) interrupts from qtest's accesses; watch
+  the controllers' outputs with `qtest_irq_intercept_out_named(..., "sysbus-irq")` instead.
+- **The SAMA7D65 pack's startup drives an AIC** at 0xFC020000 (the SAMA5D2's): the board brings
+  its own startup (VBAR, mode stacks, a GIC IRQ entry). The generator gave XDMAC 475 a variant
+  (channels from 0x60) and the NIC-400 GPV is not mapped (its offsets pass 16 bits).
+- **Microchip's prebuilt images** for these kits are `harmony.bin` in the GSG repository
+  (`MicrochipTech/GSG`, `<kit>/Harmony3/Harmony3.zip`): raw binaries for the DDR;
+  `tools/pp/hex2elf.py`'s `make_elf` wraps one at its link address.
+- **Linux:** `docs/research/mpu-linux.md` prices it.
 
 ## CircuitPython boards
 

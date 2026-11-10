@@ -5,7 +5,7 @@
 # (DS60001813E 15.9.5, 18.1.1). The model is hw/misc/mchp_mpu.c.
 ip: MATRIX
 id: "6342"
-versions: ["550"]
+versions: ["550", "530"]            # 530: SAMA7D6, 10 clients
 references:
   - "DS60001813E 15.9 (registers)"
 registers:
