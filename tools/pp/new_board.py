@@ -993,7 +993,8 @@ def board_json(kit: dict) -> None:
     crystals = {k: v for k, v in (("XOSC", kit.get("xosc_hz")),
                                   ("XOSC1", kit.get("xosc1_hz")),
                                   ("XOSCHF", kit.get("xoschf_hz")),
-                                  ("XOSC32K", kit.get("xosc32k_hz"))) if v}
+                                  ("XOSC32K", kit.get("xosc32k_hz")),
+                                  ("SOSC", kit.get("sosc_hz"))) if v}
     vcom = kit["vcom"]
     led, sw = kit["led"], kit["sw"]
     avr = kit.get("arch") == "avr"

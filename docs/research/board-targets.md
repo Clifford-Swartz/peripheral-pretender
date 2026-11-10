@@ -10,14 +10,21 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 24 blocked.**
+**4 kits reachable: 9 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
-| 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
+| 1 | PIC18 (qemu-system-pic18) | 1 | 2.2 | 2.2 | DM164136 |
+| 2 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
+| 3 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
+
+## PIC18 (qemu-system-pic18)
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| DM164136 | Curiosity HPC | PIC18F47K40\* | PIC18 | 2.25 | 0 | - |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 
@@ -52,20 +59,15 @@ No board has these yet; each is priced once. Boards come up without them.
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
 
-## Blocked: 24 kits
+## Blocked: 19 kits
 
 | Kit | Board | Why |
 |---|---|---|
-| DM164150 | PIC18F57Q43 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM164144 | PIC16F18446 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM164148 | PIC16F15376 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM182028 | PIC18F47K42 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV53Z50A | PIC16F18076 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV72J15A | PIC16F17146 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV35F40A | PIC16F15276 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV70C97A | PIC18F16Q40 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV26Q64A | PIC18F16Q41 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM164136 | Curiosity HPC | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| DM164144 | PIC16F18446 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| DM164148 | PIC16F15376 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| EV53Z50A | PIC16F18076 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| EV72J15A | PIC16F17146 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| EV35F40A | PIC16F15276 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
 | DM240004 | PIC24F Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | DM240016 | PIC24FJ256GA7 Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | EV10K72A | PIC24FJ64GU205 Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |

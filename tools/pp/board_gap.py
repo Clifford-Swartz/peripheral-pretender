@@ -76,9 +76,9 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "CRYA", "CRYPTO", "XDMAC"}
 
 CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
-HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X"}
+HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "PIC18"}
 BLOCKED = {
-    "PIC": "no QEMU target: 8-bit PIC needs a CPU written from nothing",
+    "PIC": "no QEMU target: PIC10/12/16 need a CPU written from nothing",
     "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
     "MIPS": "QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets",
     "MPU": "a Linux board: DDR, MMU, boot ROM; another kind of project",
@@ -99,6 +99,7 @@ GENERATIONS = [
     ("Wireless: WBZ, PIC32CX BZ", r"WBZ|PIC32CX\d+BZ|PIC32WM_BZ"),
     ("AVR Dx/Sx/Lx", r"AVR\d+(DA|DB|DD|SD|LA|EA|EB)"),
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
+    ("PIC18 (qemu-system-pic18)", r"PIC18F"),
 ]
 BENCH, STUCK = "on the bench", "blocked"
 
@@ -130,7 +131,9 @@ def blocked_family(device: str) -> str:
         return "MPU"
     if u.startswith(("PIC24", "DSPIC")):
         return "dsPIC"
-    if u.startswith(("PIC1", "PIC18")):
+    if u.startswith("PIC18"):
+        return ""           # target/pic18 runs them
+    if u.startswith("PIC1"):
         return "PIC"
     return ""
 
@@ -300,6 +303,11 @@ def survey(kits: list[Kit]) -> list[str]:
         fam = blocked_family(k.device)
         if fam:
             k.blocked = BLOCKED[fam]
+        if k.device.upper().startswith("PIC18"):
+            # No ATDF: the generator reads the pack's .PIC (EDC) file, and
+            # each kit's peripherals are priced when it is onboarded
+            k.core = "PIC18"
+            return
         hit = index.get(k.device.upper())
         if not hit:
             if not k.blocked:
