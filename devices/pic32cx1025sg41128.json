@@ -1501,7 +1501,15 @@
     "name": "OSCCTRL_XOSC0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     5,
+     10,
+     7936,
+     983040,
+     251658240
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 4,
    "gclk_core": -1,
@@ -1603,7 +1611,12 @@
     "name": "SUPC_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     4294967293,
+     2
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 6,
    "gclk_core": -1,
@@ -1727,7 +1740,26 @@
     "name": "EIC_EXTINT_0",
     "input": 0,
     "shared": false,
-    "lines": 16
+    "lines": 16,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096,
+     8192,
+     16384,
+     32768
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 10,
    "gclk_core": 4,
@@ -1789,7 +1821,14 @@
     "name": "SERCOM0_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 12,
    "gclk_core": 7,
@@ -1870,7 +1909,14 @@
     "name": "SERCOM1_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 13,
    "gclk_core": 8,
@@ -2021,7 +2067,14 @@
     "name": "USB_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 32,
    "gclk_core": 10,
@@ -2092,7 +2145,12 @@
     "name": "NVMCTRL_0",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     255,
+     1792
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 34,
    "gclk_core": -1,
@@ -2182,7 +2240,15 @@
     "name": "DMAC_0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 37,
    "gclk_core": -1,
@@ -2302,7 +2368,15 @@
     "name": "EVSYS_0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 39,
    "gclk_core": -1,
@@ -2352,7 +2426,14 @@
     "name": "SERCOM2_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 41,
    "gclk_core": 23,
@@ -2433,7 +2514,14 @@
     "name": "SERCOM3_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 42,
    "gclk_core": 24,
@@ -2514,7 +2602,17 @@
     "name": "TCC0_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4290838527,
+     65536,
+     131072,
+     262144,
+     524288,
+     1048576,
+     2097152
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 43,
    "gclk_core": 25,
@@ -2560,7 +2658,15 @@
     "name": "TCC1_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     4293984255,
+     65536,
+     131072,
+     262144,
+     524288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 44,
    "gclk_core": 25,
@@ -2792,7 +2898,14 @@
     "name": "TCC2_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294508543,
+     65536,
+     131072,
+     262144
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 67,
    "gclk_core": 29,
@@ -2835,7 +2948,13 @@
     "name": "TCC3_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     4294770687,
+     65536,
+     131072
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 68,
    "gclk_core": 29,
@@ -2947,7 +3066,13 @@
     "name": "PDEC_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     4294967247,
+     16,
+     32
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 71,
    "gclk_core": 31,
@@ -3152,7 +3277,14 @@
     "name": "SERCOM4_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 96,
    "gclk_core": 34,
@@ -3233,7 +3365,14 @@
     "name": "SERCOM5_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 97,
    "gclk_core": 35,
@@ -3314,7 +3453,14 @@
     "name": "SERCOM6_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 98,
    "gclk_core": 36,
@@ -3395,7 +3541,14 @@
     "name": "SERCOM7_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 99,
    "gclk_core": 37,
@@ -3476,7 +3629,13 @@
     "name": "TCC4_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     4294770687,
+     65536,
+     131072
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 100,
    "gclk_core": 38,
@@ -3588,7 +3747,12 @@
     "name": "ADC0_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     4294967294,
+     1
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 103,
    "gclk_core": 40,
@@ -3626,7 +3790,12 @@
     "name": "ADC1_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     4294967294,
+     1
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 104,
    "gclk_core": 41,
@@ -3664,7 +3833,13 @@
     "name": "DAC_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     4294967283,
+     4,
+     8
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 105,
    "gclk_core": 42,
@@ -72536,7 +72711,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/nvmctrl_u2409.yaml",
-    "sha1": "2ca65789a2abf7e2fc56f4b0021a13def32ca094",
+    "sha1": "23b8523a0f57178c2b26f656a7ebff518f31f48c",
     "status": "applied",
     "versions": [
      "1.0.0"
@@ -74639,7 +74814,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/oscctrl_u2401.yaml",
-    "sha1": "a61152875d9c055f51583a242a532cb09b6bcf02",
+    "sha1": "715767367d2d4b0db381296df4155d74a3573622",
     "status": "applied",
     "versions": [
      "1.0.0"
@@ -103973,7 +104148,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/supc_u2407.yaml",
-    "sha1": "b607d6cfe79dc3b7eaa1e437fed106f10f209c63",
+    "sha1": "75b313c0b809124f49d23547480b421a870382d9",
     "status": "applied",
     "versions": [
      "1.1.0"

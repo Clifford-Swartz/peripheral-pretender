@@ -27,3 +27,7 @@ registers:
   DATA: {hooks: [post_write]}     # converts
   DATABUF: {hooks: [post_write]}  # held until a START event
   SYNCBUSY: {dynamic: true, hooks: [pre_read]}  # DATA, DATABUF while DATABUF is full
+# NVIC lines (DS60001513 11.2.2 Interrupt Line Mapping): DAC_UNDERRUN_A is
+# UNDERRUN, DAC_EMPTY is EMPTY
+irq_lines:
+  - {UNDERRUN_A: [UNDERRUN]}

@@ -83,7 +83,9 @@ def _instance(i: InstanceSem) -> dict:
                    "size": i.alias_size} if i.alias_name else None),
         "irq": ({"line": i.irq, "name": i.irq_name, "input": i.irq_input,
                  "shared": "SHARED_IRQ" in i.flags}
-                | ({"lines": i.nirqs} if i.nirqs > 1 else {})
+                | ({"lines": i.nirqs, "line_flags": list(i.irq_masks),
+                    "line_flags_from": i.irq_masks_from}
+                   if i.nirqs > 1 else {})
                 if i.irq >= 0 else None),
         "pac_id": i.pac_id, "gclk_core": i.gclk_core, "gclk_slow": i.gclk_slow,
         "dmac_rx": i.dmac_rx, "dmac_tx": i.dmac_tx, "flags": list(i.flags),

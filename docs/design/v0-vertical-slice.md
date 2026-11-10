@@ -288,7 +288,10 @@ reset_from: {}                                   # documentation of user-row-loa
 Vocabulary (from `docs/research/microchip-data.md` table "Behavior overlay vocabulary"): `w1c`, `ro`,
 `alias`, `enable_protected` (`all` | `{all_except: [...]}`), `sync`, `write_while_syncbusy: bus_error`,
 `strobe`, `self_clearing`, `pac_protected`, `hooks` (`pre_read`, `post_write`), `dynamic`,
-`reset_overrides`, `reset_from`, `irq_source`, `write_only`, `read_only`.
+`reset_overrides`, `reset_from`, `irq_source`, `write_only`, `read_only`; top level `irq_lines`: for
+an instance with several NVIC lines whose names do not say which INTFLAG fields raise them, layouts
+`{LINE: [FIELD, ..] | rest}` from the data sheet's interrupt line mapping (`generator/mchpgen/irqlines.py`
+works out the rest from the line names; the result is `MchpInstanceInfo.irq_masks`).
 
 **Heuristics for IPs without an overlay** (all reported in the generator report): registers named
 `SYNCBUSY`/`*SYNCBUSY` → dynamic, reading 0; bitfields named `SWRST` → self_clearing; `CMD` fields in

@@ -737,7 +737,13 @@
     "name": "TC0",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -782,7 +788,13 @@
     "name": "TC3",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,

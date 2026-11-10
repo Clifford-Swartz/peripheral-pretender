@@ -1203,7 +1203,12 @@
     "name": "DMAC_0_3",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 34,
    "gclk_core": -1,
@@ -1236,7 +1241,12 @@
     "name": "EVSYS_0_3",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 35,
    "gclk_core": -1,
@@ -1370,7 +1380,12 @@
     "name": "BT_INT0",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -1662,7 +1677,12 @@
     "name": "SILEX_0",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": -1,
    "gclk_core": -1,

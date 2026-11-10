@@ -7,3 +7,8 @@ like: eic_u2254.yaml
 versions: ["1b0"]
 references:
   - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) EIC chapter"
+# NVIC lines: EXTINT_n is EXTINT bit n; NSCHK has its own line (PIC32CM
+# SG00 data sheet 11.4 NVIC Interrupt Mapping, line 32), and no INTFLAG bit
+# where the ATDF's INTFLAG has no NSCHK (PIC32CK SG01)
+irq_lines:
+  - {NSCHK: [NSCHK]}

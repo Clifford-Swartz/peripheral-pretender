@@ -22,3 +22,10 @@ registers:
          CMP2, CMP3]
     sync: STATUS
     hooks: [pre_read, post_write]   # CMPx: waveform state; FAULTx cleared
+# NVIC lines. PIC32CM SG00/GC00 (data sheet 11.4 NVIC Interrupt Mapping):
+# TCCn_DFS is DFS/ERR/FAULTA/FAULTB/FAULT0/FAULT1/OVF/UFS, TCCn_CNT is
+# CNT/TRG. PIC32CZ CA: TCCn_CNT_TRIG (ATDF caption "Counter/Re-Trigger
+# Interrupt") is CNT/TRG. MCx and OTHER go by their names.
+irq_lines:
+  - {DFS: rest, CNT: [CNT, TRG]}
+  - {CNT_TRIG: [CNT, TRG]}

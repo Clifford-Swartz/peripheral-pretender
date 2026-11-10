@@ -21,3 +21,7 @@ registers:
   BBPS: {pac_protected: true}
   BKOUT: {pac_protected: true}
   BKIN: {pac_protected: true}
+# NVIC lines (DS60001507 10.2.2 Interrupt Line Mapping): SUPC_BODDET is
+# BOD33DET, SUPC_OTHER the rest (BOD33RDY, B33SRDY, VREGRDY, VCORERDY)
+irq_lines:
+  - {BODDET: [BOD33DET]}

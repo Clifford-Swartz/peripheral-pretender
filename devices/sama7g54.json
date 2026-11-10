@@ -1711,7 +1711,15 @@
     "name": "PIOA",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -1767,7 +1775,13 @@
     "name": "DWDT_SW",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -2022,7 +2036,13 @@
     "name": "TC1_CH0",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -2274,7 +2294,14 @@
     "name": "TZAESB_NS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,
@@ -3054,7 +3081,12 @@
     "name": "EIC_EXT_IRQ0",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 37,
    "gclk_core": -1,
@@ -3849,7 +3881,13 @@
     "name": "TC0_CH0",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": -1,
    "gclk_core": -1,

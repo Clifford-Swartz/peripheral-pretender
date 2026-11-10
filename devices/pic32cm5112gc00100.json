@@ -1619,7 +1619,13 @@
     "name": "OSCCTRL_XOSCRDY",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     7,
+     16128,
+     50331648
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 6,
    "gclk_core": -1,
@@ -1848,7 +1854,27 @@
     "name": "EIC_EXTINT0",
     "input": 0,
     "shared": false,
-    "lines": 17
+    "lines": 17,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096,
+     8192,
+     16384,
+     32768,
+     2147483648
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 13,
    "gclk_core": 5,
@@ -1983,7 +2009,13 @@
     "name": "CAN0_INT0",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 17,
    "gclk_core": 6,
@@ -2025,7 +2057,13 @@
     "name": "CAN1_INT0",
     "input": 0,
     "shared": false,
-    "lines": 3
+    "lines": 3,
+    "line_flags": [
+     1,
+     2,
+     4294967292
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 18,
    "gclk_core": 7,
@@ -2188,7 +2226,15 @@
     "name": "DMAC_TCMPL0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 21,
    "gclk_core": -1,
@@ -2278,7 +2324,22 @@
     "name": "EVSYS_EVD0",
     "input": 0,
     "shared": false,
-    "lines": 12
+    "lines": 12,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     4294965248
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 25,
    "gclk_core": -1,
@@ -2334,7 +2395,17 @@
     "name": "SERCOM0_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 26,
    "gclk_core": 21,
@@ -2384,7 +2455,17 @@
     "name": "SERCOM1_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 27,
    "gclk_core": 22,
@@ -2434,7 +2515,17 @@
     "name": "SERCOM2_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 28,
    "gclk_core": 23,
@@ -2484,7 +2575,17 @@
     "name": "SERCOM3_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 29,
    "gclk_core": 24,
@@ -2534,7 +2635,14 @@
     "name": "TCC0_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 30,
    "gclk_core": 25,
@@ -2579,7 +2687,14 @@
     "name": "TCC1_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 31,
    "gclk_core": 25,
@@ -2624,7 +2739,14 @@
     "name": "TCC2_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 32,
    "gclk_core": 26,
@@ -2669,7 +2791,14 @@
     "name": "TCC3_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 33,
    "gclk_core": 27,
@@ -2714,7 +2843,12 @@
     "name": "ADC_REQ0",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4294967294
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 39,
    "gclk_core": 33,
@@ -2762,7 +2896,17 @@
     "name": "SERCOM4_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 34,
    "gclk_core": 28,
@@ -2811,7 +2955,17 @@
     "name": "SERCOM5_6",
     "input": 0,
     "shared": false,
-    "lines": 7
+    "lines": 7,
+    "line_flags": [
+     4294967232,
+     32,
+     1,
+     2,
+     4,
+     8,
+     16
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 35,
    "gclk_core": 29,
@@ -2860,7 +3014,14 @@
     "name": "TCC4_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 36,
    "gclk_core": 30,
@@ -2905,7 +3066,14 @@
     "name": "TCC5_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 37,
    "gclk_core": 31,
@@ -2950,7 +3118,14 @@
     "name": "TCC6_DFS",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     4294770681,
+     6,
+     65536,
+     131072
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 38,
    "gclk_core": 32,
@@ -3137,7 +3312,14 @@
     "name": "USB_EORSMDNRSM",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "default"
    },
    "pac_id": 44,
    "gclk_core": 38,
@@ -3339,7 +3521,14 @@
     "name": "RTC_TAMPER",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     16384,
+     32768,
+     255,
+     3840
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 12,
    "gclk_core": -1,
@@ -3376,7 +3565,12 @@
     "name": "OSC32KCTRL_XOSC32KRDY",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     4
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 7,
    "gclk_core": -1,
@@ -23888,7 +24082,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/eic_03706.yaml",
-    "sha1": "5bd4c53f1008c7248aadcf651ebffc814ad9cf51",
+    "sha1": "a8d930befbb864ec352e43b2b6fc70edbdc3e6f8",
     "status": "applied",
     "versions": [
      "1b0"
@@ -41667,7 +41861,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/osc32kctrl_03717.yaml",
-    "sha1": "fb7a4f0e724ffb0d5164f80ba7602e2711d5dcf2",
+    "sha1": "67e1d568c51d85f8aa5ff190e85e4abc63824ad2",
     "status": "applied",
     "versions": [
      "2a0"
@@ -42330,7 +42524,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/oscctrl_03718.yaml",
-    "sha1": "341b9137b859aad65ed215a8acb81ca17151aae1",
+    "sha1": "75935c65affb274af18acf20172df0186194afac",
     "status": "applied",
     "versions": [
      "2a0",
@@ -52461,7 +52655,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/rtc_03608_pic32c.yaml",
-    "sha1": "459bcf3fc159580b6711c0fc3680a4a263aa00e1",
+    "sha1": "e42176765f0dd079fa592ddaa43893149a703a95",
     "status": "applied",
     "versions": [
      "3b0"
@@ -67183,7 +67377,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/tcc_03610.yaml",
-    "sha1": "3ec5792f153658e531605299bc463bfabb45981a",
+    "sha1": "7c23bb198c55995d65b3419001b4aef4c8625e2b",
     "status": "applied",
     "versions": [
      "4b0",

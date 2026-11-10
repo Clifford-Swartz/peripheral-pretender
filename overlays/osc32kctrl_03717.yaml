@@ -19,3 +19,8 @@ registers:
   XOSC32K: {pac_protected: true, hooks: [post_write]}
   CFDCTRL: {pac_protected: true}
   EVCTRL: {pac_protected: true}
+# NVIC lines: PIC32CM SG00/GC00 name them after the flags (data sheet 11.4
+# NVIC Interrupt Mapping); PIC32CZ CA calls them FAIL and RDY (ATDF captions
+# "32K Oscillator Fail", "32K Oscillator Ready")
+irq_lines:
+  - {FAIL: [XOSC32KFAIL], RDY: [XOSC32KRDY]}

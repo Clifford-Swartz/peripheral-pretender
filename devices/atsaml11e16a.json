@@ -970,7 +970,15 @@
     "name": "EIC_EXTINT_0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 10,
    "gclk_core": 3,
@@ -1228,7 +1236,15 @@
     "name": "DMAC_0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     1,
+     2,
+     4,
+     8,
+     4294967280
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 35,
    "gclk_core": -1,
@@ -1279,7 +1295,15 @@
     "name": "EVSYS_0",
     "input": 0,
     "shared": false,
-    "lines": 5
+    "lines": 5,
+    "line_flags": [
+     0,
+     2,
+     4,
+     4294967288,
+     1
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 64,
    "gclk_core": -1,
@@ -1322,7 +1346,14 @@
     "name": "SERCOM0_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 65,
    "gclk_core": 11,
@@ -1380,7 +1411,14 @@
     "name": "SERCOM1_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 66,
    "gclk_core": 12,
@@ -1438,7 +1476,14 @@
     "name": "SERCOM2_0",
     "input": 0,
     "shared": false,
-    "lines": 4
+    "lines": 4,
+    "line_flags": [
+     1,
+     2,
+     4,
+     4294967288
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 67,
    "gclk_core": 13,
@@ -1601,7 +1646,12 @@
     "name": "ADC_OTHER",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     4294967294,
+     1
+    ],
+    "line_flags_from": "names"
    },
    "pac_id": 71,
    "gclk_core": 16,
@@ -1635,7 +1685,12 @@
     "name": "DAC_UNDERRUN_A",
     "input": 0,
     "shared": false,
-    "lines": 2
+    "lines": 2,
+    "line_flags": [
+     1,
+     2
+    ],
+    "line_flags_from": "overlay"
    },
    "pac_id": 72,
    "gclk_core": 18,
@@ -5932,7 +5987,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/dac_u2214.yaml",
-    "sha1": "b373891ed9c66101d0e48d6062e8c46f474aee34",
+    "sha1": "1e708aa84f2df8b417cac2a59f629fc7d4d2f4e3",
     "status": "applied",
     "versions": [
      "2.0.1",
