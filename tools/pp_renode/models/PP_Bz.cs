@@ -251,6 +251,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public ulong RtcPeriod() => Cfg == null ? 0 : PeriodFromHz(RtcHz());
 
+        // A GCLK generator's period, for models that ask a clock tree for one
+        // (e5x's IPP_ClockTree: generator 0 is the CPU's clock): SYS_CLK for
+        // 0; no other generators here
+        public ulong GeneratorPeriod(int n) => n == 0 ? PeriodFromHz(SysHz()) : 0;
+
         public void Subscribe(IPP_ClockUser user)
         {
             if(!users.Contains(user)) users.Add(user);

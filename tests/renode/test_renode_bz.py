@@ -173,24 +173,31 @@ def test_bz_hello(board_id, build, family, irq, did):
     assert "led0: blink 3/3" in res.uart, res.uart
 
 
-def test_bz_blinky_virtual_time():
-    """blinky on ev96b94a: LED0 (PB07) toggles every 250 ms of virtual
-    time, every 62 ms while SW0 (PB04, the board's pull-up) is held."""
+@pytest.mark.parametrize("board_id, build, family, irq, did", BZ)
+def test_bz_blinky_virtual_time(board_id, build, family, irq, did):
+    """blinky: LED0 toggles every 250 ms of virtual time, every 62 ms while
+    SW0 (the board's pull-up) is held."""
     from tools.pp_renode.run import _monitor_path, own_config
     from tools.pp_renode.session import HEX3, Monitor, _connect, _free_port
     import tempfile
     _renode()
-    elf = BUILD / "wbz451_curiosity" / "blinky.elf"
+    elf = BUILD / build / "blinky.elf"
     if not elf.is_file():
-        pytest.skip("blinky.elf not built (make -C firmware/hello "
-                    "BOARD=wbz451_curiosity APP=blinky)")
+        pytest.skip(f"blinky.elf not built (make -C firmware/hello "
+                    f"BOARD={build} APP=blinky)")
+    board = json.loads((BOARDS / board_id / "board.json").read_text(encoding="utf-8"))
+
+    def pin(pad: str) -> int:
+        return (ord(pad[1]) - ord("A")) * 32 + int(pad[2:])
+    led = pin(board["leds"][0]["pin"])
+    sw = pin(next(b["pin"] for b in board["buttons"] if b["action"] == "sw0"))
 
     async def scenario(out: Path) -> list[float]:
-        plat = generate("ev96b94a", out)
+        plat = generate(board_id, out)
         resc = out / "b.resc"
         resc.write_text("\n".join(
             [f"include @{_monitor_path(m)}" for m in plat.models] + [
-                'mach create "ev96b94a"',
+                f'mach create "{board_id}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}", ""]),
             encoding="utf-8")
@@ -203,15 +210,15 @@ def test_bz_blinky_virtual_time():
         edges, last, t = [], None, 0.0
         try:
             r, w = await _connect(port, proc, "monitor")
-            mon = Monitor(r, w, "ev96b94a")
+            mon = Monitor(r, w, board_id)
             await asyncio.wait_for(mon.wait_prompt(), 120)
             for i in range(160):                        # 1.6 s by 10 ms
                 if i == 100:
-                    await mon.execute("port Drive 36 0")
+                    await mon.execute(f"port Drive {sw} 0")
                 await mon.execute('emulation RunFor "0.01"')
                 t = round(t + 0.01, 3)
                 state = list(HEX3.finditer(await mon.execute("port State")))
-                level = int(state[1].group(2), 16) >> 7 & 1
+                level = int(state[led // 32].group(2), 16) >> (led % 32) & 1
                 if last is not None and level != last:
                     edges.append(t)
                 last = level
