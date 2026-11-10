@@ -34,24 +34,66 @@ def test_family(name, family):
 
 def test_multiplexed_sfrs():
     """CRCOUT, CRCSHFT and CRCXOR share 0x352-0x355 on the PIC18F16Q40,
-    chosen by CRCCON0 (MuxedSFRDef): PIC18 keeps each by name, PIC16 leaves
-    them out."""
+    chosen by CRCCON0 (MuxedSFRDef): PIC18 keeps each by name."""
     q40 = parse("PIC18F16Q40")
     at = [(s.name, s.muxed, s.joined) for s in q40.sfrs if s.addr == 0x352]
     assert at == [("CRCOUTL", True, "CRCOUT"), ("CRCSHFTL", True, "CRCOUT"),
                   ("CRCXORL", True, "CRCOUT")]
+
+
+def test_pic16_multiplexed_sfrs():
+    """PIC16F17146: CRCOUT, CRCSHIFT and CRCXOR share 0x1C9E-0x1CA1, chosen
+    by CRCCON0 SETUP<1:0> (PIC16F17126/46 data sheet DS40002343, 19.6.1
+    "Register Overlay" and 19.15 "Register Summary - CRC"). PIC16 keeps each
+    by name as PIC18 does, CRCOUT (SETUP = 00, CRCCON0 resets to 0) first."""
     f17146 = parse("PIC16F17146")
-    assert f17146.sfr("CRCCON0") and f17146.sfr("CRCOUTL") is None
-    assert not any(s.muxed for s in f17146.sfrs)
+    at = [(s.name, s.muxed, s.access) for s in f17146.sfrs
+          if s.addr == 0x1C9E]
+    assert at == [("CRCOUTL", True, "nnnnnnnn"),
+                  ("CRCSHFTL", True, "rrrrrrrr"),
+                  ("CRCXORL", True, "nnnnnnnn")]
+    assert [(s.name, s.addr) for s in f17146.sfrs
+            if s.name.startswith("CRCOUT")] == [
+        ("CRCOUTL", 0x1C9E), ("CRCOUTH", 0x1C9F), ("CRCOUTU", 0x1CA0),
+        ("CRCOUTT", 0x1CA1)]
+    assert f17146.sfr("CRCCON0").addr == 0x1CA2
 
 
 def test_reset_of_unimplemented_bits():
-    """TRISE<3> is unimplemented and its POR string says 1: por_value keeps
-    it, por_impl (PIC16) does not."""
+    """TRISE<3> is unimplemented and its POR string says 1."""
     trise = parse("PIC16F15376").sfr("TRISE")
     assert (trise.access, trise.por) == ("-----nnn", "----1111")
-    assert (trise.impl, trise.por_value, trise.por_impl) == (0x07, 0x0F,
-                                                             0x07)
+    assert (trise.impl, trise.por_value) == (0x07, 0x0F)
+
+
+@pytest.mark.parametrize("src, name", [
+    ("DOS-01631_tmr_mid0_v1_8bit_rev2.Module", "tmr_mid0_v1_8bit_rev2"),
+    ("DOS-04501_opamp_v7-KV00F.Module", "opamp_v7-KV00F"),
+    ("DOS-01444B_NCO_v1_a.Module", "NCO_v1_a"),
+    ("DOS-04189-cla_clc_v6_RevA1.Module", "cla_clc_v6_RevA1"),
+    ("DOS-02728_cmp_rr_ctrl_v1_153XX.Module.Module", "cmp_rr_ctrl_v1_153XX"),
+    ("DOS-01499.Module", "DOS-01499"),
+    ("", "")])
+def test_pic16_module_names(src, name):
+    """The IP name without the DOS document id (and its revision letter or
+    "-") and ".Module": NCO, CLC and CMP as the data sheets name the
+    peripherals (DS40001866B "NCO", "CLC", "CMP"), not "B_NCO_v1_a",
+    "-cla_clc_v6_RevA1" or "cmp_rr_ctrl_v1_153XX.Module"."""
+    assert edc.pic16_module(src) == name
+
+
+def test_pic16_module_names_agree_with_pic18():
+    """Where the PIC18 reader names a source, the PIC16 reader names it the
+    same way."""
+    for src in ("DOS-01631_tmr_mid0_v1_8bit_rev2.Module",
+                "DOS-04189-cla_clc_v6_RevA1.Module",
+                "DOS-04501_opamp_v7-KV00F.Module",
+                "DOS-02264-pmd-mid8-v1-KV006.Module"):
+        assert edc.pic16_module(src) == edc.pic18_module(src)
+    f15376 = parse("PIC16F15376")
+    assert f15376.sfr("NCO1CON").module == "NCO_v1_a"
+    assert f15376.sfr("CM1CON0").module == "cmp_rr_ctrl_v1_153XX"
+    assert parse("PIC16F17146").sfr("CLCnCON").module == "cla_clc_v6_RevA1"
 
 
 def test_dual_partition():

@@ -38,7 +38,8 @@ def banked(linear: int) -> int:
 class Qmp:
     """qemu-system-pic16 stopped at reset, driven through QMP."""
 
-    def __init__(self, qemu: Path, image: Path, machine: str = MACHINE):
+    def __init__(self, qemu: Path, image: Path, machine: str = MACHINE,
+                 extra: tuple[str, ...] = ()):
         from tools.pp.qemu import qemu_env
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
@@ -46,7 +47,8 @@ class Qmp:
         self.proc = subprocess.Popen(
             [str(qemu), "-M", machine, "-S", "-display", "none",
              "-serial", "null", "-monitor", "none", "-kernel", str(image),
-             "-qmp", f"tcp:127.0.0.1:{port},server=on,wait=off"],
+             "-qmp", f"tcp:127.0.0.1:{port},server=on,wait=off",
+             *extra],
             env=qemu_env(), stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE)
         deadline = time.monotonic() + 20
