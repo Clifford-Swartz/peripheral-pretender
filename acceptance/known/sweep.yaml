@@ -60,6 +60,16 @@ known:
     kinds: [reset, mask]
     ip: ^(crypto|silex)
     reg: .
+  - why: the PIC32CM SG00's HSM (04777) is not modelled; its registers read 0
+    kinds: [reset, mask]
+    ip: ^hsm_04777$
+    reg: .
+  - why: the PIC32MX's OSCCON comes from the DEVCFG words at reset (FNOSC, the PLL
+      fields), not the EDC's por value; OSWEN clears as a switch completes at once and
+      SOSCRDY is the oscillator's status, not storage
+    kinds: [reset, mask]
+    ip: ^osc_01416$
+    reg: ^OSCCON$
   - why: USER-row writes need the NVM controller; direct stores do nothing, as on the chip
     kinds: [mask]
     ip: ^(userrow|bootrow)
