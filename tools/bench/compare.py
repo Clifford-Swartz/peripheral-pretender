@@ -42,6 +42,7 @@ class EdgeDiff:
     bits: int | None = None             # UART: bit periods compared
     mismatched_bits: list[tuple[int, int, int]] = field(default_factory=list)
     baud: float | None = None
+    filtered: int = 0                   # edges of pulses too short for one side
 
     @property
     def max_error_s(self) -> float:
@@ -60,6 +61,7 @@ class EdgeDiff:
                               if self.errors_s else 0.0),
              "tolerance_s": self.tolerance_s, "twin_only_edges": self.twin_only,
              "bench_only_edges": self.bench_only,
+             "short_pulse_edges_ignored": self.filtered,
              "worst_edges": sorted(self.errors_s, key=abs,
                                    reverse=True)[:MAX_LISTED]}
         if self.bits is not None:
@@ -214,6 +216,20 @@ def alignment(twin: LogicCapture, bench: LogicCapture, how: str = "first_edge",
 
 # -- the diffs ---------------------------------------------------------------------
 
+def deglitch(edges: list, min_s: float) -> tuple[list, int]:
+    """@edges without the pulses shorter than @min_s (both edges of each);
+    and how many edges went."""
+    if min_s <= 0:
+        return edges, 0
+    out: list = []
+    for e in edges:
+        if out and e[0] - out[-1][0] < min_s and e[1] != out[-1][1]:
+            out.pop()
+            continue
+        out.append(e)
+    return out, len(edges) - len(out)
+
+
 def diff_edges(net: str, twin: DigitalTrace, bench: DigitalTrace,
                offset_s: float, tolerance_s: float | None = None,
                baud: float | None = None, from_s: float | None = None
@@ -227,6 +243,11 @@ def diff_edges(net: str, twin: DigitalTrace, bench: DigitalTrace,
         lo = max(lo, from_s - 1e-12)
     te = [e for e in twin.edges if lo <= e[0] <= hi]
     be = [e for e in b.edges if lo <= e[0] <= hi]
+    # A pulse shorter than the coarser capture's resolution (a Renode step,
+    # an analyzer's sample) cannot be in that capture: drop it from both
+    coarse = max(twin.resolution_s or 0.0, bench.resolution_s or 0.0)
+    te, ft = deglitch(te, coarse)
+    be, fb = deglitch(be, coarse)
     gaps = [y[0] - x[0] for x, y in zip(te, te[1:]) if y[0] > x[0]]
     window = min(gaps) / 2 if gaps else (1.0 / baud / 2 if baud else 1e-3)
     if tolerance_s is None:
@@ -248,7 +269,7 @@ def diff_edges(net: str, twin: DigitalTrace, bench: DigitalTrace,
             errors.append(te[best][0] - t)
     paired = len(errors)
     d = EdgeDiff(net, paired, errors, len(te) - paired, len(be) - paired,
-                 tolerance_s, baud=baud)
+                 tolerance_s, baud=baud, filtered=ft + fb)
     if baud:
         try:
             cmp = compare_uart_edges(bench.edges, bench.initial,
@@ -299,11 +320,25 @@ def compare(twin: dict, bench: dict, *, align: str = "first_edge",
     notes = []
     tc, bc = twin.get("capture"), bench.get("capture")
     al = {"how": "none", "net": None, "offset_s": 0.0}
-    if tc is not None and bc is not None:
-        tfr = (twin.get("frames") or [None])[0]
-        bfr = (bench.get("frames") or [None])[0]
+    tfr = next((f for f in twin.get("frames") or [] if f), None)
+    bfr = next((f for f in bench.get("frames") or [] if f), None)
+    shared = [n for n in (tc.traces if tc else {})
+              if bc is not None and n in bc.traces]
+    if align == "first_edge" and not (shared and (align_net is None or
+                                                   align_net in shared)):
+        # The twin did not capture the net (an engine without pad
+        # waveforms): line up on the first frame instead
+        align = "frame" if tfr and bfr and tfr.frames and bfr.frames \
+            else "none"
+        notes.append(f"aligned on {align}: no net captured on both sides")
+    if align == "frame" or (tc is not None and bc is not None):
         al = alignment(tc, bc, align, align_net, tfr, bfr)
     result = Comparison(al, notes=notes)
+    if bc is not None:
+        for net in bc.traces:
+            if tc is None or net not in tc.traces:
+                notes.append(f"{net}: captured on the bench only (the twin's "
+                             "engine cannot capture it)")
     if tc is not None and bc is not None:
         uart = twin.get("uart") or {}
         for net in tc.traces:
@@ -313,17 +348,25 @@ def compare(twin: dict, bench: dict, *, align: str = "first_edge",
             result.edges.append(diff_edges(net, tc.traces[net], bc.traces[net],
                                            al["offset_s"], tolerance_s,
                                            uart.get(net), al.get("twin_t_s")))
+    slack = 2 * max(twin.get("resolution_s") or 0.0,
+                    bench.get("resolution_s") or 0.0)
     for tf, bf in zip(twin.get("frames") or [], bench.get("frames") or []):
+        if tf is None or bf is None:
+            notes.append("a decode ran on one side only")
+            continue
         window = None
-        if tc is not None and bc is not None:
-            nets = [n for n in tf.lines.values() if n in tc.traces
-                    and n in bc.traces]
-            if nets:
-                t, b = tc.traces[nets[0]], bc.traces[nets[0]]
-                lo = max(t.t_start_s, b.t_start_s - al["offset_s"])
-                if al.get("twin_t_s") is not None:
-                    lo = max(lo, al["twin_t_s"])
-                window = (lo, min(t.t_end_s, b.t_end_s - al["offset_s"]))
+        nets = [n for n in tf.lines.values() if bc is not None
+                and n in bc.traces]
+        if nets:
+            b = bc.traces[nets[0]]
+            t = tc.traces.get(nets[0]) if tc is not None else None
+            t0, t1 = (t.t_start_s, t.t_end_s) if t is not None else \
+                twin.get("span") or (b.t_start_s - al["offset_s"],
+                                     b.t_end_s - al["offset_s"])
+            lo = max(t0, b.t_start_s - al["offset_s"])
+            if al.get("twin_t_s") is not None:
+                lo = max(lo, al["twin_t_s"])
+            window = (lo - slack, min(t1, b.t_end_s - al["offset_s"]) + slack)
         result.frames.append(diff_frames(tf, bf, al["offset_s"], window))
     tol = measure_tolerances or {}
     bm = {(m.net, m.quantity): m for m in bench.get("measurements") or []}

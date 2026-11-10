@@ -267,3 +267,45 @@ def test_twin_analog_from_the_cosimulation(kit_qemu):
         assert tr.values[0] < 0.1 and max(tr.values) > 1.0
         m = t.measure("pin:PB08", "voltage_dc")
         assert m.method == "model" and 0 < m.value < 3.4
+
+
+# -- the twin on Renode -------------------------------------------------------------
+
+def test_twin_on_renode_against_the_twin_on_qemu(kit_qemu):
+    """The engine-neutral twin: the MC00 Curiosity Pro's blinky on Renode
+    (pads sampled each 10 ms step, the console's bytes) against the same
+    on QEMU as the "bench". Renode draws no frames on pads, so the console
+    pad is compared as bytes and refused as a capture; LED0 is compared
+    edge by edge within Renode's step."""
+    from tools.bench.drivers.twin_engines import RenodeEngine
+    from tools.bench.capabilities import Unsupported
+    elf = ROOT / "firmware/hello/build/pic32cm_mc00_cpro/blinky.elf"
+    if not elf.is_file():
+        pytest.skip(f"{elf.name} not built")
+    _, machines = kit_qemu("pic32cm-mc00-cpro")
+    if "pic32cm-mc00-cpro" not in machines:
+        pytest.skip("QEMU has no pic32cm-mc00-cpro")
+    rn = Bench.twin("ev15n46a", engine="auto", renode_step_s=0.01)
+    if not RenodeEngine(rn.instruments["twin"]).available()[0]:
+        pytest.skip("Renode not available")
+    rn = Bench.twin("ev15n46a", engine="renode", renode_step_s=0.01)
+    tw = rn.instruments["twin"]
+    assert tw.features["pad_waveforms"] is False
+    assert tw.describe()["console_pad"] == "PA06"
+    with rn:
+        with pytest.raises(Unsupported, match="QEMU only"):
+            rn.start_logic(["pin:PA06"], 0.1)
+    q = Bench.twin("ev15n46a", engine="qemu")
+    plan = Plan(capture=["pin:PA24", "pin:PA06"], duration_s=0.6,
+                firmware=str(elf), align="none",
+                decode=[DecodeStep("uart", {"rx": "pin:PA06"},
+                                   {"baud": 115200})])
+    res = Session(q, twin=rn).run(plan)
+    assert res.ok, res.report()
+    tf, qf = res.twin["frames"][0], res.bench["frames"][0]
+    assert tf.decoder == "console" and qf.decoder == "pp"
+    assert tf.text().startswith("PP blinky") and tf.data() == qf.data()
+    led = res.comparison.edges[0]
+    assert led.net == "pin:PA24" and led.paired >= 2
+    assert res.twin["capture"].traces["pin:PA24"].resolution_s == 0.01
+    assert any("console bytes" in n for n in res.twin["notes"])

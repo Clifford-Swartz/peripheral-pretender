@@ -2,7 +2,7 @@
 """py -m tools.bench: the bench layer from a shell or CI.
 
 BENCH is a bench file (YAML), or twin:<board> for the twin of a board
-(twin:ev66e56a). Results print as text, or as JSON with --json (the
+(twin:ev66e56a; twin:ev15n46a@renode picks the twin's engine). Results print as text, or as JSON with --json (the
 formats of tools/bench/results.py). Exit 0 when the command did what it
 was asked (and a session matched), 1 when a session differs or a check
 fails, 2 on a usage or instrument error.
@@ -57,9 +57,7 @@ def _approver(args):
 
 
 def open_bench(spec: str, args=None) -> Bench:
-    if spec.startswith("twin:"):
-        return Bench.twin(spec[5:])
-    return Bench.load(spec, approver=_approver(args) if args else None)
+    return Bench.named(spec, approver=_approver(args) if args else None)
 
 
 def _out(args, data, text: str | None = None) -> None:
@@ -186,7 +184,7 @@ def cmd_session(args):
     data = yaml.safe_load(Path(args.plan).read_text(encoding="utf-8"))
     plan = Plan.from_json(data)
     if args.bench.startswith("twin:"):
-        s = Session(twin=Bench.twin(args.bench[5:]))
+        s = Session(twin=Bench.named(args.bench))
     else:
         s = Session(Bench.load(args.bench, approver=_approver(args)),
                     dry_run=args.dry_run)

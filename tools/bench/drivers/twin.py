@@ -2,15 +2,23 @@
 """The twin as an instrument: logic analyzer, scope, meter, supply and
 programmer for every net of the board, behind the same calls as a bench.
 
-- Programming stores the ELF; running starts pp-qemu on the board's
-  machine with the captured pads probed (`-global pp-trace.probe=...`,
-  tools/instruments/wire.py), so the serial models draw their frames on
-  them bit by bit, and the event recorder sends every edge.
-- Time is the twin's virtual time from reset, deterministic
-  (-icount shift=4 by default: 16 ns an instruction, which is also each
-  edge's resolution). A capture of T seconds runs the firmware T seconds
-  of virtual time from reset; a capture armed with a trigger runs until
-  the trigger (at most trigger_timeout_s more) and puts it at 0.
+Engine-neutral: the engine (twin_engines.py) is pp-qemu or Renode, chosen
+per kit (option "engine": qemu, renode, auto). What differs is in
+features (describe() lists them):
+
+- QEMU: the captured pads are probed (`-global pp-trace.probe=...`), so
+  the serial models draw their frames on them bit by bit and the recorder
+  sends every edge, exact to the instruction (-icount shift=4: 16 ns).
+- Renode: pad levels are read from its PORT model after each step of
+  virtual time (renode_step_s, 1 ms by default), so an edge is known to a
+  step; its serial models draw nothing on pads, so a serial line cannot be
+  captured from its pads there (Unsupported, not a flat line). The
+  console's bytes come from both, as console_frames().
+
+- Programming stores the ELF. Time is the twin's virtual time from reset.
+  A capture of T seconds runs the firmware T seconds of virtual time from
+  reset; a capture armed with a trigger runs until the trigger (at most
+  trigger_timeout_s more) and puts it at 0.
 - Analog: a pad is drawn at its ideal logic levels (0 V and the board's
   VDD; no edge rate, no load, no noise) and a rail at its nominal voltage.
   With a circuit (options "circuit": a SPICE netlist, tools/pp_analog),
@@ -20,10 +28,10 @@ programmer for every net of the board, behind the same calls as a bench.
 - The supply is virtual: settings go through the same safety checks as a
   bench's and are recorded, but the twin runs at its own VDD.
 
-Options (bench file or Bench.twin()): board (an id), machine (else the
-board's), icount_shift (4), timeout_s (wall seconds a run may take, 120),
-trigger_timeout_s (1.0), circuit, vdd (else board.json "vdd", else 3.3),
-workdir.
+Options (bench file or Bench.twin()): board (an id), engine (auto),
+machine (else the board's), icount_shift (4), renode_step_s (0.001),
+timeout_s (wall seconds a QEMU run may take, 120), trigger_timeout_s (1.0),
+circuit (QEMU), vdd (else board.json "vdd", else 3.3), workdir.
 """
 
 from __future__ import annotations
@@ -34,15 +42,13 @@ import tempfile
 import threading
 from pathlib import Path
 
-from tools.instruments import wire
-from tools.pp.qemu import QemuNotFound
-
 from .. import vocabulary as v
 from ..benchfile import board_pads, board_rails, read_board
 from ..capabilities import (Instrument, InstrumentError, LogicAnalyzer,
                             Meter, PowerSupply, Programmer, Scope,
                             Unsupported)
-from ..results import AnalogTrace, DigitalTrace, Measurement
+from ..results import AnalogTrace, DigitalTrace, Frame, Measurement
+from .twin_engines import choose, vcom
 
 MAX_SAMPLES = 1_000_000
 
@@ -54,7 +60,8 @@ def _pad(net: str) -> str:
 class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
                      Programmer):
     driver = "twin"
-    description = "The digital twin (pp-qemu): every pad and rail of the board"
+    description = ("The digital twin (pp-qemu or Renode): every pad and "
+                   "rail of the board")
 
     def __init__(self, id="twin", **kw):
         super().__init__(id, **kw)
@@ -68,17 +75,26 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         self._analog: dict | None = None
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
-        self._result = None                 # ProbedRun
+        self._result = None                 # twin_engines.RunData
+        self.engine, self.engine_why = choose(self)
         self._error: Exception | None = None
-        self._cosim: list[tuple[float, dict]] = []
         self._supply: dict[str, dict] = {}
         self.halted = True
+        self._run_s: float | None = None
 
     # -- what it has --------------------------------------------------------------
 
     def identify(self):
-        return {"manufacturer": "Peripheral Pretender", "model": "pp-qemu twin",
-                "serial": self.machine or "", "firmware": ""}
+        return {"manufacturer": "Peripheral Pretender",
+                "model": f"{self.engine.name} twin",
+                "serial": (self.board or {}).get("id") or self.machine or "",
+                "firmware": ""}
+
+    @property
+    def features(self) -> dict:
+        """What the engine can show: pad_waveforms (serial frames drawn on
+        pads), pad_edges, console, cosim."""
+        return dict(self.engine.features)
 
     def channels(self, capability):
         pads = sorted(board_pads(self.board)) if self.board else []
@@ -98,9 +114,11 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         return channel.startswith(("pin:", "rail:", "target"))
 
     def describe(self):
-        return {**super().describe(), "machine": self.machine,
-                "virtual_time": f"-icount shift={self.shift}",
-                "vdd": self.vdd}
+        return {**super().describe(), "engine": self.engine.name,
+                "engine_choice": self.engine_why, "features": self.features,
+                "machine": self.machine,
+                "edge_resolution_ns": self.engine.resolution_ns(),
+                "console_pad": vcom(self.board)[1], "vdd": self.vdd}
 
     # -- programmer ---------------------------------------------------------------
 
@@ -126,20 +144,18 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
     def run(self):
         if self.elf is None:
             raise InstrumentError("the twin has no firmware: program it first")
-        if not self.machine:
-            raise InstrumentError("the twin has no machine: give a board or "
-                                  "a machine")
         if self._thread is not None:
             return                          # already running from reset
         armed = [x for x in (self._logic, self._analog) if x]
         pads = sorted({_pad(c) for x in armed for c in x["channels"]
                        if c.startswith("pin:")})
-        span = max([x["duration"] for x in armed] or
-                   [float(self.options.get("run_s", 1.0))])
+        span = max([x["duration"] for x in armed] +
+                   [self._run_s or 0.0] or [float(self.options.get("run_s", 1.0))])
+        span = span or float(self.options.get("run_s", 1.0))
         if any(x.get("trigger") for x in armed):
             span += float(self.options.get("trigger_timeout_s", 1.0))
         self.halted = False
-        self.log("api", f"run {self.elf.name} on {self.machine} for "
+        self.log("api", f"run {self.elf.name} on {self.engine.name} for "
                  f"{span:g} s virtual, probes {','.join(pads) or '-'}")
         self._thread = threading.Thread(target=self._run, args=(pads, span),
                                         daemon=True)
@@ -150,29 +166,17 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         self.log("api", "halt")
 
     def _run(self, pads: list[str], span: float) -> None:
-        host = None
-        extra = []
         try:
-            if self.options.get("circuit"):
-                from tools.pp_analog.launch import HostProcess
-                self._cosim = []
-                host = HostProcess(self.options["circuit"],
-                                   on_state=lambda t, avg:
-                                   self._cosim.append((t, avg)))
-                extra = host.qemu_args()
-            workdir = self.options.get("workdir") or tempfile.mkdtemp(
-                prefix="pp-bench-twin-")
-            self._result = wire.run_probed(
-                self.elf, self.machine, pads, until=None,
-                timeout_s=float(self.options.get("timeout_s", 120.0)),
-                icount=f"shift={self.shift},sleep=off", extra=extra,
-                workdir=workdir, virtual_s=span, stop=self._stop)
-        except (QemuNotFound, RuntimeError, OSError) as e:
+            self._result = self.engine.run(self.elf, pads, span, self._stop)
+        except Exception as e:          # reported by the fetch that waits
             self._error = e
         finally:
-            if host is not None:
-                host.finish(timeout=5)
             self.halted = True
+
+    def run_for(self, duration_s: float) -> None:
+        """Run at least @duration_s of virtual time when run() starts,
+        whatever is captured (the console, for one)."""
+        self._run_s = duration_s
 
     def _wait(self, timeout_s: float):
         if self._thread is None:
@@ -183,6 +187,8 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
             self._stop.set()
             self._thread.join()
         if self._error is not None:
+            if isinstance(self._error, InstrumentError):
+                raise self._error
             raise InstrumentError(f"twin run failed: {self._error}")
         if self._result is None:
             raise InstrumentError("the twin run produced nothing")
@@ -196,9 +202,34 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         if bad:
             raise Unsupported(f"the twin captures pads (pin:...), not "
                               f"{', '.join(bad)}")
+        self._no_waveforms(channels)
         self._logic = {"channels": list(channels), "duration": duration_s,
                        "trigger": trigger}
         self.log("api", f"start_logic {','.join(channels)} {duration_s:g} s")
+
+    def _no_waveforms(self, channels) -> None:
+        """A serial line's pad on an engine that draws no frames on pads:
+        refuse rather than return a flat line."""
+        if self.engine.features["pad_waveforms"]:
+            return
+        tx = vcom(self.board)[1]
+        serial = set(self.options.get("serial_pads") or []) | ({tx} if tx
+                                                               else set())
+        hit = [c for c in channels if _pad(c) in serial]
+        if hit:
+            raise Unsupported(
+                f"{', '.join(hit)}: a serial line; the {self.engine.name} "
+                "twin draws no frames on pads (probed-pad waveforms are QEMU "
+                "only). Its bytes are in console_frames().")
+
+    def console_frames(self, t0_s: float = 0.0, t1_s: float | None = None
+                       ) -> list[Frame]:
+        """The console UART's characters from the last run, each at the time
+        the engine sent it (QEMU: the recorder's; Renode: the end of the step
+        it came in)."""
+        run = self._wait(60.0)
+        return [Frame(t / 1e9, b, "data") for t, b in run.console
+                if t / 1e9 >= t0_s and (t1_s is None or t / 1e9 <= t1_s)]
 
     def _window(self, req: dict, run) -> tuple[float, float, float]:
         """(t0, t1, shift) in seconds of the requested window."""
@@ -236,7 +267,7 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         gaps = [(a / 1e9 + shift, b / 1e9 + shift) for a, b, *_ in info["busy"]
                 if b / 1e9 > t0 and a / 1e9 < t1]
         return DigitalTrace(level, edges, t0 + shift, t1 + shift,
-                            resolution_s=2 ** self.shift * 1e-9, gaps=gaps)
+                            resolution_s=run.resolution_ns * 1e-9, gaps=gaps)
 
     def fetch_logic(self, timeout_s=60.0):
         if not self._logic:
@@ -244,8 +275,8 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         req, self._logic = self._logic, None
         run = self._wait(timeout_s)
         t0, t1, shift = self._window(req, run)
-        if run.store.now / 1e9 < t1:
-            self.log("api", f"run ended at {run.store.now / 1e9:g} s virtual, "
+        if run.now_ns / 1e9 < t1:
+            self.log("api", f"run ended at {run.now_ns / 1e9:g} s virtual, "
                      f"before {t1:g} s")
         return {c: self._trace(run, _pad(c), t0, t1, shift)
                 for c in req["channels"]}
@@ -254,6 +285,7 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
 
     def start_analog(self, channels, *, duration_s, sample_rate_hz=None,
                      trigger=None):
+        self._no_waveforms([c for c in channels if c.startswith("pin:")])
         self._analog = {"channels": dict(channels), "duration": duration_s,
                         "trigger": trigger, "rate": sample_rate_hz}
         self.log("api", f"start_analog {','.join(channels)} {duration_s:g} s")
@@ -265,6 +297,10 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
         if name == "5V":
             return 5.0
         return self.vdd
+
+    @property
+    def _cosim(self) -> list:
+        return self._result.cosim if self._result is not None else []
 
     def _cosim_values(self, pad: str):
         keys = (pad.lower(), f"v({pad.lower()})")

@@ -4,7 +4,8 @@
 
 Each tool names a bench: a bench file (YAML: instruments, which board net
 each channel is wired to, limits, safety) or "twin:<board>" for the twin
-of a board. Without one, $PP_LAB_BENCH. A bench stays open between calls
+of a board ("twin:<board>@renode" or "@qemu" picks the twin's engine;
+by default the kit's own). Without one, $PP_LAB_BENCH. A bench stays open between calls
 (armed outputs stay armed) until lab_disarm closes it or the server ends;
 opening one turns every output off. Calls name board nets ("pin:PC0",
 "rail:3V3"), never instrument channels, so the same call means the same
@@ -74,8 +75,7 @@ def _open(bench: str | None):
     b = _BENCHES.get(key)
     if b is None or not b.is_open:
         mod = _bench_mod()
-        b = mod.Bench.twin(key[5:]) if key.startswith("twin:") else \
-            mod.Bench.load(key)
+        b = mod.Bench.named(key)
         b.open()
         _BENCHES[key] = b
     return b
@@ -342,7 +342,7 @@ async def lab_session(plan: dict[str, Any], bench: str | None = None,
     key = _key(bench)
     p = await _run(mod.Plan.from_json, plan)
     if key.startswith("twin:"):
-        s = mod.Session(twin=mod.Bench.twin(key[5:]))
+        s = mod.Session(twin=mod.Bench.named(key))
         decided = None
     else:
         b = await _run(_open, bench)

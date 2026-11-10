@@ -28,7 +28,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import vocabulary as v
-from .bench import Bench
+from .bench import Bench, BenchError
+from .capabilities import Unsupported
+from .results import Frames
 from .compare import Comparison, compare
 
 
@@ -108,6 +110,8 @@ class SessionResult:
                 continue
             lines += [f"{name}: note: {n}" for n in side.get("notes", [])]
             for f in side.get("frames", []):
+                if f is None:
+                    continue
                 lines.append(f"{name} {f.protocol}: {len(f.frames)} frames: "
                              f"{f.text()[:80]!r}")
             for m in side.get("measurements", []):
@@ -131,7 +135,8 @@ class SessionResult:
             out = {"error": s.get("error"), "notes": s.get("notes", [])}
             if s.get("capture") is not None:
                 out["capture"] = s["capture"].to_json()
-            out["frames"] = [f.to_json() for f in s.get("frames", [])]
+            out["frames"] = [f.to_json() if f else None
+                             for f in s.get("frames", [])]
             out["measurements"] = [m.to_json() for m in
                                    s.get("measurements", [])]
             return out
@@ -189,21 +194,58 @@ class Session:
                 for net in plan.capture:
                     b.route(net, v.LOGIC)
                 return out
-            b.start_logic(plan.capture, plan.duration_s,
-                          sample_rate_hz=plan.sample_rate_hz,
-                          threshold_v=plan.threshold_v, trigger=plan.trigger)
+            # A twin engine that draws no frames on pads (Renode) gives the
+            # console's bytes for a UART on the console pad instead
+            tw = b.twin_instrument()
+            console = {}
+            if tw is not None and not tw.features["pad_waveforms"]:
+                pad = tw.describe().get("console_pad")
+                console = {d.lines["rx"]: d for d in plan.decode
+                           if d.protocol == "uart" and
+                           d.lines.get("rx") == f"pin:{pad}"}
+                out["notes"].append(
+                    f"twin engine {tw.engine.name}: no frames on pads; "
+                    + (f"{', '.join(console)} compared as console bytes, "
+                       "not edges" if console else "serial lines cannot be "
+                       "captured"))
+            nets = [n for n in plan.capture if n not in console]
+            out["span"] = (0.0, plan.duration_s)
+            if tw is not None:
+                tw.run_for(plan.duration_s)
+                out["resolution_s"] = tw.engine.resolution_ns() * 1e-9
+            if nets:
+                b.start_logic(nets, plan.duration_s,
+                              sample_rate_hz=plan.sample_rate_hz,
+                              threshold_v=plan.threshold_v,
+                              trigger=plan.trigger)
             if programmed:
                 b.run()
-            cap = b.fetch_logic(timeout_s=120.0 + plan.duration_s)
+            cap = b.fetch_logic(timeout_s=120.0 + plan.duration_s) \
+                if nets else None
             out["capture"] = cap
             for d in plan.decode:
-                out["frames"].append(b.decode(d.protocol, d.lines, d.settings,
-                                              capture=cap))
+                try:
+                    if d.lines.get("rx") in console:
+                        out["frames"].append(Frames(
+                            "uart", dict(d.lines), dict(d.settings),
+                            tw.console_frames(0.0, plan.duration_s),
+                            tw.id, decoder="console"))
+                    else:
+                        out["frames"].append(b.decode(
+                            d.protocol, d.lines, d.settings, capture=cap))
+                except (Unsupported, BenchError, ValueError, KeyError) as e:
+                    out["frames"].append(None)
+                    out["notes"].append(f"decode {d.protocol} "
+                                        f"{d.lines}: {e}")
             for m in plan.measure:
                 kw = dict(m.settings)
-                if m.net in cap.traces:
+                if cap is not None and m.net in cap.traces:
                     kw["capture"] = cap
-                out["measurements"].append(b.measure(m.net, m.quantity, **kw))
+                try:
+                    out["measurements"].append(b.measure(m.net, m.quantity,
+                                                         **kw))
+                except (Unsupported, BenchError, ValueError, KeyError) as e:
+                    out["notes"].append(f"measure {m.quantity} {m.net}: {e}")
         except Exception as e:
             out["error"] = f"{type(e).__name__}: {e}"
         finally:

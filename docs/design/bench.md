@@ -16,9 +16,9 @@ session does the same check unattended.
                  Bench (bench.py): nets -> instrument channels, safety, timeline
                  /          |             |             |              \
             twin        Saleae Logic 2   SCPI (VISA)   sigrok-cli    your driver
-          (pp-qemu,     (gRPC automation) + model files (any libsigrok  (entry point or
-           recorder,                      (YAML)       analyzer)       ~/.pp/bench/drivers)
-           probes, ngspice)
+        (pp-qemu or    (gRPC automation) + model files (any libsigrok  (entry point or
+         Renode, per                    (YAML)       analyzer)       ~/.pp/bench/drivers)
+         kit)
 ```
 
 Entry points:
@@ -128,12 +128,42 @@ Each kind of discovery reports its own errors, so one missing tool does not hide
 
 | Driver | Capabilities | Notes |
 |---|---|---|
-| `twin` | logic, scope, measure, supply, programmer | Probed pads (`-global pp-trace.probe=...`): serial models draw their frames bit by bit at the bit time their registers give; the recorder sends every edge (`tools/instruments/wire.py`). Analog: ideal logic levels at the board's VDD. With a SPICE circuit (`circuit` option), circuit nodes come from the ngspice co-simulation, averaged over about 1/30 s of host time per point: right for DC and slow signals, not for edges. The supply is virtual: it is checked and recorded, but the twin runs at its own VDD. |
+| `twin` | logic, scope, measure, supply, programmer | Engine-neutral: pp-qemu or Renode behind it, chosen per kit (see *The twin's engines* below). Analog: ideal logic levels at the board's VDD; with a SPICE circuit (`circuit` option, QEMU), circuit nodes come from the ngspice co-simulation, averaged over about 1/30 s of host time per point: right for DC and slow signals, not for edges. The supply is virtual: it is checked and recorded, but the twin runs at its own VDD. |
 | `scpi` | supply, measure, dmm, source | PyVISA plus a model file. After each write it reads the error queue, so a refused setting raises an error and is never taken as applied. |
 | `rigol-ds1000z` | scope, measure | NORMal mode (1200 points on screen) or RAW mode (memory, read in batches of 250 000 points). |
 | `saleae` | logic, decode | Logic 2 automation (`Logic.exe --automation`, port 10430). Edges come from Saleae's documented binary export, read by `tools/instruments/saleae_export.py`. Asks for the sample rate wanted, and if Logic refuses it, takes the nearest pair Logic allows. `decode(using="instrument")` adds Logic's own analyzers. |
 | `sigrok` | logic, decode | `sigrok-cli` captures to a VCD. `decode` runs sigrok's UART decoder. |
 | `sim` | logic | Plays known waveforms (a UART text, a square wave, a VCD, an edge list), sampled the way an analyzer samples them. For tests and rehearsals. |
+
+### The twin's engines
+
+The twin backend does not assume QEMU. `tools/bench/drivers/twin_engines.py` has two engines
+behind the one `twin` driver. Both return the same run data: pad levels and edges, and the console
+UART's bytes with their times.
+
+| | QEMU (pp-qemu) | Renode |
+|---|---|---|
+| Pads | probed (`-global pp-trace.probe=...`): every edge, exact to the instruction (16 ns at `-icount shift=4`) | read from the PORT model after each step of virtual time (`renode_step_s`, 1 ms by default): an edge is known to one step, a pulse inside a step is not seen |
+| Serial lines on pads (UART, SPI, I2C) | drawn bit by bit at the bit time the registers give | **not drawn** (`features.pad_waveforms` is false). Capturing a serial pad raises `Unsupported`, not a flat line |
+| Console | the recorder's UART_TX records of the board's VCOM UART | the console UART's socket, each byte at the end of its step |
+| Circuit co-simulation | yes (`tools/pp_analog`) | no |
+| Cores | Arm, AVR, PIC16/18/24, MIPS | Arm (the kits `tools/pp_renode` generates) |
+
+The engine is chosen per kit by the `engine` option: `qemu`, `renode` or `auto` (the default).
+`auto` uses `$PP_TWIN_ENGINE`, then the board.json `"engine"` field (set when a kit moves to
+Renode at parity), then QEMU. A kit set to Renode falls back to QEMU when Renode cannot run it (not
+installed, a core it lacks), and the choice and its reason are in `describe()`.
+`twin:<board>@renode` and `twin:<board>@qemu` name an engine in the CLI and in MCP.
+
+Sessions work with either engine. On a twin that draws no frames on pads, a UART decode on the
+console pad (the first pad in the board.json `"vcom"` text) is replaced by the console's bytes,
+with `decoder: "console"`. The diff compares those bytes with the bench's decoded frames. It
+compares edges only for the nets both sides captured, and when no shared net exists it aligns on
+the first frame. Pulses shorter than the coarser side's resolution are left out of the edge
+comparison, and counted. Whatever a step cannot do on one side (a decode, a measurement) becomes a
+note instead of failing the session. A test runs the MC00 Curiosity Pro's blinky on Renode against
+the same firmware on QEMU: the console bytes match, and LED0's edges match within Renode's 10 ms
+step (QEMU's come 7 ms later).
 
 ## 4. The bench file
 
@@ -309,11 +339,15 @@ The status column uses these words:
   - sigrok's demo driver;
   - the twin on the AVR64EA48 Curiosity Nano hello, and its analog co-simulation (rcstep on the
     MC00 Curiosity Pro);
+  - the twin on Renode against the twin on QEMU (MC00 blinky);
   - twin-vs-bench sessions against a simulated analyzer;
   - the `lab_*` tools over stdio, with an elicitation callback.
 - **Not verified on hardware:** no real supply, scope, analyzer or board has been through this
   layer yet. The command tables follow the cited manuals, but a real E36103B and DS1104Z have not
   answered them. The DS1000Z `PDUTy` unit is assumed to be a fraction (the guide does not say).
   The DS1054Z's bandwidth is not in the cited user's guide, so it is unknown here.
+- **Renode:** the twin runs there for run, console and pad levels. Not on Renode: probed-pad
+  waveforms (serial lines cannot be captured or decoded from their pads), the circuit
+  co-simulation, analog pads beyond ideal levels at step resolution.
 - **Not built yet:** real programmer drivers (sessions on silicon with firmware need one), Saleae
   analog channels, and multi-board bench files.

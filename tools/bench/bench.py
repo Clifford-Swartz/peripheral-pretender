@@ -102,6 +102,15 @@ class Bench:
         return cls(spec)
 
     @classmethod
+    def named(cls, name: str, **kw) -> "Bench":
+        """A bench file's path, or "twin:<board>" ("twin:<board>@renode",
+        "@qemu" to choose the twin's engine)."""
+        if name.startswith("twin:"):
+            board, _, engine = name[5:].partition("@")
+            return cls.twin(board, **({"engine": engine} if engine else {}))
+        return cls.load(name, **kw)
+
+    @classmethod
     def twin_of(cls, bench: "Bench", **options) -> "Bench":
         """The twin of @bench's board, with the same limits and ramp: what a
         dry run rehearses on."""
@@ -123,6 +132,13 @@ class Bench:
     @property
     def is_twin(self) -> bool:
         return all(i.driver == "twin" for i in self.instruments.values())
+
+    def twin_instrument(self):
+        """The twin instrument of a twin bench (its engine, features and
+        console), else None."""
+        if not self.is_twin:
+            return None
+        return next(iter(self.instruments.values()))
 
     # -- life cycle -----------------------------------------------------------------
 
