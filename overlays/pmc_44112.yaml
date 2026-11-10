@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# Behavior overlay for PMC 44112 (SAM9X7); the model is hw/misc/mchp_mpu.c.
+# PMC_PCR is indirect: a write with CMD set configures the peripheral PID
+# names, one without selects it for reading (DS60001813E 41.16.23).
+ip: PMC
+id: "44112"
+versions: ["12D"]
+references:
+  - "DS60001813E 41.16 (registers)"
+registers:
+  # DS 41.16.1: SCER sets what SCSR shows; the ATDF gives SCDR's atomic-op
+  # only
+  PMC_SCER: {alias: {storage: PMC_SCSR, op: set}, hooks: [post_write]}
+  PMC_SCDR: {hooks: [post_write]}
+  CKGR_MOR: {hooks: [post_write]}
+  PMC_CPU_CKR: {hooks: [post_write]}
+  PMC_PCK: {hooks: [post_write]}
+  PMC_SR: {dynamic: true}
+  PMC_PCR: {dynamic: true, hooks: [post_write]}
+  PMC_CSR0: {dynamic: true}
+  PMC_CSR1: {dynamic: true}

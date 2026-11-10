@@ -642,9 +642,19 @@ ARM_CORES = (("__CM0P_REV", 0x410CC600, "Cortex-M0+"),
              ("__CM23_REV", 0x410CD200, "Cortex-M23"))
 
 
+# Microprocessors: the ATDF names the core in its architecture and states no
+# revision. MIDR: QEMU's arm926 and cortex-a7 models (ARM926EJ-S r0p5,
+# Cortex-A7 r0p5); DS60001813E does not state the ARM926EJ-S's revision.
+MPU_CORES = {"ARM926EJ-S": (0x41069265, "ARM926EJ-S"),
+             "CORTEX-A7": (0x410FC075, "Cortex-A7")}
+
+
 def arm_core(dev, core_revision=None) -> tuple[str, int, int]:
-    """(core name, revision rXpY as 0xXY.., SCB->CPUID); a data sheet's
-    @core_revision outranks the ATDF's"""
+    """(core name, revision rXpY as 0xXY.., SCB->CPUID or MIDR); a data
+    sheet's @core_revision outranks the ATDF's"""
+    if dev.architecture in MPU_CORES:
+        midr, name = MPU_CORES[dev.architecture]
+        return name, (midr >> 20 & 0xF) << 8 | (midr & 0xF), midr
     for param, base, name in ARM_CORES:
         if param in dev.params:
             rev = int(dev.params[param], 0) if core_revision is None \
@@ -683,7 +693,9 @@ def device_header(ds: DeviceSem) -> str:
     sym, SYM = ds.symbol, ds.symbol.upper()
     g = guard(device_header_path(ds))
     core, rev, cpuid = arm_core(dev, ds.profile.core_revision)
-    rev_reg = "CHIPID.VERSION" if dev.is_sam_classic else "DSU.DID.REVISION"
+    rev_reg = ("DBGU_CIDR.VERSION" if dev.is_mpu and "DBGU" in dev.modules
+               else "CHIPID.VERSION" if dev.is_sam_classic
+               else "DSU.DID.REVISION")
     out = file_header(f"{dev.name} device descriptor", ds,
                       [f"Profile: profiles/{ds.profile.file} "
                        f"(sha1 {ds.profile.sha1[:12]})"])
@@ -703,10 +715,12 @@ def device_header(ds: DeviceSem) -> str:
         f".name = {c_str(dev.name)}", f".cpuid = {SYM}_CPUID",
         f".num_irq = {SYM}_NUM_IRQ", f".nvic_prio_bits = {SYM}_NVIC_PRIO_BITS",
     ]
-    flash = _flash(ds)
-    items += [f".flash_base = {SYM}_{flash}_BASE",
-              f".flash_size = {SYM}_{flash}_SIZE"]
-    if dev.is_sam_classic:
+    # A microprocessor has no flash: it boots from its ROM into SRAM and DDR
+    flash = None if dev.is_mpu else _flash(ds)
+    if flash:
+        items += [f".flash_base = {SYM}_{flash}_BASE",
+                  f".flash_size = {SYM}_{flash}_SIZE"]
+    if dev.is_sam_classic and flash:
         page = next(s.pagesize for s in dev.memory_segments if s.name == flash)
         items.append(f".flash_page_size = {page}")
     if core == "Cortex-M23":
@@ -776,8 +790,9 @@ def _sram(ds: DeviceSem):
     rams = [s for s in rams if s.start < 0x40000000] or rams
     # SAM L21: the low-power SRAM is mapped beside the main one
     rams = [s for s in rams if s.name != "LPRAM"]
-    # Classic SAM: the on-chip SRAM beside the ITCM and DTCM views
-    rams = [s for s in rams if s.name == "IRAM"] or rams
+    # Classic SAM: the on-chip SRAM beside the ITCM and DTCM views; SAM9X7:
+    # SRAM0 (SRAM1 is the second bank, DDR and the USB RAMs are not it)
+    rams = [s for s in rams if s.name in ("IRAM", "SRAM0")] or rams
     if len(rams) != 1:
         raise ValueError(f"{ds.device.name}: expected one RAM segment, got "
                          f"{[s.name for s in rams]}")

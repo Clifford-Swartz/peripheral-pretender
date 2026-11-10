@@ -116,7 +116,7 @@ kits:
   - {kit: EV15D86A, name: PIC32MK MCA Curiosity Pro, device: PIC32MK0512MCF100}
   - {kit: EV12F11A, name: PIC32 WFI32E Curiosity, device: PIC32MZ1025W104132}
 
-  # Microprocessors: Linux boards, another kind of project
-  - {kit: EV29J11A, name: SAM9X75 Curiosity Pro, device: SAM9X75}
+  # Microprocessors: bare metal first (the boot chain is skipped), Linux later
+  - {kit: EV29J11A, name: SAM9X75 Curiosity Pro, device: SAM9X75D2G, checked: true, status: done}
   - {kit: EV75M38A, name: SAMA7D65 Curiosity Pro, device: SAMA7D65}
   - {kit: EV53H00A, name: SAMA7G54 Curiosity Pro, device: SAMA7G54}

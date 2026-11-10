@@ -76,12 +76,12 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "CRYA", "CRYPTO", "XDMAC"}
 
 CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
-HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X"}
+HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "ARM926EJ-S"}
 BLOCKED = {
     "PIC": "no QEMU target: 8-bit PIC needs a CPU written from nothing",
     "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
     "MIPS": "QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets",
-    "MPU": "a Linux board: DDR, MMU, boot ROM; another kind of project",
+    "MPU": "Cortex-A microprocessor: no GIC SoC and no PIO4 model yet (bare metal); Linux needs the boot chain and far more",
 }
 
 # Chip generations: kits of one share their IPs
@@ -97,6 +97,7 @@ GENERATIONS = [
     ("PIC32CK, PIC32CZ CA8x/9x", r"PIC32CK|PIC32CZ"),
     ("SAM G5x", r"ATSAMG"),
     ("Wireless: WBZ, PIC32CX BZ", r"WBZ|PIC32CX\d+BZ|PIC32WM_BZ"),
+    ("SAM9X7 (ARM926EJ-S, bare metal)", r"SAM9X7"),
     ("AVR Dx/Sx/Lx", r"AVR\d+(DA|DB|DD|SD|LA|EA|EB)"),
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
 ]
@@ -126,7 +127,9 @@ def blocked_family(device: str) -> str:
     u = device.upper()
     if re.match(r"PIC32M|PIC32WK", u):
         return "MIPS"
-    if u.startswith(("SAM9", "SAMA5", "SAMA7", "PIC64")):
+    # SAM9X7 runs bare metal on mchp-mpu-soc (ARM926EJ-S, AIC)
+    if u.startswith(("SAM9", "SAMA5", "SAMA7", "PIC64")) and \
+            not u.startswith("SAM9X7"):
         return "MPU"
     if u.startswith(("PIC24", "DSPIC")):
         return "dsPIC"

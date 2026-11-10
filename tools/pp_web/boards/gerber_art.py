@@ -94,9 +94,10 @@ def main() -> None:
 
 
 def crop(png: Path, svg: str, box: list[str], board: list[float],
-         k: float, origin: list[float]) -> None:
-    """Cut the board out of a render of the whole sheet, at 20 px/mm. @origin
-    is its lower left corner in Gerber mm: the SAM L1x's are all negative."""
+         k: float) -> None:
+    """Cut the board out of a render of the whole sheet, at 20 px/mm. @board
+    is x, y, w, h, x, y its lower left corner in Gerber mm (the SAM L1x's are
+    all negative)."""
     from PIL import Image
 
     flip = float(re.search(r"translate\(0,([-\d.]+)\)", svg)[1])

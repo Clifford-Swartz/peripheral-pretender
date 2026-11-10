@@ -646,6 +646,44 @@ is what differs.
   checkout that matters: start a command with `cd x || exit 1`, and give the generator absolute
   output paths.
 
+## Microprocessors: SAM9X7 (and what the SAMA7 needs)
+
+Learned on the SAM9X75 Curiosity Pro (EV29J11A, 2026-11-10). Everything above applies; this is what
+differs. Bare metal first: MPLAB Harmony's csp_apps for these chips are bare-metal images linked for
+the DDR, which the boot chain (boot ROM, AT91Bootstrap, DDR training) loads. The twin skips the boot
+chain and starts the ELF where it would be left.
+
+- **The machine.** `mchp-mpu-kit` on `hw/arm/mchp_mpu_soc.c`: the core from `MchpMpuInfo` in
+  `hw/arm/<device>.c` (with what the ATDF leaves out: SRAM sizes, the DDR in a SiP package), the AIC
+  as the interrupt controller, OR gates for shared lines (the SAM9X7's SYSC line has six sources).
+  `-kernel` takes an ELF and `arm_load_kernel` starts it at its entry in Supervisor mode, MMU off.
+  The PMC's `boot-state` puts it where the boot chain leaves it (DS60001813E 25: PLLACK 800 MHz,
+  MCK = CPU_CLK / 3); the sweep's known list says so.
+- **The ATDF is thinner.** No `atomic-op` anywhere: the PIO's set/clear pairs are stated in its
+  overlay now. The generator found IER/IDR pairs by name; check every other pair a model needs. No
+  core parameters: `is_mpu` and `MPU_CORES` in the generator. The RTC's tamper registers lie past its
+  window in the system controller (DS 26 Table 26.1): the slot is trimmed, the sweep's known list
+  says why. One id, two numbers again: MATRIX is 44156 on the instance and 6342 in the module.
+- **Reuse by register map.** PIO 11004 v304 is the V71's PIO plus SLEWR; DBGU 6059 has the UART's
+  map to 0x20 (its own overlay, the UART model); RTC 6056 v222 and RTT v0 take the V71 models; TRNG
+  v307 too (WAKEY is KEY). New: AIC 11051, PMC 44112 (PMC_PCR is indirect), PIT 6079, MATRIX remap.
+  WDT 44154, RSTC 44161, TC 44162 (one PID for three channels), PIT64B, FLEXCOM 11268 store only.
+- **Firmware.** `firmware/hello` builds for ARMv5 (`ARCH := -mcpu=arm926ej-s -marm`, `CMSIS_CORE :=`,
+  `STARTUP` the pack's `.S`, `LDSCRIPT` the board's). The pack's linker script cannot be used: RAM at
+  0x60000000 (the SAMA7's) and a PHDRS block with only a TLS header, so GNU ld puts `.text` in no
+  PT_LOAD at all. `board.c` copies the vectors to SRAM0 and sets `MATRIX_MRCR`, as Harmony's
+  cstartup.S does, and gives `BOARD_HAS_TICK` a PIT. Keep SysTick's COUNTFLAG contract
+  ("at least one period since the last call"): counting every PICNT made the IRQ print's timeout run
+  faster than the DBGU, whose characters the host's main loop paces.
+- **The AIC window is 0x100.** DBGU follows at +0x100; a 0x200 window shadowed it and the IER writes
+  went nowhere, now and then.
+- **Harmony's PIT restart is timing.** `PIT_TimerRestart` clears PITEN and waits for CPIV to read 0;
+  right after re-enabling it often does at once. Whether an iteration takes a period depends on bus
+  cycles the twin does not count; read the LED's rate with that in mind.
+- **The SAMA7 (Cortex-A7)** needs a second engine on the same pattern: a GIC-400 (QEMU's
+  `arm_gic`), the PIO4-style PIO 11264 (one block, groups of 0x40: a new pad model), PMC 44112 with
+  more PLLs, the generic timer. See the SAMA7 note in `docs/research/`.
+
 ## CircuitPython boards
 
 Learned on the Curiosity PyKit Explorer (SAME51J20A, 2026-10-14). Everything above applies; this

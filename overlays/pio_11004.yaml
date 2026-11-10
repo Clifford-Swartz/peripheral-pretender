@@ -6,10 +6,34 @@
 # registers, where it has the sense backwards (see below).
 ip: PIO
 id: "11004"
-versions: ["V", "T"]
+versions: ["V", "T", "304"]
 references:
   - "DS60001527J 32.5 (functional), 32.6 (registers)"
 registers:
+  # Set/clear pairs: the V and T ATDFs say so in atomic-op; 304 (SAM9X7)
+  # has none, and DS60001813E 42.7 describes the same pairs
+  PIO_PER: {alias: {storage: PIO_PSR, op: set}}
+  PIO_PDR: {alias: {storage: PIO_PSR, op: clear}}
+  PIO_OER: {alias: {storage: PIO_OSR, op: set}}
+  PIO_ODR: {alias: {storage: PIO_OSR, op: clear}}
+  PIO_IFER: {alias: {storage: PIO_IFSR, op: set}}
+  PIO_IFDR: {alias: {storage: PIO_IFSR, op: clear}}
+  PIO_SODR: {alias: {storage: PIO_ODSR, op: set}}
+  PIO_CODR: {alias: {storage: PIO_ODSR, op: clear}}
+  PIO_IER: {alias: {storage: PIO_IMR, op: set}}
+  PIO_IDR: {alias: {storage: PIO_IMR, op: clear}}
+  PIO_MDER: {alias: {storage: PIO_MDSR, op: set}}
+  PIO_MDDR: {alias: {storage: PIO_MDSR, op: clear}}
+  PIO_IFSCDR: {alias: {storage: PIO_IFSCSR, op: clear}}
+  PIO_IFSCER: {alias: {storage: PIO_IFSCSR, op: set}}
+  PIO_OWER: {alias: {storage: PIO_OWSR, op: set}}
+  PIO_OWDR: {alias: {storage: PIO_OWSR, op: clear}}
+  PIO_AIMER: {alias: {storage: PIO_AIMMR, op: set}}
+  PIO_AIMDR: {alias: {storage: PIO_AIMMR, op: clear}}
+  PIO_ESR: {alias: {storage: PIO_ELSR, op: clear}}
+  PIO_LSR: {alias: {storage: PIO_ELSR, op: set}}
+  PIO_FELLSR: {alias: {storage: PIO_FRLHSR, op: clear}}
+  PIO_REHLSR: {alias: {storage: PIO_FRLHSR, op: set}}
   PIO_PSR: {hooks: [post_write]}
   PIO_OSR: {hooks: [post_write]}
   PIO_ODSR: {hooks: [post_write]}       # masked by PIO_OWSR, in the model

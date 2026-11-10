@@ -3,7 +3,7 @@
 # Behavior overlay for RTC 6056; the model is hw/misc/mchp_sam_timekeep.c.
 ip: RTC
 id: "6056"
-versions: ["ZB", "T"]
+versions: ["ZB", "T", "222"]          # 222: SAM9X7 (UTC mode, tamper stamps: stores)
 references:
   - "DS60001527J 27.6 (registers)"
 registers:

@@ -11,6 +11,8 @@
 
 unsigned int failures;
 
+/* A core without SysTick (an ARM926EJ-S): board.c keeps time instead */
+#ifndef BOARD_HAS_TICK
 void systick_start(void)
 {
     SysTick->LOAD = CPU_CLOCK_HZ / 1000U - 1U;
@@ -23,6 +25,8 @@ bool systick_ms_elapsed(void)
     return (SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk) != 0U;
 }
 
+#endif /* BOARD_HAS_TICK */
+
 void delay_ms(uint32_t ms)
 {
     while (ms > 0U) {
@@ -32,6 +36,7 @@ void delay_ms(uint32_t ms)
     }
 }
 
+#ifndef BOARD_HAS_TICK
 void delay_us(uint32_t us)
 {
     uint32_t ticks = us * (CPU_CLOCK_HZ / 1000000U);
@@ -46,6 +51,8 @@ void delay_us(uint32_t us)
         last = now;
     }
 }
+
+#endif /* BOARD_HAS_TICK */
 
 void put_field(const char *name, uint32_t value, unsigned int digits)
 {

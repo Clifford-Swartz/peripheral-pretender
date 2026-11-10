@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 24 blocked.**
+**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 23 blocked.**
 
 ## Order
 
@@ -52,7 +52,7 @@ No board has these yet; each is priced once. Boards come up without them.
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
 
-## Blocked: 24 kits
+## Blocked: 23 kits
 
 | Kit | Board | Why |
 |---|---|---|
@@ -77,8 +77,7 @@ No board has these yet; each is priced once. Boards come up without them.
 | EV87D54A | PIC32MZ DA Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
-| EV29J11A | SAM9X75 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
-| EV75M38A | SAMA7D65 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
-| EV53H00A | SAMA7G54 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
+| EV75M38A | SAMA7D65 Curiosity Pro | Cortex-A microprocessor: no GIC SoC and no PIO4 model yet (bare metal); Linux needs the boot chain and far more |
+| EV53H00A | SAMA7G54 Curiosity Pro | Cortex-A microprocessor: no GIC SoC and no PIO4 model yet (bare metal); Linux needs the boot chain and far more |
 
 \* the expected chip; Phase 0 confirms it from the kit's user guide. **Bold**: high demand.

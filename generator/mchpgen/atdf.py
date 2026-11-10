@@ -221,6 +221,13 @@ class Device:
         NVMCTRL; no NVM rows, no DSU, peripheral ids instead of PAC ids."""
         return "PMC" in self.modules and not self.is_avr
 
+    @property
+    def is_mpu(self) -> bool:
+        """Microprocessors with the classic SAM peripherals (SAM9X7: an
+        ARM926EJ-S and the AIC; SAMA7: a Cortex-A7 and a GIC): no flash, no
+        NVIC; DDR and on-chip SRAM, a boot ROM."""
+        return self.architecture in ("ARM926EJ-S", "CORTEX-A7")
+
 
 def _parse_mode(el: ET.Element) -> Mode:
     # AVR ATDFs give a mode several selector values ("0x1 0x2": AC WINDOW
@@ -368,5 +375,13 @@ def parse(path: str) -> Device:
     # Classic SAM ATDFs do not state the NVIC size: one past the last line
     if device.is_sam_classic and "NUM_IRQ" not in device.params:
         device.params["NUM_IRQ"] = str(max(i.index for i in interrupts) + 1)
+    if device.is_mpu:
+        # The core parameters a Cortex-M ATDF states, from the data sheets:
+        # the AIC has eight priority levels (DS60001813E 27.8.3.1); neither
+        # core has the M-profile MPU or VTOR
+        if device.architecture == "ARM926EJ-S":
+            device.params.setdefault("__NVIC_PRIO_BITS", "3")
+        device.params.setdefault("__MPU_PRESENT", "0")
+        device.params.setdefault("__VTOR_PRESENT", "0")
     device.dfp_name, device.dfp_version = find_dfp(path)
     return device

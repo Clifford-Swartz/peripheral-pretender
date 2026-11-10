@@ -49,6 +49,12 @@ known:
     ip: ^tcc
     reg: ^PERBUF$
 
+  - why: a microprocessor starts where its boot chain leaves the PMC (DS60001813E 25, main
+      crystal, PLLA, MCK = CPU_CLK / 3, the DDR clock), not at the power-on reset
+    kinds: [reset]
+    ip: ^pmc_44112
+    reg: ^(CKGR_MOR|PMC_CPU_CKR|PMC_SCSR|PMC_SR)$
+
   # Not modelled: the data sheet's registers exist and read 0
   - why: crypto engine not modelled
     kinds: [reset, mask]
@@ -62,6 +68,17 @@ known:
     kinds: [mask, reset]
     ip: ^(cpu_cpu|syscfg)
     reg: ^(CTRLA|SPLIM|VDDCTRL)$
+
+  - why: the SAM9X7 ATDF gives RTC 222 tamper registers past the RTC's window, which
+      DS60001813E Table 26.1 ends at 0xD8 (SYSC_WPMR follows); nothing is there
+    kinds: [mask]
+    ip: ^rtc_6056
+    reg: ^RTC_(TMR|TDPR)$
+  - why: the tables keep 255 elements of an array (MchpRegInfo.count was 8 bits); the
+      XLCDC's 256-entry colour tables lose their last entry
+    kinds: [mask]
+    ip: ^lcdc_05049
+    reg: CLUT$
 
   # Registers that are not storage in a way the table cannot say
   - why: status the model computes; a store does not reach it

@@ -24,6 +24,9 @@ from tools.pp.qemu import find_qemu, machine_target, qemu_env
 
 ARM_WFI = struct.pack("<HH", 0xBF30, 0xE7FD)    # wfi; b back to the wfi
 AVR_SLEEP = struct.pack("<HH", 0x9588, 0xCFFE)  # sleep; rjmp back to the sleep
+# ARM926EJ-S (ARMv5, ARM state): its wait for interrupt is a CP15 write
+# (mov r0, #0; mcr p15, 0, r0, c7, c0, 4; b back to the mcr)
+ARM926_WAIT = struct.pack("<III", 0xE3A00000, 0xEE070F90, 0xEAFFFFFD)
 EM_AVR = 83
 
 
@@ -43,11 +46,14 @@ def vectors(elf: bytes) -> tuple[int, int]:
     return addr, struct.unpack_from("<I", elf, offset)[0]
 
 
-def sleep_image(hello: Path | None, avr: bool) -> bytes:
-    """An ELF that sleeps for ever, loaded where @hello is."""
+def sleep_image(hello: Path | None, avr: bool, mpu: bool = False) -> bytes:
+    """An ELF that sleeps for ever, loaded where @hello is. A microprocessor
+    (mchp-mpu-kit) starts at the entry, with no vector table to read."""
     if avr:
         return make_elf([(0, AVR_SLEEP)], 0, EM_AVR, 0)
     addr, sp = vectors(hello.read_bytes())
+    if mpu:
+        return make_elf([(addr, ARM926_WAIT)], addr)
     table = struct.pack("<II", sp, addr + 8 + 1)
     return make_elf([(addr, table + ARM_WFI)], addr + 8 + 1)
 
@@ -58,7 +64,8 @@ def still_running(board: dict, hello: Path | None,
     target = machine_target(board["machine"])
     with tempfile.TemporaryDirectory() as d:
         elf = Path(d) / "sleep.elf"
-        elf.write_bytes(sleep_image(hello, target == "avr"))
+        mpu = board.get("kit", {}).get("qemu") == "mchp-mpu-kit"
+        elf.write_bytes(sleep_image(hello, target == "avr", mpu))
         p = subprocess.Popen(
             [str(find_qemu(target=target)), "-M", kits.expand(board["machine"]),
              "-kernel", str(elf), "-display", "none", "-monitor", "none",
