@@ -190,6 +190,21 @@ rm qemu/patches/*.patch
 git -C ../pp-qemu format-patch v11.1.2..pp/main -o "$PWD/qemu/patches"
 ```
 
+Then check that the series replays to the same tree, as a new user gets it:
+
+```
+py scripts/check_qemu_replay.py --qemu-src ../pp-qemu
+```
+
+It runs `setup.sh --no-build` into a temporary folder and compares the tree after each patch
+with the commit it was exported from (the `From <sha>` line). A few fork files have CRLF line
+endings (`hw/arm/mchp_kit.c`, `hw/arm/meson.build`, `include/hw/arm/pic32cm_soc.h` and the two
+PIC32CM Nano descriptors), so 22 patches carry CRs: `setup.sh` applies them with `git am
+--keep-cr`, and `.gitattributes` keeps the patch files byte for byte (`-text`). Without
+`--keep-cr` every patch applies but those files come out LF (patch 0086 was the first to differ).
+`tests/test_qemu_replay.py` checks both rules on every run, and the full replay with
+`PP_QEMU_REPLAY=1`.
+
 Once the fork grows, it may be easier to keep it as its own private GitHub repo (a fork of
 `qemu/qemu` with a `pp/main` branch) and drop the patch files.
 

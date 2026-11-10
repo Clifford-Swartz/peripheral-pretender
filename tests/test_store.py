@@ -241,6 +241,57 @@ def test_a_pack_that_is_not_the_one_listed_is_refused(tmp_path):
         store.unpack(archive, entry)
 
 
+def test_a_pack_installs_while_a_scanner_holds_its_files(tmp_path, pack_home,
+                                                        monkeypatch):
+    """A virus scanner, an indexer or an editor's language server opens
+    files as they land. On Windows an open file anywhere under a folder
+    stops the folder's rename (WinError 5): build_vsix.py --full failed so
+    on the Renode pack (2026-11-09)."""
+    archive = tmp_path / "held.zip"
+    entry = write_pack(archive, {"renode/renode.exe": b"x" * 100,
+                                 "renode/lib/a.dll": b"y" * 10}, id="held")
+    held = []
+    extract = zipfile.ZipFile.extract
+
+    def scanned(self, member, path=None, pwd=None):
+        out = extract(self, member, path, pwd)
+        if os.path.isfile(out):
+            held.append(open(out, "rb"))
+        return out
+
+    monkeypatch.setattr(zipfile.ZipFile, "extract", scanned)
+    try:
+        store.unpack(archive, entry)
+    finally:
+        for f in held:
+            f.close()
+    monkeypatch.setattr(zipfile.ZipFile, "extract", extract)
+    store.unpack(archive, entry)                # again, over itself
+    assert (pack_home / "held" / "1.0.0" / "renode" / "lib" / "a.dll") \
+        .read_bytes() == b"y" * 10
+    store.changed()
+    assert [m["id"] for m in store.installed()] == ["held"]
+
+
+def test_a_pack_that_fails_to_unpack_leaves_no_pack(tmp_path, pack_home,
+                                                    monkeypatch):
+    archive = tmp_path / "full.zip"
+    entry = write_pack(archive, {"a.bin": b"a", "b.bin": b"b"}, id="full")
+    extract = zipfile.ZipFile.extract
+
+    def disk_full(self, member, path=None, pwd=None):
+        name = member if isinstance(member, str) else member.filename
+        if name == "b.bin":
+            raise OSError(28, "No space left on device")
+        return extract(self, member, path, pwd)
+
+    monkeypatch.setattr(zipfile.ZipFile, "extract", disk_full)
+    with pytest.raises(store.PackError, match="No space"):
+        store.unpack(archive, entry)
+    store.changed()
+    assert store.installed() == [] and nothing_installed(pack_home)
+
+
 @pytest.mark.parametrize("pack_id", ["..", "a/b", "A b", "..\\x"])
 def test_a_pack_cannot_name_itself_out_of_the_store(tmp_path, pack_id,
                                                     pack_home):

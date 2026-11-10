@@ -404,7 +404,13 @@ def _safe_members(z: zipfile.ZipFile, entry: dict | None) -> list[zipfile.ZipInf
 def unpack(archive: Path, entry: dict | None = None,
            base: Path | None = None) -> dict:
     """Install the pack in @archive into @base (default: home()), whole or
-    not at all. Returns its manifest."""
+    not at all: its pack.json is written last, and a folder without one is
+    no pack (_scan). Returns its manifest.
+
+    The files land in place, not in a folder renamed at the end: on Windows
+    an open handle on any file under a folder stops the folder's rename
+    (WinError 5), and a virus scanner or an editor's indexer opens new files
+    as they land; the Renode pack's 2000 files met one in build_vsix.py."""
     base = base or home()
     try:
         z = zipfile.ZipFile(archive)
@@ -423,19 +429,24 @@ def unpack(archive: Path, entry: dict | None = None,
         if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", pack_id) or \
                 not re.fullmatch(r"\d+(\.\d+){0,2}", version):
             raise PackError(f"refusing a pack called {pack_id!r} {version!r}")
-        (base / pack_id).mkdir(parents=True, exist_ok=True)
-        tmp = Path(tempfile.mkdtemp(prefix=f".{version}-", dir=base / pack_id))
+        dest = base / pack_id / version
         try:
-            for info in members:
-                z.extract(info, tmp)
-            dest = base / pack_id / version
             if dest.exists():
+                # The manifest first: from here on readers skip the folder
+                (dest / "pack.json").unlink(missing_ok=True)
                 shutil.rmtree(dest)
-            os.replace(tmp, dest)
         except OSError as e:
-            shutil.rmtree(tmp, ignore_errors=True)
             raise PackError(f"cannot install {pack_id}: {e} (is it in "
                             "use? stop the board running from it)") from None
+        try:
+            dest.mkdir(parents=True)
+            for info in members:
+                if info.filename != "pack.json":
+                    z.extract(info, dest)
+            (dest / "pack.json").write_bytes(z.read("pack.json"))
+        except OSError as e:
+            shutil.rmtree(dest, ignore_errors=True)
+            raise PackError(f"cannot install {pack_id}: {e}") from None
     return m
 
 

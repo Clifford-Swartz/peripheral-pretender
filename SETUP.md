@@ -173,8 +173,10 @@ writes `vscode/peripheral-pretender-win32-x64-<version>.vsix`.
 - **Spaces in paths.** QEMU's configure rejects them; that is why the fork lives in
   `C:\pp\pp-qemu`.
 - **Line endings.** `.gitattributes` keeps the patches, the shell scripts and the generated
-  data byte-exact. If `git am` or `setup.sh` fails with odd errors, check that
-  `qemu/patches/*.patch` and `qemu/setup.sh` have LF line endings in your checkout.
+  data byte-exact. Most patches are LF, but 22 carry the CRs of a few CRLF fork files, and
+  `setup.sh` applies them with `git am --keep-cr`; it stops before cloning if your checkout
+  changed the patches' line endings (`git checkout -- qemu/patches` puts them back).
+  `qemu/setup.sh` itself must be LF.
 - **QEMU DLLs.** `qemu-system-*.exe` needs `C:\msys64\ucrt64\bin` on `PATH`, or `PP_MSYS2_BIN`
   for the tools.
 - **Debug port.** Debug QEMU with `-gdb tcp:127.0.0.1:<port>`, never `-s`: on Windows it binds
