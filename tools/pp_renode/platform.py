@@ -54,14 +54,40 @@ TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
                 "supc_u2117_l1x": "PP_LxSupc",
                 "nvmctrl_u2802": "PP_NvmctrlU2802",
                 # pp-qemu's TYPE_MCHP_EIC is U2254, 03706 and U2804 alike
-                "eic_u2804": "PP_Eic"}
+                "eic_u2804": "PP_Eic",
+                # The PIC32CK (and PIC32CZ) generation: pp-qemu's
+                # mchp_pic32c.c, and the models its pic32cm_models[] shares
+                "oscctrl_03718": "PP_Pic32cOscctrl",
+                "osc32kctrl_03717": "PP_Pic32cOsc32kctrl",
+                "mclk_04158": "PP_Pic32cMclk", "supc_03926": "PP_Pic32cSupc",
+                "rstc_03926": "PP_Pic32cRstc", "cmcc_03708": "PP_Pic32cCmcc",
+                "dsu_04850": "PP_Stored", "pm_03926": "PP_Stored",
+                "gclk_03726": "PP_Gclk", "eic_03706": "PP_Eic",
+                "rtc_03608_pic32c": "PP_Rtc", "wdt_03611": "PP_Wdt",
+                "pac_03585": "PP_Pac", "sercom_03715": "PP_Sercom",
+                "tcc_03610": "PP_Tcc", "port_03720": "PP_Port"}
+# Models other groups port (renode/e5x: pp-qemu's mchp_evsys5x.c, the
+# U2502/U2244 DAC, DSU): these chips take them once they are merged, as
+# pp-qemu's pic32cm_models[] gives these IPs the same models
+TZ_WHEN_PRESENT = {"evsys_u2504": "PP_Evsys5x", "evsys_03601": "PP_Evsys5x",
+                   "dac_u2244": "PP_Dac5x",
+                   "dsu_u2810": "PP_Dsu"}
+TZ_BEHAVIOUR.update({ip: m for ip, m in TZ_WHEN_PRESENT.items()
+                     if (MODELS / f"{m}.cs").is_file()})
 # Each model's file when it is not named after the model
-TZ_MODEL_FILES = {"PP_LxOscctrl": "PP_Lx", "PP_LxSupc": "PP_Lx"}
+TZ_MODEL_FILES = {"PP_LxOscctrl": "PP_Lx", "PP_LxSupc": "PP_Lx",
+                  **{m: "PP_Pic32c" for m in (
+                      "PP_Pic32cOscctrl", "PP_Pic32cOsc32kctrl", "PP_Pic32cMclk",
+                      "PP_Pic32cSupc", "PP_Pic32cRstc", "PP_Pic32cCmcc",
+                      "PP_Stored")}}
 # GENCTRL.SRC per clock family, by OSCCTRL IP (pp-qemu's mchp_gclk_src_l1x
 # (DS60001513J table 18-4) and mchp_gclk_src_lx (DS60001615L table 17-4))
 TZ_GCLK_SOURCES = {
     "U2119_l1x": "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,fdpll96m",
     "U2119_lx": "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,dfll48m,fdpll96m",
+    # PIC32CK (DS60001795 Table 20-8)
+    "03718": "xosc,gclk-in,gen1,osculp32k,xosc32k,dfll48m,"
+             "pll0-0,pll0-1,pll0-2,pll0-3,pll0-4,pll0-5",
 }
 # --- end group tz ---
 DEFAULT_CPU_HZ = 48_000_000
@@ -381,6 +407,13 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     return lines[:head] + cpu + [""] + nvic + tail, setup
 
 
+def in_nvm_rows(m: dict, dev: dict) -> bool:
+    """Whether memory @m lies in the NVM rows, which the Python peripheral
+    serves (the PIC32CK's configuration flash at 0x0A000000)."""
+    rows = dev.get("nvm_rows") or {}
+    return bool(rows) and rows["base"] <= m["base"] < rows["base"] + rows["size"]
+
+
 def tz_model(inst: dict) -> str:
     """The model of @inst: BEHAVIOUR's by its IP; else the one of the IP its
     module and IP id name (pp-qemu picks models by module and IP id: the
@@ -408,6 +441,14 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
                 f"{channels.get('GCLK_ID_DPLL', channels.get('GCLK_ID_FDPLL', -1))}",
                 f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48M', -1)}",
                 f"    dfllUlpRefChannel: {channels.get('GCLK_ID_DFLLULP', -1)}"]
+    if model == "PP_Pic32cOscctrl":
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48M', -1)}",
+                "    pll0RefChannel: "
+                f"{channels.get('GCLK_ID_PLL', channels.get('GCLK_ID_PLL_0', -1))}",
+                f"    pll1RefChannel: {channels.get('GCLK_ID_PLL_1', -1)}"]
+    if model == "PP_Pic32cOsc32kctrl":
+        return [f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
     if model == "PP_NvmctrlU2802":
         # The arrays it programs: main flash, then data flash
         flash = [m for m in dev["memory"] if m["type"] == "flash"]
@@ -467,11 +508,12 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines, v8m_setup = v8m_core(dev, cpu_hz, lines)
         setup += v8m_setup
     for m in dev["memory"]:
-        if m["type"] in ("flash", "ram"):
+        if m["type"] in ("flash", "ram") and not in_nvm_rows(m, dev):  # group tz
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
                       f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
     # Erased flash reads as ones (pp-qemu's arrays); the image loads over it
-    flash = [m for m in dev["memory"] if m["type"] == "flash"]
+    flash = [m for m in dev["memory"] if m["type"] == "flash"
+             and not in_nvm_rows(m, dev)]                         # group tz
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
     rows = dev["nvm_rows"]
@@ -519,7 +561,12 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
-        if inst["ip"].startswith("port_u2210"):
+        # [e5x] An instance with consecutive lines (SAM D5x/E5x: SERCOMn_0
+        # to _3): PP_RegBlock's numbered outputs, as pp-qemu's lines k + 1
+        if irq and not irq.get("shared") and irq.get("lines", 1) > 1:
+            n = irq["lines"]
+            wire = [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+        if inst["ip"].startswith("port_u2210") or tz_model(inst) == "PP_Port":  # group tz
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
             lines += [f"{name}: GPIOPort.PP_Port @ sysbus {_hex(inst['base'])}",

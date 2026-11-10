@@ -583,6 +583,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return false;
         }
 
+        // group tz: the SAM L1x and PIC32CM Lx have five lines: channels 0-3
+        // one each, the rest the last (DS60001513J table 12-1, DMAC_0..3,
+        // DMAC_OTHER), as pp-qemu's mchp_dmac_u2223.c irq_lines()
+        protected override uint IrqLines(int n)
+        {
+            uint lines = 0;
+            for(var ch = 0; ch < Nch; ch++)
+            {
+                if(PendingIrq(ch) != 0) lines |= 1u << Math.Min(ch, 4);
+            }
+            return lines;
+        }
+
         protected override bool ReadsHaveEffects => true;
 
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)

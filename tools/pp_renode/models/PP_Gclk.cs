@@ -137,6 +137,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // (an OSCULP32K without enable bits always runs them)
         public ulong RtcPeriod()
         {
+            // group tz: an OSC32KCTRL that computes CLK_RTC (the PIC32C's)
+            if(Peer<IPeripheral>("osc32kctrl") is IPP_Oscillators o32)
+            {
+                return PeriodFromHz(o32.SourceHz("rtc"));
+            }
             var o = Osc32k;
             if(o == null) return 0;
             var ulpGated = o.Mask("OSCULP32K", "EN1K") != 0 || o.Mask("OSCULP32K", "EN32K") != 0;
@@ -212,6 +217,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong NamedSourcePeriod(string name)
         {
             var osc = Peer<IPeripheral>("oscctrl") as IPP_Oscillators;
+            var osc32 = Peer<IPeripheral>("osc32kctrl") as IPP_Oscillators;
+            if(osc32 != null && (name == "osculp32k" || name == "xosc32k"))
+            {
+                return PeriodFromHz(osc32.SourceHz(name));
+            }
             switch(name)
             {
                 case "osculp32k": return SourcePeriod(2);
@@ -236,7 +246,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(!cpuClock) return;
             var nvic = Peer<IPeripheral>("nvic") as Antmicro.Renode.Peripherals.IRQControllers.NVIC;
             var mclk = Peer<PP_RegBlock>("mclk");
-            var div = mclk?.Value("CPUDIV") ?? 1;
+            // MCLK.CPUDIV, or the PIC32C's CLKDIV.DIV (0 as 1)
+            var div = mclk == null ? 1 : mclk.Mask("CPUDIV", "CPUDIV") != 0 ?
+                mclk.Value("CPUDIV") : mclk.Field("CLKDIV", "DIV");
             var hz = (ulong)HzFromPeriod(GeneratorPeriod(0)) / (div == 0 ? 1 : div);
             if(nvic != null && hz != 0 && hz != cpuHz)
             {
