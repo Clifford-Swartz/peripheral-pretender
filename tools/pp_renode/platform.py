@@ -305,12 +305,44 @@ def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]
     return lines, paths
 
 
+# samdc: the words an ELF image puts in the NVM rows (its fuse words, the
+# user row), as QEMU's loader writes them into the rows before the reset
+# that loads the fuses (pp-qemu's mchp_regblock_nvm_word())
+def elf_words(elf: Path, base: int, size: int) -> dict[int, int]:
+    """{offset: word} of @elf's PT_LOAD data in [@base, @base + @size)."""
+    import struct
+    data = Path(elf).read_bytes()
+    if data[:4] != b"ELF" or data[4] != 1 or data[5] != 1:
+        return {}
+    phoff, = struct.unpack_from("<I", data, 28)
+    phentsize, phnum = struct.unpack_from("<HH", data, 42)
+    image: dict[int, int] = {}
+    for i in range(phnum):
+        ptype, off, _, paddr, filesz = struct.unpack_from(
+            "<IIIII", data, phoff + i * phentsize)
+        if ptype != 1:
+            continue
+        for k in range(filesz):
+            a = paddr + k
+            if base <= a < base + size:
+                image[a - base] = data[off + k]
+    words = {}
+    for o in sorted({o & ~3 for o in image}):
+        if all(o + k in image for k in range(4)):
+            words[o] = int.from_bytes(bytes(image[o + k] for k in range(4)),
+                                      "little")
+    return words
+# samdc: end
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
-             clicks: dict[str, str] | None = None) -> Platform:
+             clicks: dict[str, str] | None = None,
+             elf: Path | None = None) -> Platform:
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
-    the Clicks @clicks (slot -> catalog id) that have a Renode model."""
+    the Clicks @clicks (slot -> catalog id) that have a Renode model; with
+    @elf's words in the NVM rows (its fuses)."""
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
@@ -360,6 +392,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             words[addr - rows["base"]] = value
         else:
             words.setdefault(addr - rows["base"], value)
+    if elf:                                     # samdc: the image's fuses
+        words.update(elf_words(elf, rows["base"], rows["size"]))
     fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
