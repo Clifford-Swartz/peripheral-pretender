@@ -23,6 +23,7 @@ import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import { AgentChat } from "./chat";
+import { registerLauncher } from "./launcher";
 import { boardArch, elfArch, registerDebug } from "./debug";
 import { DockViews, Surface, DesignView } from "./docks";
 
@@ -716,6 +717,7 @@ export function activate(ctx: vscode.ExtensionContext): Api {
                 vscode.workspace.workspaceFolders?.[0],
                 { type: "twin", request: "launch", name: "Debug on the twin" })),
         { dispose: stopEngine }, changed);
+    registerLauncher(ctx, () => open(ctx));
     refresh();
     registerDebug(ctx, {
         log,

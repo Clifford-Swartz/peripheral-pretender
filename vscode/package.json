@@ -2,7 +2,7 @@
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
   "description": "A linked Circuit, PCB, and Simulation workspace for Microchip MCUs and real firmware inside VS Code.",
-  "version": "0.21.1",
+  "version": "0.21.2",
   "publisher": "cliffordswartz",
   "repository": {
     "type": "git",
@@ -281,6 +281,13 @@
       }
     ],
     "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "peripheralPretender",
+          "title": "Peripheral Pretender",
+          "icon": "media/twin.svg"
+        }
+      ],
       "panel": [
         {
           "id": "peripheralPretender-inspection",
@@ -300,6 +307,12 @@
       ]
     },
     "views": {
+      "peripheralPretender": [
+        {
+          "id": "peripheralPretender.launcher",
+          "name": "Open Workbench"
+        }
+      ],
       "peripheralPretender-inspection": [
         {
           "id": "peripheralPretender.inspector",

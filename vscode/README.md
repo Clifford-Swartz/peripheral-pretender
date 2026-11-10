@@ -90,7 +90,8 @@ These four are checked against real hardware and come with the extension:
   package supply/reset wiring is not yet power/reset simulation. See
   [`docs/chip-packages.md`](../docs/chip-packages.md).
 
-- Run **Twin: Open the Bench** from the Command Palette or click **Twin** in the status bar. The bench opens
+- Click the **chip icon** in the activity bar to open the workbench directly, without a board sidebar.
+  You can also run **Twin: Open the Bench** from the Command Palette or click **Twin** in the status bar. The bench opens
   as you left it: its boards, Click boards, parts, wires and firmware. The first time it is empty
   and offers templates, such as a rotary angle on an OLED or text scrolling on an 8x8 matrix.
 - The **palette** on the left of the bench holds everything you can add: templates, boards,
