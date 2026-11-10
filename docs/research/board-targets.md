@@ -56,11 +56,11 @@ No board has these yet; each is priced once. Boards come up without them.
 
 | Kit | Board | Why |
 |---|---|---|
-| DM164150 | PIC18F57Q43 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
-| DM182028 | PIC18F47K42 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
-| EV70C97A | PIC18F16Q40 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
-| EV26Q64A | PIC18F16Q41 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
-| DM164136 | Curiosity HPC | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
+| DM164144 | PIC16F18446 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| DM164148 | PIC16F15376 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| EV53Z50A | PIC16F18076 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| EV72J15A | PIC16F17146 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
+| EV35F40A | PIC16F15276 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
 | DM240004 | PIC24F Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | DM240016 | PIC24FJ256GA7 Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | EV10K72A | PIC24FJ64GU205 Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |

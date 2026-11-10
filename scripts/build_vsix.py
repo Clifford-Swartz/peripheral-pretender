@@ -155,7 +155,11 @@ def stage_qemu(src: Path) -> None:
     for target, build, exe in (("arm", "build", "qemu-system-arm.exe"),
                                ("avr", "build-avr", "qemu-system-avr.exe"),
                                ("mips", "build-mips",
-                                "qemu-system-mipsel.exe")):
+                                "qemu-system-mipsel.exe"),
+                               ("pic16", "build-pic16",
+                                "qemu-system-pic16.exe"),
+                               ("pic18", "build-pic18",
+                                "qemu-system-pic18.exe")):
         binary = src / build / exe
         if not binary.is_file():
             raise SystemExit(f"{binary} not built")

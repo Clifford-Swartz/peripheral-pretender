@@ -107,6 +107,11 @@ FAMILIES = {
     "pic16f18076": "pic16f1",
     "pic16f17146": "pic16f1",
     "pic16f15276": "pic16f1",
+    "pic18f57q43": "pic18-q",
+    "pic18f47q10": "pic18-q",
+    "pic18f47k42": "pic18-k42",
+    "pic18f16q41": "pic18-q",
+    "pic18f16q40": "pic18-q",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes

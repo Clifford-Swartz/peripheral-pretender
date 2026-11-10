@@ -260,9 +260,10 @@ part B, reuse its `COREB` prompt and pass in the reports from `docs/handoff/agen
   USERROW/FUSE/LOCK, TWI (host mode, patch 0029); everything else is a logging regblock (TCA, ADC, RTC, EVSYS, ...).
   Machine options `mb1=`..`mb3=` plug Clicks into the Nano Base's mikroBUS sockets; the Click
   catalog is now shared (`hw/misc/mikrobus.c`).
-- **Build:** `qemu/setup.sh` builds `build/` (Arm) and `build-avr/` (AVR). Tools find the AVR
-  binary from the ELF: `$PP_QEMU_AVR`, else `build-avr/` beside `$PP_QEMU`, else
-  `../pp-qemu/build-avr`.
+- **Build:** `qemu/setup.sh` builds `build/` (Arm), `build-avr/` (AVR) and `build-pic18/`
+  (PIC18). Tools find the AVR binary from the ELF: `$PP_QEMU_AVR`, else `build-avr/` beside
+  `$PP_QEMU`, else `../pp-qemu/build-avr`; the PIC18 one likewise (`$PP_QEMU_PIC18`,
+  `build-pic18/`).
 - **Firmware:** `make -C firmware/avr-hello` (MPLAB XC8 v2.50 avr-gcc; `PACKS=` for the fetched DFP):
   `hello` (golden), `blinky` (web demo, TCB0 interrupt), `matrix` (8x8 G Click on mikroBUS 1).
 - **Silicon:** `py -m harness.nano_run <hex> --allow-program` programs by drag and drop onto the kit's

@@ -132,7 +132,9 @@ Build dependencies:
 Configure options used everywhere: `--target-list=arm-softmmu --without-default-features
 --enable-fdt=system --disable-docs --disable-werror` in `build/`, and for the 8-bit AVR boards
 `--target-list=avr-softmmu --without-default-features --disable-docs --disable-werror` in
-`build-avr/` (one QEMU binary per CPU family; `tools.pp` picks it from the ELF). `-Werror` is off because GCC 16 is newer than
+`build-avr/`, and for the PIC18 boards `--target-list=pic18-softmmu --without-default-features
+--disable-docs --disable-werror` in `build-pic18/` (one QEMU binary per CPU family; `tools.pp`
+picks it from the ELF). `-Werror` is off because GCC 16 is newer than
 anything QEMU 11.1 was tested with.
 
 ## Working on the fork

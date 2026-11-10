@@ -219,7 +219,7 @@ def _analog_host(options: RunOptions):
 
 
 # The targets an XC8 8-bit PIC image (EM_PIC) may run on: the machine says
-PIC_TARGETS = ("pic16",)
+PIC_TARGETS = ("pic16", "pic18")
 
 
 def check_elf(path: Path) -> str:

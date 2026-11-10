@@ -1,0 +1,42 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev26q64a
+kit: EV26Q64A
+name: PIC18F16Q41 Curiosity Nano
+device: PIC18F16Q41
+arch: pic18
+dfp: PIC18F-Q_DFP/1.31.492
+family: pic18-q
+machine: pic18f16q41-cnano
+firmware: pic18f16q41_cnano
+core: PIC18 (cpu_pic18f_v6)
+guide: "DS50003048A (user guide)"
+debugger: on-board debugger
+cpu_hz: 64000000               # HFINTOSC 64 MHz from RSTOSC (config.c)
+led: {pin: RC1, active: low, ref: D200, at_mm: [40.80, 10.25]}
+sw: {pin: RC0, ref: SW200, at_mm: [47.37, 10.16]}
+vcom:
+  uart: 1
+  tx: RB7
+  rx: RB5
+  tx_pps: 0x10
+  pps_source: "UART1 TX is PPS output code 0x10 (DS40002214G Table 21-2), RB5 the U1RXPPS input 0b001101 (Table 21-1)"
+config:
+  - FEXTOSC = OFF, RSTOSC = HFINTOSC_64MHZ
+  - CLKOUTEN = OFF, PR1WAY = OFF, CSWEN = ON, FCMEN = OFF
+  - MCLRE = EXTMCLR, PWRTS = PWRT_OFF, MVECEN = ON, IVT1WAY = OFF
+  - LPBOREN = OFF, BOREN = SBORDIS
+  - BORV = VBOR_1P9, ZCD = OFF, PPS1WAY = OFF, STVREN = ON
+  - LVP = ON, XINST = OFF
+  - WDTCPS = WDTCPS_31, WDTE = OFF
+  - BBEN = OFF, SAFEN = OFF, DEBUG = OFF
+  - WRTB = OFF, WRTC = OFF, WRTD = OFF, WRTSAF = OFF, WRTAPP = OFF
+  - CP = OFF
+qemu:
+  uart_tx_pps: [0x10, 0x13, 0x16]
+  lfintosc_hz: 31000
+  mfintosc_hz: 500000
+  source: "DS40002214G Table 21-2 (UART TX output codes); LFINTOSC 31 kHz, MFINTOSC 500 kHz (oscillator and Timer0 chapters)"
+checked: >-
+  Not run on this kit: no silicon. The PIC18 CPU was written from the PIC18 data sheets' instruction set chapters and checked against the MPLAB X simulator on a PIC18F57Q43 image (tests/test_pic18.py); this chip runs the same core (cpu_pic18f_v6). Modelled from the data sheet (DS40002214G): the vectored interrupt controller with context save, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ; switches complete at once), I/O ports, PPS for the UART, UART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADC, DMA, CCP, PWM, SPI, I2C, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change.
+source: "Microchip design files rev 2 (Gerbers, pick and place), user guide DS50003048A"
+art: {size_mm: [50.8, 20.32]}

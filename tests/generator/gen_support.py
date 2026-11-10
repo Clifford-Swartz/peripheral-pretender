@@ -29,10 +29,14 @@ ATDF_AVR = PACKS / "Microchip/AVR-Ex_DFP/2.8.189/atdf/AVR64EA48.atdf"
 # DFP has no family folder
 ATDF_SAME51 = PACKS / "Microchip/SAME51_DFP/3.9.267/atdf/ATSAME51J20A.atdf"
 # Every device, in run order (generator/devices.txt): ATDF first
+_DEVICES = [line for line in (ROOT / "generator" / "devices.txt")
+            .read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")]
 ALL_ATDFS = [ATDF if line.endswith(ATDF.name) else PACKS / line
-             for line in (ROOT / "generator" / "devices.txt")
-             .read_text(encoding="utf-8").splitlines()
-             if line and not line.startswith("#")]
+             for line in _DEVICES if not line.upper().endswith(".PIC")]
+# 8-bit PIC devices, read from their EDC (.PIC) files
+ALL_PICS = [PACKS / line for line in _DEVICES
+            if line.upper().endswith(".PIC")]
 QEMU = Path(os.environ.get("PP_QEMU_SRC", ROOT.parent / "pp-qemu"))
 OVERLAYS = ROOT / "overlays"
 PROFILES = ROOT / "profiles"

@@ -27,7 +27,7 @@ py generator/atdf2qemu.py \
 ```
 
 PIC32 MIPS parts (ATDF architecture `MIPS`: PIC32MX, MM, MK, MZ) take their
-SFRs from the pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc.py`): the ATDF
+SFRs from the pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc_pic32.py`): the ATDF
 gives memory, the IRQ -> vector map and the configuration words. Registers take
 the data sheet's x form (`UxMODE`, `ANSEL`, `TMR`), each with its CLR/SET/INV
 portals; `mchpgen/mipsgen.py` writes `include/hw/mips/<device>_gen.h` and

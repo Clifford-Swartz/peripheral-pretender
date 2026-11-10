@@ -32,7 +32,7 @@ from .. import store
 
 # board.json "crystals" -> the machines' properties
 CRYSTALS = {"XOSC": "xosc-hz", "XOSC1": "xosc1-hz", "XOSC32K": "xosc32k-hz",
-            "XOSCHF": "xoschf-hz"}
+            "XOSCHF": "xoschf-hz", "SOSC": "sosc-hz"}
 
 
 @functools.lru_cache(maxsize=None)

@@ -28,6 +28,8 @@ AVR_SLEEP = struct.pack("<HH", 0x9588, 0xCFFE)  # sleep; rjmp back to the sleep
 # (mov r0, #0; mcr p15, 0, r0, c7, c0, 4; b back to the mcr)
 ARM926_WAIT = struct.pack("<III", 0xE3A00000, 0xEE070F90, 0xEAFFFFFD)
 PIC16_SLEEP = struct.pack("<HH", 0x0063, 0x33FE)  # sleep; bra back to the sleep
+# PIC18: SLEEP; BRA back to it (DS40002147H Table 44-2)
+PIC18_SLEEP = struct.pack("<HH", 0x0003, 0xD7FE)
 EM_AVR = 83
 EM_PIC = 204            # XC8 8-bit PIC: program addresses are words
 
@@ -54,6 +56,8 @@ def sleep_image(hello: Path | None, avr: bool, mpu: bool = False,
     (mchp-mpu-kit) starts at the entry, with no vector table to read."""
     if target == "pic16":
         return make_elf([(0, PIC16_SLEEP)], 0, EM_PIC, 0)
+    if target == "pic18":
+        return make_elf([(0, PIC18_SLEEP)], 0, EM_PIC, 0)
     if avr:
         return make_elf([(0, AVR_SLEEP)], 0, EM_AVR, 0)
     addr, sp = vectors(hello.read_bytes())
@@ -100,7 +104,8 @@ def every_kit(jobs: int = 8) -> tuple[dict[str, str], list[str]]:
     for key, folder in store.boards().items():
         board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         hello = hello_of(board)
-        if hello or machine_target(board["machine"]) in ("avr", "pic16"):
+        if hello or machine_target(board["machine"]) in ("avr", "pic16",
+                                                          "pic18"):
             work.append((key, board, hello))
         else:
             skipped.append(key)

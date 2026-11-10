@@ -12,6 +12,9 @@ onboarding is reading the user guide:
   firmware/avr-hello/boards/<fw>/  for an AVR kit, board.mk and board.h
   firmware/pic32m-hello/boards/<fw>/  for a PIC32 MIPS kit (arch: mips),
                                  board.mk, board.h and board.c (DEVCFGn)
+  firmware/pic18-hello/boards/<fw>/  for a PIC18 kit, board.mk, board.h and
+                                 config.c (the chip's devices/<device>.json
+                                 names the interrupt flags)
   firmware/pic16-hello/boards/<fw>/  for a PIC16 kit (arch: pic16), board.mk,
                                  board.h and board.c (configuration words)
   tools/pp_web/boards/<id>/      board.json, whose "kit" block makes it a
@@ -32,6 +35,7 @@ import json
 import os
 import re
 import shutil
+import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -77,6 +81,14 @@ def pic_pin(name: str) -> tuple[str, int]:
     m = re.fullmatch(r"R([A-F])(\d)", name)
     if not m:
         raise SystemExit(f"not a PIC pin: {name}")
+    return m[1], int(m[2])
+
+
+def pic18_pin(name: str) -> tuple[str, int]:
+    """("F", 3) of "RF3"."""
+    m = re.fullmatch(r"R([A-F])(\d)", name)
+    if not m:
+        raise SystemExit(f"not a PIC18 pin: {name}")
     return m[1], int(m[2])
 
 
@@ -876,6 +888,229 @@ DEFINE_TYPES({dev}_types)
                         f"  '{dev}.c',\n  'pic16f18446.c'")
 
 
+def pic18_device(kit: dict) -> dict:
+    """devices/<device>.json: the generator's reading of the chip's .PIC."""
+    path = ROOT / "devices" / f"{kit['device'].lower()}.json"
+    if not path.is_file():
+        raise SystemExit(f"{path} missing: add the .PIC to generator/"
+                         "devices.txt and run the generator first")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def pic18_bit(dev: dict, field: str, prefixes: tuple[str, ...]) -> str:
+    """"PIR4bits.U1TXIF": the register of @field among those named
+    @prefixes, in XC8's bit-field spelling."""
+    for sfr in dev["sfrs"]:
+        if sfr["name"].startswith(prefixes) and \
+                any(f["name"] == field for f in sfr["fields"]):
+            return f"{sfr['name']}bits.{field}"
+    raise SystemExit(f"{kit_name(dev)}: no SFR has {field}")
+
+
+def kit_name(dev: dict) -> str:
+    return dev.get("device", "?")
+
+
+def pic18_firmware(kit: dict) -> None:
+    """board.mk, board.h and config.c of firmware/pic18-hello."""
+    out = ROOT / "firmware" / "pic18-hello" / "boards" / kit["firmware"]
+    out.mkdir(parents=True, exist_ok=True)
+    dev = pic18_device(kit)
+    vcom = kit["vcom"]
+    eusart = "eusart" in vcom
+    n = vcom["eusart"] if eusart else vcom["uart"]
+    vic = dev["core"] == "pic18v6"
+    led_g, led_n = pic18_pin(kit["led"]["pin"])
+    sw_g, sw_n = pic18_pin(kit["sw"]["pin"])
+    tx_g, tx_n = pic18_pin(vcom["tx"])
+    rx_g, rx_n = pic18_pin(vcom["rx"])
+    rx_code = ((ord(rx_g) - ord("A")) << 3) | rx_n
+    on, off = ("1", "0") if not ACTIVE[kit["led"]["active"]] else ("0", "1")
+    if eusart:
+        try:
+            tx_ready = pic18_bit(dev, f"TX{n}IF", ("PIR",))
+        except SystemExit:
+            tx_ready = pic18_bit(dev, "TXIF", ("PIR",))     # EUSART1
+    else:
+        tx_ready = pic18_bit(dev, f"U{n}TXIF", ("PIR",))
+    tmr0_if = pic18_bit(dev, "TMR0IF", ("PIR",))
+    tmr0_ie = pic18_bit(dev, "TMR0IE", ("PIE",))
+    if eusart:
+        vcom_block = f"""/* Virtual COM port: EUSART{n}, TX on R{tx_g}{tx_n}, RX on R{rx_g}{rx_n} */
+#define VCOM_EUSART
+#define VCOM_PINS() do {{ \\
+        ANSEL{tx_g}bits.ANSEL{tx_g}{tx_n} = 0; ANSEL{rx_g}bits.ANSEL{rx_g}{rx_n} = 0; \\
+        TRIS{tx_g}bits.TRIS{tx_g}{tx_n} = 0; TRIS{rx_g}bits.TRIS{rx_g}{rx_n} = 1; \\
+        R{tx_g}{tx_n}PPS = 0x{vcom['tx_pps']:02X}; RX{n}PPS = 0x{rx_code:02X}; \\
+    }} while (0)
+#define VCOM_TXSTA      TX{n}STA
+#define VCOM_RCSTA      RC{n}STA
+#define VCOM_BAUDCON    BAUD{n}CON
+#define VCOM_BRGL       SP{n}BRGL
+#define VCOM_BRGH       SP{n}BRGH
+#define VCOM_TXB        TX{n}REG
+#define VCOM_TX_READY() ({tx_ready})
+#define VCOM_TX_DONE()  (TX{n}STAbits.TRMT)"""
+    else:
+        vcom_block = f"""/* Virtual COM port: UART{n}, TX on R{tx_g}{tx_n}, RX on R{rx_g}{rx_n} */
+#define VCOM_PINS() do {{ \\
+        ANSEL{tx_g}bits.ANSEL{tx_g}{tx_n} = 0; ANSEL{rx_g}bits.ANSEL{rx_g}{rx_n} = 0; \\
+        TRIS{tx_g}bits.TRIS{tx_g}{tx_n} = 0; TRIS{rx_g}bits.TRIS{rx_g}{rx_n} = 1; \\
+        R{tx_g}{tx_n}PPS = 0x{vcom['tx_pps']:02X}; U{n}RXPPS = 0x{rx_code:02X}; \\
+    }} while (0)
+#define VCOM_CON0       U{n}CON0
+#define VCOM_CON1       U{n}CON1
+#define VCOM_BRGL       U{n}BRGL
+#define VCOM_BRGH       U{n}BRGH
+#define VCOM_TXB        U{n}TXB
+#define VCOM_TX_READY() ({tx_ready})
+#define VCOM_TX_DONE()  (U{n}ERRIRbits.TXMTIF)"""
+    if vic:
+        irq_block = """/* Timer0 interrupt vector of the vectored interrupt controller */
+#define IRQ_ENABLE()    (INTCON0bits.GIE = 1)
+#define IRQ_DISABLE()   (INTCON0bits.GIE = 0)
+#define TMR0_IRQ        TMR0"""
+    else:
+        irq_block = """/* High/low priority interrupts: Timer0 on the high vector, PIR0 */
+#define PIC18_LEGACY_IRQ
+#define IRQ_ENABLE()    (INTCONbits.GIE = 1)
+#define IRQ_DISABLE()   (INTCONbits.GIE = 0)"""
+    (out / "board.mk").write_text(
+        f"# {kit['name']} ({kit['kit']})\n"
+        f"DEVICE  := {kit['device'].removeprefix('PIC')}\n"
+        f"DFP_DIR := {kit['dfp']}\n", newline="\n")
+    (out / "config.c").write_text(
+        "/*\n * Configuration bits of the "
+        f"{kit['device']} for pic18-hello, generated by\n"
+        f" * tools/pp/new_board.py from playbooks/kits/{kit['id']}.yaml.\n"
+        " *\n * Copyright (c) 2026 Clifford Swartz. MIT License "
+        "(see LICENSE).\n */\n\n#include <xc.h>\n\n" +
+        "".join(f"#pragma config {line}\n" for line in kit["config"]),
+        newline="\n")
+    pps_said = textwrap.fill(f"{vcom['pps_source']}.", width=79,
+                             initial_indent=" * ", subsequent_indent=" * ")
+    (out / "board.h").write_text(f"""/*
+ * {kit['name']} ({kit['kit']}) wiring for pic18-hello, generated by
+ * tools/pp/new_board.py from playbooks/kits/{kit['id']}.yaml.
+ *
+ * {kit['guide']}: LED0 on R{led_g}{led_n} (active {kit['led']['active']}), SW0 on
+ * R{sw_g}{sw_n} to ground, the virtual COM port on R{tx_g}{tx_n} (TX) and R{rx_g}{rx_n} (RX).
+{pps_said}
+ *
+ * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+ */
+
+#ifndef PIC18_HELLO_BOARD_H
+#define PIC18_HELLO_BOARD_H
+
+#include <xc.h>
+
+#define _XTAL_FREQ      {kit['cpu_hz']}UL
+
+#define BOARD_BANNER    "{kit['device']} on {kit['name']} ({kit['kit']})"
+
+#define LED0_ON()       (LAT{led_g}bits.LAT{led_g}{led_n} = {on})
+#define LED0_OFF()      (LAT{led_g}bits.LAT{led_g}{led_n} = {off})
+#define LED0_TOGGLE()   (LAT{led_g}bits.LAT{led_g}{led_n} ^= 1)
+#define LED0_INIT()     do {{ LED0_OFF(); TRIS{led_g}bits.TRIS{led_g}{led_n} = 0; }} while (0)
+
+#define SW0_INIT()      do {{ TRIS{sw_g}bits.TRIS{sw_g}{sw_n} = 1; ANSEL{sw_g}bits.ANSEL{sw_g}{sw_n} = 0; \\
+                             WPU{sw_g}bits.WPU{sw_g}{sw_n} = 1; }} while (0)
+#define SW0_PRESSED()   (!PORT{sw_g}bits.R{sw_g}{sw_n})
+
+{vcom_block}
+
+{irq_block}
+#define TMR0_IE         {tmr0_ie}
+#define TMR0_IF         {tmr0_if}
+
+#endif /* PIC18_HELLO_BOARD_H */
+""", newline="\n")
+
+
+def pic18_registries(kit: dict) -> None:
+    dev = kit["device"].lower()
+    devices = ROOT / "generator" / "devices.txt"
+    if not contains(devices, f"/{kit['device']}.PIC"):
+        with devices.open("a", newline="\n") as f:
+            f.write(f"Microchip/{kit['dfp']}/edc/{kit['device']}.PIC\n")
+    packs = ROOT / "tools" / "pp" / "packs.py"
+    if not contains(packs, f'"{dev}":'):
+        replace_keeping_eol(
+            packs, '    "pic18f57q43": "pic18-q",\n',
+            f'    "pic18f57q43": "pic18-q",\n    "{dev}": "{kit["family"]}",\n')
+    fetch = ROOT / "scripts" / "fetch_packs.py"
+    name, version = kit["dfp"].split("/")[:2]
+    if not contains(fetch, f'"{name}", "{version}"'):
+        replace_keeping_eol(fetch, '    {\n        "path": ("ARM", "CMSIS"', (
+            f'    {{\n        "path": ("Microchip", "{name}", "{version}"),\n'
+            f'        "url": "https://packs.download.microchip.com/"\n'
+            f'               "Microchip.{name}.{version}.atpack",\n'
+            f'        "check": "edc/{kit["device"]}.PIC",\n    }},\n'
+            '    {\n        "path": ("ARM", "CMSIS"'))
+
+
+def pic18_qemu_soc(kit: dict) -> None:
+    """hw/pic18/<device>.c: the SoC type with what the .PIC does not say."""
+    dev = kit["device"].lower()
+    path = QEMU / "hw" / "pic18" / f"{dev}.c"
+    if path.is_file():
+        return
+    q = kit["qemu"]
+    codes = ", ".join(f"0x{c:02x}" for c in q.get("uart_tx_pps", [0]))
+    ecodes = ", ".join(f"0x{c:02x}" for c in q.get("eusart_tx_pps", [0]))
+    said = textwrap.fill(
+        f"The generated description ({dev}_device.h, from {kit['device']}.PIC)"
+        f" and what the data sheet adds. Generated by tools/pp/new_board.py"
+        f" from playbooks/kits/{kit['id']}.yaml: {q['source']}.",
+        width=77, initial_indent=" * ", subsequent_indent=" * ")
+    path.write_text(f"""/*
+ * {kit['device']}
+ *
+ * Peripheral Pretender: a personal project. AI-assisted code;
+ * not for submission to upstream QEMU.
+ *
+{said}
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#include "qemu/osdep.h"
+#include "hw/pic18/pic18_soc.h"
+#include "{dev}_device.h"
+
+static const Pic18ChipFacts {dev}_facts = {{
+    .uart_tx_pps = {{ {codes} }},
+    .eusart_tx_pps = {{ {ecodes} }},
+    .lfintosc_hz = {q['lfintosc_hz']},
+    .mfintosc_hz = {q['mfintosc_hz']},
+}};
+
+static void {dev}_class_init(ObjectClass *oc, const void *data)
+{{
+    Pic18SocClass *sc = PIC18_SOC_CLASS(oc);
+
+    sc->info = &{dev}_device;
+    sc->facts = &{dev}_facts;
+}}
+
+static const TypeInfo {dev}_types[] = {{
+    {{
+        .name = "{dev}-soc",
+        .parent = TYPE_PIC18_SOC,
+        .class_init = {dev}_class_init,
+    }},
+}};
+
+DEFINE_TYPES({dev}_types)
+""", newline="\n")
+    if f"'{dev}.c'" in (QEMU / "hw" / "pic18" / "meson.build").read_text():
+        return
+    replace_keeping_eol(QEMU / "hw" / "pic18" / "meson.build",
+                        "'pic18f57q43.c'",
+                        f"'pic18f57q43.c',\n                                                   '{dev}.c'")
+
+
 def profile(kit: dict) -> None:
     path = ROOT / "profiles" / f"{kit['device'].lower()}.yaml"
     if path.is_file():
@@ -1070,6 +1305,9 @@ def kit_block(kit: dict) -> dict:
         block = {"qemu": "avr8x-kit", "vcom": vcom["usart"]}
     elif kit.get("arch") == "pic16":
         block = {"qemu": "pic16-kit", "vcom": vcom["eusart"]}
+    elif kit.get("arch") == "pic18":
+        block = {"qemu": "pic18-kit", "vcom-tx-pad": vcom["tx"],
+                 "vcom-rx-pad": vcom["rx"]}
     elif kit.get("arch") == "mips":
         block = {"qemu": "pic32m-kit", "vcom": vcom["uart"]}
     elif kit.get("sam"):
@@ -1089,7 +1327,8 @@ def board_json(kit: dict) -> None:
     crystals = {k: v for k, v in (("XOSC", kit.get("xosc_hz")),
                                   ("XOSC1", kit.get("xosc1_hz")),
                                   ("XOSCHF", kit.get("xoschf_hz")),
-                                  ("XOSC32K", kit.get("xosc32k_hz"))) if v}
+                                  ("XOSC32K", kit.get("xosc32k_hz")),
+                                  ("SOSC", kit.get("sosc_hz"))) if v}
     vcom = kit["vcom"]
     led, sw = kit["led"], kit["sw"]
     fw = "firmware/" + ARCH_FIRMWARE.get(kit.get("arch", "arm"), "hello")
@@ -1143,7 +1382,7 @@ def mpu_checks(kit: dict) -> None:
 # Each architecture's firmware folder under firmware/, and its writers of
 # firmware/<folder>/boards/<fw>/ and of the pp-qemu SoC type
 ARCH_FIRMWARE = {"avr": "avr-hello", "mips": "pic32m-hello",
-                 "pic16": "pic16-hello"}
+                 "pic16": "pic16-hello", "pic18": "pic18-hello"}
 ARCH_WRITERS = {"avr": (avr_firmware, avr_qemu_soc),
                 "mips": (mips_firmware, mips_qemu_soc),
                 "pic16": (pic16_firmware, pic16_qemu_soc)}
@@ -1186,6 +1425,15 @@ def main() -> None:
                   f"{kit['firmware']}")
             continue
         arch = kit.get("arch", "arm")
+        if arch == "pic18":
+            # The .PIC replaces the ATDF; there is no profile
+            pic18_registries(kit)
+            pic18_firmware(kit)
+            pic18_qemu_soc(kit)
+            board_json(kit)
+            print(f"{kit['id']}: {kit['machine']}, firmware/pic18-hello/"
+                  f"boards/{kit['firmware']}")
+            continue
         writers = ARCH_WRITERS.get(arch)
         if writers:
             fw_writer, soc_writer = writers

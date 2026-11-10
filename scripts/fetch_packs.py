@@ -370,6 +370,21 @@ PACKS = [
         "check": "edc/PIC16F18446.PIC",
     },
     {
+        # PIC18 Q43/Q40/Q41 (Curiosity Nanos DM164150, EV70C97A, EV26Q64A):
+        # the chips are .PIC (EDC) files under edc/, XC8 headers under xc8/.
+        "path": ("Microchip", "PIC18F-Q_DFP", "1.31.492"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC18F-Q_DFP.1.31.492.atpack",
+        "check": "edc/PIC18F57Q43.PIC",
+    },
+    {
+        # PIC18 K42/K40 (DM182028 Curiosity Nano, DM164136 Curiosity HPC)
+        "path": ("Microchip", "PIC18F-K_DFP", "1.17.312"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC18F-K_DFP.1.17.312.atpack",
+        "check": "edc/PIC18F47K42.PIC",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

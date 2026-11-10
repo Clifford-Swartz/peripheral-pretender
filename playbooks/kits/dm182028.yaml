@@ -1,0 +1,43 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm182028
+kit: DM182028
+name: PIC18F47K42 Curiosity Nano
+device: PIC18F47K42
+arch: pic18
+dfp: PIC18F-K_DFP/1.17.312
+family: pic18-k42
+machine: pic18f47k42-cnano
+firmware: pic18f47k42_cnano
+core: PIC18 (cpu_pic18f_v6)
+guide: "DS50002899B (user guide)"
+debugger: on-board debugger
+cpu_hz: 64000000               # HFINTOSC 64 MHz from RSTOSC (config.c)
+led: {pin: RE0, active: low, ref: D200, at_mm: [64.06, 10.16]}
+sw: {pin: RE2, ref: SW200, at_mm: [70.23, 10.16]}
+sosc_hz: 32768                 # 32.768 kHz crystal on RC0/RC1, connected by default
+vcom:
+  uart: 2
+  tx: RD0
+  rx: RD1
+  tx_pps: 0x16
+  pps_source: "UART2 TX is PPS output code 0b01 0110 (DS40001919G Table 17-2), RD1 the U2RXPPS input 0b11001 (17.1)"
+config:
+  - FEXTOSC = OFF, RSTOSC = HFINTOSC_64MHZ
+  - CLKOUTEN = OFF, PR1WAY = OFF, CSWEN = ON, FCMEN = OFF
+  - MCLRE = EXTMCLR, PWRTS = PWRT_OFF, MVECEN = ON, IVT1WAY = OFF
+  - LPBOREN = OFF, BOREN = SBORDIS
+  - BORV = VBOR_2P45, ZCD = OFF, PPS1WAY = OFF, STVREN = ON
+  - DEBUG = OFF, XINST = OFF
+  - WDTCPS = WDTCPS_31, WDTE = OFF
+  - BBEN = OFF, SAFEN = OFF
+  - WRTAPP = OFF, WRTB = OFF, WRTC = OFF, WRTD = OFF, WRTSAF = OFF
+  - LVP = ON, CP = OFF
+qemu:
+  uart_tx_pps: [0x13, 0x16]
+  lfintosc_hz: 31000
+  mfintosc_hz: 500000
+  source: "DS40001919G Table 17-2 (UART1 TX 0b01 0011, UART2 TX 0b01 0110); LFINTOSC 31 kHz, MFINTOSC 500 kHz"
+checked: >-
+  Not run on this kit: no silicon. The PIC18 CPU was written from the PIC18 data sheets' instruction set chapters and checked against the MPLAB X simulator on a PIC18F57Q43 image (tests/test_pic18.py); this chip runs the same core (cpu_pic18f_v6). Modelled from the data sheet (DS40001919G): the vectored interrupt controller with context save, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ; switches complete at once), I/O ports, PPS for the UART, UART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADC, DMA, CCP, PWM, SPI, I2C, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change.
+source: "Microchip design files rev 2 (Gerbers), pick and place rev 1, user guide DS50002899B"
+art: {size_mm: [73.66, 20.32]}

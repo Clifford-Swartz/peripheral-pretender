@@ -76,13 +76,13 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "CRYA", "CRYPTO", "XDMAC"}
 
 CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
-# 16Exxx: the enhanced mid-range PIC16 core (target/pic16 in pp-qemu)
+# 16Exxx: the enhanced mid-range PIC16 core (target/pic16 in pp-qemu);
+# PIC18: target/pic18
 HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "ARM926EJ-S",
-              "Cortex-A7", "16Exxx"}
+              "Cortex-A7", "16Exxx", "PIC18"}
 BLOCKED = {
-    "PIC": "no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU "
-           "written from nothing (target/pic16 runs the enhanced mid-range "
-           "PIC16F1 only)",
+    "PIC": "no QEMU target: PIC10/12 and the PIC16 cores before the enhanced "
+           "mid-range PIC16F1 need a CPU written from nothing",
     "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
     "MIPS": "QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the "
             "MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, "
@@ -108,6 +108,7 @@ GENERATIONS = [
     ("AVR Dx/Sx/Lx", r"AVR\d+(DA|DB|DD|SD|LA|EA|EB)"),
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
     ("PIC16F1 (enhanced mid-range)", r"PIC16L?F1\d{3,4}"),
+    ("PIC18 (qemu-system-pic18)", r"PIC18F"),
 ]
 # Chips described by EDC files (.PIC), not ATDFs: no module list to compare
 EDC_CHIPS = r"PIC16L?F1\d{3,4}"
@@ -147,7 +148,9 @@ def blocked_family(device: str) -> str:
         return "dsPIC"
     if re.fullmatch(EDC_CHIPS, u):
         return ""
-    if u.startswith(("PIC1", "PIC18")):
+    if u.startswith("PIC18"):
+        return ""           # target/pic18 runs them
+    if u.startswith("PIC1"):
         return "PIC"
     return ""
 
@@ -318,6 +321,11 @@ def survey(kits: list[Kit]) -> list[str]:
         fam = blocked_family(k.device)
         if fam:
             k.blocked = BLOCKED[fam]
+        if k.device.upper().startswith("PIC18"):
+            # No ATDF: the generator reads the pack's .PIC (EDC) file, and
+            # each kit's peripherals are priced when it is onboarded
+            k.core = "PIC18"
+            return
         hit = index.get(k.device.upper())
         if not hit:
             if not k.blocked:

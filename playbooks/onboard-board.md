@@ -470,9 +470,9 @@ differs.
   the data space, CPUINT levels). Parts with more than 64 KB of flash (AVR128Dx) also need
   RAMPZ/ELPM on that type; XMEGA (AVRxm) shares the data-space layout (`AVR_FEATURE_IO_DATA`)
   but not CPUINT. avr-gcc names its architectures by memory size (`avrxmega2`), not by core;
-  `hw/avr/boot.c` maps them. The enhanced mid-range PIC16 (PIC16F1) has its own target now:
-  see "PIC16F1 (enhanced mid-range)" below; PIC32 MIPS: see "PIC32 MIPS" below. Other families
-  (PIC18, dsPIC) have no usable QEMU target yet (`docs/research/core-support-matrix.md`).
+  `hw/avr/boot.c` maps them. PIC16F1, PIC18 and PIC32 MIPS have their own targets now: see
+  "PIC16F1 (enhanced mid-range)", "PIC18" and "PIC32 MIPS" below. Other families (PIC10/12,
+  older PIC16, dsPIC) have no usable QEMU target yet (`docs/research/core-support-matrix.md`).
 - **One QEMU binary per family.** Build `pp-qemu/build-avr` (`--target-list=avr-softmmu`) beside
   `build/`; `qemu/setup.sh` does both. Every tool takes the binary from the ELF
   (`tools/pp/qemu.py`: `find_qemu(target=...)`, `$PP_QEMU_AVR`). A new board's machine name goes
@@ -540,7 +540,7 @@ above applies; this is what differs.
   access (MOVIW/MOVWI commit FSRn after the access). GPRs are read in the device's array
   (`helper_ld_data`) so ordinary code does not hit this; SFRs go through the bus.
 - **Generator.** No ATDF: the pack's `edc/<device>.PIC` (EDC XML) is read by
-  `generator/mchpgen/edc.py`; `devices.txt` takes the `.PIC` path. The `edc:impl` attribute is
+  `generator/mchpgen/edc_pic16.py`; `devices.txt` takes the `.PIC` path. The `edc:impl` attribute is
   wrong now and then (PORTC 0xC0 on every PIC16F1 part, T2CON 0x7F): implemented bits come from
   the access string, and the report lists every disagreement. Models find registers and
   interrupt flags by name (`pic16_sfr_hook`, `pic16_flag`), since the same register sits at a
@@ -570,6 +570,46 @@ above applies; this is what differs.
 - **Examples.** Microchip's PIC16F18446 examples (`microchip-pic-avr-examples`) are sensor and
   audio demos that pin PIC16F1xxxx_DFP 1.2.99 and 1.4.119 (in `scripts/fetch_packs.py`). In
   auto mode, building downloaded projects needs the owner's approval: it runs their makefiles.
+
+## PIC18
+
+Learned on the PIC18F57Q43, 16Q40, 16Q41 and 47K42 Curiosity Nanos and the Curiosity HPC
+(PIC18F47Q10), 2026-11 (drill 2). No silicon behind any of it yet.
+
+- **Own target.** `target/pic18` + `pic18-softmmu`, built in `pp-qemu/build-pic18`; tools take
+  the binary from the ELF (machine 204, `$PP_QEMU_PIC18`). One machine, `pic18-kit`, with the
+  chip and the board's pads as properties from `board.json`'s `"kit"` block. Two CPU types:
+  `pic18v6` (K42/Q-series: vectored interrupts, 14-bit FSR/LFSR, MOVFFL) and `pic18` (the
+  legacy "egg" core of the K40/Q10: high/low vectors at 0x08/0x18, 12-bit LFSR).
+- **Data is the .PIC, not an ATDF.** The 8-bit PIC packs ship EDC files (`edc/<chip>.PIC`):
+  add the path to `generator/devices.txt`; `generator/mchpgen/edc_pic18.py` reads it. NMMR pseudo-SFRs
+  (WREG shadows and the like) are skipped. The InstructionSet id names the core. Legacy chips
+  have no InterruptList: interrupts come from the PIR/PIE/IPR fields.
+- **Two passes of new_board.** The first pass adds the .PIC to `devices.txt` and stops
+  ("devices/<chip>.json missing"); run the generator (`--all`), then new_board again. It writes
+  `hw/pic18/<chip>.c` (the PPS output codes and oscillator rates the .PIC does not carry) only
+  when the file is absent: delete it to regenerate.
+- **The CPU reference is MPLAB SIM.** `harness/pic18_isa.py` runs `firmware/pic18-hello/isa.s`
+  in mdb and on the twin and compares memory. The simulator departs from the data sheet in a
+  few flags (DC/OV of ADDWFC/SUBWFB/SUBFWB with carry in, TO/PD after POR); the test lists those
+  bytes and the twin keeps the data sheet. Write the image with explicit PCLATH/PCLATU before
+  computed gotos and keep RCALL targets in range.
+- **XC8 assumes TBLPTRU/H.** Compiled code expects the upper table pointer bytes it left;
+  hand-written table reads must restore them (`hello.c`).
+- **Speed.** An instruction touching an SFR ends its TB (MMIO mid-TB costs a recompile); GPRs
+  map as plain RAM. A slow model hook shows up as the whole twin crawling: precompute addresses,
+  never look up SFRs by name per access.
+- **VCOM goes through PPS.** The kit page's `vcom` names `uart:` (K42/Q-series) or `eusart:`
+  (K40/Q10), the pads, and the RxyPPS output code from the data sheet's PPS table; the RX input
+  is the PPS input encoding. The Curiosity HPC's VCOM is a header (J47) wired by the user: the
+  kit page says which pins the twin assumes.
+- **The HPC's chip.** The drill list said PIC18F47K40; the user guide (DS40001856C) ships a
+  PIC18F47Q10. Read the kit contents section before believing a list.
+- **Config pragmas.** XC8 rejects `DEBUG` on the Q10 (the debugger sets it) and warns about a
+  config word left out: list every word's fields (`WDTCWS`, `WDTCCS` on the Q10).
+- **Not done.** No register sweep for PIC18 (`sweep.py` skips devices without `instances`),
+  Timer1-6, ADC, DMA, CCP/PWM, MSSP/I2C/SPI, NVM writes, watchdog. Microchip's examples that wait
+  on those stop there.
 
 ## The SYSCTRL generation (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV)
 
@@ -815,7 +855,7 @@ what differs.
   their interrupt controller's register layout (OFFx vector offsets on MZ/MK).
 - **The pack's ATDF is thin.** One register group holds all four UARTs, port bitfields repeat
   one name, and there are no CLR/SET/INV registers. The generator reads the SFRs from the
-  pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc.py`): each SFR's address, access and reset
+  pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc_pic32.py`): each SFR's address, access and reset
   bit by bit, its portals and its peripheral. Names take the data sheet's x form (`U1MODE` ->
   `UxMODE`, `ANSELB` -> `ANSEL`, `TMR2` -> `TMR`) so that one model serves every instance. The
   ATDF still gives memory, the IRQ -> vector map and the configuration words' address; DEVID
