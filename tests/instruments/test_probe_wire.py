@@ -33,6 +33,16 @@ KITS = {
     # SAM E70 Xplained Ultra: USART1 (6089) TXD1 on PB4, CD 81 at MCK 150 MHz
     "e70": ("same70-xult", "firmware/hello/build/sam_e70_xult/hello.elf",
             "PB4", "USART1", 115200),
+    # PIC18F57Q43 Curiosity Nano: UART1 TX on RF0 by PPS, BRGS at Fosc
+    # 64 MHz; U1BRG 137 (firmware/pic18-hello/console.c: 64 MHz / (4 *
+    # 115200) - 1 in integers; its comment says 138)
+    "pic18q43": ("pic18f57q43-cnano",
+                 "firmware/pic18-hello/build/pic18f57q43_cnano/hello.elf",
+                 "RF0", "UART1", 115200),
+    # PIC18F47Q10 Curiosity HPC: EUSART1 TX on RC6, BRG16 BRGH, SP1BRG 137
+    "pic18q10": ("pic18f47q10-curiosity-hpc",
+                 "firmware/pic18-hello/build/pic18f47q10_hpc/hello.elf",
+                 "RC6", "EUSART1", 115200),
 }
 
 # The bit time each kit's registers give, in ns (data sheet formulas)
@@ -44,6 +54,9 @@ BIT_NS = {
     "d20": 16 * 65536 * 1e9 / (48e6 * (65536 - 63019)),
     # f = MCK / (16 CD) (DS60001527J 46.6.1.2)
     "e70": 16 * 81 * 1e9 / 150e6,
+    # Fosc / (4 (BRG + 1)) (DS40002147H 34.4, DS40002043F Table 29-3)
+    "pic18q43": 4 * 138 * 1e9 / 64e6,
+    "pic18q10": 4 * 138 * 1e9 / 64e6,
 }
 
 
