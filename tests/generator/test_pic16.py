@@ -6,7 +6,7 @@ import json
 import pytest
 
 from gen_support import PACKS, PROFILES
-from mchpgen import cli, edc, picgen
+from mchpgen import cli, edc_pic16 as edc, pic16gen as picgen
 
 EDC = (PACKS / "Microchip/PIC16F1xxxx_DFP/1.32.471/edc/PIC16F18446.PIC")
 

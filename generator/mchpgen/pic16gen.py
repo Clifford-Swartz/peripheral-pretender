@@ -28,8 +28,8 @@ from dataclasses import dataclass, field
 import yaml
 
 from . import GENERATOR
-from .edc import PicDevice
-from . import edc
+from .edc_pic16 import PicDevice
+from . import edc_pic16 as edc
 
 PROFILE_KEYS = {"device", "references", "notes", "revision_id", "like",
                 "clock"}

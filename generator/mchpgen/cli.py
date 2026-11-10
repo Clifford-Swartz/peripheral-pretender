@@ -9,7 +9,7 @@ import os
 import sys
 
 from . import (GENERATOR, atdf, avrgen, cgen, device, jsongen, overlay,
-               picgen, profile, report)
+               pic16gen as picgen, profile, report)
 from .overlay import OverlayError
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
