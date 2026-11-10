@@ -140,6 +140,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     case "DITHERING": feat |= FeatDithering; break;
                 }
             }
+            OlderNames();       // samdc: the SAM D21/DA1/R21/HA1/D11 TCC
             BindTable();
             timer = new VTimer(this, "tcc", at => { Fired(at); Sync(); });
             dtiTimer = new VTimer(this, "tcc-dti", at => { Fired(at); UpdateWo(); });
@@ -206,6 +207,43 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private int Off(string name) => Find(name).Offset;
+
+        // samdc: the SAM D21's TCC (the same U2213 at its older version)
+        // names the buffers PATTB, WAVEB, PERB, CCB, their flags PATTBV,
+        // WAVEBV, PERBV, CCBVx and FCTRLx.BLANK value 0 NONE. pp-qemu's model
+        // works by offset and the merged per-IP masks, where these are
+        // PATTBUF, PERBUF, CCBUF at the same offsets and bits: rename them
+        private void OlderNames()
+        {
+            foreach(var pair in new[] { new[] { "PATTB", "PATTBUF" }, new[] { "WAVEB", "WAVEBUF" },
+                                        new[] { "PERB", "PERBUF" }, new[] { "CCB", "CCBUF" } })
+            {
+                var r = Find(pair[0]);
+                if(r != null && Find(pair[1]) == null) r.Name = pair[1];
+            }
+            var status = Find("STATUS");
+            if(status != null)
+            {
+                foreach(var name in new System.Collections.Generic.List<string>(status.Fields.Keys))
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(name, @"^(PATT|WAVE|PER|CC)BV(\d*)$");
+                    var newer = m.Groups[1].Value + "BUFV" + m.Groups[2].Value;
+                    if(m.Success && !status.Fields.ContainsKey(newer))
+                    {
+                        status.Fields[newer] = status.Fields[name];
+                    }
+                }
+            }
+            foreach(var reg in new[] { "FCTRLA", "FCTRLB" })
+            {
+                var r = Find(reg);
+                if(r != null && r.Values.TryGetValue("BLANK.NONE", out var v) &&
+                   !r.Values.ContainsKey("BLANK.START"))
+                {
+                    r.Values["BLANK.START"] = v;
+                }
+            }
+        }
 
         private static int Shift(uint mask) => (int)Ctz(mask);
 
