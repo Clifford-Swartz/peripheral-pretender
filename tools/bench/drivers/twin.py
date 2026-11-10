@@ -163,7 +163,7 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
             workdir = self.options.get("workdir") or tempfile.mkdtemp(
                 prefix="pp-bench-twin-")
             self._result = wire.run_probed(
-                self.elf, self.machine, pads or ["PA00"], until=None,
+                self.elf, self.machine, pads, until=None,
                 timeout_s=float(self.options.get("timeout_s", 120.0)),
                 icount=f"shift={self.shift},sleep=off", extra=extra,
                 workdir=workdir, virtual_s=span, stop=self._stop)

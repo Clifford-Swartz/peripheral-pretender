@@ -237,3 +237,33 @@ def test_cli_lists_and_refuses(capsys):
                 "--amps", "0.05", "--on", "--yes"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["on"] and out["readback"]["voltage"]["value"] == 3.3
+
+
+# -- the twin's analog co-simulation ------------------------------------------------
+
+def test_twin_analog_from_the_cosimulation(kit_qemu):
+    """rcstep on the MC00 Curiosity Pro: PB09 steps through 10 k into 1 uF
+    on PB08 (firmware/hello/circuits/rcstep.cir); the twin's analog
+    capture of PB08 comes from ngspice and climbs toward VDD."""
+    from tools.pp_analog import ngspice
+    if not ngspice.available():
+        pytest.skip("ngspice not found")
+    elf = ROOT / "firmware/hello/build/pic32cm_mc00_cpro/rcstep.elf"
+    if not elf.is_file():
+        pytest.skip(f"{elf.name} not built")
+    _, machines = kit_qemu("pic32cm-mc00-cpro")
+    if "pic32cm-mc00-cpro" not in machines:
+        pytest.skip("QEMU has no pic32cm-mc00-cpro")
+    t = Bench.twin("ev15n46a", icount_shift=5,
+                   circuit=str(ROOT / "firmware/hello/circuits/rcstep.cir"))
+    with t:
+        t.arm("target")
+        t.program(elf)
+        t.reset(halt=True)
+        t.start_analog(["pin:PB08"], 0.5, sample_rate_hz=1000)
+        t.run()
+        tr = t.fetch_analog(timeout_s=120).traces["pin:PB08"]
+        assert "co-simulation" in tr.note
+        assert tr.values[0] < 0.1 and max(tr.values) > 1.0
+        m = t.measure("pin:PB08", "voltage_dc")
+        assert m.method == "model" and 0 < m.value < 3.4

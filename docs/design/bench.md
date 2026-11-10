@@ -307,7 +307,8 @@ The status column uses these words:
     (`tools/bench/sim/scpi-pair.yaml`, `tests/bench/test_scpi_sim.py`);
   - Saleae's simulated Logic Pro 16 (the API path only: its data is noise);
   - sigrok's demo driver;
-  - the twin on the AVR64EA48 Curiosity Nano hello;
+  - the twin on the AVR64EA48 Curiosity Nano hello, and its analog co-simulation (rcstep on the
+    MC00 Curiosity Pro);
   - twin-vs-bench sessions against a simulated analyzer;
   - the `lab_*` tools over stdio, with an elicitation callback.
 - **Not verified on hardware:** no real supply, scope, analyzer or board has been through this
