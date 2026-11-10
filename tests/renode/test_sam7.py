@@ -221,7 +221,8 @@ def test_pic32cz_ca_platform(tmp_path):
         plat = generate(board, tmp_path / board)
         repl = plat.repl.read_text(encoding="utf-8")
         assert plat.console == "sercom1" and plat.port == "port"
-        assert "port: GPIOPort.PP_Port @ sysbus 0x40000000\n    groups: 7" in repl
+        assert ("port: GPIOPort.PP_Port @ { sysbus 0x40000000; sysbus 0x44840000 }"
+                "\n    groups: 7") in repl                # IOBUS and APB
         osc = _entry(repl, "oscctrl")
         for line in ("xoscHz: 12000000", "dfllRef: 0", "pll0Ref: 1", "pll1Ref: 2"):
             assert f"    {line}" in osc, osc
