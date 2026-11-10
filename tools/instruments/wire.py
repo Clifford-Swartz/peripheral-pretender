@@ -212,6 +212,34 @@ def spi_decode(sck, sck0: int, mosi, mosi0: int, *, cpol: int = 0,
     return out
 
 
+def i2c_decode(scl, scl0: int, sda, sda0: int) -> list[tuple]:
+    """An I2C bus from its SCL and SDA edges: ("S", t) for a START or
+    repeated START, ("P", t) for a STOP, and (byte, ack, t) for each nine
+    bits (SDA at each SCL rise; ack True when the ninth bit is low)."""
+    events = sorted([(t, 0, v) for t, v in scl] + [(t, 1, v) for t, v in sda],
+                    key=lambda e: (e[0], e[1]))
+    lscl, lsda = scl0, sda0
+    out, bits, t_byte = [], [], None
+    for t, line, v in events:
+        if line == 1:                       # SDA
+            if lscl == 1 and v != lsda:
+                out.append(("S" if v == 0 else "P", t))
+                bits = []
+            lsda = v
+        else:                               # SCL
+            if v == 1 and lscl == 0:
+                if not bits:
+                    t_byte = t
+                bits.append(lsda)
+                if len(bits) == 9:
+                    out.append((sum(b << (7 - k) for k, b in
+                                    enumerate(bits[:8])), bits[8] == 0,
+                                t_byte))
+                    bits = []
+            lscl = v
+    return out
+
+
 def write_vcd(path, edges, level0: int, t_end_ns: float, *,
               timescale_ns: int = 1, name: str = "tx") -> Path:
     """The edges as a one-wire VCD; @timescale_ns is sigrok's sample time."""

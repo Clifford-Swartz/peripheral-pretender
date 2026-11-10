@@ -44,9 +44,10 @@ def _segment(ds: DeviceSem, space: str, name: str):
 
 def _routes(ds: DeviceSem) -> list[tuple]:
     """(instance, WO index, PORTMUX offset, mask, value, pad number) of each
-    waveform output, and of each USART's TxD (index 0): the ATDF's signals
-    name the PORTMUX field and function. Mask 0: a signal without a
-    choice."""
+    waveform output, of each USART's TxD (index 0), of each SPI's MOSI
+    (0) and SCK (1) and of each TWI's SDA (0) and SCL (1): the ATDF's
+    signals name the PORTMUX field and function. Mask 0: a signal without
+    a choice."""
     dev = ds.device
     mux = dev.modules.get("PORTMUX")
     regs = {r.name: r for g in mux.groups.values() for r in g.registers} \
@@ -57,9 +58,13 @@ def _routes(ds: DeviceSem) -> list[tuple]:
             # "WO" index 3 or "WO3": the families spell it either way
             wo = re.fullmatch(r"WO(\d*)", s.group)
             txd = s.group == "TXD" and inst.name.startswith("USART")
-            if not (wo or txd) or not s.pad:
+            spi = s.group in ("MOSI", "SCK") and inst.name.startswith("SPI")
+            twi = s.group in ("SDA", "SCL") and inst.name.startswith("TWI")
+            if not (wo or txd or spi or twi) or not s.pad:
                 continue
-            index = 0 if txd else int(wo[1]) if wo[1] else (s.index or 0)
+            index = (0 if txd else ("MOSI", "SCK").index(s.group) if spi
+                     else ("SDA", "SCL").index(s.group) if twi
+                     else int(wo[1]) if wo[1] else (s.index or 0))
             offset, mask, value = 0, 0, 0
             if s.field:
                 _, reg, name = s.field.split(".")
@@ -140,7 +145,7 @@ def soc_header(ds: DeviceSem) -> str:
     out += ["};", define(f"{SYM}_NUM_VECTORS", str(len(ds.irqs))),
             define(f"{SYM}_LAST_VECTOR", str(last)), ""]
     routes = _routes(ds)
-    out += ["/* Waveform outputs and USART TxD (0): PORTMUX field and pad */",
+    out += ["/* WO, USART TxD (0), SPI MOSI/SCK, TWI SDA/SCL (0/1): pads */",
             f"static const MchpAvrRoute {sym}_routes[] = {{"]
     for name, index, offset, mask, value, pad in routes:
         out += struct_entry([f".instance = {c_str(name)}",
