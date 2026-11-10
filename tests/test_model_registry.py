@@ -7,7 +7,9 @@ from tools.model_registry import ROOT, coverage, load_registry
 
 def test_all_exact_profiles_registered_and_evidence_resolves():
     data = coverage()
-    assert {m['device'] for m in data['models']} == {p.stem for p in (ROOT/'profiles').glob('*.yaml')}
+    # coverage() lists every device the store has (devices/*.json); the PIC18
+    # generator needs no profile, so profiles/ is not the full set
+    assert {m['device'] for m in data['models']} == {p.stem for p in (ROOT/'devices').glob('*.json')}
     assert data['unlisted_features'] == 'unsupported'
     for m in data['models']:
         for f in m['features']:

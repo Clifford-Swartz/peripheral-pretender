@@ -4,6 +4,7 @@
 import asyncio
 import json
 import math
+import re
 import struct
 import time
 from pathlib import Path
@@ -81,7 +82,10 @@ def test_board_description_kits(board_id, machine, vcom, led, sw0):
     inside the image."""
     board = json.loads((BOARDS / board_id / "board.json").read_text())
     assert board["machine"] == machine
-    assert board["vcom"].startswith(vcom)
+    # "SERCOM1 (PA00/PA01)" or the workspace's "SERCOM1 (PA00 TX / PA01 RX), ..."
+    port, pins = vcom.split(" (")
+    assert board["vcom"].startswith(port + " (")
+    assert all(p in board["vcom"] for p in pins.rstrip(")").split("/"))
     assert (board["leds"][0]["pin"], board["buttons"][0]["pin"]) == (led, sw0)
     x0, y0 = board["origin_mm"]
     w, h = board["size_mm"]
@@ -203,7 +207,18 @@ def test_adapter_catalog():
 
 
 def _png_size(path: Path) -> tuple[int, int]:
-    return struct.unpack(">II", path.read_bytes()[16:24])
+    """Pixel size of a board picture: a PNG's header, or an SVG's width and
+    height (the boards drawn as SVG since the workspace merge)."""
+    data = path.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", data[16:24])
+    head = data[:2000].decode("utf-8", "replace")
+    w = re.search(r'<svg[^>]*\swidth="([\d.]+)(mm)?"', head)
+    h = re.search(r'<svg[^>]*\sheight="([\d.]+)(mm)?"', head)
+    assert w and h, f"{path}: no SVG width/height"
+    # sizes in mm are drawn at the boards' 20 px/mm
+    k = 20 if w[2] else 1
+    return round(float(w[1]) * k), round(float(h[1]) * k)
 
 
 def test_click_catalog():

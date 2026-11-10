@@ -31,7 +31,10 @@ def test_generated_views_are_current(tmp_path):
     catalog.parent.mkdir(parents=True)
     catalog.write_bytes((ROOT / "tools/pp_web/chips/catalog.json").read_bytes())
     for path in generate(tmp_path):
-        assert path.read_bytes() == (ROOT / path.relative_to(tmp_path)).read_bytes()
+        # line endings are the checkout's (core.autocrlf), not the content
+        made = path.read_bytes().replace(b"\r\n", b"\n")
+        kept = (ROOT / path.relative_to(tmp_path)).read_bytes()
+        assert made == kept.replace(b"\r\n", b"\n")
 
 
 @pytest.mark.parametrize("entry", CHIPS, ids=lambda b: b["id"])

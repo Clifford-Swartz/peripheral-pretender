@@ -38,7 +38,7 @@ def test_templates_name_real_boards_and_clicks():
     from tools.pp_web.server import CLICKS
     for t in template_list():
         assert (ROOT / "tools" / "pp_web" / "boards" / t["board"]).is_dir()
-        assert all(c in CLICKS for c in t["clicks"].values()), t["id"]
+        assert all(c in CLICKS for c in t.get("clicks", {}).values()), t["id"]
 
 
 def test_workspace_comes_back(qemu_path, qemu_machines):
