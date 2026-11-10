@@ -76,6 +76,14 @@ QSPI_FLASH = {"n25q256a13": ("PP_N25q", {"sizeMiB": 32, "nonvolatileCfg": 0xFFFF
 # [e5x] Boards whose machine puts a serial flash on the QSPI bus (pp-qemu's
 # hw/arm/curiosity_circuitpython.c), beyond the kits' qspi-flash
 MACHINE_QSPI_FLASH = {"curiosity-circuitpython": "sst26vf032b"}
+# [e5x] Crystals a machine fits that its board.json does not list (pp-qemu's
+# hw/arm/curiosity_circuitpython.c: XIN32/XOUT32, no main crystal)
+MACHINE_CRYSTALS = {"curiosity-circuitpython": {"XOSC32K": 32768}}
+# [e5x] Pads a machine's pull-up resistors hold high while nothing drives
+# them (pp-qemu's hw/arm/curiosity_circuitpython.c: SCL R3, SDA R18, USER
+# R20, TFT_CS R17, LCD_BL R23, BLE_CLR R13)
+MACHINE_PULLUPS = {"curiosity-circuitpython": ["PB30", "PB31", "PA27", "PA07",
+                                               "PA06", "PA14"]}
 
 
 def serial_flash(board: dict) -> str | None:
@@ -369,6 +377,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     (out / "pydev").mkdir(exist_ok=True)
     (out / "regs").mkdir(exist_ok=True)
     console = console_sercom(board)
+    if "crystals" not in board and board.get("machine") in MACHINE_CRYSTALS:
+        board["crystals"] = MACHINE_CRYSTALS[board["machine"]]      # [e5x]
     if revision is None:
         revision = default_revision(board["device"])         # [e5x]
     # [e5x] A board whose console is its USB device's CDC port (the PyKit's
@@ -647,6 +657,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     if port:
         setup += [f"sysbus.{port} Drive {_pin(led['pin'])} 1"
                   for led in board.get("leds", []) if led.get("active_low")]
+        setup += [f"sysbus.{port} Drive {_pin(pad)} 1"            # [e5x]
+                  for pad in MACHINE_PULLUPS.get(board.get("machine", ""), [])]
     click_lines, click_paths = click_entries(board, clicks or {})
     lines += click_lines
     for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):

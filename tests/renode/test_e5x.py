@@ -274,3 +274,64 @@ async def _led_edges(board_id: str, elf: Path, seconds: float,
                 proc.kill()
                 await proc.wait()
     return edges
+
+
+def test_circuitpython_repl_on_the_pykit(tmp_path):
+    """Stock CircuitPython 10.1.4 on the PyKit's Curiosity CircuitPython
+    board: it mounts CIRCUITPY from the SST26 on the QSPI bus, runs
+    code.py, enumerates over USB (PP_Usb's built-in host) and answers on
+    its REPL, the CDC port."""
+    _renode()
+    from tools.pp import circuitpython, fatfs
+    elf = circuitpython.elf_path()
+    if not elf.is_file():
+        pytest.skip("CircuitPython not fetched (py -m tools.pp.circuitpython fetch)")
+    image = tmp_path / "circuitpy.img"
+    image.write_bytes(fatfs.build_image({"code.py": b"print('code.py ran', 2 + 3)\n"}))
+    text = asyncio.run(_circuitpython(elf, image, tmp_path,
+                                      ["\r", "print(6 * 7)\r"], boot_s=8.0))
+    assert "code.py ran 5" in text, text
+    assert "Adafruit CircuitPython 10.1.4" in text, text
+    assert "\n42" in text.replace("\r", ""), text
+
+
+async def _circuitpython(elf: Path, image: Path, out: Path, typed: list[str],
+                         boot_s: float) -> str:
+    """The PyKit booting @elf (linked at 0x4000, after the UF2 bootloader)
+    with CIRCUITPY @image for @boot_s, then each of @typed on the USB
+    console with a second after it; the console text."""
+    from tools.pp_renode.run import _monitor_path, own_config
+    from tools.pp_renode.session import Monitor, _connect, _free_port
+    plat = generate("pykit", out, qspi_image=image)
+    resc = out / "cp.resc"
+    resc.write_text("\n".join(
+        [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            'mach create "pykit"',
+            f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+            *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}",
+            "cpu VectorTableOffset 0x4000",
+            f"usb CreateFileBackend @{_monitor_path(out)}/usb.txt true", ""]),
+        encoding="utf-8")
+    port = _free_port()
+    proc = await asyncio.create_subprocess_exec(
+        str(find_renode()), "--disable-gui", "--plain", "--port", str(port),
+        *own_config(out), _monitor_path(resc),
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.DEVNULL)
+    try:
+        reader, writer = await _connect(port, proc, "monitor")
+        mon = Monitor(reader, writer, "pykit")
+        await asyncio.wait_for(mon.wait_prompt(), 120)
+        await mon.execute(f'emulation RunFor "{boot_s}"')
+        for text in typed:
+            for b in text.encode():
+                await mon.execute(f"usb WriteChar {b}")
+            await mon.execute('emulation RunFor "1"')
+        writer.write(b"quit\n")
+        await writer.drain()
+        await asyncio.wait_for(proc.wait(), 10)
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    return (out / "usb.txt").read_bytes().decode("utf-8", "replace")
