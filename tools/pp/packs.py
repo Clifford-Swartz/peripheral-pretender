@@ -245,7 +245,7 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
     engines = engines or {}
 
     core_dirs = [root / "tools" / d for d in ("pp", "pp_analog")]
-    core = Pack("core", "core", files=["tools/__init__.py", "tools/store.py"],
+    core = Pack("core", "core", files=["tools/__init__.py", "tools/store.py", "tools/model_registry.py", "tools/validate_pwm_rc_adc.py"],
                 built=["python: the python.org embeddable Python with aiohttp "
                        "(scripts/build_vsix.py)"],
                 notes="The engine, the page and the analog bench (ngspice is "
@@ -253,6 +253,13 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
                       "packs that provide them.")
     for d in core_dirs:
         core.files += tree(d, root)
+    core.files += tree(root / "models", root)
+    # Source-only evidence remains a missing fingerprint in a slim install;
+    # configurations and validators travel, without copying the entire fleet.
+    core.files += tree(root / "board_support", root)
+    core.files += tree(root / "profiles", root)
+    core.files += ["firmware/hello/tests/pwm_rc_adc.c",
+                   "firmware/hello/circuits/pwm_rc_adc.cir"]
     for p in tree(web, root):
         rel = p[len("tools/pp_web/"):]
         if not rel.startswith(("boards/", "clicks/")) and \

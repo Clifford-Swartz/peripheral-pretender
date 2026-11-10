@@ -165,6 +165,8 @@ def stage_qemu(src: Path) -> None:
                                 "qemu-system-pic24.exe")):
         binary = src / build / exe
         if not binary.is_file():
+            binary = src / "build" / exe
+        if not binary.is_file():
             raise SystemExit(f"{binary} not built")
         out = PACK_STAGE / f"qemu-{target}" / "qemu"
         out.mkdir(parents=True)
@@ -189,6 +191,14 @@ def stage_gdb() -> None:
     """MSYS2's gdb-multiarch (Arm and AVR) in its own prefix: gdb finds
     its Python (lib/python3.14) and data directory (share/gdb) relative to
     bin/, so the layout must stay."""
+    portable = os.environ.get("PP_GDB_ROOT")
+    if portable:
+        source = Path(portable)
+        if not (source / "bin" / "gdb-multiarch.exe").is_file():
+            raise SystemExit(f"invalid PP_GDB_ROOT: {source}")
+        shutil.copytree(source, PACK_STAGE / "debug" / "gdb")
+        log("gdb: staged portable build")
+        return
     ucrt = MSYS2 / "ucrt64"
     out = PACK_STAGE / "debug" / "gdb"
     (out / "bin").mkdir(parents=True)

@@ -14,7 +14,7 @@
   },
   "vcom": "SERCOM2 (PA12/PA13), nEDBG virtual COM port",
   "source": "the image in user guide DS70005599",
-  "image": "top.png",
+  "image": "top.svg",
   "px_per_mm": 20,
   "origin_mm": [
     0.0,

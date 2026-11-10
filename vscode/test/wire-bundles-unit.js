@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const {route,path,intersects,key} = require('../../tools/pp_web/static/wire-bundles.js');
+const members=[['a','b'],['c','d']];
+const tie={id:'t',x:50,y:30,angle:0,length:20,collapsed:false,members};
+const first=route([0,0],[100,0],members[0],[tie],1);
+const second=route([0,10],[100,10],members[1],[tie],1);
+assert.deepEqual(first[0],[0,0]);assert.deepEqual(first.at(-1),[100,0]);
+assert.equal(second[1][1]-first[1][1],6);
+assert.equal(key(['a','b']),key(['b','a']));
+const cable=route([0,0],[100,0],members[0],[{...tie,collapsed:true}],1);
+assert.deepEqual(cable.slice(1,3),[[40,30],[60,30]]);
+const rotated=route([0,0],[0,100],members[0],[{...tie,angle:90}],1);
+assert.equal(rotated[1][0],rotated[2][0]);
+assert(intersects([50,-20],[50,50],[0,0],[100,0]));
+assert(!intersects([150,-20],[150,50],[0,0],[100,0]));
+assert(!path(first).includes('NaN'));
+console.log('Wire bundle geometry: stable ends, parallel lanes, collapsed trunk, rotation and cut intersections passed.');

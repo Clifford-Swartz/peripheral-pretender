@@ -10,6 +10,10 @@ from __future__ import annotations
 
 import atexit
 import json
+import io
+import hashlib
+import tempfile
+import zipfile
 import os
 import socket
 import subprocess
@@ -56,7 +60,7 @@ class Bench:
             return False
 
     def _announced(self) -> str | None:
-        """The newest engine that says where it listens and answers"""
+        """Newest live engine matching PP_WEB_BENCH_DIR, or newest standalone engine."""
         try:
             files = sorted(engines_dir().glob("*.json"),
                            key=lambda p: p.stat().st_mtime, reverse=True)
@@ -64,8 +68,12 @@ class Bench:
             return None
         for f in files:
             try:
-                url = json.loads(f.read_text(encoding="utf-8"))["url"]
-            except (OSError, ValueError, KeyError):
+                record = json.loads(f.read_text(encoding="utf-8"))
+                url = record["url"]
+                workspace=os.environ.get("PP_WEB_BENCH_DIR")
+                if workspace and os.path.normcase(str(Path(record.get("workspace", "")).resolve())) != os.path.normcase(str((Path(workspace)/"workspace.json").resolve())):
+                    continue
+            except (OSError, ValueError, KeyError, TypeError):
                 continue
             if self._alive(url):
                 return url
@@ -130,6 +138,38 @@ class Bench:
         except OSError as e:
             raise BenchError(f"the engine at {self.base()} did not answer: "
                              f"{e}") from None
+
+    def export(self, output_path: str, mode: str = "review", overwrite: bool = False) -> dict:
+        """Bounded binary download, verified ZIP, atomic local save; no binary in MCP output."""
+        if mode not in ("review","fabrication"):raise BenchError("mode must be review or fabrication")
+        path=Path(output_path).expanduser()
+        if not path.is_absolute() or path.suffix.lower()!=".zip":raise BenchError("output_path must be an absolute .zip path")
+        if not path.parent.is_dir():raise BenchError("output directory must already exist")
+        if path.exists() and not overwrite:raise BenchError("output file already exists; choose another path or set overwrite=true")
+        try:
+            with urllib.request.urlopen(self.base()+"/api/pcb/export?mode="+mode,timeout=60) as response:
+                contents=response.read(20*1024*1024+1)
+            if len(contents)>20*1024*1024:raise BenchError("export exceeds 20 MB")
+            with zipfile.ZipFile(io.BytesIO(contents)) as archive:
+                info=archive.getinfo("export-report.json")
+                if info.file_size>1024*1024:raise BenchError("export report exceeds 1 MB")
+                report=json.loads(archive.read(info))
+                if report.get("mode")!=mode:raise BenchError("export mode does not match the requested mode")
+                if mode=="fabrication" and report.get("ready") is not True:raise BenchError("fabrication report did not pass preflight")
+            temporary=None
+            try:
+                with tempfile.NamedTemporaryFile(dir=path.parent,prefix=".pp-export-",suffix=".tmp",delete=False) as stream:
+                    temporary=Path(stream.name);stream.write(contents);stream.flush();os.fsync(stream.fileno())
+                if overwrite:os.replace(temporary,path)
+                else:os.link(temporary,path)
+            finally:
+                if temporary is not None:temporary.unlink(missing_ok=True)
+        except urllib.error.HTTPError as error:raise BenchError(error.read().decode(errors="replace")) from None
+        except (OSError,ValueError,KeyError,zipfile.BadZipFile) as error:raise BenchError(str(error)) from error
+        return {"path":str(path),"bytes":len(contents),"sha256":hashlib.sha256(contents).hexdigest(),
+                "mode":mode,"project_id":report["project_id"],"ready":report["ready"],
+                "blockers":report["blockers"][:30],"warnings":report["warnings"][:20],
+                "report_file":"export-report.json"}
 
     def state(self) -> dict:
         return self.call("GET", "/api/bench")

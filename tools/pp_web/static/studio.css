@@ -1,0 +1,134 @@
+/* Electronics workspace shell. Copyright (c) 2026 Clifford Swartz. MIT License. */
+[hidden] { display:none!important; }
+#design-bar { display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--panel); border-bottom:1px solid #303844; flex:none; }
+#design-tabs { display:flex; gap:4px; }
+#design-bar button, .design-view button, #project-inspector button {
+  font:inherit; color:var(--text); background:#252d38; border:1px solid #354151;
+  border-radius:4px; padding:6px 12px; cursor:pointer; }
+#design-tabs button { background:transparent; border-color:transparent; }
+#design-tabs button[aria-selected="true"] { background:#203c46; color:#96dfe3; }
+#design-bar #project-name { color:var(--muted); font-size:12px; overflow:hidden;
+  white-space:nowrap; text-overflow:ellipsis; min-width:0; }
+#add-on-bench { margin-left:auto; white-space:nowrap; }
+#design-bar button:focus-visible, #project-rail button:focus-visible,
+.design-view button:focus-visible { outline:2px solid #96dfe3; outline-offset:2px; }
+#project-rail { width:172px; flex:none; padding:16px 10px; overflow:auto;
+  background:var(--panel); border-right:1px solid #303844; }
+#project-rail h2 { font-size:11px; text-transform:uppercase; letter-spacing:1px;
+  color:var(--muted); margin:0 7px 14px; font-weight:500; }
+.project-component { display:flex; flex-direction:column; align-items:flex-start;
+  width:100%; text-align:left; gap:3px; font:inherit; color:var(--text);
+  background:transparent; border:0; border-radius:4px; padding:9px 8px; cursor:pointer; }
+.project-component b { color:#96dfe3; font-size:12px; font-weight:500; }
+.project-component span { font-size:12px; width:100%; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; }
+.project-component[aria-pressed="true"] { background:#203c46; }
+.project-component:hover { background:#2a343e; }
+#project-summary { margin:20px 8px; font-size:11px; color:var(--muted); }
+.design-view { flex:1; min-width:0; display:flex; flex-direction:column; }
+.design-view[hidden], #left[hidden], #side[hidden], #project-inspector[hidden] { display:none; }
+body:not([data-design-view="simulation"]) #palette { display:none; }
+.design-view-head { display:flex; align-items:center; gap:14px; padding:12px 18px;
+  border-bottom:1px solid #2c333d; font-size:12px; flex-wrap:wrap; }
+.design-view-head b { font-weight:500; }
+.design-view-head span { color:var(--muted); }
+.design-view-head button { margin-left:auto; }
+#circuit-canvas { flex:1; position:relative; min-height:240px; overflow:hidden;
+  background-color:#151a21; background-image:radial-gradient(#35404e .65px,transparent .65px);
+  background-size:16px 16px; }
+#circuit-svg { width:100%; height:100%; position:absolute; inset:0; touch-action:none; }
+#circuit-empty { position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:24px; text-align:center; }
+#circuit-empty[hidden] { display:none; }
+#circuit-empty h2 { margin:0 0 8px; font-weight:500; font-size:20px; }
+#circuit-empty p { color:var(--muted); max-width:360px; }
+#circuit-empty button { margin-top:12px; }
+.project-symbol { cursor:grab; }
+.project-symbol:active { cursor:grabbing; }
+.project-symbol rect { fill:#1d252f; stroke:#566577; stroke-width:1.5; }
+.project-symbol.selected rect { stroke:#96dfe3; stroke-width:2; }
+.project-symbol text { fill:var(--text); font:13px Consolas,monospace; }
+.project-symbol .project-ref { fill:#96dfe3; font-weight:500; }
+.project-symbol .project-symbol-note { fill:var(--muted); font-size:11px; }
+.project-symbol .project-pin-label { font-size:11px; fill:#becbd9; }
+.project-symbol line { stroke:#8195a9; stroke-width:2; }
+.project-nets path { fill:none; stroke:#76bbc5; stroke-width:1.6; }
+.project-nets text { fill:#9bcbd3; font:11px Consolas,monospace; }
+.design-caption { padding:10px 18px; color:var(--muted); font-size:11px;
+  background:var(--panel); border-top:1px solid #303844; }
+#project-inspector { width:252px; flex:none; border-left:1px solid #303844;
+  padding:16px; overflow:auto; background:#191f27; }
+#project-inspector h2 { font-size:11px; color:var(--muted); font-weight:500;
+  letter-spacing:1px; text-transform:uppercase; margin:0 0 18px; }
+#project-inspector h3 { font-size:14px; font-weight:500; margin:16px 0 8px; overflow-wrap:anywhere; }
+#project-inspector dt { margin-top:12px; color:var(--muted); font-size:12px; text-transform:capitalize; }
+#project-inspector dd { margin:4px 0; font-size:12px; overflow-wrap:anywhere; }
+.project-muted { color:var(--muted); font-size:11px; }
+.project-pin { display:flex; gap:12px; justify-content:space-between; padding:5px 0;
+  font:11px Consolas,monospace; border-bottom:1px solid #28303a; }
+.project-pin span:last-child { color:#96dfe3; }
+#circuit-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  padding:7px 14px; border-bottom:1px solid #303844; background:var(--panel); }
+#circuit-power, .circuit-edit-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.circuit-edit-actions { margin-left:auto; }
+#circuit-tools button { font-size:12px; padding:5px 8px; }
+#circuit-tools button[aria-pressed="true"] { background:#203c46; color:#96dfe3; border-color:#96dfe3; }
+.design-view button:disabled, #project-inspector button:disabled { opacity:.4; cursor:default; }
+#circuit-error { display:block; color:#ff9a92; margin-top:3px; }
+.project-pin-list { max-height:360px; overflow:auto; margin-top:8px; }
+#component-details input[type="search"] { width:100%; margin-top:12px; padding:7px;
+  color:var(--text); background:#111820; border:1px solid #354151; border-radius:4px; font:inherit; font-size:12px; }
+#project-inspector button.project-pin { width:100%; text-align:left; background:transparent;
+  border:0; border-bottom:1px solid #28303a; border-radius:0; padding:7px 3px;
+  display:flex; justify-content:space-between; font:11px Consolas,monospace; }
+#project-inspector button.project-pin:hover, #project-inspector button.project-pin[aria-pressed="true"] { background:#203c46; }
+.schematic-geometry path, .schematic-geometry circle, .schematic-power path { fill:none; stroke:#c3d2e2; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.project-symbol .schematic-geometry .symbol-drag-area { fill:transparent; stroke:none; }
+.project-symbol .schematic-geometry .iec-resistor { fill:#151a21; stroke:#c3d2e2; stroke-width:2; }
+.project-symbol .schematic-geometry .ic-body { fill:#1d252f; stroke:#8195a9; }
+.project-symbol.selected .schematic-geometry path, .project-symbol.selected .schematic-geometry .iec-resistor { stroke:#96dfe3; }
+.schematic-geometry .symbol-value { fill:var(--muted); font-size:12px; }
+.schematic-power text { fill:var(--text); font:12px Consolas,monospace; }
+.schematic-pin { cursor:crosshair; }
+.schematic-pin .pin-hit { fill:transparent; stroke:none; }
+.schematic-pin .pin-dot { fill:#151a21; stroke:#96dfe3; stroke-width:1.5; }
+.schematic-pin.armed .pin-dot, .schematic-pin:hover .pin-dot { fill:#96dfe3; }
+.schematic-pin.unavailable { opacity:.35; cursor:not-allowed; }
+.project-nets .wire-hit { stroke:transparent; stroke-width:15; cursor:pointer; pointer-events:stroke; }
+.project-nets .circuit-wire.selected .wire-ink { stroke:#f3ce81; stroke-width:3; }
+.pcb-start { display:grid; flex:1; place-items:center; padding:24px;
+  background:#151a21; overflow:auto; }
+.pcb-start-card { max-width:470px; }
+.pcb-start-card h2 { font-size:23px; font-weight:500; margin:0 0 20px; }
+.pcb-start-card p { color:#aab5c3; font-size:13px; line-height:1.7; }
+#pcb-layers { display:flex; gap:8px; margin:22px 0; flex-wrap:wrap; }
+#pcb-layers span { background:#27323c; padding:4px 9px; border-radius:3px;
+  font:12px Consolas,monospace; }
+@media(max-width:1100px) {
+  body[data-design-view="simulation"] #project-rail { width:130px; }
+  #project-inspector { width:210px; }
+}
+@media(max-width:760px) {
+  #design-bar { gap:6px; padding:7px 10px; flex-wrap:wrap; }
+  #design-bar #project-name { display:none; }
+  #project-rail { width:auto!important; border-right:0; border-bottom:1px solid #303844; padding:6px; }
+  #project-rail h2, #project-summary { display:none; }
+  #project-components { display:flex; flex-wrap:wrap; gap:4px; }
+  .project-component { width:auto; max-width:160px; flex-direction:row; align-items:center; }
+  .project-component span { max-width:115px; }
+  .design-view { min-height:440px; flex:none; }
+  #project-inspector { width:auto; border-left:0; border-top:1px solid #303844; overflow:visible; }
+}
+
+/* Keep terminals easy to acquire at normal zoom and text out of hit testing. */
+.schematic-geometry text, .schematic-power text { pointer-events:none; }
+.schematic-pin .pin-hit { pointer-events:all; }
+.schematic-pin:focus-visible .pin-dot { stroke:#fff; stroke-width:3; }
+.schematic-pin:hover .pin-dot, .schematic-pin.armed .pin-dot { r:6; }
+.wire-preview { fill:none; stroke:#f3ce81; stroke-width:2; stroke-dasharray:6 4; pointer-events:none; }
+.project-symbol .schematic-geometry .ic-body { rx:5; fill:#19232d; }
+.project-symbol .project-pin-label { font-size:10px; }
+.project-nets .wire-ink { stroke:#8dd6bd; stroke-width:2; }
+
+#circuit-svg.moving-component, #circuit-svg.moving-component * { cursor:grabbing; }

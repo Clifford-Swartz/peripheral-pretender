@@ -30,7 +30,11 @@ def _shipped() -> set[str]:
     the catalogs, whose entries travel in their packs' manifests), the
     devices and the firmware."""
     bv = _build_vsix()
-    files = {"tools/__init__.py", "tools/store.py"}
+    files = {"tools/__init__.py", "tools/store.py", "tools/model_registry.py",
+             "tools/validate_pwm_rc_adc.py", "firmware/hello/tests/pwm_rc_adc.c",
+             "firmware/hello/circuits/pwm_rc_adc.cir"}
+    for directory in ("models", "board_support", "profiles"):
+        files.update(packs.tree(ROOT / directory))
     for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp", "pp_renode"):
         for dirpath, dirnames, filenames in os.walk(ROOT / "tools" / pkg):
             skip = bv.SKIP(dirpath, dirnames + filenames)

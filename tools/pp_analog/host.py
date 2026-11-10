@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import bisect
 import heapq
+import re
 import socket
 import struct
 import threading
@@ -140,11 +141,16 @@ class Host:
 
     # -- the twin's side --------------------------------------------------
 
-    def config(self, machine: str) -> list[str]:
+    def config(self, machine: str, chip: str | None = None) -> list[str]:
         """The reply to the twin's hello: the pads to watch, the ADC inputs
         the circuit drives, the tick."""
         lines = [f"watch {p}" for p in self.circuit.pads]
-        ain = circ.adc_inputs(circ.machine_device(machine))
+        device = circ.machine_device(machine)
+        if chip and re.fullmatch(r"[a-zA-Z0-9_-]+", chip):
+            exact = chip.lower().removesuffix("-soc")
+            if circ.store.find(f"devices/{exact}.json"):
+                device = exact
+        ain = circ.adc_inputs(device)
         for pad in self.circuit.pads:
             for path, ch in ain.get(pad, []):
                 pid = len(self.probes)
@@ -161,7 +167,7 @@ class Host:
             if len(words) < 4 or words[0] != "hello":
                 raise LinkClosed
             self.vdd = int(words[3]) / 1000
-            link.send(self.config(words[2]))
+            link.send(self.config(words[2], words[4] if len(words) > 4 else None))
             msg = link.recv()
             words = msg[-1].split() if msg else []
             if len(words) != 2 or words[0] != "init":

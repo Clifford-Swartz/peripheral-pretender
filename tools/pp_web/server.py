@@ -62,6 +62,7 @@ import re
 import shutil
 import tempfile
 import time
+from copy import deepcopy
 from pathlib import Path
 
 from aiohttp import WSMsgType, web
@@ -72,6 +73,9 @@ from tools import store
 from . import bench as benchlib
 from . import timeline as tl
 from .dgiview import DgiView
+from .project import Project
+from . import pcb, pcb_export
+from tools.model_registry import coverage
 from tools.pp_analog import ngspice as ngspice_lib
 from tools.pp_analog.launch import COSIM_MACHINES, HostError, HostProcess
 from .session import DETERMINISTIC_ICOUNT, PORT_PATH, Session
@@ -332,6 +336,7 @@ def board_list() -> list[dict]:
     for folder in store.boards().values():
         b = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         boards.append({"id": b["id"], "name": b["name"],
+                       "kind": b.get("kind", "board"),
                        "device": b.get("device"), "machine": b["machine"],
                        "image": f"/boards/{b['id']}/{b['image']}"})
     return boards
@@ -350,6 +355,8 @@ def pin_groups(board: dict) -> tuple[str, ...]:
     LEDs and header INT pins, and A and B where the chip has them (a 32-pin
     PIC32CM has port A alone)."""
     pins = [p["pin"] for p in board["leds"]]
+    pins += [p["pad"] for p in board.get("package", {}).get("pins", [])
+             if p["gpio"]]
     pins += [h["int_pin"] for h in board["headers"] if "int_pin" in h]
     pins += [p for h in board["headers"] for p in h.get("mikrobus", {}).values()]
     return tuple(sorted(({"a", "b"} & chip_ports(board))
@@ -399,6 +406,12 @@ class Twin:
         self.pads, self.ain = device_pads(self.board.get("device"))
         self.sercoms = sercom_pads(self.board.get("device"))
         self.hosts = bus_hosts(self.board.get("device"))
+        self.chip_setup = dict(self.board.get("chip_setup", {}))
+        if self.board.get("kind") == "chip":
+            bonded = {p["pad"] for p in self.board["package"]["pins"]
+                      if p["gpio"]}
+            self.pads = sorted(bonded)
+            self.ain = {p: a for p, a in self.ain.items() if p in bonded}
         self.session: Session | None = None
         # The engine it runs on: QEMU, or Renode where the board can
         # (docs/design/packs.md section 5; Clicks, the timeline, faults and
@@ -446,8 +459,11 @@ class Twin:
             net = h["net"]
             if net and net.startswith("pin:"):
                 net = f"pin:{self.key}/{net[4:]}"
+            elif net and net.startswith("terminal:"):
+                net = f"terminal:{self.key}/{net[9:]}"
             out[f"hole:{self.key}/{end[5:]}"] = {
                 "net": net, "label": h["label"], "at_mm": h["at_mm"],
+                "radius_mm": h.get("radius_mm", 0.8),
                 "at": self.to_bench(h["at_mm"])}
         return out
 
@@ -464,7 +480,7 @@ class Twin:
 
     def describe(self) -> dict:
         return {"key": self.key, "board": self.board, "at": self.at,
-                "name": self.board["name"], "spi_hosts": self.hosts["spi"],
+                "chip_setup": self.chip_setup, "name": self.board["name"], "spi_hosts": self.hosts["spi"],
                 "engine": self.engine, "engines": self.engines,
                 # The Clicks a Renode run has a model of
                 "renode_clicks": renode_clicks() if "renode" in self.engines
@@ -509,11 +525,35 @@ class Twin:
 
     def machine(self) -> str:
         opts = [f"{slot}={c['id']}" for slot, c in self.clicks.items() if c]
+        names = {"vcc_mv": "vcc", "xosc_hz": "xosc-hz",
+                 "xosc32k_hz": "xosc32k-hz", "xosc1_hz": "xosc1-hz"}
+        opts.extend(f"{names[k]}={v}" for k, v in self.chip_setup.items())
         if self.board.get("dgi"):
             opts.append("dgi=dgi")
         if self.wired_option():
             opts.append(f"wired={self.wired_option()}")
         return ",".join([self.board["machine"], *opts])
+
+    def checked_chip_setup(self, values: dict) -> dict:
+        """Only supported, finite integer settings; never raw QEMU args."""
+        out = dict(self.chip_setup)
+        if not isinstance(values, dict) or set(values) - set(out):
+            raise ValueError("unknown chip setup setting")
+        for name, value in values.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                    or not math.isfinite(value) or int(value) != value:
+                raise ValueError(f"{name}: expected an integer")
+            low, high = (0, 100_000_000)
+            if self.board["device"] == "avr64ea48":
+                high = 20_000_000
+            if name == "vcc_mv":
+                low, high = ((1710, 3630) if
+                             self.board["device"] == "atsame51j20a" else
+                             (2700, 5500))
+            if not low <= value <= high:
+                raise ValueError(f"{name}: expected {low}–{high}")
+            out[name] = int(value)
+        return out
 
     def click_at(self, slot: str) -> dict | None:
         """The Click in mikroBUS @slot, or the wired one with part id
@@ -704,6 +744,9 @@ class Twin:
         if self.session:
             return {"type": "status", "state": "running",
                     "elf": self.session.elf.name, "twin": self.key}
+        if self.elf:
+            return {"type":"status", "state":"stopped", "text":"Stopped",
+                    "elf":self.elf.name, "code":0, "twin":self.key}
         return {"type": "status", "state": "idle",
                 "text": "no firmware: drop an ELF built for this board",
                 "twin": self.key}
@@ -1154,6 +1197,11 @@ class App:
         self.workspace_file = workspace or bench_dir() / "workspace.json"
         self.first_run = not self.workspace_file.is_file()
         saved = self._read_workspace()
+        self.project = Project(saved.get("project"))
+        self.circuit_past: list[dict] = []
+        self.circuit_future: list[dict] = []
+        if self.first_run and board is None and elf is None:
+            self.project.data["ui"]["view"] = "circuit"
         # The watched project's newest build when the workspace last looked:
         # {"folder", "build": build_stamp}
         self.watch_seen = saved.get("watched") \
@@ -1177,6 +1225,10 @@ class App:
             key = e.get("key") if e.get("key") and \
                 not self.twin(e.get("key")) else self._next_key()
             t = Twin(self, key, e["type"], e.get("at") or [0.0, 0.0])
+            try:
+                t.chip_setup = t.checked_chip_setup(e.get("chip_setup", {}))
+            except ValueError:
+                pass                 # invalid saved setup: package defaults
             if not e.get("at") and self.twins:
                 t.at = self._free_at(t)
             for slot, c in (e.get("clicks") or {}).items():
@@ -1335,7 +1387,17 @@ class App:
             data = json.loads(self.workspace_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
+        if isinstance(data, dict) and data.get("version", 2) > 3:
+            raise ValueError("workspace was written by a newer version")
         return data if isinstance(data, dict) else {}
+
+    def project_document(self) -> dict:
+        doc = self.project.reconcile(self.twins, self.bench, self.selected)
+        return {**doc, "design_api": 1, "pcb_library": pcb.LIBRARY,
+                "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
+                "pcb_routing": pcb.pcb_routing.inspect(doc, pcb.LIBRARY, pcb.pin_map),
+                "pcb_pin_maps": {c["id"]: pcb.pin_map(c) for c in doc["components"]}, "circuit_edit": {"undo": bool(self.circuit_past),
+                                        "redo": bool(self.circuit_future)}}
 
     def save_workspace(self) -> None:
         """The boards (each with its Clicks, place and firmware) and the
@@ -1343,18 +1405,29 @@ class App:
         bench = {"parts": [{k: v for k, v in p.items() if k != "pressed"}
                            for p in self.bench.data["parts"]],
                  "wires": self.bench.data["wires"],
-                 "anchors": self.bench.data["anchors"]}
+                 "anchors": self.bench.data["anchors"],
+                 "ties": self.bench.data.get("ties", [])}
         boards = [{"key": t.key, "type": t.board["id"], "at": t.at,
+                   "chip_setup": t.chip_setup,
                    "clicks": {s: c for s, c in t.clicks.items() if c},
                    "firmware": str(t.kept_elf) if t.kept_elf else None,
                    **({"engine": t.engine} if t.engine != "qemu" else {})}
                   for t in self.twins]
         try:
             self.workspace_file.parent.mkdir(parents=True, exist_ok=True)
-            self.workspace_file.write_text(json.dumps(
-                {"version": 2, "boards": boards, "bench": bench,
+            if self.workspace_file.is_file():
+                previous = self._read_workspace()
+                backup = self.workspace_file.with_suffix(".v2.bak")
+                if previous.get("version", 2) < 3 and not backup.exists():
+                    shutil.copy2(self.workspace_file, backup)
+            pending = self.workspace_file.with_suffix(self.workspace_file.suffix+".tmp")
+            pending.write_text(json.dumps(
+                {"version": 3, "boards": boards, "bench": bench,
+                 "project": {k:v for k,v in self.project_document().items()
+                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "design_api")},
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
+            pending.replace(self.workspace_file)
         except OSError:
             pass
 
@@ -1373,9 +1446,16 @@ class App:
             if end.startswith(kind):
                 key, bare = _bare(end[len(kind):])
                 if not key:
-                    return f"{kind}{self.twins[0].key}/{bare}" \
-                        if self.twins else None
-                return end if self.twin(key) else None
+                    if not self.twins:
+                        return None
+                    return self._qualify(f"{kind}{self.twins[0].key}/{bare}")
+                t = self.twin(key)
+                if not t:
+                    return None
+                if kind == "pin:" and t.board.get("kind") == "chip" \
+                        and bare not in t.pads:
+                    return None
+                return end
         return end
 
     def load_bench(self, data: dict) -> None:
@@ -1393,18 +1473,35 @@ class App:
             q = self._qualify(str(end))
             if q:
                 anchors[q] = at
-        data.update(wires=wires, anchors=anchors)
+        ties = []
+        for tie in data.get("ties", []) if isinstance(data.get("ties"), list) else []:
+            if not isinstance(tie, dict):
+                continue
+            members = []
+            for pair in tie.get("members", []) if isinstance(tie.get("members"), list) else []:
+                if isinstance(pair, list) and len(pair) == 2:
+                    q = [self._qualify(str(e)) for e in pair]
+                    if all(q):
+                        members.append(q)
+            ties.append({**tie, "members": members})
+        data.update(wires=wires, anchors=anchors, ties=ties)
         first = self.twins[0].board if self.twins else {}
-        self.bench.vdd = first.get("vdd", 3.3)
+        self.bench.vdd = (self.twins[0].chip_setup.get("vcc_mv", 3300) / 1000
+                          if self.twins and first.get("kind") == "chip"
+                          else first.get("vdd", 3.3))
         self.bench.pad_max = first.get("pad_max_ma", 20.0) / 1000
         self.bench.holes = self._holes()
         self.bench.set(data)
         self.update_wired()
 
     def bench_message(self) -> dict:
-        return {"type": "bench", "bench": self.bench.data}
+        return {"type": "bench", "bench": self.bench.data,
+                "project": self.project_document()}
 
-    async def set_bench(self, data: dict) -> None:
+    async def set_bench(self, data: dict, *, circuit_edit=False) -> None:
+        if not circuit_edit:
+            self.circuit_past.clear()
+            self.circuit_future.clear()
         self.load_bench(data)
         self.save_workspace()
         self.emit(self.bench_message())
@@ -1413,6 +1510,108 @@ class App:
             t.emit(t.clicks_message())
         await self._sync()
         await self.bench_frame(None)
+
+    async def edit_circuit_part(self, req: dict) -> str | None:
+        """A scoped part mutation, without replacing a client's stale bench snapshot."""
+        async with self.lock:
+            if any(t.recording_since or t.replaying for t in self.twins):
+                return "finish recording or replay before changing parts"
+            self.project_document()
+            data=deepcopy(self.bench.data)
+            action=req.get("action")
+            if action=="add":
+                ptype,pid=req.get("part_type"),req.get("ref")
+                if not isinstance(ptype,str) or ptype not in benchlib.PARTS:return "unknown circuit part type"
+                if not isinstance(pid,str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]{0,63}",pid):return "part ref must be 1 to 64 letters, digits, underscores or hyphens, starting with a letter or underscore"
+                if any(p["id"]==pid for p in data["parts"]):return "a part with this ref already exists"
+                part=benchlib.new_part(ptype,pid,30+(len(data["parts"])%4)*30,30+(len(data["parts"])//4)*30)
+            else:
+                component=next((c for c in self.project.data["components"] if c["id"]==req.get("component")),None)
+                if not component or not component["source"].startswith("part:"):return "choose a circuit part; boards use bench_remove_board"
+                pid=component["source"][5:]
+                part=next(p for p in data["parts"] if p["id"]==pid)
+                if action=="remove":
+                    data["parts"]=[p for p in data["parts"] if p["id"]!=pid]
+                    data["wires"]=[w for w in data["wires"] if not any(end.startswith(pid+".") for end in w)]
+                    await self.set_bench(data);return None
+                if action!="update":return "unknown circuit part edit"
+                ptype=part["type"]
+            properties=req.get("properties",{})
+            spec=benchlib.PARTS[ptype]["props"]
+            if not isinstance(properties,dict) or set(properties)-set(spec):return "unknown part property; use circuit_catalog for editable properties"
+            for key,value in properties.items():
+                default=spec[key]
+                if isinstance(default,bool):
+                    if not isinstance(value,bool):return key+" must be boolean"
+                elif isinstance(default,float):
+                    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or abs(value)>1e12:return key+" must be finite numeric within 1e12"
+                    if key=="position":
+                        if not 0<=value<=1:return "position must be between 0 and 1"
+                    elif value<0 or (key!="vth" and value==0):return key+" must be positive"
+                    if key in ("ohms","ron","rpm_per_volt") and value<.001:return key+" must be at least 0.001"
+                    if key in ("farads","henries") and value<1e-15:return key+" must be at least 1e-15"
+                elif key=="color":
+                    if not isinstance(value,str) or value not in benchlib.LED_VF:return "unknown LED color"
+                elif key=="click":
+                    if not isinstance(value,str) or value not in benchlib.CLICK_IDS:return "unknown Click board"
+            part.update(properties)
+            if ptype=="click" and part.get("click") not in benchlib.CLICK_IDS:return "choose a Click board id"
+            if action=="add":data["parts"].append(part)
+            await self.set_bench(data)
+        return None
+
+    async def edit_circuit(self, req: dict) -> str | None:
+        """Circuit writes through the same bench adapter as physical wiring."""
+        async with self.lock:
+            if any(t.recording_since or t.replaying for t in self.twins):
+                return "finish recording or replay before changing connections"
+            doc = self.project_document()
+            action = req.get("action")
+            before = deepcopy(self.bench.data["wires"])
+            snapshot = {"wires": before, "nets": deepcopy(doc["nets"])}
+            wires = deepcopy(before)
+            if action == "connect":
+                try:
+                    a = self.project.endpoint(req.get("a"))
+                    b = self.project.endpoint(req.get("b"))
+                except ValueError as e:
+                    return str(e)
+                if a == b:
+                    return "choose two different pins"
+                # The graph includes aliases inside board assemblies. Do not
+                # add redundant wires between pins already on the same net.
+                def net_for(ref, end):
+                    return {n["id"] for n in doc["nets"] if ref in n["pins"] or
+                            (end.startswith("rail:") and end[5:] in n["rails"])}
+                if net_for(req["a"], a) & net_for(req["b"], b):
+                    return None
+                if [a, b] in wires or [b, a] in wires:
+                    return None
+                wires.append([a, b])
+            elif action == "disconnect":
+                cid = req.get("connection")
+                wires = [w for w in wires if self.project.connection_id(*w) != cid]
+                if len(wires) == len(before):
+                    return "connection is no longer in this project"
+            elif action in ("undo", "redo"):
+                source = self.circuit_past if action == "undo" else self.circuit_future
+                destination = self.circuit_future if action == "undo" else self.circuit_past
+                if not source:
+                    return "no Circuit connection edit to "+action
+                restored = source.pop()
+                wires = restored["wires"]
+                self.project.data["nets"] = restored["nets"]
+                destination.append(snapshot)
+            else:
+                return "unknown Circuit edit"
+            if action in ("connect", "disconnect"):
+                self.circuit_past.append(snapshot)
+                self.circuit_past = self.circuit_past[-100:]
+                self.circuit_future.clear()
+            data = deepcopy(self.bench.data)
+            data["wires"] = wires
+            await self.set_bench(data, circuit_edit=True)
+        return None
 
     async def bench_prop(self, pid: str, prop: str, value) -> None:
         """One property of a bench part, live (a button held, a knob)."""
@@ -1612,6 +1811,7 @@ class App:
     def workspace_message(self) -> dict:
         """Everything the page draws the workspace from"""
         return {"type": "workspace",
+                "project": self.project_document(),
                 "twins": [t.describe() for t in self.twins],
                 "selected": self.selected,
                 "board": self.board,
@@ -1691,6 +1891,8 @@ class App:
 
     def _changed(self) -> None:
         """The boards changed: the bench follows, the page redraws"""
+        self.circuit_past.clear()
+        self.circuit_future.clear()
         self.load_bench(self.bench.data)
         self.save_workspace()
         self.emit(self.workspace_message())
@@ -1721,6 +1923,7 @@ class App:
                 t.kept_elf = elf
             self.twins.append(t)
             self.selected = t.key
+            self.project.data["ui"]["selected"] = None
             if len(self.twins) == 2:
                 # A second board: the circuit runs in DC now
                 for o in self.twins:
@@ -1934,6 +2137,53 @@ class App:
                 str(req.get("id")), bool(req.get("add")), req.get("at")))
         elif kind == "packs-changed":
             self.packs_changed()
+        elif kind == "firmware-control":
+            if req.get("twin") is not None and not t:
+                return "firmware target is no longer on the bench"
+            t = t or self.primary
+            if not t:
+                return "select a firmware target first"
+            if t.recording_since or t.replaying:
+                return "finish recording or replay before stopping or restarting firmware"
+            if req.get("action") == "stop":
+                await t.stop()
+                t.frame = {}
+                t.emit({"type":"status", "state":"stopped", "text":"Stopped",
+                        "elf":t.elf.name if t.elf else "", "code":0})
+                await self.bench_frame(None)
+            elif req.get("action") == "restart":
+                elf = t.elf or t.kept_elf
+                if not elf or not elf.is_file():
+                    return "choose a firmware ELF first"
+                if not await t.run(elf):
+                    return "firmware did not start; see the engine log"
+            else:
+                return "unknown firmware action"
+        elif kind == "circuit-part":
+            return await self.edit_circuit_part(req)
+        elif kind == "circuit-edit":
+            return await self.edit_circuit(req)
+        elif kind == "pcb-edit":
+            async with self.lock:
+                self.project_document()
+                try:
+                    pcb.edit(self.project, req)
+                except ValueError as e:
+                    return str(e)
+                self.save_workspace()
+                self.emit({"type": "project", "project": self.project_document()})
+        elif kind == "project-view":
+            self.project_document()
+            try:
+                self.project.update_view(req)
+            except ValueError as e:
+                return str(e)
+            component = next((c for c in self.project.data["components"]
+                              if c["id"] == self.project.data["ui"]["selected"]), None)
+            if component and component["source"].startswith("twin:"):
+                self.selected = component["source"][5:]
+            self.save_workspace()
+            self.emit({"type": "project", "project": self.project_document()})
         elif kind == "select-board":
             b = req.get("board")
             await self.select_board(str(b) if b else None)
@@ -1951,7 +2201,12 @@ class App:
         elif kind == "select":
             if t:
                 self.selected = t.key
+                self.project_document()
+                component = next(c for c in self.project.data["components"]
+                                 if c["source"] == "twin:"+t.key)
+                self.project.data["ui"]["selected"] = component["id"]
                 self.save_workspace()
+                self.emit({"type": "project", "project": self.project_document()})
         elif kind == "engine":
             if t:
                 await t.set_engine(str(req.get("engine")))
@@ -1989,6 +2244,19 @@ class App:
                 await t.part_stick(str(req.get("part")), str(req.get("id")),
                                    float(req.get("x", 0)),
                                    float(req.get("y", 0)))
+            elif kind == "chip-setup":
+                try:
+                    setup = t.checked_chip_setup(req.get("settings", {}))
+                except ValueError as e:
+                    return str(e)
+                if t.recording_since or t.replaying:
+                    return "finish recording or replay before changing chip setup"
+                t.chip_setup = setup
+                self.load_bench(self.bench.data)
+                self.save_workspace()
+                if t.elf:
+                    await t.run(t.elf)
+                self._changed()
             elif kind == "save-file":
                 await t.save_file(str(req.get("path", "")),
                                   str(req.get("text", "")))
@@ -2080,6 +2348,32 @@ class App:
 
     async def api_bench(self, request: web.Request) -> web.Response:
         return web.json_response(self.bench_state())
+
+    async def api_pcb_export_report(self, request: web.Request) -> web.Response:
+        async with self.lock:
+            report=pcb_export.preflight(self.project_document())
+        return web.json_response({k:v for k,v in report.items() if k!="checks"})
+
+    async def api_pcb_export(self, request: web.Request) -> web.Response:
+        mode=request.query.get("mode", "fabrication")
+        async with self.lock:
+            document=deepcopy(self.project_document())
+        try:
+            contents,filename,_=await asyncio.to_thread(pcb_export.build,document,mode)
+        except ValueError as error:
+            raise web.HTTPBadRequest(text=str(error))
+        return web.Response(body=contents,content_type="application/zip",
+                            headers={"Content-Disposition":f'attachment; filename="{filename}"',
+                                     "Cache-Control":"no-store"})
+
+    async def api_project(self, request: web.Request) -> web.Response:
+        return web.json_response(self.project_document())
+
+    async def api_models(self, request: web.Request) -> web.Response:
+        try:
+            return web.json_response(coverage(request.query.get('device'), request.query.get('board')))
+        except ValueError as error:
+            raise web.HTTPBadRequest(text=str(error))
 
     async def api_timeline(self, request: web.Request) -> web.Response:
         """POST the timeline request as JSON (see timeline_message())"""
@@ -2256,6 +2550,10 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.post("/api/board", state.api_board),
         web.get("/api/state", state.api_state),
         web.get("/api/bench", state.api_bench),
+        web.get("/api/project", state.api_project),
+        web.get("/api/models", state.api_models),
+        web.get("/api/pcb/export", state.api_pcb_export),
+        web.get("/api/pcb/export-report", state.api_pcb_export_report),
         web.post("/api/request", state.api_request),
         web.post("/api/timeline", state.api_timeline),
         web.get("/api/uart", state.api_uart),

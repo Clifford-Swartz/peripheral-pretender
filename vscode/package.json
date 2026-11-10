@@ -1,9 +1,14 @@
 {
   "name": "peripheral-pretender",
   "displayName": "Peripheral Pretender",
-  "description": "Run firmware on a digital twin of Microchip boards: the board, its LEDs, buttons, console, Click boards and a parts bench, live in VS Code.",
-  "version": "0.7.0",
+  "description": "A linked Circuit, PCB, and Simulation workspace for Microchip MCUs and real firmware inside VS Code.",
+  "version": "0.21.5",
   "publisher": "cliffordswartz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Clifford-Swartz/peripheral-pretender.git",
+    "directory": "vscode"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.90.0"
@@ -25,7 +30,11 @@
     "onDebugDynamicConfigurations:twin",
     "onDebugInitialConfigurations",
     "onDebugResolve:twin",
-    "onStartupFinished"
+    "onStartupFinished",
+    "onWebviewPanel:peripheralPretender.circuit",
+    "onWebviewPanel:peripheralPretender.pcb",
+    "onWebviewPanel:peripheralPretender.simulation",
+    "onWebviewPanel:peripheralPretender.chat"
   ],
   "contributes": {
     "mcpServerDefinitionProviders": [
@@ -75,6 +84,71 @@
         "title": "Debug on the Twin",
         "category": "Twin",
         "icon": "$(debug-alt)"
+      },
+      {
+        "command": "peripheralPretender.showInspector",
+        "title": "Show Inspector",
+        "category": "Twin",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "peripheralPretender.showConsole",
+        "title": "Show Serial Console",
+        "category": "Twin",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "peripheralPretender.showTimeline",
+        "title": "Show Timeline",
+        "category": "Twin",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "peripheralPretender.closeTools",
+        "title": "Close Tools Panel",
+        "category": "Twin",
+        "icon": "$(close)"
+      },
+      {
+        "command": "peripheralPretender.openCircuit",
+        "title": "Open Circuit",
+        "category": "Twin",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "peripheralPretender.openPcb",
+        "title": "Open PCB",
+        "category": "Twin",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "peripheralPretender.openSimulation",
+        "title": "Open Simulation",
+        "category": "Twin",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "peripheralPretender.openCode",
+        "title": "Open Code",
+        "category": "Twin",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "peripheralPretender.openBeside",
+        "title": "Open Workspace Beside\u2026",
+        "category": "Twin",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "peripheralPretender.openChat",
+        "title": "Open AI Assistant",
+        "category": "Twin",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "peripheralPretender.configureAgent",
+        "title": "Configure AI Assistant",
+        "category": "Twin"
       }
     ],
     "menus": {
@@ -87,24 +161,15 @@
       ],
       "view/title": [
         {
-          "command": "peripheralPretender.debug",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@1"
-        },
+          "command": "peripheralPretender.closeTools",
+          "when": "view == peripheralPretender.inspector || view == peripheralPretender.console || view == peripheralPretender.timeline",
+          "group": "navigation@99"
+        }
+      ],
+      "editor/title": [
         {
-          "command": "peripheralPretender.runElf",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@2"
-        },
-        {
-          "command": "peripheralPretender.stop",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@3"
-        },
-        {
-          "command": "peripheralPretender.showLog",
-          "when": "view == peripheralPretender.boards",
-          "group": "navigation@4"
+          "command": "peripheralPretender.openBeside",
+          "group": "navigation@20"
         }
       ]
     },
@@ -121,7 +186,12 @@
           "default": true,
           "description": "Run each new build of the workspace (out/**/*.elf from MPLAB for VS Code, dist/**/*.elf from MPLAB X) on the twin."
         },
-        "peripheralPretender.engineRoot": {
+          "peripheralPretender.packIndex": {
+            "type": "string",
+            "default": "",
+            "description": "Pack catalog URL or local packs.json path. Leave empty to use the default catalog."
+          },
+          "peripheralPretender.engineRoot": {
           "type": "string",
           "default": "",
           "description": "Development: a Peripheral Pretender checkout to run instead of the bundled engine."
@@ -135,6 +205,25 @@
           "type": "string",
           "default": "",
           "description": "The gdb to debug with (default: the bundled gdb-multiarch)."
+        },
+        "peripheralPretender.agent.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Full OpenAI-compatible /chat/completions URL. Configure credentials using Twin: Configure AI Assistant.",
+          "scope": "application"
+        },
+        "peripheralPretender.agent.model": {
+          "type": "string",
+          "default": "",
+          "description": "Exact tool-capable provider model ID.",
+          "scope": "application"
+        },
+        "peripheralPretender.agent.contextTokens": {
+          "type": "number",
+          "default": 32768,
+          "description": "Model context budget used by AI Assistant transcript compaction.",
+          "scope": "application",
+          "minimum": 4096
         }
       }
     },
@@ -198,13 +287,53 @@
           "title": "Peripheral Pretender",
           "icon": "media/twin.svg"
         }
+      ],
+      "panel": [
+        {
+          "id": "peripheralPretender-inspection",
+          "title": "Inspector",
+          "icon": "media/twin.svg"
+        },
+        {
+          "id": "peripheralPretender-serial",
+          "title": "Serial / Data",
+          "icon": "media/twin.svg"
+        },
+        {
+          "id": "peripheralPretender-waveforms",
+          "title": "Timeline",
+          "icon": "media/twin.svg"
+        }
       ]
     },
     "views": {
       "peripheralPretender": [
         {
-          "id": "peripheralPretender.boards",
-          "name": "Boards",
+          "id": "peripheralPretender.launcher",
+          "name": "Open Workbench"
+        }
+      ],
+      "peripheralPretender-inspection": [
+        {
+          "id": "peripheralPretender.inspector",
+          "name": "Inspector",
+          "type": "webview",
+          "icon": "media/twin.svg"
+        }
+      ],
+      "peripheralPretender-serial": [
+        {
+          "id": "peripheralPretender.console",
+          "name": "Serial / Data",
+          "type": "webview",
+          "icon": "media/twin.svg"
+        }
+      ],
+      "peripheralPretender-waveforms": [
+        {
+          "id": "peripheralPretender.timeline",
+          "name": "Timeline",
+          "type": "webview",
           "icon": "media/twin.svg"
         }
       ]
@@ -230,6 +359,7 @@
       "restrictedConfigurations": [
         "peripheralPretender.gdbPath",
         "peripheralPretender.engineRoot",
+          "peripheralPretender.packIndex",
         "peripheralPretender.python"
       ]
     },

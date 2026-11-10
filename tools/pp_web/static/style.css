@@ -37,7 +37,7 @@ main { flex: 1; display: flex; min-height: 0; }
 /* The workspace (workspace.js): a bench mat to pan and zoom, the board on
    it with its top-left at (0, 0) mm, parts and wires in an SVG over it */
 #canvas {
-  flex: 1; position: relative; overflow: hidden; min-height: 0; cursor: grab;
+  flex: 1; position: relative; overflow: hidden; overflow: clip; min-height: 0; cursor: grab;
   background-color: #14181d;
   background-image:
     linear-gradient(#1d232a 1px, transparent 1px),
@@ -45,12 +45,18 @@ main { flex: 1; display: flex; min-height: 0; }
   touch-action: none;
 }
 #canvas.panning { cursor: grabbing; }
-#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* Repaint at the current zoom so small SVG package labels stay sharp. */
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#chip-setup { margin-bottom: 12px; }
+#chip-setup input, #chip-setup button { color: var(--text); background: #10151b;
+  border: 1px solid #35404d; border-radius: 4px; padding: 6px; }
+#chip-setup label { margin: 10px 0; }
 /* A board on the bench (app.js TwinView): its title bar above it */
 .board-inst { position: absolute; }
 .board-inst .board-img { position: absolute; transform: translate(-50%, -50%); display: block;
   border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 .board-inst .overlays { position: absolute; inset: 0; }
+.board-inst.bare-chip .board-img { border-radius: 0; box-shadow: none; }
 .board-inst.drop-over .board-img { outline: 4px dashed #7fd0ff; outline-offset: 6px; }
 .board-label { position: absolute; left: 0; bottom: 100%; margin-bottom: 6px; display: flex;
   align-items: center; gap: 8px; max-width: 100%; padding: 3px 6px 3px 10px; border-radius: 8px;
@@ -526,3 +532,28 @@ h2 small { color: var(--muted); font-weight: normal; }
 #tl-rec-state { flex: 0 1 auto; }
 #tl-where { flex: 1 1 0; }
 @media (max-width: 1100px) { #tl-where { display: none; } }
+
+/* Pin targets remain easy to acquire without covering fine-pitch package artwork. */
+#bench-svg .pin-hit { fill: transparent; pointer-events: all; cursor: crosshair; }
+#bench-svg .pin-target .hole { pointer-events: none; vector-effect: non-scaling-stroke; stroke-width: 1px; }
+#bench-svg .pin-target.hovered .hole, #bench-svg .pin-target:has(.armed) .hole {
+  fill: #ffd21a; stroke: #fff; }
+#bench-svg .pin-target .hole.used { fill: #65d9f4; stroke: #10232c; }
+#bench-svg.wiring .pin-target .hole:not(.used):not(.armed) { fill: #ffd21a55; stroke: transparent; }
+#bench-svg .wire-end { fill: #65d9f4; stroke: #10232c; }
+#bench-svg .wire.net-selected .wire-line { filter: drop-shadow(0 0 3px #9eeaff); stroke-width: 5.5px; }
+#bench-svg .term { stroke: transparent; vector-effect: non-scaling-stroke; pointer-events: all; }
+
+.bundle-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 8px; border-bottom:1px solid #303944; }
+.bundle-tools button { background:#242d36; color:#d9e6ee; border:1px solid #3a4857; border-radius:4px; padding:4px 8px; cursor:pointer; }
+.bundle-tools button:disabled { opacity:.4; cursor:default; }
+.bundle-tools button[aria-pressed="true"] { background:#21647a; border-color:#65d9f4; }
+.tie-help { color:#96a9ba; font-size:11px; }
+#bench-svg .wire-tie { pointer-events:auto; cursor:move; }
+#bench-svg .tie-handle { fill:#263844; stroke:#85bbcc; stroke-width:1.5px; vector-effect:non-scaling-stroke; }
+#bench-svg .wire-tie.selected .tie-handle { fill:#27657a; stroke:#a0efff; }
+#bench-svg .bundle-cable { fill:none; stroke:#66828e; stroke-width:10px; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:stroke; }
+#bench-svg .tie-badge { fill:#c5f0ff; font-family:system-ui,sans-serif; font-size:inherit; text-anchor:start; }
+#bench-svg .tie-cut { fill:none; stroke:#73e9ff; stroke-width:2px; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; pointer-events:none; }
+
+#bench-svg .bundle-end { fill:#1a3342; stroke:#a0eaff; stroke-width:1.5px; vector-effect:non-scaling-stroke; cursor:ew-resize; }

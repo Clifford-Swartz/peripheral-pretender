@@ -1,0 +1,347 @@
+From 48cbba5c7d804d42a5879b0d8eba6d3a689f0b8d Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <Clifford-Swartz@users.noreply.github.com>
+Date: Wed, 28 Oct 2026 00:14:33 -0700
+Subject: [PATCH] hw: add bare MCU machines without development-board wiring
+
+---
+ hw/arm/mchp_chip.c      | 185 ++++++++++++++++++++++++++++++++++++++++
+ hw/arm/meson.build      |   1 +
+ hw/avr/avr64ea48_chip.c | 107 +++++++++++++++++++++++
+ hw/avr/meson.build      |   3 +-
+ 4 files changed, 295 insertions(+), 1 deletion(-)
+ create mode 100644 hw/arm/mchp_chip.c
+ create mode 100644 hw/avr/avr64ea48_chip.c
+
+diff --git a/hw/arm/mchp_chip.c b/hw/arm/mchp_chip.c
+new file mode 100644
+index 00000000..51945d0e
+--- /dev/null
++++ b/hw/arm/mchp_chip.c
+@@ -0,0 +1,185 @@
++/*
++ * Bare Microchip MCUs, independent of development-board wiring.
++ * Peripheral Pretender: a personal project. AI-assisted code;
++ * not for submission to upstream QEMU.
++ *
++ * Reuses the existing SoCs, with no LEDs, pulls, Click sockets, debugger,
++ * external flash, sensors, displays or synthetic bootloader vectors.
++ * Serial0 is an explicit diagnostic transport, as documented per device.
++ * Not modelled: supply-pin power sequencing, package parasitics, external
++ * reset/debug wiring. External clock frequencies default to zero.
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "qapi/visitor.h"
++#include "qemu/error-report.h"
++#include "hw/arm/boot.h"
++#include "hw/arm/machines-qom.h"
++#include "hw/arm/pic32cm_soc.h"
++#include "hw/core/boards.h"
++#include "hw/core/qdev-clock.h"
++#include "hw/core/qdev-properties.h"
++#include "hw/misc/pp_cosim.h"
++#include "system/system.h"
++
++#define TYPE_MCHP_CHIP MACHINE_TYPE_NAME("mchp-chip")
++OBJECT_DECLARE_TYPE(MchpChipState, MchpChipClass, MCHP_CHIP)
++
++typedef struct ChipInfo {
++    const char *soc;
++    const char *description;
++    const char *cpu;
++    unsigned serial;
++    bool same51;
++} ChipInfo;
++
++struct MchpChipClass {
++    MachineClass parent_class;
++    const ChipInfo *info;
++};
++
++struct MchpChipState {
++    MachineState parent_obj;
++    uint32_t xosc_hz, xosc32k_hz, xosc1_hz, vcc_mv;
++    char *trace, *cosim, *wired;
++};
++
++static const ChipInfo chips[] = {
++    { TYPE_PIC32CM1216MC00048_SOC, "Bare PIC32CM1216MC00048",
++      ARM_CPU_TYPE_NAME("cortex-m0plus"), 0, false },
++    { TYPE_PIC32CM5164JH01100_SOC, "Bare PIC32CM5164JH01100",
++      ARM_CPU_TYPE_NAME("cortex-m0plus"), 4, false },
++    { TYPE_ATSAME51J20A_SOC, "Bare ATSAME51J20A",
++      ARM_CPU_TYPE_NAME("cortex-m4"), 3, true },
++};
++
++static void chip_get_number(Object *obj, Visitor *v, const char *name,
++                            void *opaque, Error **errp)
++{
++    uint32_t *value = (void *)((char *)MCHP_CHIP(obj) + (size_t)opaque);
++    visit_type_uint32(v, name, value, errp);
++}
++
++static void chip_set_number(Object *obj, Visitor *v, const char *name,
++                            void *opaque, Error **errp)
++{
++    uint32_t *value = (void *)((char *)MCHP_CHIP(obj) + (size_t)opaque);
++    uint32_t next;
++
++    if (!visit_type_uint32(v, name, &next, errp)) {
++        return;
++    }
++    if ((!strcmp(name, "vcc") && (next < 1620 || next > 5500)) ||
++        (strcmp(name, "vcc") && next > 100000000)) {
++        error_setg(errp, "%s: value outside supported range", name);
++        return;
++    }
++    *value = next;
++}
++
++#define CHIP_STRING(prop) \
++static char *chip_get_##prop(Object *obj, Error **errp) \
++{ return g_strdup(MCHP_CHIP(obj)->prop); } \
++static void chip_set_##prop(Object *obj, const char *value, Error **errp) \
++{ MchpChipState *s = MCHP_CHIP(obj); \
++  g_free(s->prop); s->prop = g_strdup(value); }
++CHIP_STRING(trace)
++CHIP_STRING(cosim)
++CHIP_STRING(wired)
++
++static void chip_init(MachineState *machine)
++{
++    MchpChipState *s = MCHP_CHIP(machine);
++    const ChipInfo *info = MCHP_CHIP_GET_CLASS(s)->info;
++    DeviceState *dev = qdev_new(info->soc);
++    Pic32cmSocState *soc = PIC32CM_SOC(dev);
++    const char *names[] = { "xosc", "xosc32k", "xosc1" };
++    uint32_t rates[] = { s->xosc_hz, s->xosc32k_hz, s->xosc1_hz };
++
++    if (info->same51 && s->vcc_mv > 3630) {
++        error_report("ATSAME51J20A: VDD must not exceed 3630 mV");
++        exit(1);
++    }
++    object_property_add_child(OBJECT(machine), "soc", OBJECT(dev));
++    for (unsigned i = 0; i < (info->same51 ? 3 : 2); i++) {
++        Clock *clock = clock_new(OBJECT(machine), names[i]);
++        clock_set_hz(clock, rates[i]);
++        qdev_connect_clock_in(dev, names[i], clock);
++    }
++    qdev_prop_set_int32(dev, "vddana", s->vcc_mv);
++    pic32cm_soc_connect_serial(soc, info->serial, serial_hd(0));
++    sysbus_realize(SYS_BUS_DEVICE(dev), &error_fatal);
++    if (s->wired) {
++        pic32cm_soc_wire_clicks(soc, OBJECT(machine), s->wired);
++    }
++    if (s->cosim) {
++        pp_cosim_attach(OBJECT(machine), s->cosim,
++                        pic32cm_soc_periph(soc, "PORT"), s->vcc_mv);
++    }
++    if (s->trace) {
++        pic32cm_soc_trace(soc, OBJECT(machine), s->trace);
++    }
++    armv7m_load_kernel(soc->armv7m.cpu, machine->kernel_filename,
++                       soc->dev->flash_base, soc->dev->flash_size);
++    object_unref(dev);
++}
++
++static void chip_instance_init(Object *obj)
++{
++    MCHP_CHIP(obj)->vcc_mv = 3300;
++}
++
++static void chip_finalize(Object *obj)
++{
++    MchpChipState *s = MCHP_CHIP(obj);
++    g_free(s->trace);
++    g_free(s->cosim);
++    g_free(s->wired);
++}
++
++static void chip_class_init(ObjectClass *oc, const void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->init = chip_init;
++    mc->max_cpus = 1;
++    mc->default_ram_size = 0;
++#define CHIP_NUMBER(name, member) \
++    object_class_property_add(oc, name, "uint32", chip_get_number, \
++                              chip_set_number, NULL, \
++                              (void *)offsetof(MchpChipState, member))
++    CHIP_NUMBER("xosc-hz", xosc_hz);
++    CHIP_NUMBER("xosc32k-hz", xosc32k_hz);
++    CHIP_NUMBER("xosc1-hz", xosc1_hz);
++    CHIP_NUMBER("vcc", vcc_mv);
++#undef CHIP_NUMBER
++    object_class_property_add_str(oc, "trace", chip_get_trace, chip_set_trace);
++    object_class_property_add_str(oc, "cosim", chip_get_cosim, chip_set_cosim);
++    object_class_property_add_str(oc, "wired", chip_get_wired, chip_set_wired);
++}
++
++static void chip_device_class_init(ObjectClass *oc, const void *data)
++{
++    const ChipInfo *info = data;
++    MCHP_CHIP_CLASS(oc)->info = info;
++    MACHINE_CLASS(oc)->desc = info->description;
++    MACHINE_CLASS(oc)->default_cpu_type = info->cpu;
++}
++
++static const TypeInfo chip_types[] = {
++    { .name = TYPE_MCHP_CHIP, .parent = TYPE_MACHINE,
++      .instance_size = sizeof(MchpChipState),
++      .class_size = sizeof(MchpChipClass), .abstract = true,
++      .instance_init = chip_instance_init, .instance_finalize = chip_finalize,
++      .class_init = chip_class_init, .interfaces = arm_machine_interfaces },
++    { .name = MACHINE_TYPE_NAME("pic32cm1216mc00048-chip"),
++      .parent = TYPE_MCHP_CHIP, .class_init = chip_device_class_init,
++      .class_data = &chips[0] },
++    { .name = MACHINE_TYPE_NAME("pic32cm5164jh01100-chip"),
++      .parent = TYPE_MCHP_CHIP, .class_init = chip_device_class_init,
++      .class_data = &chips[1] },
++    { .name = MACHINE_TYPE_NAME("atsame51j20a-chip"),
++      .parent = TYPE_MCHP_CHIP, .class_init = chip_device_class_init,
++      .class_data = &chips[2] },
++};
++DEFINE_TYPES(chip_types)
+diff --git a/hw/arm/meson.build b/hw/arm/meson.build
+index 4350178d..27eda197 100644
+--- a/hw/arm/meson.build
++++ b/hw/arm/meson.build
+@@ -129,6 +129,7 @@ arm_common_ss.add(when: 'CONFIG_PIC32CM_SOC', if_true: files(
+   'atsame54p20a.c',
+   'atsamc21n18a.c',
+   'atsamc21j18a.c',
++  'mchp_chip.c',
+   'atsame51j20a.c',
+   'pic32cm1216mc00032.c',
+   'pic32cm1216mc00048.c',
+diff --git a/hw/avr/avr64ea48_chip.c b/hw/avr/avr64ea48_chip.c
+new file mode 100644
+index 00000000..45988fcd
+--- /dev/null
++++ b/hw/avr/avr64ea48_chip.c
+@@ -0,0 +1,107 @@
++/*
++ * Bare AVR64EA48; no Curiosity Nano LED, button, pulls or Nano Base.
++ * Peripheral Pretender: a personal project. AI-assisted code;
++ * not for submission to upstream QEMU.
++ * Serial0 is USART1, an explicit diagnostic transport. External high
++ * frequency clock defaults to absent. Supply/reset/debug pins and package
++ * parasitics are not modelled. Reuses AVR64EA48 silicon behavior.
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "qapi/visitor.h"
++#include "hw/avr/avr8x_soc.h"
++#include "hw/core/boards.h"
++#include "hw/core/qdev-properties.h"
++#include "system/system.h"
++#include "boot.h"
++
++#define TYPE_AVR64EA48_CHIP MACHINE_TYPE_NAME("avr64ea48-chip")
++OBJECT_DECLARE_SIMPLE_TYPE(AvrChipState, AVR64EA48_CHIP)
++struct AvrChipState {
++    MachineState parent_obj;
++    Avr8xSocState soc;
++    uint32_t xosc_hz;
++    char *trace;
++};
++
++static char *avr_chip_get_trace(Object *obj, Error **errp)
++{
++    return g_strdup(AVR64EA48_CHIP(obj)->trace);
++}
++
++static void avr_chip_set_trace(Object *obj, const char *value, Error **errp)
++{
++    AvrChipState *s = AVR64EA48_CHIP(obj);
++    g_free(s->trace);
++    s->trace = g_strdup(value);
++}
++
++static void avr_chip_get_clock(Object *obj, Visitor *v, const char *name,
++                                void *opaque, Error **errp)
++{
++    visit_type_uint32(v, name, &AVR64EA48_CHIP(obj)->xosc_hz, errp);
++}
++
++static void avr_chip_set_clock(Object *obj, Visitor *v, const char *name,
++                                void *opaque, Error **errp)
++{
++    uint32_t hz;
++    if (!visit_type_uint32(v, name, &hz, errp)) {
++        return;
++    }
++    if (hz > 20000000) {
++        error_setg(errp, "xosc-hz: must be 0-20000000 Hz");
++        return;
++    }
++    AVR64EA48_CHIP(obj)->xosc_hz = hz;
++}
++
++static void avr_chip_init(MachineState *machine)
++{
++    AvrChipState *s = AVR64EA48_CHIP(machine);
++    const char *firmware = machine->kernel_filename ?: machine->firmware;
++    object_initialize_child(OBJECT(machine), "soc", &s->soc,
++                            TYPE_AVR64EA48_SOC);
++    qdev_prop_set_uint32(DEVICE(&s->soc), "xoschf-hz", s->xosc_hz);
++    avr8x_soc_connect_serial(&s->soc, 1, serial_hd(0));
++    sysbus_realize(SYS_BUS_DEVICE(&s->soc), &error_fatal);
++    if (s->trace) {
++        avr8x_soc_trace(&s->soc, OBJECT(machine), s->trace);
++    }
++    if (firmware && !avr_load_firmware(&s->soc.cpu, machine,
++                                       avr8x_soc_flash(&s->soc), firmware)) {
++        exit(1);
++    }
++}
++
++static void avr_chip_finalize(Object *obj)
++{
++    g_free(AVR64EA48_CHIP(obj)->trace);
++}
++
++static void avr_chip_class_init(ObjectClass *oc, const void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->desc = "Bare AVR64EA48 (TQFP48 / VQFN48)";
++    mc->init = avr_chip_init;
++    mc->default_cpus = mc->min_cpus = mc->max_cpus = 1;
++    mc->no_floppy = mc->no_cdrom = mc->no_parallel = 1;
++    mc->default_ram_size = 0;
++    object_class_property_add(oc, "xosc-hz", "uint32", avr_chip_get_clock,
++                              avr_chip_set_clock, NULL, NULL);
++    object_class_property_add_str(oc, "trace", avr_chip_get_trace,
++                                  avr_chip_set_trace);
++}
++
++static const TypeInfo avr_chip_type = {
++    .name = TYPE_AVR64EA48_CHIP, .parent = TYPE_MACHINE,
++    .instance_size = sizeof(AvrChipState),
++    .instance_finalize = avr_chip_finalize,
++    .class_init = avr_chip_class_init,
++};
++static void avr_chip_register(void)
++{
++    type_register_static(&avr_chip_type);
++}
++type_init(avr_chip_register)
+diff --git a/hw/avr/meson.build b/hw/avr/meson.build
+index f06f212c..6fc55c19 100644
+--- a/hw/avr/meson.build
++++ b/hw/avr/meson.build
+@@ -14,7 +14,8 @@ avr_ss.add(when: 'CONFIG_AVR8X_SOC', if_true: files('avr8x_soc.c',
+                                                   'avr32sd32.c',
+                                                   'avr32la32.c',
+                                                   'attiny817.c',
+-                                                  'avr64ea48.c'))
++                                                  'avr64ea48.c',
++                                                  'avr64ea48_chip.c'))
+ avr_ss.add(when: 'CONFIG_AVR64EA48_CNANO', if_true: files('avr64ea48_cnano.c'))
+ avr_ss.add(when: 'CONFIG_AVR8X_KIT', if_true: files('avr8x_kit.c'))
+ 
+-- 
+2.53.0.windows.2
+

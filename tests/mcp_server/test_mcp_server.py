@@ -51,12 +51,15 @@ def call_server(calls, qemu_path=None):
 def test_tools_are_listed():
     tools, _ = call_server([])
     by_name = {t.name: t for t in tools.tools}
-    assert set(by_name) == {"twin_run", "twin_machines", "bench_status",
+    from tools.pp_mcp.design import TOOLS
+    assert set(by_name) == {tool.__name__ for tool in TOOLS} | {"twin_run", "twin_machines", "bench_status",
                             "bench_add_board", "bench_remove_board",
                             "bench_template", "bench_plug", "bench_run",
                             "bench_press", "bench_control", "bench_uart",
                             "bench_timeline", "bench_faults", "bench_record",
                             "bench_replay", "bench_recordings"}
+    assert field(by_name["project_status"].annotations,"readOnlyHint")
+    assert not field(by_name["pcb_route"].annotations,"readOnlyHint")
     schema = field(by_name["twin_run"], "inputSchema")
     assert list(schema["properties"])[:4] == ["elf_path", "timeout_s",
                                               "input_text", "icount_shift"]

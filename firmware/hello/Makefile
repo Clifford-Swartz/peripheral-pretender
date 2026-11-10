@@ -50,10 +50,12 @@ CFLAGS   := $(ARCH) -std=gnu11 -Os -g -ffunction-sections -fdata-sections \
 CRTI     := $(shell $(CC) $(ARCH) -print-file-name=crti.o)
 CRTN     := $(shell $(CC) $(ARCH) -print-file-name=crtn.o)
 # board.mk may set BOARD_LDFLAGS (the DFP's RAM for this kit, for example)
+# Older GNU Arm linkers do not accept the optional RWX warning switch.
+RWX_WARNING_FLAG ?= $(shell $(CROSS)ld --help 2>/dev/null | grep -q -- '--no-warn-rwx-segments' && echo '-Wl,--no-warn-rwx-segments')
 LDFLAGS  := $(ARCH) -T$(LDSCRIPT) -nostartfiles --specs=nano.specs \
             $(BOARD_LDFLAGS) -Wl,--entry=Reset_Handler -Wl,--gc-sections \
             -Wl,-Map=$(BUILD)/$(APP).map -Wl,--print-memory-usage \
-            -Wl,--no-warn-rwx-segments $(BOARD_LDFLAGS)
+            $(RWX_WARNING_FLAG)
 
 .PHONY: all check clean packs
 

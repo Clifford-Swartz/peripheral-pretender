@@ -45,7 +45,7 @@ _EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr", EM_MIPS: "mips",
 
 # Compiled machines of 8-bit AVR boards (everything else is Arm); a kit that is
 # data says which generic machine it runs on (tools/pp/kits.py)
-AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit")
+AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit", "avr64ea48-chip")
 # PIC32 MIPS kits: all data, on the generic machine
 MIPS_MACHINES = ("pic32m-kit",)
 

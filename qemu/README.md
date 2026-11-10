@@ -110,14 +110,16 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0101 | What the fleet and the register sweep found: RSTC lookup after the generation check, DMAC INTPEND.ID and CRCSRC bounds, a WDT period of at least one tick, the PDC's bursts |
 | 0102 | PIC32 WDT and DMT on the BZ parts, DSU CRC32 on six more chips, an RTC event years away saturates instead of wrapping |
 | 0103 | NVMCTRL U2802: data flash takes the data sheet's erase and write times, READY low meanwhile; 22-bit ADDR |
-| 0104 | PIC32CZ CA91 Curiosity Ultra on the CA80/CA90 board; SQI 04044 (descriptor chains, PIO, XIP); the SST26VF032B(A) in `sst26vf.c` (SQI mode, BPR, configuration register); TRNG 03597 wired |
-| 0105 | PIC32CM SG00 and GC00 Curiosity Pro: the PIC32CK's generation on a Cortex-M23 (OSCCTRL 03718, MCLK 04158, PORT 03720), the SG00 Secure at its boot flash |
-| 0106 | Microprocessors, bare metal: `mchp-mpu-soc` and the `mchp-mpu-kit` machine; AIC 11051, PMC 44112, PIT, MATRIX remap, a PIO4 front end, FLEXCOM USART; SAM9X75, SAMA7D65, SAMA7G54 Curiosity Pro, started in DDR as the boot chain leaves them |
-| 0107 | PIC32 MIPS: an M4K CPU model, working shadow register sets, EIC vectors and EICSS, the microMIPS reset fix; `pic32m-soc` and `pic32m-kit` (interrupt controller, oscillator from DEVCFG, UART, Timer1-5, the BZ GPIO and PPS); PIC32MX470 Curiosity |
-| 0108 | `target/pic16` (`qemu-system-pic16`): the enhanced mid-range PIC16 CPU; `pic16-kit` with port and IOC, clock, NVMREG, EUSART, Timer0; five PIC16F1 Curiosity Nanos |
-| 0109 | `target/pic18` (`qemu-system-pic18`): PIC18 cores `pic18v6` (Q and K42: vectored interrupts) and `pic18` (K40/Q10); `pic18-kit` with ports, PPS, UART and EUSART, Timer0; five PIC18 kits |
-| 0110 | `target/pic24` (`qemu-system-pic24`): PIC24 and dsPIC33C, the DSP engine and DO loops; `pic24-kit` with UART, ports, the high-speed PLL; five PIC24 and dsPIC33CK kits |
-| 0111 | GCLK on the SAM L1x and PIC32CM Lx: generator 0 resets onto OSC16M (SRC 5), SRC 4 is XOSC32K |
+| 0104 | Bare MCU machines without development-board wiring (`hw/arm/mchp_chip.c`, `hw/avr/avr64ea48_chip.c`, e.g. `avr64ea48-chip`): the existing SoCs with no LEDs, pulls, sockets or debugger; Serial0 a diagnostic transport |
+| 0105 | `pp_cosim`: the analog co-simulation handshake names the exact chip, so generic data-driven kits connect their own ADC pins |
+| 0106 | PIC32CZ CA91 Curiosity Ultra on the CA80/CA90 board; SQI 04044 (descriptor chains, PIO, XIP); the SST26VF032B(A) in `sst26vf.c` (SQI mode, BPR, configuration register); TRNG 03597 wired |
+| 0107 | PIC32CM SG00 and GC00 Curiosity Pro: the PIC32CK's generation on a Cortex-M23 (OSCCTRL 03718, MCLK 04158, PORT 03720), the SG00 Secure at its boot flash |
+| 0108 | Microprocessors, bare metal: `mchp-mpu-soc` and the `mchp-mpu-kit` machine; AIC 11051, PMC 44112, PIT, MATRIX remap, a PIO4 front end, FLEXCOM USART; SAM9X75, SAMA7D65, SAMA7G54 Curiosity Pro, started in DDR as the boot chain leaves them |
+| 0109 | PIC32 MIPS: an M4K CPU model, working shadow register sets, EIC vectors and EICSS, the microMIPS reset fix; `pic32m-soc` and `pic32m-kit` (interrupt controller, oscillator from DEVCFG, UART, Timer1-5, the BZ GPIO and PPS); PIC32MX470 Curiosity |
+| 0110 | `target/pic16` (`qemu-system-pic16`): the enhanced mid-range PIC16 CPU; `pic16-kit` with port and IOC, clock, NVMREG, EUSART, Timer0; five PIC16F1 Curiosity Nanos |
+| 0111 | `target/pic18` (`qemu-system-pic18`): PIC18 cores `pic18v6` (Q and K42: vectored interrupts) and `pic18` (K40/Q10); `pic18-kit` with ports, PPS, UART and EUSART, Timer0; five PIC18 kits |
+| 0112 | `target/pic24` (`qemu-system-pic24`): PIC24 and dsPIC33C, the DSP engine and DO loops; `pic24-kit` with UART, ports, the high-speed PLL; five PIC24 and dsPIC33CK kits |
+| 0113 | GCLK on the SAM L1x and PIC32CM Lx: generator 0 resets onto OSC16M (SRC 5), SRC 4 is XOSC32K |
 
 ## Setting it up
 
@@ -147,6 +149,10 @@ Configure options used everywhere: `--target-list=arm-softmmu --without-default-
 --disable-docs --disable-werror` in `build-pic18/` (one QEMU binary per CPU family; `tools.pp`
 picks it from the ELF). `-Werror` is off because GCC 16 is newer than
 anything QEMU 11.1 was tested with.
+
+The workspace integration adds patch 0104 (bare MCU machines) and 0105 (exact
+chip identity in the analog co-simulation handshake). The latter lets generic
+data-driven kits connect their own ADC pins instead of relying on board names.
 
 ## Working on the fork
 

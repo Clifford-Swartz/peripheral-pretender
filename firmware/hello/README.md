@@ -348,3 +348,30 @@ f6b72eed27ec76e57404986eeb0d215ba73f7976a3331ed2e5ea131ff88b41bd  startup_same51
 dca69e5f1a38fd422f74df04e4e9b3f53889678aa05a052aa66775be2953ff59  same51j20a_flash.ld
 9fa6f223287db1f55ed4108dd5b9e49b5bbd32623d2acaff3572ef4e06149c30  startup_sam9x75d2g.S (SAM9X7_DFP 1.14.258 gcc/gcc)
 ```
+
+## PIC32CM MC00 Curiosity Nano (EV10N93A R2)
+
+Use `BOARD=pic32cm_mc00_cnano` for project-authored hello, blinky and uart_echo.
+The exact 32-pin part uses the PIC32CM-MC DFP 1.4.67 `PIC32CM1216MC00032`
+subdirectory. Startup and flash linker source are copied from its `gcc/gcc/`
+folder, with Apache-2.0 headers preserved and line endings normalized to LF.
+UART is SERCOM1 PA00/PA01; LED PA23; button PA22. See
+`board_support/ev10n93a/README.md` for source and validation boundaries.
+SHA-256 of the checked-in files:
+
+```
+23454b34dfd3b3bf7fde865fc55c474f8e3309eaee0a87b507ae95c52d91ff11  startup_pic32cm1216mc00032.c
+2a3254ada4e6f46cb6e780ef379f692da13bc29810d2495ecaeb81a151df7397  pic32cm1216mc00032_flash.ld
+```
+
+## PWM RC demo on the MC00 Nano
+
+Build `BOARD=pic32cm_mc00_cnano APP=pwm_rc`. PA14 (J200 pin 7) uses TCC0
+WO[4] at 100 Hz, fixed 75% duty. Wire 10 kohm from PA14 to a 10 uF capacitor
+whose other terminal is grounded; a voltmeter across the capacitor reads about
+2.475 V at 3.3 V supply. The timeline displays the digital PA14 waveform;
+the meter displays ngspice's time-window average, not instantaneous ripple.
+Nominal RC time constant is 100 ms; ideal steady ripple is about 62 mV p-p.
+Use the real ngspice shared library (`PP_NGSPICE`) and the machine's cosim port.
+The open demonstration uses the source engine with that environment set; the
+0.17.0 VSIX has not been repackaged with these analog follow-up fixes.
