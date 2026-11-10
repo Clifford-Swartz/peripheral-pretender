@@ -93,13 +93,15 @@ FAMILIES = {
     "pic32cm5164ls00048": "pic32cm-lx",
     "pic24fj256ga705": "pic24f-ga",
     "pic24fj128ga204": "pic24f-ga",
+    "pic24fj64gu205": "pic24f-gu",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes
 SKIP = ("__pycache__", "*.pyc", "make_art.py", "render_click.py",
-        "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py", "*.md")
+        "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py",
+        "render_art.py", "*.md")
 GPL = "GPL-2.0-or-later"
 # Earliest engine that reads packs, and whose QEMU has the generic kits
 CORE = ">=0.7"

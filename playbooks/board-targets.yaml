@@ -104,7 +104,7 @@ kits:
   # PIC24 and dsPIC: target/pic24 (the dsPIC33A is a core of its own)
   - {kit: DM240004, name: PIC24F Curiosity, device: PIC24FJ128GA204, checked: true, status: done}
   - {kit: DM240016, name: PIC24FJ256GA7 Curiosity, device: PIC24FJ256GA705, checked: true, status: done}
-  - {kit: EV10K72A, name: PIC24FJ64GU205 Curiosity Nano, device: PIC24FJ64GU205}
+  - {kit: EV10K72A, name: PIC24FJ64GU205 Curiosity Nano, device: PIC24FJ64GU205, checked: true, status: done}
   - {kit: EV88G73A, name: dsPIC33CK Curiosity Nano, device: dsPIC33CK64MC105}
   - {kit: EV17P63A, name: dsPIC33AK Curiosity Nano, device: dsPIC33AK128MC106}
   - {kit: DM330030, name: dsPIC33CK Curiosity, device: dsPIC33CK256MP508}

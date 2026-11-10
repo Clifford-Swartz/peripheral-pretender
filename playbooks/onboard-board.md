@@ -686,6 +686,16 @@ on target/pic24. Everything above applies; this is what differs.
 - **Art.** No Gerbers for Curiosity boards: the product page's render
   (`.xl.png`, 1024 px) cut and scaled by a 0.1-inch header's pitch
   (tools/pp_web/boards/dm240016/make_art.py).
+- **Nanos have no pull-up on SW0** (DS50003124A 4.2.3): leave `sw.pullup` out
+  and new_board's `SW0_INIT()` sets the pin's IOCPUx bit, which the port model
+  honours (weak pull-ups and pull-downs, DS70005186A Registers 2-11/2-12).
+  Without it the released switch reads 0 and blinky runs at 8 Hz.
+- **UART direction.** The PIC24 Nano guide's debugger table (DS50003124A
+  Table 4-4) reads as if RC9 were the target's RX; the schematic's net names
+  (`RC9_RP25_TX`, `RA11_RPIN29_RX`) and the pin list (RA11 is RPIN29, input
+  only) say otherwise. Trust the nets.
+- **PLL modes differ by family.** GU205 has a 96 MHz USB PLL and 4x/6x/8x
+  modes (DS30010221C FOSCSEL.PLLMODE); the SoC's FRCPLL is 32 MHz only.
 
 ## CircuitPython boards
 
