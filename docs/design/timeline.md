@@ -49,12 +49,12 @@ the sources, then attaches it.
   last one ended.
 - Drawn: the UART TxD of the AVR8X USART (Dx/Ex and LA), the SERCOM USART, the classic SAM
   UART/USART (FLEXCOM USARTs on the G55; the MPUs' DBGU and FLEXCOMs, PIO functions A-G), the
-  PIC18 UART/EUSART, the PIC16 EUSART and the PIC24/dsPIC33C UART (TX by PPS, the codes from the
-  EDC); start bit, data in the configured order, parity, stop bits, idle high. SPI hosts (SERCOM, AVR SPI0): SCK and data out (CPOL, CPHA, DORD). I2C
+  PIC18 UART/EUSART, the PIC16 EUSART, the PIC24/dsPIC33C UART and the PIC32MX UART (TX by PPS,
+  the codes from the EDC; PIC32MX's grouped); start bit, data in the configured order, parity, stop bits, idle high. SPI hosts (SERCOM, AVR SPI0): SCK and data out (CPOL, CPHA, DORD). I2C
   hosts (SERCOM, AVR TWI0): SDA and SCL as open-drain lines on their pull-ups, START, Sr,
-  STOP, bytes, ACK/NACK, SCL low and high from the baud registers. Not yet: the PIC32MX UART,
+  STOP, bytes, ACK/NACK, SCL low and high from the baud registers. Not yet:
   SPI and I2C clients, clock stretching (`docs/research/twin-vs-instruments.md`).
-- `pic18-kit` and `pic16-kit` now take `trace=` too: the pads and the UARTs' bytes.
+- `pic18-kit`, `pic16-kit` and `pic32m-kit` now take `trace=` too: the pads and the UARTs' bytes.
 - Without probes nothing is drawn and nothing changes.
 - `tools/instruments/wire.py` runs firmware with probes and decodes the pads (UART, SPI, VCD
   for sigrok); `tools/instruments/saleae_export.py` reads Saleae Logic 2's binary export and
