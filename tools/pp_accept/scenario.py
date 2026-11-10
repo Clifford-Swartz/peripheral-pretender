@@ -60,6 +60,9 @@ class ScenarioResult:
     stopped: str | None = None  # QEMU exited early: its last stderr
     pads: dict[str, dict] = field(default_factory=dict)  # edges, hz, duty
     probes: dict[str, list] = field(default_factory=dict)  # "path prop": values
+    engine: str = "qemu"
+    unobserved: list[str] = field(default_factory=list)   # expectations it cannot see
+    virtual_s: float | None = None     # the engine's own time at the end, if it says
 
     def toggles(self, led: str) -> int:
         """Changes of @led, without a blip as the first thing seen"""
@@ -155,7 +158,16 @@ async def _probe(s: Session, path: str, prop: str, out: list) -> None:
 
 async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
                leds: list[Led] | None = None,
-               qemu_args: tuple[str, ...] = ()) -> ScenarioResult:
+               qemu_args: tuple[str, ...] = (),
+               engine: str = "qemu") -> ScenarioResult:
+    """@steps on @machine running @elf; @engine "renode": on the board's
+    Renode platform (renode.py; raises renode.Unsupported for what it
+    cannot do)."""
+    if engine == "renode":
+        from . import renode
+        return await renode.play(elf, machine, steps, leds, qemu_args)
+    if engine != "qemu":
+        raise ValueError(f"unknown engine {engine!r}")
     leds = board_leds(machine) if leds is None else leds
     # The LEDs' groups alone: a one-port chip (SAM D11) has no group b
     groups = tuple(sorted({l.pin[1].lower() for l in leds})) or ("a",)
