@@ -470,8 +470,9 @@ differs.
   the data space, CPUINT levels). Parts with more than 64 KB of flash (AVR128Dx) also need
   RAMPZ/ELPM on that type; XMEGA (AVRxm) shares the data-space layout (`AVR_FEATURE_IO_DATA`)
   but not CPUINT. avr-gcc names its architectures by memory size (`avrxmega2`), not by core;
-  `hw/avr/boot.c` maps them. Other families (PIC16/18, dsPIC, PIC32 MIPS) have no usable QEMU
-  target: stop and ask the owner (`docs/research/core-support-matrix.md`).
+  `hw/avr/boot.c` maps them. The enhanced mid-range PIC16 (PIC16F1) has its own target now:
+  see "PIC16F1 (enhanced mid-range)" below. Other families (PIC18, dsPIC, PIC32 MIPS) have no
+  usable QEMU target yet (`docs/research/core-support-matrix.md`).
 - **One QEMU binary per family.** Build `pp-qemu/build-avr` (`--target-list=avr-softmmu`) beside
   `build/`; `qemu/setup.sh` does both. Every tool takes the binary from the ELF
   (`tools/pp/qemu.py`: `find_qemu(target=...)`, `$PP_QEMU_AVR`). A new board's machine name goes
@@ -522,6 +523,46 @@ differs.
   fuses or lock bits from the playbook: the tool refuses such images.
 - **Simulator.** MPLAB SIM runs avr-gcc ELFs directly but its UART I/O stays silent for AVR8X;
   `harness.mdb_sim` reads the USART stores instead. It does not implement SIGROW (reads 0) or REVID.
+
+## PIC16F1 (enhanced mid-range)
+
+Learned on the PIC16F18446 Curiosity Nano (DM164144, 2026-11-10), with no silicon. Everything
+above applies; this is what differs.
+
+- **CPU.** `target/pic16` in pp-qemu (`qemu-system-pic16`, `build-pic16/`, `$PP_QEMU_PIC16`):
+  one CPU type for every PIC16F1 part; memory sizes and SFRs come from the device. The CPU
+  reference is the MPLAB X simulator: `firmware/pic16-insn` (pic-as images, `gen_insn.py`),
+  `py -m harness.mdb_pic16 <elf> --out <log>`, `tests/test_pic16_cpu.py`. Write the next
+  image's log into common RAM if an interrupt handler logs: RETFIE restores FSR1 from its
+  shadow.
+- **QEMU 11 runs an instruction again when it does I/O in the middle of a block**
+  (`cpu_io_recompile`): a translated instruction must change nothing before its first data
+  access (MOVIW/MOVWI commit FSRn after the access). GPRs are read in the device's array
+  (`helper_ld_data`) so ordinary code does not hit this; SFRs go through the bus.
+- **Generator.** No ATDF: the pack's `edc/<device>.PIC` (EDC XML) is read by
+  `generator/mchpgen/edc.py`; `devices.txt` takes the `.PIC` path. The `edc:impl` attribute is
+  wrong now and then (PORTC 0xC0 on every PIC16F1 part, T2CON 0x7F): implemented bits come from
+  the access string, and the report lists every disagreement. Models find registers and
+  interrupt flags by name (`pic16_sfr_hook`, `pic16_flag`), since the same register sits at a
+  different address on each part. Generate with `--all` only: one device alone deletes every
+  other device's generated headers in pp-qemu.
+- **Firmware.** `firmware/pic16-hello` (XC8 v2.50 `xc8-cc`; `make BOARD=<fw> PACKS=<packs>`).
+  `xc8-cc -o ../x.elf` writes `.elf`: give it an absolute path. XC8's PIC ELF says e_machine
+  204 for every 8-bit PIC core and holds program addresses in words: the machine, not the
+  ELF, picks the QEMU binary (`tools/pp/runner.py`). Configuration words differ by part: the
+  kit file lists them (`config:`), `new_board.py` writes `board.c`. TX1IF is in a different
+  PIR on each part: the console waits on TX1STA.TRMT.
+- **A kit that is data.** `arch: pic16` in `playbooks/kits/<id>.yaml`: `vcom: {eusart, tx, rx,
+  tx_pps}` (the RxyPPS code of TXn, from the data sheet's PPS output table), pins as `RA2`.
+  `new_board.py` writes `firmware/pic16-hello/boards/<fw>/`, `hw/pic16/<device>.c` for a new
+  chip and `board.json` (`"kit": {"qemu": "pic16-kit", "vcom": n}`).
+- **Simulator.** MPLAB X v6.20 simulates the PIC16F18446 core well. Seen: STATUS.DC is not 0
+  after it programs the part (the data sheet's POR value is 0); a software-set PIR0.INTF does
+  not interrupt (use a Timer0 match); DC after ADDWFC/SUBWFB leaves the carry in out, against
+  the data sheet; the twin follows the data sheet there until silicon says.
+- **Examples.** Microchip's PIC16F18446 examples (`microchip-pic-avr-examples`) are sensor and
+  audio demos that pin PIC16F1xxxx_DFP 1.2.99 and 1.4.119 (in `scripts/fetch_packs.py`). In
+  auto mode, building downloaded projects needs the owner's approval: it runs their makefiles.
 
 ## The SYSCTRL generation (SAM D2x/D1x/DA1/R21/HA1, PIC32CM GV)
 

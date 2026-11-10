@@ -76,9 +76,12 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "CRYA", "CRYPTO", "XDMAC"}
 
 CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
-HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X"}
+# 16Exxx: the enhanced mid-range PIC16 core (target/pic16 in pp-qemu)
+HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "16Exxx"}
 BLOCKED = {
-    "PIC": "no QEMU target: 8-bit PIC needs a CPU written from nothing",
+    "PIC": "no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU "
+           "written from nothing (target/pic16 runs the enhanced mid-range "
+           "PIC16F1 only)",
     "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
     "MIPS": "QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets",
     "MPU": "a Linux board: DDR, MMU, boot ROM; another kind of project",
@@ -99,7 +102,10 @@ GENERATIONS = [
     ("Wireless: WBZ, PIC32CX BZ", r"WBZ|PIC32CX\d+BZ|PIC32WM_BZ"),
     ("AVR Dx/Sx/Lx", r"AVR\d+(DA|DB|DD|SD|LA|EA|EB)"),
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
+    ("PIC16F1 (enhanced mid-range)", r"PIC16L?F1\d{3,4}"),
 ]
+# Chips described by EDC files (.PIC), not ATDFs: no module list to compare
+EDC_CHIPS = r"PIC16L?F1\d{3,4}"
 BENCH, STUCK = "on the bench", "blocked"
 
 
@@ -130,6 +136,8 @@ def blocked_family(device: str) -> str:
         return "MPU"
     if u.startswith(("PIC24", "DSPIC")):
         return "dsPIC"
+    if re.fullmatch(EDC_CHIPS, u):
+        return ""
     if u.startswith(("PIC1", "PIC18")):
         return "PIC"
     return ""
@@ -253,7 +261,8 @@ def classify(modules, overlays) -> tuple[list, list]:
 def family_of(device: str) -> str:
     """The family a chip belongs to, for "first of a family" pricing."""
     u = device.upper()
-    for pat in (r"PIC32C[A-Z]\d+([A-Z]{2}\d)", r"(AT?SAM[A-Z]+\d)", r"(AVR\d+[A-Z]{2})"):
+    for pat in (r"PIC32C[A-Z]\d+([A-Z]{2}\d)", r"(AT?SAM[A-Z]+\d)", r"(AVR\d+[A-Z]{2})",
+                r"(PIC16L?F1)\d"):
         m = re.match(pat, u)
         if m:
             return re.sub(r"^AVR\d+", "AVR", m.group(1))
@@ -307,7 +316,9 @@ def survey(kits: list[Kit]) -> list[str]:
                 k.blocked = "chip not in the pack index"
             return
         k.pack, k.version, k.core = hit
-        if k.blocked:
+        if k.blocked or re.fullmatch(EDC_CHIPS, k.device.upper()):
+            # An EDC chip lists SFRs, not modules: priced as board, device
+            # and family; its peripherals show on the kit's backlog (sfr.*)
             return
         atdf = fetch_atdf(k.device, k.pack, k.version)
         if atdf is None:

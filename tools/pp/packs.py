@@ -93,6 +93,7 @@ FAMILIES = {
     "pic32cm5164ls00048": "pic32cm-lx",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
+    "pic16f18446": "pic16f1",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes
@@ -235,7 +236,7 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
             core.files.append(p)
     packs = [core]
 
-    for target in ("arm", "avr"):
+    for target in ("arm", "avr", "pic16"):
         info = engines.get(target)
         packs.append(Pack(
             f"qemu-{target}", "engine", requires={"core": CORE},
@@ -329,8 +330,8 @@ def manifests(qemu: bool = True, root: Path = ROOT) -> list[dict]:
     provide (else engine packs list no machines or Clicks)."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
-    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
-        else {}
+    engines = {t: engine_info(t, boards)
+               for t in ("arm", "avr", "pic16")} if qemu else {}
     version = release_version(root)
     return [p.manifest(version, root) for p in inventory(root, engines)]
 
@@ -385,8 +386,8 @@ def build(out: Path, stage: Path | None = None,
     build products are not in @stage is left out and listed in "skipped"."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
-    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
-        else {}
+    engines = {t: engine_info(t, boards)
+               for t in ("arm", "avr", "pic16")} if qemu else {}
     version = release_version(root)
     out.mkdir(parents=True, exist_ok=True)
     entries, skipped = [], []

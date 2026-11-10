@@ -291,6 +291,20 @@ PACKS = [
         "check": "edc/PIC16F18446.PIC",
     },
     {
+        # The packs Microchip's PIC16F18446 Curiosity Nano examples pin
+        # (github.com/microchip-pic-avr-examples)
+        "path": ("Microchip", "PIC16F1xxxx_DFP", "1.4.119"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC16F1xxxx_DFP.1.4.119.atpack",
+        "check": "edc/PIC16F18446.PIC",
+    },
+    {
+        "path": ("Microchip", "PIC16F1xxxx_DFP", "1.2.99"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC16F1xxxx_DFP.1.2.99.atpack",
+        "check": "edc/PIC16F18446.PIC",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

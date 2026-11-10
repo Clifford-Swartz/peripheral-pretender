@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Recreate the pp-qemu fork next to this repo and build qemu-system-arm
-# (build/) and qemu-system-avr (build-avr/, the 8-bit AVR boards).
+# (build/), qemu-system-avr (build-avr/, the 8-bit AVR boards) and
+# qemu-system-pic16 (build-pic16/, the enhanced mid-range PIC16 boards).
 #
 #   qemu/setup.sh [QEMU_DIR]      default: <repo>/../pp-qemu
 #
@@ -77,3 +78,19 @@ exe=qemu-system-avr
     exit 1
 }
 echo "built $QEMU_DIR/build-avr/$exe"
+
+# Enhanced mid-range PIC16 boards (the pic16-kit machine) run on
+# qemu-system-pic16 ($PP_QEMU_PIC16, or build-pic16/ beside $PP_QEMU).
+mkdir -p "$QEMU_DIR/build-pic16"
+cd "$QEMU_DIR/build-pic16"
+if [ ! -f build.ninja ]; then
+    ../configure --target-list=pic16-softmmu --without-default-features         --disable-docs --disable-werror
+fi
+ninja
+exe=qemu-system-pic16
+[ -f qemu-system-pic16.exe ] && exe=qemu-system-pic16.exe
+"./$exe" -M help | grep -i pic16-kit || {
+    echo "error: pic16-kit machine missing from the build" >&2
+    exit 1
+}
+echo "built $QEMU_DIR/build-pic16/$exe"
