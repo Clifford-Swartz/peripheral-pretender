@@ -136,7 +136,7 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
             m = mems[name]
             lines += [f"{name.lower()}: Memory.MappedMemory @ sysbus {_hex(m['base'])}",
                       f"    size: {_hex(m['size'])}", ""]
-    models = [models_dir / "PP_RegBlock.cs", models_dir / "PP_SamBlock.cs"]
+    models = [models_dir / "PP_RegBlock.cs"]
     used = {"PP_SamBlock.cs", "PP_SamPio.cs", "PP_SamPmc.cs"}
     tables = []
     (out / "regs").mkdir(exist_ok=True)

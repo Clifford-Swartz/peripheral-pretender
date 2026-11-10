@@ -57,8 +57,8 @@ def test_classic_sam_platforms(tmp_path):
     assert "PP_SamPioBank @ sysbus 0x400E0E00" in port
     assert 'pids: "10,11,12,16,17"' in port
     assert "    4 -> nvic@17" in port                     # PIOE
-    assert ":0:tc0:TIOA:0," in port                       # PA0 B, channel 0
-    assert ":1:tc2:TIOA:0," in port                       # PC5: TC2 channel 0
+    assert "\"0:0:pwm0:PWMH:0,0:1:tc0:TIOA:0," in port  # PA0 B: TC0 channel 0
+    assert ",69:1:tc2:TIOA:0," in port                   # PC5 B: TC2 channel 0
     usart1 = _entry(repl, "usart1")
     assert "PP_SamUart @ sysbus 0x40028000" in usart1
     for line in ("pid: 14", "usart: true", "dmaTx: 9", "dmaRx: 10",
@@ -195,3 +195,28 @@ def test_blinky_rate_on_the_v71():
     assert len(before) >= 5 and all(abs(g - 0.25) < 0.051 for g in gaps), edges
     fast = [b - a for a, b in zip(after, after[1:])]
     assert len(after) >= 8 and 0.05 < sum(fast) / len(fast) < 0.075, edges
+
+
+def test_pic32cz_ca_platform(tmp_path):
+    """The PIC32CZ CA80 (and CA90): PORT 03720 as PP_Port, the clock tree
+    of pp-qemu's mchp_pic32c.c, SERCOM 03715's seven lines in pp-qemu's
+    order (_6, _5, then _0 to _4), SCB.CPUID with the ATDF's revision."""
+    for board in ("ev51s73a", "ev16w43a"):
+        plat = generate(board, tmp_path / board)
+        repl = plat.repl.read_text(encoding="utf-8")
+        assert plat.console == "sercom1" and plat.port == "port"
+        assert "port: GPIOPort.PP_Port @ sysbus 0x40000000\n    groups: 7" in repl
+        osc = _entry(repl, "oscctrl")
+        for line in ("xoscHz: 12000000", "dfllRef: 0", "pll0Ref: 1", "pll1Ref: 2"):
+            assert f"    {line}" in osc, osc
+        assert "PP_Pic32cGclk" in _entry(repl, "gclk")
+        assert "PP_Pic32cMclk" in _entry(repl, "mclk")
+        assert "PP_Pic32cSupc" in _entry(repl, "supc")
+        s1 = _entry(repl, "sercom1")
+        assert "PP_Pic32cSercom" in s1
+        assert "    Line0 -> nvic@64" in s1 and "    Line4 -> nvic@68" in s1
+        assert "    Line5 -> nvic@63" in s1 and "    Line6 -> nvic@62" in s1
+        assert plat.setup[0].startswith('sysbus SetHookAfterPeripheralRead nvic '
+                                        '"value = 0x411FC271 ')
+        names = [m.name for m in plat.models]
+        assert names.index("PP_Sercom.cs") < names.index("PP_Pic32cSercom.cs")
