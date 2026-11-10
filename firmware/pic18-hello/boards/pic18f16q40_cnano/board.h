@@ -4,7 +4,8 @@
  *
  * DS50003047A (user guide): LED0 on RC1 (active low), SW0 on
  * RC0 to ground, the virtual COM port on RB7 (TX) and RB5 (RX).
- * UART1 TX is PPS output code 0x10 (DS40002216F Table 21-2), RB5 the U1RXPPS input 0b001101 (Table 21-1).
+ * UART1 TX is PPS output code 0x10 (DS40002216F Table 21-2), RB5 the U1RXPPS
+ * input 0b001101 (Table 21-1).
  *
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
  */
@@ -42,6 +43,8 @@
 #define VCOM_TX_DONE()  (U1ERRIRbits.TXMTIF)
 
 /* Timer0 interrupt vector of the vectored interrupt controller */
+#define IRQ_ENABLE()    (INTCON0bits.GIE = 1)
+#define IRQ_DISABLE()   (INTCON0bits.GIE = 0)
 #define TMR0_IRQ        TMR0
 #define TMR0_IE         PIE3bits.TMR0IE
 #define TMR0_IF         PIR3bits.TMR0IF

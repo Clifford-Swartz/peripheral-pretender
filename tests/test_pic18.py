@@ -68,6 +68,26 @@ def test_edc_reader():
     assert picgen.cpu_type(dev) == "pic18v6"
 
 
+def test_edc_reader_legacy_core():
+    """The PIC18F47Q10 (Curiosity HPC): the legacy core, whose .PIC lists
+    no interrupts; they come from the PIRx/PIEx/IPRx fields (PIR0 at 0xEC5,
+    DS40002043F 15.13)."""
+    path = PACK.with_name("PIC18F47Q10.PIC")
+    if not path.is_file():
+        pytest.skip(f"{path} not fetched (py scripts/fetch_packs.py)")
+    sys.path.insert(0, str(ROOT / "generator"))
+    from mchpgen import edc, picgen
+    dev = edc.parse(str(path))
+    assert dev.instruction_set == "egg"
+    assert dev.stack_depth == 31
+    assert picgen.cpu_type(dev) == "pic18"
+    assert not dev.interrupts
+    irqs, missing = picgen.interrupts(dev)
+    by_name = {n: (f, e, p) for _, n, f, e, p in irqs}
+    assert by_name["TMR0"] == ((0xEC5, 5), (0xEBD, 5), (0xEB5, 5))
+    assert "TX" in by_name and not missing
+
+
 def test_device_json_is_current():
     path = ROOT / "devices" / "pic18f57q43.json"
     doc = json.loads(path.read_text())

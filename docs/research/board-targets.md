@@ -10,21 +10,14 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**4 kits reachable: 9 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
+**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | PIC18 (qemu-system-pic18) | 1 | 2.2 | 2.2 | DM164136 |
-| 2 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
-| 3 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
-
-## PIC18 (qemu-system-pic18)
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| DM164136 | Curiosity HPC | PIC18F47K40\* | PIC18 | 2.25 | 0 | - |
+| 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
+| 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 

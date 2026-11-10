@@ -220,7 +220,7 @@ def arm_elf_header(machine=40):
 @pytest.mark.parametrize("content, message", [
     (b"MZ\x90\x00 not an elf at all", "not an ELF file"),
     (b"\x7fELF\x01", "truncated ELF header"),
-    (arm_elf_header(machine=62), r"not an Arm or AVR ELF \(e_machine 62"),
+    (arm_elf_header(machine=62), r"not an Arm, AVR or PIC18 ELF \(e_machine 62"),
 ])
 def test_non_arm_elf_images_are_usage_errors(tmp_path, content, message):
     image = tmp_path / "fw.bin"

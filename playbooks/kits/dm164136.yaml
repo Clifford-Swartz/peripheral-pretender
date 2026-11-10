@@ -1,0 +1,44 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm164136
+kit: DM164136
+name: Curiosity HPC
+device: PIC18F47Q10
+arch: pic18
+dfp: PIC18F-Q_DFP/1.31.492
+family: pic18-q
+machine: pic18f47q10-curiosity-hpc
+firmware: pic18f47q10_hpc
+core: PIC18 (egg)
+guide: "DS40001856C (user guide)"
+debugger: on-board debugger (PKOB4)
+cpu_hz: 64000000               # HFINTOSC 64 MHz from RSTOSC (config.c)
+# D2-D5 on RA4-RA7 through jumpers J4-J7 and 1k to ground; S1 on RC5 (J1),
+# S2 on RB4 (J2), pulled up by 10k (DS40001856C schematic, rev 2)
+led: {pin: RA4, active: high, ref: D2, at_mm: [67.94, 12.49]}
+sw: {pin: RC5, ref: S1, at_mm: [60.15, 5.5]}
+vcom:
+  eusart: 1
+  tx: RC6
+  rx: RC7
+  tx_pps: 0x09
+  pps_source: "EUSART1 TX/CK is PPS output code 0x09 (DS40002043F Table 18-2), RC7 the RX1PPS input 0b10 111 (PORT 0b10, PIN 0b111: the RxyPPS input register, chapter 18). The kit's virtual COM port reaches the target through header J47 by user wires (DS40001856C); RC6/RC7 are the TX/RX pins the schematic marks on the socket"
+config:
+  - FEXTOSC = OFF, RSTOSC = HFINTOSC_64MHZ
+  - CLKOUTEN = OFF, CSWEN = ON, FCMEN = OFF
+  - MCLRE = EXTMCLR, PWRTE = OFF, LPBOREN = OFF, BOREN = SBORDIS
+  - BORV = VBOR_190, ZCD = OFF, PPS1WAY = OFF, STVREN = ON
+  - XINST = OFF
+  - WDTCPS = WDTCPS_31, WDTE = OFF, WDTCWS = WDTCWS_7, WDTCCS = SC
+  - WRT0 = OFF, WRT1 = OFF, WRT2 = OFF, WRT3 = OFF, WRT4 = OFF, WRT5 = OFF, WRT6 = OFF, WRT7 = OFF
+  - WRTC = OFF, WRTB = OFF, WRTD = OFF, SCANE = ON, LVP = ON
+  - CP = OFF, CPD = OFF
+  - EBTR0 = OFF, EBTR1 = OFF, EBTR2 = OFF, EBTR3 = OFF, EBTR4 = OFF, EBTR5 = OFF, EBTR6 = OFF, EBTR7 = OFF, EBTRB = OFF
+qemu:
+  eusart_tx_pps: [0x09, 0x0B]
+  lfintosc_hz: 31000
+  mfintosc_hz: 500000
+  source: "DS40002043F Table 18-2 (EUSART1 TX 0x09, EUSART2 TX 0x0B); LFINTOSC 31 kHz (features), MFINTOSC 500 kHz (5.2.2.2)"
+checked: >-
+  Not run on this kit: no silicon. The drill list names the PIC18F47K40; the user guide (DS40001856C, rev C) says the kit ships with a PIC18F47Q10 (1.1), and that is the chip modelled. Its core is the legacy PIC18 core ("egg" in the .PIC: no vectored interrupts, 12-bit LFSR, high/low priority vectors at 0x08/0x18, fast register stack), a variant of the core checked against the MPLAB X simulator on a PIC18F57Q43 image (tests/test_pic18.py); the legacy differences were written from DS40002043F (chapters 15 and 38) and are not compared with the simulator. The virtual COM port reaches the chip only through header J47 wired by the user: the twin assumes EUSART1 on RC6/RC7. Modelled from the data sheet (DS40002043F): high/low priority interrupts, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ; switches complete at once), I/O ports, PPS for the EUSART, EUSART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADC, CCP, PWM, MSSP, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change. The mikroBUS sockets, potentiometer and second switch are not modelled.
+source: "user guide DS40001856C (Figure 1-2 for the art, schematic rev 2 for the pins)"
+art: {size_mm: [134.39, 68.34]}

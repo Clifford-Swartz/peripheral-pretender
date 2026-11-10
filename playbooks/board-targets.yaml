@@ -99,7 +99,7 @@ kits:
   - {kit: EV35F40A, name: PIC16F15276 Curiosity Nano, device: PIC16F15276}
   - {kit: EV70C97A, name: PIC18F16Q40 Curiosity Nano, device: PIC18F16Q40, checked: true, status: done}
   - {kit: EV26Q64A, name: PIC18F16Q41 Curiosity Nano, device: PIC18F16Q41, checked: true, status: done}
-  - {kit: DM164136, name: Curiosity HPC, device: PIC18F47K40}
+  - {kit: DM164136, name: Curiosity HPC, device: PIC18F47Q10, checked: true, status: done}
 
   # PIC24 and dsPIC: no QEMU target
   - {kit: DM240004, name: PIC24F Curiosity, device: PIC24FJ128GA204}

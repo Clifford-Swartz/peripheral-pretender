@@ -57,6 +57,8 @@ def interrupts(dev: EdcDevice):
     each, by the field names of the PIRx/PIEx/IPRx registers: <name>IF,
     <name>IE, <name>IP (SWINT: SWIF)."""
     out, missing = [], []
+    if not dev.interrupts:
+        return legacy_interrupts(dev), []
     for i in sorted(dev.interrupts, key=lambda i: i.irq):
         base = i.name[:-3] if i.name.endswith("INT") and \
             _field_bit(dev, i.name + "IF", ("PIR",)) is None else i.name
@@ -68,6 +70,27 @@ def interrupts(dev: EdcDevice):
             continue
         out.append((i.irq, i.name, flag, enable, prio))
     return out, missing
+
+
+def legacy_interrupts(dev: EdcDevice):
+    """A core without the vectored controller (K40, Q10) has no vector
+    numbers and its .PIC lists no interrupts: every <name>IF bit of a PIRx
+    register with its <name>IE (and <name>IP) is a source, numbered in
+    PIR order."""
+    out = []
+    pirs = sorted((s for s in dev.sfrs if re.fullmatch(r"PIR\d+", s.name)),
+                  key=lambda s: s.addr)
+    for s in pirs:
+        for f in sorted(s.fields, key=lambda f: f.shift):
+            if f.width != 1 or not f.name.endswith("IF"):
+                continue
+            base = f.name[:-2]
+            enable = _field_bit(dev, base + "IE", ("PIE",))
+            if enable is None:
+                continue
+            prio = _field_bit(dev, base + "IP", ("IPR",))
+            out.append((len(out), base, (s.addr, f.shift), enable, prio))
+    return out
 
 
 def _sector(dev: EdcDevice, rid: str) -> tuple[int, int]:

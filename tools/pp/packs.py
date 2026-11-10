@@ -94,6 +94,7 @@ FAMILIES = {
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
     "pic18f57q43": "pic18-q",
+    "pic18f47q10": "pic18-q",
     "pic18f47k42": "pic18-k42",
     "pic18f16q41": "pic18-q",
     "pic18f16q40": "pic18-q",

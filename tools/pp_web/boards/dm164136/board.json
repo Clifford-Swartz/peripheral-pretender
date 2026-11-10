@@ -1,0 +1,59 @@
+{
+  "id": "dm164136",
+  "name": "Curiosity HPC (DM164136)",
+  "machine": "pic18f47q10-curiosity-hpc",
+  "kit": {
+    "qemu": "pic18-kit",
+    "vcom-tx-pad": "RC6",
+    "vcom-rx-pad": "RC7"
+  },
+  "device": "pic18f47q10",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit: no silicon. The drill list names the PIC18F47K40; the user guide (DS40001856C, rev C) says the kit ships with a PIC18F47Q10 (1.1), and that is the chip modelled. Its core is the legacy PIC18 core (\"egg\" in the .PIC: no vectored interrupts, 12-bit LFSR, high/low priority vectors at 0x08/0x18, fast register stack), a variant of the core checked against the MPLAB X simulator on a PIC18F57Q43 image (tests/test_pic18.py); the legacy differences were written from DS40002043F (chapters 15 and 38) and are not compared with the simulator. The virtual COM port reaches the chip only through header J47 wired by the user: the twin assumes EUSART1 on RC6/RC7. Modelled from the data sheet (DS40002043F): high/low priority interrupts, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ; switches complete at once), I/O ports, PPS for the EUSART, EUSART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADC, CCP, PWM, MSSP, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change. The mikroBUS sockets, potentiometer and second switch are not modelled."
+  },
+  "demo_elf": "firmware/pic18-hello/build/pic18f47q10_hpc/blinky.elf",
+  "crystals": {},
+  "vcom": "EUSART1 (RC6/RC7), on-board debugger (PKOB4) virtual COM port",
+  "source": "user guide DS40001856C (Figure 1-2 for the art, schematic rev 2 for the pins)",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    68.34
+  ],
+  "size_mm": [
+    134.39,
+    68.34
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D2",
+      "at_mm": [
+        67.94,
+        12.49
+      ],
+      "pin": "RA4",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "S1",
+      "at_mm": [
+        60.15,
+        5.5
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "RC5"
+    }
+  ],
+  "headers": []
+}

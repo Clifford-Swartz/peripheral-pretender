@@ -1,7 +1,8 @@
 /*
  * Virtual COM port output for pic18-hello: the board's UART at 115200 8N1
  * from Fosc = 64 MHz, high-speed baud generator: 64 MHz / (4 * (138 + 1))
- * = 115108 baud (DS40002147H Table 34-2).
+ * = 115108 baud (DS40002147H Table 34-2). An EUSART (VCOM_EUSART) gets the
+ * same rate with BRG16 = BRGH = 1 (DS40002043F Table 29-3).
  *
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
  */
@@ -15,8 +16,14 @@ void console_init(void)
     VCOM_PINS();
     VCOM_BRGL = BRG_115200 & 0xFF;
     VCOM_BRGH = BRG_115200 >> 8;
+#ifdef VCOM_EUSART
+    VCOM_BAUDCON = 0x08;        /* BRG16 */
+    VCOM_TXSTA = 0x24;          /* TXEN, BRGH, asynchronous */
+    VCOM_RCSTA = 0x90;          /* SPEN, CREN */
+#else
     VCOM_CON0 = 0xB0;           /* BRGS, TXEN, RXEN, asynchronous 8-bit */
     VCOM_CON1 = 0x80;           /* ON */
+#endif
 }
 
 void console_putc(char c)

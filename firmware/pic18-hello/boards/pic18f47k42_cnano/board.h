@@ -4,7 +4,8 @@
  *
  * DS50002899B (user guide): LED0 on RE0 (active low), SW0 on
  * RE2 to ground, the virtual COM port on RD0 (TX) and RD1 (RX).
- * UART2 TX is PPS output code 0b01 0110 (DS40001919G Table 17-2), RD1 the U2RXPPS input 0b11001 (17.1).
+ * UART2 TX is PPS output code 0b01 0110 (DS40001919G Table 17-2), RD1 the
+ * U2RXPPS input 0b11001 (17.1).
  *
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
  */
@@ -42,6 +43,8 @@
 #define VCOM_TX_DONE()  (U2ERRIRbits.TXMTIF)
 
 /* Timer0 interrupt vector of the vectored interrupt controller */
+#define IRQ_ENABLE()    (INTCON0bits.GIE = 1)
+#define IRQ_DISABLE()   (INTCON0bits.GIE = 0)
 #define TMR0_IRQ        TMR0
 #define TMR0_IE         PIE3bits.TMR0IE
 #define TMR0_IF         PIR3bits.TMR0IF
