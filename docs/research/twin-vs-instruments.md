@@ -69,10 +69,14 @@ can compare what the twin's pins do with what a real board's wires do. Tools: `t
    high from BAUD/BAUDLOW and MBAUD). Found on the way: avr-hello on the AVR32LA32 never sets
    USART CTRLD, whose reset is 5-bit characters (ATDF), so its console frames carry 5 bits; the
    G55 hello's CD/FP assume a 32.768 kHz slow clock but run from the 32 kHz RC (2.4 % slow).
-   Not drawn yet: the PIC16, PIC24 and PIC32MX UARTs (byte-level, no PPS routing, no frame
-   timing; PIC16 and the PIC32MX have no recorder), the SAMA7 consoles (FLEXCOM3 on PIO
-   function F; the PIO front end has no path for functions E and up), SPI and I2C clients, I2C
-   clock stretching (no modelled target stretches) and Hs mode.
+   Round 3: the PIC16 EUSART (pic16-kit got the recorder) and the PIC24/dsPIC33C UART now time
+   their transmitters (TXREG/FIFO, TRMT) and reach their pads through PPS (TX codes from the
+   EDC's ppsval, matching the data sheet tables the firmware cites); the PIO 11264's functions
+   E..G route, so the SAMA7G54 console (FLEXCOM3, function F) reaches its pad. The PIC24F
+   Curiosity's console writes RP6R for RB6, but the PIC24FJ128GA204's EDC gives RB6 no RPn, so
+   the twin routes nothing there: one of them is wrong. Not drawn yet: the PIC32MX UART (no
+   recorder on the kit, PPSOUT stored only, grouped RPnR codes, the BZ GPIO's pad handover),
+   SPI and I2C clients, I2C clock stretching (no modelled target stretches) and Hs mode.
    Pacing outside probe mode stays opt-in (`pace-tx` on the SERCOM and the AVR8X USART; the SAM
    UART and the PIC18 UART always pace). Measured with it on by default: the gate passed as
    without it (1230 passed, the 2 known failures; 21:47 against 22:40 off, within the machine's
