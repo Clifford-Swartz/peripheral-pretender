@@ -113,6 +113,173 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private IPP_SamXdmac xdmac;
 
+        // -- the PDC -------------------------------------------------------------
+
+        // The Peripheral DMA Controller (PDC 6031: the SAM G55) of a block with
+        // PDC registers at 0x100-0x124: a port of pp-qemu's mchp_sam_pdc.c.
+        // A receive channel moves the peripheral's RHR to memory while its
+        // receive request is high, a transmit channel memory to THR while the
+        // transmit request is, @width bytes a datum, through the next
+        // pointer and counter (or around again, circular); it runs one
+        // nanosecond after what started it (pp-qemu's bottom half), at most
+        // 65536 data a channel a run. @rhr, @thr: the bus addresses.
+        protected sealed class Pdc
+        {
+            public Pdc(PP_SamBlock owner, bool present, long rhr, long thr, Action update)
+            {
+                this.owner = owner;
+                Present = present;
+                this.rhr = (ulong)rhr;
+                this.thr = (ulong)thr;
+                this.update = update;
+                Width = 1;
+                if(present) bh = new VTimer(owner, "pdc", _ => Run());
+            }
+
+            public const uint EndRx = 1, EndTx = 2, RxBuff = 4, TxBufe = 8;
+            private const int Rpr = 0x100, Rcr = 0x104, Tpr = 0x108, Tcr = 0x10C;
+            private const int Rnpr = 0x110, Rncr = 0x114, Tnpr = 0x118, Tncr = 0x11C;
+            private const int Ptcr = 0x120, Ptsr = 0x124;
+            private const uint RxTen = 1u << 0, TxTen = 1u << 8, RxCben = 1u << 16, TxCben = 1u << 18;
+            private const uint CountMask = 0xFFFF;
+            private const int Burst = 0x10000;
+
+            public bool Present { get; }
+
+            public int Width;
+
+            public bool Owns(int offset) => Present && offset >= Rpr && offset <= Ptsr;
+
+            private static void Next(ref uint ptr, ref uint count, ref uint nptr, ref uint ncount, bool circular)
+            {
+                if(count != 0 || ncount == 0) return;
+                ptr = nptr;
+                count = ncount;
+                if(!circular)
+                {
+                    nptr = 0;
+                    ncount = 0;
+                }
+            }
+
+            private void Schedule()
+            {
+                if(bh != null && !bh.Armed) bh.Mod(owner.NowNs());
+            }
+
+            private void Run()
+            {
+                var bus = owner.machine.SystemBus;
+                var moved = false;
+                int rxLeft = Burst, txLeft = Burst;
+                while((ptsr & RxTen) != 0 && rxReq && rcr != 0 && rxLeft-- > 0)
+                {
+                    var v = bus.ReadDoubleWord(rhr);
+                    for(var i = 0; i < Width; i++) bus.WriteByte(rpr + (ulong)i, (byte)(v >> (8 * i)));
+                    rpr += (uint)Width;
+                    rcr--;
+                    Next(ref rpr, ref rcr, ref rnpr, ref rncr, (ptsr & RxCben) != 0);
+                    moved = true;
+                }
+                while((ptsr & TxTen) != 0 && txReq && tcr != 0 && txLeft-- > 0)
+                {
+                    uint v = 0;
+                    for(var i = 0; i < Width; i++) v |= (uint)bus.ReadByte(tpr + (ulong)i) << (8 * i);
+                    tpr += (uint)Width;
+                    tcr--;
+                    Next(ref tpr, ref tcr, ref tnpr, ref tncr, (ptsr & TxCben) != 0);
+                    bus.WriteDoubleWord(thr, v);
+                    moved = true;
+                }
+                if(moved) update();
+                if(rxLeft <= 0 || txLeft <= 0) Schedule();
+            }
+
+            public void Reset()
+            {
+                rpr = rnpr = tpr = tnpr = 0;
+                rcr = rncr = tcr = tncr = 0;
+                ptsr = 0;
+                rxReq = txReq = false;
+            }
+
+            public uint Read(int offset)
+            {
+                switch(offset)
+                {
+                    case Rpr: return rpr;
+                    case Rcr: return rcr;
+                    case Tpr: return tpr;
+                    case Tcr: return tcr;
+                    case Rnpr: return rnpr;
+                    case Rncr: return rncr;
+                    case Tnpr: return tnpr;
+                    case Tncr: return tncr;
+                    case Ptsr: return ptsr;
+                }
+                return 0;
+            }
+
+            public void Write(int offset, uint value)
+            {
+                switch(offset)
+                {
+                    case Rpr: rpr = value; break;
+                    case Rcr: rcr = value & CountMask; break;
+                    case Tpr: tpr = value; break;
+                    case Tcr: tcr = value & CountMask; break;
+                    case Rnpr: rnpr = value; break;
+                    case Rncr: rncr = value & CountMask; break;
+                    case Tnpr: tnpr = value; break;
+                    case Tncr: tncr = value & CountMask; break;
+                    case Ptcr:
+                        foreach(var bit in new[] { RxTen, TxTen, RxCben, TxCben })
+                        {
+                            if((value & (bit << 1)) != 0) ptsr &= ~bit;
+                            else if((value & bit) != 0) ptsr |= bit;
+                        }
+                        break;
+                    default: return;
+                }
+                Next(ref rpr, ref rcr, ref rnpr, ref rncr, (ptsr & RxCben) != 0);
+                Next(ref tpr, ref tcr, ref tnpr, ref tncr, (ptsr & TxCben) != 0);
+                Schedule();
+            }
+
+            public void Request(bool rx, bool level)
+            {
+                if(!Present) return;
+                if(rx) rxReq = level;
+                else txReq = level;
+                if(level) Schedule();
+            }
+
+            // ENDRX, ENDTX, RXBUFF, TXBUFE as the peripheral's status shows them
+            public uint Flags()
+            {
+                uint flags = 0;
+                if(!Present) return 0;
+                if(rcr == 0)
+                {
+                    flags |= EndRx;
+                    if(rncr == 0) flags |= RxBuff;
+                }
+                if(tcr == 0)
+                {
+                    flags |= EndTx;
+                    if(tncr == 0) flags |= TxBufe;
+                }
+                return flags;
+            }
+
+            private readonly PP_SamBlock owner;
+            private readonly ulong rhr, thr;
+            private readonly Action update;
+            private readonly VTimer bh;
+            private uint rpr, rnpr, tpr, tnpr, rcr, rncr, tcr, tncr, ptsr;
+            private bool rxReq, txReq;
+        }
+
         protected readonly int pid;
         private readonly bool[] pclkSeen;
         private IPP_SamPmc pmc;

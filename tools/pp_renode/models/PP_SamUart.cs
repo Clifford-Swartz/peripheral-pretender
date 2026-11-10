@@ -12,8 +12,9 @@
 // wait while RHR is full, so OVRE stays clear. CHMODE local loopback is
 // modelled; parity, framing errors and the USART's other modes are not.
 // The XDMAC's request lines follow TXRDY and RXRDY (@dmaTx, @dmaRx: the
-// ATDF's DMAC_ID_*). @usart: the US_ registers (MR, BRGR fields).
-// Not on Renode: the event recorder, "rx-inject", the G55's PDC.
+// ATDF's DMAC_ID_*). @usart: the US_ registers (MR, BRGR fields). @pdc: a
+// G55 FLEXCOM's USART, with its PDC (at @address + 0x100), whose flags
+// show in US_CSR. Not on Renode: the event recorder, "rx-inject".
 //
 
 using System;
@@ -26,13 +27,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_SamUart : PP_SamBlock, IUART
     {
         public PP_SamUart(IMachine machine, string table, long size = 0x400,
-            int pid = -1, bool usart = false, int dmaTx = -1, int dmaRx = -1)
+            int pid = -1, bool usart = false, int dmaTx = -1, int dmaRx = -1,
+            bool pdc = false, long address = 0)
             : base(machine, table, size, pid)
         {
             this.usart = usart;
             this.dmaTx = dmaTx;
             this.dmaRx = dmaRx;
             txTimer = new VTimer(this, "tx", _ => TxDone());
+            this.pdc = new Pdc(this, pdc, address + 0x18, address + 0x1C, Update);
         }
 
         private const uint SrRxrdy = 1u << 0, SrTxrdy = 1u << 1, SrOvre = 1u << 5;
@@ -127,6 +130,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             DmaRequest(dmaTx, (sr & SrTxrdy) != 0);
             DmaRequest(dmaRx, (sr & SrRxrdy) != 0);
+            pdc?.Request(false, (sr & SrTxrdy) != 0);
+            pdc?.Request(true, (sr & SrRxrdy) != 0);
             UpdateIrq();
             if(Pclk() && rxEn && (sr & SrRxrdy) == 0 && inject.Count > 0)
             {
@@ -217,8 +222,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override bool ReadsHaveEffects => true;
 
+        // The status with the PDC's flags at the USART's places (Atmel-11289F 33.8)
+        private uint Status()
+        {
+            var f = pdc == null ? 0 : pdc.Flags();
+            return sr | ((f & Pdc.EndRx) != 0 ? 1u << 3 : 0) | ((f & Pdc.EndTx) != 0 ? 1u << 4 : 0) |
+                   ((f & Pdc.TxBufe) != 0 ? 1u << 11 : 0) | ((f & Pdc.RxBuff) != 0 ? 1u << 12 : 0);
+        }
+
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
+            if(pdc.Owns(r.Offset))
+            {
+                pdc.Write(r.Offset, written);
+                Update();
+                return;
+            }
             switch(r.Offset)
             {
                 case 0x00:              // CR
@@ -240,7 +259,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
         {
-            if(r.Offset == 0x14) return sr;     // SR, CSR
+            if(pdc.Owns(r.Offset)) return pdc.Read(r.Offset);
+            if(r.Offset == 0x14) return Status();   // SR, CSR
             // RHR
             if(sideEffects)
             {
@@ -250,7 +270,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return rhr;
         }
 
-        protected override bool IrqPending() => (sr & Value(usart ? "US_IMR" : "UART_IMR")) != 0;
+        protected override bool IrqPending() => (Status() & Peek(0x10, 4)) != 0;   // IMR
 
         protected override void OnPclk(int k, bool on) => Update();
 
@@ -261,11 +281,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             rxEn = false;
             sr = 0;
             rhr = 0;
+            pdc?.Reset();
         }
 
         private readonly bool usart;
         private readonly int dmaTx, dmaRx;
         private readonly VTimer txTimer;
+        private readonly Pdc pdc;
         private readonly Queue<byte> inject = new Queue<byte>();
         private bool txEn, rxEn, shifting, thrFull;
         private byte txShift, thr, rhr;

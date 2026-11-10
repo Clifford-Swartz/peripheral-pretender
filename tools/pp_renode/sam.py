@@ -13,8 +13,8 @@ What it holds, as pp-qemu's SoC does:
 - each other instance with registers as its model (SAM_BEHAVIOUR) or a
   PP_RegBlock, with its PMC gate (PID), its NVIC line(s) and its XDMAC
   request lines. A G55 FLEXCOM's USART, SPI and TWI take the FLEXCOM's PID
-  and line; only the one with a model of its own is wired to the line, as
-  Renode's GPIO inputs do not OR (pp-qemu ORs the three).
+  and line: their IRQs go to the FLEXCOM block, which ORs them onto the
+  line as pp-qemu's OR gate does.
 """
 
 from __future__ import annotations
@@ -37,6 +37,12 @@ SAM_BEHAVIOUR = {
     "rtt_6081": "PP_SamRtt", "rtc_6056": "PP_SamRtc", "trng_6334": "PP_SamTrng",
     "tc_6082": "PP_SamTc",
     "xdmac_11161": "PP_SamXdmac",
+    "spi_6088": "PP_SamSpi", "spi_11279": "PP_SamSpi",
+    "twihs_11210": "PP_SamTwi", "twi_11280": "PP_SamTwi",
+    "mem2mem_11211": "PP_SamMem2mem",
+    # FLEXCOM's mode register only stores, on purpose (pp-qemu's
+    # TYPE_MCHP_SAM_QUIET)
+    "flexcom_11277": "PP_SamQuiet",
 }
 # The C# file of each model (several models share one, as in pp-qemu)
 SAM_FILES = {
@@ -47,11 +53,13 @@ SAM_FILES = {
     "PP_SamRtt": "PP_SamTimekeep.cs", "PP_SamRtc": "PP_SamTimekeep.cs",
     "PP_SamTrng": "PP_SamTimekeep.cs", "PP_SamTc": "PP_SamTc.cs",
     "PP_SamXdmac": "PP_SamXdmac.cs",
+    "PP_SamSpi": "PP_SamBus.cs", "PP_SamTwi": "PP_SamBus.cs",
+    "PP_SamMem2mem": "PP_SamBus.cs", "PP_SamQuiet": "PP_SamSys.cs",
 }
 # Compile order: the base first, then the files the others name
 SAM_ORDER = ["PP_SamBlock.cs", "PP_SamPmc.cs", "PP_SamPio.cs", "PP_SamSys.cs",
              "PP_SamUart.cs", "PP_SamTimekeep.cs", "PP_SamTc.cs",
-             "PP_SamXdmac.cs"]
+             "PP_SamXdmac.cs", "PP_SamBus.cs"]
 PIO_STRIDE = 0x200
 
 
@@ -204,9 +212,15 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f"    g55: {'true' if g55 else 'false'}"]
         if model == "PP_SamUart":
-            lines += [f"    usart: {'true' if inst['module'] == 'USART' else 'false'}",
-                      f"    dmaTx: {inst.get('dmac_tx', -1)}",
+            lines += [f"    usart: {'true' if inst['module'] == 'USART' else 'false'}"]
+        if model in ("PP_SamUart", "PP_SamSpi", "PP_SamTwi"):
+            lines += [f"    dmaTx: {inst.get('dmac_tx', -1)}",
                       f"    dmaRx: {inst.get('dmac_rx', -1)}"]
+            # Inside a G55 FLEXCOM (no line of its own): a PDC
+            if owner is not inst:
+                lines += ["    pdc: true", f"    address: {_hex(inst['base'])}"]
+        if model == "PP_SamMem2mem":
+            lines += [f"    address: {_hex(inst['base'])}"]
         if model == "PP_SamWdt":
             lines += [f"    rswdt: {'true' if inst['module'] == 'RSWDT' else 'false'}"]
         if model == "PP_SamEfc":
@@ -215,15 +229,25 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
                       f"    flashSize: {_hex(flash['size'])}",
                       f"    pageSize: {int(inst['params'].get('PAGE_SIZE', 512))}"]
         # The NVIC line(s): a TC has one per channel; a FLEXCOM's blocks
-        # share its line, wired only for a block with a model
+        # share its line through the FLEXCOM, which ORs them
         if irq and not irq.get("shared"):
             if model == "PP_SamTc":
                 lines += [f"    IRQ -> nvic@{irq['line']}"] + \
                     [f"    IRQ{k} -> nvic@{irq['line'] + k}"
                      for k in range(1, irq.get("lines", 1))]
-            elif owner is inst or model != "PP_RegBlock":
+            elif owner is not inst:
+                k = ["USART", "SPI", "TWI"].index(inst["module"])
+                lines += [f"    IRQ -> {owner['name'].lower()}@{k}"]
+            else:
                 lines += [f"    IRQ -> nvic@{irq['line']}"]
         lines += [""]
+    # The kit's AT24MAC402 EEPROM block on its I2C host (pp-qemu's
+    # mchp_sam_kit.c: 256 bytes)
+    kit = board.get("kit", {})
+    if kit.get("eeprom-twi") and kit["eeprom-twi"] in insts:
+        addr = int(str(kit.get("eeprom-addr", "0x50")), 0)
+        lines += [f"eeprom: Miscellaneous.PP_At24c @ {kit['eeprom-twi'].lower()} {_hex(addr)}",
+                  f"    address: {addr}", "    size: 256", ""]
     # An LED from VCC pulls its pad high while nothing drives it
     setup += [f"sysbus.port Drive {_pin(led['pin'])} 1"
               for led in board.get("leds", []) if led.get("active_low") and port]

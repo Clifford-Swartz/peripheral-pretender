@@ -17,11 +17,14 @@
 // PP_SamEfc: the command set on the flash array (@flash, @pageSize), with
 //   the latch buffer that bus writes to the array fill: pages program as NOR
 //   flash does (bits only fall), erase commands fill with ones. GPNVM and
-//   lock bits live here and outlast a reset. Bus writes reach the latch from
-//   the first command on (FCR): before it they land in the array, as the
-//   array's data accesses go over the bus (slower) only from then on. The
-//   user signature and the unique id are not modelled.
+//   lock bits live here and outlast a reset. Bus writes reach the latch in
+//   a 256 KiB window of the array that the last erase or program command
+//   moved to its page (Renode takes no 2 MiB of I/O pages; data accesses
+//   there go over the bus, slower); elsewhere, and before the first such
+//   command, they land in the array. The user signature and the unique id
+//   are not modelled.
 // PP_SamCmcc: the G55's cache controller answers: SR.CSTS follows CTRL.CEN.
+// PP_SamQuiet: registers that only store (a FLEXCOM's mode register).
 //
 
 using System;
@@ -183,6 +186,28 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private uint sr;
     }
 
+    // A block whose registers just store, on purpose (FLEXCOM's mode). A
+    // FLEXCOM's USART, SPI and TWI share its interrupt line: their IRQs come
+    // in as GPIO inputs 0-2 and its IRQ is their OR (pp-qemu's OR gate)
+    public class PP_SamQuiet : PP_SamBlock, IGPIOReceiver
+    {
+        public PP_SamQuiet(IMachine machine, string table, long size = 0x400, int pid = -1)
+            : base(machine, table, size, pid)
+        {
+        }
+
+        public void OnGPIO(int number, bool value)
+        {
+            if(number < 0 || number >= 32) return;
+            inputs = value ? inputs | (1u << number) : inputs & ~(1u << number);
+            UpdateIrq();
+        }
+
+        protected override bool IrqPending() => inputs != 0;
+
+        private uint inputs;
+    }
+
     public class PP_SamCmcc : PP_SamBlock
     {
         public PP_SamCmcc(IMachine machine, string table, long size = 0x400, int pid = -1)
@@ -250,19 +275,31 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // -- the array -------------------------------------------------------------
 
         // Route the array's data writes over the bus to the latch (the CPU
-        // exists only once the machine runs)
-        private void Hook()
+        // exists only once the machine runs), in a window of WindowPages
+        // 1 KiB pages from page @at's sector on: Renode will not take the
+        // whole 2 MiB array as I/O pages. An erase or program command moves
+        // the window to its page, so that the writes that follow (Harmony
+        // erases, then writes) reach the latch.
+        private void Hook(long at)
         {
-            if(hooked) return;
             TranslationCPU cpu = null;
             foreach(var c in machine.SystemBus.GetCPUs())
             {
                 if(c is TranslationCPU t) cpu = t;
             }
-            mem = Peer<IPeripheral>(flash) as MappedMemory;
+            mem = mem ?? Peer<IPeripheral>(flash) as MappedMemory;
             if(cpu == null || mem == null) return;
+            var span = Math.Min(WindowPages * 0x400L, flashSize);
+            var start = Math.Max(0, Math.Min(at & ~0x3FFFL, flashSize - span));
+            if(hooked && start >= winStart && at < winStart + span) return;
+            if(hooked)
+            {
+                for(long p = 0; p < span; p += 0x400) cpu.ClearPageAccessViaIo((ulong)(flashBase + winStart + p));
+            }
+            winStart = start;
+            for(long p = 0; p < span; p += 0x400) cpu.SetPageAccessViaIo((ulong)(flashBase + winStart + p));
+            if(hooked) return;
             hooked = true;
-            for(long p = 0; p < flashSize; p += 0x400) cpu.SetPageAccessViaIo((ulong)(flashBase + p));
             machine.SystemBus.SetHookBeforePeripheralWrite<uint>(mem, (v, off) =>
             {
                 Load(off, v, 4);
@@ -279,6 +316,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 return mem.ReadByte(off);
             }, null);
         }
+
+        private const int WindowPages = 256;
+        private long winStart;
 
         // DS 22.4.3.2: the latch wraps at the page; the page number is FARG's
         private void Load(long off, uint val, int size)
@@ -328,6 +368,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Command(Cmd cmd, uint arg)
         {
             frrPos = frrLen = 0;
+            mem = mem ?? Peer<IPeripheral>(flash) as MappedMemory;
+            if(cmd == Cmd.Wp || cmd == Cmd.Wpl || cmd == Cmd.Ewp || cmd == Cmd.Ewpl ||
+               cmd == Cmd.Epa || cmd == Cmd.Es)
+            {
+                Hook((long)(cmd == Cmd.Epa ? arg & ~3u : arg) * pageSize);
+            }
             switch(cmd)
             {
                 case Cmd.Getd:
@@ -423,7 +469,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 var fcmd = written & 0xFF;
                 var farg = (written >> 8) & 0xFFFF;
-                Hook();
                 if((written >> 24) != EfcKey || fcmd > (uint)Cmd.Spus) fsr |= FsrFcmde;
                 else Command((Cmd)fcmd, farg);
             }
