@@ -26,7 +26,7 @@ TESTS  := $(patsubst tests/%.s,%,$(wildcard tests/*.s)) \
 
 CFLAGS := -mcpu=$(DEVICE) -mdfp="$(DFP)/xc16" -O1 -g -std=gnu99 -Wall \
           -I. -Iboards/$(BOARD)
-LDFLAGS:= -Wl,--script=p$(DEVICE).gld,--heap=0,-Map=$(basename $@).map
+LDFLAGS = -Wl,--script=p$(DEVICE).gld,--heap=0,-Map=$(basename $@).map
 
 all: $(foreach a,$(APP),$(BUILD)/$(a).elf $(BUILD)/$(a).hex)
 tests: $(foreach t,$(TESTS),$(BUILD)/$(t).elf)
