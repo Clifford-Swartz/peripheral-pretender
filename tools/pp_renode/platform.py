@@ -425,6 +425,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     eic = next((i["name"].lower() for i in dev["instances"]
                 if i["ip"] in BEHAVIOUR and
                 BEHAVIOUR[i["ip"]] in ("PP_Eic", "PP_EicU2217")), "")  # samdc: U2217
+    shared_lines: dict[int, list[str]] = {}     # samdc: line -> instances
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
@@ -434,9 +435,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # NVM rows
             continue
         irq = inst.get("irq")
-        # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
+        # samdc: a line several instances share (SYSTEM; the SAM C21N's
+        # SERCOM0/6, TC0/5 ...) goes through a combiner, the OR of its
+        # inputs, as pp-qemu ORs them
+        if irq and irq.get("shared"):
+            users = shared_lines.setdefault(irq["line"], [])
+            wire = [f"    IRQ -> irq_line{irq['line']}@{len(users)}"]
+            users.append(name)
+        # samdc: end
         if inst["ip"].startswith("port_u2210"):
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
@@ -583,6 +591,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f'    client: "tc{n + 1}"']
         # samdc: end
         lines += [*wire, ""]
+    # samdc: the combiners of the shared interrupt lines
+    for line, users in sorted(shared_lines.items()):
+        lines += [f"irq_line{line}: Miscellaneous.CombinedInput @ none",
+                  f"    numberOfInputs: {len(users)}", f"    -> nvic@{line}", ""]
     if dgi:
         addr = int(dgi["address"], 0)
         lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
