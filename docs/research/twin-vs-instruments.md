@@ -38,6 +38,14 @@ can compare what the twin's pins do with what a real board's wires do. Tools: `t
    Configuration Change Protection table (check whether the ATDF marks them). A golden test: this repro's
    line period must be 6 s.
 
+   **Fixed** (branch `fu/ccp`). The ATDF and EDC do not mark the protected registers, so each AVR8X
+   profile lists them from its data sheet (`ccp:` in `profiles/<device>.yaml`) and the generator turns
+   the list into the device descriptor's `ccp_regs`. The CPU counts the window in executed
+   instructions. Any data write or SLEEP closes it, and interrupts wait while it is open.
+   `tests/golden/test_avr64ea48_ccp.py` runs this repro (`make -C firmware/avr-hello APP=ccp`) and
+   expects 6.0 s lines. It also runs `ccpwin`, which checks the window. Silicon has confirmed the
+   unprotected write only. The window edge and the other checks rest on DS40002324 alone.
+
 2. **The twin's UART is byte-level: no bit timing and no pad waveform.** At 9600 baud the USART model
    emitted a line's bytes 0.1-24 us apart (a character takes 1041.7 us), and the TX pad (PC0) changed twice
    in 5 s, both at init. So a logic analyzer on a twin pin sees nothing on UART, and a baud error (wrong
