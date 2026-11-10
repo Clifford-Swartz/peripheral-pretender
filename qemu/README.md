@@ -107,6 +107,17 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0098 | PIC32-BZ6 Curiosity (`pic32-bz6-curiosity`, PIC32WM-BZ6204): port E, PPS tables, 128 MHz clock tree; only analog signals make a pin analog |
 | 0099 | Cortex-M23 (`cortex-m23`, `cortex-m23-tz`), `hw/misc/mchp_lx.c`, NVMCTRL U2802; SAM L10, L11, PIC32CM LE00, LS00, LS60 Curiosity Pro and LS00 Curiosity Nano+ Touch; Secure state only |
 | 0100 | Kits as data: the tables of `mchp_kit.c`, `mchp_sam_kit.c` and `avr8x_kit.c` become one generic machine each (`mchp-kit`, `mchp-sam-kit`, `avr8x-kit`) whose facts are properties, `chip=help` lists the chips; `tools/pp/kits.py` builds them from `board.json` |
+| 0101 | What the fleet and the register sweep found: RSTC lookup after the generation check, DMAC INTPEND.ID and CRCSRC bounds, a WDT period of at least one tick, the PDC's bursts |
+| 0102 | PIC32 WDT and DMT on the BZ parts, DSU CRC32 on six more chips, an RTC event years away saturates instead of wrapping |
+| 0103 | NVMCTRL U2802: data flash takes the data sheet's erase and write times, READY low meanwhile; 22-bit ADDR |
+| 0104 | PIC32CZ CA91 Curiosity Ultra on the CA80/CA90 board; SQI 04044 (descriptor chains, PIO, XIP); the SST26VF032B(A) in `sst26vf.c` (SQI mode, BPR, configuration register); TRNG 03597 wired |
+| 0105 | PIC32CM SG00 and GC00 Curiosity Pro: the PIC32CK's generation on a Cortex-M23 (OSCCTRL 03718, MCLK 04158, PORT 03720), the SG00 Secure at its boot flash |
+| 0106 | Microprocessors, bare metal: `mchp-mpu-soc` and the `mchp-mpu-kit` machine; AIC 11051, PMC 44112, PIT, MATRIX remap, a PIO4 front end, FLEXCOM USART; SAM9X75, SAMA7D65, SAMA7G54 Curiosity Pro, started in DDR as the boot chain leaves them |
+| 0107 | PIC32 MIPS: an M4K CPU model, working shadow register sets, EIC vectors and EICSS, the microMIPS reset fix; `pic32m-soc` and `pic32m-kit` (interrupt controller, oscillator from DEVCFG, UART, Timer1-5, the BZ GPIO and PPS); PIC32MX470 Curiosity |
+| 0108 | `target/pic16` (`qemu-system-pic16`): the enhanced mid-range PIC16 CPU; `pic16-kit` with port and IOC, clock, NVMREG, EUSART, Timer0; five PIC16F1 Curiosity Nanos |
+| 0109 | `target/pic18` (`qemu-system-pic18`): PIC18 cores `pic18v6` (Q and K42: vectored interrupts) and `pic18` (K40/Q10); `pic18-kit` with ports, PPS, UART and EUSART, Timer0; five PIC18 kits |
+| 0110 | `target/pic24` (`qemu-system-pic24`): PIC24 and dsPIC33C, the DSP engine and DO loops; `pic24-kit` with UART, ports, the high-speed PLL; five PIC24 and dsPIC33CK kits |
+| 0111 | GCLK on the SAM L1x and PIC32CM Lx: generator 0 resets onto OSC16M (SRC 5), SRC 4 is XOSC32K |
 
 ## Setting it up
 
