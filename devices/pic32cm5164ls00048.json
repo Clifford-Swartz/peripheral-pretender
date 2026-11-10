@@ -25293,7 +25293,7 @@
         [
          "reset",
          "overlay",
-         "reset_overrides GENCTRL[0]: element 0 = 0x106 (others 0x0)"
+         "reset_overrides GENCTRL[0]: element 0 = 0x105 (others 0x0)"
         ]
        ]
       },
@@ -25404,7 +25404,7 @@
        "key": "GENCTRL[0]",
        "offset": 32,
        "size": 4,
-       "value": 262
+       "value": 261
       }
      ],
      "reset_from": []

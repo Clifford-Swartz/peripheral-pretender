@@ -16,6 +16,10 @@ ip_as:
 silicon_revisions:
   atdf: 1
 reset_overrides:
+  # Generator 0 runs from OSC16M at reset, SRC 5 on this chip (the PIC32CM LS00/LS60 data sheet, clocks after reset, and the ATDF's GCLK_GENCTRL__SRC);
+  # the GCLK overlay's 0x106 is source 6, DFLLULP here, which is off
+  GCLK:
+    "GENCTRL[0]": 0x00000105
   DSU:
     DID: 545718528
   NVMCTRL:

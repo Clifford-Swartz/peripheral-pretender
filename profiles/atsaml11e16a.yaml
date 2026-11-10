@@ -12,6 +12,10 @@ core_revision: 256
 silicon_revisions:
   atdf: 0
 reset_overrides:
+  # Generator 0 runs from OSC16M at reset, SRC 5 on this chip (DS60001513J 14.7.3 and the ATDF's GCLK_GENCTRL__SRC);
+  # the GCLK overlay's 0x106 is source 6, DFLLULP here, which is off
+  GCLK:
+    "GENCTRL[0]": 0x00000105
   DSU:
     DID: 545456128
   NVMCTRL:

@@ -94,6 +94,50 @@ def test_an_rtc_event_years_away_is_not_in_the_past(kit_qemu):
         wait_s=5) is None
 
 
+
+# SAM L10 (DM320204): GCLK, OSC32KCTRL and FREQM (DS60001513J, the ATDF)
+L10_GCLK, L10_OSC32K, L10_FREQM = 0x40001C00, 0x40001400, 0x40002C00
+
+
+@pytest.mark.qemu
+def test_l1x_generator_0_resets_onto_osc16m(kit_qemu):
+    """GENCTRL0 resets to OSC16M, which the L1x/Lx number 5. The GCLK
+    overlay's 0x106 (OSC48M or OSC16M on the parts it was written for) is
+    DFLLULP here, an oscillator that is off at reset."""
+    kit_qemu("saml10-xpro")
+    q = sweep.QTest("saml10-xpro")
+    try:
+        assert q.read(L10_GCLK + 0x20, 4) == 0x105
+    finally:
+        q.proc.kill()
+        q.close()
+
+
+@pytest.mark.qemu
+def test_l1x_generator_source_4_is_the_32k_crystal(kit_qemu):
+    """GENCTRL.SRC 4 is XOSC32K on the L1x/Lx (they have no OSC32K). FREQM
+    measures OSC16M (4 MHz) against generator 1 fed from the crystal: 255
+    reference cycles hold about 31 000 of the 4 MHz."""
+    kit_qemu("saml10-xpro")
+    q = sweep.QTest("saml10-xpro")
+    try:
+        q.write(L10_OSC32K + 0x14, 2, 0x000E)          # XOSC32K: EN32K XTALEN ENABLE
+        q.write(L10_GCLK + 0x24, 4, 0x0104)            # GENCTRL1: GENEN, SRC 4
+        q.write(L10_GCLK + 0x28, 4, 0x0105)            # GENCTRL2: GENEN, OSC16M
+        q.write(L10_GCLK + 0x80 + 4 * 4, 4, 0x42)      # FREQM_MSR <- GEN2
+        q.write(L10_GCLK + 0x80 + 5 * 4, 4, 0x41)      # FREQM_REF <- GEN1
+        q.write(L10_FREQM + 0x02, 2, 255)              # CFGA.REFNUM
+        q.write(L10_FREQM + 0x00, 1, 0x02)             # CTRLA.ENABLE
+        q.write(L10_FREQM + 0x01, 1, 0x01)             # CTRLB.START
+        q.step(20_000_000)
+        assert not q.read(L10_FREQM + 0x0B, 1) & 1, "FREQM still busy"
+        value = q.read(L10_FREQM + 0x10, 4)
+        assert 30_000 < value < 32_500, value
+    finally:
+        q.proc.kill()
+        q.close()
+
+
 class _Nvm:
     """NVMCTRL U2802 on the LE00, by qtest."""
     CTRLA, STATUS, INTFLAG, ADDR = 0x41004000, 0x41004018, 0x41004014, 0x4100401C
