@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from gen_support import OVERLAYS, ROOT
-from mchpgen import atdf, device, edc_pic32 as edc, mipsgen, overlay, profile
+from mchpgen import atdf, device, edc, mipsgen, overlay, profile
 
 PACKS = Path(os.environ.get("PP_PACKS", Path.home() / ".mchp_packs"))
 MX470 = "PIC32MX_DFP/1.7.380/atdf/PIC32MX470F512H.atdf"

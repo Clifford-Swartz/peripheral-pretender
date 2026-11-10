@@ -541,7 +541,7 @@ above applies; this is what differs.
   access (MOVIW/MOVWI commit FSRn after the access). GPRs are read in the device's array
   (`helper_ld_data`) so ordinary code does not hit this; SFRs go through the bus.
 - **Generator.** No ATDF: the pack's `edc/<device>.PIC` (EDC XML) is read by
-  `generator/mchpgen/edc_pic16.py`; `devices.txt` takes the `.PIC` path. The `edc:impl` attribute is
+  `generator/mchpgen/edc.py` (its PIC16 notes); `devices.txt` takes the `.PIC` path. The `edc:impl` attribute is
   wrong now and then (PORTC 0xC0 on every PIC16F1 part, T2CON 0x7F): implemented bits come from
   the access string, and the report lists every disagreement. Models find registers and
   interrupt flags by name (`pic16_sfr_hook`, `pic16_flag`), since the same register sits at a
@@ -583,7 +583,7 @@ Learned on the PIC18F57Q43, 16Q40, 16Q41 and 47K42 Curiosity Nanos and the Curio
   `pic18v6` (K42/Q-series: vectored interrupts, 14-bit FSR/LFSR, MOVFFL) and `pic18` (the
   legacy "egg" core of the K40/Q10: high/low vectors at 0x08/0x18, 12-bit LFSR).
 - **Data is the .PIC, not an ATDF.** The 8-bit PIC packs ship EDC files (`edc/<chip>.PIC`):
-  add the path to `generator/devices.txt`; `generator/mchpgen/edc_pic18.py` reads it. NMMR pseudo-SFRs
+  add the path to `generator/devices.txt`; `generator/mchpgen/edc.py` reads it. NMMR pseudo-SFRs
   (WREG shadows and the like) are skipped. The InstructionSet id names the core. Legacy chips
   have no InterruptList: interrupts come from the PIR/PIE/IPR fields.
 - **Two passes of new_board.** The first pass adds the .PIC to `devices.txt` and stops
@@ -856,7 +856,7 @@ what differs.
   their interrupt controller's register layout (OFFx vector offsets on MZ/MK).
 - **The pack's ATDF is thin.** One register group holds all four UARTs, port bitfields repeat
   one name, and there are no CLR/SET/INV registers. The generator reads the SFRs from the
-  pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc_pic32.py`): each SFR's address, access and reset
+  pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc.py`): each SFR's address, access and reset
   bit by bit, its portals and its peripheral. Names take the data sheet's x form (`U1MODE` ->
   `UxMODE`, `ANSELB` -> `ANSEL`, `TMR2` -> `TMR`) so that one model serves every instance. The
   ATDF still gives memory, the IRQ -> vector map and the configuration words' address; DEVID

@@ -35,10 +35,10 @@ _DEVICES = [line for line in (ROOT / "generator" / "devices.txt")
 ALL_ATDFS = [ATDF if line.endswith(ATDF.name) else PACKS / line
              for line in _DEVICES if not line.upper().endswith(".PIC")]
 _EDCS = [line for line in _DEVICES if line.upper().endswith(".PIC")]
-# PIC18 devices, read from their EDC (.PIC) files (mchpgen/edc_pic18.py)
+# PIC18 devices, read from their EDC (.PIC) files (mchpgen/edc.py)
 ALL_PICS = [PACKS / line for line in _EDCS
             if line.rsplit("/", 1)[-1].upper().startswith("PIC18")]
-# EDC files of the 16-bit parts: their own reader (mchpgen/edc_pic24.py)
+# EDC files of the 16-bit parts (mchpgen/edc.py, mchpgen/pic24gen.py)
 ALL_EDCS = [PACKS / line for line in _EDCS
             if line.rsplit("/", 1)[-1].upper().startswith(("PIC24", "DSPIC"))]
 QEMU = Path(os.environ.get("PP_QEMU_SRC", ROOT.parent / "pp-qemu"))

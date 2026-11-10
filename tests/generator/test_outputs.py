@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from gen_support import ALL_PICS, ATDF, OVERLAYS, QEMU, ROOT
-from mchpgen import cli, device, edc_pic18 as edc
+from mchpgen import cli, device, edc
 
 JSON_OUT = ROOT / "devices"
 REPORT = ROOT / "generator" / "out" / "report-{device}.md"

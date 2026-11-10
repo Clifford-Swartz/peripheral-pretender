@@ -20,7 +20,8 @@ import re
 
 from . import GENERATOR
 from .cgen import c_str, struct_entry
-from .edc_pic18 import EdcDevice, EdcSfr
+from . import edc
+from .edc import Device, Sfr
 
 SCHEMA = "pp-device/1"
 
@@ -29,84 +30,33 @@ def is_edc(path: str) -> bool:
     return path.upper().endswith(".PIC")
 
 
-def device_header_path(dev: EdcDevice) -> str:
+def device_header_path(dev: Device) -> str:
     return f"hw/pic18/{dev.symbol}_device.h"
 
 
-def _source(dev: EdcDevice) -> str:
-    return f"{dev.pack} {dev.pack_version}".strip() or "a device pack"
+def _source(dev: Device) -> str:
+    return f"{dev.dfp_name} {dev.dfp_version}".strip() or "a device pack"
 
 
-def cpu_type(dev: EdcDevice) -> str:
+def cpu_type(dev: Device) -> str:
     """The pp-qemu CPU type of the core the .PIC names."""
     return "pic18v6" if dev.instruction_set == "cpu_pic18f_v6" else "pic18"
 
 
-def _field_bit(dev: EdcDevice, name: str, prefixes: tuple[str, ...]):
-    for s in dev.sfrs:
-        if not s.name.startswith(prefixes):
-            continue
-        for f in s.fields:
-            if f.name == name and f.width == 1:
-                return s.addr, f.shift
-    return None
-
-
-def interrupts(dev: EdcDevice):
-    """(vector, name, flag, enable, priority) with (addr, bit) or None for
-    each, by the field names of the PIRx/PIEx/IPRx registers: <name>IF,
-    <name>IE, <name>IP (SWINT: SWIF)."""
-    out, missing = [], []
-    if not dev.interrupts:
-        return legacy_interrupts(dev), []
-    for i in sorted(dev.interrupts, key=lambda i: i.irq):
-        base = i.name[:-3] if i.name.endswith("INT") and \
-            _field_bit(dev, i.name + "IF", ("PIR",)) is None else i.name
-        flag = _field_bit(dev, base + "IF", ("PIR",))
-        enable = _field_bit(dev, base + "IE", ("PIE",))
-        prio = _field_bit(dev, base + "IP", ("IPR",))
-        if flag is None or enable is None:
-            missing.append(i.name)
-            continue
-        out.append((i.irq, i.name, flag, enable, prio))
-    return out, missing
-
-
-def legacy_interrupts(dev: EdcDevice):
-    """A core without the vectored controller (K40, Q10) has no vector
-    numbers and its .PIC lists no interrupts: every <name>IF bit of a PIRx
-    register with its <name>IE (and <name>IP) is a source, numbered in
-    PIR order."""
-    out = []
-    pirs = sorted((s for s in dev.sfrs if re.fullmatch(r"PIR\d+", s.name)),
-                  key=lambda s: s.addr)
-    for s in pirs:
-        for f in sorted(s.fields, key=lambda f: f.shift):
-            if f.width != 1 or not f.name.endswith("IF"):
-                continue
-            base = f.name[:-2]
-            enable = _field_bit(dev, base + "IE", ("PIE",))
-            if enable is None:
-                continue
-            prio = _field_bit(dev, base + "IP", ("IPR",))
-            out.append((len(out), base, (s.addr, f.shift), enable, prio))
-    return out
-
-
-def _sector(dev: EdcDevice, rid: str) -> tuple[int, int]:
+def _sector(dev: Device, rid: str) -> tuple[int, int]:
     return dev.sectors.get(rid, (0, 0))
 
 
-def _sfr_entry(s: EdcSfr) -> list[str]:
+def _sfr_entry(s: Sfr) -> list[str]:
     return struct_entry([f"0x{s.addr:04X}", c_str(s.name),
                          f"0x{s.por_value:02X}", f"0x{s.mclr_value:02X}",
                          f"0x{s.mclr_keep:02X}", f"0x{s.impl:02X}",
                          f"0x{s.wmask:02X}"])
 
 
-def device_header(dev: EdcDevice) -> str:
+def device_header(dev: Device) -> str:
     sym, SYM = dev.symbol, dev.symbol.upper()
-    irqs, _ = interrupts(dev)
+    irqs, _ = edc.pic18_interrupts(dev)
     guard = f"HW_PIC18_{SYM}_DEVICE_H"
     L = ["/*", f" * {dev.name}: device description for the PIC18 SoC", " *",
          " * Peripheral Pretender: a personal project. AI-assisted code;",
@@ -143,7 +93,7 @@ def device_header(dev: EdcDevice) -> str:
 
     L += [f"static const Pic18ConfigField {sym}_config[] = {{",
           "    /* address, name, shift, width, byte default */"]
-    for c in dev.config:
+    for c in dev.configs:
         for f in c.fields:
             L += struct_entry([f"0x{c.addr:06X}", c_str(f.name), str(f.shift),
                                str(f.width), f"0x{c.default:02X}"])
@@ -182,8 +132,8 @@ def device_header(dev: EdcDevice) -> str:
     return "\n".join(L)
 
 
-def device_json(dev: EdcDevice) -> str:
-    irqs, missing = interrupts(dev)
+def device_json(dev: Device) -> str:
+    irqs, missing = edc.pic18_interrupts(dev)
     code = dev.code
     doc = {
         "schema": SCHEMA,
@@ -191,8 +141,8 @@ def device_json(dev: EdcDevice) -> str:
         "device": dev.name,
         "architecture": "PIC18",
         "core": cpu_type(dev),
-        "source": {"file": os.path.basename(dev.path), "pack": dev.pack,
-                   "version": dev.pack_version, "datasheet": dev.dsid},
+        "source": {"file": os.path.basename(dev.path), "pack": dev.dfp_name,
+                   "version": dev.dfp_version, "datasheet": dev.dsid},
         "memory": {
             "flash": {"start": code[0], "size": code[1] - code[0]},
             "data": {"size": dev.data_end},
@@ -224,7 +174,7 @@ def device_json(dev: EdcDevice) -> str:
                     "impl": c.impl,
                     "fields": [{"name": f.name, "shift": f.shift,
                                 "width": f.width} for f in c.fields]}
-                   for c in dev.config],
+                   for c in dev.configs],
         "pins": dev.pins,
         # Every name on a port pin, "PF3" style as the ATDF tools spell pads
         "signals": [{"pad": "P" + port[1:], "name": name}
@@ -235,8 +185,8 @@ def device_json(dev: EdcDevice) -> str:
     return json.dumps(doc, indent=1) + "\n"
 
 
-def report(dev: EdcDevice) -> str:
-    irqs, missing = interrupts(dev)
+def report(dev: Device) -> str:
+    irqs, missing = edc.pic18_interrupts(dev)
     lines = [f"# {dev.name}", "",
              f"Source: `{os.path.basename(dev.path)}` ({_source(dev)}), "
              f"data sheet {dev.dsid}.", "",

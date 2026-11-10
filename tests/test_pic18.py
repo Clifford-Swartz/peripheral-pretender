@@ -48,7 +48,7 @@ def test_edc_reader():
     if not PACK.is_file():
         pytest.skip(f"{PACK} not fetched (py scripts/fetch_packs.py)")
     sys.path.insert(0, str(ROOT / "generator"))
-    from mchpgen import edc_pic18 as edc, pic18gen as picgen
+    from mchpgen import edc, pic18gen as picgen
     dev = edc.parse(str(PACK))
     assert dev.name == "PIC18F57Q43"
     assert dev.instruction_set == "cpu_pic18f_v6"
@@ -59,11 +59,11 @@ def test_edc_reader():
     assert dev.sfr("TMR0H").por_value == 0xFF
     # Simulator state (TMR0_Prescale) is not an SFR
     assert dev.sfr("TMR0_Prescale") is None
-    irqs, _ = picgen.interrupts(dev)
+    irqs, _ = edc.pic18_interrupts(dev)
     by_name = {n: (v, f, e) for v, n, f, e, _ in irqs}
     assert by_name["TMR0"] == (31, (0x4B1, 7), (0x4A1, 7))
     assert by_name["SWINT"][0] == 0
-    config = {c.name: c.addr for c in dev.config}
+    config = {c.name: c.addr for c in dev.configs}
     assert config["CONFIG4"] == 0x300003
     assert picgen.cpu_type(dev) == "pic18v6"
 
@@ -76,13 +76,13 @@ def test_edc_reader_legacy_core():
     if not path.is_file():
         pytest.skip(f"{path} not fetched (py scripts/fetch_packs.py)")
     sys.path.insert(0, str(ROOT / "generator"))
-    from mchpgen import edc_pic18 as edc, pic18gen as picgen
+    from mchpgen import edc, pic18gen as picgen
     dev = edc.parse(str(path))
     assert dev.instruction_set == "egg"
     assert dev.stack_depth == 31
     assert picgen.cpu_type(dev) == "pic18"
-    assert not dev.interrupts
-    irqs, missing = picgen.interrupts(dev)
+    assert not dev.vectors
+    irqs, missing = edc.pic18_interrupts(dev)
     by_name = {n: (f, e, p) for _, n, f, e, p in irqs}
     assert by_name["TMR0"] == ((0xEC5, 5), (0xEBD, 5), (0xEB5, 5))
     assert "TX" in by_name and not missing

@@ -412,7 +412,7 @@ def parse(path: str) -> Device:
     device.dfp_name, device.dfp_version = find_dfp(path)
     if device.is_mips:
         # PIC32 MIPS: the SFRs come from the pack's EDC file (edc.py)
-        from . import edc_pic32 as edc
+        from . import edc
         pic = edc.edc_path(path, device.name)
         if pic is None:
             raise ValueError(f"{device.name}: no edc/{device.name}.PIC beside "
