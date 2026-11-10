@@ -40,6 +40,60 @@ CPU_TYPES.update({"CORTEX-M7": "cortex-m7"})
 # -- end group sam7 -----------------------------------------------------------
 # Modelled by Renode's CortexM and NVIC
 CORE_IPS = {"systemcontrol", "systick", "nvic", "mpu"}
+# --- group tz: ARMv8-M (Cortex-M23, Cortex-M33) ---
+CPU_TYPES.update({"CORTEX-M23": "cortex-m23", "CORTEX-M33": "cortex-m33"})
+# The ARMv8-M descriptors name the System Control Space by block (pp-qemu's
+# armv7m provides them all, MCHP_INST_CORE); DWT, FPB, ITM and TPIU are not
+# modelled there either
+CORE_IPS |= {"scb", "icb", "coredebug", "dib", "fpu", "dwt", "fpb", "itm",
+             "tpiu"}
+# MPU regions per security state, by series prefix (pp-qemu's
+# m23_mpu_ns_regions: ATDF __MPU_[NS_]REGIONS; PIC32CK: its data sheet's 16,
+# the ATDF says 8). Renode has one count for both banks
+V8M_MPU_REGIONS = {"SAML1": 4, "PIC32CML": 12, "PIC32CK": 16}
+# The SAM L1x and PIC32CM Lx system controllers (pp-qemu's mchp_lx.c)
+TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
+                "oscctrl_u2119_lx": "PP_LxOscctrl",
+                "supc_u2117_l1x": "PP_LxSupc",
+                "nvmctrl_u2802": "PP_NvmctrlU2802",
+                # pp-qemu's TYPE_MCHP_EIC is U2254, 03706 and U2804 alike
+                "eic_u2804": "PP_Eic",
+                # The PIC32CK (and PIC32CZ) generation: pp-qemu's
+                # mchp_pic32c.c, and the models its pic32cm_models[] shares
+                "oscctrl_03718": "PP_Pic32ckOscctrl",
+                "osc32kctrl_03717": "PP_Pic32ckOsc32kctrl",
+                "mclk_04158": "PP_Pic32ckMclk", "supc_03926": "PP_Pic32ckSupc",
+                "rstc_03926": "PP_Pic32ckRstc", "cmcc_03708": "PP_Pic32ckCmcc",
+                "dsu_04850": "PP_Stored", "pm_03926": "PP_Stored",
+                "gclk_03726": "PP_Gclk", "eic_03706": "PP_Eic",
+                "rtc_03608_pic32c": "PP_Rtc", "wdt_03611": "PP_Wdt",
+                "pac_03585": "PP_Pac", "sercom_03715": "PP_Sercom",
+                "tcc_03610": "PP_Tcc", "port_03720": "PP_Port"}
+# Models other groups port (renode/e5x: pp-qemu's mchp_evsys5x.c, the
+# U2502/U2244 DAC, DSU): these chips take them once they are merged, as
+# pp-qemu's pic32cm_models[] gives these IPs the same models
+# (the TRNG U2242 comes with renode/e5x's BEHAVIOUR entry, PP_Trng5x)
+TZ_WHEN_PRESENT = {"evsys_u2504": "PP_Evsys5x", "evsys_03601": "PP_Evsys5x",
+                   "dac_u2244": "PP_Dac5x",
+                   "dsu_u2810": "PP_Dsu"}
+TZ_BEHAVIOUR.update({ip: m for ip, m in TZ_WHEN_PRESENT.items()
+                     if (MODELS / f"{m}.cs").is_file()})
+# Each model's file when it is not named after the model
+TZ_MODEL_FILES = {"PP_LxOscctrl": "PP_Lx", "PP_LxSupc": "PP_Lx",
+                  **{m: "PP_Pic32ck" for m in (
+                      "PP_Pic32ckOscctrl", "PP_Pic32ckOsc32kctrl", "PP_Pic32ckMclk",
+                      "PP_Pic32ckSupc", "PP_Pic32ckRstc", "PP_Pic32ckCmcc",
+                      "PP_Stored")}}
+# GENCTRL.SRC per clock family, by OSCCTRL IP (pp-qemu's mchp_gclk_src_l1x
+# (DS60001513J table 18-4) and mchp_gclk_src_lx (DS60001615L table 17-4))
+TZ_GCLK_SOURCES = {
+    "U2119_l1x": "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,fdpll96m",
+    "U2119_lx": "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,dfll48m,fdpll96m",
+    # PIC32CK (DS60001795 Table 20-8)
+    "03718": "xosc,gclk-in,gen1,osculp32k,xosc32k,dfll48m,"
+             "pll0-0,pll0-1,pll0-2,pll0-3,pll0-4,pll0-5",
+}
+# --- end group tz ---
 DEFAULT_CPU_HZ = 48_000_000
 
 # MCHP_F_* of pp-qemu's include/hw/misc/mchp_regfile.h
@@ -78,6 +132,8 @@ MODEL_FILES.update({m: f"{m}.cs" for m in ("PP_Pic32cSercom", "PP_Pic32cRtc",
                                             "PP_Pic32cTcc")})
 MODEL_DEPS = {"PP_Pic32cSercom": ["PP_Sercom.cs"], "PP_Pic32cRtc": ["PP_Rtc.cs"],
               "PP_Pic32cTcc": ["PP_Tcc.cs"]}
+# group tz's model files (integration: one map, MODEL_FILES)
+MODEL_FILES.update({m: f"{f}.cs" for m, f in TZ_MODEL_FILES.items()})
 # -- end group sam7 -----------------------------------------------------------
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
@@ -449,9 +505,183 @@ def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]
     return lines, paths
 
 
+# --- group tz: ARMv8-M core ---
+def v8m_secure(dev: dict) -> bool:
+    """Whether the chip's core has the Security Extension (TrustZone-M):
+    the ATDF's __SEC_ENABLED, which the descriptor keeps as core.secure on
+    the Cortex-M23s; of the PIC32CKs the SG has it, the GC not."""
+    if "secure" in dev["core"]:
+        return bool(dev["core"]["secure"])
+    return dev["device"].get("series", "").startswith("PIC32CKSG")
+
+
+def v8m_cpuid(dev: dict) -> int:
+    """SCB.CPUID with the chip's core revision (rNpM as 0xN0M)."""
+    rev = dev["core"].get("cm23_rev", dev["core"].get("cm33_rev", 0))
+    part = 0xD20 if dev["device"]["architecture"] == "CORTEX-M23" else 0xD21
+    arch = 0xC if part == 0xD20 else 0xF
+    return (0x41 << 24 | ((rev >> 8) & 0xF) << 20 | arch << 16 | part << 4 |
+            (rev & 0xF))
+
+
+def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
+             ) -> tuple[list[str], list[str]]:
+    """The CPU and NVIC lines of a Cortex-M23 or M33 in place of @lines'
+    (the M0+'s), and the monitor commands after them.
+
+    - The MPU regions of the chip (V8M_MPU_REGIONS), the NVIC's priority
+      bits (priorityMask).
+    - With the Security Extension: Renode's TrustZone, reset in Secure state
+      at VTOR_S (as pp-qemu: no Boot ROM, no IDAU modelled, so with the SAU
+      off everything is Secure), the NVIC's non-secure alias at 0xE002E000
+      (banked SysTick, SCB). No SAU: these chips attribute by IDAU
+      (__SAU_PRESENT 0; PIC32CM LS00/LS60 data sheet section 14).
+    - SCB.CPUID as the chip's: Renode's cortex-m33 is r1p0, the PIC32CK's
+      r0p0 (its cortex-m23 is r1p0 as the SAM L1x and PIC32CM L parts)."""
+    series = dev["device"].get("series", "")
+    regions = next((n for p, n in V8M_MPU_REGIONS.items()
+                    if series.startswith(p)), 8)
+    secure = v8m_secure(dev)
+    bits = dev["core"].get("nvic_prio_bits", 8)
+    cpu = ["cpu: CPU.CortexM @ sysbus",
+           f'    cpuType: "{CPU_TYPES[dev["device"]["architecture"]]}"',
+           "    nvic: nvic", f"    numberOfMPURegions: {regions}"]
+    if secure:
+        cpu += ["    enableTrustZone: true", "    numberOfSAURegions: 0"]
+        nvic = ["nvic: IRQControllers.NVIC @ {",
+                "    sysbus new Bus.BusPointRegistration { address: 0xE000E000; cpu: cpu };",
+                "    sysbus new Bus.BusMultiRegistration { address: 0xE002E000; "
+                'size: 0x1000; region: "NonSecure"; cpu: cpu }', "}"]
+    else:
+        nvic = ["nvic: IRQControllers.NVIC @ sysbus 0xE000E000"]
+    nvic += [f"    systickFrequency: {cpu_hz}",
+             f"    priorityMask: {_hex((0xFF << (8 - bits)) & 0xFF)}",
+             "    -> cpu@0"]
+    head = lines.index("cpu: CPU.CortexM @ sysbus")
+    rest = lines[head:]
+    tail = rest[rest.index("    -> cpu@0") + 1:]
+    setup = [f'sysbus SetHookAfterPeripheralRead nvic "value = '
+             f'{_hex(v8m_cpuid(dev))} if offset == 0xD00 else value"']
+    # The PIC32CK starts from the vector table in its boot flash (pp-qemu's
+    # init-svtor: the Boot ROM, not modelled, leaves it there), not from 0
+    bfm = next((m for m in dev["memory"] if m["name"] == "FLASH_BFM"), None)
+    if bfm:
+        setup += [f"cpu InitVectorTableOffset {_hex(bfm['base'])}"]
+        if secure:
+            setup += [f"cpu InitVectorTableOffsetNonSecure {_hex(bfm['base'])}"]
+    return lines[:head] + cpu + [""] + nvic + tail, setup
+
+
+def elf_nvm_words(elf: Path, rows: dict) -> dict[int, int]:
+    """The NVM row words @elf programs (a Harmony image's user row and
+    BOCOR fuses: its .config_* sections), by offset from the rows' base;
+    pp-qemu's fuse-loaded register fields (WDT ENABLE, PER, ...) read the
+    rows at reset, with the image loaded into them. Sections, not segments:
+    a segment's padding between the user row and BOCOR is not programmed."""
+    import struct
+    data = elf.read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 1:
+        return {}
+    shoff = struct.unpack_from("<I", data, 32)[0]
+    size, count = struct.unpack_from("<HH", data, 46)
+    base, end = rows["base"], rows["base"] + rows["size"]
+    out: dict[int, int] = {}
+    for i in range(count):
+        _, kind, _, addr, offset, length = struct.unpack_from(
+            "<6I", data, shoff + i * size)
+        if kind != 1 or not length or not base <= addr < end:   # PROGBITS
+            continue
+        for a in range(addr & ~3, min(addr + length, end), 4):
+            word = out.get(a - base, 0xFFFFFFFF)
+            for k in range(4):
+                if addr <= a + k < addr + length:
+                    b = data[offset + a + k - addr]
+                    word = (word & ~(0xFF << 8 * k)) | (b << 8 * k)
+            out[a - base] = word
+    return out
+
+
+def tz_wire(inst: dict, dev: dict, wire: list[str]) -> list[str]:
+    """@wire, the instance's NVIC wiring, as pp-qemu's SoC connects it:
+    at most MCHP_REGBLOCK_MAX_LINES (16) lines (the PIC32CK EIC's 17th,
+    EIC_NSCHK, stays unconnected); a PIC32C SERCOM's upper line first
+    (PIC32CK: _56, then _0.._4; PIC32CZ: _6, _5, _0.._4), so regblock line
+    k is NVIC line k + n - 5 for k < 5, n - 1 - k above."""
+    irq = inst.get("irq") or {}
+    n = irq.get("lines", 1)
+    if irq.get("shared") or n <= 1:
+        return wire
+    n = min(n, 16)
+    pic32c = dev["device"]["architecture"] in ("CORTEX-M33", "CORTEX-M7") and \
+        dev["device"].get("family", "").startswith("PIC32C")
+    if inst["module"] == "SERCOM" and pic32c and n >= 5:
+        return [f"    {k} -> nvic@{irq['line'] + (k + n - 5 if k < 5 else n - 1 - k)}"
+                for k in range(n)]
+    return [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+
+
+def in_nvm_rows(m: dict, dev: dict) -> bool:
+    """Whether memory @m lies in the NVM rows, which the Python peripheral
+    serves (the PIC32CK's configuration flash at 0x0A000000)."""
+    rows = dev.get("nvm_rows") or {}
+    return bool(rows) and rows["base"] <= m["base"] < rows["base"] + rows["size"]
+
+
+def tz_model(inst: dict) -> str:
+    """The model of @inst: BEHAVIOUR's by its IP; else the one of the IP its
+    module and IP id name (pp-qemu picks models by module and IP id: the
+    PIC32CM LE00's TC is "tc_03609" in the descriptor but TC U2249, so
+    TYPE_MCHP_TC there and PP_Tc here)."""
+    if inst["ip"] in TZ_BEHAVIOUR:
+        return TZ_BEHAVIOUR[inst["ip"]]
+    if inst["ip"] in BEHAVIOUR:
+        return BEHAVIOUR[inst["ip"]]
+    key = f"{inst['module']}_{inst.get('ip_id', '')}".lower()
+    return TZ_BEHAVIOUR.get(key) or BEHAVIOUR.get(key, "PP_RegBlock")
+
+
+def tz_params(model: str, inst: dict, dev: dict, board: dict,
+              channels: dict) -> list[str]:
+    """The platform lines of the models group tz added: OSCCTRL's crystals
+    and reference channels; GCLK's source numbering and the CPU clock to
+    SysTick; MCLK's CPUDIV changes the CPU clock."""
+    xtal = board.get("crystals", {})
+    v8m = dev["device"]["architecture"] in ("CORTEX-M23", "CORTEX-M33")
+    if model == "PP_LxOscctrl":
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                "    dpllRefChannel: "
+                f"{channels.get('GCLK_ID_DPLL', channels.get('GCLK_ID_FDPLL', -1))}",
+                f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48M', -1)}",
+                f"    dfllUlpRefChannel: {channels.get('GCLK_ID_DFLLULP', -1)}"]
+    if model == "PP_Pic32ckOscctrl":
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48M', -1)}",
+                "    pll0RefChannel: "
+                f"{channels.get('GCLK_ID_PLL', channels.get('GCLK_ID_PLL_0', -1))}",
+                f"    pll1RefChannel: {channels.get('GCLK_ID_PLL_1', -1)}"]
+    if model == "PP_Pic32ckOsc32kctrl":
+        return [f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
+    if model == "PP_NvmctrlU2802":
+        # The arrays it programs: main flash, then data flash
+        flash = [m for m in dev["memory"] if m["type"] == "flash"]
+        return ['    arrays: "' + ",".join(
+            f"{m['name'].lower()}:{_hex(m['base'])}:{_hex(m['size'])}"
+            for m in flash) + '"']
+    if model == "PP_Gclk" and v8m:
+        osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
+        src = TZ_GCLK_SOURCES.get(osc["ip_id"]) if osc else None
+        return ([f'    sources: "{src}"'] if src else []) + ["    cpuClock: true"]
+    if inst["name"] == "MCLK" and v8m:
+        return ["    clockSource: true"]
+    return []
+# --- end group tz ---
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
-             clicks: dict[str, str] | None = None) -> Platform:
+             clicks: dict[str, str] | None = None,
+             elf: Path | None = None) -> Platform:          # group tz: @elf
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
     the Clicks @clicks (slot -> catalog id) that have a Renode model."""
@@ -522,23 +752,25 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              "nvic: IRQControllers.NVIC @ sysbus 0xE000E000",
              f"    systickFrequency: {cpu_hz}",
              "    -> cpu@0", ""]
+    if arch in ("CORTEX-M23", "CORTEX-M33"):            # group tz
+        lines, v8m_setup = v8m_core(dev, cpu_hz, lines)
+        setup += v8m_setup
     if bz:                                                  # [bz]
         mem_lines, mem_setup = bz_memory(dev)
         lines += mem_lines
         setup += mem_setup
-    # -- group sam7: on a PIC32CZ the configuration flash pages (FCR_CFM_*)
-    # lie inside the NVM rows, which give them (read-only, as described)
-    nr = dev.get("nvm_rows") or {}
-    in_rows = (lambda m: pic32cz and nr and
-               nr["base"] <= m["base"] < nr["base"] + nr["size"])
-    # -- end group sam7
+    # group sam7 / tz: memory inside the NVM rows (a PIC32CZ's FCR_CFM_*
+    # pages, the PIC32CK's configuration flash) is the rows' to give
     for m in [] if bz else dev["memory"]:
-        if m["type"] in ("flash", "ram") and not in_rows(m):      # sam7
+        if m["type"] in ("flash", "ram") and not in_nvm_rows(m, dev):
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
-                      f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
+                      f"{_hex(m['base'])}",
+                      # group tz: Renode maps whole 1 KiB pages (the
+                      # PIC32CK's 64-byte CMCC_VALIDRAM)
+                      f"    size: {_hex(-(-m['size'] // 0x400) * 0x400)}", ""]
     # Erased flash reads as ones (pp-qemu's arrays); the image loads over it
-    flash = [m for m in dev["memory"]
-             if m["type"] == "flash" and not bz and not in_rows(m)]
+    flash = [m for m in dev["memory"] if m["type"] == "flash"
+             and not bz and not in_nvm_rows(m, dev)]       # [bz], sam7, tz
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
     rows = BZ_NO_ROWS if bz else dev["nvm_rows"]            # [bz] none there
@@ -549,6 +781,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             words[addr - rows["base"]] = value
         else:
             words.setdefault(addr - rows["base"], value)
+    if elf:                                                 # group tz
+        words.update(elf_nvm_words(Path(elf), rows))
     fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
@@ -575,8 +809,22 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         if s["instance"] == "EIC" and s["function"] == "A" and
         re.fullmatch(r"P[A-Z]\d+", s["pad"]) and
         (s["group"] == "NMI" or s["group"] == "EXTINT" and s["index"] >= 0))
+
+    def pick(i: dict) -> str:
+        """The model of instance @i: [bz] by module; sam7: a PIC32CZ's
+        own; else group tz's tz_model() (BEHAVIOUR by IP, then by module
+        and IP id). The BZ and PIC32CZ parts keep BEHAVIOUR by IP only,
+        as their groups validated them (integration)."""
+        if bz and i["module"] in BZ_MODELS:
+            return BZ_MODELS[i["module"]]
+        if pic32cz and i["ip"] in PIC32CZ_BEHAVIOUR:
+            return PIC32CZ_BEHAVIOUR[i["ip"]]
+        if bz or pic32cz:
+            return BEHAVIOUR.get(i["ip"], "PP_RegBlock")
+        return tz_model(i)
+
     eic = next((i["name"].lower() for i in dev["instances"]
-                if i["ip"] in BEHAVIOUR and BEHAVIOUR[i["ip"]] == "PP_Eic"), "")
+                if pick(i) == "PP_Eic"), "")
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
@@ -594,7 +842,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
-        if inst["ip"].startswith("port_u2210") or                 pic32cz and inst["ip"] == "port_03720":       # sam7: PORT 03720
+        # [e5x] An instance with consecutive lines (SAM D5x/E5x: SERCOMn_0
+        # to _3): PP_RegBlock's numbered outputs, as pp-qemu's lines k + 1
+        # (integration: the BZ and PIC32CZ parts keep their groups' wiring)
+        if not (bz or pic32cz):
+            if irq and not irq.get("shared") and irq.get("lines", 1) > 1:
+                n = irq["lines"]
+                wire = [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+            wire = tz_wire(inst, dev, wire)                         # group tz
+        if inst["ip"].startswith("port_u2210") or pick(inst) == "PP_Port" or                 pic32cz and inst["ip"] == "port_03720":       # sam7: PORT 03720
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
             at = f"sysbus {_hex(inst['base'])}"
@@ -616,7 +872,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                            for o in _view(ip).get("reset_overrides", []))
             lines += [f'    signals: "{sig}"'] + ([f'    resetValues: "{ovr}"'] if ovr else [])
             inputs = ",".join(f"{i['name'].lower()}:{g}" for i in dev["instances"]
-                              for g in PAD_INPUTS.get(BEHAVIOUR.get(i["ip"], ""), []))
+                              for g in PAD_INPUTS.get(pick(i), []))
             if inputs:
                 lines += [f'    inputs: "{inputs}"']
             lines += [""]
@@ -632,8 +888,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                                         else None),
                          encoding="utf-8")
         tables.append(table)
-        model = bz_model or (pic32cz and PIC32CZ_BEHAVIOUR.get(inst["ip"])) or \
-            BEHAVIOUR.get(inst["ip"], "PP_RegBlock")        # sam7: PIC32CZ
+        model = pick(inst)                       # [bz], sam7, group tz
         if model != "PP_RegBlock":
             for dep in MODEL_DEPS.get(model, []):           # sam7
                 if MODELS / dep not in models:
@@ -750,6 +1005,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             wire = [f"    Line{k} -> nvic@{irq['line'] + (k + n - 5 if k < 5 else n - 1 - k)}"
                     for k in range(n)]
         # -- end group sam7
+        lines += tz_params(model, inst, dev, board, channels)      # group tz
         lines += [*wire, ""]
     if bz:                                                  # [bz] the pads
         groups = sum(1 for i in dev["instances"] if i["module"] == "GPIO")

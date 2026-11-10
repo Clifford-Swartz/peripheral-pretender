@@ -35,11 +35,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Gclk : PP_RegBlock, IPP_ClockTree
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
-            long xoscHz = 0, long xosc32kHz = 0, string standby = "")
+            long xoscHz = 0, long xosc32kHz = 0, string standby = "",
+            string sources = "", bool cpuClock = false)
             : base(machine, table, size)
         {
             this.xoscHz = (ulong)xoscHz;
             this.xosc32kHz = (ulong)xosc32kHz;
+            // group tz: GENCTRL.SRC by name per clock family, the CPU clock
+            if(sources != "") srcNames = sources.Split(',');
+            this.cpuClock = cpuClock;
             foreach(var item in standby.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 standbyUsers.Add(item.Split(':'));
@@ -133,6 +137,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // (an OSCULP32K without enable bits always runs them)
         public ulong RtcPeriod()
         {
+            // group tz: an OSC32KCTRL that computes CLK_RTC (the PIC32C's)
+            if(Peer<IPeripheral>("osc32kctrl") is IPP_Oscillators o32)
+            {
+                return PeriodFromHz(o32.SourceHz("rtc"));
+            }
             var o = Osc32k;
             if(o == null) return 0;
             var ulpGated = o.Mask("OSCULP32K", "EN1K") != 0 || o.Mask("OSCULP32K", "EN32K") != 0;
@@ -173,6 +182,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var div = Field("GENCTRL", "DIV", n);
             var idx = src < SrcMap.Length ? SrcMap[src] : -1;
             ulong period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) : SourcePeriod(idx);
+            if(srcNames != null)                    // group tz
+            {
+                var name = src < srcNames.Length ? srcNames[src] : "";
+                period = name == "gen1" ? (n == Gen1 ? 0 : gen1) : NamedSourcePeriod(name);
+            }
             if(Field("GENCTRL", "DIVSEL", n) != 0)
             {
                 if(div + 1 >= 64 || (period >> (int)(63 - div)) != 0) return 0;
@@ -196,6 +210,57 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 default: return 0;                               // GCLK_IN, reserved
             }
         }
+
+        // --- group tz: sources by name (pp-qemu's mchp_gclk_src_names[] and
+        // mchp_gclk_src_l1x/lx[]); an OSCCTRL that computes its outputs
+        // (IPP_Oscillators) gives its own
+        private ulong NamedSourcePeriod(string name)
+        {
+            var osc = Peer<IPeripheral>("oscctrl") as IPP_Oscillators;
+            var osc32 = Peer<IPeripheral>("osc32kctrl") as IPP_Oscillators;
+            if(osc32 != null && (name == "osculp32k" || name == "xosc32k"))
+            {
+                return PeriodFromHz(osc32.SourceHz(name));
+            }
+            switch(name)
+            {
+                case "osculp32k": return SourcePeriod(2);
+                case "osc32k": return SourcePeriod(3);
+                case "xosc32k": return SourcePeriod(4);
+                case "gclk-in": case "": return 0;
+            }
+            if(osc != null) return PeriodFromHz(osc.SourceHz(name));
+            switch(name)
+            {
+                case "xosc": return SourcePeriod(0);
+                case "osc48m": return SourcePeriod(5);
+                case "fdpll96m": return SourcePeriod(6);
+                default: return 0;
+            }
+        }
+
+        // The CPU clock (generator 0 / MCLK.CPUDIV) to the NVIC's SysTick,
+        // which counts it on Renode as on silicon (pp-qemu: armv7m cpuclk)
+        private void UpdateCpuClock()
+        {
+            if(!cpuClock) return;
+            var nvic = Peer<IPeripheral>("nvic") as Antmicro.Renode.Peripherals.IRQControllers.NVIC;
+            var mclk = Peer<PP_RegBlock>("mclk");
+            // MCLK.CPUDIV, or the PIC32C's CLKDIV.DIV (0 as 1)
+            var div = mclk == null ? 1 : mclk.Mask("CPUDIV", "CPUDIV") != 0 ?
+                mclk.Value("CPUDIV") : mclk.Field("CLKDIV", "DIV");
+            var hz = (ulong)HzFromPeriod(GeneratorPeriod(0)) / (div == 0 ? 1 : div);
+            if(nvic != null && hz != 0 && hz != cpuHz)
+            {
+                cpuHz = hz;
+                nvic.Frequency = hz;
+            }
+        }
+
+        private readonly string[] srcNames;
+        private readonly bool cpuClock;
+        private ulong cpuHz;
+        // --- end group tz
 
         private PP_RegBlock Osc => Peer<PP_RegBlock>("oscctrl");
 
@@ -254,6 +319,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             notifying = true;
             try
             {
+                UpdateCpuClock();                   // group tz
                 foreach(var u in users.ToArray()) u.OnClocksChanged();
             }
             finally

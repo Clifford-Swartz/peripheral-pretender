@@ -71,7 +71,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return (ctrl & m) >> (int)Ctz(m);
         }
 
-        private uint SeqSel(int pair) => Field("SEQCTRL", "SEQSEL", pair);
+        private uint SeqSel(int pair) => pair < (Find("SEQCTRL")?.Count ?? 0) ? Field("SEQCTRL", "SEQSEL", pair) : 0;
 
         private bool On() => Field("CTRL", "ENABLE") != 0;
 
