@@ -120,7 +120,10 @@ A zip with a `pack.json` at its root:
 - **Trust:** an index comes over HTTPS (plain HTTP only from this machine). Every download is
   checked against the index's sha256 and size before anything unpacks, and all of them are
   fetched before the first goes in. A pack with a path leaving it, a symlink or a name of its own
-  that is not plain is refused. Signing is an open question (section 8).
+  that is not plain is refused. Signing is an open question (section 8). A pack unpacks into its
+  version folder in place, `pack.json` last; a folder without one is no pack. It is not unpacked
+  elsewhere and renamed: on Windows any open file under a folder (a virus scanner or an editor's
+  indexer looking at what just landed) stops the folder's rename with WinError 5.
 - **CLI:** `pp packs list | install <id> | remove <id> | bundle <file> <id> | import <file> |
   find <path> | build <dir>`. `bundle` writes one offline file with chosen packs, for a sales
   laptop, a workshop, or a CI container; `import` installs it without a network.
