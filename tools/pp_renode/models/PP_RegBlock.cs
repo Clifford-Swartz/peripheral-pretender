@@ -140,6 +140,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void SystemReset(string cause);
     }
 
+    // [e5x] The reset controller's side of the sleeps past standby (SAM
+    // D5x/E5x hibernate, backup, off; pp-qemu's mchp_rstc_arm_sleep_exit()
+    // and mchp_rstc_backup_exit()): what the next reset reports (@cause, null:
+    // as it comes; @bkupexit: BKUPEXIT), and a wake-up from hibernate or
+    // backup, a backup reset
+    public interface IPP_SleepExit : IPeripheral
+    {
+        void ArmSleepExit(string cause, uint bkupexit);
+        void BackupExit();
+    }
+
     // A model with event inputs (users)
     public interface IPP_EventUser : IPeripheral
     {

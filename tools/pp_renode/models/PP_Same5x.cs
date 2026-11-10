@@ -322,6 +322,89 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void ResetExit() => Update();
     }
 
+    // PM U2406: as PP_Pm (SLEEPCFG = STANDBY is the NVIC's deep sleep), and
+    // the sleeps past standby as pp-qemu's pic32cm_deep_sleep() has them
+    // (DS60001507 18.6.3.3): HIBERNATE and BACKUP stop what standby stops;
+    // whatever wakes the CPU then leaves by a backup reset (RCAUSE.BACKUP,
+    // BKUPEXIT.RTC, and HIB from hibernate). OFF leaves by a reset only,
+    // reported as a power-on: the CPU stays halted until then. What the power
+    // domains would lose is not modelled: SRAM stays.
+    public class PP_Pm5x : PP_RegBlock
+    {
+        public PP_Pm5x(IMachine machine, string table, long size = 0x400)
+            : base(machine, table, size)
+        {
+        }
+
+        private const uint Hibernate = 5, Backup = 6, Off = 7;
+
+        protected override void AfterWrite()
+        {
+            TellNvic();
+            HookWfi();
+        }
+
+        protected override void ResetHold()
+        {
+            deep = false;
+            if(haltedCpu != null)
+            {
+                haltedCpu.IsHalted = false;
+                haltedCpu = null;
+            }
+            TellNvic();
+        }
+
+        private void TellNvic()
+        {
+            var nvic = Peer<IPeripheral>("nvic") as NVIC;
+            if(nvic == null) return;
+            var mode = Field("SLEEPCFG", "SLEEPMODE");
+            nvic.HaltSystickOnDeepSleep = true;
+            nvic.DeepSleepEnabled = mode >= EnumOf("SLEEPCFG", "SLEEPMODE", "STANDBY") && mode <= Off;
+        }
+
+        private void HookWfi()
+        {
+            if(cpu != null) return;
+            foreach(var c in machine.SystemBus.GetCPUs())
+            {
+                if(c is TranslationCPU t)
+                {
+                    cpu = t;
+                    t.AddHookAtWfiStateChange(OnWfi);
+                }
+            }
+        }
+
+        private void OnWfi(bool asleep)
+        {
+            var rstc = Peer<IPP_SleepExit>("rstc");
+            if(!asleep)
+            {
+                if(!deep) return;
+                deep = false;
+                rstc?.BackupExit();
+                return;
+            }
+            var mode = Field("SLEEPCFG", "SLEEPMODE");
+            if(rstc == null || mode < Hibernate || mode > Off) return;
+            deep = true;
+            if(mode == Hibernate) rstc.ArmSleepExit(null, 0x80);       // BKUPEXIT.HIB
+            else if(mode == Backup) rstc.ArmSleepExit(null, 0);
+            else
+            {
+                rstc.ArmSleepExit("POR", 0);
+                deep = false;
+                haltedCpu = cpu;
+                cpu.IsHalted = true;            // only a reset leaves OFF
+            }
+        }
+
+        private TranslationCPU cpu, haltedCpu;
+        private bool deep;
+    }
+
     // A block that stores its registers; nothing it does shows on the twin
     // (pp-qemu's mchp-store: the CMCC U2015)
     public class PP_Store : PP_RegBlock

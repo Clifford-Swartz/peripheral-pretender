@@ -12,7 +12,8 @@ using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Rstc : PP_RegBlock, IPP_ResetController
+    public class PP_Rstc : PP_RegBlock, IPP_ResetController,
+        IPP_SleepExit     // [e5x]
     {
         public PP_Rstc(IMachine machine, string table, long size = 0x400)
             : base(machine, table, size)
@@ -25,8 +26,30 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             machine.RequestReset();
         }
 
+        // -- [e5x] the sleeps past standby ---------------------------------------
+
+        public void ArmSleepExit(string reason, uint bkupexit)
+        {
+            exitPending = bkupexit;
+            if(reason != null) cause = Mask("RCAUSE", reason);
+        }
+
+        public void BackupExit()
+        {
+            cause = Mask("RCAUSE", "BACKUP");
+            exitPending |= Mask("BKUPEXIT", "RTC");
+            machine.RequestReset();
+        }
+
+        private uint exitPending;
+
         protected override void ResetHold()
         {
+            if(exitPending != 0 && Find("BKUPEXIT") != null)     // [e5x]
+            {
+                SetReg32("BKUPEXIT", exitPending);
+                exitPending = 0;
+            }
             SetReg32("RCAUSE", cause ?? Mask("RCAUSE", "POR"));
             // A later reset that no source announced came from the reset pin
             cause = Mask("RCAUSE", "EXT");

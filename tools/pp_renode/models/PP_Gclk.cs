@@ -84,6 +84,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var pm = Peer<PP_RegBlock>("pm");
             var mode = pm?.Field("SLEEPCFG", "SLEEPMODE") ?? 0;
             var stby = asleep && pm != null && mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "STANDBY");
+            // [e5x] Hibernate, backup and off stop what standby stops
+            if(same5x && asleep && pm != null && mode >= 5 && mode <= 7) stby = true;
             if(stby == inStandby) return;
             inStandby = stby;
             keep = stby ? StandbyChannels() : ulong.MaxValue;

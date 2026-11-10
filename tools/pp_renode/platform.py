@@ -65,7 +65,7 @@ BEHAVIOUR.update({"oscctrl_u2401": "PP_Oscctrl5x",
                   "osc32kctrl_u2400": "PP_Osc32kctrl5x",
                   "mclk_u2408": "PP_Mclk5x", "supc_u2407": "PP_Supc5x",
                   "trng_u2242": "PP_Trng5x", "nvmctrl_u2409": "PP_Nvmctrl5x",
-                  "pm_u2406": "PP_Pm", "evsys_u2504": "PP_Evsys5x",
+                  "pm_u2406": "PP_Pm5x", "evsys_u2504": "PP_Evsys5x",
                   "dmac_u2503": "PP_Dmac5x", "adc_u2500": "PP_Adc5x",
                   "dac_u2502": "PP_Dac5x", "dsu_u2410": "PP_Dsu",
                   "qspi_u2008": "PP_Qspi", "usb_u2222": "PP_Usb",
@@ -95,7 +95,7 @@ def serial_flash(board: dict) -> str | None:
 # [e5x] Models that share a file (models/<file>.cs), by model
 MODEL_FILES = {m: "PP_Same5x" for m in (
     "PP_Oscctrl5x", "PP_Osc32kctrl5x", "PP_Mclk5x", "PP_Supc5x", "PP_Trng5x",
-    "PP_Nvmctrl5x", "PP_SeeWindow5x", "PP_Store")}
+    "PP_Nvmctrl5x", "PP_SeeWindow5x", "PP_Store", "PP_Pm5x")}
 MODEL_FILES.update({"PP_QspiWindow": "PP_Qspi", "PP_N25q": "PP_SerialFlash",
                     "PP_Sst26": "PP_SerialFlash"})
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
@@ -304,7 +304,12 @@ NVM_ROWS = '''\
 # the NVM rows (user row, factory rows, serial number), read-only.
 # Regenerated, never edited.
 if request.IsInit:
-    WORDS = {words}
+    # [e5x] Non-volatile: a machine reset (init again) keeps what was
+    # loaded or programmed
+    try:
+        WORDS
+    except NameError:
+        WORDS = {words}
     FILL = {fill}
 else:
     if request.IsRead:
