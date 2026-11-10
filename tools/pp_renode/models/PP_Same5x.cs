@@ -23,14 +23,14 @@
 // SUPC U2407: no supply is modelled, so the regulators are ready at once.
 //
 // NVMCTRL U2409: READY at once, commands complete instantly. Writes to the
-// flash load the 512-byte page buffer; EB erases a block of 16 pages, WP
-// and WQW program (bits only clear), in manual or automatic mode
-// (CTRLA.WMODE), PBC clears the buffer. As on PP_Nvmctrl, the flash's data
-// accesses go over the bus (a write hook loads the page buffer and leaves
-// the array as it was) from the first command or ADDR write on; before it
-// a write lands in the array. Not on Renode: programming the user page
-// (EP, WQW there: the NVM rows are read-only here), bank swap, region
-// locks, BOOTPROT, ECC, timing.
+// flash and the user page load the 512-byte page buffer; EB erases a block
+// of 16 pages, EP the user page, WP and WQW program (bits only clear), in
+// manual or automatic mode (CTRLA.WMODE), PBC clears the buffer. As on
+// PP_Nvmctrl, data accesses to the flash and the NVM rows go over the bus
+// (a write hook loads the page buffer and leaves the array as it was) from
+// the first command or ADDR write on; before it a write lands in the array
+// (the image's configuration words in the user page). Not on Renode: bank
+// swap, region locks, BOOTPROT, ECC, timing.
 //
 // SmartEEPROM (PP_SeeWindow5x at 0x44000000): plain storage that survives
 // resets; its size comes from the SEESBLK and SEEPSZ fuses of the user
@@ -322,6 +322,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void ResetExit() => Update();
     }
 
+    // A block that stores its registers; nothing it does shows on the twin
+    // (pp-qemu's mchp-store: the CMCC U2015)
+    public class PP_Store : PP_RegBlock
+    {
+        public PP_Store(IMachine machine, string table, long size = 0x400)
+            : base(machine, table, size)
+        {
+        }
+    }
+
     // SUPC U2407
     public class PP_Supc5x : PP_RegBlock
     {
@@ -436,7 +446,38 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 Load(off, v, 1);
                 return m.ReadByte(off);
             }, null);
+            // The NVM rows: writes to the user page load the page buffer too
+            var rows = Rows as IBusPeripheral;
+            if(rows is IDoubleWordPeripheral r32 && rows is IWordPeripheral r16 && rows is IBytePeripheral r8)
+            {
+                machine.SystemBus.SetHookBeforePeripheralWrite<uint>(rows, (v, off) =>
+                {
+                    Load(RowsBase + off, v, 4);
+                    return r32.ReadDoubleWord(off);
+                }, null);
+                machine.SystemBus.SetHookBeforePeripheralWrite<ushort>(rows, (v, off) =>
+                {
+                    Load(RowsBase + off, v, 2);
+                    return r16.ReadWord(off);
+                }, null);
+                machine.SystemBus.SetHookBeforePeripheralWrite<byte>(rows, (v, off) =>
+                {
+                    Load(RowsBase + off, v, 1);
+                    return r8.ReadByte(off);
+                }, null);
+            }
         }
+
+        private const long RowsBase = 0x800000, UserPage = 0x804000;
+
+        private IPeripheral Rows => Peer<IPeripheral>("nvm_rows");
+
+        private static bool InUserPage(long addr) => addr >= UserPage && addr < UserPage + Page;
+
+        // The user page (in the NVM rows peripheral, past the bus hook)
+        private byte RowByte(long addr) => (Rows as IBytePeripheral)?.ReadByte(addr - RowsBase) ?? 0xFF;
+
+        private void RowWrite(long addr, byte v) => (Rows as IBytePeripheral)?.WriteByte(addr - RowsBase, v);
 
         private void PbState()
         {
@@ -487,11 +528,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             else if(cmd == Cmd("WQW"))
             {
                 if(addr < flashSize) Program(addr & ~(long)(Qword - 1), Qword);
-                else flag |= addre;             // the user page: read-only here
+                else if(InUserPage(addr))
+                {
+                    var q = addr & ~(long)(Qword - 1);
+                    var off = (int)(q % Page);
+                    for(var i = 0; i < Qword; i++)
+                    {
+                        RowWrite(q + i, (byte)(RowByte(q + i) & pb[off + i]));
+                        pb[off + i] = 0xFF;
+                    }
+                }
+                else flag |= addre;
             }
             else if(cmd == Cmd("EP"))
             {
-                flag |= addre;                  // the user page: read-only here
+                if(InUserPage(addr))
+                {
+                    for(var i = 0; i < Page; i++) RowWrite(UserPage + i, 0xFF);
+                }
+                else flag |= addre;
             }
             else if(cmd == Cmd("PBC"))
             {
@@ -503,7 +558,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Raise(flag);
         }
 
-        // A write of @size bytes to the flash at @addr loads the page buffer
+        // A write of @size bytes to the flash or the rows at @addr loads the
+        // page buffer (the user page has no WP: AP writes it by quad words)
         private void Load(long addr, uint val, int size)
         {
             var off = (int)(addr % Page);
@@ -514,7 +570,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var mode = Field("CTRLA", "WMODE");
             if(mode == EnumOf("CTRLA", "WMODE", "ADW")) unit = 8;
             else if(mode == EnumOf("CTRLA", "WMODE", "AQW")) unit = Qword;
-            else if(mode == EnumOf("CTRLA", "WMODE", "AP")) unit = Page;
+            else if(mode == EnumOf("CTRLA", "WMODE", "AP")) unit = InUserPage(addr) ? Qword : Page;
             else return;
             if((addr + size) % unit == 0)
             {

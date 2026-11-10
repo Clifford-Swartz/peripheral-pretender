@@ -68,7 +68,8 @@ BEHAVIOUR.update({"oscctrl_u2401": "PP_Oscctrl5x",
                   "pm_u2406": "PP_Pm", "evsys_u2504": "PP_Evsys5x",
                   "dmac_u2503": "PP_Dmac5x", "adc_u2500": "PP_Adc5x",
                   "dac_u2502": "PP_Dac5x", "dsu_u2410": "PP_Dsu",
-                  "qspi_u2008": "PP_Qspi", "usb_u2222": "PP_Usb"})
+                  "qspi_u2008": "PP_Qspi", "usb_u2222": "PP_Usb",
+                  "cmcc_u2015": "PP_Store", "ac_u2501": "PP_Ac"})
 # [e5x] Serial flash parts on a QSPI bus: the C# model and its parameters,
 # by QEMU type (pp-qemu's mchp-kit qspi-flash, the PyKit's SST26VF032B)
 QSPI_FLASH = {"n25q256a13": ("PP_N25q", {"sizeMiB": 32, "nonvolatileCfg": 0xFFFF}),
@@ -94,7 +95,7 @@ def serial_flash(board: dict) -> str | None:
 # [e5x] Models that share a file (models/<file>.cs), by model
 MODEL_FILES = {m: "PP_Same5x" for m in (
     "PP_Oscctrl5x", "PP_Osc32kctrl5x", "PP_Mclk5x", "PP_Supc5x", "PP_Trng5x",
-    "PP_Nvmctrl5x", "PP_SeeWindow5x")}
+    "PP_Nvmctrl5x", "PP_SeeWindow5x", "PP_Store")}
 MODEL_FILES.update({"PP_QspiWindow": "PP_Qspi", "PP_N25q": "PP_SerialFlash",
                     "PP_Sst26": "PP_SerialFlash"})
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
@@ -289,7 +290,12 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
         for f in view.get("reset_from", []):
             out.append(f"fuse {f['reg_offset']} {f['reg_size']} "
                        f"{_hex(f['reg_mask'])} "
-                       f"{_hex(fuse_field(f, nvm_word(f['fuse_addr'])))}")
+                       f"{_hex(fuse_field(f, nvm_word(f['fuse_addr'])))}"
+                       # [e5x] where the fuse lives, read again at each reset
+                       # once firmware has loaded the rows (Harmony's config
+                       # words), as pp-qemu's mchp_regblock_apply_fuses()
+                       f" {_hex(f['fuse_addr'])} {_hex(f['fuse_mask'])} "
+                       f"{int(bool(f['invert']))}")
     return "\n".join(out) + "\n"
 
 
@@ -307,6 +313,15 @@ else:
         v = WORDS.get(base, FILL) | (WORDS.get(base + 4, FILL) << 32)
         shift = 8 * (off - base)
         request.Value = (v >> shift) & ((1 << (8 * request.Length)) - 1)
+    elif request.IsWrite and {writable}:
+        # [e5x] Loaded with the image (Harmony's configuration words), or
+        # programmed by the D5x NVMCTRL (PP_Nvmctrl5x)
+        for i in range(request.Length):
+            a = request.Offset + i
+            base = a & ~3
+            shift = 8 * (a - base)
+            w = WORDS.get(base, FILL) & ~(0xFF << shift)
+            WORDS[base] = w | (((request.Value >> (8 * i)) & 0xFF) << shift)
 '''
 
 
@@ -441,7 +456,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
                                         words=repr(dict(sorted(words.items()))),
-                                        fill=fill), encoding="utf-8")
+                                        fill=fill,
+                                        # [e5x] the D5x's NVMCTRL programs them
+                                        writable=any(i["ip"] == "nvmctrl_u2409"
+                                                     for i in dev["instances"])),
+                        encoding="utf-8")
     lines += [f"nvm_rows: Python.PythonPeripheral @ sysbus {_hex(rows['base'])}",
               f"    size: {_hex(rows['size'])}", "    initable: true",
               f'    filename: "{pydev[0].as_posix()}"', ""]

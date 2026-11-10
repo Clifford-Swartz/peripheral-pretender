@@ -335,3 +335,50 @@ async def _circuitpython(elf: Path, image: Path, out: Path, typed: list[str],
             proc.kill()
             await proc.wait()
     return (out / "usb.txt").read_bytes().decode("utf-8", "replace")
+
+
+def test_pykit_hello(tmp_path):
+    """hello on the PyKit's board, whose console is the debug UART
+    (SERCOM3; the machine's USB console is CircuitPython's)."""
+    _renode()
+    elf = BUILD / "curiosity_circuitpython" / "hello.elf"
+    if not elf.is_file():
+        pytest.skip("hello.elf not built (BOARD=curiosity_circuitpython)")
+    text = asyncio.run(_uart_run("pykit", elf, "sercom3", tmp_path, 3.0))
+    assert "PP:EXIT 0" in text, text
+    assert "scb: CPUID=0x410FC241" in text, text
+
+
+async def _uart_run(board_id: str, elf: Path, uart: str, out: Path,
+                    seconds: float) -> str:
+    """@elf on @board_id for @seconds, what @uart printed."""
+    from tools.pp_renode.run import _monitor_path, own_config
+    from tools.pp_renode.session import Monitor, _connect, _free_port
+    plat = generate(board_id, out)
+    resc = out / "u.resc"
+    resc.write_text("\n".join(
+        [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            f'mach create "{board_id}"',
+            f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+            *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}",
+            f"{uart} CreateFileBackend @{_monitor_path(out)}/uart.txt true", ""]),
+        encoding="utf-8")
+    port = _free_port()
+    proc = await asyncio.create_subprocess_exec(
+        str(find_renode()), "--disable-gui", "--plain", "--port", str(port),
+        *own_config(out), _monitor_path(resc),
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.DEVNULL)
+    try:
+        reader, writer = await _connect(port, proc, "monitor")
+        mon = Monitor(reader, writer, board_id)
+        await asyncio.wait_for(mon.wait_prompt(), 120)
+        await mon.execute(f'emulation RunFor "{seconds}"')
+        writer.write(b"quit\n")
+        await writer.drain()
+        await asyncio.wait_for(proc.wait(), 10)
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    return (out / "uart.txt").read_bytes().decode("utf-8", "replace")
