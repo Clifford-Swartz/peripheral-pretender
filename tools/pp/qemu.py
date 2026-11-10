@@ -1,11 +1,13 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""Locate qemu-system-arm (or -avr), build its environment and query its
-machines.
+"""Locate qemu-system-arm (or -avr, -pic16), build its environment and query
+its machines.
 
 Each CPU family runs on its own QEMU binary, built from the same pp-qemu
 checkout into its own build folder: build/ for Arm (qemu-system-arm),
-build-avr/ for 8-bit AVR (qemu-system-avr). The target comes from the
-firmware's ELF header (elf_target) or the machine name (machine_target).
+build-avr/ for 8-bit AVR (qemu-system-avr), build-pic16/ for the enhanced
+mid-range PIC16 (qemu-system-pic16). The target comes from the firmware's
+ELF header (elf_target) or the machine name (machine_target). XC8's 8-bit
+PIC images all say EM 204 whatever the core: for them the machine decides.
 """
 
 from __future__ import annotations
@@ -26,19 +28,23 @@ DEFAULT_AVR_MACHINE = "avr64ea48-cnano"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-TARGETS = ("arm", "avr")
+TARGETS = ("arm", "avr", "pic16")
 
-# ELF e_machine of each target
+# ELF e_machine of each target; EM_PIC (XC8, 8-bit PIC) names no core
 EM_ARM = 40
 EM_AVR = 83
+EM_PIC = 204
 _EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr"}
 
 # Compiled machines of 8-bit AVR boards (everything else is Arm); a kit that is
 # data says which generic machine it runs on (tools/pp/kits.py)
 AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit")
+# Machines of the enhanced mid-range PIC16 kits
+PIC16_MACHINES = ("pic16-kit",)
 
 # The generic kit machines of each target: they list their chips
-KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit"), "avr": ("avr8x-kit",)}
+KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit"), "avr": ("avr8x-kit",),
+                "pic16": ("pic16-kit",)}
 
 
 def exe_name(target: str = "arm") -> str:
@@ -71,7 +77,8 @@ def default_qemu(target: str = "arm") -> Path:
 
 
 def elf_target(path: str | os.PathLike[str]) -> str | None:
-    """"arm" or "avr" from an ELF header, None for anything else."""
+    """"arm" or "avr" from an ELF header, None for anything else (an XC8
+    PIC image too: its header does not say which core)."""
     try:
         with open(path, "rb") as f:
             header = f.read(20)
@@ -85,10 +92,24 @@ def elf_target(path: str | os.PathLike[str]) -> str | None:
 
 
 def machine_target(machine: str | None) -> str:
-    """The target a machine runs on: AVR boards by name, else Arm."""
+    """The target a machine runs on: AVR and PIC16 boards by name, else
+    Arm."""
     board = kits.find(machine)
     name = board["kit"]["qemu"] if board else (machine or "").split(",")[0]
-    return "avr" if name in AVR_MACHINES else "arm"
+    if name in AVR_MACHINES:
+        return "avr"
+    return "pic16" if name in PIC16_MACHINES else "arm"
+
+
+def is_pic_elf(path: str | os.PathLike[str]) -> bool:
+    """An XC8 image for an 8-bit PIC (EM 204)."""
+    try:
+        with open(path, "rb") as f:
+            header = f.read(20)
+    except OSError:
+        return False
+    return header[:4] == b"\x7fELF" and len(header) == 20 and \
+        int.from_bytes(header[18:20], "little") == EM_PIC
 
 DEFAULT_MSYS2_BIN = Path("C:/msys64/ucrt64/bin")
 

@@ -46,7 +46,7 @@ from typing import Callable, Sequence
 
 from . import kits
 from .protocol import ExitScanner, process_exit_status
-from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, find_qemu,
+from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, EM_PIC, find_qemu,
                    machine_target, qemu_env, trace_events)
 from .unimp import summarize_log
 
@@ -142,6 +142,8 @@ def run(options: RunOptions) -> RunResult:
     _check_options(options)
     extra = split_extra_args(options.extra_args)
     machine = extra.machine or options.machine
+    if target == "pic" and machine_target(machine) in PIC_TARGETS:
+        target = machine_target(machine)
     if target != machine_target(machine):
         raise RunnerError(f"{elf.name} is {target} firmware; machine "
                           f"{machine} runs {machine_target(machine)}")
@@ -216,10 +218,15 @@ def _analog_host(options: RunOptions):
         raise RunnerError(str(e)) from e
 
 
+# The targets an XC8 8-bit PIC image (EM_PIC) may run on: the machine says
+PIC_TARGETS = ("pic16",)
+
+
 def check_elf(path: Path) -> str:
-    """Refuse anything but an Arm or AVR ELF before QEMU sees it (QEMU
-    would load a raw file as a kernel image and run garbage). Returns the
-    target, "arm" or "avr"."""
+    """Refuse anything but an Arm, AVR or XC8 PIC ELF before QEMU sees it
+    (QEMU would load a raw file as a kernel image and run garbage). Returns
+    the target, "arm" or "avr", or "pic" for a PIC image (its machine
+    names the core)."""
     if path.is_dir():
         raise RunnerError(f"{path} is a directory, expected an ELF file")
     if not path.is_file():
@@ -234,6 +241,8 @@ def check_elf(path: Path) -> str:
                              "big" if header[5] == 2 else "little")
     if machine == EM_AVR:
         return "avr"
+    if machine == EM_PIC:
+        return "pic"
     if machine != EM_ARM:
         raise RunnerError(f"not an Arm or AVR ELF (e_machine {machine}, "
                           f"expected {EM_ARM} or {EM_AVR}): {path}")
