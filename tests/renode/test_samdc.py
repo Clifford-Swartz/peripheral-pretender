@@ -37,6 +37,55 @@ def _elf(build: str, app: str) -> Path:
     return elf
 
 
+def test_platform_older_generation(tmp_path):
+    """The SAM D21's system controllers and timers get the models ported
+    from pp-qemu's U2100 family, with what pp-qemu's SoC wires to them."""
+    repl = generate("atsamd21-xpro", tmp_path).repl.read_text(encoding="utf-8")
+    assert "sysctrl: Miscellaneous.PP_Sysctrl @ sysbus 0x40000800" in repl
+    assert "    dfllRef: 0\n    dpllRef: 1" in repl
+    assert "gclk: Miscellaneous.PP_GclkU2102 @ sysbus 0x40000C00" in repl
+    assert "    wdtChannel: 3\n    rtcChannel: 4\n    userWord: 0x" in repl
+    assert "pm: Miscellaneous.PP_PmU2206 @ sysbus 0x40000400" in repl
+    assert "tc3: Miscellaneous.PP_TcU2212 @ sysbus 0x42002C00" in repl
+    assert 'tc4: Miscellaneous.PP_TcU2212 @ sysbus 0x42003000\n' \
+        '    table:' in repl and '    client: "tc5"' in repl
+    assert "rtc: Miscellaneous.PP_RtcU2202 @ sysbus 0x40001400" in repl
+
+
+def test_clock_tree_u2102():
+    """PP_GclkU2102 and PP_Sysctrl: a channel's rate as pp-qemu's U2100
+    clock tree gives it, through the indirect CLKCTRL/GENCTRL/GENDIV."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    gclk, sysctrl = 0x40000C00, 0x40000800
+    out = monitor("atsamd21-xpro", [
+        "gclk ChannelPeriod 27",                             # TC3: off
+        f"sysbus WriteWord {gclk + 2:#x} 0x401B",            # CLKEN, GEN0
+        "gclk ChannelPeriod 27",                             # OSC8M / 8
+        f"sysbus WriteDoubleWord {sysctrl + 0x20:#x} 0x87070082",  # PRESC 0
+        "gclk ChannelPeriod 27",
+        f"sysbus WriteDoubleWord {gclk + 8:#x} 0x2001",      # GENDIV1 32
+        f"sysbus WriteDoubleWord {gclk + 4:#x} 0x10301",     # GEN1 ULP32K
+        f"sysbus WriteWord {gclk + 2:#x} 0x411B",            # TC3 on GEN1
+        "gclk ChannelPeriod 27",
+        f"sysbus WriteByte {gclk + 2:#x} 0x1B",              # select ID 27
+        f"sysbus ReadWord {gclk + 2:#x}",
+        f"sysbus WriteWord {gclk + 2:#x} 0x4100",            # DFLL ref: GEN1
+        f"sysbus WriteDoubleWord {sysctrl + 0x2C:#x} 0x5B9",  # MUL 1465
+        f"sysbus WriteWord {sysctrl + 0x24:#x} 0x6",         # closed loop
+        f"sysbus ReadDoubleWord {sysctrl + 0x0C:#x}",        # PCLKSR
+        f"sysbus WriteDoubleWord {gclk + 4:#x} 0x10700",     # GEN0 DFLL48M
+        f"sysbus WriteWord {gclk + 2:#x} 0x401B",
+        "gclk ChannelPeriod 27",
+    ])
+    hz = [round(1e9 * 2**32 / int(o, 16)) if int(o, 16) else 0
+          for o in out if o.startswith("0x") and len(o) == 18]
+    assert hz == [0, 1_000_000, 8_000_000, 1024, 1465 * 1024], out
+    regs = [int(o, 16) for o in out if o.startswith("0x") and len(o) < 18]
+    assert regs[0] == 0x411B                                 # CLKCTRL[27]
+    assert regs[1] & 0xD0 == 0xD0                            # DFLLRDY, LCKF/C
+
+
 @pytest.mark.parametrize("board_id", sorted(KITS))
 def test_hello(board_id):
     """hello.elf passes every check on the generated platform."""

@@ -59,6 +59,12 @@ BEHAVIOUR.update({"supc_u2117": "PP_Supc", "rstc_u2239": "PP_Rstc",
                   "divas_u2258": "PP_Divas", "pm_u2240": "PP_Pm"})
 BEHAVIOUR.update({"ac_u2245": "PP_Ac", "pdec_u2263": "PP_Pdec",
                   "ccl_u2225": "PP_Ccl", "nvmctrl_03929": "PP_Nvmctrl"})
+# samdc: the SAM D2x/D1x/DA1/R21/HA1 system controllers (pp-qemu's
+# mchp_sysctrl_u2100.c)
+BEHAVIOUR.update({"sysctrl_u2100": "PP_Sysctrl", "gclk_u2102": "PP_GclkU2102",
+                  "pm_u2206": "PP_PmU2206", "tc_u2212": "PP_TcU2212",
+                  "rtc_u2202": "PP_RtcU2202"})
+# samdc: end
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
 PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
@@ -496,6 +502,27 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f'    standby: "{",".join(standby_users(dev))}"']
+        # samdc: the older clock generation's crystals, references, and the
+        # WDT's and RTC's channels with the user row (pp-qemu's SoC)
+        if model == "PP_Sysctrl":
+            xtal = board.get("crystals", {})
+            refs = {c["param"]: c["id"] for c in dev["gclk_channels"]
+                    if c["instance"] == "SYSCTRL"}
+            lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                      f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                      f"    dfllRef: {refs.get('GCLK_ID_DFLL48', -1)}",
+                      f"    dpllRef: {refs.get('GCLK_ID_FDPLL', -1)}"]
+        if model == "PP_GclkU2102":
+            core = {i["name"]: i.get("gclk_core", -1) for i in dev["instances"]}
+            user = next((m for m in dev["memory"] if m["type"] == "user_page"), None)
+            lines += [f"    wdtChannel: {max(core.get('WDT', 0), 0)}",
+                      f"    rtcChannel: {max(core.get('RTC', 0), 0)}",
+                      f"    userWord: {_hex(nvm_word(user['base']) if user else fill)}"]
+        if model == "PP_TcU2212" and inst["params"].get("MASTER") == "1":
+            # A COUNT32 pair's even TC (MASTER): its odd partner reports SLAVE
+            n = int(re.sub(r"\D", "", inst["name"]))
+            lines += [f'    client: "tc{n + 1}"']
+        # samdc: end
         lines += [*wire, ""]
     if dgi:
         addr = int(dgi["address"], 0)
