@@ -48,10 +48,11 @@ CPU_TYPES.update({"CORTEX-M23": "cortex-m23", "CORTEX-M33": "cortex-m33"})
 # modelled there either
 CORE_IPS |= {"scb", "icb", "coredebug", "dib", "fpu", "dwt", "fpb", "itm",
              "tpiu"}
-# MPU regions per security state, by series prefix (pp-qemu's
-# m23_mpu_ns_regions: ATDF __MPU_[NS_]REGIONS; PIC32CK: its data sheet's 16,
-# the ATDF says 8). Renode has one count for both banks
-V8M_MPU_REGIONS = {"SAML1": 4, "PIC32CML": 12, "PIC32CK": 16}
+# MPU regions per security state where the descriptor has none (renode/gen:
+# the Cortex-M23s' come from it): the PIC32CK's data sheet's 16, the ATDF
+# says 8 (pp-qemu's pic32cm_soc.c sets the same). Renode has one count for
+# both banks
+V8M_MPU_REGIONS = {"PIC32CK": 16}
 # The SAM L1x and PIC32CM Lx system controllers (pp-qemu's mchp_lx.c)
 TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
                 "oscctrl_u2119_lx": "PP_LxOscctrl",
@@ -694,12 +695,9 @@ def v8m_secure(dev: dict) -> bool:
 
 
 def v8m_cpuid(dev: dict) -> int:
-    """SCB.CPUID with the chip's core revision (rNpM as 0xN0M)."""
-    rev = dev["core"].get("cm23_rev", dev["core"].get("cm33_rev", 0))
-    part = 0xD20 if dev["device"]["architecture"] == "CORTEX-M23" else 0xD21
-    arch = 0xC if part == 0xD20 else 0xF
-    return (0x41 << 24 | ((rev >> 8) & 0xF) << 20 | arch << 16 | part << 4 |
-            (rev & 0xF))
+    """SCB.CPUID with the chip's core revision: the descriptor's (renode/
+    gen: core.cpuid, pp-qemu's MchpDeviceInfo.cpuid)."""
+    return dev["core"]["cpuid"]
 
 
 def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
@@ -717,10 +715,12 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     - SCB.CPUID as the chip's: Renode's cortex-m33 is r1p0, the PIC32CK's
       r0p0 (its cortex-m23 is r1p0 as the SAM L1x and PIC32CM L parts)."""
     series = dev["device"].get("series", "")
-    regions = next((n for p, n in V8M_MPU_REGIONS.items()
-                    if series.startswith(p)), 8)
+    # renode/gen: a Cortex-M23's from the descriptor (ATDF __MPU_[NS_]REGIONS,
+    # pp-qemu's m23_mpu_ns_regions); Renode has one count for both banks
+    regions = dev["core"].get("mpu_ns_regions") or next(
+        (n for p, n in V8M_MPU_REGIONS.items() if series.startswith(p)), 8)
     secure = v8m_secure(dev)
-    cpu =["cpu: CPU.CortexM @ sysbus",
+    cpu = ["cpu: CPU.CortexM @ sysbus",
            f'    cpuType: "{CPU_TYPES[dev["device"]["architecture"]]}"',
            "    nvic: nvic", f"    numberOfMPURegions: {regions}"]
     if secure:
@@ -978,16 +978,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # (0x411FC272); the M4's is 0x410FC240 with the core's revision
         # (r0pN: pp-qemu's 0x410FC241). Every Cortex-M4 part needs this
         if arch == "CORTEX-M4" and "cm4_rev" in dev["core"]:
-            cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
+            cpuid = _hex(dev["core"]["cpuid"])          # renode/gen
             setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                       'if offset == 0xD00 else value" <0xD00 0x4>']
 
     # -- group sam7: SCB.CPUID of a Cortex-M7 with the ATDF's revision
     # (Renode's cortex-m7 reports r1p2; pp-qemu sets the ATDF's)
     if arch == "CORTEX-M7" and "cm7_rev" in dev["core"]:
-        rev = dev["core"]["cm7_rev"]
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = '
-                  f'{_hex(0x411FC270 & ~0xF0000F | (rev >> 8 & 0xF) << 20 | (rev & 0xF))} '
+                  f'{_hex(dev["core"]["cpuid"])} '             # renode/gen
                   'if offset == 0xD00 else value" <0xD00 0x4>']
     pic32cz = board["device"].lower().startswith("pic32cz")
     # The reset vector table: the boot flash (pp-qemu's init-nsvtor, the
@@ -997,7 +996,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         setup += [f"cpu VectorTableOffset {_hex(bfm['base'])}"]
     # -- end group sam7
     if arch == "CORTEX-M0PLUS" and "cm0p_rev" in dev["core"]:
-        cpuid = _hex(0x410CC600 | dev["core"]["cm0p_rev"])
+        cpuid = _hex(dev["core"]["cpuid"])              # renode/gen
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                   'if offset == 0xD00 else value & 0xFFFFFF1F if offset == 0xD9C '
                   'else value & 0x1707FF3F if offset == 0xDA0 else value" <0xD00 0xA4>']
@@ -1005,7 +1004,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # Cortex-M7's (0x411FC272); the chip's is 0x410FC24n, r0pN its revision
     # (integration: the BZ parts set the same hook above)
     if arch == "CORTEX-M4" and "cm4_rev" in dev["core"] and not bz:
-        cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
+        cpuid = _hex(dev["core"]["cpuid"])              # renode/gen
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                   'if offset == 0xD00 else value" <0xD00 0x4>']
     lines = [f"// Generated by tools/pp_renode/platform.py for {board_id} "

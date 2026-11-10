@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 
 from . import GENERATOR, nvmrows
-from .cgen import MPU_CORES, sau_regions
+from .cgen import MPU_CORES, arm_core, sau_regions
 from .device import DeviceSem, InstanceSem
 from .semantics import IpSem, RegSem, ViewSem
 
@@ -120,11 +120,23 @@ def _mips_core(ds: DeviceSem) -> dict:
 def _core_rev(dev, core_revision: int | None) -> dict:
     """The core's revision: cm0p_rev, or cm4_rev, cm7_rev, cm33_rev with
     fpu_present, or a Cortex-M23's cm23_rev from the profile. Armv8-M (M33,
-    M23) adds secure (the Security Extension) and sau_regions."""
+    M23) adds secure (the Security Extension) and sau_regions; a Cortex-M23
+    its MPU regions per security state (MchpDeviceInfo's
+    m23_mpu_ns_regions, m23_mpu_s_regions). Every one: cpuid, SCB->CPUID as
+    MchpDeviceInfo has it."""
+    return _core_rev_items(dev, core_revision) | {
+        "cpuid": arm_core(dev, core_revision)[2]}
+
+
+def _core_rev_items(dev, core_revision: int | None) -> dict:
     p = dev.params
     v8m = {"secure": p.get("__SEC_ENABLED") == "1",
            "sau_regions": sau_regions(dev)} if "__CM33_REV" in p or \
         "__ARMv8MBL_REV" in p or "__CM23_REV" in p else {}
+    if "__ARMv8MBL_REV" in p or "__CM23_REV" in p:
+        v8m |= {"mpu_ns_regions": int(p.get("__MPU_NS_REGIONS",
+                                            p.get("__MPU_REGIONS", "0")), 0),
+                "mpu_s_regions": int(p.get("__MPU_S_REGIONS", "0"), 0)}
     if "__CM0P_REV" in p:
         return {"cm0p_rev": int(p["__CM0P_REV"], 0)}
     for core in ("CM4", "CM7", "CM33"):
