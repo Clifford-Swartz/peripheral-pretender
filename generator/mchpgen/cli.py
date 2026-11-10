@@ -8,8 +8,8 @@ import glob
 import os
 import sys
 
-from . import (GENERATOR, atdf, avrgen, cgen, device, edc, jsongen, overlay,
-               picgen, profile, report)
+from . import (GENERATOR, atdf, avrgen, cgen, device, edc_pic18 as edc, jsongen, overlay,
+               pic18gen as picgen, profile, report)
 from .overlay import OverlayError
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

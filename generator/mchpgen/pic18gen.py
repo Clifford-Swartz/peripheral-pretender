@@ -20,7 +20,7 @@ import re
 
 from . import GENERATOR
 from .cgen import c_str, struct_entry
-from .edc import EdcDevice, EdcSfr
+from .edc_pic18 import EdcDevice, EdcSfr
 
 SCHEMA = "pp-device/1"
 

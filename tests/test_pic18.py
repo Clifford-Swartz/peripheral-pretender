@@ -48,7 +48,7 @@ def test_edc_reader():
     if not PACK.is_file():
         pytest.skip(f"{PACK} not fetched (py scripts/fetch_packs.py)")
     sys.path.insert(0, str(ROOT / "generator"))
-    from mchpgen import edc, picgen
+    from mchpgen import edc_pic18 as edc, pic18gen as picgen
     dev = edc.parse(str(PACK))
     assert dev.name == "PIC18F57Q43"
     assert dev.instruction_set == "cpu_pic18f_v6"
@@ -76,7 +76,7 @@ def test_edc_reader_legacy_core():
     if not path.is_file():
         pytest.skip(f"{path} not fetched (py scripts/fetch_packs.py)")
     sys.path.insert(0, str(ROOT / "generator"))
-    from mchpgen import edc, picgen
+    from mchpgen import edc_pic18 as edc, pic18gen as picgen
     dev = edc.parse(str(path))
     assert dev.instruction_set == "egg"
     assert dev.stack_depth == 31
