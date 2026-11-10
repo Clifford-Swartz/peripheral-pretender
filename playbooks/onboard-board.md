@@ -552,6 +552,13 @@ above applies; this is what differs.
   ELF, picks the QEMU binary (`tools/pp/runner.py`). Configuration words differ by part: the
   kit file lists them (`config:`), `new_board.py` writes `board.c`. TX1IF is in a different
   PIR on each part: the console waits on TX1STA.TRMT.
+- **The clock differs by family.** PIC16F184xx/153xx: 32 MHz is OSCFRQ 110, RSTOSC as DS40001985B
+  (the default). PIC16F180xx, 171xx, 152xx: 32 MHz is FRQ 101, other RSTOSC tables (the 152xx's is
+  two bits): the profile's `clock: {frq_mhz, rstosc}` carries them; the EDC's DCRFieldSemantic
+  names each RSTOSC value. The 180xx and 152xx cannot switch clocks (no OSCCON1).
+- **The VCOM EUSART is not always EUSART1**: TX1 cannot reach PORTD on the PIC16F15376, so its
+  kit uses EUSART2 (`eusart: 2`, `rx_pps_reg: RX2DTPPS`). Input PPS names differ by family
+  (`RX1PPS`, `RX1DTPPS`).
 - **A kit that is data.** `arch: pic16` in `playbooks/kits/<id>.yaml`: `vcom: {eusart, tx, rx,
   tx_pps}` (the RxyPPS code of TXn, from the data sheet's PPS output table), pins as `RA2`.
   `new_board.py` writes `firmware/pic16-hello/boards/<fw>/`, `hw/pic16/<device>.c` for a new

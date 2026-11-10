@@ -1,0 +1,34 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev35f40a
+kit: EV35F40A
+name: PIC16F15276 Curiosity Nano
+device: PIC16F15276
+arch: pic16
+dfp: PIC16F1xxxx_DFP/1.32.471
+family: pic16f1
+machine: pic16f15276-cnano
+firmware: pic16f15276_cnano
+core: PIC16F1 (enhanced mid-range)
+guide: "DS50003143 (hardware user guide) Tables 4-1, 4-2 and 4-3"
+debugger: nEDBG
+cpu_hz: 32000000                # RSTOSC: HFINTOSC at 32 MHz
+# Configuration words of pic16-hello (names: XC8's support page of the part)
+config:
+  - "FEXTOSC = OFF, RSTOSC = HFINTOSC_32MHZ"
+  - "WDTE = OFF"
+led: {pin: RE2, active: low, ref: D200, at_mm: [64.06, 10.16]}
+sw: {pin: RB5, ref: SW200, at_mm: [70.23, 10.16]}
+vcom: {eusart: 1, tx: RB0, rx: RB1, tx_pps: 0x05,
+       pps_source: "DS40002305B Tables 18-1 and 18-2 (TX1/CK1 0x05)"}
+checked: >-
+  Not run on this kit or any PIC16 silicon. The CPU (target/pic16) was
+  checked against the MPLAB X v6.20 simulator on the PIC16F18446; this chip
+  shares its core and the models of the DM164144, found by register name in
+  this chip's EDC file: ports and IOC, the clock (from the profile's RSTOSC
+  and FRQ tables), NVMREG, EUSART1 (no baud timing; reaches the VCOM
+  whatever PPS says), Timer0, interrupts, PCON0. Stored only: PPS, PMD and
+  every other peripheral. Revision ID is a placeholder.
+source: "Microchip design files rev 1 (Gerbers, pick and place), user guide DS50003143"
+art: {size_mm: [73.66, 20.32]}
+profile:
+  references: []

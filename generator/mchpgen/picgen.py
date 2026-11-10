@@ -31,7 +31,11 @@ from . import GENERATOR
 from .edc import PicDevice
 from . import edc
 
-PROFILE_KEYS = {"device", "references", "notes", "revision_id", "like"}
+PROFILE_KEYS = {"device", "references", "notes", "revision_id", "like",
+                "clock"}
+# Clock sources a profile's clock.rstosc names (pic16_device.h)
+CLOCK_SOURCES = {"extosc": 1, "hfintosc": 2, "lfintosc": 3, "sosc": 4,
+                 "extosc4x": 5, "hfintosc2x": 6}
 
 
 @dataclass
@@ -148,6 +152,19 @@ def device_header(sem: PicSem) -> str:
         out += [f"    {{ {n}, {f.shift}, {f.width}, {_c_str(f.name)} }},"
                 for f in c.fields]
     out += ["};", ""]
+    clock = sem.profile.get("clock")
+    if clock:
+        frq = clock["frq_mhz"] + [0] * (8 - len(clock["frq_mhz"]))
+        out.append("/* clock (profile): OSCFRQ -> kHz; RSTOSC -> source, "
+                   "OSCFRQ, divider */")
+        out.append(f"static const uint32_t {sym}_frq_khz[8] = {{")
+        out.append("    " + ", ".join(str(int(m * 1000)) for m in frq) + ",")
+        out += ["};", ""]
+        out.append(f"static const Pic16ResetOsc {sym}_rstosc[8] = {{")
+        for value, (src, frqv, div) in sorted(clock["rstosc"].items()):
+            out.append(f"    [{value}] = {{ {CLOCK_SOURCES[src]}, {frqv}, "
+                       f"{div} }},")
+        out += ["};", ""]
     ee = dev.eeprom[1] - dev.eeprom[0]
     rev = sem.profile.get("revision_id", 0x3fff)
     out += [f"static const Pic16DeviceInfo {sym}_device = {{",
@@ -168,8 +185,10 @@ def device_header(sem: PicSem) -> str:
             f"    .gpr = {sym}_gpr,",
             f"    .ngpr = ARRAY_SIZE({sym}_gpr),",
             f"    .common = {{ 0x{dev.common[0]:04x}, "
-            f"0x{dev.common[1]:04x} }},",
-            "};", "", f"#endif /* {guard} */", ""]
+            f"0x{dev.common[1]:04x} }},"]
+    if clock:
+        out += [f"    .frq_khz = {sym}_frq_khz,", f"    .rstosc = {sym}_rstosc,"]
+    out += ["};", "", f"#endif /* {guard} */", ""]
     return "\n".join(out)
 
 

@@ -91,9 +91,17 @@ FAMILIES = {
     "pic32cm5164ls00100": "pic32cm-lx",
     "pic32cm5164ls60100": "pic32cm-lx",
     "pic32cm5164ls00048": "pic32cm-lx",
+    "pic16f15376": "pic16f1",
+    "pic16f18076": "pic16f1",
+    "pic16f17146": "pic16f1",
+    "pic16f15276": "pic16f1",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
     "pic16f18446": "pic16f1",
+    "pic16f15376": "pic16f1",
+    "pic16f18076": "pic16f1",
+    "pic16f17146": "pic16f1",
+    "pic16f15276": "pic16f1",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes

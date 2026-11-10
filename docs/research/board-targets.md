@@ -10,24 +10,14 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**7 kits reachable: 12 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
+**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
-| 1 | PIC16F1 (enhanced mid-range) | 4 | 5.0 | 1.2 | DM164148 |
-| 2 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
-| 3 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
-
-## PIC16F1 (enhanced mid-range)
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| DM164148 | PIC16F15376 Curiosity Nano | PIC16F15376\* | 16Exxx | 1.25 | 0 | - |
-| EV35F40A | PIC16F15276 Curiosity Nano | PIC16F15276\* | 16Exxx | 1.25 | 0 | - |
-| EV53Z50A | PIC16F18076 Curiosity Nano | PIC16F18076\* | 16Exxx | 1.25 | 0 | - |
-| EV72J15A | PIC16F17146 Curiosity Nano | PIC16F17146\* | 16Exxx | 1.25 | 0 | - |
+| 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
+| 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 

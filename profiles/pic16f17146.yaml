@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC16F17146: enhanced mid-range PIC16 from the pack's EDC file.
+device: PIC16F17146
+references:
+- PIC16F17126/46 data sheet, DS40002343 (FRQ 2:0 on onlinedocs; RSTOSC values from the EDC's DCRFieldSemantic)
+- 'EDC PIC16F17146.PIC (PIC16F1xxxx_DFP 1.32.471): SFRs, GPR sectors, configuration words'
+notes: REVISION ID is a placeholder (A0) until read from a part.
+revision_id: 8192
+clock:
+  frq_mhz:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  rstosc:
+    0:
+    - hfintosc
+    - 5
+    - 0
+    1:
+    - hfintosc
+    - 4
+    - 0
+    2:
+    - extosc4x
+    - 2
+    - 0
+    4:
+    - sosc
+    - 2
+    - 0
+    5:
+    - lfintosc
+    - 2
+    - 0
+    6:
+    - hfintosc
+    - 2
+    - 2
+    7:
+    - extosc
+    - 2
+    - 0
