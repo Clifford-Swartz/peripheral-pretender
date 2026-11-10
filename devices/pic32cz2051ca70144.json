@@ -81,6 +81,9 @@
   "cm7_rev": 257,
   "fpu_present": true,
   "cpuid": 1092600433,
+  "revisions": {
+   "A": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 0,

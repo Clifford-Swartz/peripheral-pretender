@@ -60,6 +60,9 @@
   "nvic_prio_bits": 2,
   "cm0p_rev": 1,
   "cpuid": 1091356161,
+  "revisions": {
+   "atdf": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 285605912,

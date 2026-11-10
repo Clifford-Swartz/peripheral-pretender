@@ -50,6 +50,9 @@
   "nvic_prio_bits": 3,
   "core": "ARM926EJ-S",
   "midr": 1090949733,
+  "revisions": {
+   "A": 0
+  },
   "mpu_present": false,
   "vtor_present": false,
   "dsu_did_signature": 0,

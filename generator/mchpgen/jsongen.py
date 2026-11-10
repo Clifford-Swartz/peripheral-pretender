@@ -128,6 +128,12 @@ def _core_rev(dev, core_revision: int | None) -> dict:
         "cpuid": arm_core(dev, core_revision)[2]}
 
 
+def _arm_revisions(ds: DeviceSem) -> dict:
+    """MchpDeviceInfo.revisions: DSU.DID.REVISION (classic SAM: CHIPID's
+    VERSION) by silicon revision, the profile's; the first is the default"""
+    return {"revisions": {n: v for n, v in ds.profile.silicon_revisions}}
+
+
 def _core_rev_items(dev, core_revision: int | None) -> dict:
     p = dev.params
     v8m = {"secure": p.get("__SEC_ENABLED") == "1",
@@ -165,6 +171,7 @@ def device_json(ds: DeviceSem) -> str:
                  **({"core": MPU_CORES[dev.architecture][1],
                      "midr": MPU_CORES[dev.architecture][0]} if dev.is_mpu
                     else _core_rev(dev, ds.profile.core_revision)),
+                 **_arm_revisions(ds),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(

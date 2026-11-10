@@ -30,6 +30,9 @@
   "cm4_rev": 1,
   "fpu_present": true,
   "cpuid": 1091551809,
+  "revisions": {
+   "atdf": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 108544,

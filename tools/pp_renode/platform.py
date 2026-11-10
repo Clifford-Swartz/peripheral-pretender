@@ -886,23 +886,13 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
 # --- end group tz ---
 
 
-def default_revision(device: str) -> int | None:
-    """[e5x] DSU.DID.REVISION of the device profile's first (default)
-    silicon revision, following its "like" chain, as pp-qemu's machines
-    take it; None without one."""
-    import yaml
-    seen = set()
-    while device and device not in seen:
-        seen.add(device)
-        f = store.find(f"profiles/{device.lower()}.yaml")
-        if f is None:
-            return None
-        prof = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
-        revs = prof.get("silicon_revisions")
-        if isinstance(revs, dict) and revs:
-            return int(next(iter(revs.values())))
-        device = str(prof.get("like") or "")
-    return None
+def default_revision(dev: dict) -> int | None:
+    """[e5x] DSU.DID.REVISION of the first (default) silicon revision, as
+    pp-qemu's machines take it: the descriptor's core.revisions (renode/
+    gen; the generator resolves the profile's "like" chain); None without
+    one."""
+    revs = dev["core"].get("revisions") or {}
+    return int(next(iter(revs.values()))) if revs else None
 
 
 # -- renode/pic32cm: what an image puts in the NVM rows
@@ -974,7 +964,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # [e5x] the profile's default silicon revision; not on the BZ parts,
     # whose DSU keeps its DID (pp-qemu's keep-did; integration)
     if revision is None and not is_bz(dev):
-        revision = default_revision(board["device"])         # [e5x]
+        revision = default_revision(dev)                     # [e5x]
     # [e5x] A board whose console is its USB device's CDC port (the PyKit's
     # CircuitPython REPL): PP_Usb's built-in host is the serial port
     if console is None and board.get("vcom", "").startswith("USB") and             any(i["ip"] == "usb_u2222" for i in dev["instances"]):
