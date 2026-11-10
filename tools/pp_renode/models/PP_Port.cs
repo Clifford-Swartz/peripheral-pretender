@@ -126,6 +126,38 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             UpdateFunc();
         }
 
+        // -- [e5x] pp-qemu's "p<g>-in" and "p<g>-in-mask": a group's external
+        // levels (setting them drives every pad of the group) and which pads
+        // they drive ------------------------------------------------------------
+
+        private uint GetIn(int g) => g < groups ? extLevel[g] & extMask[g] : 0;
+
+        private void SetIn(int g, uint value)
+        {
+            if(g >= groups) return;
+            extLevel[g] = value;
+            extMask[g] = uint.MaxValue;
+            UpdateFunc();
+        }
+
+        private uint GetInMask(int g) => g < groups ? extMask[g] : 0;
+
+        private void SetInMask(int g, uint value)
+        {
+            if(g >= groups) return;
+            extMask[g] = value;
+            UpdateFunc();
+        }
+
+        public uint PaIn { get => GetIn(0); set => SetIn(0, value); }
+        public uint PbIn { get => GetIn(1); set => SetIn(1, value); }
+        public uint PcIn { get => GetIn(2); set => SetIn(2, value); }
+        public uint PdIn { get => GetIn(3); set => SetIn(3, value); }
+        public uint PaInMask { get => GetInMask(0); set => SetInMask(0, value); }
+        public uint PbInMask { get => GetInMask(1); set => SetInMask(1, value); }
+        public uint PcInMask { get => GetInMask(2); set => SetInMask(2, value); }
+        public uint PdInMask { get => GetInMask(3); set => SetInMask(3, value); }
+
         public string State()
         {
             return string.Join(" ", Enumerable.Range(0, groups).Select(g =>

@@ -352,10 +352,12 @@ def default_revision(device: str) -> int | None:
 
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
-             clicks: dict[str, str] | None = None) -> Platform:
+             clicks: dict[str, str] | None = None,
+             qspi_image: Path | None = None) -> Platform:
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
-    the Clicks @clicks (slot -> catalog id) that have a Renode model."""
+    the Clicks @clicks (slot -> catalog id) that have a Renode model;
+    [e5x] @qspi_image: the contents of the flash on the QSPI bus."""
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
@@ -616,7 +618,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         part = QSPI_FLASH.get(serial_flash(board) or "")
         if part:
             lines += [f"qspi_flash: Miscellaneous.{part[0]} @ qspi",
-                      *[f"    {k}: {v}" for k, v in part[1].items()], ""]
+                      *[f"    {k}: {v}" for k, v in part[1].items()]]
+            if qspi_image:          # its contents (pp-qemu: -drive if=mtd)
+                lines += [f'    image: "{Path(qspi_image).resolve().as_posix()}"']
+            lines += [""]
             if MODELS / "PP_SerialFlash.cs" not in models:
                 models.append(MODELS / "PP_SerialFlash.cs")
     # [e5x] The kit's I2C EEPROM (board.json "kit": eeprom-sercom, -addr,
