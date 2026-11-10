@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC16F18446 (PIC16F18446 Curiosity Nano, DM164144). Enhanced mid-range
+# PIC16: the chip comes from the pack's EDC file (edc/PIC16F18446.PIC), not
+# an ATDF (generator/mchpgen/edc.py).
+device: PIC16F18446
+references:
+- PIC16(L)F18426/46 data sheet, DS40001985B (memory organization, instruction set, interrupts)
+- 'EDC PIC16F18446.PIC (PIC16F1xxxx_DFP 1.32.471): SFRs, GPR sectors, configuration words, device ID 0x30D4'
+notes: >-
+  REVISION ID (0x8005) has the fixed bits 13:12 = 10 of DS40001985B 4.9.1;
+  the major and minor revision are a placeholder (A0) until read from a
+  part.
+revision_id: 0x2000

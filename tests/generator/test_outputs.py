@@ -59,11 +59,12 @@ def test_device_json(generated):
     assert doc["core"]["num_irq"] == 32 and doc["core"]["nvic_prio_bits"] == 2
 
 
-def test_checked_in_outputs_are_current(ds_all):
+def test_checked_in_outputs_are_current(ds_all, pic_all):
     """The committed outputs equal a fresh generation (run the CLI if not)."""
     if not (QEMU / "include").exists():
         pytest.skip("pp-qemu checkout not found")
-    files = cli.outputs(ds_all, str(QEMU), str(JSON_OUT), str(REPORT))
+    files = cli.outputs(ds_all + pic_all, str(QEMU), str(JSON_OUT),
+                        str(REPORT))
     stale = [p for p, c in files.items()
              if not Path(p).exists() or Path(p).read_text(encoding="utf-8") != c]
     assert not stale, ("regenerate: py generator/atdf2qemu.py --all "
