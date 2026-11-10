@@ -646,7 +646,7 @@ is what differs.
   checkout that matters: start a command with `cd x || exit 1`, and give the generator absolute
   output paths.
 
-## Microprocessors: SAM9X7 (and what the SAMA7 needs)
+## Microprocessors: SAM9X7 and SAMA7
 
 Learned on the SAM9X75 Curiosity Pro (EV29J11A, 2026-11-10). Everything above applies; this is what
 differs. Bare metal first: MPLAB Harmony's csp_apps for these chips are bare-metal images linked for
@@ -695,6 +695,20 @@ chain and starts the ELF where it would be left.
 - **The SAMA7D65 pack's startup drives an AIC** at 0xFC020000 (the SAMA5D2's): the board brings
   its own startup (VBAR, mode stacks, a GIC IRQ entry). The generator gave XDMAC 475 a variant
   (channels from 0x60) and the NIC-400 GPV is not mapped (its offsets pass 16 bits).
+- **The SAMA7G54 Curiosity Pro (EV53H00A)** has no user guide: its facts are the REV1
+  schematic (LEDs and button on the Button-LED sheet, the console on the GPIO sheet) and bill of
+  materials (the DDR3L), the PIO functions the ATDF's signals. The SAMA7D65 board's `startup.S`
+  and `ddr.ld` serve it (same pack startup problem, same 1 GB at 0x60000000). Harmony has only
+  SAMA7G5-EK projects for the chip; the EK's console is the same FLEXCOM3 on PD16/PD17, so they run
+  on this kit's twin with LEDs on other pins.
+- **The PMC's status registers are what Harmony waits on.** `PMC_GCSR0` (GCLK 28, the system
+  counter), `PMC_SR.PCKRDYx` for PCK0 to 7, `PMC_CSR2/3` and `GCSR2/3` for ids past 63 (SAMA7
+  only: `optional` in the overlay). A Harmony image that hangs in `CLK_Initialize` is one of
+  these. The generic timer counts at 24 MHz on the SAMA7 (`MchpMpuInfo.cntfrq_hz`), the system
+  counter's MAINCK as Harmony sets it.
+- **The projects pin old packs** (SAMA7G5_DFP 1.8.235, SAMA7D65_DFP 1.8.85, SAM9X7_DFP 1.13.225):
+  unpack them into `~/.mchp_packs` beside the current ones or MPLAB X stops at "Device pack
+  missing".
 - **Microchip's prebuilt images** for these kits are `harmony.bin` in the GSG repository
   (`MicrochipTech/GSG`, `<kit>/Harmony3/Harmony3.zip`): raw binaries for the DDR;
   `tools/pp/hex2elf.py`'s `make_elf` wraps one at its link address.

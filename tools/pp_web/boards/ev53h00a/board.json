@@ -1,0 +1,63 @@
+{
+  "id": "ev53h00a",
+  "name": "SAMA7G54 Curiosity Pro (EV53H00A)",
+  "machine": "sama7g54-cpro",
+  "kit": {
+    "qemu": "mchp-mpu-kit",
+    "vcom": "FLEXCOM3",
+    "ddr-mb": 1024
+  },
+  "device": "sama7g54",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit. The SAMA7G54 runs on the microprocessor SoC (mchp-mpu-kit): QEMU's Cortex-A7 (r0p5, QEMU's, not the data sheet's) and its GIC, the kit's 1 GB of DDR. The boot ROM, AT91Bootstrap and DDR training are not modelled: an ELF linked for the DDR starts at its entry in Secure Supervisor mode with the MMU off. Peripherals clock from their MCKx at the frequencies of the data sheet's block diagram (DS60001765D); PMC peripheral clocks follow the data sheet, the PLLs and CPU/MCK dividers are not decoded. PIO 11264 is a front end over the PIO 11004 model (functions A to D; E to G, the console's F among them, input filters and the secure view are not modelled); FLEXCOM's USART is the UART model (no FIFOs, no SPI or TWI mode). RTC, RTT and TRNG take the classic SAM models. PIT64B, TC, the system counter, XDMAC, SDMMC, QSPI, GMAC, ISC, CAN, USB and the rest store their registers. The kit has no user guide: its facts come from the schematic."
+  },
+  "demo_elf": "firmware/hello/build/sam_a7g54_cpro/blinky.elf",
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "FLEXCOM3 (PD16/PD17), J63 serial header (FTDI or MCP2221A)",
+  "source": "Microchip design files REV1 (schematic, bill of materials, Gerbers and pick and place), data sheet DS60001765D, Harmony csp_apps_sam_a7g5 (SAMA7G5-EK projects)",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    150.0
+  ],
+  "size_mm": [
+    215.0,
+    150.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D12",
+      "at_mm": [
+        95.03,
+        34.61
+      ],
+      "pin": "PB15",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW3",
+      "at_mm": [
+        107.11,
+        18.62
+      ],
+      "size_mm": [
+        4.5,
+        4.5
+      ],
+      "action": "sw0",
+      "pin": "PD19",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

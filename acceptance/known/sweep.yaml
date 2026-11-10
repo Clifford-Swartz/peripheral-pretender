@@ -74,6 +74,17 @@ known:
     kinds: [mask]
     ip: ^rtc_6056
     reg: ^RTC_(TMR|TDPR)$
+  - why: the SAMA7G5's DWDT has its secure half at 0xE001D180 (DWDT_SECURE in DS60001765D's
+      memory map), past RSTC, SHDWC, RTT, SCKC, GPBR, RTC and SYSCWP; the DWDT's slot ends at
+      RSTC (0xE001D000) and the registers above it are not mapped
+    kinds: [mask, reset]
+    ip: ^dwdt_44149
+    reg: ^(PS_WDT_(IL|MR|VR|WL)|NS_WDT_(LVLLIM|PLIM|RLIM))$
+  - why: the SAMA7G5 ATDF puts RSTC_GRSTR at RSTC + 0xE4, under SYSCWP; DS60001765D's memory
+      map gives RSTC 0x10 bytes (SHDWC follows), so its slot ends there; not mapped
+    kinds: [mask, reset]
+    ip: ^rstc_44161
+    reg: ^RSTC_GRSTR$
   - why: the tables keep 255 elements of an array (MchpRegInfo.count was 8 bits); the
       XLCDC's 256-entry colour tables lose their last entry
     kinds: [mask]

@@ -1,9 +1,11 @@
 /*
- * Start-up for the hello image on a Cortex-A7 (SAMA7D65 Curiosity Pro),
+ * Start-up for the hello image on a Cortex-A7 (SAMA7D65 and SAMA7G54
+ * Curiosity Pro),
  * in the DDR where the boot chain loads an application.
  *
- * The pack's gcc/startup/gcc/startup_sama7d65.S (SAMA7D65_DFP 1.13.139)
- * drives an AIC at 0xFC020000; the SAMA7D6 has the Cortex-A7's GIC. So the
+ * The packs' startup_sama7d65.S (SAMA7D65_DFP 1.13.139) and
+ * startup_sama7g54.S (SAMA7G5_DFP 1.16.352) drive an AIC at 0xFC020000;
+ * the SAMA7D6 and SAMA7G5 have the Cortex-A7's GIC. So the
  * board has its own: the vectors go to VBAR (ARM ARM, ARMv7-A B4.1.156), a
  * stack per mode, .bss cleared, then main. IRQ: board_irq() (board.c) reads
  * GICC_IAR and ends it, called in Supervisor mode with interrupts masked.

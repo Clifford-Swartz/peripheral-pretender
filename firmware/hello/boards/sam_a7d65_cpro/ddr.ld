@@ -1,6 +1,8 @@
 /*
- * The hello image in the SAMA7D65 Curiosity Pro's DDR (DS60001851E: the DDR
- * chip select at 0x60000000; the kit's 8 Gbit DDR3L, DS50004143A 3.2.4),
+ * The hello image in the SAMA7D65 and SAMA7G54 Curiosity Pro's DDR
+ * (DS60001851E, DS60001765D: the DDR chip select at 0x60000000; each kit
+ * carries an 8 Gbit DDR3L, DS50004143A 3.2.4 and the SAMA7G54 kit's REV1
+ * bill of materials),
  * where the boot chain loads an application. Stacks for startup.S.
  *
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).

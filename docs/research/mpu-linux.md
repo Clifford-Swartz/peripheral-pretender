@@ -2,8 +2,9 @@
 
 Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 
-State on 2026-11-10: the SAM9X75 Curiosity Pro (EV29J11A, SAM9X75D2G, ARM926EJ-S) and the SAMA7D65
-Curiosity Pro (EV75M38A, Cortex-A7) run bare-metal images on `mchp-mpu-kit`
+State on 2026-11-10: the SAM9X75 Curiosity Pro (EV29J11A, SAM9X75D2G, ARM926EJ-S), the SAMA7D65
+Curiosity Pro (EV75M38A, Cortex-A7) and the SAMA7G54 Curiosity Pro (EV53H00A, Cortex-A7) run
+bare-metal images on `mchp-mpu-kit`
 (`hw/arm/mchp_mpu_soc.c`). This note says what is skipped today and what a Linux boot would cost.
 Nothing here has been tried; the hours are estimates on the scale of `docs/research/board-targets.md`.
 
