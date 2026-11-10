@@ -1,0 +1,50 @@
+# What the every-kit gate finds on Renode that someone has read and let stand
+# (tests/renode/test_renode_kits.py; tools/pp_accept/renode_kits.py). The gate
+# fails on anything not here, and on an entry that no longer explains anything:
+# when your change makes a board run, take it off.
+#
+# dead: boards Renode generates (a CPU in tools/pp_renode/platform.CPU_TYPES)
+#   that do not survive the tiny sleep image, and why. Measured at 847434e.
+# known: register findings on Renode that acceptance/known/sweep.yaml (QEMU's,
+#   which applies here too) does not explain; same format as there.
+
+dead:
+  # PP_Tcc's constructor throws: the U2213 TCC of these parts lacks a register
+  # BindTable() looks up (Off() of a missing name), and Renode exits
+  atsamd11-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  atsamd21-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  atsamda1-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  atsamr21-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  atsamw25-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  dm320119: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  ev47p31a: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
+  # Two SRAM regions at 0x20000000 (HSRAM and its ETB alias) in the descriptor:
+  # Renode will not map the second over the first
+  atsame54-xpro: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
+  ev06x38a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
+  ev09h35a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
+  ev66z56a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
+  ev76s68a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
+  pykit: "platform: MappedMemory at 0x20000000 conflicts with HSRAM (no hello: seen by the register check)"
+  # platform.py cannot generate them
+  atsamg55-xpro: "platform.py: the descriptor has no nvm_rows (KeyError)"
+  ev78y10a: "platform.py: the descriptor has no nvm_rows (KeyError)"
+  ev19j06a: "platform.py: nvm_rows has no words (TypeError)"
+  ev22l65a: "platform.py: nvm_rows has no words (TypeError)"
+  ev31u42a: "platform.py: nvm_rows has no words (TypeError)"
+  ev79y91a: "platform.py: nvm_rows has no words (TypeError)"
+  ev96b94a: "platform.py: nvm_rows has no words (TypeError)"
+
+known:
+  # Not the chip: PP_RegBlock reads every read-only ...RDY bit as 1 (an
+  # oscillator is ready at once), and these are not oscillators. The data sheet
+  # and pp-qemu have 0 until the DPLL locks or a USB bank is filled. To fix in
+  # PP_RegBlock's rule, not here
+  - why: "Renode deviation: DPLLSTATUS.CLKRDY reads 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+    kinds: [reset]
+    ip: ^oscctrl
+    reg: ^DPLLSTATUS$
+  - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+    kinds: [reset]
+    ip: ^usb
+    reg: EPSTATUS$
