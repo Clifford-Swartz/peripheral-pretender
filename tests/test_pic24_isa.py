@@ -32,6 +32,10 @@ DEVICES = {
         GOLDEN / "dspic33ck64mc105", "ev88g73a",
         "pic24-kit,chip=dspic33ck64mc105-soc,led0-pad=PD10,sw0-pad=PD13,"
         "vcom=1"),
+    "dspic33ck256mp508": (
+        GOLDEN / "dspic33ck256mp508", "dm330030",
+        "pic24-kit,chip=dspic33ck256mp508-soc,led0-pad=PE06,led0-high=on,"
+        "sw0-pad=PE07,sw0-pullup=on,vcom=1"),
 }
 CASES = [(dev, p.stem) for dev, (folder, _, _) in DEVICES.items()
          for p in sorted(folder.glob("isa_*.txt"))]
@@ -49,6 +53,8 @@ DISPUTED = {
         19: ("1535", _BFINS), 20: ("5535", _BFINS),
     },
 }
+DISPUTED[("dspic33ck256mp508", "isa_33c")] = (
+    DISPUTED[("dspic33ck64mc105", "isa_33c")])
 
 
 def test_goldens_exist():

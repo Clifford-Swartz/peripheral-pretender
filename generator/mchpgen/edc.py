@@ -147,11 +147,16 @@ def parse(path: str) -> EdcDevice:
     name = _a(root, "name")
     iset = root.find(NS + "InstructionSet")
     ps = root.find(NS + "ProgramSpace")
+    # Dual-partition parts (dsPIC33CK..MP508) describe each flash layout
+    # in a ProgramSubspace: take the single-partition one (the default)
+    subs = ps.findall(NS + "ProgramSubspace")
+    main = next((s for s in subs if _a(s, "partitionmode") == "single"),
+                subs[0]) if subs else ps
     # The user code sector (some parts reserve a small one before it)
-    code = max((c for c in ps.findall(NS + "CodeSector")
+    code = max((c for c in main.findall(NS + "CodeSector")
                 if _a(c, "isreserved") != "true"),
                key=lambda c: _int(_a(c, "endaddr")))
-    ivt = ps.find(NS + "VectorSector")
+    ivt = main.find(NS + "VectorSector")
     devid = ps.find(NS + "DeviceIDSector")
     ds = root.find(NS + "DataSpace")
     gpr = ds.find(".//" + NS + "GPRDataSector")
@@ -180,7 +185,8 @@ def parse(path: str) -> EdcDevice:
                                          _a(el, "desc", "")))
 
     config = []
-    for sec in ps:
+    others = [s for s in ps if s.tag != NS + "ProgramSubspace"]
+    for sec in ([main] + others) if subs else others:
         for el in sec.iter(NS + "DCRDef"):
             config.append(EdcConfigWord(_a(el, "cname"),
                                         _int(_a(el, "_addr")),

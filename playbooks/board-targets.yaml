@@ -107,7 +107,7 @@ kits:
   - {kit: EV10K72A, name: PIC24FJ64GU205 Curiosity Nano, device: PIC24FJ64GU205, checked: true, status: done}
   - {kit: EV88G73A, name: dsPIC33CK Curiosity Nano, device: dsPIC33CK64MC105, checked: true, status: done}
   - {kit: EV17P63A, name: dsPIC33AK Curiosity Nano, device: dsPIC33AK128MC106}
-  - {kit: DM330030, name: dsPIC33CK Curiosity, device: dsPIC33CK256MP508}
+  - {kit: DM330030, name: dsPIC33CK Curiosity, device: dsPIC33CK256MP508, checked: true, status: done}
 
   # PIC32 MIPS: QEMU's MIPS target lacks these cores and their interrupts
   - {kit: DM320101, name: PIC32MM Curiosity, device: PIC32MM0064GPL036}

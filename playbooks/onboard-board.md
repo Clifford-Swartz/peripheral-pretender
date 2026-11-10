@@ -716,6 +716,9 @@ on target/pic24. Everything above applies; this is what differs.
 - **Microchip's examples.** EV88G73A: the OOB zip has a prebuilt ELF (LED
   follows SW0) and the GitHub demo prints on the CDC; both confirm the
   kit's pins (ANSELD13, CNPUD13, RP58/RP59).
+- **Dual-partition parts** (dsPIC33CK..MP508): the EDC describes each flash
+  layout in a `ProgramSubspace` (single, dual, ...), each with its own code
+  sector and configuration words; edc.py takes the single-partition one.
 - **PLL modes differ by family.** GU205 has a 96 MHz USB PLL and 4x/6x/8x
   modes (DS30010221C FOSCSEL.PLLMODE); the SoC's FRCPLL is 32 MHz only.
 
