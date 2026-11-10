@@ -17,8 +17,10 @@ chat editor, also available from the workspace selectors.
 
 Open **Twin: Open AI Assistant**. If no OpenRouter key is saved, the welcome screen
 shows **Connect OpenRouter**: click it, paste your key in the secure field, then
-choose a model. The model selector at the top switches models without
-re-entering your key. Tool-capable models appear first; the full catalog remains
+choose a model. The model button opens a searchable dropdown directly underneath
+it, without moving selection to VS Code's Command Palette. **Frontier picks**
+lead with a top tool-capable model from each major lab, ranked using live catalog
+benchmarks and release dates. Switching keeps your saved key; the full catalog remains
 available. Settings keeps advanced provider options; local compatible endpoints
 also load their `/models` catalog.
 API keys stay in VS Code SecretStorage, scoped to that endpoint.

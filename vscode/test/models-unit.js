@@ -1,6 +1,18 @@
 const assert=require('assert'),http=require('http');
-const {modelCatalog}=require('../out/agent/models');
+const {modelCatalog,rankModels}=require('../out/agent/models');
 (async()=>{
+ const ranked=rankModels([
+  {id:'openai/old',name:'Old',tools:true,intelligence:30,created:2},
+  {id:'openai/leading',name:'Leading',tools:true,intelligence:60,created:1},
+  {id:'openai/leading:batch',name:'Batch',tools:true,intelligence:80},
+  {id:'anthropic/current',name:'Claude',tools:true,intelligence:65},
+  {id:'google/old',name:'Old Gemini',tools:true,created:1},
+  {id:'google/new',name:'New Gemini',tools:true,created:2},
+  {id:'x-ai/notools',name:'No tools',tools:false,intelligence:90},
+  {id:'unknown/model',name:'Other lab',tools:true,intelligence:100},
+ ]);
+ assert.deepEqual(ranked.filter(m=>m.frontier).map(m=>m.id),['anthropic/current','openai/leading','google/new']);
+ assert.equal(ranked.length,8,'the shortlist never hides other models');
  let mode='ok';const server=http.createServer((req,res)=>{
   assert.equal(req.url,'/api/v1/models');assert.equal(req.headers.authorization,'Bearer test-key');
   if(mode==='error'){res.writeHead(401);res.end('secret test-key');return;}
