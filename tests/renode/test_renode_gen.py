@@ -212,6 +212,35 @@ def test_nvic_keeps_the_chips_priority_bits(board_id, word):
     assert int(out[-1].strip(), 16) == word, out
 
 
+def test_iobus_aliases_in_the_platform(tmp_path):
+    """The PORT (and the JH01's DIVAS) also sit on the IOBUS, their first
+    alias.size bytes at the descriptor's alias address, as pp-qemu maps
+    them; the secure aliases inside a slot are not mapped (yet)."""
+    repl = generate("ev81x90a", tmp_path / "jh").repl.read_text(encoding="utf-8")
+    assert re.search(r"^port: GPIOPort\.PP_Port @ \{ sysbus 0x41000000; sysbus new "
+                     r"Bus\.BusRangeRegistration \{ address: 0x60000000; size: 0x200; "
+                     r"offset: 0x0 \} \}$", repl, re.M), repl
+    assert re.search(r"^divas: Miscellaneous\.PP_Divas @ \{ sysbus 0x48000000; .*"
+                     r"address: 0x60000200; size: 0x20;", repl, re.M)
+    l11 = generate("dm320205", tmp_path / "l11").repl.read_text(encoding="utf-8")
+    assert "BusRangeRegistration { address: 0x40002A00" not in l11
+
+
+def test_port_on_the_iobus():
+    """PIC32CM MC00: DIR set through the APB PORT reads back through the
+    IOBUS one (PORT_IOBUS 0x60000000, as ASF4's gpio HAL drives the pads);
+    a write there reaches the APB view."""
+    _renode()
+    out = renode_monitor("ev15n46a", [
+        "cpu IsHalted true",
+        "sysbus WriteDoubleWord 0x41000008 0x20",          # DIRSET PA05 (APB)
+        "sysbus ReadDoubleWord 0x60000000",                # DIR (IOBUS)
+        "sysbus WriteDoubleWord 0x60000018 0x20",          # OUTSET PA05 (IOBUS)
+        "sysbus ReadDoubleWord 0x41000010"])               # OUT (APB)
+    assert int(out[2].strip(), 16) == 0x20, out
+    assert int(out[4].strip(), 16) == 0x20, out
+
+
 def renode_monitor(board_id: str, commands: list[str]) -> list[str]:
     from tools.pp_renode.session import monitor
     return monitor(board_id, commands)

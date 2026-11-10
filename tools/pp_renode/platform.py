@@ -724,7 +724,9 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
            f'    cpuType: "{CPU_TYPES[dev["device"]["architecture"]]}"',
            "    nvic: nvic", f"    numberOfMPURegions: {regions}"]
     if secure:
-        cpu += ["    enableTrustZone: true", "    numberOfSAURegions: 0"]
+        # renode/gen: SAU_TYPE.SREGION from the descriptor (0 on all of these)
+        cpu += ["    enableTrustZone: true",
+                f"    numberOfSAURegions: {dev['core'].get('sau_regions', 0)}"]
         nvic = ["nvic: IRQControllers.NVIC @ {",
                 "    sysbus new Bus.BusPointRegistration { address: 0xE000E000; cpu: cpu };",
                 "    sysbus new Bus.BusMultiRegistration { address: 0xE002E000; "
@@ -792,6 +794,21 @@ def multi_wire(irq: dict | None, wire: list[str]) -> list[str]:
     if irq.get("shared") or n <= 1:
         return wire
     return [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+
+
+def alias_registration(inst: dict) -> str | None:
+    """renode/gen: the second view of an instance's registers outside its
+    slot (the descriptor's alias, pp-qemu's MchpInstanceInfo.alias_*: the
+    PORT and the JH01 DIVAS on the IOBUS at 0x60000000), as a registration:
+    its first alias.size bytes there, as pp-qemu's alias region maps them.
+    None without one, or for one inside the slot (the SAM L11 and PIC32CM
+    LS secure aliases: not mapped here yet)."""
+    a = inst.get("alias") or {}
+    base, size = a.get("base") or 0, a.get("size") or 0
+    if not size or inst["base"] <= base < inst["base"] + inst["slot_size"]:
+        return None
+    return (f"sysbus new Bus.BusRangeRegistration {{ address: {_hex(base)}; "
+            f"size: {_hex(size)}; offset: 0x0 }}")
 
 
 def line_masks(inst: dict) -> list[int]:
@@ -1159,6 +1176,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             if pic32cz and (inst.get("alias") or {}).get("base"):
                 # sam7: the PORT at its IOBUS and its APB addresses
                 at = f"{{ {at}; sysbus {_hex(inst['alias']['base'])} }}"
+            elif alias_registration(inst):                  # renode/gen
+                at = f"{{ {at}; {alias_registration(inst)} }}"
             lines += [f"{name}: GPIOPort.PP_Port @ {at}",
                       f"    groups: {len(groups) or 1}"]
             if eic and extint:
@@ -1201,6 +1220,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             if mfile not in models:
                 models.append(mfile)
         where = bz_registration(inst, dev) if bz else f"sysbus {_hex(inst['base'])}"
+        if not bz and not pic32cz and alias_registration(inst):    # renode/gen
+            where = f"{{ {where}; {alias_registration(inst)} }}"
         lines += [f"{name}: Miscellaneous.{model} @ {where}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
