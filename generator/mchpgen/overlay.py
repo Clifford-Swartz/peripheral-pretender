@@ -27,7 +27,8 @@ REGISTER_KEYS = {
 }
 TOP_KEYS = {"ip", "id", "variant", "also_ids", "versions", "references", "notes",
             "registers", "modes", "reset_overrides", "reset_from", "like",
-            "drop_modes", "mode_values", "mode_names", "irq_lines"}
+            "drop_modes", "mode_values", "mode_names", "irq_lines",
+            "irq_flags"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -105,6 +106,9 @@ class Overlay:
     # name without the instance prefix: [FIELD, ..] or "rest"}, applied to
     # an instance that has every line the layout names (irqlines.py)
     irq_lines: list = field(default_factory=list)
+    # The register whose fields the line masks are made of, where it is not
+    # the IRQ source's INTFLAG: EVSYS INTSTATUS, bit n for channel n
+    irq_flags: str = ""
 
     @property
     def file(self) -> str:
@@ -340,7 +344,8 @@ def load(path: str) -> Overlay:
                  mode_values=dict(raw.get("mode_values") or {}),
                  mode_names={str(k): str(v) for k, v in
                              (raw.get("mode_names") or {}).items()},
-                 irq_lines=_parse_irq_lines(where, raw.get("irq_lines")))
+                 irq_lines=_parse_irq_lines(where, raw.get("irq_lines")),
+                 irq_flags=str(raw.get("irq_flags") or ""))
     ov.sha1 = hashlib.sha1(data).hexdigest()
     suffix = f"_{ov.variant}" if ov.variant else ""
     expected = f"{ov.ip.lower()}_{ov.id.lower()}{suffix}.yaml"

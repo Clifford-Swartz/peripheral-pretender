@@ -46886,7 +46886,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/evsys_u2504.yaml",
-    "sha1": "3f71210289f64df5f26e606238cc2a5e497cabd7",
+    "sha1": "a1c8178d88a4333b0243586204e316e117159900",
     "status": "applied",
     "versions": [
      "1.0.0",

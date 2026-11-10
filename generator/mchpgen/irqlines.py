@@ -18,9 +18,15 @@ raise which line, and the ATDF's line names follow them:
 
 Where the names do not settle it the IP's overlay does (irq_lines: a list
 of layouts, each mapping some line names to field lists or "rest"); a
-layout applies when the instance has every line it names. An instance
+layout applies when the instance has every line it names. A layout that
+names every line of the instance is the whole map: a field it leaves out
+drives no line (EVSYS channels that are asynchronous only). An instance
 still unsettled keeps the old rule (bit k drives line k, the bits above the
 last line drive the last line) and the generator says so.
+
+The overlay's irq_flags names the register whose fields all this is about
+when it is not INTFLAG: an EVSYS line is raised by channels, and INTSTATUS
+has a bit per channel (CHINTn: the channel's CHINTFLAG & CHINTENSET).
 """
 
 from __future__ import annotations
@@ -35,8 +41,11 @@ ALL = 0xFFFFFFFF
 def _intflag_fields(ip: IpSem) -> dict[str, int]:
     """INTFLAG field masks by name, over every view of the IP."""
     out: dict[str, int] = {}
+    ov = ip.overlay if ip.overlay_status == "applied" else None
     for view in ip.views:
         flag = view.irq.flag if view.irq else "INTFLAG"
+        if ov is not None and ov.irq_flags:
+            flag = ov.irq_flags
         for r in view.regs:
             if r.name != flag:
                 continue
@@ -107,6 +116,10 @@ def line_masks(ip: IpSem | None, inst: str, module: str,
     n = len(names)
     diags: list[Diag] = []
     fields = _intflag_fields(ip) if ip else {}
+    if (ip and not fields and ip.overlay_status == "applied" and
+            ip.overlay.irq_flags):
+        diags.append(Diag("warning", inst, f"irq_flags {ip.overlay.irq_flags}"
+                          ": no such register with fields"))
     sfx = [_suffix(nm, inst, module) for nm in names]
     layout = _layout(ip, sfx) if ip else None
     masks: list[int | None] = [None] * n
@@ -150,9 +163,10 @@ def line_masks(ip: IpSem | None, inst: str, module: str,
         taken |= m or 0
     if rest < 0 and num_lines:
         rest = max(num_lines)[1]
+    whole = layout is not None and all(s in layout for s in sfx)
     if rest >= 0:
         masks[rest] = (masks[rest] or 0) | (ALL & ~taken)
-    else:
+    elif not whole:
         left = [f for f, m in fields.items() if m & ~taken]
         if left:
             diags.append(Diag("info", inst, "IRQ lines take no line for "

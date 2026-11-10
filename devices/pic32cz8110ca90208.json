@@ -3104,9 +3104,9 @@
      256,
      512,
      1024,
-     4294965248
+     2048
     ],
-    "line_flags_from": "names"
+    "line_flags_from": "overlay"
    },
    "pac_id": 22,
    "gclk_core": -1,
@@ -68353,7 +68353,7 @@
    "core": false,
    "overlay": {
     "file": "overlays/evsys_03601.yaml",
-    "sha1": "bff19c1a4f56ff98d9e5bc5ce6d12f464acd6a25",
+    "sha1": "4f9ce60d4f9e08e67d6302570f56493ed94331dc",
     "status": "applied",
     "versions": [
      "2b0"

@@ -291,7 +291,9 @@ Vocabulary (from `docs/research/microchip-data.md` table "Behavior overlay vocab
 `reset_overrides`, `reset_from`, `irq_source`, `write_only`, `read_only`; top level `irq_lines`: for
 an instance with several NVIC lines whose names do not say which INTFLAG fields raise them, layouts
 `{LINE: [FIELD, ..] | rest}` from the data sheet's interrupt line mapping (`generator/mchpgen/irqlines.py`
-works out the rest from the line names; the result is `MchpInstanceInfo.irq_masks`).
+works out the rest from the line names; the result is `MchpInstanceInfo.irq_masks`). A layout that
+names every line is the whole map: fields it leaves out raise no line. Top level `irq_flags`: the
+register those fields belong to when it is not INTFLAG (EVSYS: `INTSTATUS`, a bit per channel).
 
 **Heuristics for IPs without an overlay** (all reported in the generator report): registers named
 `SYNCBUSY`/`*SYNCBUSY` → dynamic, reading 0; bitfields named `SWRST` → self_clearing; `CMD` fields in

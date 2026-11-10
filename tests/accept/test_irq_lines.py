@@ -45,6 +45,22 @@ CZ_OSC32KCTRL_FAIL = 10
 CZ_SERCOM0 = 0x46000000
 CZ_SERCOM0_6 = 55
 
+# EVSYS: (EVSYS base, first line, lines). A channel's EVD/OVR raise
+# PIC32CM SG00/GC00 (data sheet 11.4): EVSYS_EVD0..11, 48-59, one each
+# PIC32CZ CA8x/CA9x (DS60001749L Table 10-2): EVSYS_0..11, 43-54, one each;
+#   channels 12-31 are asynchronous only
+# PIC32CM LE00 (DS60001615 11.2.2): EVSYS_0..7, 21-28, one each
+# WBZ45x (PIC32CX-BZ3/WBZ35x 9.2.2, PIC32WM-BZ6 10.2.2 data sheets):
+#   EVSYS_0_3 8 (channels 0-3), EVSYS_4_11 9 (channels 4-11)
+# SAM E54 (DS60001507 10.2.2): EVSYS_0..3 36-39, EVSYS_OTHER 40 (4-11)
+EVSYS = {
+    "pic32cm-gc00-cpro": (0x44806000, 48, 12),
+    "pic32cz-ca80-cultra": (0x44860000, 43, 12),
+    "pic32cm-le00-cpro": (0x42000000, 21, 8),
+    "wbz451-curiosity": (0x41006000, 8, 2),
+    "same54-xpro": (0x4100E000, 36, 5),
+}
+
 
 def pending(q, first: int, n: int) -> list[int]:
     """The lines of first..first + n - 1 the NVIC has pending."""
@@ -170,3 +186,33 @@ def test_cz_sercom_dre_stays_on_sercom_0(qtest):
     q.step(100_000)
     assert q.read(CZ_SERCOM0 + 0x18, 1) & 0x01, "DRE"
     assert pending(q, CZ_SERCOM0_6, 7) == [CZ_SERCOM0_6 + 2]
+
+
+def evsys_event_lines(q, machine: str, ch: int) -> list[int]:
+    """A software event on channel @ch, resynchronized with its EVD
+    interrupt enabled: the instance's lines (0..) that go pending."""
+    base, first, n = EVSYS[machine]
+    chan = base + 0x20 + 8 * ch
+    q.write(chan, 4, 1 << 8 | 1 << 10)      # CHANNEL: PATH resync, rising
+    q.write(chan + 5, 1, 0x02)              # CHINTENSET: EVD
+    q.write(base + 0x04, 4, 1 << ch)        # SWEVT
+    q.step(1_000)
+    assert q.read(chan + 6, 1) & 0x02, f"channel {ch} EVD"
+    return [line - first for line in pending(q, first, n)]
+
+
+@pytest.mark.qemu
+@pytest.mark.parametrize("machine, ch, want", [
+    ("pic32cm-gc00-cpro", 5, [5]),          # EVSYS_EVD5, not EVSYS_EVD4
+    ("pic32cm-gc00-cpro", 11, [11]),
+    ("pic32cz-ca80-cultra", 5, [5]),        # EVSYS_5, not EVSYS_4
+    ("pic32cz-ca80-cultra", 11, [11]),
+    ("pic32cz-ca80-cultra", 12, []),        # no line: asynchronous only
+    ("wbz451-curiosity", 2, [0]),           # EVSYS_0_3
+    ("wbz451-curiosity", 5, [1]),           # EVSYS_4_11
+    ("pic32cm-le00-cpro", 5, [5]),          # EVSYS_5 (was right)
+    ("same54-xpro", 5, [4]),                # EVSYS_OTHER (was right)
+])
+def test_evsys_channel_raises_its_line(qtest, machine, ch, want):
+    q = qtest(machine)
+    assert evsys_event_lines(q, machine, ch) == want
