@@ -270,3 +270,29 @@ def test_avr_la_usart_frames_follow_ctrld(kit_qemu, tmp_path):
     assert len(model) - len(got) <= 1
     measured = wire.bit_period_ns(p["edges"], 1e9 / 115200)
     assert measured == pytest.approx(16 * 116 * 1e9 / (64 * 3333333), abs=1)
+
+
+def test_avr_probed_spi_decodes_to_the_models_bytes(kit_qemu, tmp_path):
+    """The 8x8 G Click demo on the AVR64EA48 Nano (mikroBUS 1 of a Nano
+    Base): SPI0 host, MOSI on PA4 and SCK on PA6 (PORTMUX default), mode 0,
+    MSB first, PRESC DIV4 at CLK_PER 20 MHz / 6: a 1.2 us SCK period
+    (DS40002324, SPI)."""
+    from tools.pp import trace
+    machine = "avr64ea48-cnano,mb1=8x8g"
+    elf = ROOT / "firmware/avr-hello/build/matrix.elf"
+    if not elf.exists():
+        pytest.skip(f"{elf.relative_to(ROOT)} not built")
+    kit_qemu(machine)
+    run = wire.run_probed(elf, machine, ["PA4", "PA6"], until=b"\0never",
+                          timeout_s=2.0, workdir=tmp_path)
+    sck, mosi = run.pad("PA6"), run.pad("PA4")
+    assert not sck["busy"] and not mosi["busy"]
+    w = run.store.window(run.store.start, run.store.now)
+    model = [r[3] for r in w.of(run.store.source("SPI0"), (trace.SPI,))]
+    got = [v for _, v in wire.spi_decode(sck["edges"], sck["level"],
+                                         mosi["edges"], mosi["level"])]
+    assert len(got) > 1000
+    assert got == model[:len(got)] and len(model) - len(got) <= 1
+    rises = [t for t, v in sck["edges"] if v == 1]
+    periods = [b - a for a, b in zip(rises, rises[1:]) if b - a < 5000]
+    assert sum(periods) / len(periods) == pytest.approx(4e9 / 3333333, abs=1)
