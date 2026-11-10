@@ -363,11 +363,14 @@ def sweep_fuzz(machine: str, board: str, device: dict, seed: int,
 
 
 def boards() -> dict[str, dict]:
-    """Board id -> board.json, with a device file, for every board here."""
+    """Board id -> board.json, with a device file, for every board here.
+    PIC18 device files (from .PIC files) list SFRs, not instances: the
+    sweep does not cover them yet."""
     found = {}
     for key, folder in store.boards().items():
         board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
-        if store.find(f"devices/{board.get('device', '').lower()}.json"):
+        path = store.find(f"devices/{board.get('device', '').lower()}.json")
+        if path and '"instances"' in path.read_text(encoding="utf-8"):
             found[key] = board
     return dict(found)
 
