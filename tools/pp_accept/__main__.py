@@ -126,7 +126,15 @@ def cmd_draft(a) -> int:
 
 def cmd_sweep(a) -> int:
     kinds = tuple(a.kinds.split(","))
-    found = sweep.run(a.boards, a.seed, a.writes, a.jobs, kinds, a.reduce)
+    if a.engine == "renode":
+        from . import renode_kits
+        # Each access is a monitor round trip: a tenth of QEMU's writes
+        writes = a.writes if a.writes is not None else 2000
+        found = renode_kits.run(a.boards, a.seed, writes, kinds,
+                                log=lambda m: print(m, flush=True))
+    else:
+        writes = a.writes if a.writes is not None else 20000
+        found = sweep.run(a.boards, a.seed, writes, a.jobs, kinds, a.reduce)
     if a.json:
         Path(a.json).parent.mkdir(parents=True, exist_ok=True)
         Path(a.json).write_text(sweep.to_json(found), encoding="utf-8")
@@ -135,6 +143,14 @@ def cmd_sweep(a) -> int:
         print(f"{kind:6} {ip:14} {reg:20} {len(e['boards']):3} boards  "
               f"{e['detail'][:110]}")
     print(f"\n{len(found)} findings, {len(groups)} distinct")
+    if a.engine == "renode" and a.versus:
+        from . import renode_kits
+        loaded = renode_kits.loaded(
+            found, a.boards or sorted(renode_kits.renode_boards()))
+        base = sweep.run(loaded, a.seed, 0, a.jobs,
+                         tuple(k for k in kinds if k != "fuzz"))
+        print(f"\nagainst QEMU on the {len(loaded)} boards Renode loaded:")
+        print(renode_kits.versus(found, base))
     return 1 if any(f.kind in ("crash", "hang") for f in found) else 0
 
 
@@ -177,12 +193,19 @@ def main(argv=None) -> int:
     w = sub.add_parser("sweep", help="every register of every kit, no firmware")
     w.add_argument("--boards", nargs="*")
     w.add_argument("--seed", type=int, default=1)
-    w.add_argument("--writes", type=int, default=20000, help="fuzz writes per board")
+    w.add_argument("--writes", type=int, default=None,
+                   help="fuzz writes per board (default 20000; 2000 on Renode)")
     w.add_argument("--jobs", type=int, default=8)
     w.add_argument("--kinds", default="reset,mask,fuzz")
     w.add_argument("--reduce", action="store_true",
                    help="shrink each death to the fewest operations that repeat it")
     w.add_argument("--json", help="write the findings here")
+    w.add_argument("--engine", choices=fleet.ENGINES, default="qemu",
+                   help="renode: each board Renode generates, through its "
+                        "monitor (tools/pp_accept/renode_kits.py)")
+    w.add_argument("--versus", action="store_true",
+                   help="on Renode: then QEMU on the same boards, and every "
+                        "register they read differently")
     d = sub.add_parser("draft", help="a new acceptance file from a sibling's")
     d.add_argument("stem", help="acceptance/<stem>.yaml; images in <elves>/<stem>")
     d.add_argument("--kit", required=True)
