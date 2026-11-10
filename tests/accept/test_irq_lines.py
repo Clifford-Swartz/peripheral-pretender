@@ -216,3 +216,34 @@ def evsys_event_lines(q, machine: str, ch: int) -> list[int]:
 def test_evsys_channel_raises_its_line(qtest, machine, ch, want):
     q = qtest(machine)
     assert evsys_event_lines(q, machine, ch) == want
+
+
+# CHANNEL.PATH. U2504 (DS60001615L, ATDFs of the SAM D5x/E5x, L1x, WBZ):
+# 0 synchronous, 1 resynchronized, 2 asynchronous. EVSYS 03601 has no
+# synchronous path: 0 asynchronous, 1 resynchronized (DS60001749L PIC32CZ,
+# DS60001795H PIC32CK, DS60001921A PIC32CM SG00/GC00). An asynchronous
+# channel raises no interrupt and its CHINTFLAG.EVD stays zero.
+EVSYS["pic32ck-gc01-cultra"] = (0x4480E000, 39, 5)
+
+
+@pytest.mark.qemu
+@pytest.mark.parametrize("machine, path, evd", [
+    ("pic32cz-ca80-cultra", 0, False),      # asynchronous
+    ("pic32cm-gc00-cpro", 0, False),        # asynchronous
+    ("pic32ck-gc01-cultra", 0, False),      # asynchronous
+    ("pic32cz-ca80-cultra", 1, True),       # resynchronized
+    ("pic32cm-le00-cpro", 0, True),         # synchronous
+    ("pic32cm-le00-cpro", 2, False),        # asynchronous
+    ("same54-xpro", 0, True),               # synchronous
+])
+def test_evsys_path_decides_the_event_flag(qtest, machine, path, evd):
+    q = qtest(machine)
+    base, first, n = EVSYS[machine]
+    ch = 2
+    chan = base + 0x20 + 8 * ch
+    q.write(chan, 4, path << 8 | 1 << 10)   # CHANNEL: PATH, EDGSEL rising
+    q.write(chan + 5, 1, 0x03)              # CHINTENSET: EVD, OVR
+    q.write(base + 0x04, 4, 1 << ch)        # SWEVT
+    q.step(1_000)
+    assert bool(q.read(chan + 6, 1) & 0x02) == evd, "CHINTFLAG.EVD"
+    assert bool(pending(q, first, n)) == evd, "EVSYS line"
