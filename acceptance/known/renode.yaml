@@ -8,7 +8,14 @@
 # known: register findings on Renode that acceptance/known/sweep.yaml (QEMU's,
 #   which applies here too) does not explain; same format as there.
 
-dead: {}
+dead:
+  # Wave 2 kits (PIC32CM SG00/GC00 Curiosity Pro, Cortex-M23 with the
+  # PIC32CK's chip), added to QEMU after the Renode groups branched at
+  # 847434e and not yet ported: the generated platform dies on load
+  # (Renode TargetInvocationException -> NullReferenceException), measured
+  # at the batch 3 integration (2026-11-10).
+  ev53v42a: "not yet ported to Renode: the platform throws NullReferenceException on load"
+  ev17v75a: "not yet ported to Renode: the platform throws NullReferenceException on load"
 
 known:
   # Not the chip: PP_RegBlock's old rule reads every read-only ...RDY bit

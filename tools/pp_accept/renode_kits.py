@@ -289,6 +289,8 @@ def every_kit(boards: list[str] | None = None, home: Path | None = None
     chosen = {k: b for k, b in found.items() if not boards or k in boards}
     work, skipped = {}, []
     for key, board in chosen.items():
+        if board.get("kind") == "chip":
+            continue  # bare package views: no board demo (as tiny.every_kit)
         hello = tiny.hello_of(board)
         if hello:
             work[key] = (board, hello)
