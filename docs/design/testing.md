@@ -63,6 +63,28 @@ Images are built from Microchip's examples and stay out of the repository, in
 The twin runs paced to the host clock here, so counts lean on a free host. Keep
 `--jobs` well under the core count, and do not run it beside anything heavy.
 
+## On Renode
+
+The same suites and checks run on the second engine (`docs/design/packs.md`
+section 5), one Renode at a time:
+
+```
+py -m tools.pp_accept fleet --engine renode [--suites <stem>] --versus build/fleet/fleet.json
+py -m tools.pp_accept one acceptance/<stem>.yaml <example> --elves <dir> --engine renode
+py -m tools.pp_accept sweep --engine renode [--boards <id>] [--kinds reset,mask] --versus
+py -m pytest -p no:xdist tests/renode          # the every-kit gate on Renode
+```
+
+The steps and the verdicts are QEMU's; `tools/pp_accept/renode.py` says what maps
+across. Waits are in Renode's virtual time, so a slow host changes the run's
+length, not its verdict. A row Renode cannot play (a QEMU option, a property its
+model lacks, a board it cannot generate) is `skip` with the reason; pads are not
+observed there and are named in the row, not judged. The backlog is Renode's
+log: unmapped accesses and writes to plain `PP_RegBlock` instances. `--versus`
+sets each row, or each register, against QEMU's: pp-qemu is the model of record.
+What the gate does not pass yet is in `acceptance/known/renode.yaml`, with why;
+take a board off when it runs.
+
 ## Adding a kit
 
 The playbook's Phase 3 still applies; `draft` does the first pass of it:
