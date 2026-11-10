@@ -457,6 +457,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         changed++;
                         watchActions[i]();
                     }
+                    // integration: IPP_Port.WatchLevel (renode/bz's), as PP_Port
+                    for(var i = 0; i < levelPins.Count; i++)
+                    {
+                        var level = PadLevel(levelPins[i]);
+                        if(level == levelStates[i]) continue;
+                        levelStates[i] = level;
+                        changed++;
+                        levelActions[i](level);
+                    }
                 }
             }
             finally
@@ -464,6 +473,23 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 watching = false;
             }
         }
+
+        // integration: IPP_Port.WatchLevel, added by renode/bz after renode/sam7
+        // branched: pad @pin's level, whoever drives it, now and at each change
+        public void WatchLevel(int pin, Action<bool> changed)
+        {
+            var level = PadLevel(pin);
+            levelPins.Add(pin);
+            levelActions.Add(changed);
+            levelStates.Add(level);
+            changed(level);
+        }
+
+        private bool PadLevel(int pin) => pin / 32 < groups && ((Pads(pin / 32) >> (pin % 32)) & 1) != 0;
+
+        private readonly List<int> levelPins = new List<int>();
+        private readonly List<bool> levelStates = new List<bool>();
+        private readonly List<Action<bool>> levelActions = new List<Action<bool>>();
 
         // -- register accesses ---------------------------------------------------
 
