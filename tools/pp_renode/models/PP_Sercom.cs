@@ -46,10 +46,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         IPeripheralContainer<IPP_SpiDevice, NumberRegistrationPoint<int>>
     {
         public PP_Sercom(IMachine machine, string table, long size = 0x400,
-            int gclkChannel = -1)
+            int gclkChannel = -1, bool paceTx = false)
             : base(machine, table, size, gclkChannel)
         {
             stopTimer = new VTimer(this, "i2c-stop", _ => StopDone());
+            // [bz] pp-qemu's pace-tx
+            this.paceTx = paceTx;
+            frameTimer = new VTimer(this, "frame", _ => TxDone());
         }
 
         // -- the bus's devices -------------------------------------------------
@@ -219,8 +222,53 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             txBufFull = false;
             txBusy = true;
             CharReceived?.Invoke((byte)txShift);
+            // [bz] pace-tx: the shift register empties a frame later
+            var frame = paceTx ? FrameNs() : 0;
+            if(frame > 0)
+            {
+                frameTimer.Mod(NowNs() + frame);
+                return;
+            }
             TxDone();
         }
+
+        // [bz] pace-tx (pp-qemu's, which the BZ parts' SERCOMs have: Harmony's
+        // ring buffer waits for a TX buffer still draining): the time a frame
+        // takes on the wire at BAUD and the core clock (DS 30.6.2.3), 0 with
+        // no such rate (no clock, synchronous mode, a reserved SAMPR)
+        private long FrameNs()
+        {
+            var period = GclkPeriod();
+            var ctrla = Ctrla;
+            var sampr = (ctrla >> 13) & 7;
+            if(period == 0 || ((ctrla >> 28) & 1) != 0 || sampr >= Samples.Length) return 0;
+            var refHz = (UInt128)(1000000000UL << 32) / period;     // clock_get_hz()
+            var baud = Value("BAUD") & 0xFFFF;
+            UInt128 num, den;
+            if((sampr & 1) != 0)
+            {
+                // Fractional: f = ref / (S * (BAUD + FP / 8))
+                num = (UInt128)Samples[sampr] * (8 * (baud & 0x1FFF) + ((baud >> 13) & 7));
+                den = 8 * refHz;
+            }
+            else
+            {
+                // Arithmetic: f = ref / S * (1 - BAUD / 65536)
+                num = (UInt128)Samples[sampr] * 65536;
+                den = refHz * (65536 - baud);
+            }
+            if(den == 0) return 0;
+            var form = (ctrla >> 24) & 0xF;
+            // Start bit, data, parity and one or two stop bits
+            var bits = 2 + (ulong)CharBits() + (form == 1 || form == 5 ? 1UL : 0) +
+                       Field("CTRLB", "SBMODE");
+            return (long)(bits * 1000000000UL * num / den);
+        }
+
+        private static readonly uint[] Samples = { 16, 16, 8, 8, 3 };
+        private readonly bool paceTx;
+        private readonly VTimer frameTimer;
+        // [bz] end
 
         private void DataWrite(uint data)
         {
@@ -569,6 +617,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void ResetHold()
         {
             stopTimer?.Del();
+            frameTimer?.Del();                          // [bz]
             txBufFull = false;
             txBusy = false;
             rxCount = 0;

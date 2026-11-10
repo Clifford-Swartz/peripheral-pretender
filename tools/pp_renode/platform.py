@@ -581,6 +581,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                   f"    size: {_hex(inst['slot_size'])}"]
         if bz_model:
             lines += bz_params(inst, dev, board)
+        if bz and model == "PP_Sercom":
+            lines += ["    paceTx: true"]     # [bz] as pp-qemu's SoC sets it
         channels = {c["param"]: c["id"] for c in dev["gclk_channels"]
                     if c["instance"] == inst["name"]}
         if inst.get("gclk_core", -1) >= 0:

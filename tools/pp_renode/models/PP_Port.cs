@@ -204,10 +204,14 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                         changed++;
                         watchActions[i]();
                     }
-                    // [bz] pad level watchers
+                    // [bz] pad level watchers (each group's pads once a pass)
+                    var padsNow = levelPins.Count == 0 ? null : new uint?[groups];
                     for(var i = 0; i < levelPins.Count; i++)
                     {
-                        var level = PadLevel(levelPins[i]);
+                        var pg = levelPins[i] / 32;
+                        if(pg >= groups) continue;
+                        var gp = padsNow[pg] ?? (padsNow[pg] = Pads(pg)).Value;
+                        var level = ((gp >> (levelPins[i] % 32)) & 1) != 0;
                         if(level == levelStates[i]) continue;
                         levelStates[i] = level;
                         changed++;
@@ -479,6 +483,12 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
 
         private uint ReadLanes(long offset, int width)
         {
+            // [bz] IN as a word: the pads once, not per lane (GPIO PORT polls)
+            if(width == 4 && (offset & 0x7F) == 0x20 && offset / 0x80 < groups)
+            {
+                var g = (int)(offset / 0x80);
+                return Pads(g) & Mask(g, PincfgInen);
+            }
             var v = 0u;
             for(var i = 0; i < width; i++)
             {

@@ -59,8 +59,38 @@ using Antmicro.Renode.Peripherals.IRQControllers;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
+    // The blocks' common base: peers looked up once (firmware polls GPIO
+    // PORT in tight loops; a lookup by name per access costs the run)
+    public abstract class PP_BzBlock : PP_RegBlock
+    {
+        protected PP_BzBlock(IMachine machine, string table, long size)
+            : base(machine, table, size)
+        {
+        }
+
+        protected T Cached<T>(string name) where T : class, IPeripheral
+        {
+            if(!peers.TryGetValue(name, out var p) || p == null)
+            {
+                p = Peer<IPeripheral>(name);
+                if(p != null) peers[name] = p;
+            }
+            return p as T;
+        }
+
+        // A register by name (these blocks have one view), 0 if none
+        protected uint V(string name)
+        {
+            if(!regs.TryGetValue(name, out var r)) regs[name] = r = Find(name);
+            return r == null ? 0 : Get(r, 0);
+        }
+
+        private readonly Dictionary<string, IPeripheral> peers = new Dictionary<string, IPeripheral>();
+        private readonly Dictionary<string, Reg> regs = new Dictionary<string, Reg>();
+    }
+
     // Stored and silent: PCHE, CMCC
-    public class PP_BzSfr : PP_RegBlock
+    public class PP_BzSfr : PP_BzBlock
     {
         public PP_BzSfr(IMachine machine, string table, long size = 0x400)
             : base(machine, table, size)
@@ -77,7 +107,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- CFG ------------------------------------------------------------------
 
-    public class PP_BzCfg : PP_RegBlock, IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral
+    public class PP_BzCfg : PP_BzBlock, IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral
     {
         public PP_BzCfg(IMachine machine, string table, long size = 0x400, long fuses = 0)
             : base(machine, table, size)
@@ -180,8 +210,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Tuple.Create("CFGCON1", 0x114L), Tuple.Create("CFGCON0", 0x118L),
         };
 
-        private PP_BzCru Cru => Peer<PP_BzCru>("cru");
-        private PP_BzPps Pps => Peer<PP_BzPps>("pps");
+        private PP_BzCru Cru => Cached<PP_BzCru>("cru");
+        private PP_BzPps Pps => Cached<PP_BzPps>("pps");
 
         private const uint Key1 = 0xAA996655, Key2 = 0x556699AA;
         private const uint CldoRdy = 1u << 9;
@@ -193,7 +223,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- CRU ------------------------------------------------------------------
 
-    public class PP_BzCru : PP_RegBlock, IPP_ClockTree
+    public class PP_BzCru : PP_BzBlock, IPP_ClockTree
     {
         public PP_BzCru(IMachine machine, string table, long size = 0x400,
             long xoscHz = 0, long xosc32kHz = 0)
@@ -312,7 +342,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             try
             {
                 var sys = SysHz();
-                if(sys != 0 && Peer<IPeripheral>("nvic") is NVIC nvic && nvic.Frequency != sys)
+                if(sys != 0 && Cached<IPeripheral>("nvic") is NVIC nvic && nvic.Frequency != sys)
                 {
                     nvic.Frequency = sys;
                 }
@@ -382,7 +412,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override void ResetExit() => Update();
 
-        private PP_BzCfg Cfg => Peer<PP_BzCfg>("cfg");
+        private PP_BzCfg Cfg => Cached<PP_BzCfg>("cfg");
 
         private const int Pch = 32;
         private const ulong FrcHz = 8000000, LprcHz = 32000, LpclkHz = 32768;
@@ -409,7 +439,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- RCON -----------------------------------------------------------------
 
-    public class PP_BzRcon : PP_RegBlock
+    public class PP_BzRcon : PP_BzBlock
     {
         public PP_BzRcon(IMachine machine, string table, long size = 0x400)
             : base(machine, table, size)
@@ -445,7 +475,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             var target = Storage(r);
             if(target.Name != "RSWRST") return;
-            var cfg = Peer<PP_BzCfg>("cfg");
+            var cfg = Cached<PP_BzCfg>("cfg");
             if(cfg == null || !cfg.Unlocked)
             {
                 Set(target, idx, oldValue);
@@ -461,7 +491,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- WDT, DMT -------------------------------------------------------------
 
-    public abstract class PP_BzWatch : PP_RegBlock
+    public abstract class PP_BzWatch : PP_BzBlock
     {
         protected PP_BzWatch(IMachine machine, string table, long size, long fuses, uint cause)
             : base(machine, table, size)
@@ -477,7 +507,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected ulong SysHz()
         {
-            var hz = Peer<PP_BzCru>("cru")?.SysHz() ?? 0;
+            var hz = Cached<PP_BzCru>("cru")?.SysHz() ?? 0;
             return hz != 0 ? hz : 1;
         }
 
@@ -499,7 +529,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected void Fire()
         {
             timer.Del();
-            Peer<PP_BzRcon>("rcon")?.Timeout(cause);
+            Cached<PP_BzRcon>("rcon")?.Timeout(cause);
         }
 
         protected override void ResetHold()
@@ -615,7 +645,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- GPIO -----------------------------------------------------------------
 
-    public class PP_BzGpio : PP_RegBlock
+    public class PP_BzGpio : PP_BzBlock
     {
         public PP_BzGpio(IMachine machine, string table, long size = 0x400, int group = 0,
             long analog = 0)
@@ -636,7 +666,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Port @group's register at @reg, as pp-qemu writes the PORT's file
         private void PortWrite(int reg, uint val, int size)
         {
-            var port = Peer<IPeripheral>("port");
+            var port = Cached<IPeripheral>("port");
             long at = group * PortStride + reg;
             if(size == 1) (port as IBytePeripheral)?.WriteByte(at, (byte)val);
             else (port as IDoubleWordPeripheral)?.WriteDoubleWord(at, val);
@@ -645,15 +675,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // What TRIS, LAT and the rest ask of the pads
         private void Sync()
         {
-            if(Peer<IPeripheral>("port") == null) return;
+            if(Cached<IPeripheral>("port") == null) return;
             dirty = false;
-            Peer<PP_BzPps>("pps")?.Watch();
-            uint tris = Value("TRIS"), lat = Value("LAT"), odc = Value("ODC");
-            uint ansel = Value("ANSEL") & analog;
-            uint cnpu = Value("CNPU"), cnpd = Value("CNPD");
-            // OUT first: a pin turned to output must not glitch from its pull
-            PortWrite(PortOut, (lat & ~tris) | (cnpu & tris), 4);
-            PortWrite(PortDir, ~tris & ~(odc & lat), 4);
+            Cached<PP_BzPps>("pps")?.Watch();
+            uint tris = V("TRIS"), lat = V("LAT"), odc = V("ODC");
+            uint ansel = V("ANSEL") & analog;
+            uint cnpu = V("CNPU"), cnpd = V("CNPD");
+            // OUT first: a pin turned to output must not glitch from its pull.
+            // What the PORT already has is not written again (the PORT's
+            // state is all this block's: a reset invalidates what it had)
+            var outv = (lat & ~tris) | (cnpu & tris);
+            var dir = ~tris & ~(odc & lat);
+            if(outv != lastOut || !portKnown) PortWrite(PortOut, outv, 4);
+            if(dir != lastDir || !portKnown) PortWrite(PortDir, dir, 4);
+            lastOut = outv;
+            lastDir = dir;
+            portKnown = true;
             for(var pin = 0; pin < Pins; pin++)
             {
                 var bit = 1u << pin;
@@ -673,14 +710,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
         {
             if(dirty) Sync();
-            var port = Peer<IPeripheral>("port") as IDoubleWordPeripheral;
+            var port = Cached<IPeripheral>("port") as IDoubleWordPeripheral;
             if(Storage(r).Name != "PORT" || port == null) return stored;
             stored = port.ReadDoubleWord(group * PortStride + PortIn);
             if(sideEffects)
             {
                 // Reading PORT ends a mismatch (section 6.2.5)
                 var st = Find("CNSTAT");
-                if(st != null && (Value("CNCON") & CnEdge) == 0) Set(st, 0, 0);
+                if(st != null && (V("CNCON") & CnEdge) == 0) Set(st, 0, 0);
             }
             return stored;
         }
@@ -699,25 +736,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override bool IrqPending()
         {
-            var con = Value("CNCON");
+            var con = V("CNCON");
             if((con & CnOn) == 0) return false;
-            return (con & CnEdge) != 0 ? Value("CNF") != 0 : (Value("CNSTAT") & Value("CNEN")) != 0;
+            return (con & CnEdge) != 0 ? V("CNF") != 0 : (V("CNSTAT") & V("CNEN")) != 0;
         }
 
         // Change notification: pad @pin of this group is at @level now
         public void Pad(int pin, bool level)
         {
-            uint bit = 1u << pin, con = Value("CNCON");
+            uint bit = 1u << pin, con = V("CNCON");
             var changed = ((pads & bit) != 0) != level;
             pads = level ? pads | bit : pads & ~bit;
             if(!changed || (con & CnOn) == 0) return;
             if((con & CnEdge) != 0)
             {
-                if((Value(level ? "CNEN" : "CNNE") & bit) != 0) SetIf("CNF", Value("CNF") | bit);
+                if((V(level ? "CNEN" : "CNNE") & bit) != 0) SetIf("CNF", V("CNF") | bit);
             }
-            else if((Value("CNEN") & bit) != 0)
+            else if((V("CNEN") & bit) != 0)
             {
-                SetIf("CNSTAT", Value("CNSTAT") | bit);
+                SetIf("CNSTAT", V("CNSTAT") | bit);
             }
             UpdateIrq();
         }
@@ -734,6 +771,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             // Unknown: the PORT may reset after this; the first access syncs
             for(var i = 0; i < Pins; i++) pincfg[i] = uint.MaxValue;
             dirty = true;
+            portKnown = false;
             var tris = Find("TRIS");
             var ansel = Find("ANSEL");
             if(tris != null) Set(tris, 0, tris.Impl);
@@ -749,13 +787,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly uint[] pincfg = new uint[Pins];
         private readonly int group;
         private readonly uint analog;
-        private uint ppsMask, pads;
-        private bool dirty = true;
+        private uint ppsMask, pads, lastOut, lastDir;
+        private bool dirty = true, portKnown;
     }
 
     // -- PPS ------------------------------------------------------------------
 
-    public class PP_BzPps : PP_RegBlock, INumberedGPIOOutput
+    public class PP_BzPps : PP_BzBlock, INumberedGPIOOutput
     {
         public PP_BzPps(IMachine machine, string table, long size = 0x400,
             string family = "bz2", int groups = 2)
@@ -777,7 +815,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // EXTINT and NMI (pp-qemu's mchp_bz_pps_connect_eic())
         public void Watch()
         {
-            if(watched || !(Peer<IPeripheral>("port") is IPP_Port port)) return;
+            if(watched || !(Cached<IPeripheral>("port") is IPP_Port port)) return;
             watched = true;
             for(var pin = 0; pin < groups * GroupPins; pin++)
             {
@@ -790,7 +828,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void OnPad(int pin, bool level)
         {
             levels[pin] = level;
-            Peer<PP_BzGpio>(GpioName(pin / GroupPins))?.Pad(pin % GroupPins, level);
+            Cached<PP_BzGpio>(GpioName(pin / GroupPins))?.Pad(pin % GroupPins, level);
             UpdateInputs();
         }
 
@@ -859,7 +897,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             for(var g = 0; g < groups; g++)
             {
-                Peer<PP_BzGpio>(GpioName(g))?.SetPpsMask(mask[g]);
+                Cached<PP_BzGpio>(GpioName(g))?.SetPpsMask(mask[g]);
             }
             UpdateInputs();
         }
@@ -1040,7 +1078,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- the radio: the status clock start-up waits on -------------------------
 
-    public class PP_BzRadio : PP_RegBlock
+    public class PP_BzRadio : PP_BzBlock
     {
         public PP_BzRadio(IMachine machine, string table, long size = 0x400)
             : base(machine, table, size)
