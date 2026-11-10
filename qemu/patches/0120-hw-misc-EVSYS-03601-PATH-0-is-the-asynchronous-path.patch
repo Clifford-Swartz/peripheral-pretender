@@ -1,0 +1,76 @@
+From 2b6855406dd2d7772e4570d598870fe540cc1d16 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 10:24:56 -0700
+Subject: hw/misc: EVSYS 03601 PATH 0 is the asynchronous path
+
+The EVSYS model read CHANNEL.PATH as the U2504 does: 0 synchronous,
+1 resynchronized, 2 asynchronous (DS60001615L; the SAM D5x/E5x, L1x and
+WBZ ATDFs agree). EVSYS 03601 has no synchronous path: 0 is asynchronous
+and 1 resynchronized, the rest reserved (PIC32CZ CA8x/CA9x DS60001749L,
+PIC32CK DS60001795H, PIC32CM SG00/GC00 DS60001921A; their ATDFs agree).
+So a PIC32CZ, PIC32CK or PIC32CM SG00/GC00 channel set asynchronous
+(PATH 0, the SG00's reset value) ran as a synchronous one: an edge set
+CHINTFLAG.EVD and raised its line, and its users got pulses instead of
+following the generator.
+
+An instance whose ip_id is 03601 now maps PATH 1 to resynchronized and
+every other value to asynchronous. The PIC32CM LE/LS, filed under 03601
+by name but U2504 by id, keep the three paths their data sheet gives.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/misc/mchp_evsys5x.c | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/hw/misc/mchp_evsys5x.c b/hw/misc/mchp_evsys5x.c
+index 03ce5886..fc837ff2 100644
+--- a/hw/misc/mchp_evsys5x.c
++++ b/hw/misc/mchp_evsys5x.c
+@@ -16,6 +16,12 @@
+  * line per channel 0-11, WBZ EVSYS_0_3 and EVSYS_4_11. Users are always
+  * ready (CHSTATUS.RDYUSR, READYUSR); channels never busy.
+  *
++ * CHANNEL.PATH: 0 synchronous, 1 resynchronized, 2 asynchronous on the
++ * U2504 (SAM D5x/E5x, L1x, PIC32CM Lx, WBZ; DS60001615L), but EVSYS 03601
++ * (PIC32CZ CA8x/CA9x, PIC32CK, PIC32CM SG00/GC00) has no synchronous path:
++ * 0 is asynchronous, 1 resynchronized (DS60001749L, DS60001795H,
++ * DS60001921A).
++ *
+  * Not modelled: the channels' generic clocks, priorities and INTPEND
+  * arbitration beyond the lowest channel, ONDEMAND and RUNSTDBY, event
+  * latency.
+@@ -61,6 +67,7 @@ struct MchpEvsys5xState {
+     uint64_t gen_level[MCHP_EVSYS_MAX_GENERATORS / 64];
+     uint8_t user_level[EV_NUSERS];
+     unsigned nch;                   /* CHANNEL groups of this device */
++    bool two_paths;                 /* EVSYS 03601: PATH 0 is asynchronous */
+ };
+ 
+ static uint32_t ev_reg(MchpEvsys5xState *s, hwaddr off, unsigned size)
+@@ -81,7 +88,14 @@ static uint32_t ev_channel(MchpEvsys5xState *s, unsigned ch)
+ 
+ static unsigned ev_path(MchpEvsys5xState *s, unsigned ch)
+ {
+-    return FIELD_EX32(ev_channel(s, ch), MCHP_EVSYS_CHANNEL_CHANNEL, PATH);
++    unsigned path = FIELD_EX32(ev_channel(s, ch), MCHP_EVSYS_CHANNEL_CHANNEL,
++                               PATH);
++
++    if (s->two_paths) {
++        /* 0 asynchronous, 1 resynchronized; the others are reserved */
++        return path == 1 ? EV_PATH_RESYNC : EV_PATH_ASYNC;
++    }
++    return path;
+ }
+ 
+ static bool ev_gen_level(MchpEvsys5xState *s, unsigned gen)
+@@ -299,6 +313,7 @@ static void ev_reset_hold(MchpRegBlock *rb)
+     assert(ri && ri->count <= EV_NUSERS);
+     s->nusers = ri->count;
+     s->user_size = ri->size;
++    s->two_paths = rb->info && !strcmp(rb->info->ip_id, "03601");
+     s->nch = 0;
+     while (s->nch < EV_NCH &&
+            mchp_regfile_lookup(&rb->rf, EV_CH(s->nch, 0), &idx)) {
+-- 
+2.53.0.windows.2
+

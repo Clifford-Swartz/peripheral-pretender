@@ -1,0 +1,124 @@
+From 5db31d640c46cafc009b00f21a5fafc65969e7d3 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 09:39:17 -0700
+Subject: hw/pic16: bits that read as 1, SFRs that share an address
+
+An unimplemented bit whose POR value is 1 now reads 1 through a model's
+read hook too (PIC16F15376 TRISE<3>, DS40001866B Register 14-34:
+"Unimplemented: Read as '1'"); with TRISE<3> set at reset RE3, input
+only, is no longer driven from LATE<3>.  Of SFRs that share an address
+(PIC16F17146 CRCOUT/CRCSHIFT/CRCXOR, chosen by CRCCON0 SETUP), the first
+in the descriptor is the one at the address and gives its POR value: the
+one CRCCON0's reset value selects (CRCOUT).
+
+Regenerated descriptors: PIC16F15376 TRISE POR 0x0f, PIC16F15276
+NVMADRH POR 0x80, PIC16F17146 CRCOUT/CRCSHFT/CRCXOR at 0x1c9e-0x1ca1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/pic16/pic16_soc.c          | 16 ++++++++++++----
+ hw/pic16/pic16f15276_device.h |  2 +-
+ hw/pic16/pic16f15376_device.h |  2 +-
+ hw/pic16/pic16f17146_device.h | 12 ++++++++++++
+ 4 files changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/hw/pic16/pic16_soc.c b/hw/pic16/pic16_soc.c
+index 3725fe13..5e00f82c 100644
+--- a/hw/pic16/pic16_soc.c
++++ b/hw/pic16/pic16_soc.c
+@@ -11,7 +11,11 @@
+  * 13-bit data space at OFFSET_DATA; the data space is one I/O region here:
+  * GPRs are bytes, SFRs are stored values unless a model claims them
+  * (pic16_sfr_hook()).  An SFR without a model logs its first accesses as
+- * unmodelled ("sfr.<NAME>").
++ * unmodelled ("sfr.<NAME>").  An unimplemented bit whose POR value is 1
++ * reads 1 (the data sheet's "unimplemented, read as '1'", PIC16F15376
++ * TRISE<3>).  Of SFRs that share an address (PIC16F17146 CRCOUT, CRCSHIFT
++ * and CRCXOR, chosen by CRCCON0 SETUP), the first in the descriptor is the
++ * one there: the one CRCCON0's reset value selects.
+  *
+  * Modelled here, from the PIC16(L)F18426/46 data sheet DS40001985B: the
+  * stack and shadow registers (STKPTR, TOSL/TOSH, *_SHAD: 5.5, 5.10), the
+@@ -189,7 +193,9 @@ static uint64_t pic16_data_read(void *opaque, hwaddr addr, unsigned size)
+         sfr = &s->info->sfrs[s->sfr_index[addr]];
+         hook = &s->hook[addr];
+         if (hook->ops && hook->ops->read) {
+-            return hook->ops->read(s, addr, hook->opaque) & sfr->impl;
++            /* An unimplemented bit reads its POR value */
++            return (hook->ops->read(s, addr, hook->opaque) & sfr->impl) |
++                   (sfr->por & ~sfr->impl);
+         }
+         val = s->mem[addr] & ~sfr->wonly;
+         if (!hook->ops) {
+@@ -646,7 +652,8 @@ static void pic16_soc_reset_hold(Object *obj, ResetType type)
+     uint8_t pcon_val = pcon >= 0 ? s->mem[pcon] : 0;
+     int stvren = pic16_config_field(s, "STVREN");
+ 
+-    for (unsigned i = 0; i < info->nsfrs; i++) {
++    /* Last to first: of SFRs that share an address, the first one's POR */
++    for (unsigned i = info->nsfrs; i-- > 0;) {
+         s->mem[info->sfrs[i].addr] = info->sfrs[i].por;
+     }
+     if (!s->powered) {
+@@ -696,7 +703,8 @@ static void pic16_soc_realize(DeviceState *dev, Error **errp)
+     for (unsigned i = 0; i < info->nsfrs; i++) {
+         uint16_t a = info->sfrs[i].addr;
+ 
+-        if ((a & 0x7f) >= PIC16_CORE_REGS) {
++        /* Of SFRs that share an address, the first */
++        if ((a & 0x7f) >= PIC16_CORE_REGS && s->sfr_index[a] < 0) {
+             s->kind[a] = PIC16_MEM_SFR;
+             s->sfr_index[a] = i;
+         }
+diff --git a/hw/pic16/pic16f15276_device.h b/hw/pic16/pic16f15276_device.h
+index e448ee35..57771494 100644
+--- a/hw/pic16/pic16f15276_device.h
++++ b/hw/pic16/pic16f15276_device.h
+@@ -109,7 +109,7 @@ static const Pic16SfrInfo pic16f15276_sfrs[] = {
+     { 0x0813, "PCON0", 0x1c, 0xdf, 0xdf, 0x00 },
+     { 0x0814, "PCON1", 0x00, 0x02, 0x02, 0x00 },
+     { 0x081a, "NVMADRL", 0x00, 0xff, 0xff, 0x00 },
+-    { 0x081b, "NVMADRH", 0x00, 0x7f, 0x7f, 0x00 },
++    { 0x081b, "NVMADRH", 0x80, 0x7f, 0x7f, 0x00 },
+     { 0x081c, "NVMDATL", 0x00, 0xff, 0xff, 0x00 },
+     { 0x081d, "NVMDATH", 0x00, 0x3f, 0x3f, 0x00 },
+     { 0x081e, "NVMCON1", 0x00, 0x7f, 0x7f, 0x00 },
+diff --git a/hw/pic16/pic16f15376_device.h b/hw/pic16/pic16f15376_device.h
+index cf77ad8a..827b762e 100644
+--- a/hw/pic16/pic16f15376_device.h
++++ b/hw/pic16/pic16f15376_device.h
+@@ -38,7 +38,7 @@ static const Pic16SfrInfo pic16f15376_sfrs[] = {
+     { 0x0013, "TRISB", 0xff, 0xff, 0xff, 0x00 },
+     { 0x0014, "TRISC", 0xff, 0xff, 0xff, 0x00 },
+     { 0x0015, "TRISD", 0xff, 0xff, 0xff, 0x00 },
+-    { 0x0016, "TRISE", 0x07, 0x07, 0x07, 0x00 },
++    { 0x0016, "TRISE", 0x0f, 0x07, 0x07, 0x00 },
+     { 0x0018, "LATA", 0x00, 0xff, 0xff, 0x00 },
+     { 0x0019, "LATB", 0x00, 0xff, 0xff, 0x00 },
+     { 0x001a, "LATC", 0x00, 0xff, 0xff, 0x00 },
+diff --git a/hw/pic16/pic16f17146_device.h b/hw/pic16/pic16f17146_device.h
+index 9284486c..317bb7f8 100644
+--- a/hw/pic16/pic16f17146_device.h
++++ b/hw/pic16/pic16f17146_device.h
+@@ -241,6 +241,18 @@ static const Pic16SfrInfo pic16f17146_sfrs[] = {
+     { 0x1c9b, "CRCDATAH", 0x00, 0xff, 0xff, 0x00 },
+     { 0x1c9c, "CRCDATAU", 0x00, 0xff, 0xff, 0x00 },
+     { 0x1c9d, "CRCDATAT", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1c9e, "CRCOUTL", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1c9e, "CRCSHFTL", 0x00, 0xff, 0x00, 0x00 },
++    { 0x1c9e, "CRCXORL", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1c9f, "CRCOUTH", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1c9f, "CRCSHFTH", 0x00, 0xff, 0x00, 0x00 },
++    { 0x1c9f, "CRCXORH", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1ca0, "CRCOUTU", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1ca0, "CRCSHFTU", 0x00, 0xff, 0x00, 0x00 },
++    { 0x1ca0, "CRCXORU", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1ca1, "CRCOUTT", 0x00, 0xff, 0xff, 0x00 },
++    { 0x1ca1, "CRCSHFTT", 0x00, 0xff, 0x00, 0x00 },
++    { 0x1ca1, "CRCXORT", 0x00, 0xff, 0xff, 0x00 },
+     { 0x1ca2, "CRCCON0", 0x00, 0xff, 0xde, 0x00 },
+     { 0x1ca3, "CRCCON1", 0x00, 0x1f, 0x1f, 0x00 },
+     { 0x1ca4, "CRCCON2", 0x00, 0x1f, 0x1f, 0x00 },
+-- 
+2.53.0.windows.2
+

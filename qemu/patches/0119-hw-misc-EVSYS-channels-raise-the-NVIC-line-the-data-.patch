@@ -1,0 +1,748 @@
+From d59d8f671f9e15062bdf040d07210fada20e4cff Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 09:37:12 -0700
+Subject: hw/misc: EVSYS channels raise the NVIC line the data sheet gives them
+
+The EVSYS U2504/03601 hook put every channel from 4 up on line 4 when
+the USER registers were 32 bits or the IP id was 03601, and gave the
+first four or eight channels a line each otherwise. Right for the SAM
+D5x/E5x and the PIC32CK (EVSYS_0..3 and EVSYS_OTHER), wrong for:
+
+- PIC32CM SG00/GC00: 48-59 are EVDn/OVRn, n = 0..11, a line per channel
+  (SG00 family data sheet 11.4 NVIC Interrupt Mapping); channels 5-11
+  went to EVSYS_EVD4.
+- PIC32CZ CA8x/CA9x: 43-54 are channel n = 0..11 (DS60001749L Table
+  10-2); channels 5-31 went to EVSYS_4.
+- WBZ35x/45x and PIC32WM-BZ6: EVSYS_0_3 is channels 0-3, EVSYS_4_11
+  channels 4-11 (PIC32CX-BZ3/WBZ35x data sheet 9.2.2, PIC32WM-BZ6 10.2.2);
+  channel 1 went to EVSYS_4_11 and channels 2-11 nowhere.
+
+The hook now takes the channels with a pending interrupt (INTSTATUS) and
+raises line k for those in the generated irq_masks[k]; the generator
+makes the masks over INTSTATUS (overlay irq_flags) from the line names
+and the EVSYS overlays' layouts. Channels the data sheet gives no line,
+the asynchronous-only ones (SAM L1x 4-7, PIC32CM Lx 8-11, PIC32CZ
+12-31), raise none, as before on the L1x and Lx. NSCHK is not modelled.
+
+Generated headers regenerated with --all.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/misc/mchp_evsys5x.c                        | 54 +++++++++++--------
+ include/hw/arm/atsaml10e16a_gen.h             |  4 +-
+ include/hw/arm/atsaml11e16a_gen.h             |  4 +-
+ include/hw/arm/pic32cm5112gc00100_gen.h       |  4 +-
+ include/hw/arm/pic32cm5112sg00100_gen.h       |  4 +-
+ include/hw/arm/pic32cm5164le00100_gen.h       |  4 +-
+ include/hw/arm/pic32cm5164ls00048_gen.h       |  6 +--
+ include/hw/arm/pic32cm5164ls00100_gen.h       |  6 +--
+ include/hw/arm/pic32cm5164ls60100_gen.h       |  6 +--
+ include/hw/arm/pic32cz4010ca91208_gen.h       |  4 +-
+ include/hw/arm/pic32cz8110ca80208_gen.h       |  4 +-
+ include/hw/arm/pic32cz8110ca90208_gen.h       |  4 +-
+ include/hw/arm/pic32wm_bz6204_gen.h           |  4 +-
+ include/hw/arm/wbz351_gen.h                   |  4 +-
+ include/hw/arm/wbz450_gen.h                   |  4 +-
+ include/hw/arm/wbz451_gen.h                   |  4 +-
+ include/hw/arm/wbz451h_gen.h                  |  4 +-
+ .../hw/mchp/gen/atsame51j20a/evsys_u2504.h    |  2 +-
+ .../hw/mchp/gen/atsame54p20a/evsys_u2504.h    |  2 +-
+ .../hw/mchp/gen/atsaml10e16a/evsys_u2504.h    |  2 +-
+ .../hw/mchp/gen/atsaml11e16a/evsys_u2504.h    |  2 +-
+ include/hw/mchp/gen/evsys_03601.h             |  4 +-
+ include/hw/mchp/gen/evsys_u2504.h             |  2 +-
+ .../mchp/gen/pic32ck2051gc01144/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32ck2051sg01144/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cm5112gc00100/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cm5112sg00100/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cm5164le00100/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cm5164ls00048/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cm5164ls00100/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cm5164ls60100/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cx1025sg41128/evsys_u2504.h |  2 +-
+ .../mchp/gen/pic32cx1025sg61128/evsys_u2504.h |  2 +-
+ .../mchp/gen/pic32cz4010ca91208/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cz8110ca80208/evsys_03601.h |  2 +-
+ .../mchp/gen/pic32cz8110ca90208/evsys_03601.h |  2 +-
+ .../hw/mchp/gen/pic32wm_bz6204/evsys_u2504.h  |  2 +-
+ include/hw/mchp/gen/wbz351/evsys_u2504.h      |  2 +-
+ include/hw/mchp/gen/wbz450/evsys_u2504.h      |  2 +-
+ include/hw/mchp/gen/wbz451/evsys_u2504.h      |  2 +-
+ include/hw/mchp/gen/wbz451h/evsys_u2504.h     |  2 +-
+ 41 files changed, 92 insertions(+), 82 deletions(-)
+
+diff --git a/hw/misc/mchp_evsys5x.c b/hw/misc/mchp_evsys5x.c
+index 2fe1ad1b..03ce5886 100644
+--- a/hw/misc/mchp_evsys5x.c
++++ b/hw/misc/mchp_evsys5x.c
+@@ -9,9 +9,12 @@
+  * register holds n + 1. On the asynchronous path the users follow the
+  * generator's level; on the synchronous and resynchronized paths an edge
+  * selected by EDGSEL is an event: it sets CHINTFLAG.EVD (OVR when EVD was
+- * still set) and pulses the users. IRQ lines: EVSYS_0..3 for channels
+- * 0-3, EVSYS_OTHER for the rest. Users are always ready (CHSTATUS.RDYUSR,
+- * READYUSR); channels never busy.
++ * still set) and pulses the users. IRQ lines: the channels with a pending
++ * interrupt (INTSTATUS) through the generated irq_masks, which follow each
++ * data sheet's interrupt line mapping: SAM D5x/E5x and PIC32CK EVSYS_0..3
++ * and EVSYS_OTHER, PIC32CM Lx EVSYS_0..7, PIC32CM SG00/GC00 and PIC32CZ a
++ * line per channel 0-11, WBZ EVSYS_0_3 and EVSYS_4_11. Users are always
++ * ready (CHSTATUS.RDYUSR, READYUSR); channels never busy.
+  *
+  * Not modelled: the channels' generic clocks, priorities and INTPEND
+  * arbitration beyond the lowest channel, ONDEMAND and RUNSTDBY, event
+@@ -194,24 +197,35 @@ static uint8_t ev_pending(MchpEvsys5xState *s, unsigned ch)
+            ev_reg(s, EV_CH(ch, A_MCHP_EVSYS_CHANNEL_CHINTENSET), 1);
+ }
+ 
++/* INTSTATUS: bit n for channel n with an enabled flag set */
++static uint32_t ev_intstatus(MchpEvsys5xState *s)
++{
++    uint32_t v = 0;
++
++    for (unsigned ch = 0; ch < s->nch; ch++) {
++        v |= ev_pending(s, ch) ? BIT(ch) : 0;
++    }
++    return v;
++}
++
++/*
++ * The NVIC lines the pending channels raise. The generator gives each line
++ * its channels as a mask over INTSTATUS (overlay irq_flags); a channel in
++ * no mask (asynchronous only, by the data sheet) raises none.
++ */
+ static uint32_t ev_irq_lines(MchpRegBlock *rb)
+ {
+     MchpEvsys5xState *s = MCHP_EVSYS_U2504(rb);
+-    uint32_t lines = 0;
++    uint32_t pend = ev_intstatus(s), lines = 0;
++    unsigned nlines = rb->info ? MIN(rb->info->nirqs,
++                                     MCHP_REGBLOCK_MAX_LINES) : 0;
+ 
+-    for (unsigned ch = 0; ch < s->nch; ch++) {
+-        if (!ev_pending(s, ch)) {
+-            continue;
+-        }
+-        if (s->user_size == 4 || !strcmp(rb->info->ip_id, "03601")) {
+-            lines |= BIT(MIN(ch, 4));
+-        } else if (ch < (s->nch == 8 ? 4 : 8)) {
+-            /*
+-             * EVSYS 2.x has a line per channel for the first ones: four on
+-             * the SAM L1x (DS60001513J), eight on the PIC32CM Lx
+-             * (DS60001615L); the others raise no interrupt.
+-             */
+-            lines |= BIT(ch);
++    if (nlines < 2 || !rb->info->irq_masks) {
++        return pend ? 1 : 0;
++    }
++    for (unsigned k = 0; k < nlines; k++) {
++        if (pend & rb->info->irq_masks[k]) {
++            lines |= BIT(k);
+         }
+     }
+     return lines;
+@@ -227,7 +241,6 @@ static uint32_t ev_pre_read(MchpRegFile *rf, const MchpRegInfo *ri,
+ {
+     MchpEvsys5xState *s = MCHP_EVSYS_U2504(rf->opaque);
+     uint32_t off = mchp_regfile_elem_offset(ri, idx);
+-    uint32_t v = 0;
+ 
+     switch (off) {
+     case A_MCHP_EVSYS_INTPEND:
+@@ -242,10 +255,7 @@ static uint32_t ev_pre_read(MchpRegFile *rf, const MchpRegInfo *ri,
+         }
+         return R_MCHP_EVSYS_INTPEND_READY_MASK;
+     case A_MCHP_EVSYS_INTSTATUS:
+-        for (unsigned ch = 0; ch < s->nch; ch++) {
+-            v |= ev_pending(s, ch) ? BIT(ch) : 0;
+-        }
+-        return v;
++        return ev_intstatus(s);
+     case A_MCHP_EVSYS_BUSYCH:
+         return 0;
+     case A_MCHP_EVSYS_READYUSR:
+diff --git a/include/hw/arm/atsaml10e16a_gen.h b/include/hw/arm/atsaml10e16a_gen.h
+index 78fa8c2f..2ca5baef 100644
+--- a/include/hw/arm/atsaml10e16a_gen.h
++++ b/include/hw/arm/atsaml10e16a_gen.h
+@@ -200,9 +200,9 @@ static const uint32_t atsaml10e16a_eic_irq_masks[] = {
+ static const uint32_t atsaml10e16a_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t atsaml10e16a_evsys_irq_masks[] = {
+-    0x00000000, 0x00000002, 0x00000004, 0xFFFFFFF8, 0x00000001,
++    0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000000,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t atsaml10e16a_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/atsaml11e16a_gen.h b/include/hw/arm/atsaml11e16a_gen.h
+index 3e002919..a6a8fb29 100644
+--- a/include/hw/arm/atsaml11e16a_gen.h
++++ b/include/hw/arm/atsaml11e16a_gen.h
+@@ -208,9 +208,9 @@ static const uint32_t atsaml11e16a_eic_irq_masks[] = {
+ static const uint32_t atsaml11e16a_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t atsaml11e16a_evsys_irq_masks[] = {
+-    0x00000000, 0x00000002, 0x00000004, 0xFFFFFFF8, 0x00000001,
++    0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000000,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t atsaml11e16a_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cm5112gc00100_gen.h b/include/hw/arm/pic32cm5112gc00100_gen.h
+index f070e48d..5692f59d 100644
+--- a/include/hw/arm/pic32cm5112gc00100_gen.h
++++ b/include/hw/arm/pic32cm5112gc00100_gen.h
+@@ -246,10 +246,10 @@ static const uint32_t pic32cm5112gc00100_can1_irq_masks[] = {
+ static const uint32_t pic32cm5112gc00100_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cm5112gc00100_evsys_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0xFFFFF800,
++    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0x00000800,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t pic32cm5112gc00100_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cm5112sg00100_gen.h b/include/hw/arm/pic32cm5112sg00100_gen.h
+index df287ea6..8517b708 100644
+--- a/include/hw/arm/pic32cm5112sg00100_gen.h
++++ b/include/hw/arm/pic32cm5112sg00100_gen.h
+@@ -267,10 +267,10 @@ static const uint32_t pic32cm5112sg00100_can1_irq_masks[] = {
+ static const uint32_t pic32cm5112sg00100_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cm5112sg00100_evsys_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0xFFFFF800,
++    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0x00000800,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t pic32cm5112sg00100_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cm5164le00100_gen.h b/include/hw/arm/pic32cm5164le00100_gen.h
+index 4927db6a..ce6fe506 100644
+--- a/include/hw/arm/pic32cm5164le00100_gen.h
++++ b/include/hw/arm/pic32cm5164le00100_gen.h
+@@ -284,10 +284,10 @@ static const uint32_t pic32cm5164le00100_eic_irq_masks[] = {
+ static const uint32_t pic32cm5164le00100_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cm5164le00100_evsys_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0xFFFFFF80,
++    0x00000040, 0x00000080,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t pic32cm5164le00100_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cm5164ls00048_gen.h b/include/hw/arm/pic32cm5164ls00048_gen.h
+index 1763b626..f97f7894 100644
+--- a/include/hw/arm/pic32cm5164ls00048_gen.h
++++ b/include/hw/arm/pic32cm5164ls00048_gen.h
+@@ -293,10 +293,10 @@ static const uint32_t pic32cm5164ls00048_eic_irq_masks[] = {
+ static const uint32_t pic32cm5164ls00048_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cm5164ls00048_evsys_irq_masks[] = {
+-    0x00000000, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0xFFFFFF80, 0x00000001,
++    0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
++    0x00000040, 0x00000080, 0x00000000,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t pic32cm5164ls00048_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cm5164ls00100_gen.h b/include/hw/arm/pic32cm5164ls00100_gen.h
+index 86a0d025..ea65b99a 100644
+--- a/include/hw/arm/pic32cm5164ls00100_gen.h
++++ b/include/hw/arm/pic32cm5164ls00100_gen.h
+@@ -293,10 +293,10 @@ static const uint32_t pic32cm5164ls00100_eic_irq_masks[] = {
+ static const uint32_t pic32cm5164ls00100_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cm5164ls00100_evsys_irq_masks[] = {
+-    0x00000000, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0xFFFFFF80, 0x00000001,
++    0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
++    0x00000040, 0x00000080, 0x00000000,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t pic32cm5164ls00100_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cm5164ls60100_gen.h b/include/hw/arm/pic32cm5164ls60100_gen.h
+index 983dc1cb..48f6e61c 100644
+--- a/include/hw/arm/pic32cm5164ls60100_gen.h
++++ b/include/hw/arm/pic32cm5164ls60100_gen.h
+@@ -293,10 +293,10 @@ static const uint32_t pic32cm5164ls60100_eic_irq_masks[] = {
+ static const uint32_t pic32cm5164ls60100_dmac_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0xFFFFFFF0,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cm5164ls60100_evsys_irq_masks[] = {
+-    0x00000000, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0xFFFFFF80, 0x00000001,
++    0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
++    0x00000040, 0x00000080, 0x00000000,
+ };
+ /* SERCOM0: by the line names */
+ static const uint32_t pic32cm5164ls60100_sercom0_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cz4010ca91208_gen.h b/include/hw/arm/pic32cz4010ca91208_gen.h
+index 565cfbad..34261b30 100644
+--- a/include/hw/arm/pic32cz4010ca91208_gen.h
++++ b/include/hw/arm/pic32cz4010ca91208_gen.h
+@@ -403,10 +403,10 @@ static const uint32_t pic32cz4010ca91208_eic_irq_masks[] = {
+ static const uint32_t pic32cz4010ca91208_dma_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0xFFFFFFF8,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cz4010ca91208_evsys_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0xFFFFF800,
++    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0x00000800,
+ };
+ /* SERCOM7: by the line names */
+ static const uint32_t pic32cz4010ca91208_sercom7_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cz8110ca80208_gen.h b/include/hw/arm/pic32cz8110ca80208_gen.h
+index ded3e7f8..c3aac31a 100644
+--- a/include/hw/arm/pic32cz8110ca80208_gen.h
++++ b/include/hw/arm/pic32cz8110ca80208_gen.h
+@@ -377,10 +377,10 @@ static const uint32_t pic32cz8110ca80208_eic_irq_masks[] = {
+ static const uint32_t pic32cz8110ca80208_dma_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0xFFFFFFF8,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cz8110ca80208_evsys_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0xFFFFF800,
++    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0x00000800,
+ };
+ /* SERCOM7: by the line names */
+ static const uint32_t pic32cz8110ca80208_sercom7_irq_masks[] = {
+diff --git a/include/hw/arm/pic32cz8110ca90208_gen.h b/include/hw/arm/pic32cz8110ca90208_gen.h
+index f9d6557c..619d3063 100644
+--- a/include/hw/arm/pic32cz8110ca90208_gen.h
++++ b/include/hw/arm/pic32cz8110ca90208_gen.h
+@@ -397,10 +397,10 @@ static const uint32_t pic32cz8110ca90208_eic_irq_masks[] = {
+ static const uint32_t pic32cz8110ca90208_dma_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0xFFFFFFF8,
+ };
+-/* EVSYS: by the line names */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32cz8110ca90208_evsys_irq_masks[] = {
+     0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020,
+-    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0xFFFFF800,
++    0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00000400, 0x00000800,
+ };
+ /* SERCOM7: by the line names */
+ static const uint32_t pic32cz8110ca90208_sercom7_irq_masks[] = {
+diff --git a/include/hw/arm/pic32wm_bz6204_gen.h b/include/hw/arm/pic32wm_bz6204_gen.h
+index 271b23ab..90d5cb59 100644
+--- a/include/hw/arm/pic32wm_bz6204_gen.h
++++ b/include/hw/arm/pic32wm_bz6204_gen.h
+@@ -261,9 +261,9 @@ static const MchpMemSegment pic32wm_bz6204_mem_segments[] = {
+ static const uint32_t pic32wm_bz6204_dmac_irq_masks[] = {
+     0x00000001, 0xFFFFFFFE,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t pic32wm_bz6204_evsys_irq_masks[] = {
+-    0x00000001, 0xFFFFFFFE,
++    0x0000000F, 0x00000FF0,
+ };
+ /* BLE: unknown: bit k drives line k */
+ static const uint32_t pic32wm_bz6204_ble_irq_masks[] = {
+diff --git a/include/hw/arm/wbz351_gen.h b/include/hw/arm/wbz351_gen.h
+index 45ee68fe..1afe12bf 100644
+--- a/include/hw/arm/wbz351_gen.h
++++ b/include/hw/arm/wbz351_gen.h
+@@ -238,9 +238,9 @@ static const MchpMemSegment wbz351_mem_segments[] = {
+ static const uint32_t wbz351_dmac_irq_masks[] = {
+     0x00000001, 0xFFFFFFFE,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t wbz351_evsys_irq_masks[] = {
+-    0x00000001, 0xFFFFFFFE,
++    0x0000000F, 0x00000FF0,
+ };
+ /* BLE: unknown: bit k drives line k */
+ static const uint32_t wbz351_ble_irq_masks[] = {
+diff --git a/include/hw/arm/wbz450_gen.h b/include/hw/arm/wbz450_gen.h
+index 681865c6..f309d09a 100644
+--- a/include/hw/arm/wbz450_gen.h
++++ b/include/hw/arm/wbz450_gen.h
+@@ -234,9 +234,9 @@ static const MchpMemSegment wbz450_mem_segments[] = {
+ static const uint32_t wbz450_dmac_irq_masks[] = {
+     0x00000001, 0xFFFFFFFE,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t wbz450_evsys_irq_masks[] = {
+-    0x00000001, 0xFFFFFFFE,
++    0x0000000F, 0x00000FF0,
+ };
+ /* BLE: unknown: bit k drives line k */
+ static const uint32_t wbz450_ble_irq_masks[] = {
+diff --git a/include/hw/arm/wbz451_gen.h b/include/hw/arm/wbz451_gen.h
+index 9c8f0ca2..c2dbb5e6 100644
+--- a/include/hw/arm/wbz451_gen.h
++++ b/include/hw/arm/wbz451_gen.h
+@@ -236,9 +236,9 @@ static const MchpMemSegment wbz451_mem_segments[] = {
+ static const uint32_t wbz451_dmac_irq_masks[] = {
+     0x00000001, 0xFFFFFFFE,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t wbz451_evsys_irq_masks[] = {
+-    0x00000001, 0xFFFFFFFE,
++    0x0000000F, 0x00000FF0,
+ };
+ /* BLE: unknown: bit k drives line k */
+ static const uint32_t wbz451_ble_irq_masks[] = {
+diff --git a/include/hw/arm/wbz451h_gen.h b/include/hw/arm/wbz451h_gen.h
+index 78c7bb6e..e9d2e1d0 100644
+--- a/include/hw/arm/wbz451h_gen.h
++++ b/include/hw/arm/wbz451h_gen.h
+@@ -236,9 +236,9 @@ static const MchpMemSegment wbz451h_mem_segments[] = {
+ static const uint32_t wbz451h_dmac_irq_masks[] = {
+     0x00000001, 0xFFFFFFFE,
+ };
+-/* EVSYS: unknown: bit k drives line k */
++/* EVSYS: by the IP's overlay */
+ static const uint32_t wbz451h_evsys_irq_masks[] = {
+-    0x00000001, 0xFFFFFFFE,
++    0x0000000F, 0x00000FF0,
+ };
+ /* BLE: unknown: bit k drives line k */
+ static const uint32_t wbz451h_ble_irq_masks[] = {
+diff --git a/include/hw/mchp/gen/atsame51j20a/evsys_u2504.h b/include/hw/mchp/gen/atsame51j20a/evsys_u2504.h
+index eacdb961..dd6e66cb 100644
+--- a/include/hw/mchp/gen/atsame51j20a/evsys_u2504.h
++++ b/include/hw/mchp/gen/atsame51j20a/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAME51J20A.atdf
+  * (SAME51_DFP 3.9.267). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/atsame54p20a/evsys_u2504.h b/include/hw/mchp/gen/atsame54p20a/evsys_u2504.h
+index 92fe6791..40cf0498 100644
+--- a/include/hw/mchp/gen/atsame54p20a/evsys_u2504.h
++++ b/include/hw/mchp/gen/atsame54p20a/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAME54P20A.atdf
+  * (SAME54_DFP 3.12.283). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/atsaml10e16a/evsys_u2504.h b/include/hw/mchp/gen/atsaml10e16a/evsys_u2504.h
+index fdd293b8..078b272e 100644
+--- a/include/hw/mchp/gen/atsaml10e16a/evsys_u2504.h
++++ b/include/hw/mchp/gen/atsaml10e16a/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAML10E16A.atdf
+  * (SAML10_DFP 3.12.277). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/atsaml11e16a/evsys_u2504.h b/include/hw/mchp/gen/atsaml11e16a/evsys_u2504.h
+index 73931d41..f32b8642 100644
+--- a/include/hw/mchp/gen/atsaml11e16a/evsys_u2504.h
++++ b/include/hw/mchp/gen/atsaml11e16a/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from ATSAML11E16A.atdf
+  * (SAML11_DFP 4.6.350). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/evsys_03601.h b/include/hw/mchp/gen/evsys_03601.h
+index 0bd4f819..9edfacb4 100644
+--- a/include/hw/mchp/gen/evsys_03601.h
++++ b/include/hw/mchp/gen/evsys_03601.h
+@@ -18,8 +18,8 @@
+  * PIC32CM5112GC00100.atdf (PIC32CM-GC00_DFP 1.0.27)
+  * Do not edit.
+  * Devices: PIC32CK2051GC01144, PIC32CK2051SG01144, PIC32CZ8110CA80208, PIC32CZ8110CA90208, PIC32CZ4010CA91208, PIC32CM5164LE00100, PIC32CM5164LS00100, PIC32CM5164LS60100, PIC32CM5164LS00048, PIC32CM5112SG00100, PIC32CM5112GC00100
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/evsys_u2504.h b/include/hw/mchp/gen/evsys_u2504.h
+index dcaa426d..b5d73b46 100644
+--- a/include/hw/mchp/gen/evsys_u2504.h
++++ b/include/hw/mchp/gen/evsys_u2504.h
+@@ -18,7 +18,7 @@
+  * ATSAML11E16A.atdf (SAML11_DFP 4.6.350)
+  * Do not edit.
+  * Devices: ATSAME51J20A, ATSAME54P20A, PIC32CX1025SG41128, PIC32CX1025SG61128, WBZ451, WBZ450, WBZ451H, WBZ351, PIC32WM_BZ6204, ATSAML10E16A, ATSAML11E16A
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32ck2051gc01144/evsys_03601.h b/include/hw/mchp/gen/pic32ck2051gc01144/evsys_03601.h
+index 49c54051..45f7803d 100644
+--- a/include/hw/mchp/gen/pic32ck2051gc01144/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32ck2051gc01144/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CK2051GC01144.atdf
+  * (PIC32CK-GC_DFP 1.5.239). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32ck2051sg01144/evsys_03601.h b/include/hw/mchp/gen/pic32ck2051sg01144/evsys_03601.h
+index b7f34538..bca2547a 100644
+--- a/include/hw/mchp/gen/pic32ck2051sg01144/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32ck2051sg01144/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CK2051SG01144.atdf
+  * (PIC32CK-SG_DFP 1.10.278). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5112gc00100/evsys_03601.h b/include/hw/mchp/gen/pic32cm5112gc00100/evsys_03601.h
+index 2a7902e3..e1186219 100644
+--- a/include/hw/mchp/gen/pic32cm5112gc00100/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cm5112gc00100/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5112GC00100.atdf
+  * (PIC32CM-GC00_DFP 1.0.27). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5112sg00100/evsys_03601.h b/include/hw/mchp/gen/pic32cm5112sg00100/evsys_03601.h
+index be7d920b..1564a283 100644
+--- a/include/hw/mchp/gen/pic32cm5112sg00100/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cm5112sg00100/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5112SG00100.atdf
+  * (PIC32CM-SG00_DFP 1.2.83). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5164le00100/evsys_03601.h b/include/hw/mchp/gen/pic32cm5164le00100/evsys_03601.h
+index 324caefc..c579548a 100644
+--- a/include/hw/mchp/gen/pic32cm5164le00100/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cm5164le00100/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LE00100.atdf
+  * (PIC32CM-LE_DFP 1.4.336). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5164ls00048/evsys_03601.h b/include/hw/mchp/gen/pic32cm5164ls00048/evsys_03601.h
+index 7cd00a1f..b4a3aaf3 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls00048/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cm5164ls00048/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS00048.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5164ls00100/evsys_03601.h b/include/hw/mchp/gen/pic32cm5164ls00100/evsys_03601.h
+index eae63901..299328b4 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls00100/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cm5164ls00100/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS00100.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cm5164ls60100/evsys_03601.h b/include/hw/mchp/gen/pic32cm5164ls60100/evsys_03601.h
+index a9f695ca..dc74ee4b 100644
+--- a/include/hw/mchp/gen/pic32cm5164ls60100/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cm5164ls60100/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CM5164LS60100.atdf
+  * (PIC32CM-LS_DFP 1.4.351). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cx1025sg41128/evsys_u2504.h b/include/hw/mchp/gen/pic32cx1025sg41128/evsys_u2504.h
+index 5a99793b..accabd16 100644
+--- a/include/hw/mchp/gen/pic32cx1025sg41128/evsys_u2504.h
++++ b/include/hw/mchp/gen/pic32cx1025sg41128/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CX1025SG41128.atdf
+  * (PIC32CX-SG41_DFP 1.6.172). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cx1025sg61128/evsys_u2504.h b/include/hw/mchp/gen/pic32cx1025sg61128/evsys_u2504.h
+index 585a1cf4..3f9115e6 100644
+--- a/include/hw/mchp/gen/pic32cx1025sg61128/evsys_u2504.h
++++ b/include/hw/mchp/gen/pic32cx1025sg61128/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CX1025SG61128.atdf
+  * (PIC32CX-SG61_DFP 1.3.171). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cz4010ca91208/evsys_03601.h b/include/hw/mchp/gen/pic32cz4010ca91208/evsys_03601.h
+index a6f6d1da..b78adf1c 100644
+--- a/include/hw/mchp/gen/pic32cz4010ca91208/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cz4010ca91208/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CZ4010CA91208.atdf
+  * (PIC32CZ-CA91_DFP 1.4.23). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cz8110ca80208/evsys_03601.h b/include/hw/mchp/gen/pic32cz8110ca80208/evsys_03601.h
+index f12225b6..8c634b15 100644
+--- a/include/hw/mchp/gen/pic32cz8110ca80208/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cz8110ca80208/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CZ8110CA80208.atdf
+  * (PIC32CZ-CA80_DFP 1.7.219). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32cz8110ca90208/evsys_03601.h b/include/hw/mchp/gen/pic32cz8110ca90208/evsys_03601.h
+index 02ad5db2..237a069d 100644
+--- a/include/hw/mchp/gen/pic32cz8110ca90208/evsys_03601.h
++++ b/include/hw/mchp/gen/pic32cz8110ca90208/evsys_03601.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32CZ8110CA90208.atdf
+  * (PIC32CZ-CA90_DFP 1.8.226). Do not edit.
+- * Overlay: overlays/evsys_03601.yaml (sha1 bff19c1a4f56)
++ * Overlay: overlays/evsys_03601.yaml (sha1 4f9ce60d4f9e)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/pic32wm_bz6204/evsys_u2504.h b/include/hw/mchp/gen/pic32wm_bz6204/evsys_u2504.h
+index c506bfb9..7fbeae31 100644
+--- a/include/hw/mchp/gen/pic32wm_bz6204/evsys_u2504.h
++++ b/include/hw/mchp/gen/pic32wm_bz6204/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from PIC32WM_BZ6204.atdf
+  * (PIC32CX-BZ6_DFP 1.5.90). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/wbz351/evsys_u2504.h b/include/hw/mchp/gen/wbz351/evsys_u2504.h
+index e94f8655..a075b714 100644
+--- a/include/hw/mchp/gen/wbz351/evsys_u2504.h
++++ b/include/hw/mchp/gen/wbz351/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from WBZ351.atdf
+  * (PIC32CX-BZ3_DFP 1.4.259). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/wbz450/evsys_u2504.h b/include/hw/mchp/gen/wbz450/evsys_u2504.h
+index fc891819..560ffe58 100644
+--- a/include/hw/mchp/gen/wbz450/evsys_u2504.h
++++ b/include/hw/mchp/gen/wbz450/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from WBZ450.atdf
+  * (PIC32CX-BZ_DFP 1.4.243). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/wbz451/evsys_u2504.h b/include/hw/mchp/gen/wbz451/evsys_u2504.h
+index 45b58150..e4b10145 100644
+--- a/include/hw/mchp/gen/wbz451/evsys_u2504.h
++++ b/include/hw/mchp/gen/wbz451/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from WBZ451.atdf
+  * (PIC32CX-BZ_DFP 1.4.243). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/include/hw/mchp/gen/wbz451h/evsys_u2504.h b/include/hw/mchp/gen/wbz451h/evsys_u2504.h
+index 4eb0f0f8..076ace07 100644
+--- a/include/hw/mchp/gen/wbz451h/evsys_u2504.h
++++ b/include/hw/mchp/gen/wbz451h/evsys_u2504.h
+@@ -6,7 +6,7 @@
+  *
+  * GENERATED by generator/atdf2qemu.py from WBZ451H.atdf
+  * (PIC32CX-BZ_DFP 1.4.243). Do not edit.
+- * Overlay: overlays/evsys_u2504.yaml (sha1 3f71210289f6)
++ * Overlay: overlays/evsys_u2504.yaml (sha1 a1c8178d88a4)
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+-- 
+2.53.0.windows.2
+
