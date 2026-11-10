@@ -79,6 +79,7 @@ def test_classic_sam_platforms(tmp_path):
                              '"value = 0x411FC271 if offset == 0xD00 else '
                              'value" <0xD00 0x4>')         # Cortex-M7 r1p1
     assert "sysbus.port Drive 23 1" in plat.setup         # LED0 from VCC
+    assert "cpu NumberOfMPURegions 16" in plat.setup      # Renode's M7 has 8
     # A table without the ...RDY bits reading 1: the models compute them
     pmc = (tmp_path / "v71" / "regs" / "pmc.txt").read_text(encoding="utf-8")
     sr = next(l for l in pmc.splitlines() if l.startswith("reg PMC_SR "))

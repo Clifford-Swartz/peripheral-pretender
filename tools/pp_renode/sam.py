@@ -126,6 +126,9 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
         cpuid = 0x41000000 | (rev >> 8 & 0xF) << 20 | 0xF << 16 | part << 4 | (rev & 0xF)
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {_hex(cpuid)} '
                   'if offset == 0xD00 else value" <0xD00 0x4>']
+    # The MPU's regions: 16 on the Cortex-M7, 8 on the M4 (pp-qemu's
+    # mpu-ns-regions; Renode's cortex-m7 has 8 unless told)
+    setup += [f"cpu NumberOfMPURegions {16 if arch == 'CORTEX-M7' else 8}"]
     mems = {m["name"]: m for m in dev["memory"]}
     flash = mems["IFLASH"]
     lines += [f"iflash: Memory.MappedMemory @ {{ sysbus 0x0; sysbus {_hex(flash['base'])} }}",
