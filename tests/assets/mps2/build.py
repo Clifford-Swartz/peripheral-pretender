@@ -72,13 +72,18 @@ def build_image(name: str, gcc: Path, force: bool = False) -> Path:
     if not force and not _is_stale(elf, sources):
         return elf
     BUILD_DIR.mkdir(exist_ok=True)
+    # Built under a name of this process's, then renamed: parallel test
+    # workers (pytest-xdist) may build the same image at once
+    tmp = elf.with_name(f"{name}.{os.getpid()}.elf")
     cmd = [str(gcc), *CFLAGS, *extra, "-T", str(HERE / "mps2.ld"),
-           "-Wl,-Map=" + str(elf.with_suffix(".map")),
-           str(HERE / "startup.c"), str(HERE / main_src), "-o", str(elf)]
+           "-Wl,-Map=" + str(tmp.with_suffix(".map")),
+           str(HERE / "startup.c"), str(HERE / main_src), "-o", str(tmp)]
     # The MSYS2 compiler passes need the DLLs next to the driver.
     env = dict(os.environ)
     env["PATH"] = str(gcc.parent) + os.pathsep + env.get("PATH", "")
     subprocess.run(cmd, check=True, env=env)
+    os.replace(tmp.with_suffix(".map"), elf.with_suffix(".map"))
+    os.replace(tmp, elf)
     return elf
 
 

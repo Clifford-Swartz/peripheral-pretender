@@ -1206,9 +1206,15 @@ def test_session_pykit_audio(tmp_path, qemu_path, qemu_machines):
                     msg["state"].get("spk.audio"):
                 chunks[phase].append(msg["state"]["spk.audio"])
 
+        # A fixed instruction rate (deterministic: icount shift 4, paced to
+        # the host by the recorder): under shift=auto a loaded host makes
+        # the CPU slower in the twin's time, synthio misses its refills and
+        # A4 came out at 454 Hz
         s = Session("curiosity-circuitpython", PYKIT_ELF, emit, drive=drive,
-                    watch=[("spk.audio", "/machine/soc/dac", "audio")])
+                    watch=[("spk.audio", "/machine/soc/dac", "audio")],
+                    deterministic=True)
         await s.start()
+        await s.go()
         try:
             end = time.monotonic() + 90
             while time.monotonic() < end and \
