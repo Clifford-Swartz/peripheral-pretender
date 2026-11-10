@@ -282,6 +282,14 @@ PACKS = [
         "check": "PIC32CM-LS00/atdf/PIC32CM5164LS00100.atdf",
     },
     {
+        # PIC24FJ256GA705 (DM240016) and PIC24FJ128GA204 (DM240004): no
+        # ATDF; the generator reads edc/<device>.PIC, XC16 the xc16/ folder.
+        "path": ("Microchip", "PIC24F-GA-GB_DFP", "1.11.479"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC24F-GA-GB_DFP.1.11.479.atpack",
+        "check": "edc/PIC24FJ256GA705.PIC",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

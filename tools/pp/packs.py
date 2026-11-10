@@ -91,6 +91,7 @@ FAMILIES = {
     "pic32cm5164ls00100": "pic32cm-lx",
     "pic32cm5164ls60100": "pic32cm-lx",
     "pic32cm5164ls00048": "pic32cm-lx",
+    "pic24fj256ga705": "pic24f-ga",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }
@@ -211,7 +212,7 @@ def engine_info(target: str, boards: list[dict]) -> dict | None:
 def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
               ) -> list[Pack]:
     """The packs @root makes. @engines: engine_info() per target ("arm",
-    "avr"); missing or None leaves that engine's machines and Clicks out
+    "avr", "pic24"); missing or None leaves that engine's machines and Clicks out
     of its manifest."""
     web = root / "tools" / "pp_web"
     boards = [_json(p) for p in sorted((web / "boards").glob("*/board.json"))]
@@ -235,7 +236,7 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
             core.files.append(p)
     packs = [core]
 
-    for target in ("arm", "avr"):
+    for target in ("arm", "avr", "pic24"):
         info = engines.get(target)
         packs.append(Pack(
             f"qemu-{target}", "engine", requires={"core": CORE},
@@ -329,7 +330,7 @@ def manifests(qemu: bool = True, root: Path = ROOT) -> list[dict]:
     provide (else engine packs list no machines or Clicks)."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
-    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
+    engines = {t: engine_info(t, boards) for t in ("arm", "avr", "pic24")} if qemu \
         else {}
     version = release_version(root)
     return [p.manifest(version, root) for p in inventory(root, engines)]
@@ -385,7 +386,7 @@ def build(out: Path, stage: Path | None = None,
     build products are not in @stage is left out and listed in "skipped"."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
-    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
+    engines = {t: engine_info(t, boards) for t in ("arm", "avr", "pic24")} if qemu \
         else {}
     version = release_version(root)
     out.mkdir(parents=True, exist_ok=True)

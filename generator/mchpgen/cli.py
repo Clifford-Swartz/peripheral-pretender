@@ -9,7 +9,7 @@ import os
 import sys
 
 from . import (GENERATOR, atdf, avrgen, cgen, device, jsongen, overlay,
-               profile, report)
+               pic24gen, profile, report)
 from .overlay import OverlayError
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -142,9 +142,16 @@ def main(argv: list[str] | None = None) -> int:
     atdfs = args.atdf + (all_devices() if args.all else [])
     if not atdfs:
         ap.error("name devices with --atdf, or --all")
+    # EDC files (.PIC): the 16-bit parts, which have no ATDF
+    pics = [a for a in atdfs if a.upper().endswith(".PIC")]
+    atdfs = [a for a in atdfs if a not in pics]
     try:
         dss = [build(a, args.overlays, args.profiles) for a in atdfs]
         files = outputs(dss, args.qemu_out, args.json_out, args.report)
+        pds = [pic24gen.build(p, args.profiles) for p in pics]
+        for pd in pds:
+            files.update(pic24gen.outputs(pd, args.qemu_out, args.json_out,
+                                          args.report))
     except (OverlayError, ValueError, KeyError) as e:
         print(f"atdf2qemu: error: {e}", file=sys.stderr)
         return 2
@@ -165,7 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         _write(p, files[p])
     for p in stale:
         os.remove(p)
-    names = ", ".join(ds.device.name for ds in dss)
+    names = ", ".join([ds.device.name for ds in dss] +
+                      [pd.edc.name for pd in pds])
     warnings = sum(d.level == "warning" for ds in dss for d in ds.diags)
     print(f"atdf2qemu: {names}: {len(files)} outputs, {len(changed)} "
           f"written, {len(stale)} stale removed, {warnings} warnings")

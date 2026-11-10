@@ -46,7 +46,7 @@ from typing import Callable, Sequence
 
 from . import kits
 from .protocol import ExitScanner, process_exit_status
-from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, find_qemu,
+from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, EM_PIC24, find_qemu,
                    machine_target, qemu_env, trace_events)
 from .unimp import summarize_log
 
@@ -217,9 +217,9 @@ def _analog_host(options: RunOptions):
 
 
 def check_elf(path: Path) -> str:
-    """Refuse anything but an Arm or AVR ELF before QEMU sees it (QEMU
-    would load a raw file as a kernel image and run garbage). Returns the
-    target, "arm" or "avr"."""
+    """Refuse anything but an Arm, AVR or PIC24 ELF before QEMU sees it
+    (QEMU would load a raw file as a kernel image and run garbage).
+    Returns the target, "arm", "avr" or "pic24"."""
     if path.is_dir():
         raise RunnerError(f"{path} is a directory, expected an ELF file")
     if not path.is_file():
@@ -234,9 +234,12 @@ def check_elf(path: Path) -> str:
                              "big" if header[5] == 2 else "little")
     if machine == EM_AVR:
         return "avr"
+    if machine == EM_PIC24:
+        return "pic24"
     if machine != EM_ARM:
-        raise RunnerError(f"not an Arm or AVR ELF (e_machine {machine}, "
-                          f"expected {EM_ARM} or {EM_AVR}): {path}")
+        raise RunnerError(f"not an Arm, AVR or PIC24 ELF (e_machine "
+                          f"{machine}, expected {EM_ARM}, {EM_AVR} or "
+                          f"{EM_PIC24}): {path}")
     return "arm"
 
 
