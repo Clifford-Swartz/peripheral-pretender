@@ -48,6 +48,10 @@ falls short.
   `tests/`. Timeline, faults, exact replay: `docs/design/timeline.md`.
 - `tools/pp_analog` — analog co-simulation: SPICE circuits in ngspice, in lockstep with the twin
   over pp-qemu's `pp-cosim` port (`docs/design/analog.md`).
+- `tools/bench` — the bench layer: test instruments (SCPI model files, Saleae, sigrok) and the
+  twin behind one interface that names board nets; safety layer, twin-vs-bench sessions, the
+  `lab_*` MCP tools, `py -m tools.bench` (`docs/design/bench.md`; add an instrument:
+  `playbooks/instruments/README.md`).
 - `tools/store.py` — packs at run time: reading is an overlay of the checkout and the installed
   packs (`~/.pp/packs`), so read boards, devices, catalogs and firmware through it, never by a
   path from the root. `tools/pp/packs.py` makes them; `scripts/build_vsix.py` builds them all into
