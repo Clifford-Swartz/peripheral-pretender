@@ -312,6 +312,41 @@ PACKS = [
         "check": "atdf/SAMA7G54.atdf",
     },
     {
+        # PIC32MX470F512H (PIC32MX470 Curiosity, DM320103): MIPS32 M4K
+        "path": ("Microchip", "PIC32MX_DFP", "1.7.380"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32MX_DFP.1.7.380.atpack",
+        "check": "atdf/PIC32MX470F512H.atdf",
+    },
+    {
+        # PIC32MM0064GPL036 (PIC32MM Curiosity, DM320101): microAptiv UC
+        "path": ("Microchip", "PIC32MM-GPL-0XX_DFP", "1.6.179"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32MM-GPL-0XX_DFP.1.6.179.atpack",
+        "check": "atdf/PIC32MM0064GPL036.atdf",
+    },
+    {
+        # PIC32MK0512MCF100 (PIC32MK MCA Curiosity Pro, EV15D86A)
+        "path": ("Microchip", "PIC32MK-MC_DFP", "1.13.270"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32MK-MC_DFP.1.13.270.atpack",
+        "check": "atdf/PIC32MK0512MCF100.atdf",
+    },
+    {
+        # PIC32MZ2064DAR176 (PIC32MZ DA Curiosity, EV87D54A)
+        "path": ("Microchip", "PIC32MZ-DA_DFP", "1.7.245"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32MZ-DA_DFP.1.7.245.atpack",
+        "check": "atdf/PIC32MZ2064DAR176.atdf",
+    },
+    {
+        # PIC32MZ1025W104132 (PIC32 WFI32E Curiosity, EV12F11A)
+        "path": ("Microchip", "PIC32MZ-W_DFP", "1.12.356"),
+        "url": "https://packs.download.microchip.com/"
+               "Microchip.PIC32MZ-W_DFP.1.12.356.atpack",
+        "check": "atdf/PIC32MZ1025W104132.atdf",
+    },
+    {
         "path": ("ARM", "CMSIS", "6.1.0"),
         "url": "https://github.com/ARM-software/CMSIS_6/releases/download/"
                "v6.1.0/ARM.CMSIS.6.1.0.pack",

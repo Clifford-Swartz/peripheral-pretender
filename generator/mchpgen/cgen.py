@@ -136,6 +136,9 @@ def _scope_lines(scope: ConstScope) -> list[str]:
         seen = {}
         for f in rc.fields:
             for v in f.values:
+                # PIC32 MIPS ATDFs leave many values unnamed: no constant
+                if not v.name:
+                    continue
                 name = f"{reg}_{f.name}_{_value_name(v.name)}"
                 # Merged devices may spell one value differently (Default,
                 # DEFAULT); the same constant twice is one line

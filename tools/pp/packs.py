@@ -25,9 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import store
-from .qemu import QemuNotFound, find_qemu, list_chips, list_machines, \
-    machine_target, \
-    qemu_env, qemu_version
+from .qemu import TARGETS, QemuNotFound, exe_name, find_qemu, list_chips, \
+    list_machines, machine_target, qemu_env, qemu_version
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "tools" / "pp_web"
@@ -96,6 +95,7 @@ FAMILIES = {
     "sam9x75d2g": "sam9x7",
     "sama7d65": "sama7d6",
     "sama7g54": "sama7g5",
+    "pic32mx470f512h": "pic32mx",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
 }
@@ -240,14 +240,15 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
             core.files.append(p)
     packs = [core]
 
-    for target in ("arm", "avr"):
+    for target in TARGETS:
         info = engines.get(target)
         packs.append(Pack(
             f"qemu-{target}", "engine", requires={"core": CORE},
             provides={"machines": info["machines"] if info else [],
                       "chips": info["chips"] if info else [],
                       "clicks": info["clicks"] if info else []},
-            built=[f"qemu/qemu-system-{target}.exe and the MSYS2 DLLs it "
+            built=[f"qemu/{exe_name(target).removesuffix('.exe')}.exe "
+                   "and the MSYS2 DLLs it "
                    "links (stripped, scripts/build_vsix.py)"],
             licence=GPL, title=f"QEMU for {target.upper()} boards",
             notes=f"Built from QEMU v11.1.2 and qemu/patches/ "
@@ -334,7 +335,7 @@ def manifests(qemu: bool = True, root: Path = ROOT) -> list[dict]:
     provide (else engine packs list no machines or Clicks)."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
-    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
+    engines = {t: engine_info(t, boards) for t in TARGETS} if qemu \
         else {}
     version = release_version(root)
     return [p.manifest(version, root) for p in inventory(root, engines)]
@@ -390,7 +391,7 @@ def build(out: Path, stage: Path | None = None,
     build products are not in @stage is left out and listed in "skipped"."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
-    engines = {t: engine_info(t, boards) for t in ("arm", "avr")} if qemu \
+    engines = {t: engine_info(t, boards) for t in TARGETS} if qemu \
         else {}
     version = release_version(root)
     out.mkdir(parents=True, exist_ok=True)

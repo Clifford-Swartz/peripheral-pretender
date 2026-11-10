@@ -102,6 +102,19 @@ def _avr_core(ds: DeviceSem) -> dict:
             "revisions": {n: v for n, v in ds.profile.silicon_revisions}}
 
 
+def _mips_core(ds: DeviceSem) -> dict:
+    """PIC32 MIPS: the interrupt controller's size and the core's shadow
+    sets (ATDF device parameters), instead of NVIC facts."""
+    p = ds.device.params
+    return {"type": "mips32",
+            "num_irq": max((l.index for l in ds.irqs), default=-1) + 1,
+            "num_vectors": max((l.vector for l in ds.irqs), default=-1) + 1,
+            "prio_levels": int(p.get("__INT_PRIO_LEVELS", "7")),
+            "subprio_levels": int(p.get("__INT_SUBPRIO_LEVELS", "4")),
+            "shadow_sets": int(p.get("__INT_NUM_SHADOW_SETS", "0")),
+            "revisions": {n: v for n, v in ds.profile.silicon_revisions}}
+
+
 def _core_rev(p: dict, core_revision: int | None) -> dict:
     """The core's revision: cm0p_rev, or cm4_rev, cm7_rev, cm33_rev with
     fpu_present, or a Cortex-M23's cm23_rev from the profile, with secure."""
@@ -128,7 +141,8 @@ def device_json(ds: DeviceSem) -> str:
         "device": {"name": dev.name, "architecture": dev.architecture,
                    "family": dev.family, "series": dev.series,
                    "variants": dev.variants},
-        "core": _avr_core(ds) if dev.is_avr else {"num_irq": int(p["NUM_IRQ"]),
+        "core": _avr_core(ds) if dev.is_avr else _mips_core(ds)
+        if dev.is_mips else {"num_irq": int(p["NUM_IRQ"]),
                  "nvic_prio_bits": int(p["__NVIC_PRIO_BITS"]),
                  **({"core": MPU_CORES[dev.architecture][1],
                      "midr": MPU_CORES[dev.architecture][0]} if dev.is_mpu
@@ -151,7 +165,9 @@ def device_json(ds: DeviceSem) -> str:
             "serial_default": list(ds.profile.nvm_rows.serial_default),
         },
         "interrupts": [{"line": l.index, "name": l.name, "caption": l.caption,
-                        "instances": l.instances} for l in ds.irqs],
+                        "instances": l.instances}
+                       | ({"vector": l.vector} if l.vector >= 0 else {})
+                       for l in ds.irqs],
         "exceptions": [{"index": l.index, "name": l.name, "caption": l.caption}
                        for l in ds.exceptions],
         "instances": [_instance(i) for i in ds.instances],
@@ -173,7 +189,7 @@ def device_json(ds: DeviceSem) -> str:
                       for e in sorted(dev.event_users, key=lambda e: e.index)],
         },
     }
-    if dev.is_sam_classic:
+    if dev.is_sam_classic or dev.is_mips:
         del doc["nvm_rows"]
     if dev.is_avr:
         del doc["nvm_rows"]

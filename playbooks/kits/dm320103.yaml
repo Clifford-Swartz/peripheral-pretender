@@ -1,0 +1,53 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm320103
+kit: DM320103
+name: PIC32MX470 Curiosity
+device: PIC32MX470F512H
+arch: mips
+dfp: PIC32MX_DFP/1.7.380
+family: pic32mx
+machine: pic32mx470-curiosity
+firmware: pic32mx470_curiosity
+core: MIPS32 M4K
+guide: "DS70005283B (user guide)"
+debugger: PKOB (PICkit On-Board, no serial port)
+xosc_hz: 20000000               # X2, 20 MHz crystal on the primary oscillator
+# DS60001185H Registers 28-1 to 28-4: 20 MHz HS / 5 * 24 / 1 = 96 MHz, PBCLK / 2
+sysclk_hz: 96000000
+pbclk_hz: 48000000
+config:
+  - "FNOSC = PRIPLL, POSCMOD = HS, FPLLIDIV = DIV_5"
+  - "FPLLMUL = MUL_24, FPLLODIV = DIV_1, FPBDIV = DIV_2"
+  - "FSOSCEN = OFF, FWDTEN = OFF, FCKSM = CSDCMD, IESO = OFF"
+  - "OSCIOFNC = OFF, JTAGEN = OFF, ICESEL = ICS_PGx2"
+  - "FSRSSEL = PRIORITY_7, PMDL1WAY = OFF, IOL1WAY = OFF"
+  - "UPLLEN = OFF, UPLLIDIV = DIV_5, FUSBIDIO = OFF"
+  - "FVBUSONIO = OFF, PWP = OFF, BWP = OFF, CP = OFF"
+# The guide's LED1 (red, D4, to ground through R71) and S1 (R66 pull-up)
+led: {pin: PE04, active: high, ref: D4, at_mm: [93.73, 19.05]}
+sw: {pin: PD06, ref: S1, pullup: true, at_mm: [106.45, 7.11], size_mm: [6.0, 3.5]}
+vcom:
+  # The PKOB has no serial port: the console is UART1 on mikroBUS socket 1
+  # (J5, Table 2-6). DS60001185H Table 11-2: RPF0R 0011 is U1TX; Table
+  # 11-1: U1RXR 0100 is RPF1.
+  uart: 1
+  tx: PF00
+  rx: PF01
+  pps: "RPF0R = 3; U1RXR = 4"
+  label: "UART1 (PF00/PF01) on mikroBUS 1: the PICkit On-Board has no virtual COM port"
+checked: >-
+  hello and blinky (firmware/pic32m-hello) run; the M4K core's instruction
+  set, exceptions, interrupts and shadow register set are checked by isa.elf
+  against values from the MIPS32 instruction set manual and DS61113E, and
+  the MPLAB simulator passes the same image; never against silicon.
+  Microchip's getting-started image starts and waits at its BME280 Weather
+  Click, since I2C and DMA are not modelled. From data sheet
+  DS60001185H, the PIC32 Family Reference Manual section 2 (DS61113E) and the
+  pack's EDC file. Modelled: the EIC-mode interrupt controller, the
+  oscillator from the configuration words, GPIO, UART (instant), Timer1-5
+  (16-bit). Not modelled: peripheral pin select (a UART reaches its host
+  whatever pins it is mapped to), the 32-bit timer pairs, flash
+  programming, the prefetch cache, DMA, SPI, I2C, ADC, USB, RTCC, the
+  watchdog, sleep and idle, the BM64 and X32 footprints.
+source: "Microchip design files R2.0 (Gerbers, pick and place, schematic 04-10561), user guide DS70005283B, data sheet DS60001185H"
+art: {size_mm: [127.0, 63.5]}

@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 21 blocked.**
+**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 23 blocked.**
 
 ## Order
 
@@ -52,7 +52,7 @@ No board has these yet; each is priced once. Boards come up without them.
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
 
-## Blocked: 21 kits
+## Blocked: 23 kits
 
 | Kit | Board | Why |
 |---|---|---|
@@ -72,10 +72,12 @@ No board has these yet; each is priced once. Boards come up without them.
 | EV88G73A | dsPIC33CK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | DM330030 | dsPIC33CK Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| DM320101 | PIC32MM Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
-| DM320103 | PIC32MX470 Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
-| EV87D54A | PIC32MZ DA Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
-| EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
-| EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
+| DM320101 | PIC32MM Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
+| EV87D54A | PIC32MZ DA Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
+| EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
+| EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
+| EV29J11A | SAM9X75 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
+| EV75M38A | SAMA7D65 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
+| EV53H00A | SAMA7G54 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
 
 \* the expected chip; Phase 0 confirms it from the kit's user guide. **Bold**: high demand.

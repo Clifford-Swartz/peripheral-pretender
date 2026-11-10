@@ -11,7 +11,7 @@ import pytest
 
 from tools.pp import kits, new_board
 from tools.pp.qemu import _query, find_qemu, list_chips, list_machines, \
-    machine_target, parse_machine_list
+    exe_name, machine_target, parse_machine_list
 from tools.pp.runner import RunOptions, run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +72,9 @@ def test_targets_follow_the_kit():
     assert machine_target("avr64ea48-cnano") == "avr"
     assert machine_target("samd21-xpro") == "arm"
     assert machine_target(None) == "arm"
+    # PIC32 MIPS kits run on qemu-system-mipsel (target "mips")
+    assert machine_target("pic32mx470-curiosity") == "mips"
+    assert exe_name("mips").startswith("qemu-system-mipsel")
 
 
 def test_every_kit_names_a_chip_we_have_data_for():

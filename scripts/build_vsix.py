@@ -152,8 +152,10 @@ def msys(cmd: str) -> str:
 def stage_qemu(src: Path) -> None:
     """Each QEMU a pack of its own, with the DLLs it links beside it."""
     ucrt = MSYS2 / "ucrt64" / "bin"
-    for target, build in (("arm", "build"), ("avr", "build-avr")):
-        exe = f"qemu-system-{target}.exe"
+    for target, build, exe in (("arm", "build", "qemu-system-arm.exe"),
+                               ("avr", "build-avr", "qemu-system-avr.exe"),
+                               ("mips", "build-mips",
+                                "qemu-system-mipsel.exe")):
         binary = src / build / exe
         if not binary.is_file():
             raise SystemExit(f"{binary} not built")

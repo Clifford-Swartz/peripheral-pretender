@@ -81,7 +81,9 @@ HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "ARM926EJ-S",
 BLOCKED = {
     "PIC": "no QEMU target: 8-bit PIC needs a CPU written from nothing",
     "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
-    "MIPS": "QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets",
+    "MIPS": "QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the "
+            "MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, "
+            "shadow sets and EIC mode are done)",
     "MPU": "a microprocessor the bare-metal engine (mchp-mpu-soc) does not have yet; Linux: docs/research/mpu-linux.md",
 }
 
@@ -127,7 +129,8 @@ class Kit:
 def blocked_family(device: str) -> str:
     """The BLOCKED key of a chip, or "" when QEMU can run it."""
     u = device.upper()
-    if re.match(r"PIC32M|PIC32WK", u):
+    # The PIC32MX's M4K runs (pic32m-kit); microAptiv parts do not yet
+    if re.match(r"PIC32M|PIC32WK", u) and not u.startswith("PIC32MX"):
         return "MIPS"
     # SAM9X7 (ARM926EJ-S, AIC) and SAMA7 (Cortex-A7, GIC) run bare metal on
     # mchp-mpu-soc

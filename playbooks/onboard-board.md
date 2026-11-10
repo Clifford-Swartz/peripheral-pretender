@@ -470,8 +470,9 @@ differs.
   the data space, CPUINT levels). Parts with more than 64 KB of flash (AVR128Dx) also need
   RAMPZ/ELPM on that type; XMEGA (AVRxm) shares the data-space layout (`AVR_FEATURE_IO_DATA`)
   but not CPUINT. avr-gcc names its architectures by memory size (`avrxmega2`), not by core;
-  `hw/avr/boot.c` maps them. Other families (PIC16/18, dsPIC, PIC32 MIPS) have no usable QEMU
-  target: stop and ask the owner (`docs/research/core-support-matrix.md`).
+  `hw/avr/boot.c` maps them. Other families (PIC16/18, dsPIC) have no usable QEMU
+  target: stop and ask the owner (`docs/research/core-support-matrix.md`). PIC32 MIPS: see
+  "PIC32 MIPS" below.
 - **One QEMU binary per family.** Build `pp-qemu/build-avr` (`--target-list=avr-softmmu`) beside
   `build/`; `qemu/setup.sh` does both. Every tool takes the binary from the ELF
   (`tools/pp/qemu.py`: `find_qemu(target=...)`, `$PP_QEMU_AVR`). A new board's machine name goes
@@ -752,6 +753,53 @@ chain and starts the ELF where it would be left.
   (`MicrochipTech/GSG`, `<kit>/Harmony3/Harmony3.zip`): raw binaries for the DDR;
   `tools/pp/hex2elf.py`'s `make_elf` wraps one at its link address.
 - **Linux:** `docs/research/mpu-linux.md` prices it.
+
+## PIC32 MIPS: PIC32MX (and the PIC32MM, MK, MZ to come)
+
+Learned on the PIC32MX470 Curiosity (DM320103, 2026-11-10). Everything above applies; this is
+what differs.
+
+- **The core.** The PIC32MX's MIPS32 M4K is QEMU's `M4K` CPU model, written from the PIC32
+  Family Reference Manual section 2 (DS61113E): its Config registers, one GPR shadow set and EIC
+  interrupt mode. QEMU had shadow sets in name only (RDPGPR/WRPGPR read past `active_tc`, no
+  switch on exceptions) and an EIC mode that took the vector from RIPL: both are done now, for
+  models that ask (`shadow_sets`, `eic`). `firmware/pic32m-hello/isa.c` checks the core; run it
+  on any new MIPS core. The microAptiv parts (MM, MK, MZ) need their own models, the MCU ASE and
+  their interrupt controller's register layout (OFFx vector offsets on MZ/MK).
+- **The pack's ATDF is thin.** One register group holds all four UARTs, port bitfields repeat
+  one name, and there are no CLR/SET/INV registers. The generator reads the SFRs from the
+  pack's EDC file (`edc/<device>.PIC`, `mchpgen/edc.py`): each SFR's address, access and reset
+  bit by bit, its portals and its peripheral. Names take the data sheet's x form (`U1MODE` ->
+  `UxMODE`, `ANSELB` -> `ANSEL`, `TMR2` -> `TMR`) so that one model serves every instance. The
+  ATDF still gives memory, the IRQ -> vector map and the configuration words' address; DEVID
+  comes from the EDC's DeviceIDSector. Outputs go to `include/hw/mips/` and `hw/mips/`
+  (`mchpgen/mipsgen.py`); the profile names the QEMU CPU model (`cpu: M4K`).
+- **Load sections, not segments.** XC32 puts the boot flash's sections in segments whose
+  zero-filled gaps overlap other segments (the vectors at 0x9FC01180 inside the one from
+  0xBFC00480 to the DEVCFG words); QEMU refuses overlapping ROM blobs. `pic32m_soc_load()`
+  loads sections. Flash starts erased (all ones), so an image without configuration words
+  gets the data sheet's unprogrammed defaults (FRCDIV, PBCLK / 8).
+- **The configuration words are the clock.** OSCCON starts from DEVCFG1/2 (FNOSC, FPBDIV, the
+  PLL); a kit file lists the `#pragma config` lines its firmware uses (`config:`), with
+  `sysclk_hz` and `pbclk_hz`. UART pins go through the PPS: the kit file's `vcom.pps` is the
+  C statement, from the data sheet's PPS tables. The PPS itself is stored, not routed.
+- **No debugger COM port.** The PIC32MX470 Curiosity's PICkit On-Board has none: the console
+  is UART1 on mikroBUS 1, and board.json's `vcom` says so. Check the guide before assuming
+  one.
+- **The simulator works for PIC32MX.** MPLAB SIM runs XC32 images with UART I/O to a file:
+  `py -m harness.mdb_sim <elf> --device PIC32MX470F512H --uart 1`. It passes `isa.elf` as the
+  twin does. It reads 0 for DEVID and PRId and differs from DS61113E in Config.SB and
+  Config3.ITL, and OSCCON there never shows SLOCK: below the data sheet, as oracles.md says.
+- **Polling GPIO is slow under icount.** A PORTx read through the hidden mchp-port costs about
+  1.5 us of host time, so a loop that polls a pin runs at a few million instructions a second
+  and virtual time crawls in a web session. `blinky.c` waits (WAIT) between timer ticks and
+  samples SW0 once a millisecond.
+- **Microchip's image.** The kit's Harmony getting-started image (BME280 Weather Click on I2C1,
+  UART2 by DMA) starts and stops at the sensor: I2C and DMA are not modelled. Convert a PIC32
+  hex with `py -m tools.pp.hex2elf --mips`.
+- **Kit:** `arch: mips` in `playbooks/kits/<id>.yaml`; `new_board.py` writes
+  `firmware/pic32m-hello/boards/<fw>/` (board.mk, board.h, board.c with the pragmas) and the
+  `pic32m-kit` board.json.
 
 ## CircuitPython boards
 

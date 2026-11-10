@@ -7,6 +7,10 @@ Microchip publishes prebuilt images of its kit demos as HEX. QEMU's -kernel
 takes an ELF or a flat binary, and a flat binary of a HEX that also programs
 the user row (0x804000) is 8 MiB of padding. One PT_LOAD per contiguous run
 keeps the addresses, the vector table and the fuses where they belong.
+
+PIC32 MIPS images (--mips) keep their physical addresses (program flash at
+0x1D000000, boot flash and DEVCFGn at 0x1FC00000); the core starts at the
+reset vector, 0xBFC00000.
 """
 from __future__ import annotations
 
@@ -16,6 +20,8 @@ from pathlib import Path
 
 EM_ARM = 40
 EF_ARM_EABI5 = 0x05000000
+EM_MIPS = 8
+MIPS_RESET = 0xBFC00000
 PF_RWX = 7
 EHDR, PHDR = 52, 32
 
@@ -77,9 +83,11 @@ def make_elf(runs: list[tuple[int, bytes]], entry: int | None = None,
     return ehdr + phdrs + blobs
 
 
-def convert(src: Path, dst: Path) -> list[tuple[int, bytes]]:
+def convert(src: Path, dst: Path, mips: bool = False
+            ) -> list[tuple[int, bytes]]:
     runs = parse_hex(src.read_text(encoding="ascii"))
-    dst.write_bytes(make_elf(runs))
+    dst.write_bytes(make_elf(runs, MIPS_RESET, EM_MIPS, 0) if mips
+                    else make_elf(runs))
     return runs
 
 
@@ -87,8 +95,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("hex")
     ap.add_argument("elf")
+    ap.add_argument("--mips", action="store_true",
+                    help="a PIC32 MIPS image (qemu-system-mipsel)")
     args = ap.parse_args()
-    for addr, blob in convert(Path(args.hex), Path(args.elf)):
+    for addr, blob in convert(Path(args.hex), Path(args.elf), args.mips):
         print(f"0x{addr:08X} {len(blob)} bytes")
 
 

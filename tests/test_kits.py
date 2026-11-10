@@ -69,6 +69,22 @@ def test_sqi_flash(kit_qemu):
     assert "PP:EXIT 0" in res.stdout
 
 
+def test_pic32m_isa(kit_qemu):
+    """The PIC32MX's M4K core: MIPS32r2 and MIPS16e results from the
+    instruction set manual, exceptions, the core timer, the EIC interrupt
+    path and the shadow register set (firmware/pic32m-hello/isa.c; the
+    MPLAB simulator gives the same: py -m harness.mdb_sim ... --uart 1)."""
+    elf = ROOT / "firmware/pic32m-hello/build/pic32mx470_curiosity/isa.elf"
+    qemu, machines = kit_qemu("pic32mx470-curiosity")
+    if "pic32m-kit" not in machines:
+        pytest.skip("QEMU build has no pic32m-kit machine")
+    if not elf.is_file():
+        pytest.skip(f"{elf} not built")
+    res = _run(elf, "pic32mx470-curiosity", qemu)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "isa: 00 failures" in res.stdout
+
+
 @pytest.mark.qemu
 @pytest.mark.parametrize("board, machine", [
     ("sam_l21_xpro", "saml21-xpro"), ("sam_l22_xpro", "saml22-xpro"),

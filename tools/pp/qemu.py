@@ -1,11 +1,12 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""Locate qemu-system-arm (or -avr), build its environment and query its
-machines.
+"""Locate qemu-system-arm (or -avr, -mipsel), build its environment and
+query its machines.
 
 Each CPU family runs on its own QEMU binary, built from the same pp-qemu
 checkout into its own build folder: build/ for Arm (qemu-system-arm),
-build-avr/ for 8-bit AVR (qemu-system-avr). The target comes from the
-firmware's ELF header (elf_target) or the machine name (machine_target).
+build-avr/ for 8-bit AVR (qemu-system-avr), build-mips/ for PIC32 MIPS
+(qemu-system-mipsel, target "mips"). The target comes from the firmware's
+ELF header (elf_target) or the machine name (machine_target).
 """
 
 from __future__ import annotations
@@ -26,24 +27,30 @@ DEFAULT_AVR_MACHINE = "avr64ea48-cnano"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-TARGETS = ("arm", "avr")
+TARGETS = ("arm", "avr", "mips")
 
 # ELF e_machine of each target
 EM_ARM = 40
 EM_AVR = 83
-_EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr"}
+EM_MIPS = 8
+_EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr", EM_MIPS: "mips"}
 
 # Compiled machines of 8-bit AVR boards (everything else is Arm); a kit that is
 # data says which generic machine it runs on (tools/pp/kits.py)
 AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit")
+# PIC32 MIPS kits: all data, on the generic machine
+MIPS_MACHINES = ("pic32m-kit",)
 
 # The generic kit machines of each target: they list their chips
 KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit", "mchp-mpu-kit"),
-                "avr": ("avr8x-kit",)}
+                "avr": ("avr8x-kit",), "mips": MIPS_MACHINES}
+
+# QEMU's name of each target's system emulator: the PIC32 is little endian
+_QEMU_TARGET = {"mips": "mipsel"}
 
 
 def exe_name(target: str = "arm") -> str:
-    name = f"qemu-system-{target}"
+    name = f"qemu-system-{_QEMU_TARGET.get(target, target)}"
     return name + ".exe" if sys.platform == "win32" else name
 
 
@@ -53,7 +60,8 @@ def build_dir_name(target: str = "arm") -> str:
 
 
 def env_var(target: str = "arm") -> str:
-    """$PP_QEMU names the Arm binary, $PP_QEMU_AVR the AVR one."""
+    """$PP_QEMU names the Arm binary, $PP_QEMU_AVR the AVR one,
+    $PP_QEMU_MIPS the PIC32 MIPS one."""
     return "PP_QEMU" if target == "arm" else f"PP_QEMU_{target.upper()}"
 
 
@@ -72,7 +80,7 @@ def default_qemu(target: str = "arm") -> Path:
 
 
 def elf_target(path: str | os.PathLike[str]) -> str | None:
-    """"arm" or "avr" from an ELF header, None for anything else."""
+    """"arm", "avr" or "mips" from an ELF header, None for anything else."""
     try:
         with open(path, "rb") as f:
             header = f.read(20)
@@ -86,10 +94,13 @@ def elf_target(path: str | os.PathLike[str]) -> str | None:
 
 
 def machine_target(machine: str | None) -> str:
-    """The target a machine runs on: AVR boards by name, else Arm."""
+    """The target a machine runs on: AVR and MIPS boards by name, else
+    Arm."""
     board = kits.find(machine)
     name = board["kit"]["qemu"] if board else (machine or "").split(",")[0]
-    return "avr" if name in AVR_MACHINES else "arm"
+    if name in AVR_MACHINES:
+        return "avr"
+    return "mips" if name in MIPS_MACHINES else "arm"
 
 DEFAULT_MSYS2_BIN = Path("C:/msys64/ucrt64/bin")
 

@@ -59,6 +59,8 @@ class IrqLine:
     name: str
     caption: str
     instances: list[str]
+    # PIC32 MIPS: the vector of this IRQ (several IRQs may share one)
+    vector: int = -1
 
 
 @dataclass
@@ -130,10 +132,10 @@ def _pmux(function: str) -> int:
 
 
 def _slot(device: atdf.Device, ip: IpSem, base: int, notes: list[str]) -> int:
-    if device.is_avr or device.is_sam_classic:
+    if device.is_avr or device.is_sam_classic or device.is_mips:
         # AVR I/O modules sit back to back, and so do the system controllers
-        # of a classic SAM (RSTC, SUPC, RTT, WDT, RTC, GPBR): just their
-        # registers
+        # of a classic SAM (RSTC, SUPC, RTT, WDT, RTC, GPBR) and the SFR
+        # blocks of a PIC32 MIPS part: just their registers
         return ip.size
     size = APB_SLOT
     if device.has_cru and base >> 24 == 0x44:
@@ -260,6 +262,8 @@ def _irq_map(device: atdf.Device) -> tuple[list[IrqLine], list[IrqLine],
     lines, exceptions, irq_of = [], [], {}
     if device.is_avr:
         return _avr_vectors(device) + ({},)
+    if device.is_mips:
+        return _mips_irqs(device), [], {}, {}
     nirqs: dict[str, int] = {}
     # In line order, so that an instance's first line is its irq
     for it in sorted(device.interrupts, key=lambda i: i.index):
@@ -292,6 +296,17 @@ def _irq_map(device: atdf.Device) -> tuple[list[IrqLine], list[IrqLine],
     lines.sort(key=lambda l: l.index)
     exceptions.sort(key=lambda l: l.index)
     return lines, exceptions, irq_of, nirqs
+
+
+def _mips_irqs(device: atdf.Device) -> list[IrqLine]:
+    """PIC32 MIPS interrupt sources: each IRQ (a flag bit IFSx<n>, with
+    its enable bit) and the vector it raises; the ATDF names no instance."""
+    lines = [IrqLine(it.irq, it.irq_name or it.name, it.caption, [],
+                     vector=it.index)
+             for it in device.interrupts if it.irq is not None]
+    if len({l.index for l in lines}) != len(lines):
+        raise ValueError(f"{device.name}: an IRQ number appears twice")
+    return sorted(lines, key=lambda l: l.index)
 
 
 def _avr_vectors(device: atdf.Device) -> tuple[list[IrqLine], list[IrqLine],
@@ -341,7 +356,8 @@ def build(device: atdf.Device, overlays, prof: Profile | None = None
         if none and prof.nvm_rows is not None:
             raise ValueError(f"profile {prof.file}: nvm_rows is not for this "
                              "architecture")
-        if prof.nvm_rows is None and not none and not device.has_cru:
+        if (prof.nvm_rows is None and not none and not device.has_cru and
+                not device.is_mips):
             raise ValueError(f"profile {prof.file}: nvm_rows is required")
         if not device.is_avr and any(v > 15 for _, v in
                                      prof.silicon_revisions):
