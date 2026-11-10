@@ -177,3 +177,15 @@ def test_compare_finds_a_wrong_bit():
     # the frame's bit 4
     assert [m[0] for m in c.mismatched_bits] == [11 + 4]
     assert c.extra_edges > 0
+
+
+def test_rate_pairs_as_logic_2_4_48_lists_them():
+    """Logic 2.4.48 on a simulated Logic Pro 16 (2026-11-10, asking for
+    3 MS/s): JSON objects, no analog key without analog channels"""
+    msg = ('Invalid supplied sample rate. Allowed sample rates with channel '
+           'configuration: {"digital":500000000,"isAnalogDownsampled":false}'
+           ', {"digital":2000000,"isAnalogDownsampled":false}, '
+           '{"digital":1000000,"isAnalogDownsampled":false}')
+    assert sx.parse_rate_pairs(msg) == [(1_000_000, 0), (2_000_000, 0),
+                                        (500_000_000, 0)]
+    assert sx.nearest_sample_rates(3e6, 0, msg) == (500_000_000, 0)

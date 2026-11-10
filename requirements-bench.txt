@@ -1,0 +1,8 @@
+# Optional: instruments for the bench layer (tools/bench, docs/design/bench.md).
+# Nothing in the core needs these; each driver says which it wants.
+# Install: python -m pip install --user -r requirements-bench.txt
+pyvisa>=1.16           # SCPI instruments (drivers/scpi.py)
+pyvisa-py>=0.8         # a pure-Python VISA backend (USB-TMC, LAN, serial)
+pyvisa-sim>=0.7        # simulated SCPI instruments (tools/bench/sim, tests)
+logic2-automation>=1.0 # Saleae Logic 2 (drivers/saleae.py)
+# sigrok-cli is a program, not a package: https://sigrok.org (drivers/sigrok.py)

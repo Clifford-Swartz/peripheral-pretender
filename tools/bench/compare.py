@@ -259,9 +259,17 @@ def diff_edges(net: str, twin: DigitalTrace, bench: DigitalTrace,
     return d
 
 
-def diff_frames(twin: Frames, bench: Frames) -> FrameDiff:
-    tf = [f for f in twin.frames]
-    bf = [f for f in bench.frames]
+def diff_frames(twin: Frames, bench: Frames, offset_s: float = 0.0,
+                window: tuple[float, float] | None = None) -> FrameDiff:
+    """Frame by frame, those whole inside @window (twin time) on each side:
+    a capture that started later or ended sooner is not a difference."""
+    def inside(f, shift):
+        if window is None:
+            return True
+        end = f.t_end_s if f.t_end_s is not None else f.t_s
+        return window[0] - 1e-12 <= f.t_s - shift and             end - shift <= window[1] + 1e-12
+    tf = [f for f in twin.frames if inside(f, 0.0)]
+    bf = [f for f in bench.frames if inside(f, offset_s)]
     mism = []
     for i in range(min(len(tf), len(bf))):
         a, b = tf[i], bf[i]
@@ -306,7 +314,17 @@ def compare(twin: dict, bench: dict, *, align: str = "first_edge",
                                            al["offset_s"], tolerance_s,
                                            uart.get(net), al.get("twin_t_s")))
     for tf, bf in zip(twin.get("frames") or [], bench.get("frames") or []):
-        result.frames.append(diff_frames(tf, bf))
+        window = None
+        if tc is not None and bc is not None:
+            nets = [n for n in tf.lines.values() if n in tc.traces
+                    and n in bc.traces]
+            if nets:
+                t, b = tc.traces[nets[0]], bc.traces[nets[0]]
+                lo = max(t.t_start_s, b.t_start_s - al["offset_s"])
+                if al.get("twin_t_s") is not None:
+                    lo = max(lo, al["twin_t_s"])
+                window = (lo, min(t.t_end_s, b.t_end_s - al["offset_s"]))
+        result.frames.append(diff_frames(tf, bf, al["offset_s"], window))
     tol = measure_tolerances or {}
     bm = {(m.net, m.quantity): m for m in bench.get("measurements") or []}
     for m in twin.get("measurements") or []:

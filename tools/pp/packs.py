@@ -336,6 +336,14 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
              built=["site-packages: mcp and what it pulls in (pywin32, "
                     "cryptography, pydantic: about 35 MB)"],
              notes="The MCP server an AI assistant drives the bench through."),
+        Pack("bench", "tool", requires={"core": CORE},
+             title="Test instruments (bench layer)",
+             files=tree(root / "tools" / "bench", root)
+             + tree(root / "tools" / "instruments", root),
+             notes="Logic analyzers, scopes, supplies and the twin behind one "
+                   "interface (docs/design/bench.md). Instrument APIs are "
+                   "optional extras: PyVISA, logic2-automation, sigrok-cli "
+                   "(requirements-bench.txt)."),
         Pack("renode", "engine", requires={"core": CORE},
              title="Renode, a second emulator",
              provides={"engines": ["renode"]},

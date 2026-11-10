@@ -174,15 +174,37 @@ def _route(net: str, item, instruments: dict, where: str) -> Route:
     return Route(net, inst, ch, probe)
 
 
+def _resolve_files(entry: dict, path: Path | None) -> None:
+    """Relative files in an instrument's options (a simulated VISA
+    backend "file.yaml@sim", a model file, a VCD) are from the bench
+    file's folder, else from the project (tools/store.py)."""
+    def resolve(rel: str) -> str:
+        p = Path(rel)
+        if p.is_absolute():
+            return rel
+        if path is not None and (path.parent / p).exists():
+            return str((path.parent / p).resolve())
+        found = store.find(p)
+        return str(found) if found else rel
+    vb = entry.get("visa_backend", "")
+    if "@sim" in vb and vb.split("@")[0]:
+        entry["visa_backend"] = resolve(vb.split("@")[0]) + "@sim"
+    m = entry.get("model", "")
+    if str(m).endswith((".yaml", ".yml")):
+        entry["model"] = resolve(m)
+
+
 def parse(data: dict, path: Path | None = None) -> BenchSpec:
     where = str(path) if path else "bench file"
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise BenchFileError(f"{where}: schema must be {SCHEMA!r}")
-    instruments = data.get("instruments") or {}
+    instruments = {k: dict(e) if isinstance(e, dict) else e
+                   for k, e in (data.get("instruments") or {}).items()}
     for iid, entry in instruments.items():
         if not isinstance(entry, dict) or not ({"model", "driver"} & set(entry)):
             raise BenchFileError(f"{where}: instrument {iid} needs a model "
                                  "or a driver")
+        _resolve_files(entry, path)
     board_id = data.get("board")
     board = read_board(board_id) if board_id else None
     warnings = []

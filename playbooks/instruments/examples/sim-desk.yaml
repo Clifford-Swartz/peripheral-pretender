@@ -1,0 +1,35 @@
+# A bench with nothing attached: the SCPI pair simulated by pyvisa-sim
+# (tools/bench/sim/scpi-pair.yaml) and a simulated logic analyzer playing
+# a known UART line. The tests run it; so can you:
+#   py -m tools.bench describe playbooks/instruments/examples/sim-desk.yaml
+#   py -m tools.bench supply playbooks/instruments/examples/sim-desk.yaml rail:3V3 --volts 3.3 --amps 0.05 --on --yes
+schema: pp-bench/1
+name: sim-desk
+board: ev66e56a                # AVR64EA48 Curiosity Nano (tools/pp_web/boards)
+instruments:
+  psu:
+    model: keysight-e36100b
+    resource: "USB0::0x2A8D::0x1602::MY00000001::0::INSTR"
+    visa_backend: "tools/bench/sim/scpi-pair.yaml@sim"
+  scope:
+    model: rigol-ds1000z
+    resource: "USB0::0x1AB1::0x04CE::DS1ZA000000001::0::INSTR"
+    visa_backend: "tools/bench/sim/scpi-pair.yaml@sim"
+  la:
+    driver: sim
+    sample_rate_hz: 100.0e+6
+    channels:
+      "0": {uart: {text: "PP:EXIT 0\r\n", baud: 114942.5, start_s: 0.001}}
+wiring:
+  pin:PC0: la.0                # USART1 TxD, the VCOM line
+  pin:PB3: {to: scope.CH1, probe: 10}   # LED0
+  rail:3V3: psu.1
+limits:
+  # The AVR64EA48 Nano's limits belong in its board.json "power" block,
+  # from its user guide; until then the bench file carries them.
+  rail:3V3: {min_v: 0.0, max_v: 3.6, max_a: 0.1}
+  "pin:*": {min_v: -0.3, max_v: 3.6}
+safety:
+  approval: arm                # a person approves each arming
+  ramp_v_per_s: 10.0
+  ramp_step_v: 0.5

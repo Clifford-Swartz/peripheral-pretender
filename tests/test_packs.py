@@ -35,7 +35,8 @@ def _shipped() -> set[str]:
              "firmware/hello/circuits/pwm_rc_adc.cir"}
     for directory in ("models", "board_support", "profiles"):
         files.update(packs.tree(ROOT / directory))
-    for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp", "pp_renode"):
+    for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp", "pp_renode", "bench",
+                "instruments"):
         for dirpath, dirnames, filenames in os.walk(ROOT / "tools" / pkg):
             skip = bv.SKIP(dirpath, dirnames + filenames)
             dirnames[:] = [d for d in dirnames if d not in skip]

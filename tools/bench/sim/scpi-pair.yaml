@@ -183,5 +183,5 @@ devices:
 resources:
   USB0::0x2A8D::0x1602::MY00000001::0::INSTR:
     device: keysight-e36103b
-  USB0::0x1AB1::0x04CE::DS1ZA000000001::INSTR:
+  USB0::0x1AB1::0x04CE::DS1ZA000000001::0::INSTR:
     device: rigol-ds1104z

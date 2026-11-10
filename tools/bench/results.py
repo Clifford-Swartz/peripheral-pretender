@@ -279,7 +279,7 @@ class Measurement:
             return False
         slack = (abs_tol + rel_tol * max(abs(self.value), abs(other.value))
                  + (self.uncertainty or 0.0) + (other.uncertainty or 0.0))
-        return abs(self.value - other.value) <= slack
+        return abs(self.value - other.value) <= slack * (1 + 1e-9) + 1e-15
 
     def to_json(self) -> dict:
         d = {"kind": self.kind, "schema": SCHEMA, "quantity": self.quantity,
