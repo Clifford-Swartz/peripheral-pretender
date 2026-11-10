@@ -162,3 +162,28 @@ def test_blinky(board_id):
     assert "PP blinky: " in uart, uart
     assert {0, 1} <= set(seen), seen
     assert "SW0 pressed" in uart, uart
+
+
+@pytest.mark.parametrize("board_id", sorted(KITS))
+def test_blinky_rate(board_id):
+    """blinky's LED0 toggles every 250 ms of virtual time (2 Hz): sampled
+    every 125 ms over 3 s, after a second for the start-up."""
+    from tools.pp_renode.run import _monitor_path
+    from tools.pp_renode.session import monitor
+    _renode()
+    elf = _elf(KITS[board_id], "blinky")
+    board = json.loads((BOARDS / board_id / "board.json")
+                       .read_text(encoding="utf-8"))
+    dev = json.loads((ROOT / "devices" / f"{board['device']}.json")
+                     .read_text(encoding="utf-8"))
+    port = next(i["base"] for i in dev["instances"] if i["name"] == "PORT")
+    led = board["leds"][0]["pin"]
+    out = port + 0x80 * (ord(led[1]) - ord("A")) + 0x10    # GROUP[n].OUT
+    bit = int(led[2:])
+    cmds = [f"sysbus LoadELF @{_monitor_path(elf)}", 'emulation RunFor "1"']
+    for _ in range(24):
+        cmds += ['emulation RunFor "0.125"', f"sysbus ReadDoubleWord {out:#x}"]
+    levels = [int(o, 16) >> bit & 1 for o in monitor(board_id, cmds)
+              if o.startswith("0x")]
+    toggles = sum(a != b for a, b in zip(levels, levels[1:]))
+    assert len(levels) == 24 and 11 <= toggles <= 12, levels
