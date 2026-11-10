@@ -503,10 +503,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             devcfg2 = fuses + 0x110;
             this.cause = cause;
-            timer = new VTimer(this, cause == PP_BzRcon.Wdto ? "wdt" : "dmt", _ => Fire());
+            timer = new VTimer(this, cause == PP_BzRcon.Wdto ? "wdt" : "dmt", _ => Due());
         }
 
-        protected uint Devcfg2() => machine.SystemBus.ReadDoubleWord((ulong)devcfg2);
+        // The fuse word, read once after each reset (the image's: nothing
+        // here programs flash)
+        protected uint Devcfg2()
+        {
+            if(fuse == null) fuse = machine.SystemBus.ReadDoubleWord((ulong)devcfg2);
+            return fuse.Value;
+        }
+
+        private uint? fuse;
 
         protected ulong DmtCycles() => 1UL << (int)(Math.Min((Devcfg2() >> 26) & 0x1F, 23) + 8);
 
@@ -525,10 +533,26 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return (long)((UInt128)DmtCycles() * 1000000000UL / SysHz());
         }
 
+        // (Re)start the count. Firmware clears in tight loops: the timer
+        // stays where it is and, when it comes, moves on to the latest
+        // deadline if a clear came since (Renode's clock entries are dear)
         protected void Start()
         {
             started = NowNs();
-            timer.Mod(started + PeriodNs());
+            deadline = started + PeriodNs();
+            if(!timer.Armed || timer.At > deadline) timer.Mod(deadline);
+        }
+
+        protected bool Running => timer.Armed;
+
+        private void Due()
+        {
+            if(NowNs() < deadline)
+            {
+                timer.Mod(deadline);
+                return;
+            }
+            Fire();
         }
 
         protected void Fire()
@@ -541,10 +565,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             timer?.Del();
             step1 = false;
+            fuse = null;
         }
 
         protected readonly VTimer timer;
-        protected long started;
+        protected long started, deadline;
         protected bool step1;               // DMT: STEP1 taken
         private readonly long devcfg2;
         private readonly uint cause;
