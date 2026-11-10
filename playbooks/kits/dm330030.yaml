@@ -44,7 +44,11 @@ checked: >-
   dsPIC33CK64MC105 (the same dsPIC33C core). Modelled from the data sheet and the family
   reference manuals: interrupt controller, oscillator (FRC, FRCDIVN, LPRC, the high-speed PLL by
   its divider equation), Timer1, ports with ANSELx and CNPUx/CNPDx, UART1-3 (no baud timing).
-  Single-partition flash only. Not modelled: the DSP engine's instructions, PWM, ADC, op amps,
+  Single-partition flash only. DSP engine: the accumulator and MAC classes and DO loops match the simulator with
+  signed operands (fractional, integer, saturation off, 1.31 and 9.31, SATDW); with unsigned
+  or mixed-sign multiplies and some OA/OB cases they differ (listed in
+  tests/test_pic24_isa.py); modulo and bit-reversed addressing are not modelled.
+  Not modelled: PWM, ADC, op amps,
   comparators, DACs, SCCP, SPI, I2C, SENT, CAN FD, QEI, CRC, DMA, CLC, PTG, PMP, NVM writes,
   dual-partition boot, the watchdog and deadman timer, sleep timing, change notification
   interrupts, PPS routing of peripherals to pins, the RGB LED's PWM, the potentiometer.

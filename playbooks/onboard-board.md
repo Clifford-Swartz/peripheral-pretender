@@ -719,6 +719,11 @@ on target/pic24. Everything above applies; this is what differs.
 - **Dual-partition parts** (dsPIC33CK..MP508): the EDC describes each flash
   layout in a `ProgramSubspace` (single, dual, ...), each with its own code
   sector and configuration words; edc.py takes the single-partition one.
+- **DSP engine tests.** tests/dsp/gen_dsp.py presets ACCA/ACCB through
+  ACCxL/H/U, runs one DSP instruction per CORCON mode and dumps both
+  accumulators and SR<15:9>. The simulator agreed on the signed modes; it
+  differs with US 01/10 and some OA/OB cases, and keeps CORCON.DL at 0 in
+  a DO loop (listed in DISPUTED). Its SAC saturates a 41-bit shifted value.
 - **PLL modes differ by family.** GU205 has a 96 MHz USB PLL and 4x/6x/8x
   modes (DS30010221C FOSCSEL.PLLMODE); the SoC's FRCPLL is 32 MHz only.
 
