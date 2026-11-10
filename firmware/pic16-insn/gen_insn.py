@@ -16,7 +16,9 @@ reference, the data sheet (DS40001985B, 37.2.1) the tie-breaker.
           ADDFSR, skips, CALL/RETURN/RETLW/CALLW/BRW/BRA, GOTO and CALL
           across a 2K page with PCLATH, computed GOTO through PCL, the
           stack registers, STATUS as a destination, TRIS, and an interrupt
-          (PIR0.INTF set by software) with the shadow registers
+          (a Timer0 match) with the shadow registers
+  reset.S the RESET instruction and a stack overflow with STVREN: PCON0
+          after each, common RAM kept
 
   py firmware/pic16-insn/gen_insn.py [outdir]
 """
@@ -523,12 +525,77 @@ def core() -> str:
     text = head + tail + "\n".join(body) + "\n" + TAIL.format(done=DONE)
     return text
 
+RESET_BODY = """\
+; Three passes through reset; common RAM survives every reset but the
+; first (0x7E: the pass, 0x7D: the log index). PCON0 is logged each pass.
+main:
+    movlw   0x20
+    movwf   FSR1H
+    movf    0x7D, w
+    movwf   FSR1L
+    movf    0x7E, w
+    xorlw   0xA1
+    btfsc   STATUS, 2
+    goto    pass2
+    movf    0x7E, w
+    xorlw   0xA2
+    btfsc   STATUS, 2
+    goto    pass3
+; pass 1, after power-on: log PCON0, then the RESET instruction
+    clrf    FSR1L
+    banksel PCON0
+    movf    BANKMASK(PCON0), w
+    movwi   FSR1++
+    movlw   0xFF            ; every flag back to its no-event state
+    movwf   BANKMASK(PCON0)
+    bcf     BANKMASK(PCON0), 7
+    bcf     BANKMASK(PCON0), 6
+    movlb   0
+    movf    FSR1L, w
+    movwf   0x7D
+    movlw   0xA1
+    movwf   0x7E
+    reset
+pass2:
+; pass 2, after RESET: nRI clear; STKPTR and STATUS; then overflow the stack
+    banksel PCON0
+    movf    BANKMASK(PCON0), w
+    movwi   FSR1++
+    movlw   0xFF
+    movwf   BANKMASK(PCON0)
+    bcf     BANKMASK(PCON0), 7
+    bcf     BANKMASK(PCON0), 6
+    movlb   63
+    movf    BANKMASK(STKPTR), w
+    movwi   FSR1++
+    movlb   0
+    movf    FSR1L, w
+    movwf   0x7D
+    movlw   0xA2
+    movwf   0x7E
+deeper:
+    call    deeper          ; the 17th push resets (STVREN)
+pass3:
+; pass 3, after the stack overflow: STKOVF set
+    banksel PCON0
+    movf    BANKMASK(PCON0), w
+    movwi   FSR1++
+    movlb   0
+    clrf    0x7E
+"""
+
+
+def reset_image() -> str:
+    return HEAD + RESET_BODY + TAIL.format(done=DONE)
+
 
 def main(argv: list[str]) -> int:
     out = Path(argv[1]) if len(argv) > 1 else Path(__file__).parent
     out.mkdir(parents=True, exist_ok=True)
     (out / "alu.S").write_text(alu(), encoding="utf-8", newline="\n")
     (out / "core.S").write_text(core(), encoding="utf-8", newline="\n")
+    (out / "reset.S").write_text(reset_image(), encoding="utf-8",
+                                 newline="\n")
     return 0
 
 

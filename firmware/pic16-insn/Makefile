@@ -13,7 +13,7 @@ DFP    ?= $(PACKS)/Microchip/PIC16F1xxxx_DFP/1.32.471
 AS     := "$(XC8)/pic-as/bin/pic-as"
 PY     ?= py
 BUILD  := build
-IMAGES := alu core
+IMAGES := alu core reset
 
 all: $(foreach i,$(IMAGES),$(BUILD)/$(i).elf)
 

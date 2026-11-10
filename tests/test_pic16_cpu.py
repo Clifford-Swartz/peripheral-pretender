@@ -174,7 +174,7 @@ def datasheet_dc(op: str, f: int, w: int, status: int) -> int:
 
 
 @pytest.mark.qemu
-@pytest.mark.parametrize("image", ["alu", "core"])
+@pytest.mark.parametrize("image", ["alu", "core", "reset"])
 def test_image_matches_simulator(pic16_qemu, image):
     elf = IMAGES / f"{image}.elf"
     golden = (GOLDEN / f"{image}-log.bin").read_bytes()
