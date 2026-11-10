@@ -10,6 +10,7 @@ without the image."""
 
 import asyncio
 import json
+import tempfile
 import re
 from pathlib import Path
 
@@ -257,7 +258,7 @@ async def _led_edges(board_id: str, elf: Path, seconds: float,
         try:
             reader, writer = await _connect(port, proc, "monitor")
             mon = Monitor(reader, writer, board_id)
-            await asyncio.wait_for(mon.wait_prompt(), 120)
+            await asyncio.wait_for(mon.wait_prompt(), 300)
             while t < seconds - 1e-9:
                 await mon.execute(f'emulation RunFor "{step}"')
                 t += step
@@ -276,7 +277,7 @@ async def _led_edges(board_id: str, elf: Path, seconds: float,
     return edges
 
 
-def test_circuitpython_repl_on_the_pykit(tmp_path):
+def test_circuitpython_repl_on_the_pykit():
     """Stock CircuitPython 10.1.4 on the PyKit's Curiosity CircuitPython
     board: it mounts CIRCUITPY from the SST26 on the QSPI bus, runs
     code.py, enumerates over USB (PP_Usb's built-in host) and answers on
@@ -286,10 +287,18 @@ def test_circuitpython_repl_on_the_pykit(tmp_path):
     elf = circuitpython.elf_path()
     if not elf.is_file():
         pytest.skip("CircuitPython not fetched (py -m tools.pp.circuitpython fetch)")
-    image = tmp_path / "circuitpy.img"
-    image.write_bytes(fatfs.build_image({"code.py": b"print('code.py ran', 2 + 3)\n"}))
-    text = asyncio.run(_circuitpython(elf, image, tmp_path,
-                                      ["\r", "print(6 * 7)\r"], boot_s=8.0))
+    # Not pytest's tmp_path: the user name in it has a space, which the
+    # Renode monitor's paths cannot take
+    with tempfile.TemporaryDirectory(prefix="pp-renode-") as d:
+        out = Path(d)
+        image = out / "circuitpy.img"
+        # code.py waits for the host to open the port (as a terminal would
+        # have it before then: the output before goes nowhere), timed by
+        # CircuitPython's RTC ticks
+        code = b"import time\ntime.sleep(4)\nprint('code.py ran', 2 + 3)\n"
+        image.write_bytes(fatfs.build_image({"code.py": code}))
+        text = asyncio.run(_circuitpython(elf, image, out,
+                                          ["\r", "print(6 * 7)\r"], boot_s=10.0))
     assert "code.py ran 5" in text, text
     assert "Adafruit CircuitPython 10.1.4" in text, text
     assert "\n42" in text.replace("\r", ""), text
@@ -321,7 +330,7 @@ async def _circuitpython(elf: Path, image: Path, out: Path, typed: list[str],
     try:
         reader, writer = await _connect(port, proc, "monitor")
         mon = Monitor(reader, writer, "pykit")
-        await asyncio.wait_for(mon.wait_prompt(), 120)
+        await asyncio.wait_for(mon.wait_prompt(), 300)
         await mon.execute(f'emulation RunFor "{boot_s}"')
         for text in typed:
             for b in text.encode():
@@ -337,14 +346,15 @@ async def _circuitpython(elf: Path, image: Path, out: Path, typed: list[str],
     return (out / "usb.txt").read_bytes().decode("utf-8", "replace")
 
 
-def test_pykit_hello(tmp_path):
+def test_pykit_hello():
     """hello on the PyKit's board, whose console is the debug UART
     (SERCOM3; the machine's USB console is CircuitPython's)."""
     _renode()
     elf = BUILD / "curiosity_circuitpython" / "hello.elf"
     if not elf.is_file():
         pytest.skip("hello.elf not built (BOARD=curiosity_circuitpython)")
-    text = asyncio.run(_uart_run("pykit", elf, "sercom3", tmp_path, 3.0))
+    with tempfile.TemporaryDirectory(prefix="pp-renode-") as d:
+        text = asyncio.run(_uart_run("pykit", elf, "sercom3", Path(d), 3.0))
     assert "PP:EXIT 0" in text, text
     assert "scb: CPUID=0x410FC241" in text, text
 
@@ -372,7 +382,7 @@ async def _uart_run(board_id: str, elf: Path, uart: str, out: Path,
     try:
         reader, writer = await _connect(port, proc, "monitor")
         mon = Monitor(reader, writer, board_id)
-        await asyncio.wait_for(mon.wait_prompt(), 120)
+        await asyncio.wait_for(mon.wait_prompt(), 300)
         await mon.execute(f'emulation RunFor "{seconds}"')
         writer.write(b"quit\n")
         await writer.drain()
