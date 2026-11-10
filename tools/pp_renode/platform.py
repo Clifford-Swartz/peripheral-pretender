@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -237,10 +238,34 @@ def fuse_field(f: dict, word: int) -> int:
     return (v << _ctz(f["reg_mask"])) & f["reg_mask"]
 
 
-def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
-                   ) -> str:
+# -- renode/pic32cm: pp-qemu's generic register block has no rule for ready
+# bits: a register shows its stored value, and the models that compute a
+# status (OSCCTRL, SUPC, SYSCTRL...) mark it DYNAMIC. So does PP_RegBlock now,
+# except as a stopgap where pp-qemu computes a status Renode has no model
+# for yet: there a read-only DYNAMIC register's ...RDY bits read 1 (an
+# oscillator or regulator ready at once), as before. Not for a PLL's
+# DPLLSTATUS (locked only once enabled with a reference), and never for a
+# stored register (USB EPSTATUS, the SAM ..._IMR/_SR whose bits firmware or
+# a model sets), whose ...RDY bits read as stored, as on pp-qemu. Nor for
+# data that has arrived (RXRDY, DRDY, DATRDY): nothing arrives without a model.
+NOT_READY_AT_ONCE = {"RXRDY", "DRDY", "DATRDY"}
+
+
+def ready_stopgap(r: dict) -> int:
+    """The bits of register @r (an instance without a Renode model) that
+    read 1 in place of pp-qemu's model, which computes them."""
+    if not (r["access"] == "R" or "READ_ONLY" in r["flags"]) or             "DYNAMIC" not in r["flags"] or "DPLLSTATUS" in r["name"]:
+        return 0
+    return sum(f["mask"] for f in r.get("fields", [])
+               if f["name"].endswith("RDY") and f["name"] not in NOT_READY_AT_ONCE)
+# -- end renode/pic32cm
+
+
+def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
+                   stopgap: bool = True) -> str:
     """The PP_RegBlock table of instance @inst (see PP_RegBlock.cs); its
-    default view first. @nvm_word(addr): a word of the NVM rows."""
+    default view first. @nvm_word(addr): a word of the NVM rows. @stopgap:
+    the instance has no model of its behaviour here (ready_stopgap())."""
     narrow = None
     if inst["module"] == "TCC" and int(inst["params"].get("SIZE", 32)) < 32:
         narrow = (1 << int(inst["params"]["SIZE"])) - 1
@@ -265,11 +290,7 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
                 w1c, rdz = w1c & narrow, rdz & narrow
             if inst["name"] == "DSU" and r["name"] == "DID" and revision is not None:
                 reset = (reset & ~0xF00) | (revision << 8)
-            ready = 0
-            if r["access"] == "R" or "READ_ONLY" in r["flags"]:
-                for f in r.get("fields", []):
-                    if f["name"].endswith("RDY"):
-                        ready |= f["mask"]
+            ready = ready_stopgap(r) if stopgap else 0     # renode/pic32cm
             alias = index.get(r["alias_of"], -1) if r["alias_of"] else -1
             flags = sum(FLAGS.get(f, 0) for f in r["flags"])
             out.append(" ".join(["reg", r["name"], str(r["offset"]),
@@ -339,12 +360,48 @@ def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]
     return lines, paths
 
 
+# -- renode/pic32cm: what an image puts in the NVM rows
+def elf_rows(elf: Path, base: int, size: int) -> dict[int, bytes]:
+    """The bytes the loadable segments of @elf (ELF32, little-endian) put
+    in [@base, @base + @size): {offset from @base: bytes}. Harmony images
+    carry their user row configuration (#pragma config: the WDT, BOD and
+    NVM fuses) there; pp-qemu loads it into the NVM rows before the reset
+    that applies the fuses, which Renode's LoadELF cannot do to the
+    read-only rows peripheral."""
+    data = Path(elf).read_bytes()
+    if data[:4] != b"ELF" or data[4] != 1 or data[5] != 1:
+        return {}
+    phoff, = struct.unpack_from("<I", data, 28)
+    phentsize, phnum = struct.unpack_from("<HH", data, 42)
+    out = {}
+    for i in range(phnum):
+        ptype, off, _, paddr, filesz = struct.unpack_from("<5I", data, phoff + i * phentsize)
+        if ptype != 1 or not filesz or paddr + filesz <= base or paddr >= base + size:
+            continue
+        lo, hi = max(paddr, base), min(paddr + filesz, base + size)
+        out[lo - base] = data[off + lo - paddr:off + hi - paddr]
+    return out
+
+
+def merge_rows(words: dict[int, int], chunks: dict[int, bytes], fill: int) -> None:
+    """@chunks (elf_rows()) over the row words @words (offset -> 32-bit)."""
+    for off, blob in chunks.items():
+        for k, b in enumerate(blob):
+            a = off + k
+            w = words.get(a & ~3, fill)
+            shift = 8 * (a & 3)
+            words[a & ~3] = (w & ~(0xFF << shift)) | (b << shift)
+# -- end renode/pic32cm
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
-             clicks: dict[str, str] | None = None) -> Platform:
+             clicks: dict[str, str] | None = None,
+             elf: Path | None = None) -> Platform:
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
-    the Clicks @clicks (slot -> catalog id) that have a Renode model."""
+    the Clicks @clicks (slot -> catalog id) that have a Renode model; with
+    what image @elf puts in the NVM rows (its user row configuration)."""
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
@@ -395,6 +452,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         else:
             words.setdefault(addr - rows["base"], value)
     fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
+    if elf:                     # renode/pic32cm: the image's user row
+        merge_rows(words, elf_rows(elf, rows["base"], rows["size"]), fill)
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
                                         words=repr(dict(sorted(words.items()))),
@@ -457,10 +516,11 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             port = name
             continue
         table = out / "regs" / f"{name}.txt"
-        table.write_text(regblock_table(inst, ip, nvm_word, revision),
+        model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
+        table.write_text(regblock_table(inst, ip, nvm_word, revision,
+                                        stopgap=model == "PP_RegBlock"),
                          encoding="utf-8")
         tables.append(table)
-        model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
         if model != "PP_RegBlock" and MODELS / f"{model}.cs" not in models:
             models.append(MODELS / f"{model}.cs")
         lines += [f"{name}: Miscellaneous.{model} @ sysbus {_hex(inst['base'])}",

@@ -36,15 +36,7 @@ dead:
   ev96b94a: "platform.py: nvm_rows has no words (TypeError)"
 
 known:
-  # Not the chip: PP_RegBlock reads every read-only ...RDY bit as 1 (an
-  # oscillator is ready at once), and these are not oscillators. The data sheet
-  # and pp-qemu have 0 until the DPLL locks or a USB bank is filled. To fix in
-  # PP_RegBlock's rule, not here
-  - why: "Renode deviation: DPLLSTATUS.CLKRDY reads 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
-    kinds: [reset]
-    ip: ^oscctrl
-    reg: ^DPLLSTATUS$
-  - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
-    kinds: [reset]
-    ip: ^usb
-    reg: EPSTATUS$
+  # (renode/pic32cm) PP_RegBlock's "...RDY reads 1" rule, which set
+  # DPLLSTATUS.CLKRDY and USB EPSTATUS at reset, is now a stopgap for
+  # unmodelled computed status registers only (platform.ready_stopgap())
+  []

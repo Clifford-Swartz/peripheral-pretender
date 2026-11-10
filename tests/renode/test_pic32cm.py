@@ -89,6 +89,35 @@ def test_models_of_the_siblings(tmp_path):
     assert "sources:" not in _block(jh, "gclk")
 
 
+def _ready(table: Path, reg: str) -> int:
+    """The READY bits of @reg in a generated table (its default view)."""
+    for line in table.read_text(encoding="utf-8").splitlines():
+        f = line.split()
+        if f[:2] == ["reg", reg]:
+            return int(f[-1], 16)
+    raise KeyError(reg)
+
+
+def test_ready_bits_only_as_a_stopgap(tmp_path):
+    """PP_RegBlock reads ...RDY bits as 1 only where pp-qemu's model computes
+    a status and Renode has none yet; never in a PLL's DPLLSTATUS, a stored
+    register (USB EPSTATUS) or an instance with a model of its own."""
+    from tools.pp_renode.platform import ready_stopgap
+    generate("atsaml21-xpro-b", tmp_path)
+    regs = tmp_path / "regs"
+    assert _ready(regs / "oscctrl.txt", "STATUS") == 0          # PP_Oscctrl
+    assert _ready(regs / "oscctrl.txt", "DPLLSTATUS") == 0
+    assert _ready(regs / "osc32kctrl.txt", "STATUS") == 0       # PP_Osc32kctrl
+    assert _ready(regs / "supc.txt", "STATUS") == 0             # PP_Supc
+    assert _ready(regs / "usb.txt", "DEVICE_ENDPOINT[0].EPSTATUS") == 0
+    status = {"name": "STATUS", "access": "R", "flags": ["DYNAMIC", "READ_ONLY"],
+              "fields": [{"name": "XOSCRDY", "mask": 1}, {"name": "DFLLRDY", "mask": 0x100},
+                         {"name": "RXRDY", "mask": 0x10}]}
+    assert ready_stopgap(status) == 0x101                        # no model yet
+    assert ready_stopgap(dict(status, name="DPLLSTATUS")) == 0
+    assert ready_stopgap(dict(status, flags=["READ_ONLY"])) == 0  # stored
+
+
 def _w(size: str, addr: int, v: int) -> str:
     return f"sysbus Write{size} {addr:#x} {v:#x}"
 
@@ -182,6 +211,35 @@ def test_systick_at_the_cpu_clock():
     nums = [int(o.split()[-1], 0) for o in out if o.strip()]
     assert nums[:2] == [16_000_000, 8_000_000], out
     assert nums[2] == 2 and nums[3] & m["CKRDY"], out
+
+
+def test_sercom_bench_properties():
+    """PP_Sercom's spi-loopback (MOSI wired to MISO) and pace-tx (DRE low
+    while the character is on the wire), pp-qemu's bench properties, on a
+    SAM L22 SPI host with DIPO on another pad than DOPO's and no device."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    dev = _device("atsaml22-xpro-b")
+    s0 = _inst(dev, "SERCOM0")
+    base, ch = s0["base"], s0["gclk_core"]
+    gclk = _inst(dev, "GCLK")["base"]
+    spim = next(v for v in dev["ips"][s0["ip"]]["views"] if v["mode"] == "SPIM")
+    off = {r["name"]: r["offset"] for r in spim["registers"]}
+    data, flag = base + off["DATA"], base + off["INTFLAG"]
+    out = monitor("atsaml22-xpro-b", [
+        _w("DoubleWord", gclk + 0x80 + 4 * ch, 0x40),     # GEN0 (OSC16M)
+        _w("DoubleWord", base + off["CTRLA"], 3 << 2),     # SPI host
+        _w("DoubleWord", base + off["CTRLB"], 1 << 17),    # RXEN
+        _w("DoubleWord", base + off["CTRLA"], 3 << 2 | 3 << 20 | 2),
+        _w("Byte", data, 0x5A), _r("Byte", data),          # MISO undriven
+        "sysbus.sercom0 SpiLoopback true",
+        _w("Byte", data, 0xA5), _r("Byte", data),          # the wire
+        _r("Byte", flag),
+        "sysbus.sercom0 PaceTx true",
+        _w("Byte", data, 0x11), _r("Byte", flag)])
+    reads = _reads(out)
+    assert reads[:2] == [0xFF, 0xA5], out
+    assert reads[2] & 1 and not reads[3] & 1, out          # DRE, then busy
 
 
 def _crc32(data: bytes, crc: int) -> int:

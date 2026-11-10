@@ -19,8 +19,10 @@
 // - Reset values: the table's, its overrides, then fields loaded from the
 //   NVM fuses (resolved when the platform is generated).
 // - IRQ is INTFLAG & INTENSET of the view.
-// - Read-only status bits named ...RDY read 1: oscillators and PLLs are
-//   ready at once (pp-qemu's clock models do the same in their own way).
+// - The table's READY bits read 1. platform.py sets them only as a stopgap
+//   (ready_stopgap()): the ...RDY bits of a status register that pp-qemu's
+//   model computes, on an instance with no model here yet (an oscillator
+//   ready at once). pp-qemu's generic block has no such rule.
 //
 // Models of a peripheral's behaviour derive from it and override the hooks
 // (PreRead, PostWrite, ResetHold, IsEnabled, IrqPending), as pp-qemu's
@@ -198,7 +200,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             storage = new byte[regsSize];
             ResetRegisters();
             ResetHold();
+            // renode/pic32cm: the power-on reset's exit phase, when the
+            // machine first starts (QEMU resets every device before it runs;
+            // Renode builds them and starts): a WDT the user row enables
+            // counts from power-on, MCLK gives SysTick the reset clock
+            machine.StateChanged += (m, e) =>
+            {
+                if(e.CurrentState != MachineStateChangedEventArgs.State.Started || exited) return;
+                exited = true;
+                ResetExit();
+                UpdateIrq();
+            };
         }
+
+        private bool exited;        // renode/pic32cm: ResetExit ran since power-on
 
         public GPIO IRQ { get; }
 
@@ -214,6 +229,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
+            exited = true;      // renode/pic32cm
             UpdateIrq();
         }
 
@@ -407,6 +423,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
+            exited = true;      // renode/pic32cm
             UpdateIrq();
         }
 
