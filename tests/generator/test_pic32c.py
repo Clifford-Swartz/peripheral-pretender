@@ -93,3 +93,60 @@ def test_the_ck_status_has_the_lock_bit_its_image_polls():
     ov = overlay.load(str(OVERLAYS / "oscctrl_03718.yaml"))
     assert ov.views[""].registers["STATUS"].extra_fields == {
         "PLL0LOCK": (24, 1)}
+
+
+# PIC32CM SG00/GC00: the PIC32CK's peripherals behind a Cortex-M23
+CM = ("pic32cm5112sg00100", "pic32cm5112gc00100")
+
+
+def ip_of(name, module):
+    return next(v for v in device(name)["ips"].values()
+                if v["module"] == module)
+
+
+@pytest.mark.parametrize("name", CM)
+def test_sercom_modes_take_the_modelled_names(name):
+    """The ATDF's USART and SPI modes (mask 6) are USART_INT 1 and SPIM 3."""
+    views = {v["mode"]: v["value"] for v in ip_of(name, "SERCOM")["views"]}
+    assert views == {"USART_INT": 1, "SPIM": 3, "I2CS": 4, "I2CM": 5}
+    inst = {i["name"]: i for i in device(name)["instances"]}
+    assert inst["SERCOM4"]["ip_id"] == "03715_cm"
+
+
+def test_the_ck_sercom_is_not_the_variant():
+    inst = {i["name"]: i for i in device(CK[0])["instances"]}
+    assert inst["SERCOM5"]["ip_id"] == "03715"
+
+
+@pytest.mark.parametrize("name", CM)
+def test_mclk_intflag_reads_back(name):
+    """The ATDF says rw=W; the data sheet (23.4.2.3) reads CKRDY."""
+    regs = {r["name"]: r for r in ip_of(name, "MCLK")["views"][0]["registers"]}
+    assert regs["INTFLAG"]["access"] == "W"
+    assert "WRITE_ONLY" not in regs["INTFLAG"]["flags"]
+    assert regs["INTFLAG"]["reset"] == 1
+
+
+@pytest.mark.parametrize("name", CM)
+def test_gclk_generator_0_runs_from_the_dfll(name):
+    regs = {r["name"]: r for r in ip_of(name, "GCLK")["views"][0]["registers"]}
+    assert ip_of(name, "GCLK")["overlay"]["file"] == "overlays/gclk_03588.yaml"
+    assert regs["GENCTRL"]["count"] == 12
+    view = ip_of(name, "GCLK")["views"][0]
+    assert {"key": "GENCTRL[0]", "offset": 0x20, "size": 4,
+            "value": 0x105} in view["reset_overrides"]
+
+
+@pytest.mark.parametrize("name, sec", [(CM[0], True), (CM[1], False)])
+def test_cm_core(name, sec):
+    core = device(name)["core"]
+    assert (core["cm23_rev"], core["secure"]) == (0, sec)
+    assert device(name)["nvm_rows"]["base"] == 0x0A000000
+
+
+@pytest.mark.parametrize("name", CM)
+def test_tcc0_and_tcc1_share_a_channel(name):
+    """GCLK_ID_TCC01: without it TCC0 had no clock and never counted."""
+    inst = {i["name"]: i for i in device(name)["instances"]}
+    assert inst["TCC0"]["gclk_core"] == inst["TCC1"]["gclk_core"] == 25
+    assert inst["TCC2"]["gclk_core"] == 26

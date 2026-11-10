@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC32CM5112SG00100 (PIC32CM SG00 Curiosity Pro, EV53V42A): the PIC32CK's
+# peripherals behind a Cortex-M23 with TrustZone. No NVMCTRL: the configuration
+# flash at 0x0A000000 stands where other parts have NVM rows. The unique ID is
+# a placeholder until dumped from silicon.
+device: PIC32CM5112SG00100
+references:
+- 'PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5, en-US-1): 11.2
+  (TrustZone, 8 + 8 MPU regions), 12.5 (unique ID words at 0x0A0071E0),
+  20.1.3.3 (clocks after reset)'
+- 'ATDF PIC32CM5112SG00100 (PIC32CM-SG00_DFP 1.2.83): DSU_DID 0x0AC08053; the
+  data sheet does not give the core revision, the ATDF says r0p0'
+silicon_revisions:
+  A0: 0     # the revision in the ATDF's DSU_DID
+reset_overrides:
+  DSU: {DID: 0x0AC08053}
+nvm_rows:
+  serial_addrs: [0x0A0071E0, 0x0A0071E4, 0x0A0071E8, 0x0A0071EC]
+  serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]

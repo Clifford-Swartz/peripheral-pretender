@@ -22,12 +22,12 @@ class OverlayError(Exception):
 REGISTER_KEYS = {
     "pac_protected", "enable_protected", "sync", "write_while_syncbusy",
     "strobe", "self_clearing", "w1c", "ro", "alias", "hooks", "dynamic",
-    "write_only", "read_only", "irq_source", "note", "optional",
+    "write_only", "read_only", "readable", "irq_source", "note", "optional",
     "optional_fields", "extra_fields",
 }
 TOP_KEYS = {"ip", "id", "variant", "also_ids", "versions", "references", "notes",
             "registers", "modes", "reset_overrides", "reset_from", "like",
-            "drop_modes", "mode_values"}
+            "drop_modes", "mode_values", "mode_names"}
 MODE_KEYS = {"registers", "reset_overrides", "reset_from", "note"}
 ALIAS_OPS = ("set", "clear", "toggle")
 HOOKS = ("pre_read", "post_write")
@@ -53,6 +53,7 @@ class RegisterRules:
     dynamic: bool = False
     write_only: bool = False
     read_only: bool = False
+    readable: bool = False              # the ATDF says W, the data sheet reads it
     irq_enable: str | None = None
     note: str = ""
     optional: bool = False              # absent on some device variants
@@ -96,6 +97,9 @@ class Overlay:
     also_ids: tuple[str, ...] = ()
     # Selector value of a mode, where the ATDF's <mode> is wrong: {mode: value}
     mode_values: dict = field(default_factory=dict)
+    # The overlay's mode for an ATDF mode of another name: {ATDF mode: mode}
+    # (PIC32CM SG00 SERCOM: USART is USART_INT, SPI is SPIM)
+    mode_names: dict = field(default_factory=dict)
 
     @property
     def file(self) -> str:
@@ -179,7 +183,7 @@ def _parse_rules(where: str, raw) -> RegisterRules:
         if h not in HOOKS:
             _fail(where, f"unknown hook {h!r} (expected {HOOKS})")
     r.hooks = list(hooks)
-    for key in ("dynamic", "write_only", "read_only"):
+    for key in ("dynamic", "write_only", "read_only", "readable"):
         setattr(r, key, bool(raw.get(key, False)))
     irq = raw.get("irq_source")
     if irq is not None:
@@ -309,7 +313,9 @@ def load(path: str) -> Overlay:
                  notes=str(raw.get("notes", "")), views=views,
                  variant=str(raw.get("variant", "")),
                  also_ids=tuple(str(i) for i in raw.get("also_ids") or ()),
-                 mode_values=dict(raw.get("mode_values") or {}))
+                 mode_values=dict(raw.get("mode_values") or {}),
+                 mode_names={str(k): str(v) for k, v in
+                             (raw.get("mode_names") or {}).items()})
     ov.sha1 = hashlib.sha1(data).hexdigest()
     suffix = f"_{ov.variant}" if ov.variant else ""
     expected = f"{ov.ip.lower()}_{ov.id.lower()}{suffix}.yaml"

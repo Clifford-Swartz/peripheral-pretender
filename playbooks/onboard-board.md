@@ -661,6 +661,30 @@ is what differs.
   checkout that matters: start a command with `cd x || exit 1`, and give the generator absolute
   output paths.
 
+### PIC32CM SG00 and GC00: the PIC32CK's chip on a Cortex-M23
+
+Learned on EV53V42A and EV17V75A (2026-11-09): one board, two chips.
+
+- **Read the IP ids before the name.** "PIC32CM" here is not the Lx: OSCCTRL 03718, MCLK
+  04158, PORT 03720, a boot flash at 0x08000000, code at 0x0C000000, no NVMCTRL. The SoC
+  tells this generation by OSCCTRL 03718 (`pic32cm_is_pic32c`), not by CPUID, so the CPU
+  comes from the M23 path and the clocks from the PIC32CK's. The SG00 starts Secure at
+  VTOR_S = the boot flash; the GC00 has no Security Extension (`__SEC_ENABLED` 0).
+- **The same id with other mode names.** SERCOM 03715 6c0's ATDF has one `USART` and one
+  `SPI` mode (mask 6) where 6b0 has `USART_INT`, `SPIS`, `SPIM`. `mode_names` in an overlay
+  maps ATDF modes to the overlay's, and a variant (`sercom_03715_cm.yaml`) keeps the PIC32CK's
+  headers as they were. The pack's CMSIS names follow the ATDF: `->USART`,
+  `SERCOM_USART_*`, `DSU_DID_VER`, and no FRACDIV0: `template: board_pic32cm_sg.c`.
+- **An ATDF `rw="W"` can be wrong.** MCLK INTFLAG is write-only there, so CKRDY read 0 and
+  Harmony's clock code would spin; the data sheet (23.4.2.3) reads it. `readable: true` in
+  the overlay.
+- **One version, fewer registers.** TCC 4d0 here has 2 CC channels and no WEXCTRL or PATT:
+  `optional` and `optional_fields` in `tcc_03610.yaml`. PM, RSTC and SUPC are 1c0, the
+  PIC32CK's maps with a few more bits.
+- **A 16 KB boot flash.** The DFP's `_flash.ld` links everything there; hello is 2.7 KB.
+- **The SG00 kit's Harmony examples are TrustZone pairs only;** the csp examples are the GC00
+  kit's (`pic32cm_gc_curiosity_pro.X`).
+
 ## CircuitPython boards
 
 Learned on the Curiosity PyKit Explorer (SAME51J20A, 2026-10-14). Everything above applies; this

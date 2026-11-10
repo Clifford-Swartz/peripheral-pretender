@@ -33,7 +33,7 @@ registers:
   PLL0REFDIV: {pac_protected: true, hooks: [post_write]}
   PLL0POSTDIVA: {pac_protected: true, hooks: [post_write]}
   PLL0POSTDIVB: {pac_protected: true, optional: true, hooks: [post_write]}
-  FRACDIV0: {pac_protected: true, hooks: [post_write]}
+  FRACDIV0: {pac_protected: true, optional: true, hooks: [post_write]}  # not on the PIC32CM SG00/GC00
   PLL1CTRL: {pac_protected: true, optional: true, hooks: [post_write]}
   PLL1FBDIV: {pac_protected: true, optional: true, hooks: [post_write]}
   PLL1REFDIV: {pac_protected: true, optional: true, hooks: [post_write]}

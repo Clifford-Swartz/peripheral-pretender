@@ -70,8 +70,8 @@ kits:
   - {kit: EV12U44A, name: PIC32CM LS00 Curiosity Pro, device: PIC32CM5164LS00100, checked: true, status: done}
   - {kit: EV41C56A, name: PIC32CM LS00 Curiosity Nano+ Touch, device: PIC32CM5164LS00048, checked: true, status: done}
   - {kit: EV76R77A, name: PIC32CM LS60 Curiosity Pro, device: PIC32CM5164LS60100, checked: true, status: done}
-  - {kit: EV53V42A, name: PIC32CM SG00 Curiosity Pro, device: PIC32CM5112SG00100}
-  - {kit: EV17V75A, name: PIC32CM GC00 Curiosity Pro, device: PIC32CM5112GC00100}
+  - {kit: EV53V42A, name: PIC32CM SG00 Curiosity Pro, device: PIC32CM5112SG00100, checked: true, status: done}
+  - {kit: EV17V75A, name: PIC32CM GC00 Curiosity Pro, device: PIC32CM5112GC00100, checked: true, status: done}
   - {kit: DM320204, name: SAM L10 Xplained Pro, device: ATSAML10E16A, checked: true, status: done}
   - {kit: DM320205, name: SAM L11 Xplained Pro, device: ATSAML11E16A, checked: true, status: done}
 

@@ -12,6 +12,9 @@ registers:
   INTENSET: {pac_protected: true, alias: {storage: INTENSET, op: set}}
   INTFLAG:
     w1c: [CKRDY]
+    # PIC32CM SG00/GC00: the ATDF says rw=W; its data sheet 23.4.2.3 reads
+    # CKRDY, and Harmony's plib_clock waits on it
+    readable: true
     irq_source: {enable: INTENSET}
   CLKDIV:
     pac_protected: true

@@ -7,3 +7,18 @@ like: tcc_u2213.yaml
 versions: ["4b0", "4d0"]
 references:
   - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) TCC chapter"
+registers:
+  # PIC32CM SG00/GC00 (4d0 too): no dead-time insertion, no PATT
+  WEXCTRL: {pac_protected: true, enable_protected: all, optional: true,
+            hooks: [post_write]}
+  STATUS:                         # PIC32CM SG00/GC00: two CC channels
+    w1c: [UFS, DFS, PATTBUFV, PERBUFV, FAULTA, FAULTB, FAULT0, FAULT1,
+          CCBUFV0, CCBUFV1, CCBUFV2, CCBUFV3,
+          PATTBV, PERBV, CCBV0, CCBV1, CCBV2, CCBV3]
+    optional_fields: [UFS, PATTBUFV, PERBUFV, CCBUFV0, CCBUFV1, CCBUFV2,
+                      CCBUFV3, PATTBV, PERBV, CCBV0, CCBV1, CCBV2, CCBV3,
+                      CMP2, CMP3]
+    ro: [STOP, IDX, FAULTAIN, FAULTBIN, FAULT0IN, FAULT1IN, CMP0, CMP1,
+         CMP2, CMP3]
+    sync: STATUS
+    hooks: [pre_read, post_write]   # CMPx: waveform state; FAULTx cleared

@@ -1,0 +1,42 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# The SG00 kit's board (EV53V42A, same design files and user guide) with the
+# GC00, which has no TrustZone, HSM, IDAU, PUF or TRAM.
+id: ev17v75a
+kit: EV17V75A
+name: PIC32CM GC00 Curiosity Pro
+device: PIC32CM5112GC00100
+dfp: PIC32CM-GC00_DFP/1.0.27
+family: pic32c
+machine: pic32cm-gc00-cpro
+firmware: pic32cm_gc00_cpro
+template: board_pic32cm_sg.c
+cpu: cortex-m23
+mpu_regions: 8                    # ATDF __MPU_REGIONS (the SG00 data sheet 11.2: 8)
+core: Cortex-M23
+guide: "DS70005578B (user guide)"
+debugger: PKoB4
+did_note: 0x0AC00053
+cpu_hz: 72000000
+fbdiv: 21                         # Harmony plib_clock: 48 MHz / 1 * 21 / 14
+postdiv: 14
+avreg: 1                          # SUPC_VREGCTRL.AVREGEN
+ram: {origin: 0x20000000, length: 0x20000}
+xosc_hz: 12000000                 # Y300 12 MHz crystal on PD04/PD05, user guide 3.5
+xosc32k_hz: 32768                 # Y301 32.768 kHz crystal on PB01/PB02
+led: {pin: PA20, active: low, ref: D300, at_mm: [3.82, 88.01]}       # green, user guide 3.15
+sw: {pin: PB07, ref: SW301, at_mm: [27.0, 94.5], pullup: true}      # R303 10k to VCC, 3.14
+vcom: {sercom: 4, tx: PD19, rx: PD20}   # PKoB4 VCP, user guide 3.20; Harmony's SERCOM4 pads
+checked: >-
+  hello, blinky and m23isa run; 15 of Harmony's 33 csp examples for this kit pass (acceptance/pic32cm_gc00_curiosity_pro.yaml: 14 gaps, 4 not testable). Not run on the physical kit, and no model was checked on PIC32CM GC00 silicon. The
+  chip is the PIC32CK's generation behind a Cortex-M23 without the Security
+  Extension (the ATDF's __SEC_ENABLED 0): PORT, EIC, EVSYS, WDT, RTC, TCC,
+  OSCCTRL, OSC32KCTRL, MCLK, SUPC, PM and RSTC run on the PIC32CK's models after
+  register diffs of the ATDFs; GCLK 03588 is the GCLK U2122 map with the
+  PIC32CK's source numbers; SERCOM's ATDF names its modes USART and SPI, which
+  the generator maps to the modelled views. The Boot ROM is not modelled: the
+  core starts from the boot flash at 0x08000000. The core revision is the
+  ATDF's r0p0; the data sheet does not give one. DMAC runs on the U2223 model (8 channels). ADC, AC, CCL, FREQM,
+  FCR/FCW flash writes, CAN, USB, PTC, the anti-tamper and the MCRAMC ECC are
+  not modelled; sleep modes act as idle.
+source: "Microchip design files R2 (Gerbers, pick-and-place), user guide DS70005578B, PIC32CM SG00 Family Data Sheet (onlinedocs GUID-8EEC42D5), Harmony csp_apps_pic32cm_sg00_gc00"
+art: {size_mm: [60.0, 100.0]}

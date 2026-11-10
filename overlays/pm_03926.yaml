@@ -4,7 +4,7 @@
 # are not modelled; the settings are stored and read back.
 ip: PM
 id: "03926"
-versions: ["1a0", "1b0"]
+versions: ["1a0", "1b0", "1c0"]
 references:
   - "DS60001795H (PIC32CK SG01/SG00/GC01/GC00 data sheet) PM chapter"
 registers:
