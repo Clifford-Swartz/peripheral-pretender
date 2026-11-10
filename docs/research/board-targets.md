@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 24 blocked.**
+**7 kits reachable: 22 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
 
 ## Order
 
@@ -18,6 +18,7 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 |---|---|---|---|---|---|
 | 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
 | 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
+| 3 | PIC24, dsPIC33C/E (16-bit, target/pic24) | 4 | 15.0 | 3.8 | DM240004 |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 
@@ -31,6 +32,15 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | Kit | Board | Chip | Core | Hours | IPs ready | To do |
 |---|---|---|---|---|---|---|
 | EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.00 | 15 | AC, ADC, FCR, FCW, FREQM |
+
+## PIC24, dsPIC33C/E (16-bit, target/pic24)
+
+| Kit | Board | Chip | Core | Hours | IPs ready | To do |
+|---|---|---|---|---|---|---|
+| DM240004 | PIC24F Curiosity | PIC24FJ128GA204\* | 24xxxx | 2.25 | 0 | - |
+| DM330030 | dsPIC33CK Curiosity | dsPIC33CK256MP508\* | 33xxxx | 8.25 | 0 | - |
+| EV10K72A | PIC24FJ64GU205 Curiosity Nano | PIC24FJ64GU205\* | 24xxxx | 2.25 | 0 | - |
+| EV88G73A | dsPIC33CK Curiosity Nano | dsPIC33CK64MC105\* | 33xxxx | 2.25 | 0 | - |
 
 ## Peripheral backlog
 
@@ -52,7 +62,7 @@ No board has these yet; each is priced once. Boards come up without them.
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
 
-## Blocked: 24 kits
+## Blocked: 19 kits
 
 | Kit | Board | Why |
 |---|---|---|
@@ -66,12 +76,7 @@ No board has these yet; each is priced once. Boards come up without them.
 | EV70C97A | PIC18F16Q40 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
 | EV26Q64A | PIC18F16Q41 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
 | DM164136 | Curiosity HPC | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM240004 | PIC24F Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| DM240016 | PIC24FJ256GA7 Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| EV10K72A | PIC24FJ64GU205 Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| EV88G73A | dsPIC33CK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| DM330030 | dsPIC33CK Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
+| EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: the dsPIC33A is a 32-bit core of its own (target/pic24 runs the 16-bit PIC24 and dsPIC33) |
 | DM320101 | PIC32MM Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | DM320103 | PIC32MX470 Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV87D54A | PIC32MZ DA Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |

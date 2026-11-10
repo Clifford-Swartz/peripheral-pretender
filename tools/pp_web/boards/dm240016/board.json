@@ -1,0 +1,61 @@
+{
+  "id": "dm240016",
+  "name": "PIC24FJ256GA7 Curiosity (DM240016)",
+  "machine": "pic24fj256ga7-curiosity",
+  "kit": {
+    "qemu": "pic24-kit",
+    "vcom": 1
+  },
+  "device": "pic24fj256ga705",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. A new CPU model, target/pic24, from the 16-bit MCU and DSC Programmer's Reference Manual (DS70000157G): its instruction and interrupt tests (firmware/pic24-hello/tests) match the MPLAB X simulator word for word. Modelled from the data sheet (DS30010118E): interrupt controller, oscillator (FRC, FRCPLL, OSCFDIV, LPRC, SOSC), Timer1, ports, UART1/UART2 (no baud timing). The kit's debugger (PKOB) has no virtual COM port: the console is UART1 on mikroBUS A. Not modelled: Timer2/3, MCCP/SCCP (the RGB LED's PWM), ADC (the potentiometer), SPI, I2C, DMA, CLC, RTCC, CRC, NVM writes, the watchdog, sleep timing, interrupt-on-change, PPS routing of peripherals to pins."
+  },
+  "demo_elf": "firmware/pic24-hello/build/dm240016/blinky.elf",
+  "crystals": {
+    "SOSC": 32768
+  },
+  "vcom": "UART1 (RB0/RB1) on mikroBUS A (TX RP0, RX RP1); the PKOB has no virtual COM port",
+  "source": "Quick start guide DS50002589A (schematics rev 1.0: LED1/RA8, S1/RA11 with R1 pull-up, X2), Microchip's DM240016 demo code (bsp/hardware.txt: mikroBUS pins), product page render for the art (tools/pp_web/boards/dm240016/make_art.py)",
+  "image": "top.png",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    68.1
+  ],
+  "size_mm": [
+    124.7,
+    68.1
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED1",
+      "at_mm": [
+        90.6,
+        13.5
+      ],
+      "pin": "PA08",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "S1",
+      "at_mm": [
+        97.3,
+        5.9
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA11",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

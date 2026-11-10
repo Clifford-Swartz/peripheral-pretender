@@ -24,7 +24,11 @@ from tools.pp.qemu import find_qemu, machine_target, qemu_env
 
 ARM_WFI = struct.pack("<HH", 0xBF30, 0xE7FD)    # wfi; b back to the wfi
 AVR_SLEEP = struct.pack("<HH", 0x9588, 0xCFFE)  # sleep; rjmp back to the sleep
+# pwrsav #0; bra back to the pwrsav: 24-bit words, 4 bytes each at program
+# address 0, the reset vector (DS70000157G "PWRSAV", "BRA")
+PIC24_SLEEP = struct.pack("<II", 0xFE4000, 0x37FFFE)
 EM_AVR = 83
+EM_PIC24 = 118
 
 
 def vectors(elf: bytes) -> tuple[int, int]:
@@ -43,10 +47,12 @@ def vectors(elf: bytes) -> tuple[int, int]:
     return addr, struct.unpack_from("<I", elf, offset)[0]
 
 
-def sleep_image(hello: Path | None, avr: bool) -> bytes:
+def sleep_image(hello: Path | None, avr: bool, pic24: bool = False) -> bytes:
     """An ELF that sleeps for ever, loaded where @hello is."""
     if avr:
         return make_elf([(0, AVR_SLEEP)], 0, EM_AVR, 0)
+    if pic24:
+        return make_elf([(0, PIC24_SLEEP)], 0, EM_PIC24, 0)
     addr, sp = vectors(hello.read_bytes())
     table = struct.pack("<II", sp, addr + 8 + 1)
     return make_elf([(addr, table + ARM_WFI)], addr + 8 + 1)
@@ -58,7 +64,7 @@ def still_running(board: dict, hello: Path | None,
     target = machine_target(board["machine"])
     with tempfile.TemporaryDirectory() as d:
         elf = Path(d) / "sleep.elf"
-        elf.write_bytes(sleep_image(hello, target == "avr"))
+        elf.write_bytes(sleep_image(hello, target == "avr", target == "pic24"))
         p = subprocess.Popen(
             [str(find_qemu(target=target)), "-M", kits.expand(board["machine"]),
              "-kernel", str(elf), "-display", "none", "-monitor", "none",
@@ -88,7 +94,7 @@ def every_kit(jobs: int = 8) -> tuple[dict[str, str], list[str]]:
     for key, folder in store.boards().items():
         board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         hello = hello_of(board)
-        if hello or machine_target(board["machine"]) == "avr":
+        if hello or machine_target(board["machine"]) in ("avr", "pic24"):
             work.append((key, board, hello))
         else:
             skipped.append(key)

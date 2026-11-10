@@ -75,11 +75,15 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "SDRAMC", "SMC", "HEMC", "HSMC", "PLC", "SLCD", "TWIHS", "PDMC",
          "CRYA", "CRYPTO", "XDMAC"}
 
-CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
-HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X"}
+# "33xxxx": dsPIC33C/E, target/pic24 plus the DSP engine and DO loops
+CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0,
+             "33xxxx": 6.0}
+# "24xxxx": PIC24F, target/pic24 (the pack index's core of PIC24 parts)
+HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "24xxxx"}
 BLOCKED = {
     "PIC": "no QEMU target: 8-bit PIC needs a CPU written from nothing",
-    "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
+    "dsPIC33A": "no QEMU target: the dsPIC33A is a 32-bit core of its own "
+                "(target/pic24 runs the 16-bit PIC24 and dsPIC33)",
     "MIPS": "QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets",
     "MPU": "a Linux board: DDR, MMU, boot ROM; another kind of project",
 }
@@ -99,6 +103,7 @@ GENERATIONS = [
     ("Wireless: WBZ, PIC32CX BZ", r"WBZ|PIC32CX\d+BZ|PIC32WM_BZ"),
     ("AVR Dx/Sx/Lx", r"AVR\d+(DA|DB|DD|SD|LA|EA|EB)"),
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
+    ("PIC24, dsPIC33C/E (16-bit, target/pic24)", r"PIC24|DSPIC33[CE]"),
 ]
 BENCH, STUCK = "on the bench", "blocked"
 
@@ -128,11 +133,16 @@ def blocked_family(device: str) -> str:
         return "MIPS"
     if u.startswith(("SAM9", "SAMA5", "SAMA7", "PIC64")):
         return "MPU"
-    if u.startswith(("PIC24", "DSPIC")):
-        return "dsPIC"
+    if u.startswith("DSPIC33A"):
+        return "dsPIC33A"
     if u.startswith(("PIC1", "PIC18")):
         return "PIC"
     return ""
+
+
+def edc_part(device: str) -> bool:
+    """The 16-bit parts, described by EDC (.PIC) files, not ATDFs."""
+    return device.upper().startswith(("PIC24", "DSPIC"))
 
 
 def load_index(path: Path = PACK_INDEX) -> dict[str, tuple[str, str, str]]:
@@ -308,6 +318,10 @@ def survey(kits: list[Kit]) -> list[str]:
             return
         k.pack, k.version, k.core = hit
         if k.blocked:
+            return
+        if edc_part(k.device):
+            # No ATDF: the generator reads the EDC file (mchpgen/edc.py);
+            # its SFRs are not grouped by IP, so no module survey
             return
         atdf = fetch_atdf(k.device, k.pack, k.version)
         if atdf is None:

@@ -470,8 +470,9 @@ differs.
   the data space, CPUINT levels). Parts with more than 64 KB of flash (AVR128Dx) also need
   RAMPZ/ELPM on that type; XMEGA (AVRxm) shares the data-space layout (`AVR_FEATURE_IO_DATA`)
   but not CPUINT. avr-gcc names its architectures by memory size (`avrxmega2`), not by core;
-  `hw/avr/boot.c` maps them. Other families (PIC16/18, dsPIC, PIC32 MIPS) have no usable QEMU
-  target: stop and ask the owner (`docs/research/core-support-matrix.md`).
+  `hw/avr/boot.c` maps them. Other families (PIC16/18, dsPIC33A, PIC32 MIPS) have no usable QEMU
+  target: stop and ask the owner (`docs/research/core-support-matrix.md`);
+  PIC24 and dsPIC33C/E run on target/pic24 (see "PIC24 and dsPIC" below).
 - **One QEMU binary per family.** Build `pp-qemu/build-avr` (`--target-list=avr-softmmu`) beside
   `build/`; `qemu/setup.sh` does both. Every tool takes the binary from the ELF
   (`tools/pp/qemu.py`: `find_qemu(target=...)`, `$PP_QEMU_AVR`). A new board's machine name goes
@@ -645,6 +646,46 @@ is what differs.
 - **Working directory.** `cd x && a; b` runs `b` where you started if `cd` failed. In a shared
   checkout that matters: start a command with `cd x || exit 1`, and give the generator absolute
   output paths.
+
+## PIC24 and dsPIC (16-bit)
+
+Learned on the PIC24FJ256GA7 Curiosity (DM240016, 2026-11-10), the first kit
+on target/pic24. Everything above applies; this is what differs.
+
+- **CPU.** `qemu-system-pic24` (`build-pic24/`, `--target-list=pic24-softmmu`,
+  `$PP_QEMU_PIC24`), written from the 16-bit MCU and DSC Programmer's Reference
+  Manual (DS70000157G). CPU types `pic24f`, `pic24e`, `dspic33` (the DSP engine is
+  not there yet). The program space sits at twice its address, 4 bytes a word
+  (XC16's ELF and hex layout). The MPLAB X simulator is the CPU reference:
+  `py -m harness.mdb_pic24 <test.elf> --device <chip> --out <golden>` dumps an
+  instruction test's results (firmware/pic24-hello/tests), and
+  tests/test_pic24_isa.py compares the twin with them. Where the PRM's text and
+  its own examples disagree (DC in word mode, ASR by Wns > 15) the examples
+  and the simulator won: say so in a comment.
+- **No ATDF.** 16-bit packs describe chips in EDC files (`edc/<device>.PIC`):
+  a `.PIC` line in generator/devices.txt goes through mchpgen/edc.py and
+  pic24gen.py (one SFR table per chip, not per IP; vectors, traps, config
+  words, pins and RPn). Running the generator on one device deletes every
+  other device's IP headers: always `--all`.
+- **Decode with the assembler.** Assemble each form with `xc16-as` and read
+  `xc16-objdump`: the PRM's field names misled once (BSET f, #bit is a byte
+  operation, f its byte address).
+- **ELF.** XC16 puts data space sections (.bss) and program sections in one
+  segment, and .const's section address is its PSV view (0x8000 + its
+  address): load program sections at their segment's p_paddr plus their place
+  in it (hw/pic24/pic24_kit.c).
+- **Pads** are named as on the Arm kits (`PA08` is RA8): the page, kits.py and
+  the tools need no change.
+- **No VCOM.** PICkit On-Board (PKOB) kits have no virtual COM port: the
+  console is a UART on a mikroBUS socket (`vcom.label` says so), routed with
+  PPS in `vcom.init`.
+- **A kit that is data.** `arch: pic24` in playbooks/kits/<id>.yaml: `fcy`,
+  `config` (the `#pragma config` lines), `vcom: {uart, tx, rx, init, label}`;
+  `py -m tools.pp.new_board` writes firmware/pic24-hello/boards/<fw>/ (board.mk,
+  kit.h, config.c), hw/pic24/<device>.c and the SoC type, and board.json.
+- **Art.** No Gerbers for Curiosity boards: the product page's render
+  (`.xl.png`, 1024 px) cut and scaled by a 0.1-inch header's pitch
+  (tools/pp_web/boards/dm240016/make_art.py).
 
 ## CircuitPython boards
 
