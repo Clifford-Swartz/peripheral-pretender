@@ -1,0 +1,232 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""Probed pads (docs/research/twin-vs-instruments.md, findings 2 and 3).
+
+A UART on a probed twin pad must look like the wire on silicon: every
+frame bit by bit at the bit time BAUD and the clock give, so that a logic
+analyzer's decoder (sigrok, or the small decoder in tools/instruments/
+wire.py) reads the bytes the model sent; a BAUD the receiver does not
+expect must garble them; and the recorder must send a probed pad's edges
+singly however fast they come, while unprobed pads keep their PAD_BUSY
+summary.
+"""
+import pytest
+
+from tools.instruments import wire
+from tools.pp import kits
+
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[2]
+
+# (machine, ELF, TX pad, the recorder's UART, baud)
+KITS = {
+    # AVR64EA48 Curiosity Nano: USART1 TxD on PC0 (DS40002324 PORTMUX
+    # USARTROUTEA default); BAUD 116 at CLK_PER 20 MHz / 6 (avr-hello)
+    "avr64ea48": ("avr64ea48-cnano", "firmware/avr-hello/build/hello.elf",
+                  "PC0", "USART1", 115200),
+    # PIC32CM MC00 Curiosity Pro: SERCOM0 TxD on PA06 (PAD2, TXPO 1),
+    # 48 MHz, BAUD 63019 (firmware/hello/boards/pic32cm_mc00_cpro)
+    "mc00": ("pic32cm-mc00-cpro",
+             "firmware/hello/build/pic32cm_mc00_cpro/hello.elf",
+             "PA06", "SERCOM0", 115200),
+    # SAM D20 Xplained Pro: SERCOM3 (U2201 1.x) TxD on PA24 (PAD2)
+    "d20": ("samd20-xpro", "firmware/hello/build/sam_d20_xpro/hello.elf",
+            "PA24", "SERCOM3", 115200),
+    # SAM E70 Xplained Ultra: USART1 (6089) TXD1 on PB4, CD 81 at MCK 150 MHz
+    "e70": ("same70-xult", "firmware/hello/build/sam_e70_xult/hello.elf",
+            "PB4", "USART1", 115200),
+}
+
+# The bit time each kit's registers give, in ns (data sheet formulas)
+BIT_NS = {
+    # f = 64 f_per / (16 BAUD): 16 * 116 / (64 * 3333333 Hz)
+    "avr64ea48": 16 * 116 * 1e9 / (64 * 3333333),
+    # f = f_ref / 16 * (1 - BAUD / 65536) (DS60001632H 30.6.2.3)
+    "mc00": 16 * 65536 * 1e9 / (48e6 * (65536 - 63019)),
+    "d20": 16 * 65536 * 1e9 / (48e6 * (65536 - 63019)),
+    # f = MCK / (16 CD) (DS60001527J 46.6.1.2)
+    "e70": 16 * 81 * 1e9 / 150e6,
+}
+
+
+def _kit(kit_qemu, name):
+    machine, elf, pad, src, baud = KITS[name]
+    elf = ROOT / elf
+    if not elf.exists():
+        pytest.skip(f"{elf.relative_to(ROOT)} not built")
+    _, machines = kit_qemu(machine)
+    board = kits.find(machine)
+    qemu_name = board["kit"]["qemu"] if board else machine
+    if qemu_name not in machines:
+        pytest.skip(f"QEMU has no {qemu_name} machine")
+    return machine, elf, pad, src, baud
+
+
+@pytest.fixture(scope="module")
+def runs(tmp_path_factory):
+    """One probed run of each kit, shared by the tests (QEMU is slow)."""
+    cache = {}
+
+    def run(kit_qemu, name, probes=None, **kw):
+        machine, elf, pad, src, baud = _kit(kit_qemu, name)
+        probes = probes or [pad]
+        key = (name, tuple(probes))
+        if key not in cache:
+            cache[key] = wire.run_probed(
+                elf, machine, probes,
+                workdir=tmp_path_factory.mktemp(f"{name}-{'-'.join(probes)}"),
+                **kw)
+        return cache[key]
+    return run
+
+
+@pytest.mark.parametrize("name", sorted(KITS))
+def test_probed_uart_decodes_to_the_models_bytes(kit_qemu, runs, name):
+    machine, elf, pad, src, baud = _kit(kit_qemu, name)
+    run = runs(kit_qemu, name)
+    model = run.uart_tx(src)
+    p = run.pad(pad)
+    assert len(model) > 100, f"{src} sent {len(model)} characters"
+    assert not p["busy"], "a probed pad was summarised"
+    decoded = wire.uart_decode(p["edges"], p["level"], baud,
+                               t_end=run.store.now)
+    got = bytes(c.value for c in decoded)
+    assert all(c.framing_ok for c in decoded)
+    # The run stops at "PP:EXIT": the last character may be on the wire yet
+    assert got == model[:len(got)] and len(model) - len(got) <= 1
+    # Bit time: 1/baud as BAUD and the clock round it, to the nanosecond
+    measured = wire.bit_period_ns(p["edges"], 1e9 / baud)
+    assert measured == pytest.approx(BIT_NS[name], abs=1.0)
+    assert measured == pytest.approx(1e9 / baud, rel=0.01)
+
+
+@pytest.mark.parametrize("name", ["avr64ea48", "mc00"])
+def test_probed_uart_decodes_in_sigrok(kit_qemu, runs, tmp_path, name):
+    sigrok = wire.sigrok_cli()
+    if sigrok is None:
+        pytest.skip("sigrok-cli not installed (or it does not run)")
+    machine, elf, pad, src, baud = _kit(kit_qemu, name)
+    run = runs(kit_qemu, name)
+    p = run.pad(pad)
+    # 100 ns samples resolve a 8.7 us bit to about 1 %
+    vcd = wire.write_vcd(tmp_path / "tx.vcd", p["edges"], p["level"],
+                         run.store.now, timescale_ns=100)
+    got = wire.sigrok_uart(vcd, baud, sigrok)
+    model = run.uart_tx(src)
+    assert len(got) > 100
+    assert got == model[:len(got)] and len(model) - len(got) <= 1
+
+
+# AVR64EA48 USART1 (DS40002324, USART register summary): CTRLB at +6,
+# BAUD at +8; the data space is at 0x800000 for the debugger
+USART1 = 0x800820
+TXEN = 0x40
+
+
+def _avr_symbol(elf, name):
+    elftools = pytest.importorskip("elftools.elf.elffile")
+    with open(elf, "rb") as f:
+        sym = elftools.ELFFile(f).get_section_by_name(".symtab")
+        return sym.get_symbol_by_name(name)[0]["st_value"]
+
+
+def test_wrong_baud_garbles_the_line(kit_qemu, tmp_path):
+    """A BAUD the receiver does not expect: firmware sets 115200 baud, a
+    debugger then writes BAUD for 95.9 kbaud before the first character.
+    A receiver at 115200 reads garbage; one at the rate BAUD gives reads
+    the model's characters."""
+    machine, elf, pad, src, baud = _kit(kit_qemu, "avr64ea48")
+    main = _avr_symbol(elf, "main")
+    wrong = 139                 # 64 * 3333333 / (16 * 139) = 95923 baud
+    sessions = []
+
+    def poke(port):
+        gdb = wire.GdbRemote(port)
+        sessions.append(gdb)
+        assert gdb.cmd(f"Z0,{main:x},2") == "OK"
+        assert gdb.cmd("c").startswith(("T", "S"))
+        assert gdb.cmd(f"z0,{main:x},2") == "OK"
+        # uart_init writes BAUD, then CTRLB.TXEN: step until it has
+        for _ in range(2000):
+            if gdb.read(USART1 + 6, 1)[0] & TXEN:
+                break
+            gdb.cmd("s")
+        else:
+            pytest.fail("uart_init never set TXEN")
+        assert gdb.read(USART1 + 8, 2) == bytes([116, 0])
+        gdb.write(USART1 + 8, bytes([wrong, 0]))
+        gdb.resume()
+
+    run = wire.run_probed(elf, machine, [pad], workdir=tmp_path,
+                          gdb_port=12550, before_run=poke)
+    for gdb in sessions:
+        gdb.close()
+    model = run.uart_tx(src)
+    p = run.pad(pad)
+    actual = 64 * 3333333 / (16 * wrong)
+    at_actual = bytes(c.value for c in wire.uart_decode(
+        p["edges"], p["level"], actual, t_end=run.store.now))
+    expected = wire.uart_decode(p["edges"], p["level"], baud,
+                                t_end=run.store.now)
+    at_expected = bytes(c.value for c in expected)
+    assert len(model) > 100
+    assert at_actual == model[:len(at_actual)] and \
+        len(model) - len(at_actual) <= 1
+    assert at_expected != model[:len(at_expected)]
+    assert sum(c.value == m for c, m in zip(expected, model)) < len(model) / 4
+    assert any(not c.framing_ok for c in expected)
+    measured = wire.bit_period_ns(p["edges"], 1e9 / actual)
+    assert measured == pytest.approx(16 * wrong * 1e9 / (64 * 3333333), abs=1)
+
+
+def _max_edges_per_ms(edges):
+    import bisect
+    ts = [t for t, _ in edges]
+    return max((bisect.bisect_left(ts, t + 1_000_000) - i
+                for i, t in enumerate(ts)), default=0)
+
+
+@pytest.mark.parametrize("name,other", [("avr64ea48", "PC4"),
+                                        ("mc00", "PA04")])
+def test_recorder_lifts_the_burst_limit_on_probed_pads(kit_qemu, runs, name,
+                                                       other):
+    """The recorder summarises a pad above 64 edges a millisecond as
+    PAD_BUSY. A probed pad's edges all come singly. Probing @other, a pad
+    the same UART could be routed to, makes the model draw its frames on
+    its routed TX pad too, which is then not probed and is summarised."""
+    machine, elf, pad, src, baud = _kit(kit_qemu, name)
+    probed = runs(kit_qemu, name)
+    p = probed.pad(pad)
+    assert _max_edges_per_ms(p["edges"]) > 64
+    assert probed.busy_records(pad) == 0 and not p["busy"]
+
+    near = runs(kit_qemu, name, probes=[other])
+    assert near.busy_records(pad) > 0
+    q = near.pad(pad)
+    assert q["busy"]
+    assert len(q["edges"]) < len(p["edges"])
+
+
+def test_probed_spi_decodes_to_the_models_bytes(kit_qemu, tmp_path):
+    """The OLED C Click demo on the MC00 Curiosity Pro: SERCOM1 as SPI host
+    (DOPO 1: MOSI on PA18, SCK on PA19; mode 0, MSB first; BAUD 2 at
+    48 MHz: 8 MHz SCK). The bytes a device reads off the probed pads are
+    the ones the model sent, and SCK runs at f_ref / (2 (BAUD + 1))."""
+    from tools.pp import trace
+    machine = "pic32cm-mc00-cpro"
+    elf = ROOT / "firmware/hello/build/pic32cm_mc00_cpro/oledc.elf"
+    if not elf.exists():
+        pytest.skip(f"{elf.relative_to(ROOT)} not built")
+    kit_qemu(machine)
+    run = wire.run_probed(elf, machine, ["PA18", "PA19"], until=b"\0never",
+                          timeout_s=2.0, workdir=tmp_path)
+    sck, mosi = run.pad("PA19"), run.pad("PA18")
+    assert not sck["busy"] and not mosi["busy"]
+    w = run.store.window(run.store.start, run.store.now)
+    model = [r[3] for r in w.of(run.store.source("SERCOM1"), (trace.SPI,))]
+    got = [v for _, v in wire.spi_decode(sck["edges"], sck["level"],
+                                         mosi["edges"], mosi["level"])]
+    assert len(got) > 1000
+    assert got == model[:len(got)] and len(model) - len(got) <= 1
+    # A clock period is two half bits of (BAUD + 1) / f_ref = 62.5 ns
+    rises = [t for t, v in sck["edges"] if v == 1]
+    periods = [b - a for a, b in zip(rises, rises[1:]) if b - a < 200]
+    assert sum(periods) / len(periods) == pytest.approx(125, abs=1)
