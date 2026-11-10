@@ -135,10 +135,11 @@ def test_hello_on_renode(board_id):
     assert "led0: blink 3/3" in res.uart, res.uart
 
 
-@pytest.mark.parametrize("board_id", ["dm320204"])
+@pytest.mark.parametrize("board_id", sorted(BOARDS))
 def test_blinky_rate(board_id):
     """blinky's LED0 toggles every 250 ms of virtual time (2 Hz), every
-    62 ms with SW0 held: SysTick at the CPU clock (32 MHz on the L10)."""
+    62 ms with SW0 held: SysTick at the CPU clock (32 MHz on the L10, the
+    PIC32CK's PLL), whatever the clock tree the board sets up."""
     import json
     from tools import store
     from tools.pp_renode.session import monitor
