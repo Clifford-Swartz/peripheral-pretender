@@ -2,14 +2,15 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 #
 # Builds with the avr-gcc in MPLAB XC8 and the AVR-Ex device pack:
-#   make -C firmware/avr-hello [APP=hello|blinky|matrix|scroll|dgigpio|adc|nanobase]   (MSYS2 UCRT64)
+#   make -C firmware/avr-hello [APP=hello|blinky|matrix|scroll|dgigpio|adc|nanobase|twi]   (MSYS2 UCRT64)
 # Other kits: make BOARD=<boards/ folder> APP="hello blinky" PACKS=<packs>,
 # output in build/<board>/. tools/pp/new_board.py writes boards/<board>/.
 # Applications: hello (first light, golden/avr64ea48-b1/hello-vcom.bin),
 # blinky (LED0/SW0 demo for the web view, TCB0 interrupt), matrix (8x8 G
 # Click on mikroBUS socket 1 of a Curiosity Nano Base), scroll ("MICROCHIP"
 # scrolling on that 8x8 G Click), nanobase (POT on
-# mb1's AN, GNSS on mb2's UART: mb1=pot,mb2=gnss).
+# mb1's AN, GNSS on mb2's UART: mb1=pot,mb2=gnss), twi (Thermo 8 on mb1's
+# I2C, TWI0: mb1=thermo8).
 # XC8 and DFP default to the MPLAB X install; override XC8= / DFP=, or
 # PACKS= (the folder scripts/fetch_packs.py fills) to use its AVR-Ex DFP.
 
@@ -30,7 +31,7 @@ endif
 DFP    ?= /c/Program Files/Microchip/MPLABX/v6.20/packs/Microchip/AVR-Ex_DFP/2.8.189
 DEVICE := avr64ea48
 BUILD  := build
-APPS   := hello blinky matrix scroll dgigpio adc nanobase
+APPS   := hello blinky matrix scroll dgigpio adc nanobase twi
 HELLO  := hello.c
 endif
 APP    ?= $(APPS)

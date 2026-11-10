@@ -387,3 +387,32 @@ def test_probed_i2c_decodes_to_the_models_transfers(kit_qemu, tmp_path):
     periods = sorted(b - a for a, b in zip(rises, rises[1:]))
     assert periods[len(periods) // 2] == pytest.approx(480e9 / 48e6,
                                                        abs=16)
+
+
+def test_avr_probed_twi_decodes_to_the_models_transfers(kit_qemu, tmp_path):
+    """firmware/avr-hello/twi.c on the AVR64EA48 Nano with a Thermo 8 Click
+    in mikroBUS 1: TWI0 as host, SDA on PA2 and SCL on PA3 (PORTMUX
+    default), MBAUD 11 at CLK_PER 20 MHz / 6. The transfers off the probed
+    pads are the model's; SCL is low and high MBAUD + 5 cycles each,
+    f_SCL = f_CLK_PER / (10 + 2 MBAUD) (DS40002324, TWI): 9.6 us."""
+    machine = "avr64ea48-cnano,mb1=thermo8"
+    elf = ROOT / "firmware/avr-hello/build/twi.elf"
+    if not elf.exists():
+        pytest.skip(f"{elf.relative_to(ROOT)} not built")
+    kit_qemu(machine)
+    run = wire.run_probed(elf, machine, ["PA2", "PA3"], workdir=tmp_path)
+    assert b"id=0x0054" in run.console
+    sda, scl = run.pad("PA2"), run.pad("PA3")
+    assert not sda["busy"] and not scl["busy"]
+    got = _i2c_wire(wire.i2c_decode(scl["edges"], scl["level"],
+                                    sda["edges"], sda["level"]))
+    model = _i2c_model(run, "TWI0")
+    assert len(got) >= 6
+
+    def flat(ts):
+        return [x if x in ("S", "P") else x[0] for t in ts for x in t]
+    assert flat(got) == flat(model)[:len(flat(got))]
+    rises = [t for t, v in scl["edges"] if v == 1]
+    periods = sorted(b - a for a, b in zip(rises, rises[1:]))
+    assert periods[len(periods) // 2] == pytest.approx(32 * 1e9 / 3333333,
+                                                       abs=16)
