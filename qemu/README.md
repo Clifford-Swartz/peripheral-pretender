@@ -122,6 +122,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0113 | GCLK on the SAM L1x and PIC32CM Lx: generator 0 resets onto OSC16M (SRC 5), SRC 4 is XOSC32K |
 | 0114 | Armv8-M kits take the chip's SAU (none on any kit: the PIC32CK SG01/GC01 had QEMU's 8) and Security Extension: a `cortex-m33-notz` CPU for the PIC32CK GC01 (DS60001795H: GC without TrustZone); the generator emits `v8m_sau_regions` and `v8m_security` |
 | 0115 | A read of RSWRST after SWRST resets a PIC32 BZ or PIC32MX (FRM DS60001118J register 7-2): `MCHP_F_READ_ACTION` lets that write-only register's read reach the model; the PIC32MX gets the BZ RCON model |
+| 0116 | NVIC lines by the data sheet's interrupt line mapping: a peripheral with several lines drives each from the INTFLAG bits the generator assigns by line name and overlay `irq_lines` (`MchpInstanceInfo.irq_masks`); ADC, TCC, PDEC, DAC, SUPC, NVMCTRL, OSCCTRL/OSC32KCTRL and the PIC32C EIC were on the wrong lines |
 
 ## Setting it up
 
