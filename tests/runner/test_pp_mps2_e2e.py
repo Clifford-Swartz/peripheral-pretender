@@ -193,9 +193,8 @@ class GdbRemote:
 
 
 def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 def test_gdb_session_outlives_the_exit_line(mps2_images):

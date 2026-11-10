@@ -28,7 +28,6 @@ import contextlib
 import functools
 import json
 import re
-import socket
 import subprocess
 import sys
 import tempfile
@@ -57,9 +56,8 @@ class SetupError(RuntimeError):
 
 
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 async def _connect(port: int, proc, what: str, timeout: float = 60.0):

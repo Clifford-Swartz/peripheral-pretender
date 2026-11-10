@@ -9,7 +9,6 @@ and do trigger side effects (docs/research/validation-build.md, finding 7).
 from __future__ import annotations
 
 import contextlib
-import socket
 import subprocess
 import tempfile
 import time
@@ -40,9 +39,8 @@ def qemu_binary(explicit: str | Path | None = None) -> Path:
 
 
 def free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 @contextlib.contextmanager

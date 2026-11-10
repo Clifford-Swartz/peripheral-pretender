@@ -41,9 +41,8 @@ class Qmp:
     def __init__(self, qemu: Path, image: Path, machine: str = MACHINE,
                  extra: tuple[str, ...] = ()):
         from tools.pp.qemu import qemu_env
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0))
-            port = s.getsockname()[1]
+        from tools.pp.ports import free_port
+        port = free_port()
         self.proc = subprocess.Popen(
             [str(qemu), "-M", machine, "-S", "-display", "none",
              "-serial", "null", "-monitor", "none", "-kernel", str(image),

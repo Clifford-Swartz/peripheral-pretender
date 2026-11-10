@@ -4,7 +4,6 @@ and what the target sends it (dgi.elf: Data Stream packets over I2C every
 10 ms, DGI GPIO0 toggled with them)."""
 
 import asyncio
-import socket
 from pathlib import Path
 
 import pytest
@@ -23,9 +22,8 @@ def test_data_stream_packets():
 
 
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port
+    return free_port()
 
 
 @pytest.mark.qemu

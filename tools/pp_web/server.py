@@ -1061,6 +1061,10 @@ class Twin:
                                        for a in self.board.get("analog_out",
                                                                [])),
                                    dgi=bool(self.board.get("dgi")),
+                                   # the Clicks' controls before the first
+                                   # instruction (a debugger's run stays
+                                   # halted for it)
+                                   hold=debug_port is None,
                                    extra_args=(*analog_args, *(
                                        () if debug_port is None else (
                                            "-gdb",
@@ -1082,6 +1086,8 @@ class Twin:
                 await self.apply_faults()
                 if self.session.deterministic:
                     await self.session.go()
+                elif self.session.hold:
+                    await self.session.release()
             except Exception as e:      # report to the page, keep serving
                 self.emit({"type": "status", "state": "error", "error": str(e)})
                 return False

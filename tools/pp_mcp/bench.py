@@ -15,7 +15,6 @@ import hashlib
 import tempfile
 import zipfile
 import os
-import socket
 import subprocess
 import sys
 import time
@@ -39,9 +38,8 @@ class BenchError(Exception):
 
 
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 class Bench:

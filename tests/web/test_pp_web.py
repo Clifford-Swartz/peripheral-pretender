@@ -242,6 +242,19 @@ def _led0(pins: dict) -> float:
     return pins["a"][24][1]
 
 
+async def _until(cond, timeout: float = 30.0) -> bool:
+    """Wait for @cond() (the event a step of a demo waits for). A session's
+    virtual time follows the host's (icount shift=auto), so a loaded host
+    gets less of the firmware done in a fixed sleep; the deadline is only
+    for a twin that never gets there."""
+    end = time.monotonic() + timeout
+    while not cond():
+        if time.monotonic() > end:
+            return False
+        await asyncio.sleep(0.05)
+    return True
+
+
 def _toggles(updates: list[tuple[float, dict]]) -> list[float]:
     """Times at which LED0 went on or off."""
     times, last = [], None
@@ -273,11 +286,11 @@ def test_session_blinks_and_reads_sw0(qemu_path, qemu_machines):
         s = Session("pic32cm-mc00-cpro", BLINKY, emit)
         await s.start()
         try:
-            await asyncio.sleep(2.0)
+            await s.sleep(2.0)       # the twin's time: blinks in it
             slow = _toggles(updates)
             n = len(updates)
             await s.press("sw0", True)
-            await asyncio.sleep(1.0)
+            await s.sleep(1.0)
             await s.press("sw0", False)
             fast = _toggles(updates[n:])
             await asyncio.sleep(0.3)
@@ -337,11 +350,11 @@ def test_session_blinks(kit_qemu, board_id, name):
                     groups=pin_groups(board))
         await s.start()
         try:
-            await asyncio.sleep(2.0)
+            await s.sleep(2.0)       # the twin's time: blinks in it
             slow = toggles(updates)
             n = len(updates)
             await s.press("sw0", True)
-            await asyncio.sleep(1.0)
+            await s.sleep(1.0)
             await s.press("sw0", False)
             fast = toggles(updates[n:])
             await asyncio.sleep(0.3)
@@ -676,11 +689,11 @@ def test_session_ev66e56a_blinky_and_8x8g():
                     groups=pin_groups(board))
         await s.start()
         try:
-            await asyncio.sleep(2.0)
+            await s.sleep(2.0)       # the twin's time: blinks in it
             slow = toggles(updates)
             n = len(updates)
             await s.press("sw0", True)
-            await asyncio.sleep(1.0)
+            await s.sleep(1.0)
             await s.press("sw0", False)
             fast = toggles(updates[n:])
             await asyncio.sleep(0.3)
@@ -901,21 +914,23 @@ def test_session_accel(qemu_path, qemu_machines):
     async def scenario():
         app = server.App("ev15n46a", ACCEL_DEMO)
         await app.plug("ext1", "accel")
+        def lit():
+            return app.session.pins.get("a", [[0, 0]] * 32)[24][1]
+
         try:
-            await asyncio.sleep(0.8)
+            # each position is held until the firmware has printed it (it
+            # prints on a change): a fixed sleep missed whole positions on
+            # a loaded host
+            await _until(lambda: "flat" in app.uart_log)
             await app.stick("ext1", "tilt", 0.6, 0.0, None)    # lean right
             # LED0 lights at the next sample; under load a frame may still
             # straddle the change, so wait for a whole lit frame
-            led = 0.0
-            for _ in range(30):
-                await asyncio.sleep(0.1)
-                led = app.session.pins.get("a", [[0, 0]] * 32)[24][1]
-                if led > 0.9:
-                    break
+            await _until(lambda: "right side down" in app.uart_log and
+                         lit() > 0.9)
+            led = lit()
             await app.stick("ext1", "tilt", 0.0, -0.8, None)   # bottom down
-            await asyncio.sleep(0.5)
+            await _until(lambda: "bottom down" in app.uart_log)
             await app.stick("ext1", "tilt", 0.0, 0.0, None)
-            await asyncio.sleep(0.5)
         finally:
             await app.session.stop()
         return app.uart_log, led
@@ -1574,13 +1589,13 @@ def test_session_fan(qemu_path, qemu_machines):
         app = server.App("ev15n46a", FAN_DEMO)
         await app.plug("ext1", "fan")
         try:
-            for _ in range(300):
-                await asyncio.sleep(0.1)
-                if "PP:EXIT" in app.uart_log:
-                    break
-            # the fan still ramps to its 3000 rpm target; a loaded host
-            # reaches PP:EXIT earlier on that ramp
-            for _ in range(30):
+            await _until(lambda: "PP:EXIT" in app.uart_log)
+            # the fan still ramps to its 3000 rpm target, in virtual time:
+            # on a loaded host that runs behind the wall clock, so a fixed
+            # few seconds saw 661 rpm
+            spinning = 0
+            end = time.monotonic() + 30
+            while time.monotonic() < end:
                 spinning = await rpm(app)
                 if spinning > 2500:
                     break
@@ -1843,10 +1858,12 @@ def test_session_oledb(qemu_path, qemu_machines):
     assert len(lit) == 2 * w + 2 * (h - 2) + 25         # frame and ball
 
 
-def _click_demo(elf: Path, click: str, steps, watch=(), seconds=0.0):
+def _click_demo(elf: Path, click: str, steps, watch=(), seconds=0.0,
+                until=None):
     """Run @elf with @click on EXT1 of the MC00, watching @watch (Click
     properties); @steps: (delay, property, value) to set in turn, then
-    @seconds more. Returns (uart text, clickstate states, port B levels)."""
+    @seconds more, or with @until(uart text, states) until that holds.
+    Returns (uart text, clickstate states, port B levels)."""
     async def scenario():
         uart, states, levels = [], [], []
 
@@ -1865,7 +1882,11 @@ def _click_demo(elf: Path, click: str, steps, watch=(), seconds=0.0):
             for delay, prop, value in steps:
                 await asyncio.sleep(delay)
                 await s.set_click("ext1", prop, value)
-            await asyncio.sleep(seconds)
+            if until:
+                await _until(lambda: until("".join(uart), states),
+                             max(30.0, seconds))
+            else:
+                await asyncio.sleep(seconds)
         finally:
             await s.stop()
         return "".join(uart), states, levels
@@ -1877,9 +1898,10 @@ def _app_demo(elf: Path, click: str, steps, prop: str = ""):
     """Run @elf with @click on EXT1 of the MC00 through the page's side of
     the server (server.App), so the catalog's scales and button
     properties are part of the test. @steps: (control or button id, value,
-    seconds to wait after); id None only waits. After each step, INT's
-    level (PB02) and the Click's @prop are sampled. Returns (uart text,
-    samples)."""
+    seconds to wait after[, a pattern]); id None only waits. With a
+    pattern, the wait is until the UART has printed it since the step
+    began. After each step, INT's level (PB02) and the Click's @prop are
+    sampled. Returns (uart text, samples)."""
     from tools.pp_web import server
 
     async def scenario():
@@ -1887,10 +1909,15 @@ def _app_demo(elf: Path, click: str, steps, prop: str = ""):
         await app.plug("ext1", click)
         samples = []
         try:
-            for cid, value, wait in steps:
+            for cid, value, wait, *expect in steps:
+                mark = len(app.uart_log)
                 if cid:
                     await app.control("ext1", cid, value)
-                await asyncio.sleep(wait)
+                if expect:
+                    await _until(lambda: re.search(expect[0],
+                                                   app.uart_log[mark:]))
+                else:
+                    await asyncio.sleep(wait)
                 qmp = app.session.qmp
                 pb = await qmp.execute("qom-get", path="/machine/soc/port",
                                        property="pb-levels")
@@ -1944,13 +1971,23 @@ def test_session_ledringr(qemu_path, qemu_machines):
     next to each other and a turn lights all 32."""
     from tools.pp_web.server import watched
     _need_demo(qemu_machines, BUILD / "ledringr.elf")
-    uart, states, _ = _click_demo(BUILD / "ledringr.elf", "ledringr", [],
-                                  watched(CLICKS["ledringr"]), 2.0)
     leds = CLICKS["ledringr"]["display"]["leds"]
+
+    def lit_in(state):
+        v = state["ext1.outputs"]
+        return sorted(int(led["id"][3:]) for led in leds if v >> led["bit"] & 1)
+
+    def turned(uart, states):
+        # the watch samples frames on the host's time: a loaded host sees
+        # fewer of them in a turn, so run until every LED has been seen
+        return "turn 1" in uart and \
+            set().union(*map(lit_in, states)) == set(range(1, 33))
+
+    uart, states, _ = _click_demo(BUILD / "ledringr.elf", "ledringr", [],
+                                  watched(CLICKS["ledringr"]), 2.0, turned)
     seen = set()
     for s in states:
-        v = s["ext1.outputs"]
-        lit = sorted(int(led["id"][3:]) for led in leds if v >> led["bit"] & 1)
+        lit = lit_in(s)
         if not lit:
             continue                    # before the first frame
         assert len(lit) == 3, lit
@@ -2000,7 +2037,9 @@ def test_session_ambient2(qemu_path, qemu_machines):
     _need_demo(qemu_machines, BUILD / "ambient2.elf")
     uart, samples = _app_demo(
         BUILD / "ambient2.elf", "ambient2",
-        [(None, 0, 0.6), ("lux", 1234.5, 0.6), ("lux", 500, 0.6)])
+        [(None, 0, 0.6, r"lux 300\.00\r\nINT high"),
+         ("lux", 1234.5, 0.6, r"INT low: above 1000 lx"),
+         ("lux", 500, 0.6, r"lux (499\.\d\d|500\.00)\r\nINT high")])
     assert "manufacturer 0x5449 device 0x3001" in uart, uart
     assert "lux 300.00\r\nINT high" in uart, uart     # the catalog's default
     assert re.search(r"lux 123[34]\.\d\d\r\nINT low: above 1000 lx", uart), uart
@@ -2015,7 +2054,9 @@ def test_session_thermok(qemu_path, qemu_machines):
     _need_demo(qemu_machines, BUILD / "thermok.elf")
     uart, samples = _app_demo(
         BUILD / "thermok.elf", "thermok",
-        [(None, 0, 0.6), ("temperature", 150, 1.0), ("temperature", 25, 1.0)])
+        [(None, 0, 0.6, r"hot [-\d.]+ C cold"),
+         ("temperature", 150, 1.0, r"ALERT1: above 100 C"),
+         ("temperature", 25, 1.0, r"ALERT1 off")])
     assert "device 0x40 revision 0x10" in uart, uart
     assert "hot 150.00 C cold 25.00 C\r\nALERT1: above 100 C" in uart, uart
     assert "hot 25.00 C cold 25.00 C\r\nALERT1 off" in uart.split(

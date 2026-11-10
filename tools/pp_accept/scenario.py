@@ -201,7 +201,9 @@ async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
             for kind, arg in steps:
                 res.steps.append((now(), f"{kind} {arg}".strip()))
                 if kind == "wait":
-                    await asyncio.sleep(float(arg))
+                    # in the twin's time, as on Renode: a loaded host must
+                    # not change a verdict
+                    await s.sleep(float(arg))
                 elif kind in ("press", "release"):
                     await s.press("sw0", kind == "press")
                 elif kind == "send":
