@@ -66,7 +66,10 @@ BEHAVIOUR.update({"sysctrl_u2100": "PP_Sysctrl", "gclk_u2102": "PP_GclkU2102",
                   "rtc_u2202": "PP_RtcU2202", "eic_u2217": "PP_EicU2217",
                   "evsys_u2208": "PP_EvsysU2208", "wdt_u2203": "PP_WdtU2203",
                   "adc_u2204": "PP_AdcU2204", "dac_u2214_v1": "PP_DacV1",
-                  "ac_u2205": "PP_AcU2205", "nvmctrl_u2207": "PP_Nvmctrl"})
+                  "ac_u2205": "PP_AcU2205", "nvmctrl_u2207": "PP_Nvmctrl",
+                  # SERCOM 1.x (SAM D20): pp-qemu's mchp_sercom.c on that
+                  # layout; the model works by register name
+                  "sercom_u2201_v1": "PP_Sercom"})
 # samdc: end
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them

@@ -43,8 +43,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Nvmctrl : PP_RegBlock
     {
         public PP_Nvmctrl(IMachine machine, string table, long size = 0x400,
-            string arrays = "", int bootprot = 7)
-            : base(machine, table, size)
+            string arrays = "", int bootprot = 7,
+            int gclkChannel = -1)   // samdc: the SAM C21's instance names one
+            : base(machine, table, size, gclkChannel)
         {
             foreach(var item in arrays.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {

@@ -19,7 +19,11 @@ BOARDS = ROOT / "tools" / "pp_web" / "boards"
 BUILD = ROOT / "firmware" / "hello" / "build"
 
 # Board id -> firmware/hello build folder
-KITS = {"atsamd21-xpro": "sam_d21_xpro"}
+KITS = {"atsamd21-xpro": "sam_d21_xpro", "atsamd11-xpro": "sam_d11_xpro",
+        "atsamd20-xpro": "sam_d20_xpro", "dm320119": "sam_d21_cnano",
+        "atsamda1-xpro": "sam_da1_xpro", "atsamw25-xpro": "sam_w25_xpro",
+        "atsamr21-xpro": "sam_r21_xpro", "ev47p31a": "sam_ha1_xpro",
+        "atsamc21-xpro": "sam_c21_xpro", "atsamc21n-xpro": "sam_c21n_xpro"}
 
 
 def _renode():
