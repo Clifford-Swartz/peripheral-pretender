@@ -139,6 +139,14 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0131 | SERCOM I2C host transfers on probed pads: open-drain SDA/SCL with START, repeated START, STOP, ACK/NACK as answered; SCL low BAUDLOW+5, high BAUD+5 GCLK cycles |
 | 0132 | pp_wire: the I2C drawing shared as `pp_i2c_*`, no change in output |
 | 0133 | AVR TWI0 host transfers on probed pads, SCL low and high MBAUD+5 cycles (DS40002324); avr8x-port input `periph-drive` lets a peripheral own a pin's direction |
+| 0134 | PIC16 probed pads: `pic16-kit` takes `trace=`; EUSART transmit timing (TXREG ahead of the shift register, Fosc/(64, 16 or 4·(SPBRG+1)) by BRGH/BRG16, DS40001985B ch. 35); TX through RxyPPS (generated `ppsval` codes) replaces LATx on the pad, SCKP inverts |
+| 0135 | PIC24/dsPIC33C UART transmit timing: 4-deep FIFO, UTXBF/UTXBE/TRMT, Fcy/(16 or 4·(BRG+1)), PDSEL, STSEL, UTXINV, UTXISEL (DS30010118E ch. 19, DS70000582E); TX through the generated RPnR codes |
+| 0136 | PIO 11004 functions E..H (`MCHP_PIO_FUNCS` 8, `mchp_pio_set_ext`), so the SAMA7's PIO 11264 front end routes E..G: the SAMA7G54 and SAMA7D65 consoles on probed pads |
+| 0137 | PIC24FJ128GA204 RB5 and RB6 are RP5 and RP6 (regenerated; profile `pin_rp`, Microchip PIM DS50002244B Table 1; the EDC's pin list omits them) |
+| 0138 | The event recorder on the PIC32 MIPS kits (`trace=`); PP_TRACE_PADS 128 to 256 (PIC32MX PF00 is pad 160) |
+| 0139 | PIC32MX PPSOUT: the RPnR registers with the EDC's grouped output codes (MchpMipsPpsPin/MchpMipsPpsOut) |
+| 0140 | PIC32 MIPS PPS hands U{n}TX pins over from the GPIO blocks (`mchp_bz_gpio_set_pps`) |
+| 0141 | PIC32MX UART transmit timing: 8-level FIFO, UTXBF/TRMT, UTXISEL, PBCLK/(16 or 4·(UxBRG+1)) (FRM DS60001107H Eq. 21-1/21-2), PDSEL, STSEL, UTXINV; frames on probed pads |
 
 ## Setting it up
 

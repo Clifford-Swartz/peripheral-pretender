@@ -1,0 +1,705 @@
+From 80102872cb3314b7d4d1af595c3e19b74d191d42 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 12:44:03 -0700
+Subject: hw/pic24: UART transmit timing, TX through PPS on the pads
+
+The PIC24F and dsPIC33C UARTs now time their transmitter (DS30010118E
+19, dsPIC33/PIC24 FRM UART DS70000582E): a 4-deep buffer ahead of the
+shift register (UTXBF, UTXBE, TRMT), frames at Fcy / (16 or 4 (UxBRG +
+1)) by BRGH, PDSEL parity and 9 bits, STSEL, UTXINV; the transmit
+interrupt by UTXISEL. The UART's TX level (GPIO "tx") reaches the pins
+whose RPnR holds its TX code (generated from the EDC's ppsval: 3 on the
+PIC24FJ, 1 on the dsPIC33CK, as the kits' firmware writes), in place of
+LATx; while a pad with an RPn is probed, each frame is drawn on it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/pic24/pic24_port.c                    |  16 +-
+ hw/pic24/pic24_soc.c                     |  78 ++++++++
+ hw/pic24/pic24_uart.c                    | 244 ++++++++++++++++++++---
+ include/hw/pic24/dspic33ck256mp508_gen.h |   1 +
+ include/hw/pic24/dspic33ck64mc105_gen.h  |   1 +
+ include/hw/pic24/pic24_device.h          |   2 +
+ include/hw/pic24/pic24_port.h            |   4 +
+ include/hw/pic24/pic24_soc.h             |   4 +
+ include/hw/pic24/pic24_uart.h            |  19 ++
+ include/hw/pic24/pic24fj128ga204_gen.h   |   1 +
+ include/hw/pic24/pic24fj256ga705_gen.h   |   1 +
+ include/hw/pic24/pic24fj64gu205_gen.h    |   1 +
+ 12 files changed, 340 insertions(+), 32 deletions(-)
+
+diff --git a/hw/pic24/pic24_port.c b/hw/pic24/pic24_port.c
+index 2997d8e0..7a012f2f 100644
+--- a/hw/pic24/pic24_port.c
++++ b/hw/pic24/pic24_port.c
+@@ -31,10 +31,12 @@ static void pic24_port_driven(Pic24PortGroup *g, uint16_t *mask,
+                               uint16_t *level)
+ {
+     uint16_t out = ~g->tris & g->exists;
++    /* A PPS output replaces the latch; TRISx keeps the driver */
++    uint16_t lat = (g->lat & ~g->per_mask) | (g->per_level & g->per_mask);
+ 
+     /* An open-drain output drives low only */
+-    *mask = out & ~(g->odc & g->lat);
+-    *level = g->lat & *mask;
++    *mask = out & ~(g->odc & lat);
++    *level = lat & *mask;
+ }
+ 
+ /*
+@@ -126,6 +128,16 @@ void pic24_port_set_weak(Pic24PortState *s, unsigned group, uint16_t pu,
+     }
+ }
+ 
++void pic24_port_set_periph(Pic24PortState *s, unsigned group, uint16_t mask,
++                           uint16_t level)
++{
++    Pic24PortGroup *g = &s->g[group];
++
++    g->per_mask = mask;
++    g->per_level = level & mask;
++    pic24_port_update(s, group);
++}
++
+ uint16_t pic24_port_read(Pic24PortState *s, unsigned group)
+ {
+     Pic24PortGroup *g = &s->g[group];
+diff --git a/hw/pic24/pic24_soc.c b/hw/pic24/pic24_soc.c
+index 06d44e8b..dc64e7ca 100644
+--- a/hw/pic24/pic24_soc.c
++++ b/hw/pic24/pic24_soc.c
+@@ -534,6 +534,60 @@ static void pic24_soc_log_unimp(Pic24SocState *s, const MchpRegInfo *ri,
+                   ri->name, written);
+ }
+ 
++/*
++ * PPS outputs: a pin whose RPnR (RPORx, 6 bits a byte, two pins a
++ * register from RPOR0's first RPn) holds a UART's TX code (the EDC's
++ * ppsval) carries that UART's TX level (DS30010118E 11.4)
++ */
++static void pic24_soc_pps_update(Pic24SocState *s)
++{
++    const Pic24DeviceInfo *info = PIC24_SOC_GET_CLASS(s)->info;
++    uint16_t mask[PIC24_PORT_GROUPS] = { 0 }, level[PIC24_PORT_GROUPS] = { 0 };
++
++    for (unsigned i = 0; i < info->npins; i++) {
++        const Pic24Pin *pin = &info->pins[i];
++        unsigned g = pin->port - 'A', k = pin->rp - s->rp_base;
++        char name[16];
++        const MchpRegInfo *rpor;
++        unsigned code;
++
++        if (pin->rp < 0 || pin->rp < s->rp_base || g >= PIC24_PORT_GROUPS) {
++            continue;
++        }
++        snprintf(name, sizeof(name), "RPOR%u", k / 2);
++        rpor = sfr_find(s, name);
++        if (!rpor) {
++            continue;
++        }
++        code = extract32(sfr_get(s, rpor), (k & 1) * 8, 6);
++        for (unsigned u = 0; u < s->nuarts && u < 4; u++) {
++            if (code && code == info->uart_tx_pps[u] && s->uart_tx[u] >= 0) {
++                mask[g] |= BIT(pin->bit);
++                level[g] |= s->uart_tx[u] > 0 ? BIT(pin->bit) : 0;
++            }
++        }
++    }
++    for (unsigned g = 0; g < PIC24_PORT_GROUPS; g++) {
++        if (mask[g] != s->port.g[g].per_mask ||
++            (level[g] & mask[g]) != s->port.g[g].per_level) {
++            pic24_port_set_periph(&s->port, g, mask[g], level[g]);
++        }
++    }
++}
++
++static void pic24_soc_uart_tx(void *opaque, int n, int level)
++{
++    Pic24SocState *s = opaque;
++
++    s->uart_tx[n] = level;
++    pic24_soc_pps_update(s);
++}
++
++static uint64_t pic24_soc_fcy(void *opaque)
++{
++    return PIC24_SOC(opaque)->fosc_hz / 2;
++}
++
+ static void pic24_soc_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+                                  unsigned idx, uint32_t old_value,
+                                  uint32_t written, uint32_t we)
+@@ -596,6 +650,10 @@ static void pic24_soc_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+         pic24_tmr_control(s, tm);
+         return;
+     }
++    if (!strncmp(ri->name, "RPOR", 4)) {
++        pic24_soc_pps_update(s);
++        return;
++    }
+     if (pic24_soc_is_storage(ri)) {
+         return;
+     }
+@@ -859,6 +917,13 @@ static void pic24_soc_realize(DeviceState *dev, Error **errp)
+         return;
+     }
+ 
++    /* RPOR0 holds the first RPn (RP0, or RP32 on the dsPIC33C) and the next */
++    s->rp_base = INT_MAX;
++    for (unsigned k = 0; k < info->npins; k++) {
++        if (info->pins[k].rp >= 0) {
++            s->rp_base = MIN(s->rp_base, info->pins[k].rp & ~1);
++        }
++    }
+     for (unsigned i = 0; i < s->nuarts; i++) {
+         char name[24];
+         const MchpRegInfo *mode;
+@@ -875,9 +940,22 @@ static void pic24_soc_realize(DeviceState *dev, Error **errp)
+         /* The dsPIC33C's UART has UxMODEH (pic24_uart.h) */
+         snprintf(name, sizeof(name), "U%uMODEH", i + 1);
+         qdev_prop_set_bit(DEVICE(sbd), "v2", sfr_find(s, name) != NULL);
++        s->uart[i].fcy = pic24_soc_fcy;
++        s->uart[i].fcy_opaque = s;
+         if (!sysbus_realize(sbd, errp)) {
+             return;
+         }
++        s->uart_tx[i] = -1;
++        qdev_connect_gpio_out_named(DEVICE(sbd), PIC24_UART_TX, 0,
++                                    qemu_allocate_irq(pic24_soc_uart_tx, s,
++                                                      i));
++        /* A TX output can reach any RPn pin (probes) */
++        for (unsigned k = 0; k < info->npins; k++) {
++            if (info->pins[k].rp >= 0) {
++                pp_trace_reach(OBJECT(sbd), (info->pins[k].port - 'A') *
++                               PIC24_PORT_PINS + info->pins[k].bit);
++            }
++        }
+         memory_region_add_subregion_overlap(sysmem, PIC24_OFFSET_DATA +
+                                              mode->offset,
+                                              sysbus_mmio_get_region(sbd, 0),
+diff --git a/hw/pic24/pic24_uart.c b/hw/pic24/pic24_uart.c
+index eed7a5cd..a596474f 100644
+--- a/hw/pic24/pic24_uart.c
++++ b/hw/pic24/pic24_uart.c
+@@ -5,16 +5,23 @@
+  * not for submission to upstream QEMU.
+  *
+  * From the PIC24FJ256GA705 family data sheet (DS30010118E) section 19 and
+- * Registers 19-1 to 19-6. A character written to UxTXREG while UARTEN and
+- * UTXEN are set goes out at once: the transmit buffer is never full
+- * (UTXBF 0), the shift register always empty again (TRMT 1), and the
+- * transmit interrupt fires for each character whatever UTXISEL says (all
+- * three modes are "now" when the line takes no time). Setting UTXEN fires
+- * it too (the buffer is empty). Received characters fill a 4-deep buffer
+- * (URXDA, OERR when a fifth arrives); the receive interrupt fires per
+- * character (URXISEL 0x; 10 and 11 at 3 and 4 characters). Not modelled:
+- * baud rate timing, 9-bit data, parity, break, auto-baud, IrDA, loopback,
+- * flow control, address detect.
++ * Registers 19-1 to 19-6, and the dsPIC33/PIC24 FRM, UART (DS70000582E):
++ * a character written to UxTXREG while UARTEN and UTXEN are set waits in
++ * a 4-deep transmit buffer (UTXBF when full) ahead of the shift register,
++ * which sends it in a frame's time at Fcy / (16 (UxBRG + 1)), or
++ * Fcy / (4 (UxBRG + 1)) with BRGH: start, 8 data bits LSB first (PDSEL:
++ * even or odd parity, or 9 bits), 1 or 2 stop bits (STSEL), inverted by
++ * UTXINV; TRMT while nothing is queued or shifting. The transmit
++ * interrupt follows UTXISEL (FRM 5.2): 00 when a character moves to the
++ * shift register, 10 when that empties the buffer, 01 when the last one
++ * has left; setting UTXEN fires it too. With no clock, characters go out
++ * at once. Each goes to the chardev as its frame starts; the TX output
++ * ("tx", idle high) reaches the pads PPS selects, and while one of them
++ * is probed (pp_trace_probing()) each frame goes on it bit by bit.
++ * Received characters fill a 4-deep buffer (URXDA, OERR when a fifth
++ * arrives); the receive interrupt fires per character (URXISEL 0x; 10 and
++ * 11 at 3 and 4 characters). Not modelled: received 9-bit data and
++ * parity, break, auto-baud, IrDA, loopback, flow control, address detect.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -27,6 +34,8 @@
+ #include "hw/core/qdev-properties-system.h"
+ #include "hw/pic24/pic24_uart.h"
+ #include "hw/misc/pp_trace.h"
++#include "hw/misc/pp_wire.h"
++#include "qemu/timer.h"
+ #include "migration/vmstate.h"
+ 
+ #define A_MODE  0x0
+@@ -37,6 +46,11 @@
+ #define A_ADMD  0xa
+ 
+ #define MODE_UARTEN     BIT(15)
++#define MODE_BRGH       BIT(3)
++#define MODE_PDSEL      (3 << 1)
++#define MODE_STSEL      BIT(0)
++#define STA_UTXINV      BIT(14)
++#define STA_UTXISEL0    BIT(13)
+ #define STA_UTXISEL1    BIT(15)
+ #define STA_UTXEN       BIT(10)
+ #define STA_UTXBF       BIT(9)
+@@ -54,11 +68,160 @@ static unsigned trace_src_of(Pic24UartState *s)
+     return pp_trace_source(s->name ?: "uart");
+ }
+ 
++static bool pic24_uart_tx_on(Pic24UartState *s);
++static bool v2_tx_on(Pic24UartState *s);
++
++static bool pic24_uart_txen(Pic24UartState *s)
++{
++    return s->v2 ? v2_tx_on(s) : pic24_uart_tx_on(s);
++}
++
++/* TX idles high; UTXINV (v1) inverts it */
++static int pic24_uart_idle(Pic24UartState *s)
++{
++    return s->v2 || !(s->sta & STA_UTXINV);
++}
++
++/* "tx": the transmitter's level, or -1 while it is off */
++static void pic24_uart_tx_out(Pic24UartState *s)
++{
++    int level = !pic24_uart_txen(s) ? -1 :
++                s->wire_level >= 0 ? s->wire_level : pic24_uart_idle(s);
++
++    if (level != s->tx_level) {
++        s->tx_level = level;
++        qemu_set_irq(s->tx_out, level);
++    }
++}
++
++static void pic24_uart_wire(void *opaque, int n, int level)
++{
++    Pic24UartState *s = opaque;
++
++    s->wire_level = level;
++    pic24_uart_tx_out(s);
++}
++
++/*
++ * The frame of @c (*bits, the first on the wire in bit 0), how many bits
++ * (the return value) and the bit time (*num / *den ns); 0 with no clock
++ */
++static unsigned pic24_uart_frame(Pic24UartState *s, uint16_t c,
++                                 uint64_t *bits, uint64_t *num,
++                                 uint64_t *den)
++{
++    uint64_t fcy = s->fcy ? s->fcy(s->fcy_opaque) : 0;
++    bool brgh = s->v2 ? (s->mode & BIT(7)) : (s->mode & MODE_BRGH);
++    unsigned pdsel = s->v2 ? 0 : (s->mode & MODE_PDSEL) >> 1;
++    unsigned stop = !s->v2 && (s->mode & MODE_STSEL) ? 2 : 1;
++    unsigned data = pdsel == 3 ? 9 : 8, n;
++
++    if (!fcy) {
++        return 0;
++    }
++    c &= MAKE_64BIT_MASK(0, data);
++    *bits = (uint64_t)c << 1;
++    n = 1 + data;
++    if (pdsel == 1 || pdsel == 2) {             /* even, odd parity */
++        *bits |= (uint64_t)((ctpop32(c) & 1) ^ (pdsel == 2)) << n++;
++    }
++    *bits |= MAKE_64BIT_MASK(n, stop);
++    n += stop;
++    if (!pic24_uart_idle(s)) {
++        *bits ^= MAKE_64BIT_MASK(0, n);
++    }
++    *num = (uint64_t)(brgh ? 4 : 16) * (s->brg + 1u) *
++           NANOSECONDS_PER_SECOND;
++    *den = fcy;
++    return n;
++}
++
++/* The next character into the shift register */
++static void pic24_uart_tx_load(Pic24UartState *s)
++{
++    uint16_t c = s->tx_fifo[0];
++    uint8_t ch = c & 0xff;
++    int64_t start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    uint64_t bits, num, den;
++    unsigned n;
++
++    s->tx_count--;
++    memmove(&s->tx_fifo[0], &s->tx_fifo[1],
++            s->tx_count * sizeof(s->tx_fifo[0]));
++    qemu_chr_fe_write_all(&s->chr, &ch, 1);
++    pp_trace_event(PP_TRACE_UART_TX, pp_trace_source(s->name ?: "uart"),
++                   ch, 0);
++    /* UTXISEL 00: a character moved; 10: and the buffer is empty */
++    if (s->v2 || !(s->sta & STA_UTXISEL0)) {
++        if (s->v2 || !(s->sta & STA_UTXISEL1) || !s->tx_count) {
++            qemu_irq_pulse(s->irq_tx);
++        }
++    }
++    n = pic24_uart_frame(s, c, &bits, &num, &den);
++    if (!n) {
++        s->tsr_busy = false;        /* no clock: at once */
++        return;
++    }
++    if (pp_wire_on(&s->wire)) {
++        start = pp_wire_send(&s->wire, s->wire_line, bits, n, num, den);
++    }
++    s->tsr_busy = true;
++    timer_mod(s->tx_timer, start + pp_wire_ns(n, num, den));
++}
++
++static void pic24_uart_tx_done(void *opaque)
++{
++    Pic24UartState *s = opaque;
++
++    s->tsr_busy = false;
++    if (s->tx_count && pic24_uart_txen(s)) {
++        pic24_uart_tx_load(s);
++        return;
++    }
++    if (s->wire.line) {
++        pp_wire_set(&s->wire, s->wire_line, -1);    /* back to idle */
++    }
++    /* UTXISEL 01: the last character has left */
++    if (!s->v2 && (s->sta & STA_UTXISEL0) && !(s->sta & STA_UTXISEL1)) {
++        qemu_irq_pulse(s->irq_tx);
++    }
++}
++
++/* A character for the transmitter */
++static void pic24_uart_tx_push(Pic24UartState *s, uint16_t c)
++{
++    if (s->tx_count == PIC24_UART_FIFO) {
++        qemu_log_mask(LOG_GUEST_ERROR, "%s: TXREG written while the buffer "
++                      "is full (UTXBF); the character is lost\n", s->name);
++        return;
++    }
++    s->tx_fifo[s->tx_count++] = c;
++    while (!s->tsr_busy && s->tx_count) {
++        pic24_uart_tx_load(s);
++    }
++}
++
++/* The transmitter turned off: what waits and what shifts are dropped */
++static void pic24_uart_tx_abort(Pic24UartState *s)
++{
++    if (!pic24_uart_txen(s)) {
++        timer_del(s->tx_timer);
++        s->tx_count = 0;
++        s->tsr_busy = false;
++        if (s->wire.line) {
++            pp_wire_set(&s->wire, s->wire_line, -1);
++        }
++    }
++    pic24_uart_tx_out(s);
++}
++
+ static uint16_t pic24_uart_sta(Pic24UartState *s)
+ {
+     uint16_t v = s->sta & (STA_WMASK | STA_OERR);
+ 
+-    v |= STA_TRMT | STA_RIDLE;
++    v |= STA_RIDLE;
++    v |= s->tx_count == PIC24_UART_FIFO ? STA_UTXBF : 0;
++    v |= !s->tsr_busy && !s->tx_count ? STA_TRMT : 0;
+     if (s->rx_count) {
+         v |= STA_URXDA;
+     }
+@@ -118,18 +281,19 @@ static uint64_t pic24_uart_read(void *opaque, hwaddr addr, unsigned size)
+     return v;
+ }
+ 
+-static void pic24_uart_tx(Pic24UartState *s, uint16_t v)
++static bool pic24_uart_tx_on(Pic24UartState *s)
+ {
+-    uint8_t ch = v & 0xff;
++    return (s->mode & MODE_UARTEN) && (s->sta & STA_UTXEN);
++}
+ 
+-    if (!(s->mode & MODE_UARTEN) || !(s->sta & STA_UTXEN)) {
++static void pic24_uart_tx(Pic24UartState *s, uint16_t v)
++{
++    if (!pic24_uart_tx_on(s)) {
+         qemu_log_mask(LOG_GUEST_ERROR, "%s: TXREG written while the "
+                       "transmitter is off\n", s->name);
+         return;
+     }
+-    qemu_chr_fe_write_all(&s->chr, &ch, 1);
+-    pp_trace_event(PP_TRACE_UART_TX, trace_src_of(s), ch, 0);
+-    qemu_irq_pulse(s->irq_tx);
++    pic24_uart_tx_push(s, v & 0x1ff);
+ }
+ 
+ static void pic24_uart_write(void *opaque, hwaddr addr, uint64_t val64,
+@@ -154,6 +318,7 @@ static void pic24_uart_write(void *opaque, hwaddr addr, uint64_t val64,
+         if (!(s->mode & MODE_UARTEN)) {
+             s->rx_count = 0;
+         }
++        pic24_uart_tx_abort(s);
+         break;
+     case A_STA:
+         old = s->sta;
+@@ -162,6 +327,7 @@ static void pic24_uart_write(void *opaque, hwaddr addr, uint64_t val64,
+             (s->mode & MODE_UARTEN)) {
+             qemu_irq_pulse(s->irq_tx);
+         }
++        pic24_uart_tx_abort(s);
+         break;
+     case A_TXREG:
+         pic24_uart_tx(s, val);
+@@ -191,13 +357,17 @@ static const MemoryRegionOps pic24_uart_ops = {
+  * The dsPIC33C's UART, from the dsPIC33CK data sheets' UART registers
+  * (UxMODE, UxMODEH, UxSTA, UxSTAH; DS70005363B Registers 15-1 to 15-4)
+  * and the EDC's access strings. As above, a character written to UxTXREG
+- * with UARTEN and UTXEN set goes out at once: UTXBF 0, UTXBE 1, TRMT 1,
+- * and the transmit interrupt fires per character and when UTXEN is set.
+- * Received characters (UARTEN and URXEN) fill the buffer: URXBE 0, URXBF
+- * when full, OERR past it; the receive interrupt fires per character.
+- * Not modelled: baud timing, the buffer's real depth, UTXISEL/URXISEL
+- * levels, 9-bit, LIN, DMX, IrDA, smart card, auto-baud, flow control,
+- * checksums, the protocol registers UxP1-UxP3.
++ * with UARTEN and UTXEN set waits in the same 4-deep buffer (UTXBF, UTXBE,
++ * TRMT) and goes out at Fp / (16 (UxBRG + 1)), or Fp / (4 (UxBRG + 1))
++ * with BRGH (UxMODE bit 7; BCLKMOD 0, BCLKSEL 00: Fp = Fosc / 2, as
++ * firmware/pic24-hello's console sets it), as 8N1 frames; the transmit
++ * interrupt fires as each character moves to the shift register and when
++ * UTXEN is set. Received characters (UARTEN and URXEN) fill the buffer:
++ * URXBE 0, URXBF when full, OERR past it; the receive interrupt fires per
++ * character. Not modelled: the other frame modes (MOD), BCLKMOD/BCLKSEL,
++ * the buffer's real depth, UTXISEL/URXISEL levels, LIN, DMX, IrDA, smart
++ * card, auto-baud, flow control, checksums, the protocol registers
++ * UxP1-UxP3.
+  */
+ #define V2_MODE     0x0
+ #define V2_MODEH    0x2
+@@ -231,9 +401,10 @@ static bool v2_tx_on(Pic24UartState *s)
+ 
+ static uint16_t v2_stah(Pic24UartState *s)
+ {
+-    uint16_t v = (s->stah & V2_STAH_WMASK) | V2_STAH_UTXBE | V2_STAH_RIDLE |
+-                 V2_STAH_XON;
++    uint16_t v = (s->stah & V2_STAH_WMASK) | V2_STAH_RIDLE | V2_STAH_XON;
+ 
++    v |= !s->tx_count ? V2_STAH_UTXBE : 0;
++    v |= s->tx_count == PIC24_UART_FIFO ? V2_STAH_UTXBF : 0;
+     if (!s->rx_count) {
+         v |= V2_STAH_URXBE;
+     } else if (s->rx_count == PIC24_UART_FIFO) {
+@@ -255,7 +426,8 @@ static uint64_t pic24_uart_v2_read(void *opaque, hwaddr addr, unsigned size)
+         v = s->modeh;
+         break;
+     case V2_STA:
+-        v = (s->sta & (V2_STA_WMASK | V2_STA_OERR)) | V2_STA_TRMT;
++        v = (s->sta & (V2_STA_WMASK | V2_STA_OERR)) |
++            (!s->tsr_busy && !s->tx_count ? V2_STA_TRMT : 0);
+         break;
+     case V2_STAH:
+         v = v2_stah(s);
+@@ -309,6 +481,7 @@ static void pic24_uart_v2_write(void *opaque, hwaddr addr, uint64_t val64,
+         if (v2_tx_on(s) && !(old & MODE_UARTEN && old & V2_MODE_UTXEN)) {
+             qemu_irq_pulse(s->irq_tx);
+         }
++        pic24_uart_tx_abort(s);
+         break;
+     case V2_MODEH:
+         s->modeh = val & 0x8fff;
+@@ -336,9 +509,7 @@ static void pic24_uart_v2_write(void *opaque, hwaddr addr, uint64_t val64,
+                           "transmitter is off\n", s->name);
+             break;
+         }
+-        qemu_chr_fe_write_all(&s->chr, &ch, 1);
+-        pp_trace_event(PP_TRACE_UART_TX, trace_src_of(s), ch, 0);
+-        qemu_irq_pulse(s->irq_tx);
++        pic24_uart_tx_push(s, ch);
+         break;
+     default:
+         break;
+@@ -400,6 +571,9 @@ static void pic24_uart_realize(DeviceState *dev, Error **errp)
+                               "pic24-uart", 0xc);
+     }
+     sysbus_init_mmio(SYS_BUS_DEVICE(dev), &s->iomem);
++    s->tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, pic24_uart_tx_done, s);
++    pp_wire_init(&s->wire, OBJECT(s));
++    s->wire_line = qemu_allocate_irq(pic24_uart_wire, s, 0);
+     qemu_chr_fe_set_handlers(&s->chr, pic24_uart_can_receive,
+                              pic24_uart_receive, NULL, NULL, s, NULL, true);
+ }
+@@ -412,6 +586,9 @@ static void pic24_uart_init(Object *obj)
+     sysbus_init_irq(sbd, &s->irq_rx);
+     sysbus_init_irq(sbd, &s->irq_tx);
+     sysbus_init_irq(sbd, &s->irq_err);
++    qdev_init_gpio_out_named(DEVICE(obj), &s->tx_out, PIC24_UART_TX, 1);
++    s->tx_level = -2;
++    s->wire_level = -1;
+ }
+ 
+ static void pic24_uart_reset_hold(Object *obj, ResetType type)
+@@ -426,6 +603,13 @@ static void pic24_uart_reset_hold(Object *obj, ResetType type)
+     s->modeh = 0;
+     s->stah = 0;
+     s->brgh = 0;
++    if (s->tx_timer) {
++        timer_del(s->tx_timer);
++        pp_wire_set(&s->wire, s->wire_line, -1);
++    }
++    s->tx_count = 0;
++    s->tsr_busy = false;
++    pic24_uart_tx_out(s);
+ }
+ 
+ static const Property pic24_uart_properties[] = {
+diff --git a/include/hw/pic24/dspic33ck256mp508_gen.h b/include/hw/pic24/dspic33ck256mp508_gen.h
+index 839b70e5..1f6b3d08 100644
+--- a/include/hw/pic24/dspic33ck256mp508_gen.h
++++ b/include/hw/pic24/dspic33ck256mp508_gen.h
+@@ -6380,6 +6380,7 @@ static const Pic24DeviceInfo dspic33ck256mp508_device = {
+     .nconfig = DSPIC33CK256MP508_NUM_CONFIG,
+     .pins = dspic33ck256mp508_pins,
+     .npins = DSPIC33CK256MP508_NUM_PINS,
++    .uart_tx_pps = { 1, 3, 27, 0 },
+ };
+ 
+ #endif /* HW_PIC24_DSPIC33CK256MP508_GEN_H */
+diff --git a/include/hw/pic24/dspic33ck64mc105_gen.h b/include/hw/pic24/dspic33ck64mc105_gen.h
+index 05a6e090..dcc54655 100644
+--- a/include/hw/pic24/dspic33ck64mc105_gen.h
++++ b/include/hw/pic24/dspic33ck64mc105_gen.h
+@@ -3882,6 +3882,7 @@ static const Pic24DeviceInfo dspic33ck64mc105_device = {
+     .nconfig = DSPIC33CK64MC105_NUM_CONFIG,
+     .pins = dspic33ck64mc105_pins,
+     .npins = DSPIC33CK64MC105_NUM_PINS,
++    .uart_tx_pps = { 1, 3, 27, 0 },
+ };
+ 
+ #endif /* HW_PIC24_DSPIC33CK64MC105_GEN_H */
+diff --git a/include/hw/pic24/pic24_device.h b/include/hw/pic24/pic24_device.h
+index fed0f181..dd96ed5a 100644
+--- a/include/hw/pic24/pic24_device.h
++++ b/include/hw/pic24/pic24_device.h
+@@ -59,6 +59,8 @@ typedef struct Pic24DeviceInfo {
+     unsigned nconfig;
+     const Pic24Pin *pins;
+     unsigned npins;
++    /* RPnR output code of UARTn TX (the EDC's ppsval); 0: none */
++    uint8_t uart_tx_pps[4];
+ } Pic24DeviceInfo;
+ 
+ #endif /* HW_PIC24_PIC24_DEVICE_H */
+diff --git a/include/hw/pic24/pic24_port.h b/include/hw/pic24/pic24_port.h
+index 7a92b1d0..92b06b5a 100644
+--- a/include/hw/pic24/pic24_port.h
++++ b/include/hw/pic24/pic24_port.h
+@@ -42,6 +42,7 @@ typedef struct Pic24PortGroup {
+     uint16_t in_mask, in_level; /* the board's drivers */
+     uint16_t pull_mask, pull_level; /* the board's pulls */
+     uint16_t pad_mask, pad_level; /* what the chip drives, last told */
++    uint16_t per_mask, per_level; /* PPS outputs in place of LATx */
+     int64_t acc_time;
+     uint64_t high_ns[PIC24_PORT_PINS];
+     uint64_t low_ns[PIC24_PORT_PINS];
+@@ -65,6 +66,9 @@ void pic24_port_set_weak(Pic24PortState *s, unsigned group, uint16_t pu,
+                          uint16_t pd);
+ /* What PORTx reads: each digital pin's level (analog pins read 0) */
+ uint16_t pic24_port_read(Pic24PortState *s, unsigned group);
++/* Peripheral outputs PPS routes to pins @mask of @group, at @level */
++void pic24_port_set_periph(Pic24PortState *s, unsigned group, uint16_t mask,
++                           uint16_t level);
+ /* A pull on the board (an LED from VDD, a switch's pull-up) */
+ void pic24_port_set_pull(Pic24PortState *s, unsigned pad, int level);
+ /* The pads as the event recorder's pad source */
+diff --git a/include/hw/pic24/pic24_soc.h b/include/hw/pic24/pic24_soc.h
+index 5e0a8562..16bde7a9 100644
+--- a/include/hw/pic24/pic24_soc.h
++++ b/include/hw/pic24/pic24_soc.h
+@@ -88,6 +88,10 @@ struct Pic24SocState {
+     uint32_t config_fnosc;      /* FOSCSEL.FNOSC at reset */
+ 
+     Pic24Timer tmr[PIC24_NUM_TIMERS];
++
++    /* PPS outputs: each UART's TX level (-1: off), RPOR0's first RPn */
++    int uart_tx[PIC24_MAX_UARTS];
++    int rp_base;
+ };
+ 
+ struct Pic24SocClass {
+diff --git a/include/hw/pic24/pic24_uart.h b/include/hw/pic24/pic24_uart.h
+index 90f3b849..49f58a4f 100644
+--- a/include/hw/pic24/pic24_uart.h
++++ b/include/hw/pic24/pic24_uart.h
+@@ -8,6 +8,10 @@
+  * above stay with the SoC's SFR file. IRQs 0, 1, 2: receiver,
+  * transmitter, error (a pulse each: the SoC sets the IFS flag).
+  *
++ * GPIO out "tx": the level the transmitter gives its TX output (-1: the
++ * transmitter is off), for the SoC to route through PPS. @fcy, @fcy_opaque
++ * (set before realize): the instruction clock the baud rate counts.
++ *
+  * Property "v2": the dsPIC33C's UART instead (UxMODE, UxMODEH, UxSTA,
+  * UxSTAH, UxBRG, UxBRGH, UxRXREG, UxTXREG: MMIO 0 is 18 bytes; the
+  * protocol registers UxP1.. stay with the SFR file).
+@@ -21,11 +25,13 @@
+ #include "chardev/char-fe.h"
+ #include "hw/core/sysbus.h"
+ #include "qom/object.h"
++#include "hw/misc/pp_wire.h"
+ 
+ #define TYPE_PIC24_UART "pic24-uart"
+ OBJECT_DECLARE_SIMPLE_TYPE(Pic24UartState, PIC24_UART)
+ 
+ #define PIC24_UART_FIFO 4
++#define PIC24_UART_TX "tx"
+ 
+ struct Pic24UartState {
+     SysBusDevice parent_obj;
+@@ -40,6 +46,19 @@ struct Pic24UartState {
+     uint16_t rx_fifo[PIC24_UART_FIFO];
+     uint8_t rx_count;
+     char *name;
++
++    /* The transmitter: a 4-deep buffer ahead of the shift register */
++    uint64_t (*fcy)(void *opaque);
++    void *fcy_opaque;
++    QEMUTimer *tx_timer;
++    uint16_t tx_fifo[PIC24_UART_FIFO];
++    uint8_t tx_count;
++    bool tsr_busy;
++    qemu_irq tx_out;
++    int tx_level;               /* as last given on "tx" */
++    PpWire wire;                /* probes: frames on TX */
++    qemu_irq wire_line;
++    int wire_level;
+ };
+ 
+ #endif /* HW_PIC24_PIC24_UART_H */
+diff --git a/include/hw/pic24/pic24fj128ga204_gen.h b/include/hw/pic24/pic24fj128ga204_gen.h
+index 322c906c..044b72ec 100644
+--- a/include/hw/pic24/pic24fj128ga204_gen.h
++++ b/include/hw/pic24/pic24fj128ga204_gen.h
+@@ -2434,6 +2434,7 @@ static const Pic24DeviceInfo pic24fj128ga204_device = {
+     .nconfig = PIC24FJ128GA204_NUM_CONFIG,
+     .pins = pic24fj128ga204_pins,
+     .npins = PIC24FJ128GA204_NUM_PINS,
++    .uart_tx_pps = { 3, 5, 19, 21 },
+ };
+ 
+ #endif /* HW_PIC24_PIC24FJ128GA204_GEN_H */
+diff --git a/include/hw/pic24/pic24fj256ga705_gen.h b/include/hw/pic24/pic24fj256ga705_gen.h
+index b5e340bc..b06192c4 100644
+--- a/include/hw/pic24/pic24fj256ga705_gen.h
++++ b/include/hw/pic24/pic24fj256ga705_gen.h
+@@ -2486,6 +2486,7 @@ static const Pic24DeviceInfo pic24fj256ga705_device = {
+     .nconfig = PIC24FJ256GA705_NUM_CONFIG,
+     .pins = pic24fj256ga705_pins,
+     .npins = PIC24FJ256GA705_NUM_PINS,
++    .uart_tx_pps = { 3, 5, 0, 0 },
+ };
+ 
+ #endif /* HW_PIC24_PIC24FJ256GA705_GEN_H */
+diff --git a/include/hw/pic24/pic24fj64gu205_gen.h b/include/hw/pic24/pic24fj64gu205_gen.h
+index 086278b2..c5386b4e 100644
+--- a/include/hw/pic24/pic24fj64gu205_gen.h
++++ b/include/hw/pic24/pic24fj64gu205_gen.h
+@@ -2389,6 +2389,7 @@ static const Pic24DeviceInfo pic24fj64gu205_device = {
+     .nconfig = PIC24FJ64GU205_NUM_CONFIG,
+     .pins = pic24fj64gu205_pins,
+     .npins = PIC24FJ64GU205_NUM_PINS,
++    .uart_tx_pps = { 3, 5, 0, 0 },
+ };
+ 
+ #endif /* HW_PIC24_PIC24FJ64GU205_GEN_H */
+-- 
+2.53.0.windows.2
+

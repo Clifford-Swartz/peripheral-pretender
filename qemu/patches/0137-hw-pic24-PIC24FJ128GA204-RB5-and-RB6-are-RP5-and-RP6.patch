@@ -1,0 +1,31 @@
+From 44e554eb17b95b7ac1d981a5b771479bb78b266c Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 13:28:11 -0700
+Subject: hw/pic24: PIC24FJ128GA204 RB5 and RB6 are RP5 and RP6 (regenerated)
+
+The EDC's pin list left them out; the profile puts them back from
+DS50002244B Table 1 (the repo's profiles/pic24fj128ga204.yaml).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/hw/pic24/pic24fj128ga204_gen.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/include/hw/pic24/pic24fj128ga204_gen.h b/include/hw/pic24/pic24fj128ga204_gen.h
+index 044b72ec..d413d1b3 100644
+--- a/include/hw/pic24/pic24fj128ga204_gen.h
++++ b/include/hw/pic24/pic24fj128ga204_gen.h
+@@ -2385,8 +2385,8 @@ static const Pic24Pin pic24fj128ga204_pins[] = {
+     { .port = 'B', .bit = 2, .pin = 23, .rp = 2 },
+     { .port = 'B', .bit = 3, .pin = 24, .rp = 3 },
+     { .port = 'B', .bit = 4, .pin = 33, .rp = -1 },
+-    { .port = 'B', .bit = 5, .pin = 41, .rp = -1 },
+-    { .port = 'B', .bit = 6, .pin = 42, .rp = -1 },
++    { .port = 'B', .bit = 5, .pin = 41, .rp = 5 },
++    { .port = 'B', .bit = 6, .pin = 42, .rp = 6 },
+     { .port = 'B', .bit = 7, .pin = 43, .rp = 7 },
+     { .port = 'B', .bit = 8, .pin = 44, .rp = 8 },
+     { .port = 'B', .bit = 9, .pin = 1, .rp = 9 },
+-- 
+2.53.0.windows.2
+

@@ -1,0 +1,168 @@
+From 9aebe40f56b7ee715ec77780457bcfaec650f360 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 13:31:18 -0700
+Subject: hw/mips: the event recorder on the PIC32 MIPS kits
+
+pic32m-kit takes trace=<chardev>: every pad's level (the hidden PORT the
+GPIO blocks drive) and the UARTs' bytes. The recorder now numbers up to
+256 pads, for the PIC32MX's ports to G of 32 (and the PIC24's to K of 16).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/mips/pic32m_kit.c         | 25 ++++++++++++++++++++++++-
+ hw/mips/pic32m_periph.c      |  2 ++
+ hw/mips/pic32m_soc.c         | 11 ++++++++++-
+ hw/misc/pp_trace.c           |  2 +-
+ include/hw/mips/pic32m_soc.h |  3 +++
+ 5 files changed, 40 insertions(+), 3 deletions(-)
+
+diff --git a/hw/mips/pic32m_kit.c b/hw/mips/pic32m_kit.c
+index 47b1c9c0..c7865dcc 100644
+--- a/hw/mips/pic32m_kit.c
++++ b/hw/mips/pic32m_kit.c
+@@ -10,7 +10,8 @@
+  * come from the kit's user guide. "vcom" names the UART that serial0
+  * reaches: the debugger's virtual COM port where the kit has one, else the
+  * UART the board file says (a mikroBUS socket's on the PIC32MX470
+- * Curiosity, whose PICkit On-Board has no serial port).
++ * Curiosity, whose PICkit On-Board has no serial port). "trace=<chardev>"
++ * adds the event recorder (pads, UART bytes).
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -35,6 +36,7 @@ typedef struct Pic32mKit {
+     char *sw0;                  /* to ground */
+     bool sw0_pullup;            /* an external pull-up on the switch */
+     uint32_t vcom;              /* the UART on serial0 */
++    char *trace;                /* chardev id of the event recorder */
+ } Pic32mKit;
+ 
+ #define TYPE_PIC32M_KIT_MACHINE MACHINE_TYPE_NAME("pic32m-kit")
+@@ -73,6 +75,19 @@ static void pic32m_kit_set_sw0(Object *obj, bool value, Error **errp)
+     pic32m_kit_update_sw0(s);
+ }
+ 
++static char *pic32m_kit_get_trace(Object *obj, Error **errp)
++{
++    return g_strdup(PIC32M_KIT_MACHINE(obj)->kit.trace);
++}
++
++static void pic32m_kit_set_trace(Object *obj, const char *value, Error **errp)
++{
++    Pic32mKitState *s = PIC32M_KIT_MACHINE(obj);
++
++    g_free(s->kit.trace);
++    s->kit.trace = g_strdup(value);
++}
++
+ static void pic32m_kit_init(MachineState *machine)
+ {
+     Pic32mKitState *s = PIC32M_KIT_MACHINE(machine);
+@@ -98,6 +113,9 @@ static void pic32m_kit_init(MachineState *machine)
+     qdev_connect_clock_in(soc, "sosc", s->xosc32k);
+     pic32m_soc_connect_uart(s->soc, kit->vcom, serial_hd(0));
+     sysbus_realize_and_unref(SYS_BUS_DEVICE(soc), &error_fatal);
++    if (kit->trace) {
++        pic32m_soc_trace(s->soc, OBJECT(machine), kit->trace);
++    }
+ 
+     s->led0 = led_create_simple(OBJECT(machine), kit->led0_high ?
+                                 GPIO_POLARITY_ACTIVE_HIGH :
+@@ -130,6 +148,11 @@ static void pic32m_kit_class_init(ObjectClass *oc, const void *data)
+                                    pic32m_kit_set_sw0);
+     object_class_property_set_description(oc, "sw0-pressed",
+                                           "Hold the user switch down");
++    object_class_property_add_str(oc, "trace", pic32m_kit_get_trace,
++                                  pic32m_kit_set_trace);
++    object_class_property_set_description(oc, "trace",
++        "Chardev id of the event recorder: pads and UART traffic in "
++        "virtual time, for a timeline");
+ }
+ 
+ static void pic32m_kit_instance_init(Object *obj)
+diff --git a/hw/mips/pic32m_periph.c b/hw/mips/pic32m_periph.c
+index 63684f0a..9f23fe76 100644
+--- a/hw/mips/pic32m_periph.c
++++ b/hw/mips/pic32m_periph.c
+@@ -56,6 +56,7 @@
+ #include "hw/core/irq.h"
+ #include "hw/core/qdev-clock.h"
+ #include "hw/mips/pic32m_periph.h"
++#include "hw/misc/pp_trace.h"
+ 
+ /* --- Shared ----------------------------------------------------------- */
+ 
+@@ -579,6 +580,7 @@ static void uart_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+ 
+         if (uart_on(s) && (p32_get(rb, "UxSTA") & UART_STA_UTXEN)) {
+             qemu_chr_fe_write_all(&s->chr, &c, 1);
++            pp_trace_event(PP_TRACE_UART_TX, pp_trace_source(rb->name), c, 0);
+         }
+     } else if (!strcmp(name, "UxMODE") && !uart_on(s)) {
+         /* Turning the UART off empties its buffers (Register 20-1) */
+diff --git a/hw/mips/pic32m_soc.c b/hw/mips/pic32m_soc.c
+index ad718d29..5fcd9ddc 100644
+--- a/hw/mips/pic32m_soc.c
++++ b/hw/mips/pic32m_soc.c
+@@ -21,7 +21,8 @@
+  * ODCx, ANSELx and CNPUx/CNPDx, so the web page, the bench and the tools
+  * see the same pads as on every other kit. PORTn's group is its letter.
+  * Peripheral pin select is not modelled: a UART reaches its host whatever
+- * pins firmware maps it to.
++ * pins firmware maps it to. The event recorder (pic32m_soc_trace()) gets
++ * every pad's level and the UARTs' bytes.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -38,6 +39,7 @@
+ #include "hw/mips/pic32m_periph.h"
+ #include "hw/mips/pic32m_soc.h"
+ #include "hw/misc/mchp_bz.h"
++#include "hw/misc/pp_trace.h"
+ #include "hw/misc/unimp.h"
+ #include "hw/mchp/gen/atsame54p20a/port_u2210.h"
+ #include "system/address-spaces.h"
+@@ -100,6 +102,13 @@ void pic32m_soc_connect_uart(Pic32mSocState *s, unsigned n, Chardev *chr)
+     }
+ }
+ 
++void pic32m_soc_trace(Pic32mSocState *s, Object *machine, const char *chardev)
++{
++    /* The pads first: a reader already there gets them in the HELLO */
++    mchp_port_trace(s->port);
++    pp_trace_attach(machine, chardev, 0);
++}
++
+ /* The IRQ number of source @name, or -1 */
+ static int pic32m_irq(const MchpMipsDeviceInfo *dev, const char *name)
+ {
+diff --git a/hw/misc/pp_trace.c b/hw/misc/pp_trace.c
+index fc4807ea..153fbf3a 100644
+--- a/hw/misc/pp_trace.c
++++ b/hw/misc/pp_trace.c
+@@ -51,7 +51,7 @@
+ #define PP_TRACE_REC        16
+ #define PP_TRACE_BUF_MAX    (8 * 1024 * 1024)
+ #define PP_TRACE_SOURCES    64
+-#define PP_TRACE_PADS       128     /* PA..PD of 32, or PA..PF of 8 */
++#define PP_TRACE_PADS       256     /* PA..PH of 32, PA..PP of 16, of 8 */
+ #define PP_TRACE_WINDOW_NS  1000000             /* 1 ms */
+ #define PP_TRACE_BURST      64                  /* edges a window, singly */
+ #define PP_TRACE_TICK_NS    20000000            /* the time, every 20 ms */
+diff --git a/include/hw/mips/pic32m_soc.h b/include/hw/mips/pic32m_soc.h
+index 2440c8b5..84be90b9 100644
+--- a/include/hw/mips/pic32m_soc.h
++++ b/include/hw/mips/pic32m_soc.h
+@@ -63,6 +63,9 @@ DeviceState *pic32m_soc_periph(Pic32mSocState *s, const char *name);
+ /* UART@n's chardev; call before realize */
+ void pic32m_soc_connect_uart(Pic32mSocState *s, unsigned n, Chardev *chr);
+ 
++/* The event recorder on chardev @chardev: the pads and the UARTs' bytes */
++void pic32m_soc_trace(Pic32mSocState *s, Object *machine, const char *chardev);
++
+ /* Load @filename (ELF or Intel hex as ELF) into flash and RAM */
+ void pic32m_soc_load(Pic32mSocState *s, const char *filename);
+ 
+-- 
+2.53.0.windows.2
+

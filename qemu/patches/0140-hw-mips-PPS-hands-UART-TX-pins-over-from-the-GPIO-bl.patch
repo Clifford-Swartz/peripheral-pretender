@@ -1,0 +1,275 @@
+From 182479cb5ccb836a92fcd2c243981b334e072769 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 13:35:20 -0700
+Subject: hw/mips: PPS hands UART TX pins over from the GPIO blocks
+
+A remappable pin whose RPnR selects UARTn's TX is handed to the UART
+while its transmitter is on: the BZ GPIO block sets the PORT's
+PINCFG.PMUXEN for it (mchp_bz_gpio_set_pps(), the PIC32 MIPS SoC's
+counterpart of the WBZ's own PPS) and the pad shows the UART's TX level
+(GPIO "tx": idle high, UTXINV low; -1 while off) through PORT
+"pmux-in" function A. The recorder learns which pads each UART's TX
+can reach.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/mips/pic32m_periph.c         | 20 ++++++++
+ hw/mips/pic32m_soc.c            | 91 ++++++++++++++++++++++++++++++++-
+ hw/misc/mchp_bz.c               | 10 ++++
+ include/hw/mips/pic32m_periph.h |  2 +
+ include/hw/mips/pic32m_soc.h    |  3 ++
+ include/hw/misc/mchp_bz.h       |  6 +++
+ 6 files changed, 131 insertions(+), 1 deletion(-)
+
+diff --git a/hw/mips/pic32m_periph.c b/hw/mips/pic32m_periph.c
+index 1bf6b7c6..17271c00 100644
+--- a/hw/mips/pic32m_periph.c
++++ b/hw/mips/pic32m_periph.c
+@@ -482,6 +482,8 @@ struct Pic32mUart {
+     uint16_t rx[UART_FIFO];
+     unsigned rx_head;
+     unsigned rx_count;
++    qemu_irq tx_out;            /* "tx": the TX output's level */
++    int tx_level;
+ };
+ 
+ static bool uart_on(Pic32mUart *s)
+@@ -489,6 +491,21 @@ static bool uart_on(Pic32mUart *s)
+     return p32_get(MCHP_REGBLOCK(s), "UxMODE") & UART_MODE_ON;
+ }
+ 
++#define UART_STA_UTXINV     BIT(13)
++
++/* "tx": idle high (UTXINV: low) while ON and UTXEN, else -1 (the pin's) */
++static void uart_tx_out(Pic32mUart *s)
++{
++    uint32_t sta = p32_get(MCHP_REGBLOCK(s), "UxSTA");
++    int level = !uart_on(s) || !(sta & UART_STA_UTXEN) ? -1 :
++                !(sta & UART_STA_UTXINV);
++
++    if (level != s->tx_level) {
++        s->tx_level = level;
++        qemu_set_irq(s->tx_out, level);
++    }
++}
++
+ static void uart_update(Pic32mUart *s)
+ {
+     MchpRegBlock *rb = MCHP_REGBLOCK(s);
+@@ -512,6 +529,7 @@ static void uart_update(Pic32mUart *s)
+     qemu_set_irq(s->irq[UART_INT_RX], on && s->rx_count >= need);
+     /* Every UTXISEL condition holds while transmission takes no time */
+     qemu_set_irq(s->irq[UART_INT_TX], on && (sta & UART_STA_UTXEN));
++    uart_tx_out(s);
+ }
+ 
+ static int uart_can_receive(void *opaque)
+@@ -625,6 +643,8 @@ static void uart_init(Object *obj)
+ 
+     qdev_init_gpio_out_named(DEVICE(obj), s->irq, PIC32M_UART_INT,
+                              UART_NINT);
++    qdev_init_gpio_out_named(DEVICE(obj), &s->tx_out, PIC32M_UART_TX, 1);
++    s->tx_level = -2;
+ }
+ 
+ static void uart_class_init(ObjectClass *klass, const void *data)
+diff --git a/hw/mips/pic32m_soc.c b/hw/mips/pic32m_soc.c
+index 330aab01..11f72092 100644
+--- a/hw/mips/pic32m_soc.c
++++ b/hw/mips/pic32m_soc.c
+@@ -23,7 +23,10 @@
+  * Peripheral pin select: PPSOUT's RPnR registers select each remappable
+  * pin's output from its group's (the EDC's ppsgroup and ppsval, generated:
+  * MchpMipsDeviceInfo.pps_pins, pps_outs; DS60001185H 12.3.3); the inputs
+- * are stored. A UART reaches its host whatever pins firmware maps it to.
++ * are stored. A pin whose RPnR selects UARTn's TX is handed to it (the
++ * GPIO's PINCFG.PMUXEN on the PORT) while the transmitter is on, and
++ * shows its level; a UART reaches its host whatever pins firmware maps it
++ * to.
+  * The event recorder (pic32m_soc_trace()) gets every pad's level and the
+  * UARTs' bytes.
+  *
+@@ -106,6 +109,60 @@ void pic32m_soc_connect_uart(Pic32mSocState *s, unsigned n, Chardev *chr)
+     }
+ }
+ 
++/* The UART index of PPS output @k ("U2TX": 2), or 0 */
++static unsigned pic32m_soc_pps_uart(Pic32mSocState *s, int k)
++{
++    unsigned n;
++
++    if (k < 0 || sscanf(s->dev->pps_outs[k].name, "U%uTX", &n) != 1 ||
++        n > PIC32M_MAX_UART) {
++        return 0;
++    }
++    return n;
++}
++
++/*
++ * The pins whose output is a UART's TX: handed to it (PMUXEN, function A)
++ * while its transmitter is on, at its level; else the GPIO's
++ */
++static void pic32m_soc_pps_drive(Pic32mSocState *s)
++{
++    const MchpMipsDeviceInfo *dev = s->dev;
++    uint32_t mask[ARRAY_SIZE(s->gpio)] = { 0 };
++
++    for (unsigned k = 0; k < dev->npps_pins; k++) {
++        const MchpMipsPpsPin *pin = &dev->pps_pins[k];
++        unsigned n = pic32m_soc_pps_uart(s, s->pps_sel[k]);
++        int level = n ? s->uart_tx[n] : -1;
++        unsigned g = pin->pad / 32;
++
++        if (level >= 0 && g < ARRAY_SIZE(mask)) {
++            mask[g] |= BIT(pin->pad % 32);
++        }
++        if (level != s->pps_drive[k]) {
++            s->pps_drive[k] = level;
++            qemu_set_irq(qdev_get_gpio_in_named(s->port, MCHP_PORT_PMUX_IN,
++                                                pin->pad * MCHP_PORT_FUNCS),
++                         level);
++        }
++    }
++    for (unsigned g = 0; g < ARRAY_SIZE(s->gpio); g++) {
++        if (s->gpio[g]) {
++            mchp_bz_gpio_set_pps(s->gpio[g], mask[g]);
++        }
++    }
++}
++
++static void pic32m_soc_uart_tx(void *opaque, int n, int level)
++{
++    Pic32mSocState *s = opaque;
++
++    s->uart_tx[n] = level;
++    if (s->pps_sel) {
++        pic32m_soc_pps_drive(s);
++    }
++}
++
+ /*
+  * PPS outputs: each remappable pin's RPnR selects an output of the pin's
+  * group (the EDC's ppsgroup); a value no output of the group has selects
+@@ -130,6 +187,7 @@ static void pic32m_soc_pps(void *opaque)
+         }
+         s->pps_sel[k] = sel;
+     }
++    pic32m_soc_pps_drive(s);
+ }
+ 
+ void pic32m_soc_trace(Pic32mSocState *s, Object *machine, const char *chardev)
+@@ -352,6 +410,9 @@ static void pic32m_soc_realize(DeviceState *dev_soc, Error **errp)
+                 }
+             }
+             mchp_bz_gpio_link(d, s->port, *letter - 'A');
++            if (*letter - 'A' < ARRAY_SIZE(s->gpio)) {
++                s->gpio[*letter - 'A'] = d;
++            }
+             mchp_bz_gpio_set_analog(d, ansel ? ansel->impl : 0);
+         }
+         if (!strcmp(info->module, "TMR") || !strcmp(info->module, "TMR1")) {
+@@ -371,8 +432,36 @@ static void pic32m_soc_realize(DeviceState *dev_soc, Error **errp)
+     if (s->ppsout && dev->npps_pins) {
+         s->pps_sel = g_new(int8_t, dev->npps_pins);
+         memset(s->pps_sel, -1, dev->npps_pins);
++        s->pps_drive = g_new(int8_t, dev->npps_pins);
++        memset(s->pps_drive, -1, dev->npps_pins);
+         pic32m_ppsout_link(s->ppsout, pic32m_soc_pps, s);
+     }
++    /* Each UART's TX level, and the pads its TX can reach (probes) */
++    for (unsigned i = 0; i < dev->ninstances; i++) {
++        unsigned n;
++
++        if (!s->periph[i] || strcmp(dev->instances[i].module, "UART") ||
++            (n = atoi(pic32m_suffix(dev->instances[i].name))) >
++            PIC32M_MAX_UART) {
++            continue;
++        }
++        s->uart_tx[n] = -1;
++        qdev_connect_gpio_out_named(s->periph[i], PIC32M_UART_TX, 0,
++                                    qemu_allocate_irq(pic32m_soc_uart_tx, s,
++                                                      n));
++        for (unsigned k = 0; k < dev->npps_pins; k++) {
++            for (unsigned j = 0; j < dev->npps_outs; j++) {
++                unsigned u;
++
++                if (dev->pps_outs[j].group == dev->pps_pins[k].group &&
++                    sscanf(dev->pps_outs[j].name, "U%uTX", &u) == 1 &&
++                    u == n) {
++                    pp_trace_reach(OBJECT(s->periph[i]),
++                                   dev->pps_pins[k].pad);
++                }
++            }
++        }
++    }
+ 
+     /*
+      * The core timer and the software interrupts go to the EVIC, not to
+diff --git a/hw/misc/mchp_bz.c b/hw/misc/mchp_bz.c
+index 087bbec8..e09360ef 100644
+--- a/hw/misc/mchp_bz.c
++++ b/hw/misc/mchp_bz.c
+@@ -1002,6 +1002,16 @@ void mchp_bz_gpio_link(DeviceState *gpio, DeviceState *port, unsigned group)
+     MCHP_BZ_GPIO(gpio)->group = group;
+ }
+ 
++void mchp_bz_gpio_set_pps(DeviceState *gpio, uint32_t mask)
++{
++    MchpBzGpio *s = MCHP_BZ_GPIO(gpio);
++
++    if (s->pps_mask != mask) {
++        s->pps_mask = mask;
++        bz_gpio_sync(s);
++    }
++}
++
+ void mchp_bz_gpio_set_analog(DeviceState *gpio, uint32_t mask)
+ {
+     MCHP_BZ_GPIO(gpio)->analog = mask;
+diff --git a/include/hw/mips/pic32m_periph.h b/include/hw/mips/pic32m_periph.h
+index 818e871b..947a4eb7 100644
+--- a/include/hw/mips/pic32m_periph.h
++++ b/include/hw/mips/pic32m_periph.h
+@@ -30,6 +30,8 @@
+ #define PIC32M_EVIC_IRQ "irq"
+ /* UART gpio outputs "int"[0..2]: error, receive, transmit requests */
+ #define PIC32M_UART_INT "int"
++/* UART gpio output "tx": the transmitter's level, -1 while it is off */
++#define PIC32M_UART_TX "tx"
+ /* TMR gpio output "int"[0]: the period match */
+ #define PIC32M_TMR_INT "int"
+ 
+diff --git a/include/hw/mips/pic32m_soc.h b/include/hw/mips/pic32m_soc.h
+index d384a173..6f42f964 100644
+--- a/include/hw/mips/pic32m_soc.h
++++ b/include/hw/mips/pic32m_soc.h
+@@ -51,6 +51,9 @@ struct Pic32mSocState {
+     Chardev *uart_chr[PIC32M_MAX_UART + 1];
+     DeviceState *ppsout;
+     int8_t *pps_sel;                /* each pps_pins' output, or -1 */
++    int8_t *pps_drive;              /* the level each was last given */
++    DeviceState *gpio[7];           /* the GPIO block of PORTA..PORTG */
++    int uart_tx[PIC32M_MAX_UART + 1];   /* UARTn's TX level; -1: off */
+ };
+ 
+ struct Pic32mSocClass {
+diff --git a/include/hw/misc/mchp_bz.h b/include/hw/misc/mchp_bz.h
+index 91a37d8d..5e840faf 100644
+--- a/include/hw/misc/mchp_bz.h
++++ b/include/hw/misc/mchp_bz.h
+@@ -49,6 +49,12 @@ void mchp_bz_watch_link(DeviceState *watch, DeviceState *rcon, Clock *sysclk,
+                         hwaddr fuses);
+ void mchp_bz_gpio_link(DeviceState *gpio, DeviceState *port, unsigned group);
+ void mchp_bz_gpio_set_analog(DeviceState *gpio, uint32_t mask);
++/*
++ * Pins @mask of @gpio are handed to a PPS output (PORT PINCFG.PMUXEN,
++ * function A: the output drives PORT "pmux-in" of that function), the
++ * others are the GPIO's (the PIC32 MIPS SoC's PPS; the WBZ's has its own)
++ */
++void mchp_bz_gpio_set_pps(DeviceState *gpio, uint32_t mask);
+ void mchp_bz_pps_link(DeviceState *pps, DeviceState *port, DeviceState *cfg);
+ void mchp_bz_pps_add_gpio(DeviceState *pps, DeviceState *gpio, unsigned group);
+ 
+-- 
+2.53.0.windows.2
+

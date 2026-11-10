@@ -1,0 +1,174 @@
+From 81ea18760e1920341a77c6aa7dc60e3ed8f96822 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 12:44:46 -0700
+Subject: hw/gpio/mchp_pio: functions E..H, for the PIO 11264's front end
+
+The PIO 11264 (SAMA7) has peripheral functions E to G that the PIO
+11004 under it lacked: the front end now selects them on the hidden
+controller (mchp_pio_set_ext(): 4 + the ABCDSR code; MCHP_PIO_FUNCS is
+8), so a peripheral on function F drives its pad. With it the SAMA7G54
+console, FLEXCOM3 IO0 on PD16 (function F), reaches its pad and draws
+on it while probed. The PIO 11004 parts keep A..D as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/arm/mchp_mpu_soc.c      |  4 ++--
+ hw/gpio/mchp_pio.c         | 26 ++++++++++++++++++++------
+ hw/gpio/mchp_pio4.c        | 12 +++++-------
+ include/hw/gpio/mchp_pio.h |  9 ++++++++-
+ 4 files changed, 35 insertions(+), 16 deletions(-)
+
+diff --git a/hw/arm/mchp_mpu_soc.c b/hw/arm/mchp_mpu_soc.c
+index bc70daad..9f1cac11 100644
+--- a/hw/arm/mchp_mpu_soc.c
++++ b/hw/arm/mchp_mpu_soc.c
+@@ -27,8 +27,8 @@
+  * SPI and TWI modes are not modelled). Peripherals clock from their
+  * MCKx as the boot chain sets them (MchpMpuInfo.pid_mck, mck_hz).
+  * The DBGU's DTXD and a FLEXCOM USART's TXD (IO0) reach their pads through
+- * the PIO functions A to D (mchp_mpu_connect_txd()), for probes; the PIO
+- * 11264's functions E and up have no such path yet.
++ * the pad's PIO function, A to D, or E to G on the PIO 11264
++ * (mchp_mpu_connect_txd()), for probes.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+diff --git a/hw/gpio/mchp_pio.c b/hw/gpio/mchp_pio.c
+index 5af6280d..98020451 100644
+--- a/hw/gpio/mchp_pio.c
++++ b/hw/gpio/mchp_pio.c
+@@ -48,6 +48,7 @@ struct MchpPioState {
+     uint32_t in_last;           /* levels the edge detector last saw */
+     uint32_t frozen;            /* PIO_PDSR when the clock stopped */
+     bool pclk;                  /* the peripheral clock runs */
++    uint32_t ext;               /* lines on functions E..H (front end) */
+ };
+ 
+ struct MchpPioBankState {
+@@ -91,7 +92,8 @@ static uint32_t bank_periph(MchpPioBankState *b, unsigned g, uint32_t *level)
+ 
+     *level = 0;
+     for (unsigned f = 0; f < MCHP_PIO_FUNCS; f++) {
+-        uint32_t sel = ~psr & (f & 1 ? sr0 : ~sr0) & (f & 2 ? sr1 : ~sr1);
++        uint32_t sel = ~psr & (f & 1 ? sr0 : ~sr0) & (f & 2 ? sr1 : ~sr1) &
++                       (f & 4 ? p->ext : ~p->ext);
+ 
+         mask |= sel & b->fn_mask[g][f];
+         *level |= sel & b->fn_level[g][f];
+@@ -144,7 +146,8 @@ static int bank_function(MchpPioBankState *b, unsigned g, unsigned pin)
+         return -1;
+     }
+     return extract32(pio_reg(p, A_MCHP_PIO_PIO_ABCDSR), pin, 1) |
+-           extract32(pio_reg(p, A_MCHP_PIO_PIO_ABCDSR + 4), pin, 1) << 1;
++           extract32(pio_reg(p, A_MCHP_PIO_PIO_ABCDSR + 4), pin, 1) << 1 |
++           extract32(p->ext, pin, 1) << 2;
+ }
+ 
+ static uint32_t bank_driven(MchpPioBankState *b, unsigned g)
+@@ -349,8 +352,8 @@ static void pio_init(Object *obj)
+ 
+ static const VMStateDescription vmstate_mchp_pio = {
+     .name = TYPE_MCHP_PIO,
+-    .version_id = 1,
+-    .minimum_version_id = 1,
++    .version_id = 2,
++    .minimum_version_id = 2,
+     .fields = (const VMStateField[]) {
+         VMSTATE_STRUCT(parent_obj, MchpPioState, 1, vmstate_mchp_regblock,
+                        MchpRegBlock),
+@@ -358,6 +361,7 @@ static const VMStateDescription vmstate_mchp_pio = {
+         VMSTATE_UINT32(in_last, MchpPioState),
+         VMSTATE_UINT32(frozen, MchpPioState),
+         VMSTATE_BOOL(pclk, MchpPioState),
++        VMSTATE_UINT32(ext, MchpPioState),
+         VMSTATE_END_OF_LIST()
+     },
+ };
+@@ -393,6 +397,16 @@ void mchp_pio_write(DeviceState *pio, hwaddr offset, uint32_t value)
+     mchp_regblock_update_irq(MCHP_REGBLOCK(pio));
+ }
+ 
++void mchp_pio_set_ext(DeviceState *pio, uint32_t mask, bool on)
++{
++    MchpPioState *p = MCHP_PIO(pio);
++
++    p->ext = on ? p->ext | mask : p->ext & ~mask;
++    if (p->bank) {
++        bank_update(p->bank, p->group);
++    }
++}
++
+ void mchp_pio_attach(DeviceState *bank, unsigned group, DeviceState *pio)
+ {
+     MchpPioBankState *b = MCHP_PIO_BANK(bank);
+@@ -687,8 +701,8 @@ static void bank_init(Object *obj)
+ 
+ static const VMStateDescription vmstate_mchp_pio_bank = {
+     .name = TYPE_MCHP_PIO_BANK,
+-    .version_id = 1,
+-    .minimum_version_id = 1,
++    .version_id = 2,
++    .minimum_version_id = 2,
+     .fields = (const VMStateField[]) {
+         VMSTATE_UINT32_ARRAY(ext_mask, MchpPioBankState, MCHP_PIO_MAX_GROUPS),
+         VMSTATE_UINT32_ARRAY(ext_level, MchpPioBankState, MCHP_PIO_MAX_GROUPS),
+diff --git a/hw/gpio/mchp_pio4.c b/hw/gpio/mchp_pio4.c
+index 7ff6d064..2a843f34 100644
+--- a/hw/gpio/mchp_pio4.c
++++ b/hw/gpio/mchp_pio4.c
+@@ -10,8 +10,8 @@
+  * PIO_ODSRx writes it for the selected lines; PIO_IERx/IDRx/IMRx/ISRx the
+  * interrupts, ISR cleared on read. Each group's lines are kept by a hidden
+  * PIO 11004 controller (hw/gpio/mchp_pio.c), which this translates into:
+- * FUNC 0 is the PIO, A..D its ABCDSR functions; E..G are not routed (the
+- * line is the peripheral's, nothing drives it). EVTSEL is the additional
++ * FUNC 0 is the PIO, A..D its ABCDSR functions, E..G those with the
++ * controller's extension (mchp_pio_set_ext()). EVTSEL is the additional
+  * interrupt mode of the PIO 11004 (both edges, an edge, a level).
+  * Not modelled: the secure view (S_PIO_*: stores), input filters, slew,
+  * drive strength, Schmitt triggers, freeze, the I/O security and tamper.
+@@ -147,11 +147,9 @@ static void pio4_configure(MchpPio4State *s, unsigned g, uint32_t mask,
+     if (func == MCHP_PIO_PIO_GROUP_PIO_CFGR_FUNC_GPIO) {
+         mchp_pio_write(p, P3_PER, mask);
+     } else {
+-        if (func > MCHP_PIO_PIO_GROUP_PIO_CFGR_FUNC_PERIPH_D) {
+-            qemu_log_mask(LOG_UNIMP, "mchp-pio4: %s lines 0x%08" PRIx32
+-                          ": peripheral function %c not routed\n",
+-                          group_names[g], mask, 'A' + func - 1);
+-        }
++        /* A..D in ABCDSR; E..G the same codes with the extension */
++        mchp_pio_set_ext(p, mask,
++                         func > MCHP_PIO_PIO_GROUP_PIO_CFGR_FUNC_PERIPH_D);
+         sr0 = mchp_pio_read(p, P3_ABCDSR0) & ~mask;
+         sr1 = mchp_pio_read(p, P3_ABCDSR1) & ~mask;
+         if ((func - 1) & 1) {
+diff --git a/include/hw/gpio/mchp_pio.h b/include/hw/gpio/mchp_pio.h
+index 30b5565e..7d897824 100644
+--- a/include/hw/gpio/mchp_pio.h
++++ b/include/hw/gpio/mchp_pio.h
+@@ -30,7 +30,8 @@
+ 
+ #define MCHP_PIO_MAX_GROUPS 5
+ #define MCHP_PIO_GROUP_PINS 32
+-#define MCHP_PIO_FUNCS 4
++/* A..D by PIO_ABCDSR; E..H on the PIO 11264 (mchp_pio_set_ext()) */
++#define MCHP_PIO_FUNCS 8
+ 
+ /* The same line names as MCHP_PORT_* */
+ #define MCHP_PIO_IN "port-in"
+@@ -55,6 +56,12 @@ void mchp_pio_attach_matrix(DeviceState *bank, DeviceState *matrix);
+  */
+ uint32_t mchp_pio_read(DeviceState *pio, hwaddr offset);
+ void mchp_pio_write(DeviceState *pio, hwaddr offset, uint32_t value);
++/*
++ * Lines @mask of controller @pio take function E..H (4 + their ABCDSR
++ * code) when @on, A..D again when not: the PIO 11264's front end
++ * (hw/gpio/mchp_pio4.c) for the functions the PIO 11004 lacks
++ */
++void mchp_pio_set_ext(DeviceState *pio, uint32_t mask, bool on);
+ 
+ /* @bank is the event recorder's pad source (as mchp_port_trace()) */
+ void mchp_pio_trace(DeviceState *bank);
+-- 
+2.53.0.windows.2
+

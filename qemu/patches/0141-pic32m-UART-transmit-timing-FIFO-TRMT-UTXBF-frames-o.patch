@@ -1,0 +1,361 @@
+From cbfe876d6bd4113aaa6340cfb50cf08d2819e566 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 13:40:37 -0700
+Subject: pic32m UART: transmit timing, FIFO, TRMT/UTXBF, frames on probed pads
+
+A character written to UxTXREG waits in the 8-level FIFO ahead of the
+shift register, which sends it in a frame's time at PBCLK / (16 or 4
+(UxBRG + 1)) (FRM DS60001107H Equations 21-1, 21-2): start, 8 or 9 data
+bits, parity, 1 or 2 stop bits, inverted by UTXINV. UTXBF and TRMT follow
+the FIFO and the shift register, the transmit request follows UTXISEL
+(Register 21-2), and clearing UTXEN or ON aborts. While a pad UART TX
+reaches is probed, each frame goes on it bit by bit through a PpWire.
+The UARTs now take PBCLK from the oscillator.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/mips/pic32m_periph.c | 212 +++++++++++++++++++++++++++++++++++-----
+ hw/mips/pic32m_soc.c    |   3 +-
+ 2 files changed, 192 insertions(+), 23 deletions(-)
+
+diff --git a/hw/mips/pic32m_periph.c b/hw/mips/pic32m_periph.c
+index 17271c00..6a2472e8 100644
+--- a/hw/mips/pic32m_periph.c
++++ b/hw/mips/pic32m_periph.c
+@@ -9,8 +9,9 @@
+  * chapters 7 (interrupt controller, Table 7-1, INTCON, INTSTAT), 8
+  * (oscillator, OSCCON), 13 and 14 (Timer1, Timer2-5), 20 (UART: 8-level
+  * FIFOs) and 28 (DEVCFG0-3); the PIC32 Family Reference Manual section 2
+- * (DS61113E) for the core's EIC interface. Register maps come from the
+- * pack's EDC file through the generator.
++ * (DS61113E) for the core's EIC interface, section 21 (DS60001107H) for the
++ * UART's baud rate (Equations 21-1, 21-2) and UxSTA (Register 21-2).
++ * Register maps come from the pack's EDC file through the generator.
+  *
+  * EVIC: every source sets its IFSx flag on a rising edge of its input; a
+  *   source whose input stays high (a persistent interrupt: the core timer,
+@@ -33,12 +34,23 @@
+  *   clock monitor, two-speed start-up, the USB PLL, REFO and OSCTUN are not
+  *   modelled.
+  *
+- * UART: transmits a byte the moment UxTXREG is written (TRMT stays 1,
+- *   UTXBF 0); receives from the host into the 8-level FIFO, OERR when it
+- *   overflows. The interrupt requests follow URXISEL and UTXISEL; the error
+- *   request is OERR, FERR or PERR. Baud rate, parity, stop bits, IrDA,
+- *   flow control, address detection and auto-baud are not modelled; the
+- *   bytes simply arrive.
++ * UART: a character written to UxTXREG while ON and UTXEN waits in the
++ *   8-level transmit FIFO (UTXBF when full; a ninth is lost) ahead of the
++ *   shift register, which sends it in a frame's time at PBCLK / (16
++ *   (UxBRG + 1)), or PBCLK / (4 (UxBRG + 1)) with BRGH: start, 8 data bits
++ *   LSB first (PDSEL: even or odd parity, or 9 bits), 1 or 2 stop bits
++ *   (STSEL), inverted by UTXINV. TRMT while nothing waits or shifts.
++ *   Clearing UTXEN or ON drops what waits and what shifts. The character
++ *   goes to the chardev as its frame starts; the TX output ("tx", idle
++ *   high) reaches the pins PPS selects, and while one of them is probed
++ *   (pp_trace_probing()) each frame goes on it bit by bit. The transmit
++ *   request is a level (UTXISEL, Register 21-2): 00 while the FIFO has
++ *   room, 01 while all is sent (TRMT), 10 while the FIFO is empty. With no
++ *   PBCLK, characters go out at once. Received characters fill the 8-level
++ *   FIFO from the host, OERR when it overflows; the receive request
++ *   follows URXISEL, the error request is OERR, FERR or PERR. Not
++ *   modelled: received frames' timing, 9-bit data and parity, break
++ *   (UTXBRK), IrDA, flow control, address detection, auto-baud.
+  *
+  * PPSOUT: the RPnR registers, stored; the SoC routes outputs by them
+  *   (DS60001185H 12.3.3: an RPnR takes an output of its pin's group).
+@@ -60,6 +72,7 @@
+ #include "hw/core/qdev-clock.h"
+ #include "hw/mips/pic32m_periph.h"
+ #include "hw/misc/pp_trace.h"
++#include "hw/misc/pp_wire.h"
+ 
+ /* --- Shared ----------------------------------------------------------- */
+ 
+@@ -459,6 +472,9 @@ void pic32m_osc_link(DeviceState *osc, hwaddr config)
+ 
+ #define UART_FIFO           8           /* DS60001185H 20.0 */
+ #define UART_MODE_ON        BIT(15)
++#define UART_MODE_BRGH      BIT(3)
++#define UART_MODE_PDSEL     (3 << 1)
++#define UART_MODE_STSEL     BIT(0)
+ #define UART_STA_URXDA      BIT(0)
+ #define UART_STA_OERR       BIT(1)
+ #define UART_STA_FERR       BIT(2)
+@@ -468,6 +484,7 @@ void pic32m_osc_link(DeviceState *osc, hwaddr config)
+ #define UART_STA_UTXBF      BIT(9)
+ #define UART_STA_UTXEN      BIT(10)
+ #define UART_STA_URXEN      BIT(12)
++#define UART_STA_UTXINV     BIT(13)
+ 
+ enum { UART_INT_ERR, UART_INT_RX, UART_INT_TX, UART_NINT };
+ 
+@@ -484,6 +501,14 @@ struct Pic32mUart {
+     unsigned rx_count;
+     qemu_irq tx_out;            /* "tx": the TX output's level */
+     int tx_level;
++    Clock *pbclk;
++    uint16_t tx_fifo[UART_FIFO];
++    unsigned tx_count;
++    bool tsr_busy;              /* a frame is being shifted out */
++    QEMUTimer *tx_timer;        /* its end */
++    PpWire wire;                /* frames on "tx" while probed */
++    qemu_irq wire_line;
++    int wire_level;             /* what the wire draws; -1: idle */
+ };
+ 
+ static bool uart_on(Pic32mUart *s)
+@@ -491,14 +516,25 @@ static bool uart_on(Pic32mUart *s)
+     return p32_get(MCHP_REGBLOCK(s), "UxMODE") & UART_MODE_ON;
+ }
+ 
+-#define UART_STA_UTXINV     BIT(13)
++static bool uart_txen(Pic32mUart *s)
++{
++    return uart_on(s) && (p32_get(MCHP_REGBLOCK(s), "UxSTA") & UART_STA_UTXEN);
++}
++
++/* TX idles high; UTXINV inverts it (IrDA off) */
++static int uart_idle(Pic32mUart *s)
++{
++    return !(p32_get(MCHP_REGBLOCK(s), "UxSTA") & UART_STA_UTXINV);
++}
+ 
+-/* "tx": idle high (UTXINV: low) while ON and UTXEN, else -1 (the pin's) */
++/*
++ * "tx": while ON and UTXEN, the frame's level or idle high (UTXINV: low),
++ * else -1 (the pin's)
++ */
+ static void uart_tx_out(Pic32mUart *s)
+ {
+-    uint32_t sta = p32_get(MCHP_REGBLOCK(s), "UxSTA");
+-    int level = !uart_on(s) || !(sta & UART_STA_UTXEN) ? -1 :
+-                !(sta & UART_STA_UTXINV);
++    int level = !uart_txen(s) ? -1 :
++                s->wire_level >= 0 ? s->wire_level : uart_idle(s);
+ 
+     if (level != s->tx_level) {
+         s->tx_level = level;
+@@ -512,6 +548,7 @@ static void uart_update(Pic32mUart *s)
+     uint32_t sta = p32_get(rb, "UxSTA");
+     bool on = uart_on(s);
+     unsigned need;
++    bool tx;
+ 
+     /* URXISEL: not empty, half full, 3/4 full (Register 20-2) */
+     switch (extract32(sta, 6, 2)) {
+@@ -527,11 +564,118 @@ static void uart_update(Pic32mUart *s)
+     qemu_set_irq(s->irq[UART_INT_ERR], on &&
+                  (sta & (UART_STA_OERR | UART_STA_FERR | UART_STA_PERR)));
+     qemu_set_irq(s->irq[UART_INT_RX], on && s->rx_count >= need);
+-    /* Every UTXISEL condition holds while transmission takes no time */
+-    qemu_set_irq(s->irq[UART_INT_TX], on && (sta & UART_STA_UTXEN));
++    /* UTXISEL (Register 21-2): the FIFO has room, all sent, FIFO empty */
++    switch (extract32(sta, 14, 2)) {
++    case 0:
++        tx = s->tx_count < UART_FIFO;
++        break;
++    case 1:
++        tx = !s->tsr_busy && !s->tx_count;
++        break;
++    case 2:
++        tx = !s->tx_count;
++        break;
++    default:
++        tx = false;
++    }
++    qemu_set_irq(s->irq[UART_INT_TX], on && (sta & UART_STA_UTXEN) && tx);
+     uart_tx_out(s);
+ }
+ 
++static void uart_wire(void *opaque, int n, int level)
++{
++    Pic32mUart *s = opaque;
++
++    s->wire_level = level;
++    uart_tx_out(s);
++}
++
++/*
++ * The frame of @c (*bits, the first on the wire in bit 0), how many bits
++ * (the return value) and the bit time (*num / *den ns); 0 with no PBCLK
++ */
++static unsigned uart_frame(Pic32mUart *s, uint16_t c, uint64_t *bits,
++                           uint64_t *num, uint64_t *den)
++{
++    MchpRegBlock *rb = MCHP_REGBLOCK(s);
++    uint64_t hz = clock_get_hz(s->pbclk);
++    uint32_t mode = p32_get(rb, "UxMODE");
++    unsigned pdsel = (mode & UART_MODE_PDSEL) >> 1;
++    unsigned stop = mode & UART_MODE_STSEL ? 2 : 1;
++    unsigned data = pdsel == 3 ? 9 : 8, n;
++
++    if (!hz) {
++        return 0;
++    }
++    c &= MAKE_64BIT_MASK(0, data);
++    *bits = (uint64_t)c << 1;
++    n = 1 + data;
++    if (pdsel == 1 || pdsel == 2) {             /* even, odd parity */
++        *bits |= (uint64_t)((ctpop32(c) & 1) ^ (pdsel == 2)) << n++;
++    }
++    *bits |= MAKE_64BIT_MASK(n, stop);
++    n += stop;
++    if (!uart_idle(s)) {
++        *bits ^= MAKE_64BIT_MASK(0, n);
++    }
++    /* Equations 21-1 and 21-2 */
++    *num = (uint64_t)(mode & UART_MODE_BRGH ? 4 : 16) *
++           ((p32_get(rb, "UxBRG") & 0xffff) + 1) * NANOSECONDS_PER_SECOND;
++    *den = hz;
++    return n;
++}
++
++/* The next character into the shift register */
++static void uart_tx_load(Pic32mUart *s)
++{
++    MchpRegBlock *rb = MCHP_REGBLOCK(s);
++    uint16_t c = s->tx_fifo[0];
++    uint8_t ch = c;
++    int64_t start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    uint64_t bits, num, den;
++    unsigned n;
++
++    s->tx_count--;
++    memmove(&s->tx_fifo[0], &s->tx_fifo[1],
++            s->tx_count * sizeof(s->tx_fifo[0]));
++    qemu_chr_fe_write_all(&s->chr, &ch, 1);
++    pp_trace_event(PP_TRACE_UART_TX, pp_trace_source(rb->name), ch, 0);
++    n = uart_frame(s, c, &bits, &num, &den);
++    if (!n) {
++        s->tsr_busy = false;        /* no clock: at once */
++        return;
++    }
++    if (pp_wire_on(&s->wire)) {
++        start = pp_wire_send(&s->wire, s->wire_line, bits, n, num, den);
++    }
++    s->tsr_busy = true;
++    timer_mod(s->tx_timer, start + pp_wire_ns(n, num, den));
++}
++
++static void uart_tx_done(void *opaque)
++{
++    Pic32mUart *s = opaque;
++
++    s->tsr_busy = false;
++    if (s->tx_count && uart_txen(s)) {
++        uart_tx_load(s);
++    } else if (s->wire.line) {
++        pp_wire_set(&s->wire, s->wire_line, -1);    /* back to idle */
++    }
++    uart_update(s);
++}
++
++/* The transmitter turned off: what waits and what shifts are dropped */
++static void uart_tx_abort(Pic32mUart *s)
++{
++    timer_del(s->tx_timer);
++    s->tx_count = 0;
++    s->tsr_busy = false;
++    if (s->wire.line) {
++        pp_wire_set(&s->wire, s->wire_line, -1);
++    }
++}
++
+ static int uart_can_receive(void *opaque)
+ {
+     Pic32mUart *s = opaque;
+@@ -567,8 +711,14 @@ static uint32_t uart_pre_read(MchpRegFile *rf, const MchpRegInfo *ri,
+     const char *name = p32_target(rf, ri)->name;
+ 
+     if (!strcmp(name, "UxSTA")) {
+-        stored &= ~(UART_STA_URXDA | UART_STA_UTXBF);
+-        stored |= UART_STA_TRMT | UART_STA_RIDLE;
++        stored &= ~(UART_STA_URXDA | UART_STA_UTXBF | UART_STA_TRMT);
++        stored |= UART_STA_RIDLE;
++        if (s->tx_count == UART_FIFO) {
++            stored |= UART_STA_UTXBF;
++        }
++        if (!s->tsr_busy && !s->tx_count) {
++            stored |= UART_STA_TRMT;
++        }
+         if (s->rx_count) {
+             stored |= UART_STA_URXDA;
+         }
+@@ -597,15 +747,25 @@ static void uart_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+     const char *name = p32_target(rf, ri)->name;
+ 
+     if (!strcmp(name, "UxTXREG")) {
+-        uint8_t c = written;
+-
+-        if (uart_on(s) && (p32_get(rb, "UxSTA") & UART_STA_UTXEN)) {
+-            qemu_chr_fe_write_all(&s->chr, &c, 1);
+-            pp_trace_event(PP_TRACE_UART_TX, pp_trace_source(rb->name), c, 0);
++        if (!uart_txen(s)) {
++            /* ignored */
++        } else if (s->tx_count == UART_FIFO) {
++            qemu_log_mask(LOG_GUEST_ERROR, "%s: UxTXREG written while the "
++                          "FIFO is full (UTXBF); the character is lost\n",
++                          rb->name);
++        } else {
++            s->tx_fifo[s->tx_count++] = written & 0x1ff;
++            if (!s->tsr_busy) {
++                uart_tx_load(s);
++            }
+         }
+     } else if (!strcmp(name, "UxMODE") && !uart_on(s)) {
+         /* Turning the UART off empties its buffers (Register 20-1) */
+         s->rx_count = 0;
++        uart_tx_abort(s);
++    } else if (!strcmp(name, "UxSTA") && !uart_txen(s)) {
++        /* UTXEN clear: pending transmission aborted, buffer reset */
++        uart_tx_abort(s);
+     }
+     uart_update(s);
+     if (!strcmp(name, "UxSTA") || !strcmp(name, "UxMODE")) {
+@@ -622,6 +782,9 @@ static bool uart_realize(MchpRegBlock *rb, Error **errp)
+     }
+     qemu_chr_fe_set_handlers(&s->chr, uart_can_receive, uart_receive, NULL,
+                              NULL, s, NULL, true);
++    s->tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, uart_tx_done, s);
++    pp_wire_init(&s->wire, OBJECT(s));
++    s->wire_line = qemu_allocate_irq(uart_wire, s, 0);
+     return p32_hook_all(rb, errp);
+ }
+ 
+@@ -630,6 +793,9 @@ static void uart_reset_hold(MchpRegBlock *rb)
+     Pic32mUart *s = PIC32M_UART(rb);
+ 
+     s->rx_head = s->rx_count = 0;
++    if (s->tx_timer) {
++        uart_tx_abort(s);
++    }
+ }
+ 
+ static void uart_reset_exit(MchpRegBlock *rb)
+@@ -645,6 +811,8 @@ static void uart_init(Object *obj)
+                              UART_NINT);
+     qdev_init_gpio_out_named(DEVICE(obj), &s->tx_out, PIC32M_UART_TX, 1);
+     s->tx_level = -2;
++    s->wire_level = -1;
++    s->pbclk = qdev_init_clock_in(DEVICE(obj), "pbclk", NULL, NULL, 0);
+ }
+ 
+ static void uart_class_init(ObjectClass *klass, const void *data)
+diff --git a/hw/mips/pic32m_soc.c b/hw/mips/pic32m_soc.c
+index 11f72092..af263252 100644
+--- a/hw/mips/pic32m_soc.c
++++ b/hw/mips/pic32m_soc.c
+@@ -415,7 +415,8 @@ static void pic32m_soc_realize(DeviceState *dev_soc, Error **errp)
+             }
+             mchp_bz_gpio_set_analog(d, ansel ? ansel->impl : 0);
+         }
+-        if (!strcmp(info->module, "TMR") || !strcmp(info->module, "TMR1")) {
++        if (!strcmp(info->module, "TMR") || !strcmp(info->module, "TMR1") ||
++            !strcmp(info->module, "UART")) {
+             qdev_connect_clock_in(d, "pbclk",
+                                   qdev_get_clock_out(osc, "pbclk"));
+         }
+-- 
+2.53.0.windows.2
+

@@ -1,0 +1,667 @@
+From b3241b25deaade44b6163e7ccb93a1c414cecc5c Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 12:33:48 -0700
+Subject: hw/pic16: event recorder, EUSART timing, TX through PPS on the pads
+
+pic16-kit takes trace=<chardev>: every pad's level and the EUSARTs'
+bytes. The EUSART now times its transmitter (DS40001985B 35): TXnREG
+ahead of the shift register, 10 bit times at Fosc / (64, 16 or 4
+(SPnBRG + 1)) by BRGH and BRG16, TXnIF while TXnREG is empty, TRMT while
+the shift register is. PPS routes TX to the pads whose RxyPPS holds the
+TX code (generated from the .PIC's ppsval; it matches the data sheets'
+tables the kits' firmware cites): idle high, SCKP inverting, and each
+frame bit by bit while a pad with an RxyPPS is probed. The port takes a
+peripheral output in place of LATx ("periph-out"; TRISx keeps the
+driver, 16.2).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/pic16/Kconfig                |   1 +
+ hw/pic16/pic16_kit.c            |  25 +++-
+ hw/pic16/pic16_periph.c         | 199 +++++++++++++++++++++++++++++---
+ hw/pic16/pic16_port.c           |  46 +++++++-
+ hw/pic16/pic16f15276_device.h   |   1 +
+ hw/pic16/pic16f15376_device.h   |   1 +
+ hw/pic16/pic16f17146_device.h   |   1 +
+ hw/pic16/pic16f18076_device.h   |   1 +
+ hw/pic16/pic16f18446_device.h   |   1 +
+ include/hw/pic16/pic16_device.h |   2 +
+ include/hw/pic16/pic16_port.h   |  11 +-
+ include/hw/pic16/pic16_soc.h    |  16 +++
+ 12 files changed, 287 insertions(+), 18 deletions(-)
+
+diff --git a/hw/pic16/Kconfig b/hw/pic16/Kconfig
+index ba8b300d..251bd2c5 100644
+--- a/hw/pic16/Kconfig
++++ b/hw/pic16/Kconfig
+@@ -2,6 +2,7 @@ config PIC16_SOC
+     bool
+     select MCHP_REGFILE
+     select LED
++    select PP_TRACE
+ 
+ config PIC16_KIT
+     bool
+diff --git a/hw/pic16/pic16_kit.c b/hw/pic16/pic16_kit.c
+index c428734b..d1f5100b 100644
+--- a/hw/pic16/pic16_kit.c
++++ b/hw/pic16/pic16_kit.c
+@@ -13,7 +13,8 @@
+  *
+  * Pads are named as the data sheet names port pins (RA2). serial_hd(0) is
+  * the virtual COM port on EUSART @vcom. The firmware (an XC8 ELF or an
+- * Intel hex file) comes from -kernel or -bios.
++ * Intel hex file) comes from -kernel or -bios. "trace=<chardev>" adds
++ * the event recorder (pads, EUSART bytes).
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -40,6 +41,7 @@ typedef struct Pic16Kit {
+     char *sw0;
+     bool sw0_pullup;
+     uint32_t vcom;
++    char *trace;            /* chardev id of the event recorder */
+ } Pic16Kit;
+ 
+ #define TYPE_PIC16_KIT_MACHINE MACHINE_TYPE_NAME("pic16-kit")
+@@ -55,6 +57,19 @@ struct Pic16KitState {
+     bool sw0_pressed;
+ };
+ 
++static char *pic16_kit_get_trace(Object *obj, Error **errp)
++{
++    return g_strdup(PIC16_KIT_MACHINE(obj)->kit.trace);
++}
++
++static void pic16_kit_set_trace(Object *obj, const char *value, Error **errp)
++{
++    Pic16KitState *s = PIC16_KIT_MACHINE(obj);
++
++    g_free(s->kit.trace);
++    s->kit.trace = g_strdup(value);
++}
++
+ /* "RA2" -> port A, pin 2 */
+ static unsigned pic16_kit_pad(const char *prop, const char *pad)
+ {
+@@ -113,6 +128,9 @@ static void pic16_kit_init(MachineState *machine)
+     s->soc->xtal_hz = kit->xtal_hz;
+     pic16_soc_connect_serial(s->soc, kit->vcom, serial_hd(0));
+     sysbus_realize_and_unref(SYS_BUS_DEVICE(soc), &error_fatal);
++    if (kit->trace) {
++        pic16_soc_trace(s->soc, OBJECT(machine), kit->trace);
++    }
+ 
+     port = DEVICE(&s->soc->port);
+     s->led0 = led_create_simple(OBJECT(machine), kit->led0_high ?
+@@ -157,6 +175,11 @@ static void pic16_kit_class_init(ObjectClass *oc, const void *data)
+                                    pic16_kit_set_sw0);
+     object_class_property_set_description(oc, "sw0-pressed",
+                                           "Hold the user switch down");
++    object_class_property_add_str(oc, "trace", pic16_kit_get_trace,
++                                  pic16_kit_set_trace);
++    object_class_property_set_description(oc, "trace",
++        "Chardev id of the event recorder: pads and EUSART traffic in "
++        "virtual time, for a timeline");
+ }
+ 
+ static void pic16_kit_instance_init(Object *obj)
+diff --git a/hw/pic16/pic16_periph.c b/hw/pic16/pic16_periph.c
+index 5582f172..044c4903 100644
+--- a/hw/pic16/pic16_periph.c
++++ b/hw/pic16/pic16_periph.c
+@@ -17,17 +17,24 @@
+  *   no part's values known) and the EEPROM; the 55h/AAh unlock sequence;
+  *   EEPROM writes, row erases and latched row writes, all at once (no
+  *   write time), with NVMIF.
+- * - EUSART (35): asynchronous transmit to the chardev at once (TRMT and
+- *   TXnIF stay set while TXEN), receive into RCnREG with RCnIF; no baud
+- *   timing (SPnBRG is stored), no synchronous mode, 9-bit or address
+- *   detection.  The UART reaches the chardev whatever PPS selects.
++ * - EUSART (35): asynchronous transmit: TXnREG ahead of the transmit
++ *   shift register, a character taking 10 bit times at Fosc / (64, 16 or
++ *   4 (SPnBRG + 1)) by BRGH and BRG16 (Table 35-3): TXnIF while TXnREG is
++ *   empty and TXEN, TRMT while the shift register is; each character goes
++ *   to the chardev as it starts.  Receive into RCnREG with RCnIF.  No
++ *   synchronous mode, 9-bit or address detection.  The UART reaches the
++ *   chardev whatever PPS selects; the pads PPS selects for TX (RxyPPS =
++ *   the .PIC's ppsval of TXn) carry it: idle high (SCKP inverts), and,
++ *   while a pad with an RxyPPS is probed (pp_trace_probing()), each frame
++ *   bit by bit, start, 8 data bits LSB first, stop.
+  * - Timer0 (18): 8-bit with the TMR0H period, 16-bit with the buffered
+  *   TMR0H, prescaler, postscaler, TMR0IF and T0OUT, from FOSC/4, HFINTOSC,
+  *   LFINTOSC, MFINTOSC or SOSC in virtual time; the T0CKI pin and CLC
+  *   inputs do not count.
+  *
+- * PPS registers and PMDx are stored: routing and module disables are not
+- * modelled.
++ * PMDx are stored: module disables are not modelled.  PPS routes the
++ * EUSARTs' TX outputs to the pads; the inputs and the other outputs are
++ * stored only.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -38,6 +45,7 @@
+ #include "qemu/host-utils.h"
+ #include "hw/core/irq.h"
+ #include "hw/pic16/pic16_soc.h"
++#include "hw/misc/pp_trace.h"
+ #include "system/address-spaces.h"
+ 
+ static uint8_t sfr_get(Pic16SocState *s, const char *name)
+@@ -322,19 +330,88 @@ static const Pic16SfrOps nvmcon2_ops = { .write = pic16_nvmcon2_write };
+ /* EUSART */
+ 
+ #define TXSTA_TRMT  0x02
++#define TXSTA_BRGH  0x04
+ #define TXSTA_TXEN  0x20
+ #define RCSTA_CREN  0x10
+ #define RCSTA_SPEN  0x80
++#define BAUDCON_BRG16 0x08
++#define BAUDCON_SCKP  0x10
++#define EUSART_FRAME_BITS 10        /* start, 8 data bits, stop */
++
++static bool eusart_tx_on(Pic16SocState *s, Pic16Eusart *u)
++{
++    return (s->mem[u->tx_sta] & TXSTA_TXEN) &&
++           (s->mem[u->rc_sta] & RCSTA_SPEN);
++}
++
++/* TX idles high; BAUDxCON.SCKP inverts it in asynchronous mode */
++static int eusart_idle_level(Pic16SocState *s, Pic16Eusart *u)
++{
++    return !(u->baud_con >= 0 && (s->mem[u->baud_con] & BAUDCON_SCKP));
++}
++
++/* The pads PPS gives a transmitter: its level there, or -1 */
++static void eusart_pads(Pic16SocState *s)
++{
++    Pic16PortState *port = &s->port;
++
++    for (unsigned pad = 0; pad < ARRAY_SIZE(s->pps); pad++) {
++        int level = -1;
++
++        for (unsigned n = 0; n < PIC16_EUSARTS && s->pps[pad] >= 0; n++) {
++            Pic16Eusart *u = &s->eusart[n];
++
++            if (u->tx_reg >= 0 && s->info->tx_pps[n] &&
++                s->mem[s->pps[pad]] == s->info->tx_pps[n] &&
++                eusart_tx_on(s, u)) {
++                level = u->wire_level >= 0 ? u->wire_level
++                                           : eusart_idle_level(s, u);
++            }
++        }
++        if (level != s->pps_drive[pad]) {
++            s->pps_drive[pad] = level;
++            qemu_set_irq(qdev_get_gpio_in_named(DEVICE(port),
++                                                PIC16_PORT_PERIPH_OUT, pad),
++                         level);
++        }
++    }
++}
++
++static void eusart_wire(void *opaque, int n, int level)
++{
++    Pic16Eusart *u = opaque;
++
++    u->wire_level = level;
++    eusart_pads(u->soc);
++}
++
++/* The bit time (*num / *den ns); false while Fosc does not run */
++static bool eusart_bit(Pic16SocState *s, Pic16Eusart *u, uint64_t *num,
++                       uint64_t *den)
++{
++    bool brgh = s->mem[u->tx_sta] & TXSTA_BRGH;
++    bool brg16 = u->baud_con >= 0 && (s->mem[u->baud_con] & BAUDCON_BRG16);
++    unsigned brg = (u->brgl >= 0 ? s->mem[u->brgl] : 0) |
++                   (brg16 && u->brgh >= 0 ? s->mem[u->brgh] << 8 : 0);
++    unsigned div = brgh && brg16 ? 4 : brgh || brg16 ? 16 : 64;
++
++    if (!s->fosc_hz) {
++        return false;
++    }
++    *num = (uint64_t)div * (brg + 1) * NANOSECONDS_PER_SECOND;
++    *den = s->fosc_hz;
++    return true;
++}
+ 
+ static void eusart_update(Pic16SocState *s, Pic16Eusart *u)
+ {
+-    bool txen = (s->mem[u->tx_sta] & TXSTA_TXEN) &&
+-                (s->mem[u->rc_sta] & RCSTA_SPEN);
++    bool txen = eusart_tx_on(s, u);
+ 
+-    s->mem[u->tx_sta] |= TXSTA_TRMT;
++    s->mem[u->tx_sta] = (s->mem[u->tx_sta] & ~TXSTA_TRMT) |
++                        (u->tsr_busy ? 0 : TXSTA_TRMT);
+     if (u->txif_addr >= 0) {
+         s->mem[u->txif_addr] = deposit32(s->mem[u->txif_addr], u->txif_bit,
+-                                         1, txen);
++                                         1, txen && !u->txreg_full);
+     }
+     if (u->rcif_addr >= 0) {
+         s->mem[u->rcif_addr] = deposit32(s->mem[u->rcif_addr], u->rcif_bit,
+@@ -343,18 +420,65 @@ static void eusart_update(Pic16SocState *s, Pic16Eusart *u)
+     pic16_irq_update(s);
+ }
+ 
++/* @c into the shift register: out on the chardev, the frame on the pads */
++static void eusart_shift(Pic16SocState *s, Pic16Eusart *u, uint8_t c)
++{
++    int64_t start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    uint64_t num, den;
++
++    qemu_chr_fe_write_all(&u->chr, &c, 1);
++    pp_trace_event(PP_TRACE_UART_TX, u->trace_src, c, 0);
++    if (!eusart_bit(s, u, &num, &den)) {
++        return;                     /* no clock: at once */
++    }
++    if (pp_wire_on(&u->wire)) {
++        uint64_t bits = (uint64_t)c << 1 | BIT(9);
++
++        if (!eusart_idle_level(s, u)) {
++            bits ^= MAKE_64BIT_MASK(0, EUSART_FRAME_BITS);
++        }
++        start = pp_wire_send(&u->wire, u->wire_line, bits, EUSART_FRAME_BITS,
++                             num, den);
++    }
++    u->tsr_busy = true;
++    timer_mod(u->tx_timer, start + pp_wire_ns(EUSART_FRAME_BITS, num, den));
++}
++
++static void eusart_tx_done(void *opaque)
++{
++    Pic16Eusart *u = opaque;
++    Pic16SocState *s = u->soc;
++
++    u->tsr_busy = false;
++    if (u->txreg_full && eusart_tx_on(s, u)) {
++        u->txreg_full = false;
++        eusart_shift(s, u, u->txreg);
++    } else if (u->wire.line) {
++        pp_wire_set(&u->wire, u->wire_line, -1);    /* back to idle */
++    }
++    eusart_update(s, u);
++}
++
+ static void eusart_txreg_write(Pic16SocState *s, uint16_t addr, uint8_t val,
+                                void *opaque)
+ {
+     Pic16Eusart *u = opaque;
+ 
+-    if (!(s->mem[u->tx_sta] & TXSTA_TXEN) ||
+-        !(s->mem[u->rc_sta] & RCSTA_SPEN)) {
++    if (!eusart_tx_on(s, u)) {
+         qemu_log_mask(LOG_GUEST_ERROR, "pic16: TXREG written with the "
+                       "transmitter off (TXEN, SPEN)\n");
+         return;
+     }
+-    qemu_chr_fe_write_all(&u->chr, &val, 1);
++    if (u->txreg_full) {
++        qemu_log_mask(LOG_GUEST_ERROR, "pic16: TXREG written while full "
++                      "(TXIF 0); the character is lost\n");
++    } else if (u->tsr_busy) {
++        u->txreg = val;
++        u->txreg_full = true;
++    } else {
++        eusart_shift(s, u, val);
++    }
++    eusart_update(s, u);
+ }
+ 
+ static uint8_t eusart_rcreg_read(Pic16SocState *s, uint16_t addr,
+@@ -374,13 +498,24 @@ static void eusart_ctrl_write(Pic16SocState *s, uint16_t addr, uint8_t val,
+ {
+     Pic16Eusart *u = opaque;
+ 
++    if (!eusart_tx_on(s, u)) {
++        u->txreg_full = false;      /* TXEN or SPEN off: TXREG empties */
++    }
+     eusart_update(s, u);
++    eusart_pads(s);
+     qemu_chr_fe_accept_input(&u->chr);
+ }
+ 
++static void eusart_pps_write(Pic16SocState *s, uint16_t addr, uint8_t val,
++                             void *opaque)
++{
++    eusart_pads(s);
++}
++
+ static const Pic16SfrOps txreg_ops = { .write = eusart_txreg_write };
+ static const Pic16SfrOps rcreg_ops = { .read = eusart_rcreg_read };
+ static const Pic16SfrOps eusart_ctrl_ops = { .write = eusart_ctrl_write };
++static const Pic16SfrOps pps_ops = { .write = eusart_pps_write };
+ 
+ static int eusart_can_receive(void *opaque)
+ {
+@@ -427,14 +562,26 @@ static void pic16_eusart_realize(Pic16SocState *s, unsigned n)
+     }
+     u->txif_addr = pic16_flag(s, txif, &u->txif_bit);
+     u->rcif_addr = pic16_flag(s, rcif, &u->rcif_bit);
++    u->baud_con = pic16_sfr_addr(s, baud);
++    u->brgl = pic16_sfr_addr(s, brgl);
++    u->brgh = pic16_sfr_addr(s, brgh);
+     pic16_sfr_hook(s, tx, &txreg_ops, u);
+     pic16_sfr_hook(s, rc, &rcreg_ops, u);
+     pic16_sfr_hook(s, txsta, &eusart_ctrl_ops, u);
+     pic16_sfr_hook(s, rcsta, &eusart_ctrl_ops, u);
+-    pic16_sfr_hook(s, baud, &storage_ops, u);
++    pic16_sfr_hook(s, baud, &eusart_ctrl_ops, u);
+     pic16_sfr_hook(s, brgl, &storage_ops, u);
+     pic16_sfr_hook(s, brgh, &storage_ops, u);
+     u->soc = s;
++    u->tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, eusart_tx_done, u);
++    pp_wire_init(&u->wire, OBJECT(s));
++    u->wire_line = qemu_allocate_irq(eusart_wire, u, 0);
++    u->wire_level = -1;
++    {
++        g_autofree char *name = g_strdup_printf("EUSART%u", id);
++
++        u->trace_src = pp_trace_source(name);
++    }
+     if (qemu_chr_fe_backend_connected(&u->chr)) {
+         qemu_chr_fe_set_handlers(&u->chr, eusart_can_receive,
+                                  eusart_receive, NULL, NULL, u, NULL, true);
+@@ -639,6 +786,18 @@ void pic16_periph_realize(Pic16SocState *s)
+     for (unsigned n = 0; n < PIC16_EUSARTS; n++) {
+         pic16_eusart_realize(s, n);
+     }
++    /* PPS: each pad's RxyPPS; a TX output can reach any of them (probes) */
++    for (unsigned pad = 0; pad < ARRAY_SIZE(s->pps); pad++) {
++        g_autofree char *name = g_strdup_printf("R%c%uPPS", 'A' + pad / 8,
++                                                pad % 8);
++
++        s->pps[pad] = pic16_sfr_addr(s, name);
++        s->pps_drive[pad] = -1;
++        if (s->pps[pad] >= 0) {
++            pic16_sfr_hook(s, name, &pps_ops, NULL);
++            pp_trace_reach(OBJECT(s), pad);
++        }
++    }
+     s->tmr0.timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, tmr0_timer, s);
+     pic16_sfr_hook(s, "TMR0L", &tmr0l_ops, NULL);
+     pic16_sfr_hook(s, "TMR0H", &tmr0h_ops, NULL);
+@@ -655,12 +814,24 @@ void pic16_periph_reset(Pic16SocState *s)
+         Pic16Eusart *u = &s->eusart[n];
+ 
+         if (u->tx_reg >= 0 && u->tx_sta) {
++            timer_del(u->tx_timer);
++            pp_wire_set(&u->wire, u->wire_line, -1);
++            u->tsr_busy = false;
++            u->txreg_full = false;
+             u->rx_full = false;
+             eusart_update(s, u);
+         }
+     }
++    eusart_pads(s);
+     s->tmr0.base_count = 0;
+     s->tmr0.post = 0;
+     s->tmr0.high_buf = s->tmr0.high_latch = 0;
+     tmr0_config(s);
+ }
++
++void pic16_soc_trace(Pic16SocState *s, Object *machine, const char *chardev)
++{
++    /* The pads first: a reader already there gets them in the HELLO */
++    pic16_port_trace(&s->port);
++    pp_trace_attach(machine, chardev, PP_TRACE_IRQ_VECTORS);
++}
+diff --git a/hw/pic16/pic16_port.c b/hw/pic16/pic16_port.c
+index 18921d47..cc1a5984 100644
+--- a/hw/pic16/pic16_port.c
++++ b/hw/pic16/pic16_port.c
+@@ -11,7 +11,9 @@
+  * input up; ODCONx makes an output open drain (it drives only a 0). IOCxP
+  * and IOCxN select rising and falling edges, which set IOCxF; any IOCxF bit
+  * raises IOCIF.  SLRCONx and INLVLx are stored.  A pad that nothing
+- * drives or pulls reads 0.
++ * drives or pulls reads 0.  A peripheral output that PPS selects for a
++ * pad replaces LATx there; TRISx keeps control of the driver (16.2).  The
++ * event recorder sees every pad's level (pic16_port_trace()).
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -22,13 +24,15 @@
+ #include "qapi/visitor.h"
+ #include "hw/core/irq.h"
+ #include "hw/pic16/pic16_port.h"
++#include "hw/misc/pp_trace.h"
+ #include "migration/vmstate.h"
+ 
+ /* The pads this port drives, and the levels it drives them to */
+ static uint8_t pic16_port_drive(Pic16PortGroup *g, uint8_t *level)
+ {
+     uint8_t out = ~g->reg[PIC16_PORT_TRIS] & g->impl;
+-    uint8_t lat = g->reg[PIC16_PORT_LAT];
++    uint8_t lat = (g->reg[PIC16_PORT_LAT] & ~g->per_mask) |
++                  (g->per_level & g->per_mask);
+     uint8_t od = g->reg[PIC16_PORT_ODCON];
+ 
+     /* Open drain: a latch of 1 lets go of the pad */
+@@ -107,6 +111,12 @@ static void pic16_port_update(Pic16PortState *s, unsigned grp)
+         }
+     }
+     g->in_last = in;
++    for (unsigned pin = 0; pin < PIC16_PORT_PINS; pin++) {
++        if (extract32(in ^ g->trace_pads, pin, 1)) {
++            pp_trace_pad(grp * PIC16_PORT_PINS + pin, extract32(in, pin, 1));
++        }
++    }
++    g->trace_pads = in;
+     if (edges) {
+         g->reg[PIC16_PORT_IOCF] |= edges;
+         pic16_port_update_ioc(s);
+@@ -155,6 +165,35 @@ static void pic16_port_set_input(void *opaque, int n, int level)
+     pic16_port_update(s, grp);
+ }
+ 
++/* "periph-out": a peripheral output for pad @n (negative: none) */
++static void pic16_port_set_periph(void *opaque, int n, int level)
++{
++    Pic16PortState *s = opaque;
++    unsigned grp = n / PIC16_PORT_PINS, pin = n % PIC16_PORT_PINS;
++    Pic16PortGroup *g = &s->g[grp];
++
++    g->per_mask = deposit32(g->per_mask, pin, 1, level >= 0);
++    g->per_level = deposit32(g->per_level, pin, 1, level > 0);
++    pic16_port_update(s, grp);
++}
++
++static unsigned pic16_port_trace_levels(void *opaque, uint32_t *levels,
++                                        unsigned max)
++{
++    Pic16PortState *s = opaque;
++    unsigned n = MIN(PIC16_PORTS, max);
++
++    for (unsigned grp = 0; grp < n; grp++) {
++        levels[grp] = pic16_port_level(&s->g[grp]);
++    }
++    return n;
++}
++
++void pic16_port_trace(Pic16PortState *s)
++{
++    pp_trace_pads(pic16_port_trace_levels, s, PIC16_PORT_PINS);
++}
++
+ static void pic16_port_get_levels(Object *obj, Visitor *v, const char *name,
+                                   void *opaque, Error **errp)
+ {
+@@ -249,6 +288,9 @@ static void pic16_port_init(Object *obj)
+     qdev_init_gpio_in_named(DEVICE(obj), pic16_port_set_input, PIC16_PORT_IN,
+                             PIC16_PORTS * PIC16_PORT_PINS);
+     qdev_init_gpio_out_named(DEVICE(obj), &s->ioc, PIC16_PORT_IOC, 1);
++    qdev_init_gpio_in_named(DEVICE(obj), pic16_port_set_periph,
++                            PIC16_PORT_PERIPH_OUT,
++                            PIC16_PORTS * PIC16_PORT_PINS);
+     for (unsigned n = 0; n < PIC16_PORTS; n++) {
+         g_autofree char *stats = g_strdup_printf("p%c-stats", 'a' + n);
+         g_autofree char *levels = g_strdup_printf("p%c-levels", 'a' + n);
+diff --git a/hw/pic16/pic16f15276_device.h b/hw/pic16/pic16f15276_device.h
+index 57771494..f7353d77 100644
+--- a/hw/pic16/pic16f15276_device.h
++++ b/hw/pic16/pic16f15276_device.h
+@@ -341,6 +341,7 @@ static const Pic16DeviceInfo pic16f15276_device = {
+     .common = { 0x0070, 0x0080 },
+     .frq_khz = pic16f15276_frq_khz,
+     .rstosc = pic16f15276_rstosc,
++    .tx_pps = { 0x05, 0x00 },
+ };
+ 
+ #endif /* HW_PIC16_PIC16F15276_DEVICE_H */
+diff --git a/hw/pic16/pic16f15376_device.h b/hw/pic16/pic16f15376_device.h
+index 827b762e..b03c18ed 100644
+--- a/hw/pic16/pic16f15376_device.h
++++ b/hw/pic16/pic16f15376_device.h
+@@ -486,6 +486,7 @@ static const Pic16DeviceInfo pic16f15376_device = {
+     .gpr = pic16f15376_gpr,
+     .ngpr = ARRAY_SIZE(pic16f15376_gpr),
+     .common = { 0x0070, 0x0080 },
++    .tx_pps = { 0x0f, 0x11 },
+ };
+ 
+ #endif /* HW_PIC16_PIC16F15376_DEVICE_H */
+diff --git a/hw/pic16/pic16f17146_device.h b/hw/pic16/pic16f17146_device.h
+index 317bb7f8..45e1f9e4 100644
+--- a/hw/pic16/pic16f17146_device.h
++++ b/hw/pic16/pic16f17146_device.h
+@@ -573,6 +573,7 @@ static const Pic16DeviceInfo pic16f17146_device = {
+     .common = { 0x0070, 0x0080 },
+     .frq_khz = pic16f17146_frq_khz,
+     .rstosc = pic16f17146_rstosc,
++    .tx_pps = { 0x13, 0x16 },
+ };
+ 
+ #endif /* HW_PIC16_PIC16F17146_DEVICE_H */
+diff --git a/hw/pic16/pic16f18076_device.h b/hw/pic16/pic16f18076_device.h
+index 5d0441b1..76e94d1a 100644
+--- a/hw/pic16/pic16f18076_device.h
++++ b/hw/pic16/pic16f18076_device.h
+@@ -514,6 +514,7 @@ static const Pic16DeviceInfo pic16f18076_device = {
+     .common = { 0x0070, 0x0080 },
+     .frq_khz = pic16f18076_frq_khz,
+     .rstosc = pic16f18076_rstosc,
++    .tx_pps = { 0x0e, 0x11 },
+ };
+ 
+ #endif /* HW_PIC16_PIC16F18076_DEVICE_H */
+diff --git a/hw/pic16/pic16f18446_device.h b/hw/pic16/pic16f18446_device.h
+index 83841669..7c775aa2 100644
+--- a/hw/pic16/pic16f18446_device.h
++++ b/hw/pic16/pic16f18446_device.h
+@@ -568,6 +568,7 @@ static const Pic16DeviceInfo pic16f18446_device = {
+     .gpr = pic16f18446_gpr,
+     .ngpr = ARRAY_SIZE(pic16f18446_gpr),
+     .common = { 0x0070, 0x0080 },
++    .tx_pps = { 0x0f, 0x00 },
+ };
+ 
+ #endif /* HW_PIC16_PIC16F18446_DEVICE_H */
+diff --git a/include/hw/pic16/pic16_device.h b/include/hw/pic16/pic16_device.h
+index f91e79c4..0cf89372 100644
+--- a/include/hw/pic16/pic16_device.h
++++ b/include/hw/pic16/pic16_device.h
+@@ -82,6 +82,8 @@ typedef struct Pic16DeviceInfo {
+     /* The clock (profile); NULL: the PIC16F18446's (DS40001985B 8) */
+     const uint32_t *frq_khz;        /* OSCFRQ value -> HFINTOSC kHz */
+     const Pic16ResetOsc *rstosc;    /* CONFIG1.RSTOSC value -> start */
++    /* RxyPPS output code of EUSARTn TX (the .PIC's ppsval); 0: none */
++    uint8_t tx_pps[2];
+ } Pic16DeviceInfo;
+ 
+ #endif /* HW_PIC16_PIC16_DEVICE_H */
+diff --git a/include/hw/pic16/pic16_port.h b/include/hw/pic16/pic16_port.h
+index 14f70e24..f3445d23 100644
+--- a/include/hw/pic16/pic16_port.h
++++ b/include/hw/pic16/pic16_port.h
+@@ -10,7 +10,10 @@
+  *
+  * GPIOs: "pad" out (8 per port, x * 8 + n): the level the chip drives, or
+  * -1 when it does not drive the pad; "port-in" in: an external driver on
+- * the pad (1, 0, or -1 for none); "ioc" out: an IOCxF bit is set.
++ * the pad (1, 0, or -1 for none); "ioc" out: an IOCxF bit is set;
++ * "periph-out" in: a peripheral output PPS selects for the pad, which
++ * replaces LATx while TRISx makes the pad an output (DS40001985B 16.2);
++ * -1: none.
+  *
+  * Properties for front ends, per port: "p<x>-levels" (uint32, the level
+  * of every pad), "p<x>-stats" (str: virtual time and each pad's
+@@ -36,6 +39,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Pic16PortState, PIC16_PORT)
+ #define PIC16_PORT_PAD  "pad"
+ #define PIC16_PORT_IN   "port-in"
+ #define PIC16_PORT_IOC  "ioc"
++#define PIC16_PORT_PERIPH_OUT "periph-out"
+ 
+ typedef enum Pic16PortReg {
+     PIC16_PORT_PORT,
+@@ -62,6 +66,9 @@ typedef struct Pic16PortGroup {
+     uint8_t in_last;            /* pads as last sensed, for IOC */
+     uint8_t pad_mask;           /* driven pads as last signalled */
+     uint8_t pad_level;
++    uint8_t per_mask;           /* "periph-out": not migrated */
++    uint8_t per_level;
++    uint8_t trace_pads;         /* levels as last given to the recorder */
+     int64_t acc_time;
+     uint64_t high_ns[PIC16_PORT_PINS];
+     uint64_t low_ns[PIC16_PORT_PINS];
+@@ -82,5 +89,7 @@ void pic16_port_write(Pic16PortState *s, unsigned grp, Pic16PortReg reg,
+                       uint8_t val);
+ /* The pad levels of port @grp, as the input buffers see them */
+ uint8_t pic16_port_pads(Pic16PortState *s, unsigned grp);
++/* Every pad's level for the event recorder (pp_trace_pads()) */
++void pic16_port_trace(Pic16PortState *s);
+ 
+ #endif /* HW_PIC16_PIC16_PORT_H */
+diff --git a/include/hw/pic16/pic16_soc.h b/include/hw/pic16/pic16_soc.h
+index 5f161591..edbb9bac 100644
+--- a/include/hw/pic16/pic16_soc.h
++++ b/include/hw/pic16/pic16_soc.h
+@@ -15,6 +15,7 @@
+ #include "target/pic16/cpu.h"
+ #include "hw/pic16/pic16_device.h"
+ #include "hw/pic16/pic16_port.h"
++#include "hw/misc/pp_wire.h"
+ #include "qom/object.h"
+ 
+ #define TYPE_PIC16_SOC "pic16-soc"
+@@ -48,6 +49,16 @@ typedef struct Pic16Eusart {
+     uint8_t txif_bit, rcif_bit;
+     uint8_t rx;                                     /* RCnREG */
+     bool rx_full;
++    /* The transmitter: TXnREG ahead of the shift register */
++    int brgl, brgh;                                 /* SPnBRGL/H */
++    QEMUTimer *tx_timer;                            /* the frame's end */
++    bool tsr_busy;
++    bool txreg_full;
++    uint8_t txreg;
++    PpWire wire;                                    /* probes: TX frames */
++    qemu_irq wire_line;
++    int wire_level;                                 /* -1: the idle level */
++    unsigned trace_src;
+ } Pic16Eusart;
+ 
+ typedef struct Pic16Tmr0 {
+@@ -106,6 +117,9 @@ struct Pic16SocState {
+ 
+     Pic16Eusart eusart[PIC16_EUSARTS];
+     Pic16Tmr0 tmr0;
++    /* PPS: each pad's RxyPPS address (-1: none), and what it was given */
++    int16_t pps[PIC16_PORTS * PIC16_PORT_PINS];
++    int8_t pps_drive[PIC16_PORTS * PIC16_PORT_PINS];
+ 
+     qemu_irq cpu_irq[PIC16_IRQ_NUM];
+     uint32_t xtal_hz;       /* EXTOSC on the board; 0: none */
+@@ -131,6 +145,8 @@ bool pic16_load_firmware(Pic16SocState *s, const char *filename);
+ 
+ /* Peripheral models (hw/pic16/pic16_periph.c), set up at realize */
+ void pic16_periph_realize(Pic16SocState *s);
++/* The event recorder on chardev @chardev: the pads, the EUSARTs' bytes */
++void pic16_soc_trace(Pic16SocState *s, Object *machine, const char *chardev);
+ void pic16_periph_reset(Pic16SocState *s);
+ uint32_t pic16_hfintosc_hz(Pic16SocState *s);
+ 
+-- 
+2.53.0.windows.2
+

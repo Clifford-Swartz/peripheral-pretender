@@ -1,0 +1,359 @@
+From f31c217c1ddec9604a283ba133b8d32bb04bc048 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 13:33:55 -0700
+Subject: hw/mips: PPSOUT, the RPnR registers, with the EDC's grouped codes
+
+PPSOUT is now a model of its own: after each RPnR write the SoC works
+out which output each remappable pin takes, among its group's (the
+generated MchpMipsDeviceInfo.pps_pins and pps_outs, from the EDC's
+ppsgroup and ppsval; DS60001185H 12.3.3: an RPnR takes an output of its
+pin's group). Nothing reaches the pads yet: the GPIO hand-over follows.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/mips/pic32m_periph.c          | 66 ++++++++++++++++++++++++++++++
+ hw/mips/pic32m_soc.c             | 46 ++++++++++++++++++---
+ hw/mips/pic32mx470f512h_device.h | 69 ++++++++++++++++++++++++++++++++
+ include/hw/mchp/mchp_device.h    | 18 +++++++++
+ include/hw/mips/pic32m_periph.h  |  9 +++++
+ include/hw/mips/pic32m_soc.h     |  2 +
+ 6 files changed, 205 insertions(+), 5 deletions(-)
+
+diff --git a/hw/mips/pic32m_periph.c b/hw/mips/pic32m_periph.c
+index 9f23fe76..1bf6b7c6 100644
+--- a/hw/mips/pic32m_periph.c
++++ b/hw/mips/pic32m_periph.c
+@@ -40,6 +40,9 @@
+  *   flow control, address detection and auto-baud are not modelled; the
+  *   bytes simply arrive.
+  *
++ * PPSOUT: the RPnR registers, stored; the SoC routes outputs by them
++ *   (DS60001185H 12.3.3: an RPnR takes an output of its pin's group).
++ *
+  * TMR: Timer1 (type A, TCKPS 1, 8, 64, 256) and Timer2-5 (type B, 1 to
+  *   256) count PBCLK over the prescaler up to PR, then reset to 0 and raise
+  *   their interrupt. Not modelled: the 32-bit pairs (T32), external clocks
+@@ -641,6 +644,64 @@ void pic32m_uart_set_chardev(DeviceState *uart, Chardev *chr)
+     PIC32M_UART(uart)->host = chr;
+ }
+ 
++/* --- PPSOUT -------------------------------------------------------------- */
++
++OBJECT_DECLARE_SIMPLE_TYPE(Pic32mPpsout, PIC32M_PPSOUT)
++
++struct Pic32mPpsout {
++    MchpRegBlock parent_obj;
++
++    void (*changed)(void *opaque);
++    void *opaque;
++};
++
++static void ppsout_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
++                              unsigned idx, uint32_t old_value,
++                              uint32_t written, uint32_t we)
++{
++    Pic32mPpsout *s = PIC32M_PPSOUT(rf->opaque);
++
++    if (s->changed) {
++        s->changed(s->opaque);
++    }
++}
++
++static bool ppsout_realize(MchpRegBlock *rb, Error **errp)
++{
++    return p32_hook_all(rb, errp);
++}
++
++static void ppsout_reset_exit(MchpRegBlock *rb)
++{
++    Pic32mPpsout *s = PIC32M_PPSOUT(rb);
++
++    if (s->changed) {
++        s->changed(s->opaque);
++    }
++}
++
++static void ppsout_class_init(ObjectClass *klass, const void *data)
++{
++    MchpRegBlockClass *c = MCHP_REGBLOCK_CLASS(klass);
++
++    c->realize = ppsout_realize;
++    c->post_write = ppsout_post_write;
++    c->reset_exit = ppsout_reset_exit;
++    c->log_writes = false;
++}
++
++void pic32m_ppsout_link(DeviceState *pps, void (*changed)(void *),
++                        void *opaque)
++{
++    PIC32M_PPSOUT(pps)->changed = changed;
++    PIC32M_PPSOUT(pps)->opaque = opaque;
++}
++
++uint32_t pic32m_ppsout_get(DeviceState *pps, const char *reg)
++{
++    return p32_get(MCHP_REGBLOCK(pps), reg);
++}
++
+ /* --- TMR ---------------------------------------------------------------- */
+ 
+ #define TMR_ON              BIT(15)
+@@ -859,6 +920,11 @@ static const TypeInfo pic32m_periph_types[] = {
+         .instance_size = sizeof(Pic32mUart),
+         .instance_init = uart_init,
+         .class_init = uart_class_init,
++    }, {
++        .name = TYPE_PIC32M_PPSOUT,
++        .parent = TYPE_MCHP_REGBLOCK,
++        .instance_size = sizeof(Pic32mPpsout),
++        .class_init = ppsout_class_init,
+     }, {
+         .name = TYPE_PIC32M_TMR,
+         .parent = TYPE_MCHP_REGBLOCK,
+diff --git a/hw/mips/pic32m_soc.c b/hw/mips/pic32m_soc.c
+index 5fcd9ddc..330aab01 100644
+--- a/hw/mips/pic32m_soc.c
++++ b/hw/mips/pic32m_soc.c
+@@ -20,9 +20,12 @@
+  * PIC32-style GPIO model of hw/misc/mchp_bz.c drives from TRISx, LATx,
+  * ODCx, ANSELx and CNPUx/CNPDx, so the web page, the bench and the tools
+  * see the same pads as on every other kit. PORTn's group is its letter.
+- * Peripheral pin select is not modelled: a UART reaches its host whatever
+- * pins firmware maps it to. The event recorder (pic32m_soc_trace()) gets
+- * every pad's level and the UARTs' bytes.
++ * Peripheral pin select: PPSOUT's RPnR registers select each remappable
++ * pin's output from its group's (the EDC's ppsgroup and ppsval, generated:
++ * MchpMipsDeviceInfo.pps_pins, pps_outs; DS60001185H 12.3.3); the inputs
++ * are stored. A UART reaches its host whatever pins firmware maps it to.
++ * The event recorder (pic32m_soc_trace()) gets every pad's level and the
++ * UARTs' bytes.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -66,13 +69,14 @@ static const struct {
+     /*
+      * Stored: nothing to do for TCG (bus matrix, prefetch cache); the
+      * configuration block's SYSKEY lock, DEVID and PMDx; the peripheral
+-     * pin select, which routes nothing yet (see above)
++     * pin select's inputs. PPSOUT's RPnR registers select each pin's
++     * output (pic32m_soc_pps())
+      */
+     { "BMX", TYPE_MCHP_BZ_SFR },
+     { "PCACHE", TYPE_MCHP_BZ_SFR },
+     { "CFG", TYPE_MCHP_BZ_SFR },
+     { "PPSIN", TYPE_MCHP_BZ_SFR },
+-    { "PPSOUT", TYPE_MCHP_BZ_SFR },
++    { "PPSOUT", TYPE_PIC32M_PPSOUT },
+ };
+ 
+ static const char *pic32m_model(const MchpInstanceInfo *info)
+@@ -102,6 +106,32 @@ void pic32m_soc_connect_uart(Pic32mSocState *s, unsigned n, Chardev *chr)
+     }
+ }
+ 
++/*
++ * PPS outputs: each remappable pin's RPnR selects an output of the pin's
++ * group (the EDC's ppsgroup); a value no output of the group has selects
++ * none (the port's LATx)
++ */
++static void pic32m_soc_pps(void *opaque)
++{
++    Pic32mSocState *s = opaque;
++    const MchpMipsDeviceInfo *dev = s->dev;
++
++    for (unsigned k = 0; k < dev->npps_pins; k++) {
++        const MchpMipsPpsPin *pin = &dev->pps_pins[k];
++        uint32_t v = pic32m_ppsout_get(s->ppsout, pin->reg);
++        int sel = -1;
++
++        for (unsigned j = 0; v && j < dev->npps_outs; j++) {
++            if (dev->pps_outs[j].group == pin->group &&
++                dev->pps_outs[j].value == v) {
++                sel = j;
++                break;
++            }
++        }
++        s->pps_sel[k] = sel;
++    }
++}
++
+ void pic32m_soc_trace(Pic32mSocState *s, Object *machine, const char *chardev)
+ {
+     /* The pads first: a reader already there gets them in the HELLO */
+@@ -337,6 +367,12 @@ static void pic32m_soc_realize(DeviceState *dev_soc, Error **errp)
+             pic32m_soc_wire_irqs(s, i);
+         }
+     }
++    s->ppsout = pic32m_soc_periph(s, "PPSOUT");
++    if (s->ppsout && dev->npps_pins) {
++        s->pps_sel = g_new(int8_t, dev->npps_pins);
++        memset(s->pps_sel, -1, dev->npps_pins);
++        pic32m_ppsout_link(s->ppsout, pic32m_soc_pps, s);
++    }
+ 
+     /*
+      * The core timer and the software interrupts go to the EVIC, not to
+diff --git a/hw/mips/pic32mx470f512h_device.h b/hw/mips/pic32mx470f512h_device.h
+index c37e7c45..fe48ecb9 100644
+--- a/hw/mips/pic32mx470f512h_device.h
++++ b/hw/mips/pic32mx470f512h_device.h
+@@ -21,6 +21,71 @@ static const MchpSiliconRev pic32mx470f512h_revisions[] = {
+     { .name = "unknown", .revision = 0 },
+ };
+ 
++/* PPS: remappable pins (RPnR register, pad, group), outputs
++ * (name, group, RPnR value); an RPnR takes outputs of its pin's
++ * group (the EDC's ppsgroup) */
++static const MchpMipsPpsPin pic32mx470f512h_pps_pins[] = {
++    { "RPB0R", 32, 3 },
++    { "RPB1R", 33, 2 },
++    { "RPB10R", 42, 1 },
++    { "RPB14R", 46, 4 },
++    { "RPB15R", 47, 3 },
++    { "RPB2R", 34, 3 },
++    { "RPB3R", 35, 2 },
++    { "RPB5R", 37, 1 },
++    { "RPB6R", 38, 4 },
++    { "RPB7R", 39, 3 },
++    { "RPB8R", 40, 3 },
++    { "RPB9R", 41, 1 },
++    { "RPC13R", 77, 2 },
++    { "RPC14R", 78, 1 },
++    { "RPD0R", 96, 4 },
++    { "RPD1R", 97, 4 },
++    { "RPD10R", 106, 1 },
++    { "RPD11R", 107, 2 },
++    { "RPD2R", 98, 1 },
++    { "RPD3R", 99, 2 },
++    { "RPD4R", 100, 3 },
++    { "RPD5R", 101, 4 },
++    { "RPD8R", 104, 4 },
++    { "RPD9R", 105, 3 },
++    { "RPE3R", 131, 3 },
++    { "RPE5R", 133, 2 },
++    { "RPF0R", 160, 2 },
++    { "RPF1R", 161, 1 },
++    { "RPF3R", 163, 4 },
++    { "RPF4R", 164, 1 },
++    { "RPF5R", 165, 2 },
++    { "RPG6R", 198, 3 },
++    { "RPG7R", 199, 2 },
++    { "RPG8R", 200, 1 },
++    { "RPG9R", 201, 4 },
++};
++static const MchpMipsPpsOut pic32mx470f512h_pps_outs[] = {
++    { "C1OUT", 3, 13 },
++    { "C2OUT", 1, 13 },
++    { "OC1", 4, 12 },
++    { "OC2", 4, 11 },
++    { "OC3", 1, 11 },
++    { "OC4", 2, 11 },
++    { "OC5", 3, 11 },
++    { "REFCLKO", 3, 3 },
++    { "SDO1", 4, 8 },
++    { "SDO2", 2, 6 },
++    { "SS1", 3, 7 },
++    { "SS2", 4, 6 },
++    { "U1RTS", 4, 3 },
++    { "U1TX", 2, 3 },
++    { "U2RTS", 4, 1 },
++    { "U2TX", 2, 1 },
++    { "U3RTS", 3, 1 },
++    { "U3TX", 1, 1 },
++    { "U4RTS", 1, 2 },
++    { "U4TX", 3, 2 },
++    { "U5RTS", 2, 4 },
++    { "U5TX", 4, 4 },
++};
++
+ static const MchpMipsDeviceInfo pic32mx470f512h_device = {
+     .name = "PIC32MX470F512H",
+     .cpu = "M4K",
+@@ -44,6 +109,10 @@ static const MchpMipsDeviceInfo pic32mx470f512h_device = {
+     .shadow_sets = PIC32MX470F512H_INT_NUM_SHADOW_SETS,
+     .revisions = pic32mx470f512h_revisions,
+     .nrevisions = ARRAY_SIZE(pic32mx470f512h_revisions),
++    .pps_pins = pic32mx470f512h_pps_pins,
++    .npps_pins = 35,
++    .pps_outs = pic32mx470f512h_pps_outs,
++    .npps_outs = 22,
+ };
+ 
+ #endif /* HW_MIPS_PIC32MX470F512H_DEVICE_H */
+diff --git a/include/hw/mchp/mchp_device.h b/include/hw/mchp/mchp_device.h
+index 9577ef4d..f2db485b 100644
+--- a/include/hw/mchp/mchp_device.h
++++ b/include/hw/mchp/mchp_device.h
+@@ -287,6 +287,20 @@ typedef struct MchpMipsIrq {
+     uint16_t vector;
+ } MchpMipsIrq;
+ 
++/* PIC32 MIPS PPS: a remappable pin (its RPnR register, pad, group) */
++typedef struct MchpMipsPpsPin {
++    const char *reg;                /* "RPF0R" */
++    uint16_t pad;                   /* port * 32 + bit, as the PORT counts */
++    uint8_t group;
++} MchpMipsPpsPin;
++
++/* A PPS output: an RPnR of a pin of @group takes it as @value */
++typedef struct MchpMipsPpsOut {
++    const char *name;               /* "U1TX" */
++    uint8_t group;
++    uint8_t value;
++} MchpMipsPpsOut;
++
+ /* What the generic pic32m-soc model is built from (physical addresses) */
+ typedef struct MchpMipsDeviceInfo {
+     const char *name;               /* e.g. "PIC32MX470F512H" */
+@@ -311,6 +325,10 @@ typedef struct MchpMipsDeviceInfo {
+     unsigned shadow_sets;           /* besides the normal register set */
+     const MchpSiliconRev *revisions; /* DEVID.VER; the first is default */
+     unsigned nrevisions;
++    const MchpMipsPpsPin *pps_pins;
++    unsigned npps_pins;
++    const MchpMipsPpsOut *pps_outs;
++    unsigned npps_outs;
+ } MchpMipsDeviceInfo;
+ 
+ #endif /* HW_MCHP_MCHP_DEVICE_H */
+diff --git a/include/hw/mips/pic32m_periph.h b/include/hw/mips/pic32m_periph.h
+index c84b1bac..818e871b 100644
+--- a/include/hw/mips/pic32m_periph.h
++++ b/include/hw/mips/pic32m_periph.h
+@@ -24,6 +24,7 @@
+ #define TYPE_PIC32M_OSC "pic32m-osc"
+ #define TYPE_PIC32M_UART "pic32m-uart"
+ #define TYPE_PIC32M_TMR "pic32m-tmr"
++#define TYPE_PIC32M_PPSOUT "pic32m-ppsout"
+ 
+ /* EVIC gpio inputs "irq"[n]: the interrupt sources by IRQ number */
+ #define PIC32M_EVIC_IRQ "irq"
+@@ -46,4 +47,12 @@ void pic32m_osc_link(DeviceState *osc, hwaddr config);
+ /* UART: the host side; call before realize */
+ void pic32m_uart_set_chardev(DeviceState *uart, Chardev *chr);
+ 
++/*
++ * PPSOUT: the RPnR registers, stored; @changed(@opaque) runs after every
++ * write. pic32m_ppsout_get(): the value RPnR register @reg ("RPF0R") holds
++ */
++void pic32m_ppsout_link(DeviceState *pps, void (*changed)(void *),
++                        void *opaque);
++uint32_t pic32m_ppsout_get(DeviceState *pps, const char *reg);
++
+ #endif /* HW_MIPS_PIC32M_PERIPH_H */
+diff --git a/include/hw/mips/pic32m_soc.h b/include/hw/mips/pic32m_soc.h
+index 84be90b9..d384a173 100644
+--- a/include/hw/mips/pic32m_soc.h
++++ b/include/hw/mips/pic32m_soc.h
+@@ -49,6 +49,8 @@ struct Pic32mSocState {
+     Clock *posc;                    /* the primary oscillator's crystal */
+     Clock *sosc;                    /* the 32.768 kHz crystal, or none */
+     Chardev *uart_chr[PIC32M_MAX_UART + 1];
++    DeviceState *ppsout;
++    int8_t *pps_sel;                /* each pps_pins' output, or -1 */
+ };
+ 
+ struct Pic32mSocClass {
+-- 
+2.53.0.windows.2
+
