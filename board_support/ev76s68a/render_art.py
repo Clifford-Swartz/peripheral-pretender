@@ -21,6 +21,7 @@ def render(folder):
     stack=LayerStack(layers,drill_pth=drill,board_name='SAM E51 Curiosity Nano R3')
     colors={**DEFAULT_COLORS,'mask':'#a51020df','copper':'#d4b16a','silk':'#eee9de'}
     svg=str(stack.to_pretty_svg(force_bounds=((0,0),(83.82,20.32)),colors=colors))
+    svg=svg.replace('background-color:white', 'background-color:transparent')
     # Component centres: official pick-and-place. Body dimensions are illustrative.
     parts=[{'kind':'ic','at_mm':[48.1584,9.906],'size_mm':[9,9]},
            {'kind':'ic','at_mm':[13.13,8.17],'size_mm':[5,5]},

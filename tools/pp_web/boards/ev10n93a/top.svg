@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<svg width="55.88mm" height="20.32mm" viewBox="0 0 55.88 20.32" style="background-color:white" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="55.88mm" height="20.32mm" viewBox="0 0 55.88 20.32" style="background-color:transparent" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
     <filter id="f-copper">
                     <feFlood result="flood-black" flood-color="black" flood-opacity="1"/>
