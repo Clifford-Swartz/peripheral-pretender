@@ -80,6 +80,101 @@ def test_a_pic32_watchdog_says_it_reset_the_part(kit_qemu, set_on, cause):
 
 
 @pytest.mark.qemu
+@pytest.mark.parametrize("machine, syskey, rcon, rswrst, probe, value", [
+    # SYSKEY reads 1 while unlocked (the BZ3 data sheet, 22.6.3.4; the BZ
+    # model's for all BZ parts), 0 after a reset
+    ("wbz451-curiosity", 0x440000B0, 0x44000A30, 0x44000A40, 0x440000B0, 1),
+    # PMD1.AD1MD, 0 after a reset (DS60001185H table 27-1; the EDC's map)
+    ("pic32mx470-curiosity", 0x1F80F230, 0x1F80F600, 0x1F80F610,
+     0x1F80F240, 1),
+])
+def test_a_pic32_software_reset_is_a_read_of_rswrst(kit_qemu, machine, syskey,
+                                                     rcon, rswrst, probe,
+                                                     value):
+    """Unlock, set RSWRST.SWRST, read RSWRST: the read resets the chip and
+    RCON.SWR says so (PIC32 FRM DS60001118J register 7-2; PIC32CX-BZ2
+    programming specification 3.1). RSWRST itself reads 0. The WBZ451's
+    tables have RSWRST write-only, and its read never got to the model."""
+    SWR = 0x40
+    kit_qemu(machine)
+    q = sweep.QTest(machine)
+    try:
+        assert not q.read(rcon, 4) & SWR
+        for key in (0, 0xAA996655, 0x556699AA):
+            q.write(syskey, 4, key)
+        if probe != syskey:
+            q.write(probe, 4, value)
+        assert q.read(probe, 4) == value
+        q.write(rswrst, 4, 1)
+        assert not q.read(rcon, 4) & SWR, "the write alone reset the chip"
+        assert q.read(rswrst, 4) == 0
+        assert q.read(rcon, 4) & SWR
+        assert q.read(probe, 4) == 0, "no reset"
+    finally:
+        q.proc.kill()
+        q.close()
+
+
+def _scs_words(machine: str, addrs: list[int]) -> dict[int, int]:
+    """Words of the CPU's view at reset (the SCS is not on the system bus
+    qtest reads), by the monitor's 'x'. The first command can be lost while
+    the monitor starts: a harmless one goes first."""
+    import re
+    import subprocess
+
+    from tools.pp import kits
+    from tools.pp.qemu import find_qemu, machine_target, qemu_env
+
+    qemu = find_qemu(target=machine_target(machine))
+    cmds = "info version\n" + "".join(f"x/1wx 0x{a:x}\n" for a in addrs)
+    out = subprocess.run(
+        [str(qemu), "-M", kits.expand(machine), "-S", "-display", "none",
+         "-serial", "null", "-monitor", "stdio"],
+        input=(cmds + "quit\n").encode(), capture_output=True, timeout=60,
+        env=qemu_env()).stdout.decode("utf-8", "replace")
+    return {int(a, 16): int(v, 16)
+            for a, v in re.findall(r"([0-9a-f]{8}): (0x[0-9a-f]{8})", out)}
+
+
+SAU_TYPE, CPUID, CPUID_NS = 0xE000EDD4, 0xE000ED00, 0xE002ED00
+
+
+@pytest.mark.qemu
+@pytest.mark.parametrize("machine, security", [
+    # No chip here has a SAU: an IDAU, or no Security Extension. The ATDFs'
+    # __SAU_PRESENT / __SAUREGION_PRESENT 0; DS60001615L 11.1.1 (LE00, LS00,
+    # LS60), DS60001513J 11.1.1 (L10, L11); DS60001795H table 10-1 names none
+    ("pic32cm-ls00-cpro", True), ("pic32cm-ls60-cpro", True),
+    ("saml11-xpro", True), ("pic32cm-sg00-cpro", True),
+    ("pic32ck-sg01-cultra", True),
+    ("saml10-xpro", False), ("pic32cm-le00-cpro", False),
+    ("pic32cm-gc00-cpro", False),
+    # GC = without TrustZone (DS60001795H product identification; the
+    # ATDF's __SEC_ENABLED 0)
+    ("pic32ck-gc01-cultra", False),
+])
+def test_armv8m_kits_have_no_sau_and_the_chips_security(kit_qemu, machine,
+                                                        security):
+    """SAU_TYPE.SREGION is 0; the Non-secure alias of the SCS answers only
+    with the Security Extension."""
+    kit_qemu(machine)
+    words = _scs_words(machine, [SAU_TYPE, CPUID, CPUID_NS])
+    assert words[SAU_TYPE] == 0
+    assert (words[CPUID_NS] == words[CPUID]) == security
+
+
+@pytest.mark.qemu
+@pytest.mark.parametrize("machine, pfr1", [
+    ("pic32ck-sg01-cultra", 0x210), ("pic32ck-gc01-cultra", 0x200),
+])
+def test_a_cortex_m33_says_whether_it_has_the_security_extension(
+        kit_qemu, machine, pfr1):
+    """ID_PFR1.Security (bits 7:4) is 1 with it, 0 without (Arm DDI 0553)."""
+    kit_qemu(machine)
+    assert _scs_words(machine, [0xE000ED44])[0xE000ED44] == pfr1
+
+
+@pytest.mark.qemu
 def test_an_rtc_event_years_away_is_not_in_the_past(kit_qemu):
     """The next overflow at DIV16384 of 1 kHz is 2^66 ns off; the sum wrapped,
     the timer landed in the past and fired for ever, with time standing

@@ -40,6 +40,7 @@
   "nvic_prio_bits": 2,
   "cm23_rev": 256,
   "secure": true,
+  "sau_regions": 0,
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 545652994,

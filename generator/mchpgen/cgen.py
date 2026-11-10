@@ -679,15 +679,36 @@ def core_rev_defines(dev, SYM: str) -> list[str]:
     return out
 
 
-def _m23_items(dev) -> list[str]:
-    """What a Cortex-M23's configuration leaves to the chip: the Security
-    Extension and the MPU regions of each security state"""
+def sau_regions(dev) -> int:
+    """SAU_TYPE.SREGION of an Armv8-M chip. The ATDFs say whether there is a
+    SAU (__SAU_PRESENT, or __SAUREGION_PRESENT on the PIC32CM SG00/GC00);
+    none here has one, so a SAU with no stated count is an error, as is no
+    word at all."""
+    p = dev.params
+    present = p.get("__SAU_PRESENT", p.get("__SAUREGION_PRESENT"))
+    if present is None:
+        raise ValueError(f"{dev.name}: Armv8-M without __SAU_PRESENT")
+    if present == "0":
+        return 0
+    count = p.get("__SAU_REGION_NUM", p.get("__SAU_REGIONS"))
+    if count is None:
+        raise ValueError(f"{dev.name}: a SAU with no region count")
+    return int(count, 0)
+
+
+def _v8m_items(dev, core: str) -> list[str]:
+    """What an Armv8-M core's configuration leaves to the chip: the Security
+    Extension, the SAU and, on a Cortex-M23, the MPU regions of each
+    security state"""
     p = dev.params
     secure = p.get("__SEC_ENABLED") == "1"
-    ns = p.get("__MPU_NS_REGIONS", p.get("__MPU_REGIONS", "0"))
-    return [f".m23_security = {'true' if secure else 'false'}",
-            f".m23_mpu_ns_regions = {ns}",
-            f".m23_mpu_s_regions = {p.get('__MPU_S_REGIONS', '0')}"]
+    items = [f".v8m_security = {'true' if secure else 'false'}",
+             f".v8m_sau_regions = {sau_regions(dev)}"]
+    if core == "Cortex-M23":
+        ns = p.get("__MPU_NS_REGIONS", p.get("__MPU_REGIONS", "0"))
+        items += [f".m23_mpu_ns_regions = {ns}",
+                  f".m23_mpu_s_regions = {p.get('__MPU_S_REGIONS', '0')}"]
+    return items
 
 
 def device_header(ds: DeviceSem) -> str:
@@ -726,8 +747,8 @@ def device_header(ds: DeviceSem) -> str:
     if dev.is_sam_classic and flash:
         page = next(s.pagesize for s in dev.memory_segments if s.name == flash)
         items.append(f".flash_page_size = {page}")
-    if core == "Cortex-M23":
-        items += _m23_items(dev)
+    if core in ("Cortex-M23", "Cortex-M33"):
+        items += _v8m_items(dev, core)
     # The second array: RWW on JH00 and SAM C2x, the boot flash on PIC32CK
     # and PIC32CZ; SAM D5x/E5x have none (SmartEEPROM instead)
     for name in ("DATAFLASH", "RWW", "FLASH_BFM", "FCR_BFM"):
