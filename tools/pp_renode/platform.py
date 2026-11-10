@@ -69,6 +69,7 @@ TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
 # Models other groups port (renode/e5x: pp-qemu's mchp_evsys5x.c, the
 # U2502/U2244 DAC, DSU): these chips take them once they are merged, as
 # pp-qemu's pic32cm_models[] gives these IPs the same models
+# (the TRNG U2242 comes with renode/e5x's BEHAVIOUR entry, PP_Trng5x)
 TZ_WHEN_PRESENT = {"evsys_u2504": "PP_Evsys5x", "evsys_03601": "PP_Evsys5x",
                    "dac_u2244": "PP_Dac5x",
                    "dsu_u2810": "PP_Dsu"}
@@ -407,6 +408,12 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     return lines[:head] + cpu + [""] + nvic + tail, setup
 
 
+def tz_model_file(model: str) -> str:
+    """The file of C# class @model: TZ_MODEL_FILES, another group's
+    MODEL_FILES once merged (renode/e5x's), else the class's name."""
+    return TZ_MODEL_FILES.get(model) or         globals().get("MODEL_FILES", {}).get(model, model)
+
+
 def in_nvm_rows(m: dict, dev: dict) -> bool:
     """Whether memory @m lies in the NVM rows, which the Python peripheral
     serves (the PIC32CK's configuration flash at 0x0A000000)."""
@@ -597,7 +604,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         tables.append(table)
         model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
         model = tz_model(inst)                                      # group tz
-        cs = MODELS / f"{TZ_MODEL_FILES.get(model, model)}.cs"     # group tz
+        cs = MODELS / f"{tz_model_file(model)}.cs"                 # group tz
         if model != "PP_RegBlock" and cs not in models:             # group tz
             models.append(cs)                                       # group tz
         lines += [f"{name}: Miscellaneous.{model} @ sysbus {_hex(inst['base'])}",
