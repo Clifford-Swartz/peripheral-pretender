@@ -79,7 +79,7 @@ def test_platform_from_the_descriptor(tmp_path):
     assert '    client: "tc1"' in repl                  # COUNT32 pair
     assert "gclk: Miscellaneous.PP_Gclk @ sysbus 0x40001C00" in repl
     assert "    xoscHz: 12000000" in repl
-    assert "dsu: Miscellaneous.PP_RegBlock @ sysbus 0x41002000" in repl
+    assert "dsu: Miscellaneous.PP_Dsu @ sysbus 0x41002000" in repl   # samdc
     assert plat.console == "sercom0" and plat.port == "port"
     assert all(m.is_file() for m in plat.models)
     assert plat.setup == [

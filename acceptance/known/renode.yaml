@@ -8,18 +8,7 @@
 # known: register findings on Renode that acceptance/known/sweep.yaml (QEMU's,
 #   which applies here too) does not explain; same format as there.
 
-dead:
-  # PP_Tcc's constructor throws: the U2213 TCC of these parts lacks a register
-  # BindTable() looks up (Off() of a missing name), and Renode exits
-  atsamd11-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  atsamd21-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  atsamda1-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  atsamr21-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  atsamw25-xpro: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  dm320119: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  ev47p31a: "PP_Tcc.BindTable: NullReferenceException in Off(), Renode exits"
-  # platform.py cannot generate them
-
+dead: {}
 
 known:
   # Not the chip: PP_RegBlock reads every read-only ...RDY bit as 1 (an

@@ -174,6 +174,20 @@ MODEL_DEPS = {"PP_Pic32cSercom": ["PP_Sercom.cs"], "PP_Pic32cRtc": ["PP_Rtc.cs"]
 # group tz's model files (integration: one map, MODEL_FILES)
 MODEL_FILES.update({m: f"{f}.cs" for m, f in TZ_MODEL_FILES.items()})
 # -- end group sam7 -----------------------------------------------------------
+# samdc: the SAM D2x/D1x/DA1/R21/HA1 system controllers (pp-qemu's
+# mchp_sysctrl_u2100.c)
+BEHAVIOUR.update({"sysctrl_u2100": "PP_Sysctrl", "gclk_u2102": "PP_GclkU2102",
+                  "pm_u2206": "PP_PmU2206", "tc_u2212": "PP_TcU2212",
+                  "rtc_u2202": "PP_RtcU2202", "eic_u2217": "PP_EicU2217",
+                  "evsys_u2208": "PP_EvsysU2208", "wdt_u2203": "PP_WdtU2203",
+                  "adc_u2204": "PP_AdcU2204", "dac_u2214_v1": "PP_DacV1",
+                  "ac_u2205": "PP_AcU2205", "nvmctrl_u2207": "PP_Nvmctrl",
+                  # SERCOM 1.x (SAM D20): pp-qemu's mchp_sercom.c on that
+                  # layout; the model works by register name
+                  "sercom_u2201_v1": "PP_Sercom",
+                  # The DSU's CRC32 (pp-qemu's TYPE_MCHP_DSU), MC00 included
+                  "dsu_u2209": "PP_Dsu", "pac_u2211": "PP_PacU2211"})
+# samdc: end
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
 PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
@@ -419,8 +433,10 @@ def dmac_level_triggers(dev: dict) -> list[str]:
             addr, mask = i["base"] + 0x06, 0x01
         elif p == "DMAC_ID_RESRDY" and mod == "SDADC":
             addr, mask = i["base"] + 0x07, 0x01
-        elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip == "U2214":
-            addr, mask = i["base"] + 0x06, 0x02
+        elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip.startswith("U2214"):
+            addr, mask = i["base"] + 0x06, 0x02     # samdc: and U2214_v1
+        elif p == "DMAC_ID_RESRDY" and mod == "ADC" and ip == "U2204":
+            addr, mask = i["base"] + 0x18, 0x01     # samdc: the SAM D21's
         # [e5x] The SAM D5x/E5x ADC (INTFLAG.RESRDY; DSEQSTAT's low byte) and
         # DAC (INTFLAG.EMPTY0/1)
         elif mod == "ADC" and ip == "U2500" and p in ("DMAC_ID_RESRDY", "DMAC_ID_SEQ"):
@@ -762,6 +778,36 @@ def default_revision(device: str) -> int | None:
     return None
 
 
+# samdc: the words an ELF image puts in the NVM rows (its fuse words, the
+# user row), as QEMU's loader writes them into the rows before the reset
+# that loads the fuses (pp-qemu's mchp_regblock_nvm_word())
+def elf_words(elf: Path, base: int, size: int) -> dict[int, int]:
+    """{offset: word} of @elf's PT_LOAD data in [@base, @base + @size)."""
+    import struct
+    data = Path(elf).read_bytes()
+    if data[:4] != b"ELF" or data[4] != 1 or data[5] != 1:
+        return {}
+    phoff, = struct.unpack_from("<I", data, 28)
+    phentsize, phnum = struct.unpack_from("<HH", data, 42)
+    image: dict[int, int] = {}
+    for i in range(phnum):
+        ptype, off, _, paddr, filesz = struct.unpack_from(
+            "<IIIII", data, phoff + i * phentsize)
+        if ptype != 1:
+            continue
+        for k in range(filesz):
+            a = paddr + k
+            if base <= a < base + size:
+                image[a - base] = data[off + k]
+    words = {}
+    for o in sorted({o & ~3 for o in image}):
+        if all(o + k in image for k in range(4)):
+            words[o] = int.from_bytes(bytes(image[o + k] for k in range(4)),
+                                      "little")
+    return words
+# samdc: end
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
              clicks: dict[str, str] | None = None,
@@ -770,7 +816,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
     the Clicks @clicks (slot -> catalog id) that have a Renode model;
-    [e5x] @qspi_image: the contents of the flash on the QSPI bus."""
+    with @elf's words in the NVM rows (its fuses); [e5x] @qspi_image:
+    the contents of the flash on the QSPI bus."""
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
@@ -890,8 +937,18 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             words[addr - rows["base"]] = value
         else:
             words.setdefault(addr - rows["base"], value)
-    if elf:                                                 # group tz
-        words.update(elf_nvm_words(Path(elf), rows))
+    if elf:
+        # The image's words in the NVM rows (its fuses). Integration: two
+        # readers, as their groups validated them. samdc's and pic32cm's
+        # (loadable segments, as QEMU's loader writes them) agree on every
+        # fleet image of theirs; group tz's reads sections (a segment's
+        # padding between user row and BOCOR is not programmed) and is kept
+        # for every other core, as merged before samdc. To unify once
+        # pp-qemu's loader is checked on the SAM L10/PIC32CM LE00 images
+        if arch == "CORTEX-M0PLUS":
+            words.update(elf_words(elf, rows["base"], rows["size"]))
+        else:
+            words.update(elf_nvm_words(Path(elf), rows))      # group tz
     fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
@@ -937,7 +994,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         return tz_model(i)
 
     eic = next((i["name"].lower() for i in dev["instances"]
-                if pick(i) == "PP_Eic"), "")
+                if pick(i) in ("PP_Eic", "PP_EicU2217")), "")  # samdc: U2217
+    shared_lines: dict[int, list[str]] = {}     # samdc: line -> instances
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
@@ -956,9 +1014,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         if ip.get("core"):
             continue
         irq = inst.get("irq")
-        # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
+        # samdc: a line several instances share (SYSTEM; the SAM C21N's
+        # SERCOM0/6, TC0/5 ...) goes through a combiner, the OR of its
+        # inputs, as pp-qemu ORs them (integration: not on the BZ and
+        # PIC32CZ parts, as their groups left them)
+        if irq and irq.get("shared") and not (bz or pic32cz):
+            users = shared_lines.setdefault(irq["line"], [])
+            wire = [f"    IRQ -> irq_line{irq['line']}@{len(users)}"]
+            users.append(name)
+        # samdc: end
         # [e5x] An instance with consecutive lines (SAM D5x/E5x: SERCOMn_0
         # to _3): PP_RegBlock's numbered outputs, as pp-qemu's lines k + 1
         # (integration: the BZ and PIC32CZ parts keep their groups' wiring)
@@ -1056,7 +1122,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    channels: {int(p.get('CC_NUM', 0))}",
                       f"    outputs: {int(p.get('OW_NUM', 0))}",
                       f'    features: "{",".join(feats)}"']
-        if model in ("PP_Evsys", "PP_Evsys5x"):         # [e5x] U2504 too
+        if model in ("PP_Evsys", "PP_Evsys5x",           # [e5x] U2504 too
+                     "PP_EvsysU2208"):                  # samdc: U2208
             events = ",".join(
                 f"{kind}:{e['index']}:{e['instance'].lower()}:"
                 f"{event_signal(e)[0]}:{event_signal(e)[1]}"
@@ -1145,7 +1212,46 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                     for k in range(n)]
         # -- end group sam7
         lines += tz_params(model, inst, dev, board, channels)      # group tz
+        # samdc: the older clock generation's crystals, references, and the
+        # WDT's and RTC's channels with the user row (pp-qemu's SoC)
+        if model == "PP_Sysctrl":
+            xtal = board.get("crystals", {})
+            refs = {c["param"]: c["id"] for c in dev["gclk_channels"]
+                    if c["instance"] == "SYSCTRL"}
+            lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                      f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                      f"    dfllRef: {refs.get('GCLK_ID_DFLL48', -1)}",
+                      f"    dpllRef: {refs.get('GCLK_ID_FDPLL', -1)}"]
+        if model == "PP_GclkU2102":
+            core = {i["name"]: i.get("gclk_core", -1) for i in dev["instances"]}
+            user = next((m for m in dev["memory"] if m["type"] == "user_page"), None)
+            lines += [f"    wdtChannel: {max(core.get('WDT', 0), 0)}",
+                      f"    rtcChannel: {max(core.get('RTC', 0), 0)}",
+                      f"    userWord: {_hex(nvm_word(user['base']) if user else fill)}"]
+        if model in ("PP_AdcU2204", "PP_AcU2205"):
+            # Each AIN's PORT pin (-1: none): the ADC's AIN0..19, the AC's 0..3
+            pads = {s["index"]: _pin(s["pad"]) for s in dev["signals"]
+                    if s["instance"] == inst["name"] and s["group"] == "AIN"
+                    and re.fullmatch(r"P[A-Z][0-9]+", s["pad"])}
+            n = 20 if model == "PP_AdcU2204" else 4
+            lines += ['    ainPads: "' +
+                      ",".join(str(pads.get(i, -1)) for i in range(n)) + '"']
+        if model == "PP_WdtU2203":
+            # Its reset configuration: the user row's first 64 bits
+            user = next((m for m in dev["memory"] if m["type"] == "user_page"), None)
+            base = user["base"] if user else 0x804000
+            lines += [f"    userRow0: {_hex(nvm_word(base))}",
+                      f"    userRow1: {_hex(nvm_word(base + 4))}"]
+        if model == "PP_TcU2212" and inst["params"].get("MASTER") == "1":
+            # A COUNT32 pair's even TC (MASTER): its odd partner reports SLAVE
+            n = int(re.sub(r"\D", "", inst["name"]))
+            lines += [f'    client: "tc{n + 1}"']
+        # samdc: end
         lines += [*wire, ""]
+    # samdc: the combiners of the shared interrupt lines
+    for line, users in sorted(shared_lines.items()):
+        lines += [f"irq_line{line}: Miscellaneous.CombinedInput @ none",
+                  f"    numberOfInputs: {len(users)}", f"    -> nvic@{line}", ""]
     if bz:                                                  # [bz] the pads
         groups = sum(1 for i in dev["instances"] if i["module"] == "GPIO")
         lines += [f"port: GPIOPort.PP_Port @ sysbus {_hex(BZ_PORT_BASE)}",

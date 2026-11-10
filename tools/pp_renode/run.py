@@ -89,7 +89,7 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
     with tempfile.TemporaryDirectory(prefix="pp-renode-") as tmp:
         out = Path(tmp)
         plat = generate(board, out, revision=revision, serial=serial,
-                        clicks=clicks, elf=elf)     # group tz: its fuses
+                        clicks=clicks, elf=elf)     # group tz, samdc: its fuses
         if not plat.console:
             raise ValueError(f"{board}: no console SERCOM")
         uart = out / "uart.txt"

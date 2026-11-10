@@ -80,6 +80,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     }
     // --- end group tz
 
+    // samdc (renamed IPP_SysctrlOscillators at integration: group tz's
+    // IPP_Oscillators is by name): the oscillators of the older clock
+    // generation (PP_Sysctrl,
+    // SYSCTRL U2100) for its GCLK (PP_GclkU2102): the frequency of the
+    // source GENCTRL.SRC @src selects (0 XOSC .. 8 FDPLL96M; 1 GCLK_IN and 2
+    // generator 1 are the GCLK's own), 0 stopped
+    public interface IPP_SysctrlOscillators : IPeripheral
+    {
+        ulong SourceHz(int src);
+    }
+    // samdc: end
+
     // The PORT (PP_Port, compiled after this file), for models whose
     // signals are on pads: pp-qemu's PORT "pmux-in" and "pmux-active"
     public interface IPP_Port : IPeripheral
