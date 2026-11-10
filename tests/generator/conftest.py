@@ -32,11 +32,26 @@ def ds_all(ds, overlays):
     """Every supported device, in the order the checked-in outputs use."""
     out = [ds]
     for path in ALL_ATDFS[1:]:
+        if cli.is_edc(str(path)):
+            continue                    # 8-bit PIC: pic_all
         if not path.exists():
             pytest.skip(f"ATDF not found: {path}")
         d = atdf.parse(str(path))
         out.append(device.build(d, overlays,
                                 profile.find(str(PROFILES), d.name)))
+    return out
+
+
+@pytest.fixture(scope="session")
+def pic_all():
+    """The 8-bit PIC devices of generator/devices.txt (EDC files)."""
+    out = []
+    for path in ALL_ATDFS:
+        if not cli.is_edc(str(path)):
+            continue
+        if not path.exists():
+            pytest.skip(f"EDC file not found: {path}")
+        out.append(cli.build(str(path), str(OVERLAYS), str(PROFILES)))
     return out
 
 

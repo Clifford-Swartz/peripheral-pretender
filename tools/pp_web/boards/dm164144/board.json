@@ -1,0 +1,58 @@
+{
+  "id": "dm164144",
+  "name": "PIC16F18446 Curiosity Nano (DM164144)",
+  "machine": "pic16f18446-cnano",
+  "kit": {
+    "qemu": "pic16-kit",
+    "vcom": 1
+  },
+  "device": "pic16f18446",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit or any PIC16 silicon. The CPU is new (target/pic16), written from DS40001985B and compared with the MPLAB X v6.20 simulator on pic-as instruction images (they agree but for DC after ADDWFC/SUBWFB with a carry in, where the twin follows the data sheet). Modelled: ports and IOC, the clock (RSTOSC, NOSC/NDIV, OSCFRQ), NVMREG reads and writes, EUSART1 (no baud timing; reaches the VCOM whatever PPS says), Timer0, interrupts, PCON0 reset causes. Stored only: PPS, PMD, and every other peripheral (ADC, CCP/PWM, TMR1-6, MSSP, CLC, CWG, NCO, DSM, SMT, WWDT, comparators, DAC, ZCD). Revision ID is a placeholder."
+  },
+  "demo_elf": "firmware/pic16-hello/build/pic16f18446_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "EUSART1 (RB4/RB6), nEDBG virtual COM port",
+  "source": "Microchip design files rev 8 (Gerbers, pick and place), user guide DS50002808C",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    50.8,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        41.2,
+        10.18
+      ],
+      "pin": "RA2",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        47.37,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "RC2"
+    }
+  ],
+  "headers": []
+}

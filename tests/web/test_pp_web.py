@@ -62,7 +62,8 @@ def _scaffolded_kits():
         uart = next(f"{name}{v[key]}" for key, name in
                     (("usart", "USART"),
                      ("flexcom", "FLEXCOM" if k.get("mpu") else "USART"),
-                     ("uart", "UART"), ("sercom", "SERCOM"), ("dbgu", "DBGU"))
+                     ("uart", "UART"), ("sercom", "SERCOM"), ("dbgu", "DBGU"),
+                     ("eusart", "EUSART"))
                     if key in v)
         kits.append((k["id"], k["machine"], f"{uart} ({v['tx']}/{v['rx']})",
                      k["led"]["pin"], k["sw"]["pin"]))

@@ -96,8 +96,17 @@ FAMILIES = {
     "sama7d65": "sama7d6",
     "sama7g54": "sama7g5",
     "pic32mx470f512h": "pic32mx",
+    "pic16f15376": "pic16f1",
+    "pic16f18076": "pic16f1",
+    "pic16f17146": "pic16f1",
+    "pic16f15276": "pic16f1",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
+    "pic16f18446": "pic16f1",
+    "pic16f15376": "pic16f1",
+    "pic16f18076": "pic16f1",
+    "pic16f17146": "pic16f1",
+    "pic16f15276": "pic16f1",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes

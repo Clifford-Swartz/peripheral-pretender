@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 23 blocked.**
+**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 19 blocked.**
 
 ## Order
 
@@ -52,30 +52,26 @@ No board has these yet; each is priced once. Boards come up without them.
 | SQI | 2.5 | 1 |
 | USBHS | 2.5 | 1 |
 
-## Blocked: 23 kits
+## Blocked: 19 kits
 
 | Kit | Board | Why |
 |---|---|---|
-| DM164150 | PIC18F57Q43 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM164144 | PIC16F18446 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM164148 | PIC16F15376 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM182028 | PIC18F47K42 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV53Z50A | PIC16F18076 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV72J15A | PIC16F17146 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV35F40A | PIC16F15276 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV70C97A | PIC18F16Q40 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| EV26Q64A | PIC18F16Q41 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
-| DM164136 | Curiosity HPC | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| DM164150 | PIC18F57Q43 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
+| DM182028 | PIC18F47K42 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
+| EV70C97A | PIC18F16Q40 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
+| EV26Q64A | PIC18F16Q41 Curiosity Nano | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
+| DM164136 | Curiosity HPC | no QEMU target: PIC18 and the older 8-bit PIC cores need a CPU written from nothing (target/pic16 runs the enhanced mid-range PIC16F1 only) |
 | DM240004 | PIC24F Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | DM240016 | PIC24FJ256GA7 Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | EV10K72A | PIC24FJ64GU205 Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | EV88G73A | dsPIC33CK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
 | DM330030 | dsPIC33CK Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| DM320101 | PIC32MM Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
-| EV87D54A | PIC32MZ DA Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
-| EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
-| EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
+| DM320101 | PIC32MM Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
+| DM320103 | PIC32MX470 Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
+| EV87D54A | PIC32MZ DA Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
+| EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
+| EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV29J11A | SAM9X75 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
 | EV75M38A | SAMA7D65 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |
 | EV53H00A | SAMA7G54 Curiosity Pro | a Linux board: DDR, MMU, boot ROM; another kind of project |

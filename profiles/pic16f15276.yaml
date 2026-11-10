@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+#
+# PIC16F15276: enhanced mid-range PIC16 from the pack's EDC file.
+device: PIC16F15276
+references:
+- 'PIC16F15256/74/75/76 data sheet, DS40002305B (RSTOSC 5:4, FRQ 2:0: no clock switching)'
+- 'EDC PIC16F15276.PIC (PIC16F1xxxx_DFP 1.32.471): SFRs, GPR sectors, configuration words'
+notes: REVISION ID is a placeholder (A0) until read from a part.
+revision_id: 8192
+clock:
+  frq_mhz:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  rstosc:
+    0:
+    - hfintosc
+    - 5
+    - 0
+    1:
+    - lfintosc
+    - 0
+    - 0
+    2:
+    - hfintosc
+    - 0
+    - 0
+    3:
+    - extosc
+    - 0
+    - 0

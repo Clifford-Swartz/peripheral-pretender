@@ -91,12 +91,12 @@ kits:
 
   # 8-bit PIC: no QEMU target
   - {kit: DM164150, name: PIC18F57Q43 Curiosity Nano, device: PIC18F57Q43, demand: high}
-  - {kit: DM164144, name: PIC16F18446 Curiosity Nano, device: PIC16F18446}
-  - {kit: DM164148, name: PIC16F15376 Curiosity Nano, device: PIC16F15376}
+  - {kit: DM164144, name: PIC16F18446 Curiosity Nano, device: PIC16F18446, checked: true, status: done}
+  - {kit: DM164148, name: PIC16F15376 Curiosity Nano, device: PIC16F15376, checked: true, status: done}
   - {kit: DM182028, name: PIC18F47K42 Curiosity Nano, device: PIC18F47K42}
-  - {kit: EV53Z50A, name: PIC16F18076 Curiosity Nano, device: PIC16F18076}
-  - {kit: EV72J15A, name: PIC16F17146 Curiosity Nano, device: PIC16F17146}
-  - {kit: EV35F40A, name: PIC16F15276 Curiosity Nano, device: PIC16F15276}
+  - {kit: EV53Z50A, name: PIC16F18076 Curiosity Nano, device: PIC16F18076, checked: true, status: done}
+  - {kit: EV72J15A, name: PIC16F17146 Curiosity Nano, device: PIC16F17146, checked: true, status: done}
+  - {kit: EV35F40A, name: PIC16F15276 Curiosity Nano, device: PIC16F15276, checked: true, status: done}
   - {kit: EV70C97A, name: PIC18F16Q40 Curiosity Nano, device: PIC18F16Q40}
   - {kit: EV26Q64A, name: PIC18F16Q41 Curiosity Nano, device: PIC18F16Q41}
   - {kit: DM164136, name: Curiosity HPC, device: PIC18F47K40}

@@ -1,0 +1,10547 @@
+{
+ "schema": "pp-device/1",
+ "generated_by": "generator/atdf2qemu.py",
+ "source": {
+  "edc": "PIC16F15376.PIC",
+  "dfp": "PIC16F1xxxx_DFP",
+  "dfp_version": "1.32.471"
+ },
+ "device": {
+  "name": "PIC16F15376",
+  "architecture": "16Exxx",
+  "family": "PIC16",
+  "data_sheet": "DS40001866",
+  "programming_spec": "DS40001838",
+  "package": "PIC16F15376-pin. 40 PDIP"
+ },
+ "core": {
+  "type": "pic16f1",
+  "hwstack": 16,
+  "devid": 12468,
+  "revid": 8192
+ },
+ "memory": [
+  {
+   "name": "FLASH",
+   "base": 0,
+   "size": 16384,
+   "unit": "word",
+   "address_space": "program"
+  },
+  {
+   "name": "EEPROM",
+   "base": 0,
+   "size": 0,
+   "unit": "byte",
+   "address_space": "program"
+  },
+  {
+   "name": "COMMON",
+   "base": 112,
+   "size": 16,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR0",
+   "base": 32,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR1",
+   "base": 160,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR2",
+   "base": 288,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR3",
+   "base": 416,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR4",
+   "base": 544,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR5",
+   "base": 672,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR6",
+   "base": 800,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR7",
+   "base": 928,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR8",
+   "base": 1056,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR9",
+   "base": 1184,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR10",
+   "base": 1312,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR11",
+   "base": 1440,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR12",
+   "base": 1568,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR13",
+   "base": 1696,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR14",
+   "base": 1824,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR15",
+   "base": 1952,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR16",
+   "base": 2080,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR17",
+   "base": 2208,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR18",
+   "base": 2336,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR19",
+   "base": 2464,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR20",
+   "base": 2592,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR21",
+   "base": 2720,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR22",
+   "base": 2848,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR23",
+   "base": 2976,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR24",
+   "base": 3104,
+   "size": 80,
+   "address_space": "data"
+  },
+  {
+   "name": "GPR25",
+   "base": 3232,
+   "size": 32,
+   "address_space": "data"
+  }
+ ],
+ "configs": [
+  {
+   "name": "CONFIG1",
+   "addr": 32775,
+   "default": 16383,
+   "impl": 10615,
+   "fields": [
+    {
+     "name": "FEXTOSC",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "RSTOSC",
+     "shift": 4,
+     "width": 3
+    },
+    {
+     "name": "CLKOUTEN",
+     "shift": 8,
+     "width": 1
+    },
+    {
+     "name": "CSWEN",
+     "shift": 11,
+     "width": 1
+    },
+    {
+     "name": "FCMEN",
+     "shift": 13,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CONFIG2",
+   "addr": 32776,
+   "default": 16383,
+   "impl": 16099,
+   "fields": [
+    {
+     "name": "MCLRE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "PWRTE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LPBOREN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "BOREN",
+     "shift": 6,
+     "width": 2
+    },
+    {
+     "name": "BORV",
+     "shift": 9,
+     "width": 1
+    },
+    {
+     "name": "ZCD",
+     "shift": 10,
+     "width": 1
+    },
+    {
+     "name": "PPS1WAY",
+     "shift": 11,
+     "width": 1
+    },
+    {
+     "name": "STVREN",
+     "shift": 12,
+     "width": 1
+    },
+    {
+     "name": "DEBUG",
+     "shift": 13,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CONFIG3",
+   "addr": 32777,
+   "default": 16383,
+   "impl": 16255,
+   "fields": [
+    {
+     "name": "WDTCPS",
+     "shift": 0,
+     "width": 5
+    },
+    {
+     "name": "WDTE",
+     "shift": 5,
+     "width": 2
+    },
+    {
+     "name": "WDTCWS",
+     "shift": 8,
+     "width": 3
+    },
+    {
+     "name": "WDTCCS",
+     "shift": 11,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "CONFIG4",
+   "addr": 32778,
+   "default": 16383,
+   "impl": 11167,
+   "fields": [
+    {
+     "name": "BBSIZE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "BBEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SAFEN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "WRTAPP",
+     "shift": 7,
+     "width": 1
+    },
+    {
+     "name": "WRTB",
+     "shift": 8,
+     "width": 1
+    },
+    {
+     "name": "WRTC",
+     "shift": 9,
+     "width": 1
+    },
+    {
+     "name": "WRTSAF",
+     "shift": 11,
+     "width": 1
+    },
+    {
+     "name": "LVP",
+     "shift": 13,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CONFIG5",
+   "addr": 32779,
+   "default": 16383,
+   "impl": 1,
+   "fields": [
+    {
+     "name": "CP",
+     "shift": 0,
+     "width": 1
+    }
+   ]
+  }
+ ],
+ "dia": [
+  {
+   "name": "MUI",
+   "addr": 33024,
+   "words": 10
+  },
+  {
+   "name": "EUI",
+   "addr": 33034,
+   "words": 8
+  },
+  {
+   "name": "TSLR",
+   "addr": 33042,
+   "words": 3
+  },
+  {
+   "name": "TSHR",
+   "addr": 33045,
+   "words": 3
+  },
+  {
+   "name": "FVRA",
+   "addr": 33048,
+   "words": 3
+  },
+  {
+   "name": "FVRC",
+   "addr": 33051,
+   "words": 3
+  }
+ ],
+ "sfrs": [
+  {
+   "name": "INDF0",
+   "addr": 0,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "xxxxxxxx",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "INDF0",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "INDF1",
+   "addr": 1,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "xxxxxxxx",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "INDF1",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PCL",
+   "addr": 2,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "PCL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "STATUS",
+   "addr": 3,
+   "access": "---rrnnn",
+   "por": "---11000",
+   "mclr": "---qquuu",
+   "impl": 31,
+   "reset": 24,
+   "module": "",
+   "fields": [
+    {
+     "name": "C",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "DC",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "Z",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "nPD",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "nTO",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "FSR0L",
+   "addr": 4,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR0L",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR0H",
+   "addr": 5,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR0H",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR1L",
+   "addr": 6,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR1L",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR1H",
+   "addr": 7,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR1H",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "BSR",
+   "addr": 8,
+   "access": "--nnnnnn",
+   "por": "--000000",
+   "mclr": "--000000",
+   "impl": 63,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "BSR",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "WREG",
+   "addr": 9,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WREG0",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PCLATH",
+   "addr": 10,
+   "access": "-nnnnnnn",
+   "por": "-0000000",
+   "mclr": "-0000000",
+   "impl": 127,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "PCLATH",
+     "shift": 0,
+     "width": 7
+    }
+   ]
+  },
+  {
+   "name": "INTCON",
+   "addr": 11,
+   "access": "nn-----n",
+   "por": "00-----1",
+   "mclr": "00-----1",
+   "impl": 193,
+   "reset": 1,
+   "module": "",
+   "fields": [
+    {
+     "name": "INTEDG",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "PEIE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "GIE",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PORTA",
+   "addr": 12,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "RA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "RA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PORTB",
+   "addr": 13,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "RB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "RB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PORTC",
+   "addr": 14,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "RC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "RC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PORTD",
+   "addr": 15,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "RD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "RD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PORTE",
+   "addr": 16,
+   "access": "----nnnn",
+   "por": "----xxxx",
+   "mclr": "----uuuu",
+   "impl": 15,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RE2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RE3",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TRISA",
+   "addr": 18,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "TRISA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRISA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TRISA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "TRISA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TRISA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TRISA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TRISA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "TRISA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TRISB",
+   "addr": 19,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "TRISB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRISB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TRISB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "TRISB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TRISB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TRISB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TRISB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "TRISB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TRISC",
+   "addr": 20,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "TRISC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRISC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TRISC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "TRISC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TRISC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TRISC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TRISC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "TRISC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TRISD",
+   "addr": 21,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "TRISD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRISD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TRISD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "TRISD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TRISD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TRISD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TRISD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "TRISD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TRISE",
+   "addr": 22,
+   "access": "-----nnn",
+   "por": "----1111",
+   "mclr": "----1111",
+   "impl": 7,
+   "reset": 7,
+   "module": "",
+   "fields": [
+    {
+     "name": "TRISE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRISE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TRISE2",
+     "shift": 2,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "LATA",
+   "addr": 24,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "LATA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LATA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LATA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LATA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LATA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LATA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LATA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LATA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "LATB",
+   "addr": 25,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "LATB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LATB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LATB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LATB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LATB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LATB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LATB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LATB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "LATC",
+   "addr": 26,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "LATC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LATC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LATC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LATC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LATC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LATC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LATC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LATC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "LATD",
+   "addr": 27,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "LATD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LATD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LATD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LATD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LATD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LATD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LATD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LATD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "LATE",
+   "addr": 28,
+   "access": "-----nnn",
+   "por": "-----xxx",
+   "mclr": "-----uuu",
+   "impl": 7,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "LATE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LATE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LATE2",
+     "shift": 2,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ADRESL",
+   "addr": 155,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADRESL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "ADRESH",
+   "addr": 156,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADRESH",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "ADCON0",
+   "addr": 157,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADON",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "GOnDONE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "CHS0",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "CHS1",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "CHS2",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "CHS3",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "CHS4",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "CHS5",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ADCON1",
+   "addr": 158,
+   "access": "nnnn--nn",
+   "por": "0000--00",
+   "mclr": "0000--00",
+   "impl": 243,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADPREF0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ADPREF1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ADCS0",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ADCS1",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ADCS2",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ADFM",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ADACT",
+   "addr": 159,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---00000",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADACT0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ADACT1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ADACT2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ADACT3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ADACT4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC1REG",
+   "addr": 281,
+   "access": "rrrrrrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "RC1REG",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "TX1REG",
+   "addr": 282,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "TX1REG",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SP1BRGL",
+   "addr": 283,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "SP1BRGL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SP1BRGH",
+   "addr": 284,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "SP1BRGH",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "RC1STA",
+   "addr": 285,
+   "access": "nnnnnrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "RX9D",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "OERR",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "FERR",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ADDEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "CREN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SREN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "RX9",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SPEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TX1STA",
+   "addr": 286,
+   "access": "nnnnnnrn",
+   "por": "00000010",
+   "mclr": "00000010",
+   "impl": 255,
+   "reset": 2,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "TX9D",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRMT",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "BRGH",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SENDB",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SYNC",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TXEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TX9",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "CSRC",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "BAUD1CON",
+   "addr": 287,
+   "access": "rr-nn-nn",
+   "por": "01-00-00",
+   "mclr": "01-00-00",
+   "impl": 219,
+   "reset": 64,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "ABDEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WUE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "BRG16",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SCKP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RCIDL",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ABDOVF",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP1BUF",
+   "addr": 396,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "xxxxxxxx",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPBUF",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SSP1ADD",
+   "addr": 397,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPADD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SSP1MSK",
+   "addr": 398,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPMSK",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SSP1STAT",
+   "addr": 399,
+   "access": "nnrrrrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "BF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "UA",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "R_nW",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "S",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "P",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "D_nA",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "CKE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SMP",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP1CON1",
+   "addr": 400,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPM",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "CKP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SSPEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "SSPOV",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "WCOL",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP1CON2",
+   "addr": 401,
+   "access": "nrnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RSEN",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "PEN",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RCEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ACKEN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ACKDT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ACKSTAT",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "GCEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP1CON3",
+   "addr": 402,
+   "access": "rnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "DHEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "AHEN",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SBCDE",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SDAHT",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "BOEN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SCIE",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "PCIE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ACKTIM",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP2BUF",
+   "addr": 406,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "xxxxxxxx",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPBUF",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SSP2ADD",
+   "addr": 407,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPADD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SSP2MSK",
+   "addr": 408,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPMSK",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SSP2STAT",
+   "addr": 409,
+   "access": "nnrrrrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "BF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "UA",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "R_nW",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "S",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "P",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "D_nA",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "CKE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SMP",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP2CON1",
+   "addr": 410,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SSPM",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "CKP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SSPEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "SSPOV",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "WCOL",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP2CON2",
+   "addr": 411,
+   "access": "nrnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "SEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RSEN",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "PEN",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RCEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ACKEN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ACKDT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ACKSTAT",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "GCEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SSP2CON3",
+   "addr": 412,
+   "access": "rnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "mssp_v7_8Bit",
+   "fields": [
+    {
+     "name": "DHEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "AHEN",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SBCDE",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SDAHT",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "BOEN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SCIE",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "PCIE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ACKTIM",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TMR1L",
+   "addr": 524,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid1_v6_8bit",
+   "fields": [
+    {
+     "name": "TMR1L0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TMR1L1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TMR1L2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "TMR1L3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TMR1L4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TMR1L5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TMR1L6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "TMR1L7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TMR1H",
+   "addr": 525,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid1_v6_8bit",
+   "fields": [
+    {
+     "name": "TMR1H0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TMR1H1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TMR1H2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "TMR1H3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TMR1H4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TMR1H5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TMR1H6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "TMR1H7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "T1CON",
+   "addr": 526,
+   "access": "--nn-nnn",
+   "por": "--00-000",
+   "mclr": "--uu-u0u",
+   "impl": 55,
+   "reset": 0,
+   "module": "tmr_mid1_v6_8bit",
+   "fields": [
+    {
+     "name": "ON",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD16",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "nSYNC",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "CKPS",
+     "shift": 4,
+     "width": 2
+    }
+   ]
+  },
+  {
+   "name": "T1GCON",
+   "addr": 527,
+   "access": "nnnnnr--",
+   "por": "00000x--",
+   "mclr": "uuuuux--",
+   "impl": 252,
+   "reset": 0,
+   "module": "tmr_mid1_v6_8bit",
+   "fields": [
+    {
+     "name": "GVAL",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "GGO_nDONE",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "GSPM",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "GTM",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "GPOL",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "GE",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "T1GATE",
+   "addr": 528,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "tmr_mid1_v6_8bit",
+   "fields": [
+    {
+     "name": "GSS",
+     "shift": 0,
+     "width": 5
+    }
+   ]
+  },
+  {
+   "name": "T1CLK",
+   "addr": 529,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----uuuu",
+   "impl": 15,
+   "reset": 0,
+   "module": "tmr_mid1_v6_8bit",
+   "fields": [
+    {
+     "name": "CS",
+     "shift": 0,
+     "width": 4
+    }
+   ]
+  },
+  {
+   "name": "T2TMR",
+   "addr": 652,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid2_v2",
+   "fields": [
+    {
+     "name": "TMR",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "T2PR",
+   "addr": 653,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "tmr_mid2_v2",
+   "fields": [
+    {
+     "name": "PR",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "T2CON",
+   "addr": 654,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid2_v2",
+   "fields": [
+    {
+     "name": "OUTPS",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "CKPS",
+     "shift": 4,
+     "width": 3
+    },
+    {
+     "name": "ON",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "T2HLT",
+   "addr": 655,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid2_v2",
+   "fields": [
+    {
+     "name": "MODE",
+     "shift": 0,
+     "width": 5
+    },
+    {
+     "name": "CKSYNC",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "CKPOL",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "PSYNC",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "T2CLKCON",
+   "addr": 656,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "tmr_mid2_v2",
+   "fields": [
+    {
+     "name": "CS",
+     "shift": 0,
+     "width": 4
+    }
+   ]
+  },
+  {
+   "name": "T2RST",
+   "addr": 657,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "tmr_mid2_v2",
+   "fields": [
+    {
+     "name": "RSEL",
+     "shift": 0,
+     "width": 4
+    }
+   ]
+  },
+  {
+   "name": "CCPR1L",
+   "addr": 780,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "RL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CCPR1H",
+   "addr": 781,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "RH",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CCP1CON",
+   "addr": 782,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "MODE",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "FMT",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CCP1CAP",
+   "addr": 783,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "CTS",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CCPR2L",
+   "addr": 784,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "RL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CCPR2H",
+   "addr": 785,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "RH",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CCP2CON",
+   "addr": 786,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "MODE",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "FMT",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CCP2CAP",
+   "addr": 787,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "ccp_v4",
+   "fields": [
+    {
+     "name": "CTS",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PWM3DCL",
+   "addr": 788,
+   "access": "nn------",
+   "por": "xx------",
+   "mclr": "uu------",
+   "impl": 192,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 6,
+     "width": 2
+    }
+   ]
+  },
+  {
+   "name": "PWM3DCH",
+   "addr": 789,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PWM3CON",
+   "addr": 790,
+   "access": "n-rn----",
+   "por": "0-00----",
+   "mclr": "0-00----",
+   "impl": 176,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PWM4DCL",
+   "addr": 792,
+   "access": "nn------",
+   "por": "xx------",
+   "mclr": "uu------",
+   "impl": 192,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 6,
+     "width": 2
+    }
+   ]
+  },
+  {
+   "name": "PWM4DCH",
+   "addr": 793,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PWM4CON",
+   "addr": 794,
+   "access": "n-rn----",
+   "por": "0-00----",
+   "mclr": "0-00----",
+   "impl": 176,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PWM5DCL",
+   "addr": 796,
+   "access": "nn------",
+   "por": "xx------",
+   "mclr": "uu------",
+   "impl": 192,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 6,
+     "width": 2
+    }
+   ]
+  },
+  {
+   "name": "PWM5DCH",
+   "addr": 797,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PWM5CON",
+   "addr": 798,
+   "access": "n-rn----",
+   "por": "0-00----",
+   "mclr": "0-00----",
+   "impl": 176,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PWM6DCL",
+   "addr": 908,
+   "access": "nn------",
+   "por": "xx------",
+   "mclr": "uu------",
+   "impl": 192,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 6,
+     "width": 2
+    }
+   ]
+  },
+  {
+   "name": "PWM6DCH",
+   "addr": 909,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "DC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PWM6CON",
+   "addr": 910,
+   "access": "n-rn----",
+   "por": "0-00----",
+   "mclr": "0-00----",
+   "impl": 176,
+   "reset": 0,
+   "module": "pwm_10bit_v3_8Bit",
+   "fields": [
+    {
+     "name": "POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NCO1ACCL",
+   "addr": 1420,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "NCO1ACC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "NCO1ACCH",
+   "addr": 1421,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "NCO1ACC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "NCO1ACCU",
+   "addr": 1422,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "NCO1ACC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "NCO1INCL",
+   "addr": 1423,
+   "access": "nnnnnnnn",
+   "por": "00000001",
+   "mclr": "00000001",
+   "impl": 255,
+   "reset": 1,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "NCO1INC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "NCO1INCH",
+   "addr": 1424,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "NCO1INC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "NCO1INCU",
+   "addr": 1425,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "NCO1INC",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "NCO1CON",
+   "addr": 1426,
+   "access": "n-rn---n",
+   "por": "0-00---0",
+   "mclr": "0-00---0",
+   "impl": 177,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "N1PFM",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "N1POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "N1OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "N1EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NCO1CLK",
+   "addr": 1427,
+   "access": "nnn-nnnn",
+   "por": "000-0000",
+   "mclr": "000-0000",
+   "impl": 239,
+   "reset": 0,
+   "module": "B_NCO_v1_a",
+   "fields": [
+    {
+     "name": "N1CKS",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "N1PWS",
+     "shift": 5,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "TMR0L",
+   "addr": 1436,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid0_v1_8bit",
+   "fields": [
+    {
+     "name": "TMR0L",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "TMR0H",
+   "addr": 1437,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "tmr_mid0_v1_8bit",
+   "fields": [
+    {
+     "name": "TMR0H",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "T0CON0",
+   "addr": 1438,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "tmr_mid0_v1_8bit",
+   "fields": [
+    {
+     "name": "T0OUTPS",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "T016BIT",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "T0OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "T0OE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "T0EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "T0CON1",
+   "addr": 1439,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "tmr_mid0_v1_8bit",
+   "fields": [
+    {
+     "name": "T0CKPS",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "T0ASYNC",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "T0CS",
+     "shift": 5,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "CWG1CLKCON",
+   "addr": 1548,
+   "access": "-------n",
+   "por": "-------0",
+   "mclr": "-------0",
+   "impl": 1,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "CS",
+     "shift": 0,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CWG1DAT",
+   "addr": 1549,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "DAT",
+     "shift": 0,
+     "width": 4
+    }
+   ]
+  },
+  {
+   "name": "CWG1DBR",
+   "addr": 1550,
+   "access": "--nnnnnn",
+   "por": "--000000",
+   "mclr": "--000000",
+   "impl": 63,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "DBR",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CWG1DBF",
+   "addr": 1551,
+   "access": "--nnnnnn",
+   "por": "--000000",
+   "mclr": "--000000",
+   "impl": 63,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "DBF",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CWG1CON0",
+   "addr": 1552,
+   "access": "nn---nnn",
+   "por": "00---000",
+   "mclr": "00---000",
+   "impl": 199,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "MODE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "LD",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CWG1CON1",
+   "addr": 1553,
+   "access": "--r-nnnn",
+   "por": "--x-0000",
+   "mclr": "--u-0000",
+   "impl": 47,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "POLA",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "POLB",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "POLC",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "POLD",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IN",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CWG1AS0",
+   "addr": 1554,
+   "access": "nnnnnn--",
+   "por": "000101--",
+   "mclr": "000101--",
+   "impl": 252,
+   "reset": 20,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "LSAC",
+     "shift": 2,
+     "width": 2
+    },
+    {
+     "name": "LSBD",
+     "shift": 4,
+     "width": 2
+    },
+    {
+     "name": "REN",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SHUTDOWN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CWG1AS1",
+   "addr": 1555,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---u0000",
+   "impl": 31,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "AS0E",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "AS1E",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "AS2E",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "AS3E",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "AS4E",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CWG1STR",
+   "addr": 1556,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "wg_cwg_v1_183xx_8Bit",
+   "fields": [
+    {
+     "name": "STRA",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "STRB",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "STRC",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "STRD",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "OVRA",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OVRB",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "OVRC",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "OVRD",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR0",
+   "addr": 1804,
+   "access": "--nr---n",
+   "por": "--00---0",
+   "mclr": "--00---0",
+   "impl": 49,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "INTF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCIF",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TMR0IF",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR1",
+   "addr": 1805,
+   "access": "nn----nn",
+   "por": "00----00",
+   "mclr": "00----00",
+   "impl": 195,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADIF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ADTIF",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "CSWIF",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "OSFIF",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR2",
+   "addr": 1806,
+   "access": "-n----nn",
+   "por": "-0----00",
+   "mclr": "-0----00",
+   "impl": 67,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "C1IF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "C2IF",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ZCDIF",
+     "shift": 6,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR3",
+   "addr": 1807,
+   "access": "nnrrnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP1IF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "BCL1IF",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SSP2IF",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "BCL2IF",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TX1IF",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RC1IF",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TX2IF",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "RC2IF",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR4",
+   "addr": 1808,
+   "access": "------nn",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TMR1IF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TMR2IF",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR5",
+   "addr": 1809,
+   "access": "nnnn---n",
+   "por": "0000---0",
+   "mclr": "0000---0",
+   "impl": 241,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TMR1GIF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CLC1IF",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "CLC2IF",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "CLC3IF",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "CLC4IF",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR6",
+   "addr": 1810,
+   "access": "------nn",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CCP1IF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CCP2IF",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIR7",
+   "addr": 1811,
+   "access": "--nn---n",
+   "por": "--00---0",
+   "mclr": "--00---0",
+   "impl": 49,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CWG1IF",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "NCO1IF",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "NVMIF",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE0",
+   "addr": 1814,
+   "access": "--nn---n",
+   "por": "--00---0",
+   "mclr": "--00---0",
+   "impl": 49,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "INTE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCIE",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TMR0IE",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE1",
+   "addr": 1815,
+   "access": "nn----nn",
+   "por": "00----00",
+   "mclr": "00----00",
+   "impl": 195,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADIE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ADTIE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "CSWIE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "OSFIE",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE2",
+   "addr": 1816,
+   "access": "-n----nn",
+   "por": "-0----00",
+   "mclr": "-0----00",
+   "impl": 67,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "C1IE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "C2IE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ZCDIE",
+     "shift": 6,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE3",
+   "addr": 1817,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP1IE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "BCL1IE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SSP2IE",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "BCL2IE",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "TX1IE",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RC1IE",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TX2IE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "RC2IE",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE4",
+   "addr": 1818,
+   "access": "------nn",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TMR1IE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TMR2IE",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE5",
+   "addr": 1819,
+   "access": "nnnn---n",
+   "por": "0000---0",
+   "mclr": "0000---0",
+   "impl": 241,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TMR1GIE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CLC1IE",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "CLC2IE",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "CLC3IE",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "CLC4IE",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE6",
+   "addr": 1820,
+   "access": "------nn",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CCP1IE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CCP2IE",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PIE7",
+   "addr": 1821,
+   "access": "--nn---n",
+   "por": "--00---0",
+   "mclr": "--00---0",
+   "impl": 49,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CWG1IE",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "NCO1IE",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "NVMIE",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PMD0",
+   "addr": 1942,
+   "access": "nn---nnn",
+   "por": "00---000",
+   "mclr": "00---000",
+   "impl": 199,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCMD",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CLKRMD",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "NVMMD",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "FVRMD",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SYSCMD",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PMD1",
+   "addr": 1943,
+   "access": "n----nnn",
+   "por": "0----000",
+   "mclr": "0----000",
+   "impl": 135,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TMR0MD",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TMR1MD",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "TMR2MD",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "NCOMD",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PMD2",
+   "addr": 1944,
+   "access": "-nn--nnn",
+   "por": "-0x--000",
+   "mclr": "-0u--000",
+   "impl": 103,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ZCDMD",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CMP1MD",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "CMP2MD",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ADCMD",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "DAC1MD",
+     "shift": 6,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PMD3",
+   "addr": 1945,
+   "access": "--nnnnnn",
+   "por": "--000000",
+   "mclr": "--000000",
+   "impl": 63,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CCP1MD",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "CCP2MD",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "PWM3MD",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "PWM4MD",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "PWM5MD",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "PWM6MD",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PMD4",
+   "addr": 1946,
+   "access": "nnnn---n",
+   "por": "0000---0",
+   "mclr": "0000---0",
+   "impl": 241,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CWG1MD",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "MSSP1MD",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "MSSP2MD",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "UART1MD",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "UART2MD",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PMD5",
+   "addr": 1947,
+   "access": "---nnnn-",
+   "por": "---0000-",
+   "mclr": "---0000-",
+   "impl": 30,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLC1MD",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "CLC2MD",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "CLC3MD",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "CLC4MD",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "WDTCON0",
+   "addr": 2060,
+   "access": "--nnnnnn",
+   "por": "--qqqqq0",
+   "mclr": "--qqqqq0",
+   "impl": 63,
+   "reset": 0,
+   "module": "wdt_windowed_v1",
+   "fields": [
+    {
+     "name": "SEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WDTPS",
+     "shift": 1,
+     "width": 5
+    }
+   ]
+  },
+  {
+   "name": "WDTCON1",
+   "addr": 2061,
+   "access": "-nnn-nnn",
+   "por": "-qqq-qqq",
+   "mclr": "-qqq-qqq",
+   "impl": 119,
+   "reset": 0,
+   "module": "wdt_windowed_v1",
+   "fields": [
+    {
+     "name": "WINDOW",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "WDTCS",
+     "shift": 4,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "WDTPSL",
+   "addr": 2062,
+   "access": "rrrrrrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "wdt_windowed_v1",
+   "fields": [
+    {
+     "name": "PSCNT",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "WDTPSH",
+   "addr": 2063,
+   "access": "rrrrrrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "wdt_windowed_v1",
+   "fields": [
+    {
+     "name": "PSCNT",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "WDTTMR",
+   "addr": 2064,
+   "access": "-rrrrrrr",
+   "por": "-xxxx000",
+   "mclr": "-xxxx000",
+   "impl": 127,
+   "reset": 0,
+   "module": "wdt_windowed_v1",
+   "fields": [
+    {
+     "name": "PSCNT16",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "PSCNT17",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "STATE",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WDTTMR",
+     "shift": 3,
+     "width": 5
+    }
+   ]
+  },
+  {
+   "name": "BORCON",
+   "addr": 2065,
+   "access": "n------n",
+   "por": "1------q",
+   "mclr": "u------u",
+   "impl": 129,
+   "reset": 128,
+   "module": "",
+   "fields": [
+    {
+     "name": "BORRDY",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "SBOREN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "VREGCON",
+   "addr": 2066,
+   "access": "------n-",
+   "por": "------0-",
+   "mclr": "------0-",
+   "impl": 2,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "VREGPM",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PCON0",
+   "addr": 2067,
+   "access": "nnnnnnnn",
+   "por": "0011110q",
+   "mclr": "qqqqqquu",
+   "impl": 255,
+   "reset": 60,
+   "module": "",
+   "fields": [
+    {
+     "name": "nBOR",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "nPOR",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "nRI",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "nRMCLR",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "nRWDT",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "nWDTWV",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "STKUNF",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "STKOVF",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PCON1",
+   "addr": 2068,
+   "access": "------n-",
+   "por": "------1-",
+   "mclr": "------u-",
+   "impl": 2,
+   "reset": 2,
+   "module": "",
+   "fields": [
+    {
+     "name": "nMEMV",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NVMADRL",
+   "addr": 2074,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NVMADRL0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "NVMADRL7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NVMADRH",
+   "addr": 2075,
+   "access": "-nnnnnnn",
+   "por": "-xxxxxxx",
+   "mclr": "-uuuuuuu",
+   "impl": 127,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NVMADRH0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "NVMADRH1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "NVMADRH2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "NVMADRH3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "NVMADRH4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "NVMADRH5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "NVMADRH6",
+     "shift": 6,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NVMDATL",
+   "addr": 2076,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NVMDATL0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "NVMDATL7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NVMDATH",
+   "addr": 2077,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NVMDATH0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "NVMDATH1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "NVMDATH2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "NVMDATH3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "NVMDATH4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "NVMDATH5",
+     "shift": 5,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NVMCON1",
+   "addr": 2078,
+   "access": "-nnnnnnn",
+   "por": "-000x000",
+   "mclr": "-000q000",
+   "impl": 127,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WR",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "WREN",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WRERR",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "FREE",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LWLO",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "NVMREGS",
+     "shift": 6,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "NVMCON2",
+   "addr": 2079,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NVMCON2",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CPUDOZE",
+   "addr": 2188,
+   "access": "nnnn-nnn",
+   "por": "0000-000",
+   "mclr": "u000-000",
+   "impl": 247,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "DOZE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "DOE",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ROI",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "DOZEN",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IDLEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "OSCCON1",
+   "addr": 2189,
+   "access": "-nnnnnnn",
+   "por": "-qqq0000",
+   "mclr": "-qqq0000",
+   "impl": 127,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NDIV",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "NOSC",
+     "shift": 4,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "OSCCON2",
+   "addr": 2190,
+   "access": "-rrrrrrr",
+   "por": "-qqqqqqq",
+   "mclr": "-qqqqqqq",
+   "impl": 127,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CDIV",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "COSC",
+     "shift": 4,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "OSCCON3",
+   "addr": 2191,
+   "access": "nn-rr---",
+   "por": "00-00---",
+   "mclr": "00-00---",
+   "impl": 216,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "NOSCR",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ORDY",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SOSCPWR",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "CSWHOLD",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "OSCSTAT",
+   "addr": 2192,
+   "access": "rrrr-r-r",
+   "por": "qqqqqq-q",
+   "mclr": "qqqqqq-q",
+   "impl": 245,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "PLLR",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ADOR",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SOR",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LFOR",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "MFOR",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "HFOR",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "EXTOR",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "OSCEN",
+   "addr": 2193,
+   "access": "nnnnnn--",
+   "por": "000000--",
+   "mclr": "000000--",
+   "impl": 252,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADOEN",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SOSCEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LFOEN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "MFOEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "HFOEN",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "EXTOEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "OSCTUNE",
+   "addr": 2194,
+   "access": "--nnnnnn",
+   "por": "--100000",
+   "mclr": "--100000",
+   "impl": 63,
+   "reset": 32,
+   "module": "",
+   "fields": [
+    {
+     "name": "HFTUN",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "OSCFRQ",
+   "addr": 2195,
+   "access": "-----nnn",
+   "por": "-----qqq",
+   "mclr": "-----qqq",
+   "impl": 7,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "HFFRQ",
+     "shift": 0,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "CLKRCON",
+   "addr": 2197,
+   "access": "n--nnnnn",
+   "por": "0--xxxxx",
+   "mclr": "0--uuuuu",
+   "impl": 159,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLKRDIV",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "CLKRDC",
+     "shift": 3,
+     "width": 2
+    },
+    {
+     "name": "CLKREN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLKRCLK",
+   "addr": 2198,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLKRCLK",
+     "shift": 0,
+     "width": 4
+    }
+   ]
+  },
+  {
+   "name": "FVRCON",
+   "addr": 2316,
+   "access": "nrnnnnnn",
+   "por": "0x00xxxx",
+   "mclr": "0q00uuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADFVR",
+     "shift": 0,
+     "width": 2
+    },
+    {
+     "name": "CDAFVR",
+     "shift": 2,
+     "width": 2
+    },
+    {
+     "name": "TSRNG",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TSEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "FVRRDY",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "FVREN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "DAC1CON0",
+   "addr": 2318,
+   "access": "n-nnnn-n",
+   "por": "0-0000-0",
+   "mclr": "0-0000-0",
+   "impl": 189,
+   "reset": 0,
+   "module": "dac_nbit_ctrl_v2",
+   "fields": [
+    {
+     "name": "NSS",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "PSS",
+     "shift": 2,
+     "width": 2
+    },
+    {
+     "name": "OE2",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OE1",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "DAC1CON1",
+   "addr": 2319,
+   "access": "---nnnnn",
+   "por": "---xxxxx",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "dac_nbit_ctrl_v2",
+   "fields": [
+    {
+     "name": "DAC1R",
+     "shift": 0,
+     "width": 5
+    }
+   ]
+  },
+  {
+   "name": "ZCDCON",
+   "addr": 2335,
+   "access": "n-rn--nn",
+   "por": "0-x0--00",
+   "mclr": "0-x0--00",
+   "impl": 179,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ZCDINTN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ZCDINTP",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ZCDPOL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ZCDOUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ZCDSEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CMOUT",
+   "addr": 2447,
+   "access": "------rr",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "MC1OUT",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "MC2OUT",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CM1CON0",
+   "addr": 2448,
+   "access": "nr-n--nn",
+   "por": "00-0--00",
+   "mclr": "00-0--00",
+   "impl": 211,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "SYNC",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "HYS",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CM1CON1",
+   "addr": 2449,
+   "access": "------nn",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "INTN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INTP",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CM1NCH",
+   "addr": 2450,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "NCH",
+     "shift": 0,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "CM1PCH",
+   "addr": 2451,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "PCH",
+     "shift": 0,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "CM2CON0",
+   "addr": 2452,
+   "access": "nr-n--nn",
+   "por": "00-0--00",
+   "mclr": "00-0--00",
+   "impl": 211,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "SYNC",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "HYS",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "POL",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "OUT",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CM2CON1",
+   "addr": 2453,
+   "access": "------nn",
+   "por": "------00",
+   "mclr": "------00",
+   "impl": 3,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "INTN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INTP",
+     "shift": 1,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CM2NCH",
+   "addr": 2454,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "NCH",
+     "shift": 0,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "CM2PCH",
+   "addr": 2455,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "fields": [
+    {
+     "name": "PCH",
+     "shift": 0,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "name": "RC2REG",
+   "addr": 2585,
+   "access": "rrrrrrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "RC2REG",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "TX2REG",
+   "addr": 2586,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "TX2REG",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SP2BRGL",
+   "addr": 2587,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "SP2BRGL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "SP2BRGH",
+   "addr": 2588,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "SP2BRGH",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "RC2STA",
+   "addr": 2589,
+   "access": "nnnnnrrr",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "RX9D",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "OERR",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "FERR",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ADDEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "CREN",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SREN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "RX9",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SPEN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TX2STA",
+   "addr": 2590,
+   "access": "nnnnnnrn",
+   "por": "00000010",
+   "mclr": "00000010",
+   "impl": 255,
+   "reset": 2,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "TX9D",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "TRMT",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "BRGH",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SENDB",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SYNC",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "TXEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "TX9",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "CSRC",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "BAUD2CON",
+   "addr": 2591,
+   "access": "rr-nn-nn",
+   "por": "01-00-00",
+   "mclr": "01-00-00",
+   "impl": 219,
+   "reset": 64,
+   "module": "DOS-01499",
+   "fields": [
+    {
+     "name": "ABDEN",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WUE",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "BRG16",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SCKP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "RCIDL",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ABDOVF",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLCDATA",
+   "addr": 7695,
+   "access": "----nnnn",
+   "por": "----xxxx",
+   "mclr": "----uuuu",
+   "impl": 15,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "MLC1OUT",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "MLC2OUT",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "MLC3OUT",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "MLC4OUT",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC1CON",
+   "addr": 7696,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1MODE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "LC1INTN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC1INTP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC1OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC1EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC1POL",
+   "addr": 7697,
+   "access": "n---nnnn",
+   "por": "0---xxxx",
+   "mclr": "0---uuuu",
+   "impl": 143,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1G1POL",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC1G2POL",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC1G3POL",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC1G4POL",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC1POL",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC1SEL0",
+   "addr": 7698,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1D1S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC1SEL1",
+   "addr": 7699,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1D2S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC1SEL2",
+   "addr": 7700,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1D3S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC1SEL3",
+   "addr": 7701,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1D4S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC1GLS0",
+   "addr": 7702,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1G1D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC1G1D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC1GLS1",
+   "addr": 7703,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1G2D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC1G2D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC1GLS2",
+   "addr": 7704,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1G3D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC1G3D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC1GLS3",
+   "addr": 7705,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC1G4D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC1G4D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC2CON",
+   "addr": 7706,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2MODE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "LC2INTN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC2INTP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC2OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC2EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC2POL",
+   "addr": 7707,
+   "access": "n---nnnn",
+   "por": "0---xxxx",
+   "mclr": "0---uuuu",
+   "impl": 143,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2G1POL",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC2G2POL",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC2G3POL",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC2G4POL",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC2POL",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC2SEL0",
+   "addr": 7708,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2D1S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC2SEL1",
+   "addr": 7709,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2D2S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC2SEL2",
+   "addr": 7710,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2D3S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC2SEL3",
+   "addr": 7711,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2D4S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC2GLS0",
+   "addr": 7712,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2G1D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC2G1D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC2GLS1",
+   "addr": 7713,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2G2D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC2G2D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC2GLS2",
+   "addr": 7714,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2G3D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC2G3D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC2GLS3",
+   "addr": 7715,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC2G4D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC2G4D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC3CON",
+   "addr": 7716,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3MODE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "LC3INTN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC3INTP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC3OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC3EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC3POL",
+   "addr": 7717,
+   "access": "n---nnnn",
+   "por": "0---xxxx",
+   "mclr": "0---uuuu",
+   "impl": 143,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3G1POL",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC3G2POL",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC3G3POL",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC3G4POL",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC3POL",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC3SEL0",
+   "addr": 7718,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3D1S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC3SEL1",
+   "addr": 7719,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3D2S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC3SEL2",
+   "addr": 7720,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3D3S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC3SEL3",
+   "addr": 7721,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3D4S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC3GLS0",
+   "addr": 7722,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3G1D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC3G1D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC3GLS1",
+   "addr": 7723,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3G2D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC3G2D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC3GLS2",
+   "addr": 7724,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3G3D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC3G3D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC3GLS3",
+   "addr": 7725,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC3G4D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC3G4D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC4CON",
+   "addr": 7726,
+   "access": "n-rnnnnn",
+   "por": "0-000000",
+   "mclr": "0-000000",
+   "impl": 191,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4MODE",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "LC4INTN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC4INTP",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC4OUT",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC4EN",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC4POL",
+   "addr": 7727,
+   "access": "n---nnnn",
+   "por": "0---xxxx",
+   "mclr": "0---uuuu",
+   "impl": 143,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4G1POL",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC4G2POL",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC4G3POL",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC4G4POL",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC4POL",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC4SEL0",
+   "addr": 7728,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4D1S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC4SEL1",
+   "addr": 7729,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4D2S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC4SEL2",
+   "addr": 7730,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4D3S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC4SEL3",
+   "addr": 7731,
+   "access": "--nnnnnn",
+   "por": "--xxxxxx",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4D4S",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "CLC4GLS0",
+   "addr": 7732,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4G1D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC4G1D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC4GLS1",
+   "addr": 7733,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4G2D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC4G2D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC4GLS2",
+   "addr": 7734,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4G3D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC4G3D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "CLC4GLS3",
+   "addr": 7735,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "CLC",
+   "fields": [
+    {
+     "name": "LC4G4D1N",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D1T",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D2N",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D2T",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D3N",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D3T",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D4N",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "LC4G4D4T",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "PPSLOCK",
+   "addr": 7823,
+   "access": "-------n",
+   "por": "-------0",
+   "mclr": "-------0",
+   "impl": 1,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "PPSLOCKED",
+     "shift": 0,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "INTPPS",
+   "addr": 7824,
+   "access": "--nnnnnn",
+   "por": "--001000",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 8,
+   "module": "",
+   "fields": [
+    {
+     "name": "INTPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "T0CKIPPS",
+   "addr": 7825,
+   "access": "--nnnnnn",
+   "por": "--000100",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 4,
+   "module": "",
+   "fields": [
+    {
+     "name": "T0CKIPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "T1CKIPPS",
+   "addr": 7826,
+   "access": "--nnnnnn",
+   "por": "--010000",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 16,
+   "module": "",
+   "fields": [
+    {
+     "name": "T1CKIPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "T1GPPS",
+   "addr": 7827,
+   "access": "--nnnnnn",
+   "por": "--001101",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 13,
+   "module": "",
+   "fields": [
+    {
+     "name": "T1GPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "T2INPPS",
+   "addr": 7836,
+   "access": "--nnnnnn",
+   "por": "--010011",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 19,
+   "module": "",
+   "fields": [
+    {
+     "name": "T2INPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CCP1PPS",
+   "addr": 7841,
+   "access": "--nnnnnn",
+   "por": "--010010",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 18,
+   "module": "",
+   "fields": [
+    {
+     "name": "CCP1PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CCP2PPS",
+   "addr": 7842,
+   "access": "--nnnnnn",
+   "por": "--010001",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 17,
+   "module": "",
+   "fields": [
+    {
+     "name": "CCP2PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CWG1PPS",
+   "addr": 7857,
+   "access": "--nnnnnn",
+   "por": "--001000",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 8,
+   "module": "",
+   "fields": [
+    {
+     "name": "CWG1PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CLCIN0PPS",
+   "addr": 7867,
+   "access": "--nnnnnn",
+   "por": "--000000",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLCIN0PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CLCIN1PPS",
+   "addr": 7868,
+   "access": "--nnnnnn",
+   "por": "--000001",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 1,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLCIN1PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CLCIN2PPS",
+   "addr": 7869,
+   "access": "--nnnnnn",
+   "por": "--001110",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 14,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLCIN2PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "CLCIN3PPS",
+   "addr": 7870,
+   "access": "--nnnnnn",
+   "por": "--001111",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 15,
+   "module": "",
+   "fields": [
+    {
+     "name": "CLCIN3PPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "ADACTPPS",
+   "addr": 7875,
+   "access": "--nnnnnn",
+   "por": "--001100",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 12,
+   "module": "",
+   "fields": [
+    {
+     "name": "ADACTPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "SSP1CLKPPS",
+   "addr": 7877,
+   "access": "--nnnnnn",
+   "por": "--010011",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 19,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP1CLKPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "SSP1DATPPS",
+   "addr": 7878,
+   "access": "--nnnnnn",
+   "por": "--010100",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 20,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP1DATPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "SSP1SSPPS",
+   "addr": 7879,
+   "access": "--nnnnnn",
+   "por": "--000101",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 5,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP1SSPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "SSP2CLKPPS",
+   "addr": 7880,
+   "access": "--nnnnnn",
+   "por": "--001001",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 9,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP2CLKPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "SSP2DATPPS",
+   "addr": 7881,
+   "access": "--nnnnnn",
+   "por": "--001000",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 8,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP2DATPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "SSP2SSPPS",
+   "addr": 7882,
+   "access": "--nnnnnn",
+   "por": "--001000",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 8,
+   "module": "",
+   "fields": [
+    {
+     "name": "SSP2SSPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "RX1DTPPS",
+   "addr": 7883,
+   "access": "--nnnnnn",
+   "por": "--010111",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 23,
+   "module": "",
+   "fields": [
+    {
+     "name": "RX1DTPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "TX1CKPPS",
+   "addr": 7884,
+   "access": "--nnnnnn",
+   "por": "--010110",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 22,
+   "module": "",
+   "fields": [
+    {
+     "name": "TX1CKPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "RX2DTPPS",
+   "addr": 7885,
+   "access": "--nnnnnn",
+   "por": "--001111",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 15,
+   "module": "",
+   "fields": [
+    {
+     "name": "RX2DTPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "TX2CKPPS",
+   "addr": 7886,
+   "access": "--nnnnnn",
+   "por": "--001110",
+   "mclr": "--uuuuuu",
+   "impl": 63,
+   "reset": 14,
+   "module": "",
+   "fields": [
+    {
+     "name": "TX2CKPPS",
+     "shift": 0,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "name": "RA0PPS",
+   "addr": 7952,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA0PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA0PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA0PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA0PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA0PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA1PPS",
+   "addr": 7953,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA1PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA1PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA1PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA1PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA1PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA2PPS",
+   "addr": 7954,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA2PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA2PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA2PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA2PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA2PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA3PPS",
+   "addr": 7955,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA3PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA3PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA3PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA3PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA3PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA4PPS",
+   "addr": 7956,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA4PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA4PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA4PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA4PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA4PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA5PPS",
+   "addr": 7957,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA5PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA5PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA5PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA5PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA5PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA6PPS",
+   "addr": 7958,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA6PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA6PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA6PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA6PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA6PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RA7PPS",
+   "addr": 7959,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RA7PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RA7PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RA7PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RA7PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RA7PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB0PPS",
+   "addr": 7960,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB0PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB0PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB0PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB0PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB0PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB1PPS",
+   "addr": 7961,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB1PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB1PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB1PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB1PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB1PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB2PPS",
+   "addr": 7962,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB2PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB2PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB2PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB2PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB2PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB3PPS",
+   "addr": 7963,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB3PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB3PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB3PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB3PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB3PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB4PPS",
+   "addr": 7964,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB4PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB4PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB4PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB4PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB4PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB5PPS",
+   "addr": 7965,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB5PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB5PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB5PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB5PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB5PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB6PPS",
+   "addr": 7966,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB6PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB6PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB6PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB6PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB6PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RB7PPS",
+   "addr": 7967,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RB7PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RB7PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RB7PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RB7PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RB7PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC0PPS",
+   "addr": 7968,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC0PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC0PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC0PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC0PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC0PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC1PPS",
+   "addr": 7969,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC1PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC1PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC1PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC1PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC1PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC2PPS",
+   "addr": 7970,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC2PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC2PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC2PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC2PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC2PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC3PPS",
+   "addr": 7971,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC3PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC3PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC3PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC3PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC3PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC4PPS",
+   "addr": 7972,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC4PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC4PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC4PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC4PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC4PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC5PPS",
+   "addr": 7973,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC5PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC5PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC5PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC5PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC5PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC6PPS",
+   "addr": 7974,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC6PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC6PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC6PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC6PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC6PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RC7PPS",
+   "addr": 7975,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RC7PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RC7PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RC7PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RC7PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RC7PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD0PPS",
+   "addr": 7976,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD0PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD0PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD0PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD0PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD0PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD1PPS",
+   "addr": 7977,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD1PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD1PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD1PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD1PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD1PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD2PPS",
+   "addr": 7978,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD2PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD2PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD2PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD2PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD2PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD3PPS",
+   "addr": 7979,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD3PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD3PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD3PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD3PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD3PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD4PPS",
+   "addr": 7980,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD4PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD4PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD4PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD4PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD4PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD5PPS",
+   "addr": 7981,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD5PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD5PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD5PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD5PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD5PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD6PPS",
+   "addr": 7982,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD6PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD6PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD6PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD6PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD6PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RD7PPS",
+   "addr": 7983,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RD7PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RD7PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RD7PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RD7PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RD7PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RE0PPS",
+   "addr": 7984,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RE0PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RE0PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RE0PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RE0PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RE0PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RE1PPS",
+   "addr": 7985,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RE1PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RE1PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RE1PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RE1PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RE1PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "RE2PPS",
+   "addr": 7986,
+   "access": "---nnnnn",
+   "por": "---00000",
+   "mclr": "---uuuuu",
+   "impl": 31,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "RE2PPS0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "RE2PPS1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "RE2PPS2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "RE2PPS3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "RE2PPS4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ANSELA",
+   "addr": 7992,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "ANSA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ANSA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ANSA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ANSA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ANSA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ANSA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ANSA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ANSA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "WPUA",
+   "addr": 7993,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WPUA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WPUA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "WPUA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WPUA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "WPUA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "WPUA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "WPUA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "WPUA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ODCONA",
+   "addr": 7994,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ODCA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ODCA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ODCA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ODCA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ODCA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ODCA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ODCA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ODCA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SLRCONA",
+   "addr": 7995,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "SLRA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "SLRA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SLRA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SLRA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SLRA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SLRA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "SLRA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SLRA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "INLVLA",
+   "addr": 7996,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "INLVLA0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INLVLA1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "INLVLA2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "INLVLA3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "INLVLA4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "INLVLA5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "INLVLA6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "INLVLA7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCAP",
+   "addr": 7997,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCAP0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCAP1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCAP2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCAP3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCAP4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCAP5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCAP6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCAP7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCAN",
+   "addr": 7998,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCAN0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCAN1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCAN2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCAN3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCAN4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCAN5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCAN6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCAN7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCAF",
+   "addr": 7999,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCAF0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCAF1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCAF2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCAF3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCAF4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCAF5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCAF6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCAF7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ANSELB",
+   "addr": 8003,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "ANSB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ANSB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ANSB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ANSB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ANSB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ANSB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ANSB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ANSB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "WPUB",
+   "addr": 8004,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WPUB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WPUB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "WPUB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WPUB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "WPUB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "WPUB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "WPUB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "WPUB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ODCONB",
+   "addr": 8005,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ODCB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ODCB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ODCB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ODCB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ODCB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ODCB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ODCB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ODCB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SLRCONB",
+   "addr": 8006,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "SLRB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "SLRB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SLRB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SLRB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SLRB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SLRB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "SLRB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SLRB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "INLVLB",
+   "addr": 8007,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "INLVLB0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INLVLB1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "INLVLB2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "INLVLB3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "INLVLB4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "INLVLB5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "INLVLB6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "INLVLB7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCBP",
+   "addr": 8008,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCBP0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCBP1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCBP2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCBP3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCBP4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCBP5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCBP6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCBP7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCBN",
+   "addr": 8009,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCBN0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCBN1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCBN2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCBN3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCBN4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCBN5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCBN6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCBN7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCBF",
+   "addr": 8010,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCBF0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCBF1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCBF2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCBF3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCBF4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCBF5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCBF6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCBF7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ANSELC",
+   "addr": 8014,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "ANSC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ANSC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ANSC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ANSC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ANSC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ANSC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ANSC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ANSC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "WPUC",
+   "addr": 8015,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WPUC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WPUC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "WPUC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WPUC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "WPUC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "WPUC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "WPUC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "WPUC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ODCONC",
+   "addr": 8016,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ODCC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ODCC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ODCC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ODCC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ODCC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ODCC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ODCC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ODCC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SLRCONC",
+   "addr": 8017,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "SLRC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "SLRC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SLRC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SLRC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SLRC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SLRC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "SLRC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SLRC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "INLVLC",
+   "addr": 8018,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "INLVLC0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INLVLC1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "INLVLC2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "INLVLC3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "INLVLC4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "INLVLC5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "INLVLC6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "INLVLC7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCCP",
+   "addr": 8019,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCCP0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCCP1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCCP2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCCP3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCCP4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCCP5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCCP6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCCP7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCCN",
+   "addr": 8020,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCCN0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCCN1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCCN2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCCN3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCCN4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCCN5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCCN6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCCN7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCCF",
+   "addr": 8021,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCCF0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "IOCCF1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "IOCCF2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "IOCCF3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "IOCCF4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "IOCCF5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "IOCCF6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "IOCCF7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ANSELD",
+   "addr": 8025,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "ANSD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ANSD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ANSD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ANSD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ANSD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ANSD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ANSD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ANSD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "WPUD",
+   "addr": 8026,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WPUD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WPUD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "WPUD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WPUD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "WPUD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "WPUD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "WPUD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "WPUD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ODCOND",
+   "addr": 8027,
+   "access": "nnnnnnnn",
+   "por": "00000000",
+   "mclr": "00000000",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ODCD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ODCD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ODCD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "ODCD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "ODCD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "ODCD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "ODCD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "ODCD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SLRCOND",
+   "addr": 8028,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "SLRD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "SLRD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SLRD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "SLRD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "SLRD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "SLRD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "SLRD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "SLRD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "INLVLD",
+   "addr": 8029,
+   "access": "nnnnnnnn",
+   "por": "11111111",
+   "mclr": "11111111",
+   "impl": 255,
+   "reset": 255,
+   "module": "",
+   "fields": [
+    {
+     "name": "INLVLD0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INLVLD1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "INLVLD2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "INLVLD3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "INLVLD4",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "INLVLD5",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "INLVLD6",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "INLVLD7",
+     "shift": 7,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ANSELE",
+   "addr": 8036,
+   "access": "-----nnn",
+   "por": "-----111",
+   "mclr": "-----111",
+   "impl": 7,
+   "reset": 7,
+   "module": "",
+   "fields": [
+    {
+     "name": "ANSE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ANSE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ANSE2",
+     "shift": 2,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "WPUE",
+   "addr": 8037,
+   "access": "----nnnn",
+   "por": "----0000",
+   "mclr": "----0000",
+   "impl": 15,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WPUE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "WPUE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "WPUE2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WPUE3",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "ODCONE",
+   "addr": 8038,
+   "access": "-----nnn",
+   "por": "-----000",
+   "mclr": "-----000",
+   "impl": 7,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "ODCE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "ODCE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "ODCE2",
+     "shift": 2,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "SLRCONE",
+   "addr": 8039,
+   "access": "-----nnn",
+   "por": "-----111",
+   "mclr": "-----111",
+   "impl": 7,
+   "reset": 7,
+   "module": "",
+   "fields": [
+    {
+     "name": "SLRE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "SLRE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "SLRE2",
+     "shift": 2,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "INLVLE",
+   "addr": 8040,
+   "access": "----nnnn",
+   "por": "----1111",
+   "mclr": "----1111",
+   "impl": 15,
+   "reset": 15,
+   "module": "",
+   "fields": [
+    {
+     "name": "INLVLE0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "INLVLE1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "INLVLE2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "INLVLE3",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCEP",
+   "addr": 8041,
+   "access": "----n---",
+   "por": "----0---",
+   "mclr": "----0---",
+   "impl": 8,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCEP3",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCEN",
+   "addr": 8042,
+   "access": "----n---",
+   "por": "----0---",
+   "mclr": "----0---",
+   "impl": 8,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCEN3",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "IOCEF",
+   "addr": 8043,
+   "access": "----n---",
+   "por": "----0---",
+   "mclr": "----0---",
+   "impl": 8,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "IOCEF3",
+     "shift": 3,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "STATUS_SHAD",
+   "addr": 8164,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "STATUS_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "WREG_SHAD",
+   "addr": 8165,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "WREG_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "BSR_SHAD",
+   "addr": 8166,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "BSR_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "PCLATH_SHAD",
+   "addr": 8167,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "PCLATH_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR0L_SHAD",
+   "addr": 8168,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR0L_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR0H_SHAD",
+   "addr": 8169,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR0H_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR1L_SHAD",
+   "addr": 8170,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR1L_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "FSR1H_SHAD",
+   "addr": 8171,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "FSR1H_SHAD",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "STKPTR",
+   "addr": 8173,
+   "access": "---nnnnn",
+   "por": "---11111",
+   "mclr": "---11111",
+   "impl": 31,
+   "reset": 31,
+   "module": "",
+   "fields": [
+    {
+     "name": "STKPTR0",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "STKPTR1",
+     "shift": 1,
+     "width": 1
+    },
+    {
+     "name": "STKPTR2",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "STKPTR3",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "STKPTR4",
+     "shift": 4,
+     "width": 1
+    }
+   ]
+  },
+  {
+   "name": "TOSL",
+   "addr": 8174,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TOSL",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  },
+  {
+   "name": "TOSH",
+   "addr": 8175,
+   "access": "nnnnnnnn",
+   "por": "xxxxxxxx",
+   "mclr": "uuuuuuuu",
+   "impl": 255,
+   "reset": 0,
+   "module": "",
+   "fields": [
+    {
+     "name": "TOSH",
+     "shift": 0,
+     "width": 8
+    }
+   ]
+  }
+ ],
+ "instances": [],
+ "interrupts": [],
+ "signals": []
+}

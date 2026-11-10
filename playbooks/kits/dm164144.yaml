@@ -1,0 +1,44 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm164144
+kit: DM164144
+name: PIC16F18446 Curiosity Nano
+device: PIC16F18446
+arch: pic16
+dfp: PIC16F1xxxx_DFP/1.32.471
+family: pic16f1
+machine: pic16f18446-cnano
+firmware: pic16f18446_cnano
+core: PIC16F1 (enhanced mid-range)
+guide: "DS50002808C (hardware user guide) Tables 4-1, 4-2 and 4-4"
+debugger: nEDBG
+cpu_hz: 32000000                # RSTOSC = HFINT32 in the configuration words
+# Configuration words of pic16-hello (names: XC8's 16f18446 support page)
+config:
+  - "FEXTOSC = OFF, RSTOSC = HFINT32, CLKOUTEN = OFF, CSWEN = ON"
+  - "FCMEN = ON"
+  - "MCLRE = ON, PWRTS = OFF, LPBOREN = OFF, BOREN = ON"
+  - "STVREN = ON"
+  - "WDTE = OFF"
+  - "LVP = ON"
+led: {pin: RA2, active: low, ref: D200, at_mm: [41.2, 10.18]}
+sw: {pin: RC2, ref: SW200, at_mm: [47.37, 10.16]}
+# TX1 on RB4 (PPS output code 0x0F), RX1 from RB6
+vcom: {eusart: 1, tx: RB4, rx: RB6, tx_pps: 0x0F,
+       pps_source: "DS40001985B Tables 16-2 and 16-3"}
+checked: >-
+  Not run on this kit or any PIC16 silicon. The CPU is new (target/pic16),
+  written from DS40001985B and compared with the MPLAB X v6.20 simulator on
+  pic-as instruction images (they agree but for DC after ADDWFC/SUBWFB with a
+  carry in, where the twin follows the data sheet). Modelled: ports and IOC,
+  the clock (RSTOSC, NOSC/NDIV, OSCFRQ), NVMREG reads and writes, EUSART1
+  (no baud timing; reaches the VCOM whatever PPS says), Timer0, interrupts,
+  PCON0 reset causes. Stored only: PPS, PMD, and every other peripheral
+  (ADC, CCP/PWM, TMR1-6, MSSP, CLC, CWG, NCO, DSM, SMT, WWDT, comparators,
+  DAC, ZCD). Revision ID is a placeholder.
+source: "Microchip design files rev 8 (Gerbers, pick and place), user guide DS50002808C"
+art: {size_mm: [50.8, 20.32]}
+profile:
+  references:
+    - "PIC16(L)F18426/46 data sheet, DS40001985B (memory organization, instruction set, interrupts)"
+    - "EDC PIC16F18446.PIC (PIC16F1xxxx_DFP 1.32.471): SFRs, GPR sectors, configuration words, device ID 0x30D4"
+  revision_id: 0x2000
