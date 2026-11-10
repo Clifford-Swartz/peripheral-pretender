@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 from . import GENERATOR
 from .cgen import c_str, struct_entry
@@ -202,6 +203,11 @@ def device_json(dev: EdcDevice) -> str:
                                 "width": f.width} for f in c.fields]}
                    for c in dev.config],
         "pins": dev.pins,
+        # Every name on a port pin, "PF3" style as the ATDF tools spell pads
+        "signals": [{"pad": "P" + port[1:], "name": name}
+                    for names in dev.pins
+                    for port in names if re.fullmatch(r"R[A-F][0-7]", port)
+                    for name in names if name != port],
     }
     return json.dumps(doc, indent=1) + "\n"
 

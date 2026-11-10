@@ -24577,5 +24577,423 @@
   [
    "VSS"
   ]
+ ],
+ "signals": [
+  {
+   "pad": "PA0",
+   "name": "ANA0"
+  },
+  {
+   "pad": "PA0",
+   "name": "C1IN0-"
+  },
+  {
+   "pad": "PA0",
+   "name": "C2IN0-"
+  },
+  {
+   "pad": "PA0",
+   "name": "IOCA0"
+  },
+  {
+   "pad": "PA1",
+   "name": "ANA1"
+  },
+  {
+   "pad": "PA1",
+   "name": "C1IN1-"
+  },
+  {
+   "pad": "PA1",
+   "name": "C2IN1-"
+  },
+  {
+   "pad": "PA1",
+   "name": "IOCA1"
+  },
+  {
+   "pad": "PA2",
+   "name": "DAC1OUT1"
+  },
+  {
+   "pad": "PA2",
+   "name": "VREF-"
+  },
+  {
+   "pad": "PA2",
+   "name": "ANA2"
+  },
+  {
+   "pad": "PA2",
+   "name": "C1IN0+"
+  },
+  {
+   "pad": "PA2",
+   "name": "C2IN0+"
+  },
+  {
+   "pad": "PA2",
+   "name": "IOCA2"
+  },
+  {
+   "pad": "PA3",
+   "name": "VREF+"
+  },
+  {
+   "pad": "PA3",
+   "name": "ANA3"
+  },
+  {
+   "pad": "PA3",
+   "name": "C1IN1+"
+  },
+  {
+   "pad": "PA3",
+   "name": "IOCA3"
+  },
+  {
+   "pad": "PA4",
+   "name": "ANA4"
+  },
+  {
+   "pad": "PA4",
+   "name": "IOCA4"
+  },
+  {
+   "pad": "PA5",
+   "name": "ANA5"
+  },
+  {
+   "pad": "PA5",
+   "name": "IOCA5"
+  },
+  {
+   "pad": "PA6",
+   "name": "OSC2"
+  },
+  {
+   "pad": "PA6",
+   "name": "CLKOUT"
+  },
+  {
+   "pad": "PA6",
+   "name": "ANA6"
+  },
+  {
+   "pad": "PA6",
+   "name": "IOCA6"
+  },
+  {
+   "pad": "PA7",
+   "name": "CLKIN"
+  },
+  {
+   "pad": "PA7",
+   "name": "OSC1"
+  },
+  {
+   "pad": "PA7",
+   "name": "ANA7"
+  },
+  {
+   "pad": "PA7",
+   "name": "IOCA7"
+  },
+  {
+   "pad": "PB0",
+   "name": "ZCD"
+  },
+  {
+   "pad": "PB0",
+   "name": "ANB0"
+  },
+  {
+   "pad": "PB0",
+   "name": "C2IN1+"
+  },
+  {
+   "pad": "PB0",
+   "name": "IOCB0"
+  },
+  {
+   "pad": "PB1",
+   "name": "ANB1"
+  },
+  {
+   "pad": "PB1",
+   "name": "C1IN3-"
+  },
+  {
+   "pad": "PB1",
+   "name": "C2IN3-"
+  },
+  {
+   "pad": "PB1",
+   "name": "SMB_I2C"
+  },
+  {
+   "pad": "PB1",
+   "name": "IOCB1"
+  },
+  {
+   "pad": "PB2",
+   "name": "ANB2"
+  },
+  {
+   "pad": "PB2",
+   "name": "SMB_I2C"
+  },
+  {
+   "pad": "PB2",
+   "name": "IOCB2"
+  },
+  {
+   "pad": "PB3",
+   "name": "ANB3"
+  },
+  {
+   "pad": "PB3",
+   "name": "C1IN2-"
+  },
+  {
+   "pad": "PB3",
+   "name": "C2IN2-"
+  },
+  {
+   "pad": "PB3",
+   "name": "IOCB3"
+  },
+  {
+   "pad": "PB4",
+   "name": "ANB4"
+  },
+  {
+   "pad": "PB4",
+   "name": "IOCB4"
+  },
+  {
+   "pad": "PB5",
+   "name": "ANB5"
+  },
+  {
+   "pad": "PB5",
+   "name": "IOCB5"
+  },
+  {
+   "pad": "PB6",
+   "name": "ICSPCLK"
+  },
+  {
+   "pad": "PB6",
+   "name": "ICDCLK"
+  },
+  {
+   "pad": "PB6",
+   "name": "ANB6"
+  },
+  {
+   "pad": "PB6",
+   "name": "IOCB6"
+  },
+  {
+   "pad": "PB7",
+   "name": "ICSPDAT"
+  },
+  {
+   "pad": "PB7",
+   "name": "ICDDAT"
+  },
+  {
+   "pad": "PB7",
+   "name": "DAC1OUT2"
+  },
+  {
+   "pad": "PB7",
+   "name": "ANB7"
+  },
+  {
+   "pad": "PB7",
+   "name": "IOCB7"
+  },
+  {
+   "pad": "PC0",
+   "name": "SOSCO"
+  },
+  {
+   "pad": "PC0",
+   "name": "ANC0"
+  },
+  {
+   "pad": "PC0",
+   "name": "IOCC0"
+  },
+  {
+   "pad": "PC1",
+   "name": "SOSCI"
+  },
+  {
+   "pad": "PC1",
+   "name": "ANC1"
+  },
+  {
+   "pad": "PC1",
+   "name": "IOCC1"
+  },
+  {
+   "pad": "PC2",
+   "name": "ANC2"
+  },
+  {
+   "pad": "PC2",
+   "name": "IOCC2"
+  },
+  {
+   "pad": "PC3",
+   "name": "SMB_I2C"
+  },
+  {
+   "pad": "PC3",
+   "name": "ANC3"
+  },
+  {
+   "pad": "PC3",
+   "name": "IOCC3"
+  },
+  {
+   "pad": "PC4",
+   "name": "SMB_I2C"
+  },
+  {
+   "pad": "PC4",
+   "name": "ANC4"
+  },
+  {
+   "pad": "PC4",
+   "name": "IOCC4"
+  },
+  {
+   "pad": "PC5",
+   "name": "ANC5"
+  },
+  {
+   "pad": "PC5",
+   "name": "IOCC5"
+  },
+  {
+   "pad": "PC6",
+   "name": "ANC6"
+  },
+  {
+   "pad": "PC6",
+   "name": "IOCC6"
+  },
+  {
+   "pad": "PC7",
+   "name": "ANC7"
+  },
+  {
+   "pad": "PC7",
+   "name": "IOCC7"
+  },
+  {
+   "pad": "PD0",
+   "name": "SMB_I2C"
+  },
+  {
+   "pad": "PD0",
+   "name": "AND0"
+  },
+  {
+   "pad": "PD1",
+   "name": "SMB_I2C"
+  },
+  {
+   "pad": "PD1",
+   "name": "AND1"
+  },
+  {
+   "pad": "PD2",
+   "name": "AND2"
+  },
+  {
+   "pad": "PD3",
+   "name": "AND3"
+  },
+  {
+   "pad": "PD4",
+   "name": "AND4"
+  },
+  {
+   "pad": "PD5",
+   "name": "AND5"
+  },
+  {
+   "pad": "PD6",
+   "name": "AND6"
+  },
+  {
+   "pad": "PD7",
+   "name": "AND7"
+  },
+  {
+   "pad": "PE0",
+   "name": "ANE0"
+  },
+  {
+   "pad": "PE1",
+   "name": "ANE1"
+  },
+  {
+   "pad": "PE2",
+   "name": "ANE2"
+  },
+  {
+   "pad": "PE3",
+   "name": "VPP"
+  },
+  {
+   "pad": "PE3",
+   "name": "MCLR_n"
+  },
+  {
+   "pad": "PE3",
+   "name": "ICDMCLR_n"
+  },
+  {
+   "pad": "PE3",
+   "name": "IOCE3"
+  },
+  {
+   "pad": "PF0",
+   "name": "ANF0"
+  },
+  {
+   "pad": "PF1",
+   "name": "ANF1"
+  },
+  {
+   "pad": "PF2",
+   "name": "ANF2"
+  },
+  {
+   "pad": "PF3",
+   "name": "ANF3"
+  },
+  {
+   "pad": "PF4",
+   "name": "ANF4"
+  },
+  {
+   "pad": "PF5",
+   "name": "ANF5"
+  },
+  {
+   "pad": "PF6",
+   "name": "ANF6"
+  },
+  {
+   "pad": "PF7",
+   "name": "ANF7"
+  }
  ]
 }

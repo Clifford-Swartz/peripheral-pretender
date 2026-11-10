@@ -1,0 +1,59 @@
+{
+  "id": "dm164150",
+  "name": "PIC18F57Q43 Curiosity Nano (DM164150)",
+  "machine": "pic18f57q43-cnano",
+  "kit": {
+    "qemu": "pic18-kit",
+    "vcom-tx-pad": "RF0",
+    "vcom-rx-pad": "RF1"
+  },
+  "device": "pic18f57q43",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on this kit: no silicon. The PIC18 CPU was written from the PIC18F27/47/57Q43 data sheet (DS40002147H, chapter 44) and its instruction test image matches the MPLAB X v6.20 simulator but for 15 bytes where the simulator departs from the data sheet (tests/test_pic18.py). Modelled from the data sheet: the vectored interrupt controller with context save, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ, switches complete at once), I/O ports, PPS for the UART, UART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADCC, DMA, CCP, PWM, SPI, I2C, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change."
+  },
+  "demo_elf": "firmware/pic18-hello/build/pic18f57q43_cnano/blinky.elf",
+  "crystals": {},
+  "vcom": "UART1 (RF0/RF1), on-board debugger virtual COM port",
+  "source": "Microchip design files rev 3 (Gerbers, pick and place), user guide DS40002186B",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    20.32
+  ],
+  "size_mm": [
+    83.82,
+    20.32
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D200",
+      "at_mm": [
+        74.22,
+        10.18
+      ],
+      "pin": "RF3",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW200",
+      "at_mm": [
+        80.39,
+        10.16
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "RB4"
+    }
+  ],
+  "headers": []
+}
