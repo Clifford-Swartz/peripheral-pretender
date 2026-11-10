@@ -86,6 +86,32 @@ def test_clock_tree_u2102():
     assert regs[1] & 0xD0 == 0xD0                            # DFLLRDY, LCKF/C
 
 
+def test_eic_and_evsys_u2217_u2208():
+    """PP_EicU2217: a level sense flags without GCLK_EIC, an edge needs it
+    (DS 21.6.3). PP_EvsysU2208: CHANNEL and USER are indirect, the ID byte
+    alone selects what reads return."""
+    from tools.pp_renode.session import monitor
+    _renode()
+    eic, gclk, evsys = 0x40001800, 0x40000C00, 0x42000400
+    out = monitor("atsamd21-xpro", [
+        f"sysbus WriteDoubleWord {eic + 0x18:#x} 0x14",     # line 0 HIGH, 1 RISE
+        f"sysbus WriteByte {eic:#x} 0x2",                   # CTRL.ENABLE
+        "eic OnGPIO 0 true", "eic OnGPIO 1 true",
+        f"sysbus ReadDoubleWord {eic + 0x10:#x}",           # INTFLAG: line 0
+        "eic OnGPIO 1 false",
+        f"sysbus WriteWord {gclk + 2:#x} 0x4005",           # GCLK_EIC on GEN0
+        "eic OnGPIO 1 true",
+        f"sysbus ReadDoubleWord {eic + 0x10:#x}",           # and line 1
+        f"sysbus WriteWord {evsys + 8:#x} 0x0212",          # TC3_EVU <- ch 1
+        f"sysbus WriteByte {evsys + 8:#x} 0x00",            # select user 0
+        f"sysbus ReadWord {evsys + 8:#x}",
+        f"sysbus WriteByte {evsys + 8:#x} 0x12",            # select user 18
+        f"sysbus ReadWord {evsys + 8:#x}",
+    ])
+    regs = [int(o, 16) for o in out if o.startswith("0x")]
+    assert regs == [0x1, 0x3, 0x0000, 0x0212], out
+
+
 @pytest.mark.parametrize("board_id", sorted(KITS))
 def test_hello(board_id):
     """hello.elf passes every check on the generated platform."""

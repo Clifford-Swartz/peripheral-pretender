@@ -63,7 +63,10 @@ BEHAVIOUR.update({"ac_u2245": "PP_Ac", "pdec_u2263": "PP_Pdec",
 # mchp_sysctrl_u2100.c)
 BEHAVIOUR.update({"sysctrl_u2100": "PP_Sysctrl", "gclk_u2102": "PP_GclkU2102",
                   "pm_u2206": "PP_PmU2206", "tc_u2212": "PP_TcU2212",
-                  "rtc_u2202": "PP_RtcU2202"})
+                  "rtc_u2202": "PP_RtcU2202", "eic_u2217": "PP_EicU2217",
+                  "evsys_u2208": "PP_EvsysU2208", "wdt_u2203": "PP_WdtU2203",
+                  "adc_u2204": "PP_AdcU2204", "dac_u2214_v1": "PP_DacV1",
+                  "ac_u2205": "PP_AcU2205", "nvmctrl_u2207": "PP_Nvmctrl"})
 # samdc: end
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
@@ -178,8 +181,10 @@ def dmac_level_triggers(dev: dict) -> list[str]:
             addr, mask = i["base"] + 0x06, 0x01
         elif p == "DMAC_ID_RESRDY" and mod == "SDADC":
             addr, mask = i["base"] + 0x07, 0x01
-        elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip == "U2214":
-            addr, mask = i["base"] + 0x06, 0x02
+        elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip.startswith("U2214"):
+            addr, mask = i["base"] + 0x06, 0x02     # samdc: and U2214_v1
+        elif p == "DMAC_ID_RESRDY" and mod == "ADC" and ip == "U2204":
+            addr, mask = i["base"] + 0x18, 0x01     # samdc: the SAM D21's
         elif mod == "SERCOM" and p in ("DMAC_ID_TX", "DMAC_ID_RX"):
             addr, mask = i["base"] + 0x18, 0x01 if p == "DMAC_ID_TX" else 0x04
         else:
@@ -379,7 +384,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         re.fullmatch(r"P[A-Z]\d+", s["pad"]) and
         (s["group"] == "NMI" or s["group"] == "EXTINT" and s["index"] >= 0))
     eic = next((i["name"].lower() for i in dev["instances"]
-                if i["ip"] in BEHAVIOUR and BEHAVIOUR[i["ip"]] == "PP_Eic"), "")
+                if i["ip"] in BEHAVIOUR and
+                BEHAVIOUR[i["ip"]] in ("PP_Eic", "PP_EicU2217")), "")  # samdc: U2217
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
@@ -460,7 +466,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    channels: {int(p.get('CC_NUM', 0))}",
                       f"    outputs: {int(p.get('OW_NUM', 0))}",
                       f'    features: "{",".join(feats)}"']
-        if model == "PP_Evsys":
+        if model in ("PP_Evsys", "PP_EvsysU2208"):     # samdc: U2208
             events = ",".join(
                 f"{kind}:{e['index']}:{e['instance'].lower()}:"
                 f"{event_signal(e)[0]}:{event_signal(e)[1]}"
@@ -518,6 +524,20 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    wdtChannel: {max(core.get('WDT', 0), 0)}",
                       f"    rtcChannel: {max(core.get('RTC', 0), 0)}",
                       f"    userWord: {_hex(nvm_word(user['base']) if user else fill)}"]
+        if model in ("PP_AdcU2204", "PP_AcU2205"):
+            # Each AIN's PORT pin (-1: none): the ADC's AIN0..19, the AC's 0..3
+            pads = {s["index"]: _pin(s["pad"]) for s in dev["signals"]
+                    if s["instance"] == inst["name"] and s["group"] == "AIN"
+                    and re.fullmatch(r"P[A-Z][0-9]+", s["pad"])}
+            n = 20 if model == "PP_AdcU2204" else 4
+            lines += ['    ainPads: "' +
+                      ",".join(str(pads.get(i, -1)) for i in range(n)) + '"']
+        if model == "PP_WdtU2203":
+            # Its reset configuration: the user row's first 64 bits
+            user = next((m for m in dev["memory"] if m["type"] == "user_page"), None)
+            base = user["base"] if user else 0x804000
+            lines += [f"    userRow0: {_hex(nvm_word(base))}",
+                      f"    userRow1: {_hex(nvm_word(base + 4))}"]
         if model == "PP_TcU2212" and inst["params"].get("MASTER") == "1":
             # A COUNT32 pair's even TC (MASTER): its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
