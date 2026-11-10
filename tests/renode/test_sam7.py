@@ -236,5 +236,10 @@ def test_pic32cz_ca_platform(tmp_path):
         assert plat.setup[0].startswith('sysbus SetHookAfterPeripheralRead nvic '
                                         '"value = 0x411FC271 ')
         assert "cpu VectorTableOffset 0x8000000" in plat.setup    # the BFM
+        rtc = _entry(repl, "rtc")                 # TAMPER, OVF, PERIOD, COMPARE
+        assert "PP_Pic32cRtc" in rtc and "    Line2 -> nvic@17" in rtc
+        tcc0 = _entry(repl, "tcc0")
+        assert "PP_Pic32cTcc" in tcc0 and "    Line0 -> nvic@125" in tcc0
+        assert "    counterBits: 32" in tcc0 and "    channels: 8" in tcc0
         names = [m.name for m in plat.models]
         assert names.index("PP_Sercom.cs") < names.index("PP_Pic32cSercom.cs")

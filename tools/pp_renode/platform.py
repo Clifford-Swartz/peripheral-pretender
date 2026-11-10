@@ -69,12 +69,15 @@ PIC32CZ_BEHAVIOUR = {"oscctrl_03718": "PP_Pic32cOscctrl",
                      "gclk_03726": "PP_Pic32cGclk", "mclk_04158": "PP_Pic32cMclk",
                      "supc_03926": "PP_Pic32cSupc", "rstc_03926": "PP_Pic32cRstc",
                      "pm_03926": "PP_Pic32cStored", "dsu_03716": "PP_Pic32cStored",
-                     "sercom_03715": "PP_Pic32cSercom"}
+                     "sercom_03715": "PP_Pic32cSercom",
+                     "rtc_03608_pic32c": "PP_Pic32cRtc", "tcc_03610": "PP_Pic32cTcc"}
 # The C# file of a model not in a file of its own name, and the files a
 # model's file needs first
 MODEL_FILES = {m: "PP_Pic32c.cs" for m in PIC32CZ_BEHAVIOUR.values()}
-MODEL_FILES["PP_Pic32cSercom"] = "PP_Pic32cSercom.cs"
-MODEL_DEPS = {"PP_Pic32cSercom": ["PP_Sercom.cs"]}
+MODEL_FILES.update({m: f"{m}.cs" for m in ("PP_Pic32cSercom", "PP_Pic32cRtc",
+                                            "PP_Pic32cTcc")})
+MODEL_DEPS = {"PP_Pic32cSercom": ["PP_Sercom.cs"], "PP_Pic32cRtc": ["PP_Rtc.cs"],
+              "PP_Pic32cTcc": ["PP_Tcc.cs"]}
 # -- end group sam7 -----------------------------------------------------------
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
@@ -500,7 +503,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
             lines += [f'    client: "tc{n + 1}"']
-        if model == "PP_Tcc":
+        if model in ("PP_Tcc", "PP_Pic32cTcc"):            # sam7: PIC32CZ
             # The counter width, channels, outputs and optional units of the
             # instance (ATDF parameters SIZE, CC_NUM, OW_NUM, DTI, SWAP, OTMX,
             # PG, DITHERING), as pp-qemu's MchpInstanceInfo has them (0: n/a)
@@ -565,6 +568,12 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xosc32kHz: {board.get('crystals', {}).get('XOSC32K', 0)}"]
         if model == "PP_Pic32cGclk":
             lines += ['    family: "pic32cz"']
+        if model == "PP_Pic32cRtc" and irq and irq.get("lines", 1) == 4:
+            wire = [f"    Line{k} -> nvic@{irq['line'] + k}" for k in range(4)]
+        if model == "PP_Pic32cTcc" and irq and irq.get("lines", 1) > 1:
+            lines += [f"    lines: {min(irq['lines'], 10)}"]
+            wire = [f"    Line{k} -> nvic@{irq['line'] + k}"
+                    for k in range(min(irq["lines"], 10))]
         if model == "PP_Pic32cSercom" and irq and irq.get("lines", 1) > 1:
             n = irq["lines"]
             lines += [f"    lines: {n}"]
