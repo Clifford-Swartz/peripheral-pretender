@@ -61,7 +61,8 @@ def still_running(board: dict, hello: Path | None,
         elf.write_bytes(sleep_image(hello, target == "avr"))
         p = subprocess.Popen(
             [str(find_qemu(target=target)), "-M", kits.expand(board["machine"]),
-             "-kernel", str(elf), "-display", "none", "-monitor", "none",
+               "-kernel", str(elf), "-accel", "tcg,tb-size=16",
+               "-display", "none", "-monitor", "none",
              "-serial", "null"], env=qemu_env(), stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         end = time.monotonic() + seconds
@@ -87,6 +88,8 @@ def every_kit(jobs: int = 8) -> tuple[dict[str, str], list[str]]:
     work, skipped = [], []
     for key, folder in store.boards().items():
         board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
+        if board.get("kind") == "chip":
+            continue  # Bare package views have no board demo or board startup.
         hello = hello_of(board)
         if hello or machine_target(board["machine"]) == "avr":
             work.append((key, board, hello))

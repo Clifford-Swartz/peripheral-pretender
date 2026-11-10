@@ -89,9 +89,11 @@ def rc_host(tmp_path):
 
 
 @needs_ngspice
-def test_lockstep_rc_step(rc_host):
+@pytest.mark.parametrize("hello", ["hello 1 pic32cm-mc00-cpro 3300",
+                                  "hello 1 mchp-kit 3300 pic32cm1216mc00032-soc"])
+def test_lockstep_rc_step(rc_host, hello):
     twin = Twin(rc_host.port)
-    config = twin.ask("hello 1 pic32cm-mc00-cpro 3300")
+    config = twin.ask(hello)
     assert "watch PA02" in config and "watch PA04" in config
     assert "probe 0 /machine/soc/adc0 0" in config
     assert config[-2:] == ["tick 0", "ok"]

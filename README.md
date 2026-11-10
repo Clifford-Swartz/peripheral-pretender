@@ -2,6 +2,11 @@
 
 # Peripheral Pretender
 
+The electronics workspace has linked **Circuit**, **PCB**, and **Simulation**
+views. Circuit draws schematic symbols and edits the bench's real connections;
+Simulation retains firmware, wiring, instruments and the timeline. PCB starts
+with an empty layout state. See [the shared project model](docs/design/electronics-project.md).
+
 **Microchip dev boards that run your firmware, without the board.**
 
 A QEMU digital twin of PIC32CM, SAM E51 and AVR boards and 38 MikroE Click boards, checked
@@ -83,6 +88,11 @@ paces the run to real time by pausing the VM, which the guest can't notice. A re
 differs names the first 10 ms where it parted, which turns a flaky bug into a reproducible one.
 
 ## Boards
+
+**Bare chips:** the bench also offers the four modeled MCUs in their available
+TQFP/VQFN packages, with numbered pins for direct wiring and no development-board
+attachments. See [chip packages](docs/chip-packages.md) for package coverage,
+clock settings and the electrical simulation boundary.
 
 <img src="docs/media/workspace.png" alt="The bench with four boards: a PIC32CM MC00 Curiosity Pro with OLED C and Rotary R Clicks, an AVR64EA48 Curiosity Nano on its Nano Base with an 8x8 G Click, a PIC32CM JH01 Curiosity Pro, and the Curiosity PyKit Explorer running CircuitPython" width="100%">
 
@@ -183,6 +193,36 @@ More: [`docs/handoff.md`](docs/handoff.md) (status and next steps),
 
 The QEMU fork is built next to this repository (`../pp-qemu`), because QEMU's configure script
 rejects paths that contain spaces.
+
+## Model coverage and the MC00 Nano reference
+
+The **Model coverage** button, `GET /api/models`, MCP `model_coverage`, and
+`python -m tools.model_registry --board ev10n93a` read the same versioned
+`models/registry.json`. Entries identify exact devices, scoped evidence and
+limitations. Unlisted features are unsupported. A software implementation,
+generated register map or sibling-board measurement is not silicon validation.
+Recorded example runs are separate from feature coverage; changed or missing
+fingerprinted inputs make a recorded run stale. Runtime fingerprints identify
+the tested binary, not an assurance about every installed QEMU build.
+
+The **MC00 Nano: PWM → RC → ADC** template runs real-board-compatible firmware:
+PA14 / TCC0 WO4 at 100 Hz, through 10 kohm to PA02 / ADC0 AIN0, with 10 uF
+from PA02 to GND. At nominal 3.3 V it checks 40 ADC readings each at 25%,
+50% and 75% duty after settling. Build and validate:
+
+```
+make -C firmware/hello BOARD=pic32cm_mc00_cnano APP=pwm_rc_adc
+python -m tools.validate_pwm_rc_adc --output pwm-rc-report.json --record
+```
+
+The validator requires the ELF, QEMU and ngspice; missing dependencies fail
+rather than skip. It checks firmware completion, model/solver errors, sample
+identity/count/range, observed ripple and independent analytic RC envelopes.
+`--require-silicon` intentionally fails while physical validation is pending.
+This example retains the existing 40-ohm pad and ideal R/C model; it does not
+qualify ADC loading/noise, voltage/temperature corners, supply/reset wiring or
+absolute pin timing. Physical Nano comparison remains pending. Programming or
+resetting a real board requires the owner's explicit authorization.
 
 ## Fine print
 

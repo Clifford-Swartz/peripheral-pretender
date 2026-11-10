@@ -14,8 +14,10 @@ an index you point it at. Steps 3, 4, 7 and 8 are still a plan. Owner's asks:
 The same packs serve the extension, the standalone app, the CLI, CI containers and the MCP
 server. The engine stays headless: it owns the packs, and every front end asks it.
 
-Not yet included: the work on the other computer (a PCB and circuit layout, more boards that are
-not device-tested). Reconcile before building step 1.
+Integrated on the workspace branch: circuit and PCB editing, routing and manufacturing export,
+docked VS Code editors, the AI Assistant, seven bare-package views, and model coverage.
+The fleet contains 60 development-board definitions; that inventory is not a claim that
+every board or peripheral has been compared with physical hardware.
 
 ## 1. What the weight is
 
@@ -357,7 +359,10 @@ Renode runs alongside, since it does not depend on steps 3-8:
 - Signing packs, beyond the index's hashes.
 - Whether the MCP server's dependencies can be trimmed (pywin32 and cryptography come with the
   `mcp` package on Windows), which would let `assistant` fold back into core.
-- How the PCB and circuit layout work from the other computer fits: a part of the board pack,
-  or its own kind.
+- Circuit, PCB, manufacturing export, docked windows and model coverage now ship in core.
+  Bare package views ship as board packs; the assistant bridge and its Python dependencies
+  remain in the optional assistant pack. Opening AI Assistant installs that pack when needed.
+  Device/register availability does not imply reviewed analog or physical-hardware coverage;
+  new devices have explicit partial coverage until evidence is recorded.
 - Renode: whether its maintainers take AI-assisted contributions (only matters if models go
   upstream to Renode rather than ship in our pack), and how its Windows build is bundled.

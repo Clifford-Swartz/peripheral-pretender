@@ -1,0 +1,64 @@
+From 261db8a45b6bbb70da9bfc8382ccf642db003776 Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Mon, 9 Nov 2026 23:45:36 -0700
+Subject: [PATCH] hw/misc/pp_cosim: identify exact chip for generic kits
+
+---
+ hw/misc/pp_cosim.c | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/hw/misc/pp_cosim.c b/hw/misc/pp_cosim.c
+index 17394d3..7aaee0a 100644
+--- a/hw/misc/pp_cosim.c
++++ b/hw/misc/pp_cosim.c
+@@ -11,7 +11,7 @@
+  * speaks first and waits for the reply, so the host never runs ahead of
+  * QEMU's time and the result does not depend on host timing:
+  *
+- *   hello 1 <machine> <vdd mV>   at connection; the host answers with
++ *   hello 1 <machine> <vdd mV> [chip] at connection; the host answers with
+  *                                "watch <pad>" (send that pad's changes),
+  *                                "probe <id> <QOM path> <channel>" (that
+  *                                analog input reads the circuit), "tick
+@@ -71,6 +71,7 @@ struct PpCosimState {
+     CharFrontend chr;
+     DeviceState *port;
+     char *machine;
++    char *chip;
+     uint32_t vdd_mv;
+ 
+     bool up;                    /* configured, and the host answers */
+@@ -246,8 +247,9 @@ static void pp_cosim_connect(PpCosimState *s)
+ {
+     int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+     g_autoptr(GString) reply = g_string_new(NULL);
+-    g_autofree char *hello = g_strdup_printf("hello 1 %s %" PRIu32,
+-                                             s->machine ?: "?", s->vdd_mv);
++    g_autofree char *hello = g_strdup_printf("hello 1 %s %" PRIu32 " %s",
++                                             s->machine ?: "?", s->vdd_mv,
++                                             s->chip ?: "?");
+     g_autofree char *init = g_strdup_printf("init %" PRId64, now);
+     g_auto(GStrv) lines = NULL;
+ 
+@@ -347,6 +349,10 @@ void pp_cosim_attach(Object *machine, const char *chardev, DeviceState *port,
+     }
+     qdev_prop_set_chr(dev, "chardev", chr);
+     qdev_prop_set_string(dev, "machine", MACHINE_GET_CLASS(machine)->name);
++    Object *soc = object_resolve_path_component(machine, "soc");
++    if (soc) {
++        qdev_prop_set_string(dev, "chip", object_get_typename(soc));
++    }
+     qdev_prop_set_uint32(dev, "vdd-mv", vdd_mv);
+     object_property_set_link(OBJECT(dev), "port", OBJECT(port),
+                              &error_fatal);
+@@ -381,6 +387,7 @@ static void pp_cosim_realize(DeviceState *dev, Error **errp)
+ static const Property pp_cosim_properties[] = {
+     DEFINE_PROP_CHR("chardev", PpCosimState, chr),
+     DEFINE_PROP_STRING("machine", PpCosimState, machine),
++    DEFINE_PROP_STRING("chip", PpCosimState, chip),
+     DEFINE_PROP_UINT32("vdd-mv", PpCosimState, vdd_mv, 3300),
+     DEFINE_PROP_LINK("port", PpCosimState, port, TYPE_MCHP_PORT,
+                      DeviceState *),
+-- 
+2.50.1.windows.1
+

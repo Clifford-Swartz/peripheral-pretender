@@ -135,6 +135,10 @@ Configure options used everywhere: `--target-list=arm-softmmu --without-default-
 `build-avr/` (one QEMU binary per CPU family; `tools.pp` picks it from the ELF). `-Werror` is off because GCC 16 is newer than
 anything QEMU 11.1 was tested with.
 
+The workspace integration adds patch 0104 (bare MCU machines) and 0105 (exact
+chip identity in the analog co-simulation handshake). The latter lets generic
+data-driven kits connect their own ADC pins instead of relying on board names.
+
 ## Working on the fork
 
 Edit and commit in `pp-qemu` on `pp/main`, then refresh the patches here:

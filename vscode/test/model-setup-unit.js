@@ -1,0 +1,22 @@
+const assert=require('assert'),Module=require('module');
+const values=new Map(),keys=new Map();let inputs=0,fetches=0,action,fail=false,choices=0,nextKey;
+const config={get:(k,d)=>values.get(k)??d,update:async(k,v)=>values.set(k,v)};
+const vscode={ConfigurationTarget:{Global:1},ProgressLocation:{Notification:1},workspace:{getConfiguration:()=>config},tasks:{onDidEndTask:()=>({dispose(){}}),onDidEndTaskProcess:()=>({dispose(){}})},window:{withProgress:async(_,fn)=>fn(),showQuickPick:async(items)=>{choices++;return typeof items[0]==='string'?(items.includes('OpenRouter')?'OpenRouter':action||'Choose model'):items[0];},showInputBox:async opts=>{inputs++;assert(opts.password,'no endpoint or exact model input on OpenRouter');return nextKey==='cancel'?undefined:nextKey|| (inputs===1?'test-key':'');}}};
+const original=Module._load;Module._load=function(id,...rest){return id==='vscode'?vscode:original.call(this,id,...rest);};
+global.fetch=async(url,opts)=>{fetches++;assert.equal(String(url),'https://openrouter.ai/api/v1/models');assert.equal(opts.headers.Authorization,'Bearer test-key');return {ok:!fail,status:401,json:async()=>({data:[{id:'vendor/model',name:'Model',supported_parameters:['tools']}]})};};
+(async()=>{
+ const {AgentChat}=require('../out/chat');
+ const chat=new AgentChat({workspaceState:{get:(_,d)=>d},secrets:{get:async k=>keys.get(k),store:async(k,v)=>keys.set(k,v)}},{log(){}});
+ await chat.configure();assert.equal(inputs,1);assert.equal(choices,1,'first connection asks only for a key followed by model selection');assert.equal(values.get('agent.model'),'vendor/model');assert.equal(keys.size,1);
+ await chat.chooseModel();assert.equal(inputs,1,'switching models keeps saved key');
+ await chat.configure();assert.equal(inputs,1,'Configure model choice keeps saved key');
+ action='Change API key';await chat.configure();assert.equal(inputs,2);assert.equal([...keys.values()][0],'test-key','blank keeps existing key');
+ fail=true;await assert.rejects(chat.chooseModel(),/401/);assert.equal(values.get('agent.model'),'vendor/model');
+ assert.equal(fetches,5);
+ const statuses=[];chat.panel={webview:{postMessage:async e=>statuses.push(e)},dispose(){}};
+ keys.clear();await chat.status();assert.equal(statuses.at(-1).needsKey,true);
+ nextKey='cancel';await chat.configure();assert.equal(keys.size,0,'cancel does not store an empty key');
+ nextKey='test-key';await chat.connectOpenRouter();await chat.status();assert.equal(statuses.at(-1).needsKey,false);assert.equal(values.get('agent.model'),'vendor/model');
+ chat.dispose();
+ console.log('Model setup checks passed: key-first OpenRouter setup, no model/endpoint typing, saved-key reuse, model switching, blank-key preservation, catalog failure preserves selection.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

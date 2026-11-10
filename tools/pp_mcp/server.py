@@ -47,6 +47,16 @@ groups the register accesses the twin does not model yet, by instance and
 register: use it to tell firmware bugs from model gaps. A long uart
 transcript is cut in the middle (uart_truncated, uart_length).
 
+The project_*, circuit_* and pcb_* tools drive the shared design editor.
+Start with project_status to verify the intended project/engine. Inspect component
+and pin UUIDs before edits; do not invent pins or footprints. Circuit wiring uses
+logical pin UUIDs; PCB coordinates are millimetres, Circuit positions are canvas
+coordinates. pcb_route is manual pad-to-pad routing, not an autorouter. Use
+pcb_checks after placement/routing and pcb_export to save a local ZIP (review by
+default; fabrication is blocked on implemented preflight failures). A ready check
+is not full electrical or fabricator validation. Mutations are visible in the UI;
+say what you change. Prefer scoped part edits to replacing the whole bench.
+
 The bench_* tools drive the live bench instead: the workspace the user sees
 in VS Code (or a browser), with its boards, Click boards and firmware, each
 twin running on. bench_status first: it lists the boards (their keys,
@@ -540,6 +550,9 @@ async def bench_recordings(twin: str | None = None) -> dict[str, Any]:
                        f"/api/recordings?twin={board['key']}")
     return {"twin": board["key"], "recordings": msg["recordings"]}
 
+
+from .design import register as register_design
+register_design(mcp)
 
 def main() -> None:
     mcp.run("stdio")

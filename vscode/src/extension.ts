@@ -22,8 +22,10 @@ import * as net from "net";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
+import { AgentChat } from "./chat";
 import { boardArch, elfArch, registerDebug } from "./debug";
 import { registerSidebar } from "./sidebar";
+import { DockViews, Surface, DesignView } from "./docks";
 
 interface Engine {
     proc?: cp.ChildProcess;     /* none: an engine already running, adopted */
@@ -41,9 +43,13 @@ export interface Board {
 
 let engine: Engine | undefined;
 let starting: Promise<boolean> | undefined;   /* an engine on its way */
-let panel: vscode.WebviewPanel | undefined;
+const panels = new Map<DesignView, vscode.WebviewPanel>();
+const panelPorts = new Map<DesignView, number>();
+const viewTitles: Record<DesignView, string> = {circuit:"Circuit", pcb:"PCB", simulation:"Simulation"};
 let log: vscode.LogOutputChannel;     /* also saved under the exthost logs */
 let status: vscode.StatusBarItem;
+let docks: DockViews;
+let chat: AgentChat;
 
 /* Where the engine lives and how to start it */
 interface Layout {
@@ -55,6 +61,8 @@ interface Layout {
 function layout(ctx: vscode.ExtensionContext): Layout {
     const cfg = vscode.workspace.getConfiguration("peripheralPretender");
     const env: NodeJS.ProcessEnv = { ...process.env };
+    const packIndex = cfg.get<string>("packIndex", "").trim();
+    if (packIndex) { env.PP_PACK_INDEX = packIndex; }
     const dev = cfg.get<string>("engineRoot", "");
 
     env.PP_WEB_BENCH_DIR = path.join(ctx.globalStorageUri.fsPath, "bench");
@@ -356,7 +364,9 @@ async function runningEngine(lay: Layout): Promise<Engine | undefined> {
             }
             const r = await fetch(`http://127.0.0.1:${info.port}/api/state`);
             if (r.ok) {
-                return { port: info.port };
+                const page = await fetch(`http://127.0.0.1:${info.port}/`, {signal:AbortSignal.timeout(3000)});
+                if (page.ok && supportsWindows(await page.text())) return { port: info.port };
+                log.info(`Skipping older engine on port ${info.port}; dockable windows require a newer frontend.`);
             }
         } catch {
             /* gone, or not an engine file */
@@ -392,9 +402,7 @@ async function poll(e: Engine): Promise<void> {
         if (s.board !== (e.board ?? null) || s.name !== (e.name ?? null)) {
             e.board = s.board ?? undefined;
             e.name = s.name ?? undefined;
-            if (panel) {
-                panel.title = `Twin: ${e.name?.replace(/\s*\(.*$/, "") || "bench"}`;
-            }
+            for (const [view, panel] of panels) panel.title = `${viewTitles[view]} · ${e.name?.replace(/\s*\(.*$/, "") || "workspace"}`;
             refresh();
         }
     } catch {
@@ -465,7 +473,11 @@ async function switchTo(e: Engine, board: string): Promise<void> {
  * pointing at the engine. Not in an iframe: native dropdowns, keyboard
  * focus and drag and drop misbehave in an iframe nested in a webview.
  */
-export function injectPage(html: string, port: number): string {
+export function supportsWindows(html: string): boolean {
+    return /<meta\s+name="pp-window-api"\s+content="3"\s*\/?\s*>/i.test(html);
+}
+
+export function injectPage(html: string, port: number, surface: Surface = "canvas"): string {
     const engine = `http://127.0.0.1:${port}`;
     const head = `<base href="${engine}/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; ` +
@@ -474,29 +486,63 @@ export function injectPage(html: string, port: number): string {
         `media-src ${engine} blob:; ` +
         `connect-src ${engine} ws://127.0.0.1:${port};">`;
 
-    return html.replace(/<head>/i, `<head>\n${head}`);
+    return html.replace(/<head>/i, `<head>\n${head}`)
+        .replace(/<body>/i, `<body data-host="vscode" data-surface="${surface}">`);
 }
 
-async function pageHtml(port: number): Promise<string> {
+async function pageHtml(port: number, surface: Surface = "canvas"): Promise<string> {
     const r = await fetch(`http://127.0.0.1:${port}/`);
-    return injectPage(await r.text(), port);
+    const html = await r.text();
+    if (!r.ok || !supportsWindows(html)) throw new Error("The simulator engine is older than this extension. Update engineRoot or reopen with the bundled engine.");
+    return injectPage(html, port, surface);
 }
 
-async function showPanel(port: number, board?: string): Promise<void> {
+function trackPanel(view: DesignView, panel: vscode.WebviewPanel): void {
+    const bridge = docks.attachCanvas(panel.webview);
+    panels.set(view, panel);
+    panel.onDidDispose(() => {
+        bridge.dispose();
+        if (panels.get(view) === panel) { panels.delete(view); panelPorts.delete(view); }
+    });
+}
+
+async function showPanel(port: number, board?: string, view: DesignView = "simulation",
+                         column: vscode.ViewColumn = vscode.ViewColumn.Active): Promise<void> {
+    let panel = panels.get(view);
     if (!panel) {
         panel = vscode.window.createWebviewPanel(
-            "peripheralPretender", "Twin", vscode.ViewColumn.Beside, {
+            "peripheralPretender." + view, view, column, {
                 enableScripts: true,
                 retainContextWhenHidden: true,
                 portMapping: [{ webviewPort: port, extensionHostPort: port }],
             });
-        panel.onDidDispose(() => {
-            panel = undefined;
-        });
+        trackPanel(view, panel);
     }
-    panel.title = `Twin: ${board?.replace(/\s*\(.*$/, "") || "bench"}`;
-    panel.webview.html = await pageHtml(port);
+    panel.title = `${viewTitles[view]} · ${board?.replace(/\s*\(.*$/, "") || "workspace"}`;
+    if (panelPorts.get(view) !== port) {
+        panelPorts.set(view, port);
+        panel.webview.html = await pageHtml(port, view);
+    }
     panel.reveal();
+}
+
+async function openDesign(ctx: vscode.ExtensionContext, view: DesignView | "code" | "chat",
+                          beside = false, sender?: vscode.Webview): Promise<void> {
+    const source = [...panels.values()].find(p => p.webview === sender);
+    if (source) source.reveal(source.viewColumn);
+    if (view === "chat") { chat.show(beside); return; }
+    if (view === "code") {
+        const files = await vscode.workspace.findFiles("**/*.{c,h,cpp,hpp,S,s,ld,py}", "**/{node_modules,.git,build,out,dist}/**", 300);
+        const selected = files.length ? await vscode.window.showQuickPick(files.map(uri => ({
+            label: vscode.workspace.asRelativePath(uri), uri })), {placeHolder:"Open project source or header"}) : undefined;
+        const uri = selected?.uri || (!files.length ? (await vscode.window.showOpenDialog({canSelectMany:false,
+            filters:{"Source and headers":["c","h","cpp","hpp","S","s","ld","py"]}}))?.[0] : undefined);
+        if (uri) await vscode.window.showTextDocument(uri, {viewColumn:beside?vscode.ViewColumn.Beside:vscode.ViewColumn.Active, preview:false});
+        return;
+    }
+    if (!engine && !(await open(ctx, undefined, view))) return;
+    if (engine) await showPanel(engine.port, engine.name, view,
+                               beside?vscode.ViewColumn.Beside:vscode.ViewColumn.Active);
 }
 
 /*
@@ -505,7 +551,7 @@ async function showPanel(port: number, board?: string): Promise<void> {
  * a board instead)
  */
 async function open(ctx: vscode.ExtensionContext,
-                    choice?: string): Promise<boolean> {
+                    choice?: string, view: DesignView = "simulation"): Promise<boolean> {
     if (starting) {
         /* The sidebar and a command can both ask at once: one engine */
         await starting;
@@ -520,12 +566,12 @@ async function open(ctx: vscode.ExtensionContext,
                 return false;
             }
         }
-        await showPanel(engine.port, engine.name);
+        await showPanel(engine.port, engine.name, view);
         return true;
     }
     const cfg = vscode.workspace.getConfiguration("peripheralPretender");
     const board = choice || cfg.get<string>("board", "") || undefined;
-    starting = launch(ctx, board);
+    starting = launch(ctx, board, view);
     try {
         return await starting;
     } finally {
@@ -534,7 +580,7 @@ async function open(ctx: vscode.ExtensionContext,
 }
 
 async function launch(ctx: vscode.ExtensionContext,
-                      board?: string): Promise<boolean> {
+                      board?: string, view: DesignView = "simulation"): Promise<boolean> {
     try {
         engine = await vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,
@@ -548,7 +594,7 @@ async function launch(ctx: vscode.ExtensionContext,
         return false;
     }
     refresh();
-    await showPanel(engine.port, engine.name);
+    await showPanel(engine.port, engine.name, view);
     return true;
 }
 
@@ -594,8 +640,59 @@ export function activate(ctx: vscode.ExtensionContext): Api {
                                             { log: true });
     status = vscode.window.createStatusBarItem(
         vscode.StatusBarAlignment.Left, 50);
+    chat = new AgentChat(ctx, {
+        port:()=>engine?.port, open:()=>open(ctx), log:m=>log.info(m),
+        openView:(view,beside)=>openDesign(ctx,view as DesignView | "code" | "chat",beside),
+        server:async port=>{
+            const lay=layout(ctx), env:Record<string,string>={};
+            if(!findFile(lay.root,"tools/pp_mcp/__main__.py") &&
+               !(await installPacks(ctx,["assistant"],"AI Assistant tools")))
+                throw new Error("AI Assistant needs its assistant pack. Install it from a configured pack index or import an offline bundle.");
+            for(const [k,v] of Object.entries(lay.env)) if(typeof v==='string')env[k]=v;
+            env.PP_BENCH_URL=`http://127.0.0.1:${port}`;
+            return {command:lay.python,args:["-c","import sys,runpy;sys.path.insert(0,"+JSON.stringify(lay.root)+");runpy.run_module('tools.pp_mcp',run_name='__main__')"],env};
+        },
+    });
+    docks = new DockViews({port:()=>engine?.port, html:pageHtml,
+        open:()=>open(ctx), changed:changed.event,
+        openDesign:(view,beside,sender)=>openDesign(ctx,view,beside,sender)});
     ctx.subscriptions.push(
-        log, status,
+        log, status, docks, chat,
+        vscode.commands.registerCommand("peripheralPretender.configureAgent",()=>chat.configure()),
+        vscode.window.registerWebviewPanelSerializer("peripheralPretender.chat",{
+            async deserializeWebviewPanel(panel){chat.show(false,panel);}
+        }),
+        ...(["circuit", "pcb", "simulation", "code", "chat"] as const).map(view =>
+            vscode.commands.registerCommand("peripheralPretender.open" + view[0].toUpperCase()+view.slice(1),
+                (uri?: vscode.Uri) => view === "code" && uri instanceof vscode.Uri ?
+                    vscode.window.showTextDocument(uri, {preview:false}) : openDesign(ctx, view))),
+        ...(["circuit", "pcb", "simulation"] as const).map(view =>
+            vscode.window.registerWebviewPanelSerializer("peripheralPretender." + view, {
+                async deserializeWebviewPanel(panel) {
+                    panel.webview.options = {enableScripts:true};
+                    trackPanel(view, panel);
+                    await open(ctx, undefined, view);
+                }
+            })),
+        changed.event(() => {
+            if (!engine) return;
+            const port = engine.port;
+            for (const [view, p] of panels) if (panelPorts.get(view) !== port) {
+                panelPorts.set(view, port);
+                void pageHtml(port, view).then(html => {
+                    if (engine?.port === port && panels.get(view) === p) p.webview.html = html;
+                }).catch(error => log.error(String(error)));
+            }
+        }),
+        vscode.commands.registerCommand("peripheralPretender.openBeside", async (view?: string) => {
+            const picked = ["circuit","pcb","simulation","code","chat"].includes(view || "") ? view :
+                await vscode.window.showQuickPick(["Circuit", "PCB", "Simulation", "Code", "Chat"], {placeHolder:"Open workspace beside this editor"});
+            if (picked) await openDesign(ctx, picked.toLowerCase() as DesignView | "code" | "chat", true);
+        }),
+        vscode.commands.registerCommand("peripheralPretender.closeTools", () => vscode.commands.executeCommand("workbench.action.closePanel")),
+        vscode.commands.registerCommand("peripheralPretender.showInspector", () => docks.reveal("inspector")),
+        vscode.commands.registerCommand("peripheralPretender.showConsole", () => docks.reveal("console")),
+        vscode.commands.registerCommand("peripheralPretender.showTimeline", () => docks.reveal("timeline")),
         vscode.commands.registerCommand("peripheralPretender.open",
                                         (board?: string) => open(ctx, board)),
         vscode.commands.registerCommand(
@@ -609,7 +706,7 @@ export function activate(ctx: vscode.ExtensionContext): Api {
                                         (uri?: vscode.Uri) => runElf(ctx, uri)),
         vscode.commands.registerCommand("peripheralPretender.stop", () => {
             stopEngine();
-            panel?.dispose();
+            for (const p of panels.values()) p.dispose();
         }),
         vscode.commands.registerCommand("peripheralPretender.installPack",
                                         () => installPack(ctx)),
@@ -620,7 +717,7 @@ export function activate(ctx: vscode.ExtensionContext): Api {
         boards: () => boards(layout(ctx).root),
         board: () => engine?.board,
         running: () => !!engine,
-        panelOpen: () => !!panel,
+        panelOpen: () => panels.size > 0,
         open: () => open(ctx),
         changed: changed.event,
     });

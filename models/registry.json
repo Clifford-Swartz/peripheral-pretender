@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "registry_version": "1.0.0",
+  "models": [
+    {
+      "device": "atsame51j20a",
+      "model_version": "1",
+      "silicon_revision": "not qualified across all revisions",
+      "package_scope": "Only package maps in tools/pp_web/chips/catalog.json; electrical package parasitics are not modeled.",
+      "features": [
+        {
+          "id": "firmware",
+          "status": "partial",
+          "scope": "Existing QEMU CPU and peripheral implementations",
+          "limitations": [
+            "Not universally cycle accurate; peripheral and mode coverage is incomplete.",
+            "A generated register or shared IP version is not proof of functional coverage."
+          ],
+          "evidence": [
+            {
+              "kind": "configuration",
+              "path": "profiles/atsame51j20a.yaml",
+              "scope": "Exact device configuration"
+            }
+          ]
+        },
+        {
+          "id": "gpio-electrical",
+          "status": "approximate",
+          "scope": "Driven GPIO and enabled internal pulls",
+          "limitations": [
+            "Fixed 40 ohm output and 40 kohm pull approximation; fixed thresholds.",
+            "No vendor I-V curves, package parasitics or electrically effective drive-strength selection."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_web/bench.py",
+              "scope": "DC pad approximation"
+            }
+          ]
+        },
+        {
+          "id": "analog-cosimulation",
+          "status": "partial",
+          "scope": "ngspice lockstep bridge on enabled machines",
+          "limitations": [
+            "ADC acquisition loading, noise and silicon corners are not validated.",
+            "Machine support and ngspice availability must be checked at runtime."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_analog/host.py",
+              "scope": "Analog bridge, not device electrical qualification"
+            }
+          ]
+        },
+        {
+          "id": "power-reset-clock-wiring",
+          "status": "unsupported",
+          "scope": "Physical terminal-driven operation",
+          "limitations": [
+            "Circuit supply/reset/oscillator wiring does not fully control MCU execution.",
+            "Chip setup and existing digital reset behavior do not establish electrical power sequencing."
+          ],
+          "evidence": [
+            {
+              "kind": "boundary",
+              "path": "docs/chip-packages.md",
+              "scope": "Documented electrical boundary"
+            }
+          ]
+        },
+        {
+          "id": "rtl",
+          "status": "unsupported",
+          "scope": "No integrated RTL engine",
+          "limitations": [
+            "No vendor RTL models or RTL scheduler bridge installed."
+          ],
+          "evidence": []
+        },
+        {
+          "id": "package-signal-integrity",
+          "status": "unsupported",
+          "scope": "No extracted package or PCB interconnect simulation",
+          "limitations": [
+            "PCB routing geometry is not an electrical interconnect model."
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "device": "avr64ea48",
+      "model_version": "1",
+      "silicon_revision": "not qualified across all revisions",
+      "package_scope": "Only package maps in tools/pp_web/chips/catalog.json; electrical package parasitics are not modeled.",
+      "features": [
+        {
+          "id": "firmware",
+          "status": "partial",
+          "scope": "Existing QEMU CPU and peripheral implementations",
+          "limitations": [
+            "Not universally cycle accurate; peripheral and mode coverage is incomplete.",
+            "A generated register or shared IP version is not proof of functional coverage."
+          ],
+          "evidence": [
+            {
+              "kind": "configuration",
+              "path": "profiles/avr64ea48.yaml",
+              "scope": "Exact device configuration"
+            }
+          ]
+        },
+        {
+          "id": "gpio-electrical",
+          "status": "approximate",
+          "scope": "Driven GPIO and enabled internal pulls",
+          "limitations": [
+            "Fixed 40 ohm output and 40 kohm pull approximation; fixed thresholds.",
+            "No vendor I-V curves, package parasitics or electrically effective drive-strength selection."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_web/bench.py",
+              "scope": "DC pad approximation"
+            }
+          ]
+        },
+        {
+          "id": "analog-cosimulation",
+          "status": "unsupported",
+          "scope": "No AVR analog co-simulation coverage claimed",
+          "limitations": [
+            "ADC acquisition loading, noise and silicon corners are not validated.",
+            "Machine support and ngspice availability must be checked at runtime."
+          ],
+          "evidence": []
+        },
+        {
+          "id": "power-reset-clock-wiring",
+          "status": "unsupported",
+          "scope": "Physical terminal-driven operation",
+          "limitations": [
+            "Circuit supply/reset/oscillator wiring does not fully control MCU execution.",
+            "Chip setup and existing digital reset behavior do not establish electrical power sequencing."
+          ],
+          "evidence": [
+            {
+              "kind": "boundary",
+              "path": "docs/chip-packages.md",
+              "scope": "Documented electrical boundary"
+            }
+          ]
+        },
+        {
+          "id": "rtl",
+          "status": "unsupported",
+          "scope": "No integrated RTL engine",
+          "limitations": [
+            "No vendor RTL models or RTL scheduler bridge installed."
+          ],
+          "evidence": []
+        },
+        {
+          "id": "package-signal-integrity",
+          "status": "unsupported",
+          "scope": "No extracted package or PCB interconnect simulation",
+          "limitations": [
+            "PCB routing geometry is not an electrical interconnect model."
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "device": "pic32cm1216mc00032",
+      "model_version": "1",
+      "silicon_revision": "not qualified across all revisions",
+      "package_scope": "Only package maps in tools/pp_web/chips/catalog.json; electrical package parasitics are not modeled.",
+      "features": [
+        {
+          "id": "firmware",
+          "status": "partial",
+          "scope": "Existing QEMU CPU and peripheral implementations",
+          "limitations": [
+            "Not universally cycle accurate; peripheral and mode coverage is incomplete.",
+            "A generated register or shared IP version is not proof of functional coverage."
+          ],
+          "evidence": [
+            {
+              "kind": "configuration",
+              "path": "profiles/pic32cm1216mc00032.yaml",
+              "scope": "Exact device configuration"
+            }
+          ]
+        },
+        {
+          "id": "gpio-electrical",
+          "status": "approximate",
+          "scope": "Driven GPIO and enabled internal pulls",
+          "limitations": [
+            "Fixed 40 ohm output and 40 kohm pull approximation; fixed thresholds.",
+            "No vendor I-V curves, package parasitics or electrically effective drive-strength selection."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_web/bench.py",
+              "scope": "DC pad approximation"
+            }
+          ]
+        },
+        {
+          "id": "analog-cosimulation",
+          "status": "partial",
+          "scope": "ngspice lockstep bridge on enabled machines",
+          "limitations": [
+            "ADC acquisition loading, noise and silicon corners are not validated.",
+            "Machine support and ngspice availability must be checked at runtime."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_analog/host.py",
+              "scope": "Analog bridge, not device electrical qualification"
+            }
+          ]
+        },
+        {
+          "id": "power-reset-clock-wiring",
+          "status": "unsupported",
+          "scope": "Physical terminal-driven operation",
+          "limitations": [
+            "Circuit supply/reset/oscillator wiring does not fully control MCU execution.",
+            "Chip setup and existing digital reset behavior do not establish electrical power sequencing."
+          ],
+          "evidence": [
+            {
+              "kind": "boundary",
+              "path": "docs/chip-packages.md",
+              "scope": "Documented electrical boundary"
+            }
+          ]
+        },
+        {
+          "id": "rtl",
+          "status": "unsupported",
+          "scope": "No integrated RTL engine",
+          "limitations": [
+            "No vendor RTL models or RTL scheduler bridge installed."
+          ],
+          "evidence": []
+        },
+        {
+          "id": "package-signal-integrity",
+          "status": "unsupported",
+          "scope": "No extracted package or PCB interconnect simulation",
+          "limitations": [
+            "PCB routing geometry is not an electrical interconnect model."
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "device": "pic32cm1216mc00048",
+      "model_version": "1",
+      "silicon_revision": "not qualified across all revisions",
+      "package_scope": "Only package maps in tools/pp_web/chips/catalog.json; electrical package parasitics are not modeled.",
+      "features": [
+        {
+          "id": "firmware",
+          "status": "partial",
+          "scope": "Existing QEMU CPU and peripheral implementations",
+          "limitations": [
+            "Not universally cycle accurate; peripheral and mode coverage is incomplete.",
+            "A generated register or shared IP version is not proof of functional coverage."
+          ],
+          "evidence": [
+            {
+              "kind": "configuration",
+              "path": "profiles/pic32cm1216mc00048.yaml",
+              "scope": "Exact device configuration"
+            }
+          ]
+        },
+        {
+          "id": "gpio-electrical",
+          "status": "approximate",
+          "scope": "Driven GPIO and enabled internal pulls",
+          "limitations": [
+            "Fixed 40 ohm output and 40 kohm pull approximation; fixed thresholds.",
+            "No vendor I-V curves, package parasitics or electrically effective drive-strength selection."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_web/bench.py",
+              "scope": "DC pad approximation"
+            }
+          ]
+        },
+        {
+          "id": "analog-cosimulation",
+          "status": "partial",
+          "scope": "ngspice lockstep bridge on enabled machines",
+          "limitations": [
+            "ADC acquisition loading, noise and silicon corners are not validated.",
+            "Machine support and ngspice availability must be checked at runtime."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_analog/host.py",
+              "scope": "Analog bridge, not device electrical qualification"
+            }
+          ]
+        },
+        {
+          "id": "power-reset-clock-wiring",
+          "status": "unsupported",
+          "scope": "Physical terminal-driven operation",
+          "limitations": [
+            "Circuit supply/reset/oscillator wiring does not fully control MCU execution.",
+            "Chip setup and existing digital reset behavior do not establish electrical power sequencing."
+          ],
+          "evidence": [
+            {
+              "kind": "boundary",
+              "path": "docs/chip-packages.md",
+              "scope": "Documented electrical boundary"
+            }
+          ]
+        },
+        {
+          "id": "rtl",
+          "status": "unsupported",
+          "scope": "No integrated RTL engine",
+          "limitations": [
+            "No vendor RTL models or RTL scheduler bridge installed."
+          ],
+          "evidence": []
+        },
+        {
+          "id": "package-signal-integrity",
+          "status": "unsupported",
+          "scope": "No extracted package or PCB interconnect simulation",
+          "limitations": [
+            "PCB routing geometry is not an electrical interconnect model."
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "device": "pic32cm5164jh01100",
+      "model_version": "1",
+      "silicon_revision": "not qualified across all revisions",
+      "package_scope": "Only package maps in tools/pp_web/chips/catalog.json; electrical package parasitics are not modeled.",
+      "features": [
+        {
+          "id": "firmware",
+          "status": "partial",
+          "scope": "Existing QEMU CPU and peripheral implementations",
+          "limitations": [
+            "Not universally cycle accurate; peripheral and mode coverage is incomplete.",
+            "A generated register or shared IP version is not proof of functional coverage."
+          ],
+          "evidence": [
+            {
+              "kind": "configuration",
+              "path": "profiles/pic32cm5164jh01100.yaml",
+              "scope": "Exact device configuration"
+            }
+          ]
+        },
+        {
+          "id": "gpio-electrical",
+          "status": "approximate",
+          "scope": "Driven GPIO and enabled internal pulls",
+          "limitations": [
+            "Fixed 40 ohm output and 40 kohm pull approximation; fixed thresholds.",
+            "No vendor I-V curves, package parasitics or electrically effective drive-strength selection."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_web/bench.py",
+              "scope": "DC pad approximation"
+            }
+          ]
+        },
+        {
+          "id": "analog-cosimulation",
+          "status": "partial",
+          "scope": "ngspice lockstep bridge on enabled machines",
+          "limitations": [
+            "ADC acquisition loading, noise and silicon corners are not validated.",
+            "Machine support and ngspice availability must be checked at runtime."
+          ],
+          "evidence": [
+            {
+              "kind": "implementation",
+              "path": "tools/pp_analog/host.py",
+              "scope": "Analog bridge, not device electrical qualification"
+            }
+          ]
+        },
+        {
+          "id": "power-reset-clock-wiring",
+          "status": "unsupported",
+          "scope": "Physical terminal-driven operation",
+          "limitations": [
+            "Circuit supply/reset/oscillator wiring does not fully control MCU execution.",
+            "Chip setup and existing digital reset behavior do not establish electrical power sequencing."
+          ],
+          "evidence": [
+            {
+              "kind": "boundary",
+              "path": "docs/chip-packages.md",
+              "scope": "Documented electrical boundary"
+            }
+          ]
+        },
+        {
+          "id": "rtl",
+          "status": "unsupported",
+          "scope": "No integrated RTL engine",
+          "limitations": [
+            "No vendor RTL models or RTL scheduler bridge installed."
+          ],
+          "evidence": []
+        },
+        {
+          "id": "package-signal-integrity",
+          "status": "unsupported",
+          "scope": "No extracted package or PCB interconnect simulation",
+          "limitations": [
+            "PCB routing geometry is not an electrical interconnect model."
+          ],
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "mc00-nano-pwm-rc-adc",
+      "device": "pic32cm1216mc00032",
+      "board": "ev10n93a",
+      "firmware": "firmware/hello/tests/pwm_rc_adc.c",
+      "circuit": "firmware/hello/circuits/pwm_rc_adc.cir",
+      "validator": "tools/validate_pwm_rc_adc.py",
+      "checks": [
+        "120 ADC samples across 25/50/75% duty",
+        "Independent analytic RC voltage envelopes",
+        "Ripple observed, no frozen ADC",
+        "Firmware exit and solver/model errors"
+      ],
+      "physical_validation": "pending",
+      "scope": "Nominal 3.3V, 100Hz, ideal 10k/10uF, existing 40-ohm pad; not full MCU qualification"
+    }
+  ]
+}

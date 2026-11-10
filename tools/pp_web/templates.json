@@ -1,10 +1,27 @@
 [
   {
+    "id": "mc00-nano-blinky",
+    "name": "MC00 Nano: LED and button",
+    "description": "LED0 blinks at 2 Hz; hold SW0 for 8 Hz. Exact EV10N93A rev 2 wiring.",
+    "board": "ev10n93a",
+    "firmware": "firmware/hello/build/pic32cm_mc00_cnano/blinky.elf"
+  },
+  {
+    "id": "same51-nano-blinky",
+    "name": "SAM E51 Nano: LED and button",
+    "description": "LED0 blinks at 2 Hz; hold SW0 for 8 Hz. Exact EV76S68A rev 3 wiring.",
+    "board": "ev76s68a",
+    "firmware": "firmware/hello/build/same51_cnano/blinky.elf"
+  },
+  {
     "id": "mc00-rotary-oled",
     "name": "Rotary angle on an OLED C",
     "description": "Turn a Rotary R Click; an OLED C Click draws the angle as digits and a dial.",
     "board": "ev15n46a",
-    "clicks": {"ext1": "oledc", "ext2": "rotaryr"},
+    "clicks": {
+      "ext1": "oledc",
+      "ext2": "rotaryr"
+    },
     "firmware": "examples/mplab/rotary_oledc_angle/firmware/pic32cm_mc00_curiosity_pro.X/dist/pic32cm_mc00_curiosity_pro/production/pic32cm_mc00_curiosity_pro.X.production.elf"
   },
   {
@@ -12,7 +29,9 @@
     "name": "MICROCHIP on an 8x8 matrix",
     "description": "An AVR64EA48 Curiosity Nano on its Nano Base scrolls text across an 8x8 G Click.",
     "board": "ev66e56a",
-    "clicks": {"mb1": "8x8g"},
+    "clicks": {
+      "mb1": "8x8g"
+    },
     "firmware": "firmware/avr-hello/build/scroll.elf"
   },
   {
@@ -23,11 +42,41 @@
     "clicks": {},
     "bench": {
       "parts": [
-        {"id": "r1", "type": "resistor", "x": 78, "y": 74, "ohms": 10000, "rot": 90},
-        {"id": "c1", "type": "capacitor", "x": 92, "y": 74, "farads": 1e-6, "rot": 90}
+        {
+          "id": "r1",
+          "type": "resistor",
+          "x": 78,
+          "y": 74,
+          "ohms": 10000,
+          "rot": 90
+        },
+        {
+          "id": "c1",
+          "type": "capacitor",
+          "x": 92,
+          "y": 74,
+          "farads": 1e-06,
+          "rot": 90
+        }
       ],
-      "wires": [["r1.a", "hole:J803.2"], ["r1.b", "hole:J803.1"],
-                ["c1.a", "hole:J803.1"], ["c1.b", "hole:J802.6"]],
+      "wires": [
+        [
+          "r1.a",
+          "hole:J803.2"
+        ],
+        [
+          "r1.b",
+          "hole:J803.1"
+        ],
+        [
+          "c1.a",
+          "hole:J803.1"
+        ],
+        [
+          "c1.b",
+          "hole:J802.6"
+        ]
+      ],
       "anchors": {}
     },
     "firmware": "firmware/hello/build/pic32cm_mc00_cpro/rcstep.elf"
@@ -37,7 +86,9 @@
     "name": "Temperature from a Thermo 8 Click",
     "description": "An MCP9808 on EXT1 over I2C; its ALERT line lights LED0.",
     "board": "ev15n46a",
-    "clicks": {"ext1": "thermo8"},
+    "clicks": {
+      "ext1": "thermo8"
+    },
     "firmware": "firmware/hello/build/pic32cm_mc00_cpro/thermo.elf"
   },
   {
@@ -55,5 +106,64 @@
     "board": "ev81x90a",
     "clicks": {},
     "firmware": null
+  },
+  {
+    "id": "mc00-nano-pwm-rc-adc",
+    "name": "MC00 Nano: PWM → RC → ADC",
+    "description": "100 Hz at 25/50/75% duty; firmware reads the filtered voltage on PA02. Simulation reference; physical validation pending. Requires ngspice.",
+    "board": "ev10n93a",
+    "clicks": {},
+    "firmware": "firmware/hello/build/pic32cm_mc00_cnano/pwm_rc_adc.elf",
+    "bench": {
+      "parts": [
+        {
+          "id": "Rfilter",
+          "type": "resistor",
+          "x": 80,
+          "y": 40,
+          "ohms": 10000
+        },
+        {
+          "id": "Cfilter",
+          "type": "capacitor",
+          "x": 110,
+          "y": 40,
+          "farads": 1e-05
+        },
+        {
+          "id": "Vfilter",
+          "type": "voltmeter",
+          "x": 110,
+          "y": 65
+        }
+      ],
+      "wires": [
+        [
+          "pin:PA14",
+          "Rfilter.a"
+        ],
+        [
+          "Rfilter.b",
+          "pin:PA02"
+        ],
+        [
+          "Rfilter.b",
+          "Cfilter.a"
+        ],
+        [
+          "Cfilter.b",
+          "rail:GND"
+        ],
+        [
+          "Vfilter.p",
+          "Rfilter.b"
+        ],
+        [
+          "Vfilter.n",
+          "rail:GND"
+        ]
+      ],
+      "anchors": {}
+    }
   }
 ]

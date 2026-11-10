@@ -1,0 +1,42 @@
+// Native editor-group lifecycle: one engine, distinct dockable design windows.
+const assert=require('assert'),path=require('path'),vscode=require('vscode');
+async function run(){
+ const {supportsWindows}=require('../out/extension');
+ assert(!supportsWindows('<html><head></head><body>Old tabs</body></html>'),'legacy engines must not be adopted');
+ assert(!supportsWindows('<meta name="pp-window-api" content="1">'),'engines with pre-resize window styles must not be adopted');
+ assert(!supportsWindows('<meta name="pp-window-api" content="2">'));
+ assert(supportsWindows('<meta name="pp-window-api" content="3">'));
+ const ext=vscode.extensions.getExtension('cliffordswartz.peripheral-pretender');
+ await vscode.workspace.getConfiguration('peripheralPretender').update('watch',false,vscode.ConfigurationTarget.Global);
+ const api=await ext.activate();
+ await vscode.commands.executeCommand('peripheralPretender.open','chip-avr64ea48-tqfp48');
+ const port=api.port();assert(port);
+ const tabs=()=>vscode.window.tabGroups.all.flatMap(g=>g.tabs).filter(t=>t.input instanceof vscode.TabInputWebview);
+ const until=async(fn)=>{for(let n=0;n<60;n++){if(fn())return;await new Promise(r=>setTimeout(r,100));}console.log(vscode.window.tabGroups.all.flatMap(g=>g.tabs).map(t=>({label:t.label,input:t.input.constructor.name})));assert.fail('editor state did not settle');};
+ await vscode.commands.executeCommand('peripheralPretender.openBeside','pcb');
+ await vscode.commands.executeCommand('peripheralPretender.openCircuit');
+ await until(()=>tabs().length===3);
+ assert.equal(tabs().length,3,'three separate native editors');
+ assert(vscode.window.tabGroups.all.filter(g=>g.tabs.length).length>=2,'open beside splits an editor group');
+ await vscode.commands.executeCommand('peripheralPretender.openCircuit');
+ assert.equal(tabs().length,3,'opening again reuses the panel');
+ const source=vscode.Uri.file(path.join(vscode.workspace.workspaceFolders[0].uri.fsPath,'native-editor.c'));
+ await vscode.workspace.fs.writeFile(source,new TextEncoder().encode('int main(void) { return 0; }\n'));
+ await vscode.commands.executeCommand('peripheralPretender.openCode',source);
+ assert.equal(vscode.window.activeTextEditor.document.uri.toString(),source.toString());
+ const app=path.join(ext.extensionPath,'engine/app');
+ const elf=path.join(app,'packs','ev66e56a',ext.packageJSON.version,'firmware/avr-hello/build/blinky.elf');
+ assert((await fetch(`http://127.0.0.1:${port}/api/firmware?name=blinky.elf`,{method:'POST',body:require('fs').readFileSync(elf)})).ok);
+ const circuit=tabs().find(t=>t.label.startsWith('Circuit'));
+ await vscode.window.tabGroups.close(circuit);
+ await until(()=>tabs().length===2);
+ assert.equal(tabs().length,2);
+ assert((await (await fetch(`http://127.0.0.1:${port}/api/bench`)).json()).boards[0].running,'closing an editor preserves the firmware');
+ await vscode.commands.executeCommand('peripheralPretender.openCircuit');
+ await until(()=>tabs().length===3);
+ assert.equal(tabs().length,3);assert.equal(api.port(),port,'reopening uses the same engine');
+ await require('./agent-suite').runAgentTests(port,ext.extensionPath);
+ await vscode.commands.executeCommand('peripheralPretender.stop');
+ console.log('[windows] PASS: separate editors, native split, singleton reuse, native code editor, close/reopen preserves firmware and engine');
+}
+module.exports={run};

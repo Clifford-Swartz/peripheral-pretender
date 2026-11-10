@@ -22,8 +22,14 @@ const Workspace = (() => {
   // -- the view -----------------------------------------------------------
 
   function apply() {
+    // Panning belongs to our shared transform, never the browser's hidden
+    // overflow scroll. Focus/zoom can otherwise shift the SVG's clip viewport.
+    canvas.scrollTop = 0;
+    canvas.scrollLeft = 0;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return; // a hidden design tab has no viewport
     world.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`;
-    const r = canvas.getBoundingClientRect(), k = PX * view.s;
+    const k = PX * view.s;
     svg.setAttribute("viewBox", `${-view.tx / k} ${-view.ty / k} ${r.width / k} ${r.height / k}`);
     // The mat's grid: 10 mm squares, 2.54 mm dots
     canvas.style.backgroundSize = `${10 * k}px ${10 * k}px, ${10 * k}px ${10 * k}px`;
@@ -105,7 +111,7 @@ const Workspace = (() => {
     }
     for (const b of msg.boards || []) {
       const here = msg.twins.some((t) => t.board.id === b.id);
-      out.push({ kind: "board", id: b.id, name: b.name.replace(/\s*\(.*$/, ""),
+      out.push({ kind: b.kind === "chip" ? "chip" : "board", id: b.id, name: b.name.replace(/\s*\(.*$/, ""),
                  sub: `${(b.name.match(/\(([^)]*)\)/) || [])[1] || ""} · ${b.device || ""}${here ? " · on the bench" : ""}`,
                  keys: `${b.name} ${b.device} ${b.machine} board`,
                  thumb: `<img src="${b.image}" alt="">` });
@@ -155,7 +161,7 @@ const Workspace = (() => {
     return b ? b.image : "";
   }
 
-  const SECTIONS = [["template", "Templates"], ["board", "Boards"], ["click", "Click boards"],
+  const SECTIONS = [["chip", "Chips and packages"], ["template", "Board examples"], ["board", "Development boards"], ["click", "Click boards"],
                     ["part", "Parts"], ["pin", "Pins and rails"], ["pack", "Add-ons"]];
 
   function renderPalette() {
@@ -283,6 +289,7 @@ const Workspace = (() => {
     if (e.offer) { install(e, at); return; }
     switch (e.kind) {
     case "template": useTemplate(e.id); break;
+    case "chip":
     case "board": useBoard(e.id, at); break;
     case "click": {
       if (!msg.twins.length) { hint("Add a board first: a Click board runs with its MCU."); return; }
@@ -442,6 +449,7 @@ const Workspace = (() => {
     });
     document.getElementById("palette-toggle").addEventListener("click", togglePalette);
     document.addEventListener("keydown", (e) => {
+        if (document.body.dataset.designView && document.body.dataset.designView !== "simulation") return;
       if (e.target.closest && e.target.closest("input, textarea, select")) return;
       if (e.key === "/") { e.preventDefault(); showPalette(true); document.getElementById("pal-q").focus(); }
       if (e.key === "f" || e.key === "F") fit();
@@ -449,6 +457,10 @@ const Workspace = (() => {
     let open = true;
     try { open = localStorage.getItem("pp.palette") !== "closed"; } catch (_) { /* none */ }
     showPalette(open && window.innerWidth > 760);
+    // Fallback for browsers without overflow:clip, and already scrolled views.
+    canvas.addEventListener("scroll", () => {
+      if (canvas.scrollTop || canvas.scrollLeft) apply();
+    }, { passive: true });
     new ResizeObserver(() => { if (fitted) apply(); else fit(); }).observe(canvas);
     apply();
   }

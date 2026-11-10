@@ -128,6 +128,15 @@ def header_holes(board: dict) -> dict[str, dict]:
     two columns "col_mm" apart) and "also_mm" (more holes per pin, offsets
     from the first: a header with a breakout row)."""
     holes = {}
+    for pin in board.get("package", {}).get("pins", []):
+        number, pad = pin["number"], pin["pad"]
+        # Special package terminals are not ideal power sources or GPIOs.
+        # Their nets can be drawn and solved, but cannot drive an MCU pad.
+        net = f"pin:{pad}" if pin["gpio"] else f"terminal:{number}"
+        holes[f"hole:U.{number}"] = {
+            "net": net, "label": f"{number} {pad}",
+            "at_mm": pin["at_mm"],
+            "radius_mm": board["package"]["pitch_mm"] * 0.34}
     for h in board.get("pin_headers", []):
         cols = h.get("cols", 1)
         for i, (net, label) in enumerate(h["pins"]):
@@ -222,7 +231,43 @@ def clean(bench: dict, holes: dict | None = None) -> dict:
                 anchors[end] = [float(at[0]), float(at[1])]
             except (TypeError, ValueError):
                 pass
-    return {"parts": parts, "wires": wires, "anchors": anchors}
+    result = {"parts": parts, "wires": wires, "anchors": anchors}
+    # Cosmetic bundles reference endpoint pairs, never wire-list indexes.
+    # Deleting a wire or part prunes its membership without rewiring any net.
+    valid = {frozenset(w): w for w in wires}
+    ties, tie_ids = [], set()
+    raw_ties = bench.get("ties", [])
+    for t in (raw_ties[:200] if isinstance(raw_ties, list) else []):
+        if not isinstance(t, dict):
+            continue
+        tid = t.get("id")
+        if not isinstance(tid, str) or not tid or len(tid) > 100 or tid in tie_ids:
+            continue
+        try:
+            x, y = float(t["x"]), float(t["y"])
+            length = float(t.get("length", 12))
+            angle = float(t.get("angle", 0))
+            if not all(math.isfinite(v) and abs(v) <= 100000 for v in (x, y, length, angle)):
+                continue
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        members, seen = [], set()
+        for w in t.get("members", []) if isinstance(t.get("members"), list) else []:
+            if not isinstance(w, list) or len(w) != 2 or not all(isinstance(e, str) for e in w):
+                continue
+            key = frozenset(w)
+            if key in valid and key not in seen:
+                members.append(valid[key][:])
+                seen.add(key)
+        if len(members) < 2:
+            continue
+        tie_ids.add(tid)
+        ties.append({"id": tid, "x": x, "y": y, "angle": angle % 360,
+                     "collapsed": bool(t.get("collapsed", False)),
+                     "length": max(1., min(length, 1000.)), "members": members})
+    if ties:
+        result["ties"] = ties
+    return result
 
 
 @dataclass
@@ -651,6 +696,10 @@ class Analog:
         for p in b.data["parts"]:
             lines += self._element(p, controls, models)
         lines += extra
+        # A meter contributes no SPICE element. Keep a rail it probes in the
+        # netlist, so a meter-only supply net has a real VDD source/vector.
+        if any(n == "vdd" for n in named.values()):
+            lines.append("r_rail_sense vdd 0 1e12")
         if any(n == "v5" for n in named.values()):
             lines.append("v_rail_5v v5 0 dc 5")
         for vf in sorted(models):

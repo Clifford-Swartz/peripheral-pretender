@@ -156,7 +156,7 @@ const DV = (() => {
   }
 
   function frame() {
-    if (!$("dv").hidden) { drawGraph(); drawGpio(); }
+    if (typeof Panels !== "undefined" && (!Panels.native || Panels.surface === "console") && !$("dv").hidden) { drawGraph(); drawGpio(); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
