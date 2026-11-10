@@ -42,6 +42,24 @@ KITS = {
     # at MCK 266.67 MHz (the boot chain's)
     "9x75": ("sam9x75-cpro", "firmware/hello/build/sam_9x75_cpro/hello.elf",
              "PA27", "DBGU", 115200),
+    # PIC16 Curiosity Nanos: EUSARTn TX by PPS (the .PIC's ppsval, as the
+    # data sheets give them in firmware/pic16-hello/boards), BRG16 and
+    # BRGH, SPnBRG 68 at Fosc 32 MHz
+    "pic16f18446": ("pic16f18446-cnano",
+                    "firmware/pic16-hello/build/pic16f18446_cnano/hello.elf",
+                    "RB4", "EUSART1", 115200),
+    "pic16f15376": ("pic16f15376-cnano",
+                    "firmware/pic16-hello/build/pic16f15376_cnano/hello.elf",
+                    "RD0", "EUSART2", 115200),
+    "pic16f17146": ("pic16f17146-cnano",
+                    "firmware/pic16-hello/build/pic16f17146_cnano/hello.elf",
+                    "RB7", "EUSART1", 115200),
+    "pic16f18076": ("pic16f18076-cnano",
+                    "firmware/pic16-hello/build/pic16f18076_cnano/hello.elf",
+                    "RB4", "EUSART1", 115200),
+    "pic16f15276": ("pic16f15276-cnano",
+                    "firmware/pic16-hello/build/pic16f15276_cnano/hello.elf",
+                    "RB0", "EUSART1", 115200),
     # PIC18F57Q43 Curiosity Nano: UART1 TX on RF0 by PPS, BRGS at Fosc
     # 64 MHz; U1BRG 137 (firmware/pic18-hello/console.c: 64 MHz / (4 *
     # 115200) - 1 in integers; its comment says 138)
@@ -66,11 +84,21 @@ BIT_NS = {
     # MCK / (16 (CD + FP / 8)) (DS60001527J 46.6.1.2; G55: Atmel-11289)
     "g55": 16 * 54.25 * 1e9 / (32000 * 3052),
     "9x75": 16 * 144 * 1e9 / (800e6 / 3),
+    # Fosc / (4 (SPBRG + 1)) (DS40001985B, EUSART baud rate formulas)
+    **{k: 4 * 69 * 1e9 / 32e6 for k in ("pic16f18446", "pic16f15376",
+                                         "pic16f17146", "pic16f18076",
+                                         "pic16f15276")},
     # Fosc / (4 (BRG + 1)) (DS40002147H 34.4, DS40002043F Table 29-3)
     "pic18q43": 4 * 138 * 1e9 / 64e6,
     "pic18q10": 4 * 138 * 1e9 / 64e6,
 }
 
+
+# The PIC16 target takes a timer up to about 80 ns (a few 125 ns
+# instructions' worth of icount) late, so its edges scatter more and their
+# least-squares bit time comes within a few ns rather than one
+BIT_TOL = {k: 8 for k in ("pic16f18446", "pic16f15376", "pic16f17146",
+                          "pic16f18076", "pic16f15276")}
 
 # Kits whose firmware's clock assumption the chip does not meet
 SLOW = {"g55": 32768 / 32000}
@@ -123,7 +151,7 @@ def test_probed_uart_decodes_to_the_models_bytes(kit_qemu, runs, name):
     assert got == model[:len(got)] and len(model) - len(got) <= 1
     # Bit time: 1/baud as BAUD and the clock round it, to the nanosecond
     measured = wire.bit_period_ns(p["edges"], 1e9 / baud)
-    assert measured == pytest.approx(BIT_NS[name], abs=1.0)
+    assert measured == pytest.approx(BIT_NS[name], abs=BIT_TOL.get(name, 1))
     # Near 1/baud, but for the G55 firmware: its CD and FP assume PLLA x3052
     # of the 32.768 kHz crystal, and it never switches SLCK from the 32 kHz
     # RC (ATDF CHIP_FREQ_SLCK_RC), so its line runs 2.4 % slow

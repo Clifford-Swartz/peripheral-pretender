@@ -190,6 +190,9 @@ def device_header(sem: PicSem) -> str:
             f"0x{dev.common[1]:04x} }},"]
     if clock:
         out += [f"    .frq_khz = {sym}_frq_khz,", f"    .rstosc = {sym}_rstosc,"]
+    # RxyPPS output codes of the EUSARTs' TX (the .PIC's ppsval)
+    tx = [dev.pps_out.get(f"TX{n}", 0) for n in (1, 2)]
+    out += [f"    .tx_pps = {{ 0x{tx[0]:02x}, 0x{tx[1]:02x} }},"]
     out += ["};", "", f"#endif /* {guard} */", ""]
     return "\n".join(out)
 
