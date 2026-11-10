@@ -32,8 +32,8 @@ QEMU_DIR=${1:-$(cd "$REPO/.." && pwd)/pp-qemu}
 QEMU_URL=${QEMU_URL:-https://github.com/qemu/qemu.git}
 QEMU_TAG=v11.1.2
 
-case "$QEMU_DIR" in
-    *[[:space:]]*)
+case "$BUILD$QEMU_DIR" in
+    1*[[:space:]]*)
         echo "error: QEMU's configure rejects paths with spaces: $QEMU_DIR" >&2
         echo "pass a path without spaces as the first argument" >&2
         exit 1 ;;

@@ -207,8 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         status = replay(dest, url)
         if status:
-            print(f"[replay] setup.sh failed ({status}): a patch did not "
-                  "apply (git am's message is above)")
+            print(f"[replay] setup.sh failed ({status}): its message, or "
+                  "git am's, is above")
             return 1
         if src is None:
             print("[replay] every patch applied; no pp-qemu checkout to "
