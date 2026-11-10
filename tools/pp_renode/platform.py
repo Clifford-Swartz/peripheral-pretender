@@ -837,14 +837,15 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
             f"{m['name'].lower()}:{_hex(m['base'])}:{_hex(m['size'])}"
             for m in flash) + '"']
     # Integration: where renode/pic32cm's PP_Mclk models MCLK (U2234: the
-    # SAM L1x, PIC32CM LE/LS), it gives SysTick the CPU clock; GCLK's
-    # cpuClock and MCLK as a clock source are for the other MCLKs (PIC32CK)
+    # SAM L1x, PIC32CM LE/LS) it also gives SysTick the CPU clock (the same
+    # GCLK generator 0 / CPUDIV, after GCLK's cpuClock), and has no
+    # clockSource parameter: MCLK as a clock source is for the PIC32CK's
     mclk = next((i for i in dev["instances"] if i["name"] == "MCLK"), None)
     pp_mclk = mclk is not None and tz_model(mclk) == "PP_Mclk"
     if model == "PP_Gclk" and v8m:
         osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
         src = TZ_GCLK_SOURCES.get(osc["ip_id"]) if osc else None
-        return ([f'    sources: "{src}"'] if src else []) +             ([] if pp_mclk else ["    cpuClock: true"])
+        return ([f'    sources: "{src}"'] if src else []) + ["    cpuClock: true"]
     if inst["name"] == "MCLK" and v8m and not pp_mclk:
         return ["    clockSource: true"]
     return []
