@@ -36,7 +36,8 @@ known:
     kinds: [reset]
     ip: ^oscctrl
     reg: ^DPLLSTATUS$
-  - why: "Renode deviation: USB EPSTATUS.BK0RDY/BK1RDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
+  # USB EPSTATUS (BK0RDY, BK1RDY): PP_Usb (U2222) clears them from the rule
+  - why: "Renode deviation: PCC ISR/IMR.DRDY read 1 at reset (PP_RegBlock's RDY rule; DS and pp-qemu: 0)"
     kinds: [reset]
-    ip: ^usb
-    reg: EPSTATUS$
+    ip: ^pcc
+    reg: ^I[SM]R$
