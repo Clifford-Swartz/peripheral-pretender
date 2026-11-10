@@ -63,11 +63,16 @@ can compare what the twin's pins do with what a real board's wires do. Tools: `t
    give within 1 ns; a BAUD poked to 95.9 kbaud by GDB garbles a 115200 decode and decodes clean
    at 95923 baud; the OLED C demo's SPI decodes to the model's bytes at 8 MHz. Edges land on the
    first instruction at or after their time (-icount: up to 2^shift ns late, not accumulated).
-   Not drawn yet: the AVR LA USART (no frame timing there), AVR SPI0 and TWI0, I2C on any part
-   (open drain, ACK from the device, stretching: a model of its own), FLEXCOM USARTs (G55) and
-   the MPU's DBGU (their SoCs do not route TXD to the PIO yet); the PIC24 and PIC32MX UARTs
-   (byte-level, no PPS routing, no frame timing); PIC16 and PIC18 (no event recorder; the PIC18
-   UART already times frames and routes TX by PPS, so it is the cheapest of these).
+   Since then (same day): the PIC18 UART and EUSART (pic18-kit got the recorder), the AVR LA
+   USART, AVR SPI0, the G55's FLEXCOM USART, the SAM9X75's DBGU, and I2C on the SERCOM and AVR
+   TWI0 hosts (open drain on pull-ups; START/Sr/STOP, ACK/NACK as the bus answered; SCL low and
+   high from BAUD/BAUDLOW and MBAUD). Found on the way: avr-hello on the AVR32LA32 never sets
+   USART CTRLD, whose reset is 5-bit characters (ATDF), so its console frames carry 5 bits; the
+   G55 hello's CD/FP assume a 32.768 kHz slow clock but run from the 32 kHz RC (2.4 % slow).
+   Not drawn yet: the PIC16, PIC24 and PIC32MX UARTs (byte-level, no PPS routing, no frame
+   timing; PIC16 and the PIC32MX have no recorder), the SAMA7 consoles (FLEXCOM3 on PIO
+   function F; the PIO front end has no path for functions E and up), SPI and I2C clients, I2C
+   clock stretching (no modelled target stretches) and Hs mode.
    Pacing outside probe mode stays opt-in (`pace-tx` on the SERCOM and the AVR8X USART; the SAM
    UART and the PIC18 UART always pace). Measured with it on by default: the gate passed as
    without it (1230 passed, the 2 known failures; 21:47 against 22:40 off, within the machine's
