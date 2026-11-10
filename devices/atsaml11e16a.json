@@ -28142,7 +28142,7 @@
      "irq": null,
      "registers": [
       {
-       "name": "GROUP.DIR",
+       "name": "GROUP[0].DIR",
        "offset": 0,
        "size": 4,
        "count": 1,
@@ -28186,7 +28186,7 @@
        ]
       },
       {
-       "name": "GROUP.DIRCLR",
+       "name": "GROUP[0].DIRCLR",
        "offset": 4,
        "size": 4,
        "count": 1,
@@ -28207,7 +28207,7 @@
         "PAC",
         "ALIAS_CLEAR"
        ],
-       "alias_of": "GROUP.DIR",
+       "alias_of": "GROUP[0].DIR",
        "read_side_effect": false,
        "caption": "Data Direction Clear",
        "note": "",
@@ -28230,7 +28230,7 @@
        ]
       },
       {
-       "name": "GROUP.DIRSET",
+       "name": "GROUP[0].DIRSET",
        "offset": 8,
        "size": 4,
        "count": 1,
@@ -28251,7 +28251,7 @@
         "PAC",
         "ALIAS_SET"
        ],
-       "alias_of": "GROUP.DIR",
+       "alias_of": "GROUP[0].DIR",
        "read_side_effect": false,
        "caption": "Data Direction Set",
        "note": "",
@@ -28274,7 +28274,7 @@
        ]
       },
       {
-       "name": "GROUP.DIRTGL",
+       "name": "GROUP[0].DIRTGL",
        "offset": 12,
        "size": 4,
        "count": 1,
@@ -28295,7 +28295,7 @@
         "PAC",
         "ALIAS_TOGGLE"
        ],
-       "alias_of": "GROUP.DIR",
+       "alias_of": "GROUP[0].DIR",
        "read_side_effect": false,
        "caption": "Data Direction Toggle",
        "note": "",
@@ -28318,7 +28318,7 @@
        ]
       },
       {
-       "name": "GROUP.OUT",
+       "name": "GROUP[0].OUT",
        "offset": 16,
        "size": 4,
        "count": 1,
@@ -28362,7 +28362,7 @@
        ]
       },
       {
-       "name": "GROUP.OUTCLR",
+       "name": "GROUP[0].OUTCLR",
        "offset": 20,
        "size": 4,
        "count": 1,
@@ -28383,7 +28383,7 @@
         "PAC",
         "ALIAS_CLEAR"
        ],
-       "alias_of": "GROUP.OUT",
+       "alias_of": "GROUP[0].OUT",
        "read_side_effect": false,
        "caption": "Data Output Value Clear",
        "note": "",
@@ -28406,7 +28406,7 @@
        ]
       },
       {
-       "name": "GROUP.OUTSET",
+       "name": "GROUP[0].OUTSET",
        "offset": 24,
        "size": 4,
        "count": 1,
@@ -28427,7 +28427,7 @@
         "PAC",
         "ALIAS_SET"
        ],
-       "alias_of": "GROUP.OUT",
+       "alias_of": "GROUP[0].OUT",
        "read_side_effect": false,
        "caption": "Data Output Value Set",
        "note": "",
@@ -28450,7 +28450,7 @@
        ]
       },
       {
-       "name": "GROUP.OUTTGL",
+       "name": "GROUP[0].OUTTGL",
        "offset": 28,
        "size": 4,
        "count": 1,
@@ -28471,7 +28471,7 @@
         "PAC",
         "ALIAS_TOGGLE"
        ],
-       "alias_of": "GROUP.OUT",
+       "alias_of": "GROUP[0].OUT",
        "read_side_effect": false,
        "caption": "Data Output Value Toggle",
        "note": "",
@@ -28494,7 +28494,7 @@
        ]
       },
       {
-       "name": "GROUP.IN",
+       "name": "GROUP[0].IN",
        "offset": 32,
        "size": 4,
        "count": 1,
@@ -28543,7 +28543,7 @@
        ]
       },
       {
-       "name": "GROUP.CTRL",
+       "name": "GROUP[0].CTRL",
        "offset": 36,
        "size": 4,
        "count": 1,
@@ -28580,7 +28580,7 @@
        "provenance": []
       },
       {
-       "name": "GROUP.WRCONFIG",
+       "name": "GROUP[0].WRCONFIG",
        "offset": 40,
        "size": 4,
        "count": 1,
@@ -28694,7 +28694,7 @@
        ]
       },
       {
-       "name": "GROUP.EVCTRL",
+       "name": "GROUP[0].EVCTRL",
        "offset": 44,
        "size": 4,
        "count": 1,
@@ -28840,7 +28840,7 @@
        "provenance": []
       },
       {
-       "name": "GROUP.PMUX",
+       "name": "GROUP[0].PMUX",
        "offset": 48,
        "size": 1,
        "count": 16,
@@ -28989,7 +28989,7 @@
        ]
       },
       {
-       "name": "GROUP.PINCFG",
+       "name": "GROUP[0].PINCFG",
        "offset": 64,
        "size": 1,
        "count": 32,
@@ -29062,7 +29062,7 @@
        ]
       },
       {
-       "name": "GROUP.INTENCLR",
+       "name": "GROUP[0].INTENCLR",
        "offset": 96,
        "size": 4,
        "count": 1,
@@ -29082,7 +29082,7 @@
        "flags": [
         "ALIAS_CLEAR"
        ],
-       "alias_of": "GROUP.INTENSET",
+       "alias_of": "GROUP[0].INTENSET",
        "read_side_effect": false,
        "caption": "Interrupt Enable Clear",
        "note": "",
@@ -29105,7 +29105,7 @@
        ]
       },
       {
-       "name": "GROUP.INTENSET",
+       "name": "GROUP[0].INTENSET",
        "offset": 100,
        "size": 4,
        "count": 1,
@@ -29125,7 +29125,7 @@
        "flags": [
         "ALIAS_SET"
        ],
-       "alias_of": "GROUP.INTENSET",
+       "alias_of": "GROUP[0].INTENSET",
        "read_side_effect": false,
        "caption": "Interrupt Enable Set",
        "note": "",
@@ -29148,7 +29148,7 @@
        ]
       },
       {
-       "name": "GROUP.INTFLAG",
+       "name": "GROUP[0].INTFLAG",
        "offset": 104,
        "size": 4,
        "count": 1,
@@ -29189,7 +29189,7 @@
        ]
       },
       {
-       "name": "GROUP.NONSEC",
+       "name": "GROUP[0].NONSEC",
        "offset": 108,
        "size": 4,
        "count": 1,
@@ -29224,7 +29224,7 @@
        "provenance": []
       },
       {
-       "name": "GROUP.NSCHK",
+       "name": "GROUP[0].NSCHK",
        "offset": 112,
        "size": 4,
        "count": 1,
