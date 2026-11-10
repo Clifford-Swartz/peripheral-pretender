@@ -1,0 +1,59 @@
+{
+  "id": "dm330030",
+  "name": "dsPIC33CK Curiosity (DM330030)",
+  "machine": "dspic33ck256mp508-curiosity",
+  "kit": {
+    "qemu": "pic24-kit",
+    "vcom": 1
+  },
+  "device": "dspic33ck256mp508",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. target/pic24's dspic33 CPU (16-bit MCU and DSC Programmer's Reference Manual DS70000157G), whose instruction tests match the MPLAB X simulator on the dsPIC33CK64MC105 (the same dsPIC33C core). Modelled from the data sheet and the family reference manuals: interrupt controller, oscillator (FRC, FRCDIVN, LPRC, the high-speed PLL by its divider equation), Timer1, ports with ANSELx and CNPUx/CNPDx, UART1-3 (no baud timing). Single-partition flash only. DSP engine: the accumulator and MAC classes and DO loops match the simulator with signed operands (fractional, integer, saturation off, 1.31 and 9.31, SATDW); with unsigned or mixed-sign multiplies and some OA/OB cases they differ (listed in tests/test_pic24_isa.py); modulo and bit-reversed addressing are not modelled. Not modelled: PWM, ADC, op amps, comparators, DACs, SCCP, SPI, I2C, SENT, CAN FD, QEI, CRC, DMA, CLC, PTG, PMP, NVM writes, dual-partition boot, the watchdog and deadman timer, sleep timing, change notification interrupts, PPS routing of peripherals to pins, the RGB LED's PWM, the potentiometer."
+  },
+  "demo_elf": "firmware/pic24-hello/build/dm330030/blinky.elf",
+  "crystals": {},
+  "vcom": "UART1 (RD4/RD3) to the MCP2221A USB-UART bridge (the PKOB4 has no virtual COM port)",
+  "source": "User's guide DS50002859A (schematics rev 2.0: LED1 RE6 with R1 to GND, S1 RE7 with R3 10k pull-up, nets RP68_RD4_UART_TX and RP67_RD3_UART_RX), Microchip's DM330030 demo code (bsp/led1.h, bsp/button_s1.h, system.c), product page render for the art",
+  "image": "top.png",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    88.1
+  ],
+  "size_mm": [
+    139.6,
+    88.1
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED1",
+      "at_mm": [
+        127.1,
+        13.4
+      ],
+      "pin": "PE06",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "S1",
+      "at_mm": [
+        126.4,
+        23.5
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PE07",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

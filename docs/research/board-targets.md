@@ -56,17 +56,17 @@ No board has these yet; each is priced once. Boards come up without them.
 
 | Kit | Board | Why |
 |---|---|---|
-| DM164144 | PIC16F18446 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
-| DM164148 | PIC16F15376 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
-| EV53Z50A | PIC16F18076 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
-| EV72J15A | PIC16F17146 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
-| EV35F40A | PIC16F15276 Curiosity Nano | no QEMU target: PIC10/12/16 need a CPU written from nothing |
-| DM240004 | PIC24F Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| DM240016 | PIC24FJ256GA7 Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| EV10K72A | PIC24FJ64GU205 Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| EV88G73A | dsPIC33CK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
-| DM330030 | dsPIC33CK Curiosity | no QEMU target: PIC24/dsPIC needs a CPU written from nothing |
+| DM164150 | PIC18F57Q43 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| DM164144 | PIC16F18446 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| DM164148 | PIC16F15376 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| DM182028 | PIC18F47K42 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| EV53Z50A | PIC16F18076 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| EV72J15A | PIC16F17146 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| EV35F40A | PIC16F15276 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| EV70C97A | PIC18F16Q40 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| EV26Q64A | PIC18F16Q41 Curiosity Nano | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| DM164136 | Curiosity HPC | no QEMU target: 8-bit PIC needs a CPU written from nothing |
+| EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: the dsPIC33A is a 32-bit core of its own (target/pic24 runs the 16-bit PIC24 and dsPIC33) |
 | DM320101 | PIC32MM Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | DM320103 | PIC32MX470 Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |
 | EV87D54A | PIC32MZ DA Curiosity | QEMU lacks M4K/microAptiv, the MCU ASE and shadow register sets |

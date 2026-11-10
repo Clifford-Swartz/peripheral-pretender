@@ -100,6 +100,11 @@ FAMILIES = {
     "pic16f18076": "pic16f1",
     "pic16f17146": "pic16f1",
     "pic16f15276": "pic16f1",
+    "pic24fj256ga705": "pic24f-ga",
+    "pic24fj128ga204": "pic24f-ga",
+    "pic24fj64gu205": "pic24f-gu",
+    "dspic33ck64mc105": "dspic33ck-mc",
+    "dspic33ck256mp508": "dspic33ck-mp",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
     "pic16f18446": "pic16f1",
@@ -116,7 +121,8 @@ FAMILIES = {
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes
 SKIP = ("__pycache__", "*.pyc", "make_art.py", "render_click.py",
-        "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py", "*.md")
+        "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py",
+        "render_art.py", "*.md")
 GPL = "GPL-2.0-or-later"
 # Earliest engine that reads packs, and whose QEMU has the generic kits
 CORE = ">=0.7"
@@ -230,7 +236,7 @@ def engine_info(target: str, boards: list[dict]) -> dict | None:
 def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
               ) -> list[Pack]:
     """The packs @root makes. @engines: engine_info() per target ("arm",
-    "avr"); missing or None leaves that engine's machines and Clicks out
+    "avr", "pic24"); missing or None leaves that engine's machines and Clicks out
     of its manifest."""
     web = root / "tools" / "pp_web"
     boards = [_json(p) for p in sorted((web / "boards").glob("*/board.json"))]

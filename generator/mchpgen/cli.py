@@ -10,11 +10,12 @@ import re
 import sys
 
 from . import (GENERATOR, atdf, avrgen, cgen, device, jsongen, mipsgen,
-               overlay, pic16gen, pic18gen, profile, report)
+               overlay, pic16gen, pic18gen, pic24gen, profile, report)
 from . import edc_pic18
 
 # The core an EDC file names (edc:arch), and the family that reads it
-EDC_FAMILIES = {"16Exxx": "pic16", "18xxxx": "pic18"}
+EDC_FAMILIES = {"16Exxx": "pic16", "18xxxx": "pic18", "24xxxx": "pic24",
+                "33xxxx": "pic24"}
 from .overlay import OverlayError
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -203,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     edcs = {p: edc_family(p) for p in paths if is_edc(p)}
     atdfs = [p for p in paths if edcs.get(p, "pic16") == "pic16"]
     pics = [p for p in paths if edcs.get(p) == "pic18"]
+    pic24s = [p for p in paths if edcs.get(p) == "pic24"]
     try:
         dss = [build(a, args.overlays, args.profiles) for a in atdfs]
         files = (outputs(dss, args.qemu_out, args.json_out, args.report)
@@ -210,6 +212,10 @@ def main(argv: list[str] | None = None) -> int:
         pic_devs = [edc_pic18.parse(p) for p in pics]
         files.update(pic_outputs(pic_devs, args.qemu_out, args.json_out,
                                  args.report))
+        pds = [pic24gen.build(p, args.profiles) for p in pic24s]
+        for pd in pds:
+            files.update(pic24gen.outputs(pd, args.qemu_out, args.json_out,
+                                          args.report))
     except (OverlayError, ValueError, KeyError) as e:
         print(f"atdf2qemu: error: {e}", file=sys.stderr)
         return 2
@@ -231,7 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     for p in stale:
         os.remove(p)
     names = ", ".join([ds.device.name for ds in dss] +
-                      [d.name for d in pic_devs])
+                      [d.name for d in pic_devs] +
+                      [pd.edc.name for pd in pds])
     warnings = sum(d.level == "warning" for ds in dss for d in ds.diags)
     print(f"atdf2qemu: {names}: {len(files)} outputs, {len(changed)} "
           f"written, {len(stale)} stale removed, {warnings} warnings")

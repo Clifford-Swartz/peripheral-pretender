@@ -1,0 +1,55 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev10k72a
+kit: EV10K72A
+name: PIC24FJ64GU205 Curiosity Nano
+device: PIC24FJ64GU205
+arch: pic24
+dfp: PIC24F-GP-GU_DFP/1.2.365
+family: pic24f-gu
+machine: pic24fj64gu205-cnano
+firmware: ev10k72a
+core: PIC24F
+guide: "DS50003124A (hardware user guide), schematics rev 2"
+debugger: nEDBG
+# FRC 8 MHz (config FNOSC = FRC, DS30010221C 9.1); FCY = FOSC / 2
+fcy: 4000000
+# XC200 (32.768 kHz) is a footprint only: RA4/RB4 go to the edge (DS50003124A 4.2.4)
+led: {pin: PC01, active: low, ref: D200, at_mm: [59.06, 10.16]}   # RC1, LED0 to VDD
+sw: {pin: PA12, ref: SW200, at_mm: [63.64, 10.16]}                # RA12, no pull-up on the board
+vcom:
+  uart: 1
+  tx: RC9
+  rx: RA11
+  # Schematic nets RC9_RP25_TX, RA11_RPIN29_RX; U1TX is output function 3
+  # (EDC PPS values), RPINR18 U1RXR selects RPIN29
+  init:
+    - TRISCbits.TRISC9 = 0
+    - RPOR12bits.RP25R = 3
+    - RPINR18bits.U1RXR = 29
+config:
+  - FNOSC = FRC
+  - PLLMODE = DISABLED
+  - IESO = OFF
+  - POSCMD = NONE
+  - OSCIOFCN = ON
+  - SOSCSEL = OFF
+  - IOL1WAY = OFF
+  - FCKSM = CSECMD
+  - FWDTEN = ON_SWDTEN
+  - ICS = PGD3
+  - JTAGEN = OFF
+checked: >-
+  Not run on silicon. target/pic24, the CPU model from the 16-bit MCU and DSC Programmer's
+  Reference Manual (DS70000157G), whose instruction and interrupt tests match the MPLAB X
+  simulator word for word (on the PIC24FJ256GA705). Modelled from the data sheet (DS30010221C)
+  and the family reference manual: interrupt controller, oscillator (FRC, OSCFDIV, LPRC; FRCPLL
+  only as 32 MHz, not the 4x/6x/8x PLL modes), Timer1-5, ports with their weak pull-ups
+  (IOCPUx), UART1/UART2 (no baud timing). Not modelled: USB, MCCP/SCCP, ADC, comparators, SPI,
+  I2C, DMA, CLC, RTCC, CRC, NVM writes, the watchdog and deadman timer, sleep timing,
+  interrupt-on-change, PPS routing of peripherals to pins.
+source: "Microchip design files rev 2 (Gerbers, pick and place), schematics rev 2 (LED0 RC1 active low, SW0 RA12, nets RC9_RP25_TX and RA11_RPIN29_RX), user guide DS50003124A (4.2.3: no pull-up on SW0)"
+art: {size_mm: [73.66, 20.32]}
+profile:
+  references:
+    - "DS30010221C (PIC24FJ64GP205/GU205 family data sheet): oscillator (section 9), configuration words (27.1)"
+    - "EDC PIC24FJ64GU205.PIC (PIC24F-GP-GU_DFP 1.2.365): SFRs, vectors, configuration words, pins"

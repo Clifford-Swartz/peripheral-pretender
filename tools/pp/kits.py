@@ -4,7 +4,7 @@
 A kit that is a chip, its crystals, a user LED, a user switch and a debugger's
 virtual COM port is not compiled into QEMU. A board.json with a "kit" block
 runs on one of the generic machines of pp-qemu (mchp-kit, mchp-sam-kit,
-avr8x-kit), and its facts become that machine's properties:
+avr8x-kit, pic24-kit), and its facts become that machine's properties:
 
     samd21-xpro  ->  mchp-kit,chip=atsamd21j18a-soc,xosc32k-hz=32768,...
 
@@ -32,7 +32,7 @@ from .. import store
 
 # board.json "crystals" -> the machines' properties
 CRYSTALS = {"XOSC": "xosc-hz", "XOSC1": "xosc1-hz", "XOSC32K": "xosc32k-hz",
-            "XOSCHF": "xoschf-hz", "SOSC": "sosc-hz"}
+            "XOSCHF": "xoschf-hz", "POSC": "posc-hz", "SOSC": "sosc-hz"}
 
 
 @functools.lru_cache(maxsize=None)

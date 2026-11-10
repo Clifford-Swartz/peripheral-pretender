@@ -1,0 +1,61 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm330030
+kit: DM330030
+name: dsPIC33CK Curiosity
+device: dsPIC33CK256MP508
+arch: pic24
+dfp: dsPIC33CK-MP_DFP/1.16.521
+family: dspic33ck-mp
+machine: dspic33ck256mp508-curiosity
+firmware: dm330030
+core: dsPIC33C
+guide: "DS50002859A (user's guide: schematics rev 2.0, Figure A-2)"
+debugger: PKOB4
+# FRC 8 MHz (config FNOSC = FRC); FCY = FOSC / 2
+fcy: 4000000
+led: {pin: PE06, active: high, ref: LED1, at_mm: [127.1, 13.4]}   # RE6 - R1 470R - LED1 - GND
+sw: {pin: PE07, ref: S1, at_mm: [126.4, 23.5], pullup: true}      # RE7 - R4 1k; R3 10k to 3V3; S1 to GND
+vcom:
+  uart: 1
+  uart_v2: true
+  tx: RD4
+  rx: RD3
+  # Nets RP68_RD4_UART_TX, RP67_RD3_UART_RX to the MCP2221A; U1TX is output
+  # function 1 (EDC PPS values; the kit's demo code: _RP68R = 1)
+  init:
+    - TRISDbits.TRISD4 = 0
+    - RPOR18bits.RP68R = 1
+    - RPINR18bits.U1RXR = 67
+  label: "UART1 (RD4/RD3) to the MCP2221A USB-UART bridge (the PKOB4 has no virtual COM port)"
+config:
+  - FNOSC = FRC
+  - IESO = OFF
+  - POSCMD = NONE
+  - OSCIOFNC = ON
+  - FCKSM = CSECMD
+  - FWDTEN = ON_SW
+  - ICS = PGD3
+  - JTAGEN = OFF
+  - DMTDIS = OFF
+  - BTMODE = SINGLE
+checked: >-
+  Not run on silicon. target/pic24's dspic33 CPU (16-bit MCU and DSC Programmer's Reference
+  Manual DS70000157G), whose instruction tests match the MPLAB X simulator on the
+  dsPIC33CK64MC105 (the same dsPIC33C core). Modelled from the data sheet and the family
+  reference manuals: interrupt controller, oscillator (FRC, FRCDIVN, LPRC, the high-speed PLL by
+  its divider equation), Timer1, ports with ANSELx and CNPUx/CNPDx, UART1-3 (no baud timing).
+  Single-partition flash only. DSP engine: the accumulator and MAC classes and DO loops match the simulator with
+  signed operands (fractional, integer, saturation off, 1.31 and 9.31, SATDW); with unsigned
+  or mixed-sign multiplies and some OA/OB cases they differ (listed in
+  tests/test_pic24_isa.py); modulo and bit-reversed addressing are not modelled.
+  Not modelled: PWM, ADC, op amps,
+  comparators, DACs, SCCP, SPI, I2C, SENT, CAN FD, QEI, CRC, DMA, CLC, PTG, PMP, NVM writes,
+  dual-partition boot, the watchdog and deadman timer, sleep timing, change notification
+  interrupts, PPS routing of peripherals to pins, the RGB LED's PWM, the potentiometer.
+source: "User's guide DS50002859A (schematics rev 2.0: LED1 RE6 with R1 to GND, S1 RE7 with R3 10k pull-up, nets RP68_RD4_UART_TX and RP67_RD3_UART_RX), Microchip's DM330030 demo code (bsp/led1.h, bsp/button_s1.h, system.c), product page render for the art"
+art: {size_mm: [139.6, 88.1], px_per_mm: 10}
+profile:
+  references:
+    - "dsPIC33CK256MP508 family data sheet (DS70005349): oscillator, UART registers"
+    - "dsPIC33/PIC24 FRM, Oscillator Module with High-Speed PLL (FPLLO = FPLLI x M / (N1 x N2 x N3))"
+    - "EDC DSPIC33CK256MP508.PIC (dsPIC33CK-MP_DFP 1.16.521): SFRs, vectors, configuration words (single-partition subspace), pins"

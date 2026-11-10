@@ -46,7 +46,8 @@ from typing import Callable, Sequence
 
 from . import kits
 from .protocol import ExitScanner, process_exit_status
-from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, EM_MIPS, EM_PIC, find_qemu,
+from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, EM_MIPS, EM_PIC,
+                   EM_PIC24, find_qemu,
                    machine_target, qemu_env, trace_events)
 from .unimp import summarize_log
 
@@ -223,10 +224,10 @@ PIC_TARGETS = ("pic16", "pic18")
 
 
 def check_elf(path: Path) -> str:
-    """Refuse anything but an Arm, AVR, PIC32 MIPS or XC8 PIC ELF before QEMU
-    sees it (QEMU would load a raw file as a kernel image and run garbage).
-    Returns the target, "arm", "avr" or "mips", or "pic" for a PIC image (its
-    machine names the core)."""
+    """Refuse anything but an Arm, AVR, PIC32 MIPS, PIC24 or XC8 PIC ELF
+    before QEMU sees it (QEMU would load a raw file as a kernel image and run
+    garbage). Returns the target, "arm", "avr", "mips" or "pic24", or "pic"
+    for an 8-bit PIC image (its machine names the core)."""
     if path.is_dir():
         raise RunnerError(f"{path} is a directory, expected an ELF file")
     if not path.is_file():
@@ -245,9 +246,12 @@ def check_elf(path: Path) -> str:
         return "mips"
     if machine == EM_PIC:
         return "pic"
+    if machine == EM_PIC24:
+        return "pic24"
     if machine != EM_ARM:
-        raise RunnerError(f"not an Arm, AVR or MIPS ELF (e_machine {machine},"
-                          f" expected {EM_ARM}, {EM_AVR} or {EM_MIPS}): "
+        raise RunnerError(f"not an Arm, AVR, MIPS, PIC or PIC24 ELF "
+                          f"(e_machine {machine}, expected {EM_ARM}, "
+                          f"{EM_AVR}, {EM_MIPS}, {EM_PIC} or {EM_PIC24}): "
                           f"{path}")
     return "arm"
 

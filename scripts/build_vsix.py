@@ -58,6 +58,7 @@ MSYS2 = Path(os.environ.get("PP_MSYS2_ROOT", "C:/msys64"))
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "make_art.py",
                               "render_click.py", "dxf_pads.py",
                               "compose_carrier.py", "recolor_board.py", "gerber_art.py",
+                              "render_art.py",
                               "*.md")
 
 
@@ -159,7 +160,9 @@ def stage_qemu(src: Path) -> None:
                                ("pic16", "build-pic16",
                                 "qemu-system-pic16.exe"),
                                ("pic18", "build-pic18",
-                                "qemu-system-pic18.exe")):
+                                "qemu-system-pic18.exe"),
+                               ("pic24", "build-pic24",
+                                "qemu-system-pic24.exe")):
         binary = src / build / exe
         if not binary.is_file():
             raise SystemExit(f"{binary} not built")

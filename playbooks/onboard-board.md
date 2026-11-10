@@ -470,9 +470,10 @@ differs.
   the data space, CPUINT levels). Parts with more than 64 KB of flash (AVR128Dx) also need
   RAMPZ/ELPM on that type; XMEGA (AVRxm) shares the data-space layout (`AVR_FEATURE_IO_DATA`)
   but not CPUINT. avr-gcc names its architectures by memory size (`avrxmega2`), not by core;
-  `hw/avr/boot.c` maps them. PIC16F1, PIC18 and PIC32 MIPS have their own targets now: see
-  "PIC16F1 (enhanced mid-range)", "PIC18" and "PIC32 MIPS" below. Other families (PIC10/12,
-  older PIC16, dsPIC) have no usable QEMU target yet (`docs/research/core-support-matrix.md`).
+  `hw/avr/boot.c` maps them. PIC16F1, PIC18, PIC24/dsPIC33C/E and PIC32 MIPS have their own
+  targets now: see "PIC16F1 (enhanced mid-range)", "PIC18", "PIC24 and dsPIC" and "PIC32 MIPS"
+  below. Other families (PIC10/12, older PIC16, dsPIC33A) have no usable QEMU target yet: stop
+  and ask the owner (`docs/research/core-support-matrix.md`).
 - **One QEMU binary per family.** Build `pp-qemu/build-avr` (`--target-list=avr-softmmu`) beside
   `build/`; `qemu/setup.sh` does both. Every tool takes the binary from the ELF
   (`tools/pp/qemu.py`: `find_qemu(target=...)`, `$PP_QEMU_AVR`). A new board's machine name goes
@@ -887,6 +888,86 @@ what differs.
 - **Kit:** `arch: mips` in `playbooks/kits/<id>.yaml`; `new_board.py` writes
   `firmware/pic32m-hello/boards/<fw>/` (board.mk, board.h, board.c with the pragmas) and the
   `pic32m-kit` board.json.
+
+## PIC24 and dsPIC (16-bit)
+
+Learned on the PIC24FJ256GA7 Curiosity (DM240016, 2026-11-10), the first kit
+on target/pic24. Everything above applies; this is what differs.
+
+- **CPU.** `qemu-system-pic24` (`build-pic24/`, `--target-list=pic24-softmmu`,
+  `$PP_QEMU_PIC24`), written from the 16-bit MCU and DSC Programmer's Reference
+  Manual (DS70000157G). CPU types `pic24f`, `pic24e`, `dspic33` (the DSP engine is
+  not there yet). The program space sits at twice its address, 4 bytes a word
+  (XC16's ELF and hex layout). The MPLAB X simulator is the CPU reference:
+  `py -m harness.mdb_pic24 <test.elf> --device <chip> --out <golden>` dumps an
+  instruction test's results (firmware/pic24-hello/tests), and
+  tests/test_pic24_isa.py compares the twin with them. Where the PRM's text and
+  its own examples disagree (DC in word mode, ASR by Wns > 15) the examples
+  and the simulator won: say so in a comment.
+- **No ATDF.** 16-bit packs describe chips in EDC files (`edc/<device>.PIC`):
+  a `.PIC` line in generator/devices.txt goes through mchpgen/edc.py and
+  pic24gen.py (one SFR table per chip, not per IP; vectors, traps, config
+  words, pins and RPn). Running the generator on one device deletes every
+  other device's IP headers: always `--all`.
+- **Decode with the assembler.** Assemble each form with `xc16-as` and read
+  `xc16-objdump`: the PRM's field names misled once (BSET f, #bit is a byte
+  operation, f its byte address).
+- **ELF.** XC16 puts data space sections (.bss) and program sections in one
+  segment, and .const's section address is its PSV view (0x8000 + its
+  address): load program sections at their segment's p_paddr plus their place
+  in it (hw/pic24/pic24_kit.c).
+- **Pads** are named as on the Arm kits (`PA08` is RA8): the page, kits.py and
+  the tools need no change.
+- **No VCOM.** PICkit On-Board (PKOB) kits have no virtual COM port: the
+  console is a UART on a mikroBUS socket (`vcom.label` says so), routed with
+  PPS in `vcom.init`.
+- **A kit that is data.** `arch: pic24` in playbooks/kits/<id>.yaml: `fcy`,
+  `config` (the `#pragma config` lines), `vcom: {uart, tx, rx, init, label}`;
+  `py -m tools.pp.new_board` writes firmware/pic24-hello/boards/<fw>/ (board.mk,
+  kit.h, config.c), hw/pic24/<device>.c and the SoC type, and board.json.
+- **Art.** No Gerbers for Curiosity boards: the product page's render
+  (`.xl.png`, 1024 px) cut and scaled by a 0.1-inch header's pitch
+  (tools/pp_web/boards/dm240016/make_art.py).
+- **Nanos have no pull-up on SW0** (DS50003124A 4.2.3): leave `sw.pullup` out
+  and new_board's `SW0_INIT()` sets the pin's IOCPUx bit, which the port model
+  honours (weak pull-ups and pull-downs, DS70005186A Registers 2-11/2-12).
+  Without it the released switch reads 0 and blinky runs at 8 Hz.
+- **UART direction.** The PIC24 Nano guide's debugger table (DS50003124A
+  Table 4-4) reads as if RC9 were the target's RX; the schematic's net names
+  (`RC9_RP25_TX`, `RA11_RPIN29_RX`) and the pin list (RA11 is RPIN29, input
+  only) say otherwise. Trust the nets.
+- **dsPIC33C** (EV88G73A): CPU type `dspic33` (EDC instruction set
+  `cpu_16bit_v7`). XC16 emits what the PIC24F never sees: BFEXT/BFINS (two
+  words), CPBEQ/CPBNE/CPBGT/CPBLT (the assembler's CPSxx is CPBxx with
+  n = 1), and reads of the DSP registers at 0x22-0x5A. Its CPU module also
+  lists registers at 0xFD6 (APPS, STROUT*): core_end is the low block only.
+  The UART is the newer one (UxMODEH, UxSTAH: `vcom.uart_v2`), ports have
+  ANSELx and CNPUx, and a switch pin may be analog at reset (`sw.init`).
+  EDC file names are capitals (`DSPIC33CK64MC105.PIC`).
+- **GIE at reset.** The dsPIC33CK data sheets reset INTCON2.GIE to 1; the
+  EDC's POR string and the MPLAB X simulator have 0 (interrupts never
+  fire). A profile's `sfr_reset` sets the data sheet's value and the
+  report lists it; the instruction test sets GIE itself.
+- **Simulator vs manual.** BFINS Wns, Wd: the PRM shifts the field up from
+  Wns<0>; the simulator does not for this form (it does for f and #lit8).
+  The twin follows the manual; tests/test_pic24_isa.py lists the words as
+  DISPUTED. Look for such cases before trusting either.
+- **Clock switches wait on OSCCON.LOCK.** MCC code spins on LOCK after a
+  switch to a PLL source: a model that never sets it hangs there quietly
+  (the GU205's USB demo did). tests/dsp/isa_pll.s checks it.
+- **Microchip's examples.** EV88G73A: the OOB zip has a prebuilt ELF (LED
+  follows SW0) and the GitHub demo prints on the CDC; both confirm the
+  kit's pins (ANSELD13, CNPUD13, RP58/RP59).
+- **Dual-partition parts** (dsPIC33CK..MP508): the EDC describes each flash
+  layout in a `ProgramSubspace` (single, dual, ...), each with its own code
+  sector and configuration words; edc.py takes the single-partition one.
+- **DSP engine tests.** tests/dsp/gen_dsp.py presets ACCA/ACCB through
+  ACCxL/H/U, runs one DSP instruction per CORCON mode and dumps both
+  accumulators and SR<15:9>. The simulator agreed on the signed modes; it
+  differs with US 01/10 and some OA/OB cases, and keeps CORCON.DL at 0 in
+  a DO loop (listed in DISPUTED). Its SAC saturates a 41-bit shifted value.
+- **PLL modes differ by family.** GU205 has a 96 MHz USB PLL and 4x/6x/8x
+  modes (DS30010221C FOSCSEL.PLLMODE); the SoC's FRCPLL is 32 MHz only.
 
 ## CircuitPython boards
 

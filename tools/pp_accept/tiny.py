@@ -30,8 +30,12 @@ ARM926_WAIT = struct.pack("<III", 0xE3A00000, 0xEE070F90, 0xEAFFFFFD)
 PIC16_SLEEP = struct.pack("<HH", 0x0063, 0x33FE)  # sleep; bra back to the sleep
 # PIC18: SLEEP; BRA back to it (DS40002147H Table 44-2)
 PIC18_SLEEP = struct.pack("<HH", 0x0003, 0xD7FE)
+# pwrsav #0; bra back to the pwrsav: 24-bit words, 4 bytes each at program
+# address 0, the reset vector (DS70000157G "PWRSAV", "BRA")
+PIC24_SLEEP = struct.pack("<II", 0xFE4000, 0x37FFFE)
 EM_AVR = 83
 EM_PIC = 204            # XC8 8-bit PIC: program addresses are words
+EM_PIC24 = 118
 
 
 def vectors(elf: bytes) -> tuple[int, int]:
@@ -54,12 +58,15 @@ def sleep_image(hello: Path | None, avr: bool, mpu: bool = False,
                 target: str = "") -> bytes:
     """An ELF that sleeps for ever, loaded where @hello is. A microprocessor
     (mchp-mpu-kit) starts at the entry, with no vector table to read."""
+    pic24 = target == "pic24"
     if target == "pic16":
         return make_elf([(0, PIC16_SLEEP)], 0, EM_PIC, 0)
     if target == "pic18":
         return make_elf([(0, PIC18_SLEEP)], 0, EM_PIC, 0)
     if avr:
         return make_elf([(0, AVR_SLEEP)], 0, EM_AVR, 0)
+    if pic24:
+        return make_elf([(0, PIC24_SLEEP)], 0, EM_PIC24, 0)
     addr, sp = vectors(hello.read_bytes())
     if mpu:
         return make_elf([(addr, ARM926_WAIT)], addr)
@@ -105,7 +112,7 @@ def every_kit(jobs: int = 8) -> tuple[dict[str, str], list[str]]:
         board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         hello = hello_of(board)
         if hello or machine_target(board["machine"]) in ("avr", "pic16",
-                                                          "pic18"):
+                                                          "pic18", "pic24"):
             work.append((key, board, hello))
         else:
             skipped.append(key)

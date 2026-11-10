@@ -75,15 +75,17 @@ HEAVY = {"USB", "USBHS", "UDP", "UHP", "CAN", "MCAN", "GMAC", "ETH", "QSPI",
          "SDRAMC", "SMC", "HEMC", "HSMC", "PLC", "SLCD", "TWIHS", "PDMC",
          "CRYA", "CRYPTO", "XDMAC"}
 
-CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0}
+CPU_HOURS = {"Cortex-M7": 0.5, "Cortex-M33": 1.5, "Cortex-M23": 4.0,
+             "33xxxx": 6.0}
 # 16Exxx: the enhanced mid-range PIC16 core (target/pic16 in pp-qemu);
-# PIC18: target/pic18
+# PIC18: target/pic18; 24xxxx: PIC24 and dsPIC33C/E (target/pic24)
 HAVE_CORES = {"Cortex-M0+", "Cortex-M4", "Cortex-M23", "AVR8X", "ARM926EJ-S",
-              "Cortex-A7", "16Exxx", "PIC18"}
+              "Cortex-A7", "16Exxx", "PIC18", "24xxxx"}
 BLOCKED = {
     "PIC": "no QEMU target: PIC10/12 and the PIC16 cores before the enhanced "
            "mid-range PIC16F1 need a CPU written from nothing",
-    "dsPIC": "no QEMU target: PIC24/dsPIC needs a CPU written from nothing",
+    "dsPIC33A": "no QEMU target: the dsPIC33A is a 32-bit core of its own "
+                "(target/pic24 runs the 16-bit PIC24 and dsPIC33)",
     "MIPS": "QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the "
             "MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, "
             "shadow sets and EIC mode are done)",
@@ -109,6 +111,7 @@ GENERATIONS = [
     ("tinyAVR, megaAVR 0", r"ATTINY|ATMEGA"),
     ("PIC16F1 (enhanced mid-range)", r"PIC16L?F1\d{3,4}"),
     ("PIC18 (qemu-system-pic18)", r"PIC18F"),
+    ("PIC24, dsPIC33C/E (16-bit, target/pic24)", r"PIC24|DSPIC33[CE]"),
 ]
 # Chips described by EDC files (.PIC), not ATDFs: no module list to compare
 EDC_CHIPS = r"PIC16L?F1\d{3,4}"
@@ -144,8 +147,8 @@ def blocked_family(device: str) -> str:
     if u.startswith(("SAM9", "SAMA5", "SAMA7", "PIC64")) and \
             not u.startswith(("SAM9X7", "SAMA7")):
         return "MPU"
-    if u.startswith(("PIC24", "DSPIC")):
-        return "dsPIC"
+    if u.startswith("DSPIC33A"):
+        return "dsPIC33A"
     if re.fullmatch(EDC_CHIPS, u):
         return ""
     if u.startswith("PIC18"):
@@ -153,6 +156,11 @@ def blocked_family(device: str) -> str:
     if u.startswith("PIC1"):
         return "PIC"
     return ""
+
+
+def edc_part(device: str) -> bool:
+    """The 16-bit parts, described by EDC (.PIC) files, not ATDFs."""
+    return device.upper().startswith(("PIC24", "DSPIC"))
 
 
 def load_index(path: Path = PACK_INDEX) -> dict[str, tuple[str, str, str]]:
@@ -336,6 +344,10 @@ def survey(kits: list[Kit]) -> list[str]:
         if k.blocked or re.fullmatch(EDC_CHIPS, k.device.upper()):
             # An EDC chip lists SFRs, not modules: priced as board, device
             # and family; its peripherals show on the kit's backlog (sfr.*)
+            return
+        if edc_part(k.device):
+            # No ATDF: the generator reads the EDC file (mchpgen/edc.py);
+            # its SFRs are not grouped by IP, so no module survey
             return
         atdf = fetch_atdf(k.device, k.pack, k.version)
         if atdf is None:

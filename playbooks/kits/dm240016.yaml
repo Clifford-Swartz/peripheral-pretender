@@ -1,0 +1,57 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm240016
+kit: DM240016
+name: PIC24FJ256GA7 Curiosity
+device: PIC24FJ256GA705
+arch: pic24
+dfp: PIC24F-GA-GB_DFP/1.11.479
+family: pic24f-ga
+machine: pic24fj256ga7-curiosity
+firmware: dm240016
+core: PIC24F
+guide: "DS50002589A (quick start guide: schematics rev 1.0, Figure 1)"
+debugger: PKOB
+# FRC 8 MHz (config FNOSC = FRC, DS30010118E 9.1); FCY = FOSC / 2
+fcy: 4000000
+sosc_hz: 32768                  # X2, 32.768 kHz crystal on SOSCI/SOSCO (RB4/RA4)
+# X1 (8 MHz DSC6011 oscillator on OSCI/RA2) is DNP: no primary oscillator
+led: {pin: PA08, active: high, ref: LED1, at_mm: [90.6, 13.5]}  # RA8 - R7 820R - LED1 - GND
+sw: {pin: PA11, ref: S1, at_mm: [97.3, 5.9], pullup: true}     # RA11, R1 10k to 3V3, S1 to GND
+vcom:
+  uart: 1
+  tx: RB0
+  rx: RB1
+  # PPS (DS30010118E Table 11-7: U1TX is output function 3; RPINR18 U1RXR)
+  init:
+    - ANSBbits.ANSB0 = 0
+    - ANSBbits.ANSB1 = 0
+    - TRISBbits.TRISB0 = 0
+    - RPOR0bits.RP0R = 3
+    - RPINR18bits.U1RXR = 1
+  label: "UART1 (RB0/RB1) on mikroBUS A (TX RP0, RX RP1); the PKOB has no virtual COM port"
+config:
+  - FNOSC = FRC
+  - PLLMODE = DISABLED
+  - IESO = OFF
+  - POSCMD = NONE
+  - OSCIOFCN = ON
+  - IOL1WAY = OFF
+  - FCKSM = CSECMD
+  - FWDTEN = ON_SWDTEN
+  - ICS = PGD2
+  - JTAGEN = OFF
+checked: >-
+  Not run on silicon. A new CPU model, target/pic24, from the 16-bit MCU and DSC
+  Programmer's Reference Manual (DS70000157G): its instruction and interrupt tests
+  (firmware/pic24-hello/tests) match the MPLAB X simulator word for word. Modelled from the
+  data sheet (DS30010118E): interrupt controller, oscillator (FRC, FRCPLL, OSCFDIV, LPRC,
+  SOSC), Timer1, ports, UART1/UART2 (no baud timing). The kit's debugger (PKOB) has no
+  virtual COM port: the console is UART1 on mikroBUS A. Not modelled: Timer2/3, MCCP/SCCP
+  (the RGB LED's PWM), ADC (the potentiometer), SPI, I2C, DMA, CLC, RTCC, CRC, NVM writes,
+  the watchdog, sleep timing, interrupt-on-change, PPS routing of peripherals to pins.
+source: "Quick start guide DS50002589A (schematics rev 1.0: LED1/RA8, S1/RA11 with R1 pull-up, X2), Microchip's DM240016 demo code (bsp/hardware.txt: mikroBUS pins), product page render for the art (tools/pp_web/boards/dm240016/make_art.py)"
+art: {size_mm: [124.7, 68.1], px_per_mm: 10}
+profile:
+  references:
+    - "DS30010118E (PIC24FJ256GA705 family data sheet): Table 4-4 to 4-11 SFRs, Table 8-2 vectors, Figure 4-1 program memory"
+    - "EDC PIC24FJ256GA705.PIC (PIC24F-GA-GB_DFP 1.11.479): SFRs, vectors, configuration words, pins"

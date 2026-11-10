@@ -47,8 +47,9 @@ def test_family_of(device, family):
 
 @pytest.mark.parametrize("device,why", [
     ("PIC18F57Q43", ""), ("PIC16F18446", ""), ("PIC16F15276", ""),
-    ("PIC16F84A", "PIC"), ("PIC24FJ64GU205", "dsPIC"),
-    ("dsPIC33CK64MC105", "dsPIC"), ("PIC32MX470F512H", "MIPS"),
+    ("PIC16F84A", "PIC"), ("PIC24FJ64GU205", ""),
+    ("dsPIC33CK64MC105", ""), ("dsPIC33AK128MC106", "dsPIC33A"),
+    ("PIC32MX470F512H", ""), ("PIC32MM0064GPL036", "MIPS"),
     ("SAMA5D27", "MPU"), ("SAMA7G54", ""), ("SAM9X75D2G", ""),
     ("PIC32CM1216MC00048", ""), ("ATSAMD21J18A", ""),
     ("AVR128DA48", "")])

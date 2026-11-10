@@ -7,9 +7,10 @@ checkout into its own build folder: build/ for Arm (qemu-system-arm),
 build-avr/ for 8-bit AVR (qemu-system-avr), build-mips/ for PIC32 MIPS
 (qemu-system-mipsel, target "mips"), build-pic16/ for the enhanced
 mid-range PIC16 (qemu-system-pic16), build-pic18/ for PIC18
-(qemu-system-pic18). The target comes from the firmware's ELF header
-(elf_target) or the machine name (machine_target). XC8's 8-bit PIC images
-all say EM 204 whatever the core: for them the machine decides.
+(qemu-system-pic18), build-pic24/ for PIC24 and dsPIC (qemu-system-pic24).
+The target comes from the firmware's ELF header (elf_target) or the
+machine name (machine_target). XC8's 8-bit PIC images all say EM 204
+whatever the core: for them the machine decides.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ DEFAULT_AVR_MACHINE = "avr64ea48-cnano"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-TARGETS = ("arm", "avr", "mips", "pic16", "pic18")
+TARGETS = ("arm", "avr", "mips", "pic16", "pic18", "pic24")
 
 # ELF e_machine of each target; EM_PIC (XC8, 8-bit PIC: PIC10/12/16 and
 # PIC18 alike) names no core
@@ -38,7 +39,9 @@ EM_ARM = 40
 EM_AVR = 83
 EM_MIPS = 8
 EM_PIC = 204
-_EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr", EM_MIPS: "mips"}
+EM_PIC24 = 118      # XC16 images: "Microchip dsPIC30F", the 16-bit family
+_EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr", EM_MIPS: "mips",
+              EM_PIC24: "pic24"}
 
 # Compiled machines of 8-bit AVR boards (everything else is Arm); a kit that is
 # data says which generic machine it runs on (tools/pp/kits.py)
@@ -52,10 +55,14 @@ PIC16_MACHINES = ("pic16-kit",)
 # Machines of PIC18 kits (qemu-system-pic18)
 PIC18_MACHINES = ("pic18-kit",)
 
+# Machines of PIC24 and dsPIC kits (qemu-system-pic24)
+PIC24_MACHINES = ("pic24-kit",)
+
 # The generic kit machines of each target: they list their chips
 KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit", "mchp-mpu-kit"),
                 "avr": ("avr8x-kit",), "mips": MIPS_MACHINES,
-                "pic16": PIC16_MACHINES, "pic18": PIC18_MACHINES}
+                "pic16": PIC16_MACHINES, "pic18": PIC18_MACHINES,
+                "pic24": PIC24_MACHINES}
 
 # QEMU's name of each target's system emulator: the PIC32 is little endian
 _QEMU_TARGET = {"mips": "mipsel"}
@@ -93,8 +100,8 @@ def default_qemu(target: str = "arm") -> Path:
 
 
 def elf_target(path: str | os.PathLike[str]) -> str | None:
-    """"arm", "avr" or "mips" from an ELF header, None for anything else (an
-    XC8 PIC image too: its header does not say which core)."""
+    """"arm", "avr", "mips" or "pic24" from an ELF header, None for anything
+    else (an XC8 PIC image too: its header does not say which core)."""
     try:
         with open(path, "rb") as f:
             header = f.read(20)
@@ -108,8 +115,8 @@ def elf_target(path: str | os.PathLike[str]) -> str | None:
 
 
 def machine_target(machine: str | None) -> str:
-    """The target a machine runs on: AVR, MIPS, PIC16 and PIC18 boards by
-    name, else Arm."""
+    """The target a machine runs on: AVR, MIPS, PIC16, PIC18 and PIC24
+    boards by name, else Arm."""
     board = kits.find(machine)
     name = board["kit"]["qemu"] if board else (machine or "").split(",")[0]
     if name in AVR_MACHINES:
@@ -118,6 +125,8 @@ def machine_target(machine: str | None) -> str:
         return "mips"
     if name in PIC18_MACHINES:
         return "pic18"
+    if name in PIC24_MACHINES:
+        return "pic24"
     return "pic16" if name in PIC16_MACHINES else "arm"
 
 
