@@ -98,6 +98,12 @@ KITS = {
     "pic18q10": ("pic18f47q10-curiosity-hpc",
                  "firmware/pic18-hello/build/pic18f47q10_hpc/hello.elf",
                  "RC6", "EUSART1", 115200),
+    # PIC32MX470 Curiosity: UART1 TX on RPF0 (PF00) by RPF0R = 3 (the
+    # EDC's ppsval in group 2), BRGH, U1BRG 103 at PBCLK 48 MHz
+    # (firmware/pic32m-hello/console.c rounds 48 MHz / (4 * 115200) - 1)
+    "pic32mx470": ("pic32mx470-curiosity",
+                   "firmware/pic32m-hello/build/pic32mx470_curiosity/"
+                   "hello.elf", "PF00", "UART1", 115200),
 }
 
 # The bit time each kit's registers give, in ns (data sheet formulas)
@@ -125,6 +131,8 @@ BIT_NS = {
     # Fosc / (4 (BRG + 1)) (DS40002147H 34.4, DS40002043F Table 29-3)
     "pic18q43": 4 * 138 * 1e9 / 64e6,
     "pic18q10": 4 * 138 * 1e9 / 64e6,
+    # PBCLK / (4 (UxBRG + 1)) (DS60001107H Equation 21-2)
+    "pic32mx470": 4 * 104 * 1e9 / 48e6,
 }
 
 
