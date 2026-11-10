@@ -66,6 +66,138 @@ PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
 # pp-qemu's mchp_regblock_default_regs() does
 COUNTERS = {"COUNT", "PER", "PERBUF", "CC", "CCBUF"}
 
+# [bz] The PIC32-style parts (WBZ45x / PIC32CX-BZ2, WBZ35x / BZ3, PIC32WM-BZ6,
+# those with a CRU): SAM peripherals behind PIC32 clocks, resets and pads
+# (models/PP_Bz.cs; pp-qemu's hw/misc/mchp_bz.c and pic32cx_bz_*() in
+# hw/arm/pic32cm_soc.c). Their models by module, before BEHAVIOUR; every
+# register of these has its hooks on (pp-qemu's bz_sfr_realize())
+BZ_MODELS = {"BLE": "PP_BzRadio", "BTZBSYS": "PP_BzRadio", "CFG": "PP_BzCfg",
+             "CMCC": "PP_BzSfr", "CRU": "PP_BzCru", "DMT": "PP_BzDmt",
+             "GPIO": "PP_BzGpio", "PCHE": "PP_BzSfr", "PPS": "PP_BzPps",
+             "RCON": "PP_BzRcon", "WDT": "PP_BzWdt",
+             "DSU": "PP_BzDsu",        # pp-qemu's DSU with keep-did
+             "AC": "PP_RegBlock"}      # pp-qemu: no pad wiring here yet
+BZ_HOOKS = ["HOOK_PRE_READ", "HOOK_POST_WRITE"]
+# The pads: a PORT (PP_Port) the GPIO blocks drive, at an address nothing
+# on these chips uses (pp-qemu maps it nowhere)
+BZ_PORT_BASE = 0x5F000000
+BZ_NVR_BASE, BZ_NVR_SIZE = 0x40000, 0x8000      # BZ2: aliased at 0
+BZ3_NVR_BASE, BZ3_IMAGE = 0x800000, 0x200
+BZ_FRC_HZ = 8_000_000                           # SYS_CLK out of reset
+# BZ3/BZ6 secure boot ROM: not available; FUNC_PCHE_SETUP (the pointer at
+# 0xF2D0) as pp-qemu stands in for it: ldr r1, =CHECON; str r0, [r1]; bx lr
+BZ3_ROM_SIZE, BZ3_ROM_VECTOR, BZ3_PCHE_SETUP = 0x10000, 0xF2D0, 0xF2E0
+BZ3_CHECON = 0x44012400
+# Pins with an analog function start analog (pic32cx_bz_analog_signal())
+BZ_ANALOG = {"AIN", "ANN", "ANA", "ANB", "CVD"}
+# No SAM NVM rows (user row, serial number) on these
+BZ_NO_ROWS = {"base": -1, "size": 0, "words": [], "serial_addrs": [],
+              "serial_default": [], "fill": 0xFF}
+
+
+def is_bz(dev: dict) -> bool:
+    return any(i["name"] == "CRU" for i in dev["instances"])
+
+
+def bz_memory(dev: dict) -> tuple[list[str], list[str]]:
+    """The memories of a BZ part and the monitor commands that fill them, as
+    pp-qemu's pic32cx_bz_init_memory(): program flash; the NVR block (boot
+    flash, configuration, OTP), aliased at 0 on BZ2, at 0x800000 on BZ3 and
+    BZ6, which start in a secure boot ROM at 0 (the stand-in above); SRAM
+    and the backup RAM."""
+    segs = {m["name"]: m for m in dev["memory"]}
+    bz3 = "ROM_SECURE_BOOT_ROM" in segs
+    flash = segs.get("FLASH") or segs["FCR_PFM"]
+    lines = [f"flash: Memory.MappedMemory @ sysbus {_hex(flash['base'])}",
+             f"    size: {_hex(flash['size'])}", ""]
+    setup = [f"sysbus.flash SetRange 0 {_hex(flash['size'])} 0xFF"]
+    if bz3:
+        end = max(m["base"] + m["size"] for m in dev["memory"]
+                  if m["name"].startswith("FCR_") and m["name"] != "FCR_PFM")
+        nvr = end - BZ3_NVR_BASE
+        lines += [f"nvr: Memory.MappedMemory @ sysbus {_hex(BZ3_NVR_BASE)}",
+                  f"    size: {_hex(nvr)}", "",
+                  "boot_rom: Memory.MappedMemory @ sysbus 0x0",
+                  f"    size: {_hex(BZ3_ROM_SIZE)}", ""]
+        code = [0x4901, 0x6008, 0x4770, 0xBF00, BZ3_CHECON & 0xFFFF, BZ3_CHECON >> 16]
+        setup += [f"sysbus.nvr SetRange 0 {_hex(nvr)} 0xFF",
+                  f"sysbus.boot_rom SetRange 0 {_hex(BZ3_ROM_SIZE)} 0xFF",
+                  f"sysbus WriteDoubleWord {_hex(BZ3_ROM_VECTOR)} "
+                  f"{_hex(BZ3_PCHE_SETUP | 1)}"]
+        setup += [f"sysbus WriteWord {_hex(BZ3_PCHE_SETUP + 2 * i)} {_hex(h)}"
+                  for i, h in enumerate(code)]
+        # The image's vectors, where the ROM would jump: now and after every
+        # reset (pp-qemu's init-nsvtor; VectorTableOffset alone goes back to 0)
+        vtor = _hex(flash['base'] + BZ3_IMAGE)
+        setup += [f"cpu InitVectorTableOffset {vtor}", f"cpu VectorTableOffset {vtor}"]
+    else:
+        lines += ["nvr: Memory.MappedMemory @ { sysbus 0x0; "
+                  f"sysbus {_hex(BZ_NVR_BASE)} }}",
+                  f"    size: {_hex(BZ_NVR_SIZE)}", ""]
+        setup += [f"sysbus.nvr SetRange 0 {_hex(BZ_NVR_SIZE)} 0xFF"]
+    rams = [m for m in dev["memory"] if m["type"] == "ram"]
+    for m in rams:
+        if any(o is not m and o["base"] <= m["base"] and
+               m["base"] + m["size"] <= o["base"] + o["size"] and
+               (o["size"] > m["size"] or rams.index(o) < rams.index(m))
+               for o in rams):
+            continue                    # a part of another (HSRAM_ETB)
+        lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
+                  f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
+    return lines, setup
+
+
+def bz_registration(inst: dict, dev: dict) -> str:
+    """Where an instance sits: RCON fills a hole of the CRU's slot (pp-qemu
+    maps it over that hole), so the CRU takes the slot around it."""
+    base = inst["base"]
+    rcon = next((i for i in dev["instances"] if i["name"] == "RCON"), None)
+    if rcon is None or inst["name"] not in ("CRU", "RCON"):
+        return f"sysbus {_hex(base)}"
+    hole = dev["ips"][rcon["ip"]]["views"][0]["registers"][0]["offset"]
+    end = rcon["slot_size"]
+
+    def rng(start: int, stop: int) -> str:
+        return (f"sysbus new Bus.BusRangeRegistration {{ address: "
+                f"{_hex(base + start)}; size: {_hex(stop - start)}; "
+                f"offset: {_hex(start)} }}")
+    if inst["name"] == "RCON":
+        return rng(hole, end)
+    return f"{{ {rng(0, hole)}; {rng(end, inst['slot_size'])} }}"
+
+
+def bz_params(inst: dict, dev: dict, board: dict) -> list[str]:
+    """The constructor parameters of a BZ model, as pp-qemu's
+    pic32cx_bz_init() and pic32cx_bz_connect() link them."""
+    module = inst["module"]
+    fuses = next((i["base"] for i in dev["instances"] if i["name"] == "FUSES"), 0)
+    gpios = sorted(i["name"] for i in dev["instances"] if i["module"] == "GPIO")
+    if module in ("CFG", "WDT", "DMT"):
+        return [f"    fuses: {_hex(fuses)}"]
+    if module == "CRU":
+        xtal = board.get("crystals", {})
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
+    if module == "GPIO":
+        g = ord(inst["name"][-1]) - ord("A")
+        analog = 0
+        for s in dev["signals"]:
+            if s["instance"] in ("ADCHS", "AC") and s["group"] in BZ_ANALOG and \
+                    s.get("pin", -1) >= 0 and s["pin"] // 32 == g:
+                analog |= 1 << (s["pin"] % 32)
+        return [f"    group: {g}", f"    analog: {_hex(analog)}"]
+    if module == "PPS":
+        family = "bz6" if inst["ip_id"] == "pps_bz6" else \
+            "bz3" if inst["ip_id"].startswith("pps_pb") else "bz2"
+        eic = next((i["name"].lower() for i in dev["instances"]
+                    if i["module"] == "EIC"), None)
+        lines = [f'    family: "{family}"', f"    groups: {len(gpios)}"]
+        if eic:
+            lines += [f"    [0-3] -> {eic}@[0-3]", f"    16 -> {eic}@16"]
+        return lines
+    return []
+# [bz] end
+
 
 # Clicks with a model on Renode (models/), by catalog id: the C# model, its
 # constructor parameters that are socket pads ("alertPin": the INT pad), and
@@ -192,10 +324,11 @@ def fuse_field(f: dict, word: int) -> int:
     return (v << _ctz(f["reg_mask"])) & f["reg_mask"]
 
 
-def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
-                   ) -> str:
+def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
+                   hooks: list[str] | None = None) -> str:
     """The PP_RegBlock table of instance @inst (see PP_RegBlock.cs); its
-    default view first. @nvm_word(addr): a word of the NVM rows."""
+    default view first. @nvm_word(addr): a word of the NVM rows; @hooks:
+    flags every register gets ([bz] BZ_HOOKS)."""
     narrow = None
     if inst["module"] == "TCC" and int(inst["params"].get("SIZE", 32)) < 32:
         narrow = (1 << int(inst["params"]["SIZE"])) - 1
@@ -227,6 +360,8 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None
                         ready |= f["mask"]
             alias = index.get(r["alias_of"], -1) if r["alias_of"] else -1
             flags = sum(FLAGS.get(f, 0) for f in r["flags"])
+            for h in hooks or []:
+                flags |= FLAGS[h]
             out.append(" ".join(["reg", r["name"], str(r["offset"]),
                                  str(r["size"]), str(r["count"]),
                                  str(r["stride"]), str(alias)] +
@@ -319,6 +454,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # silicon: firmware/hello APP=mpu). One read hook gives both (a
     # peripheral keeps only its last hook)
     setup = []
+    bz = is_bz(dev)                                         # [bz]
+    if bz:
+        cpu_hz = BZ_FRC_HZ      # SysTick's: the CRU follows SYS_CLK from there
+        # SCB.CPUID: Renode's "cortex-m4f" reports a Cortex-M7's
+        # (0x411FC272); the M4's is 0x410FC240 with the core's revision
+        # (r0pN: pp-qemu's 0x410FC241). Every Cortex-M4 part needs this
+        if arch == "CORTEX-M4" and "cm4_rev" in dev["core"]:
+            cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
+            setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
+                      'if offset == 0xD00 else value" <0xD00 0x4>']
     if arch == "CORTEX-M0PLUS" and "cm0p_rev" in dev["core"]:
         cpuid = _hex(0x410CC600 | dev["core"]["cm0p_rev"])
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
@@ -333,15 +478,19 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              "nvic: IRQControllers.NVIC @ sysbus 0xE000E000",
              f"    systickFrequency: {cpu_hz}",
              "    -> cpu@0", ""]
-    for m in dev["memory"]:
+    if bz:                                                  # [bz]
+        mem_lines, mem_setup = bz_memory(dev)
+        lines += mem_lines
+        setup += mem_setup
+    for m in [] if bz else dev["memory"]:
         if m["type"] in ("flash", "ram"):
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
                       f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
     # Erased flash reads as ones (pp-qemu's arrays); the image loads over it
-    flash = [m for m in dev["memory"] if m["type"] == "flash"]
+    flash = [m for m in dev["memory"] if m["type"] == "flash" and not bz]
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
-    rows = dev["nvm_rows"]
+    rows = BZ_NO_ROWS if bz else dev["nvm_rows"]            # [bz] none there
     words = {w["addr"] - rows["base"]: w["value"] for w in rows["words"]}
     for addr, value in zip(rows["serial_addrs"],
                            serial or rows["serial_default"]):
@@ -354,9 +503,12 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
                                         words=repr(dict(sorted(words.items()))),
                                         fill=fill), encoding="utf-8")
-    lines += [f"nvm_rows: Python.PythonPeripheral @ sysbus {_hex(rows['base'])}",
-              f"    size: {_hex(rows['size'])}", "    initable: true",
-              f'    filename: "{pydev[0].as_posix()}"', ""]
+    if bz:                                                  # [bz]
+        pydev = []
+    else:
+        lines += [f"nvm_rows: Python.PythonPeripheral @ sysbus {_hex(rows['base'])}",
+                  f"    size: {_hex(rows['size'])}", "    initable: true",
+                  f'    filename: "{pydev[0].as_posix()}"', ""]
 
     def nvm_word(addr: int) -> int:
         return words.get(addr - rows["base"], fill)
@@ -378,7 +530,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
         if inst["ip"] in CORE_IPS or ip is None or not ip["views"] or \
-                rows["base"] <= inst["base"] < rows["base"] + rows["size"]:
+                rows["base"] <= inst["base"] < rows["base"] + rows["size"] or \
+                (bz and (not _view(ip)["registers"] or     # [bz] ZIGBEE,
+                         inst["base"] >= 0xE0000000)):     # the core's ITM..
             # Renode's core, no registers known (the PTC), or inside the
             # NVM rows
             continue
@@ -412,15 +566,26 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             port = name
             continue
         table = out / "regs" / f"{name}.txt"
-        table.write_text(regblock_table(inst, ip, nvm_word, revision),
+        model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
+        bz_model = BZ_MODELS.get(inst["module"]) if bz else None     # [bz]
+        model = bz_model or model
+        table.write_text(regblock_table(inst, ip, nvm_word, revision,
+                                        BZ_HOOKS if bz_model not in (None, "PP_RegBlock", "PP_BzDsu")
+                                        else None),
                          encoding="utf-8")
         tables.append(table)
-        model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
-        if model != "PP_RegBlock" and MODELS / f"{model}.cs" not in models:
-            models.append(MODELS / f"{model}.cs")
-        lines += [f"{name}: Miscellaneous.{model} @ sysbus {_hex(inst['base'])}",
+        # [bz] the BZ models share one file
+        mfile = MODELS / ("PP_Bz.cs" if model.startswith("PP_Bz") else f"{model}.cs")
+        if model != "PP_RegBlock" and mfile not in models:
+            models.append(mfile)
+        where = bz_registration(inst, dev) if bz else f"sysbus {_hex(inst['base'])}"
+        lines += [f"{name}: Miscellaneous.{model} @ {where}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
+        if bz_model:
+            lines += bz_params(inst, dev, board)
+        if bz and model == "PP_Sercom":
+            lines += ["    paceTx: true"]     # [bz] as pp-qemu's SoC sets it
         channels = {c["param"]: c["id"] for c in dev["gclk_channels"]
                     if c["instance"] == inst["name"]}
         if inst.get("gclk_core", -1) >= 0:
@@ -497,6 +662,12 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f'    standby: "{",".join(standby_users(dev))}"']
         lines += [*wire, ""]
+    if bz:                                                  # [bz] the pads
+        groups = sum(1 for i in dev["instances"] if i["module"] == "GPIO")
+        lines += [f"port: GPIOPort.PP_Port @ sysbus {_hex(BZ_PORT_BASE)}",
+                  f"    groups: {groups}", ""]
+        models.insert(1, MODELS / "PP_Port.cs")
+        port = "port"
     if dgi:
         addr = int(dgi["address"], 0)
         lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
@@ -507,6 +678,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     if port:
         setup += [f"sysbus.{port} Drive {_pin(led['pin'])} 1"
                   for led in board.get("leds", []) if led.get("active_low")]
+        # [bz] A switch with the board's own pull-up reads 1 while released
+        # (pp-qemu's sw0-pullup; RenodeSession.press lets go to 1)
+        setup += [f"sysbus.{port} Drive {_pin(b['pin'])} 1"
+                  for b in board.get("buttons", []) if b.get("pullup") and b.get("pin")]
     click_lines, click_paths = click_entries(board, clicks or {})
     lines += click_lines
     for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):

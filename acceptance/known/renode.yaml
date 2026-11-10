@@ -29,11 +29,6 @@ dead:
   # platform.py cannot generate them
   atsamg55-xpro: "platform.py: the descriptor has no nvm_rows (KeyError)"
   ev78y10a: "platform.py: the descriptor has no nvm_rows (KeyError)"
-  ev19j06a: "platform.py: nvm_rows has no words (TypeError)"
-  ev22l65a: "platform.py: nvm_rows has no words (TypeError)"
-  ev31u42a: "platform.py: nvm_rows has no words (TypeError)"
-  ev79y91a: "platform.py: nvm_rows has no words (TypeError)"
-  ev96b94a: "platform.py: nvm_rows has no words (TypeError)"
 
 known:
   # Not the chip: PP_RegBlock reads every read-only ...RDY bit as 1 (an
