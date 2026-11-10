@@ -49,10 +49,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public event Action<byte> CharReceived;
 
+        // A character from the terminal's thread: the receiver takes it in
+        // the emulation's, where time and the XDMAC may be touched
         public void WriteChar(byte value)
         {
-            inject.Enqueue(value);
-            Update();
+            lock(inject) inject.Enqueue(value);
+            machine.LocalTimeSource.ExecuteInNearestSyncedState(_ => Update());
         }
 
         public uint BaudRate
@@ -133,9 +135,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             pdc?.Request(false, (sr & SrTxrdy) != 0);
             pdc?.Request(true, (sr & SrRxrdy) != 0);
             UpdateIrq();
-            if(Pclk() && rxEn && (sr & SrRxrdy) == 0 && inject.Count > 0)
+            if(Pclk() && rxEn && (sr & SrRxrdy) == 0)
             {
-                Receive(inject.Dequeue());
+                byte c;
+                lock(inject)
+                {
+                    if(inject.Count == 0) return;
+                    c = inject.Dequeue();
+                }
+                Receive(c);
             }
         }
 
