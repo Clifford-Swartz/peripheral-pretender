@@ -35,6 +35,9 @@ ROOT = store.ROOT
 MODELS = Path(__file__).resolve().parent / "models"
 
 CPU_TYPES = {"CORTEX-M0PLUS": "cortex-m0+", "CORTEX-M4": "cortex-m4f"}
+# -- group sam7: the Cortex-M7 (SAM E70/V71, PIC32CZ CA) ----------------------
+CPU_TYPES.update({"CORTEX-M7": "cortex-m7"})
+# -- end group sam7 -----------------------------------------------------------
 # Modelled by Renode's CortexM and NVIC
 CORE_IPS = {"systemcontrol", "systick", "nvic", "mpu"}
 DEFAULT_CPU_HZ = 48_000_000
@@ -59,6 +62,23 @@ BEHAVIOUR.update({"supc_u2117": "PP_Supc", "rstc_u2239": "PP_Rstc",
                   "divas_u2258": "PP_Divas", "pm_u2240": "PP_Pm"})
 BEHAVIOUR.update({"ac_u2245": "PP_Ac", "pdec_u2263": "PP_Pdec",
                   "ccl_u2225": "PP_Ccl", "nvmctrl_03929": "PP_Nvmctrl"})
+# -- group sam7: the PIC32CZ CA8x/CA9x (pp-qemu's mchp_pic32c.c, GCLK 03726,
+# SERCOM 03715 with its lines); on PIC32CZ devices only ----------------------
+PIC32CZ_BEHAVIOUR = {"oscctrl_03718": "PP_Pic32cOscctrl",
+                     "osc32kctrl_03717": "PP_Pic32cOsc32k",
+                     "gclk_03726": "PP_Pic32cGclk", "mclk_04158": "PP_Pic32cMclk",
+                     "supc_03926": "PP_Pic32cSupc", "rstc_03926": "PP_Pic32cRstc",
+                     "pm_03926": "PP_Pic32cStored", "dsu_03716": "PP_Pic32cStored",
+                     "sercom_03715": "PP_Pic32cSercom",
+                     "rtc_03608_pic32c": "PP_Pic32cRtc", "tcc_03610": "PP_Pic32cTcc"}
+# The C# file of a model not in a file of its own name, and the files a
+# model's file needs first
+MODEL_FILES = {m: "PP_Pic32c.cs" for m in PIC32CZ_BEHAVIOUR.values()}
+MODEL_FILES.update({m: f"{m}.cs" for m in ("PP_Pic32cSercom", "PP_Pic32cRtc",
+                                            "PP_Pic32cTcc")})
+MODEL_DEPS = {"PP_Pic32cSercom": ["PP_Sercom.cs"], "PP_Pic32cRtc": ["PP_Rtc.cs"],
+              "PP_Pic32cTcc": ["PP_Tcc.cs"]}
+# -- end group sam7 -----------------------------------------------------------
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
 PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
@@ -226,7 +246,7 @@ def _hex(v: int) -> str:
 
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
-    m = re.match(r"(SERCOM\d+)\b", board.get("vcom", ""))
+    m = re.match(r"((?:SERCOM|USART|UART)\d+)\b", board.get("vcom", ""))  # sam7: (US)ART
     return m.group(1) if m else None
 
 
@@ -443,6 +463,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)
+    # -- group sam7: a classic SAM (a PMC) has its own generator, sam.py -----
+    from . import sam
+    if sam.is_classic_sam(dev):
+        lines, setup, models, tables, console, port = sam.generate(
+            board_id, board, dev, out, MODELS, regblock_table, CPU_TYPES)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        return Platform(repl, console, [], models, port, tables, setup, {})
+    # -- end group sam7 -------------------------------------------------------
     (out / "pydev").mkdir(exist_ok=True)
     (out / "regs").mkdir(exist_ok=True)
     console = console_sercom(board)
@@ -464,6 +493,21 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
             setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                       'if offset == 0xD00 else value" <0xD00 0x4>']
+
+    # -- group sam7: SCB.CPUID of a Cortex-M7 with the ATDF's revision
+    # (Renode's cortex-m7 reports r1p2; pp-qemu sets the ATDF's)
+    if arch == "CORTEX-M7" and "cm7_rev" in dev["core"]:
+        rev = dev["core"]["cm7_rev"]
+        setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = '
+                  f'{_hex(0x411FC270 & ~0xF0000F | (rev >> 8 & 0xF) << 20 | (rev & 0xF))} '
+                  'if offset == 0xD00 else value" <0xD00 0x4>']
+    pic32cz = board["device"].lower().startswith("pic32cz")
+    # The reset vector table: the boot flash (pp-qemu's init-nsvtor, the
+    # PIC32C's dataflash_base), whatever image is loaded
+    bfm = next((m for m in dev["memory"] if m["name"] == "FCR_BFM"), None)
+    if pic32cz and bfm:
+        setup += [f"cpu VectorTableOffset {_hex(bfm['base'])}"]
+    # -- end group sam7
     if arch == "CORTEX-M0PLUS" and "cm0p_rev" in dev["core"]:
         cpuid = _hex(0x410CC600 | dev["core"]["cm0p_rev"])
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
@@ -482,12 +526,19 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         mem_lines, mem_setup = bz_memory(dev)
         lines += mem_lines
         setup += mem_setup
+    # -- group sam7: on a PIC32CZ the configuration flash pages (FCR_CFM_*)
+    # lie inside the NVM rows, which give them (read-only, as described)
+    nr = dev.get("nvm_rows") or {}
+    in_rows = (lambda m: pic32cz and nr and
+               nr["base"] <= m["base"] < nr["base"] + nr["size"])
+    # -- end group sam7
     for m in [] if bz else dev["memory"]:
-        if m["type"] in ("flash", "ram"):
+        if m["type"] in ("flash", "ram") and not in_rows(m):      # sam7
             lines += [f"{m['name'].lower()}: Memory.MappedMemory @ sysbus "
                       f"{_hex(m['base'])}", f"    size: {_hex(m['size'])}", ""]
     # Erased flash reads as ones (pp-qemu's arrays); the image loads over it
-    flash = [m for m in dev["memory"] if m["type"] == "flash" and not bz]
+    flash = [m for m in dev["memory"]
+             if m["type"] == "flash" and not bz and not in_rows(m)]
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
     rows = BZ_NO_ROWS if bz else dev["nvm_rows"]            # [bz] none there
@@ -536,14 +587,21 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # Renode's core, no registers known (the PTC), or inside the
             # NVM rows
             continue
+        # -- group sam7: a PIC32CZ's core blocks and ADC1-3 (ADC0's block)
+        if pic32cz and set(inst.get("flags", [])) & {"CORE", "FUSES", "NO_REGS"}:
+            continue
         irq = inst.get("irq")
         # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
-        if inst["ip"].startswith("port_u2210"):
+        if inst["ip"].startswith("port_u2210") or                 pic32cz and inst["ip"] == "port_03720":       # sam7: PORT 03720
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
-            lines += [f"{name}: GPIOPort.PP_Port @ sysbus {_hex(inst['base'])}",
+            at = f"sysbus {_hex(inst['base'])}"
+            if pic32cz and (inst.get("alias") or {}).get("base"):
+                # sam7: the PORT at its IOBUS and its APB addresses
+                at = f"{{ {at}; sysbus {_hex(inst['alias']['base'])} }}"
+            lines += [f"{name}: GPIOPort.PP_Port @ {at}",
                       f"    groups: {len(groups) or 1}"]
             if eic and extint:
                 lines += [f'    extint: "{extint}"', f"    [0-16] -> {eic}@[0-16]"]
@@ -574,10 +632,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                                         else None),
                          encoding="utf-8")
         tables.append(table)
-        # [bz] the BZ models share one file
-        mfile = MODELS / ("PP_Bz.cs" if model.startswith("PP_Bz") else f"{model}.cs")
-        if model != "PP_RegBlock" and mfile not in models:
-            models.append(mfile)
+        model = bz_model or (pic32cz and PIC32CZ_BEHAVIOUR.get(inst["ip"])) or \
+            BEHAVIOUR.get(inst["ip"], "PP_RegBlock")        # sam7: PIC32CZ
+        if model != "PP_RegBlock":
+            for dep in MODEL_DEPS.get(model, []):           # sam7
+                if MODELS / dep not in models:
+                    models.append(MODELS / dep)
+            # [bz] the BZ models share one file
+            mfile = MODELS / ("PP_Bz.cs" if model.startswith("PP_Bz")
+                              else MODEL_FILES.get(model, f"{model}.cs"))
+            if mfile not in models:
+                models.append(mfile)
         where = bz_registration(inst, dev) if bz else f"sysbus {_hex(inst['base'])}"
         lines += [f"{name}: Miscellaneous.{model} @ {where}",
                   f'    table: "{table.as_posix()}"',
@@ -608,7 +673,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
             lines += [f'    client: "tc{n + 1}"']
-        if model == "PP_Tcc":
+        if model in ("PP_Tcc", "PP_Pic32cTcc"):            # sam7: PIC32CZ
             # The counter width, channels, outputs and optional units of the
             # instance (ATDF parameters SIZE, CC_NUM, OW_NUM, DTI, SWAP, OTMX,
             # PG, DITHERING), as pp-qemu's MchpInstanceInfo has them (0: n/a)
@@ -661,6 +726,30 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += [f"    xoscHz: {xtal.get('XOSC', 0)}",
                       f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
                       f'    standby: "{",".join(standby_users(dev))}"']
+        # -- group sam7: the PIC32C clock tree, a SERCOM's lines
+        if model == "PP_Pic32cOscctrl":
+            ch = {c["param"]: c["id"] for c in dev["gclk_channels"]
+                  if c["instance"] == "OSCCTRL"}
+            lines += [f"    xoscHz: {board.get('crystals', {}).get('XOSC', 0)}",
+                      f"    dfllRef: {ch.get('GCLK_ID_DFLL48M', -1)}",
+                      f"    pll0Ref: {ch.get('GCLK_ID_PLL_0', ch.get('GCLK_ID_PLL', -1))}",
+                      f"    pll1Ref: {ch.get('GCLK_ID_PLL_1', -1)}"]
+        if model == "PP_Pic32cOsc32k":
+            lines += [f"    xosc32kHz: {board.get('crystals', {}).get('XOSC32K', 0)}"]
+        if model == "PP_Pic32cGclk":
+            lines += ['    family: "pic32cz"']
+        if model == "PP_Pic32cRtc" and irq and irq.get("lines", 1) == 4:
+            wire = [f"    Line{k} -> nvic@{irq['line'] + k}" for k in range(4)]
+        if model == "PP_Pic32cTcc" and irq and irq.get("lines", 1) > 1:
+            lines += [f"    lines: {min(irq['lines'], 10)}"]
+            wire = [f"    Line{k} -> nvic@{irq['line'] + k}"
+                    for k in range(min(irq["lines"], 10))]
+        if model == "PP_Pic32cSercom" and irq and irq.get("lines", 1) > 1:
+            n = irq["lines"]
+            lines += [f"    lines: {n}"]
+            wire = [f"    Line{k} -> nvic@{irq['line'] + (k + n - 5 if k < 5 else n - 1 - k)}"
+                    for k in range(n)]
+        # -- end group sam7
         lines += [*wire, ""]
     if bz:                                                  # [bz] the pads
         groups = sum(1 for i in dev["instances"] if i["module"] == "GPIO")

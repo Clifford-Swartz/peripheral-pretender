@@ -27,8 +27,7 @@ dead:
   ev76s68a: "platform: MappedMemory at 0x20000000 conflicts with HSRAM"
   pykit: "platform: MappedMemory at 0x20000000 conflicts with HSRAM (no hello: seen by the register check)"
   # platform.py cannot generate them
-  atsamg55-xpro: "platform.py: the descriptor has no nvm_rows (KeyError)"
-  ev78y10a: "platform.py: the descriptor has no nvm_rows (KeyError)"
+
 
 known:
   # Not the chip: PP_RegBlock reads every read-only ...RDY bit as 1 (an
