@@ -254,8 +254,14 @@ def _flatten(module: atdf.Module, group: atdf.RegisterGroup, mode: str,
         if not _in_mode(sub.modes, mode):
             continue
         inner = module.groups[sub.name_in_module]
+        # PORT's GROUP stays an indexed bank on one-group parts (SAM D11,
+        # L10, L11, the 32-pin MC00): their device headers declare
+        # GROUP[PORT_GROUP_NUMBER] too, so firmware, overlays and the
+        # multi-group parts all say GROUP[0].
+        indexed = sub.count > 1 or (module.name == "PORT" and
+                                    sub.name == "GROUP")
         for i in range(sub.count):
-            sub_scope = scope + (f"{sub.name}[{i}]." if sub.count > 1
+            sub_scope = scope + (f"{sub.name}[{i}]." if indexed
                                  else f"{sub.name}.")
             slots += _flatten(module, inner, mode,
                               base + sub.offset + i * sub.size, sub_scope)
