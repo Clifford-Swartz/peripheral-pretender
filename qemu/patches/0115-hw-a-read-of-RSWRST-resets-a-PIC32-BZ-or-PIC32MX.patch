@@ -1,0 +1,124 @@
+From 63367ef521307dd154bb1ed9db45c6d88c14b593 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 05:06:34 -0700
+Subject: [PATCH 115/115] hw: a read of RSWRST resets a PIC32 BZ or PIC32MX
+
+Unlock, set RSWRST.SWRST, read RSWRST: the read triggers the reset (PIC32
+FRM DS60001118J register 7-2; PIC32CX-BZ2 programming specification 3.1,
+which also says the bit always reads 0). The BZ tables have RSWRST
+write-only, and the register file returned 0 before the RCON model's
+pre_read could see the read, so no software reset ever happened. A new
+flag, MCHP_F_READ_ACTION, lets a write-only register's read reach
+pre_read while it still reads 0; only RSWRST carries it.
+
+The PIC32MX470 had no RCON model at all: RCON is now the BZ one, with
+no CFG link since the MX does not model the SYSKEY lock.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/mips/pic32m_soc.c           |  6 ++++++
+ hw/misc/mchp_bz.c              | 25 +++++++++++++++++++++----
+ hw/misc/mchp_regfile.c         |  4 ++++
+ include/hw/misc/mchp_regfile.h |  1 +
+ 4 files changed, 32 insertions(+), 4 deletions(-)
+
+diff --git a/hw/mips/pic32m_soc.c b/hw/mips/pic32m_soc.c
+index 33ef3daf..ad718d29 100644
+--- a/hw/mips/pic32m_soc.c
++++ b/hw/mips/pic32m_soc.c
+@@ -55,6 +55,12 @@ static const struct {
+     { "TMR1", TYPE_PIC32M_TMR },
+     { "TMR", TYPE_PIC32M_TMR },
+     { "GPIO", TYPE_MCHP_BZ_GPIO },
++    /*
++     * RCON: POR and BOR at power-on; SWRST set in RSWRST, then a read of
++     * RSWRST, resets the chip with SWR (DS60001185H register 6-2, the PIC32
++     * FRM DS60001118J 7.3.4). The SYSKEY lock is not modelled: no CFG link.
++     */
++    { "RCON", TYPE_MCHP_BZ_RCON },
+     /*
+      * Stored: nothing to do for TCG (bus matrix, prefetch cache); the
+      * configuration block's SYSKEY lock, DEVID and PMDx; the peripheral
+diff --git a/hw/misc/mchp_bz.c b/hw/misc/mchp_bz.c
+index 5ba3dbe4..087bbec8 100644
+--- a/hw/misc/mchp_bz.c
++++ b/hw/misc/mchp_bz.c
+@@ -29,8 +29,11 @@
+  *   not modelled.
+  *
+  * RCON: POR and BOR after power-on, SWR after a software reset (armed by
+- *   RSWRST.SWRST, fired by reading RSWRST, section 13.15). WDT and DMT
+- *   timeouts are not modelled.
++ *   RSWRST.SWRST, fired by reading RSWRST, section 13.15). RSWRST reads 0
++ *   all the same (the PIC32CX-BZ2 programming specification, 3.1; the PIC32
++ *   FRM DS60001118J register 7-2). The unlock is the CFG block's SYSKEY;
++ *   with no CFG linked (PIC32MX, which does not model the lock) SWRST arms
++ *   unlocked. WDT and DMT timeouts are not modelled.
+  *
+  * GPIO: the PIC32 register view of a hidden mchp-port, which stays the pad
+  *   layer: LEDs, switches, the bench, faults, statistics and the tools all
+@@ -562,18 +565,32 @@ static void bz_rcon_post_write(MchpRegFile *rf, const MchpRegInfo *ri,
+     if (strcmp(target->name, "RSWRST")) {
+         return;
+     }
+-    if (!s->cfg || !s->cfg->unlocked) {
++    if (s->cfg && !s->cfg->unlocked) {
+         mchp_regfile_set(rf, target, idx, old_value);
+         return;
+     }
+     s->armed = mchp_regfile_get(rf, target, idx) & BZ_RSWRST_SWRST;
+ }
+ 
++/* RSWRST is write-only where the tables say so, and its read fires SWR */
++static bool bz_rcon_realize(MchpRegBlock *s, Error **errp)
++{
++    if (!bz_sfr_realize(s, errp)) {
++        return false;
++    }
++    for (unsigned i = 0; i < s->rf.nregs; i++) {
++        if (!strcmp(s->own_regs[i].name, "RSWRST")) {
++            s->own_regs[i].flags |= MCHP_F_READ_ACTION;
++        }
++    }
++    return true;
++}
++
+ static void bz_rcon_class_init(ObjectClass *klass, const void *data)
+ {
+     MchpRegBlockClass *c = MCHP_REGBLOCK_CLASS(klass);
+ 
+-    c->realize = bz_sfr_realize;
++    c->realize = bz_rcon_realize;
+     c->pre_read = bz_rcon_pre_read;
+     c->post_write = bz_rcon_post_write;
+     c->por_only = true;         /* the cause survives the reset it reports */
+diff --git a/hw/misc/mchp_regfile.c b/hw/misc/mchp_regfile.c
+index 6197b1a9..1686bab8 100644
+--- a/hw/misc/mchp_regfile.c
++++ b/hw/misc/mchp_regfile.c
+@@ -130,6 +130,10 @@ static uint32_t mchp_regfile_read_elem(MchpRegFile *rf, const MchpRegInfo *ri,
+     uint32_t val;
+ 
+     if (ri->flags & MCHP_F_WRITE_ONLY) {
++        /* A read that does something (PIC32 RSWRST) still reads 0 */
++        if ((ri->flags & MCHP_F_READ_ACTION) && rf->pre_read) {
++            rf->pre_read(rf, ri, idx, 0, side_effects);
++        }
+         return 0;
+     }
+     val = mchp_regfile_get(rf, src, idx);
+diff --git a/include/hw/misc/mchp_regfile.h b/include/hw/misc/mchp_regfile.h
+index 955a1d50..fbb736db 100644
+--- a/include/hw/misc/mchp_regfile.h
++++ b/include/hw/misc/mchp_regfile.h
+@@ -49,6 +49,7 @@ typedef struct MchpRegInfo {
+ #define MCHP_F_BUSY_BUSERR     (1u << 7)  /* write while own SYNCBUSY bit set = bus error (pedantic mode) */
+ #define MCHP_F_WRITE_ONLY      (1u << 8)  /* reads return 0 */
+ #define MCHP_F_READ_ONLY       (1u << 9)  /* writes ignored (+LOG_GUEST_ERROR) */
++#define MCHP_F_READ_ACTION     (1u << 10) /* write-only, yet a read calls pre_read for its side effects; still reads 0 */
+ 
+ typedef struct MchpResetOverride {
+     uint16_t offset;    /* byte offset of the element */
+-- 
+2.53.0.windows.2
+

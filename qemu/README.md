@@ -120,6 +120,8 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0111 | `target/pic18` (`qemu-system-pic18`): PIC18 cores `pic18v6` (Q and K42: vectored interrupts) and `pic18` (K40/Q10); `pic18-kit` with ports, PPS, UART and EUSART, Timer0; five PIC18 kits |
 | 0112 | `target/pic24` (`qemu-system-pic24`): PIC24 and dsPIC33C, the DSP engine and DO loops; `pic24-kit` with UART, ports, the high-speed PLL; five PIC24 and dsPIC33CK kits |
 | 0113 | GCLK on the SAM L1x and PIC32CM Lx: generator 0 resets onto OSC16M (SRC 5), SRC 4 is XOSC32K |
+| 0114 | Armv8-M kits take the chip's SAU (none on any kit: the PIC32CK SG01/GC01 had QEMU's 8) and Security Extension: a `cortex-m33-notz` CPU for the PIC32CK GC01 (DS60001795H: GC without TrustZone); the generator emits `v8m_sau_regions` and `v8m_security` |
+| 0115 | A read of RSWRST after SWRST resets a PIC32 BZ or PIC32MX (FRM DS60001118J register 7-2): `MCHP_F_READ_ACTION` lets that write-only register's read reach the model; the PIC32MX gets the BZ RCON model |
 
 ## Setting it up
 

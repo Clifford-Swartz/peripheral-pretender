@@ -1,0 +1,370 @@
+From 10ed48669037cb276d702415dfd20932a40590d8 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 05:06:34 -0700
+Subject: [PATCH 114/115] target/arm, hw: Armv8-M kits get the chip's SAU and
+ Security Extension
+
+None of the Cortex-M23/M33 chips has a SAU: the ATDFs say __SAU_PRESENT
+or __SAUREGION_PRESENT 0, DS60001615L and DS60001513J 11.1.1 say absent,
+DS60001795H names only the IDAU. The M23 parts already had no regions; the
+PIC32CK SG01 and GC01 had QEMU's cortex-m33 default of 8. The generator now
+emits v8m_sau_regions, the CPU takes a sau-sregion property, and armv7m
+forwards it.
+
+The PIC32CK GC has no TrustZone (DS60001795H: "GC = General Purpose
+(without TrustZone and HSM)"; the ATDF's __SEC_ENABLED 0) but ran on a
+cortex-m33 with the Security Extension. It now runs on cortex-m33-notz:
+no Secure state, no SAU, ID_PFR1 0x200. m23_security becomes
+v8m_security, set for the M33 too.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/arm/armv7m.c                    |  8 ++++++++
+ hw/arm/atsaml10e16a_device.h       |  3 ++-
+ hw/arm/atsaml11e16a_device.h       |  3 ++-
+ hw/arm/pic32ck2051gc01144_device.h |  2 ++
+ hw/arm/pic32ck2051sg01144_device.h |  2 ++
+ hw/arm/pic32cm5112gc00100_device.h |  3 ++-
+ hw/arm/pic32cm5112sg00100_device.h |  3 ++-
+ hw/arm/pic32cm5164le00100_device.h |  3 ++-
+ hw/arm/pic32cm5164ls00048_device.h |  3 ++-
+ hw/arm/pic32cm5164ls00100_device.h |  3 ++-
+ hw/arm/pic32cm5164ls60100_device.h |  3 ++-
+ hw/arm/pic32cm_soc.c               | 23 ++++++++++++++++-------
+ include/hw/arm/armv7m.h            |  4 ++++
+ include/hw/mchp/mchp_device.h      |  3 ++-
+ target/arm/cpu.c                   | 13 +++++++++++++
+ target/arm/tcg/cpu-v7m.c           | 20 ++++++++++++++++++++
+ 16 files changed, 83 insertions(+), 16 deletions(-)
+
+diff --git a/hw/arm/armv7m.c b/hw/arm/armv7m.c
+index 68a1cbd6..650f9f25 100644
+--- a/hw/arm/armv7m.c
++++ b/hw/arm/armv7m.c
+@@ -353,6 +353,13 @@ static void armv7m_realize(DeviceState *dev, Error **errp)
+             return;
+         }
+     }
++    if (s->sau_sregion != UINT_MAX &&
++        object_property_find(OBJECT(s->cpu), "sau-sregion")) {
++        if (!object_property_set_uint(OBJECT(s->cpu), "sau-sregion",
++                                      s->sau_sregion, errp)) {
++            return;
++        }
++    }
+ 
+     /*
+      * Tell the CPU where the NVIC is; it will fail realize if it doesn't
+@@ -564,6 +571,7 @@ static const Property armv7m_properties[] = {
+     DEFINE_PROP_BOOL("dsp", ARMv7MState, dsp, true),
+     DEFINE_PROP_UINT32("mpu-ns-regions", ARMv7MState, mpu_ns_regions, UINT_MAX),
+     DEFINE_PROP_UINT32("mpu-s-regions", ARMv7MState, mpu_s_regions, UINT_MAX),
++    DEFINE_PROP_UINT32("sau-sregion", ARMv7MState, sau_sregion, UINT_MAX),
+ };
+ 
+ static const VMStateDescription vmstate_armv7m = {
+diff --git a/hw/arm/atsaml10e16a_device.h b/hw/arm/atsaml10e16a_device.h
+index 33ed8179..a43d896f 100644
+--- a/hw/arm/atsaml10e16a_device.h
++++ b/hw/arm/atsaml10e16a_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo atsaml10e16a_device = {
+     .nvic_prio_bits = ATSAML10E16A_NVIC_PRIO_BITS,
+     .flash_base = ATSAML10E16A_FLASH_BASE,
+     .flash_size = ATSAML10E16A_FLASH_SIZE,
+-    .m23_security = false,
++    .v8m_security = false,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 4,
+     .m23_mpu_s_regions = 0,
+     .dataflash_base = ATSAML10E16A_DATAFLASH_BASE,
+diff --git a/hw/arm/atsaml11e16a_device.h b/hw/arm/atsaml11e16a_device.h
+index f1c56a57..7ef20f9f 100644
+--- a/hw/arm/atsaml11e16a_device.h
++++ b/hw/arm/atsaml11e16a_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo atsaml11e16a_device = {
+     .nvic_prio_bits = ATSAML11E16A_NVIC_PRIO_BITS,
+     .flash_base = ATSAML11E16A_FLASH_BASE,
+     .flash_size = ATSAML11E16A_FLASH_SIZE,
+-    .m23_security = true,
++    .v8m_security = true,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 4,
+     .m23_mpu_s_regions = 4,
+     .dataflash_base = ATSAML11E16A_DATAFLASH_BASE,
+diff --git a/hw/arm/pic32ck2051gc01144_device.h b/hw/arm/pic32ck2051gc01144_device.h
+index f3c3fd99..93b651e1 100644
+--- a/hw/arm/pic32ck2051gc01144_device.h
++++ b/hw/arm/pic32ck2051gc01144_device.h
+@@ -31,6 +31,8 @@ static const MchpDeviceInfo pic32ck2051gc01144_device = {
+     .nvic_prio_bits = PIC32CK2051GC01144_NVIC_PRIO_BITS,
+     .flash_base = PIC32CK2051GC01144_FLASH_PFM_BASE,
+     .flash_size = PIC32CK2051GC01144_FLASH_PFM_SIZE,
++    .v8m_security = false,
++    .v8m_sau_regions = 0,
+     .dataflash_base = PIC32CK2051GC01144_FLASH_BFM_BASE,
+     .dataflash_size = PIC32CK2051GC01144_FLASH_BFM_SIZE,
+     .sram_base = PIC32CK2051GC01144_HSRAM_RET_BASE,
+diff --git a/hw/arm/pic32ck2051sg01144_device.h b/hw/arm/pic32ck2051sg01144_device.h
+index 6f0a910a..f494f7f2 100644
+--- a/hw/arm/pic32ck2051sg01144_device.h
++++ b/hw/arm/pic32ck2051sg01144_device.h
+@@ -31,6 +31,8 @@ static const MchpDeviceInfo pic32ck2051sg01144_device = {
+     .nvic_prio_bits = PIC32CK2051SG01144_NVIC_PRIO_BITS,
+     .flash_base = PIC32CK2051SG01144_FLASH_PFM_BASE,
+     .flash_size = PIC32CK2051SG01144_FLASH_PFM_SIZE,
++    .v8m_security = true,
++    .v8m_sau_regions = 0,
+     .dataflash_base = PIC32CK2051SG01144_FLASH_BFM_BASE,
+     .dataflash_size = PIC32CK2051SG01144_FLASH_BFM_SIZE,
+     .sram_base = PIC32CK2051SG01144_HSRAM_RET_BASE,
+diff --git a/hw/arm/pic32cm5112gc00100_device.h b/hw/arm/pic32cm5112gc00100_device.h
+index b8bdc758..cb1795d2 100644
+--- a/hw/arm/pic32cm5112gc00100_device.h
++++ b/hw/arm/pic32cm5112gc00100_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo pic32cm5112gc00100_device = {
+     .nvic_prio_bits = PIC32CM5112GC00100_NVIC_PRIO_BITS,
+     .flash_base = PIC32CM5112GC00100_FCR_PFM_BASE,
+     .flash_size = PIC32CM5112GC00100_FCR_PFM_SIZE,
+-    .m23_security = false,
++    .v8m_security = false,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 8,
+     .m23_mpu_s_regions = 8,
+     .dataflash_base = PIC32CM5112GC00100_FCR_BFM_BASE,
+diff --git a/hw/arm/pic32cm5112sg00100_device.h b/hw/arm/pic32cm5112sg00100_device.h
+index 6ec6be90..dee54d5c 100644
+--- a/hw/arm/pic32cm5112sg00100_device.h
++++ b/hw/arm/pic32cm5112sg00100_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo pic32cm5112sg00100_device = {
+     .nvic_prio_bits = PIC32CM5112SG00100_NVIC_PRIO_BITS,
+     .flash_base = PIC32CM5112SG00100_FCR_PFM_BASE,
+     .flash_size = PIC32CM5112SG00100_FCR_PFM_SIZE,
+-    .m23_security = true,
++    .v8m_security = true,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 8,
+     .m23_mpu_s_regions = 8,
+     .dataflash_base = PIC32CM5112SG00100_FCR_BFM_BASE,
+diff --git a/hw/arm/pic32cm5164le00100_device.h b/hw/arm/pic32cm5164le00100_device.h
+index c814dd73..74533485 100644
+--- a/hw/arm/pic32cm5164le00100_device.h
++++ b/hw/arm/pic32cm5164le00100_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo pic32cm5164le00100_device = {
+     .nvic_prio_bits = PIC32CM5164LE00100_NVIC_PRIO_BITS,
+     .flash_base = PIC32CM5164LE00100_FLASH_BASE,
+     .flash_size = PIC32CM5164LE00100_FLASH_SIZE,
+-    .m23_security = false,
++    .v8m_security = false,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 12,
+     .m23_mpu_s_regions = 0,
+     .dataflash_base = PIC32CM5164LE00100_DATAFLASH_BASE,
+diff --git a/hw/arm/pic32cm5164ls00048_device.h b/hw/arm/pic32cm5164ls00048_device.h
+index eee0c94b..1c2f745f 100644
+--- a/hw/arm/pic32cm5164ls00048_device.h
++++ b/hw/arm/pic32cm5164ls00048_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo pic32cm5164ls00048_device = {
+     .nvic_prio_bits = PIC32CM5164LS00048_NVIC_PRIO_BITS,
+     .flash_base = PIC32CM5164LS00048_FLASH_BASE,
+     .flash_size = PIC32CM5164LS00048_FLASH_SIZE,
+-    .m23_security = true,
++    .v8m_security = true,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 12,
+     .m23_mpu_s_regions = 12,
+     .dataflash_base = PIC32CM5164LS00048_DATAFLASH_BASE,
+diff --git a/hw/arm/pic32cm5164ls00100_device.h b/hw/arm/pic32cm5164ls00100_device.h
+index f22dcb3d..67f58f8c 100644
+--- a/hw/arm/pic32cm5164ls00100_device.h
++++ b/hw/arm/pic32cm5164ls00100_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo pic32cm5164ls00100_device = {
+     .nvic_prio_bits = PIC32CM5164LS00100_NVIC_PRIO_BITS,
+     .flash_base = PIC32CM5164LS00100_FLASH_BASE,
+     .flash_size = PIC32CM5164LS00100_FLASH_SIZE,
+-    .m23_security = true,
++    .v8m_security = true,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 12,
+     .m23_mpu_s_regions = 12,
+     .dataflash_base = PIC32CM5164LS00100_DATAFLASH_BASE,
+diff --git a/hw/arm/pic32cm5164ls60100_device.h b/hw/arm/pic32cm5164ls60100_device.h
+index b49a8b66..28275a03 100644
+--- a/hw/arm/pic32cm5164ls60100_device.h
++++ b/hw/arm/pic32cm5164ls60100_device.h
+@@ -31,7 +31,8 @@ static const MchpDeviceInfo pic32cm5164ls60100_device = {
+     .nvic_prio_bits = PIC32CM5164LS60100_NVIC_PRIO_BITS,
+     .flash_base = PIC32CM5164LS60100_FLASH_BASE,
+     .flash_size = PIC32CM5164LS60100_FLASH_SIZE,
+-    .m23_security = true,
++    .v8m_security = true,
++    .v8m_sau_regions = 0,
+     .m23_mpu_ns_regions = 12,
+     .m23_mpu_s_regions = 12,
+     .dataflash_base = PIC32CM5164LS60100_DATAFLASH_BASE,
+diff --git a/hw/arm/pic32cm_soc.c b/hw/arm/pic32cm_soc.c
+index 8b990ada..6d6aebff 100644
+--- a/hw/arm/pic32cm_soc.c
++++ b/hw/arm/pic32cm_soc.c
+@@ -15,10 +15,9 @@
+  * PIC32CK and PIC32CZ have no NVMCTRL and separate boot and program flash.
+  * There the Boot ROM at 0x04000000 is not modelled: the core starts from the
+  * vector table in the boot flash, as the ROM leaves it when the fuses of a
+- * Harmony image ask for nothing else. The PIC32CK's Cortex-M33 starts in
+- * Secure state with the SAU off, so everything is Secure, whether the part
+- * has TrustZone (SG) or not (GC, on which QEMU's core keeps the Security
+- * Extension all the same); no IDAU is modelled.
++ * Harmony image ask for nothing else. The PIC32CK SG's Cortex-M33 has
++ * TrustZone and starts in Secure state; it has no SAU and no IDAU is
++ * modelled, so everything is Secure. The GC's has no Security Extension.
+  *
+  * WBZ45x keep the SAM peripherals behind PIC32 clocks, resets and pads
+  * (pic32cx_bz_*() here, hw/misc/mchp_bz.c): no GCLK, MCLK, OSCCTRL, RSTC,
+@@ -1427,12 +1426,14 @@ static bool pic32cm_is_m23(const MchpDeviceInfo *dev)
+ static const char *pic32cm_cpu_type(const MchpDeviceInfo *dev)
+ {
+     if (pic32cm_is_m23(dev)) {
+-        return dev->m23_security ? ARM_CPU_TYPE_NAME("cortex-m23-tz") :
++        return dev->v8m_security ? ARM_CPU_TYPE_NAME("cortex-m23-tz") :
+                                    ARM_CPU_TYPE_NAME("cortex-m23");
+     }
+     switch (dev->cpuid) {
+     case PIC32CK_CPUID:
+-        return ARM_CPU_TYPE_NAME("cortex-m33");
++        /* SG: TrustZone; GC: none (DS60001795H, the ATDFs' __SEC_ENABLED) */
++        return dev->v8m_security ? ARM_CPU_TYPE_NAME("cortex-m33") :
++                                   ARM_CPU_TYPE_NAME("cortex-m33-notz");
+     case PIC32CZ_CPUID:
+         return ARM_CPU_TYPE_NAME("cortex-m7");
+     case SAME5X_CPUID:
+@@ -1461,7 +1462,7 @@ static bool pic32cm_realize_cpu(Pic32cmSocState *s, Error **errp)
+          */
+         qdev_prop_set_uint32(armv7m, "mpu-ns-regions",
+                              s->dev->m23_mpu_ns_regions);
+-        if (s->dev->m23_security) {
++        if (s->dev->v8m_security) {
+             qdev_prop_set_uint32(armv7m, "mpu-s-regions",
+                                  s->dev->m23_mpu_s_regions);
+             qdev_prop_set_uint32(armv7m, "init-svtor",
+@@ -1487,6 +1488,14 @@ static bool pic32cm_realize_cpu(Pic32cmSocState *s, Error **errp)
+         qdev_prop_set_uint32(armv7m, "mpu-ns-regions", 16);
+         qdev_prop_set_uint32(armv7m, "mpu-s-regions", 16);
+     }
++    /*
++     * SAU_TYPE.SREGION: none of these chips has a SAU, only an IDAU or no
++     * Security Extension at all (the ATDFs' __SAU_PRESENT and
++     * __SAUREGION_PRESENT; DS60001615L 11.1.1, DS60001513J 11.1.1)
++     */
++    if (pic32cm_is_m23(s->dev) || s->dev->cpuid == PIC32CK_CPUID) {
++        qdev_prop_set_uint32(armv7m, "sau-sregion", s->dev->v8m_sau_regions);
++    }
+     qdev_connect_clock_in(armv7m, "cpuclk", pic32cm_is_bz(s->dev) ?
+                           qdev_get_clock_out(pic32cm_periph(s, "CRU"), "sys") :
+                           qdev_get_clock_out(pic32cm_cpu_clock_dev(s), "cpu"));
+diff --git a/include/hw/arm/armv7m.h b/include/hw/arm/armv7m.h
+index 70555962..9c45452e 100644
+--- a/include/hw/arm/armv7m.h
++++ b/include/hw/arm/armv7m.h
+@@ -59,6 +59,9 @@ OBJECT_DECLARE_SIMPLE_TYPE(ARMv7MState, ARMV7M)
+  * + Property "mpu-s-regions": number of Secure MPU regions (default is
+  *   whatever the default for the CPU is; must currently be set to the same
+  *   value as mpu-ns-regions if the CPU implements the Security Extension)
++ * + Property "sau-sregion": number of SAU regions (forwarded to the CPU
++ *   object's sau-sregion property if it has the Security Extension; default
++ *   is whatever the default for the CPU is). Peripheral Pretender.
+  * + Clock input "refclk" is the external reference clock for the systick timers
+  * + Clock input "cpuclk" is the main CPU clock
+  */
+@@ -104,6 +107,7 @@ struct ARMv7MState {
+     uint32_t init_nsvtor;
+     uint32_t mpu_ns_regions;
+     uint32_t mpu_s_regions;
++    uint32_t sau_sregion;
+     bool enable_bitband;
+     bool start_powered_off;
+     bool vfp;
+diff --git a/include/hw/mchp/mchp_device.h b/include/hw/mchp/mchp_device.h
+index 7c26182b..f75e1f6f 100644
+--- a/include/hw/mchp/mchp_device.h
++++ b/include/hw/mchp/mchp_device.h
+@@ -162,7 +162,8 @@ typedef struct MchpDeviceInfo {
+     uint32_t cpuid;                 /* SCB->CPUID */
+     unsigned num_irq;
+     unsigned nvic_prio_bits;
+-    bool m23_security;              /* Cortex-M23: the Security Extension */
++    bool v8m_security;              /* Cortex-M23/M33: the Security Extension */
++    unsigned v8m_sau_regions;       /* Cortex-M23/M33: SAU regions, 0: none */
+     unsigned m23_mpu_ns_regions;    /* Cortex-M23: MPU regions, Non-secure */
+     unsigned m23_mpu_s_regions;     /* Cortex-M23: MPU regions, Secure */
+     uint32_t flash_base;
+diff --git a/target/arm/cpu.c b/target/arm/cpu.c
+index ba30f237..6b6654ac 100644
+--- a/target/arm/cpu.c
++++ b/target/arm/cpu.c
+@@ -1369,6 +1369,16 @@ static const Property arm_cpu_pmsav7_dregion_property =
+             DEFINE_PROP_UNSIGNED_NODEFAULT("pmsav7-dregion", ARMCPU,
+                                            pmsav7_dregion,
+                                            qdev_prop_uint32, uint32_t);
++
++/*
++ * The SAU's regions (SAU_TYPE.SREGION), 0 for a chip without a SAU. No
++ * default, as for pmsav7-dregion: the initfn's value stands unless set.
++ * Peripheral Pretender: not for submission to upstream QEMU.
++ */
++static const Property arm_cpu_sau_sregion_property =
++            DEFINE_PROP_UNSIGNED_NODEFAULT("sau-sregion", ARMCPU,
++                                           sau_sregion,
++                                           qdev_prop_uint32, uint32_t);
+ #endif
+ 
+ static bool arm_get_pmu(Object *obj, Error **errp)
+@@ -1695,6 +1705,9 @@ static void arm_cpu_post_init(Object *obj)
+         object_property_add_uint32_ptr(obj, "init-svtor",
+                                        &cpu->init_svtor,
+                                        OBJ_PROP_FLAG_READWRITE);
++#ifndef CONFIG_USER_ONLY
++        qdev_property_add_static(DEVICE(obj), &arm_cpu_sau_sregion_property);
++#endif
+     }
+     if (arm_feature(&cpu->env, ARM_FEATURE_M)) {
+         /*
+diff --git a/target/arm/tcg/cpu-v7m.c b/target/arm/tcg/cpu-v7m.c
+index 8d7524b7..00632140 100644
+--- a/target/arm/tcg/cpu-v7m.c
++++ b/target/arm/tcg/cpu-v7m.c
+@@ -218,6 +218,24 @@ static void cortex_m33_initfn(Object *obj)
+     cpu->ctr = 0x8000c000;
+ }
+ 
++/*
++ * A Cortex-M33 configured without the Security Extension (a chip without
++ * TrustZone: the PIC32CK GC, DS60001795H "GC = General Purpose (without
++ * TrustZone and HSM)"): no Secure state, no SAU, ID_PFR1.Security 0 (Arm
++ * DDI 0553 ID_PFR1).
++ *
++ * Peripheral Pretender: not for submission to upstream QEMU.
++ */
++static void cortex_m33_notz_initfn(Object *obj)
++{
++    ARMCPU *cpu = ARM_CPU(obj);
++
++    cortex_m33_initfn(obj);
++    unset_feature(&cpu->env, ARM_FEATURE_M_SECURITY);
++    cpu->sau_sregion = 0;
++    SET_IDREG(&cpu->isar, ID_PFR1, 0x00000200);
++}
++
+ /*
+  * Armv8-M Baseline: no Main Extension, DSP, FPU or MVE. As for the
+  * Cortex-M0, these ID registers are not guest visible without the Main
+@@ -368,6 +386,8 @@ static const ARMCPUInfo arm_v7m_cpus[] = {
+                              .class_init = arm_v7m_class_init },
+     { .name = "cortex-m33",  .initfn = cortex_m33_initfn,
+                              .class_init = arm_v7m_class_init },
++    { .name = "cortex-m33-notz", .initfn = cortex_m33_notz_initfn,
++                             .class_init = arm_v7m_class_init },
+     { .name = "cortex-m55",  .initfn = cortex_m55_initfn,
+                              .class_init = arm_v7m_class_init },
+ };
+-- 
+2.53.0.windows.2
+
