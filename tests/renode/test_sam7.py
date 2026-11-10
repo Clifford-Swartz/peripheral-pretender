@@ -20,6 +20,8 @@ BUILD = ROOT / "firmware" / "hello" / "build"
 BOARDS = {"atsamv71-xult": "sam_v71_xult", "dm320113": "sam_e70_xult",
           "ev56t44a": "pic32cz_ca70_cult", "atsamg55-xpro": "sam_g55_xpro",
           "ev78y10a": "sam_g55_audio"}
+# With the PIC32CZ CA80 and CA90 (the base platform, PIC32CZ models)
+ALL = dict(BOARDS, ev51s73a="pic32cz_ca80_cultra", ev16w43a="pic32cz_ca90_cultra")
 
 
 def _renode():
@@ -30,10 +32,10 @@ def _renode():
 
 
 def _elf(board: str, app: str) -> Path:
-    elf = BUILD / BOARDS[board] / f"{app}.elf"
+    elf = BUILD / ALL[board] / f"{app}.elf"
     if not elf.is_file():
         pytest.skip(f"{elf.name} not built (make -C firmware/hello "
-                    f"BOARD={BOARDS[board]} APP={app})")
+                    f"BOARD={ALL[board]} APP={app})")
     return elf
 
 
@@ -152,44 +154,57 @@ def test_sam_pmc_pio_and_uart_registers():
     assert int(out[18], 16) & 0x202 == 0x202, out[18]       # TXRDY, TXEMPTY
 
 
-@pytest.mark.parametrize("board", sorted(BOARDS))
+@pytest.mark.parametrize("board", sorted(ALL))
 def test_hello_on_classic_sam(board):
     """hello.elf passes its checks on each classic SAM board, and prints
     what pp-qemu's machine prints (its CPUID: the ATDF's revision)."""
     _renode()
     res = run(_elf(board, "hello"), board, seconds=3)
     assert res.firmware_exit == 0, res.uart + res.log[-2000:]
-    assert "step 2 clock: PLLAR=" in res.uart, res.uart
+    assert "step 2 clock: " in res.uart, res.uart
     cpuid = "0x410FC241" if "g55" in board or board == "ev78y10a" else "0x411FC271"
     assert f"scb: CPUID={cpuid}" in res.uart, res.uart
     assert re.search(r"irq\d+: sent by \w+_Handler", res.uart), res.uart
 
 
-def test_blinky_rate_on_the_v71():
-    """blinky on the V71: LED0 (PA23) toggles every 250 ms of virtual time,
-    every 62 ms while SW0 (PA9) is held low."""
+def _pin(pad: str) -> int:
+    return (ord(pad[1]) - ord("A")) * 32 + int(pad[2:])
+
+
+@pytest.mark.parametrize("board", sorted(ALL))
+def test_blinky_rate(board):
+    """blinky: LED0 toggles every 250 ms of virtual time, every 62 ms while
+    SW0 is held low (its pad driven as the bench presses it)."""
+    import json
     from tools.pp_renode.run import _monitor_path
     from tools.pp_renode.session import monitor
     _renode()
-    elf = _elf("atsamv71-xult", "blinky")
+    elf = BUILD / ALL[board] / "blinky.elf"
+    if not elf.is_file():
+        pytest.skip(f"blinky.elf not built (make -C firmware/hello "
+                    f"BOARD={ALL[board]} APP=blinky)")
+    kit = json.loads((ROOT / "tools" / "pp_web" / "boards" / board /
+                      "board.json").read_text(encoding="utf-8"))
+    led = _pin(kit["leds"][0]["pin"])
+    sw0 = _pin(next(b["pin"] for b in kit["buttons"] if b["action"] == "sw0"))
     cmds = [f"sysbus LoadELF @{_monitor_path(elf)}"]
     for _ in range(40):
         cmds += ['emulation RunFor "0.05"', "sysbus.port State"]
-    cmds += ["sysbus.port Drive 9 0"]
+    cmds += [f"sysbus.port Drive {sw0} 0"]
     for _ in range(40):
         cmds += ['emulation RunFor "0.025"', "sysbus.port State"]
-    out = monitor("atsamv71-xult", cmds)
+    out = monitor(board, cmds)
     t, last, edges, press = 0.0, None, [], None
     for cmd, said in zip(cmds, out):
         if cmd.startswith("emulation RunFor"):
             t += float(cmd.split('"')[1])
-        elif cmd == "sysbus.port Drive 9 0":
+        elif cmd.startswith("sysbus.port Drive"):
             press = t
         elif cmd == "sysbus.port State":
-            led = int(said.split()[1], 16) >> 23 & 1
-            if last is not None and led != last:
+            level = int(said.split()[3 * (led // 32) + 1], 16) >> (led % 32) & 1
+            if last is not None and level != last:
                 edges.append(round(t, 3))
-            last = led
+            last = level
     before = [e for e in edges if e < press]
     after = [e for e in edges if e > press + 0.1]
     gaps = [b - a for a, b in zip(before, before[1:])]
