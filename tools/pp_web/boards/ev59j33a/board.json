@@ -2,11 +2,11 @@
   "id": "ev59j33a",
   "name": "PIC32CZ CA91 Curiosity Ultra (EV59J33A)",
   "machine": "pic32cz-ca91-cultra",
-  "kit": {"qemu": "mchp-kit", "vcom": 1},
+  "kit": {"qemu": "mchp-kit", "vcom": 1, "sqi-flash": "sst26vf032ba", "sqi": 1},
   "device": "pic32cz4010ca91208",
   "fidelity": {
     "level": "datasheet",
-    "checked": "The chip and every board fact here are ASSUMED from the catalog and from the CA80/CA90 board: no user guide for EV59J33A was found. Not run on this kit, and no model was checked on PIC32CZ silicon. Register maps match the PIC32CK's in ATDF diffs, with PLL1, 16 generators, 64 channels and 10 SERCOMs; the data sheet's text does not settle which output FRACDIV1 feeds. The Boot ROM is not modelled: the core starts from the boot flash. TCMs are always on. The RTC runs on the mchp-rtc model and EVSYS on the SAM E5x's, whose routing no example has confirmed here. DMA, ADC, AC, FREQM, TRNG, FCW flash writes, SQI, CAN, Ethernet, MLB and USB are not modelled; sleep modes act as idle."
+    "checked": "Board facts are the PIC32CZ CA80/CA90 Curiosity Ultra's (user guide DS70005522): no EV59J33A user guide is published (Microchip's document search, 2026-11-09), and the kit is that board: Microchip's design files (PIC32CZ CAxx Curiosity Ultra R4, sheet Target MCU) populate U300 with a PIC32CZ8110CA80208, PIC32CZ8110CA90208 or PIC32CZ4010CA91208, which share one ball map (DS60001749L Table 5-5). Not checked on PIC32CZ silicon. Microchip's CA91 RNG benchmark (crypto_apps_pic32cz_ca9x) passes 2/2 on the twin; its hash benchmark stops at the HSM mailbox. Register maps match the PIC32CK's in ATDF diffs, with PLL1, 16 generators, 64 channels and 10 SERCOMs; the data sheet's text does not settle which output FRACDIV1 feeds. The Boot ROM is not modelled: the core starts from the boot flash. TCMs are always on. The RTC runs on the mchp-rtc model, EVSYS and TRNG on the SAM E5x's (TRNG: the same map), EVSYS routing unconfirmed by any example here. SQI1 carries the board's SST26VF032BA: DMA descriptors, PIO and XIP at once, without lanes, DDR, timing or the status check. DMA, ADC, AC, FREQM, FCW flash writes, CAN, Ethernet, MLB, USB and the HSM are not modelled; sleep modes act as idle."
   },
   "demo_elf": "firmware/hello/build/pic32cz_ca91_cultra/blinky.elf",
   "crystals": {
@@ -14,7 +14,7 @@
     "XOSC32K": 32768
   },
   "vcom": "SERCOM1 (PC04/PC07), PKoB4 virtual COM port",
-  "source": "Assumed from the CA80/CA90 kit: Microchip design files R4 (positions from the .PcbDoc, no Gerbers), user guide DS70005522 (Figure 2-1 for the art), data sheet DS60001749, Harmony csp_apps_pic32cz_ca8x_ca9x",
+  "source": "Microchip design files PIC32CZ CAxx Curiosity Ultra R4 (shared by the CA80, CA90 and CA91 kits; positions from the .PcbDoc, no Gerbers), user guide DS70005522 (Figure 2-1 for the art), data sheet DS60001749L, SST26VF032B/032BA data sheet DS20005218E",
   "image": "top.png",
   "px_per_mm": 20,
   "origin_mm": [

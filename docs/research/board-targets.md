@@ -10,14 +10,13 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**3 kits reachable: 7 h to bring up, plus 24 h of shared peripherals. 24 blocked.**
+**2 kits reachable: 5 h to bring up, plus 8 h of shared peripherals. 24 blocked.**
 
 ## Order
 
 | # | Generation | Kits | Hours | Per kit | First kit |
 |---|---|---|---|---|---|
 | 1 | Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x | 2 | 4.9 | 2.4 | EV17V75A |
-| 2 | PIC32CK, PIC32CZ CA8x/9x | 1 | 2.0 | 2.0 | EV59J33A |
 
 ## Cortex-M23: PIC32CM LE/LS/GC/SG, SAM L1x
 
@@ -26,12 +25,6 @@ took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, ver
 | EV17V75A | PIC32CM GC00 Curiosity Pro | PIC32CM5112GC00100\* | Cortex-M23 | 3.65 | 10 | AC, ADC, CCL, DMAC, FCR, FCW, FREQM, GCLK, USB |
 | EV53V42A | PIC32CM SG00 Curiosity Pro | PIC32CM5112SG00100\* | Cortex-M23 | 1.25 | 10 | AC, ADC, CCL, DMAC, FCR, FCW, FREQM, GCLK, USB |
 
-## PIC32CK, PIC32CZ CA8x/9x
-
-| Kit | Board | Chip | Core | Hours | IPs ready | To do |
-|---|---|---|---|---|---|---|
-| EV59J33A | PIC32CZ CA91 Curiosity Ultra | PIC32CZ4010CA91208\* | Cortex-M7 | 2.00 | 15 | AC, ADC, FCR, FCW, FREQM |
-
 ## Peripheral backlog
 
 No board has these yet; each is priced once. Boards come up without them.
@@ -39,18 +32,10 @@ No board has these yet; each is priced once. Boards come up without them.
 | Peripheral | Hours | Kits |
 |---|---|---|
 | PDM | 0.5 | 2 |
-| DMA | 0.5 | 1 |
 | PUF | 0.5 | 1 |
-| SPI_IXS | 0.5 | 1 |
-| CAN | 2.5 | 3 |
-| PTC | 2.5 | 3 |
-| HSM | 2.5 | 2 |
-| EBI | 2.5 | 1 |
-| ETH | 2.5 | 1 |
-| MLB | 2.5 | 1 |
-| SDMMC | 2.5 | 1 |
-| SQI | 2.5 | 1 |
-| USBHS | 2.5 | 1 |
+| CAN | 2.5 | 2 |
+| PTC | 2.5 | 2 |
+| HSM | 2.5 | 1 |
 
 ## Blocked: 24 kits
 

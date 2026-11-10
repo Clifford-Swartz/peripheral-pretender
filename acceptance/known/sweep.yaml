@@ -92,3 +92,7 @@ known:
     kinds: [mask]
     ip: ^wdt_02674
     reg: ^WDTCON$
+  - why: the sweep reads SQI RXDATA from an empty buffer before STAT2, an underflow (STAT2.RXUN, DS60001749L 36.6.18)
+    kinds: [reset]
+    ip: ^sqi_04044
+    reg: ^STAT2$
