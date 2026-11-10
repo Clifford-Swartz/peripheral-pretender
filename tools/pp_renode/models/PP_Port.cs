@@ -318,30 +318,41 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         public ushort ReadWord(long offset) => (ushort)ReadLanes(offset, 2);
         public uint ReadDoubleWord(long offset) => ReadLanes(offset, 4);
 
+        // A write that leaves every register as it was has nothing to tell:
+        // UpdateFunc() only passes on changes, and every other input to it
+        // (Drive, DriveSignal, EventIn, Reset) runs it itself. Firmware that
+        // sets an LED it already set in a polling loop pays a bus access,
+        // not a recomputation of every pad (speed only, nothing else)
         public void WriteByte(long offset, byte value)
         {
+            regsChanged = false;
             WriteLanes(offset, 1, value);
-            UpdateFunc();
+            if(regsChanged) UpdateFunc();
         }
 
         public void WriteWord(long offset, ushort value)
         {
+            regsChanged = false;
             WriteLanes(offset, 2, value);
-            UpdateFunc();
+            if(regsChanged) UpdateFunc();
         }
 
         public void WriteDoubleWord(long offset, uint value)
         {
+            regsChanged = false;
             if((offset & 0x7F) == 0x28)
             {
                 WrConfig((int)(offset / 0x80), value);
+                regsChanged = true;
             }
             else
             {
                 WriteLanes(offset, 4, value);
             }
-            UpdateFunc();
+            if(regsChanged) UpdateFunc();
         }
+
+        private bool regsChanged;
 
         // -- pads --------------------------------------------------------------
 
@@ -564,6 +575,20 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         {
             int g = (int)(offset / 0x80), r = (int)(offset % 0x80);
             if(g >= groups) return;
+            uint d = dir[g], o = outv[g], c = ctrl[g], e = evctrl[g];
+            byte pm = r >= 0x30 && r < 0x40 ? pmux[g, r - 0x30] : (byte)0;
+            byte pc = r >= 0x40 && r < 0x60 ? pincfg[g, r - 0x40] : (byte)0;
+            WriteLaneInner(g, r, b);
+            if(d != dir[g] || o != outv[g] || c != ctrl[g] || e != evctrl[g] ||
+               (r >= 0x30 && r < 0x40 && pm != pmux[g, r - 0x30]) ||
+               (r >= 0x40 && r < 0x60 && pc != pincfg[g, r - 0x40]))
+            {
+                regsChanged = true;
+            }
+        }
+
+        private void WriteLaneInner(int g, int r, byte b)
+        {
             int lane = 8 * (r & 3);
             uint bits = (uint)b << lane, keep = ~(0xFFu << lane);
             switch(r & ~3)
