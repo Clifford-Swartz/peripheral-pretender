@@ -40,7 +40,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
             long xoscHz = 0, long xosc32kHz = 0, string standby = "",
-            string sources = "")
+            string sources = "", bool deepSleep = false)
             : base(machine, table, size)
         {
             this.xoscHz = (ulong)xoscHz;
@@ -48,6 +48,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             // GENCTRL.SRC per family (pp-qemu's mchp_gclk_src_*[]): the
             // sources' names in SRC order, "gen1" for GCLK_GEN1, "-" reserved
             if(sources != "") srcNames = sources.Split(',');
+            this.deepSleep = deepSleep;
             foreach(var item in standby.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 standbyUsers.Add(item.Split(':'));
@@ -80,6 +81,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             var pm = Peer<PP_RegBlock>("pm");
             var mode = pm?.Field("SLEEPCFG", "SLEEPMODE") ?? 0;
+            if(DeepSleep(asleep, pm, mode)) return;     // renode/pic32cm
             var stby = asleep && pm != null && mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "STANDBY");
             if(stby == inStandby) return;
             inStandby = stby;
@@ -111,6 +113,70 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             return kept | ~used;
         }
+
+        // -- renode/pic32cm: the sleeps past standby on the SAM L2x
+        // (@deepSleep; pp-qemu's pic32cm_deep_sleep()): backup and off stop
+        // what standby stops (the RTC, without a GCLK, runs on); whatever
+        // wakes the CPU from backup leaves by a backup reset. Off leaves by a
+        // reset only, reported as a power-on: the CPU stays halted until
+        // then. What the power domains lose is not modelled: SRAM stays.
+        private bool DeepSleep(bool asleep, PP_RegBlock pm, uint mode)
+        {
+            var rstc = Peer<IPeripheral>("rstc") as IPP_SleepExit;
+            if(!deepSleep || pm == null || rstc == null) return false;
+            if(!asleep && deepSleeping)
+            {
+                if(offMode)
+                {
+                    foreach(var cpu in machine.SystemBus.GetCPUs())
+                    {
+                        if(cpu is TranslationCPU t) t.IsHalted = true;
+                    }
+                    return true;
+                }
+                deepSleeping = false;
+                Standby(false);
+                rstc.BackupExit();
+                return true;
+            }
+            if(!asleep) return false;
+            if(mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "BACKUP")) rstc.ArmSleepExit(false, "");
+            else if(mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "OFF"))
+            {
+                rstc.ArmSleepExit(true, "");
+                offMode = true;
+            }
+            else return false;
+            deepSleeping = true;
+            Standby(true);
+            return true;
+        }
+
+        private void Standby(bool stby)
+        {
+            if(stby == inStandby) return;
+            inStandby = stby;
+            keep = stby ? StandbyChannels() : ulong.MaxValue;
+            ClockChanged();
+        }
+
+        protected override void ResetHold()
+        {
+            if(deepSleeping || offMode)
+            {
+                foreach(var cpu in machine.SystemBus.GetCPUs())
+                {
+                    if(cpu is TranslationCPU t) t.IsHalted = false;
+                }
+            }
+            deepSleeping = offMode = false;
+            inStandby = false;
+            keep = ulong.MaxValue;
+        }
+
+        private readonly bool deepSleep;
+        private bool deepSleeping, offMode;
+        // -- end renode/pic32cm
 
         // A clock of @hz in Clock units; 0 stopped (CLOCK_PERIOD_FROM_HZ)
         public static ulong PeriodFromHz(ulong hz) => hz == 0 ? 0 : (1000000000UL << 32) / hz;

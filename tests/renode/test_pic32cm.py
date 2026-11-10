@@ -334,3 +334,50 @@ def test_blinky_on_the_bench(board_id):
     assert "PP blinky: " in uart, uart
     assert {0, 1} <= set(seen), seen
     assert "SW0 pressed" in uart, uart
+
+
+def test_the_images_user_row(tmp_path):
+    """generate(elf=): the image's NVM row words (Harmony's #pragma config)
+    are in the rows and in the fuse-loaded reset values, as pp-qemu loads
+    them before the reset (here: a WDT the user row enables, PER 9)."""
+    from tools.pp_renode.platform import elf_rows, merge_rows
+    words = {0: 0x11223344}
+    merge_rows(words, {1: b"\xAA\xBB", 6: b"\xCC"}, 0xFFFFFFFF)
+    assert words == {0: 0x11BBAA44, 4: 0xFFCCFFFF}
+    elf = Path.home() / ".pp" / "elves" / "sam_l21_xpro" / "rstc__rstc_reset_cause.elf"
+    if not elf.is_file():
+        pytest.skip("the SAM L21 fleet images are not built")
+    assert elf_rows(elf, 0x800000, 0x10000) == {0x4000: b"w\x06\x00\x94\xbb\x00\xff\xff"}
+    generate("atsaml21-xpro-b", tmp_path, elf=elf)
+    fuses = [l for l in (tmp_path / "regs" / "wdt.txt").read_text().splitlines()
+             if l.startswith("fuse ")]
+    assert "fuse 0 1 0x2 0x2" in fuses and "fuse 1 1 0xF 0x9" in fuses, fuses
+
+
+def test_shared_lines_are_ored(tmp_path):
+    """A line several instances share goes through a CombinedInput, as
+    pp-qemu ORs them (the JH01's TC0 shares line 20)."""
+    repl = generate("ev81x90a", tmp_path).repl.read_text(encoding="utf-8")
+    assert "irq20: Miscellaneous.CombinedInput @ none\n    numberOfInputs: 2\n" \
+        "    -> nvic@20" in repl
+    assert "    IRQ -> irq20@0" in _block(repl, "tc0")
+
+
+# Rows of the group's suites that Renode plays as QEMU does because of a
+# model here: the WDT from the user row at power-on, the SAM L2x backup and
+# off sleeps, the JH01's shared TC line, SysTick at the CPU clock
+ROWS = [("sam_l21_xpro", "rstc__rstc_reset_cause"),
+        ("sam_l22_xpro", "pm__pm_wakeup_rtc"),
+        ("pic32cm_jh01_curiosity_pro", "tc__tc_timer_mode"),
+        ("sam_l22_xpro", "systick__systick_periodic_timeout")]
+
+
+@pytest.mark.parametrize("suite, row", ROWS)
+def test_acceptance_rows_on_renode(suite, row):
+    from tools.pp_accept import fleet
+    _renode()
+    elves = Path.home() / ".pp" / "elves" / suite
+    if not (elves / f"{row}.elf").is_file():
+        pytest.skip(f"{suite} images not built")
+    res = fleet.one(ROOT / "acceptance" / f"{suite}.yaml", row, elves, "renode")
+    assert res["state"] == "pass", res

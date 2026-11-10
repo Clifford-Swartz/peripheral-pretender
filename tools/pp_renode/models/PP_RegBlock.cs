@@ -76,6 +76,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         ulong GeneratorPeriod(int n);
     }
+
+    // The RSTC (PP_Rstc) for the sleeps past standby (pp-qemu's
+    // mchp_rstc_arm_sleep_exit(), mchp_rstc_backup_exit()): the next reset
+    // reports BKUPEXIT bit @exit ("" none) and, with @por, RCAUSE.POR; a
+    // wake-up from backup is a backup reset (RCAUSE.BACKUP, BKUPEXIT.RTC)
+    public interface IPP_SleepExit : IPeripheral
+    {
+        void ArmSleepExit(bool por, string exit);
+        void BackupExit();
+    }
     // -- end renode/pic32cm
 
     // The PORT (PP_Port, compiled after this file), for models whose

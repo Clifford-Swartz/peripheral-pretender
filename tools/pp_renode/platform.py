@@ -102,7 +102,8 @@ def pic32cm_params(model: str, inst: dict, dev: dict, board: dict,
             key = (osc["ip_id"], osc.get("ip_version", ""))
             src = GCLK_SOURCES.get(key) or GCLK_SOURCES.get((key[0], ""))
             if src:
-                return [f'    sources: "{src}"']
+                # The SAM L2x's sleeps past standby (pp-qemu's pic32cm_is_l2x())
+                return [f'    sources: "{src}"'] +                     (["    deepSleep: true"] if key[0] == "U2119_l2x" else [])
     return []
 # -- end renode/pic32cm
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
@@ -478,6 +479,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         (s["group"] == "NMI" or s["group"] == "EXTINT" and s["index"] >= 0))
     eic = next((i["name"].lower() for i in dev["instances"]
                 if i["ip"] in BEHAVIOUR and BEHAVIOUR[i["ip"]] == "PP_Eic"), "")
+    shared_lines: dict[int, list[str]] = {}     # renode/pic32cm
     for inst in dev["instances"]:
         ip = dev["ips"].get(inst["ip"])
         name = inst["name"].lower()
@@ -490,6 +492,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # A line several instances share (SYSTEM) needs a combiner: not yet
         wire = [f"    IRQ -> nvic@{irq['line']}"] \
             if irq and not irq.get("shared") else []
+        if irq and irq.get("shared"):       # renode/pic32cm: OR them
+            sharing = shared_lines.setdefault(irq["line"], [])
+            wire = [f"    IRQ -> irq{irq['line']}@{len(sharing)}"]
+            sharing.append(name)
         if inst["ip"].startswith("port_u2210"):
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
@@ -606,6 +612,13 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines += pic32cm_params(model, inst, dev, board, channels)
         # -- end renode/pic32cm
         lines += [*wire, ""]
+    # -- renode/pic32cm: a line several instances share is the OR of their
+    # interrupts, as pp-qemu's SoC wires them (SYSTEM: OSCCTRL, MCLK...; the
+    # PIC32CM JH01's TC0-TC4 on one line)
+    for line, names in sorted(shared_lines.items()):
+        lines += [f"irq{line}: Miscellaneous.CombinedInput @ none",
+                  f"    numberOfInputs: {len(names)}", f"    -> nvic@{line}", ""]
+    # -- end renode/pic32cm
     if dgi:
         addr = int(dgi["address"], 0)
         lines += [f"dgi_i2c: Miscellaneous.PP_DgiTarget @ {dgi['sercom'].lower()} "
