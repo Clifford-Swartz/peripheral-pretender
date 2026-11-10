@@ -131,8 +131,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 flag = true;
                 SetReg32("NMIFLAG", Mask("NMIFLAG", "NMI"));
             }
-            NMI.Set(flag);
+            SetNmi(flag);
         }
+
+        // The NMI output, a level, as pp-qemu's to the armv7m NVIC: its rise
+        // pends the NMI. Renode's NVIC has no NMI line, so the rise sets
+        // SCB.ICSR.NMIPENDSET (the NMI GPIO follows the level too)
+        private void SetNmi(bool level)
+        {
+            NMI.Set(level);
+            if(level && !nmiOut) machine.SystemBus.WriteDoubleWord(IcsrAddress, NmiPendSet);
+            nmiOut = level;
+        }
+
+        private const ulong IcsrAddress = 0xE000ED04;
+        private const uint NmiPendSet = 1u << 31;
+        private bool nmiOut;
 
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
@@ -157,6 +171,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void ResetExit()
         {
             NMI?.Unset();
+            nmiOut = false;
             UpdateEvents();
         }
 
