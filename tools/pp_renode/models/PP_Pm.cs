@@ -7,6 +7,11 @@
 // SysTick on Renode: SLEEPCFG = STANDBY is its deep sleep, so the CPU clock
 // and SysTick stop in standby as on silicon (firmware/hello APP=sleep).
 //
+// PLCFG (SAM L21/L22, DS60001477C 20.6.3.5), as pp-qemu's
+// mchp_pm_post_write(): a level change completes at once and raises PLRDY,
+// also when the level does not change; with PLDIS set, the write of a level
+// above 0 is discarded.
+//
 
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.IRQControllers;

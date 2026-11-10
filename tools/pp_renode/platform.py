@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -188,6 +189,69 @@ BEHAVIOUR.update({"sysctrl_u2100": "PP_Sysctrl", "gclk_u2102": "PP_GclkU2102",
                   # The DSU's CRC32 (pp-qemu's TYPE_MCHP_DSU), MC00 included
                   "dsu_u2209": "PP_Dsu", "pac_u2211": "PP_PacU2211"})
 # samdc: end
+# -- renode/pic32cm: sibling IP versions on the same models (pp-qemu does the
+# same with variant flags: mchp_sercom_v1.c is mchp_sercom.c recompiled)
+BEHAVIOUR.update({"sercom_u2201_v1": "PP_Sercom"})
+# The oscillator controllers (pp-qemu's mchp_clock.c and mchp_l2x.c), the
+# SAM L2x SUPC (mchp_l2x.c)
+BEHAVIOUR.update({"oscctrl_u2119": "PP_Oscctrl", "oscctrl_u2119_l2x": "PP_Oscctrl",
+                  "supc_u2117_l2x": "PP_Supc"})
+# The same models as pp-qemu's for the SAM L2x and JH01 IP versions: RTC
+# 03608 is mchp_rtc.c's, NVMCTRL U2207 mchp_sysctrl.c's
+BEHAVIOUR.update({"rtc_03608": "PP_Rtc", "nvmctrl_u2207": "PP_Nvmctrl"})
+# The DSU's CRC32 (pp-qemu's mchp_sysctrl.c)
+BEHAVIOUR.update({"dsu_u2209": "PP_Dsu"})
+# MCLK (SysTick at the CPU clock) and OSC32KCTRL (pp-qemu's mchp_clock.c)
+BEHAVIOUR.update({"mclk_u2234": "PP_Mclk", "osc32kctrl_u2246": "PP_Osc32kctrl"})
+# GENCTRL.SRC per clock family, by OSCCTRL IP and version (pp-qemu's
+# mchp_gclk_src_*[] and pic32cm_gclk_family()); others: PP_Gclk's default
+GCLK_SOURCES = {
+    # SAM L21, R34 (ATDF GCLK_GENCTRL__SRC)
+    ("U2119_l2x", ""): "xosc,gclk-in,gen1,osculp32k,osc32k,xosc32k,osc16m,dfll48m,fdpll96m",
+    # SAM L22 (OSCCTRL 3.0.0), which has no OSC32K
+    ("U2119_l2x", "3.0.0"): "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfll48m,fdpll96m",
+}
+
+
+def pic32cm_params(model: str, inst: dict, dev: dict, board: dict,
+                   channels: dict) -> list[str]:
+    """The platform lines of the models renode/pic32cm added: OSCCTRL's
+    crystals and reference channels, GCLK's source numbering."""
+    xtal = board.get("crystals", {})
+    if model == "PP_Oscctrl":
+        return [f"    xoscHz: {xtal.get('XOSC', 0)}",
+                f"    xosc32kHz: {xtal.get('XOSC32K', 0)}",
+                f"    dpllRefChannel: {channels.get('GCLK_ID_FDPLL', -1)}",
+                f"    dfllRefChannel: {channels.get('GCLK_ID_DFLL48', -1)}"]
+    if model == "PP_Osc32kctrl":
+        return [f"    xosc32kHz: {xtal.get('XOSC32K', 0)}"]
+    if model == "PP_Gclk":
+        osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
+        if osc:
+            key = (osc["ip_id"], osc.get("ip_version", ""))
+            src = GCLK_SOURCES.get(key) or GCLK_SOURCES.get((key[0], ""))
+            if src:
+                # The SAM L2x's sleeps past standby (pp-qemu's pic32cm_is_l2x())
+                return [f'    sources: "{src}"'] +                     (["    deepSleep: true"] if key[0] == "U2119_l2x" else [])
+    return []
+# -- end renode/pic32cm
+
+
+# Integration: the RDY rule. renode/pic32cm made PP_RegBlock's "read-only
+# ...RDY bits read 1" a stopgap (ready_stopgap(): only DYNAMIC registers of
+# unmodelled instances, as pp-qemu has it) for its boards; the other groups'
+# models (tz's PP_Lx*, PP_Pic32ck*, e5x's PP_*5x, samdc's PP_Sysctrl, sam7's
+# PP_Pic32c*) were validated with the old rule, which they keep. Devices on
+# the stopgap rule: renode/pic32cm's (PIC32CM JH/MC/GV, SAM L21/L22/R34,
+# WLR089). Follow-up: one rule, once the other models compute their status
+STOPGAP_DEVICES = re.compile(r"^(pic32cm\d+(jh|mc|gv)|atsaml2[12]|atsamr34|wlr089)")
+
+
+def legacy_ready(r: dict) -> int:
+    """The old rule: every ...RDY field of a read-only register reads 1."""
+    if not (r["access"] == "R" or "READ_ONLY" in r["flags"]):
+        return 0
+    return sum(f["mask"] for f in r.get("fields", []) if f["name"].endswith("RDY"))
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
 PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
@@ -462,11 +526,37 @@ def fuse_field(f: dict, word: int) -> int:
     return (v << _ctz(f["reg_mask"])) & f["reg_mask"]
 
 
+# -- renode/pic32cm: pp-qemu's generic register block has no rule for ready
+# bits: a register shows its stored value, and the models that compute a
+# status (OSCCTRL, SUPC, SYSCTRL...) mark it DYNAMIC. So does PP_RegBlock now,
+# except as a stopgap where pp-qemu computes a status Renode has no model
+# for yet: there a read-only DYNAMIC register's ...RDY bits read 1 (an
+# oscillator or regulator ready at once), as before. Not for a PLL's
+# DPLLSTATUS (locked only once enabled with a reference), and never for a
+# stored register (USB EPSTATUS, the SAM ..._IMR/_SR whose bits firmware or
+# a model sets), whose ...RDY bits read as stored, as on pp-qemu. Nor for
+# data that has arrived (RXRDY, DRDY, DATRDY): nothing arrives without a model.
+NOT_READY_AT_ONCE = {"RXRDY", "DRDY", "DATRDY"}
+
+
+def ready_stopgap(r: dict) -> int:
+    """The bits of register @r (an instance without a Renode model) that
+    read 1 in place of pp-qemu's model, which computes them."""
+    if not (r["access"] == "R" or "READ_ONLY" in r["flags"]) or             "DYNAMIC" not in r["flags"] or "DPLLSTATUS" in r["name"]:
+        return 0
+    return sum(f["mask"] for f in r.get("fields", [])
+               if f["name"].endswith("RDY") and f["name"] not in NOT_READY_AT_ONCE)
+# -- end renode/pic32cm
+
+
 def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
-                   hooks: list[str] | None = None) -> str:
+                   hooks: list[str] | None = None,
+                   stopgap: bool | None = None) -> str:
     """The PP_RegBlock table of instance @inst (see PP_RegBlock.cs); its
     default view first. @nvm_word(addr): a word of the NVM rows; @hooks:
-    flags every register gets ([bz] BZ_HOOKS)."""
+    flags every register gets ([bz] BZ_HOOKS). @stopgap: renode/pic32cm's
+    RDY rule, True when the instance has no model of its behaviour here
+    (ready_stopgap()); None: the old rule (legacy_ready())."""
     narrow = None
     if inst["module"] == "TCC" and int(inst["params"].get("SIZE", 32)) < 32:
         narrow = (1 << int(inst["params"]["SIZE"])) - 1
@@ -491,11 +581,8 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
                 w1c, rdz = w1c & narrow, rdz & narrow
             if inst["name"] == "DSU" and r["name"] == "DID" and revision is not None:
                 reset = (reset & ~0xF00) | (revision << 8)
-            ready = 0
-            if r["access"] == "R" or "READ_ONLY" in r["flags"]:
-                for f in r.get("fields", []):
-                    if f["name"].endswith("RDY"):
-                        ready |= f["mask"]
+            ready = legacy_ready(r) if stopgap is None else \
+                ready_stopgap(r) if stopgap else 0  # renode/pic32cm
             alias = index.get(r["alias_of"], -1) if r["alias_of"] else -1
             flags = sum(FLAGS.get(f, 0) for f in r["flags"])
             for h in hooks or []:
@@ -749,11 +836,16 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
         return ['    arrays: "' + ",".join(
             f"{m['name'].lower()}:{_hex(m['base'])}:{_hex(m['size'])}"
             for m in flash) + '"']
+    # Integration: where renode/pic32cm's PP_Mclk models MCLK (U2234: the
+    # SAM L1x, PIC32CM LE/LS), it gives SysTick the CPU clock; GCLK's
+    # cpuClock and MCLK as a clock source are for the other MCLKs (PIC32CK)
+    mclk = next((i for i in dev["instances"] if i["name"] == "MCLK"), None)
+    pp_mclk = mclk is not None and tz_model(mclk) == "PP_Mclk"
     if model == "PP_Gclk" and v8m:
         osc = next((i for i in dev["instances"] if i["name"] == "OSCCTRL"), None)
         src = TZ_GCLK_SOURCES.get(osc["ip_id"]) if osc else None
-        return ([f'    sources: "{src}"'] if src else []) + ["    cpuClock: true"]
-    if inst["name"] == "MCLK" and v8m:
+        return ([f'    sources: "{src}"'] if src else []) +             ([] if pp_mclk else ["    cpuClock: true"])
+    if inst["name"] == "MCLK" and v8m and not pp_mclk:
         return ["    clockSource: true"]
     return []
 # --- end group tz ---
@@ -778,34 +870,38 @@ def default_revision(device: str) -> int | None:
     return None
 
 
-# samdc: the words an ELF image puts in the NVM rows (its fuse words, the
-# user row), as QEMU's loader writes them into the rows before the reset
-# that loads the fuses (pp-qemu's mchp_regblock_nvm_word())
-def elf_words(elf: Path, base: int, size: int) -> dict[int, int]:
-    """{offset: word} of @elf's PT_LOAD data in [@base, @base + @size)."""
-    import struct
+# -- renode/pic32cm: what an image puts in the NVM rows
+def elf_rows(elf: Path, base: int, size: int) -> dict[int, bytes]:
+    """The bytes the loadable segments of @elf (ELF32, little-endian) put
+    in [@base, @base + @size): {offset from @base: bytes}. Harmony images
+    carry their user row configuration (#pragma config: the WDT, BOD and
+    NVM fuses) there; pp-qemu loads it into the NVM rows before the reset
+    that applies the fuses, which Renode's LoadELF cannot do to the
+    read-only rows peripheral."""
     data = Path(elf).read_bytes()
     if data[:4] != b"ELF" or data[4] != 1 or data[5] != 1:
         return {}
     phoff, = struct.unpack_from("<I", data, 28)
     phentsize, phnum = struct.unpack_from("<HH", data, 42)
-    image: dict[int, int] = {}
+    out = {}
     for i in range(phnum):
-        ptype, off, _, paddr, filesz = struct.unpack_from(
-            "<IIIII", data, phoff + i * phentsize)
-        if ptype != 1:
+        ptype, off, _, paddr, filesz = struct.unpack_from("<5I", data, phoff + i * phentsize)
+        if ptype != 1 or not filesz or paddr + filesz <= base or paddr >= base + size:
             continue
-        for k in range(filesz):
-            a = paddr + k
-            if base <= a < base + size:
-                image[a - base] = data[off + k]
-    words = {}
-    for o in sorted({o & ~3 for o in image}):
-        if all(o + k in image for k in range(4)):
-            words[o] = int.from_bytes(bytes(image[o + k] for k in range(4)),
-                                      "little")
-    return words
-# samdc: end
+        lo, hi = max(paddr, base), min(paddr + filesz, base + size)
+        out[lo - base] = data[off + lo - paddr:off + hi - paddr]
+    return out
+
+
+def merge_rows(words: dict[int, int], chunks: dict[int, bytes], fill: int) -> None:
+    """@chunks (elf_rows()) over the row words @words (offset -> 32-bit)."""
+    for off, blob in chunks.items():
+        for k, b in enumerate(blob):
+            a = off + k
+            w = words.get(a & ~3, fill)
+            shift = 8 * (a & 3)
+            words[a & ~3] = (w & ~(0xFF << shift)) | (b << shift)
+# -- end renode/pic32cm
 
 
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
@@ -855,6 +951,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # peripheral keeps only its last hook)
     setup = []
     bz = is_bz(dev)                                         # [bz]
+    stopgap_rule = bool(STOPGAP_DEVICES.match(board["device"].lower()))
     if bz:
         cpu_hz = BZ_FRC_HZ      # SysTick's: the CRU follows SYS_CLK from there
         # SCB.CPUID: Renode's "cortex-m4f" reports a Cortex-M7's
@@ -937,19 +1034,19 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             words[addr - rows["base"]] = value
         else:
             words.setdefault(addr - rows["base"], value)
+    fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
     if elf:
         # The image's words in the NVM rows (its fuses). Integration: two
-        # readers, as their groups validated them. samdc's and pic32cm's
-        # (loadable segments, as QEMU's loader writes them) agree on every
-        # fleet image of theirs; group tz's reads sections (a segment's
-        # padding between user row and BOCOR is not programmed) and is kept
-        # for every other core, as merged before samdc. To unify once
-        # pp-qemu's loader is checked on the SAM L10/PIC32CM LE00 images
+        # readers, as their groups validated them. On the Cortex-M0+,
+        # renode/pic32cm's (loadable segments, as QEMU's loader writes them;
+        # samdc's own reader gave the same words on every fleet image, so it
+        # went); elsewhere group tz's, which reads sections (a segment's
+        # padding between user row and BOCOR is not programmed). Follow-up:
+        # one reader, once pp-qemu's loader is checked on the L10/LE00 images
         if arch == "CORTEX-M0PLUS":
-            words.update(elf_words(elf, rows["base"], rows["size"]))
+            merge_rows(words, elf_rows(Path(elf), rows["base"], rows["size"]), fill)
         else:
             words.update(elf_nvm_words(Path(elf), rows))      # group tz
-    fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],
                                         words=repr(dict(sorted(words.items()))),
@@ -1022,7 +1119,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # PIC32CZ parts, as their groups left them)
         if irq and irq.get("shared") and not (bz or pic32cz):
             users = shared_lines.setdefault(irq["line"], [])
-            wire = [f"    IRQ -> irq_line{irq['line']}@{len(users)}"]
+            wire = [f"    IRQ -> irq{irq['line']}@{len(users)}"]
             users.append(name)
         # samdc: end
         # [e5x] An instance with consecutive lines (SAM D5x/E5x: SERCOMn_0
@@ -1063,15 +1160,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             port = name
             continue
         table = out / "regs" / f"{name}.txt"
-        model = BEHAVIOUR.get(inst["ip"], "PP_RegBlock")
+        model = pick(inst)                       # [bz], sam7, group tz
         bz_model = BZ_MODELS.get(inst["module"]) if bz else None     # [bz]
-        model = bz_model or model
         table.write_text(regblock_table(inst, ip, nvm_word, revision,
                                         BZ_HOOKS if bz_model not in (None, "PP_RegBlock", "PP_BzDsu")
-                                        else None),
+                                        else None,
+                                        # renode/pic32cm's RDY rule there
+                                        (model == "PP_RegBlock") if stopgap_rule else None),
                          encoding="utf-8")
         tables.append(table)
-        model = pick(inst)                       # [bz], sam7, group tz
         if model != "PP_RegBlock":
             for dep in MODEL_DEPS.get(model, []):           # sam7
                 if MODELS / dep not in models:
@@ -1247,10 +1344,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             n = int(re.sub(r"\D", "", inst["name"]))
             lines += [f'    client: "tc{n + 1}"']
         # samdc: end
+        # -- renode/pic32cm: the oscillator controllers and the GCLK sources
+        # of each clock family
+        lines += pic32cm_params(model, inst, dev, board, channels)
+        # -- end renode/pic32cm
         lines += [*wire, ""]
     # samdc: the combiners of the shared interrupt lines
     for line, users in sorted(shared_lines.items()):
-        lines += [f"irq_line{line}: Miscellaneous.CombinedInput @ none",
+        # (renode/pic32cm's names: irq<line>)
+        lines += [f"irq{line}: Miscellaneous.CombinedInput @ none",
                   f"    numberOfInputs: {len(users)}", f"    -> nvic@{line}", ""]
     if bz:                                                  # [bz] the pads
         groups = sum(1 for i in dev["instances"] if i["module"] == "GPIO")

@@ -6,6 +6,9 @@
 // 20.7.1): power-on first, then the cause a source announced
 // (SystemReset("WDT")), and a reset no source announced came from the
 // reset pin (EXT).
+// renode/pic32cm, [e5x]: the sleeps past standby (IPP_SleepExit; PP_Gclk
+// or PP_Pm5x enters them): BKUPEXIT and RCAUSE for the reset that ends them
+// (one implementation at integration, [e5x]'s).
 //
 
 using Antmicro.Renode.Core;

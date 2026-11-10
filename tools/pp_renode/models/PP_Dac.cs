@@ -55,6 +55,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public int InternalMv() => Enabled() ? OutMv() : 0;
 
+        // renode/pic32cm: pp-qemu's "vout" property (read-only) for the bench
+        // and the acceptance probes: VOUT in mV, -1 while it is not driven
+        public int Vout => VoutMv();
+
         // CTRLB.REFSEL: INTREF 0, VDDANA 1, VREFA 2
         private int RefMv()
         {

@@ -30,7 +30,15 @@
 // The bus's devices register on it, as Renode's I2C devices do on their
 // controller: "name: Type @ sercom2 0x28" (an I2C address) for an
 // IPP_I2CDevice, or a chip select number for an IPP_SpiDevice. Not on
-// Renode: the event recorder, the injected faults, paced transmission.
+// Renode: the event recorder, the injected faults.
+//
+// renode/pic32cm: pp-qemu's bench properties. SpiLoopback ("spi-loopback"):
+// a wire from the SPI host's MOSI to its MISO. PaceTx ("pace-tx"): a USART
+// character takes its frame time on the wire at the baud rate of BAUD and
+// the GCLK channel (DS 30.6.2.3: arithmetic or fractional, start, data,
+// parity and stop bits) before the next one moves into the shift register
+// and TXC sets; an SPI host's character takes 2 (BAUD + 1) clocks per bit,
+// with DRE low meanwhile, and its frame end kicks the DMAC.
 //
 
 using System;
@@ -50,10 +58,69 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             : base(machine, table, size, gclkChannel)
         {
             stopTimer = new VTimer(this, "i2c-stop", _ => StopDone());
-            // [bz] pp-qemu's pace-tx
-            this.paceTx = paceTx;
-            frameTimer = new VTimer(this, "frame", _ => TxDone());
+            frameTimer = new VTimer(this, "frame", _ => FrameEnd());     // renode/pic32cm
+            // [bz] pp-qemu's pace-tx as a constructor parameter (the BZ SoC's);
+            // integration: one implementation, renode/pic32cm's PaceTx
+            PaceTx = paceTx;
         }
+
+        // -- renode/pic32cm: the bench's wire and paced transmission ----------
+
+        public bool SpiLoopback { get; set; }
+
+        public bool PaceTx { get; set; }
+
+        // Oversampling per CTRLA.SAMPR (DS 30.6.2.3); larger values are reserved
+        private static readonly uint[] Samples = { 16, 16, 8, 8, 3 };
+
+        private ulong GclkHz()
+        {
+            var p = GclkPeriod();
+            return p == 0 ? 0 : (ulong)Math.Round(1e9 * 4294967296.0 / p);
+        }
+
+        // One frame's time on the wire, 0 when there is no such rate (no
+        // clock, synchronous mode, a reserved SAMPR): pp-qemu's
+        // mchp_sercom_frame_ns()
+        private long FrameNs()
+        {
+            var sampr = Field("CTRLA", "SAMPR");
+            var refHz = GclkHz();
+            if(refHz == 0 || Field("CTRLA", "CMODE") != 0 || sampr >= Samples.Length) return 0;
+            var baud = Value("BAUD") & 0xFFFF;
+            ulong num, den;
+            if((sampr & 1) != 0)
+            {
+                // Fractional: f = ref / (S * (BAUD + FP / 8))
+                num = Samples[sampr] * (8 * (baud & 0x1FFF) + (baud >> 13));
+                den = 8 * refHz;
+            }
+            else
+            {
+                // Arithmetic: f = ref / S * (1 - BAUD / 65536)
+                num = Samples[sampr] * 65536UL;
+                den = refHz * (65536 - baud);
+            }
+            var form = Field("CTRLA", "FORM");
+            var bits = (ulong)(2 + CharBits() + (form == 1 || form == 5 ? 1 : 0) + Field("CTRLB", "SBMODE"));
+            return (long)(bits * 1000000000UL * num / den);
+        }
+
+        // The frame is over: the USART's character is out, or the SPI host's
+        // character out and the reply in
+        private void FrameEnd()
+        {
+            if(ModeNow() == ModeSpim)
+            {
+                txBusy = false;
+                SpiDone(txShift);
+                Update();
+                DmaKick();
+                return;
+            }
+            TxDone();
+        }
+        // -- end renode/pic32cm
 
         // -- the bus's devices -------------------------------------------------
 
@@ -194,7 +261,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var mode = ModeNow();
             if(mode == ModeSpim)
             {
-                SetFlag("DRE", EnabledNow());
+                SetFlag("DRE", EnabledNow() && !txBusy);
                 SetFlag("RXC", rxCount != 0);
             }
             else if(IsUsart(mode))
@@ -222,53 +289,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             txBufFull = false;
             txBusy = true;
             CharReceived?.Invoke((byte)txShift);
-            // [bz] pace-tx: the shift register empties a frame later
-            var frame = paceTx ? FrameNs() : 0;
-            if(frame > 0)
-            {
-                frameTimer.Mod(NowNs() + frame);
-                return;
-            }
-            TxDone();
+            var ns = PaceTx ? FrameNs() : 0;      // renode/pic32cm
+            if(ns > 0) frameTimer.Mod(NowNs() + ns);
+            else TxDone();
         }
 
-        // [bz] pace-tx (pp-qemu's, which the BZ parts' SERCOMs have: Harmony's
-        // ring buffer waits for a TX buffer still draining): the time a frame
-        // takes on the wire at BAUD and the core clock (DS 30.6.2.3), 0 with
-        // no such rate (no clock, synchronous mode, a reserved SAMPR)
-        private long FrameNs()
-        {
-            var period = GclkPeriod();
-            var ctrla = Ctrla;
-            var sampr = (ctrla >> 13) & 7;
-            if(period == 0 || ((ctrla >> 28) & 1) != 0 || sampr >= Samples.Length) return 0;
-            var refHz = (UInt128)(1000000000UL << 32) / period;     // clock_get_hz()
-            var baud = Value("BAUD") & 0xFFFF;
-            UInt128 num, den;
-            if((sampr & 1) != 0)
-            {
-                // Fractional: f = ref / (S * (BAUD + FP / 8))
-                num = (UInt128)Samples[sampr] * (8 * (baud & 0x1FFF) + ((baud >> 13) & 7));
-                den = 8 * refHz;
-            }
-            else
-            {
-                // Arithmetic: f = ref / S * (1 - BAUD / 65536)
-                num = (UInt128)Samples[sampr] * 65536;
-                den = refHz * (65536 - baud);
-            }
-            if(den == 0) return 0;
-            var form = (ctrla >> 24) & 0xF;
-            // Start bit, data, parity and one or two stop bits
-            var bits = 2 + (ulong)CharBits() + (form == 1 || form == 5 ? 1UL : 0) +
-                       Field("CTRLB", "SBMODE");
-            return (long)(bits * 1000000000UL * num / den);
-        }
-
-        private static readonly uint[] Samples = { 16, 16, 8, 8, 3 };
-        private readonly bool paceTx;
-        private readonly VTimer frameTimer;
-        // [bz] end
 
         private void DataWrite(uint data)
         {
@@ -343,7 +368,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             uint tx = data & mask, rx;
             if(!EnabledNow()) return;
             var spi = spiDevices;
-            if(Field("CTRLA", "DIPO") == SpiDoPad())
+            if(SpiLoopback || Field("CTRLA", "DIPO") == SpiDoPad())
             {
                 rx = tx;                    // the input pad is the output pad
             }
@@ -357,6 +382,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 foreach(var d in spi) rx |= d.SpiTransfer(tx);
                 rx &= mask;
             }
+            var hz = PaceTx ? GclkHz() : 0;       // renode/pic32cm
+            if(hz != 0)
+            {
+                // f = ref / (2 * (BAUD + 1)): DRE stays low for the character
+                txBusy = true;
+                txShift = (ushort)rx;
+                frameTimer.Mod(NowNs() + (long)(2UL * ((Value("BAUD") & 0xFF) + 1) * (ulong)bits * 1000000000UL / hz));
+                return;
+            }
+            SpiDone(rx);
+        }
+
+        // The character is out and the one that came back is in
+        private void SpiDone(uint rx)
+        {
             if(Field("CTRLB", "RXEN") != 0)
             {
                 if(rxCount < RxDepth) rxBuf[rxCount++] = (ushort)rx;
@@ -617,7 +657,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void ResetHold()
         {
             stopTimer?.Del();
-            frameTimer?.Del();                          // [bz]
+            frameTimer?.Del();      // renode/pic32cm
             txBufFull = false;
             txBusy = false;
             rxCount = 0;
@@ -631,6 +671,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly List<IPP_SpiDevice> spiDevices = new List<IPP_SpiDevice>();
         private readonly Dictionary<IPP_SpiDevice, int> spiSelect = new Dictionary<IPP_SpiDevice, int>();
         private readonly VTimer stopTimer;
+        private readonly VTimer frameTimer;     // renode/pic32cm
         private readonly Queue<byte> inject = new Queue<byte>();
         private readonly ushort[] rxBuf = new ushort[RxDepth];
         private ushort txBuf, txShift;

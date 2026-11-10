@@ -19,8 +19,10 @@
 // - Reset values: the table's, its overrides, then fields loaded from the
 //   NVM fuses (resolved when the platform is generated).
 // - IRQ is INTFLAG & INTENSET of the view.
-// - Read-only status bits named ...RDY read 1: oscillators and PLLs are
-//   ready at once (pp-qemu's clock models do the same in their own way).
+// - The table's READY bits read 1. platform.py sets them only as a stopgap
+//   (ready_stopgap()): the ...RDY bits of a status register that pp-qemu's
+//   model computes, on an instance with no model here yet (an oscillator
+//   ready at once). pp-qemu's generic block has no such rule.
 //
 // Models of a peripheral's behaviour derive from it and override the hooks
 // (PreRead, PostWrite, ResetHold, IsEnabled, IrqPending), as pp-qemu's
@@ -91,6 +93,26 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         ulong SourceHz(int src);
     }
     // samdc: end
+
+    // -- renode/pic32cm
+    // An oscillator controller that computes its outputs (PP_Oscctrl): the
+    // frequency of output @name ("xosc", "osc48m", "osc16m", "dfll48m",
+    // "fdpll96m", as pp-qemu's clock outputs), 0 stopped or absent
+    public interface IPP_ClockOutputs : IPeripheral
+    {
+        ulong OutputHz(string name);
+    }
+
+    // The GCLK generators (PP_Gclk): generator @n's period in Clock units,
+    // 0 stopped; PP_Mclk takes the CPU clock from generator 0
+    public interface IPP_Generators : IPeripheral
+    {
+        ulong GeneratorPeriod(int n);
+    }
+
+    // (renode/pic32cm's IPP_SleepExit is [e5x]'s, below: one interface at
+    // integration, ArmSleepExit(cause, bkupexit))
+    // -- end renode/pic32cm
 
     // The PORT (PP_Port, compiled after this file), for models whose
     // signals are on pads: pp-qemu's PORT "pmux-in" and "pmux-active"
@@ -244,7 +266,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             storage = new byte[regsSize];
             ResetRegisters();
             ResetHold();
+            // renode/pic32cm: the power-on reset's exit phase, when the
+            // machine first starts (QEMU resets every device before it runs;
+            // Renode builds them and starts): a WDT the user row enables
+            // counts from power-on, MCLK gives SysTick the reset clock
+            machine.StateChanged += (m, e) =>
+            {
+                if(e.CurrentState != MachineStateChangedEventArgs.State.Started || exited) return;
+                exited = true;
+                ResetExit();
+                UpdateIrq();
+            };
         }
+
+        private bool exited;        // renode/pic32cm: ResetExit ran since power-on
 
         public GPIO IRQ { get; }
 
@@ -260,6 +295,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
+            exited = true;      // renode/pic32cm
             UpdateIrq();
         }
 
@@ -488,6 +524,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
+            exited = true;      // renode/pic32cm
             UpdateIrq();
         }
 

@@ -71,7 +71,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             try
             {
-                return EnumOf("CTRLA", "CMD", name);
+                var v = EnumOf("CTRLA", "CMD", name);
+                // -- renode/pic32cm: NVMCTRL U2207 (SAM L2x, PIC32CM JH00)
+                // names the data flash commands after its RWWEE array; pp-qemu
+                // takes them by code, the 03929 ones (0x1A, 0x1C)
+                if(v == uint.MaxValue && name == "DFER") v = EnumOf("CTRLA", "CMD", "RWWEEER");
+                if(v == uint.MaxValue && name == "DFWP") v = EnumOf("CTRLA", "CMD", "RWWEEWP");
+                // -- end renode/pic32cm
+                return v;
             }
             catch(Exception)
             {

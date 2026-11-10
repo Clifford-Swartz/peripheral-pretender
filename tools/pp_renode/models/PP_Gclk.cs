@@ -22,6 +22,10 @@
 // mask:ENABLE mask", offset -1 for an instance without RUNSTDBY. Not here:
 // the ready flags and interrupts of the oscillators, the CPU clock (MCLK)
 // in standby.
+// renode/pic32cm: @sources numbers GENCTRL.SRC per family (pp-qemu's
+// mchp_gclk_src_*[]: the SAM L21/R34 and L22 ones; empty: the PIC32CM JH/MC
+// one), and an OSCCTRL model with its own outputs (PP_Oscctrl, through
+// IPP_ClockOutputs: OSC16M, DFLL48M of the SAM L2x) gives their frequencies.
 //
 
 using System;
@@ -32,21 +36,25 @@ using Antmicro.Renode.Peripherals.CPU;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Gclk : PP_RegBlock, IPP_ClockTree
+    public class PP_Gclk : PP_RegBlock, IPP_ClockTree, IPP_Generators     // renode/pic32cm: IPP_Generators
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
             long xoscHz = 0, long xosc32kHz = 0, string standby = "",
-            string sources = "", bool cpuClock = false,     // group tz
-            string family = "")                             // [e5x]
+            string sources = "", bool cpuClock = false,     // group tz, renode/pic32cm
+            string family = "",                             // [e5x]
+            bool deepSleep = false)                         // renode/pic32cm
             : base(machine, table, size)
         {
             // [e5x] "same5x": the SAM D5x/E5x's GENCTRL.SRC and oscillators
             same5x = family == "same5x";
             this.xoscHz = (ulong)xoscHz;
             this.xosc32kHz = (ulong)xosc32kHz;
-            // group tz: GENCTRL.SRC by name per clock family, the CPU clock
+            // GENCTRL.SRC per family (pp-qemu's mchp_gclk_src_*[]): the
+            // sources' names in SRC order, "gen1" for GCLK_GEN1, "-" reserved
+            // (group tz and renode/pic32cm alike; integration: one list)
             if(sources != "") srcNames = sources.Split(',');
-            this.cpuClock = cpuClock;
+            this.cpuClock = cpuClock;                       // group tz
+            this.deepSleep = deepSleep;                     // renode/pic32cm
             foreach(var item in standby.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 standbyUsers.Add(item.Split(':'));
@@ -72,21 +80,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             HookWfi();
             // [e5x] MCLK's CPU clock is generator 0's: it hears of changes
-            if(same5x && !mclkSubscribed && Peer<IPP_ClockUser>("mclk") is IPP_ClockUser mclk)
-            {
-                mclkSubscribed = true;
-                Subscribe(mclk);
-            }
+            // (integration: renode/pic32cm's subscription in ClockChanged())
             ClockChanged();
         }
-
-        private bool mclkSubscribed;        // [e5x]
 
         // The CPU's WFI: halted (@asleep) or woken up
         private void OnWfi(bool asleep)
         {
             var pm = Peer<PP_RegBlock>("pm");
             var mode = pm?.Field("SLEEPCFG", "SLEEPMODE") ?? 0;
+            if(DeepSleep(asleep, pm, mode)) return;     // renode/pic32cm
             var stby = asleep && pm != null && mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "STANDBY");
             // [e5x] Hibernate, backup and off stop what standby stops
             if(same5x && asleep && pm != null && mode >= 5 && mode <= 7) stby = true;
@@ -120,6 +123,70 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             return kept | ~used;
         }
+
+        // -- renode/pic32cm: the sleeps past standby on the SAM L2x
+        // (@deepSleep; pp-qemu's pic32cm_deep_sleep()): backup and off stop
+        // what standby stops (the RTC, without a GCLK, runs on); whatever
+        // wakes the CPU from backup leaves by a backup reset. Off leaves by a
+        // reset only, reported as a power-on: the CPU stays halted until
+        // then. What the power domains lose is not modelled: SRAM stays.
+        private bool DeepSleep(bool asleep, PP_RegBlock pm, uint mode)
+        {
+            var rstc = Peer<IPeripheral>("rstc") as IPP_SleepExit;
+            if(!deepSleep || pm == null || rstc == null) return false;
+            if(!asleep && deepSleeping)
+            {
+                if(offMode)
+                {
+                    foreach(var cpu in machine.SystemBus.GetCPUs())
+                    {
+                        if(cpu is TranslationCPU t) t.IsHalted = true;
+                    }
+                    return true;
+                }
+                deepSleeping = false;
+                Standby(false);
+                rstc.BackupExit();
+                return true;
+            }
+            if(!asleep) return false;
+            if(mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "BACKUP")) rstc.ArmSleepExit(null, 0);      // integration: [e5x]'s signature
+            else if(mode == pm.EnumOf("SLEEPCFG", "SLEEPMODE", "OFF"))
+            {
+                rstc.ArmSleepExit("POR", 0);
+                offMode = true;
+            }
+            else return false;
+            deepSleeping = true;
+            Standby(true);
+            return true;
+        }
+
+        private void Standby(bool stby)
+        {
+            if(stby == inStandby) return;
+            inStandby = stby;
+            keep = stby ? StandbyChannels() : ulong.MaxValue;
+            ClockChanged();
+        }
+
+        protected override void ResetHold()
+        {
+            if(deepSleeping || offMode)
+            {
+                foreach(var cpu in machine.SystemBus.GetCPUs())
+                {
+                    if(cpu is TranslationCPU t) t.IsHalted = false;
+                }
+            }
+            deepSleeping = offMode = false;
+            inStandby = false;
+            keep = ulong.MaxValue;
+        }
+
+        private readonly bool deepSleep;
+        private bool deepSleeping, offMode;
+        // -- end renode/pic32cm
 
         // A clock of @hz in Clock units; 0 stopped (CLOCK_PERIOD_FROM_HZ)
         public static ulong PeriodFromHz(ulong hz) => hz == 0 ? 0 : (1000000000UL << 32) / hz;
@@ -181,10 +248,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private const int Gen1 = 1;
-        private const int SrcGen1 = -2;
         // GENCTRL.SRC to source (PIC32CM JH/MC, DS60001632H Table 14-4):
         // XOSC, GCLK_IN, GCLK_GEN1, OSCULP32K, OSC32K, XOSC32K, OSC48M, FDPLL96M
-        private static readonly int[] SrcMap = { 0, 1, SrcGen1, 2, 3, 4, 5, 6 };
+        private const int SrcGen1 = -2;     // [e5x] SrcMap5x's GCLK_GEN1
+        private readonly string[] srcNames =
+            { "xosc", "gclk-in", "gen1", "osculp32k", "osc32k", "xosc32k", "osc48m", "fdpll96m" };
         private const ulong Osc48mHz = 48000000, Osc32kHz = 32768;
 
         // Generator @n's period: its source's times the divider
@@ -193,14 +261,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(Field("GENCTRL", "GENEN", n) == 0) return 0;
             var src = (int)Field("GENCTRL", "SRC", n);
             var div = Field("GENCTRL", "DIV", n);
-            var idx = src < SrcMap.Length ? SrcMap[src] : -1;
-            if(same5x) idx = src < SrcMap5x.Length ? SrcMap5x[src] : -1;    // [e5x]
-            ulong period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) :
-                same5x ? SourcePeriod5x(idx) : SourcePeriod(idx);
-            if(srcNames != null)                    // group tz
+            ulong period;
+            if(same5x)                                      // [e5x]
             {
-                var name = src < srcNames.Length ? srcNames[src] : "";
-                period = name == "gen1" ? (n == Gen1 ? 0 : gen1) : NamedSourcePeriod(name);
+                var idx = src < SrcMap5x.Length ? SrcMap5x[src] : -1;
+                period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) : SourcePeriod5x(idx);
+            }
+            else
+            {
+                var name = src < srcNames.Length ? srcNames[src] : "-";
+                period = name == "gen1" ? (n == Gen1 ? 0 : gen1) : SourcePeriod(name);
             }
             if(Field("GENCTRL", "DIVSEL", n) != 0)
             {
@@ -212,44 +282,36 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return period * mul;
         }
 
-        private ulong SourcePeriod(int idx)
+        // A source's period by name. Integration of three ports of pp-qemu's
+        // mchp_clock.c: an OSCCTRL/OSC32KCTRL that computes its outputs by
+        // name gives them (group tz's IPP_Oscillators: SAM L1x, PIC32CM Lx,
+        // PIC32CK; renode/pic32cm's IPP_ClockOutputs: PP_Oscctrl), else
+        // they come from the registers as before both
+        private ulong SourcePeriod(string name)
         {
-            switch(idx)
+            var o = Peer<IPeripheral>("oscctrl") as IPP_Oscillators;      // group tz
+            var o32 = Peer<IPeripheral>("osc32kctrl") as IPP_Oscillators;
+            if(o32 != null && (name == "osculp32k" || name == "xosc32k"))
             {
-                case 0: return PeriodFromHz(XoscHz());
-                case 2: return PeriodFromHz(Osc32kHz);           // OSCULP32K
-                case 3: return PeriodFromHz(Osc32kEnabled() ? Osc32kHz : 0);
-                case 4: return PeriodFromHz(Xosc32kHz());
-                case 5: return PeriodFromHz(Osc48mHzNow());
-                case 6: return PeriodFromHz(FdpllHz());
-                default: return 0;                               // GCLK_IN, reserved
-            }
-        }
-
-        // --- group tz: sources by name (pp-qemu's mchp_gclk_src_names[] and
-        // mchp_gclk_src_l1x/lx[]); an OSCCTRL that computes its outputs
-        // (IPP_Oscillators) gives its own
-        private ulong NamedSourcePeriod(string name)
-        {
-            var osc = Peer<IPeripheral>("oscctrl") as IPP_Oscillators;
-            var osc32 = Peer<IPeripheral>("osc32kctrl") as IPP_Oscillators;
-            if(osc32 != null && (name == "osculp32k" || name == "xosc32k"))
-            {
-                return PeriodFromHz(osc32.SourceHz(name));
+                return PeriodFromHz(o32.SourceHz(name));
             }
             switch(name)
             {
-                case "osculp32k": return SourcePeriod(2);
-                case "osc32k": return SourcePeriod(3);
-                case "xosc32k": return SourcePeriod(4);
-                case "gclk-in": case "": return 0;
+                case "osculp32k": return PeriodFromHz(Osc32kHz);
+                case "osc32k": return PeriodFromHz(Osc32kEnabled() ? Osc32kHz : 0);
+                case "xosc32k": return PeriodFromHz(Xosc32kHz());
+                case "gclk-in": case "-": case "": return 0;     // GCLK_IN, reserved
             }
-            if(osc != null) return PeriodFromHz(osc.SourceHz(name));
+            if(o != null) return PeriodFromHz(o.SourceHz(name));          // group tz
+            // renode/pic32cm: an OSCCTRL model with its own outputs (PP_Oscctrl)
+            var osc = Osc as IPP_ClockOutputs;
             switch(name)
             {
-                case "xosc": return SourcePeriod(0);
-                case "osc48m": return SourcePeriod(5);
-                case "fdpll96m": return SourcePeriod(6);
+                case "xosc": return PeriodFromHz(osc != null ? osc.OutputHz(name) : XoscHz());
+                case "osc48m": return PeriodFromHz(osc != null ? osc.OutputHz(name) : Osc48mHzNow());
+                case "fdpll96m": return PeriodFromHz(osc != null ? osc.OutputHz(name) : FdpllHz());
+                case "osc16m":
+                case "dfll48m": return PeriodFromHz(osc != null ? osc.OutputHz(name) : 0);
                 default: return 0;
             }
         }
@@ -272,7 +334,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        private readonly string[] srcNames;
         private readonly bool cpuClock;
         private ulong cpuHz;
         // --- end group tz
@@ -349,6 +410,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public void ClockChanged()
         {
             if(notifying) return;
+            // renode/pic32cm: MCLK (PP_Mclk) follows generator 0 from the start
+            if(!mclkSubscribed && Peer<PP_RegBlock>("mclk") is IPP_ClockUser mclk)
+            {
+                mclkSubscribed = true;
+                Subscribe(mclk);
+            }
             notifying = true;
             try
             {
@@ -376,6 +443,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong keep = ulong.MaxValue;
         private readonly List<IPP_ClockUser> users = new List<IPP_ClockUser>();
         private bool notifying;
+        private bool mclkSubscribed;    // renode/pic32cm
         private int depth;
     }
 }
