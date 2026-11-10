@@ -25,7 +25,9 @@ async function run(){
  await vscode.commands.executeCommand('peripheralPretender.openCode',source);
  assert.equal(vscode.window.activeTextEditor.document.uri.toString(),source.toString());
  const app=path.join(ext.extensionPath,'engine/app');
- const elf=path.join(app,'packs','ev66e56a',ext.packageJSON.version,'firmware/avr-hello/build/blinky.elf');
+ const boardPack=path.join(app,'packs','ev66e56a');
+ const packVersion=require('fs').readdirSync(boardPack).find(v=>require('fs').existsSync(path.join(boardPack,v,'pack.json')));
+ const elf=path.join(boardPack,packVersion,'firmware/avr-hello/build/blinky.elf');
  assert((await fetch(`http://127.0.0.1:${port}/api/firmware?name=blinky.elf`,{method:'POST',body:require('fs').readFileSync(elf)})).ok);
  const circuit=tabs().find(t=>t.label.startsWith('Circuit'));
  await vscode.window.tabGroups.close(circuit);
