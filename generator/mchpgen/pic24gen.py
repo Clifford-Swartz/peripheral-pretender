@@ -237,6 +237,10 @@ def header(d: Pic24Device) -> str:
             f"    .nconfig = {SYM}_NUM_CONFIG,",
             f"    .pins = {sym}_pins,",
             f"    .npins = {SYM}_NUM_PINS,",
+            # RPnR output codes of the UARTs' TX (the EDC's ppsval)
+            "    .uart_tx_pps = { " + ", ".join(
+                f"{e.pps_out.get(f'U{n}TX', 0)}" for n in (1, 2, 3, 4)) +
+            " },",
             "};", "", f"#endif /* {g} */", ""]
     return "\n".join(out)
 
