@@ -710,6 +710,12 @@ on target/pic24. Everything above applies; this is what differs.
   Wns<0>; the simulator does not for this form (it does for f and #lit8).
   The twin follows the manual; tests/test_pic24_isa.py lists the words as
   DISPUTED. Look for such cases before trusting either.
+- **Clock switches wait on OSCCON.LOCK.** MCC code spins on LOCK after a
+  switch to a PLL source: a model that never sets it hangs there quietly
+  (the GU205's USB demo did). tests/dsp/isa_pll.s checks it.
+- **Microchip's examples.** EV88G73A: the OOB zip has a prebuilt ELF (LED
+  follows SW0) and the GitHub demo prints on the CDC; both confirm the
+  kit's pins (ANSELD13, CNPUD13, RP58/RP59).
 - **PLL modes differ by family.** GU205 has a 96 MHz USB PLL and 4x/6x/8x
   modes (DS30010221C FOSCSEL.PLLMODE); the SoC's FRCPLL is 32 MHz only.
 
