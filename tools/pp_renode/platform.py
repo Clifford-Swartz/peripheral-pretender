@@ -65,11 +65,30 @@ BEHAVIOUR.update({"oscctrl_u2401": "PP_Oscctrl5x",
                   "osc32kctrl_u2400": "PP_Osc32kctrl5x",
                   "mclk_u2408": "PP_Mclk5x", "supc_u2407": "PP_Supc5x",
                   "trng_u2242": "PP_Trng5x", "nvmctrl_u2409": "PP_Nvmctrl5x",
-                  "pm_u2406": "PP_Pm"})
+                  "pm_u2406": "PP_Pm", "evsys_u2504": "PP_Evsys5x",
+                  "dmac_u2503": "PP_Dmac5x", "adc_u2500": "PP_Adc5x",
+                  "dac_u2502": "PP_Dac5x", "dsu_u2410": "PP_Dsu",
+                  "qspi_u2008": "PP_Qspi", "usb_u2222": "PP_Usb"})
+# [e5x] Serial flash parts on a QSPI bus: the C# model and its parameters,
+# by QEMU type (pp-qemu's mchp-kit qspi-flash, the PyKit's SST26VF032B)
+QSPI_FLASH = {"n25q256a13": ("PP_N25q", {"sizeMiB": 32, "nonvolatileCfg": 0xFFFF}),
+              "sst26vf032b": ("PP_Sst26", {"sizeMiB": 4})}
+# [e5x] Boards whose machine puts a serial flash on the QSPI bus (pp-qemu's
+# hw/arm/curiosity_circuitpython.c), beyond the kits' qspi-flash
+MACHINE_QSPI_FLASH = {"curiosity-circuitpython": "sst26vf032b"}
+
+
+def serial_flash(board: dict) -> str | None:
+    """[e5x] The QEMU type of the flash on @board's QSPI bus, if any."""
+    return (board.get("kit") or {}).get("qspi-flash") or         MACHINE_QSPI_FLASH.get(board.get("machine", ""))
+
+
 # [e5x] Models that share a file (models/<file>.cs), by model
 MODEL_FILES = {m: "PP_Same5x" for m in (
     "PP_Oscctrl5x", "PP_Osc32kctrl5x", "PP_Mclk5x", "PP_Supc5x", "PP_Trng5x",
     "PP_Nvmctrl5x", "PP_SeeWindow5x")}
+MODEL_FILES.update({"PP_QspiWindow": "PP_Qspi", "PP_N25q": "PP_SerialFlash",
+                    "PP_Sst26": "PP_SerialFlash"})
 # Models that take pad levels as inputs (pp-qemu's "pad-<group>-in"): the
 # PORT feeds these signal groups to them
 PAD_INPUTS = {"PP_Pdec": ["QDI"], "PP_Ccl": ["IN"]}
@@ -185,6 +204,13 @@ def dmac_level_triggers(dev: dict) -> list[str]:
             addr, mask = i["base"] + 0x07, 0x01
         elif p == "DMAC_ID_EMPTY" and mod == "DAC" and ip == "U2214":
             addr, mask = i["base"] + 0x06, 0x02
+        # [e5x] The SAM D5x/E5x ADC (INTFLAG.RESRDY; DSEQSTAT's low byte) and
+        # DAC (INTFLAG.EMPTY0/1)
+        elif mod == "ADC" and ip == "U2500" and p in ("DMAC_ID_RESRDY", "DMAC_ID_SEQ"):
+            addr, mask = (i["base"] + 0x2E, 0x01) if p == "DMAC_ID_RESRDY"                 else (i["base"] + 0x3C, 0xFF)
+        elif p in ("DMAC_ID_EMPTY0", "DMAC_ID_EMPTY_0", "DMAC_ID_EMPTY1",
+                   "DMAC_ID_EMPTY_1") and ip in ("U2502", "U2244"):
+            addr, mask = i["base"] + 0x06, 0x04 if p[-1] == "0" else 0x08
         elif mod == "SERCOM" and p in ("DMAC_ID_TX", "DMAC_ID_RX"):
             addr, mask = i["base"] + 0x18, 0x01 if p == "DMAC_ID_TX" else 0x04
         else:
@@ -343,6 +369,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     console = console_sercom(board)
     if revision is None:
         revision = default_revision(board["device"])         # [e5x]
+    # [e5x] A board whose console is its USB device's CDC port (the PyKit's
+    # CircuitPython REPL): PP_Usb's built-in host is the serial port
+    if console is None and board.get("vcom", "").startswith("USB") and             any(i["ip"] == "usb_u2222" for i in dev["instances"]):
+        console = "USB"
     # SCB.CPUID: Renode's "cortex-m0+" reports a Cortex-M3's (0x410FC231),
     # and its CortexM.ModelID does not reach the SCB; the M0+'s is
     # 0x410CC600 with the core's revision (r0pN). The MPU as on an M0+
@@ -510,7 +540,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    channels: {int(p.get('CC_NUM', 0))}",
                       f"    outputs: {int(p.get('OW_NUM', 0))}",
                       f'    features: "{",".join(feats)}"']
-        if model == "PP_Evsys":
+        if model in ("PP_Evsys", "PP_Evsys5x"):         # [e5x] U2504 too
             events = ",".join(
                 f"{kind}:{e['index']}:{e['instance'].lower()}:"
                 f"{event_signal(e)[0]}:{event_signal(e)[1]}"
@@ -522,7 +552,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             n = max(clocks, default=-1) + 1
             lines += [f'    events: "{events}"',
                       f'    channelClocks: "{",".join(str(clocks.get(i, -1)) for i in range(n))}"']
-        if model == "PP_Dmac":
+        if model in ("PP_Dmac", "PP_Dmac5x"):           # [e5x] U2503 too
             lines += [f'    levelTriggers: "{",".join(dmac_level_triggers(dev))}"',
                       '    triggers: "' + ",".join(
                           f"{t['id']}:{t['instance'].lower()}:{t['param']}"
@@ -566,10 +596,37 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    dpll1Channel: {channels.get('GCLK_ID_FDPLL1', -1)}"]
         if model == "PP_Osc32kctrl5x":
             lines += [f"    xosc32kHz: {board.get('crystals', {}).get('XOSC32K', 0)}"]
+        if model == "PP_Qspi":
+            # The flash's chip select pad (pp-qemu's mchp-kit qspi-cs)
+            cs = (board.get("kit") or {}).get("qspi-cs")
+            if cs:
+                lines += [f"    csPad: {_pin(cs)}"]
         if model == "PP_Nvmctrl5x":
             lines += [f'    flash: "{flash[0]["name"].lower()}"',
                       f"    flashSize: {_hex(flash[0]['size'])}"]
         lines += [*wire, ""]
+    # [e5x] The QSPI's memory window, and the serial flash on its bus: the
+    # kit's (board.json "kit": qspi-flash, qspi-cs) as pp-qemu's mchp-kit
+    # puts it there
+    qspi = next((i for i in dev["instances"] if i["ip"] == "qspi_u2008"), None)
+    window = next((m for m in dev["memory"] if m["name"] == "QSPI"), None)
+    if qspi and window:
+        lines += [f"qspi_window: Miscellaneous.PP_QspiWindow @ sysbus {_hex(window['base'])}",
+                  f"    size: {_hex(window['size'])}", ""]
+        part = QSPI_FLASH.get(serial_flash(board) or "")
+        if part:
+            lines += [f"qspi_flash: Miscellaneous.{part[0]} @ qspi",
+                      *[f"    {k}: {v}" for k, v in part[1].items()], ""]
+            if MODELS / "PP_SerialFlash.cs" not in models:
+                models.append(MODELS / "PP_SerialFlash.cs")
+    # [e5x] The kit's I2C EEPROM (board.json "kit": eeprom-sercom, -addr,
+    # -size), QEMU's at24c-eeprom on pp-qemu's mchp-kit
+    kit = board.get("kit") or {}
+    if kit.get("eeprom-addr"):
+        addr = int(str(kit["eeprom-addr"]), 0)
+        lines += [f"eeprom: Miscellaneous.PP_At24 @ sercom{kit.get('eeprom-sercom', 0)} {_hex(addr)}",
+                  f"    address: {addr}", f"    size: {kit.get('eeprom-size', 256)}", ""]
+        models.append(MODELS / "PP_At24.cs")
     # [e5x] NVMCTRL U2409's SmartEEPROM window
     see = next((m for m in dev["memory"] if m["name"] == "SEEPROM"), None)
     if see and any(i["ip"] == "nvmctrl_u2409" for i in dev["instances"]):

@@ -167,6 +167,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         uint SpiTransfer(uint tx);
     }
 
+    // [e5x] A serial flash on the QSPI bus (PP_Qspi), as pp-qemu's SSI
+    // peripherals: chip select (true: selected, the line low), and a byte
+    // each way per transfer
+    public interface IPP_SerialFlash : IPeripheral
+    {
+        void Select(bool selected);
+        byte Transfer(byte data);
+    }
+
     // A model told when one of its signals gets or loses its pad, and of
     // the level of its pad inputs (pp-qemu's "pad-<group>-in": the pad's
     // level while the pin is muxed to it; PP_Port's @inputs lists them)
