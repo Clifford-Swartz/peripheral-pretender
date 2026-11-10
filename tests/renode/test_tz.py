@@ -214,3 +214,20 @@ def test_nvmctrl_u2802_data_flash_busy():
     assert page == 0x12345678, out
     assert mready & 0x4 and mdone & 0x1, out
     assert keye & 0x10, out
+
+
+def test_an_images_fuses_reach_the_platform(tmp_path):
+    """A Harmony image's .config_* sections program the user row: the WDT
+    the RSTC example enables by fuse is enabled at reset (CTRLA.ENABLE and
+    CONFIG.PER from USER_WORD_0), as pp-qemu reads them from the loaded
+    rows; without the image the descriptor's factory row stands."""
+    from tools.pp_accept.fleet import elves_home
+    elf = elves_home() / "sam_l10_xpro" / "rstc__rstc_reset_cause.elf"
+    if not elf.is_file():
+        pytest.skip(f"no {elf}")
+    wdt = (generate("dm320204", tmp_path / "a", elf=elf).repl.parent /
+           "regs" / "wdt.txt").read_text()
+    assert "fuse 0 1 0x2 0x2" in wdt and "fuse 1 1 0xF 0x9" in wdt
+    plain = (generate("dm320204", tmp_path / "b").repl.parent /
+             "regs" / "wdt.txt").read_text()
+    assert "fuse 0 1 0x2 0x0" in plain

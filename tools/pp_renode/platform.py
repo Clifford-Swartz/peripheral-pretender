@@ -415,6 +415,35 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     return lines[:head] + cpu + [""] + nvic + tail, setup
 
 
+def elf_nvm_words(elf: Path, rows: dict) -> dict[int, int]:
+    """The NVM row words @elf programs (a Harmony image's user row and
+    BOCOR fuses: its .config_* sections), by offset from the rows' base;
+    pp-qemu's fuse-loaded register fields (WDT ENABLE, PER, ...) read the
+    rows at reset, with the image loaded into them. Sections, not segments:
+    a segment's padding between the user row and BOCOR is not programmed."""
+    import struct
+    data = elf.read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 1:
+        return {}
+    shoff = struct.unpack_from("<I", data, 32)[0]
+    size, count = struct.unpack_from("<HH", data, 46)
+    base, end = rows["base"], rows["base"] + rows["size"]
+    out: dict[int, int] = {}
+    for i in range(count):
+        _, kind, _, addr, offset, length = struct.unpack_from(
+            "<6I", data, shoff + i * size)
+        if kind != 1 or not length or not base <= addr < end:   # PROGBITS
+            continue
+        for a in range(addr & ~3, min(addr + length, end), 4):
+            word = out.get(a - base, 0xFFFFFFFF)
+            for k in range(4):
+                if addr <= a + k < addr + length:
+                    b = data[offset + a + k - addr]
+                    word = (word & ~(0xFF << 8 * k)) | (b << 8 * k)
+            out[a - base] = word
+    return out
+
+
 def tz_model_file(model: str) -> str:
     """The file of C# class @model: TZ_MODEL_FILES, another group's
     MODEL_FILES once merged (renode/e5x's), else the class's name."""
@@ -500,7 +529,8 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
 
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
-             clicks: dict[str, str] | None = None) -> Platform:
+             clicks: dict[str, str] | None = None,
+             elf: Path | None = None) -> Platform:          # group tz: @elf
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
     the Clicks @clicks (slot -> catalog id) that have a Renode model."""
@@ -560,6 +590,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             words[addr - rows["base"]] = value
         else:
             words.setdefault(addr - rows["base"], value)
+    if elf:                                                 # group tz
+        words.update(elf_nvm_words(Path(elf), rows))
     fill = int.from_bytes(bytes([rows["fill"]]) * 4, "little")
     pydev = [out / "pydev" / "nvm_rows.py"]
     pydev[0].write_text(NVM_ROWS.format(device=board["device"],

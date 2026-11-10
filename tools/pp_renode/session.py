@@ -152,7 +152,8 @@ class RenodeSession:
         renode = find_renode()
         self._tmp = tempfile.TemporaryDirectory(prefix="pp-renode-")
         out = Path(self._tmp.name)
-        plat = generate(self.board["id"], out, self.cpu_hz, clicks=self.clicks)
+        plat = generate(self.board["id"], out, self.cpu_hz, clicks=self.clicks,
+                        elf=self.elf)               # group tz: its fuses
         self._click_paths = plat.clicks
         if not plat.console or not plat.port:
             raise RuntimeError(f"{self.board['id']}: no console or PORT on "
