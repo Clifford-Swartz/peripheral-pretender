@@ -316,3 +316,74 @@ def test_avr_probed_spi_decodes_to_the_models_bytes(kit_qemu, tmp_path):
     rises = [t for t, v in sck["edges"] if v == 1]
     periods = [b - a for a, b in zip(rises, rises[1:]) if b - a < 5000]
     assert sum(periods) / len(periods) == pytest.approx(4e9 / 3333333, abs=1)
+
+
+def _i2c_model(run, source):
+    """The recorder's view of an I2C host: the bytes of each transaction
+    (address and R/W first) and the device's ACKs of what the host sent"""
+    from tools.pp import trace
+    w = run.store.window(run.store.start, run.store.now)
+    out = []
+    for r in w.of(run.store.source(source),
+                  (trace.I2C_START, trace.I2C_BYTE, trace.I2C_STOP)):
+        kind, a, b = r[1], r[3], r[4]
+        if kind == trace.I2C_START:
+            out.append(["S", (a << 1 | (b & 1), not b & 2)])
+        elif kind == trace.I2C_BYTE and out:
+            out[-1].append((a, None if b & 2 else not b & 1))
+        elif kind == trace.I2C_STOP and out:
+            out[-1].append("P")
+    return out
+
+
+def _i2c_wire(events):
+    """i2c_decode()'s events as transactions, as _i2c_model() has them"""
+    out = []
+    for e in events:
+        if e[0] == "S":
+            out.append(["S"])
+        elif e[0] == "P":
+            if out:
+                out[-1].append("P")
+        elif out:
+            out[-1].append((e[0], e[1]))
+    return out
+
+
+def test_probed_i2c_decodes_to_the_models_transfers(kit_qemu, tmp_path):
+    """The Thermo 8 Click (MCP9808 at 0x18) on EXT1 of the MC00 Curiosity
+    Pro: SERCOM2 as I2C host, SDA on PA12 (PAD[0]), SCL on PA13 (PAD[1]),
+    BAUD 235 at 48 MHz. Every START, address, byte, ACK and STOP a device
+    reads off the probed pads is the transfer the model made; SCL is low
+    for BAUD + 5 GCLK cycles and high for BAUD + 5 (DS60001632H, I2C Host
+    Clock Generation, T_RISE 0): a 10 us period."""
+    machine = "pic32cm-mc00-cpro,ext1=thermo8"
+    elf = ROOT / "firmware/hello/build/pic32cm_mc00_cpro/thermo.elf"
+    if not elf.exists():
+        pytest.skip(f"{elf.relative_to(ROOT)} not built")
+    kit_qemu(machine)
+    run = wire.run_probed(elf, machine, ["PA12", "PA13"], until=b"\0never",
+                          timeout_s=2.0, workdir=tmp_path)
+    sda, scl = run.pad("PA12"), run.pad("PA13")
+    assert not sda["busy"] and not scl["busy"]
+    events = wire.i2c_decode(scl["edges"], scl["level"], sda["edges"],
+                             sda["level"])
+    got = _i2c_wire(events)
+    model = _i2c_model(run, "SERCOM2")
+    assert len(got) > 5
+    # The run may stop inside a transaction: compare the complete ones
+    done = [t for t in got if t[-1] == "P"]
+    assert len(done) >= len(got) - 1
+    for g, m in zip(done, model):
+        assert [x if x in ("S", "P") else x[0] for x in g] == \
+               [x if x in ("S", "P") else x[0] for x in m]
+        # The device's ACKs; the host's (None in the model) as drawn
+        assert all(gx[1] == mx[1] for gx, mx in zip(g, m)
+                   if gx not in ("S", "P") and mx[1] is not None)
+    # Within a byte SCL rises once a period; between operations the host
+    # holds SCL low as long as the firmware takes. The usual interval is
+    # the period, to the 16 ns an instruction takes (-icount shift=4)
+    rises = [t for t, v in scl["edges"] if v == 1]
+    periods = sorted(b - a for a, b in zip(rises, rises[1:]))
+    assert periods[len(periods) // 2] == pytest.approx(480e9 / 48e6,
+                                                       abs=16)
