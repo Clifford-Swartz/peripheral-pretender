@@ -8,8 +8,8 @@ import glob
 import os
 import sys
 
-from . import (GENERATOR, atdf, avrgen, cgen, device, jsongen, overlay,
-               profile, report)
+from . import (GENERATOR, atdf, avrgen, cgen, device, edc, jsongen, overlay,
+               picgen, profile, report)
 from .overlay import OverlayError
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -75,6 +75,23 @@ def outputs(dss, qemu_out: str | None, json_out: str | None,
     return {os.path.abspath(p): c for p, c in sorted(files.items())}
 
 
+def pic_outputs(devs, qemu_out: str | None, json_out: str | None,
+                report_path: str | None) -> dict[str, str]:
+    """The outputs of 8-bit PIC devices read from their .PIC files."""
+    files = {}
+    for dev in devs:
+        if qemu_out:
+            path = os.path.join(qemu_out, picgen.device_header_path(dev))
+            files[path] = picgen.device_header(dev)
+        if json_out:
+            path = os.path.join(json_out, f"{dev.symbol}.json")
+            files[path] = picgen.device_json(dev)
+        if report_path:
+            path = report_path.replace("{device}", dev.symbol)
+            files[path] = picgen.report(dev)
+    return {os.path.abspath(p): c for p, c in sorted(files.items())}
+
+
 def stale_generated(qemu_out: str | None, files: dict[str, str]) -> list[str]:
     """Generated IP headers left over from earlier runs."""
     if not qemu_out:
@@ -124,8 +141,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="every device in generator/devices.txt, from the "
                          "packs folder ($PP_PACKS, else ~/.mchp_packs)")
     ap.add_argument("--atdf", action="append", default=[],
-                    help="device .atdf file; repeat for several devices, "
-                         "which then share the per-IP constant headers")
+                    help="device .atdf file, or an 8-bit PIC's .PIC (EDC) "
+                         "file; repeat for several devices, which then share "
+                         "the per-IP constant headers")
     ap.add_argument("--overlays", default=os.path.join(REPO, "overlays"),
                     help="overlay directory (default: %(default)s)")
     ap.add_argument("--profiles", default=os.path.join(REPO, "profiles"),
@@ -139,12 +157,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="print every diagnostic")
     args = ap.parse_args(argv)
-    atdfs = args.atdf + (all_devices() if args.all else [])
-    if not atdfs:
+    paths = args.atdf + (all_devices() if args.all else [])
+    if not paths:
         ap.error("name devices with --atdf, or --all")
+    atdfs = [p for p in paths if not picgen.is_edc(p)]
+    pics = [p for p in paths if picgen.is_edc(p)]
     try:
         dss = [build(a, args.overlays, args.profiles) for a in atdfs]
-        files = outputs(dss, args.qemu_out, args.json_out, args.report)
+        files = (outputs(dss, args.qemu_out, args.json_out, args.report)
+                 if dss else {})
+        pic_devs = [edc.parse(p) for p in pics]
+        files.update(pic_outputs(pic_devs, args.qemu_out, args.json_out,
+                                 args.report))
     except (OverlayError, ValueError, KeyError) as e:
         print(f"atdf2qemu: error: {e}", file=sys.stderr)
         return 2
@@ -165,7 +189,8 @@ def main(argv: list[str] | None = None) -> int:
         _write(p, files[p])
     for p in stale:
         os.remove(p)
-    names = ", ".join(ds.device.name for ds in dss)
+    names = ", ".join([ds.device.name for ds in dss] +
+                      [d.name for d in pic_devs])
     warnings = sum(d.level == "warning" for ds in dss for d in ds.diags)
     print(f"atdf2qemu: {names}: {len(files)} outputs, {len(changed)} "
           f"written, {len(stale)} stale removed, {warnings} warnings")

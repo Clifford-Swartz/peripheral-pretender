@@ -1,0 +1,1600 @@
+0 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+1 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+2 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; addwf 0x00, f, a -> movff 0x500, POSTINC2
+3 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; addwf 0x00, f, a -> movff 0x506, POSTINC2
+4 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+5 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+6 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; addwf 0x00, f, a -> movff 0x500, POSTINC2
+7 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; addwf 0x00, f, a -> movff 0x506, POSTINC2
+8 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+9 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+10 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; addwf 0x00, f, a -> movff 0x500, POSTINC2
+11 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; addwf 0x00, f, a -> movff 0x506, POSTINC2
+12 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+13 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+14 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; addwf 0x00, f, a -> movff 0x500, POSTINC2
+15 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; addwf 0x00, f, a -> movff 0x506, POSTINC2
+16 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+17 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+18 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwf 0x00, f, a -> movff 0x500, POSTINC2
+19 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwf 0x00, f, a -> movff 0x506, POSTINC2
+20 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+21 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+22 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; addwf 0x00, f, a -> movff 0x500, POSTINC2
+23 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; addwf 0x00, f, a -> movff 0x506, POSTINC2
+24 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+25 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+26 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; addwf 0x00, f, a -> movff 0x500, POSTINC2
+27 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; addwf 0x00, f, a -> movff 0x506, POSTINC2
+28 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+29 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+30 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; addwf 0x00, f, a -> movff 0x500, POSTINC2
+31 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; addwf 0x00, f, a -> movff 0x506, POSTINC2
+32 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+33 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+34 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwf 0x00, f, a -> movff 0x500, POSTINC2
+35 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwf 0x00, f, a -> movff 0x506, POSTINC2
+36 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+37 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+38 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; addwf 0x00, f, a -> movff 0x500, POSTINC2
+39 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; addwf 0x00, f, a -> movff 0x506, POSTINC2
+40 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+41 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+42 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; addwf 0x00, f, a -> movff 0x500, POSTINC2
+43 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; addwf 0x00, f, a -> movff 0x506, POSTINC2
+44 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; addwf 0x00, w, a -> movwf POSTINC2, a
+45 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; addwf 0x00, w, a -> movff 0x506, POSTINC2
+46 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; addwf 0x00, f, a -> movff 0x500, POSTINC2
+47 addwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; addwf 0x00, f, a -> movff 0x506, POSTINC2
+48 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+49 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+50 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+51 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+52 movwf 0x00, a; movlw 0x00; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+53 movwf 0x00, a; movlw 0x00; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+54 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x00; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+55 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x00; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+56 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+57 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+58 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+59 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+60 movwf 0x00, a; movlw 0x01; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+61 movwf 0x00, a; movlw 0x01; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+62 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x01; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+63 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x01; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+64 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+65 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+66 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+67 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+68 movwf 0x00, a; movlw 0x0F; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+69 movwf 0x00, a; movlw 0x0F; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+70 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x0F; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+71 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x0F; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+72 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+73 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+74 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+75 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+76 movwf 0x00, a; movlw 0x7F; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+77 movwf 0x00, a; movlw 0x7F; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+78 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x7F; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+79 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x7F; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+80 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+81 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+82 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+83 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+84 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+85 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+86 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+87 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+88 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+89 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+90 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+91 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+92 movwf 0x00, a; movlw 0xFF; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+93 movwf 0x00, a; movlw 0xFF; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+94 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0xFF; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+95 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0xFF; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+96 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+97 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+98 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+99 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+100 movwf 0x00, a; movlw 0x55; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+101 movwf 0x00, a; movlw 0x55; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+102 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x55; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+103 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x55; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+104 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+105 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+106 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+107 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+108 movwf 0x00, a; movlw 0x3C; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+109 movwf 0x00, a; movlw 0x3C; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+110 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x3C; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+111 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x3C; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+112 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+113 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+114 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+115 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+116 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+117 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+118 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+119 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+120 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+121 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+122 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+123 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+124 movwf 0x00, a; movlw 0x10; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+125 movwf 0x00, a; movlw 0x10; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+126 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x10; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+127 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x10; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+128 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+129 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+130 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+131 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+132 movwf 0x00, a; movlw 0x99; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+133 movwf 0x00, a; movlw 0x99; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+134 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x99; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+135 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0x99; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+136 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+137 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+138 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+139 addwfc 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+140 movwf 0x00, a; movlw 0xA5; bsf STATUS, 0, a; addwfc 0x00, w, a -> movwf POSTINC2, a
+141 movwf 0x00, a; movlw 0xA5; bsf STATUS, 0, a; addwfc 0x00, w, a -> movff 0x506, POSTINC2
+142 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0xA5; addwfc 0x00, f, a -> movff 0x500, POSTINC2
+143 addwfc 0x00, w, a; bsf STATUS, 0, a; movlw 0xA5; addwfc 0x00, f, a -> movff 0x506, POSTINC2
+144 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+145 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+146 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; subwf 0x00, f, a -> movff 0x500, POSTINC2
+147 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; subwf 0x00, f, a -> movff 0x506, POSTINC2
+148 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+149 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+150 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; subwf 0x00, f, a -> movff 0x500, POSTINC2
+151 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; subwf 0x00, f, a -> movff 0x506, POSTINC2
+152 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+153 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+154 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; subwf 0x00, f, a -> movff 0x500, POSTINC2
+155 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; subwf 0x00, f, a -> movff 0x506, POSTINC2
+156 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+157 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+158 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; subwf 0x00, f, a -> movff 0x500, POSTINC2
+159 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; subwf 0x00, f, a -> movff 0x506, POSTINC2
+160 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+161 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+162 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwf 0x00, f, a -> movff 0x500, POSTINC2
+163 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwf 0x00, f, a -> movff 0x506, POSTINC2
+164 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+165 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+166 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; subwf 0x00, f, a -> movff 0x500, POSTINC2
+167 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; subwf 0x00, f, a -> movff 0x506, POSTINC2
+168 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+169 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+170 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; subwf 0x00, f, a -> movff 0x500, POSTINC2
+171 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; subwf 0x00, f, a -> movff 0x506, POSTINC2
+172 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+173 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+174 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; subwf 0x00, f, a -> movff 0x500, POSTINC2
+175 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; subwf 0x00, f, a -> movff 0x506, POSTINC2
+176 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+177 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+178 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwf 0x00, f, a -> movff 0x500, POSTINC2
+179 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwf 0x00, f, a -> movff 0x506, POSTINC2
+180 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+181 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+182 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; subwf 0x00, f, a -> movff 0x500, POSTINC2
+183 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; subwf 0x00, f, a -> movff 0x506, POSTINC2
+184 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+185 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+186 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; subwf 0x00, f, a -> movff 0x500, POSTINC2
+187 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; subwf 0x00, f, a -> movff 0x506, POSTINC2
+188 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; subwf 0x00, w, a -> movwf POSTINC2, a
+189 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; subwf 0x00, w, a -> movff 0x506, POSTINC2
+190 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; subwf 0x00, f, a -> movff 0x500, POSTINC2
+191 subwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; subwf 0x00, f, a -> movff 0x506, POSTINC2
+192 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+193 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+194 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+195 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+196 movwf 0x00, a; movlw 0x00; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+197 movwf 0x00, a; movlw 0x00; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+198 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x00; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+199 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x00; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+200 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+201 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+202 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+203 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+204 movwf 0x00, a; movlw 0x01; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+205 movwf 0x00, a; movlw 0x01; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+206 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x01; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+207 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x01; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+208 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+209 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+210 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+211 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+212 movwf 0x00, a; movlw 0x0F; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+213 movwf 0x00, a; movlw 0x0F; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+214 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x0F; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+215 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x0F; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+216 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+217 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+218 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+219 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+220 movwf 0x00, a; movlw 0x7F; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+221 movwf 0x00, a; movlw 0x7F; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+222 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x7F; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+223 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x7F; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+224 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+225 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+226 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+227 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+228 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+229 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+230 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+231 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+232 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+233 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+234 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+235 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+236 movwf 0x00, a; movlw 0xFF; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+237 movwf 0x00, a; movlw 0xFF; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+238 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0xFF; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+239 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0xFF; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+240 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+241 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+242 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+243 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+244 movwf 0x00, a; movlw 0x55; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+245 movwf 0x00, a; movlw 0x55; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+246 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x55; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+247 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x55; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+248 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+249 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+250 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+251 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+252 movwf 0x00, a; movlw 0x3C; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+253 movwf 0x00, a; movlw 0x3C; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+254 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x3C; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+255 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x3C; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+256 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+257 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+258 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+259 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+260 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+261 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+262 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+263 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+264 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+265 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+266 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+267 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+268 movwf 0x00, a; movlw 0x10; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+269 movwf 0x00, a; movlw 0x10; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+270 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x10; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+271 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x10; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+272 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+273 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+274 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+275 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+276 movwf 0x00, a; movlw 0x99; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+277 movwf 0x00, a; movlw 0x99; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+278 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x99; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+279 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0x99; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+280 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+281 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+282 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+283 subwfb 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+284 movwf 0x00, a; movlw 0xA5; bsf STATUS, 0, a; subwfb 0x00, w, a -> movwf POSTINC2, a
+285 movwf 0x00, a; movlw 0xA5; bsf STATUS, 0, a; subwfb 0x00, w, a -> movff 0x506, POSTINC2
+286 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0xA5; subwfb 0x00, f, a -> movff 0x500, POSTINC2
+287 subwfb 0x00, w, a; bsf STATUS, 0, a; movlw 0xA5; subwfb 0x00, f, a -> movff 0x506, POSTINC2
+288 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+289 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+290 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+291 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+292 movwf 0x00, a; movlw 0x00; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+293 movwf 0x00, a; movlw 0x00; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+294 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x00; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+295 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x00; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+296 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+297 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+298 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+299 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+300 movwf 0x00, a; movlw 0x01; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+301 movwf 0x00, a; movlw 0x01; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+302 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x01; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+303 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x01; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+304 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+305 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+306 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+307 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+308 movwf 0x00, a; movlw 0x0F; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+309 movwf 0x00, a; movlw 0x0F; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+310 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x0F; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+311 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x0F; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+312 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+313 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+314 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+315 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+316 movwf 0x00, a; movlw 0x7F; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+317 movwf 0x00, a; movlw 0x7F; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+318 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x7F; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+319 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x7F; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+320 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+321 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+322 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+323 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+324 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+325 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+326 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+327 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+328 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+329 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+330 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+331 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+332 movwf 0x00, a; movlw 0xFF; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+333 movwf 0x00, a; movlw 0xFF; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+334 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0xFF; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+335 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0xFF; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+336 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+337 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+338 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+339 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+340 movwf 0x00, a; movlw 0x55; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+341 movwf 0x00, a; movlw 0x55; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+342 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x55; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+343 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x55; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+344 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+345 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+346 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+347 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+348 movwf 0x00, a; movlw 0x3C; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+349 movwf 0x00, a; movlw 0x3C; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+350 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x3C; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+351 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x3C; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+352 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+353 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+354 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+355 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+356 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+357 movwf 0x00, a; movlw 0x80; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+358 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+359 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x80; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+360 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+361 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+362 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+363 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+364 movwf 0x00, a; movlw 0x10; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+365 movwf 0x00, a; movlw 0x10; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+366 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x10; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+367 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x10; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+368 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+369 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+370 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+371 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+372 movwf 0x00, a; movlw 0x99; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+373 movwf 0x00, a; movlw 0x99; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+374 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x99; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+375 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0x99; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+376 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+377 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+378 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+379 subfwb 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+380 movwf 0x00, a; movlw 0xA5; bsf STATUS, 0, a; subfwb 0x00, w, a -> movwf POSTINC2, a
+381 movwf 0x00, a; movlw 0xA5; bsf STATUS, 0, a; subfwb 0x00, w, a -> movff 0x506, POSTINC2
+382 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0xA5; subfwb 0x00, f, a -> movff 0x500, POSTINC2
+383 subfwb 0x00, w, a; bsf STATUS, 0, a; movlw 0xA5; subfwb 0x00, f, a -> movff 0x506, POSTINC2
+384 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+385 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+386 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; andwf 0x00, f, a -> movff 0x500, POSTINC2
+387 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; andwf 0x00, f, a -> movff 0x506, POSTINC2
+388 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+389 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+390 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; andwf 0x00, f, a -> movff 0x500, POSTINC2
+391 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; andwf 0x00, f, a -> movff 0x506, POSTINC2
+392 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+393 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+394 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; andwf 0x00, f, a -> movff 0x500, POSTINC2
+395 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; andwf 0x00, f, a -> movff 0x506, POSTINC2
+396 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+397 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+398 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; andwf 0x00, f, a -> movff 0x500, POSTINC2
+399 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; andwf 0x00, f, a -> movff 0x506, POSTINC2
+400 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+401 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+402 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; andwf 0x00, f, a -> movff 0x500, POSTINC2
+403 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; andwf 0x00, f, a -> movff 0x506, POSTINC2
+404 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+405 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+406 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; andwf 0x00, f, a -> movff 0x500, POSTINC2
+407 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; andwf 0x00, f, a -> movff 0x506, POSTINC2
+408 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+409 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+410 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; andwf 0x00, f, a -> movff 0x500, POSTINC2
+411 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; andwf 0x00, f, a -> movff 0x506, POSTINC2
+412 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+413 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+414 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; andwf 0x00, f, a -> movff 0x500, POSTINC2
+415 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; andwf 0x00, f, a -> movff 0x506, POSTINC2
+416 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+417 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+418 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; andwf 0x00, f, a -> movff 0x500, POSTINC2
+419 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; andwf 0x00, f, a -> movff 0x506, POSTINC2
+420 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+421 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+422 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; andwf 0x00, f, a -> movff 0x500, POSTINC2
+423 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; andwf 0x00, f, a -> movff 0x506, POSTINC2
+424 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+425 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+426 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; andwf 0x00, f, a -> movff 0x500, POSTINC2
+427 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; andwf 0x00, f, a -> movff 0x506, POSTINC2
+428 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; andwf 0x00, w, a -> movwf POSTINC2, a
+429 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; andwf 0x00, w, a -> movff 0x506, POSTINC2
+430 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; andwf 0x00, f, a -> movff 0x500, POSTINC2
+431 andwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; andwf 0x00, f, a -> movff 0x506, POSTINC2
+432 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+433 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+434 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+435 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+436 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+437 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+438 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+439 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+440 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+441 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+442 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+443 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+444 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+445 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+446 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+447 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+448 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+449 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+450 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+451 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+452 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+453 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+454 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+455 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+456 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+457 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+458 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+459 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+460 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+461 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+462 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+463 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+464 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+465 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+466 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+467 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+468 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+469 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+470 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+471 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+472 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+473 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+474 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+475 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+476 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; iorwf 0x00, w, a -> movwf POSTINC2, a
+477 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; iorwf 0x00, w, a -> movff 0x506, POSTINC2
+478 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; iorwf 0x00, f, a -> movff 0x500, POSTINC2
+479 iorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; iorwf 0x00, f, a -> movff 0x506, POSTINC2
+480 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+481 movwf 0x00, a; movlw 0x00; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+482 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+483 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x00; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+484 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+485 movwf 0x00, a; movlw 0x01; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+486 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+487 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x01; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+488 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+489 movwf 0x00, a; movlw 0x0F; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+490 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+491 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x0F; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+492 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+493 movwf 0x00, a; movlw 0x7F; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+494 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+495 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x7F; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+496 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+497 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+498 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+499 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+500 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+501 movwf 0x00, a; movlw 0xFF; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+502 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+503 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xFF; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+504 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+505 movwf 0x00, a; movlw 0x55; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+506 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+507 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x55; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+508 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+509 movwf 0x00, a; movlw 0x3C; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+510 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+511 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x3C; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+512 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+513 movwf 0x00, a; movlw 0x80; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+514 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+515 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x80; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+516 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+517 movwf 0x00, a; movlw 0x10; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+518 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+519 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x10; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+520 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+521 movwf 0x00, a; movlw 0x99; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+522 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+523 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0x99; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+524 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; xorwf 0x00, w, a -> movwf POSTINC2, a
+525 movwf 0x00, a; movlw 0xA5; bcf STATUS, 0, a; xorwf 0x00, w, a -> movff 0x506, POSTINC2
+526 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; xorwf 0x00, f, a -> movff 0x500, POSTINC2
+527 xorwf 0x00, w, a; bcf STATUS, 0, a; movlw 0xA5; xorwf 0x00, f, a -> movff 0x506, POSTINC2
+528 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+529 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+530 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+531 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+532 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+533 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+534 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+535 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+536 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+537 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+538 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+539 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+540 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+541 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+542 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+543 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+544 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+545 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+546 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+547 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+548 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+549 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+550 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+551 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+552 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+553 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+554 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+555 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+556 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+557 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+558 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+559 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+560 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+561 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+562 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+563 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+564 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+565 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+566 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+567 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+568 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+569 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+570 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+571 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+572 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+573 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+574 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+575 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+576 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+577 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+578 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+579 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+580 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+581 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+582 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+583 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+584 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+585 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+586 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+587 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+588 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x500, POSTINC2
+589 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; incf 0x00, f, a -> movff 0x506, POSTINC2
+590 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movwf POSTINC2, a
+591 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; incf 0x00, w, a -> movff 0x506, POSTINC2
+592 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+593 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+594 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+595 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+596 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+597 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+598 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+599 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+600 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+601 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+602 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+603 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+604 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+605 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+606 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+607 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+608 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+609 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+610 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+611 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+612 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+613 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+614 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+615 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+616 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+617 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+618 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+619 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+620 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+621 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+622 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+623 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+624 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+625 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+626 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+627 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+628 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+629 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+630 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+631 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+632 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+633 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+634 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+635 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+636 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+637 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+638 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+639 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+640 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+641 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+642 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+643 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+644 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+645 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+646 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+647 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+648 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+649 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+650 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+651 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+652 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x500, POSTINC2
+653 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; decf 0x00, f, a -> movff 0x506, POSTINC2
+654 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movwf POSTINC2, a
+655 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; decf 0x00, w, a -> movff 0x506, POSTINC2
+656 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+657 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+658 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+659 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+660 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+661 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+662 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+663 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+664 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+665 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+666 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+667 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+668 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+669 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+670 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+671 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+672 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+673 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+674 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+675 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+676 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+677 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+678 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+679 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+680 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+681 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+682 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+683 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+684 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+685 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+686 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+687 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+688 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+689 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+690 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+691 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+692 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+693 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+694 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+695 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+696 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+697 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+698 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+699 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+700 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+701 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+702 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+703 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+704 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+705 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+706 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+707 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+708 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+709 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+710 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+711 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+712 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+713 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+714 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+715 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+716 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x500, POSTINC2
+717 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; comf 0x00, f, a -> movff 0x506, POSTINC2
+718 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movwf POSTINC2, a
+719 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; comf 0x00, w, a -> movff 0x506, POSTINC2
+720 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+721 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+722 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+723 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+724 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+725 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+726 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+727 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+728 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+729 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+730 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+731 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+732 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+733 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+734 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+735 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+736 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+737 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+738 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+739 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+740 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+741 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+742 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+743 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+744 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+745 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+746 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+747 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+748 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+749 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+750 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+751 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+752 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+753 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+754 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+755 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+756 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+757 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+758 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+759 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+760 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+761 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+762 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+763 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+764 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+765 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+766 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+767 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+768 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+769 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+770 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+771 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+772 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+773 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+774 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+775 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+776 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+777 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+778 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+779 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+780 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x500, POSTINC2
+781 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rlcf 0x00, f, a -> movff 0x506, POSTINC2
+782 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movwf POSTINC2, a
+783 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlcf 0x00, w, a -> movff 0x506, POSTINC2
+784 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+785 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+786 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+787 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+788 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+789 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+790 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+791 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+792 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+793 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+794 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+795 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+796 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+797 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+798 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+799 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+800 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+801 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+802 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+803 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+804 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+805 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+806 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+807 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+808 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+809 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+810 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+811 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+812 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+813 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+814 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+815 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+816 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+817 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+818 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+819 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+820 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+821 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+822 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+823 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+824 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+825 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+826 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+827 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+828 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+829 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+830 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+831 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+832 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+833 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+834 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+835 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+836 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+837 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+838 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+839 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+840 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+841 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+842 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+843 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+844 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x500, POSTINC2
+845 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rrcf 0x00, f, a -> movff 0x506, POSTINC2
+846 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movwf POSTINC2, a
+847 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrcf 0x00, w, a -> movff 0x506, POSTINC2
+848 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+849 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+850 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+851 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+852 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+853 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+854 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+855 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+856 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+857 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+858 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+859 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+860 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+861 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+862 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+863 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+864 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+865 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+866 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+867 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+868 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+869 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+870 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+871 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+872 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+873 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+874 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+875 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+876 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+877 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+878 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+879 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+880 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+881 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+882 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+883 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+884 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+885 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+886 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+887 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+888 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+889 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+890 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+891 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+892 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+893 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+894 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+895 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+896 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+897 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+898 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+899 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+900 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+901 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+902 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+903 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+904 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+905 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+906 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+907 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+908 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x500, POSTINC2
+909 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rlncf 0x00, f, a -> movff 0x506, POSTINC2
+910 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movwf POSTINC2, a
+911 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rlncf 0x00, w, a -> movff 0x506, POSTINC2
+912 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+913 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+914 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+915 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+916 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+917 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+918 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+919 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+920 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+921 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+922 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+923 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+924 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+925 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+926 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+927 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+928 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+929 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+930 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+931 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+932 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+933 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+934 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+935 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+936 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+937 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+938 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+939 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+940 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+941 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+942 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+943 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+944 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+945 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+946 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+947 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+948 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+949 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+950 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+951 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+952 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+953 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+954 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+955 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+956 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+957 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+958 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+959 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+960 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+961 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+962 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+963 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+964 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+965 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+966 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+967 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+968 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+969 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+970 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+971 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+972 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x500, POSTINC2
+973 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; rrncf 0x00, f, a -> movff 0x506, POSTINC2
+974 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movwf POSTINC2, a
+975 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; rrncf 0x00, w, a -> movff 0x506, POSTINC2
+976 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+977 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+978 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+979 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+980 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+981 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+982 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+983 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+984 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+985 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+986 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+987 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+988 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+989 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+990 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+991 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+992 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+993 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+994 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+995 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+996 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+997 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+998 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+999 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1000 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1001 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1002 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1003 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1004 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1005 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1006 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1007 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1008 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1009 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1010 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1011 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1012 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1013 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1014 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1015 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1016 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1017 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1018 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1019 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1020 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1021 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1022 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1023 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1024 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1025 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1026 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1027 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1028 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1029 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1030 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1031 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1032 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1033 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1034 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1035 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1036 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x500, POSTINC2
+1037 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; swapf 0x00, f, a -> movff 0x506, POSTINC2
+1038 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movwf POSTINC2, a
+1039 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; swapf 0x00, w, a -> movff 0x506, POSTINC2
+1040 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1041 movlw 0x00; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1042 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1043 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1044 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1045 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1046 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1047 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1048 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1049 movlw 0x01; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1050 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1051 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1052 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1053 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1054 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1055 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1056 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1057 movlw 0x0F; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1058 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1059 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1060 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1061 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1062 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1063 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1064 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1065 movlw 0x7F; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1066 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1067 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1068 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1069 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1070 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1071 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1072 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1073 movlw 0x80; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1074 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1075 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1076 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1077 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1078 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1079 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1080 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1081 movlw 0xFE; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1082 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1083 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1084 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1085 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1086 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1087 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1088 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1089 movlw 0xFF; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1090 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1091 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1092 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1093 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1094 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1095 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1096 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1097 movlw 0x96; movwf 0x00, a; bcf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1098 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1099 movwf 0x00, a; bcf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1100 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x500, POSTINC2
+1101 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; movf 0x00, f, a -> movff 0x506, POSTINC2
+1102 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movwf POSTINC2, a
+1103 movwf 0x00, a; bsf STATUS, 0, a; movlw 0xA5; movf 0x00, w, a -> movff 0x506, POSTINC2
+1104 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1105 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1106 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1107 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1108 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1109 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1110 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1111 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1112 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1113 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1114 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1115 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1116 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1117 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1118 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x500, POSTINC2
+1119 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; negf 0x00, a -> movff 0x506, POSTINC2
+1120 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1121 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1122 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1123 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1124 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1125 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1126 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1127 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1128 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1129 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1130 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1131 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1132 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1133 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1134 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x500, POSTINC2
+1135 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; clrf 0x00, a -> movff 0x506, POSTINC2
+1136 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1137 movlw 0x00; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1138 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1139 movlw 0x01; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1140 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1141 movlw 0x0F; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1142 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1143 movlw 0x7F; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1144 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1145 movlw 0x80; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1146 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1147 movlw 0xFE; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1148 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1149 movlw 0xFF; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1150 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x500, POSTINC2
+1151 movlw 0x96; movwf 0x00, a; bsf STATUS, 0, a; setf 0x00, a -> movff 0x506, POSTINC2
+1152 setf 0x00, a; movlw 0x00; bsf STATUS, 0, a; addlw 0x00 -> movwf POSTINC2, a
+1153 setf 0x00, a; movlw 0x00; bsf STATUS, 0, a; addlw 0x00 -> movff 0x506, POSTINC2
+1154 addlw 0x00; movlw 0x01; bsf STATUS, 0, a; addlw 0x01 -> movwf POSTINC2, a
+1155 addlw 0x00; movlw 0x01; bsf STATUS, 0, a; addlw 0x01 -> movff 0x506, POSTINC2
+1156 addlw 0x01; movlw 0x0F; bsf STATUS, 0, a; addlw 0x01 -> movwf POSTINC2, a
+1157 addlw 0x01; movlw 0x0F; bsf STATUS, 0, a; addlw 0x01 -> movff 0x506, POSTINC2
+1158 addlw 0x01; movlw 0x7F; bsf STATUS, 0, a; addlw 0x01 -> movwf POSTINC2, a
+1159 addlw 0x01; movlw 0x7F; bsf STATUS, 0, a; addlw 0x01 -> movff 0x506, POSTINC2
+1160 addlw 0x01; movlw 0x80; bsf STATUS, 0, a; addlw 0x80 -> movwf POSTINC2, a
+1161 addlw 0x01; movlw 0x80; bsf STATUS, 0, a; addlw 0x80 -> movff 0x506, POSTINC2
+1162 addlw 0x80; movlw 0xFF; bsf STATUS, 0, a; addlw 0x01 -> movwf POSTINC2, a
+1163 addlw 0x80; movlw 0xFF; bsf STATUS, 0, a; addlw 0x01 -> movff 0x506, POSTINC2
+1164 addlw 0x01; movlw 0x55; bsf STATUS, 0, a; addlw 0xAA -> movwf POSTINC2, a
+1165 addlw 0x01; movlw 0x55; bsf STATUS, 0, a; addlw 0xAA -> movff 0x506, POSTINC2
+1166 addlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; addlw 0xC4 -> movwf POSTINC2, a
+1167 addlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; addlw 0xC4 -> movff 0x506, POSTINC2
+1168 addlw 0xC4; movlw 0x80; bsf STATUS, 0, a; addlw 0x7F -> movwf POSTINC2, a
+1169 addlw 0xC4; movlw 0x80; bsf STATUS, 0, a; addlw 0x7F -> movff 0x506, POSTINC2
+1170 addlw 0x7F; movlw 0x10; bsf STATUS, 0, a; addlw 0x20 -> movwf POSTINC2, a
+1171 addlw 0x7F; movlw 0x10; bsf STATUS, 0, a; addlw 0x20 -> movff 0x506, POSTINC2
+1172 addlw 0x20; movlw 0x99; bsf STATUS, 0, a; addlw 0x01 -> movwf POSTINC2, a
+1173 addlw 0x20; movlw 0x99; bsf STATUS, 0, a; addlw 0x01 -> movff 0x506, POSTINC2
+1174 addlw 0x01; movlw 0xA5; bsf STATUS, 0, a; addlw 0x5A -> movwf POSTINC2, a
+1175 addlw 0x01; movlw 0xA5; bsf STATUS, 0, a; addlw 0x5A -> movff 0x506, POSTINC2
+1176 addlw 0x5A; movlw 0x00; bsf STATUS, 0, a; sublw 0x00 -> movwf POSTINC2, a
+1177 addlw 0x5A; movlw 0x00; bsf STATUS, 0, a; sublw 0x00 -> movff 0x506, POSTINC2
+1178 sublw 0x00; movlw 0x01; bsf STATUS, 0, a; sublw 0x01 -> movwf POSTINC2, a
+1179 sublw 0x00; movlw 0x01; bsf STATUS, 0, a; sublw 0x01 -> movff 0x506, POSTINC2
+1180 sublw 0x01; movlw 0x0F; bsf STATUS, 0, a; sublw 0x01 -> movwf POSTINC2, a
+1181 sublw 0x01; movlw 0x0F; bsf STATUS, 0, a; sublw 0x01 -> movff 0x506, POSTINC2
+1182 sublw 0x01; movlw 0x7F; bsf STATUS, 0, a; sublw 0x01 -> movwf POSTINC2, a
+1183 sublw 0x01; movlw 0x7F; bsf STATUS, 0, a; sublw 0x01 -> movff 0x506, POSTINC2
+1184 sublw 0x01; movlw 0x80; bsf STATUS, 0, a; sublw 0x80 -> movwf POSTINC2, a
+1185 sublw 0x01; movlw 0x80; bsf STATUS, 0, a; sublw 0x80 -> movff 0x506, POSTINC2
+1186 sublw 0x80; movlw 0xFF; bsf STATUS, 0, a; sublw 0x01 -> movwf POSTINC2, a
+1187 sublw 0x80; movlw 0xFF; bsf STATUS, 0, a; sublw 0x01 -> movff 0x506, POSTINC2
+1188 sublw 0x01; movlw 0x55; bsf STATUS, 0, a; sublw 0xAA -> movwf POSTINC2, a
+1189 sublw 0x01; movlw 0x55; bsf STATUS, 0, a; sublw 0xAA -> movff 0x506, POSTINC2
+1190 sublw 0xAA; movlw 0x3C; bsf STATUS, 0, a; sublw 0xC4 -> movwf POSTINC2, a
+1191 sublw 0xAA; movlw 0x3C; bsf STATUS, 0, a; sublw 0xC4 -> movff 0x506, POSTINC2
+1192 sublw 0xC4; movlw 0x80; bsf STATUS, 0, a; sublw 0x7F -> movwf POSTINC2, a
+1193 sublw 0xC4; movlw 0x80; bsf STATUS, 0, a; sublw 0x7F -> movff 0x506, POSTINC2
+1194 sublw 0x7F; movlw 0x10; bsf STATUS, 0, a; sublw 0x20 -> movwf POSTINC2, a
+1195 sublw 0x7F; movlw 0x10; bsf STATUS, 0, a; sublw 0x20 -> movff 0x506, POSTINC2
+1196 sublw 0x20; movlw 0x99; bsf STATUS, 0, a; sublw 0x01 -> movwf POSTINC2, a
+1197 sublw 0x20; movlw 0x99; bsf STATUS, 0, a; sublw 0x01 -> movff 0x506, POSTINC2
+1198 sublw 0x01; movlw 0xA5; bsf STATUS, 0, a; sublw 0x5A -> movwf POSTINC2, a
+1199 sublw 0x01; movlw 0xA5; bsf STATUS, 0, a; sublw 0x5A -> movff 0x506, POSTINC2
+1200 sublw 0x5A; movlw 0x00; bsf STATUS, 0, a; andlw 0x00 -> movwf POSTINC2, a
+1201 sublw 0x5A; movlw 0x00; bsf STATUS, 0, a; andlw 0x00 -> movff 0x506, POSTINC2
+1202 andlw 0x00; movlw 0x01; bsf STATUS, 0, a; andlw 0x01 -> movwf POSTINC2, a
+1203 andlw 0x00; movlw 0x01; bsf STATUS, 0, a; andlw 0x01 -> movff 0x506, POSTINC2
+1204 andlw 0x01; movlw 0x0F; bsf STATUS, 0, a; andlw 0x01 -> movwf POSTINC2, a
+1205 andlw 0x01; movlw 0x0F; bsf STATUS, 0, a; andlw 0x01 -> movff 0x506, POSTINC2
+1206 andlw 0x01; movlw 0x7F; bsf STATUS, 0, a; andlw 0x01 -> movwf POSTINC2, a
+1207 andlw 0x01; movlw 0x7F; bsf STATUS, 0, a; andlw 0x01 -> movff 0x506, POSTINC2
+1208 andlw 0x01; movlw 0x80; bsf STATUS, 0, a; andlw 0x80 -> movwf POSTINC2, a
+1209 andlw 0x01; movlw 0x80; bsf STATUS, 0, a; andlw 0x80 -> movff 0x506, POSTINC2
+1210 andlw 0x80; movlw 0xFF; bsf STATUS, 0, a; andlw 0x01 -> movwf POSTINC2, a
+1211 andlw 0x80; movlw 0xFF; bsf STATUS, 0, a; andlw 0x01 -> movff 0x506, POSTINC2
+1212 andlw 0x01; movlw 0x55; bsf STATUS, 0, a; andlw 0xAA -> movwf POSTINC2, a
+1213 andlw 0x01; movlw 0x55; bsf STATUS, 0, a; andlw 0xAA -> movff 0x506, POSTINC2
+1214 andlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; andlw 0xC4 -> movwf POSTINC2, a
+1215 andlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; andlw 0xC4 -> movff 0x506, POSTINC2
+1216 andlw 0xC4; movlw 0x80; bsf STATUS, 0, a; andlw 0x7F -> movwf POSTINC2, a
+1217 andlw 0xC4; movlw 0x80; bsf STATUS, 0, a; andlw 0x7F -> movff 0x506, POSTINC2
+1218 andlw 0x7F; movlw 0x10; bsf STATUS, 0, a; andlw 0x20 -> movwf POSTINC2, a
+1219 andlw 0x7F; movlw 0x10; bsf STATUS, 0, a; andlw 0x20 -> movff 0x506, POSTINC2
+1220 andlw 0x20; movlw 0x99; bsf STATUS, 0, a; andlw 0x01 -> movwf POSTINC2, a
+1221 andlw 0x20; movlw 0x99; bsf STATUS, 0, a; andlw 0x01 -> movff 0x506, POSTINC2
+1222 andlw 0x01; movlw 0xA5; bsf STATUS, 0, a; andlw 0x5A -> movwf POSTINC2, a
+1223 andlw 0x01; movlw 0xA5; bsf STATUS, 0, a; andlw 0x5A -> movff 0x506, POSTINC2
+1224 andlw 0x5A; movlw 0x00; bsf STATUS, 0, a; iorlw 0x00 -> movwf POSTINC2, a
+1225 andlw 0x5A; movlw 0x00; bsf STATUS, 0, a; iorlw 0x00 -> movff 0x506, POSTINC2
+1226 iorlw 0x00; movlw 0x01; bsf STATUS, 0, a; iorlw 0x01 -> movwf POSTINC2, a
+1227 iorlw 0x00; movlw 0x01; bsf STATUS, 0, a; iorlw 0x01 -> movff 0x506, POSTINC2
+1228 iorlw 0x01; movlw 0x0F; bsf STATUS, 0, a; iorlw 0x01 -> movwf POSTINC2, a
+1229 iorlw 0x01; movlw 0x0F; bsf STATUS, 0, a; iorlw 0x01 -> movff 0x506, POSTINC2
+1230 iorlw 0x01; movlw 0x7F; bsf STATUS, 0, a; iorlw 0x01 -> movwf POSTINC2, a
+1231 iorlw 0x01; movlw 0x7F; bsf STATUS, 0, a; iorlw 0x01 -> movff 0x506, POSTINC2
+1232 iorlw 0x01; movlw 0x80; bsf STATUS, 0, a; iorlw 0x80 -> movwf POSTINC2, a
+1233 iorlw 0x01; movlw 0x80; bsf STATUS, 0, a; iorlw 0x80 -> movff 0x506, POSTINC2
+1234 iorlw 0x80; movlw 0xFF; bsf STATUS, 0, a; iorlw 0x01 -> movwf POSTINC2, a
+1235 iorlw 0x80; movlw 0xFF; bsf STATUS, 0, a; iorlw 0x01 -> movff 0x506, POSTINC2
+1236 iorlw 0x01; movlw 0x55; bsf STATUS, 0, a; iorlw 0xAA -> movwf POSTINC2, a
+1237 iorlw 0x01; movlw 0x55; bsf STATUS, 0, a; iorlw 0xAA -> movff 0x506, POSTINC2
+1238 iorlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; iorlw 0xC4 -> movwf POSTINC2, a
+1239 iorlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; iorlw 0xC4 -> movff 0x506, POSTINC2
+1240 iorlw 0xC4; movlw 0x80; bsf STATUS, 0, a; iorlw 0x7F -> movwf POSTINC2, a
+1241 iorlw 0xC4; movlw 0x80; bsf STATUS, 0, a; iorlw 0x7F -> movff 0x506, POSTINC2
+1242 iorlw 0x7F; movlw 0x10; bsf STATUS, 0, a; iorlw 0x20 -> movwf POSTINC2, a
+1243 iorlw 0x7F; movlw 0x10; bsf STATUS, 0, a; iorlw 0x20 -> movff 0x506, POSTINC2
+1244 iorlw 0x20; movlw 0x99; bsf STATUS, 0, a; iorlw 0x01 -> movwf POSTINC2, a
+1245 iorlw 0x20; movlw 0x99; bsf STATUS, 0, a; iorlw 0x01 -> movff 0x506, POSTINC2
+1246 iorlw 0x01; movlw 0xA5; bsf STATUS, 0, a; iorlw 0x5A -> movwf POSTINC2, a
+1247 iorlw 0x01; movlw 0xA5; bsf STATUS, 0, a; iorlw 0x5A -> movff 0x506, POSTINC2
+1248 iorlw 0x5A; movlw 0x00; bsf STATUS, 0, a; xorlw 0x00 -> movwf POSTINC2, a
+1249 iorlw 0x5A; movlw 0x00; bsf STATUS, 0, a; xorlw 0x00 -> movff 0x506, POSTINC2
+1250 xorlw 0x00; movlw 0x01; bsf STATUS, 0, a; xorlw 0x01 -> movwf POSTINC2, a
+1251 xorlw 0x00; movlw 0x01; bsf STATUS, 0, a; xorlw 0x01 -> movff 0x506, POSTINC2
+1252 xorlw 0x01; movlw 0x0F; bsf STATUS, 0, a; xorlw 0x01 -> movwf POSTINC2, a
+1253 xorlw 0x01; movlw 0x0F; bsf STATUS, 0, a; xorlw 0x01 -> movff 0x506, POSTINC2
+1254 xorlw 0x01; movlw 0x7F; bsf STATUS, 0, a; xorlw 0x01 -> movwf POSTINC2, a
+1255 xorlw 0x01; movlw 0x7F; bsf STATUS, 0, a; xorlw 0x01 -> movff 0x506, POSTINC2
+1256 xorlw 0x01; movlw 0x80; bsf STATUS, 0, a; xorlw 0x80 -> movwf POSTINC2, a
+1257 xorlw 0x01; movlw 0x80; bsf STATUS, 0, a; xorlw 0x80 -> movff 0x506, POSTINC2
+1258 xorlw 0x80; movlw 0xFF; bsf STATUS, 0, a; xorlw 0x01 -> movwf POSTINC2, a
+1259 xorlw 0x80; movlw 0xFF; bsf STATUS, 0, a; xorlw 0x01 -> movff 0x506, POSTINC2
+1260 xorlw 0x01; movlw 0x55; bsf STATUS, 0, a; xorlw 0xAA -> movwf POSTINC2, a
+1261 xorlw 0x01; movlw 0x55; bsf STATUS, 0, a; xorlw 0xAA -> movff 0x506, POSTINC2
+1262 xorlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; xorlw 0xC4 -> movwf POSTINC2, a
+1263 xorlw 0xAA; movlw 0x3C; bsf STATUS, 0, a; xorlw 0xC4 -> movff 0x506, POSTINC2
+1264 xorlw 0xC4; movlw 0x80; bsf STATUS, 0, a; xorlw 0x7F -> movwf POSTINC2, a
+1265 xorlw 0xC4; movlw 0x80; bsf STATUS, 0, a; xorlw 0x7F -> movff 0x506, POSTINC2
+1266 xorlw 0x7F; movlw 0x10; bsf STATUS, 0, a; xorlw 0x20 -> movwf POSTINC2, a
+1267 xorlw 0x7F; movlw 0x10; bsf STATUS, 0, a; xorlw 0x20 -> movff 0x506, POSTINC2
+1268 xorlw 0x20; movlw 0x99; bsf STATUS, 0, a; xorlw 0x01 -> movwf POSTINC2, a
+1269 xorlw 0x20; movlw 0x99; bsf STATUS, 0, a; xorlw 0x01 -> movff 0x506, POSTINC2
+1270 xorlw 0x01; movlw 0xA5; bsf STATUS, 0, a; xorlw 0x5A -> movwf POSTINC2, a
+1271 xorlw 0x01; movlw 0xA5; bsf STATUS, 0, a; xorlw 0x5A -> movff 0x506, POSTINC2
+1272 bsf STATUS, 0, a; xorlw 0x5A; movlw 0x00; mullw 0x00 -> movff PRODL, POSTINC2
+1273 bsf STATUS, 0, a; xorlw 0x5A; movlw 0x00; mullw 0x00 -> movff PRODH, POSTINC2
+1274 bsf STATUS, 0, a; xorlw 0x5A; movlw 0x00; mullw 0x00 -> movff 0x506, POSTINC2
+1275 movlw 0x00; movwf 0x00, a; movlw 0x00; mulwf 0x00, a -> movff PRODL, POSTINC2
+1276 movlw 0x00; movwf 0x00, a; movlw 0x00; mulwf 0x00, a -> movff PRODH, POSTINC2
+1277 movlw 0x00; mulwf 0x00, a; movlw 0x01; mullw 0x01 -> movff PRODL, POSTINC2
+1278 movlw 0x00; mulwf 0x00, a; movlw 0x01; mullw 0x01 -> movff PRODH, POSTINC2
+1279 movlw 0x00; mulwf 0x00, a; movlw 0x01; mullw 0x01 -> movff 0x506, POSTINC2
+1280 movlw 0x01; movwf 0x00, a; movlw 0x01; mulwf 0x00, a -> movff PRODL, POSTINC2
+1281 movlw 0x01; movwf 0x00, a; movlw 0x01; mulwf 0x00, a -> movff PRODH, POSTINC2
+1282 movlw 0x01; mulwf 0x00, a; movlw 0x0F; mullw 0x01 -> movff PRODL, POSTINC2
+1283 movlw 0x01; mulwf 0x00, a; movlw 0x0F; mullw 0x01 -> movff PRODH, POSTINC2
+1284 movlw 0x01; mulwf 0x00, a; movlw 0x0F; mullw 0x01 -> movff 0x506, POSTINC2
+1285 movlw 0x01; movwf 0x00, a; movlw 0x0F; mulwf 0x00, a -> movff PRODL, POSTINC2
+1286 movlw 0x01; movwf 0x00, a; movlw 0x0F; mulwf 0x00, a -> movff PRODH, POSTINC2
+1287 movlw 0x0F; mulwf 0x00, a; movlw 0x7F; mullw 0x01 -> movff PRODL, POSTINC2
+1288 movlw 0x0F; mulwf 0x00, a; movlw 0x7F; mullw 0x01 -> movff PRODH, POSTINC2
+1289 movlw 0x0F; mulwf 0x00, a; movlw 0x7F; mullw 0x01 -> movff 0x506, POSTINC2
+1290 movlw 0x01; movwf 0x00, a; movlw 0x7F; mulwf 0x00, a -> movff PRODL, POSTINC2
+1291 movlw 0x01; movwf 0x00, a; movlw 0x7F; mulwf 0x00, a -> movff PRODH, POSTINC2
+1292 movlw 0x7F; mulwf 0x00, a; movlw 0x80; mullw 0x80 -> movff PRODL, POSTINC2
+1293 movlw 0x7F; mulwf 0x00, a; movlw 0x80; mullw 0x80 -> movff PRODH, POSTINC2
+1294 movlw 0x7F; mulwf 0x00, a; movlw 0x80; mullw 0x80 -> movff 0x506, POSTINC2
+1295 movlw 0x80; movwf 0x00, a; movlw 0x80; mulwf 0x00, a -> movff PRODL, POSTINC2
+1296 movlw 0x80; movwf 0x00, a; movlw 0x80; mulwf 0x00, a -> movff PRODH, POSTINC2
+1297 movlw 0x80; mulwf 0x00, a; movlw 0xFF; mullw 0x01 -> movff PRODL, POSTINC2
+1298 movlw 0x80; mulwf 0x00, a; movlw 0xFF; mullw 0x01 -> movff PRODH, POSTINC2
+1299 movlw 0x80; mulwf 0x00, a; movlw 0xFF; mullw 0x01 -> movff 0x506, POSTINC2
+1300 movlw 0x01; movwf 0x00, a; movlw 0xFF; mulwf 0x00, a -> movff PRODL, POSTINC2
+1301 movlw 0x01; movwf 0x00, a; movlw 0xFF; mulwf 0x00, a -> movff PRODH, POSTINC2
+1302 movlw 0xFF; mulwf 0x00, a; movlw 0x55; mullw 0xAA -> movff PRODL, POSTINC2
+1303 movlw 0xFF; mulwf 0x00, a; movlw 0x55; mullw 0xAA -> movff PRODH, POSTINC2
+1304 movlw 0xFF; mulwf 0x00, a; movlw 0x55; mullw 0xAA -> movff 0x506, POSTINC2
+1305 movlw 0xAA; movwf 0x00, a; movlw 0x55; mulwf 0x00, a -> movff PRODL, POSTINC2
+1306 movlw 0xAA; movwf 0x00, a; movlw 0x55; mulwf 0x00, a -> movff PRODH, POSTINC2
+1307 movlw 0x55; mulwf 0x00, a; movlw 0x3C; mullw 0xC4 -> movff PRODL, POSTINC2
+1308 movlw 0x55; mulwf 0x00, a; movlw 0x3C; mullw 0xC4 -> movff PRODH, POSTINC2
+1309 movlw 0x55; mulwf 0x00, a; movlw 0x3C; mullw 0xC4 -> movff 0x506, POSTINC2
+1310 movlw 0xC4; movwf 0x00, a; movlw 0x3C; mulwf 0x00, a -> movff PRODL, POSTINC2
+1311 movlw 0xC4; movwf 0x00, a; movlw 0x3C; mulwf 0x00, a -> movff PRODH, POSTINC2
+1312 movlw 0x3C; mulwf 0x00, a; movlw 0x80; mullw 0x7F -> movff PRODL, POSTINC2
+1313 movlw 0x3C; mulwf 0x00, a; movlw 0x80; mullw 0x7F -> movff PRODH, POSTINC2
+1314 movlw 0x3C; mulwf 0x00, a; movlw 0x80; mullw 0x7F -> movff 0x506, POSTINC2
+1315 movlw 0x7F; movwf 0x00, a; movlw 0x80; mulwf 0x00, a -> movff PRODL, POSTINC2
+1316 movlw 0x7F; movwf 0x00, a; movlw 0x80; mulwf 0x00, a -> movff PRODH, POSTINC2
+1317 movlw 0x80; mulwf 0x00, a; movlw 0x10; mullw 0x20 -> movff PRODL, POSTINC2
+1318 movlw 0x80; mulwf 0x00, a; movlw 0x10; mullw 0x20 -> movff PRODH, POSTINC2
+1319 movlw 0x80; mulwf 0x00, a; movlw 0x10; mullw 0x20 -> movff 0x506, POSTINC2
+1320 movlw 0x20; movwf 0x00, a; movlw 0x10; mulwf 0x00, a -> movff PRODL, POSTINC2
+1321 movlw 0x20; movwf 0x00, a; movlw 0x10; mulwf 0x00, a -> movff PRODH, POSTINC2
+1322 movlw 0x10; mulwf 0x00, a; movlw 0x99; mullw 0x01 -> movff PRODL, POSTINC2
+1323 movlw 0x10; mulwf 0x00, a; movlw 0x99; mullw 0x01 -> movff PRODH, POSTINC2
+1324 movlw 0x10; mulwf 0x00, a; movlw 0x99; mullw 0x01 -> movff 0x506, POSTINC2
+1325 movlw 0x01; movwf 0x00, a; movlw 0x99; mulwf 0x00, a -> movff PRODL, POSTINC2
+1326 movlw 0x01; movwf 0x00, a; movlw 0x99; mulwf 0x00, a -> movff PRODH, POSTINC2
+1327 movlw 0x99; mulwf 0x00, a; movlw 0xA5; mullw 0x5A -> movff PRODL, POSTINC2
+1328 movlw 0x99; mulwf 0x00, a; movlw 0xA5; mullw 0x5A -> movff PRODH, POSTINC2
+1329 movlw 0x99; mulwf 0x00, a; movlw 0xA5; mullw 0x5A -> movff 0x506, POSTINC2
+1330 movlw 0x5A; movwf 0x00, a; movlw 0xA5; mulwf 0x00, a -> movff PRODL, POSTINC2
+1331 movlw 0x5A; movwf 0x00, a; movlw 0xA5; mulwf 0x00, a -> movff PRODH, POSTINC2
+1332 movlw 0xA5; mulwf 0x00, a; movlw 0xFF; mullw 0xFF -> movff PRODL, POSTINC2
+1333 movlw 0xA5; mulwf 0x00, a; movlw 0xFF; mullw 0xFF -> movff PRODH, POSTINC2
+1334 movlw 0xA5; mulwf 0x00, a; movlw 0xFF; mullw 0xFF -> movff 0x506, POSTINC2
+1335 movlw 0xFF; movwf 0x00, a; movlw 0xFF; mulwf 0x00, a -> movff PRODL, POSTINC2
+1336 movlw 0xFF; movwf 0x00, a; movlw 0xFF; mulwf 0x00, a -> movff PRODH, POSTINC2
+1337 movlw 0xFF; mulwf 0x00, a; movlw 0x12; mullw 0x34 -> movff PRODL, POSTINC2
+1338 movlw 0xFF; mulwf 0x00, a; movlw 0x12; mullw 0x34 -> movff PRODH, POSTINC2
+1339 movlw 0xFF; mulwf 0x00, a; movlw 0x12; mullw 0x34 -> movff 0x506, POSTINC2
+1340 movlw 0x34; movwf 0x00, a; movlw 0x12; mulwf 0x00, a -> movff PRODL, POSTINC2
+1341 movlw 0x34; movwf 0x00, a; movlw 0x12; mulwf 0x00, a -> movff PRODH, POSTINC2
+1342 movwf 0x00, a; movlw 0x15; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1343 movwf 0x00, a; movlw 0x15; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1344 movwf 0x00, a; movlw 0x99; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1345 movwf 0x00, a; movlw 0x99; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1346 movwf 0x00, a; movlw 0x45; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1347 movwf 0x00, a; movlw 0x45; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1348 movwf 0x00, a; movlw 0x09; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1349 movwf 0x00, a; movlw 0x09; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1350 movwf 0x00, a; movlw 0x50; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1351 movwf 0x00, a; movlw 0x50; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1352 movwf 0x00, a; movlw 0x99; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1353 movwf 0x00, a; movlw 0x99; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1354 movwf 0x00, a; movlw 0x38; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1355 movwf 0x00, a; movlw 0x38; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1356 movwf 0x00, a; movlw 0x00; addwf 0x00, w, a; daw -> movwf POSTINC2, a
+1357 movwf 0x00, a; movlw 0x00; addwf 0x00, w, a; daw -> movff 0x506, POSTINC2
+1358 movlw 0x00; movwf STATUS, a; movlw 0xA5; daw -> movwf POSTINC2, a
+1359 movlw 0x00; movwf STATUS, a; movlw 0xA5; daw -> movff 0x506, POSTINC2
+1360 movlw 0x00; movwf STATUS, a; movlw 0xCE; daw -> movwf POSTINC2, a
+1361 movlw 0x00; movwf STATUS, a; movlw 0xCE; daw -> movff 0x506, POSTINC2
+1362 movlw 0x02; movwf STATUS, a; movlw 0x9A; daw -> movwf POSTINC2, a
+1363 movlw 0x02; movwf STATUS, a; movlw 0x9A; daw -> movff 0x506, POSTINC2
+1364 movlw 0x01; movwf STATUS, a; movlw 0x12; daw -> movwf POSTINC2, a
+1365 movlw 0x01; movwf STATUS, a; movlw 0x12; daw -> movff 0x506, POSTINC2
+1366 movlw 0x03; movwf STATUS, a; movlw 0x00; daw -> movwf POSTINC2, a
+1367 movlw 0x03; movwf STATUS, a; movlw 0x00; daw -> movff 0x506, POSTINC2
+1368 daw; movlw 0x5A; movwf 0x00, a; bsf 0x00, 0, a -> movff 0x500, POSTINC2
+1369 bsf 0x00, 0, a; movlw 0x5A; movwf 0x00, a; bsf 0x00, 3, a -> movff 0x500, POSTINC2
+1370 bsf 0x00, 3, a; movlw 0x5A; movwf 0x00, a; bsf 0x00, 7, a -> movff 0x500, POSTINC2
+1371 bsf 0x00, 7, a; movlw 0x5A; movwf 0x00, a; bcf 0x00, 0, a -> movff 0x500, POSTINC2
+1372 bcf 0x00, 0, a; movlw 0x5A; movwf 0x00, a; bcf 0x00, 3, a -> movff 0x500, POSTINC2
+1373 bcf 0x00, 3, a; movlw 0x5A; movwf 0x00, a; bcf 0x00, 7, a -> movff 0x500, POSTINC2
+1374 bcf 0x00, 7, a; movlw 0x5A; movwf 0x00, a; btg 0x00, 0, a -> movff 0x500, POSTINC2
+1375 btg 0x00, 0, a; movlw 0x5A; movwf 0x00, a; btg 0x00, 3, a -> movff 0x500, POSTINC2
+1376 btg 0x00, 3, a; movlw 0x5A; movwf 0x00, a; btg 0x00, 7, a -> movff 0x500, POSTINC2
+1377 movlw 0x00; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1378 movlw 0x00; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1379 movlw 0x00; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1380 movlw 0x00; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1381 movlw 0x00; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1382 movlw 0x00; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1383 movlw 0x01; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1384 movlw 0x01; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1385 movlw 0x01; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1386 movlw 0x01; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1387 movlw 0x01; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1388 movlw 0x01; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1389 movlw 0xFF; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1390 movlw 0xFF; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1391 movlw 0xFF; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1392 movlw 0xFF; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1393 movlw 0xFF; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1394 movlw 0xFF; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1395 movlw 0x00; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1396 movlw 0x00; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1397 movlw 0x00; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1398 movlw 0x00; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1399 movlw 0x00; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1400 movlw 0x00; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1401 movlw 0x01; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1402 movlw 0x01; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1403 movlw 0x01; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1404 movlw 0x01; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1405 movlw 0x01; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1406 movlw 0x01; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1407 movlw 0xFF; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1408 movlw 0xFF; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1409 movlw 0xFF; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1410 movlw 0xFF; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1411 movlw 0xFF; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1412 movlw 0xFF; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1413 movlw 0x00; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1414 movlw 0x00; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1415 movlw 0x00; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1416 movlw 0x00; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1417 movlw 0x00; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1418 movlw 0x00; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1419 movlw 0x01; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1420 movlw 0x01; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1421 movlw 0x01; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1422 movlw 0x01; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1423 movlw 0x01; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1424 movlw 0x01; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1425 movlw 0xFF; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1426 movlw 0xFF; clrf 0x02, a; cpfseq 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1427 movlw 0xFF; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1428 movlw 0xFF; clrf 0x02, a; cpfsgt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1429 movlw 0xFF; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1430 movlw 0xFF; clrf 0x02, a; cpfslt 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1431 movlw 0x00; clrf 0x02, a; tstfsz 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1432 movlw 0x00; clrf 0x02, a; tstfsz 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1433 movlw 0x00; clrf 0x02, a; btfsc 0x00, 0, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1434 movlw 0x00; clrf 0x02, a; btfsc 0x00, 0, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1435 movlw 0x00; clrf 0x02, a; btfss 0x00, 0, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1436 movlw 0x00; clrf 0x02, a; btfss 0x00, 0, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1437 movlw 0x00; clrf 0x02, a; btfsc 0x00, 7, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1438 movlw 0x00; clrf 0x02, a; btfsc 0x00, 7, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1439 movlw 0x00; clrf 0x02, a; btfss 0x00, 7, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1440 movlw 0x00; clrf 0x02, a; btfss 0x00, 7, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1441 movlw 0x00; clrf 0x02, a; decfsz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1442 movlw 0x00; clrf 0x02, a; decfsz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1443 movlw 0x00; clrf 0x02, a; dcfsnz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1444 movlw 0x00; clrf 0x02, a; dcfsnz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1445 movlw 0x00; clrf 0x02, a; incfsz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1446 movlw 0x00; clrf 0x02, a; incfsz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1447 movlw 0x00; clrf 0x02, a; infsnz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1448 movlw 0x00; clrf 0x02, a; infsnz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1449 movlw 0x00; clrf 0x02, a; tstfsz 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1450 movlw 0x00; clrf 0x02, a; tstfsz 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1451 movlw 0x00; clrf 0x02, a; btfsc 0x00, 0, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1452 movlw 0x00; clrf 0x02, a; btfsc 0x00, 0, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1453 movlw 0x00; clrf 0x02, a; btfss 0x00, 0, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1454 movlw 0x00; clrf 0x02, a; btfss 0x00, 0, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1455 movlw 0x00; clrf 0x02, a; btfsc 0x00, 7, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1456 movlw 0x00; clrf 0x02, a; btfsc 0x00, 7, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1457 movlw 0x00; clrf 0x02, a; btfss 0x00, 7, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1458 movlw 0x00; clrf 0x02, a; btfss 0x00, 7, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1459 movlw 0x00; clrf 0x02, a; decfsz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1460 movlw 0x00; clrf 0x02, a; decfsz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1461 movlw 0x00; clrf 0x02, a; dcfsnz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1462 movlw 0x00; clrf 0x02, a; dcfsnz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1463 movlw 0x00; clrf 0x02, a; incfsz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1464 movlw 0x00; clrf 0x02, a; incfsz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1465 movlw 0x00; clrf 0x02, a; infsnz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1466 movlw 0x00; clrf 0x02, a; infsnz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1467 movlw 0x00; clrf 0x02, a; tstfsz 0x00, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1468 movlw 0x00; clrf 0x02, a; tstfsz 0x00, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1469 movlw 0x00; clrf 0x02, a; btfsc 0x00, 0, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1470 movlw 0x00; clrf 0x02, a; btfsc 0x00, 0, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1471 movlw 0x00; clrf 0x02, a; btfss 0x00, 0, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1472 movlw 0x00; clrf 0x02, a; btfss 0x00, 0, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1473 movlw 0x00; clrf 0x02, a; btfsc 0x00, 7, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1474 movlw 0x00; clrf 0x02, a; btfsc 0x00, 7, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1475 movlw 0x00; clrf 0x02, a; btfss 0x00, 7, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1476 movlw 0x00; clrf 0x02, a; btfss 0x00, 7, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1477 movlw 0x00; clrf 0x02, a; decfsz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1478 movlw 0x00; clrf 0x02, a; decfsz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1479 movlw 0x00; clrf 0x02, a; dcfsnz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1480 movlw 0x00; clrf 0x02, a; dcfsnz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1481 movlw 0x00; clrf 0x02, a; incfsz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1482 movlw 0x00; clrf 0x02, a; incfsz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1483 movlw 0x00; clrf 0x02, a; infsnz 0x00, f, a; incf 0x02, f, a -> movff 0x502, POSTINC2
+1484 movlw 0x00; clrf 0x02, a; infsnz 0x00, f, a; incf 0x02, f, a -> movff 0x500, POSTINC2
+1485 clrf 0x02, a; tstfsz 0x00, a; movff 0x504, 0x505; incf 0x02, f, a -> movff 0x502, POSTINC2
+1486 clrf 0x02, a; tstfsz 0x00, a; movff 0x504, 0x505; incf 0x02, f, a -> movff 0x505, POSTINC2
+1487 clrf 0x02, a; tstfsz 0x00, a; movffl 0x0504, 0x0505; incf 0x02, f, a -> movff 0x502, POSTINC2
+1488 clrf 0x02, a; tstfsz 0x00, a; movffl 0x0504, 0x0505; incf 0x02, f, a -> movff 0x505, POSTINC2
+1489 clrf 0x02, a; tstfsz 0x00, a; movff 0x504, 0x505; incf 0x02, f, a -> movff 0x502, POSTINC2
+1490 clrf 0x02, a; tstfsz 0x00, a; movff 0x504, 0x505; incf 0x02, f, a -> movff 0x505, POSTINC2
+1491 clrf 0x02, a; tstfsz 0x00, a; movffl 0x0504, 0x0505; incf 0x02, f, a -> movff 0x502, POSTINC2
+1492 clrf 0x02, a; tstfsz 0x00, a; movffl 0x0504, 0x0505; incf 0x02, f, a -> movff 0x505, POSTINC2
+1493 addlw 0x00; bz L1; incf 0x02, f, a; L1: -> movff 0x502, POSTINC2
+1494 addlw 0x00; bnz L2; incf 0x02, f, a; L2: -> movff 0x502, POSTINC2
+1495 addlw 0x00; bc L3; incf 0x02, f, a; L3: -> movff 0x502, POSTINC2
+1496 addlw 0x00; bnc L4; incf 0x02, f, a; L4: -> movff 0x502, POSTINC2
+1497 addlw 0x00; bov L5; incf 0x02, f, a; L5: -> movff 0x502, POSTINC2
+1498 addlw 0x00; bnov L6; incf 0x02, f, a; L6: -> movff 0x502, POSTINC2
+1499 addlw 0x00; bn L7; incf 0x02, f, a; L7: -> movff 0x502, POSTINC2
+1500 addlw 0x00; bnn L8; incf 0x02, f, a; L8: -> movff 0x502, POSTINC2
+1501 addlw 0x01; bz L9; incf 0x02, f, a; L9: -> movff 0x502, POSTINC2
+1502 addlw 0x01; bnz L10; incf 0x02, f, a; L10: -> movff 0x502, POSTINC2
+1503 addlw 0x01; bc L11; incf 0x02, f, a; L11: -> movff 0x502, POSTINC2
+1504 addlw 0x01; bnc L12; incf 0x02, f, a; L12: -> movff 0x502, POSTINC2
+1505 addlw 0x01; bov L13; incf 0x02, f, a; L13: -> movff 0x502, POSTINC2
+1506 addlw 0x01; bnov L14; incf 0x02, f, a; L14: -> movff 0x502, POSTINC2
+1507 addlw 0x01; bn L15; incf 0x02, f, a; L15: -> movff 0x502, POSTINC2
+1508 addlw 0x01; bnn L16; incf 0x02, f, a; L16: -> movff 0x502, POSTINC2
+1509 addlw 0x01; bz L17; incf 0x02, f, a; L17: -> movff 0x502, POSTINC2
+1510 addlw 0x01; bnz L18; incf 0x02, f, a; L18: -> movff 0x502, POSTINC2
+1511 addlw 0x01; bc L19; incf 0x02, f, a; L19: -> movff 0x502, POSTINC2
+1512 addlw 0x01; bnc L20; incf 0x02, f, a; L20: -> movff 0x502, POSTINC2
+1513 addlw 0x01; bov L21; incf 0x02, f, a; L21: -> movff 0x502, POSTINC2
+1514 addlw 0x01; bnov L22; incf 0x02, f, a; L22: -> movff 0x502, POSTINC2
+1515 addlw 0x01; bn L23; incf 0x02, f, a; L23: -> movff 0x502, POSTINC2
+1516 addlw 0x01; bnn L24; incf 0x02, f, a; L24: -> movff 0x502, POSTINC2
+1517 addlw 0x01; bz L25; incf 0x02, f, a; L25: -> movff 0x502, POSTINC2
+1518 addlw 0x01; bnz L26; incf 0x02, f, a; L26: -> movff 0x502, POSTINC2
+1519 addlw 0x01; bc L27; incf 0x02, f, a; L27: -> movff 0x502, POSTINC2
+1520 addlw 0x01; bnc L28; incf 0x02, f, a; L28: -> movff 0x502, POSTINC2
+1521 addlw 0x01; bov L29; incf 0x02, f, a; L29: -> movff 0x502, POSTINC2
+1522 addlw 0x01; bnov L30; incf 0x02, f, a; L30: -> movff 0x502, POSTINC2
+1523 addlw 0x01; bn L31; incf 0x02, f, a; L31: -> movff 0x502, POSTINC2
+1524 addlw 0x01; bnn L32; incf 0x02, f, a; L32: -> movff 0x502, POSTINC2
+1525 addlw 0x80; bz L33; incf 0x02, f, a; L33: -> movff 0x502, POSTINC2
+1526 addlw 0x80; bnz L34; incf 0x02, f, a; L34: -> movff 0x502, POSTINC2
+1527 addlw 0x80; bc L35; incf 0x02, f, a; L35: -> movff 0x502, POSTINC2
+1528 addlw 0x80; bnc L36; incf 0x02, f, a; L36: -> movff 0x502, POSTINC2
+1529 addlw 0x80; bov L37; incf 0x02, f, a; L37: -> movff 0x502, POSTINC2
+1530 addlw 0x80; bnov L38; incf 0x02, f, a; L38: -> movff 0x502, POSTINC2
+1531 addlw 0x80; bn L39; incf 0x02, f, a; L39: -> movff 0x502, POSTINC2
+1532 addlw 0x80; bnn L40; incf 0x02, f, a; L40: -> movff 0x502, POSTINC2
+1533 addlw 0x10; bz L41; incf 0x02, f, a; L41: -> movff 0x502, POSTINC2
+1534 addlw 0x10; bnz L42; incf 0x02, f, a; L42: -> movff 0x502, POSTINC2
+1535 addlw 0x10; bc L43; incf 0x02, f, a; L43: -> movff 0x502, POSTINC2
+1536 addlw 0x10; bnc L44; incf 0x02, f, a; L44: -> movff 0x502, POSTINC2
+1537 addlw 0x10; bov L45; incf 0x02, f, a; L45: -> movff 0x502, POSTINC2
+1538 addlw 0x10; bnov L46; incf 0x02, f, a; L46: -> movff 0x502, POSTINC2
+1539 addlw 0x10; bn L47; incf 0x02, f, a; L47: -> movff 0x502, POSTINC2
+1540 addlw 0x10; bnn L48; incf 0x02, f, a; L48: -> movff 0x502, POSTINC2
+1541 clrf 0x02, a; bra L49; incf 0x02, f, a; L49: -> movff 0x502, POSTINC2
+1542 L49:; movlw 0x01; call sub_inc; rcall near_inc -> movwf POSTINC2, a
+1543 movlw high(table_retlw); movwf PCLATH, a; movlw 2; call table_retlw -> movwf POSTINC2, a
+1544 movlw 2; call table_retlw; movlw 5; call table_retlw -> movwf POSTINC2, a
+1545 movlb 3; movlw 0x77; bsf STATUS, 0, a; call sub_clobber, 1 -> movwf POSTINC2, a
+1546 movlb 3; movlw 0x77; bsf STATUS, 0, a; call sub_clobber, 1 -> movff 0x506, POSTINC2
+1547 movlb 3; movlw 0x77; bsf STATUS, 0, a; call sub_clobber, 1 -> movff BSR, POSTINC2
+1548 call sub_clobber, 1; movlb 3; movlw 0x66; call sub_clobber_fast -> movwf POSTINC2, a
+1549 call sub_clobber, 1; movlb 3; movlw 0x66; call sub_clobber_fast -> movff BSR, POSTINC2
+1550 movlw low(highword(callw_target)); movwf PCLATU, a; movlw low(callw_target); callw -> movwf POSTINC2, a
+1551 movlw low(highword(callw_target)); movwf PCLATU, a; movlw low(callw_target); callw -> movff STKPTR, POSTINC2
+1552 movwf PCLATU, a; movlw low(callw_target); callw; push -> movff STKPTR, POSTINC2
+1553 movlw low(highword(push_target)); movwf TOSU, a; return; push_target: -> movff STKPTR, POSTINC2
+1554 return; push_target:; push; pop -> movff STKPTR, POSTINC2
+1555 pop; clrf PCLATH, a; clrf PCLATU, a; movf PCL, w, a -> movff PCLATH, POSTINC2
+1556 pop; clrf PCLATH, a; clrf PCLATU, a; movf PCL, w, a -> movff PCLATU, POSTINC2
+1557 movlw high(computed); movwf PCLATH, a; movlw 0; call computed -> movwf POSTINC2, a
+1558 movlw high(computed); movwf PCLATH, a; movlw 2; call computed -> movwf POSTINC2, a
+1559 movlw high(computed); movwf PCLATH, a; movlw 4; call computed -> movwf POSTINC2, a
+1560 movlw high(computed); movwf PCLATH, a; movlw 6; call computed -> movwf POSTINC2, a
+1561 call computed; movlw 0x1F; movwf STATUS, a; clrf STATUS, a -> movff 0x506, POSTINC2
+1562 movlw 0x00; movwf STATUS, a; movlw 0x80; addwf STATUS, f, a -> movff 0x506, POSTINC2
+1563 addwf STATUS, f, a; movlw 0x1F; movwf STATUS, a; bcf STATUS, 2, a -> movff 0x506, POSTINC2
+1564 bcf STATUS, 2, a; movlw 0x00; movwf STATUS, a; comf STATUS, f, a -> movff 0x506, POSTINC2
+1565 comf STATUS, f, a; movlw 0x05; movwf STATUS, a; swapf STATUS, f, a -> movff 0x506, POSTINC2
+1566 movlw 0x66; movwf POSTINC0, a; movlw 0x77; movwf POSTINC0, a -> movff FSR0L, POSTINC2
+1567 movlw 0x66; movwf POSTINC0, a; movlw 0x77; movwf POSTINC0, a -> movff FSR0H, POSTINC2
+1568 movlw 0x77; movwf POSTINC0, a; lfsr 0, 0x0700; movf POSTINC0, w, a -> movwf POSTINC2, a
+1569 movwf POSTINC0, a; lfsr 0, 0x0700; movf POSTINC0, w, a; movf PREINC0, w, a -> movwf POSTINC2, a
+1570 lfsr 0, 0x0700; movf POSTINC0, w, a; movf PREINC0, w, a; movf POSTDEC0, w, a -> movwf POSTINC2, a
+1571 movf POSTINC0, w, a; movf PREINC0, w, a; movf POSTDEC0, w, a; movf INDF0, w, a -> movwf POSTINC2, a
+1572 movf POSTDEC0, w, a; movf INDF0, w, a; movlw 3; movf PLUSW0, w, a -> movwf POSTINC2, a
+1573 movf PLUSW0, w, a; lfsr 0, 0x0704; movlw 0xFE; movf PLUSW0, w, a -> movwf POSTINC2, a
+1574 movf PLUSW0, w, a; lfsr 0, 0x0704; movlw 0xFE; movf PLUSW0, w, a -> movff FSR0L, POSTINC2
+1575 movf PLUSW0, w, a; lfsr 0, 0x0704; movlw 0xFE; movf PLUSW0, w, a -> movff FSR0H, POSTINC2
+1576 movf PLUSW0, w, a; lfsr 1, 0x0702; incf POSTINC1, f, a; incf INDF1, f, a -> movff 0x0702, POSTINC2
+1577 movf PLUSW0, w, a; lfsr 1, 0x0702; incf POSTINC1, f, a; incf INDF1, f, a -> movff 0x0703, POSTINC2
+1578 movf PLUSW0, w, a; lfsr 1, 0x0702; incf POSTINC1, f, a; incf INDF1, f, a -> movff FSR1L, POSTINC2
+1579 movf PLUSW0, w, a; lfsr 1, 0x0702; incf POSTINC1, f, a; incf INDF1, f, a -> movff FSR1H, POSTINC2
+1580 lfsr 1, 0x0702; incf POSTINC1, f, a; incf INDF1, f, a; clrf POSTINC1, a -> movff FSR1L, POSTINC2
+1581 lfsr 1, 0x0702; incf POSTINC1, f, a; incf INDF1, f, a; clrf POSTINC1, a -> movff FSR1H, POSTINC2
+1582 incf INDF1, f, a; clrf POSTINC1, a; lfsr 1, 0x0700; addfsr 1, 0x3F -> movff FSR1L, POSTINC2
+1583 incf INDF1, f, a; clrf POSTINC1, a; lfsr 1, 0x0700; addfsr 1, 0x3F -> movff FSR1H, POSTINC2
+1584 clrf POSTINC1, a; lfsr 1, 0x0700; addfsr 1, 0x3F; subfsr 1, 0x20 -> movff FSR1L, POSTINC2
+1585 clrf POSTINC1, a; lfsr 1, 0x0700; addfsr 1, 0x3F; subfsr 1, 0x20 -> movff FSR1H, POSTINC2
+1586 lfsr 1, 0x0700; addfsr 1, 0x3F; subfsr 1, 0x20; movff 0x0703, 0x0505 -> movff 0x505, POSTINC2
+1587 addfsr 1, 0x3F; subfsr 1, 0x20; movff 0x0703, 0x0505; movffl 0x0704, 0x2000 -> movffl 0x2000, POSTINC2
+1588 movlb 0x20; movlw 0x3C; movwf 0x01, b; incf 0x01, f, b -> movffl 0x2001, POSTINC2
+1589 movlw 0x3C; movwf 0x01, b; incf 0x01, f, b; movf 0x01, w, b -> movwf POSTINC2, a
+1590 movlw 0x3C; movwf 0x01, b; incf 0x01, f, b; movf 0x01, w, b -> movff BSR, POSTINC2
+1591 movwf 0x01, b; incf 0x01, f, b; movf 0x01, w, b; movlb 0x3F -> movff BSR, POSTINC2
+1592 movwf TBLPTRH, a; movlw low(highword(tbl)); movwf TBLPTRU, a; tblrd*+ -> movff TABLAT, POSTINC2
+1593 movlw low(highword(tbl)); movwf TBLPTRU, a; tblrd*+; tblrd*+ -> movff TABLAT, POSTINC2
+1594 movwf TBLPTRU, a; tblrd*+; tblrd*+; tblrd* -> movff TABLAT, POSTINC2
+1595 tblrd*+; tblrd*+; tblrd*; tblrd*- -> movff TABLAT, POSTINC2
+1596 tblrd*+; tblrd*; tblrd*-; tblrd+* -> movff TABLAT, POSTINC2
+1597 tblrd*; tblrd*-; tblrd+*; tblrd+* -> movff TABLAT, POSTINC2
+1598 tblrd*-; tblrd+*; tblrd+*; tblrd* -> movff TABLAT, POSTINC2
+1599 tblrd*-; tblrd+*; tblrd+*; tblrd* -> movff TBLPTRL, POSTINC2

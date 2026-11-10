@@ -4,7 +4,8 @@ machines.
 
 Each CPU family runs on its own QEMU binary, built from the same pp-qemu
 checkout into its own build folder: build/ for Arm (qemu-system-arm),
-build-avr/ for 8-bit AVR (qemu-system-avr). The target comes from the
+build-avr/ for 8-bit AVR (qemu-system-avr), build-pic18/ for PIC18
+(qemu-system-pic18). The target comes from the
 firmware's ELF header (elf_target) or the machine name (machine_target).
 """
 
@@ -26,19 +27,24 @@ DEFAULT_AVR_MACHINE = "avr64ea48-cnano"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-TARGETS = ("arm", "avr")
+TARGETS = ("arm", "avr", "pic18")
 
-# ELF e_machine of each target
+# ELF e_machine of each target. XC8 writes EM 204 ("Microchip 8-bit PIC")
+# for PIC10/12/16 as well as PIC18: here it means PIC18.
 EM_ARM = 40
 EM_AVR = 83
-_EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr"}
+EM_PIC = 204
+_EM_TARGET = {EM_ARM: "arm", EM_AVR: "avr", EM_PIC: "pic18"}
 
 # Compiled machines of 8-bit AVR boards (everything else is Arm); a kit that is
 # data says which generic machine it runs on (tools/pp/kits.py)
 AVR_MACHINES = ("avr64ea48-cnano", "avr8x-kit")
+# Machines of PIC18 kits (qemu-system-pic18)
+PIC18_MACHINES = ("pic18-kit",)
 
 # The generic kit machines of each target: they list their chips
-KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit"), "avr": ("avr8x-kit",)}
+KIT_MACHINES = {"arm": ("mchp-kit", "mchp-sam-kit"), "avr": ("avr8x-kit",),
+                "pic18": ("pic18-kit",)}
 
 
 def exe_name(target: str = "arm") -> str:
@@ -52,7 +58,8 @@ def build_dir_name(target: str = "arm") -> str:
 
 
 def env_var(target: str = "arm") -> str:
-    """$PP_QEMU names the Arm binary, $PP_QEMU_AVR the AVR one."""
+    """$PP_QEMU names the Arm binary, $PP_QEMU_AVR the AVR one,
+    $PP_QEMU_PIC18 the PIC18 one."""
     return "PP_QEMU" if target == "arm" else f"PP_QEMU_{target.upper()}"
 
 
@@ -71,7 +78,8 @@ def default_qemu(target: str = "arm") -> Path:
 
 
 def elf_target(path: str | os.PathLike[str]) -> str | None:
-    """"arm" or "avr" from an ELF header, None for anything else."""
+    """"arm", "avr" or "pic18" from an ELF header, None for anything
+    else."""
     try:
         with open(path, "rb") as f:
             header = f.read(20)
@@ -85,9 +93,12 @@ def elf_target(path: str | os.PathLike[str]) -> str | None:
 
 
 def machine_target(machine: str | None) -> str:
-    """The target a machine runs on: AVR boards by name, else Arm."""
+    """The target a machine runs on: AVR and PIC18 boards by name, else
+    Arm."""
     board = kits.find(machine)
     name = board["kit"]["qemu"] if board else (machine or "").split(",")[0]
+    if name in PIC18_MACHINES:
+        return "pic18"
     return "avr" if name in AVR_MACHINES else "arm"
 
 DEFAULT_MSYS2_BIN = Path("C:/msys64/ucrt64/bin")

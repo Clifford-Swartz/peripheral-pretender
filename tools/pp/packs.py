@@ -93,6 +93,7 @@ FAMILIES = {
     "pic32cm5164ls00048": "pic32cm-lx",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
+    "pic18f57q43": "pic18-q",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes
@@ -235,7 +236,7 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
             core.files.append(p)
     packs = [core]
 
-    for target in ("arm", "avr"):
+    for target in ("arm", "avr", "pic18"):
         info = engines.get(target)
         packs.append(Pack(
             f"qemu-{target}", "engine", requires={"core": CORE},

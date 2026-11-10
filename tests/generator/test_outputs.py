@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from gen_support import ATDF, OVERLAYS, QEMU, ROOT
-from mchpgen import cli, device
+from gen_support import ALL_PICS, ATDF, OVERLAYS, QEMU, ROOT
+from mchpgen import cli, device, edc
 
 JSON_OUT = ROOT / "devices"
 REPORT = ROOT / "generator" / "out" / "report-{device}.md"
@@ -73,6 +73,20 @@ def test_checked_in_outputs_are_current(ds_all):
     assert not cli.stale_generated(str(QEMU), files)
 
 
+def test_checked_in_pic_outputs_are_current():
+    """The PIC18 device headers and JSON equal a fresh generation."""
+    if not (QEMU / "include").exists():
+        pytest.skip("pp-qemu checkout not found")
+    for path in ALL_PICS:
+        if not path.exists():
+            pytest.skip(f".PIC not found: {path}")
+    files = cli.pic_outputs([edc.parse(str(p)) for p in ALL_PICS], str(QEMU),
+                            str(JSON_OUT), None)
+    stale = [p for p, c in files.items()
+             if not Path(p).exists() or Path(p).read_text(encoding="utf-8") != c]
+    assert not stale, stale
+
+
 def test_cli_check_mode(tmp_path):
     args = ["--atdf", str(ATDF), "--overlays", str(OVERLAYS),
             "--json-out", str(tmp_path)]
@@ -87,7 +101,9 @@ def test_fuses_are_never_a_register_block():
     FUSES in the "base" space, so the address space alone does not tell."""
     seen = 0
     for path in JSON_OUT.glob("*.json"):
-        for inst in json.loads(path.read_text(encoding="utf-8"))["instances"]:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        # 8-bit PIC descriptions list SFRs, not instances
+        for inst in doc.get("instances", []):
             if inst["name"] == "FUSES":
                 seen += 1
                 assert "FUSES" in inst["flags"], path.name
