@@ -126,8 +126,10 @@ def bz_memory(dev: dict) -> tuple[list[str], list[str]]:
                   f"{_hex(BZ3_PCHE_SETUP | 1)}"]
         setup += [f"sysbus WriteWord {_hex(BZ3_PCHE_SETUP + 2 * i)} {_hex(h)}"
                   for i, h in enumerate(code)]
-        # The image's vectors, where the ROM would jump
-        setup += [f"cpu VectorTableOffset {_hex(flash['base'] + BZ3_IMAGE)}"]
+        # The image's vectors, where the ROM would jump: now and after every
+        # reset (pp-qemu's init-nsvtor; VectorTableOffset alone goes back to 0)
+        vtor = _hex(flash['base'] + BZ3_IMAGE)
+        setup += [f"cpu InitVectorTableOffset {vtor}", f"cpu VectorTableOffset {vtor}"]
     else:
         lines += ["nvr: Memory.MappedMemory @ { sysbus 0x0; "
                   f"sysbus {_hex(BZ_NVR_BASE)} }}",

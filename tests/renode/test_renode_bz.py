@@ -67,6 +67,7 @@ def test_bz_platform(tmp_path, board_id, build, family, irq, did):
     else:
         assert "boot_rom: Memory.MappedMemory @ sysbus 0x0" in repl
         assert "cpu VectorTableOffset 0x1000200" in plat.setup
+        assert "cpu InitVectorTableOffset 0x1000200" in plat.setup     # after resets
         assert "sysbus WriteDoubleWord 0xF2D0 0xF2E1" in plat.setup
     assert any("0x410FC241 if offset == 0xD00" in s for s in plat.setup)
     # The CORE's ITM, DWT... are not register blocks over the NVIC
