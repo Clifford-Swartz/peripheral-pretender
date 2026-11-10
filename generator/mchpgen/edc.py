@@ -53,12 +53,15 @@ Family special cases (kept so every generated file stays as it was):
          one that is wrong where the data sheet says (PORTC: impl 0xC0 on
          every PIC16F1 part, eight RCn pads; T2CON: 0x7F, ON is bit 7);
          Sfr.impl_attr keeps it for pic16gen's diagnostics. The POR value
-         is that of the implemented bits only (Sfr.por_impl), so a bit the
-         data sheet calls "unimplemented, read as 1" reads 0 (PIC16F15376
-         TRISE<3>, PIC16F15276 NVMADRH<7>); the other families keep it.
-         Multiplexed SFRs are left out (one register per address). The
-         common RAM is the "gprnobank" sector (Device.common), the banked
-         GPR the rest (Device.banked_gpr). IP names: pic16_module().
+         keeps an unimplemented bit whose POR string says 1, as in every
+         family: the data sheet's "unimplemented, read as 1" (PIC16F15376
+         TRISE<3>, DS40001866B Register 14-34; PIC16F15276 NVMADRH<7>).
+         Multiplexed SFRs are kept, each by its own name, as on PIC18
+         (PIC16F17146 CRCOUT/CRCSHFT/CRCXOR by CRCCON0 SETUP<1:0>), in
+         document order, the one CRCCON0's reset value selects (SETUP = 00:
+         CRCOUT) first; the pic16-soc model takes the first. The common RAM
+         is the "gprnobank" sector (Device.common), the banked GPR the rest
+         (Device.banked_gpr). IP names: pic16_module().
   PIC18  (pic18gen) Multiplexed SFRs are kept, each by its own name. The
          access bank: the "accessram" GPR and "accesssfr" SFR sectors. The
          interrupt vectors' PIR/PIE/IPR bits by field name; a core without
@@ -178,11 +181,6 @@ class Sfr:
     def por_value(self) -> int:
         """POR value: 'x', 'q' read 0; an unimplemented bit may read 1."""
         return bits(self.por, "1")
-
-    @property
-    def por_impl(self) -> int:
-        """POR value of the implemented bits (PIC16)."""
-        return self.por_value & self.impl
 
     @property
     def mclr_value(self) -> int:
@@ -342,14 +340,17 @@ def _fields(el: ET.Element, kind: str = "SFR") -> list[Field]:
 
 
 def pic16_module(src: str) -> str:
-    """PIC16 IP name: "DOS-01631_tmr_mid0_v1_8bit_rev2.Module" ->
-    "tmr_mid0_v1_8bit_rev2"; "DOS-01499.Module" -> "DOS-01499"; anything
-    else -> "". (An odd DOS id keeps its tail: "DOS-01444B_NCO_v1_a" ->
-    "B_NCO_v1_a", "DOS-04189-cla_clc_v6" -> "-cla_clc_v6".)"""
-    m = re.fullmatch(r"DOS-\d+_?(.*)\.Module", src)
-    if not m:
-        return ""
-    return m.group(1) or src.removesuffix(".Module")
+    """PIC16 IP name, in pic18_module()'s form: _modsrc without its DOS
+    document id and ".Module". The id may carry a revision letter and is
+    followed by "_" or "-"; ".Module" may be doubled:
+    "DOS-01631_tmr_mid0_v1_8bit_rev2.Module" -> "tmr_mid0_v1_8bit_rev2",
+    "DOS-01444B_NCO_v1_a.Module" -> "NCO_v1_a", "DOS-04189-cla_clc_v6_RevA1
+    .Module" -> "cla_clc_v6_RevA1", "DOS-02728_cmp_rr_ctrl_v1_153XX.Module
+    .Module" -> "cmp_rr_ctrl_v1_153XX". A source that names no block keeps
+    its id ("DOS-01499.Module" -> "DOS-01499"); no source -> ""."""
+    m = re.fullmatch(r"(?:DOS-[0-9A-Za-z]+?[_-](?=.))?(.*?)(?:\.Module)+",
+                     src)
+    return m.group(1) if m else src
 
 
 def pic18_module(src: str) -> str:
@@ -478,8 +479,6 @@ def parse(path: str) -> Device:
                 continue
             s = _sfr(el, family, joined, muxed)
             if s.name in seen or (data_end and s.addr >= data_end):
-                continue
-            if family == "pic16" and muxed:
                 continue
             seen.add(s.name)
             sfrs.append(s)

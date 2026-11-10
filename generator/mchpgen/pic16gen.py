@@ -128,7 +128,7 @@ def device_header(sem: PicSem) -> str:
     out.append(f"static const Pic16SfrInfo {sym}_sfrs[] = {{")
     for s in dev.sfrs:
         out.append(f"    {{ 0x{s.addr:04x}, {_c_str(s.name)}, "
-                   f"0x{s.por_impl:02x}, 0x{s.impl:02x}, "
+                   f"0x{s.por_value:02x}, 0x{s.impl:02x}, "
                    f"0x{s.wmask:02x}, "
                    f"0x{s.wonly:02x} }},")
     out += ["};", ""]
@@ -241,7 +241,7 @@ def device_json(sem: PicSem) -> str:
         "dia": [{"name": n, "addr": a, "words": w} for n, a, w in dev.arrays],
         "sfrs": [{"name": s.name, "addr": s.addr, "access": s.access,
                   "por": s.por, "mclr": s.mclr, "impl": s.impl,
-                  "reset": s.por_impl, "module": s.module,
+                  "reset": s.por_value, "module": s.module,
                   "fields": _bits(s.fields)} for s in dev.sfrs],
         "instances": [],
         "interrupts": [],

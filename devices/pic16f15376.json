@@ -1097,7 +1097,7 @@
    "por": "----1111",
    "mclr": "----1111",
    "impl": 7,
-   "reset": 7,
+   "reset": 15,
    "module": "",
    "fields": [
     {
@@ -2976,7 +2976,7 @@
    "mclr": "00000000",
    "impl": 255,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "NCO1ACC",
@@ -2993,7 +2993,7 @@
    "mclr": "00000000",
    "impl": 255,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "NCO1ACC",
@@ -3010,7 +3010,7 @@
    "mclr": "----0000",
    "impl": 15,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "NCO1ACC",
@@ -3027,7 +3027,7 @@
    "mclr": "00000001",
    "impl": 255,
    "reset": 1,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "NCO1INC",
@@ -3044,7 +3044,7 @@
    "mclr": "00000000",
    "impl": 255,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "NCO1INC",
@@ -3061,7 +3061,7 @@
    "mclr": "----0000",
    "impl": 15,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "NCO1INC",
@@ -3078,7 +3078,7 @@
    "mclr": "0-00---0",
    "impl": 177,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "N1PFM",
@@ -3110,7 +3110,7 @@
    "mclr": "000-0000",
    "impl": 239,
    "reset": 0,
-   "module": "B_NCO_v1_a",
+   "module": "NCO_v1_a",
    "fields": [
     {
      "name": "N1CKS",
@@ -5102,7 +5102,7 @@
    "mclr": "00-0--00",
    "impl": 211,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "SYNC",
@@ -5139,7 +5139,7 @@
    "mclr": "------00",
    "impl": 3,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "INTN",
@@ -5161,7 +5161,7 @@
    "mclr": "-----000",
    "impl": 7,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "NCH",
@@ -5178,7 +5178,7 @@
    "mclr": "-----000",
    "impl": 7,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "PCH",
@@ -5195,7 +5195,7 @@
    "mclr": "00-0--00",
    "impl": 211,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "SYNC",
@@ -5232,7 +5232,7 @@
    "mclr": "------00",
    "impl": 3,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "INTN",
@@ -5254,7 +5254,7 @@
    "mclr": "-----000",
    "impl": 7,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "NCH",
@@ -5271,7 +5271,7 @@
    "mclr": "-----000",
    "impl": 7,
    "reset": 0,
-   "module": "cmp_rr_ctrl_v1_153XX.Module",
+   "module": "cmp_rr_ctrl_v1_153XX",
    "fields": [
     {
      "name": "PCH",

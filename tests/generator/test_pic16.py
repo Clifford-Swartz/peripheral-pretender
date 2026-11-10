@@ -74,3 +74,46 @@ def test_outputs(dev, tmp_path):
     doc = json.loads(files[str(tmp_path / "d" / "pic16f18446.json")])
     assert doc["schema"] == "pp-device/1" and doc["core"]["type"] == "pic16f1"
     assert {s["pad"] for s in doc["signals"]} >= {"RA2", "RC2"}
+
+
+def _outputs(device: str, tmp_path) -> tuple[str, dict]:
+    """(device header, devices JSON) the generator writes for @device."""
+    path = EDC.parent / f"{device}.PIC"
+    if not path.exists():
+        pytest.skip(f"EDC file not found: {path}")
+    sem = cli.build(str(path), "", str(PROFILES))
+    files = cli.outputs(sem, str(tmp_path / "q"), str(tmp_path / "d"),
+                        str(tmp_path / "r.md"))
+    sym = device.lower()
+    return (files[str(tmp_path / "q" / "hw" / "pic16" / f"{sym}_device.h")],
+            json.loads(files[str(tmp_path / "d" / f"{sym}.json")]))
+
+
+@pytest.mark.parametrize("device, line, name, reset", [
+    # DS40001866B Register 14-34 (TRISE) and Table 4-11 note 3: bit 3
+    # "Unimplemented, read as '1'"; POR ---- 1111
+    ("PIC16F15376", '{ 0x0016, "TRISE", 0x0f, 0x07, 0x07, 0x00 },',
+     "TRISE", 0x0F),
+    # NVMADRH<7>: the EDC's POR string 10000000 on an unimplemented bit
+    ("PIC16F15276", '{ 0x081b, "NVMADRH", 0x80, 0x7f, 0x7f, 0x00 },',
+     "NVMADRH", 0x80),
+])
+def test_reset_keeps_bits_read_as_1(tmp_path, device, line, name, reset):
+    header, doc = _outputs(device, tmp_path)
+    assert line in header
+    sfr = next(s for s in doc["sfrs"] if s["name"] == name)
+    assert sfr["reset"] == reset
+
+
+def test_crc_registers_pic16f17146(tmp_path):
+    """CRCOUT, CRCSHIFT and CRCXOR share 0x1C9E-0x1CA1 (DS40002343 19.15):
+    all three in the table, CRCOUT (the reset selection) first."""
+    header, doc = _outputs("PIC16F17146", tmp_path)
+    rows = [line.strip() for line in header.splitlines()
+            if line.strip().startswith("{ 0x1c9e,")]
+    assert rows == ['{ 0x1c9e, "CRCOUTL", 0x00, 0xff, 0xff, 0x00 },',
+                    '{ 0x1c9e, "CRCSHFTL", 0x00, 0xff, 0x00, 0x00 },',
+                    '{ 0x1c9e, "CRCXORL", 0x00, 0xff, 0xff, 0x00 },']
+    names = {s["name"] for s in doc["sfrs"]}
+    assert {f"CRC{r}{b}" for r in ("OUT", "SHFT", "XOR")
+            for b in "LHUT"} <= names

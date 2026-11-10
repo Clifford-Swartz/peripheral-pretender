@@ -3671,7 +3671,7 @@
    "mclr": "0-000000",
    "impl": 191,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "MODE",
@@ -3708,7 +3708,7 @@
    "mclr": "0---uuuu",
    "impl": 143,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "G1POL",
@@ -3745,7 +3745,7 @@
    "mclr": "--uuuuuu",
    "impl": 63,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "D1S",
@@ -3762,7 +3762,7 @@
    "mclr": "--uuuuuu",
    "impl": 63,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "D2S",
@@ -3779,7 +3779,7 @@
    "mclr": "--uuuuuu",
    "impl": 63,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "D3S",
@@ -3796,7 +3796,7 @@
    "mclr": "--uuuuuu",
    "impl": 63,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "D4S",
@@ -3813,7 +3813,7 @@
    "mclr": "uuuuuuuu",
    "impl": 255,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "G1D1N",
@@ -3865,7 +3865,7 @@
    "mclr": "uuuuuuuu",
    "impl": 255,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "G2D1N",
@@ -3917,7 +3917,7 @@
    "mclr": "uuuuuuuu",
    "impl": 255,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "G3D1N",
@@ -3969,7 +3969,7 @@
    "mclr": "uuuuuuuu",
    "impl": 255,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "G4D1N",
@@ -4021,7 +4021,7 @@
    "mclr": "------00",
    "impl": 3,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "SLCT",
@@ -4038,7 +4038,7 @@
    "mclr": "----0000",
    "impl": 15,
    "reset": 0,
-   "module": "-cla_clc_v6_RevA1",
+   "module": "cla_clc_v6_RevA1",
    "fields": [
     {
      "name": "CLC1OUT",
