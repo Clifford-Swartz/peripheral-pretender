@@ -42,6 +42,14 @@ KITS = {
     # at MCK 266.67 MHz (the boot chain's)
     "9x75": ("sam9x75-cpro", "firmware/hello/build/sam_9x75_cpro/hello.elf",
              "PA27", "DBGU", 115200),
+    # SAMA7G54 Curiosity Pro: FLEXCOM3 IO0 on PD16, PIO function F (the
+    # PIO 11264's E..G); CD 108, FP 4 at MCK1 200 MHz
+    "a7g54": ("sama7g54-cpro", "firmware/hello/build/sam_a7g54_cpro/hello.elf",
+              "PD16", "FLEXCOM3", 115200),
+    # SAMA7D65 Curiosity Pro: FLEXCOM6 IO0 on PD18, function B; CD 54,
+    # FP 2 at MCK8 100 MHz
+    "a7d65": ("sama7d65-cpro", "firmware/hello/build/sam_a7d65_cpro/hello.elf",
+              "PD18", "FLEXCOM6", 115200),
     # PIC16 Curiosity Nanos: EUSARTn TX by PPS (the .PIC's ppsval, as the
     # data sheets give them in firmware/pic16-hello/boards), BRG16 and
     # BRGH, SPnBRG 68 at Fosc 32 MHz
@@ -102,6 +110,8 @@ BIT_NS = {
     # MCK / (16 (CD + FP / 8)) (DS60001527J 46.6.1.2; G55: Atmel-11289)
     "g55": 16 * 54.25 * 1e9 / (32000 * 3052),
     "9x75": 16 * 144 * 1e9 / (800e6 / 3),
+    "a7g54": 16 * 108.5 * 1e9 / 200e6,
+    "a7d65": 16 * 54.25 * 1e9 / 100e6,
     # Fosc / (4 (SPBRG + 1)) (DS40001985B, EUSART baud rate formulas)
     **{k: 4 * 69 * 1e9 / 32e6 for k in ("pic16f18446", "pic16f15376",
                                          "pic16f17146", "pic16f18076",
