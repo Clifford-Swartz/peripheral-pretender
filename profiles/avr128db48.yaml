@@ -9,3 +9,35 @@ references:
 - 'ATDF AVR128DB48 (AVR-Dx_DFP 2.8.343): signature, memory segments'
 silicon_revisions:
   A: 0
+
+# Configuration Change Protection: the registers (or fields) a CPU write
+# changes only within four instructions of the CPU.CCP signature,
+# IOREG 0xD8 or SPM 0x9D. ATDF and EDC do not mark them. From
+# DS40002247B (AVR128DB28/32/48/64): NVMCTRL 11.5.1-2 (CTRLB: FLMAP not under
+# CCP), CLKCTRL 12.5, SLPCTRL.VREGCTRL 13.5.2 (Table 13-6), RSTCTRL.SWRR
+# 14.5.2, CPUINT 15.5.1, BOD 20.5.1, WDT 22.5.1-2, TCD0.FAULTCTRL 25.5.13
+ccp:
+  IOREG:
+    - NVMCTRL.CTRLB.APPCODEWP
+    - NVMCTRL.CTRLB.BOOTRP
+    - NVMCTRL.CTRLB.APPDATAWP
+    - NVMCTRL.CTRLB.FLMAPLOCK
+    - CLKCTRL.MCLKCTRLA
+    - CLKCTRL.MCLKCTRLB
+    - CLKCTRL.MCLKCTRLC
+    - CLKCTRL.MCLKINTCTRL
+    - CLKCTRL.OSCHFCTRLA
+    - CLKCTRL.PLLCTRLA
+    - CLKCTRL.OSC32KCTRLA
+    - CLKCTRL.XOSC32KCTRLA
+    - CLKCTRL.XOSCHFCTRLA
+    - SLPCTRL.VREGCTRL
+    - RSTCTRL.SWRR
+    - TCD.FAULTCTRL
+    - CPUINT.CTRLA.IVSEL
+    - CPUINT.CTRLA.CVT
+    - BOD.CTRLA.SLEEP
+    - WDT.CTRLA
+    - WDT.STATUS.LOCK
+  SPM:
+    - NVMCTRL.CTRLA

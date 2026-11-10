@@ -6,6 +6,8 @@
 # Other kits: make BOARD=<boards/ folder> APP="hello blinky" PACKS=<packs>,
 # output in build/<board>/. tools/pp/new_board.py writes boards/<board>/.
 # Applications: hello (first light, golden/avr64ea48-b1/hello-vcom.bin),
+# ccp (the CCP repro of docs/research/twin-vs-instruments.md finding 1, as
+# built for silicon), ccpwin (Configuration Change Protection checks),
 # blinky (LED0/SW0 demo for the web view, TCB0 interrupt), matrix (8x8 G
 # Click on mikroBUS socket 1 of a Curiosity Nano Base), scroll ("MICROCHIP"
 # scrolling on that 8x8 G Click), nanobase (POT on
@@ -30,7 +32,7 @@ endif
 DFP    ?= /c/Program Files/Microchip/MPLABX/v6.20/packs/Microchip/AVR-Ex_DFP/2.8.189
 DEVICE := avr64ea48
 BUILD  := build
-APPS   := hello blinky matrix scroll dgigpio adc nanobase
+APPS   := hello blinky matrix scroll dgigpio adc nanobase ccp ccpwin
 HELLO  := hello.c
 endif
 APP    ?= $(APPS)
@@ -57,6 +59,16 @@ $(BUILD)/hello.elf: $(HELLO) board.h Makefile
 $(BUILD)/%.elf: %.c console.c board.h Makefile
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< console.c
+
+# ccpwin counts instructions after the CCP signature: no procedural
+# abstraction moving them into subroutines
+$(BUILD)/ccpwin.elf: CFLAGS += -mno-pa
+
+# tools/instruments/repro/avr64ea48_ccp, unchanged: its own USART code
+REPRO  := ../../tools/instruments/repro/avr64ea48_ccp
+$(BUILD)/ccp.elf: $(REPRO)/main.c Makefile
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 # Program flash only: no fuses, lock bits or signature (harness.nano_run
 # refuses anything else)

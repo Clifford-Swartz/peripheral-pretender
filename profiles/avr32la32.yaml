@@ -9,3 +9,32 @@ references:
 - 'ATDF AVR32LA32 (AVR-Lx_DFP 1.4.50): signature, memory segments'
 silicon_revisions:
   A: 0
+
+# Configuration Change Protection: the registers (or fields) a CPU write
+# changes only within four instructions of the CPU.CCP signature,
+# IOREG 0xD8 or SPM 0x9D. ATDF and EDC do not mark them. From
+# DS40002684A (AVR32LA14/20/28/32): CPU.CTRLA 7.7.3, CPU.INTFLAGS 7.7.4 (Table
+# 7-3), NVMCTRL 11.5.1-3 (CTRLC: property, not in Table 11-7), CLKCTRL 12.5
+# (Table 12-1 names an MCLKLOCK the ATDF and the register descriptions lack),
+# RSTCTRL.SWRR 14.5.2, CPUINT 15.5.1, BOD Table 19-2, WDT 21.5.1-2,
+# CRCSCAN.CTRLB 28.6.2
+ccp:
+  IOREG:
+    - CPU.CTRLA
+    - CPU.INTFLAGS
+    - NVMCTRL.CTRLB
+    - NVMCTRL.CTRLC
+    - CLKCTRL.MCLKCTRLA
+    - CLKCTRL.MCLKCTRLB
+    - CLKCTRL.OSCHFCTRLA
+    - CLKCTRL.OSC32KCTRLA
+    - CLKCTRL.XOSC32KCTRLA
+    - RSTCTRL.SWRR
+    - CRCSCAN.CTRLB
+    - CPUINT.CTRLA.IVSEL
+    - CPUINT.CTRLA.CVT
+    - BOD.CTRLA.SLEEP
+    - WDT.CTRLA
+    - WDT.STATUS.LOCK
+  SPM:
+    - NVMCTRL.CTRLA

@@ -25,7 +25,10 @@ from .overlay import (Overlay, OverlayError, _parse_overrides,
 
 TOP_KEYS = {"device", "like", "references", "notes", "reset_overrides",
             "nvm_rows", "silicon_revisions", "data_rows", "reset_from",
-            "ip_as", "core_revision", "cpu"}
+            "ip_as", "core_revision", "cpu", "ccp"}
+# AVR Configuration Change Protection: the CPU.CCP signature each protected
+# register needs (IOREG 0xD8, SPM 0x9D)
+CCP_KEYS = ("IOREG", "SPM")
 NVM_KEYS = {"user_row", "serial_addrs", "serial_default", "words"}
 
 
@@ -60,6 +63,10 @@ class Profile:
     core_revision: int | None = None
     # PIC32 MIPS: the QEMU CPU model of the core (M4K, microAptiv...)
     cpu: str | None = None
+    # AVR: the registers under Configuration Change Protection, from the data
+    # sheet: (signature key, "MODULE.REGISTER", or "MODULE.REGISTER.FIELD"
+    # when only that field is protected)
+    ccp: list[tuple[str, str]] = field(default_factory=list)
     sha1: str = ""
 
     @property
@@ -116,6 +123,24 @@ def _data_rows(where: str, raw) -> list[tuple[int, bytes, str]]:
                                    f"what: text}}, got {r!r}")
         rows.append((r["addr"], bytes(r["bytes"]), str(r.get("what", ""))))
     return rows
+
+
+def _ccp(where: str, raw) -> list[tuple[str, str]]:
+    if not isinstance(raw, dict) or set(raw) - set(CCP_KEYS):
+        _fail(where, f"expected a mapping with keys among {list(CCP_KEYS)}, "
+                     f"got {raw!r}")
+    out = []
+    for key in CCP_KEYS:
+        items = raw.get(key) or []
+        if not isinstance(items, list):
+            _fail(f"{where}.{key}", f"expected a list, got {items!r}")
+        for spec in items:
+            if (not isinstance(spec, str)
+                    or not 2 <= len(spec.split(".")) <= 3):
+                _fail(f"{where}.{key}", "expected MODULE.REGISTER or "
+                                        f"MODULE.REGISTER.FIELD, got {spec!r}")
+            out.append((key, spec))
+    return out
 
 
 def _inherit(path: str, raw: dict) -> tuple[dict, bytes]:
@@ -182,6 +207,7 @@ def load(path: str) -> Profile:
                    silicon_revisions=[(str(k), v) for k, v in revs.items()],
                    core_revision=raw.get("core_revision"),
                    cpu=raw.get("cpu"),
+                   ccp=_ccp(where + ".ccp", raw.get("ccp") or {}),
                    data_rows=_data_rows(where + ".data_rows",
                                         raw.get("data_rows") or []),
                    ip_as={str(m): (str(v[0]), str(v[1]))

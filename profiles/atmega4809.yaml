@@ -9,3 +9,28 @@ references:
 - 'ATDF ATmega4809 (ATmega_DFP 3.6.299): signature, memory segments'
 silicon_revisions:
   A: 0
+
+# Configuration Change Protection: the registers (or fields) a CPU write
+# changes only within four instructions of the CPU.CCP signature,
+# IOREG 0xD8 or SPM 0x9D. ATDF and EDC do not mark them. From
+# DS40002173C (ATmega4808/4809): CPU.CCP 6.7.1; CCP tables 9-3, 10-1, 12-2,
+# 13-3, 17-2, 19-1
+ccp:
+  IOREG:
+    - NVMCTRL.CTRLB
+    - CLKCTRL.MCLKCTRLA
+    - CLKCTRL.MCLKCTRLB
+    - CLKCTRL.MCLKLOCK
+    - CLKCTRL.OSC20MCTRLA
+    - CLKCTRL.OSC20MCALIBA
+    - CLKCTRL.OSC20MCALIBB
+    - CLKCTRL.OSC32KCTRLA
+    - CLKCTRL.XOSC32KCTRLA
+    - RSTCTRL.SWRR
+    - CPUINT.CTRLA.IVSEL
+    - CPUINT.CTRLA.CVT
+    - BOD.CTRLA.SLEEP
+    - WDT.CTRLA
+    - WDT.STATUS.LOCK
+  SPM:
+    - NVMCTRL.CTRLA
