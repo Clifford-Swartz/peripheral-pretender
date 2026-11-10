@@ -52,6 +52,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void Subscribe(IPP_ClockUser user);
 
         void ClockChanged();
+
+        // [e5x] Generator @n's period (MCLK's CPU clock: generator 0)
+        ulong GeneratorPeriod(int n);
+    }
+
+    // [e5x] An oscillator controller whose outputs feed the GCLK generators
+    // by name (pp-qemu's clock outputs: "xosc0", "dfll48m", "dpll0",
+    // "xosc32k", "osculp32k"), in Hz, 0 stopped
+    public interface IPP_ClockSources : IPeripheral
+    {
+        ulong SourceHz(string name);
     }
 
     public interface IPP_ClockUser : IPeripheral
@@ -167,7 +178,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     }
 
     public class PP_RegBlock : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser, IPP_DmaUser
+        IKnownSize, IPP_PadUser, IPP_EventUser, IPP_ClockUser, IPP_DmaUser,
+        INumberedGPIOOutput     // [e5x] the lines of a multi-line instance
     {
         public PP_RegBlock(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, bool clockSource = false)
@@ -177,6 +189,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             this.clockSource = clockSource;
             Size = size;
             IRQ = new GPIO();
+            // [e5x] An instance with consecutive NVIC lines (SAM D5x/E5x)
+            var lines = new Dictionary<int, IGPIO>();
+            for(var k = 0; k < MaxLines; k++) lines[k] = new GPIO();
+            Connections = lines;
             Load(table);
             storage = new byte[regsSize];
             ResetRegisters();
@@ -688,7 +704,50 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return Get(intflag, 0) & Get(Storage(intenset), 0);
         }
 
-        public void UpdateIrq() => IRQ.Set(IrqPending());
+        public void UpdateIrq()
+        {
+            IRQ.Set(IrqPending());
+            // [e5x] An instance with several lines (the platform connects
+            // [0-n] instead of IRQ): pp-qemu's mchp_regblock_update_irq()
+            var n = LineCount();
+            if(n > 1)
+            {
+                var lines = IrqLines(n);
+                for(var k = 0; k < n; k++) Connections[k].Set(((lines >> k) & 1) != 0);
+            }
+        }
+
+        // -- [e5x] multi-line interrupts ----------------------------------------
+
+        public const int MaxLines = 16;     // MCHP_REGBLOCK_MAX_LINES
+
+        public IReadOnlyDictionary<int, IGPIO> Connections { get; }
+
+        // The lines the platform connected (the instance's nirqs)
+        protected int LineCount()
+        {
+            // Not cached while none is: the platform connects them after the
+            // constructor runs
+            if(lineCount <= 0)
+            {
+                lineCount = 0;
+                for(var k = 0; k < MaxLines; k++) if(Connections[k].IsConnected) lineCount = k + 1;
+            }
+            return lineCount;
+        }
+
+        private int lineCount = -1;
+
+        // Each of the @n lines' level, a bit per line (pp-qemu's irq_lines
+        // hook); by default INTFLAG bit k is line k and the last line takes
+        // the bits above it
+        protected virtual uint IrqLines(int n)
+        {
+            var flags = PendingFlags();
+            var lines = flags & ((1u << (n - 1)) - 1);
+            if((flags >> (n - 1)) != 0) lines |= 1u << (n - 1);
+            return lines;
+        }
 
         // -- views -------------------------------------------------------------
 

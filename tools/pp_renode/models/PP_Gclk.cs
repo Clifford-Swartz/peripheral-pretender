@@ -35,9 +35,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Gclk : PP_RegBlock, IPP_ClockTree
     {
         public PP_Gclk(IMachine machine, string table, long size = 0x400,
-            long xoscHz = 0, long xosc32kHz = 0, string standby = "")
+            long xoscHz = 0, long xosc32kHz = 0, string standby = "",
+            string family = "")
             : base(machine, table, size)
         {
+            // [e5x] "same5x": the SAM D5x/E5x's GENCTRL.SRC and oscillators
+            same5x = family == "same5x";
             this.xoscHz = (ulong)xoscHz;
             this.xosc32kHz = (ulong)xosc32kHz;
             foreach(var item in standby.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
@@ -64,8 +67,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void AfterWrite()
         {
             HookWfi();
+            // [e5x] MCLK's CPU clock is generator 0's: it hears of changes
+            if(same5x && !mclkSubscribed && Peer<IPP_ClockUser>("mclk") is IPP_ClockUser mclk)
+            {
+                mclkSubscribed = true;
+                Subscribe(mclk);
+            }
             ClockChanged();
         }
+
+        private bool mclkSubscribed;        // [e5x]
 
         // The CPU's WFI: halted (@asleep) or woken up
         private void OnWfi(bool asleep)
@@ -172,7 +183,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var src = (int)Field("GENCTRL", "SRC", n);
             var div = Field("GENCTRL", "DIV", n);
             var idx = src < SrcMap.Length ? SrcMap[src] : -1;
-            ulong period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) : SourcePeriod(idx);
+            if(same5x) idx = src < SrcMap5x.Length ? SrcMap5x[src] : -1;    // [e5x]
+            ulong period = idx == SrcGen1 ? (n == Gen1 ? 0 : gen1) :
+                same5x ? SourcePeriod5x(idx) : SourcePeriod(idx);
             if(Field("GENCTRL", "DIVSEL", n) != 0)
             {
                 if(div + 1 >= 64 || (period >> (int)(63 - div)) != 0) return 0;
@@ -196,6 +209,24 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 default: return 0;                               // GCLK_IN, reserved
             }
         }
+
+        // -- [e5x] SAM D5x/E5x (GCLK 1.2.0, DS60001507 14.8.3) -------------------
+
+        // GENCTRL.SRC: XOSC0, XOSC1, GCLK_IN, GCLK_GEN1, OSCULP32K, XOSC32K,
+        // DFLL, DPLL0, DPLL1 (pp-qemu's mchp_gclk_src_same5x)
+        private static readonly int[] SrcMap5x = { 0, 1, -1, SrcGen1, 2, 3, 4, 5, 6 };
+        private static readonly string[] Src5x = { "xosc0", "xosc1", "osculp32k", "xosc32k",
+                                                   "dfll48m", "dpll0", "dpll1" };
+
+        private ulong SourcePeriod5x(int idx)
+        {
+            if(idx < 0 || idx >= Src5x.Length) return 0;
+            var owner = idx == 2 || idx == 3 ? "osc32kctrl" : "oscctrl";
+            var src = Peer<IPP_ClockSources>(owner);
+            return src == null ? 0 : PeriodFromHz(src.SourceHz(Src5x[idx]));
+        }
+
+        private readonly bool same5x;
 
         private PP_RegBlock Osc => Peer<PP_RegBlock>("oscctrl");
 
