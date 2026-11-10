@@ -227,7 +227,7 @@ Checked against QEMU master 11.1.50 (commit 602e4f2da1, 2026-10-09). target/arm 
 | PIC32CM GV | Cortex-M0+ (one SEGGER device page says M0) | cortex-m0 | None | as JH | AEC-Q100 |
 | PIC32CM PL10 | Cortex-M0+ (launched Jan 2026) | cortex-m0 | None | as JH | 1.8-5.5 V; pin-compatible with AVR Dx |
 | PIC32CM LE00 | Cortex-M23 (ARMv8-M Baseline), MPU, no TrustZone | none (no cortex-m23) | None | New cortex-m23 type with Baseline decode gating | Task premise that LE is M0+ is incorrect |
-| PIC32CM LS00/LS60 | Cortex-M23 + TrustZone | none | None | cortex-m23 with M_SECURITY, SAU, IDAU | LS60 adds an ECC608 secure subsystem |
+| PIC32CM LS00/LS60 | Cortex-M23 + TrustZone | none | None | cortex-m23 with M_SECURITY, IDAU, no SAU (DS60001615L 11.1.1) | LS60 adds an ECC608 secure subsystem |
 | SAM L10/L11 | Cortex-M23 (L11 has TrustZone) | none | None | same as LS | - |
 | SAM D5x/E5x | Cortex-M4F (single-precision FPU) | cortex-m4 | None | SoC + G1 peripherals, GMAC, M_CAN, USB, SDHC, QSPI | Zephyr same54_xpro + sam_e54_xpro (G1 bindings); CircuitPython; TinyUSB; board AT24MAC402 can use at24c-eeprom |
 | SAM G5x | Cortex-M4F | cortex-m4 | None | SoC | - |
@@ -238,7 +238,7 @@ Checked against QEMU master 11.1.50 (commit 602e4f2da1, 2026-10-09). target/arm 
 | PIC32CX SG41/SG60/SG61 | Cortex-M4F, 120 MHz | cortex-m4 | None | SoC; HSM on SG60/61 | - |
 | PIC32CX MT (MTG/MTC/MTSH) | Cortex-M4F; MTC/MTSH dual-core | cortex-m4 (x2) | None | Dual-CPU SoC wiring; metrology front end | - |
 | PIC32CX BZ2/BZ3 | Cortex-M4F 64 MHz + 2.4 GHz radio | cortex-m4 | None | Radio not modelled | - |
-| PIC32CK SG/GC | Cortex-M33 + TrustZone, single-precision FPU, DSP | cortex-m33 | None | SoC; SG HSM; SAU regions fixed at 8 | armv7m has an IDAU link |
+| PIC32CK SG/GC | Cortex-M33 + TrustZone, single-precision FPU, DSP | cortex-m33 | None | SoC; SG HSM; no SAU (sau-sregion 0); GC: cortex-m33-notz | armv7m has an IDAU link |
 | SmartFusion2 (M2S) | Cortex-M3, 166 MHz | cortex-m3 | emcraft-sf2: MSS timer, sysreg, 2x SPI, 2x 16550 UART, EMAC | I2C, DMA, WDT, GPIO, CAN, RTC, USB are stubs | emcraft-sf2.rst wrongly says Cortex-M4 |
 | PIC32MX | MIPS32 M4K (r2, MIPS16e, FMT MMU, shadow registers) | none (closest 4KEm) | None upstream (out-of-tree sergev pic32mx7 boards) | M4K definition; EIC multi-vector + shadow-set switch; all peripherals | mipsel target |
 | PIC32MZ EC / DA | microAptiv (microMIPS, DSP r2, MMU) | none (closest M14Kc, which lacks DSP) | None upstream (out-of-tree sergev pic32mz boards) | microAptiv definition; MCU ASE; SRS switch; EIC vector offsets | - |

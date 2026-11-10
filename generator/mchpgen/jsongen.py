@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 
 from . import GENERATOR, nvmrows
-from .cgen import MPU_CORES
+from .cgen import MPU_CORES, sau_regions
 from .device import DeviceSem, InstanceSem
 from .semantics import IpSem, RegSem, ViewSem
 
@@ -115,18 +115,22 @@ def _mips_core(ds: DeviceSem) -> dict:
             "revisions": {n: v for n, v in ds.profile.silicon_revisions}}
 
 
-def _core_rev(p: dict, core_revision: int | None) -> dict:
+def _core_rev(dev, core_revision: int | None) -> dict:
     """The core's revision: cm0p_rev, or cm4_rev, cm7_rev, cm33_rev with
-    fpu_present, or a Cortex-M23's cm23_rev from the profile, with secure."""
+    fpu_present, or a Cortex-M23's cm23_rev from the profile. Armv8-M (M33,
+    M23) adds secure (the Security Extension) and sau_regions."""
+    p = dev.params
+    v8m = {"secure": p.get("__SEC_ENABLED") == "1",
+           "sau_regions": sau_regions(dev)} if "__CM33_REV" in p or \
+        "__ARMv8MBL_REV" in p or "__CM23_REV" in p else {}
     if "__CM0P_REV" in p:
         return {"cm0p_rev": int(p["__CM0P_REV"], 0)}
     for core in ("CM4", "CM7", "CM33"):
         if f"__{core}_REV" in p:
             return {f"{core.lower()}_rev": int(p[f"__{core}_REV"], 0),
-                    "fpu_present": p.get("__FPU_PRESENT") == "1"}
+                    "fpu_present": p.get("__FPU_PRESENT") == "1", **v8m}
     if "__ARMv8MBL_REV" in p or "__CM23_REV" in p:
-        return {"cm23_rev": core_revision or 0,
-                "secure": p.get("__SEC_ENABLED") == "1"}
+        return {"cm23_rev": core_revision or 0, **v8m}
     raise ValueError("no supported Arm core revision in the ATDF")
 
 
@@ -146,7 +150,7 @@ def device_json(ds: DeviceSem) -> str:
                  "nvic_prio_bits": int(p["__NVIC_PRIO_BITS"]),
                  **({"core": MPU_CORES[dev.architecture][1],
                      "midr": MPU_CORES[dev.architecture][0]} if dev.is_mpu
-                    else _core_rev(p, ds.profile.core_revision)),
+                    else _core_rev(dev, ds.profile.core_revision)),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(

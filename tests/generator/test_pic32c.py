@@ -74,6 +74,14 @@ def test_core(name, key, rev):
     assert device(name)["core"][key] == rev
 
 
+@pytest.mark.parametrize("name, secure", [(CK[0], False), (CK[1], True)])
+def test_ck_security_and_no_sau(name, secure):
+    """GC: no TrustZone; SG: TrustZone with an IDAU and no SAU (the ATDFs'
+    __SEC_ENABLED and __SAU_PRESENT; DS60001795H)"""
+    core = device(name)["core"]
+    assert (core["secure"], core["sau_regions"]) == (secure, 0)
+
+
 def test_serial_is_the_unique_id_in_cal_otp():
     data = yaml.safe_load((ROOT / "profiles" / f"{CZ[0]}.yaml").read_text(
         encoding="utf-8"))
@@ -141,6 +149,7 @@ def test_gclk_generator_0_runs_from_the_dfll(name):
 def test_cm_core(name, sec):
     core = device(name)["core"]
     assert (core["cm23_rev"], core["secure"]) == (0, sec)
+    assert core["sau_regions"] == 0         # __SAUREGION_PRESENT 0
     assert device(name)["nvm_rows"]["base"] == 0x0A000000
 
 

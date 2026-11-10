@@ -679,7 +679,8 @@ Learned on the PIC32CK SG01/GC01 and PIC32CZ CA80/CA90/CA91 Curiosity Ultra kits
   guide's Figure 2-1; measure the board edges per axis, a figure can be stretched.
 - **Boot.** The Boot ROM at 0x04000000 is not modelled. Images keep vectors in the
   boot flash at 0x08000000 and code at 0x0C000000. Reset starts at the boot flash.
-- **TrustZone.** The SG01 runs Secure with the SAU off. A non-secure call faults:
+- **TrustZone.** The SG01 runs Secure; it has no SAU (SAU_TYPE 0). The GC01 has no
+  Security Extension at all (`cortex-m33-notz`). A non-secure call faults:
   there is no IDAU, which the Boot ROM programs from FUCFG14/15.
 - **The pack's GCC script takes the external bus for RAM.** `ram` in the kit facts
   sets the SRAM through `BOARD_LDFLAGS`.
