@@ -165,6 +165,20 @@ def test_a_property_the_model_lacks_skips_the_row():
         assert row["state"] == "pass", row
 
 
+def test_speed_runs_an_image_to_its_exit():
+    """tools/pp_renode/speed.py, the source of the doc's Renode timings."""
+    import asyncio
+    from tools.pp_renode.speed import measure
+    _renode()
+    elf = ROOT / "firmware" / "hello" / "build" / "pic32cm_mc00_cpro" / "spin.elf"
+    if not elf.is_file():
+        pytest.skip("spin.elf not built (make -C firmware/hello "
+                    "BOARD=pic32cm_mc00_cpro APP=spin)")
+    got = asyncio.run(measure(elf, "ev15n46a", 32))
+    assert got["exit"] == "PP:EXIT 0", got
+    assert got["run_s"] > 0 and got["virtual_s"] >= 2.0, got
+
+
 def test_the_cli_takes_the_engine(capsys, tmp_path, monkeypatch):
     from tools.pp_accept.__main__ import main
     from tools.pp_renode import run as prun
