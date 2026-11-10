@@ -1,0 +1,295 @@
+From 6e8f0f1839dd39b17232a58f6144dd5e9e174c1a Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 09:55:45 -0700
+Subject: hw: SAM UART and USART frames on probed pads
+
+The classic SAM UART (6418) and USART (6089) draw each frame on their
+TXD pad (GPIO "pad-txd", to the PIO through the pad's function) while a
+pad they reach is probed, at the BRGR rate they already time frames by:
+start bit, data (US_MR.MSBF), parity (even, odd, space, mark), stop bits.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/arm/mchp_sam_soc.c           | 41 ++++++++++++++
+ hw/char/mchp_sam_uart.c         | 96 +++++++++++++++++++++++++++++----
+ include/hw/char/mchp_sam_uart.h |  3 ++
+ 3 files changed, 130 insertions(+), 10 deletions(-)
+
+diff --git a/hw/arm/mchp_sam_soc.c b/hw/arm/mchp_sam_soc.c
+index 1ec59c29..f3ac5aa4 100644
+--- a/hw/arm/mchp_sam_soc.c
++++ b/hw/arm/mchp_sam_soc.c
+@@ -506,6 +506,46 @@ static bool mchp_sam_realize_periph(MchpSamSocState *s, Error **errp)
+  * the signal has, through the function of that pad, and listens to them
+  * through an OR (the PIO keeps the lines of other functions at 0).
+  */
++/*
++ * A UART's UTXD or a USART's TXD on its pads, through the function of each
++ * pad; the recorder learns which pads it reaches (pp_trace_reach())
++ */
++static void mchp_sam_connect_txd(MchpSamSocState *s)
++{
++    for (unsigned i = 0; i < s->dev->ninstances; i++) {
++        const MchpInstanceInfo *info = &s->dev->instances[i];
++        DeviceState *dev = s->periph[i];
++        g_autofree char *split_name = g_strdup_printf("%s-txd-split",
++                                                      info->name);
++        unsigned lines[8], n = 0;
++        DeviceState *split;
++
++        if (!dev || !object_dynamic_cast(OBJECT(dev), TYPE_MCHP_SAM_UART)) {
++            continue;
++        }
++        for (unsigned k = 0; k < s->dev->nsignals; k++) {
++            const MchpSignalInfo *sig = &s->dev->signals[k];
++
++            if (!strcmp(sig->instance, info->name) &&
++                (!strcmp(sig->group, "UTXD") || !strcmp(sig->group, "TXD")) &&
++                sig->pmux >= 0 && sig->pin >= 0 && n < ARRAY_SIZE(lines)) {
++                lines[n++] = sig->pin * MCHP_PIO_FUNCS + sig->pmux;
++                pp_trace_reach(OBJECT(dev), sig->pin);
++            }
++        }
++        if (!n) {
++            continue;
++        }
++        split = mchp_sam_gate(s, TYPE_SPLIT_IRQ, split_name, n);
++        qdev_connect_gpio_out_named(dev, MCHP_SAM_UART_TXD, 0,
++                                    qdev_get_gpio_in(split, 0));
++        for (unsigned k = 0; k < n; k++) {
++            qdev_connect_gpio_out(split, k,
++                qdev_get_gpio_in_named(s->port, MCHP_PIO_PMUX_IN, lines[k]));
++        }
++    }
++}
++
+ static void mchp_sam_connect_pads(MchpSamSocState *s)
+ {
+     static const struct {
+@@ -598,6 +638,7 @@ static void mchp_sam_soc_realize(DeviceState *dev, Error **errp)
+         }
+     }
+     mchp_sam_connect_pads(s);
++    mchp_sam_connect_txd(s);
+     mchp_sam_connect_dma(s);
+ }
+ 
+diff --git a/hw/char/mchp_sam_uart.c b/hw/char/mchp_sam_uart.c
+index 1d50deb3..e22cabee 100644
+--- a/hw/char/mchp_sam_uart.c
++++ b/hw/char/mchp_sam_uart.c
+@@ -18,6 +18,13 @@
+  * test modes are not. Parity, framing errors and the USART's other modes
+  * (synchronous, RS485, ISO7816, IrDA, LIN, LON, SPI, the receiver timeout,
+  * hardware handshaking) are not: a mode register asking for one is logged.
++ * While a pad the block reaches is probed (pp_trace_probing(), a logic
++ * analyzer's pads), TXD is on the pads (GPIO output "pad-txd", which the
++ * SoC takes to the PIO): high while the transmitter is on, and each frame
++ * bit by bit at the baud rate: a start bit, the data bits (US_MR.MSBF
++ * first, else LSB first), parity (PAR: even, odd, space, mark) and the
++ * stop bits (DS60001527J 45.6.2 and 46.6.3, Frame Formats); 1.5 stop bits
++ * last 2, as the frame time has them.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -38,6 +45,7 @@
+ #include "hw/mchp/gen/usart_6089.h"
+ #include "hw/misc/mchp_sam.h"
+ #include "hw/misc/pp_trace.h"
++#include "hw/misc/pp_wire.h"
+ #include "migration/vmstate.h"
+ 
+ OBJECT_DECLARE_SIMPLE_TYPE(MchpSamUartState, MCHP_SAM_UART)
+@@ -71,6 +79,9 @@ struct MchpSamUartState {
+     uint8_t thr;
+     uint8_t rhr;
+     uint32_t sr;
++    qemu_irq txd;           /* TXD for the pads (probes only) */
++    PpWire wire;
++    Notifier probes;
+     unsigned src;           /* event recorder source */
+     GByteArray *inject;     /* "rx-inject" characters not taken yet */
+ };
+@@ -80,14 +91,20 @@ static uint32_t uart_reg(MchpSamUartState *s, hwaddr offset)
+     return mchp_regfile_peek(&MCHP_REGBLOCK(s)->rf, offset, 4);
+ }
+ 
+-/* Nanoseconds a frame takes, 0 while the baud clock stands */
+-static uint64_t uart_frame_ns(MchpSamUartState *s)
++/*
++ * The frame of character @ch: its levels (*levels, the first on the wire
++ * in bit 0), how many (the return value) and the bit time (*num / *den
++ * ns); 0 while the baud clock stands
++ */
++static unsigned uart_frame(MchpSamUartState *s, uint8_t ch, uint64_t *levels,
++                           uint64_t *num, uint64_t *den)
+ {
+     uint32_t mr = uart_reg(s, A_MCHP_UART_UART_MR);
+     uint32_t brgr = uart_reg(s, A_MCHP_UART_UART_BRGR);
+     uint64_t clk = clock_get_hz(MCHP_REGBLOCK(s)->gclk);
+     uint64_t eighths, div;
+-    unsigned bits = 10;
++    unsigned bits = 10, data = 8, stop = 1, n, p;
++    bool msbf = false;
+ 
+     if (s->usart) {
+         unsigned chrl = FIELD_EX32(mr, MCHP_USART_US_MR_USART, CHRL);
+@@ -110,6 +127,9 @@ static uint64_t uart_frame_ns(MchpSamUartState *s)
+         eighths = cd * 8ull + fp;
+         div = (mr & R_MCHP_USART_US_MR_USART_OVER_MASK) ? 8 : 16;
+         bits = 1 + 5 + chrl + (par < 4 ? 1 : 0) + 1 + (nbstop ? 1 : 0);
++        data = 5 + chrl;
++        stop = 1 + (nbstop ? 1 : 0);
++        msbf = FIELD_EX32(mr, MCHP_USART_US_MR_USART, MSBF);
+     } else {
+         unsigned cd = FIELD_EX32(brgr, MCHP_UART_UART_BRGR, CD);
+ 
+@@ -124,8 +144,45 @@ static uint64_t uart_frame_ns(MchpSamUartState *s)
+         /* The UART: 8 data bits, a stop bit and PAR's parity bit */
+         bits = FIELD_EX32(mr, MCHP_UART_UART_MR, PAR) == 4 ? 10 : 11;
+     }
+-    return clk ? muldiv64(bits * eighths * div, NANOSECONDS_PER_SECOND,
+-                          clk * 8) : 0;
++    if (!clk) {
++        return 0;
++    }
++    /* Start (0), data, parity: even, odd, space, mark; stop bits (1) */
++    p = s->usart ? FIELD_EX32(mr, MCHP_USART_US_MR_USART, PAR)
++                 : FIELD_EX32(mr, MCHP_UART_UART_MR, PAR);
++    ch &= MAKE_64BIT_MASK(0, data);
++    if (msbf) {
++        ch = revbit32(ch) >> (32 - data);
++    }
++    *levels = (uint64_t)ch << 1;
++    n = 1 + data;
++    if (n + stop < bits) {
++        bool bit = p == 0 ? ctpop32(ch) & 1 : p == 1 ? !(ctpop32(ch) & 1)
++                   : p == 3;
++
++        *levels |= (uint64_t)bit << n++;
++    }
++    *levels |= MAKE_64BIT_MASK(n, stop);
++    *num = eighths * div * NANOSECONDS_PER_SECOND;
++    *den = clk * 8;
++    return bits;
++}
++
++/* TXD: driven while probed and the transmitter is on (idle high) */
++static void uart_txd_idle(MchpSamUartState *s)
++{
++    if (pp_wire_on(&s->wire) && s->tx_en && s->pclk) {
++        if (!s->shifting || s->wire.level < 0) {
++            pp_wire_set(&s->wire, s->txd, 1);
++        }
++    } else if (s->wire.line) {
++        pp_wire_set(&s->wire, s->txd, -1);
++    }
++}
++
++static void uart_probes_changed(Notifier *n, void *data)
++{
++    uart_txd_idle(container_of(n, MchpSamUartState, probes));
+ }
+ 
+ static void uart_receive_char(MchpSamUartState *s, uint8_t c);
+@@ -152,11 +209,17 @@ static void uart_update(MchpSamUartState *s)
+ /* The next character into the shift register, its frame starting now */
+ static void uart_shift(MchpSamUartState *s)
+ {
+-    uint64_t ns = uart_frame_ns(s);
++    uint64_t levels, num, den;
++    unsigned n = uart_frame(s, s->tx_shift, &levels, &num, &den);
++    int64_t start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+ 
+-    if (ns) {
+-        timer_mod(&s->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
++    if (!n) {
++        return;
+     }
++    if (pp_wire_on(&s->wire)) {
++        start = pp_wire_send(&s->wire, s->txd, levels, n, num, den);
++    }
++    timer_mod(&s->tx_timer, start + pp_wire_ns(n, num, den));
+ }
+ 
+ static void uart_tx_load(MchpSamUartState *s)
+@@ -246,6 +309,7 @@ static void uart_write_cr(MchpSamUartState *s, uint32_t v)
+             s->sr &= ~SR_TXEMPTY;
+         }
+     }
++    uart_txd_idle(s);
+ }
+ 
+ /* The status with the PDC's flags at the USART's places (Atmel-11289F 33.8) */
+@@ -386,6 +450,7 @@ static void uart_set_inject(Object *obj, const char *value, Error **errp)
+ static void uart_set_pclk(void *opaque, int n, int level)
+ {
+     MCHP_SAM_UART(opaque)->pclk = level;
++    uart_txd_idle(opaque);
+     uart_update(opaque);
+ }
+ 
+@@ -400,6 +465,7 @@ static void uart_reset_hold(MchpRegBlock *rb)
+     s->sr = 0;
+     s->rhr = 0;
+     mchp_sam_pdc_reset(&s->pdc);
++    uart_txd_idle(s);
+ }
+ 
+ static void uart_init(Object *obj)
+@@ -411,13 +477,20 @@ static void uart_init(Object *obj)
+     qdev_init_gpio_in_named(DEVICE(obj), uart_set_pclk, MCHP_SAM_PCLK, 1);
+     qdev_init_gpio_out_named(DEVICE(obj), &s->dma_tx, MCHP_SAM_DMA_TX, 1);
+     qdev_init_gpio_out_named(DEVICE(obj), &s->dma_rx, MCHP_SAM_DMA_RX, 1);
++    qdev_init_gpio_out_named(DEVICE(obj), &s->txd, MCHP_SAM_UART_TXD, 1);
+     s->inject = g_byte_array_new();
+ }
+ 
+ static void uart_finalize(Object *obj)
+ {
+-    timer_del(&MCHP_SAM_UART(obj)->tx_timer);
+-    g_byte_array_unref(MCHP_SAM_UART(obj)->inject);
++    MchpSamUartState *s = MCHP_SAM_UART(obj);
++
++    timer_del(&s->tx_timer);
++    if (s->wire.timer) {
++        notifier_remove(&s->probes);
++        pp_wire_finalize(&s->wire);
++    }
++    g_byte_array_unref(s->inject);
+ }
+ 
+ static void uart_pdc_update(void *opaque)
+@@ -436,6 +509,9 @@ static bool uart_realize(MchpRegBlock *rb, Error **errp)
+                       rb->info->base + A_MCHP_UART_UART_THR,
+                       uart_pdc_update, s);
+     s->src = pp_trace_source(name);
++    pp_wire_init(&s->wire, OBJECT(s));
++    s->probes.notify = uart_probes_changed;
++    pp_trace_probe_notifier(&s->probes);
+     qemu_chr_fe_set_handlers(&s->chr, uart_can_receive, uart_receive, NULL,
+                              NULL, s, NULL, true);
+     return true;
+diff --git a/include/hw/char/mchp_sam_uart.h b/include/hw/char/mchp_sam_uart.h
+index e44da540..6bc77666 100644
+--- a/include/hw/char/mchp_sam_uart.h
++++ b/include/hw/char/mchp_sam_uart.h
+@@ -9,6 +9,8 @@
+  * "pck" (the programmable clock UART_MR.BRSRCCK or US_MR.USCLKS can pick).
+  * GPIO input "pclk": the PMC's gate. Property "rx-inject": characters for
+  * the receiver in hex, taken as fast as it can (as hw/char/mchp_sercom.c).
++ * GPIO output "pad-txd": TXD for the pads, driven only while a pad the
++ * block reaches is probed (pp_trace_probing()); -1: released.
+  *
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+@@ -17,5 +19,6 @@
+ #define HW_CHAR_MCHP_SAM_UART_H
+ 
+ #define TYPE_MCHP_SAM_UART "mchp-sam-uart"
++#define MCHP_SAM_UART_TXD "pad-txd"
+ 
+ #endif /* HW_CHAR_MCHP_SAM_UART_H */
+-- 
+2.53.0.windows.2
+

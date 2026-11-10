@@ -126,6 +126,11 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0117 | PIC16 bits that read as 1 and SFRs that share an address: a register with a read hook returns its unimplemented bits from POR (PIC16F15376 TRISE<3>, DS40001866B), and the first SFR at a shared address owns it (PIC16F17146 CRCOUT/CRCSHFT/CRCXOR, DS40002343 19.6.1) |
 | 0118 | Regenerated PORT tables: a one-bank PORT (ATSAMD11D14AM, ATSAML10E16A, ATSAML11E16A, PIC32CM1216MC00032) is named `GROUP[0]`, as the packs' `component/port.h` declares it; names only |
 | 0119-0120 | EVSYS by the data sheets: a pending channel (INTSTATUS) raises the NVIC lines whose generated `irq_masks` hold it (overlay `irq_flags: INTSTATUS`), so the PIC32CM SG00/GC00 and PIC32CZ get a line per channel 0-11 and the WBZ EVSYS_0_3/EVSYS_4_11, where channels 4 and up had gone to line 4; and EVSYS 03601 (PIC32CZ, PIC32CK, PIC32CM SG00/GC00) reads CHANNEL.PATH 0 as asynchronous and 1 as resynchronized, where it ran 0 as synchronous and set EVD |
+| 0121 | AVR8X Configuration Change Protection: CPU.CCP 0xD8 (IOREG) or 0x9D (SPM) opens a 4-instruction window, counted in executed instructions; outside it a CPU write to a protected register or field is dropped with LOG_GUEST_ERROR. The protected list comes from each data sheet's CCP table through the device profile (`ccp_regs`); silicon: AVR64EA48 Curiosity Nano ignores an unprotected CLKCTRL.MCLKCTRLB write |
+| 0122 | Probed pads (`pp-trace.probe`): a model that reaches a probed pad draws each frame bit by bit in virtual time (`hw/misc/pp_wire.c`), and the recorder sends every edge of a probed pad, no PAD_BUSY; AVR8X USART and SERCOM USART first |
+| 0123 | Probed pads: back-to-back frames start from the previous frame's nominal end, so `-icount` lateness never adds up |
+| 0124 | Probed pads: classic SAM UART and USART frames, timed from BRGR (DS60001527J) |
+| 0125 | Probed pads: SERCOM SPI host SCK and DO, pads from DOPO, with CPOL, CPHA and DORD |
 
 ## Setting it up
 

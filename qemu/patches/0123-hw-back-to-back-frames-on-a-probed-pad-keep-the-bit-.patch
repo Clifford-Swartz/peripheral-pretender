@@ -1,0 +1,179 @@
+From 068fcc81c44c6bb6e02b7b7d571d28510549f322 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 09:52:49 -0700
+Subject: hw: back-to-back frames on a probed pad keep the bit clock
+
+The timer that ends a frame fires at the first instruction at or after
+its time (-icount: up to 2^shift ns late), and the next frame started
+from there: each frame drifted by that much. A frame that follows the
+last one within a bit time now starts where it ended, as the
+transmitter's bit clock runs on, and the model times its end from that
+start.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/char/avr8x_usart.c     |  7 ++++---
+ hw/char/mchp_sercom.c     |  8 +++++---
+ hw/misc/pp_wire.c         | 17 +++++++++++++----
+ include/hw/misc/pp_wire.h | 17 +++++++++++++----
+ 4 files changed, 35 insertions(+), 14 deletions(-)
+
+diff --git a/hw/char/avr8x_usart.c b/hw/char/avr8x_usart.c
+index 2ef1c161..94eb01e8 100644
+--- a/hw/char/avr8x_usart.c
++++ b/hw/char/avr8x_usart.c
+@@ -258,6 +258,7 @@ static gboolean avr8x_usart_tx_send(void *do_not_use, GIOCondition cond,
+     Avr8xUsartState *s = opaque;
+     uint8_t ch = s->tx_shift;
+     uint64_t frame_ns;
++    int64_t start;
+ 
+     s->watch_tag = 0;
+     if (qemu_chr_fe_write(&s->chr, &ch, 1) <= 0) {
+@@ -271,6 +272,7 @@ static gboolean avr8x_usart_tx_send(void *do_not_use, GIOCondition cond,
+     trace_avr8x_usart_tx(MCHP_REGBLOCK(s)->name, ch);
+     pp_trace_event(PP_TRACE_UART_TX, s->trace_src, ch, 0);
+     frame_ns = 0;
++    start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+     if (s->pace_tx || pp_wire_on(&s->wire)) {
+         /* The ninth bit, of 9-bit characters, is TXDATAH.DATA8 */
+         uint16_t c9 = ch | (avr8x_usart_reg(s, s->map->txdatal + 1) & 1) << 8;
+@@ -278,13 +280,12 @@ static gboolean avr8x_usart_tx_send(void *do_not_use, GIOCondition cond,
+         unsigned n = avr8x_usart_frame(s, c9, &bits, &num, &den);
+ 
+         if (n && pp_wire_on(&s->wire)) {
+-            pp_wire_send(&s->wire, s->txd, bits, n, num, den);
++            start = pp_wire_send(&s->wire, s->txd, bits, n, num, den);
+         }
+         frame_ns = n ? pp_wire_ns(n, num, den) : 0;
+     }
+     if (frame_ns) {
+-        timer_mod(s->frame_timer,
+-                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + frame_ns);
++        timer_mod(s->frame_timer, start + frame_ns);
+     } else {
+         avr8x_usart_tx_done(s);
+     }
+diff --git a/hw/char/mchp_sercom.c b/hw/char/mchp_sercom.c
+index aa3eadd1..8caaf28d 100644
+--- a/hw/char/mchp_sercom.c
++++ b/hw/char/mchp_sercom.c
+@@ -414,6 +414,7 @@ static gboolean mchp_sercom_tx_send(void *do_not_use, GIOCondition cond,
+     MchpSercomState *s = opaque;
+     uint8_t ch = s->tx_shift;
+     uint64_t frame_ns;
++    int64_t start;
+ 
+     s->watch_tag = 0;
+     if (qemu_chr_fe_write(&s->chr, &ch, 1) <= 0) {
+@@ -429,18 +430,19 @@ static gboolean mchp_sercom_tx_send(void *do_not_use, GIOCondition cond,
+     pp_trace_event(PP_TRACE_UART_TX, s->trace_src, ch, 0);
+ 
+     frame_ns = 0;
++    start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+     if (s->pace_tx || pp_wire_on(&s->wire)) {
+         uint64_t bits, num, den;
+         unsigned n = mchp_sercom_frame(s, s->tx_shift, &bits, &num, &den);
+ 
+         if (n && pp_wire_on(&s->wire)) {
+-            pp_wire_send(&s->wire, mchp_sercom_txd(s), bits, n, num, den);
++            start = pp_wire_send(&s->wire, mchp_sercom_txd(s), bits, n, num,
++                                 den);
+         }
+         frame_ns = n ? pp_wire_ns(n, num, den) : 0;
+     }
+     if (frame_ns) {
+-        timer_mod(s->frame_timer,
+-                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + frame_ns);
++        timer_mod(s->frame_timer, start + frame_ns);
+     } else {
+         mchp_sercom_tx_done(s);
+     }
+diff --git a/hw/misc/pp_wire.c b/hw/misc/pp_wire.c
+index 90a3e051..4e8dfec1 100644
+--- a/hw/misc/pp_wire.c
++++ b/hw/misc/pp_wire.c
+@@ -68,6 +68,7 @@ void pp_wire_init(PpWire *w, Object *owner)
+     w->owner = owner;
+     w->line = NULL;
+     w->level = -1;
++    w->end = 0;
+     w->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, pp_wire_tick, w);
+ }
+ 
+@@ -93,18 +94,26 @@ void pp_wire_set(PpWire *w, qemu_irq line, int level)
+     pp_wire_drive(w, level);
+ }
+ 
+-void pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
+-                  uint64_t num, uint64_t den)
++int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits,
++                     unsigned nbits, uint64_t num, uint64_t den)
+ {
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++
+     if (!nbits || nbits > 64 || !den) {
+-        return;
++        return now;
+     }
+     pp_wire_set(w, line, w->line == line ? w->level : -1);
++    /* Back to back: on from the last frame's end */
++    if (w->end && now >= w->end && now - w->end < pp_wire_ns(1, num, den)) {
++        now = w->end;
++    }
+     w->bits = bits;
+     w->nbits = nbits;
+     w->pos = 0;
+     w->num = num;
+     w->den = den;
+-    w->start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    w->start = now;
++    w->end = now + pp_wire_ns(nbits, num, den);
+     pp_wire_step(w);
++    return now;
+ }
+diff --git a/include/hw/misc/pp_wire.h b/include/hw/misc/pp_wire.h
+index f51b60ee..8d36f15a 100644
+--- a/include/hw/misc/pp_wire.h
++++ b/include/hw/misc/pp_wire.h
+@@ -11,7 +11,11 @@
+  * QEMU_CLOCK_VIRTUAL. A bit time is a fraction (@num / @den ns), so the
+  * edges of a long frame keep the exact rate the registers and clock give,
+  * rounded to the nanosecond at each edge and never accumulated. The line
+- * then keeps the last level (a UART's stop bit: idle high).
++ * then keeps the last level (a UART's stop bit: idle high). A frame that
++ * follows the last one within a bit time starts where that one ended, as
++ * the transmitter's bit clock runs on: the timer that ends a frame fires
++ * at the first instruction at or after its time, and back-to-back frames
++ * would otherwise drift by that much each.
+  *
+  * The wire only draws: the model times the frame itself (its frame timer,
+  * which migrates), so a frame in flight at a snapshot finishes on time
+@@ -34,6 +38,7 @@ typedef struct PpWire {
+     uint64_t bits;              /* the frame, first bit in bit 0 */
+     unsigned nbits, pos;
+     int64_t start;
++    int64_t end;                /* the last frame's end, as drawn */
+     uint64_t num, den;          /* a bit lasts num / den ns */
+ } PpWire;
+ 
+@@ -49,9 +54,13 @@ bool pp_wire_on(PpWire *w);
+  */
+ void pp_wire_set(PpWire *w, qemu_irq line, int level);
+ 
+-/* Draw the @nbits levels of @bits on @line, a bit every @num / @den ns */
+-void pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
+-                  uint64_t num, uint64_t den);
++/*
++ * Draw the @nbits levels of @bits on @line, a bit every @num / @den ns;
++ * returns the frame's start (QEMU_CLOCK_VIRTUAL), from which the model
++ * times the frame's end
++ */
++int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
++                     uint64_t num, uint64_t den);
+ 
+ /* @n bit times in ns (@n * @num / @den), what a frame of @n bits takes */
+ uint64_t pp_wire_ns(uint64_t n, uint64_t num, uint64_t den);
+-- 
+2.53.0.windows.2
+

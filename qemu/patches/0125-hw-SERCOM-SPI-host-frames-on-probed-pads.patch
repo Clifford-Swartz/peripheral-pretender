@@ -1,0 +1,231 @@
+From 794db92b01f603cd3fece9a1e284884e6f11cfaf Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Tue, 10 Nov 2026 09:58:49 -0700
+Subject: hw: SERCOM SPI host frames on probed pads
+
+While a pad the SERCOM reaches is probed, the SPI host drives SCK at
+CPOL and DO, and draws each character on them (DOPO, CPOL, CPHA, DORD;
+SCK at f_ref / (2 (BAUD + 1))), the character then taking its time as
+with pace-tx. pp_wire_send_at() starts SCK with its data line.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hw/char/mchp_sercom.c     | 86 +++++++++++++++++++++++++++++++++------
+ hw/misc/pp_wire.c         | 29 ++++++++-----
+ include/hw/misc/pp_wire.h |  7 ++++
+ 3 files changed, 98 insertions(+), 24 deletions(-)
+
+diff --git a/hw/char/mchp_sercom.c b/hw/char/mchp_sercom.c
+index 8caaf28d..86883660 100644
+--- a/hw/char/mchp_sercom.c
++++ b/hw/char/mchp_sercom.c
+@@ -16,6 +16,12 @@
+  * rate: a start bit, the data bits in CTRLA.DORD order, parity
+  * (CTRLA.FORM, CTRLB.PMODE) and 1 or 2 stop bits (DS60001632H 30.6.2.1,
+  * Frame Formats). TXC then waits for the frame's end, as with "pace-tx".
++ * The SPI host likewise drives SCK at CPOL and DO while enabled and draws
++ * each character on them (CTRLA.DOPO: ATDF SERCOM_SPIM_CTRLA__DOPO; CPOL,
++ * CPHA, DORD; SCK at f_ref / (2 (BAUD + 1)), DS60001632H 31.6.2.3), its
++ * character time then passing as with "pace-tx". DO holds the last bit
++ * between characters and starts low (the data sheet does not say). The
++ * hardware SS (MSSEN) is not drawn.
+  *
+  * The SPI host (MODE 3) shifts each DATA write out on the instance's SSI
+  * bus at once and takes the reply into a two-character receive buffer
+@@ -134,7 +140,8 @@ struct MchpSercomState {
+     guint watch_tag;            /* waiting for the chardev to take tx_shift */
+     QEMUTimer *frame_timer;     /* end of the frame on the wire (pace-tx) */
+     qemu_irq pad[4];            /* PAD[0..3] to the pads (probes only) */
+-    PpWire wire;                /* frames on TxD while probed */
++    PpWire wire;                /* frames on TxD (SPI: DO) while probed */
++    PpWire sck;                 /* SPI host: SCK while probed */
+     Notifier probes;
+     QEMUTimer *resume_timer;    /* restart the chardev I/O after loadvm */
+ 
+@@ -340,10 +347,36 @@ static qemu_irq mchp_sercom_txd(MchpSercomState *s)
+                              MCHP_SERCOM_USART_INT_CTRLA, TXPO) == 1 ? 2 : 0];
+ }
+ 
+-/* TxD: driven while probed and the transmitter is on (idle high) */
++/* SPI host: the pads DOPO puts DO and SCK on (ATDF, CTRLA.DOPO) */
++static const uint8_t mchp_sercom_do_pads[] = { 0, 2, 3, 0 };
++static const uint8_t mchp_sercom_sck_pads[] = { 1, 3, 1, 3 };
++
++/*
++ * The pads while probed: TxD high while the transmitter is on; an SPI
++ * host's SCK at CPOL and DO at its last level; else released
++ */
+ static void mchp_sercom_txd_idle(MchpSercomState *s)
+ {
+-    if (pp_wire_on(&s->wire) && mchp_sercom_tx_enabled(s)) {
++    uint32_t ctrla = mchp_sercom_reg(s, A_CTRLA, 4);
++    unsigned dopo = FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, DOPO);
++    bool on = pp_wire_on(&s->wire);
++
++    if (on && mchp_sercom_mode(s) == MCHP_SERCOM_MODE_SPIM &&
++        mchp_sercom_enabled(s)) {
++        qemu_irq dout = s->pad[mchp_sercom_do_pads[dopo]];
++
++        if (!s->tx_busy) {
++            pp_wire_set(&s->wire, dout, s->wire.line == dout &&
++                        s->wire.level >= 0 ? s->wire.level : 0);
++            pp_wire_set(&s->sck, s->pad[mchp_sercom_sck_pads[dopo]],
++                        FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, CPOL));
++        }
++        return;
++    }
++    if (s->sck.line) {
++        pp_wire_set(&s->sck, s->sck.line, -1);
++    }
++    if (on && mchp_sercom_tx_enabled(s)) {
+         if (!s->tx_busy || s->wire.line != mchp_sercom_txd(s) ||
+             s->wire.level < 0) {
+             pp_wire_set(&s->wire, mchp_sercom_txd(s), 1);
+@@ -542,9 +575,8 @@ static uint32_t mchp_sercom_data_read(MchpSercomState *s, bool side_effects)
+ /* The pad CTRLA.DOPO puts the data output on (DS 32.8.1) */
+ static unsigned mchp_sercom_spi_do_pad(uint32_t ctrla)
+ {
+-    static const uint8_t pad[] = { 0, 2, 3, 0 };
+-
+-    return pad[FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, DOPO)];
++    return mchp_sercom_do_pads[FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA,
++                                          DOPO)];
+ }
+ 
+ /*
+@@ -590,16 +622,42 @@ static void mchp_sercom_spi_write(MchpSercomState *s, uint32_t data)
+     }
+     trace_mchp_sercom_spi(MCHP_REGBLOCK(s)->name, tx, rx);
+     pp_trace_event(PP_TRACE_SPI, s->trace_src, tx, rx);
+-    if (s->pace_tx && clock_get_hz(MCHP_REGBLOCK(s)->gclk)) {
++    if ((s->pace_tx || pp_wire_on(&s->wire)) &&
++        clock_get_hz(MCHP_REGBLOCK(s)->gclk)) {
+         /* f = ref / (2 * (BAUD + 1)): DRE stays low for the character */
+-        uint64_t ns = muldiv64(2ull * (mchp_sercom_reg(s, A_BAUD, 1) + 1) *
+-                               bits, NANOSECONDS_PER_SECOND,
+-                               clock_get_hz(MCHP_REGBLOCK(s)->gclk));
+-
++        uint64_t num = (mchp_sercom_reg(s, A_BAUD, 1) + 1ull) *
++                       NANOSECONDS_PER_SECOND;     /* half a bit: num / den */
++        uint64_t den = clock_get_hz(MCHP_REGBLOCK(s)->gclk);
++        int64_t start = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++
++        if (pp_wire_on(&s->wire)) {
++            unsigned dopo = FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, DOPO);
++            bool cpol = FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, CPOL);
++            bool cpha = FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, CPHA);
++            bool lsb = FIELD_EX32(ctrla, MCHP_SERCOM_SPIM_CTRLA, DORD);
++            uint64_t dout = 0, sck = 0;
++
++            /*
++             * Half bits: each data bit spans two; SCK's leading edge is
++             * in the middle of a bit with CPHA 0 (data set up before it),
++             * at its start with CPHA 1; then SCK idles at CPOL
++             */
++            for (unsigned k = 0; k < bits; k++) {
++                uint64_t b = extract32(tx, lsb ? k : bits - 1 - k, 1);
++
++                dout |= (b << (2 * k)) | (b << (2 * k + 1));
++                sck |= (uint64_t)(cpol ^ cpha) << (2 * k) |
++                       (uint64_t)(cpol ^ !cpha) << (2 * k + 1);
++            }
++            sck |= (uint64_t)cpol << (2 * bits);
++            start = pp_wire_send(&s->wire, s->pad[mchp_sercom_do_pads[dopo]],
++                                 dout, 2 * bits, num, den);
++            pp_wire_send_at(&s->sck, s->pad[mchp_sercom_sck_pads[dopo]], sck,
++                            2 * bits + 1, num, den, start);
++        }
+         s->tx_busy = true;
+         s->tx_shift = rx;
+-        timer_mod(s->frame_timer,
+-                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
++        timer_mod(s->frame_timer, start + pp_wire_ns(2 * bits, num, den));
+         return;
+     }
+     mchp_sercom_spi_done(s, rx);
+@@ -1014,6 +1072,7 @@ static bool mchp_sercom_realize(MchpRegBlock *rb, Error **errp)
+     s->i2c_stop_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                      mchp_sercom_i2c_stop_done, s);
+     pp_wire_init(&s->wire, OBJECT(s));
++    pp_wire_init(&s->sck, OBJECT(s));
+     s->probes.notify = mchp_sercom_probes_changed;
+     pp_trace_probe_notifier(&s->probes);
+     qemu_chr_fe_set_handlers(&s->chr, mchp_sercom_can_receive,
+@@ -1032,6 +1091,7 @@ static void mchp_sercom_finalize(Object *obj)
+     if (s->wire.timer) {
+         notifier_remove(&s->probes);
+         pp_wire_finalize(&s->wire);
++        pp_wire_finalize(&s->sck);
+     }
+     g_free(s->fault_nack);
+     g_byte_array_unref(s->inject);
+diff --git a/hw/misc/pp_wire.c b/hw/misc/pp_wire.c
+index 4e8dfec1..109e4236 100644
+--- a/hw/misc/pp_wire.c
++++ b/hw/misc/pp_wire.c
+@@ -94,26 +94,33 @@ void pp_wire_set(PpWire *w, qemu_irq line, int level)
+     pp_wire_drive(w, level);
+ }
+ 
+-int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits,
+-                     unsigned nbits, uint64_t num, uint64_t den)
++void pp_wire_send_at(PpWire *w, qemu_irq line, uint64_t bits,
++                     unsigned nbits, uint64_t num, uint64_t den, int64_t start)
+ {
+-    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+-
+     if (!nbits || nbits > 64 || !den) {
+-        return now;
++        return;
+     }
+     pp_wire_set(w, line, w->line == line ? w->level : -1);
+-    /* Back to back: on from the last frame's end */
+-    if (w->end && now >= w->end && now - w->end < pp_wire_ns(1, num, den)) {
+-        now = w->end;
+-    }
+     w->bits = bits;
+     w->nbits = nbits;
+     w->pos = 0;
+     w->num = num;
+     w->den = den;
+-    w->start = now;
+-    w->end = now + pp_wire_ns(nbits, num, den);
++    w->start = start;
++    w->end = start + pp_wire_ns(nbits, num, den);
+     pp_wire_step(w);
++}
++
++int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits,
++                     unsigned nbits, uint64_t num, uint64_t den)
++{
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++
++    /* Back to back: on from the last frame's end */
++    if (w->end && den && now >= w->end &&
++        now - w->end < pp_wire_ns(1, num, den)) {
++        now = w->end;
++    }
++    pp_wire_send_at(w, line, bits, nbits, num, den, now);
+     return now;
+ }
+diff --git a/include/hw/misc/pp_wire.h b/include/hw/misc/pp_wire.h
+index 8d36f15a..f970ebff 100644
+--- a/include/hw/misc/pp_wire.h
++++ b/include/hw/misc/pp_wire.h
+@@ -62,6 +62,13 @@ void pp_wire_set(PpWire *w, qemu_irq line, int level);
+ int64_t pp_wire_send(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
+                      uint64_t num, uint64_t den);
+ 
++/*
++ * As pp_wire_send(), from @start (a frame on another line that goes with
++ * this one: an SPI host's SCK with its data output)
++ */
++void pp_wire_send_at(PpWire *w, qemu_irq line, uint64_t bits, unsigned nbits,
++                     uint64_t num, uint64_t den, int64_t start);
++
+ /* @n bit times in ns (@n * @num / @den), what a frame of @n bits takes */
+ uint64_t pp_wire_ns(uint64_t n, uint64_t num, uint64_t den);
+ 
+-- 
+2.53.0.windows.2
+
