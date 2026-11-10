@@ -75,6 +75,7 @@ BZ_MODELS = {"BLE": "PP_BzRadio", "BTZBSYS": "PP_BzRadio", "CFG": "PP_BzCfg",
              "CMCC": "PP_BzSfr", "CRU": "PP_BzCru", "DMT": "PP_BzDmt",
              "GPIO": "PP_BzGpio", "PCHE": "PP_BzSfr", "PPS": "PP_BzPps",
              "RCON": "PP_BzRcon", "WDT": "PP_BzWdt",
+             "DSU": "PP_BzDsu",        # pp-qemu's DSU with keep-did
              "AC": "PP_RegBlock"}      # pp-qemu: no pad wiring here yet
 BZ_HOOKS = ["HOOK_PRE_READ", "HOOK_POST_WRITE"]
 # The pads: a PORT (PP_Port) the GPIO blocks drive, at an address nothing
@@ -567,7 +568,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         bz_model = BZ_MODELS.get(inst["module"]) if bz else None     # [bz]
         model = bz_model or model
         table.write_text(regblock_table(inst, ip, nvm_word, revision,
-                                        BZ_HOOKS if bz_model and bz_model != "PP_RegBlock"
+                                        BZ_HOOKS if bz_model not in (None, "PP_RegBlock", "PP_BzDsu")
                                         else None),
                          encoding="utf-8")
         tables.append(table)

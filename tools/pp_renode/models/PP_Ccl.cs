@@ -59,7 +59,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private static int Bit(int v, int n) => (v >> n) & 1;
 
-        private uint Lut(int n) => Get(Find("LUTCTRL"), n);
+        // [bz] LUTs of this instance (WBZ45x have 2): one the instance lacks
+        // reads as never enabled (pp-qemu's ccl_nluts(), ccl_lut())
+        private int NLuts => Math.Min(Luts, Find("LUTCTRL")?.Count ?? 0);
+
+        private uint Lut(int n) => n < NLuts ? Get(Find("LUTCTRL"), n) : 0;
 
         private uint LutField(uint ctrl, string field)
         {
@@ -96,7 +100,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case InselFeedback:
                     return Bit(seq, n / 2) != 0;
                 case InselLink:
-                    return Bit(outv, (n + 1) % Luts) != 0;
+                    return Bit(outv, (n + 1) % Math.Max(NLuts, 1)) != 0;    // [bz]
                 case InselEvent:
                     return LutField(ctrl, "LUTEI") != 0 && Bit(strobe, n) != 0;
                 case InselIo:
