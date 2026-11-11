@@ -1,0 +1,3 @@
+PP blinky: PIC32MM0064GPL036 on PIC32MM Curiosity (DM320101)
+LED0 blinks at 2 Hz; hold SW0 for 8 Hz
+SW0 pressed count=0x0001

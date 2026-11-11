@@ -413,6 +413,11 @@ def parse(path: str) -> Device:
         device.params.setdefault("__VTOR_PRESENT", "0")
     device.dfp_name, device.dfp_version = find_dfp(path)
     if device.is_mips:
+        # PIC32MM: the ATDF names no irq-index; an interrupt's flag is its
+        # vector (DS60001324B Table 7-2: vector n, IFS bit n)
+        for it in device.interrupts:
+            if it.irq is None:
+                it.irq, it.irq_name = it.index, it.name
         # PIC32 MIPS: the SFRs come from the pack's EDC file (edc.py)
         from . import edc
         pic = edc.edc_path(path, device.name)

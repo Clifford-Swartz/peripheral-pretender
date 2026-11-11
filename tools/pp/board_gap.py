@@ -86,9 +86,10 @@ BLOCKED = {
            "mid-range PIC16F1 need a CPU written from nothing",
     "dsPIC33A": "no QEMU target: the dsPIC33A is a 32-bit core of its own "
                 "(target/pic24 runs the 16-bit PIC24 and dsPIC33)",
-    "MIPS": "QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the "
-            "MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, "
-            "shadow sets and EIC mode are done)",
+    "MIPS": "the microAptiv MPU core (TLB; the MZ EF's FPU) and the DSP ASE "
+            "r2 are in neither engine yet; QEMU lacks the microAptiv UC too "
+            "(the PIC32MX's M4K runs on both, the PIC32MM's microAptiv UC with "
+            "microMIPS on Renode: renode/mips)",
     "MPU": "a microprocessor the bare-metal engine (mchp-mpu-soc) does not have yet; Linux: docs/research/mpu-linux.md",
 }
 
@@ -139,8 +140,9 @@ class Kit:
 def blocked_family(device: str) -> str:
     """The BLOCKED key of a chip, or "" when QEMU can run it."""
     u = device.upper()
-    # The PIC32MX's M4K runs (pic32m-kit); microAptiv parts do not yet
-    if re.match(r"PIC32M|PIC32WK", u) and not u.startswith("PIC32MX"):
+    # The PIC32MX's M4K runs (pic32m-kit; Renode too); the PIC32MM's
+    # microAptiv UC runs on Renode only (renode/mips); the others do not yet
+    if re.match(r"PIC32M|PIC32WK", u) and not u.startswith(("PIC32MX", "PIC32MM")):
         return "MIPS"
     # SAM9X7 (ARM926EJ-S, AIC) and SAMA7 (Cortex-A7, GIC) run bare metal on
     # mchp-mpu-soc

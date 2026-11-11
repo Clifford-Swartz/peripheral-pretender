@@ -10,7 +10,7 @@ only for what the kits before it left. Read the hours as ceilings: priced with t
 overlays of their day, the AVR64EA48 and the PyKit come out 1.7 to 2.6 times what they
 took (`tests/test_board_gap.py`). Rates: board 1.0, device 0.25, family 1.0, version 0.05, variant 0.25, boot 0.25, new 0.5, heavy 2.5.
 
-**0 kits reachable: 0 h to bring up, plus 0 h of shared peripherals. 5 blocked.**
+**0 kits reachable: 0 h to bring up, plus 0 h of shared peripherals. 4 blocked.**
 
 ## Order
 
@@ -24,14 +24,13 @@ No board has these yet; each is priced once. Boards come up without them.
 | Peripheral | Hours | Kits |
 |---|---|---|
 
-## Blocked: 5 kits
+## Blocked: 4 kits
 
 | Kit | Board | Why |
 |---|---|---|
 | EV17P63A | dsPIC33AK Curiosity Nano | no QEMU target: the dsPIC33A is a 32-bit core of its own (target/pic24 runs the 16-bit PIC24 and dsPIC33) |
-| DM320101 | PIC32MM Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
-| EV87D54A | PIC32MZ DA Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
-| EV15D86A | PIC32MK MCA Curiosity Pro | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
-| EV12F11A | PIC32 WFI32E Curiosity | QEMU lacks the microAptiv cores (UC: microMIPS only; MPU), the MCU ASE and these chips' interrupt controller (the PIC32MX's M4K, shadow sets and EIC mode are done) |
+| EV87D54A | PIC32MZ DA Curiosity | the microAptiv MPU core (TLB; the MZ EF's FPU) and the DSP ASE r2 are in neither engine yet; QEMU lacks the microAptiv UC too (the PIC32MX's M4K runs on both, the PIC32MM's microAptiv UC with microMIPS on Renode: renode/mips) |
+| EV15D86A | PIC32MK MCA Curiosity Pro | the microAptiv MPU core (TLB; the MZ EF's FPU) and the DSP ASE r2 are in neither engine yet; QEMU lacks the microAptiv UC too (the PIC32MX's M4K runs on both, the PIC32MM's microAptiv UC with microMIPS on Renode: renode/mips) |
+| EV12F11A | PIC32 WFI32E Curiosity | the microAptiv MPU core (TLB; the MZ EF's FPU) and the DSP ASE r2 are in neither engine yet; QEMU lacks the microAptiv UC too (the PIC32MX's M4K runs on both, the PIC32MM's microAptiv UC with microMIPS on Renode: renode/mips) |
 
 \* the expected chip; Phase 0 confirms it from the kit's user guide. **Bold**: high demand.

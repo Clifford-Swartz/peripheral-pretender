@@ -25,7 +25,8 @@ onboarding is reading the user guide:
   profiles/<device>.yaml         when the chip is new
   generator/devices.txt, tools/pp/packs.py, scripts/fetch_packs.py
   pp-qemu                        when the chip is new: its SoC type and
-                                 descriptor
+                                 descriptor; not for a kit with "engine:
+                                 renode" (Renode only: no pp-qemu model)
 
 Re-running changes nothing that is in place: each step looks first. It does
 not generate, build or test; see playbooks/onboard-board.md.
@@ -1456,6 +1457,10 @@ def kit_block(kit: dict) -> dict:
                  "vcom-rx": vcom["rx"]}
     else:
         block = {"qemu": "mchp-kit", "vcom": vcom["sercom"]}
+    if kit.get("engine") == "renode":
+        # Renode only: QEMU has no model of the chip (tools/pp/qemu.py
+        # lists no such machine)
+        block["engine"] = "renode"
     return {**block, **kit.get("parts", {})}
 
 
@@ -1586,7 +1591,8 @@ def main() -> None:
         fw_writer(kit)
         profile(kit)
         registries(kit)
-        soc_writer(kit)
+        if kit.get("engine") != "renode":
+            soc_writer(kit)
         board_json(kit)
         fw = ARCH_FIRMWARE.get(arch, "hello")
         print(f"{kit['id']}: {kit['machine']}, firmware/{fw}/boards/"

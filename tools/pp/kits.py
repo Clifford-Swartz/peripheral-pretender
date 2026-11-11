@@ -71,7 +71,7 @@ def properties(board: dict) -> list[str]:
     if switch.get("pullup"):
         props.append("sw0-pullup=on")
     props += [f"{key}={value}" for key, value in board["kit"].items()
-              if key != "qemu"]
+              if key not in ("qemu", "engine")]
     return props
 
 

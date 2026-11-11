@@ -82,6 +82,14 @@ namespace Antmicro.Renode.Peripherals.CPU
             base.OnGPIO(0, level != 0);
         }
 
+        // The same with the vector's offset from EBase, which the controller
+        // computes (PIC32MM: EBase + 0x200 + vector * (INTCON.VS << 3))
+        public void EicRequestOffset(uint level, uint vector, uint offset, uint srs)
+        {
+            TlibMipsEicRequestOffset(level, vector, offset, srs);
+            base.OnGPIO(0, level != 0);
+        }
+
         public override void OnGPIO(int number, bool value)
         {
             // Without EIC: Cause.IPn (IP0 and IP1 are the software ones)
@@ -330,6 +338,9 @@ namespace Antmicro.Renode.Peripherals.CPU
 
         [Import]
         private Action<uint, uint, uint> TlibMipsEicRequest;
+
+        [Import]
+        private Action<uint, uint, uint, uint> TlibMipsEicRequestOffset;
 
         [Import]
         private Action<int, int> TlibMipsSetIrqLine;

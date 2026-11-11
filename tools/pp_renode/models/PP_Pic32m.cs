@@ -42,6 +42,15 @@
 //   256) count PBCLK over the prescaler up to PR, then reset to 0 and pulse
 //   their interrupt. Not modelled: T32 pairs, external clocks, gating.
 //
+// PIC32MM (renode/mips, no pp-qemu model; DS60001324B): the same EVIC with
+//   the vector spacing in INTCON.VS (the controller presents the offset,
+//   EBase + 0x200 + vector * (VS << 3): the pack's linker script) and the
+//   shadow set of each priority in PRISS (PRInSS; single-vector mode SS0);
+//   the clock and reset unit ("cru", PP_Pic32mmCru): SYSCLK from FRC over
+//   FRCDIV, the system PLL (FRC or POSC times PLLMULT over PLLODIV), POSC,
+//   SOSC or LPRC, from FOSCSEL at reset (Registers 8-1, 8-2, 23-5); PBCLK
+//   is SYSCLK; CLKSTAT shows every enabled source ready.
+//
 // Not here, unlike pp-qemu: the UART frames on the pads (pp_wire) and the
 // PPS hand-over of UART TX pins to the UART.
 //
@@ -55,9 +64,20 @@ using Antmicro.Renode.Peripherals.UART;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
+    // The oscillator block the UARTs and timers take PBCLK from ("osc" on a
+    // PIC32MX, "cru" on a PIC32MM)
+    public interface IPP_Pic32mClock : IPeripheral
+    {
+        ulong PbclkHz { get; }
+        event Action PbclkChanged;
+    }
+
     // The configuration words: DEVCFG3 is the first word at @config
     public static class PP_Pic32mConfig
     {
+        public static IPP_Pic32mClock Clock(Func<string, IPP_Pic32mClock> peer) =>
+            peer("osc") ?? peer("cru");
+
         public static uint Devcfg(IMachine machine, long config, int n) =>
             machine.SystemBus.ReadDoubleWord((ulong)(config + 4 * (3 - n)));
     }
@@ -69,9 +89,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // @vectors: "irq:vector,..." (the descriptor's interrupt table);
         // @config: the configuration words' address (DEVCFG3)
         public PP_Pic32mEvic(IMachine machine, string table, long size = 0x400,
-            string vectors = "", int irqs = 0, long config = 0, int shadowSets = 1)
+            string vectors = "", int irqs = 0, long config = 0, int shadowSets = 1,
+            bool intconVs = false)
             : base(machine, table, size)
         {
+            this.intconVs = intconVs;
             this.irqs = Math.Min(irqs, MaxIrq);
             this.config = config;
             this.shadowSets = shadowSets;
@@ -164,7 +186,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     }
                 }
             }
-            if(!mvec)
+            if(intconVs)
+            {
+                // PIC32MM: PRISS (SS0 in single-vector mode, PRInSS)
+                var priss = V("PRISS");
+                if(!mvec)
+                {
+                    bestVec = 0;
+                    srs = priss & 1;
+                }
+                else
+                {
+                    srs = bestIp != 0 ? (priss >> (int)(4 * bestIp)) & 0xF : 0;
+                }
+            }
+            else if(!mvec)
             {
                 bestVec = 0;
                 srs = (intcon & IntconSs0) != 0 ? 1u : 0u;
@@ -175,7 +211,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             if(shadowSets == 0) srs = 0;
             if(bestIp != 0) SetReg32("INTSTAT", bestVec | bestIp << 8);
-            cpu?.EicRequest(bestIp, bestVec, srs);
+            if(intconVs && mvec)
+            {
+                // the pack's linker script: EBase + 0x200 + vector * (VS << 3)
+                var vs = (intcon >> 16) & 0x7F;
+                cpu?.EicRequestOffset(bestIp, bestVec, 0x200 + bestVec * (vs << 3), srs);
+            }
+            else
+            {
+                cpu?.EicRequest(bestIp, bestVec, srs);
+            }
         }
 
         // DS60001185H Register 28-4: FSRSSEL<2:0> is DEVCFG3<18:16>
@@ -193,6 +238,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly int irqs;
         private readonly long config;
         private readonly int shadowSets;
+        private readonly bool intconVs;
         private PP_MipsCpu cpu;
         private bool linked;
         private uint? fsrssel;
@@ -200,7 +246,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- OSC --------------------------------------------------------------------
 
-    public class PP_Pic32mOsc : PP_BzBlock
+    public class PP_Pic32mOsc : PP_BzBlock, IPP_Pic32mClock
     {
         public PP_Pic32mOsc(IMachine machine, string table, long size = 0x400,
             long config = 0, long poscHz = 0, long soscHz = 0)
@@ -342,6 +388,138 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong sysclk = FrcHz, pbclk = FrcHz / 8;
     }
 
+    // -- PIC32MM CRU ------------------------------------------------------------
+
+    public class PP_Pic32mmCru : PP_BzBlock, IPP_Pic32mClock
+    {
+        // @foscsel: the FOSCSEL configuration word's address (DS60001324B
+        // Table 23-3: 0x1FC017D4)
+        public PP_Pic32mmCru(IMachine machine, string table, long size = 0x400,
+            long foscsel = 0, long poscHz = 0, long soscHz = 0)
+            : base(machine, table, size)
+        {
+            this.foscsel = foscsel;
+            this.poscHz = (ulong)poscHz;
+            this.soscHz = (ulong)soscHz;
+        }
+
+        public ulong SysclkHz
+        {
+            get
+            {
+                Load();
+                return sysclk;
+            }
+        }
+
+        public ulong PbclkHz => SysclkHz;
+
+        public event Action PbclkChanged;
+
+        protected override bool ReadsHaveEffects => true;
+
+        protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
+        {
+            if(!loaded)
+            {
+                Load();
+                return Get(Storage(r), idx);
+            }
+            return stored;
+        }
+
+        protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
+        {
+            Load();
+            var name = Storage(r).Name;
+            if(name == "OSCCON")
+            {
+                var v = V("OSCCON");
+                if((v & Oswen) != 0)
+                {
+                    // The switch to NOSC completes at once
+                    v = (v & ~(7u << 12)) | (((v >> 8) & 7) << 12);
+                    SetReg32("OSCCON", v & ~Oswen);
+                }
+            }
+            Update();
+        }
+
+        protected override void ResetHold()
+        {
+            loaded = false;
+        }
+
+        // OSCCON and SPLLCON from FOSCSEL (Registers 8-1, 8-2, 23-5): read
+        // once the image is there
+        private void Load()
+        {
+            if(loaded) return;
+            loaded = true;
+            var cfg = machine.SystemBus.ReadDoubleWord((ulong)foscsel);
+            var fnosc = cfg & 7;
+            uint v = fnosc << 12 | fnosc << 8;
+            if(((cfg >> 6) & 1) != 0) v |= Soscen;
+            poscOff = ((cfg >> 8) & 3) == 3;
+            SetReg32("OSCCON", v);
+            // PLLMULT 3x, PLLODIV 1 (Register 8-2's reset), PLLICLK from PLLSRC
+            SetReg32("SPLLCON", 1u << 16 | (((cfg >> 4) & 1) != 0 ? PllIclk : 0));
+            Update();
+        }
+
+        private ulong Sysclk(uint osccon)
+        {
+            var frc = FrcHz / Div256[(osccon >> 24) & 7];
+            switch((osccon >> 12) & 7)
+            {
+                case 1:
+                {
+                    var spll = V("SPLLCON");
+                    ulong input = (spll & PllIclk) != 0 ? FrcHz : (poscOff ? 0 : poscHz);
+                    return input * PllMult[(spll >> 16) & 7] / Div256[(spll >> 24) & 7];
+                }
+                case 2: return poscOff ? 0 : poscHz;
+                case 4: return (osccon & Soscen) != 0 ? soscHz : 0;
+                case 5: return LprcHz;
+                default: return frc;
+            }
+        }
+
+        private void Update()
+        {
+            var osccon = V("OSCCON");
+            var sys = Sysclk(osccon);
+            // CLKSTAT: every source that runs is ready at once
+            uint stat = FrcRdy | SpdivRdy | LprcRdy;
+            if(!poscOff && poscHz != 0) stat |= PoscRdy;
+            if((osccon & Soscen) != 0 && soscHz != 0) stat |= SoscRdy;
+            if(((osccon >> 12) & 7) == 1) stat |= SpllRdy;
+            SetReg32("CLKSTAT", stat);
+            var changed = sys != sysclk;
+            sysclk = sys;
+            if(!changed) return;
+            var cpu = Peer<PP_MipsCpu>("cpu");
+            if(cpu != null && sys != 0)
+            {
+                cpu.CountFrequency = sys / 2;
+                cpu.PerformanceInMips = (uint)Math.Max(1, sys / 1000000);
+            }
+            PbclkChanged?.Invoke();
+        }
+
+        private static readonly uint[] PllMult = { 2, 3, 4, 6, 8, 12, 24, 24 };
+        private static readonly uint[] Div256 = { 1, 2, 4, 8, 16, 32, 64, 256 };
+        private const ulong FrcHz = 8000000, LprcHz = 32000;
+        private const uint Oswen = 1u << 0, Soscen = 1u << 1, PllIclk = 1u << 7;
+        private const uint SpllRdy = 1u << 7, LprcRdy = 1u << 5, SoscRdy = 1u << 4;
+        private const uint PoscRdy = 1u << 2, SpdivRdy = 1u << 1, FrcRdy = 1u << 0;
+
+        private readonly long foscsel;
+        private readonly ulong poscHz, soscHz;
+        private bool poscOff, loaded;
+        private ulong sysclk = FrcHz;
+    }
+
     // -- UART -------------------------------------------------------------------
 
     public class PP_Pic32mUart : PP_BzBlock, IUART
@@ -376,7 +554,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             get
             {
-                var hz = Cached<PP_Pic32mOsc>("osc")?.PbclkHz ?? 0;
+                var hz = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>)?.PbclkHz ?? 0;
                 var div = ((V("UxMODE") & ModeBrgh) != 0 ? 4u : 16u) * ((V("UxBRG") & 0xFFFF) + 1);
                 return (uint)(hz / div);
             }
@@ -503,7 +681,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private int Frame(out long ns)
         {
             ns = 0;
-            var hz = Cached<PP_Pic32mOsc>("osc")?.PbclkHz ?? 0;
+            var hz = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>)?.PbclkHz ?? 0;
             if(hz == 0) return 0;
             var mode = V("UxMODE");
             var pdsel = (mode >> 1) & 3;
@@ -629,7 +807,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Subscribe()
         {
             if(subscribed) return;
-            var osc = Cached<PP_Pic32mOsc>("osc");
+            var osc = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>);
             if(osc == null) return;
             subscribed = true;
             osc.PbclkChanged += () =>
@@ -641,7 +819,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             };
         }
 
-        private ulong Pbclk() => lastHz = Cached<PP_Pic32mOsc>("osc")?.PbclkHz ?? 0;
+        private ulong Pbclk() => lastHz = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>)?.PbclkHz ?? 0;
 
         private uint Prescale(uint con)
         {
