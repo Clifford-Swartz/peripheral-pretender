@@ -244,6 +244,15 @@ def test_what_renode_cannot_run_is_said_and_goes_to_pp_qemu(tmp_path,
     engine, why = pykit.pick_engine()
     assert engine == "qemu" and "the CIRCUITPY drive" in why and \
         "(lcd, neopixels, speaker, imu) have no Renode model yet" in why
+    # A circuit that changes in time runs in ngspice beside pp-qemu
+    monkeypatch.setattr(server.ngspice_lib, "available", lambda: True)
+    rc = App(None, None, workspace=tmp_path / "rc.json")
+    rc.emit = lambda m: None
+    rc.engine_choice = "renode"
+    asyncio.run(rc.apply_template("mc00-rc"))
+    engine, why = rc.twins[0].pick_engine()
+    assert engine == "qemu" and "it runs in ngspice in lockstep with " \
+        "pp-qemu" in why
     # Renode's own kit: there is no pp-qemu to go to
     mm = App("dm320101", None, workspace=tmp_path / "m.json").twin("b1")
     assert mm.engine == "renode" and mm.pick_engine() == ("renode", None)

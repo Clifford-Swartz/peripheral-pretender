@@ -190,6 +190,27 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             UpdateFunc();
         }
 
+        // A long value into @file instead of through the monitor's terminal
+        // (24 KiB of a panel's picture take it 150 ms): property or method
+        // @member of the peripheral @path ("sysbus.sercom1.ext1_oledc",
+        // "Frame"), as the monitor would print it
+        public void Save(string path, string member, string file)
+        {
+            if(!machine.TryGetByName<IPeripheral>(path, out var p))
+            {
+                throw new Antmicro.Renode.Exceptions.RecoverableException($"no peripheral {path}");
+            }
+            var type = p.GetType();
+            var property = type.GetProperty(member);
+            var method = property == null ? type.GetMethod(member, Type.EmptyTypes) : null;
+            if(property == null && method == null)
+            {
+                throw new Antmicro.Renode.Exceptions.RecoverableException($"{path} has no {member}");
+            }
+            var value = property != null ? property.GetValue(p) : method.Invoke(p, null);
+            System.IO.File.WriteAllText(file, Convert.ToString(value));
+        }
+
         // "<mask> <up>" in hex: the pads of group @g with a pull resistor on,
         // and those of them it pulls up
         public string Pull(int g)

@@ -1334,7 +1334,7 @@ class Twin:
                 bench_active=bool(groups), bench_groups=groups,
                 bench_analog=tuple((a["pad"], a["path"], a["property"])
                                    for a in self.board.get("analog_out", [])),
-                duty=True, trace=True, hold=True)
+                duty=True, trace=True, hold=True, frame_s=1 / 30)
             session.unsupported = list(self.unsupported)
             self.session = session
             try:
@@ -1346,14 +1346,15 @@ class Twin:
                             slot, ctl["property"],
                             round(c["values"][ctl["id"]] * ctl["scale"]))
                 await session.release()
-            except rs.Unsupported as e:
+            except Exception as e:
+                # What Renode says it cannot do, or a Renode that did not
+                # start: pp-qemu runs it, and the page gets the reason
                 await session.stop()
                 self.session = None
-                self.running_engine, self.engine_reason = None, str(e)
+                self.running_engine = None
+                self.engine_reason = str(e) if isinstance(e, rs.Unsupported) \
+                    else f"Renode did not start it ({e})"
                 return None
-            except Exception as e:      # report to the page, keep serving
-                self.emit({"type": "status", "state": "error", "error": str(e)})
-                return False
             return True
 
     async def start(self, elf: Path | None = None) -> None:

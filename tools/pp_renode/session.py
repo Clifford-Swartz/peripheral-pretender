@@ -21,8 +21,8 @@ SERCOM on a socket terminal; each frame the PORT model's State() gives
 every group's driven pads (by the PORT or a peripheral), levels and pulls,
 and its Stats() each pad's time driven high and low, as pp-qemu's
 "pX-stats" (PP_Port; the PIC16 port has its own). A long value (a panel's
-picture) comes through a file: the monitor's terminal is slow (24 KiB in
-150 ms, 10 ms by file).
+picture, a burst of edges) comes through a file (PP_Port.Save): the
+monitor's terminal is slow (24 KiB in 150 ms, 3 ms by file).
 
 Pacing: Renode charges each instruction at the CPU's PerformanceInMips,
 however fast the host runs it, so a firmware polling a register runs
@@ -64,17 +64,6 @@ TIME = re.compile(r"Elapsed (Virtual|Host) Time: (\d+):(\d+):([\d.]+)")
 HEX3 = re.compile(r"([0-9A-F]{8}) ([0-9A-F]{8}) ([0-9A-F]{8})")
 # What the monitor says when a command fails (pp_accept, tools group)
 MONITOR_ERROR = "There was an error executing command"
-# The monitor's Python (pp_link.py, included once the machine is there): a
-# long value into a file instead of through the terminal
-LINK_PY = '''\
-def mc_pp_save(path, member, file):
-    value = getattr(self.Machine[path], member)
-    if callable(value):
-        value = value()
-    f = open(file, "w")
-    f.write(str(value))
-    f.close()
-'''
 PORT_PATH = "/machine/soc/port"         # pp-qemu's PORT, as the server says
 PAD_GROUP = re.compile(r"p([a-z])-(bench|short)")
 EDGE = re.compile(r"^\s*(\d+) (\d+) ([01])\s*$", re.M)
@@ -209,12 +198,16 @@ class RenodeSession:
     # Loaded and not started until release(): the Clicks' controls are in
     # place before the firmware's first instruction
     hold: bool = False
+    # Seconds a frame (the reading of the pads included); frames read
+    frame_s: float = POLL_S
+    frames: int = 0
     unsupported: list[str] = field(default_factory=list)
     virtual_ns: int = 0
     click_state: dict = field(default_factory=dict)
     _gens: dict = field(default_factory=dict)
     _pp_port: bool = False
     _started: bool = False
+    _wake: asyncio.Event = field(default_factory=asyncio.Event)
     _n: int = 0
     pins: dict[str, list[list[float]]] = field(default_factory=dict)
     levels: dict[str, int] = field(default_factory=dict)
@@ -274,8 +267,6 @@ class RenodeSession:
         self.mips = self.cpu_hz / 1e6
         mport, uport = _free_port(), _free_port()
         resc = out / "bench.resc"
-        link = out / "pp_link.py"
-        link.write_text(LINK_PY, encoding="utf-8")
         models, _ = prelude(plat.models, out)
         resc.write_text("\n".join(
             models +
@@ -283,7 +274,6 @@ class RenodeSession:
              if self.log_file else []) + [
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-                f"include @{_monitor_path(link)}",
                 *plat.setup,
                 *plat.load(self.elf),
                 *([] if plat.own_rate else
@@ -380,11 +370,11 @@ class RenodeSession:
         where = self._resolve(path)
         if not where:
             raise Unsupported(f"{path} has no model on Renode")
-        if big:
+        if big and self._pp_port:
             self._n += 1
             file = Path(self._tmp.name) / f"value{self._n % 4}.txt"
             said = await self.monitor.execute(
-                f'pp_save "{where}" "{member(prop)}" '
+                f'sysbus.{self._port} Save "{where}" "{member(prop)}" '
                 f'"{_monitor_path(file)}"')
             if not said.strip():
                 return await asyncio.to_thread(file.read_text, "utf-8")
@@ -521,7 +511,10 @@ class RenodeSession:
         return out
 
     async def _poll(self) -> None:
+        loop = asyncio.get_running_loop()
         while True:
+            began = loop.time()
+            self._wake.clear()
             pins, levels = self._state(
                 await self.monitor.execute(f"sysbus.{self._port} State"))
             if pins and self._stats is not None:
@@ -534,13 +527,18 @@ class RenodeSession:
                 self.emit({"type": "levels", "levels": levels})
             # renode/web: the bench, what the Clicks show, the timeline
             self._n += 1
+            self.frames += 1
             if self.bench and self.bench_active and self._pp_port:
                 await self._bench_frame()
             if self.watch:
                 await self._watched()
             if self.trace_store is not None:
                 await self._edges()
-            await asyncio.sleep(POLL_S)
+            # A frame every frame_s, the reading included; sooner after an
+            # input (a button, a knob), so the page shows its effect at once
+            rest = max(0.005, self.frame_s - (loop.time() - began))
+            with contextlib.suppress(asyncio.TimeoutError):
+                await asyncio.wait_for(self._wake.wait(), rest)
 
     async def _times(self) -> tuple[float, float] | None:
         found = dict((k, int(h) * 3600 + int(m) * 60 + float(s))
@@ -606,6 +604,7 @@ class RenodeSession:
                                for b in self.board.get("buttons", [])) else -1
             await self.monitor.execute(
                 f"sysbus.{self._port} Drive {pin} {0 if pressed else release}")
+            self._wake.set()
 
     async def set_click(self, slot: str, prop: str, value) -> None:
         """Set property @prop ("temperature") of the Click in @slot: its
@@ -617,6 +616,7 @@ class RenodeSession:
             self.report(f"{slot}.{prop}: no model of that Click on Renode")
             return
         await self.set_prop(f"/machine/{slot}-click", prop, value)
+        self._wake.set()
 
     async def set_prop(self, path: str, prop: str, value) -> None:
         """Set pp-qemu's property @prop of QOM @path on the model that
