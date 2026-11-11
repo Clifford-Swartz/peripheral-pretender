@@ -403,13 +403,44 @@ def bz_params(inst: dict, dev: dict, board: dict) -> list[str]:
 # [bz] end
 
 
-# Clicks with a model on Renode (models/), by catalog id: the C# model, its
-# constructor parameters that are socket pads ("alertPin": the INT pad), and
-# the pull-ups the Click puts on its outputs (pp-qemu's mikrobus_clicks[])
+# Clicks with a model on Renode (models/), by catalog id, as pp-qemu's
+# mikrobus_clicks[] (hw/misc/mikrobus.c) has them: the C# model, the bus it
+# sits on ("i2c": at the catalog's address; "spi": on the socket's SPI host),
+# its constructor parameters that are socket pins ("alertPin": the INT pad),
+# the resistors on the Click that pull a socket pin up (1) or down (0) while
+# nothing drives it, and other constructor parameters. A model that derives
+# from PP_PadDevice is bound to its pads once the platform is loaded
+# ("pads": True).
+_ROTARY = {"model": "PP_ClickRotary", "bus": "spi", "pads": True,
+           "pins": {"latchPin": "cs", "mrPin": "rst", "encAPin": "pwm",
+                    "encBPin": "an", "swPin": "int"},
+           # R18 4.7k on RST, R19 4.7k on CS; R24/R25 pull the encoder's
+           # outputs down, which the model drives itself
+           "pulls": {"rst": 1, "cs": 0},
+           "params": {"length": "2"}}
 CLICK_MODELS = {
-    "thermo8": {"model": "PP_Mcp9808", "pins": {"alertPin": "int"},
+    "thermo8": {"model": "PP_Mcp9808", "bus": "i2c", "pins": {"alertPin": "int"},
                 "params": {"pullUp": "true"}},
+    # SSD1351: D/C on PWM, RES# on RST, the 15 V supply's EN on INT; R7 100k
+    # on CS, R8 10k on RST, R9 10k on INT
+    "oledc": {"model": "PP_Ssd1351", "bus": "spi", "pads": True,
+              "pins": {"csPin": "cs", "dcPin": "pwm", "resetPin": "rst",
+                       "vccPin": "int"},
+              "pulls": {"cs": 1, "rst": 1, "int": 0}},
+    "rotaryg": _ROTARY, "rotaryr": _ROTARY, "rotaryb": _ROTARY, "rotaryy": _ROTARY,
+    # Two digits on two 74HC595; R19 4.7k on RST, R22/R23 4.7k on PWM
+    "7seg": {"model": "PP_Hc595", "bus": "spi", "pads": True,
+             "pins": {"latchPin": "cs", "mrPin": "rst"},
+             "pulls": {"rst": 1, "pwm": 1}, "params": {"length": "2"}},
+    # 32 LEDs on four 74HC595, no pull resistors
+    "ledringr": {"model": "PP_Hc595", "bus": "spi", "pads": True,
+                 "pins": {"latchPin": "cs", "mrPin": "rst"},
+                 "params": {"length": "4"}},
+    # No device: the relay drivers' base resistors pull PWM and CS down
+    "relay": {"model": None, "bus": "gpio", "pulls": {"pwm": 0, "cs": 0}},
 }
+# The file a Click's model class is in, where it is not its own
+MODEL_FILES = {"PP_Hc595": "PP_ClickRotary"}
 
 
 @dataclass
@@ -783,28 +814,85 @@ def _pin(pad: str) -> int:
     return (ord(pad[1]) - ord("A")) * 32 + int(pad[2:])
 
 
-def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]:
-    """The platform lines of the Clicks plugged in @clicks (slot -> catalog
-    id) that have a Renode model, and their monitor paths by slot."""
+def socket_pads(board: dict, header: dict) -> dict[str, str]:
+    """The pad each mikroBUS pin of @header's socket is on ("an": "PB08"),
+    through an adapter's pin map where the socket is on one (the web
+    workspace's socket_ends(): adapters.json, the board's header holes)."""
+    from tools.pp_web import bench as web_bench, project as web_project
+    adapters = json.loads((Path(web_bench.__file__).parent / "adapters.json")
+                          .read_text(encoding="utf-8"))
+    holes = web_bench.header_holes(board)
+    pads = {}
+    for role, end in web_project.socket_ends(board, header, adapters, holes).items():
+        net = holes.get(end, {}).get("net") if (end or "").startswith("hole:") else end
+        if net and net.startswith("pin:"):
+            pads[role] = net[4:]
+    return pads
+
+
+def click_entries(board: dict, clicks: dict, port: str = "port"
+                  ) -> tuple[list[str], dict, list[str]]:
+    """The platform lines of the Clicks in @clicks that have a Renode model,
+    their monitor paths by slot, and the monitor commands that finish them
+    once the platform is loaded (the Click's pull resistors on its pads,
+    then the model bound to them).
+
+    @clicks maps a slot to a catalog id (the Click plugged into that header's
+    socket), or, for a Click's circuit wired to pads with no socket (a
+    product board), to {"id": catalog id, "pads": {mikroBUS pin: pad},
+    "bus": the SERCOM its bus pins are on}."""
     catalog = store.clicks()
     buses = board.get("mikrobus_buses", {})
-    lines, paths = [], {}
-    for slot, cid in sorted(clicks.items()):
+    lines, paths, setup = [], {}, []
+    selects: dict[str, int] = {}
+    for slot, plugged in sorted(clicks.items()):
+        wired = plugged if isinstance(plugged, dict) else {}
+        cid = wired.get("id", plugged)
         spec, info = CLICK_MODELS.get(cid), catalog.get(cid, {})
-        header = next((h for h in board["headers"] if h.get("slot") == slot), None)
-        m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
-        if not spec or not header or not m or "i2c" not in buses:
+        if not spec:
             continue                    # no model here: the Click stays QEMU's
-        bus, addr, name = buses["i2c"].lower(), int(m.group(1), 16), f"{slot}_{cid}"
-        lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
-                  f"    address: {addr}"]
-        for param, pin in spec["pins"].items():
-            pad = header["mikrobus"].get(pin)
-            if pad:
-                lines += [f"    {param}: {_pin(pad)}"]
-        lines += [f"    {k}: {v}" for k, v in spec.get("params", {}).items()] + [""]
-        paths[slot] = f"sysbus.{bus}.{name}"
-    return lines, paths
+        kind = spec.get("bus", "i2c")
+        if wired:
+            pads, bus = wired.get("pads", {}), (wired.get("bus") or "").lower()
+        else:
+            header = next((h for h in board.get("headers", [])
+                           if h.get("slot") == slot), None)
+            if not header or (kind != "gpio" and kind not in buses):
+                continue
+            pads = socket_pads(board, header)
+            bus = buses.get(kind, "").lower()
+        pulls = [f"sysbus.{port} Drive {_pin(pads[role])} {level}"
+                 for role, level in spec.get("pulls", {}).items() if pads.get(role)]
+        if not spec.get("model"):
+            setup += pulls              # resistors only: nothing to model
+            continue
+        if not bus:
+            continue                    # a device off a bus: not on Renode yet
+        name = f"{slot}_{cid}"
+        if kind == "i2c":
+            m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
+            if not m:
+                continue
+            addr = int(m.group(1), 16)
+            lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
+                      f"    address: {addr}"]
+        else:
+            # A chip select number of its own on that host: the devices
+            # watch their own CS pads
+            n = selects[bus] = selects.get(bus, -1) + 1
+            lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {n}"]
+        for param, role in spec["pins"].items():
+            if pads.get(role):
+                lines += [f"    {param}: {_pin(pads[role])}"]
+        params = dict(spec.get("params", {}))
+        if spec.get("pads") and port != "port":
+            params["port"] = f'"{port}"'
+        lines += [f"    {k}: {v}" for k, v in params.items()] + [""]
+        path = paths[slot] = f"sysbus.{bus}.{name}"
+        setup += pulls
+        if spec.get("pads"):
+            setup.append(f"{path} Connect")
+    return lines, paths, setup
 
 
 # --- group tz: ARMv8-M core ---
@@ -1585,12 +1673,19 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                   for b in board.get("buttons", []) if b.get("pullup") and b.get("pin")]
         setup += [f"sysbus.{port} Drive {_pin(pad)} 1"            # [e5x]
                   for pad in MACHINE_PULLUPS.get(board.get("machine", ""), [])]
-    click_lines, click_paths = click_entries(board, clicks or {})
+    click_lines, click_paths, click_setup = click_entries(board, clicks or {},
+                                                          port or "port")
     lines += click_lines
-    for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):
-        model = MODELS / f"{CLICK_MODELS[cid]['model']}.cs"
-        if model not in models:
-            models.append(model)
+    setup += click_setup
+    ids = {c.get("id") if isinstance(c, dict) else c for c in (clicks or {}).values()}
+    for cid in sorted(ids & set(CLICK_MODELS)):
+        spec = CLICK_MODELS[cid]
+        # the base class before the models that derive from it
+        for name in (["PP_PadDevice"] if spec.get("pads") else []) + \
+                [m for m in [spec["model"]] if m]:
+            model = MODELS / f"{MODEL_FILES.get(name, name)}.cs"
+            if model not in models:
+                models.append(model)
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
     return Platform(repl, (console or "").lower(), pydev, models, port, tables,
