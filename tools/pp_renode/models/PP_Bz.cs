@@ -1106,55 +1106,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private bool watched;
     }
 
-    // -- DSU ------------------------------------------------------------------
-
-    // pp-qemu's DSU (hw/misc/mchp_sysctrl.c) as the BZ parts have it
-    // (keep-did: the table's DID is whole): CTRL.CRC computes the CRC32 of
-    // ADDR, LENGTH (word-aligned) seeded by DATA, reversed polynomial
-    // 0xEDB88320, not complemented, at once; memory nothing is mapped at
-    // ends it with STATUSA.BERR and DONE. Chip erase is not modelled.
-    public class PP_BzDsu : PP_BzBlock
-    {
-        public PP_BzDsu(IMachine machine, string table, long size = 0x2000)
-            : base(machine, table, size)
-        {
-        }
-
-        protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
-        {
-            if(r.Offset != 0) return;              // CTRL; SWRST is PP_RegBlock's
-            if((written & Mask("CTRL", "CRC")) != 0) Crc32();
-        }
-
-        private void Crc32()
-        {
-            var crc = Value("DATA");
-            ulong addr = Value("ADDR") & 0xFFFFFFFCu;
-            var left = Value("LENGTH") & 0xFFFFFFFCu;
-            uint status = Mask("STATUSA", "DONE");
-            while(left != 0)
-            {
-                var n = (int)Math.Min(left, 256u);
-                if(machine.SystemBus.WhatIsAt(addr) == null ||
-                   machine.SystemBus.WhatIsAt(addr + (ulong)n - 1) == null)
-                {
-                    status |= Mask("STATUSA", "BERR");
-                    break;
-                }
-                var buf = machine.SystemBus.ReadBytes(addr, n);
-                for(var i = 0; i < n; i++)
-                {
-                    crc ^= buf[i];
-                    for(var b = 0; b < 8; b++) crc = (crc & 1) != 0 ? crc >> 1 ^ 0xEDB88320 : crc >> 1;
-                }
-                addr += (ulong)n;
-                left -= (uint)n;
-            }
-            SetReg32("DATA", crc);
-            SetReg32("STATUSA", Value("STATUSA") | status);
-        }
-    }
-
     // -- the radio: the status clock start-up waits on -------------------------
 
     public class PP_BzRadio : PP_BzBlock

@@ -208,6 +208,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private int Off(string name) => Find(name).Offset;
 
+        // A register an instance may lack, at its U2213 offset (pp-qemu's
+        // model works by those offsets, where an absent register reads 0):
+        // the PIC32CM SG00/GC00's TCC 03610 has no WEXCTRL, PATT or PATTBUF
+        // (no output matrix, dead time or pattern generation)
+        private int OffOr(string name, int u2213) => Find(name)?.Offset ?? u2213;
+
         // samdc: the SAM D21's TCC (the same U2213 at its older version)
         // names the buffers PATTB, WAVEB, PERB, CCB, their flags PATTBV,
         // WAVEBV, PERBV, CCBVx and FCTRLx.BLANK value 0 NONE. pp-qemu's model
@@ -254,17 +260,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             aCtrlbset = Off("CTRLBSET");
             aFctrla = Off("FCTRLA");
             aFctrlb = Off("FCTRLB");
-            aWexctrl = Off("WEXCTRL");
+            aWexctrl = OffOr("WEXCTRL", 0x14);
             aDrvctrl = Off("DRVCTRL");
             aEvctrl = Off("EVCTRL");
             aIntflag = Off("INTFLAG");
             aStatus = Off("STATUS");
             aCount = Off("COUNT");
-            aPatt = Off("PATT");
+            aPatt = OffOr("PATT", 0x38);
             aWave = Off("WAVE");
             aPer = Off("PER");
             aCc = Off("CC");
-            aPattbuf = Off("PATTBUF");
+            aPattbuf = OffOr("PATTBUF", 0x64);
             aPerbuf = Off("PERBUF");
             aCcbuf = Off("CCBUF");
 

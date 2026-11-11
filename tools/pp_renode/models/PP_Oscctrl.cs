@@ -19,7 +19,7 @@
 // (@xosc32kHz, while OSC32KCTRL enables it), XOSC / (2 (DIV + 1)) or its
 // GCLK channel (@dpllRefChannel). ONDEMAND is not modelled.
 //
-// PP_Gclk takes the oscillators' frequencies from here (IPP_ClockOutputs).
+// PP_Gclk takes the oscillators' frequencies from here (IPP_ClockSources).
 //
 
 using System;
@@ -27,7 +27,7 @@ using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_Oscctrl : PP_RegBlock, IPP_ClockOutputs
+    public class PP_Oscctrl : PP_RegBlock, IPP_ClockSources
     {
         public PP_Oscctrl(IMachine machine, string table, long size = 0x400,
             bool clockSource = true, long xoscHz = 0, long xosc32kHz = 0,
@@ -47,7 +47,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // -- the oscillators ----------------------------------------------------
 
-        public ulong OutputHz(string name)
+        public ulong SourceHz(string name)
         {
             switch(name)
             {

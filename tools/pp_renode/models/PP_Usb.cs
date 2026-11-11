@@ -23,8 +23,8 @@
 // socket terminal on "usb" is the host's serial port. Other interfaces are
 // enumerated but never used. Interrupt lines: 0 = everything but SOF and
 // transfer completes, 1 = SOF, 2 = TRCPT0, 3 = TRCPT1.
-// EPSTATUS.BK0RDY and BK1RDY are the firmware's and the host's, not
-// PP_RegBlock's always-ready bits. HostState, Product, Interfaces, Vid and
+// EPSTATUS.BK0RDY and BK1RDY are the firmware's and the host's (stored:
+// PP_RegBlock reads no ready bit of a model as 1). HostState, Product, Interfaces, Vid and
 // Pid tell what the host found. Not modelled: host mode, isochronous
 // timing, LPM, suspend/resume, remote wake-up.
 //
@@ -42,11 +42,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public PP_Usb(IMachine machine, string table, long size = 0x400, int gclkChannel = -1)
             : base(machine, table, size, gclkChannel)
         {
-            for(var ep = 0; ep < Nep; ep++)
-            {
-                var st = Find($"DEVICE_ENDPOINT[{ep}].EPSTATUS");
-                if(st != null) st.Ready = 0;
-            }
             frame = new VTimer(this, "usb", _ => Frame());
             cdcCommIf = cdcInEp = cdcOutEp = -1;
         }

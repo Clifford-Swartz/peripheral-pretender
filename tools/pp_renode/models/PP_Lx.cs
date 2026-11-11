@@ -15,7 +15,7 @@
 // gives 48 MHz in open loop and MUL times its reference in closed loop.
 // STATUS and DPLLSTATUS are computed at each read; rising ready and lock
 // bits (and the DPLL losing lock) raise INTFLAG. PP_Gclk takes the outputs
-// through IPP_Oscillators.
+// through IPP_ClockSources.
 //
 // SUPC (DS60001513J chapter 25): the BOD33 only holds its settings and
 // STATUS follows them; VDDCORE and the regulator are always ready.
@@ -25,7 +25,7 @@ using Antmicro.Renode.Core;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PP_LxOscctrl : PP_RegBlock, IPP_Oscillators
+    public class PP_LxOscctrl : PP_RegBlock, IPP_ClockSources
     {
         public PP_LxOscctrl(IMachine machine, string table, long size = 0x400,
             long xoscHz = 0, long xosc32kHz = 0, int dpllRefChannel = -1,

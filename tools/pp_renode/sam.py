@@ -86,19 +86,6 @@ def irq_owner(dev: dict, inst: dict) -> dict:
     return inst
 
 
-def _no_ready(table: str) -> str:
-    """A table whose read-only ...RDY bits do not read 1: the SAM models
-    compute their status registers as pp-qemu's do."""
-    out = []
-    for line in table.split("\n"):
-        if line.startswith("reg "):
-            f = line.split(" ")
-            f[-1] = "0x0"
-            line = " ".join(f)
-        out.append(line)
-    return "\n".join(out)
-
-
 def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
              regblock_table, cpu_types: dict) -> tuple:
     """The platform lines, setup, models, tables, console and port of a
@@ -151,8 +138,10 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
 
     def table_of(inst: dict, ip: dict) -> Path:
         t = out / "regs" / f"{inst['name'].lower()}.txt"
-        t.write_text(_no_ready(regblock_table(inst, ip, ones,
-                                              notice=source_notice(dev))),
+        # No ready stopgap: the SAM models compute their status registers
+        # as pp-qemu's do, the others show what is stored
+        t.write_text(regblock_table(inst, ip, ones, stopgap=False,
+                                    notice=source_notice(dev)),
                      encoding="utf-8")
         tables.append(t)
         return t

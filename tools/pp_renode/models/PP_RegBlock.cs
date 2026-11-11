@@ -20,9 +20,10 @@
 //   NVM fuses (resolved when the platform is generated).
 // - IRQ is INTFLAG & INTENSET of the view.
 // - The table's READY bits read 1. platform.py sets them only as a stopgap
-//   (ready_stopgap()): the ...RDY bits of a status register that pp-qemu's
-//   model computes, on an instance with no model here yet (an oscillator
-//   ready at once). pp-qemu's generic block has no such rule.
+//   (ready_stopgap()), on every device: the ...RDY bits of a status
+//   register that pp-qemu's model computes, on an instance with no model
+//   here yet (an oscillator ready at once). pp-qemu's generic block has no
+//   such rule; a model here computes its own ready bits.
 //
 // Models of a peripheral's behaviour derive from it and override the hooks
 // (PreRead, PostWrite, ResetHold, IsEnabled, IrqPending), as pp-qemu's
@@ -36,6 +37,7 @@ using System.IO;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.Bus;
 using Antmicro.Renode.Peripherals.CPU;
+using Antmicro.Renode.Peripherals.IRQControllers;
 using Antmicro.Renode.Time;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
@@ -55,13 +57,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         void ClockChanged();
 
-        // [e5x] Generator @n's period (MCLK's CPU clock: generator 0)
+        // Generator @n's period (0 stopped): the MCLK's CPU clock is
+        // generator 0's
         ulong GeneratorPeriod(int n);
     }
 
-    // [e5x] An oscillator controller whose outputs feed the GCLK generators
-    // by name (pp-qemu's clock outputs: "xosc0", "dfll48m", "dpll0",
-    // "xosc32k", "osculp32k"), in Hz, 0 stopped
+    // An oscillator controller (OSCCTRL, OSC32KCTRL, SYSCTRL) whose outputs
+    // feed the GCLK generators: the frequency of output @name in Hz, 0
+    // stopped or absent. The names are pp-qemu's clock outputs and the
+    // GCLK's source names: "xosc", "xosc0", "xosc1", "osc8m", "osc16m",
+    // "osc48m", "dfllulp", "dfll48m", "fdpll96m", "dpll0", "dpll1",
+    // "pll<n>-<output>"; "osculp32k", "osc32k", "xosc32k", and "rtc" for
+    // CLK_RTC_OSC. (Until the 2026-11-10 cleanup four interfaces did this:
+    // IPP_Oscillators, IPP_ClockOutputs, IPP_Pic32cSources and, by SRC
+    // number, IPP_SysctrlOscillators.)
     public interface IPP_ClockSources : IPeripheral
     {
         ulong SourceHz(string name);
@@ -72,47 +81,39 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void OnClocksChanged();
     }
 
-    // --- group tz (the same interface as renode/pic32cm's: keep one)
-    // An oscillator controller that computes its outputs: the frequency of
-    // output @name ("xosc", "osc16m", "dfllulp", "dfll48m", "fdpll96m", as
-    // pp-qemu's clock outputs), 0 stopped or absent
-    public interface IPP_Oscillators : IPeripheral
+    // Clock arithmetic in QEMU's Clock units (2^-32 ns), as pp-qemu computes
+    // it so that every division stays exact
+    public static class PP_Clocks
     {
-        ulong SourceHz(string name);
-    }
-    // --- end group tz
+        // CLOCK_PERIOD_FROM_HZ; 0 stopped
+        public static ulong PeriodFromHz(ulong hz) => hz == 0 ? 0 : (1000000000UL << 32) / hz;
 
-    // samdc (renamed IPP_SysctrlOscillators at integration: group tz's
-    // IPP_Oscillators is by name): the oscillators of the older clock
-    // generation (PP_Sysctrl,
-    // SYSCTRL U2100) for its GCLK (PP_GclkU2102): the frequency of the
-    // source GENCTRL.SRC @src selects (0 XOSC .. 8 FDPLL96M; 1 GCLK_IN and 2
-    // generator 1 are the GCLK's own), 0 stopped
-    public interface IPP_SysctrlOscillators : IPeripheral
-    {
-        ulong SourceHz(int src);
-    }
-    // samdc: end
+        public static ulong HzFromPeriod(ulong period) =>
+            period == 0 ? 0 : (ulong)Math.Round(1e9 * 4294967296.0 / period);
 
-    // -- renode/pic32cm
-    // An oscillator controller that computes its outputs (PP_Oscctrl): the
-    // frequency of output @name ("xosc", "osc48m", "osc16m", "dfll48m",
-    // "fdpll96m", as pp-qemu's clock outputs), 0 stopped or absent
-    public interface IPP_ClockOutputs : IPeripheral
-    {
-        ulong OutputHz(string name);
+        // CLK_RTC_OSC of an OSC32KCTRL with RTCCTRL.RTCSEL (DS60001632H
+        // 16.6.6; PP_Gclk's until the 2026-11-10 cleanup, which applied it
+        // to U2246 and U2400 alike): the 1.024 kHz or 32.768 kHz output it
+        // selects, each needing its oscillator and its EN1K/EN32K bit (an
+        // OSCULP32K without enable bits always runs them)
+        public static ulong RtcHz(PP_RegBlock o, ulong xosc32kHz)
+        {
+            const ulong Osc32kHz = 32768;
+            var ulpGated = o.Mask("OSCULP32K", "EN1K") != 0 || o.Mask("OSCULP32K", "EN32K") != 0;
+            var oscOn = o.Field("OSC32K", "ENABLE") != 0;
+            var xoscOn = o.Field("XOSC32K", "ENABLE") != 0 && xosc32kHz != 0;
+            switch(o.Field("RTCCTRL", "RTCSEL"))
+            {
+                case 0: return !ulpGated || o.Field("OSCULP32K", "EN1K") != 0 ? Osc32kHz / 32 : 0;
+                case 1: return !ulpGated || o.Field("OSCULP32K", "EN32K") != 0 ? Osc32kHz : 0;
+                case 2: return oscOn && o.Field("OSC32K", "EN1K") != 0 ? Osc32kHz / 32 : 0;
+                case 3: return oscOn && o.Field("OSC32K", "EN32K") != 0 ? Osc32kHz : 0;
+                case 4: return xoscOn && o.Field("XOSC32K", "EN1K") != 0 ? xosc32kHz / 32 : 0;
+                case 5: return xoscOn && o.Field("XOSC32K", "EN32K") != 0 ? xosc32kHz : 0;
+                default: return 0;
+            }
+        }
     }
-
-    // The GCLK generators (PP_Gclk): generator @n's period in Clock units,
-    // 0 stopped; PP_Mclk takes the CPU clock from generator 0
-    public interface IPP_Generators : IPeripheral
-    {
-        ulong GeneratorPeriod(int n);
-    }
-
-    // (renode/pic32cm's IPP_SleepExit is [e5x]'s, below: one interface at
-    // integration, ArmSleepExit(cause, bkupexit))
-    // -- end renode/pic32cm
 
     // The PORT (PP_Port, compiled after this file), for models whose
     // signals are on pads: pp-qemu's PORT "pmux-in" and "pmux-active"
@@ -266,10 +267,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             storage = new byte[regsSize];
             ResetRegisters();
             ResetHold();
-            // renode/pic32cm: the power-on reset's exit phase, when the
-            // machine first starts (QEMU resets every device before it runs;
-            // Renode builds them and starts): a WDT the user row enables
-            // counts from power-on, MCLK gives SysTick the reset clock
+            // The power-on reset's exit phase, when the machine first starts
+            // (QEMU resets every device before it runs; Renode builds them
+            // and starts): a WDT the user row enables counts from power-on,
+            // MCLK gives SysTick the reset clock. The one power-on path for
+            // every model (PP_Wdt no longer calls ResetExit itself)
             machine.StateChanged += (m, e) =>
             {
                 if(e.CurrentState != MachineStateChangedEventArgs.State.Started || exited) return;
@@ -279,7 +281,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             };
         }
 
-        private bool exited;        // renode/pic32cm: ResetExit ran since power-on
+        private bool exited;        // ResetExit ran since power-on
 
         public GPIO IRQ { get; }
 
@@ -295,7 +297,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
-            exited = true;      // renode/pic32cm
+            exited = true;
             UpdateIrq();
         }
 
@@ -530,7 +532,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetRegisters();
             ResetHold();
             ResetExit();
-            exited = true;      // renode/pic32cm
+            exited = true;
             UpdateIrq();
         }
 
@@ -586,6 +588,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private IPP_ClockTree clocks;
 
         protected bool GclkOn() => GclkPeriod() != 0;
+
+        // The CPU clock is @hz (the MCLK's, or the PM's on the older
+        // generation): SysTick counts it, as pp-qemu's armv7m cpuclk.
+        // Renode's CPU runs at its own MIPS whatever the clock, so the
+        // NVIC's frequency follows it; a stopped clock (0) leaves it
+        protected void SetCpuClock(ulong hz)
+        {
+            var nvic = Peer<IPeripheral>("nvic") as NVIC;
+            if(nvic != null && hz != 0 && nvic.Frequency != hz) nvic.Frequency = hz;
+        }
 
         // -- virtual time ------------------------------------------------------
 

@@ -242,7 +242,7 @@ def test_bz_blinky_virtual_time(board_id, build, family, irq, did):
 
 
 def test_bz_dsu_crc32():
-    """PP_BzDsu: CTRL.CRC gives the CRC32 of ADDR, LENGTH seeded by DATA
+    """PP_Dsu on the BZ parts: CTRL.CRC gives the CRC32 of ADDR, LENGTH seeded by DATA
     (reversed polynomial, not complemented), STATUSA.DONE; unmapped
     memory gives BERR. A system reset (PP_Ccl's two LUTs) survives."""
     import zlib
