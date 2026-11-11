@@ -40,7 +40,9 @@ import json
 import os
 import re
 import shutil
+import struct
 import textwrap
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -1508,6 +1510,34 @@ def board_json(kit: dict) -> None:
             board[key] = kit[key]
     (out / "board.json").write_text(json.dumps(board, indent=2) + "\n",
                                     newline="\n")
+    if not (out / board["image"]).exists():
+        placeholder_art(out / board["image"],
+                        [round(v * board["px_per_mm"]) for v in art["size_mm"]])
+
+
+def placeholder_art(path: Path, size_px: list[int]) -> None:
+    """A plain board of @size_px for a kit whose art is not made yet (its
+    kit yaml's art block has the size only): the page needs a picture to
+    put the LED and the switch on. The art tools replace it
+    (playbooks/onboard-board.md); board.json's fidelity says the
+    positions are not measured."""
+    w, h = size_px
+    edge, fill = b"\x5a\x63\x6e", b"\xc8\xcd\xd3"   # outline, plain board
+    border = 4
+    rows = [edge * w] * border
+    rows += [edge * border + fill * (w - 2 * border) + edge * border] \
+        * (h - 2 * border)
+    rows += [edge * w] * border
+    raw = b"".join(b"\x00" + r for r in rows)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + \
+            struct.pack(">I", zlib.crc32(kind + data))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n"
+                     + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2,
+                                                  0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 9))
+                     + chunk(b"IEND", b""))
 
 
 def set_power(path: Path, power: dict | None) -> bool:

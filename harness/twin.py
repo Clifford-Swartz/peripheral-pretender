@@ -21,7 +21,7 @@ from typing import Iterator, Sequence
 from tools.pp import kits
 from tools.pp.qemu import DEFAULT_MACHINE as MACHINE
 from tools.pp.qemu import DEFAULT_QEMU as QEMU
-from tools.pp.qemu import QemuNotFound, find_qemu, qemu_env
+from tools.pp.qemu import QemuNotFound, accel_args, find_qemu, qemu_env
 
 __all__ = ["MACHINE", "QEMU", "TwinError", "free_port", "halted",
            "qemu_binary", "qemu_env"]
@@ -52,7 +52,8 @@ def halted(machine: str = MACHINE, kernel: str | Path | None = None,
     can connect at once.
     """
     port = free_port()
-    cmd = [str(qemu_binary(qemu)), "-M", kits.expand(machine), "-S",
+    cmd = [str(qemu_binary(qemu)), "-M", kits.expand(machine),
+           *accel_args(extra), "-S",
            "-gdb", f"tcp:127.0.0.1:{port}",
            "-display", "none", "-monitor", "none", "-serial", "null"]
     if kernel:

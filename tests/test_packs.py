@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.pp import packs
+from tools.pp import kits, packs
 from tools.pp.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,13 +110,24 @@ def test_boards_and_clicks_say_how_far_they_were_checked():
 
 def test_engines_have_what_the_content_needs(qemu_path):
     """Each QEMU build has the machines of the boards that run on it and
-    every Click model the catalog offers."""
+    every Click model the catalog offers. A kit pp-qemu has no model of
+    needs the Renode pack instead, and no QEMU build claims its machine."""
     found = {m["id"]: m for m in packs.manifests(qemu=True)}
     clicks = set(json.loads((WEB / "clicks.json").read_text(encoding="utf-8")))
+    qemu_machines = {n for m in found.values() if m["kind"] == "engine"
+                     for n in (m["provides"] or {}).get("machines", [])}
     for m in found.values():
         if m["kind"] != "board":
             continue
-        engine = next(r for r in m["requires"] if r.startswith("qemu-"))
+        engines = [r for r in m["requires"] if r.startswith("qemu-")]
+        board = json.loads((WEB / "boards" / m["id"] / "board.json")
+                           .read_text(encoding="utf-8"))
+        if kits.renode_only(board):
+            assert "renode" in m["requires"] and not engines, m["id"]
+            assert not m["provides"].get("chips"), m["id"]
+            assert not set(m["provides"]["machines"]) & qemu_machines, m["id"]
+            continue
+        engine, = engines
         if not found[engine]["provides"]:
             pytest.skip(f"no {engine} build here")
         assert set(m["provides"]["machines"]) <= \

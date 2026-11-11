@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 
 from . import fatfs, uf2
-from .qemu import find_qemu, qemu_env
+from .qemu import accel_args, find_qemu, qemu_env
 
 BOARD_ID = "microchip_curiosity_circuitpython"
 DEFAULT_VERSION = "10.1.4"
@@ -83,7 +83,8 @@ def run(elf: Path, image: Path, lines: list[str] | None = None,
     """Boot @elf with the CIRCUITPY @image; with @lines, enter the REPL
     (after code.py) and send each line. Returns the console text."""
     port = _free_port()
-    cmd = [str(find_qemu()), "-M", machine, "-kernel", str(elf),
+    cmd = [str(find_qemu()), "-M", machine, *accel_args(extra or ()),
+           "-kernel", str(elf),
            "-drive", f"if=mtd,format=raw,file={image}",
            "-display", "none", "-monitor", "none",
            "-serial", f"tcp:127.0.0.1:{port},server=on,wait=on"]

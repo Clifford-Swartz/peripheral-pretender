@@ -174,9 +174,10 @@ def pic18_config_args(elf: Path, device: str = "pic18f57q43") -> dict:
 
 
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A port for QEMU's gdbstub or Renode's: from this process's block
+    (tools/pp/ports.py), never one the kernel may hand out again."""
+    from tools.pp.ports import free_port as block_port
+    return block_port()
 
 
 class Rsp:
@@ -247,8 +248,9 @@ def decode(layout: list, g: str) -> dict:
 
 def start_qemu(core: Core, elf: Path, port: int, log: Path) -> subprocess.Popen:
     from tools.pp.kits import expand
-    from tools.pp.qemu import find_qemu, qemu_env
-    cmd = [str(find_qemu(target=core.qemu_target)), "-M", expand(core.machine), "-display", "none",
+    from tools.pp.qemu import accel_args, find_qemu, qemu_env
+    cmd = [str(find_qemu(target=core.qemu_target)), "-M", expand(core.machine),
+           *accel_args(), "-display", "none",
            "-monitor", "none",
            "-serial", "null", "-kernel", str(elf),
            "-gdb", f"tcp:127.0.0.1:{port}", "-S"]

@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import store
-from . import licences
+from . import kits, licences
 from .qemu import TARGETS, QemuNotFound, exe_name, find_qemu, list_chips, \
     list_machines, machine_target, qemu_env, qemu_version
 
@@ -321,6 +321,10 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
         # A kit that is data runs on any engine with the generic machines
         # (0.7 on) and its chip; a compiled board needs its own machine
         kit = b.get("kit")
+        # A kit pp-qemu has no model of runs on Renode alone: it needs the
+        # Renode pack, and names no QEMU chip
+        renode = kits.renode_only(b)
+        engine = "renode" if renode else f"qemu-{target}"
         # A template's Clicks come with its board: without them it would
         # set up with its sockets empty and say nothing
         ours = [t for t in templates if t["board"] == b["id"]]
@@ -328,9 +332,10 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
                        for c in (t.get("clicks") or {}).values()}
         pack = Pack(b["id"], "board",
                     requires={"core": CORE, FAMILIES[b["device"]]: ENGINE,
-                              f"qemu-{target}": ENGINE, **click_packs},
+                              engine: ENGINE, **click_packs},
                     provides={"boards": [b["id"]], "machines": [b["machine"]],
-                              **({"chips": [f"{b['device']}-soc"]} if kit else {}),
+                              **({"chips": [f"{b['device']}-soc"]}
+                                 if kit and not renode else {}),
                               "templates": [t["id"] for t in ours]},
                     files=tree(web / "boards" / b["id"], root),
                     fidelity={b["id"]: b["fidelity"]}, title=b["name"],

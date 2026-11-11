@@ -120,6 +120,8 @@ def every_kit(jobs: int = 8) -> tuple[dict[str, str], list[str]]:
         board = json.loads((folder / "board.json").read_text(encoding="utf-8"))
         if board.get("kind") == "chip":
             continue  # Bare package views have no board demo or board startup.
+        if kits.renode_only(board):
+            continue  # no QEMU machine: renode_kits.every_kit runs it
         hello = hello_of(board)
         if hello or machine_target(board["machine"]) in ("avr", "pic16",
                                                           "pic18", "pic24",

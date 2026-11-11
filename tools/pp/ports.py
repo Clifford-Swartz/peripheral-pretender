@@ -15,8 +15,10 @@ kernel picks, as before.
 import os
 import random
 import socket
+import threading
 
 _next: int | None = None
+_lock = threading.Lock()  # sweeps pick ports from threads
 
 
 def _bindable(port: int) -> bool:
@@ -41,8 +43,9 @@ def free_port() -> int:
         # it somewhere else in it
         _next = random.randrange(span)
     for _ in range(span):
-        port = base + _next % span
-        _next += 1
+        with _lock:
+            port = base + _next % span
+            _next += 1
         if _bindable(port):
             return port
     raise OSError(f"no free port in {base}-{base + span - 1}")

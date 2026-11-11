@@ -25,7 +25,11 @@ from pathlib import Path
 import pytest
 
 PORT_BASE, PORT_SPAN = 30000, 400       # below Windows' 49152 ephemeral range
-RENODE_TESTS = ("tests/renode/", "tests/test_pp_renode.py")
+RENODE_TESTS = ("tests/renode/", "tests/test_pp_renode.py",
+                # elsewhere, but each starts a Renode: in a lane too
+                "tests/bench/test_bench_backends.py::"
+                "test_twin_on_renode_against_the_twin_on_qemu",
+                "tests/web/test_workspace.py::test_bench_switches_engine")
 RENODE_LANES = 8
 
 # The tests of 10 s or more in a serial run (seconds, --durations=0 on the
@@ -52,6 +56,13 @@ def pytest_configure(config):
         config.option.dist = "loadgroup"
         # the order the workers send (longest first), not the group sizes
         config.option.loadscopereorder = False
+    if worker or getattr(config.option, "numprocesses", None):
+        # Each worker collects every module, and pyvisa (the bench tests)
+        # imports numpy, whose OpenBLAS commits a buffer per hardware
+        # thread when it loads: 750 MB of commit per process on the
+        # 32-thread workstation, 10 GB for the gate's workers, for no work.
+        # Set before the workers start, so they and their children have it.
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 
 @pytest.hookimpl(optionalhook=True)

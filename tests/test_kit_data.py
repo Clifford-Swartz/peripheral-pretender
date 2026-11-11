@@ -232,3 +232,34 @@ def test_find_qemu_is_not_needed_to_read_kits(monkeypatch):
     with pytest.raises(Exception):
         find_qemu()
     assert kits.find("samd21-xpro")["device"] == "atsamd21j18a"
+
+
+def test_a_renode_only_kit_is_left_to_renode(monkeypatch):
+    """A kit pp-qemu has no model of (kit "engine": "renode", the PIC32MM
+    Curiosity) is not one of QEMU's sweeps or sleeps: QEMU has no machine
+    for it ("Property 'pic32m-kit-machine.sosc-hz' not found"). Renode's
+    sweep and sleep (tools/pp_accept/renode_kits.py) take it."""
+    from tools.pp_accept import renode_kits, sweep, tiny
+    only = {k for k, b in sweep.boards().items() if kits.renode_only(b)}
+    assert "dm320101" in only
+    assert not kits.renode_only(kits.find("samd21-xpro"))
+    swept, slept = [], []
+    monkeypatch.setattr(sweep, "sweep_board",
+                        lambda key, *a: swept.append(key) or [])
+    monkeypatch.setattr(tiny, "still_running",
+                        lambda board, hello: slept.append(board["id"]))
+    sweep.run(writes=0, jobs=1, kinds=("reset",))
+    tiny.every_kit(jobs=1)
+    assert swept and not only & set(swept)
+    assert slept and not only & set(slept)
+    assert only <= set(renode_kits.renode_boards())
+
+
+def test_a_kit_without_art_gets_a_plain_board(tmp_path):
+    """new_board's picture for a kit whose art is not made yet: a PNG of
+    the board's size, which the page can put the LED and switch on."""
+    import struct
+    new_board.placeholder_art(tmp_path / "top.png", [1600, 1000])
+    data = (tmp_path / "top.png").read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack(">II", data[16:24]) == (1600, 1000)

@@ -47,7 +47,7 @@ from typing import Callable, Sequence
 from . import kits
 from .protocol import ExitScanner, process_exit_status
 from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, EM_MIPS, EM_PIC,
-                   EM_PIC24, find_qemu,
+                   EM_PIC24, accel_args, find_qemu,
                    machine_target, qemu_env, trace_events)
 from .unimp import summarize_log
 
@@ -304,6 +304,7 @@ def build_command(qemu: Path, elf: Path, options: RunOptions,
     log_items = list(LOG_ITEMS)
     log_items += [i for i in extra.log_items if i not in log_items]
     cmd = [str(qemu), "-M", kits.expand(options.machine),
+           *accel_args(extra.rest),
            "-display", "none", "-monitor", "none", *uart_args,
            "-d", ",".join(log_items), "-D", str(log_path),
            "-kernel", str(elf)]

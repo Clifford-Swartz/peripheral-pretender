@@ -74,6 +74,11 @@ int main(void)
         unsigned int irq;
 
         delay_ms(200);
+        /* INT first: a conversion that ends between the two reads then
+         * shows its illuminance now and its INT next time round, never
+         * INT before the light that moved it (both change at the end of
+         * a conversion, as the twin's OPT3001 has it) */
+        irq = !((INT_GROUP->PORT_IN >> INT_PIN) & 1U);
         r = reg16(RESULT);
         centilux = (uint32_t)(r & 0x0FFFU) << (r >> 12);
         if (shown == 0xFFFFFFFFU || centilux * 100U > shown * 101U ||
@@ -83,7 +88,6 @@ int main(void)
             console_puts("\r\n");
             shown = centilux;
         }
-        irq = !((INT_GROUP->PORT_IN >> INT_PIN) & 1U);
         if (irq != was) {
             console_puts(irq ? "INT low: above 1000 lx\r\n"
                              : "INT high\r\n");
