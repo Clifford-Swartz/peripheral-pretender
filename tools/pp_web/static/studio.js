@@ -5,7 +5,9 @@ const Studio = (() => {
   let box = [0, 0, 900, 520], signature = "";
   let wireStart = null, connection = null, busy = false, pinGesture = null;
   let pinLocations = {};
-  const expanded = new Set();
+  // Circuit draws every pin of a symbol; the ones asked to hide their
+  // unused pins are in the project's view state (views.circuit.hide_unused)
+  const hidesUnused = id => (project?.views.circuit.hide_unused || []).includes(id);
   const pinSections = new Map();
   const $ = id => document.getElementById(id);
   const svgEl = (name, attrs = {}, text = null) => {
@@ -177,14 +179,20 @@ const Studio = (() => {
     const nets=document.createElement("summary");nets.textContent="Pins and connections";pinSection.append(nets);
     pinSection.ontoggle=()=>pinSections.set(c.id,pinSection.open);
     const pinBody=document.createElement("div");pinBody.className="tool-section-body";pinSection.append(pinBody);panel.append(pinSection);
-    if(c.kind!=="part"&&!c.host){
-      const expand=document.createElement("button");
-      expand.textContent=expanded.has(c.id)?"Show only pins in use":"Show all symbol pins";
-      expand.onclick=()=>{
-        expanded.has(c.id)?expanded.delete(c.id):expanded.add(c.id);
-        Panels.expand(c.id,expanded.has(c.id));render();$("circuit-fit").click();
+    if(c.kind!=="part"){
+      // Off by default: the symbol shows its whole pinout to wire to
+      const hide=document.createElement("label");hide.className="project-hide-unused";
+      const box=document.createElement("input");box.type="checkbox";box.checked=hidesUnused(c.id);
+      box.setAttribute("aria-label",`Hide unused pins of ${c.ref}`);
+      box.onchange=()=>{
+        const list=new Set(project.views.circuit.hide_unused||[]);
+        box.checked?list.add(c.id):list.delete(c.id);
+        project.views.circuit.hide_unused=[...list].sort();
+        update({hide_unused:{component:c.id,hidden:box.checked}});
+        render();if(!Panels.isDock)$("circuit-fit").click();
       };
-      pinBody.append(expand);
+      hide.append(box,document.createTextNode(" Hide unused pins"));
+      pinBody.append(hide);
     }
     const filter=document.createElement("input");filter.type="search";
     filter.placeholder="Find pin by name or number";filter.setAttribute("aria-label","Find pin by name or number");
@@ -251,12 +259,10 @@ const Studio = (() => {
     Panels.wireState(wireStart,connection);
   }
   // Which pins are in use, and how a Click docks to its board: a Click
-  // sits beside the board (first left, second right, ...), its pins facing
-  // it in socket order, and the board lists the pins it is plugged into on
-  // that side in the same order, so the contacts are straight lines.
+  // sits beside the board (first left, second right, ...), on the side its
+  // header's group of pins is drawn, its pins facing the board.
   function circuitPlan() {
-    const owner = new Map(), used = new Set(), hint = new Map(), dock = new Map(), plug = new Map();
-    for (const c of project.components) for (const p of c.pins) owner.set(p.id, c);
+    const used = new Set(), dock = new Map(), plug = new Map(), groupSides = new Map();
     for (const w of project.connections || []) {
       used.add(w.a); used.add(w.b);
       if (w.kind === "plug") plug.set(w.a, w.b);
@@ -266,17 +272,12 @@ const Studio = (() => {
     for (const m of project.components) {
       if (!m.host) continue;
       const k = count.get(m.host.component) || 0; count.set(m.host.component, k + 1);
-      const side = k % 2, first = [], rest = [];
-      for (const p of m.pins) {
-        const target = plug.get(p.id);
-        if (target && owner.get(target)?.id === m.host.component && !hint.has(target)) {
-          hint.set(target, { side, order: k * 100 + first.length }); first.push(p.id);
-        } else rest.push(p.id);
-      }
-      [...first, ...rest].forEach((id, i) => hint.set(id, { side: 1 - side, order: i }));
-      dock.set(m.id, { host: m.host.component, side, index: k });
+      if (!groupSides.has(m.host.component)) groupSides.set(m.host.component, {});
+      const sides = groupSides.get(m.host.component);
+      if (!(m.host.header in sides)) sides[m.host.header] = k % 2;
+      dock.set(m.id, { host: m.host.component, side: k % 2, index: k });
     }
-    return { used, hint, dock, plug };
+    return { used, dock, plug, groupSides };
   }
   function renderCircuit() {
     if (drag) return;
@@ -308,22 +309,33 @@ const Studio = (() => {
     });
     // Geometry first: a docked Click takes its place from its board's
     const plan = circuitPlan(), geometries = new Map(), places = new Map(), home = new Map();
-    const annotate = c => ({...c, pins: c.pins.map(p => ({...p, used: plan.used.has(p.id), ...(plan.hint.get(p.id) || {})}))});
+    const annotate = c => ({...c, groupSides: plan.groupSides.get(c.id), pins: c.pins.map(p => ({...p, used: plan.used.has(p.id)}))});
     for (const c of project.components) {
       if (c.host) continue;
-      geometries.set(c.id, Schematic.symbol(annotate(c), expanded.has(c.id)));
+      geometries.set(c.id, Schematic.symbol(annotate(c), hidesUnused(c.id)));
       places.set(c.id, project.views.circuit.placements[c.id] || [80,80]);
     }
     for (const c of project.components) {
       if (!c.host) continue;
-      const geometry = Schematic.symbol(annotate(c), true);
+      // Each pin on the row of the board pin it sits on, where that pin is
+      // on the side the Click is docked: the contacts are straight lines.
+      // The rest (a supply, a pin on another side) follow in socket order.
+      const d = plan.dock.get(c.id), host = geometries.get(d.host), at = places.get(d.host) || [80,80];
+      const facing = new Map((host?.pins || []).filter(q => q.side === d.side).map(q => [q.id, q.y]));
+      const ys = c.pins.map(p => facing.get(plan.plug.get(p.id))).filter(y => y !== undefined);
+      const top = ys.length ? Math.min(...ys) : null, taken = new Set();
+      const annotated = annotate(c);
+      annotated.face = 1 - d.side;
+      for (const p of annotated.pins) {
+        const y = facing.get(plan.plug.get(p.id));
+        const row = y === undefined ? undefined : Math.round((y - top) / host.rowPitch);
+        if (row !== undefined && !taken.has(row)) { p.row = row; taken.add(row); }
+      }
+      const geometry = Schematic.symbol(annotated, hidesUnused(c.id));
       geometries.set(c.id, geometry);
-      const saved = project.views.circuit.placements[c.id], d = plan.dock.get(c.id);
-      const host = geometries.get(d.host), at = places.get(d.host) || [80,80];
+      const saved = project.views.circuit.placements[c.id];
       if (saved || !host) { places.set(c.id, saved || [80,80]); continue; }
-      const mine = c.pins.map(p => plan.plug.get(p.id));
-      const row = host.pins.find(q => q.side === d.side && mine.includes(q.id));
-      const y = at[1] + (row ? row.y - geometry.firstRow : Math.floor(d.index / 2) * 440);
+      const y = at[1] + (top !== null ? top - geometry.firstRow : Math.floor(d.index / 2) * (geometry.height + 30));
       places.set(c.id, [d.side ? at[0] + host.width + 110 : at[0] - geometry.width - 110, y]);
     }
     for (const c of project.components) {
@@ -402,7 +414,7 @@ const Studio = (() => {
     svg.append(...shapes);
     pinLocations=locations;
     svg.append(svgEl("path",{id:"wire-preview",class:"wire-preview",hidden:""}));
-    const nextSignature=project.components.map(c=>c.id).join();
+    const nextSignature=project.components.map(c=>c.id+(hidesUnused(c.id)?"-":"")).join();
     const bounds=[left,top,right-left,bottom-top];
     if(nextSignature!==signature){box=bounds; signature=nextSignature;}
     svg.dataset.bounds=JSON.stringify(bounds);
@@ -497,8 +509,9 @@ const Studio = (() => {
     wireStart=typeof state.start==="string"?state.start:null;
     connection=typeof state.connection==="string"?state.connection:null;
     render();
-  }, expand(id,show){
-    if(show)expanded.add(id);else expanded.delete(id);
-    render();if(!Panels.isDock)$("circuit-fit").click();
+  }, expand(){
+    // Which symbols hide their unused pins is in the project now (every
+    // panel gets it with the project); a relayed "expand-symbol" redraws
+    render();
   }};
 })();

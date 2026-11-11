@@ -221,3 +221,104 @@ def test_the_twin_runs_the_product_design(qemu_path, qemu_machines, tmp_path):
     assert parts == 13
     assert "running" in states
     assert seen == {True, False}, "PA23 did not blink"
+
+
+# A Click's record, as the schema asks for it. Not a real Click: the parts
+# and documents are made up to exercise the rules, and it ships nowhere.
+CLICK_RECORD = {
+    "schema": 1, "click": "example",
+    "documents": {
+        "DS-IC": {"kind": "datasheet", "title": "the IC maker's data sheet"},
+        "SCH-1": {"kind": "schematic", "title": "the Click's schematic"}},
+    "nets": {"vcc_ic": {"source": "DS-IC 1"}, "3v3": {"source": "SCH-1"},
+             "sda": {"source": "DS-IC 2"}, "gnd": {"source": "DS-IC 1"},
+             "led": {"source": "SCH-1"}},
+    "parts": [
+        {"id": "sensor", "tag": "function", "type": "ic",
+         "pins": {"1": "vcc_ic", "2": "sda", "3": "gnd"},
+         "role": "the sensor", "source": "DS-IC 1", "cross_check": "SCH-1 U1"},
+        {"id": "decouple", "tag": "support", "type": "capacitor",
+         "value": {"farads": 1e-07}, "pins": {"a": "vcc_ic", "b": "gnd"},
+         "role": "decoupling", "source": "DS-IC 8.1",
+         "cross_check": "SCH-1 C1"},
+        {"id": "shifter", "tag": "support", "type": "ic",
+         "pins": {"1": "3v3", "2": "vcc_ic", "3": "sda"},
+         "needed_when": {"rails_differ": ["3v3", "vcc_ic"]},
+         "reason": "shifts SDA between the host's rail and the sensor's",
+         "role": "level shifter", "source": "DS-IC 8.2",
+         "cross_check": "SCH-1 U2"},
+        {"id": "power_led", "tag": "convenience", "type": "led",
+         "pins": {"a": "led", "k": "gnd"},
+         "reason": "shows that the Click board has power",
+         "role": "power LED", "source": "SCH-1 LD1"}]}
+
+
+def test_a_clicks_record_tags_every_part():
+    assert product.check(CLICK_RECORD) == []
+    assert product.TAGS == ("function", "support", "convenience")
+
+    def broken(change):
+        record = json.loads(json.dumps(CLICK_RECORD))
+        change(record)
+        return product.check(record)
+
+    assert any("sensor: no tag" in p for p in
+               broken(lambda r: r["parts"][0].pop("tag")))
+    assert any("unknown tag decoration" in p for p in
+               broken(lambda r: r["parts"][3].update(tag="decoration")))
+    assert any("says why it is one" in p for p in
+               broken(lambda r: r["parts"][3].pop("reason")))
+    assert any("only a support part is conditional" in p for p in
+               broken(lambda r: r["parts"][2].update(tag="function")))
+    assert any("rails_differ: two nets" in p for p in broken(
+        lambda r: r["parts"][2].update(
+            needed_when={"rails_differ": ["3v3", "nowhere"]})))
+    assert any("no part is the Click's function" in p for p in
+               broken(lambda r: r["parts"][0].update(tag="support")))
+    # The IC maker's data sheet first, the Click's schematic to check it
+    assert any("no IC data sheet" in p for p in
+               broken(lambda r: r["documents"].pop("DS-IC")))
+    assert any("no Click schematic" in p for p in
+               broken(lambda r: r["documents"].pop("SCH-1")))
+    assert any("decouple: not cross-checked" in p for p in
+               broken(lambda r: r["parts"][1].pop("cross_check")))
+    # A chip's support record needs no tags, but a tag it has is a known one
+    chip = json.loads(json.dumps(product.records()[DEVICE]))
+    assert product.check(chip) == []
+    chip["parts"][0]["tag"] = "decoration"
+    assert any("unknown tag" in p for p in product.check(chip))
+
+
+def test_a_product_board_takes_the_functional_circuit():
+    """Function and support by default, convenience left out; a support
+    part that depends on the design is checked against it; any part can
+    be overridden; every part left out says why."""
+    def taken(**kw):
+        rows = product.carry_over(CLICK_RECORD, **kw)
+        assert all(row["reason"] for row in rows)
+        return {row["id"]: row for row in rows}
+
+    # The MCU and the sensor on one rail: no level shifter
+    same = taken(rails={"3v3": "3V3", "vcc_ic": "3V3"})
+    assert [same[p]["take"] for p in ("sensor", "decouple", "shifter",
+                                      "power_led")] == [True, True, False,
+                                                        False]
+    assert "both on 3V3" in same["shifter"]["reason"]
+    assert "shifts SDA" in same["shifter"]["reason"]
+    assert same["power_led"]["reason"] == \
+        "left out: shows that the Click board has power"
+    # On different rails it stays, and says why
+    apart = taken(rails={"3v3": "3V3", "vcc_ic": "5V"})
+    assert apart["shifter"]["take"]
+    assert "3v3 is on 3V3, vcc_ic on 5V" in apart["shifter"]["reason"]
+    # Not known yet: kept, not guessed away
+    assert taken()["shifter"]["take"]
+    assert "not known yet" in taken()["shifter"]["reason"]
+    # The user's or the assistant's choice wins, and is recorded as one
+    chosen = taken(rails={"3v3": "3V3", "vcc_ic": "3V3"},
+                   overrides={"power_led": True, "decouple": False,
+                              "sensor": True})
+    assert chosen["power_led"]["take"] and not chosen["decouple"]["take"]
+    assert chosen["power_led"]["reason"].startswith("kept by choice")
+    assert chosen["decouple"]["reason"].startswith("left out by choice")
+    assert chosen["sensor"]["reason"] == "function: the sensor"

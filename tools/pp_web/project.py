@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import math
+import re
 from uuid import UUID, uuid4, uuid5
 
 from .. import store
@@ -31,6 +32,13 @@ MIKROBUS_LABELS = {"an": "AN", "rst": "RST", "cs": "CS", "sck": "SCK",
                    "gnd": "GND", "pwm": "PWM", "int": "INT", "rx": "RX",
                    "tx": "TX", "scl": "SCL", "sda": "SDA", "5v": "+5V",
                    "gnd2": "GND"}
+
+
+def pad_group(pad):
+    """The group Circuit draws a chip's pin in: its port, or the supply
+    and system pins together"""
+    port = re.match(r"P([A-Z])\d", pad or "")
+    return f"Port {port[1]}" if port else "Power and system"
 
 
 def socket_ends(board, header, adapters, holes):
@@ -82,7 +90,9 @@ class Project:
         self.data = {"schema_version": 1, "id": _uuid(saved.get("id")),
                      "name": str(saved.get("name") or "Electronics workspace")[:120],
                      "components": [], "nets": [], "views": {
-                         "circuit": {"placements": {}},
+                         # hide_unused: the symbols drawn with only
+                         # the pins in use (the default is every pin)
+                         "circuit": {"placements": {}, "hide_unused": []},
                          "pcb": {"placements": {}, "assignments": {}, "rotations": {}, "outline": [],
                                  "layers": ["F.Cu", "B.Cu", "F.SilkS"],
                                  "routes": []},
@@ -98,6 +108,10 @@ class Project:
                     self.data["views"][view]["placements"][key] = _position(pos)
                 except ValueError:
                     pass
+        hidden = saved.get("views", {}).get("circuit", {}).get("hide_unused")
+        if isinstance(hidden, list):
+            self.data["views"]["circuit"]["hide_unused"] = sorted(
+                {h for h in hidden if isinstance(h, str)})
         saved_pcb = saved.get("views", {}).get("pcb", {})
         for key in ("outline", "layers", "routes"):
             if isinstance(saved_pcb.get(key), list):
@@ -144,11 +158,13 @@ class Project:
             components.append(item)
             return item
 
-        def pin(c, number, name, ends):
+        def pin(c, number, name, ends, group=None):
             ends = [e for e in ends if isinstance(e, str) and e]
             pid = str(uuid5(UUID(c["id"]), str(number)))
             p = {"id": pid, "number": str(number), "name": name,
                  "endpoints": ends, "connectable": bool(ends)}
+            if group:
+                p["group"] = group      # Circuit draws a group together
             if ends and ends[0].startswith("hole:"):
                 p["connectable"] = bool(bench.holes.get(ends[0], {}).get("net"))
             c["pins"].append(p)
@@ -211,19 +227,25 @@ class Project:
                 for p in package["pins"]:
                     h = f"hole:{t.key}/U.{p['number']}"
                     net = t.holes()[h]["net"]
-                    pin(c, p["number"], p["pad"], [h, net])
+                    pin(c, p["number"], p["pad"], [h, net],
+                        pad_group(p["pad"]) if p["gpio"] else
+                        "Power and system")
             else:
                 # The assembly exposes connectors; internal parts remain
-                # encapsulated in its existing simulation model.
+                # encapsulated in its existing simulation model. Its pins
+                # are grouped by header; pads on no header by port, or
+                # together when the board has headers.
                 exposed = set()
                 for end, h in sorted(t.holes().items()):
                     number = end.split("/", 1)[1]
-                    pin(c, number, h.get("label") or number, [end, h["net"]])
+                    pin(c, number, h.get("label") or number, [end, h["net"]],
+                        number.rsplit(".", 1)[0])
                     exposed.add(h["net"])
                 for pad in t.pads:
                     end = f"pin:{t.key}/{pad}"
                     if end not in exposed:
-                        pin(c, pad, pad, [end])
+                        pin(c, pad, pad, [end], "Not on a header"
+                            if exposed else pad_group(pad))
             placed[c["id"]] = list(t.at)
             for header in board["headers"]:
                 plugged = t.clicks.get(header.get("slot"))
@@ -347,10 +369,19 @@ class Project:
             c["footprint"] = self.data["views"]["pcb"]["assignments"].get(c["id"])
         circuit = self.data["views"]["circuit"]["placements"]
         # A Click on a socket has no place of its own until it is moved:
-        # Circuit draws it docked to its board. Columns clear a board's
-        # block (330 wide) and its pin stubs.
-        for i, c in enumerate(c for c in components if "host" not in c):
-            circuit.setdefault(c["id"], [80 + (i % 2)*440, 80 + (i // 2)*250])
+        # Circuit draws it docked to its board. A block (a board, a chip)
+        # draws every pin, so it is tall: blocks go side by side with room
+        # for a docked Click on each side, parts in rows to their right.
+        blocks = [c for c in components if c["kind"] != "part" and
+                  "host" not in c]
+        for i, c in enumerate(blocks):
+            circuit.setdefault(c["id"], [400 + i*1000, 80])
+        x0 = len(blocks)*1000 + 110 if blocks else 80
+        for i, c in enumerate(c for c in components if c["kind"] == "part"):
+            circuit.setdefault(c["id"], [x0 + (i % 3)*230, 80 + (i // 3)*170])
+        self.data["views"]["circuit"]["hide_unused"] = [
+            cid for cid in self.data["views"]["circuit"]["hide_unused"]
+            if cid in ids]
         self.data["views"]["simulation"]["placements"] = placed
         if self.data["ui"]["selected"] not in ids | {n["id"] for n in nets}:
             chosen = next((c for c in components
@@ -406,10 +437,23 @@ class Project:
         if position is not None and (view != "circuit" or
                                      selected not in components):
             raise ValueError("only Circuit positions can be edited here")
+        hide = req.get("hide_unused")
+        if hide is not None and (
+                not isinstance(hide, dict) or
+                hide.get("component") not in components or
+                not isinstance(hide.get("hidden"), bool)):
+            raise ValueError("hide_unused needs a component and hidden: "
+                             "true or false")
         # Commit only after every field has passed validation.
         self.data["ui"] = {"view": view, "selected": selected}
         if position is not None:
             self.data["views"][view]["placements"][selected] = position
+        if hide is not None:
+            # Circuit draws every pin unless a symbol is asked not to
+            hidden = set(self.data["views"]["circuit"]["hide_unused"])
+            (hidden.add if hide["hidden"] else hidden.discard)(
+                hide["component"])
+            self.data["views"]["circuit"]["hide_unused"] = sorted(hidden)
 
 
 def json_wire(a, b):

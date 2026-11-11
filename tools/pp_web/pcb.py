@@ -88,12 +88,13 @@ def states(data, product_devices=(), examples=None):
         if c['model'].startswith('click:'):
             chip = c['properties'].get('chip')
             state, label = 'prototype', 'Click board: no footprint'
-            detail = (f"On a product board the {c['name']} becomes its core "
-                      f"circuit{' (' + chip + ')' if chip else ''} and "
-                      "passives, from the Click's schematic.")
+            detail = (f"On a product board the {c['name']} becomes its "
+                      f"functional circuit{' (' + chip + ')' if chip else ''}"
+                      ": what it is for and what that needs to work. Its "
+                      "headers, power LED and jumpers stay behind.")
             action = {'id': 'make-board', 'label': MAKE_BOARD,
                       'enabled': False,
-                      'why': "No core-circuit record for this Click yet "
+                      'why': "No functional-circuit record for this Click yet "
                              "(docs/design/product-board.md)."}
         elif c['kind'] == 'assembly' and c['source'].startswith('twin:'):
             device = (c['properties'].get('device') or '').upper()
