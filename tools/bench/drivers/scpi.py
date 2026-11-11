@@ -153,6 +153,26 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
         self.model = self.model.for_variant(idn["model"])
         for line in self.scpi.get("init", []):
             self.write(line, check=False)
+        self.check_required(idn["model"])
+
+    def check_required(self, model_number: str) -> None:
+        """The table's "require" list: settings of the instrument that must
+        hold before the bench may use it (a supply whose outputs are coupled
+        turns several on at once). Each entry is {query, match (a regular
+        expression on the reply), why, models (optional regular expression
+        on the model number)}. A setting that does not hold closes the
+        instrument and raises: nothing is changed to make it hold."""
+        for req in self.scpi.get("require") or []:
+            models = req.get("models")
+            if models and not re.fullmatch(models, model_number.strip(),
+                                           re.I):
+                continue
+            reply = self.query(req["query"])
+            if not re.search(req["match"], reply.strip(), re.I):
+                self.close()
+                raise InstrumentError(
+                    f"{self.id}: {req['query']} -> {reply!r}: "
+                    f"{req.get('why', 'not a setting the bench can use')}")
 
     def close(self) -> None:
         if self.transport is not None:
@@ -185,9 +205,22 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
             raise
         except Exception as e:
             self.log("query", line, error=str(e))
-            raise InstrumentError(f"{self.id}: {line!r}: {e}") from None
+            raise InstrumentError(f"{self.id}: {line!r}: {e}"
+                                  + self._queued(line)) from None
         self.log("query", line, response=reply)
         return reply
+
+    def _queued(self, line: str) -> str:
+        """After a query failed (no reply: the instrument refused it), the
+        error queue's entries, which say why."""
+        q = self.scpi.get("error_query")
+        if not q or line == q:
+            return ""
+        try:
+            errs = self.errors()
+        except InstrumentError:
+            return ""
+        return f" (error queue: {'; '.join(errs)})" if errs else ""
 
     def query_raw(self, line: str) -> bytes:
         try:
@@ -319,20 +352,31 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
         rng = "AUTO" if range_ is None else f"{range_:g}"
         value = self._number(self.query(table[quantity].format(
             **self._fill(channel, range=rng))))
+        invalid = self.scpi.get("invalid_value")
+        if invalid is not None and abs(value) >= float(invalid) * 0.99:
+            raise NotMeasurable(f"{self.id}: {quantity} on {channel} is out "
+                                f"of range (instrument says {value:g})")
         return Measurement(quantity, value, v.unit_of(quantity),
                            source=self.id, method="instrument")
 
     # -- signal source -----------------------------------------------------------------
 
     def set_waveform(self, channel, waveform):
+        # A shape's own template (set_waveform_square...) when the
+        # instrument programs shapes differently; else the shared one with
+        # {shape} from the shapes map.
         shapes = self.scpi.get("shapes") or {}
-        if waveform.shape not in shapes:
-            raise Unsupported(f"{self.id}: no {waveform.shape} waveform")
-        self.write(self.cmd("set_waveform", **self._fill(
-            channel, shape=shapes[waveform.shape],
+        key = f"set_waveform_{waveform.shape}"
+        if self.model.command(key) is None:
+            key = "set_waveform"
+            if waveform.shape not in shapes:
+                raise Unsupported(f"{self.id}: no {waveform.shape} waveform")
+        self.write(self.cmd(key, **self._fill(
+            channel, shape=shapes.get(waveform.shape, waveform.shape),
             frequency_hz=waveform.frequency_hz,
             amplitude_vpp=waveform.amplitude_vpp,
-            offset_v=waveform.offset_v, duty_pct=waveform.duty * 100)))
+            offset_v=waveform.offset_v, duty_pct=waveform.duty * 100,
+            high_v=waveform.high_v(), low_v=waveform.low_v())))
 
     def set_source_output(self, channel, on):
         self.write(self.cmd("source_on" if on else "source_off",

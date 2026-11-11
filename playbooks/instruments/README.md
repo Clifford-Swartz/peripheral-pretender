@@ -74,13 +74,21 @@ call's own arguments. The keys each capability uses:
 |---|---|
 | supply | `set_voltage {volts}`, `set_current_limit {amps}`, `output_on`, `output_off`, `output_query`, `measure_voltage`, `measure_current`; optional `set_ovp {volts}`, `ovp_on`, `ocp_on`, `ocp_off` |
 | measure | a `measure:` table: quantity -> query (`vmax: ":MEAS:ITEM? VMAX,CHAN{n}"`); `invalid_value` if the instrument has one |
-| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number) |
-| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
+| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number); `invalid_value` (an overload reading) |
+| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`, `{high_v}`, `{low_v}`; a `shapes:` map (sine -> `SIN`...); or one template per shape, `set_waveform_sine` ... `set_waveform_dc`, when shapes are programmed differently (they win over `set_waveform`); `source_on`, `source_off`, `source_query` |
 
 Two rules:
 - `init` must not change an output. Opening a bench turns outputs off itself.
 - With `check_errors`, a setting the instrument refuses raises an error. The bench never assumes a
-  refused setting was applied.
+  refused setting was applied. A query the instrument refuses (no reply) raises with the error
+  queue's entries.
+
+More the table can say:
+- `require:` a list of `{query, match, why, models}`: settings that must hold before the bench uses
+  the instrument (a supply whose outputs are coupled, so that one turns on with another). Opening
+  checks each (`match` is a regular expression on the reply; `models` limits it to some model
+  numbers) and refuses the instrument if one does not hold. It never changes the setting itself.
+- A variant can drop a channel the family has: `"33511B": {channels: {"source:2": null}}`.
 
 ## 3. An instrument that needs code: write a driver
 
