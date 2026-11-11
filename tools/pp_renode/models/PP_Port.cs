@@ -56,7 +56,7 @@ using Antmicro.Renode.Peripherals.Miscellaneous;
 namespace Antmicro.Renode.Peripherals.GPIOPort
 {
     public class PP_Port : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_AnalogPads,
+        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_AnalogPads, IPP_PadStamp,
         IPeripheralContainer<IPP_PadCircuit, NullRegistrationPoint>
     {
         public PP_Port(IMachine machine, int groups = 2, string extint = "",

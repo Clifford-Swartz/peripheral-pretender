@@ -157,6 +157,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         bool PadVoltage(int pin, long whenNs, out long microvolts);
     }
 
+    // renode/cosim: a PORT that stamps its pads' changes (probes, the pad
+    // observer) takes the instant of the ones that follow: a timer's, while
+    // its handler runs (PP_RegBlock.VTimer); -1 ends it (the CPU's time)
+    public interface IPP_PadStamp : IPeripheral
+    {
+        void At(long ns);
+    }
+
     // renode/cosim: a circuit on the PORT's pads, simulated outside Renode
     // (PP_Cosim, registered on the PORT: "cosim: Miscellaneous.PP_Cosim @
     // port"). The PORT hands itself over when the circuit registers, and
@@ -663,6 +671,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var entry = new ClockEntry(delay, 1000000000, handler, owner, name, true,
                                            Direction.Ascending, WorkMode.OneShot, 1);
                 owner.machine.ClockSource.ExchangeClockEntryWith(handler, _ => entry, () => entry);
+                // renode/cosim: the CPU runs on to the nearest clock entry
+                // it knew of when it began; set from a register access for
+                // an earlier instant, the timer would be served only then
+                // (a TCC's first edge after its enable up to a quantum,
+                // 100 us, late). Back to its loop, the CPU counts again
+                if(owner.machine.SystemBus.TryGetCurrentCPU(out var cpu) && cpu is TranslationCPU tcpu)
+                {
+                    tcpu.RequestReturn();
+                }
             }
 
             public void Del()
@@ -676,7 +693,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(!Armed) return;
                 Armed = false;
-                fire(at);
+                // renode/cosim: what the handler does to the pads happens at
+                // the timer's instant (QEMU's clock in a timer callback);
+                // the CPU's own time is a few instructions past it
+                var stamp = owner.PortPeer as IPP_PadStamp;
+                stamp?.At(at);
+                try
+                {
+                    fire(at);
+                }
+                finally
+                {
+                    stamp?.At(-1);
+                }
             }
 
             private readonly PP_RegBlock owner;

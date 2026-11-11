@@ -237,6 +237,31 @@ def test_the_circuits_levels_reach_the_port(monkeypatch):
     assert res.analog["twin"]["late"] == 0
 
 
+def test_a_timers_edges_come_at_its_instants(monkeypatch):
+    """The PWM of pwm_rc_adc (TCC0 WO[4] on PA14: 100 Hz, 25 %) as the
+    circuit is told of it. PP_RegBlock.VTimer serves a timer set from a
+    register write at its instant (the first edge, one TCC tick after the
+    enable: it used to wait for the end of the CPU's quantum, 21 us here)
+    and stamps what its handler does to the pads with that instant (the
+    CPU's own time moves in steps of 125 ns at 32 MIPS: a third of the
+    edges were that far off). pp-qemu: 32 ns, then 10,000,000 ns a period."""
+    from tools.pp_renode import run as rr
+    fake = FakeHost(["watch PA14", "tick 1000000", "ok"])
+    monkeypatch.setattr(rr, "_analog_host", lambda *a, **k: fake)
+    res = rr.run(_built(PWM), NANO, 0.3, circuit=PWM_CIR)
+    events = [ln.split() for ln in res.analog["said"] if ln.startswith("e ")]
+    states = [(int(e[1]), e[3]) for e in events if e[2] == "PA14"]
+    assert [s for _, s in states[:4]] == ["z", "l", "h", "l"]
+    enabled, first = states[1][0], states[2][0]
+    assert 0 < first - enabled <= 32            # one CLK_TCC0 cycle: 20.8 ns
+    rises = [t for t, s in states if s == "h"]
+    falls = [t for t, s in states if s == "l"][1:]
+    assert len(rises) >= 29
+    assert {b - a for a, b in zip(rises, rises[1:])} == {10_000_000}
+    assert {f - r for r, f in zip(rises, falls)} == {2_500_000}
+    assert res.analog["twin"]["late"] == 0
+
+
 # -- with ngspice ----------------------------------------------------------------
 
 def _rc(uart):
@@ -306,3 +331,29 @@ def test_rcstep_the_same_on_both_engines(qemu_path, qemu_machines, tmp_path):
     assert worst < 1e-3, (worst, when)
     assert qw.at("pb08", q0 + 10.04e-3) == pytest.approx(
         3.3 * (1 - math.exp(-1)), abs=2e-3)
+
+
+@needs_ngspice
+@pytest.mark.qemu
+def test_pwm_rc_adc_the_same_on_both_engines(qemu_path, qemu_machines,
+                                              tmp_path):
+    from tools.pp_analog import wave
+    from tools.validate_pwm_rc_adc import analyze
+    if NANO_MACHINE not in qemu_machines:
+        pytest.skip(f"no {NANO_MACHINE} machine")
+    got = _both(_built(PWM), NANO_MACHINE, PWM_CIR, tmp_path, qemu_path)
+    (q, qw), (r, rw) = got["qemu"], got["renode"]
+    # Each engine against the analytic envelope of the filter's ripple
+    assert len(analyze(q.uart)) == len(analyze(r.uart)) == 3
+    code = re.compile(r"pwm_adc duty=(\d+) sample=(\d+) code=(\d+)")
+    qc, rc = code.findall(q.uart), code.findall(r.uart)
+    assert len(qc) == len(rc) == 120
+    assert [c[:2] for c in qc] == [c[:2] for c in rc]
+    assert max(abs(int(a[2]) - int(b[2])) for a, b in zip(qc, rc)) <= 2
+    # The same PWM: both twins' pad rises 376 times, 10 ms apart
+    q0, r0 = (w.crossing("pa14", 1.65) for w in (qw, rw))
+    assert q0 is not None and r0 is not None and abs(q0 - r0) < 50e-6
+    end = min(qw.t[-1] - q0, rw.t[-1] - r0)
+    assert end > 3.7
+    worst, when = wave.worst(qw, rw, "pa02", -50e-6, end, 20e-6, q0, r0)
+    assert worst < 2e-3, (worst, when)
