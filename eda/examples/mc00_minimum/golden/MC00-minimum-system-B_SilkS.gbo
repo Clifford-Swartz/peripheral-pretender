@@ -1,0 +1,12 @@
+%TF.GenerationSoftware,Peripheral Pretender,pp-eda,0.1.0*%
+%TF.ProjectId,MC00 minimum system,6d633030-6d69-4e69-8d75-6d2d626f6172,rev?*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Legend,Bot*%
+%TF.FilePolarity,Positive*%
+%TF.Part,Single*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+G01*
+G75*
+M02*

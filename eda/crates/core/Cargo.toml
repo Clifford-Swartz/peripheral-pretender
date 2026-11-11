@@ -1,0 +1,13 @@
+[package]
+name = "pp-eda-core"
+description = "Peripheral Pretender EDA core: one design database for schematic and board, integer nanometres"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

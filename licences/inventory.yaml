@@ -84,6 +84,7 @@ components:
   - pack: core
     files: [tools/__init__.py, tools/store.py, tools/model_registry.py,
             tools/validate_pwm_rc_adc.py, "tools/pp/**", "tools/pp_analog/**",
+            tools/pp_eda/__init__.py,
             "tools/pp_web/**", "models/**", "board_support/**", "profiles/**",
             firmware/hello/tests/pwm_rc_adc.c,
             firmware/hello/circuits/pwm_rc_adc.cir, pack.json]

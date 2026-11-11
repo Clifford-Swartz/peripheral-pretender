@@ -1,0 +1,13 @@
+[package]
+name = "pp-eda-checks"
+description = "Peripheral Pretender EDA core: design-rule and electrical-rule checks against fabricator profiles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+pp-eda-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true

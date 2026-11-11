@@ -1,0 +1,878 @@
+{
+ "schema": 1,
+ "name": "MC00 minimum system",
+ "id": "6d633030-6d69-4e69-8d75-6d2d626f6172",
+ "notes": [
+  "Written by make_board.py; edit that, not this.",
+  "Support circuit: tools/pp_web/chips/support/pic32cm1216mc00048.json (sha256 of its text with LF line ends 6961c46b7b53bfbfa1d80c8c3be9cbb869be0e11843f7787fc810e2e081bf623), which cites DS60001638E: Chapter 46, Schematic Checklist (pages 1003-1013); chapter 2, Ordering Information (Figure 2-1); chapter 4, Pinout and Packaging (48-pin column).",
+  "Board parts beyond the checklist (J2, J3, D1, R4, SW2) follow the PIC32CM MC00 Curiosity Pro pin choices so that its hello image runs here."
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   44.0,
+   0
+  ],
+  [
+   44.0,
+   34.0
+  ],
+  [
+   0,
+   34.0
+  ]
+ ],
+ "thickness": 1.6,
+ "net_classes": [
+  {
+   "name": "Default",
+   "clearance": 0.2,
+   "track_width": 0.2,
+   "via_diameter": 0.6,
+   "via_drill": 0.3
+  },
+  {
+   "name": "Power",
+   "clearance": 0.2,
+   "track_width": 0.3,
+   "via_diameter": 0.6,
+   "via_drill": 0.3,
+   "nets": [
+    "VDD",
+    "GND",
+    "VDDANA",
+    "VDDCORE"
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "ref": "U1",
+   "value": "PIC32CM1216MC00048",
+   "kind": "mcu",
+   "footprint": "Package_QFP:TQFP-48_7x7mm_P0.5mm",
+   "source": "DS60001638E chapter 4 (48-pin TQFP pinout); DS60001638E 2, Figure 2-1: Y8X is the 48-pin TQFP, I -40 to +85 C, E -40 to +125 C (AEC-Q100), T tape and reel. The four part numbers are on Microchip's product search (2026-11-11).",
+   "at": [
+    22.0,
+    17.0
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "name": "PA00",
+     "type": "bidirectional"
+    },
+    {
+     "number": "2",
+     "name": "PA01",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "PA02",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "PA03",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "GNDANA",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "6",
+     "name": "VDDANA",
+     "type": "power_in",
+     "net": "VDDANA"
+    },
+    {
+     "number": "7",
+     "name": "PB08",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "PB09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "PA04",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "PA05",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PA06",
+     "type": "bidirectional",
+     "net": "UART_TX"
+    },
+    {
+     "number": "12",
+     "name": "PA07",
+     "type": "bidirectional",
+     "net": "UART_RX"
+    },
+    {
+     "number": "13",
+     "name": "PA08",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "PA09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "PA10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "PA11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "VDDIO",
+     "type": "power_in",
+     "net": "VDD"
+    },
+    {
+     "number": "18",
+     "name": "GNDIO",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "19",
+     "name": "PB10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "PB11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "PA12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "PA13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "PA14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "PA15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "PA16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "PA17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "PA18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "PA19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "PA20",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "PA21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "PA22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "PA23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "PA24",
+     "type": "bidirectional",
+     "net": "LED0"
+    },
+    {
+     "number": "34",
+     "name": "PA25",
+     "type": "bidirectional",
+     "net": "SW0"
+    },
+    {
+     "number": "35",
+     "name": "GNDIO",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "36",
+     "name": "VDDIO",
+     "type": "power_in",
+     "net": "VDD"
+    },
+    {
+     "number": "37",
+     "name": "PB22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "PB23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "PA27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "RESET_N",
+     "type": "input",
+     "net": "RESET"
+    },
+    {
+     "number": "41",
+     "name": "PA28",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "GNDIO",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "43",
+     "name": "VDDCORE",
+     "type": "power_out",
+     "net": "VDDCORE"
+    },
+    {
+     "number": "44",
+     "name": "VDDIN",
+     "type": "power_in",
+     "net": "VDD"
+    },
+    {
+     "number": "45",
+     "name": "PA30",
+     "type": "bidirectional",
+     "net": "SWCLK"
+    },
+    {
+     "number": "46",
+     "name": "PA31",
+     "type": "bidirectional",
+     "net": "SWDIO"
+    },
+    {
+     "number": "47",
+     "name": "PB02",
+     "type": "bidirectional"
+    },
+    {
+     "number": "48",
+     "name": "PB03",
+     "type": "bidirectional"
+    }
+   ],
+   "manufacturer": "Microchip Technology",
+   "mpn": "PIC32CM1216MC00048-I/Y8X",
+   "description": "32-bit Arm Cortex-M0+ MCU, 5 V, TQFP-48",
+   "reference_at": [
+    -6.0,
+    6.25,
+    0
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "10uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (10 uF from the 2.7 V - 5.5 V supply to ground); Table 46-1 (VDDIO, VDDIN: 10 uF)",
+   "at": [
+    7.5,
+    29.0
+   ],
+   "rotation": 90,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "Supply bulk capacitor, 10 uF"
+  },
+  {
+   "ref": "C2",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2",
+   "at": [
+    19.25,
+    9.75
+   ],
+   "rotation": 180,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDIN decoupling, 100 nF at the pin"
+  },
+  {
+   "ref": "C3",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2 (each supply pin pair)",
+   "at": [
+    21.5,
+    24.5
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDIO decoupling, 100 nF at each pin"
+  },
+  {
+   "ref": "C4",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2 (each supply pin pair)",
+   "at": [
+    29.5,
+    14.5
+   ],
+   "rotation": 90,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDIO decoupling, 100 nF at each pin"
+  },
+  {
+   "ref": "C5",
+   "value": "10uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (10 uF from VDDANA to ground); Table 46-1 (VDDANA: 100 nF and 10 uF)",
+   "at": [
+    11.0,
+    16.5
+   ],
+   "rotation": 270,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDDANA",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDANA filter capacitor, 10 uF"
+  },
+  {
+   "ref": "C6",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device); Table 46-1 note 2",
+   "at": [
+    14.5,
+    16.5
+   ],
+   "rotation": 270,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDDANA",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDANA decoupling, 100 nF at the pin"
+  },
+  {
+   "ref": "FB1",
+   "value": "bead 220R@100MHz",
+   "kind": "ferrite_bead",
+   "footprint": "Inductor_SMD:L_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (series element from the supply to VDDANA); Table 46-1 note 4 (a ferrite bead, e.g. 50 ohm at 20 MHz and 220 ohm at 100 MHz, low DC resistance)",
+   "at": [
+    11.0,
+    20.75
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "VDDANA",
+     "type": "passive"
+    }
+   ],
+   "description": "Ferrite bead from the supply to VDDANA"
+  },
+  {
+   "ref": "C7",
+   "value": "1uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (1 uF from VDDCORE to ground); Table 46-1 (VDDCORE: 100 nF and 1 uF)",
+   "at": [
+    22.75,
+    6.25
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDDCORE",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDCORE capacitor, 1 uF"
+  },
+  {
+   "ref": "C8",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF from VDDCORE to ground); Table 46-1 note 2",
+   "at": [
+    22.75,
+    9.75
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDDCORE",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "VDDCORE decoupling, 100 nF at the pin"
+  },
+  {
+   "ref": "R1",
+   "value": "1k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "DS60001638E 46.8 ('An external pull-up resistor on the SWCLK pin is critical for reliable operations'), Figure 46-11, Table 46-7 (1 kohm)",
+   "at": [
+    16.75,
+    5.5
+   ],
+   "rotation": 90,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "SWCLK",
+     "type": "passive"
+    }
+   ],
+   "description": "SWCLK pull-up, 1 kohm"
+  },
+  {
+   "ref": "R2",
+   "value": "100k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "DS60001638E Figure 46-5 (100 kohm to VDD), note 1 (optional)",
+   "at": [
+    30.0,
+    9.5
+   ],
+   "rotation": 90,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "RESET",
+     "type": "passive"
+    }
+   ],
+   "description": "RESET pull-up, 100 kohm (optional: the pin has one inside)"
+  },
+  {
+   "ref": "C9",
+   "value": "4.7nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-5 (4.7 nF from RESET to ground); 46.2 (an RC filter on the RESET pin is critical in a noisy environment)",
+   "at": [
+    33.25,
+    9.5
+   ],
+   "rotation": 90,
+   "pins": [
+    {
+     "number": "1",
+     "net": "RESET",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "RESET filter capacitor, 4.7 nF"
+  },
+  {
+   "ref": "R3",
+   "value": "39R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "DS60001638E Figure 46-5 (39 ohm in series with the switch); 46.5 (it discharges the filter capacitor safely)",
+   "at": [
+    36.5,
+    9.5
+   ],
+   "rotation": 90,
+   "pins": [
+    {
+     "number": "1",
+     "net": "RESET",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "RESET_SW",
+     "type": "passive"
+    }
+   ],
+   "description": "Reset switch series resistor, 39 ohm"
+  },
+  {
+   "ref": "SW1",
+   "value": "button",
+   "kind": "button",
+   "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+   "source": "DS60001638E Figure 46-5; 46.5 ('The reset switch can also be removed, if a manual reset is not desired')",
+   "at": [
+    35.0,
+    1.75
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "RESET_SW",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "passive"
+    }
+   ],
+   "description": "Reset switch (leave out if no manual reset is wanted)",
+   "reference_at": [
+    -3.0,
+    2.25,
+    0
+   ]
+  },
+  {
+   "ref": "J1",
+   "value": "Cortex Debug 2x5 1.27mm",
+   "kind": "connector",
+   "footprint": "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD",
+   "source": "DS60001638E 46.8.1, Figure 46-12 (pin 1 VTref to VDD, 2 SWDIO, 3 and 5 GND, 4 SWDCLK, 10 RESET; 6 to 9 not connected), Table 46-8",
+   "at": [
+    11.0,
+    6.0
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "net": "SWDIO",
+     "type": "passive"
+    },
+    {
+     "number": "3",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "4",
+     "net": "SWCLK",
+     "type": "passive"
+    },
+    {
+     "number": "5",
+     "net": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "10",
+     "net": "RESET",
+     "type": "passive"
+    },
+    {
+     "number": "6",
+     "type": "passive",
+     "no_connect": true
+    },
+    {
+     "number": "7",
+     "type": "passive",
+     "no_connect": true
+    },
+    {
+     "number": "8",
+     "type": "passive",
+     "no_connect": true
+    },
+    {
+     "number": "9",
+     "type": "passive",
+     "no_connect": true
+    }
+   ],
+   "description": "Programming and debug header (SWD)"
+  },
+  {
+   "ref": "J2",
+   "value": "UART 1x4 2.54mm",
+   "kind": "connector",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+   "source": "Not in the data sheet checklist: this board's own part. Pin as on the PIC32CM MC00 Curiosity Pro (EV15N46A user guide DS70005440A): SERCOM0, PA06 transmit, PA07 receive.",
+   "at": [
+    3.5,
+    12.0
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "GND"
+    },
+    {
+     "number": "2",
+     "net": "UART_TX"
+    },
+    {
+     "number": "3",
+     "net": "UART_RX"
+    },
+    {
+     "number": "4",
+     "net": "VDD"
+    }
+   ],
+   "description": "UART header: GND, TX, RX, VDD"
+  },
+  {
+   "ref": "J3",
+   "value": "Supply 1x2 2.54mm",
+   "kind": "connector",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+   "source": "Not in the data sheet checklist: this board's own part. The supply enters here: 2.7 V to 5.5 V (DS60001638E 46.3 (single supply, 2.7 V to 5.5 V); Figure 46-1 (VDDIO and VDDIN on the supply)).",
+   "at": [
+    3.5,
+    28.0
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "power_out"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "power_out"
+    }
+   ],
+   "description": "Supply header: VDD, GND"
+  },
+  {
+   "ref": "D1",
+   "value": "LED",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "Not in the data sheet checklist: this board's own part. Pin as on the PIC32CM MC00 Curiosity Pro (EV15N46A user guide DS70005440A): LED0 on PA24, lit when the pin is low.",
+   "at": [
+    35.0,
+    17.0
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "2",
+     "name": "A",
+     "net": "LED0_A"
+    },
+    {
+     "number": "1",
+     "name": "K",
+     "net": "LED0"
+    }
+   ],
+   "description": "User LED, active low"
+  },
+  {
+   "ref": "R4",
+   "value": "1k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "Not in the data sheet checklist: this board's own part. LED series resistor; 1 kohm is this board's choice (about 1 to 3 mA from 3.3 V to 5 V).",
+   "at": [
+    39.0,
+    17.0
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "net": "LED0_A"
+    }
+   ],
+   "description": "LED series resistor"
+  },
+  {
+   "ref": "SW2",
+   "value": "SW_PUSH_6mm",
+   "kind": "button",
+   "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+   "source": "Not in the data sheet checklist: this board's own part. Pin as on the PIC32CM MC00 Curiosity Pro (EV15N46A user guide DS70005440A): SW0 on PA25 to ground, the pin's internal pull-up enabled by firmware.",
+   "at": [
+    34.25,
+    25.5
+   ],
+   "rotation": 0,
+   "pins": [
+    {
+     "number": "1",
+     "net": "SW0"
+    },
+    {
+     "number": "2",
+     "net": "GND"
+    }
+   ],
+   "description": "User button"
+  }
+ ]
+}

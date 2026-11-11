@@ -408,6 +408,16 @@ function drawClick(frame, stack, h, id, def) {
   img.draggable = false;
   art.appendChild(img);
   art.dataset.slot = h.slot;
+  if (!stack.classList.contains("wired")) {
+    // On a board's socket: a component of the project, selected here as
+    // in Circuit and PCB ("slot:<board>/<slot>")
+    art.dataset.plugged = `${h.twin}/${h.slot}`;
+    art.addEventListener("click", (e) => {
+      if (e.target.closest(".click-btn, .click-stick, button, input")) return;
+      e.stopPropagation();
+      if (typeof Studio !== "undefined") Studio.selectSource(`slot:${h.twin}/${h.slot}`);
+    });
+  }
   const put = (el, mm, d, dh) => {
     el.style.left = `${((mm[0] - ox) / w) * 100}%`;
     el.style.top = `${((oy - mm[1]) / hh) * 100}%`;

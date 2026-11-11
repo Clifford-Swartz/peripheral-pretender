@@ -43,3 +43,30 @@
 #pcb-issues button { text-align:left; font-size:11px; color:#ffa8a8; }
 
 .pcb-track-hit { stroke:transparent; pointer-events:stroke; cursor:pointer; }
+
+/* What each component is on a PCB: beside the board, or over an empty one */
+#pcb-states { position:absolute; left:10px; top:10px; bottom:10px; width:270px; overflow:auto; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+#pcb-states[hidden] { display:none; }
+#pcb-states>* { pointer-events:auto; }
+#pcb-states.nothing-placed { left:50%; transform:translateX(-50%); width:min(560px,92%); top:18px; }
+.pcb-states-head { background:#1b2630ee; border:1px solid #3a4856; border-radius:6px; padding:9px 11px; }
+.pcb-states-head b { font-size:13px; color:#e6edf3; }
+.pcb-states-head p { margin:5px 0 0; font-size:11.5px; line-height:1.45; color:#aab8c5; }
+.pcb-states-head p:empty { display:none; }
+.pcb-state { background:#18222bee; border:1px solid #33414e; border-left:3px solid #5f7386; border-radius:6px; padding:7px 10px; cursor:pointer; font-size:11.5px; }
+.pcb-state b { color:#e6edf3; font-size:12px; margin-right:6px; }
+.pcb-state p { margin:4px 0 0; color:#aab8c5; line-height:1.4; }
+.pcb-state small { display:block; margin-top:3px; color:#8797a6; }
+.pcb-state button { margin:6px 6px 0 0; font-size:11px; padding:4px 8px; }
+.pcb-state-chip { display:inline-block; font-size:10px; padding:1px 6px; border-radius:8px; background:#2a3743; color:#c9d6e2; white-space:nowrap; }
+.pcb-state.prototype { border-left-color:#e0a84a; }
+.pcb-state.prototype .pcb-state-chip { background:#4a3a1c; color:#ffd58a; }
+.pcb-state.no-footprint, .pcb-state.pending { border-left-color:#c77b6b; }
+.pcb-state.unassigned { border-left-color:#86cce6; }
+.pcb-state.placed { border-left-color:#5fbf84; opacity:.85; }
+.pcb-state.selected { border-color:#8ce3de; background:#1d2f38; opacity:1; }
+#pcb-states:not(.nothing-placed) .pcb-state.placed p { display:none; }
+.pcb-pad.net-selected { fill:#fff3a6; stroke:#fff; }
+.pcb-track.net-selected { stroke:#fff3a6; }
+.pcb-airwires line.net-selected { stroke:#fff3a6; stroke-width:.2; }
+.pcb-airwires line.pcb-airwire-hit { stroke:transparent; stroke-width:.9; stroke-dasharray:none; pointer-events:stroke; cursor:pointer; }

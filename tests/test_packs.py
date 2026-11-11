@@ -32,7 +32,10 @@ def _shipped() -> set[str]:
     bv = _build_vsix()
     files = {"tools/__init__.py", "tools/store.py", "tools/model_registry.py",
              "tools/validate_pwm_rc_adc.py", "firmware/hello/tests/pwm_rc_adc.c",
-             "firmware/hello/circuits/pwm_rc_adc.cir"}
+             "firmware/hello/circuits/pwm_rc_adc.cir",
+             # the wrapper the web PCB tools import; its compiled module is
+             # a build output and not in any pack yet (docs/design/eda-core.md)
+             "tools/pp_eda/__init__.py"}
     for directory in ("models", "board_support", "profiles"):
         files.update(packs.tree(ROOT / directory))
     for pkg in ("pp", "pp_web", "pp_analog", "pp_mcp", "pp_renode", "bench",

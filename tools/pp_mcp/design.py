@@ -79,11 +79,18 @@ async def _edit(request):
 
 
 async def project_status(offset:int=0,limit:int=50)->dict[str,Any]:
-    """Start here: identify the live project and engine; list components with stable UUIDs and pin counts. Paginated; no full geometry dump. Use PP_BENCH_URL to explicitly target an engine, or the VS Code workspace discovery."""
+    """Start here: identify the live project and engine; list components with stable UUIDs and pin counts. Paginated; no full geometry dump. Use PP_BENCH_URL to explicitly target an engine, or the VS Code workspace discovery. Every item Simulation shows is a component: boards (source twin:b1), a Click on a board's socket (slot:b1/ext1, with 'host': its board and socket) and bench parts (part:R1). 'pcb' is what PCB can do with it: placed, unassigned, no-footprint, or prototype (a dev board or Click: no footprint, a PCB starts from the chip). 'design' is set for a product design (chip plus data-sheet support circuit)."""
     data=await _document()
+    refs={c['id']:c['ref'] for c in data['components']}
     components=[{'id':c['id'],'ref':c['ref'],'name':c['name'],'kind':c['kind'],'source':c['source'],
-                 'pin_count':len(c['pins']),'footprint':c['footprint']} for c in data['components']]
+                 'pin_count':len(c['pins']),'footprint':c['footprint'],
+                 'pcb':data.get('pcb_states',{}).get(c['id'],{}).get('state'),
+                 **({'host':{'board':refs.get(c['host']['component']),'socket':c['host']['header']}} if c.get('host') else {})}
+                for c in data['components']]
+    design=data.get('design')
     return {**_summary(data),'components':_page(components,offset,limit),
+            **({'design':{k:design[k] for k in ('kind','device','package','record') if k in design}|
+                {'pending':[{k:x[k] for k in ('ref','type','role','why')} for x in design.get('pending',[])]}} if design else {}),
             'power_ports':data['power_ports'],'units':{'circuit':'canvas coordinates','pcb':'millimetres'}}
 
 
@@ -105,7 +112,7 @@ async def project_component(component:str,pin_query:str='',offset:int=0,limit:in
 
 
 async def project_net(net:str|None=None,offset:int=0,limit:int=50)->dict[str,Any]:
-    """List circuit nets, or inspect a net by UUID/exact name with paginated members, rails and explicit wire IDs. Pass a wire UUID to circuit_disconnect; crossing coordinates never imply a circuit junction."""
+    """List circuit nets, or inspect a net by UUID/exact name with paginated members, rails and explicit wire IDs. Pass a wire UUID (kind 'wire') to circuit_disconnect; kind 'plug' is a Click's socket contact, removed only by taking the Click off its socket (bench_plug with click null). Crossing coordinates never imply a circuit junction."""
     data=await _document()
     if net is None:return {'project_id':data['id'],'nets':_page([{'id':n['id'],'name':n['name'],'pin_count':len(n['pins']),'rails':n['rails']} for n in data['nets']],offset,limit)}
     matches=[n for n in data['nets'] if net in (n['id'],n['name'])]
@@ -164,7 +171,7 @@ async def circuit_connect(a:str,b:str)->dict[str,Any]:
 
 
 async def circuit_disconnect(connection:str)->dict[str,Any]:
-    """Remove one explicit wire by its connection UUID from project_net/circuit_connect; does not disconnect every member of a net."""
+    """Remove one explicit wire by its connection UUID from project_net/circuit_connect; does not disconnect every member of a net. A socket contact (kind 'plug') is not a wire and is refused."""
     await _document()
     return _summary(await _edit({'type':'circuit-edit','action':'disconnect','connection':connection}))
 

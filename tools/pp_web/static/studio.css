@@ -132,3 +132,27 @@ body:not([data-design-view="simulation"]) #palette { display:none; }
 .project-nets .wire-ink { stroke:#8dd6bd; stroke-width:2; }
 
 #circuit-svg.moving-component, #circuit-svg.moving-component * { cursor:grabbing; }
+
+/* Boards and Clicks in Circuit: a Click docks to its board, pin to pin */
+.project-symbol .project-block-title { font-size:12px; fill:#e6edf3; font-weight:600; }
+.project-symbol .schematic-geometry .assembly-body { fill:#1a2530; stroke:#7f93a8; stroke-dasharray:6 3; }
+.project-symbol.docked .schematic-geometry .assembly-body { fill:#1c2a2a; stroke:#6fa8a0; }
+.project-nets .circuit-wire.plug .wire-ink { stroke:#6fa8a0; stroke-width:1.6; }
+.project-nets .circuit-wire.net-selected .wire-ink { stroke:#fff3a6; stroke-width:2.6; }
+.schematic-pin.in-net .pin-dot { fill:#fff3a6; stroke:#fff3a6; }
+.schematic-flag path { stroke:#8fa3b6; stroke-width:1.5; fill:none; }
+.schematic-flag text { font-size:10px; fill:#aab8c5; cursor:pointer; }
+.schematic-flag.net-selected text { fill:#fff3a6; }
+.schematic-flag.net-selected path { stroke:#fff3a6; }
+.project-pin-net { text-decoration:underline dotted; cursor:pointer; }
+.project-pin-net:hover { color:#fff3a6; }
+#project-design { margin:0 8px 16px; padding:8px; border:1px solid #3a4856; border-radius:6px; font-size:11px; color:#aab8c5; line-height:1.4; }
+#project-design[hidden] { display:none; }
+#project-design b { color:#e6edf3; }
+#project-design p { margin:5px 0 0; overflow-wrap:anywhere; }
+#project-design .design-pending { color:#e0a84a; }
+.schematic-flag { cursor:pointer; }
+.schematic-flag .flag-hit { fill:transparent; stroke:none; }
+.schematic-flag.selected text { fill:#f3ce81; font-weight:700; }
+.schematic-flag.selected path { stroke:#f3ce81; stroke-width:2.5; }
+.project-symbol .schematic-flag rect.flag-hit, .project-symbol.selected .schematic-flag rect.flag-hit { fill:transparent; stroke:none; }

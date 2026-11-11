@@ -557,3 +557,6 @@ h2 small { color: var(--muted); font-weight: normal; }
 #bench-svg .tie-cut { fill:none; stroke:#73e9ff; stroke-width:2px; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; pointer-events:none; }
 
 #bench-svg .bundle-end { fill:#1a3342; stroke:#a0eaff; stroke-width:1.5px; vector-effect:non-scaling-stroke; cursor:ew-resize; }
+
+/* The Click selected in the project (Circuit, PCB), on its socket */
+.click-board.selected { outline:2px solid #7fd0ff; outline-offset:3px; border-radius:4px; }

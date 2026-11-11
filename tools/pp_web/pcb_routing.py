@@ -1,7 +1,18 @@
-"""Two-layer pad-to-pad routing and conservative copper geometry checks (mm)."""
+"""Two-layer pad-to-pad routing and copper geometry checks (mm).
+
+The geometry checks are the Rust EDA core's (tools/pp_eda, eda/crates/checks):
+real pad shapes, both layers, vias and holes. Without the compiled module
+(py scripts/build_eda.py) the conservative pure-Python checks below run
+instead; they treat every pad as a box on the top layer.
+"""
 from copy import deepcopy
 import math
+from pathlib import Path
 from uuid import uuid4
+
+from .. import pp_eda
+
+FOOTPRINTS=Path(__file__).with_name('footprints')
 
 LAYERS=('F.Cu','B.Cu')
 RULES={'clearance':0.2,'edge':0.25,'min_width':0.15}
@@ -83,6 +94,68 @@ def inspect(data,library,pin_map):
             if route['layers'][i-1]!=route['layers'][i]:
                 p=route['points'][i]
                 copper.append({'id':route['id'],'net':route['net'],'a':p,'b':p,'radius':route['via_diameter']/2,'layers':list(LAYERS)})
+    if pp_eda.available():
+        try:
+            _core_checks(data,pin_map,routes,issue)
+        except pp_eda.EdaError as e:
+            # Say so, and still check: a board view with no checks at all
+            # is worse than one checked the old way.
+            issue('check-error',[],[0,0],f'The EDA core could not check this board ({e}); the built-in checks ran instead.')
+            _python_checks(pcb,pad_map,copper,issue)
+    else:
+        _python_checks(pcb,pad_map,copper,issue)
+    # Collapse repeat segment/via reports for the same pair and issue kind.
+    unique={}
+    for v in violations:unique.setdefault((v['kind'],tuple(sorted(v['items']))),v)
+    return {'routes':routes,'violations':list(unique.values()),'connections':connections,'rules':RULES}
+
+
+def core_document(data,pin_map,routes):
+    """The project graph as the core reads it: this view's pin-to-pad map
+    and the given routes, their ends already where this module put them."""
+    pcb=data['views']['pcb']
+    doc={k:data[k] for k in ('schema_version','id','name','components','nets') if k in data}
+    doc['pcb_pin_maps']={c['id']:pin_map(c) for c in data['components'] if pcb['assignments'].get(c['id'])}
+    # Ends are resolved here (a stale route keeps its drawn ends), so the
+    # core must not anchor them again: it gets no endpoint pins.
+    doc['views']={'pcb':dict(pcb,routes=[dict(r,a='',b='') for r in routes])}
+    return doc
+
+
+def core_profile():
+    """This view's three rules as a rule profile for the core's DRC"""
+    return {'schema':1,'id':'pp-web-view','name':'PCB view rules','fab':'','units':'mm',
+            'rules':{'min_clearance':RULES['clearance'],'min_copper_to_edge':RULES['edge'],'min_track_width':RULES['min_width']}}
+
+
+def _core_checks(data,pin_map,routes,issue):
+    read=pp_eda.from_project(core_document(data,pin_map,routes),FOOTPRINTS)
+    report=pp_eda.check(read['design'],core_profile(),copper_only=True)
+    ids=read['map']
+    def ident(item):
+        if item['type']=='pad':
+            return ids['pads'].get(f"{item['reference']}.{item['number']}",f"{item['reference']}.{item['number']}")
+        return ids['tracks' if item['type']=='track' else 'vias'][item['index']]
+    for v in report['violations']:
+        rule=v['rule']
+        if rule in ('no-outline','board-size'):continue
+        items=[i for i in v['items'] if i['type'] in ('pad','track','via')]
+        pads=[f"{i['reference']}.{i['number']}" for i in items if i['type']=='pad']
+        at=[v['at'][0]/1e6,v['at'][1]/1e6]
+        if rule in ('short','clearance','hole-clearance'):
+            kind='short' if rule=='short' else 'clearance'
+            if len(pads)==2:message=f"Pads {pads[0]} and {pads[1]} violate {RULES['clearance']} mm clearance"
+            elif pads:message=f"Copper near {pads[0]} violates {RULES['clearance']} mm clearance"
+            else:message='Copper on different nets intersects or violates clearance'
+        elif rule in ('edge-clearance','outside-board'):
+            kind='edge'
+            message=f"Pad {pads[0]} is too close to the board edge" if pads else 'Track or via is too close to the board edge'
+        else:
+            kind,message=rule,v['message']
+        issue(kind,[ident(i) for i in items],at,message)
+
+
+def _python_checks(pcb,pad_map,copper,issue):
     pad_items=list(pad_map.items())
     for i,(aid,a) in enumerate(pad_items):
         for bid,b in pad_items[i+1:]:
@@ -111,10 +184,6 @@ def inspect(data,library,pin_map):
         for item in copper:
             if min(min(p[0],p[1],w-p[0],h-p[1]) for p in (item['a'],item['b']))-item['radius']<RULES['edge']-1e-8:
                 issue('edge',[item['id']],item['a'],'Track or via is too close to the board edge')
-    # Collapse repeat segment/via reports for the same pair and issue kind.
-    unique={}
-    for v in violations:unique.setdefault((v['kind'],tuple(sorted(v['items']))),v)
-    return {'routes':routes,'violations':list(unique.values()),'connections':connections,'rules':RULES}
 
 
 def add(data,request,library,pin_map):

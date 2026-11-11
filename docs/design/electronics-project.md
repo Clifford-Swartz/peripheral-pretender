@@ -16,8 +16,27 @@ document. Components have stable UUIDs, runtime adapter sources (`twin:b1`,
 Each package pin includes its physical number and logical signal name. Bench
 hole and raw-GPIO aliases resolve to the same pin. Non-GPIO power/reset pins
 remain distinct, just as in the bare-chip runtime. Development boards are
-assembly components exposing connector pins; their existing internal simulation
-and plugged Click modules remain encapsulated. Their internal PCB is not inferred.
+assembly components exposing connector pins; their internal simulation remains
+encapsulated and their internal PCB is not inferred.
+
+**Everything Simulation draws is a component.** A Click on a board's socket is
+one too (`slot:b1/ext1`, kind `assembly`, `host`: its board, socket and
+adapter), with the sixteen mikroBUS pins, each netted to the header pin or pad
+it sits on. Where a socket's pins go is data: an adapter's pin map
+(`adapters.json` `pins`: mikroBUS pin to the pin of the board's header, for the
+mikroBUS Xplained Pro from DS50002671A Table 4-2) or the socket's own
+`socket_pins` in `board.json` (the Curiosity Nano Base). `mikrobus` in
+`board.json` stays the four pads the machine is told; the graph's wiring must
+agree with it (`tests/web/test_views_agree.py`). `connections` is what Circuit
+draws: the bench's wires (`kind: "wire"`, editable) and a socket's contacts
+(`kind: "plug"`: the Click comes off in Simulation, the contact is not a wire
+to delete). A wire drawn from a Click's pin lands on the board pin it sits on.
+A new net is named after its one pad (`PA19`).
+
+`pcb_states` says, per component, what PCB can do with it: `placed`,
+`unassigned`, `no-footprint` (the library lacks it) or `prototype` (a dev board
+or a Click: no footprint at all; a PCB starts from the chip,
+[product-board.md](product-board.md)). `design` is set for a product design.
 
 Nets contain pin UUIDs and rail names, independent of drawing coordinates.
 Moving either view does not modify connections. Net identity survives movement,
@@ -62,9 +81,14 @@ rather than being opened and overwritten. No QEMU migration or silicon changes.
   endpoint strings and stale IDs are rejected. Existing aliases are respected;
   connecting pins already on one net is a no-op. Normal bench validation,
   simulation synchronization and solving apply to both editors.
-- Selection is a component UUID, distinct from the selected firmware/runtime
-  board. Selecting an MCU synchronizes its firmware context; selecting a passive
-  component preserves that context.
+- Selection (`ui.selected`) is a component UUID or a net UUID, the same in all
+  three views, distinct from the selected firmware/runtime board. Selecting an
+  MCU, a board or a Click on its socket synchronizes the firmware context;
+  selecting a passive component or a net preserves it. A net is selected from a
+  wire or a pin's net name in Circuit, an airwire or a track in PCB, a wire in
+  Simulation; it has no placement to edit.
+- `select-item {source}`: select what Simulation calls `twin:b1`,
+  `slot:b1/ext1` or `part:r1`.
 
 ## Circuit editing
 

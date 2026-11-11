@@ -107,14 +107,14 @@ const Workspace = (() => {
     for (const t of msg.templates || []) {
       out.push({ kind: "template", id: t.id, name: t.name, sub: t.description,
                  keys: `${t.name} ${t.description} ${t.board}`,
-                 thumb: `<img src="${boardImage(t.board)}" alt="">` });
+                 thumb: boardThumb(t.board) });
     }
     for (const b of msg.boards || []) {
       const here = msg.twins.some((t) => t.board.id === b.id);
       out.push({ kind: b.kind === "chip" ? "chip" : "board", id: b.id, name: b.name.replace(/\s*\(.*$/, ""),
                  sub: `${(b.name.match(/\(([^)]*)\)/) || [])[1] || ""} · ${b.device || ""}${here ? " · on the bench" : ""}`,
                  keys: `${b.name} ${b.device} ${b.machine} board`,
-                 thumb: `<img src="${b.image}" alt="">` });
+                 thumb: boardThumb(b.id) });
     }
     for (const o of msg.offers || []) {
       const board = o.kind === "board";
@@ -156,9 +156,11 @@ const Workspace = (() => {
     return `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`;
   }
 
-  function boardImage(id) {
+  // A board's picture, or nothing for a board that has none yet (asking
+  // for it would be a 404 in the console on every load)
+  function boardThumb(id) {
     const b = (msg.boards || []).find((x) => x.id === id);
-    return b ? b.image : "";
+    return b && b.pictured !== false ? `<img src="${b.image}" alt="">` : "";
   }
 
   const SECTIONS = [["chip", "Chips and packages"], ["template", "Board examples"], ["board", "Development boards"], ["click", "Click boards"],
@@ -382,7 +384,7 @@ const Workspace = (() => {
     if (!none) return;
     const tpl = (msg.templates || []).map((t) => `
       <button class="tpl" data-id="${t.id}">
-        <img src="${boardImage(t.board)}" alt="">
+        ${boardThumb(t.board)}
         <b>${t.name}</b><small>${t.description}</small>
         ${t.firmware && !t.built ? `<em>its firmware is not built here: the board's demo runs</em>` : ""}
       </button>`).join("");

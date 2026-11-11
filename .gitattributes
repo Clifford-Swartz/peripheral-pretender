@@ -13,3 +13,8 @@ renode/patches/*/*.patch -text
 *.sh text eol=lf
 # Licence texts as their authors wrote them: never convert line endings
 licences/texts/** -text
+# EDA core: sources and data are LF everywhere; library footprints and golden
+# fabrication outputs are hashed, so their bytes never change on checkout
+eda/** text eol=lf
+eda/library/** -text
+eda/examples/**/golden/** -text

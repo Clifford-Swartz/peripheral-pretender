@@ -280,6 +280,10 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
                       "packs that provide them.")
     for d in core_dirs:
         core.files += tree(d, root)
+    # The web PCB tools call the EDA core through this wrapper and fall
+    # back to their own Python when its compiled module is not installed
+    # (it is a build output, to become a pack of its own: docs/design/eda-core.md).
+    core.files.append("tools/pp_eda/__init__.py")
     core.files += tree(root / "models", root)
     # Source-only evidence remains a missing fingerprint in a slim install;
     # configurations and validators travel, without copying the entire fleet.
