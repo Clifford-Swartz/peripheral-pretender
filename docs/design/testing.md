@@ -114,7 +114,10 @@ The twin runs paced to the host clock here, so counts lean on a free host. Keep
 `--jobs` well under the core count, and do not run it beside anything heavy.
 A `wait` step is in the twin's virtual time where the machine has the event
 recorder (as on Renode), so a busy host lengthens a run rather than cutting
-what the example got done.
+what the example got done. An example that races its own DMA or timers takes
+`icount: <shift>`, a fixed CPU rate on QEMU (Renode's always is): under
+`shift=auto` a busy host slows the CPU against the paced peripherals, and the
+L21's SPI ping-pong failed 4 runs in 8 that way.
 
 ## On Renode
 

@@ -159,7 +159,8 @@ async def play_example(suite: dict, name: str, elf: Path,
     machine = ex.get("machine", suite["machine"])
     return await play(elf, machine, parse_steps(ex.get("steps", "wait 2")),
                       board_leds(machine) + extra_leds(suite),
-                      qemu_args=tuple(ex.get("qemu_args", ())), engine=engine)
+                      qemu_args=tuple(ex.get("qemu_args", ())),
+                      icount=ex.get("icount"), engine=engine)
 
 
 def one(suite_file: Path, name: str, elves: Path,

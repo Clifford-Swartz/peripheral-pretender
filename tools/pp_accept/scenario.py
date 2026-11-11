@@ -159,10 +159,14 @@ async def _probe(s: Session, path: str, prop: str, out: list) -> None:
 async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
                leds: list[Led] | None = None,
                qemu_args: tuple[str, ...] = (),
+               icount: int | None = None,
                engine: str = "qemu") -> ScenarioResult:
     """@steps on @machine running @elf; @engine "renode": on the board's
     Renode platform (renode.py; raises renode.Unsupported for what it
-    cannot do)."""
+    cannot do). @icount: a fixed CPU rate on QEMU (-icount shift, sleep
+    on) for an example that races its own DMA or timers, which shift=auto
+    makes depend on the host's load; Renode's CPU always runs at a fixed
+    rate."""
     if engine == "renode":
         from . import renode
         return await renode.play(elf, machine, steps, leds, qemu_args)
@@ -194,7 +198,9 @@ async def play(elf: Path, machine: str, steps: list[tuple[str, str]],
     with tempfile.TemporaryDirectory() as d:
         log = Path(d) / "qemu.log"
         s = Session(machine, elf, emit, groups=groups,
-                    extra_args=("-d", LOG_ITEMS, "-D", str(log), *qemu_args))
+                    extra_args=("-d", LOG_ITEMS, "-D", str(log), *qemu_args,
+                                *(("-icount", f"shift={icount},sleep=on")
+                                  if icount is not None else ())))
         await s.start()
         probes = []
         try:

@@ -144,7 +144,9 @@ def test_bench_button_and_led_on_the_mc00(qemu_path, qemu_machines,
                               if m["type"] == "benchstate" else
                               uart.append(m.get("data", ""))
                               if m["type"] == "uart" else None)
-        await app.run(BLINKY)
+        # deterministic: a fixed CPU rate paced to the host, so a loaded host
+        # cannot jolt the twin's time past the bench's frames (3 flips of 8)
+        await app.primary.run(BLINKY, deterministic=True)
         try:
             await app.set_bench({
                 "parts": [part("button", "sw1"), part("resistor", "r1"),

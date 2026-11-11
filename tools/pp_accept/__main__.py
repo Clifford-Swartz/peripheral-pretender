@@ -57,6 +57,7 @@ def cmd_suite(a) -> int:
                                    parse_steps(ex.get("steps", "wait 2")),
                                    board_leds(machine) + extra_leds(suite),
                                    qemu_args=tuple(ex.get("qemu_args", ())),
+                                   icount=ex.get("icount"),
                                    engine=a.engine))
         except Unsupported as exc:
             rows.append((name, f"skip: {exc}", ex.get("verdict", "")))
