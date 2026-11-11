@@ -26,7 +26,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .run import _monitor_path, find_renode, own_config
@@ -43,6 +43,14 @@ class Core:
     cpu_args: dict          # more constructor arguments
     memories: list          # (name, base, size) on Renode's system bus
     reg_layout: list        # ('g' packet) (name, bytes), in order
+    # [renode/pic18] memory compared after every step too: (name, base,
+    # size) read over GDB on both engines; core registers that live in
+    # the bus space and not in the 'g' packet
+    step_memory: list = field(default_factory=list)
+    # more peripherals on Renode's platform (repl lines), their classes in
+    # the CPU class's .cs
+    extra: list = field(default_factory=list)
+    until: str = "done"     # where a run stops by default
 
 
 CORES = {
@@ -51,6 +59,28 @@ CORES = {
     "avr": Core("avr", "avr64ea48-cnano", "PP_AvrCpu", "avrxt", {"initSp": "0x7FFF"},
                 [("flash", 0x0, 0x10000), ("sram", 0x806800, 0x1800)],
                 [(f"r{i}", 1) for i in range(32)] + [("sreg", 1), ("sp", 2), ("pc", 4)]),
+    # PIC18F57Q43 (pic18v6): program memory at 0, data memory at 0x800000,
+    # the GPRs 0x500-0x25FF again at 0xC00000 (pp-qemu's PIC18_OFFSET_RAM;
+    # DS40002147H 9.4: SFRs 0x000-0x4FF, GPRs from 0x500); the access bank
+    # 0x500-0x55F and 0x460-0x4FF; a 127-entry return stack. pp-qemu's 'g'
+    # packet is PC, WREG, STATUS, BSR: the other core registers (FSRs,
+    # PROD, TBLPTR, TABLAT, PCLATH/U, STKPTR, TOS: 0x4D8-0x4FF but PCON0-2
+    # at 0x4F0-0x4F2) are read
+    # as memory after every step, and the access RAM with them.
+    "pic18": Core("pic18",
+                  "pic18-kit,chip=pic18f57q43-soc,led0-pad=RF3,sw0-pad=RB4,"
+                  "vcom-tx-pad=RF0,vcom-rx-pad=RF1",
+                  "PP_Pic18Cpu", "pic18v6",
+                  {"ramBase": "0x500", "ramEnd": "0x2600", "accessRam": "0x500",
+                   "accessSfr": "0x400", "stackDepth": "127"},
+                  [("flash", 0x0, 0x20000), ("config", 0x300000, 0x400),
+                   ("gpr", 0xC00400, 0x2400)],
+                  [("pc", 4), ("wreg", 1), ("status", 1), ("bsr", 1)],
+                  step_memory=[("core", 0x8004D8, 0x18), ("core2", 0x8004F3, 0x0D),
+                               ("access", 0xC00500, 0x60)],
+                  extra=["core: Miscellaneous.PP_Pic18CoreRegs @ sysbus 0x8004D8",
+                         "    cpu: cpu", ""],
+                  until="loop"),
 }
 
 
@@ -140,6 +170,7 @@ def renode_platform(core: Core, out: Path) -> Path:
     lines = [f"cpu: CPU.{core.cpu_class} @ sysbus", f'    cpuType: "{core.cpu_type}"{args}', ""]
     for name, base, size in core.memories:
         lines += [f"{name}: Memory.MappedMemory @ sysbus 0x{base:X}", f"    size: 0x{size:X}", ""]
+    lines += core.extra
     repl = out / "lockstep.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
     return repl
@@ -169,6 +200,47 @@ def symbol(elf: Path, name: str) -> int | None:
         return hits[0]["st_value"] if hits else None
 
 
+# [renode/pic18] PIC18 BRA $ (BRA -1: 1101 0 11111111111, DS40002147H 44)
+PIC18_BRA_SELF = b"\xff\xd7"
+
+
+def stop_address(elf: Path, until: str) -> int | None:
+    """Where a run stops: @until a symbol of @elf, an address ("0x1A2"), or
+    "loop", the first branch to itself in the image's code (pic-as images
+    carry no symbols for their labels: firmware/pic18-hello/isa.s ends
+    "done: bra done")."""
+    if until.startswith("0x"):
+        return int(until, 16)
+    if until != "loop":
+        return symbol(elf, until)
+    from elftools.elf.elffile import ELFFile
+    with elf.open("rb") as f:
+        for seg in ELFFile(f).iter_segments():
+            if seg["p_type"] != "PT_LOAD" or not seg["p_filesz"] or seg["p_paddr"] >= 0x200000:
+                continue
+            data, base = seg.data(), seg["p_paddr"]
+            for i in range(base % 2, len(data) - 1, 2):
+                if data[i:i + 2] == PIC18_BRA_SELF:
+                    return base + i
+    return None
+
+
+def read_memory(c: Rsp, spans: list) -> dict:
+    """The (name, base, size) spans over GDB, as hex text by name."""
+    return {name: c.command(f"m{base:x},{size:x}", lambda p: p[:1] not in ("S", "T", "O"))
+            for name, base, size in spans}
+
+
+def memory_diff(spans: list, a: dict, b: dict) -> str | None:
+    for name, base, _ in spans:
+        x, y = a[name], b[name]
+        if x != y:
+            i = next((i for i in range(0, min(len(x), len(y)), 2) if x[i:i + 2] != y[i:i + 2]), 0)
+            return (f"{name} at {base + i // 2:#x}: qemu {x[i:i + 2] or '-'} "
+                    f"renode {y[i:i + 2] or '-'}")
+    return None
+
+
 def run_to(elf: Path, core_name: str = "avr", until: str = "done",
            memory: tuple[int, int] | None = None, out: Path | None = None) -> Result:
     """Run both engines at full speed (translation blocks of many
@@ -177,7 +249,7 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
     core = CORES[core_name]
     tmp = Path(out or tempfile.mkdtemp(prefix="pp-lockstep-"))
     tmp.mkdir(parents=True, exist_ok=True)
-    stop_pc = symbol(elf, until)
+    stop_pc = stop_address(elf, until)
     qport, rport = free_port(), free_port()
     procs = [start_qemu(core, elf, qport, tmp / "qemu.log"),
              start_renode(core, elf, rport, tmp, tmp / "renode.log")]
@@ -192,11 +264,13 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
             regs = decode(core.reg_layout, c.regs())
             mem = c.command(f"m{memory[0]:x},{memory[1]:x}",
                             lambda p: p[:1] not in ("S", "T", "O")) if memory else ""
-            seen[name] = (regs, mem)
-        (a, ma), (b, mb) = seen["qemu"], seen["renode"]
+            seen[name] = (regs, mem, read_memory(c, core.step_memory))
+        (a, ma, sa), (b, mb, sb) = seen["qemu"], seen["renode"]
         if a != b:
             diff = ", ".join(f"{k}: qemu {a[k]:#x} renode {b[k]:#x}" for k in a if a[k] != b[k])
             return Result(0, f"at {until}: {diff}", a)
+        if memory_diff(core.step_memory, sa, sb):
+            return Result(0, f"at {until}: {memory_diff(core.step_memory, sa, sb)}", a)
         if ma != mb:
             first = next(i for i in range(0, min(len(ma), len(mb)), 2) if ma[i:i + 2] != mb[i:i + 2])
             return Result(0, f"at {until}: memory differs from {memory[0] + first // 2:#x}", a)
@@ -223,7 +297,7 @@ def renode_at(elf: Path, core_name: str = "avr", until: str = "done",
     try:
         r = Rsp(port, 120)
         r.command("?")
-        r.command(f"Z0,{symbol(elf, until):x},2", lambda p: p in ("OK", "") or p.startswith("E"))
+        r.command(f"Z0,{stop_address(elf, until):x},2", lambda p: p in ("OK", "") or p.startswith("E"))
         r.command("c", lambda p: p[:1] in ("S", "T"))
         return decode(core.reg_layout, r.regs())
     finally:
@@ -245,7 +319,7 @@ def lockstep(elf: Path, core_name: str = "avr", steps: int = 100000,
     core = CORES[core_name]
     tmp = Path(out or tempfile.mkdtemp(prefix="pp-lockstep-"))
     tmp.mkdir(parents=True, exist_ok=True)
-    stop_pc = symbol(elf, until) if until else None
+    stop_pc = stop_address(elf, until) if until else None
     qport, rport = free_port(), free_port()
     procs = [start_qemu(core, elf, qport, tmp / "qemu.log"),
              start_renode(core, elf, rport, tmp, tmp / "renode.log")]
@@ -259,11 +333,16 @@ def lockstep(elf: Path, core_name: str = "avr", steps: int = 100000,
         for n in range(steps + 1):
             gq, gr = q.regs(), r.regs()
             a, b = decode(core.reg_layout, gq), decode(core.reg_layout, gr)
+            where = f"after the instruction at {prev['pc']:#x}" if prev else "at reset"
             if a != b:
                 diff = ", ".join(f"{k}: qemu {a[k]:#x} renode {b[k]:#x}"
                                  for k in a if a[k] != b[k])
-                where = f"after the instruction at {prev['pc']:#x}" if prev else "at reset"
                 return Result(n, f"step {n}, {where}: {diff}", a)
+            if core.step_memory:
+                diff = memory_diff(core.step_memory, read_memory(q, core.step_memory),
+                                   read_memory(r, core.step_memory))
+                if diff:
+                    return Result(n, f"step {n}, {where}: {diff}", a)
             if stop_pc is not None and a["pc"] == stop_pc:
                 return Result(n, None, a)
             prev = a
@@ -285,12 +364,15 @@ def main(argv: list[str]) -> int:
     ap.add_argument("elf", type=Path)
     ap.add_argument("--core", default="avr", choices=sorted(CORES))
     ap.add_argument("--steps", type=int, default=100000)
-    ap.add_argument("--until", default="done", help="stop at this symbol")
+    ap.add_argument("--until", default=None,
+                    help="stop at this symbol, address (0x...) or 'loop' (the "
+                         "first branch to itself); default: the core's")
     ap.add_argument("--out", type=Path, help="keep the logs here")
     ap.add_argument("--run", action="store_true",
                     help="run at full speed to --until, compare registers and --memory")
     ap.add_argument("--memory", help="base,size (hex) of memory to compare with --run")
     a = ap.parse_args(argv)
+    a.until = a.until or CORES[a.core].until
     if a.run:
         mem = tuple(int(x, 16) for x in a.memory.split(",")) if a.memory else None
         res = run_to(a.elf, a.core, a.until, mem, a.out)
