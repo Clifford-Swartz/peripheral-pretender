@@ -5,8 +5,13 @@
  * here; then the exceptions, the core timer, a software interrupt, the
  * interrupt controller's EIC request and the shadow register set, as the
  * PIC32 Family Reference Manual section 2 (DS61113E) describes them, and
- * the same arithmetic again in MIPS16e. Prints each failure and
- * "PP:EXIT <failures>" (0: all pass).
+ * the same arithmetic again in MIPS16e (the PIC32MM's microAptiv UC, which
+ * runs microMIPS only: the whole image is microMIPS, and the "mips16"
+ * functions are too). Prints each failure and "PP:EXIT <failures>" (0:
+ * all pass).
+ *
+ * The shadow set of priority 7: DEVCFG3.FSRSSEL on a PIC32MX (board.c),
+ * PRISS.PRI7SS on a PIC32MM (set here; DS60001324B Register 7-2).
  *
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
  */
@@ -213,6 +218,9 @@ static void interrupts(void)
     IFS0CLR = _IFS0_CTIF_MASK | _IFS0_CS0IF_MASK | _IFS0_CS1IF_MASK;
     IEC0SET = _IEC0_CTIE_MASK | _IEC0_CS0IE_MASK | _IEC0_CS1IE_MASK;
     INTCONSET = _INTCON_MVEC_MASK;
+#ifdef _PRISS_PRI7SS_POSITION
+    PRISS = 1 << _PRISS_PRI7SS_POSITION;
+#endif
     __builtin_enable_interrupts();
 
     /* Core timer: Compare 1000 counts ahead */
@@ -243,7 +251,14 @@ static void interrupts(void)
 
 /* --- MIPS16e ---------------------------------------------------------- */
 
-static uint32_t __attribute__((mips16, noinline))
+/* The compressed ISA of the core: MIPS16e, or microMIPS on a microAptiv UC */
+#if defined(__mips_micromips)
+#define COMPRESSED __attribute__((micromips, noinline))
+#else
+#define COMPRESSED __attribute__((mips16, noinline))
+#endif
+
+static uint32_t COMPRESSED
 m16_sum(volatile uint32_t *v, unsigned n)
 {
     uint32_t s = 0;
@@ -265,7 +280,7 @@ m32_sum(volatile uint32_t *v, unsigned n)
     return s;
 }
 
-static int32_t __attribute__((mips16, noinline)) m16_div(int32_t a, int32_t b)
+static int32_t COMPRESSED m16_div(int32_t a, int32_t b)
 {
     return a / b + a % b;
 }

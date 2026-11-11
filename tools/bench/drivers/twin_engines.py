@@ -25,7 +25,18 @@ draw frames on pads: no probed-pad waveforms, so a UART, SPI or I2C line
 cannot be captured or decoded from its pads there, only the console's
 bytes. No circuit co-simulation either. These are features["pad_waveforms"]
 and features["cosim"]: false, and the twin raises Unsupported for them
-rather than return a flat line.
+rather than return a flat line. renode/mips: the exception is a platform
+that probes (tools.pp_renode.platform.pad_waveforms(): the PIC32MX470
+Curiosity). There the captured pads are probed on the PORT (PP_Port.Probe),
+which records each of their edges at its virtual time (Edges(), read after
+each step; exact to an instruction at the CPU's rate), and the UARTs draw
+their frames on the pads PPS gives them, as pp-qemu's do.
+
+renode/pic16: a platform with an event recorder (Platform.recorder: the
+PIC16 kits) has its port record every pad edge in virtual time and its
+serial models draw their frames on the captured pads (probed), as pp-qemu
+does: pads come back edge by edge, exact to the nanosecond, the console
+with each character's own time, and features["pad_waveforms"] is true.
 
 choose() picks the engine for a kit: the "engine" option ("qemu",
 "renode", "auto"); with "auto" ($PP_TWIN_ENGINE, else board.json
@@ -49,6 +60,8 @@ from ..capabilities import InstrumentError, Unsupported
 
 ENGINES = ("qemu", "renode")
 VCOM = re.compile(r"^\s*(\w+)\s*\(([A-Z]{1,2}\d+)/")
+# renode/mips: PP_Port.Edges(), "t_ns pin level" a line
+EDGE = re.compile(r"^\s*(\d+) (\d+) ([01])\s*$", re.M)
 
 
 def vcom(board: dict | None) -> tuple[str | None, str | None]:
@@ -132,10 +145,34 @@ class RenodeEngine:
     name = "renode"
     features = {"pad_waveforms": False, "pad_edges": "sampled each step",
                 "console": True, "cosim": False}
+    # renode/mips: a platform whose PORT records probed pads and whose UARTs
+    # draw their frames on them (the PIC32MX470 Curiosity)
+    probed_features = {"pad_waveforms": True, "pad_edges": "every edge",
+                       "console": True, "cosim": False}
 
     def __init__(self, tw):
         self.tw = tw
         self.step_s = float(tw.options.get("renode_step_s", 1e-3))
+        # renode/pic16: the recorder's edges and frames on probed pads
+        # (has_recorder()); renode/mips: the PORT's probes (pad_waveforms())
+        self.probes = False
+        if tw.board:
+            try:
+                from tools.pp_renode.platform import pad_waveforms
+                self.probes = pad_waveforms(tw.board["id"])
+            except (ImportError, OSError, KeyError, ValueError):
+                self.probes = False
+        if self.probes or self._recorder():
+            self.features = dict(self.probed_features)
+        self._resolution_ns: float | None = None
+
+    def _recorder(self) -> bool:
+        """renode/pic16: whether the board's platform has the recorder"""
+        try:
+            from tools.pp_renode.platform import has_recorder
+        except ImportError:
+            return False
+        return bool(self.tw.board) and has_recorder(self.tw.board.get("device", ""))
 
     def available(self) -> tuple[bool, str]:
         try:
@@ -150,6 +187,13 @@ class RenodeEngine:
         return True, ""
 
     def resolution_ns(self) -> float:
+        """A pad's edge to a step; on a probing platform, to an instruction
+        at the CPU's rate (the PORT says, once a run has started); with the
+        recorder (renode/pic16), to the nanosecond."""
+        if self.probes and self._resolution_ns is not None:
+            return self._resolution_ns
+        if self.features["pad_waveforms"] and not self.probes:
+            return 1.0
         return self.step_s * 1e9
 
     def run(self, elf: Path, pads: list[str], span_s: float, stop) -> RunData:
@@ -171,12 +215,15 @@ class RenodeEngine:
         if not plat.console or not plat.port:
             raise Unsupported(f"{board['id']}: no console or PORT on Renode")
         mport, uport = _free_port(), _free_port()
+        rec = plat.recorder         # renode/pic16
         resc = out / "bench.resc"
         resc.write_text("\n".join(
             [f"include @{_monitor_path(m)}" for m in plat.models] + [
                 f'mach create "{board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-                *plat.setup, f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                *plat.setup, *plat.load(elf),
+                *([f'sysbus.{plat.port} Probe "{",".join(pads)}"',
+                   f"sysbus.{plat.port} Record true"] if rec else []),
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom", ""]),
             encoding="utf-8")
@@ -204,18 +251,63 @@ class RenodeEngine:
             start = await levels()
             for p, lv in start.items():
                 groups[p] = {"level": lv, "edges": [], "busy": []}
+            if rec:
+                # renode/pic16: the recorder's levels at the start
+                from tools.pp_renode.probe import parse_records
+                for line in (await mon.execute(
+                        f"sysbus.{plat.port} Levels")).splitlines():
+                    pad_lv = line.split()
+                    if len(pad_lv) == 2 and pad_lv[0] in groups:
+                        groups[pad_lv[0]]["level"] = int(pad_lv[1])
+            # renode/mips: probe the pads, so the PORT records every edge of
+            # them at its virtual time and the UARTs draw their frames
+            pin_of = {gi * 32 + n: p for p, (gi, n) in want.items()}
+            if self.probes:
+                for pin in pin_of:
+                    await mon.execute(f"sysbus.{plat.port} Probe {pin}")
+                text = await mon.execute(
+                    f"sysbus.{plat.port} EdgeResolutionNs")
+                m = re.search(r"\d+(?:\.\d+)?", text)
+                self._resolution_ns = float(m.group(0)) if m else None
+
+            async def probed_edges() -> None:
+                text = await mon.execute(f"sysbus.{plat.port} Edges")
+                for m in EDGE.finditer(text):
+                    p = pin_of.get(int(m.group(2)))
+                    if p is not None:
+                        groups[p]["edges"].append((int(m.group(1)),
+                                                   int(m.group(3))))
             console: list[tuple[int, int]] = []
-            step_ns = int(round(self.step_s * 1e9))
+            # renode/pic16: the recorder keeps every edge; a step is how often
+            # a stop is seen
+            step_s = max(self.step_s, 0.05) if rec else self.step_s
+            step_ns = int(round(step_s * 1e9))
             t = 0
-            steps = max(1, int(round(span_s / self.step_s)))
-            log("api", f"renode: {steps} steps of {self.step_s:g} s, "
+            steps = max(1, int(round(span_s / step_s)))
+            log("api", f"renode: {steps} steps of {step_s:g} s, "
                 f"pads {','.join(pads) or '-'}")
             for _ in range(steps):
                 if stop.is_set():
                     break
-                await mon.execute(f'emulation RunFor "{self.step_s:.9f}"')
+                await mon.execute(f'emulation RunFor "{step_s:.9f}"')
                 t += step_ns
-                for p, lv in (await levels()).items():
+                if rec:
+                    # renode/pic16: every edge, and each character's time
+                    edges: dict = {}
+                    parse_records(await mon.execute(
+                        f"sysbus.{plat.port} TakeRecords"), edges)
+                    for p in groups:
+                        groups[p]["edges"] += edges.get(p, [])
+                    for line in (await mon.execute(
+                            f"sysbus.{plat.console} TakeSent")).splitlines():
+                        tb = line.split()
+                        if len(tb) == 2 and tb[0].isdigit():
+                            console.append((int(tb[0]), int(tb[1])))
+                    continue
+                if self.probes:
+                    await probed_edges()
+                for p, lv in ([] if self.probes else
+                              (await levels()).items()):
                     g = groups[p]
                     last = g["edges"][-1][1] if g["edges"] else g["level"]
                     if lv != last:
@@ -236,7 +328,7 @@ class RenodeEngine:
             if proc.returncode is None:
                 proc.kill()
                 await proc.wait()
-        return RunData("renode", t, float(step_ns), groups, console)
+        return RunData("renode", t, self.resolution_ns(), groups, console)
 
 
 def choose(tw) -> tuple[object, str]:

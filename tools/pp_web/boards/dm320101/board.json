@@ -1,0 +1,112 @@
+{
+  "id": "dm320101",
+  "name": "PIC32MM Curiosity (DM320101)",
+  "machine": "pic32mm-curiosity",
+  "kit": {
+    "qemu": "pic32m-kit",
+    "vcom": 2,
+    "engine": "renode"
+  },
+  "device": "pic32mm0064gpl036",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Renode only (pp-qemu has no microAptiv core): hello, blinky and isa (firmware/pic32m-hello) run on tlib's MIPS core with microMIPS; the MPLAB simulator runs the same images; never against silicon. From data sheet DS60001324B (the microAptiv UC's configuration registers 3-1 to 3-4, the oscillator chapter 8, the interrupt controller chapter 7, the configuration words 23-3), the PIC32 Family Reference Manual sections 8 and 50 and the pack's EDC file. Modelled: the interrupt controller (INTCON.VS spacing, PRISS shadow sets), the oscillator (FRC, the system PLL, SOSC, LPRC) from the configuration words, GPIO, UART, Timer1. Not modelled: the MCCP/SCCP timers, ADC, SPI, I2C, CLC, comparators, RTCC, CRC, the watchdog, sleep. The board's drawing positions are not yet measured (at_mm 0)."
+  },
+  "demo_elf": "firmware/pic32m-hello/build/pic32mm_curiosity/blinky.elf",
+  "crystals": {
+    "SOSC": 32768
+  },
+  "vcom": "UART2 (PB11/PB10) on mikroBUS: the PICkit On-Board has no virtual COM port",
+  "source": "Microchip user guide DS50002555A (schematics rev. 1.0), data sheet DS60001324B",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    50.0
+  ],
+  "size_mm": [
+    80.0,
+    50.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED1",
+      "at_mm": [
+        0.0,
+        0.0
+      ],
+      "pin": "PA00",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "S1",
+      "at_mm": [
+        0.0,
+        0.0
+      ],
+      "size_mm": [
+        6.0,
+        3.5
+      ],
+      "action": "sw0",
+      "pin": "PB07",
+      "pullup": true
+    }
+  ],
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50002555A: PIC32MM Curiosity Development Board Quick Start Guide (2016; Figures 1 and 2, schematics rev. 1.0)",
+      "DS60001324B: PIC32MM0064GPL036 Family Data Sheet (rev B, 2015-2016)"
+    ],
+    "rails": {
+      "VBUS": {
+        "net": "VBUS (USB1 pin 1, before TH1)",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50002555A Board Power-up (the board is intended to be powered through the micro-B USB connector USB1), Figure 2 PKOB USB Interface (USB1 VBUS -> TH1 500 mA polyfuse -> 5V)"
+      },
+      "V5V": {
+        "net": "5V",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50002555A Figure 2 (5V after the TH1 500 mA polyfuse; MIC5528 U5 VIN, LED4 Power Status), Figure 1 (5V on headers J2 and J3, mikroBUS J4 pin 10 +5V, the RGB LED LED3)"
+      },
+      "V3V3": {
+        "net": "3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50002555A Board Power-up (a MIC5528 linear regulator U5 generates the +3.3V rail used by the PIC32MM0064GPL036), Figure 2 Power Supply (U5 MIC5528 3V3), Figure 1 (3V3 on J2, J3, mikroBUS J4 pin 7 +3.3V; U7_VDD from 3V3 through NT1 at J6)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "V3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS60001324B 26.0 Absolute Maximum Ratings (any pin not 5.5V tolerant: -0.3 V .. VDD+0.3 V; 5.5V-tolerant pins -0.3 .. +6.0 V when VDD >= 2.0 V): the tighter, at VDD = 3.3 V (DS50002555A Board Power-up, Figure 2 MIC5528 3V3)"
+    },
+    "mcu": {
+      "device": "PIC32MM0064GPL036",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        2.0,
+        3.6
+      ],
+      "pin_abs_max": "VSS-0.3 V .. VDD+0.3 V (not 5.5V tolerant); -0.3 .. 6.0 V on 5.5V-tolerant pins when VDD >= 2.0 V, -0.3 .. 4.0 V when VDD = 0 V; 300 mA into VDD",
+      "source": "DS60001324B 26.0 Absolute Maximum Ratings (VDD -0.3 .. +4.0 V; pins; 300 mA into VDD, 100 mA out of VSS), Table 26-3 DC10 (VDD 2.0-3.6 V)"
+    },
+    "gaps": [
+      "DS50002555A documents no way to supply the board other than USB1 ('intended to be powered through the micro-B USB connector'): no external supply input, and no voltage range or current limit for feeding 5V or 3V3 at the headers (J2, J3) or the mikroBUS socket (J4). Every rail is feed false, so the bench must not arm any.",
+      "No current rating for the MIC5528 regulator U5 is given in DS50002555A (its own data sheet is not among the documents here); the only current figure on the board is the 500 mA polyfuse TH1 on VBUS.",
+      "J6 (DNP) with net tie NT1 is the MCU's current measurement point (Figure 1, between 3V3 and U7_VDD); cutting NT1 and fitting J6 is a board change, not a bench connection, so no rail is written for it.",
+      "The PKOB (PIC24FJ256GB106 U1) runs from the same 3V3 rail (Figure 2); whether a supply on 3V3 would back-power it is not stated.",
+      "board.json for dm320101 has no header nets to map aliases to."
+    ]
+  }
+}

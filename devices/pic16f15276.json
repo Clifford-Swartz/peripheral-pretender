@@ -6715,5 +6715,20 @@
    "group": "VPP",
    "index": null
   }
- ]
+ ],
+ "pps_out": {
+  "CCP1": 1,
+  "CCP2": 2,
+  "CK1": 5,
+  "DT1": 6,
+  "LATxy": 0,
+  "PWM3OUT": 3,
+  "PWM4OUT": 4,
+  "SCK1": 7,
+  "SCL1": 7,
+  "SDA1": 8,
+  "SDO1": 8,
+  "TMR0": 9,
+  "TX1": 5
+ }
 }

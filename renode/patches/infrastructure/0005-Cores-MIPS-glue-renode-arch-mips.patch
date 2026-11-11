@@ -1,0 +1,36 @@
+From 655de28fda100d6b474c64f296e8ae489f9ecead Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 18:33:03 -0700
+Subject: [PATCH] Cores: MIPS glue (renode/arch/mips)
+
+Peripheral Pretender: a personal project. AI-assisted code; not for
+submission upstream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../Cores/renode/arch/mips/renode_mips_callbacks.c  | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+ create mode 100644 src/Emulator/Cores/renode/arch/mips/renode_mips_callbacks.c
+
+diff --git a/src/Emulator/Cores/renode/arch/mips/renode_mips_callbacks.c b/src/Emulator/Cores/renode/arch/mips/renode_mips_callbacks.c
+new file mode 100644
+index 000000000..5d374c9d9
+--- /dev/null
++++ b/src/Emulator/Cores/renode/arch/mips/renode_mips_callbacks.c
+@@ -0,0 +1,13 @@
++//
++// Peripheral Pretender: a personal project. AI-assisted code; not for
++// submission upstream. MIT License, as the rest of this directory
++// (Renode's glue between tlib and the C# CPU class).
++//
++#include "arch_callbacks.h"
++#include "renode_imports.h"
++
++EXTERNAL_AS(uint32_t, MipsCountRead, tlib_mips_count_read)
++EXTERNAL_AS(void, MipsCountWrite, tlib_mips_count_write, uint32_t)
++EXTERNAL_AS(void, MipsCompareWrite, tlib_mips_compare_write, uint32_t)
++EXTERNAL_AS(void, MipsSoftIrq, tlib_mips_soft_irq, int32_t, int32_t)
++EXTERNAL_AS(void, MipsIrqEvent, tlib_mips_irq_event, int32_t, int32_t)
+-- 
+2.53.0.windows.2
+

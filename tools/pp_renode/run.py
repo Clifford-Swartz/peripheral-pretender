@@ -99,7 +99,7 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
                 f'mach create "{board}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
-                f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                *plat.load(elf),
                 *([f"cpu PerformanceInMips {mips}"] if mips else []),
                 f"{plat.console} CreateFileBackend "
                 f"@{_monitor_path(out)}/uart.txt true",

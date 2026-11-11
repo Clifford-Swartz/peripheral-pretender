@@ -74,6 +74,28 @@ def test_checked_in_outputs_are_current(ds_all, pic_all):
     assert not cli.stale_generated(str(QEMU), files)
 
 
+def test_renode_only_kits_make_no_qemu_outputs(ds_all, tmp_path):
+    """A device whose every kit says "engine": "renode" (the PIC32MM
+    Curiosity) gets its devices/<device>.json and no pp-qemu header: no SoC
+    header, no per-device tables, nothing in the shared per-IP headers."""
+    assert "pic32mm0064gpl036" in cli.renode_only_devices()
+    # the rule is the kit data's: one kit of the device on QEMU keeps it
+    boards = tmp_path / "boards"
+    for name, device, kit in (("a", "dev1", {"engine": "renode"}),
+                              ("b", "dev2", {"engine": "renode"}),
+                              ("c", "dev2", {}), ("d", "dev3", {})):
+        (boards / name).mkdir(parents=True)
+        (boards / name / "board.json").write_text(json.dumps(
+            {"id": name, "device": device, "kit": kit}), encoding="utf-8")
+    assert cli.renode_only_devices(str(boards)) == {"dev1"}
+
+    mm = [d for d in ds_all if d.symbol.lower() == "pic32mm0064gpl036"]
+    if not mm:
+        pytest.skip("the PIC32MM's ATDF is not in the packs")
+    files = cli.outputs(mm, str(tmp_path / "q"), str(tmp_path / "d"), None)
+    assert sorted(Path(p).name for p in files) == ["pic32mm0064gpl036.json"]
+
+
 def test_checked_in_pic_outputs_are_current():
     """The PIC18 device headers and JSON equal a fresh generation."""
     if not (QEMU / "include").exists():

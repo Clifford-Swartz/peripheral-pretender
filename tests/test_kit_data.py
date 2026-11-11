@@ -108,6 +108,13 @@ def test_engines_have_every_chip_a_kit_names(kit_qemu):
     for name, board in kits.kits().items():
         target = machine_target(name)
         qemu, machines = kit_qemu(name)
+        if board["kit"].get("engine") == "renode":
+            # Renode only (no pp-qemu model of the chip): QEMU lists no such
+            # machine, Renode generates the board
+            from tools.pp_renode.mips import MIPS_DEVICES
+            assert name not in machines
+            assert board["device"] in MIPS_DEVICES, name
+            continue
         assert name in machines
         assert f"{board['device']}-soc" in list_chips(qemu, target), name
 

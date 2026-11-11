@@ -105,11 +105,11 @@ def test_what_renode_cannot_see_is_named_not_judged():
 def test_a_board_renode_cannot_run_is_skipped_whole(monkeypatch, tmp_path):
     from tools.pp_renode import run as prun
     monkeypatch.setattr(prun, "find_renode", lambda: Path("renode.exe"))
-    assert "Renode CPU" in renode.why_not("avr64ea48-cnano")
+    assert "Renode CPU" in renode.why_not("avr128da48-cnano")
     assert renode.why_not("no-such-machine").startswith("no board")
     assert renode.why_not("pic32cm-mc00-cpro") is None
     suite = tmp_path / "avr.yaml"
-    suite.write_text("machine: avr64ea48-cnano\nexamples:\n"
+    suite.write_text("machine: avr128da48-cnano\nexamples:\n"
                      "  blink: {verdict: pass}\n", encoding="utf-8")
     rows = fleet.run([suite], tmp_path, jobs=1, log=lambda *_: None,
                      engine="renode")["avr"]
@@ -183,7 +183,7 @@ def test_the_cli_takes_the_engine(capsys, tmp_path, monkeypatch):
     from tools.pp_accept.__main__ import main
     from tools.pp_renode import run as prun
     monkeypatch.setattr(prun, "find_renode", lambda: Path("renode.exe"))
-    suite = ROOT / "acceptance" / "avr64ea48_curiosity_nano.yaml"
+    suite = ROOT / "acceptance" / "avr128da48_curiosity_nano.yaml"
     assert main(["fleet", "--engine", "renode", "--suites", suite.stem,
                  "--elves", str(tmp_path), "--out", str(tmp_path)]) == 0
     out = json.loads((tmp_path / "fleet-renode.json").read_text())

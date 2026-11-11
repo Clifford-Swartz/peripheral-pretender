@@ -1,0 +1,98 @@
+From decdb8ef2b936c9c4fb553b5aef2d31db1c7acce Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 18:32:54 -0700
+Subject: [PATCH] mips: MFC0 of a register the M4K lacks reads as QEMU's (0,
+ all ones, or RI for PW*)
+
+Found by the lockstep image (firmware/mips-insn): QEMU's
+gen_mfc0_unimplemented() gives all ones before Release 6.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/mips/port/translate_cp0.c.in | 27 +++++++++++++++++++++++++--
+ arch/mips/translate.c             | 27 +++++++++++++++++++++++++--
+ 2 files changed, 50 insertions(+), 4 deletions(-)
+
+diff --git a/arch/mips/port/translate_cp0.c.in b/arch/mips/port/translate_cp0.c.in
+index 4074380c..a053f3c6 100644
+--- a/arch/mips/port/translate_cp0.c.in
++++ b/arch/mips/port/translate_cp0.c.in
+@@ -95,10 +95,33 @@ static void gen_mfc0(DisasContext *ctx, TCGv arg, int reg, int sel)
+     case 31 * 8 + 0: /* DESAVE */
+         gen_mfc0_load32(arg, offsetof(CPUState, CP0_DESAVE));
+         break;
+-    default:
+-        /* not on the M4K: QEMU's gen_mfc0_unimplemented() */
++    /*
++     * Registers of other MIPS32 cores that QEMU reads without a check:
++     * the M4K's model leaves them 0 (Index, Random with one TLB entry,
++     * EntryLo, Context, PageMask, PageGrain, Wired, SRSConf, EntryHi,
++     * Config4-7, Framemask, Diagnostic, Performance0, ErrCtl, CacheErr,
++     * TagLo/DataLo, TagHi/DataHi).
++     */
++    case 0 * 8 + 0: case 1 * 8 + 0: case 2 * 8 + 0: case 3 * 8 + 0:
++    case 4 * 8 + 0: case 5 * 8 + 0: case 5 * 8 + 1: case 6 * 8 + 0:
++    case 6 * 8 + 1: case 6 * 8 + 2: case 6 * 8 + 3: case 6 * 8 + 4:
++    case 6 * 8 + 5: case 10 * 8 + 0: case 16 * 8 + 6: case 21 * 8 + 0:
++    case 22 * 8 + 0 ... 22 * 8 + 7: case 25 * 8 + 0: case 26 * 8 + 0:
++    case 27 * 8 + 0: case 28 * 8 + 0 ... 28 * 8 + 7:
++    case 29 * 8 + 0 ... 29 * 8 + 7:
+         tcg_gen_movi_tl(arg, 0);
+         break;
++    /* PWBase, PWField, PWSize, PWCtl: QEMU's check_pw() (Config3.PW 0) */
++    case 5 * 8 + 5: case 5 * 8 + 6: case 5 * 8 + 7: case 6 * 8 + 6:
++        gen_reserved_instruction(ctx);
++        break;
++    default:
++        /*
++         * QEMU's gen_mfc0_unimplemented(): all ones before Release 6
++         * (the M4K lacks the register: QEMU's CP0_CHECK fails)
++         */
++        tcg_gen_movi_tl(arg, ~0);
++        break;
+     }
+ }
+ 
+diff --git a/arch/mips/translate.c b/arch/mips/translate.c
+index ee4a1ddf..3105eeb0 100644
+--- a/arch/mips/translate.c
++++ b/arch/mips/translate.c
+@@ -6541,10 +6541,33 @@ static void gen_mfc0(DisasContext *ctx, TCGv arg, int reg, int sel)
+     case 31 * 8 + 0: /* DESAVE */
+         gen_mfc0_load32(arg, offsetof(CPUState, CP0_DESAVE));
+         break;
+-    default:
+-        /* not on the M4K: QEMU's gen_mfc0_unimplemented() */
++    /*
++     * Registers of other MIPS32 cores that QEMU reads without a check:
++     * the M4K's model leaves them 0 (Index, Random with one TLB entry,
++     * EntryLo, Context, PageMask, PageGrain, Wired, SRSConf, EntryHi,
++     * Config4-7, Framemask, Diagnostic, Performance0, ErrCtl, CacheErr,
++     * TagLo/DataLo, TagHi/DataHi).
++     */
++    case 0 * 8 + 0: case 1 * 8 + 0: case 2 * 8 + 0: case 3 * 8 + 0:
++    case 4 * 8 + 0: case 5 * 8 + 0: case 5 * 8 + 1: case 6 * 8 + 0:
++    case 6 * 8 + 1: case 6 * 8 + 2: case 6 * 8 + 3: case 6 * 8 + 4:
++    case 6 * 8 + 5: case 10 * 8 + 0: case 16 * 8 + 6: case 21 * 8 + 0:
++    case 22 * 8 + 0 ... 22 * 8 + 7: case 25 * 8 + 0: case 26 * 8 + 0:
++    case 27 * 8 + 0: case 28 * 8 + 0 ... 28 * 8 + 7:
++    case 29 * 8 + 0 ... 29 * 8 + 7:
+         tcg_gen_movi_tl(arg, 0);
+         break;
++    /* PWBase, PWField, PWSize, PWCtl: QEMU's check_pw() (Config3.PW 0) */
++    case 5 * 8 + 5: case 5 * 8 + 6: case 5 * 8 + 7: case 6 * 8 + 6:
++        gen_reserved_instruction(ctx);
++        break;
++    default:
++        /*
++         * QEMU's gen_mfc0_unimplemented(): all ones before Release 6
++         * (the M4K lacks the register: QEMU's CP0_CHECK fails)
++         */
++        tcg_gen_movi_tl(arg, ~0);
++        break;
+     }
+ }
+ 
+-- 
+2.53.0.windows.2
+

@@ -1,0 +1,43 @@
+From af466ae912d7219f5d3f15ab28cbfb69c23b1679 Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 15:55:58 -0700
+Subject: [PATCH] avr: arch_tlb_fill installs the TLB entry (tlib's tlb_fill
+ leaves it to the arch)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/avr/helper.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/avr/helper.c b/arch/avr/helper.c
+index 29310297..5a1e4b70 100644
+--- a/arch/avr/helper.c
++++ b/arch/avr/helper.c
+@@ -262,18 +262,24 @@ void cpu_exec_epilogue(CPUState *env)
+ int arch_tlb_fill(CPUState *env, target_ulong addr, int access_type, int mmu_idx, void *retaddr, int no_page_fault,
+                   int access_width, target_phys_addr_t *paddr)
+ {
++    int prot;
++
+     addr &= TARGET_PAGE_MASK;
+ 
+     if(mmu_idx == MMU_CODE_IDX) {
+         /* Access to code in flash. */
+         *paddr = OFFSET_CODE + addr;
++        prot = PAGE_READ | PAGE_EXEC;
+         if(*paddr >= OFFSET_DATA) {
+             cpu_abort(env, "execution left flash memory");
+         }
+     } else {
+         /* Access to memory. */
+         *paddr = OFFSET_DATA + addr;
++        prot = PAGE_READ | PAGE_WRITE;
+     }
++    /* tlib's tlb_fill() leaves the TLB to the architecture */
++    tlb_set_page(env, addr, *paddr, prot, mmu_idx, TARGET_PAGE_SIZE);
+     return TRANSLATE_SUCCESS;
+ }
+ 
+-- 
+2.53.0.windows.2
+

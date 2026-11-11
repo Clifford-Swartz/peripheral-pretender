@@ -36,3 +36,16 @@ known:
     kinds: [reset]
     ip: ^pcc
     reg: ^I[SM]R$
+  # The PIC32MM Curiosity (DM320101, Renode only; renode/mips): DS60001324B
+  # Register 8-1 sets OSCCON.COSC/NOSC from FNOSC and SOSCEN from the
+  # configuration at reset ("y"), Register 8-2 resets SPLLCON.PLLMULT to 3x
+  # (0000001, bit 16), PLLODIV to 000 and PLLICLK from PLLSRC. The sweep runs
+  # without firmware, so the configuration words are erased (all ones):
+  # COSC = NOSC = 111, SOSCEN = 1, PLLICLK = 1, as PP_Pic32m's CRU reads.
+  # The table's por values (OSCCON 0; SPLLCON 0x01000000, PLLODIV = 001)
+  # leave the configuration out; the data sheet outranks them. Not a
+  # Renode deviation: no pp-qemu model to compare with.
+  - why: "the PIC32MM's CRU OSCCON (COSC, NOSC, SOSCEN) and SPLLCON (PLLICLK) come from the configuration words at reset, erased in the sweep; SPLLCON.PLLMULT resets to 3x and PLLODIV to 1:1 (DS60001324B Registers 8-1, 8-2), not the table's por value"
+    kinds: [reset]
+    ip: ^clk_cru_upb_02823$
+    reg: ^(OSCCON|SPLLCON)$

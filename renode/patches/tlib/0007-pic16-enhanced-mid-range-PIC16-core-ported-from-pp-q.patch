@@ -1,0 +1,3227 @@
+From adc20ffc7408494974cfbbc241a580ebe2666857 Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 18:22:38 -0700
+Subject: [PATCH] pic16: enhanced mid-range PIC16 core ported from pp-qemu
+ target/pic16
+
+Peripheral Pretender's own PIC16 core (pp-qemu target/pic16), relicensed by
+its author to LGPL-2.1-or-later for tlib. The instruction translators are
+pp-qemu's, generated into arch/pic16/translate.c by the port script
+(arch/pic16/port); the decoder is decodetree's output of insn.decode.
+GPRs are shared with the device (tlib_pic16_set_memory); the core
+registers never reach the bus; RESET and stack errors ask the emulator for
+the reset (tlib_pic16_reset_cause) and wait for it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/pic16/arch_callbacks.c         |  16 +
+ arch/pic16/arch_callbacks.h         |  22 +
+ arch/pic16/arch_exports.c           |  93 +++
+ arch/pic16/arch_exports.h           |  31 +
+ arch/pic16/cpu.h                    | 249 ++++++++
+ arch/pic16/cpu_registers.c          | 116 ++++
+ arch/pic16/cpu_registers.h          |  30 +
+ arch/pic16/decode-insn.c.inc        | 604 ++++++++++++++++++
+ arch/pic16/helper.c                 | 568 +++++++++++++++++
+ arch/pic16/helper.h                 |  31 +
+ arch/pic16/insn.decode              |  95 +++
+ arch/pic16/port/port_translate.py   | 101 +++
+ arch/pic16/port/translate_head.c.in |  86 +++
+ arch/pic16/port/translate_tail.c.in |  96 +++
+ arch/pic16/translate.c              | 948 ++++++++++++++++++++++++++++
+ 15 files changed, 3086 insertions(+)
+ create mode 100644 arch/pic16/arch_callbacks.c
+ create mode 100644 arch/pic16/arch_callbacks.h
+ create mode 100644 arch/pic16/arch_exports.c
+ create mode 100644 arch/pic16/arch_exports.h
+ create mode 100644 arch/pic16/cpu.h
+ create mode 100644 arch/pic16/cpu_registers.c
+ create mode 100644 arch/pic16/cpu_registers.h
+ create mode 100644 arch/pic16/decode-insn.c.inc
+ create mode 100644 arch/pic16/helper.c
+ create mode 100644 arch/pic16/helper.h
+ create mode 100644 arch/pic16/insn.decode
+ create mode 100644 arch/pic16/port/port_translate.py
+ create mode 100644 arch/pic16/port/translate_head.c.in
+ create mode 100644 arch/pic16/port/translate_tail.c.in
+ create mode 100644 arch/pic16/translate.c
+
+diff --git a/arch/pic16/arch_callbacks.c b/arch/pic16/arch_callbacks.c
+new file mode 100644
+index 00000000..a9eaa546
+--- /dev/null
++++ b/arch/pic16/arch_callbacks.c
+@@ -0,0 +1,16 @@
++/*
++ * PIC16 callbacks: weak defaults for a build without Renode's bindings.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#include "callbacks.h"
++#include "arch_callbacks.h"
++
++DEFAULT_VOID_HANDLER1(void tlib_pic16_clrwdt, int32_t sleep)
++
++DEFAULT_VOID_HANDLER2(void tlib_pic16_reset_cause, int32_t cause, int32_t reset)
++
++DEFAULT_INT_HANDLER1(uint32_t tlib_pic16_eeprom_read, uint32_t addr)
+diff --git a/arch/pic16/arch_callbacks.h b/arch/pic16/arch_callbacks.h
+new file mode 100644
+index 00000000..8af207d1
+--- /dev/null
++++ b/arch/pic16/arch_callbacks.h
+@@ -0,0 +1,22 @@
++/*
++ * PIC16 callbacks into the emulator (Renode: [Export] methods of the CPU):
++ * what pp-qemu's device does for its CPU through PIC16CPU's hooks.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#pragma once
++
++#include <stdint.h>
++
++/* CLRWDT (@sleep 0) or SLEEP (@sleep 1): restart the watchdog */
++void tlib_pic16_clrwdt(int32_t sleep);
++/*
++ * A reset cause (Pic16ResetCause) for PCON0; @reset: the device resets
++ * for it (the emulator resets the machine), else it is only recorded
++ */
++void tlib_pic16_reset_cause(int32_t cause, int32_t reset);
++/* A data EEPROM byte through an FSR (0x7000 + @addr) */
++uint32_t tlib_pic16_eeprom_read(uint32_t addr);
+diff --git a/arch/pic16/arch_exports.c b/arch/pic16/arch_exports.c
+new file mode 100644
+index 00000000..872f619f
+--- /dev/null
++++ b/arch/pic16/arch_exports.c
+@@ -0,0 +1,93 @@
++/*
++ * PIC16 functions the emulator calls.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#include <stdint.h>
++
++#include "cpu.h"
++#include "arch_exports.h"
++#include "arch_callbacks.h"
++#include "unwind.h"
++
++void tlib_pic16_set_irq(int32_t irq, int32_t level)
++{
++    if(irq < 0 || irq >= PIC16_IRQ_NUM) {
++        return;
++    }
++    pic16_set_irq(cpu, irq, level);
++}
++
++EXC_VOID_2(tlib_pic16_set_irq, int32_t, irq, int32_t, level)
++
++uint32_t tlib_pic16_get_state(int32_t which)
++{
++    switch(which) {
++        case PIC16_STATE_STVREN:
++            return cpu->stvren;
++        case PIC16_STATE_INTCON_IMPL:
++            return cpu->intcon_impl;
++        case PIC16_STATE_TRIS_BASE:
++            return cpu->tris_base;
++        case PIC16_STATE_EEPROM_SIZE:
++            return cpu->eeprom_size;
++        case PIC16_STATE_FLASH_WORDS:
++            return cpu->flash_words;
++        case PIC16_STATE_IRQ_LEVEL:
++            return cpu->irq_level;
++        default:
++            return 0;
++    }
++}
++
++EXC_INT_1(uint32_t, tlib_pic16_get_state, int32_t, which)
++
++void tlib_pic16_set_state(int32_t which, uint32_t value)
++{
++    switch(which) {
++        case PIC16_STATE_STVREN:
++            cpu->stvren = value != 0;
++            break;
++        case PIC16_STATE_INTCON_IMPL:
++            cpu->intcon_impl = value & 0xff;
++            break;
++        case PIC16_STATE_TRIS_BASE:
++            cpu->tris_base = value & (PIC16_DATA_SIZE - 1);
++            break;
++        case PIC16_STATE_EEPROM_SIZE:
++            cpu->eeprom_size = value;
++            break;
++        case PIC16_STATE_FLASH_WORDS:
++            cpu->flash_words = value;
++            break;
++        default:
++            break;
++    }
++}
++
++EXC_VOID_2(tlib_pic16_set_state, int32_t, which, uint32_t, value)
++
++void tlib_pic16_set_memory(uint64_t mem, uint64_t kind)
++{
++    cpu->gpr_mem = (uint8_t *)(uintptr_t)mem;
++    cpu->gpr_kind = (const uint8_t *)(uintptr_t)kind;
++}
++
++EXC_VOID_2(tlib_pic16_set_memory, uint64_t, mem, uint64_t, kind)
++
++uint32_t tlib_pic16_core_read(uint32_t off)
++{
++    return pic16_core_read(cpu, off % PIC16_BANK_SIZE);
++}
++
++EXC_INT_1(uint32_t, tlib_pic16_core_read, uint32_t, off)
++
++void tlib_pic16_core_write(uint32_t off, uint32_t value)
++{
++    pic16_core_write(cpu, off % PIC16_BANK_SIZE, value);
++}
++
++EXC_VOID_2(tlib_pic16_core_write, uint32_t, off, uint32_t, value)
+diff --git a/arch/pic16/arch_exports.h b/arch/pic16/arch_exports.h
+new file mode 100644
+index 00000000..718e65da
+--- /dev/null
++++ b/arch/pic16/arch_exports.h
+@@ -0,0 +1,31 @@
++/*
++ * PIC16 functions the emulator calls (Renode: [Import] fields of the CPU).
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#pragma once
++
++#include <stdint.h>
++
++/* State numbers for tlib_pic16_get_state() and tlib_pic16_set_state() */
++enum {
++    PIC16_STATE_STVREN = 0,      /* CONFIG2.STVREN */
++    PIC16_STATE_INTCON_IMPL = 1, /* implemented INTCON bits */
++    PIC16_STATE_TRIS_BASE = 2,   /* data address of TRISA */
++    PIC16_STATE_EEPROM_SIZE = 3, /* data EEPROM bytes */
++    PIC16_STATE_FLASH_WORDS = 4, /* program memory words */
++    PIC16_STATE_IRQ_LEVEL = 5,   /* read: the IRQ lines, PIC16_IRQ_* bits */
++};
++
++/* IRQ line @irq (PIC16_IRQ_CORE, PIC16_IRQ_PERIPH) to @level */
++void tlib_pic16_set_irq(int32_t irq, int32_t level);
++uint32_t tlib_pic16_get_state(int32_t which);
++void tlib_pic16_set_state(int32_t which, uint32_t value);
++/* The device's data memory and its GPR map, PIC16_DATA_SIZE bytes each */
++void tlib_pic16_set_memory(uint64_t mem, uint64_t kind);
++/* The core registers through data memory (x00h-x0Bh of a bank) */
++uint32_t tlib_pic16_core_read(uint32_t off);
++void tlib_pic16_core_write(uint32_t off, uint32_t value);
+diff --git a/arch/pic16/cpu.h b/arch/pic16/cpu.h
+new file mode 100644
+index 00000000..50e7b161
+--- /dev/null
++++ b/arch/pic16/cpu.h
+@@ -0,0 +1,249 @@
++/*
++ * Microchip enhanced mid-range PIC16 CPU for tlib
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * Ported from Peripheral Pretender's pp-qemu target/pic16 (cpu.h,
++ * cpu-param.h), relicensed by its author for tlib:
++ * Copyright (c) 2026 Clifford Swartz
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ *
++ * The core of the PIC16F1 parts (PIC16F18446 and the other enhanced
++ * mid-range devices): 14-bit instructions, a 15-bit PC, a 16-level
++ * hardware stack, banked data memory with linear and program flash access
++ * through FSR0/FSR1, and shadow registers saved on interrupt entry.  Facts
++ * from the PIC16(L)F18426/46 data sheet, DS40001985B: "Memory
++ * Organization" (5), "Interrupts" (7) and "Instruction Set Summary" (37).
++ *
++ * Port to tlib: the CPU state takes tlib's CPU_COMMON; the device's
++ * properties and hooks (QOM in pp-qemu) are fields set through
++ * arch_exports.c and callbacks into the emulator (arch_callbacks.h).
++ */
++#pragma once
++
++#if (TARGET_LONG_BITS != 32)
++#error "PIC16 is built as a 32-bit target."
++#endif
++
++/* tlib's hooks take a byte address; the PIC16 keeps a word address */
++#define CPU_PC(x) ((target_ulong)(x)->pc * 2)
++
++#include "cpu_registers.h"
++#include "cpu-defs.h"
++
++#define TARGET_PAGE_BITS            10
++#define TARGET_PHYS_ADDR_SPACE_BITS 32
++#define TARGET_VIRT_ADDR_SPACE_BITS 24
++
++/*
++ * Two address spaces: instruction fetches (MMU_CODE_IDX) see program
++ * memory at OFFSET_CODE, two bytes a word, low byte first; data accesses
++ * see the 13-bit banked data memory at OFFSET_DATA.  Program memory has
++ * at most 32K words.
++ */
++#define NB_MMU_MODES     2
++#define MMU_MODE0_SUFFIX _flash
++#define MMU_MODE1_SUFFIX _ram
++#define MMU_CODE_IDX     0
++#define MMU_DATA_IDX     1
++
++#define OFFSET_CODE      0x00000000
++#define OFFSET_DATA      0x00010000
++#define PIC16_DATA_SIZE  0x2000
++
++#define PIC16_BANK_SIZE  0x80
++#define PIC16_CORE_REGS  0x0c        /* x00h-x0Bh of every bank */
++#define PIC16_COMMON_RAM 0x70        /* x70h-x7Fh: bank 0's, in every bank */
++
++/* Core registers: offsets in every bank (DS40001985B Table 5-3) */
++enum {
++    PIC16_INDF0 = 0x00,
++    PIC16_INDF1 = 0x01,
++    PIC16_PCL = 0x02,
++    PIC16_STATUS = 0x03,
++    PIC16_FSR0L = 0x04,
++    PIC16_FSR0H = 0x05,
++    PIC16_FSR1L = 0x06,
++    PIC16_FSR1H = 0x07,
++    PIC16_BSR = 0x08,
++    PIC16_WREG = 0x09,
++    PIC16_PCLATH = 0x0a,
++    PIC16_INTCON = 0x0b,
++};
++
++/* STATUS bits */
++#define PIC16_STATUS_C   0x01
++#define PIC16_STATUS_DC  0x02
++#define PIC16_STATUS_Z   0x04
++#define PIC16_STATUS_NPD 0x08
++#define PIC16_STATUS_NTO 0x10
++
++/* INTCON bits */
++#define PIC16_INTCON_GIE    0x80
++#define PIC16_INTCON_PEIE   0x40
++#define PIC16_INTCON_INTEDG 0x01
++
++/* FSR address space (DS40001985B 5.6, Figure 5-8) */
++#define PIC16_FSR_LINEAR     0x2000 /* to 0x2FEF: GPR of every bank */
++#define PIC16_FSR_LINEAR_END 0x2ff0
++#define PIC16_FSR_EEPROM     0x7000 /* data EEPROM, read only */
++#define PIC16_FSR_FLASH      0x8000 /* low byte of program words */
++#define PIC16_LINEAR_BANK    80     /* GPR bytes a bank: x20h-x6Fh */
++
++#define PIC16_STACK_DEPTH  16
++#define PIC16_STKPTR_EMPTY 0x1f
++
++#define PIC16_RESET_VECTOR 0x0000
++#define PIC16_INT_VECTOR   0x0004
++
++/* Interrupt request inputs of the CPU (GPIO lines) */
++enum {
++    PIC16_IRQ_CORE,   /* PIR0 & PIE0: not gated by PEIE */
++    PIC16_IRQ_PERIPH, /* PIRn & PIEn, n >= 1: gated by PEIE */
++    PIC16_IRQ_NUM
++};
++
++/* What the CPU tells the device (tlib_pic16_reset_cause) */
++typedef enum Pic16ResetCause {
++    PIC16_RESET_INSN,   /* the RESET instruction */
++    PIC16_RESET_STKOVF, /* a push onto a full stack */
++    PIC16_RESET_STKUNF, /* a pop from an empty stack */
++} Pic16ResetCause;
++
++typedef struct DisasContext DisasContext;
++
++typedef struct CPUState {
++    uint32_t pc; /* word address, 15 bits */
++
++    uint32_t w;
++    uint32_t c;         /* STATUS.C, 0 or 1 */
++    uint32_t dc;        /* STATUS.DC */
++    uint32_t z;         /* STATUS.Z */
++    uint32_t status_hi; /* STATUS.nTO and nPD, in place */
++    uint32_t bsr;       /* 6 bits */
++    uint32_t pclath;    /* 7 bits */
++    uint32_t fsr[2];    /* FSRnH:FSRnL */
++    uint32_t intcon;
++
++    uint32_t stack[PIC16_STACK_DEPTH];
++    uint32_t stkptr; /* 5 bits; 0x1F is empty */
++
++    /* Shadow registers: bank 63, x64h-x6Bh (DS40001985B 5.9) */
++    uint32_t shad_status;
++    uint32_t shad_w;
++    uint32_t shad_bsr;
++    uint32_t shad_pclath;
++    uint32_t shad_fsr[2];
++
++    /* Interrupt requests from the device, PIC16_IRQ_* */
++    uint32_t irq_level;
++
++    /* The device (pp-qemu's properties), set by the emulator */
++    uint32_t stvren;      /* CONFIG2.STVREN: reset on stack errors */
++    uint32_t intcon_impl; /* implemented INTCON bits */
++    uint32_t tris_base;   /* data address of TRISA (TRIS 5) */
++    uint32_t eeprom_size; /* data EEPROM bytes behind FSR 0x7000 */
++    uint32_t flash_words; /* program memory; wraps over the 15-bit PC */
++
++    /* A reset the CPU asked for is pending: no work until it comes */
++    uint32_t reset_pending;
++
++    /*
++     * The device's data memory, shared with the emulator: bytes where
++     * gpr_kind is set are GPRs, read and written here directly (pp-qemu's
++     * gpr_mem and gpr_kind); NULL: everything goes to the bus.
++     */
++    uint8_t *gpr_mem;
++    const uint8_t *gpr_kind;
++
++    CPU_COMMON
++} CPUState;
++
++static inline uint8_t pic16_get_status(CPUState *env)
++{
++    return env->status_hi | env->z << 2 | env->dc << 1 | env->c;
++}
++
++/* A write to STATUS: TO and PD are read only */
++static inline void pic16_set_status(CPUState *env, uint8_t val)
++{
++    env->c = val & 1;
++    env->dc = (val >> 1) & 1;
++    env->z = (val >> 2) & 1;
++}
++
++/* Would an interrupt be taken (GIE aside)? */
++static inline bool pic16_irq_pending(CPUState *env)
++{
++    return (env->irq_level & (1 << PIC16_IRQ_CORE)) ||
++           ((env->irq_level & (1 << PIC16_IRQ_PERIPH)) && (env->intcon & PIC16_INTCON_PEIE));
++}
++
++/* Code fetches go through the code space; data accesses name their index */
++static inline int cpu_mmu_index(CPUState *env)
++{
++    return MMU_CODE_IDX;
++}
++
++#include "cpu-all.h"
++
++static inline void cpu_get_tb_cpu_state(CPUState *env, target_ulong *pc, target_ulong *cs_base, int *flags)
++{
++    *pc = env->pc * 2;
++    *cs_base = 0;
++    *flags = 0;
++}
++
++/*
++ * SLEEP ends on an interrupt source that is enabled, whatever GIE says
++ * (DS40001985B 7.3): with GIE clear the CPU goes on after the SLEEP.  A
++ * reset the CPU asked for (RESET, a stack error) stops it until it comes.
++ */
++static inline bool cpu_has_work(CPUState *env)
++{
++    if(env->reset_pending) {
++        return false;
++    }
++    env->wfi &= !(is_interrupt_pending(env, CPU_INTERRUPT_HARD) && pic16_irq_pending(env));
++    return !env->wfi;
++}
++
++#include "exec-all.h"
++
++static inline void cpu_pc_from_tb(CPUState *env, TranslationBlock *tb)
++{
++    env->pc = tb->pc / 2;
++}
++
++/* The translator's state */
++struct DisasContext {
++    struct DisasContextBase base;
++
++    CPUState *env;
++    uint32_t npc; /* word address of the next instruction */
++    int max_insns;
++    int num_insns;
++};
++
++/* The core registers as data memory sees them, @off < PIC16_CORE_REGS */
++uint8_t pic16_core_read(CPUState *env, unsigned off);
++void pic16_core_write(CPUState *env, unsigned off, uint8_t val);
++
++/* The stack as the device sees it: TOSH:TOSL (bank 31) */
++uint32_t pic16_cpu_get_tos(CPUState *env);
++void pic16_cpu_set_tos(CPUState *env, uint32_t value);
++
++/* The IRQ lines from the device */
++void pic16_set_irq(CPUState *env, int irq, int level);
+diff --git a/arch/pic16/cpu_registers.c b/arch/pic16/cpu_registers.c
+new file mode 100644
+index 00000000..348efde4
+--- /dev/null
++++ b/arch/pic16/cpu_registers.c
+@@ -0,0 +1,116 @@
++/*
++ * PIC16 CPU register access for Renode (tlib_get/set_register_value_32).
++ * STATUS is assembled from its flags (TO and PD read only, as pp-qemu's
++ * GDB stub has them), the PC is a byte address.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#include <stdint.h>
++
++#include "cpu.h"
++#include "cpu_registers.h"
++#include "unwind.h"
++
++uint32_t tlib_get_register_value_32(int reg_number)
++{
++    switch(reg_number) {
++        case W_32:
++            return cpu->w;
++        case STATUS_32:
++            return pic16_get_status(cpu);
++        case BSR_32:
++            return cpu->bsr;
++        case PCLATH_32:
++            return cpu->pclath;
++        case FSR0_32:
++            return cpu->fsr[0];
++        case FSR1_32:
++            return cpu->fsr[1];
++        case STKPTR_32:
++            return cpu->stkptr;
++        case PC_32:
++            return cpu->pc * 2;
++        case INTCON_32:
++            return cpu->intcon;
++        case TOS_32:
++            return pic16_cpu_get_tos(cpu);
++        case SHAD_STATUS_32:
++            return cpu->shad_status;
++        case SHAD_W_32:
++            return cpu->shad_w;
++        case SHAD_BSR_32:
++            return cpu->shad_bsr;
++        case SHAD_PCLATH_32:
++            return cpu->shad_pclath;
++        case SHAD_FSR0_32:
++            return cpu->shad_fsr[0];
++        case SHAD_FSR1_32:
++            return cpu->shad_fsr[1];
++        default:
++            tlib_abortf("Read from undefined CPU register number %d detected", reg_number);
++            return 0;
++    }
++}
++
++EXC_INT_1(uint32_t, tlib_get_register_value_32, int, reg_number)
++
++void tlib_set_register_value_32(int reg_number, uint32_t value)
++{
++    switch(reg_number) {
++        case W_32:
++            cpu->w = value & 0xff;
++            break;
++        case STATUS_32:
++            pic16_set_status(cpu, value);
++            break;
++        case BSR_32:
++            cpu->bsr = value & 0x3f;
++            break;
++        case PCLATH_32:
++            cpu->pclath = value & 0x7f;
++            break;
++        case FSR0_32:
++            cpu->fsr[0] = value & 0xffff;
++            break;
++        case FSR1_32:
++            cpu->fsr[1] = value & 0xffff;
++            break;
++        case STKPTR_32:
++            cpu->stkptr = value & 0x1f;
++            break;
++        case PC_32:
++            cpu->pc = (value / 2) & 0x7fff;
++            break;
++        case INTCON_32:
++            pic16_core_write(cpu, PIC16_INTCON, value);
++            break;
++        case TOS_32:
++            pic16_cpu_set_tos(cpu, value);
++            break;
++        case SHAD_STATUS_32:
++            cpu->shad_status = value & 0x07;
++            break;
++        case SHAD_W_32:
++            cpu->shad_w = value & 0xff;
++            break;
++        case SHAD_BSR_32:
++            cpu->shad_bsr = value & 0x3f;
++            break;
++        case SHAD_PCLATH_32:
++            cpu->shad_pclath = value & 0x7f;
++            break;
++        case SHAD_FSR0_32:
++            cpu->shad_fsr[0] = value & 0xffff;
++            break;
++        case SHAD_FSR1_32:
++            cpu->shad_fsr[1] = value & 0xffff;
++            break;
++        default:
++            tlib_abortf("Write to undefined CPU register number %d detected", reg_number);
++    }
++}
++
++EXC_VOID_2(tlib_set_register_value_32, int, reg_number, uint32_t, value)
+diff --git a/arch/pic16/cpu_registers.h b/arch/pic16/cpu_registers.h
+new file mode 100644
+index 00000000..74b6b7a7
+--- /dev/null
++++ b/arch/pic16/cpu_registers.h
+@@ -0,0 +1,30 @@
++/*
++ * PIC16 CPU registers as Renode numbers them: pp-qemu's GDB layout first
++ * (W, STATUS, BSR, PCLATH, FSR0, FSR1, STKPTR, PC as a byte address),
++ * then the rest of the core.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#pragma once
++
++typedef enum {
++    W_32 = 0,
++    STATUS_32 = 1,
++    BSR_32 = 2,
++    PCLATH_32 = 3,
++    FSR0_32 = 4,
++    FSR1_32 = 5,
++    STKPTR_32 = 6,
++    PC_32 = 7,
++    INTCON_32 = 8,
++    TOS_32 = 9,
++    SHAD_STATUS_32 = 10,
++    SHAD_W_32 = 11,
++    SHAD_BSR_32 = 12,
++    SHAD_PCLATH_32 = 13,
++    SHAD_FSR0_32 = 14,
++    SHAD_FSR1_32 = 15,
++} Registers;
+diff --git a/arch/pic16/decode-insn.c.inc b/arch/pic16/decode-insn.c.inc
+new file mode 100644
+index 00000000..c9fe3d62
+--- /dev/null
++++ b/arch/pic16/decode-insn.c.inc
+@@ -0,0 +1,604 @@
++/* This file is autogenerated by scripts/decodetree.py.  */
++
++typedef struct {
++} arg_decode_insn6;
++
++typedef struct {
++    int f;
++} arg_f;
++
++typedef struct {
++    int f;
++    int b;
++} arg_fb;
++
++typedef struct {
++    int f;
++    int d;
++} arg_fd;
++
++typedef struct {
++    int k;
++} arg_k;
++
++typedef struct {
++    int n;
++    int k;
++} arg_nk;
++
++typedef struct {
++    int n;
++    int mm;
++} arg_nmm;
++
++typedef arg_fd arg_ADDWF;
++static bool trans_ADDWF(DisasContext *ctx, arg_ADDWF *a);
++typedef arg_fd arg_ADDWFC;
++static bool trans_ADDWFC(DisasContext *ctx, arg_ADDWFC *a);
++typedef arg_fd arg_ANDWF;
++static bool trans_ANDWF(DisasContext *ctx, arg_ANDWF *a);
++typedef arg_fd arg_ASRF;
++static bool trans_ASRF(DisasContext *ctx, arg_ASRF *a);
++typedef arg_fd arg_LSLF;
++static bool trans_LSLF(DisasContext *ctx, arg_LSLF *a);
++typedef arg_fd arg_LSRF;
++static bool trans_LSRF(DisasContext *ctx, arg_LSRF *a);
++typedef arg_f arg_CLRF;
++static bool trans_CLRF(DisasContext *ctx, arg_CLRF *a);
++typedef arg_decode_insn6 arg_CLRW;
++static bool trans_CLRW(DisasContext *ctx, arg_CLRW *a);
++typedef arg_fd arg_COMF;
++static bool trans_COMF(DisasContext *ctx, arg_COMF *a);
++typedef arg_fd arg_DECF;
++static bool trans_DECF(DisasContext *ctx, arg_DECF *a);
++typedef arg_fd arg_INCF;
++static bool trans_INCF(DisasContext *ctx, arg_INCF *a);
++typedef arg_fd arg_IORWF;
++static bool trans_IORWF(DisasContext *ctx, arg_IORWF *a);
++typedef arg_fd arg_MOVF;
++static bool trans_MOVF(DisasContext *ctx, arg_MOVF *a);
++typedef arg_f arg_MOVWF;
++static bool trans_MOVWF(DisasContext *ctx, arg_MOVWF *a);
++typedef arg_fd arg_RLF;
++static bool trans_RLF(DisasContext *ctx, arg_RLF *a);
++typedef arg_fd arg_RRF;
++static bool trans_RRF(DisasContext *ctx, arg_RRF *a);
++typedef arg_fd arg_SUBWF;
++static bool trans_SUBWF(DisasContext *ctx, arg_SUBWF *a);
++typedef arg_fd arg_SUBWFB;
++static bool trans_SUBWFB(DisasContext *ctx, arg_SUBWFB *a);
++typedef arg_fd arg_SWAPF;
++static bool trans_SWAPF(DisasContext *ctx, arg_SWAPF *a);
++typedef arg_fd arg_XORWF;
++static bool trans_XORWF(DisasContext *ctx, arg_XORWF *a);
++typedef arg_fd arg_DECFSZ;
++static bool trans_DECFSZ(DisasContext *ctx, arg_DECFSZ *a);
++typedef arg_fd arg_INCFSZ;
++static bool trans_INCFSZ(DisasContext *ctx, arg_INCFSZ *a);
++typedef arg_fb arg_BCF;
++static bool trans_BCF(DisasContext *ctx, arg_BCF *a);
++typedef arg_fb arg_BSF;
++static bool trans_BSF(DisasContext *ctx, arg_BSF *a);
++typedef arg_fb arg_BTFSC;
++static bool trans_BTFSC(DisasContext *ctx, arg_BTFSC *a);
++typedef arg_fb arg_BTFSS;
++static bool trans_BTFSS(DisasContext *ctx, arg_BTFSS *a);
++typedef arg_k arg_ADDLW;
++static bool trans_ADDLW(DisasContext *ctx, arg_ADDLW *a);
++typedef arg_k arg_ANDLW;
++static bool trans_ANDLW(DisasContext *ctx, arg_ANDLW *a);
++typedef arg_k arg_IORLW;
++static bool trans_IORLW(DisasContext *ctx, arg_IORLW *a);
++typedef arg_k arg_MOVLB;
++static bool trans_MOVLB(DisasContext *ctx, arg_MOVLB *a);
++typedef arg_k arg_MOVLP;
++static bool trans_MOVLP(DisasContext *ctx, arg_MOVLP *a);
++typedef arg_k arg_MOVLW;
++static bool trans_MOVLW(DisasContext *ctx, arg_MOVLW *a);
++typedef arg_k arg_SUBLW;
++static bool trans_SUBLW(DisasContext *ctx, arg_SUBLW *a);
++typedef arg_k arg_XORLW;
++static bool trans_XORLW(DisasContext *ctx, arg_XORLW *a);
++typedef arg_k arg_BRA;
++static bool trans_BRA(DisasContext *ctx, arg_BRA *a);
++typedef arg_decode_insn6 arg_BRW;
++static bool trans_BRW(DisasContext *ctx, arg_BRW *a);
++typedef arg_k arg_CALL;
++static bool trans_CALL(DisasContext *ctx, arg_CALL *a);
++typedef arg_decode_insn6 arg_CALLW;
++static bool trans_CALLW(DisasContext *ctx, arg_CALLW *a);
++typedef arg_k arg_GOTO;
++static bool trans_GOTO(DisasContext *ctx, arg_GOTO *a);
++typedef arg_decode_insn6 arg_RETFIE;
++static bool trans_RETFIE(DisasContext *ctx, arg_RETFIE *a);
++typedef arg_k arg_RETLW;
++static bool trans_RETLW(DisasContext *ctx, arg_RETLW *a);
++typedef arg_decode_insn6 arg_RETURN;
++static bool trans_RETURN(DisasContext *ctx, arg_RETURN *a);
++typedef arg_decode_insn6 arg_NOP;
++static bool trans_NOP(DisasContext *ctx, arg_NOP *a);
++typedef arg_decode_insn6 arg_RESET;
++static bool trans_RESET(DisasContext *ctx, arg_RESET *a);
++typedef arg_decode_insn6 arg_SLEEP;
++static bool trans_SLEEP(DisasContext *ctx, arg_SLEEP *a);
++typedef arg_decode_insn6 arg_CLRWDT;
++static bool trans_CLRWDT(DisasContext *ctx, arg_CLRWDT *a);
++typedef arg_f arg_TRIS;
++static bool trans_TRIS(DisasContext *ctx, arg_TRIS *a);
++typedef arg_nk arg_ADDFSR;
++static bool trans_ADDFSR(DisasContext *ctx, arg_ADDFSR *a);
++typedef arg_nmm arg_MOVIW;
++static bool trans_MOVIW(DisasContext *ctx, arg_MOVIW *a);
++typedef arg_nk arg_MOVIWK;
++static bool trans_MOVIWK(DisasContext *ctx, arg_MOVIWK *a);
++typedef arg_nmm arg_MOVWI;
++static bool trans_MOVWI(DisasContext *ctx, arg_MOVWI *a);
++typedef arg_nk arg_MOVWIK;
++static bool trans_MOVWIK(DisasContext *ctx, arg_MOVWIK *a);
++
++static void decode_insn_extract_decode_insn_Fmt_10(DisasContext *ctx, arg_k *a, uint16_t insn)
++{
++    a->k = sextract32(insn, 0, 9);
++}
++
++static void decode_insn_extract_decode_insn_Fmt_11(DisasContext *ctx, arg_f *a, uint16_t insn)
++{
++    a->f = extract32(insn, 0, 3);
++}
++
++static void decode_insn_extract_decode_insn_Fmt_7(DisasContext *ctx, arg_decode_insn6 *a, uint16_t insn)
++{
++}
++
++static void decode_insn_extract_decode_insn_Fmt_8(DisasContext *ctx, arg_k *a, uint16_t insn)
++{
++    a->k = extract32(insn, 0, 6);
++}
++
++static void decode_insn_extract_decode_insn_Fmt_9(DisasContext *ctx, arg_k *a, uint16_t insn)
++{
++    a->k = extract32(insn, 0, 7);
++}
++
++static void decode_insn_extract_f(DisasContext *ctx, arg_f *a, uint16_t insn)
++{
++    a->f = extract32(insn, 0, 7);
++}
++
++static void decode_insn_extract_fb(DisasContext *ctx, arg_fb *a, uint16_t insn)
++{
++    a->b = extract32(insn, 7, 3);
++    a->f = extract32(insn, 0, 7);
++}
++
++static void decode_insn_extract_fd(DisasContext *ctx, arg_fd *a, uint16_t insn)
++{
++    a->d = extract32(insn, 7, 1);
++    a->f = extract32(insn, 0, 7);
++}
++
++static void decode_insn_extract_k11(DisasContext *ctx, arg_k *a, uint16_t insn)
++{
++    a->k = extract32(insn, 0, 11);
++}
++
++static void decode_insn_extract_k8(DisasContext *ctx, arg_k *a, uint16_t insn)
++{
++    a->k = extract32(insn, 0, 8);
++}
++
++static void decode_insn_extract_nk(DisasContext *ctx, arg_nk *a, uint16_t insn)
++{
++    a->n = extract32(insn, 6, 1);
++    a->k = sextract32(insn, 0, 6);
++}
++
++static void decode_insn_extract_nmm(DisasContext *ctx, arg_nmm *a, uint16_t insn)
++{
++    a->mm = extract32(insn, 0, 2);
++    a->n = extract32(insn, 2, 1);
++}
++
++bool decode_insn(DisasContext *ctx, uint16_t insn)
++{
++    union {
++        arg_decode_insn6 f_decode_insn6;
++        arg_f f_f;
++        arg_fb f_fb;
++        arg_fd f_fd;
++        arg_k f_k;
++        arg_nk f_nk;
++        arg_nmm f_nmm;
++    } u;
++
++    switch ((insn >> 11) & 0x1f) {
++    case 0x0:
++        /* 00000... ........ */
++        switch ((insn >> 8) & 0x7) {
++        case 0x0:
++            /* 00000000 ........ */
++            switch ((insn >> 7) & 0x1) {
++            case 0x0:
++                /* 00000000 0....... */
++                switch ((insn >> 3) & 0xf) {
++                case 0x0:
++                    /* 00000000 00000... */
++                    decode_insn_extract_decode_insn_Fmt_7(ctx, &u.f_decode_insn6, insn);
++                    switch (insn & 0x0007) {
++                    case 0x0000:
++                        /* 00000000 00000000 */
++                        /* insn.decode:82 */
++                        if (trans_NOP(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    case 0x0001:
++                        /* 00000000 00000001 */
++                        /* insn.decode:83 */
++                        if (trans_RESET(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    }
++                    break;
++                case 0x1:
++                    /* 00000000 00001... */
++                    decode_insn_extract_decode_insn_Fmt_7(ctx, &u.f_decode_insn6, insn);
++                    switch (insn & 0x0007) {
++                    case 0x0000:
++                        /* 00000000 00001000 */
++                        /* insn.decode:79 */
++                        if (trans_RETURN(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    case 0x0001:
++                        /* 00000000 00001001 */
++                        /* insn.decode:77 */
++                        if (trans_RETFIE(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    case 0x0002:
++                        /* 00000000 00001010 */
++                        /* insn.decode:75 */
++                        if (trans_CALLW(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    case 0x0003:
++                        /* 00000000 00001011 */
++                        /* insn.decode:73 */
++                        if (trans_BRW(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    }
++                    break;
++                case 0x2:
++                    /* 00000000 00010... */
++                    /* insn.decode:92 */
++                    decode_insn_extract_nmm(ctx, &u.f_nmm, insn);
++                    if (trans_MOVIW(ctx, &u.f_nmm)) return true;
++                    break;
++                case 0x3:
++                    /* 00000000 00011... */
++                    /* insn.decode:94 */
++                    decode_insn_extract_nmm(ctx, &u.f_nmm, insn);
++                    if (trans_MOVWI(ctx, &u.f_nmm)) return true;
++                    break;
++                case 0xc:
++                    /* 00000000 01100... */
++                    if ((insn & 0x0007) == 0x0003) {
++                        /* 00000000 01100011 */
++                        /* insn.decode:85 */
++                        decode_insn_extract_decode_insn_Fmt_7(ctx, &u.f_decode_insn6, insn);
++                        if (trans_SLEEP(ctx, &u.f_decode_insn6)) return true;
++                    }
++                    if ((insn & 0x0007) == 0x0004) {
++                        /* 00000000 01100100 */
++                        /* insn.decode:86 */
++                        decode_insn_extract_decode_insn_Fmt_7(ctx, &u.f_decode_insn6, insn);
++                        if (trans_CLRWDT(ctx, &u.f_decode_insn6)) return true;
++                    }
++                    /* insn.decode:87 */
++                    decode_insn_extract_decode_insn_Fmt_11(ctx, &u.f_f, insn);
++                    if (trans_TRIS(ctx, &u.f_f)) return true;
++                    break;
++                }
++                break;
++            case 0x1:
++                /* 00000000 1....... */
++                /* insn.decode:45 */
++                decode_insn_extract_f(ctx, &u.f_f, insn);
++                if (trans_MOVWF(ctx, &u.f_f)) return true;
++                break;
++            }
++            break;
++        case 0x1:
++            /* 00000001 ........ */
++            switch ((insn >> 7) & 0x1) {
++            case 0x0:
++                /* 00000001 0....... */
++                switch ((insn >> 6) & 0x1) {
++                case 0x0:
++                    /* 00000001 00...... */
++                    decode_insn_extract_decode_insn_Fmt_7(ctx, &u.f_decode_insn6, insn);
++                    switch ((insn >> 2) & 0xf) {
++                    case 0x0:
++                        /* 00000001 000000.. */
++                        /* insn.decode:39 */
++                        if (trans_CLRW(ctx, &u.f_decode_insn6)) return true;
++                        break;
++                    }
++                    break;
++                case 0x1:
++                    /* 00000001 01...... */
++                    /* insn.decode:65 */
++                    decode_insn_extract_decode_insn_Fmt_8(ctx, &u.f_k, insn);
++                    if (trans_MOVLB(ctx, &u.f_k)) return true;
++                    break;
++                }
++                break;
++            case 0x1:
++                /* 00000001 1....... */
++                /* insn.decode:38 */
++                decode_insn_extract_f(ctx, &u.f_f, insn);
++                if (trans_CLRF(ctx, &u.f_f)) return true;
++                break;
++            }
++            break;
++        case 0x2:
++            /* 00000010 ........ */
++            /* insn.decode:48 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_SUBWF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x3:
++            /* 00000011 ........ */
++            /* insn.decode:41 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_DECF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x4:
++            /* 00000100 ........ */
++            /* insn.decode:43 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_IORWF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x5:
++            /* 00000101 ........ */
++            /* insn.decode:34 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_ANDWF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x6:
++            /* 00000110 ........ */
++            /* insn.decode:51 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_XORWF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x7:
++            /* 00000111 ........ */
++            /* insn.decode:32 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_ADDWF(ctx, &u.f_fd)) return true;
++            break;
++        }
++        break;
++    case 0x1:
++        /* 00001... ........ */
++        decode_insn_extract_fd(ctx, &u.f_fd, insn);
++        switch ((insn >> 8) & 0x7) {
++        case 0x0:
++            /* 00001000 ........ */
++            /* insn.decode:44 */
++            if (trans_MOVF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x1:
++            /* 00001001 ........ */
++            /* insn.decode:40 */
++            if (trans_COMF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x2:
++            /* 00001010 ........ */
++            /* insn.decode:42 */
++            if (trans_INCF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x3:
++            /* 00001011 ........ */
++            /* insn.decode:52 */
++            if (trans_DECFSZ(ctx, &u.f_fd)) return true;
++            break;
++        case 0x4:
++            /* 00001100 ........ */
++            /* insn.decode:47 */
++            if (trans_RRF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x5:
++            /* 00001101 ........ */
++            /* insn.decode:46 */
++            if (trans_RLF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x6:
++            /* 00001110 ........ */
++            /* insn.decode:50 */
++            if (trans_SWAPF(ctx, &u.f_fd)) return true;
++            break;
++        case 0x7:
++            /* 00001111 ........ */
++            /* insn.decode:53 */
++            if (trans_INCFSZ(ctx, &u.f_fd)) return true;
++            break;
++        }
++        break;
++    case 0x2:
++        /* 00010... ........ */
++        decode_insn_extract_fb(ctx, &u.f_fb, insn);
++        switch ((insn >> 10) & 0x1) {
++        case 0x0:
++            /* 000100.. ........ */
++            /* insn.decode:56 */
++            if (trans_BCF(ctx, &u.f_fb)) return true;
++            break;
++        case 0x1:
++            /* 000101.. ........ */
++            /* insn.decode:57 */
++            if (trans_BSF(ctx, &u.f_fb)) return true;
++            break;
++        }
++        break;
++    case 0x3:
++        /* 00011... ........ */
++        decode_insn_extract_fb(ctx, &u.f_fb, insn);
++        switch ((insn >> 10) & 0x1) {
++        case 0x0:
++            /* 000110.. ........ */
++            /* insn.decode:58 */
++            if (trans_BTFSC(ctx, &u.f_fb)) return true;
++            break;
++        case 0x1:
++            /* 000111.. ........ */
++            /* insn.decode:59 */
++            if (trans_BTFSS(ctx, &u.f_fb)) return true;
++            break;
++        }
++        break;
++    case 0x4:
++        /* 00100... ........ */
++        /* insn.decode:74 */
++        decode_insn_extract_k11(ctx, &u.f_k, insn);
++        if (trans_CALL(ctx, &u.f_k)) return true;
++        break;
++    case 0x5:
++        /* 00101... ........ */
++        /* insn.decode:76 */
++        decode_insn_extract_k11(ctx, &u.f_k, insn);
++        if (trans_GOTO(ctx, &u.f_k)) return true;
++        break;
++    case 0x6:
++        /* 00110... ........ */
++        switch ((insn >> 9) & 0x3) {
++        case 0x0:
++            /* 0011000. ........ */
++            switch ((insn >> 8) & 0x1) {
++            case 0x0:
++                /* 00110000 ........ */
++                /* insn.decode:67 */
++                decode_insn_extract_k8(ctx, &u.f_k, insn);
++                if (trans_MOVLW(ctx, &u.f_k)) return true;
++                break;
++            case 0x1:
++                /* 00110001 ........ */
++                switch ((insn >> 7) & 0x1) {
++                case 0x0:
++                    /* 00110001 0....... */
++                    /* insn.decode:91 */
++                    decode_insn_extract_nk(ctx, &u.f_nk, insn);
++                    if (trans_ADDFSR(ctx, &u.f_nk)) return true;
++                    break;
++                case 0x1:
++                    /* 00110001 1....... */
++                    /* insn.decode:66 */
++                    decode_insn_extract_decode_insn_Fmt_9(ctx, &u.f_k, insn);
++                    if (trans_MOVLP(ctx, &u.f_k)) return true;
++                    break;
++                }
++                break;
++            }
++            break;
++        case 0x1:
++            /* 0011001. ........ */
++            /* insn.decode:72 */
++            decode_insn_extract_decode_insn_Fmt_10(ctx, &u.f_k, insn);
++            if (trans_BRA(ctx, &u.f_k)) return true;
++            break;
++        case 0x2:
++            /* 0011010. ........ */
++            switch ((insn >> 8) & 0x1) {
++            case 0x0:
++                /* 00110100 ........ */
++                /* insn.decode:78 */
++                decode_insn_extract_k8(ctx, &u.f_k, insn);
++                if (trans_RETLW(ctx, &u.f_k)) return true;
++                break;
++            case 0x1:
++                /* 00110101 ........ */
++                /* insn.decode:36 */
++                decode_insn_extract_fd(ctx, &u.f_fd, insn);
++                if (trans_LSLF(ctx, &u.f_fd)) return true;
++                break;
++            }
++            break;
++        case 0x3:
++            /* 0011011. ........ */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            switch ((insn >> 8) & 0x1) {
++            case 0x0:
++                /* 00110110 ........ */
++                /* insn.decode:37 */
++                if (trans_LSRF(ctx, &u.f_fd)) return true;
++                break;
++            case 0x1:
++                /* 00110111 ........ */
++                /* insn.decode:35 */
++                if (trans_ASRF(ctx, &u.f_fd)) return true;
++                break;
++            }
++            break;
++        }
++        break;
++    case 0x7:
++        /* 00111... ........ */
++        switch ((insn >> 8) & 0x7) {
++        case 0x0:
++            /* 00111000 ........ */
++            /* insn.decode:64 */
++            decode_insn_extract_k8(ctx, &u.f_k, insn);
++            if (trans_IORLW(ctx, &u.f_k)) return true;
++            break;
++        case 0x1:
++            /* 00111001 ........ */
++            /* insn.decode:63 */
++            decode_insn_extract_k8(ctx, &u.f_k, insn);
++            if (trans_ANDLW(ctx, &u.f_k)) return true;
++            break;
++        case 0x2:
++            /* 00111010 ........ */
++            /* insn.decode:69 */
++            decode_insn_extract_k8(ctx, &u.f_k, insn);
++            if (trans_XORLW(ctx, &u.f_k)) return true;
++            break;
++        case 0x3:
++            /* 00111011 ........ */
++            /* insn.decode:49 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_SUBWFB(ctx, &u.f_fd)) return true;
++            break;
++        case 0x4:
++            /* 00111100 ........ */
++            /* insn.decode:68 */
++            decode_insn_extract_k8(ctx, &u.f_k, insn);
++            if (trans_SUBLW(ctx, &u.f_k)) return true;
++            break;
++        case 0x5:
++            /* 00111101 ........ */
++            /* insn.decode:33 */
++            decode_insn_extract_fd(ctx, &u.f_fd, insn);
++            if (trans_ADDWFC(ctx, &u.f_fd)) return true;
++            break;
++        case 0x6:
++            /* 00111110 ........ */
++            /* insn.decode:62 */
++            decode_insn_extract_k8(ctx, &u.f_k, insn);
++            if (trans_ADDLW(ctx, &u.f_k)) return true;
++            break;
++        case 0x7:
++            /* 00111111 ........ */
++            decode_insn_extract_nk(ctx, &u.f_nk, insn);
++            switch ((insn >> 7) & 0x1) {
++            case 0x0:
++                /* 00111111 0....... */
++                /* insn.decode:93 */
++                if (trans_MOVIWK(ctx, &u.f_nk)) return true;
++                break;
++            case 0x1:
++                /* 00111111 1....... */
++                /* insn.decode:95 */
++                if (trans_MOVWIK(ctx, &u.f_nk)) return true;
++                break;
++            }
++            break;
++        }
++        break;
++    }
++    return false;
++}
+diff --git a/arch/pic16/helper.c b/arch/pic16/helper.c
+new file mode 100644
+index 00000000..95470ef2
+--- /dev/null
++++ b/arch/pic16/helper.c
+@@ -0,0 +1,568 @@
++/*
++ * Microchip enhanced mid-range PIC16 CPU: model, reset, interrupts,
++ * address spaces and helpers
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * Ported from Peripheral Pretender's pp-qemu target/pic16 (helper.c,
++ * cpu.c), relicensed by its author for tlib:
++ * Copyright (c) 2026 Clifford Swartz
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ *
++ * Facts from the PIC16(L)F18426/46 data sheet, DS40001985B: the stack (5.5),
++ * indirect addressing (5.6), interrupt entry and context saving (7.1, 7.5)
++ * and the instruction descriptions (37.2.1).
++ *
++ * Port to tlib: QOM goes; the device's hooks (clrwdt, reset_hook,
++ * eeprom_read) are callbacks into the emulator; qemu_system_reset_request
++ * becomes tlib_pic16_reset_cause(cause, 1), after which the CPU waits
++ * (reset_pending) for the machine reset the emulator makes; cpu_exit
++ * becomes tb_restart_request (leave at the next TB's header).
++ */
++#include <string.h>
++
++#include "cpu.h"
++#include "arch_callbacks.h"
++#include "softmmu_exec.h"
++#include "helper.h"
++
++/* ----------------------------------------------------------------- model */
++
++int cpu_init(const char *cpu_model)
++{
++    if(strcmp(cpu_model, "pic16f1")) {
++        return -1;
++    }
++    /* pp-qemu's PIC16CPU property defaults; the device sets its own */
++    cpu->stvren = 1;
++    cpu->intcon_impl = 0xc1;
++    cpu->tris_base = 0x12;
++    cpu->eeprom_size = 0;
++    cpu->flash_words = 0x8000;
++    cpu->gpr_mem = NULL;
++    cpu->gpr_kind = NULL;
++    cpu_reset(cpu);
++    return 0;
++}
++
++void tlib_arch_dispose(void)
++{
++}
++
++/*
++ * Reset values (DS40001985B 5.8): STATUS ---1 1000 on POR, BSR, PCLATH,
++ * FSRs and INTCON 0 (INTEDG 1), the stack empty (STKPTR 0x1F, Figure
++ * 5-4).  W is undefined after a POR; it starts at 0 here.  The IRQ lines
++ * are the device's and stay as they are.
++ */
++void cpu_reset(CPUState *env)
++{
++    env->pc = PIC16_RESET_VECTOR;
++    env->w = 0;
++    env->c = env->dc = env->z = 0;
++    env->status_hi = PIC16_STATUS_NTO | PIC16_STATUS_NPD;
++    env->bsr = 0;
++    env->pclath = 0;
++    env->fsr[0] = env->fsr[1] = 0;
++    env->intcon = PIC16_INTCON_INTEDG & env->intcon_impl;
++    memset(env->stack, 0, sizeof(env->stack));
++    env->stkptr = PIC16_STKPTR_EMPTY;
++    env->shad_status = env->shad_w = env->shad_bsr = env->shad_pclath = 0;
++    env->shad_fsr[0] = env->shad_fsr[1] = 0;
++    env->reset_pending = 0;
++    env->wfi = 0;
++    env->exception_index = -1;
++}
++
++/* ----------------------------------------------------------------- stack */
++
++/*
++ * The CPU asked for a reset (RESET, a stack error with STVREN): the
++ * emulator resets the machine at its next synchronisation point; until
++ * then the CPU has no work (cpu_has_work()).
++ */
++static void pic16_wait_for_reset(CPUState *env)
++{
++    env->reset_pending = 1;
++    env->wfi = 1;
++}
++
++/* Leave the TB at the instruction @retaddr is in, without counting it */
++static void TLIB_NORETURN pic16_exit_insn(CPUState *env, void *retaddr)
++{
++    TranslationBlock *tb = retaddr ? tb_find_pc((uintptr_t)retaddr) : NULL;
++    int executed = 0;
++
++    if(tb) {
++        executed = cpu_restore_state_and_restore_instructions_count(env, tb, (uintptr_t)retaddr, false);
++    }
++    if(env->block_finished_hook_present) {
++        tlib_on_block_finished(tb ? tb->pc : CPU_PC(env), executed < 0 ? 0 : executed);
++    }
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit_without_hook(env);
++}
++
++/*
++ * A stack error: the device records it (PCON0.STKOVF/STKUNF) whatever
++ * STVREN says, and with STVREN set the device resets (5.5).  True when it
++ * resets.
++ */
++static bool pic16_stack_error(CPUState *env, Pic16ResetCause cause)
++{
++    tlib_printf(LOG_LEVEL_WARNING, "pic16: stack %s at PC 0x%04x", cause == PIC16_RESET_STKOVF ? "overflow" : "underflow",
++                env->pc);
++    tlib_pic16_reset_cause(cause, env->stvren != 0);
++    if(env->stvren) {
++        pic16_wait_for_reset(env);
++        return true;
++    }
++    return false;
++}
++
++/*
++ * PUSH: STKPTR moves up, then the PC goes into the slot it names.  STKPTR
++ * runs 0x1F (empty), 0x00 ... 0x0F (full); the push past full gives 0x10,
++ * the same slot as 0x00 (Figure 5-7).  True when the push resets.
++ */
++static bool pic16_push(CPUState *env, uint32_t pc)
++{
++    uint32_t sp = (env->stkptr + 1) & 0x1f;
++
++    if(sp == 0x10 && pic16_stack_error(env, PIC16_RESET_STKOVF)) {
++        return true;
++    }
++    env->stkptr = sp;
++    env->stack[sp & 0xf] = pc & 0x7fff;
++    return false;
++}
++
++/* POP: the slot STKPTR names, then STKPTR moves down */
++static bool pic16_pop(CPUState *env, uint32_t *pc)
++{
++    if(env->stkptr == PIC16_STKPTR_EMPTY && pic16_stack_error(env, PIC16_RESET_STKUNF)) {
++        return true;
++    }
++    *pc = env->stack[env->stkptr & 0xf];
++    env->stkptr = (env->stkptr - 1) & 0x1f;
++    return false;
++}
++
++/*
++ * TOSH:TOSL: the slot STKPTR names.  An empty stack reads 0 when stack
++ * errors reset, else the slot 0x0F (Figure 5-4).
++ */
++uint32_t pic16_cpu_get_tos(CPUState *env)
++{
++    if(env->stkptr == PIC16_STKPTR_EMPTY && env->stvren) {
++        return 0;
++    }
++    return env->stack[env->stkptr & 0xf];
++}
++
++void pic16_cpu_set_tos(CPUState *env, uint32_t value)
++{
++    env->stack[env->stkptr & 0xf] = value & 0x7fff;
++}
++
++/* ------------------------------------------------------ core registers */
++
++/*
++ * The INTCON write: setting GIE with an interrupt pending must reach the
++ * main loop, which takes interrupts between translation blocks.
++ */
++static void pic16_set_intcon(CPUState *env, uint32_t val)
++{
++    env->intcon = val & env->intcon_impl;
++    if((env->intcon & PIC16_INTCON_GIE) && pic16_irq_pending(env)) {
++        env->tb_restart_request = 1;
++    }
++}
++
++/*
++ * The core registers through an FSR.  An FSR naming INDF0/INDF1 reads 0
++ * and writes nothing (5.6).  PCL reads the low byte of the next
++ * instruction's address (tlib stores the PC before every instruction);
++ * indirect writes to PCL are not modelled.
++ */
++uint8_t pic16_core_read(CPUState *env, unsigned off)
++{
++    switch(off) {
++        case PIC16_PCL:
++            return (env->pc + 1) & 0xff;
++        case PIC16_STATUS:
++            return pic16_get_status(env);
++        case PIC16_FSR0L:
++            return env->fsr[0] & 0xff;
++        case PIC16_FSR0H:
++            return env->fsr[0] >> 8;
++        case PIC16_FSR1L:
++            return env->fsr[1] & 0xff;
++        case PIC16_FSR1H:
++            return env->fsr[1] >> 8;
++        case PIC16_BSR:
++            return env->bsr;
++        case PIC16_WREG:
++            return env->w;
++        case PIC16_PCLATH:
++            return env->pclath;
++        case PIC16_INTCON:
++            return env->intcon;
++        default:
++            return 0;
++    }
++}
++
++void pic16_core_write(CPUState *env, unsigned off, uint8_t val)
++{
++    switch(off) {
++        case PIC16_PCL:
++            tlib_printf(LOG_LEVEL_WARNING, "pic16: PCL written through an FSR, not modelled");
++            break;
++        case PIC16_STATUS:
++            pic16_set_status(env, val);
++            break;
++        case PIC16_FSR0L:
++            env->fsr[0] = (env->fsr[0] & 0xff00) | val;
++            break;
++        case PIC16_FSR0H:
++            env->fsr[0] = (env->fsr[0] & 0x00ff) | val << 8;
++            break;
++        case PIC16_FSR1L:
++            env->fsr[1] = (env->fsr[1] & 0xff00) | val;
++            break;
++        case PIC16_FSR1H:
++            env->fsr[1] = (env->fsr[1] & 0x00ff) | val << 8;
++            break;
++        case PIC16_BSR:
++            env->bsr = val & 0x3f;
++            break;
++        case PIC16_WREG:
++            env->w = val;
++            break;
++        case PIC16_PCLATH:
++            env->pclath = val & 0x7f;
++            break;
++        case PIC16_INTCON:
++            pic16_set_intcon(env, val);
++            break;
++        default:
++            break;
++    }
++}
++
++/* ------------------------------------------------------------ interrupts */
++
++void pic16_set_irq(CPUState *env, int irq, int level)
++{
++    if(level) {
++        env->irq_level |= 1u << irq;
++    } else {
++        env->irq_level &= ~(1u << irq);
++    }
++    if(env->irq_level) {
++        cpu_interrupt(env, CPU_INTERRUPT_HARD);
++    } else {
++        cpu_reset_interrupt(env, CPU_INTERRUPT_HARD);
++    }
++}
++
++/*
++ * Interrupt entry (7.1, 7.5): GIE cleared, the PC pushed, W, STATUS (but
++ * TO and PD), BSR, FSRs and PCLATH into the shadow registers, the PC to
++ * 0004h.
++ */
++void do_interrupt(CPUState *env)
++{
++    uint32_t ret = env->pc;
++
++    env->intcon &= ~PIC16_INTCON_GIE;
++    env->shad_w = env->w;
++    env->shad_status = pic16_get_status(env) & 0x07;
++    env->shad_bsr = env->bsr;
++    env->shad_pclath = env->pclath;
++    env->shad_fsr[0] = env->fsr[0];
++    env->shad_fsr[1] = env->fsr[1];
++    env->exception_index = -1;
++    env->wfi = 0;
++    if(pic16_push(env, ret)) {
++        /* the device resets: stop here (cpu_exec leaves on EXCP_WFI) */
++        env->exception_index = EXCP_WFI;
++        return;
++    }
++    env->pc = PIC16_INT_VECTOR;
++}
++
++int process_interrupt(int interrupt_request, CPUState *env)
++{
++    if(tlib_is_in_debug_mode()) {
++        return 0;
++    }
++    if((interrupt_request & CPU_INTERRUPT_HARD) && (env->intcon & PIC16_INTCON_GIE) && pic16_irq_pending(env)) {
++        do_interrupt(env);
++        return 1;
++    }
++    return 0;
++}
++
++void cpu_exec_prologue(CPUState *env)
++{
++}
++
++void cpu_exec_epilogue(CPUState *env)
++{
++}
++
++/* --------------------------------------------------------- address spaces */
++
++int arch_tlb_fill(CPUState *env, target_ulong addr, int access_type, int mmu_idx, void *retaddr, int no_page_fault,
++                  int access_width, target_phys_addr_t *paddr)
++{
++    uint32_t flash_bytes = env->flash_words * 2;
++    int prot;
++
++    addr &= TARGET_PAGE_MASK;
++    if(mmu_idx == MMU_CODE_IDX) {
++        /*
++         * Program memory, wrapping over the 15-bit PC (5.1: pp-qemu
++         * aliases the flash up to 64 KB).  A debugger's address (Renode's
++         * GDB server translates through this index, a fetch first, then
++         * a read) is the bus address: the data space at OFFSET_DATA too.
++         */
++        if(addr < OFFSET_DATA) {
++            *paddr = OFFSET_CODE + (flash_bytes ? addr % flash_bytes : addr);
++            prot = PAGE_READ | PAGE_EXEC;
++        } else {
++            if(access_type == ACCESS_INST_FETCH) {
++                if(no_page_fault) {
++                    return TRANSLATE_FAIL;
++                }
++                cpu_abort(env, "pic16: fetch beyond program memory");
++            }
++            *paddr = addr;
++            prot = PAGE_READ | PAGE_WRITE;
++        }
++    } else {
++        *paddr = OFFSET_DATA + addr;
++        prot = PAGE_READ | PAGE_WRITE;
++    }
++    /* tlib's tlb_fill() leaves the TLB to the architecture */
++    tlb_set_page(env, addr, *paddr, prot, mmu_idx, TARGET_PAGE_SIZE);
++    return TRANSLATE_SUCCESS;
++}
++
++void arch_raise_mmu_fault_exception(CPUState *env, int errcode, int access_type, target_ulong address, void *retaddr)
++{
++    cpu_restore_state(env, retaddr);
++    cpu_loop_exit(env);
++}
++
++target_phys_addr_t cpu_get_phys_page_debug(CPUState *env, target_ulong addr)
++{
++    return addr & TARGET_PAGE_MASK; /* 1:1 on the system bus */
++}
++
++uint64_t cpu_get_state_for_memory_transaction(CPUState *env, target_ulong addr, int access_type)
++{
++    return 0;
++}
++
++/* ------------------------------------------------------------ data memory */
++
++/*
++ * Data memory.  GPRs are read and written in the device's array, not
++ * through the bus (the device shares it, tlib_pic16_set_memory()): SFRs
++ * and GPRs share pages, so every data access on the bus is I/O.  SFRs go
++ * through the bus to the device's models.
++ */
++static uint8_t pic16_data_ld(CPUState *env, uint32_t a, void *ra)
++{
++    if(env->gpr_kind && env->gpr_kind[a]) {
++        return env->gpr_mem[a];
++    }
++    return __inner_ldb_err_mmu(a, MMU_DATA_IDX, NULL, ra);
++}
++
++static void pic16_data_st(CPUState *env, uint32_t a, uint8_t val, void *ra)
++{
++    if(env->gpr_kind && env->gpr_kind[a]) {
++        env->gpr_mem[a] = val;
++        return;
++    }
++    __inner_stb_mmu(a, val, MMU_DATA_IDX, ra);
++}
++
++uint32_t HELPER(ld_data)(CPUState *env, uint32_t a)
++{
++    return pic16_data_ld(env, a & (PIC16_DATA_SIZE - 1), GETPC());
++}
++
++void HELPER(st_data)(CPUState *env, uint32_t a, uint32_t val)
++{
++    pic16_data_st(env, a & (PIC16_DATA_SIZE - 1), val, GETPC());
++}
++
++/* A traditional data address: x70h-x7Fh of every bank is bank 0's */
++static uint32_t pic16_banked(uint32_t a)
++{
++    if((a & 0x7f) >= PIC16_COMMON_RAM) {
++        return PIC16_COMMON_RAM | (a & 0x0f);
++    }
++    return a;
++}
++
++/* Linear data memory (5.6.2): the 80 GPR bytes of each bank in a row */
++static uint32_t pic16_linear(uint32_t a)
++{
++    uint32_t n = a - PIC16_FSR_LINEAR;
++
++    return (n / PIC16_LINEAR_BANK) * PIC16_BANK_SIZE + 0x20 + n % PIC16_LINEAR_BANK;
++}
++
++uint32_t HELPER(ld_ind)(CPUState *env, uint32_t a)
++{
++    void *ra = GETPC();
++
++    a &= 0xffff;
++    if(a < PIC16_DATA_SIZE) {
++        unsigned off = a & 0x7f;
++
++        if(off < PIC16_CORE_REGS) {
++            return pic16_core_read(env, off);
++        }
++        return pic16_data_ld(env, pic16_banked(a), ra);
++    }
++    if(a < PIC16_FSR_LINEAR_END) {
++        return pic16_data_ld(env, pic16_linear(a), ra);
++    }
++    if(a >= PIC16_FSR_FLASH) {
++        /* Only the low eight bits of a program word (5.6.4) */
++        return __inner_ldb_err_mmu((a - PIC16_FSR_FLASH) * 2, MMU_CODE_IDX, NULL, ra);
++    }
++    if(a >= PIC16_FSR_EEPROM && a < PIC16_FSR_EEPROM + env->eeprom_size) {
++        return tlib_pic16_eeprom_read(a - PIC16_FSR_EEPROM) & 0xff;
++    }
++    tlib_printf(LOG_LEVEL_WARNING, "pic16: FSR read of 0x%04x, nothing there", a);
++    return 0;
++}
++
++void HELPER(st_ind)(CPUState *env, uint32_t a, uint32_t val)
++{
++    void *ra = GETPC();
++
++    a &= 0xffff;
++    if(a < PIC16_DATA_SIZE) {
++        unsigned off = a & 0x7f;
++
++        if(off < PIC16_CORE_REGS) {
++            pic16_core_write(env, off, val);
++            return;
++        }
++        pic16_data_st(env, pic16_banked(a), val, ra);
++        /* An SFR write may raise an interrupt: leave at the block's end */
++        if((env->intcon & PIC16_INTCON_GIE) && pic16_irq_pending(env)) {
++            env->tb_restart_request = 1;
++        }
++        return;
++    }
++    if(a < PIC16_FSR_LINEAR_END) {
++        pic16_data_st(env, pic16_linear(a), val, ra);
++        return;
++    }
++    /* Program flash and EEPROM are read only through FSRs (5.6.3, 5.6.4) */
++    tlib_printf(LOG_LEVEL_WARNING, "pic16: FSR write of 0x%04x ignored", a);
++}
++
++/* ---------------------------------------------------------------- helpers */
++
++void HELPER(push)(CPUState *env, uint32_t pc)
++{
++    if(pic16_push(env, pc)) {
++        pic16_exit_insn(env, GETPC());
++    }
++}
++
++uint32_t HELPER(pop)(CPUState *env)
++{
++    uint32_t pc = 0;
++
++    if(pic16_pop(env, &pc)) {
++        pic16_exit_insn(env, GETPC());
++    }
++    return pc;
++}
++
++/* RETFIE: POP, the shadow registers back, GIE set (7.1) */
++uint32_t HELPER(retfie)(CPUState *env)
++{
++    uint32_t pc = 0;
++
++    if(pic16_pop(env, &pc)) {
++        pic16_exit_insn(env, GETPC());
++    }
++    env->w = env->shad_w;
++    pic16_set_status(env, env->shad_status);
++    env->bsr = env->shad_bsr;
++    env->pclath = env->shad_pclath;
++    env->fsr[0] = env->shad_fsr[0];
++    env->fsr[1] = env->shad_fsr[1];
++    pic16_set_intcon(env, env->intcon | PIC16_INTCON_GIE);
++    return pc;
++}
++
++void HELPER(wr_intcon)(CPUState *env, uint32_t val)
++{
++    pic16_set_intcon(env, val);
++}
++
++/* CLRWDT: TO and PD set, the watchdog restarted */
++void HELPER(clrwdt)(CPUState *env)
++{
++    env->status_hi = PIC16_STATUS_NTO | PIC16_STATUS_NPD;
++    tlib_pic16_clrwdt(0);
++}
++
++/*
++ * SLEEP: PD clear, TO set, the watchdog restarted; wait for an interrupt.
++ * The PC already points past SLEEP (trans_SLEEP): tlib resumes there.
++ */
++void HELPER(sleep)(CPUState *env)
++{
++    env->status_hi = PIC16_STATUS_NTO;
++    tlib_pic16_clrwdt(1);
++    env->wfi = 1;
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit(env);
++}
++
++/* RESET: the device resets with nRI clear */
++void HELPER(reset)(CPUState *env)
++{
++    tlib_pic16_reset_cause(PIC16_RESET_INSN, 1);
++    pic16_wait_for_reset(env);
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit(env);
++}
++
++void HELPER(illegal)(CPUState *env, uint32_t opcode)
++{
++    tlib_printf(LOG_LEVEL_WARNING, "pic16: opcode 0x%04x is not an instruction; executed as NOP", opcode);
++}
++
++void HELPER(debug)(CPUState *env)
++{
++    env->exception_index = EXCP_DEBUG;
++    cpu_loop_exit(env);
++}
+diff --git a/arch/pic16/helper.h b/arch/pic16/helper.h
+new file mode 100644
+index 00000000..1d177fe5
+--- /dev/null
++++ b/arch/pic16/helper.h
+@@ -0,0 +1,31 @@
++/*
++ * Microchip enhanced mid-range PIC16 CPU: TCG helpers
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * Ported from Peripheral Pretender's pp-qemu target/pic16/helper.h,
++ * relicensed by its author for tlib:
++ * Copyright (c) 2026 Clifford Swartz
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++
++#include "def-helper.h"
++
++DEF_HELPER_2(ld_data, i32, env, i32)
++DEF_HELPER_3(st_data, void, env, i32, i32)
++DEF_HELPER_2(ld_ind, i32, env, i32)
++DEF_HELPER_3(st_ind, void, env, i32, i32)
++DEF_HELPER_2(push, void, env, i32)
++DEF_HELPER_1(pop, i32, env)
++DEF_HELPER_1(retfie, i32, env)
++DEF_HELPER_2(wr_intcon, void, env, i32)
++DEF_HELPER_1(clrwdt, void, env)
++DEF_HELPER_1(sleep, void, env)
++DEF_HELPER_1(reset, void, env)
++DEF_HELPER_2(illegal, void, env, i32)
++/* tlib: a breakpoint */
++DEF_HELPER_1(debug, void, env)
++
++#include "def-helper.h"
+diff --git a/arch/pic16/insn.decode b/arch/pic16/insn.decode
+new file mode 100644
+index 00000000..87f1ba5e
+--- /dev/null
++++ b/arch/pic16/insn.decode
+@@ -0,0 +1,95 @@
++#
++# Microchip enhanced mid-range PIC16 instructions
++#
++# Peripheral Pretender: a personal project. AI-assisted code; not for
++# submission upstream. Copied from pp-qemu's target/pic16/insn.decode,
++# relicensed by its author for tlib: Copyright (c) 2026 Clifford Swartz.
++#
++# 14-bit instruction words (the top two bits of the 16 are 0), from the
++# PIC16(L)F18426/46 data sheet, DS40001985B, Table 37-3.  MOVLB takes six
++# bits (BSR[5:0], 64 banks): 00 0001 01kk kkkk, as pic-as v2.50 encodes it.
++# TRIS takes f = 5 to 7 only: 0x0063 and 0x0064 are SLEEP and CLRWDT.
++#
++# SPDX-License-Identifier: LGPL-2.1-or-later
++#
++
++&fd         f d
++&fb         f b
++&f          f
++&k          k
++&nmm        n mm
++&nk         n k
++
++@fd         .. .. .... d:1 f:7            &fd
++@fb         .. .. .. b:3 f:7                 &fb
++@f          .. .. .... . f:7              &f
++@k8         .. .. .... k:8                &k
++@k11        .. .. . k:11                     &k
++@nmm        .. .... .... ... n:1 mm:2    &nmm
++@nk         .. .. .... . n:1 k:s6         &nk
++
++# Byte-oriented file register operations
++ADDWF       00 00 0111 . .......            @fd
++ADDWFC      00 11 1101 . .......            @fd
++ANDWF       00 00 0101 . .......            @fd
++ASRF        00 11 0111 . .......            @fd
++LSLF        00 11 0101 . .......            @fd
++LSRF        00 11 0110 . .......            @fd
++CLRF        00 00 0001 1 .......            @f
++CLRW        00 00 0001 0000 00--
++COMF        00 00 1001 . .......            @fd
++DECF        00 00 0011 . .......            @fd
++INCF        00 00 1010 . .......            @fd
++IORWF       00 00 0100 . .......            @fd
++MOVF        00 00 1000 . .......            @fd
++MOVWF       00 00 0000 1 .......            @f
++RLF         00 00 1101 . .......            @fd
++RRF         00 00 1100 . .......            @fd
++SUBWF       00 00 0010 . .......            @fd
++SUBWFB      00 11 1011 . .......            @fd
++SWAPF       00 00 1110 . .......            @fd
++XORWF       00 00 0110 . .......            @fd
++DECFSZ      00 00 1011 . .......            @fd
++INCFSZ      00 00 1111 . .......            @fd
++
++# Bit-oriented file register operations
++BCF         00 01 00.. ........             @fb
++BSF         00 01 01.. ........             @fb
++BTFSC       00 01 10.. ........             @fb
++BTFSS       00 01 11.. ........             @fb
++
++# Literal operations
++ADDLW       00 11 1110 ........             @k8
++ANDLW       00 11 1001 ........             @k8
++IORLW       00 11 1000 ........             @k8
++MOVLB       00 00 0001 01 k:6
++MOVLP       00 11 0001 1 k:7
++MOVLW       00 11 0000 ........             @k8
++SUBLW       00 11 1100 ........             @k8
++XORLW       00 11 1010 ........             @k8
++
++# Control operations
++BRA         00 11 001 k:s9
++BRW         00 00 0000 0000 1011
++CALL        00 10 0 ...........             @k11
++CALLW       00 00 0000 0000 1010
++GOTO        00 10 1 ...........             @k11
++RETFIE      00 00 0000 0000 1001
++RETLW       00 11 0100 ........             @k8
++RETURN      00 00 0000 0000 1000
++
++# Inherent operations
++NOP         00 00 0000 0000 0000
++RESET       00 00 0000 0000 0001
++{
++  SLEEP     00 00 0000 0110 0011
++  CLRWDT    00 00 0000 0110 0100
++  TRIS      00 00 0000 0110 0 f:3
++}
++
++# C-compiler optimized
++ADDFSR      00 11 0001 0 . ......           @nk
++MOVIW       00 00 0000 0001 0 . ..             @nmm
++MOVIWK      00 11 1111 0 . ......           @nk
++MOVWI       00 00 0000 0001 1 . ..             @nmm
++MOVWIK      00 11 1111 1 . ......           @nk
+diff --git a/arch/pic16/port/port_translate.py b/arch/pic16/port/port_translate.py
+new file mode 100644
+index 00000000..635d4976
+--- /dev/null
++++ b/arch/pic16/port/port_translate.py
+@@ -0,0 +1,101 @@
++"""Port pp-qemu's target/pic16/translate.c to tlib's translator API.
++
++    py arch/pic16/port/port_translate.py <pp-qemu>/target/pic16/translate.c arch/pic16/translate.c
++    (the decoder: <pp-qemu>/scripts/decodetree.py --decode decode_insn --insnwidth 16
++     -o arch/pic16/decode-insn.c.inc arch/pic16/insn.decode, with insn.decode
++     copied from <pp-qemu>/target/pic16 and its header made LGPL as below)
++
++Peripheral Pretender: a personal project. AI-assisted code; not for
++submission upstream. SPDX-License-Identifier: LGPL-2.1-or-later (target/pic16
++is Peripheral Pretender's own code, relicensed by its author for tlib).
++
++The instruction translators (trans_*) and their generators (gen_rd,
++gen_wr, gen_arith, ...) are kept as pp-qemu has them; this script rewrites
++the QEMU 11 idioms tlib does not have and replaces the TranslatorOps glue
++at the end with tlib's hooks (translate_tail.c.in next to this script;
++translate_head.c.in starts the file). Each rewrite is listed in RULES with
++why; an expected count guards against pp-qemu changing under us: when one
++fails, look at what changed and update the rule.
++"""
++
++import re
++import sys
++from pathlib import Path
++
++HEADER = Path(__file__).with_name("translate_head.c.in").read_text()
++TAIL = Path(__file__).with_name("translate_tail.c.in").read_text()
++
++# (pattern, replacement, expected count or None)
++RULES = [
++    # tlib names the env pointer cpu_env; globals hang off TCG_AREG0
++    (r"tcg_global_mem_new_i32\(tcg_env, ", "tcg_global_mem_new_i32(TCG_AREG0, ", 9),
++    (r"\btcg_env\b", "cpu_env", None),
++    # the state struct
++    (r"\bCPUPIC16State\b", "CPUState", None),
++    (r"void pic16_cpu_tcg_init\(void\)", "void translate_init(void)", 1),
++    # the device's properties are CPU state in tlib
++    (r"ctx->cpu->", "ctx->env->", 1),
++    # QEMU 11 temps live for the whole TB and are freed by TCG; tlib's
++    # must be freed: tracked, freed after each instruction
++    (r"\btcg_temp_new\(\)", "pic16_temp_new()", None),
++    # QEMU 11 constants are interned and never freed: tracked, as temps
++    (r"\btcg_constant_tl\(", "pic16_const(", 1),
++    # labels are ints in tlib
++    (r"TCGLabel \*(\w+) = gen_new_label\(\)", r"int \1 = gen_new_label()", 1),
++    # DISAS_LOOKUP and DisasContext live in the head and cpu.h
++    (r"#define DISAS_LOOKUP DISAS_TARGET_0[^\n]*\n", "", 1),
++    (r"typedef struct DisasContext \{.*?\} DisasContext;\n", "", 1),
++]
++
++
++def port(src: str) -> str:
++    # the globals, the instruction generators and translators: from the
++    # first global to the translator loop
++    start = src.index("static TCGv cpu_pc;")
++    end = src.index("/* The translator loop */")
++    body = src[start:end]
++
++    for pat, rep, expect in RULES:
++        body, n = re.subn(pat, rep, body, flags=re.S)
++        if expect is not None and n != expect:
++            sys.exit(f"rule {pat!r}: {n} matches, expected {expect}")
++
++    # gen_goto_tb: tlib chains with gen_exit_tb(tb, n) on the same page and
++    # has no lookup_and_goto_ptr (back to the CPU loop instead)
++    old_goto = body[body.index("static void gen_goto_tb("):]
++    old_goto = old_goto[:old_goto.index("\n}\n") + 3]
++    new_goto = '''static void gen_goto_tb(DisasContext *ctx, unsigned slot, uint32_t dest)
++{
++    TranslationBlock *tb = ctx->base.tb;
++
++    dest &= 0x7fff;
++    if (((dest * 2) & TARGET_PAGE_MASK) == (tb->pc & TARGET_PAGE_MASK)) {
++        tcg_gen_goto_tb(slot);
++        tcg_gen_movi_tl(cpu_pc, dest);
++        gen_exit_tb(tb, slot);
++    } else {
++        tcg_gen_movi_tl(cpu_pc, dest);
++        gen_exit_tb_no_chaining(tb);
++    }
++    ctx->base.is_jmp = DISAS_NORETURN;
++}
++'''
++    if "translator_use_goto_tb" not in old_goto:
++        sys.exit("gen_goto_tb changed in pp-qemu: check the port")
++    body = body.replace(old_goto, new_goto)
++    for qemu_only in ("tcg_gen_lookup_and_goto_ptr", "translator_", "TCGLabel",
++                      "tcg_constant", "DISAS_TARGET"):
++        if qemu_only in body:
++            sys.exit(f"{qemu_only} left in the body: add a rule")
++
++    return HEADER + body + TAIL
++
++
++def main() -> None:
++    src = Path(sys.argv[1]).read_text()
++    out = port(src)
++    Path(sys.argv[2]).write_text(out, newline="\n")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/arch/pic16/port/translate_head.c.in b/arch/pic16/port/translate_head.c.in
+new file mode 100644
+index 00000000..d20fbb10
+--- /dev/null
++++ b/arch/pic16/port/translate_head.c.in
+@@ -0,0 +1,86 @@
++/*
++ * Microchip enhanced mid-range PIC16 translation to TCG for tlib
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * Ported from Peripheral Pretender's pp-qemu target/pic16/translate.c,
++ * relicensed by its author for tlib:
++ * Copyright (c) 2026 Clifford Swartz
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ *
++ * GENERATED by arch/pic16/port/port_translate.py from pp-qemu's
++ * target/pic16/translate.c: do not edit, change the script or its
++ * translate_head.c.in / translate_tail.c.in.  The instruction translators
++ * are pp-qemu's, unchanged; the rewrites map QEMU 11's translator API onto
++ * tlib's (temps, constants, labels, the TB loop).
++ *
++ * Every instruction is one 14-bit word.  The semantics are those of the
++ * PIC16(L)F18426/46 data sheet, DS40001985B, 37.2.1, with the data memory
++ * rules of chapter 5 (see pp-qemu's file for the summary).
++ */
++
++#include "cpu.h"
++#include "arch_callbacks.h"
++#include "tb-helper.h"
++#include "bit_helper.h"
++
++/* QEMU names tlib spells differently, or lacks */
++#define tcg_gen_extract_tl tcg_gen_extract_i32
++
++/* QEMU's generic DISAS_* tlib lacks, and pp-qemu's DISAS_TARGET_0 */
++#define DISAS_NORETURN 4 /* the TB has ended in the instruction */
++#define DISAS_TOO_MANY 5 /* the TB ends after this instruction */
++#define DISAS_LOOKUP   6 /* cpu_pc holds the next PC */
++
++/*
++ * Temps of one instruction.  QEMU 11 temps live until the TB ends and TCG
++ * frees them; tlib's must be freed, or its per-instruction leak check
++ * stops the translation.  No PIC16 translator reads a temp after a label
++ * (a skip branches to its two exits only), so plain temps do, freed when
++ * the instruction is translated.
++ */
++#define PIC16_MAX_INSN_TEMPS 64
++static TCGv_i32 pic16_insn_temps[PIC16_MAX_INSN_TEMPS];
++static int pic16_n_insn_temps;
++
++static TCGv_i32 pic16_track(TCGv_i32 t)
++{
++    if (pic16_n_insn_temps >= PIC16_MAX_INSN_TEMPS) {
++        tlib_abort("PIC16: too many TCG temps in one instruction");
++    }
++    pic16_insn_temps[pic16_n_insn_temps++] = t;
++    return t;
++}
++
++static TCGv_i32 pic16_temp_new(void)
++{
++    return pic16_track(tcg_temp_new_i32());
++}
++
++static TCGv_i32 pic16_const(int32_t value)
++{
++    return pic16_track(tcg_const_i32(value));
++}
++
++static void pic16_free_insn_temps(void)
++{
++    int i;
++
++    for (i = 0; i < pic16_n_insn_temps; i++) {
++        tcg_temp_free_i32(pic16_insn_temps[i]);
++    }
++    pic16_n_insn_temps = 0;
++}
++
+diff --git a/arch/pic16/port/translate_tail.c.in b/arch/pic16/port/translate_tail.c.in
+new file mode 100644
+index 00000000..46ad6eb0
+--- /dev/null
++++ b/arch/pic16/port/translate_tail.c.in
+@@ -0,0 +1,96 @@
++
++/*
++ * The translator loop: pp-qemu's TranslatorOps (init_disas_context,
++ * insn_start, translate_insn, tb_stop) onto tlib's hooks, one to one.
++ * tlib's loop calls gen_intermediate_code() once per instruction and stops
++ * when it returns 0 or is_jmp is no longer DISAS_NEXT.
++ */
++
++/* pic16_tr_init_disas_context */
++void setup_disas_context(DisasContextBase *base, CPUState *env)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    ctx->env = env;
++    ctx->npc = (ctx->base.pc / 2) & 0x7fff;
++    ctx->num_insns = 0;
++    ctx->max_insns = TCG_MAX_INSNS;
++    pic16_n_insn_temps = 0;
++}
++
++/* tlib stores the PC before each instruction unless told not to */
++void gen_sync_pc(DisasContext *ctx)
++{
++    tcg_gen_movi_tl(cpu_pc, ctx->base.pc / 2);
++}
++
++int gen_breakpoint(DisasContextBase *base, CPUBreakpoint *bp)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    tcg_gen_movi_tl(cpu_pc, ctx->base.pc / 2);
++    gen_helper_debug(cpu_env);
++    ctx->base.is_jmp = DISAS_NORETURN;
++    return 1;
++}
++
++/* pic16_tr_insn_start and pic16_tr_translate_insn */
++int gen_intermediate_code(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    uint32_t pc = ctx->base.pc / 2;
++    uint16_t insn;
++
++    ctx->num_insns++;
++    /* data[0] is compared with tb->pc: a byte address, as tb->pc is */
++    tcg_gen_insn_start(ctx->base.pc);
++
++    insn = lduw_code(pc * 2);
++    ctx->npc = (pc + 1) & 0x7fff;
++    if (!decode_insn(ctx, insn & 0x3fff)) {
++        gen_helper_illegal(cpu_env, pic16_const(insn));
++    }
++    ctx->base.pc = (pc + 1) * 2;
++    ctx->base.tb->size += 2;
++
++    pic16_free_insn_temps();
++
++    if (ctx->base.is_jmp == DISAS_NEXT) {
++        target_ulong page_first = ctx->base.tb->pc & TARGET_PAGE_MASK;
++
++        if (ctx->base.pc - page_first >= TARGET_PAGE_SIZE) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        } else if (ctx->num_insns >= ctx->max_insns) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        }
++    }
++    return ctx->base.is_jmp == DISAS_NEXT;
++}
++
++/* pic16_tr_tb_stop */
++uint32_t gen_intermediate_code_epilogue(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    switch (ctx->base.is_jmp) {
++    case DISAS_NORETURN:
++        break;
++    case DISAS_NEXT:
++    case DISAS_TOO_MANY:
++        gen_goto_tb(ctx, 0, ctx->npc);
++        break;
++    case DISAS_LOOKUP:
++        gen_exit_tb_no_chaining(ctx->base.tb);
++        break;
++    default:
++        tlib_abort("PIC16: unexpected is_jmp at the end of a TB");
++    }
++    pic16_free_insn_temps();
++    return 0;
++}
++
++void restore_state_to_opc(CPUState *env, TranslationBlock *tb,
++                          target_ulong *data)
++{
++    env->pc = data[0] / 2;
++}
+diff --git a/arch/pic16/translate.c b/arch/pic16/translate.c
+new file mode 100644
+index 00000000..41f2c62d
+--- /dev/null
++++ b/arch/pic16/translate.c
+@@ -0,0 +1,948 @@
++/*
++ * Microchip enhanced mid-range PIC16 translation to TCG for tlib
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * Ported from Peripheral Pretender's pp-qemu target/pic16/translate.c,
++ * relicensed by its author for tlib:
++ * Copyright (c) 2026 Clifford Swartz
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ *
++ * GENERATED by arch/pic16/port/port_translate.py from pp-qemu's
++ * target/pic16/translate.c: do not edit, change the script or its
++ * translate_head.c.in / translate_tail.c.in.  The instruction translators
++ * are pp-qemu's, unchanged; the rewrites map QEMU 11's translator API onto
++ * tlib's (temps, constants, labels, the TB loop).
++ *
++ * Every instruction is one 14-bit word.  The semantics are those of the
++ * PIC16(L)F18426/46 data sheet, DS40001985B, 37.2.1, with the data memory
++ * rules of chapter 5 (see pp-qemu's file for the summary).
++ */
++
++#include "cpu.h"
++#include "arch_callbacks.h"
++#include "tb-helper.h"
++#include "bit_helper.h"
++
++/* QEMU names tlib spells differently, or lacks */
++#define tcg_gen_extract_tl tcg_gen_extract_i32
++
++/* QEMU's generic DISAS_* tlib lacks, and pp-qemu's DISAS_TARGET_0 */
++#define DISAS_NORETURN 4 /* the TB has ended in the instruction */
++#define DISAS_TOO_MANY 5 /* the TB ends after this instruction */
++#define DISAS_LOOKUP   6 /* cpu_pc holds the next PC */
++
++/*
++ * Temps of one instruction.  QEMU 11 temps live until the TB ends and TCG
++ * frees them; tlib's must be freed, or its per-instruction leak check
++ * stops the translation.  No PIC16 translator reads a temp after a label
++ * (a skip branches to its two exits only), so plain temps do, freed when
++ * the instruction is translated.
++ */
++#define PIC16_MAX_INSN_TEMPS 64
++static TCGv_i32 pic16_insn_temps[PIC16_MAX_INSN_TEMPS];
++static int pic16_n_insn_temps;
++
++static TCGv_i32 pic16_track(TCGv_i32 t)
++{
++    if (pic16_n_insn_temps >= PIC16_MAX_INSN_TEMPS) {
++        tlib_abort("PIC16: too many TCG temps in one instruction");
++    }
++    pic16_insn_temps[pic16_n_insn_temps++] = t;
++    return t;
++}
++
++static TCGv_i32 pic16_temp_new(void)
++{
++    return pic16_track(tcg_temp_new_i32());
++}
++
++static TCGv_i32 pic16_const(int32_t value)
++{
++    return pic16_track(tcg_const_i32(value));
++}
++
++static void pic16_free_insn_temps(void)
++{
++    int i;
++
++    for (i = 0; i < pic16_n_insn_temps; i++) {
++        tcg_temp_free_i32(pic16_insn_temps[i]);
++    }
++    pic16_n_insn_temps = 0;
++}
++
++static TCGv cpu_pc;
++static TCGv cpu_w;
++static TCGv cpu_c;
++static TCGv cpu_dc;
++static TCGv cpu_z;
++static TCGv cpu_bsr;
++static TCGv cpu_pclath;
++static TCGv cpu_fsr[2];
++
++
++
++void translate_init(void)
++{
++#define OFFS(x) offsetof(CPUState, x)
++    cpu_pc = tcg_global_mem_new_i32(TCG_AREG0, OFFS(pc), "pc");
++    cpu_w = tcg_global_mem_new_i32(TCG_AREG0, OFFS(w), "w");
++    cpu_c = tcg_global_mem_new_i32(TCG_AREG0, OFFS(c), "C");
++    cpu_dc = tcg_global_mem_new_i32(TCG_AREG0, OFFS(dc), "DC");
++    cpu_z = tcg_global_mem_new_i32(TCG_AREG0, OFFS(z), "Z");
++    cpu_bsr = tcg_global_mem_new_i32(TCG_AREG0, OFFS(bsr), "bsr");
++    cpu_pclath = tcg_global_mem_new_i32(TCG_AREG0, OFFS(pclath), "pclath");
++    cpu_fsr[0] = tcg_global_mem_new_i32(TCG_AREG0, OFFS(fsr[0]), "fsr0");
++    cpu_fsr[1] = tcg_global_mem_new_i32(TCG_AREG0, OFFS(fsr[1]), "fsr1");
++#undef OFFS
++}
++
++static bool decode_insn(DisasContext *ctx, uint16_t insn);
++#include "decode-insn.c.inc"
++
++static void gen_goto_tb(DisasContext *ctx, unsigned slot, uint32_t dest)
++{
++    TranslationBlock *tb = ctx->base.tb;
++
++    dest &= 0x7fff;
++    if (((dest * 2) & TARGET_PAGE_MASK) == (tb->pc & TARGET_PAGE_MASK)) {
++        tcg_gen_goto_tb(slot);
++        tcg_gen_movi_tl(cpu_pc, dest);
++        gen_exit_tb(tb, slot);
++    } else {
++        tcg_gen_movi_tl(cpu_pc, dest);
++        gen_exit_tb_no_chaining(tb);
++    }
++    ctx->base.is_jmp = DISAS_NORETURN;
++}
++
++/* The data address of BSR:f, f a banked register or common RAM */
++static TCGv gen_addr(int f)
++{
++    TCGv a = pic16_temp_new();
++
++    if (f >= PIC16_COMMON_RAM) {
++        tcg_gen_movi_tl(a, f);
++    } else {
++        tcg_gen_shli_tl(a, cpu_bsr, 7);
++        tcg_gen_ori_tl(a, a, f);
++    }
++    return a;
++}
++
++/* Read file register f */
++static TCGv gen_rd(DisasContext *ctx, int f)
++{
++    TCGv v = pic16_temp_new();
++    TCGv t;
++
++    switch (f) {
++    case PIC16_INDF0:
++    case PIC16_INDF1:
++        gen_helper_ld_ind(v, cpu_env, cpu_fsr[f]);
++        break;
++    case PIC16_PCL:
++        tcg_gen_movi_tl(v, ctx->npc & 0xff);
++        break;
++    case PIC16_STATUS:
++        t = pic16_temp_new();
++        tcg_gen_ld_tl(v, cpu_env, offsetof(CPUState, status_hi));
++        tcg_gen_or_tl(v, v, cpu_c);
++        tcg_gen_shli_tl(t, cpu_dc, 1);
++        tcg_gen_or_tl(v, v, t);
++        tcg_gen_shli_tl(t, cpu_z, 2);
++        tcg_gen_or_tl(v, v, t);
++        break;
++    case PIC16_FSR0L:
++    case PIC16_FSR1L:
++        tcg_gen_andi_tl(v, cpu_fsr[(f - PIC16_FSR0L) / 2], 0xff);
++        break;
++    case PIC16_FSR0H:
++    case PIC16_FSR1H:
++        tcg_gen_shri_tl(v, cpu_fsr[(f - PIC16_FSR0L) / 2], 8);
++        break;
++    case PIC16_BSR:
++        tcg_gen_mov_tl(v, cpu_bsr);
++        break;
++    case PIC16_WREG:
++        tcg_gen_mov_tl(v, cpu_w);
++        break;
++    case PIC16_PCLATH:
++        tcg_gen_mov_tl(v, cpu_pclath);
++        break;
++    case PIC16_INTCON:
++        tcg_gen_ld_tl(v, cpu_env, offsetof(CPUState, intcon));
++        break;
++    default:
++        gen_helper_ld_data(v, cpu_env, gen_addr(f));
++        break;
++    }
++    return v;
++}
++
++/*
++ * Write @v (8 bits) to file register f.  @flags: the instruction sets
++ * status flags itself, so a write to STATUS changes nothing.
++ */
++static void gen_wr(DisasContext *ctx, int f, TCGv v, bool flags)
++{
++    int n;
++
++    switch (f) {
++    case PIC16_INDF0:
++    case PIC16_INDF1:
++        gen_helper_st_ind(cpu_env, cpu_fsr[f], v);
++        break;
++    case PIC16_PCL:
++        tcg_gen_shli_tl(cpu_pc, cpu_pclath, 8);
++        tcg_gen_or_tl(cpu_pc, cpu_pc, v);
++        ctx->base.is_jmp = DISAS_LOOKUP;
++        break;
++    case PIC16_STATUS:
++        if (!flags) {
++            tcg_gen_andi_tl(cpu_c, v, 1);
++            tcg_gen_extract_tl(cpu_dc, v, 1, 1);
++            tcg_gen_extract_tl(cpu_z, v, 2, 1);
++        }
++        break;
++    case PIC16_FSR0L:
++    case PIC16_FSR0H:
++    case PIC16_FSR1L:
++    case PIC16_FSR1H:
++        n = (f - PIC16_FSR0L) / 2;
++        tcg_gen_deposit_tl(cpu_fsr[n], cpu_fsr[n], v,
++                           (f - PIC16_FSR0L) % 2 * 8, 8);
++        break;
++    case PIC16_BSR:
++        tcg_gen_andi_tl(cpu_bsr, v, 0x3f);
++        break;
++    case PIC16_WREG:
++        tcg_gen_mov_tl(cpu_w, v);
++        break;
++    case PIC16_PCLATH:
++        tcg_gen_andi_tl(cpu_pclath, v, 0x7f);
++        break;
++    case PIC16_INTCON:
++        gen_helper_wr_intcon(cpu_env, v);
++        break;
++    default:
++        gen_helper_st_data(cpu_env, gen_addr(f), v);
++        /*
++         * x0Ch-x1Fh are SFRs in every bank: a write there may raise an
++         * interrupt (PIRn, PIEn, a peripheral), which the main loop takes
++         * between blocks.  End the block so that it is taken after this
++         * instruction, as on the part (DS40001985B 7.2: 3-5 cycles).
++         */
++        if (f < 0x20 && ctx->base.is_jmp == DISAS_NEXT) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        }
++        break;
++    }
++}
++
++/* The result to W (d = 0) or back to f (d = 1) */
++static void gen_dest(DisasContext *ctx, int f, int d, TCGv v, bool flags)
++{
++    if (d) {
++        gen_wr(ctx, f, v, flags);
++    } else {
++        tcg_gen_mov_tl(cpu_w, v);
++    }
++}
++
++static void gen_set_z(TCGv r)
++{
++    tcg_gen_setcondi_tl(TCG_COND_EQ, cpu_z, r, 0);
++}
++
++/*
++ * r = a + b + cin with C (carry out of bit 7) and DC (carry out of bit 3)
++ * in @c and @dc.  Subtraction adds the complement (5.8.4 note 1), so C and
++ * DC are "no borrow".
++ */
++static TCGv gen_add(TCGv a, TCGv b, TCGv cin, TCGv c, TCGv dc)
++{
++    TCGv r = pic16_temp_new();
++    TCGv t = pic16_temp_new();
++
++    tcg_gen_add_tl(r, a, b);
++    tcg_gen_add_tl(r, r, cin);
++    tcg_gen_shri_tl(c, r, 8);
++    tcg_gen_xor_tl(t, a, b);
++    tcg_gen_xor_tl(t, t, r);
++    tcg_gen_extract_tl(dc, t, 4, 1);
++    tcg_gen_andi_tl(r, r, 0xff);
++    return r;
++}
++
++typedef enum {
++    ADD_PLAIN,      /* a + b */
++    ADD_CARRY,      /* a + b + C */
++    SUB_PLAIN,      /* a - b */
++    SUB_BORROW,     /* a - b - !C */
++} AddKind;
++
++/* An add or subtract with C, DC and Z; the result to @f/@d or W */
++static void gen_arith(DisasContext *ctx, TCGv a, TCGv b, AddKind kind,
++                      int f, int d, bool to_w)
++{
++    TCGv c = pic16_temp_new();
++    TCGv dc = pic16_temp_new();
++    TCGv cin = pic16_temp_new();
++    TCGv r;
++
++    switch (kind) {
++    case ADD_PLAIN:
++        tcg_gen_movi_tl(cin, 0);
++        break;
++    case SUB_PLAIN:
++        tcg_gen_movi_tl(cin, 1);
++        break;
++    case ADD_CARRY:
++    case SUB_BORROW:
++        tcg_gen_mov_tl(cin, cpu_c);
++        break;
++    }
++    if (kind == SUB_PLAIN || kind == SUB_BORROW) {
++        TCGv nb = pic16_temp_new();
++
++        tcg_gen_xori_tl(nb, b, 0xff);
++        b = nb;
++    }
++    r = gen_add(a, b, cin, c, dc);
++    if (to_w) {
++        tcg_gen_mov_tl(cpu_w, r);
++    } else {
++        gen_dest(ctx, f, d, r, true);
++    }
++    tcg_gen_mov_tl(cpu_c, c);
++    tcg_gen_mov_tl(cpu_dc, dc);
++    gen_set_z(r);
++}
++
++static TCGv const_tl(uint32_t v)
++{
++    return pic16_const(v);
++}
++
++/* Byte-oriented file register operations */
++
++static bool trans_ADDWF(DisasContext *ctx, arg_fd *a)
++{
++    gen_arith(ctx, gen_rd(ctx, a->f), cpu_w, ADD_PLAIN, a->f, a->d, false);
++    return true;
++}
++
++static bool trans_ADDWFC(DisasContext *ctx, arg_fd *a)
++{
++    gen_arith(ctx, gen_rd(ctx, a->f), cpu_w, ADD_CARRY, a->f, a->d, false);
++    return true;
++}
++
++static bool trans_SUBWF(DisasContext *ctx, arg_fd *a)
++{
++    gen_arith(ctx, gen_rd(ctx, a->f), cpu_w, SUB_PLAIN, a->f, a->d, false);
++    return true;
++}
++
++static bool trans_SUBWFB(DisasContext *ctx, arg_fd *a)
++{
++    gen_arith(ctx, gen_rd(ctx, a->f), cpu_w, SUB_BORROW, a->f, a->d, false);
++    return true;
++}
++
++/* A logic operation on f and W: Z only */
++static void gen_logic(DisasContext *ctx, arg_fd *a,
++                      void (*op)(TCGv, TCGv, TCGv))
++{
++    TCGv r = pic16_temp_new();
++
++    op(r, gen_rd(ctx, a->f), cpu_w);
++    gen_dest(ctx, a->f, a->d, r, true);
++    gen_set_z(r);
++}
++
++static bool trans_ANDWF(DisasContext *ctx, arg_fd *a)
++{
++    gen_logic(ctx, a, tcg_gen_and_tl);
++    return true;
++}
++
++static bool trans_IORWF(DisasContext *ctx, arg_fd *a)
++{
++    gen_logic(ctx, a, tcg_gen_or_tl);
++    return true;
++}
++
++static bool trans_XORWF(DisasContext *ctx, arg_fd *a)
++{
++    gen_logic(ctx, a, tcg_gen_xor_tl);
++    return true;
++}
++
++/* Shifts: C from the bit shifted out, Z unless a rotate */
++static void gen_shift(DisasContext *ctx, arg_fd *a, bool left, int in,
++                      bool z)
++{
++    TCGv v = gen_rd(ctx, a->f);
++    TCGv r = pic16_temp_new();
++    TCGv c = pic16_temp_new();
++
++    if (left) {
++        tcg_gen_extract_tl(c, v, 7, 1);
++        tcg_gen_shli_tl(r, v, 1);
++        tcg_gen_andi_tl(r, r, 0xff);
++        if (in == 'C') {
++            tcg_gen_or_tl(r, r, cpu_c);
++        }
++    } else {
++        tcg_gen_andi_tl(c, v, 1);
++        tcg_gen_shri_tl(r, v, 1);
++        if (in == 'C') {
++            TCGv t = pic16_temp_new();
++
++            tcg_gen_shli_tl(t, cpu_c, 7);
++            tcg_gen_or_tl(r, r, t);
++        } else if (in == 'S') {
++            TCGv t = pic16_temp_new();
++
++            tcg_gen_andi_tl(t, v, 0x80);
++            tcg_gen_or_tl(r, r, t);
++        }
++    }
++    gen_dest(ctx, a->f, a->d, r, true);
++    tcg_gen_mov_tl(cpu_c, c);
++    if (z) {
++        gen_set_z(r);
++    }
++}
++
++static bool trans_ASRF(DisasContext *ctx, arg_fd *a)
++{
++    gen_shift(ctx, a, false, 'S', true);
++    return true;
++}
++
++static bool trans_LSLF(DisasContext *ctx, arg_fd *a)
++{
++    gen_shift(ctx, a, true, 0, true);
++    return true;
++}
++
++static bool trans_LSRF(DisasContext *ctx, arg_fd *a)
++{
++    gen_shift(ctx, a, false, 0, true);
++    return true;
++}
++
++static bool trans_RLF(DisasContext *ctx, arg_fd *a)
++{
++    gen_shift(ctx, a, true, 'C', false);
++    return true;
++}
++
++static bool trans_RRF(DisasContext *ctx, arg_fd *a)
++{
++    gen_shift(ctx, a, false, 'C', false);
++    return true;
++}
++
++static bool trans_CLRF(DisasContext *ctx, arg_f *a)
++{
++    gen_wr(ctx, a->f, const_tl(0), true);
++    tcg_gen_movi_tl(cpu_z, 1);
++    return true;
++}
++
++static bool trans_CLRW(DisasContext *ctx, arg_CLRW *a)
++{
++    tcg_gen_movi_tl(cpu_w, 0);
++    tcg_gen_movi_tl(cpu_z, 1);
++    return true;
++}
++
++static bool trans_COMF(DisasContext *ctx, arg_fd *a)
++{
++    TCGv r = pic16_temp_new();
++
++    tcg_gen_xori_tl(r, gen_rd(ctx, a->f), 0xff);
++    gen_dest(ctx, a->f, a->d, r, true);
++    gen_set_z(r);
++    return true;
++}
++
++static TCGv gen_step(DisasContext *ctx, int f, int delta)
++{
++    TCGv r = pic16_temp_new();
++
++    tcg_gen_addi_tl(r, gen_rd(ctx, f), delta);
++    tcg_gen_andi_tl(r, r, 0xff);
++    return r;
++}
++
++static bool trans_DECF(DisasContext *ctx, arg_fd *a)
++{
++    TCGv r = gen_step(ctx, a->f, -1);
++
++    gen_dest(ctx, a->f, a->d, r, true);
++    gen_set_z(r);
++    return true;
++}
++
++static bool trans_INCF(DisasContext *ctx, arg_fd *a)
++{
++    TCGv r = gen_step(ctx, a->f, 1);
++
++    gen_dest(ctx, a->f, a->d, r, true);
++    gen_set_z(r);
++    return true;
++}
++
++static bool trans_MOVF(DisasContext *ctx, arg_fd *a)
++{
++    TCGv r = gen_rd(ctx, a->f);
++
++    gen_dest(ctx, a->f, a->d, r, true);
++    gen_set_z(r);
++    return true;
++}
++
++static bool trans_MOVWF(DisasContext *ctx, arg_f *a)
++{
++    TCGv v = pic16_temp_new();
++
++    tcg_gen_mov_tl(v, cpu_w);
++    gen_wr(ctx, a->f, v, false);
++    return true;
++}
++
++static bool trans_SWAPF(DisasContext *ctx, arg_fd *a)
++{
++    TCGv v = gen_rd(ctx, a->f);
++    TCGv r = pic16_temp_new();
++    TCGv t = pic16_temp_new();
++
++    tcg_gen_shli_tl(r, v, 4);
++    tcg_gen_andi_tl(r, r, 0xf0);
++    tcg_gen_shri_tl(t, v, 4);
++    tcg_gen_or_tl(r, r, t);
++    gen_dest(ctx, a->f, a->d, r, false);
++    return true;
++}
++
++/* Skip the next instruction when @cond holds for v against 0 */
++static void gen_skip(DisasContext *ctx, TCGCond cond, TCGv v)
++{
++    int skip = gen_new_label();
++
++    if (ctx->base.is_jmp == DISAS_LOOKUP) {
++        /* A skip that wrote PCL: the write wins */
++        return;
++    }
++    tcg_gen_brcondi_tl(cond, v, 0, skip);
++    gen_goto_tb(ctx, 0, ctx->npc);
++    gen_set_label(skip);
++    gen_goto_tb(ctx, 1, ctx->npc + 1);
++}
++
++static bool trans_DECFSZ(DisasContext *ctx, arg_fd *a)
++{
++    TCGv r = gen_step(ctx, a->f, -1);
++
++    gen_dest(ctx, a->f, a->d, r, false);
++    gen_skip(ctx, TCG_COND_EQ, r);
++    return true;
++}
++
++static bool trans_INCFSZ(DisasContext *ctx, arg_fd *a)
++{
++    TCGv r = gen_step(ctx, a->f, 1);
++
++    gen_dest(ctx, a->f, a->d, r, false);
++    gen_skip(ctx, TCG_COND_EQ, r);
++    return true;
++}
++
++/* Bit-oriented file register operations */
++
++static bool trans_BCF(DisasContext *ctx, arg_fb *a)
++{
++    TCGv r = pic16_temp_new();
++
++    tcg_gen_andi_tl(r, gen_rd(ctx, a->f), ~(1u << a->b) & 0xff);
++    gen_wr(ctx, a->f, r, false);
++    return true;
++}
++
++static bool trans_BSF(DisasContext *ctx, arg_fb *a)
++{
++    TCGv r = pic16_temp_new();
++
++    tcg_gen_ori_tl(r, gen_rd(ctx, a->f), 1u << a->b);
++    gen_wr(ctx, a->f, r, false);
++    return true;
++}
++
++static bool trans_BTFSC(DisasContext *ctx, arg_fb *a)
++{
++    TCGv r = pic16_temp_new();
++
++    tcg_gen_andi_tl(r, gen_rd(ctx, a->f), 1u << a->b);
++    gen_skip(ctx, TCG_COND_EQ, r);
++    return true;
++}
++
++static bool trans_BTFSS(DisasContext *ctx, arg_fb *a)
++{
++    TCGv r = pic16_temp_new();
++
++    tcg_gen_andi_tl(r, gen_rd(ctx, a->f), 1u << a->b);
++    gen_skip(ctx, TCG_COND_NE, r);
++    return true;
++}
++
++/* Literal operations */
++
++static bool trans_ADDLW(DisasContext *ctx, arg_k *a)
++{
++    gen_arith(ctx, cpu_w, const_tl(a->k), ADD_PLAIN, 0, 0, true);
++    return true;
++}
++
++static bool trans_SUBLW(DisasContext *ctx, arg_k *a)
++{
++    gen_arith(ctx, const_tl(a->k), cpu_w, SUB_PLAIN, 0, 0, true);
++    return true;
++}
++
++static bool trans_ANDLW(DisasContext *ctx, arg_k *a)
++{
++    tcg_gen_andi_tl(cpu_w, cpu_w, a->k);
++    gen_set_z(cpu_w);
++    return true;
++}
++
++static bool trans_IORLW(DisasContext *ctx, arg_k *a)
++{
++    tcg_gen_ori_tl(cpu_w, cpu_w, a->k);
++    gen_set_z(cpu_w);
++    return true;
++}
++
++static bool trans_XORLW(DisasContext *ctx, arg_k *a)
++{
++    tcg_gen_xori_tl(cpu_w, cpu_w, a->k);
++    gen_set_z(cpu_w);
++    return true;
++}
++
++static bool trans_MOVLW(DisasContext *ctx, arg_k *a)
++{
++    tcg_gen_movi_tl(cpu_w, a->k);
++    return true;
++}
++
++static bool trans_MOVLB(DisasContext *ctx, arg_MOVLB *a)
++{
++    tcg_gen_movi_tl(cpu_bsr, a->k);
++    return true;
++}
++
++static bool trans_MOVLP(DisasContext *ctx, arg_MOVLP *a)
++{
++    tcg_gen_movi_tl(cpu_pclath, a->k);
++    return true;
++}
++
++/* Control operations */
++
++static bool trans_BRA(DisasContext *ctx, arg_BRA *a)
++{
++    gen_goto_tb(ctx, 0, ctx->npc + a->k);
++    return true;
++}
++
++static bool trans_BRW(DisasContext *ctx, arg_BRW *a)
++{
++    tcg_gen_addi_tl(cpu_pc, cpu_w, ctx->npc);
++    tcg_gen_andi_tl(cpu_pc, cpu_pc, 0x7fff);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++/* GOTO and CALL: k to PC[10:0], PCLATH[6:3] to PC[14:11] */
++static void gen_far(uint32_t k)
++{
++    tcg_gen_andi_tl(cpu_pc, cpu_pclath, 0x78);
++    tcg_gen_shli_tl(cpu_pc, cpu_pc, 8);
++    tcg_gen_ori_tl(cpu_pc, cpu_pc, k);
++}
++
++static bool trans_GOTO(DisasContext *ctx, arg_k *a)
++{
++    gen_far(a->k);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++static bool trans_CALL(DisasContext *ctx, arg_k *a)
++{
++    gen_helper_push(cpu_env, const_tl(ctx->npc));
++    gen_far(a->k);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++static bool trans_CALLW(DisasContext *ctx, arg_CALLW *a)
++{
++    gen_helper_push(cpu_env, const_tl(ctx->npc));
++    tcg_gen_shli_tl(cpu_pc, cpu_pclath, 8);
++    tcg_gen_or_tl(cpu_pc, cpu_pc, cpu_w);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++static bool trans_RETURN(DisasContext *ctx, arg_RETURN *a)
++{
++    gen_helper_pop(cpu_pc, cpu_env);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++static bool trans_RETLW(DisasContext *ctx, arg_k *a)
++{
++    tcg_gen_movi_tl(cpu_w, a->k);
++    gen_helper_pop(cpu_pc, cpu_env);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++static bool trans_RETFIE(DisasContext *ctx, arg_RETFIE *a)
++{
++    gen_helper_retfie(cpu_pc, cpu_env);
++    ctx->base.is_jmp = DISAS_LOOKUP;
++    return true;
++}
++
++/* Inherent operations */
++
++static bool trans_NOP(DisasContext *ctx, arg_NOP *a)
++{
++    return true;
++}
++
++static bool trans_CLRWDT(DisasContext *ctx, arg_CLRWDT *a)
++{
++    gen_helper_clrwdt(cpu_env);
++    return true;
++}
++
++static bool trans_SLEEP(DisasContext *ctx, arg_SLEEP *a)
++{
++    tcg_gen_movi_tl(cpu_pc, ctx->npc);
++    gen_helper_sleep(cpu_env);
++    ctx->base.is_jmp = DISAS_NORETURN;
++    return true;
++}
++
++static bool trans_RESET(DisasContext *ctx, arg_RESET *a)
++{
++    tcg_gen_movi_tl(cpu_pc, ctx->npc);
++    gen_helper_reset(cpu_env);
++    ctx->base.is_jmp = DISAS_NORETURN;
++    return true;
++}
++
++/* TRIS 5..7: W to TRISA..TRISC */
++static bool trans_TRIS(DisasContext *ctx, arg_TRIS *a)
++{
++    if (a->f < 5) {
++        return false;
++    }
++    gen_helper_st_data(cpu_env, const_tl(ctx->env->tris_base + a->f - 5),
++                       cpu_w);
++    return true;
++}
++
++/* C-compiler optimized: FSR arithmetic wraps at 16 bits */
++
++static bool trans_ADDFSR(DisasContext *ctx, arg_nk *a)
++{
++    tcg_gen_addi_tl(cpu_fsr[a->n], cpu_fsr[a->n], a->k);
++    tcg_gen_andi_tl(cpu_fsr[a->n], cpu_fsr[a->n], 0xffff);
++    return true;
++}
++
++/*
++ * MOVIW/MOVWI n,mm: ++FSRn, --FSRn, FSRn++, FSRn--.  The address, and
++ * FSRn's new value in @next, for the caller to commit after the access
++ * (an access may make QEMU run the instruction again).
++ */
++static TCGv gen_fsr_mode(int n, int mm, TCGv next)
++{
++    TCGv addr = pic16_temp_new();
++    int step = (mm & 1) ? -1 : 1;
++
++    tcg_gen_addi_tl(next, cpu_fsr[n], step);
++    tcg_gen_andi_tl(next, next, 0xffff);
++    tcg_gen_mov_tl(addr, mm < 2 ? next : cpu_fsr[n]);
++    return addr;
++}
++
++static TCGv gen_fsr_offset(int n, int k)
++{
++    TCGv addr = pic16_temp_new();
++
++    tcg_gen_addi_tl(addr, cpu_fsr[n], k);
++    tcg_gen_andi_tl(addr, addr, 0xffff);
++    return addr;
++}
++
++static bool trans_MOVIW(DisasContext *ctx, arg_nmm *a)
++{
++    TCGv next = pic16_temp_new();
++    TCGv v = pic16_temp_new();
++
++    gen_helper_ld_ind(v, cpu_env, gen_fsr_mode(a->n, a->mm, next));
++    tcg_gen_mov_tl(cpu_fsr[a->n], next);
++    tcg_gen_mov_tl(cpu_w, v);
++    gen_set_z(cpu_w);
++    return true;
++}
++
++static bool trans_MOVIWK(DisasContext *ctx, arg_nk *a)
++{
++    gen_helper_ld_ind(cpu_w, cpu_env, gen_fsr_offset(a->n, a->k));
++    gen_set_z(cpu_w);
++    return true;
++}
++
++static bool trans_MOVWI(DisasContext *ctx, arg_nmm *a)
++{
++    TCGv v = pic16_temp_new();
++    TCGv next = pic16_temp_new();
++
++    tcg_gen_mov_tl(v, cpu_w);
++    gen_helper_st_ind(cpu_env, gen_fsr_mode(a->n, a->mm, next), v);
++    tcg_gen_mov_tl(cpu_fsr[a->n], next);
++    return true;
++}
++
++static bool trans_MOVWIK(DisasContext *ctx, arg_nk *a)
++{
++    TCGv v = pic16_temp_new();
++
++    tcg_gen_mov_tl(v, cpu_w);
++    gen_helper_st_ind(cpu_env, gen_fsr_offset(a->n, a->k), v);
++    return true;
++}
++
++
++/*
++ * The translator loop: pp-qemu's TranslatorOps (init_disas_context,
++ * insn_start, translate_insn, tb_stop) onto tlib's hooks, one to one.
++ * tlib's loop calls gen_intermediate_code() once per instruction and stops
++ * when it returns 0 or is_jmp is no longer DISAS_NEXT.
++ */
++
++/* pic16_tr_init_disas_context */
++void setup_disas_context(DisasContextBase *base, CPUState *env)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    ctx->env = env;
++    ctx->npc = (ctx->base.pc / 2) & 0x7fff;
++    ctx->num_insns = 0;
++    ctx->max_insns = TCG_MAX_INSNS;
++    pic16_n_insn_temps = 0;
++}
++
++/* tlib stores the PC before each instruction unless told not to */
++void gen_sync_pc(DisasContext *ctx)
++{
++    tcg_gen_movi_tl(cpu_pc, ctx->base.pc / 2);
++}
++
++int gen_breakpoint(DisasContextBase *base, CPUBreakpoint *bp)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    tcg_gen_movi_tl(cpu_pc, ctx->base.pc / 2);
++    gen_helper_debug(cpu_env);
++    ctx->base.is_jmp = DISAS_NORETURN;
++    return 1;
++}
++
++/* pic16_tr_insn_start and pic16_tr_translate_insn */
++int gen_intermediate_code(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    uint32_t pc = ctx->base.pc / 2;
++    uint16_t insn;
++
++    ctx->num_insns++;
++    /* data[0] is compared with tb->pc: a byte address, as tb->pc is */
++    tcg_gen_insn_start(ctx->base.pc);
++
++    insn = lduw_code(pc * 2);
++    ctx->npc = (pc + 1) & 0x7fff;
++    if (!decode_insn(ctx, insn & 0x3fff)) {
++        gen_helper_illegal(cpu_env, pic16_const(insn));
++    }
++    ctx->base.pc = (pc + 1) * 2;
++    ctx->base.tb->size += 2;
++
++    pic16_free_insn_temps();
++
++    if (ctx->base.is_jmp == DISAS_NEXT) {
++        target_ulong page_first = ctx->base.tb->pc & TARGET_PAGE_MASK;
++
++        if (ctx->base.pc - page_first >= TARGET_PAGE_SIZE) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        } else if (ctx->num_insns >= ctx->max_insns) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        }
++    }
++    return ctx->base.is_jmp == DISAS_NEXT;
++}
++
++/* pic16_tr_tb_stop */
++uint32_t gen_intermediate_code_epilogue(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    switch (ctx->base.is_jmp) {
++    case DISAS_NORETURN:
++        break;
++    case DISAS_NEXT:
++    case DISAS_TOO_MANY:
++        gen_goto_tb(ctx, 0, ctx->npc);
++        break;
++    case DISAS_LOOKUP:
++        gen_exit_tb_no_chaining(ctx->base.tb);
++        break;
++    default:
++        tlib_abort("PIC16: unexpected is_jmp at the end of a TB");
++    }
++    pic16_free_insn_temps();
++    return 0;
++}
++
++void restore_state_to_opc(CPUState *env, TranslationBlock *tb,
++                          target_ulong *data)
++{
++    env->pc = data[0] / 2;
++}
+-- 
+2.53.0.windows.2
+

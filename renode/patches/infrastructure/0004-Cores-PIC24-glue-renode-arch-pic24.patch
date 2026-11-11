@@ -1,0 +1,33 @@
+From 758f5474c3f485f9e19096b6ae364227a2e9dd7f Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 18:21:38 -0700
+Subject: [PATCH] Cores: PIC24 glue (renode/arch/pic24)
+
+Peripheral Pretender: a personal project. AI-assisted code; not for
+submission upstream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../Cores/renode/arch/pic24/renode_pic24_callbacks.c   | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 src/Emulator/Cores/renode/arch/pic24/renode_pic24_callbacks.c
+
+diff --git a/src/Emulator/Cores/renode/arch/pic24/renode_pic24_callbacks.c b/src/Emulator/Cores/renode/arch/pic24/renode_pic24_callbacks.c
+new file mode 100644
+index 000000000..8a5ac47e9
+--- /dev/null
++++ b/src/Emulator/Cores/renode/arch/pic24/renode_pic24_callbacks.c
+@@ -0,0 +1,10 @@
++//
++// Peripheral Pretender: a personal project. AI-assisted code; not for
++// submission upstream. MIT License, as the rest of this directory
++// (Renode's glue between tlib and the C# CPU class).
++//
++#include "arch_callbacks.h"
++#include "renode_imports.h"
++
++EXTERNAL_AS(void, Pic24Event, tlib_pic24_event, int32_t, int32_t)
++EXTERNAL_AS(void, Pic24Tblwt, tlib_pic24_tblwt, uint32_t, uint32_t, int32_t, int32_t)
+-- 
+2.53.0.windows.2
+

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import re
 import sys
@@ -49,6 +50,27 @@ def build(atdf_path: str, overlay_dir: str,
     return device.build(dev, overlay.load_dir(overlay_dir), prof)
 
 
+def renode_only_devices(boards_dir: str | None = None) -> set[str]:
+    """The devices (lower case, as devices/<device>.json names them) whose
+    every kit runs on Renode only: the board.json's kit block says
+    "engine": "renode" (playbooks/kits/<kit>.yaml `engine: renode`, for a
+    part pp-qemu has no SoC or core for, such as the PIC32MM's microAptiv
+    UC). --qemu-out writes nothing for them, and they add nothing to the
+    shared per-IP headers; their devices/<device>.json is still written,
+    which Renode's platforms read. A device on no kit keeps its outputs."""
+    boards_dir = boards_dir or os.path.join(REPO, "tools", "pp_web", "boards")
+    engines: dict[str, set[str]] = {}
+    for path in glob.glob(os.path.join(boards_dir, "*", "board.json")):
+        with open(path, encoding="utf-8") as f:
+            board = json.load(f)
+        dev = str(board.get("device") or "").lower()
+        if dev:
+            engine = board.get("engine") or \
+                (board.get("kit") or {}).get("engine") or "qemu"
+            engines.setdefault(dev, set()).add(engine)
+    return {d for d, e in engines.items() if e == {"renode"}}
+
+
 def report_path_for(template: str, ds: device.DeviceSem) -> str:
     """--report may name one file, or contain {device} for several."""
     return template.replace("{device}", ds.symbol)
@@ -67,10 +89,11 @@ def outputs(dss, qemu_out: str | None, json_out: str | None,
     if report_path and len(dss) > 1 and "{device}" not in report_path:
         raise ValueError("--report needs {device} when several ATDFs are given")
     files = {}
+    renode_only = renode_only_devices() if qemu_out else set()
     pics = [ds for ds in dss if isinstance(ds, pic16gen.PicSem)]
     dss = [ds for ds in dss if not isinstance(ds, pic16gen.PicSem)]
     for sem in pics:
-        if qemu_out:
+        if qemu_out and sem.symbol.lower() not in renode_only:
             files[os.path.join(qemu_out, pic16gen.device_header_path(sem))] =                 pic16gen.device_header(sem)
         if json_out:
             files[os.path.join(json_out, f"{sem.symbol}.json")] =                 pic16gen.device_json(sem)
@@ -79,6 +102,8 @@ def outputs(dss, qemu_out: str | None, json_out: str | None,
     if qemu_out:
         by_key: dict[str, list] = {}
         for ds in dss:
+            if ds.symbol.lower() in renode_only:
+                continue                # Renode only: no pp-qemu SoC
             for ip in ds.ips.values():
                 if cgen.wants_ip_header(ip):
                     by_key.setdefault(ip.key, []).append((ds, ip))
@@ -120,8 +145,9 @@ def pic_outputs(devs, qemu_out: str | None, json_out: str | None,
                 report_path: str | None) -> dict[str, str]:
     """The outputs of 8-bit PIC devices read from their .PIC files."""
     files = {}
+    renode_only = renode_only_devices() if qemu_out else set()
     for dev in devs:
-        if qemu_out:
+        if qemu_out and dev.symbol.lower() not in renode_only:
             path = os.path.join(qemu_out, pic18gen.device_header_path(dev))
             files[path] = pic18gen.device_header(dev)
         if json_out:
@@ -213,9 +239,11 @@ def main(argv: list[str] | None = None) -> int:
         files.update(pic_outputs(pic_devs, args.qemu_out, args.json_out,
                                  args.report))
         pds = [pic24gen.build(p, args.profiles) for p in pic24s]
+        renode_only = renode_only_devices()
         for pd in pds:
-            files.update(pic24gen.outputs(pd, args.qemu_out, args.json_out,
-                                          args.report))
+            files.update(pic24gen.outputs(
+                pd, None if pd.symbol.lower() in renode_only else args.qemu_out,
+                args.json_out, args.report))
     except (OverlayError, ValueError, KeyError) as e:
         print(f"atdf2qemu: error: {e}", file=sys.stderr)
         return 2

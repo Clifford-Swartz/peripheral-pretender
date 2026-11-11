@@ -1,0 +1,125 @@
+From 657211d035b8a782aa00076b78d6c4cabe251c7e Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 16:07:14 -0700
+Subject: [PATCH] avr: restart a trapped store without counting it; skip ALWAYS
+ as a branch; debugger addresses map 1:1
+
+Found by the pp-qemu lockstep (tools/pp_renode/lockstep.py): a single step
+spent on a restarted instruction, tlib's brcond not folding
+TCG_COND_ALWAYS, Renode's GDB server translating data addresses through
+the code index.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/avr/cpu.h       |  1 +
+ arch/avr/helper.c    | 37 ++++++++++++++++++++++++++++++++++---
+ arch/avr/pp_avrxt.c  |  2 +-
+ arch/avr/translate.c |  5 ++++-
+ 4 files changed, 40 insertions(+), 5 deletions(-)
+
+diff --git a/arch/avr/cpu.h b/arch/avr/cpu.h
+index 4a7cb4c8..114966cf 100644
+--- a/arch/avr/cpu.h
++++ b/arch/avr/cpu.h
+@@ -274,6 +274,7 @@ void avr_cpu_do_interrupt(CPUState *env);
+ int arch_io_read(target_phys_addr_t physaddr, int size, void *retaddr, uint64_t *value);
+ int arch_io_write(target_phys_addr_t physaddr, uint64_t value, int size, void *retaddr);
+ void avr_do_stb(CPUState *env, uint32_t addr, uint8_t data, void *retaddr);
++void TLIB_NORETURN avr_restart_insn(CPUState *env, void *retaddr);
+ 
+ /* pp: AVRxt additions (pp_avrxt.c) */
+ #define AVR_CPUINT_LVL0RR 0x01
+diff --git a/arch/avr/helper.c b/arch/avr/helper.c
+index 5a1e4b70..c77dac66 100644
+--- a/arch/avr/helper.c
++++ b/arch/avr/helper.c
+@@ -267,12 +267,22 @@ int arch_tlb_fill(CPUState *env, target_ulong addr, int access_type, int mmu_idx
+     addr &= TARGET_PAGE_MASK;
+ 
+     if(mmu_idx == MMU_CODE_IDX) {
+-        /* Access to code in flash. */
++        /*
++         * Access to code in flash. A debugger's address (Renode's GDB
++         * server translates through this index, a fetch first, then a
++         * read) is the bus address: the data space at OFFSET_DATA too.
++         */
+         *paddr = OFFSET_CODE + addr;
+         prot = PAGE_READ | PAGE_EXEC;
+-        if(*paddr >= OFFSET_DATA) {
++        if(*paddr >= OFFSET_DATA && access_type == ACCESS_INST_FETCH) {
++            if(no_page_fault) {
++                return TRANSLATE_FAIL;
++            }
+             cpu_abort(env, "execution left flash memory");
+         }
++        if(*paddr >= OFFSET_DATA) {
++            prot = PAGE_READ | PAGE_WRITE;
++        }
+     } else {
+         /* Access to memory. */
+         *paddr = OFFSET_DATA + addr;
+@@ -387,10 +397,31 @@ int arch_io_write(target_phys_addr_t physaddr, uint64_t value, int size, void *r
+     }
+     env->fullacc = 1;
+     env->ccp_single = 0;
+-    cpu_loop_exit_restore(env, (uintptr_t)retaddr, 1);
++    avr_restart_insn(env, retaddr);
+     return 1;
+ }
+ 
++/*
++ * Leave the TB and run the instruction at @retaddr again (as QEMU's
++ * cpu_loop_exit_restore() does): the instruction does not count as
++ * executed, its second run does. tlib's cpu_loop_exit_restore() counts it,
++ * which would spend a single step (and an instruction of virtual time) on
++ * an instruction that did not run.
++ */
++void avr_restart_insn(CPUState *env, void *retaddr)
++{
++    TranslationBlock *tb = retaddr ? tb_find_pc((uintptr_t)retaddr) : NULL;
++    int executed = 0;
++
++    if(tb) {
++        executed = cpu_restore_state_and_restore_instructions_count(env, tb, (uintptr_t)retaddr, false);
++    }
++    if(env->block_finished_hook_present) {
++        tlib_on_block_finished(tb ? tb->pc : CPU_PC(env), executed < 0 ? 0 : executed);
++    }
++    cpu_loop_exit_without_hook(env);
++}
++
+ /* ---------------------------------------------------------------- helpers */
+ 
+ void HELPER(sleep)(CPUState *env)
+diff --git a/arch/avr/pp_avrxt.c b/arch/avr/pp_avrxt.c
+index 98566818..79ce6b75 100644
+--- a/arch/avr/pp_avrxt.c
++++ b/arch/avr/pp_avrxt.c
+@@ -182,7 +182,7 @@ void avrxt_ccp_write(CPUState *env, uint8_t signature, void *retaddr)
+          * do this store again as a TB of its own (see arch_io_write).
+          */
+         env->fullacc = 1;
+-        cpu_loop_exit_restore(env, (uintptr_t)retaddr, 1);
++        avr_restart_insn(env, retaddr);
+     }
+     env->ccp_open = key;
+     env->ccp_left = AVR_CCP_WINDOW;
+diff --git a/arch/avr/translate.c b/arch/avr/translate.c
+index 534646a1..73397c49 100644
+--- a/arch/avr/translate.c
++++ b/arch/avr/translate.c
+@@ -2777,7 +2777,10 @@ int gen_intermediate_code(CPUState *env, DisasContextBase *base)
+             tcg_gen_mov_tl(ctx->skip_var0, cpu_skip);
+             tcg_gen_movi_tl(cpu_skip, 0);
+         }
+-        if (TCGV_IS_UNUSED_I32(ctx->skip_var1)) {
++        if (ctx->skip_cond == TCG_COND_ALWAYS) {
++            /* QEMU 11's brcond folds ALWAYS into a branch; tlib's does not */
++            tcg_gen_br(skip_label);
++        } else if (TCGV_IS_UNUSED_I32(ctx->skip_var1)) {
+             tcg_gen_brcondi_tl(ctx->skip_cond, ctx->skip_var0, 0, skip_label);
+         } else {
+             tcg_gen_brcond_tl(ctx->skip_cond, ctx->skip_var0,
+-- 
+2.53.0.windows.2
+

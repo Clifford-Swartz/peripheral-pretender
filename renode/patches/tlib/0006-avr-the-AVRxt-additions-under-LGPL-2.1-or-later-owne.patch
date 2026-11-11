@@ -1,0 +1,105 @@
+From f2100519fe8504604caf30ee206c1b7545740233 Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 17:37:20 -0700
+Subject: [PATCH] avr: the AVRxt additions under LGPL-2.1-or-later (owner's
+ decision)
+
+pp_avrxt.c takes the LGPL-2.1-or-later header with the provenance line;
+the licence-pending notes go.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/avr/cpu.h                    |  4 ++--
+ arch/avr/port/translate_head.c.in |  4 ++--
+ arch/avr/pp_avrxt.c               | 26 ++++++++++++++++++++------
+ arch/avr/translate.c              |  4 ++--
+ 4 files changed, 26 insertions(+), 12 deletions(-)
+
+diff --git a/arch/avr/cpu.h b/arch/avr/cpu.h
+index 114966cf..ea268320 100644
+--- a/arch/avr/cpu.h
++++ b/arch/avr/cpu.h
+@@ -20,8 +20,8 @@
+  *
+  * Port to tlib (Peripheral Pretender, AI-assisted): the CPU state takes
+  * tlib's CPU_COMMON, the QOM glue is gone. Lines marked "pp:" carry the
+- * Peripheral Pretender AVRxt additions (see pp_avrxt.c for their licence
+- * note).
++ * Peripheral Pretender AVRxt additions (pp_avrxt.c), LGPL-2.1-or-later
++ * as the rest of this file.
+  */
+ #pragma once
+ 
+diff --git a/arch/avr/port/translate_head.c.in b/arch/avr/port/translate_head.c.in
+index 7c7085e7..98536112 100644
+--- a/arch/avr/port/translate_head.c.in
++++ b/arch/avr/port/translate_head.c.in
+@@ -23,8 +23,8 @@
+  * change the script or its translate_head.c / translate_tail.c. The
+  * instruction translators are QEMU's; the rewrites map QEMU 11's
+  * translator API onto tlib's (temps, constants, labels, the TB loop).
+- * Lines marked "pp:" carry Peripheral Pretender AVRxt additions (licence
+- * note in pp_avrxt.c).
++ * Lines marked "pp:" carry Peripheral Pretender AVRxt additions
++ * (pp_avrxt.c), LGPL-2.1-or-later as the rest of this file.
+  */
+ 
+ #include "cpu.h"
+diff --git a/arch/avr/pp_avrxt.c b/arch/avr/pp_avrxt.c
+index 79ce6b75..e31e90e6 100644
+--- a/arch/avr/pp_avrxt.c
++++ b/arch/avr/pp_avrxt.c
+@@ -2,15 +2,29 @@
+  * AVRxt additions to the AVR core: the AVRxt models, CPUINT interrupt
+  * levels, Configuration Change Protection and SEI's interrupt recheck.
+  *
+- * Peripheral Pretender: a personal project. AI-assisted code.
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
+  *
+  * Ported from pp-qemu's target/avr (commits 7eeeae0c "AVRxt core",
+  * 358a5cc3 "interrupt pending across SEI", 7746b42b "Configuration
+- * Change Protection"), where these lines sit inside QEMU files licensed
+- * LGPL-2.1-or-later. LICENCE PENDING: whether they are offered here under
+- * LGPL-2.1-or-later like the rest of tlib is the owner's decision (see
+- * playbooks/renode-cores.md, "Licences"). Until then this file is not for
+- * distribution, and every call into it is marked "pp:" in the AVR port.
++ * Change Protection"). Every call into this file is marked "pp:" in the
++ * AVR port.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, see
++ * <http://www.gnu.org/licenses/lgpl-2.1.html>
++ *
++ * SPDX-License-Identifier: LGPL-2.1-or-later
+  *
+  * Sources: AVR Instruction Set Manual (DS40002198), "AVRxt"; AVR64EA48
+  * data sheet (DS40002324), CPUINT and 7.4.6 Configuration Change
+diff --git a/arch/avr/translate.c b/arch/avr/translate.c
+index 73397c49..c01bdc34 100644
+--- a/arch/avr/translate.c
++++ b/arch/avr/translate.c
+@@ -23,8 +23,8 @@
+  * change the script or its translate_head.c / translate_tail.c. The
+  * instruction translators are QEMU's; the rewrites map QEMU 11's
+  * translator API onto tlib's (temps, constants, labels, the TB loop).
+- * Lines marked "pp:" carry Peripheral Pretender AVRxt additions (licence
+- * note in pp_avrxt.c).
++ * Lines marked "pp:" carry Peripheral Pretender AVRxt additions
++ * (pp_avrxt.c), LGPL-2.1-or-later as the rest of this file.
+  */
+ 
+ #include "cpu.h"
+-- 
+2.53.0.windows.2
+
