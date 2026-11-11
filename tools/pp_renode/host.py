@@ -22,6 +22,7 @@ use that saw it fails as it would have on its own Renode.
 
 from __future__ import annotations
 
+import atexit
 import contextlib
 import re
 import socket
@@ -72,6 +73,9 @@ class Host:
         resc = self.home / "host.resc"
         resc.write_text("\n".join(models + [""]), encoding="utf-8")
         self.console = self.home / "console.txt"
+        # A Python that ends without close() (an exception, ^C) takes its
+        # Renode with it, not leave it idling
+        atexit.register(self.close)
         with self.console.open("wb") as out:
             self.proc = subprocess.Popen(
                 [str(find_renode()), "--disable-gui", "--plain", "--port",
