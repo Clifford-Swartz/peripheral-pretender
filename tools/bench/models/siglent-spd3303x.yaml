@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Siglent SPD3303X and SPD3303X-E programmable DC power supplies. The
+# output state comes only as bits of SYSTem:STATus?, which needs a few
+# lines of Python (drivers/siglent.py, SiglentSpd3303x). Facts from the
+# Quick Start cited, whose chapter 3 is the remote command reference
+# (page numbers are its).
+schema: pp-instrument/1
+id: siglent-spd3303x
+name: Siglent SPD3303X/SPD3303X-E programmable DC power supply
+manufacturer: Siglent Technologies
+driver: siglent-spd3303x
+manual:
+  - title: "SPD3303X/3303X-E Programmable DC Power Supply Quick Start"
+    document: QS0503X-E01A
+    edition: "2015"
+    url: https://www.rigpix.com/psu/siglent_spd3303x-xe_manual.pdf
+    used: >-
+      Output ratings (CH1/CH2 0-32 V / 0-3.2 A; CH3 2.5/3.3/5 V, 3.2 A) and
+      the output check (ch. 1, 2); Chapter 3 Remote control (pp. 26-34):
+      *IDN?, INSTrument, MEASure:CURRent?/VOLTage?, [{CH1|CH2}:]CURRent and
+      VOLTage, OUTPut {CH1|CH2},{ON|OFF}, SYSTem:ERRor? ("0 No Error"),
+      SYSTem:STATus? and its bit table (pp. 33-34). A newer Chinese quick start
+      (CN_02A) was not read.
+# *IDN? -> "Siglent Technologies, SPD3303X, SPD00001130025, 1.01.01.01.02,V3.0"
+idn:
+  manufacturer: "Siglent Technologies"
+  model: "SPD3303X(-E)?"
+capabilities: [supply]
+# CH1 and CH2 only: CH3 (2.5/3.3/5 V) has no remote command in this
+# reference, so the bench can neither set it nor turn it off. Keep it off
+# at the front panel, or wire nothing to it. No OVP/OCP commands either:
+# arming programs no instrument-side trip, so the bench's limits are the
+# only guard (and the current limit, a constant-current setpoint).
+channels:
+  - {id: "CH1", capability: supply, min_v: 0, max_v: 32.0, max_a: 3.2}
+  - {id: "CH2", capability: supply, min_v: 0, max_v: 32.0, max_a: 3.2}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: []
+  # "0 No Error" (p. 33)
+  error_query: "SYSTem:ERRor?"
+  no_error: '^\+?0(\s|,|$)'
+  check_errors: true
+  # Settings are also read back (CH1:VOLTage? -> 25.000, p. 31)
+  verify:
+    set_voltage: "CH{n}:VOLTage?"
+    set_current_limit: "CH{n}:CURRent?"
+  # SYSTem:STATus? -> "0x0224", hexadecimal; bit 4 CH1 on, bit 5 CH2 on
+  # (pp. 33-34)
+  output_bits: {CH1: 4, CH2: 5}
+  commands:
+    set_voltage: "CH{n}:VOLTage {volts:.3f}"
+    set_current_limit: "CH{n}:CURRent {amps:.3f}"
+    output_on: "OUTPut CH{n},ON"
+    output_off: "OUTPut CH{n},OFF"
+    output_query: "SYSTem:STATus?"
+    measure_voltage: "MEASure:VOLTage? CH{n}"
+    measure_current: "MEASure:CURRent? CH{n}"

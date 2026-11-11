@@ -34,7 +34,8 @@ from .audit import AuditLog
 from .benchfile import BenchSpec, Route
 from .capabilities import (Instrument, InstrumentError, NotMeasurable,
                            Unsupported)
-from .results import AnalogCapture, Frames, LogicCapture, Measurement
+from .results import (AnalogCapture, DigitalTrace, Frames, LogicCapture,
+                      Measurement)
 from .safety import Guard, Limit, SafetyError
 
 
@@ -546,11 +547,19 @@ class Bench:
         self._do(inst, "output on", inst.set_supply_output, r.channel, True)
 
     def read_supply(self, net: str) -> dict:
+        """On or off, and the readbacks. A readback the supply does not
+        have (Unsupported) is None, with the reason under "unsupported"."""
         self._need_open()
         inst, r = self.route(net, v.SUPPLY)
-        return {"net": net, "on": inst.supply_output(r.channel),
-                "voltage": inst.measure_voltage(r.channel).to_json(),
-                "current": inst.measure_current(r.channel).to_json()}
+        out = {"net": net, "on": inst.supply_output(r.channel)}
+        for key, fn in (("voltage", inst.measure_voltage),
+                        ("current", inst.measure_current)):
+            try:
+                out[key] = fn(r.channel).to_json()
+            except Unsupported as e:
+                out[key] = None
+                out.setdefault("unsupported", {})[key] = str(e)
+        return out
 
     def set_source(self, net: str, waveform: v.Waveform, *,
                    on: bool | None = None) -> None:
@@ -561,6 +570,38 @@ class Bench:
                                    waveform.to_json()))
         self._do(inst, f"waveform {waveform.to_json()}", inst.set_waveform,
                  r.channel, waveform)
+        if on is not None:
+            if on:
+                self.guard.change(v.Change(net, inst.id, r.channel, "on"))
+            self._do(inst, f"output {'on' if on else 'off'}",
+                     inst.set_source_output, r.channel, bool(on))
+
+    def set_pattern(self, net: str, pattern: DigitalTrace, *,
+                    repeat: bool = False, on: bool | None = None) -> None:
+        """Load a logic @pattern (levels over time, from its t_start_s) on
+        an armed pattern-generator net, played once or with @repeat; then
+        turn it on or off if @on says. The pattern drives 0 V and the
+        channel's logic-high voltage, which must be known (the model
+        file's logic_high_v for the channel, or the bench file's
+        logic_high_v option on the instrument) and within the net's
+        limits."""
+        self._need_open()
+        inst, r = self.route(net, v.SOURCE)
+        high = inst.options.get("logic_high_v")
+        if high is None and inst.model is not None:
+            high = inst.model.limit(v.SOURCE, r.channel, "logic_high_v")
+        if high is None:
+            self.guard._refuse(net, f"the logic-high voltage of {inst.id} "
+                               f"{r.channel} is unknown: give logic_high_v "
+                               "on the instrument in the bench file")
+        self.guard.check_voltage(net, float(high))
+        self.guard.check_voltage(net, 0.0)
+        self.guard.change(v.Change(net, inst.id, r.channel, "set", {
+            "pattern_edges": len(pattern.edges), "repeat": repeat,
+            "logic_high_v": float(high)}))
+        self._do(inst, f"pattern {len(pattern.edges)} edges"
+                 + (" repeated" if repeat else ""), inst.load_pattern,
+                 r.channel, pattern, repeat)
         if on is not None:
             if on:
                 self.guard.change(v.Change(net, inst.id, r.channel, "on"))

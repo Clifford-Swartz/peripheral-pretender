@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Tektronix PWS4000 Series linear DC power supplies (one output):
+# PWS4205, PWS4305, PWS4323, PWS4602, PWS4721. Commands from the
+# programmer manual; ratings from the specifications.
+schema: pp-instrument/1
+id: tek-pws4000
+name: Tektronix PWS4000 Series DC power supply
+manufacturer: Tektronix
+driver: scpi
+manual:
+  - title: "PWS4205, PWS4305, PWS4323, PWS4602, and PWS4721 Linear DC Power Supplies Programmer Manual"
+    document: "077-0481-02"
+    edition: "Revision 02"
+    used: >-
+      Chaining commands and queries, replies separated by ";" (p. 2-4);
+      *IDN? (p. 2-17); MEASure:VOLTage[:DC]? and MEASure:CURRent[:DC]?
+      (p. 2-18); [SOURce:]CURRent[:LEVel] (p. 2-21); [SOURce:]OUTPut[:STATe]
+      (p. 2-31); [SOURce:]VOLTage[:LEVel], VOLTage:PROTection[:LEVel] and
+      :STATe (pp. 2-33..2-35); SYSTem:ERRor? and SYSTem:REMote
+      (pp. 2-42..2-44); event queue: "Events that follow an *ESR? read ...
+      are not available until *ESR? is used again", codes 0 and 1 (Table
+      3-5), command and execution errors (Tables 3-6, 3-7); Appendix B
+      example (SYSTEM:REMOTE first).
+  - title: "PWS4205, PWS4305, PWS4323, PWS4602, and PWS4721 Linear DC Power Supplies Specifications and Performance Verification Technical Reference"
+    document: "077-0480-00"
+    edition: "Revision 00"
+    used: "Table 1 Specifications: voltage and current ranges per model, programming resolution."
+# *IDN? -> "TEKTRONIX , PWS4323 , 000004 , 1.01-1.20" (p. 2-17)
+idn:
+  manufacturer: "TEKTRONIX"
+  model: "PWS4(205|305|323|602|721)"
+capabilities: [supply]
+# Table 1: voltage range 0..20/30/32/60/72 V, current range 0..5/5/3/2.5/1.2
+# A. The family default is the PWS4323.
+channels:
+  - {id: "1", capability: supply, max_v: 32.0, max_a: 3.0, resolution_v: 0.0001, resolution_a: 0.0001}
+variants:
+  "PWS4205": {channels: {"supply:1": {max_v: 20.0, max_a: 5.0}}}
+  "PWS4305": {channels: {"supply:1": {max_v: 30.0, max_a: 5.0}}}
+  "PWS4323": {channels: {"supply:1": {max_v: 32.0, max_a: 3.0}}}
+  "PWS4602": {channels: {"supply:1": {max_v: 60.0, max_a: 2.5, resolution_v: 0.0005}}}
+  "PWS4721": {channels: {"supply:1": {max_v: 72.0, max_a: 1.2, resolution_a: 0.00005}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # SYSTem:REMote puts it in remote mode (Appendix B does so first); it
+  # changes no output.
+  init: ["*CLS", "SYST:REM"]
+  # An event is only readable after *ESR? (p. 3-8): read both in one
+  # message, "<esr>;<code>,<text>". Code 0 is "No events to report; queue
+  # empty" (Table 3-5).
+  error_query: "*ESR?;:SYST:ERR?"
+  no_error: '^\s*\d+\s*;\s*\+?0\s*,'
+  check_errors: true
+  commands:
+    set_voltage: "VOLT {volts:.4f}"
+    set_current_limit: "CURR {amps:.4f}"
+    output_on: "OUTP 1"
+    output_off: "OUTP 0"
+    output_query: "OUTP?"
+    measure_voltage: "MEAS:VOLT?"
+    measure_current: "MEAS:CURR?"
+    # Over-voltage protection only: the current limit is a constant-current
+    # setting, there is no over-current trip.
+    set_ovp: "VOLT:PROT {volts:.3f}"
+    ovp_on: "VOLT:PROT:STAT 1"
+    clear_protection: "OUTP:PROT:CLE"

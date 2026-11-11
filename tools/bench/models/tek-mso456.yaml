@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Tektronix 4, 5 and 6 Series MSO oscilloscopes. Commands from the 5/6
+# Series programmer manual; page numbers are its own.
+schema: pp-instrument/1
+id: tek-mso456
+name: Tektronix 4/5/6 Series MSO oscilloscope
+manufacturer: Tektronix
+# The waveform is a CURVe? block scaled by WFMOutpre? fields, and errors
+# come from the event queue (drivers/tek_scope.py).
+driver: tek-scope
+manual:
+  - title: "5 Series MSO (MSO54, MSO56, MSO58, MSO58LP), 6 Series MSO (MSO64) Programmer Manual"
+    document: "077-1305-05"
+    edition: "Revision 05 (firmware 1.12.x)"
+    used: >-
+      Transferring waveform data from the instrument (Waveform Transfer
+      group, steps 1-6); ACQuire:STATE (p. 2-112), ACQuire:STOPAfter
+      (p. 2-113); ALLEv? (p. 2-125); CH<x>:BANdwidth (p. 2-221), COUPling
+      (p. 2-222), OFFSet and POSition (p. 2-228), PRObe:GAIN? (query only,
+      p. 2-231), PROBEFunc:EXTAtten (p. 2-238), SCAle (p. 2-240); CURVe;
+      DATa:ENCdg, SOUrce, STARt, STOP; DISplay:WAVEView<x>:CH<x>:STATE
+      (p. 2-324); *ESR? (p. 2-364); HEADer (p. 2-385); *IDN? (p. 2-404);
+      HORizontal:RECOrdlength (p. 2-400), SCAle (p. 2-403; the waveform
+      spans ten divisions); TRIGger:{A|B}:EDGE:SLOpe and SOUrce
+      (pp. 2-1089..2-1090), TRIGger:{A|B}:LEVel:CH<x>, TRIGger:A:MODe
+      (p. 2-1117); WFMOutpre:BYT_Nr, PT_Off?, XINcr?, XZEro?, YMUlt?,
+      YOFf? (always 0.0 on this family), YZEro? (pp. 2-1142..2-1150);
+      event codes 0 and 1 ("new events pending *ESR?").
+# *IDN? -> "TEKTRONIX,MSO54,C100123,CF:91.1CT" (p. 2-404). The 4 Series
+# (MSO44, MSO46) and the B models came after this edition; Tektronix now
+# publishes one programmer manual for the 4, 5 and 6 Series (077-1305-1x,
+# 077-1898-xx), so they are matched here on the same commands.
+idn:
+  manufacturer: "TEKTRONIX"
+  model: "MSO(4[46]|5[468](LP)?|6[468])B?"
+capabilities: [scope]
+# Bandwidth is set by the model and its upgrades and is not in the
+# programmer manual: unknown here.
+channels:
+  - {id: "CH1", capability: scope}
+  - {id: "CH2", capability: scope}
+  - {id: "CH3", capability: scope}
+  - {id: "CH4", capability: scope}
+  - {id: "CH5", capability: scope}
+  - {id: "CH6", capability: scope}
+  - {id: "CH7", capability: scope}
+  - {id: "CH8", capability: scope}
+variants:
+  # The last digit of the model number is the channel count
+  "MSO[456]4B?": {channels: {"scope:CH5": null, "scope:CH6": null, "scope:CH7": null, "scope:CH8": null}}
+  "MSO[456]6B?": {channels: {"scope:CH7": null, "scope:CH8": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  # HEADer OFF: replies without the command echoed in front (p. 2-385)
+  init: ["*CLS", "HEADer OFF"]
+  # Events are readable only after *ESR? is read: both in one message,
+  # "<esr>;<code>,<text>[,<code>,<text>...]"
+  error_query: "*ESR?;:ALLEv?"
+  no_error: '^\s*\d+\s*;\s*0\s*,'
+  check_errors: false            # checked after the setup and the read
+  divisions: {x: 10, fit_y: 8}
+  slopes: {rising: RISe, falling: FALL, either: EITher}
+  acquire_done: '^\s*0\s*$'      # ACQuire:STATE? is 0 once a single sequence ends
+  commands:
+    channel_on: "DISplay:WAVEView1:CH{n}:STATE ON"
+    # The probe is identified by the scope; see TekScope._probe
+    probe_gain_query: "CH{n}:PRObe:GAIN?"
+    channel_probe: "CH{n}:PROBEFunc:EXTAtten {probe:g}"
+    channel_scale: "CH{n}:SCAle {volts_per_div:g}"
+    channel_position: "CH{n}:POSition 0"
+    channel_offset: "CH{n}:OFFSet {offset_v:g}"
+    channel_coupling: "CH{n}:COUPling {coupling}"
+    channel_bandwidth: "CH{n}:BANdwidth {bandwidth}"
+    horizontal_scale: "HORizontal:SCAle {seconds_per_div:g}"
+    trigger_source: "TRIGger:A:EDGE:SOUrce CH{n}"
+    trigger_slope: "TRIGger:A:EDGE:SLOpe {slope}"
+    trigger_level: "TRIGger:A:LEVel:CH{n} {level_v:g}"
+    trigger_mode: "TRIGger:A:MODe {mode}"
+    single: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+    acquire_state: "ACQuire:STATE?"
+    data_source: "DATa:SOUrce CH{n}"
+    data_format: "DATa:ENCdg RIBinary;:WFMOutpre:BYT_Nr 1"
+    record_length: "HORizontal:RECOrdlength?"
+    data_range: "DATa:STARt {first};:DATa:STOP {last}"
+    wfm_xincr: "WFMOutpre:XINcr?"
+    wfm_xzero: "WFMOutpre:XZEro?"
+    wfm_pt_off: "WFMOutpre:PT_Off?"
+    wfm_ymult: "WFMOutpre:YMUlt?"
+    wfm_yoff: "WFMOutpre:YOFf?"
+    wfm_yzero: "WFMOutpre:YZEro?"
+    curve: "CURVe?"

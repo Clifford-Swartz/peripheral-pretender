@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Nordic Power Profiler Kit II (tools/bench/drivers/ppk2.py).
+schema: pp-instrument/1
+id: nordic-ppk2
+name: Nordic Power Profiler Kit II
+manufacturer: Nordic Semiconductor
+driver: ppk2
+manual:
+  - title: "Power Profiler Kit II User Guide"
+    document: "Nordic Semiconductor, docs.nordicsemi.com/bundle/ug_ppk2 (PDF PPK2_User_Guide_v1.0.1)"
+    edition: "v1.0.1; web revision May 2025"
+    used: >-
+      Introduction: 0.8-5.0 V supply, 100 kS/s, 8-pin digital port, maximum
+      1 A measurement; Power supply specifications Table 1: VDD_DUT 0.8-5.0 V,
+      VDD_EXT 0.8-5.0 V, logic port VCC 1.65-5.5 V, rated power 5 W; Maximum DUT
+      admissible current: source meter mode 600 mA, ampere meter mode 1 A
+      (continuous).
+  - title: "nRF Connect Power Profiler (pc-nrfconnect-ppk), the serial protocol"
+    document: "github.com/NordicSemiconductor/pc-nrfconnect-ppk: src/constants.ts, src/device/abstractDevice.ts, src/device/serialDevice.ts"
+    edition: "commit be0e6b5, 2026-04-21"
+    used: >-
+      Command bytes (GetMetadata 0x19, SetPowerMode 0x11 with 1 ampere / 2
+      source, RegulatorSet 0x0d mV big-endian, DeviceRunningSet 0x0c,
+      AverageStart 0x06, AverageStop 0x07); the 4-byte sample layout (ADC
+      bits 0-13, range 14-16, counter 18-23, logic 24-31); the metadata
+      coefficients and the current formula; 10 us per sample.
+capabilities: [supply, scope, measure, logic]
+channels:
+  - {id: VOUT, capability: supply, min_v: 0.8, max_v: 5.0, max_a: 1.0, max_a_source_mode: 0.6}
+  - {id: current, capability: scope, unit: A, max_sample_rate_hz: 100000}
+  - {id: current, capability: measure}
+  - {id: D0, capability: logic, max_sample_rate_hz: 100000}
+  - {id: D1, capability: logic}
+  - {id: D2, capability: logic}
+  - {id: D3, capability: logic}
+  - {id: D4, capability: logic}
+  - {id: D5, capability: logic}
+  - {id: D6, capability: logic}
+  - {id: D7, capability: logic}

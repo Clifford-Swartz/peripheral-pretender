@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Rohde & Schwarz (HAMEG) HMF2525 and HMF2550 arbitrary function
+# generators (one output). Every fact below is from the manual cited;
+# page numbers are the manual's.
+schema: pp-instrument/1
+id: rs-hmf2500
+name: Rohde & Schwarz HMF2525/HMF2550 function generator
+manufacturer: Rohde & Schwarz
+driver: scpi
+manual:
+  - title: "R&S HMF2525, R&S HMF2550 Arbitrary Function Generator SCPI Programmers Manual"
+    document: "5800.5718.02"
+    edition: "Version 01 (January 2016)"
+    used: >-
+      *IDN? and SYSTem:ERRor[:NEXT]?; 2.4.1 General Output Configurations
+      (FUNCtion, OUTPut, OUTPut? answering ON/OFF, OUTPut:OFFSet, p. 22-24);
+      2.4.2-2.4.5 sine, square, ramp and pulse configuration (FREQuency up
+      to 5.0E+07 Hz, VOLTage 10 mV to 20 V, VOLTage:OFFSet and the high and
+      low levels -10 V..+10 V, VOLTage:UNIT, FUNCtion:SQUare:DCYCle
+      20..80 %, FUNCtion:PULSe:DCYCle, pp. 24-41).
+# *IDN? -> "HAMEG,HMF2550,011299686,HW90000000,SW02.300"
+idn:
+  manufacturer: "HAMEG|Rohde&Schwarz"
+  model: "HMF25(25|50)"
+capabilities: [source]
+# FREQuency MAX 5.0E+07 Hz is the HMF2550's; the HMF2525's 25 MHz is its
+# model number (the manual gives one MAX for both). Levels: high and low
+# -10 V..+10 V.
+channels:
+  - {id: "1", capability: source, max_v: 10.0, min_v: -10.0, max_frequency_hz: 5.0e+7}
+variants:
+  "HMF2525": {channels: {"source:1": {max_frequency_hz: 2.5e+7}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  shapes: {sine: SIN, square: SQU, ramp: RAMP, pulse: PULS}
+  commands:
+    # The amplitude unit is set to volts each time (it may be dBm), and
+    # OUTPut:OFFSet ON makes the offset apply (*RST: OFF). FREQuency,
+    # VOLTage and VOLTage:OFFSet act on the selected function.
+    set_waveform: "FUNC {shape};:FREQ {frequency_hz:g};:VOLT:UNIT VOLT;:VOLT {amplitude_vpp:g};:OUTP:OFFS ON;:VOLT:OFFS {offset_v:g}"
+    set_waveform_square: "FUNC SQU;:FREQ {frequency_hz:g};:VOLT:UNIT VOLT;:VOLT {amplitude_vpp:g};:OUTP:OFFS ON;:VOLT:OFFS {offset_v:g};:FUNC:SQU:DCYC {duty_pct:g}"
+    set_waveform_pulse: "FUNC PULS;:FREQ {frequency_hz:g};:VOLT:UNIT VOLT;:VOLT {amplitude_vpp:g};:OUTP:OFFS ON;:VOLT:OFFS {offset_v:g};:FUNC:PULS:DCYC {duty_pct:g}"
+    source_on: "OUTP ON"
+    source_off: "OUTP OFF"
+    source_query: "OUTP?"            # ON | OFF

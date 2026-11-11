@@ -1,0 +1,102 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL DHO800 and DHO900 Series digital oscilloscopes (12-bit). Their
+# :WAVeform, :MEASure and :CHANnel commands are the DS1000Z's, so they run
+# on the DS1000Z driver (drivers/rigol_ds1000z.py); what differs is in the
+# scpi table below. Facts from the Programming Guide cited (section
+# numbers are its).
+schema: pp-instrument/1
+id: rigol-dho800
+name: RIGOL DHO800/DHO900 Series digital oscilloscope
+manufacturer: RIGOL Technologies
+driver: rigol-ds1000z
+manual:
+  - title: "RIGOL DHO800/DHO900 Programming Guide"
+    document: PGA39104-1110
+    edition: "2024 (software version 00.01.03)"
+    url: https://download.rigol.com/en/Manual/Digital%20Oscilloscope/DHO900/DHO800900_ProgrammingGuide_EN.pdf
+    used: >-
+      Model tables (bandwidth, analog channels; 1 Document Overview);
+      *IDN?; :CHANnel<n>:BWLimit (3.6.1: 20M|OFF), :COUPling, :DISPlay,
+      :OFFSet, :PROBe, :SCALe; :MEASure:ITEM (3.17.2); :SYSTem:ERRor[:NEXT]?
+      (3.24.3); :SYSTem:GAMount? (3.24.12: 10 grids); :TIMebase[:MAIN]:SCALe;
+      :TRIGger:STATus? (3.27.3), :TRIGger:EDGE:SOURce/SLOPe/LEVel; :WAVeform
+      commands (3.28: MODE, FORMat, POINts, DATA?, XINCrement?, STARt, STOP,
+      PREamble?) and 4.3 To Read the Waveform. RIGOL lists a newer edition
+      (PGA39106-1110, 2025); it was not read.
+# *IDN? -> "RIGOL TECHNOLOGIES,<model>,<serial number>,<software version>"
+idn:
+  manufacturer: "RIGOL TECHNOLOGIES"
+  model: "DHO(80[24]|81[24]|914S?|924S?).*"
+capabilities: [scope, measure]
+# The DHO802/DHO812 have two analog channels (2+EXT); CH3/CH4 there are
+# refused by the instrument. bits: the ADC is 12-bit, but the driver reads
+# :WAVeform:FORMat BYTE, one byte per point (3.28.3), because the guide
+# does not document how WORD lays out the samples: 8 bits come back.
+# Digital channels (DHO900, D0-D15) are not driven here.
+channels:
+  - {id: "CH1", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH2", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH3", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH4", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+variants:
+  # Max. Analog Bandwidth in the model tables
+  "DHO80[24].*": {channels: {"scope:CH1": {bandwidth_hz: 7.0e+7}, "scope:CH2": {bandwidth_hz: 7.0e+7}, "scope:CH3": {bandwidth_hz: 7.0e+7}, "scope:CH4": {bandwidth_hz: 7.0e+7}}}
+  "DHO81[24].*": {channels: {"scope:CH1": {bandwidth_hz: 1.0e+8}, "scope:CH2": {bandwidth_hz: 1.0e+8}, "scope:CH3": {bandwidth_hz: 1.0e+8}, "scope:CH4": {bandwidth_hz: 1.0e+8}}}
+  "DHO914.*": {channels: {"scope:CH1": {bandwidth_hz: 1.25e+8}, "scope:CH2": {bandwidth_hz: 1.25e+8}, "scope:CH3": {bandwidth_hz: 1.25e+8}, "scope:CH4": {bandwidth_hz: 1.25e+8}}}
+  "DHO924.*": {channels: {"scope:CH1": {bandwidth_hz: 2.5e+8}, "scope:CH2": {bandwidth_hz: 2.5e+8}, "scope:CH3": {bandwidth_hz: 2.5e+8}, "scope:CH4": {bandwidth_hz: 2.5e+8}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS"]
+  error_query: ":SYSTem:ERRor?"
+  no_error: '^\+?0,'
+  check_errors: false            # checked after a capture, not each write
+  # 10 horizontal grids (3.24.12); NORMal mode reads 1000 points with
+  # XINCrement = TimeScale/100 (3.28.4, 3.28.6).
+  divisions_x: 10
+  # RAW reads: no maximum per read is given; 4.3 reads 100 000 and the
+  # :WAVeform:STOP example 120 000 points in one :WAVeform:DATA?.
+  raw_batch: 100000
+  commands:
+    channel_on: ":CHANnel{n}:DISPlay ON"
+    channel_probe: ":CHANnel{n}:PROBe {probe:g}"
+    channel_scale: ":CHANnel{n}:SCALe {volts_per_div:g}"
+    channel_offset: ":CHANnel{n}:OFFSet {offset_v:g}"
+    channel_coupling: ":CHANnel{n}:COUPling {coupling}"
+    channel_bwlimit: ":CHANnel{n}:BWLimit {bwl}"          # 20M|OFF (3.6.1)
+    timebase_scale: ":TIMebase:MAIN:SCALe {seconds_per_div:g}"
+    trigger_source: ":TRIGger:EDGE:SOURce CHANnel{n}"
+    trigger_slope: ":TRIGger:EDGE:SLOPe {slope}"          # POSitive|NEGative|RFALl
+    trigger_level: ":TRIGger:EDGE:LEVel {level_v:g}"
+    single: ":SINGle"
+    run: ":RUN"
+    stop: ":STOP"
+    trigger_status: ":TRIGger:STATus?"
+    sample_rate: ":ACQuire:SRATe?"
+    waveform_source: ":WAVeform:SOURce CHANnel{n}"
+    waveform_mode: ":WAVeform:MODE {mode}"                 # NORMal|MAXimum|RAW
+    waveform_format: ":WAVeform:FORMat BYTE"
+    waveform_start: ":WAVeform:STARt {first}"
+    waveform_stop: ":WAVeform:STOP {last}"
+    # 10 fields, as the DS1000Z's (3.28.14)
+    waveform_preamble: ":WAVeform:PREamble?"
+    waveform_data: ":WAVeform:DATA?"
+  measure:
+    vmax: ":MEASure:ITEM? VMAX,CHANnel{n}"
+    vmin: ":MEASure:ITEM? VMIN,CHANnel{n}"
+    vpp: ":MEASure:ITEM? VPP,CHANnel{n}"
+    voltage_dc: ":MEASure:ITEM? VAVG,CHANnel{n}"
+    voltage_rms: ":MEASure:ITEM? VRMS,CHANnel{n}"
+    frequency: ":MEASure:ITEM? FREQuency,CHANnel{n}"
+    period: ":MEASure:ITEM? PERiod,CHANnel{n}"
+    rise_time: ":MEASure:ITEM? RTIMe,CHANnel{n}"
+    fall_time: ":MEASure:ITEM? FTIMe,CHANnel{n}"
+    pulse_width_high: ":MEASure:ITEM? PWIDth,CHANnel{n}"
+    pulse_width_low: ":MEASure:ITEM? NWIDth,CHANnel{n}"
+  # Not stated in this guide; the DS1000Z guide's "invalid" reply.
+  invalid_value: 9.9e+37

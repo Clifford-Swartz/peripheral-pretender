@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent, HP) E3631A triple-output DC power supply: +6 V/5 A,
+# +25 V/1 A, -25 V/1 A, GPIB and RS-232. Page numbers are the guide's.
+schema: pp-instrument/1
+id: keysight-e3631a
+name: Keysight E3631A triple-output DC power supply
+manufacturer: Keysight Technologies
+# One OUTPut switch for all three outputs: drivers/ganged_supply.py checks
+# the other outputs before turning the armed one on.
+driver: scpi-ganged-supply
+manual:
+  - title: "Keysight E3631A Triple Output DC Power Supply User's Guide"
+    document: E3631-90002
+    edition: "Edition 9, November 2014"
+    url: "https://docs.ampnuts.ru/eevblog.docs/HP_Agilent_Keysight/E3631-90002%20E3631A%20Triple%20Output%20DC%20Power%20Supply%20User%27s%20Guide%20c20140911%20%5B174%5D.pdf"
+    used: >-
+      Output ratings (ch. 1 and specifications); SYSTem:ERRor? (p. 48);
+      *IDN? (p. 50); INSTrument:NSELect {1|2|3} (p. 76); MEASure (p. 78);
+      OUTPut[:STATe] "enables or disables all three outputs" and
+      OUTPut:TRACk (p. 80); SYSTem:REMote (p. 84); VOLTage, CURRent
+      (p. 104); RS-232: 8 data bits with no parity (factory), 2 stop bits
+      (fixed), DTR/DSR handshake. The E3631A has no over-voltage or
+      over-current protection of its own.
+# *IDN? -> "HEWLETT-PACKARD,E3631A,0,X.X-X.X-X.X" (p. 50). An E36300 set to
+# the E3631A persona answers as an E3631A, and gets this file: right, since
+# it then switches its outputs together too.
+idn:
+  manufacturer: "HEWLETT-PACKARD|(Agilent|Keysight) Technologies"
+  model: "E3631A"
+capabilities: [supply]
+# Outputs 1 (P6V) and 2 (P25V). Output 3 (N25V) is programmed in negative
+# volts (0 to -25 V); the bench's limits and arming assume a positive
+# output, so it is not offered, but its setpoint is still checked before
+# OUTPut ON (ganged_outputs below): it must be 0 V.
+channels:
+  - {id: "1", capability: supply, max_v: 6.0, max_a: 5.0}
+  - {id: "2", capability: supply, max_v: 25.0, max_a: 1.0}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  serial: {baud_rate: 9600, data_bits: 8, stop_bits: 2, parity: none}
+  init: ["SYST:REM", "*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # Track mode makes the -25 V output follow the +25 V one (p. 80)
+  require:
+    - query: "OUTP:TRAC?"
+      match: '^0$'
+      why: "track mode is on (the -25 V output follows the +25 V one): set OUTP:TRAC OFF"
+  ganged_outputs: ["1", "2", "3"]
+  commands:
+    # INSTrument:NSELect selects the output the next command sets; joined
+    # with ";:" so selection and setting are one message
+    set_voltage: "INST:NSEL {n};:VOLT {volts:.3f}"
+    set_current_limit: "INST:NSEL {n};:CURR {amps:.3f}"
+    voltage_query: "INST:NSEL {n};:VOLT?"
+    # All three outputs at once (p. 80)
+    output_on: "OUTP ON"
+    output_off: "OUTP OFF"
+    output_query: "OUTP?"
+    measure_voltage: "INST:NSEL {n};:MEAS:VOLT?"
+    measure_current: "INST:NSEL {n};:MEAS:CURR?"

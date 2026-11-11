@@ -1,0 +1,196 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Simulated Keysight InfiniiVision oscilloscopes for pyvisa-sim, answering
+# what tools/bench/models/keysight-infiniivision.yaml and
+# drivers/keysight_infiniivision.py send: an MSO-X 3024T (4 analog, 16
+# digital channels) and a DSO-X 2012A (2 analog, none). Open with
+# visa_backend "<this file>@sim".
+#
+# What a simulation cannot be:
+# - the scope is always stopped with one acquisition held (:AER? 1,
+#   :OPERegister:CONDition? 0), so arming and waiting are not exercised;
+# - every :WAVeform:DATA? returns the same 1000-byte block, whatever the
+#   source: 125 points of code 122 then 375 of code 40, twice, 1 us apart.
+#   As CHANnel data with this preamble that is 3.28 V and 0 V, a 2 kHz
+#   square wave at 25 % duty. As POD1 data, 122 = 0b01111010 and
+#   40 = 0b00101000: D1, D4 and D6 toggle with it, D3 and D5 stay high,
+#   D0, D2 and D7 low;
+# - the preamble (BYTE, 1000 points, 1 us, from -0.5 ms; yincrement 0.04,
+#   yorigin 3.52, yreference 128) never changes;
+# - the measurements are fixed numbers (rise time cannot be measured:
+#   9.9E+37), and refused commands queue one error text;
+# - the USB resource names, serial numbers and firmware versions are
+#   made up.
+spec: "1.1"
+
+devices:
+  keysight-msox3024t:
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: ":SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-113,"Undefined header"'
+    dialogues:
+      - q: "*IDN?"
+        r: "KEYSIGHT TECHNOLOGIES,MSO-X 3024T,MY00000001,07.50.2021102830"
+      - q: "*CLS"
+      - q: ":SINGle"
+      - q: ":STOP"
+      - q: ":TIMebase:MODE MAIN"
+      - q: ":TIMebase:REFerence CENTer"
+      - q: ":TRIGger:MODE EDGE"
+      - q: ":WAVeform:UNSigned ON"
+      - q: ":WAVeform:BYTeorder LSBFirst"
+      - q: ":WAVeform:POINts 1000"
+      - q: ":CHANnel1:DISPlay ON"
+      - q: ":CHANnel2:DISPlay ON"
+      - q: ":CHANnel3:DISPlay ON"
+      - q: ":CHANnel4:DISPlay ON"
+      - q: ":DIGital0:DISPlay ON"
+      - q: ":DIGital1:DISPlay ON"
+      - q: ":DIGital2:DISPlay ON"
+      - q: ":DIGital3:DISPlay ON"
+      - q: ":DIGital4:DISPlay ON"
+      - q: ":DIGital5:DISPlay ON"
+      - q: ":DIGital6:DISPlay ON"
+      - q: ":DIGital7:DISPlay ON"
+      - q: ":DIGital8:DISPlay ON"
+      - q: ":DIGital9:DISPlay ON"
+      - q: ":DIGital10:DISPlay ON"
+      - q: ":DIGital11:DISPlay ON"
+      - q: ":DIGital12:DISPlay ON"
+      - q: ":DIGital13:DISPlay ON"
+      - q: ":DIGital14:DISPlay ON"
+      - q: ":DIGital15:DISPlay ON"
+      - q: ":AER?"
+        r: "1"
+      - q: ":OPERegister:CONDition?"
+        r: "+0"
+      - q: ":WAVeform:PREamble?"
+        r: "+0,+0,+1000,+1,+1.00000000E-06,-5.00000000E-04,+0,+4.00000E-02,+3.52000E+00,+128"
+      - q: ":MEASure:FREQuency? CHANnel1"
+        r: "+2.00000E+03"
+      - q: ":MEASure:PERiod? CHANnel1"
+        r: "+5.00000E-04"
+      - q: ":MEASure:DUTYcycle? CHANnel1"
+        r: "+25.0E+00"
+      - q: ":MEASure:VMAX? CHANnel1"
+        r: "+3.28E+00"
+      - q: ":MEASure:VMIN? CHANnel1"
+        r: "+0.0E+00"
+      - q: ":MEASure:VAVerage? DISPlay,CHANnel1"
+        r: "+8.2E-01"
+      - q: ":MEASure:RISetime? CHANnel1"
+        r: "+9.9E+37"
+      - q: ":MEASure:FREQuency? DIGital1"
+        r: "+2.00000E+03"
+      - q: ":MEASure:DUTYcycle? DIGital1"
+        r: "+25.0E+00"
+      - q: ":WAVeform:DATA?"
+        r: "#800001000zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("
+    properties:
+      ch1_probe: {default: 1.0, getter: {q: ":CHANnel1:PROBe?", r: "{:g}"}, setter: {q: ":CHANnel1:PROBe {:s}"}, specs: {min: 0.1, max: 10000, type: float}}
+      ch1_range: {default: 8.0, getter: {q: ":CHANnel1:RANGe?", r: "{:g}"}, setter: {q: ":CHANnel1:RANGe {:s}"}, specs: {min: 0.008, max: 400000, type: float}}
+      ch1_offset: {default: 0.0, getter: {q: ":CHANnel1:OFFSet?", r: "{:g}"}, setter: {q: ":CHANnel1:OFFSet {:s}"}, specs: {type: float}}
+      ch1_coupling: {default: "DC", getter: {q: ":CHANnel1:COUPling?", r: "{:s}"}, setter: {q: ":CHANnel1:COUPling {:s}"}, specs: {valid: ["AC", "DC"], type: str}}
+      ch1_bwlimit: {default: 0, getter: {q: ":CHANnel1:BWLimit?", r: "{:d}"}, setter: {q: ":CHANnel1:BWLimit {:d}"}, specs: {valid: [0, 1], type: int}}
+      ch2_probe: {default: 1.0, getter: {q: ":CHANnel2:PROBe?", r: "{:g}"}, setter: {q: ":CHANnel2:PROBe {:s}"}, specs: {min: 0.1, max: 10000, type: float}}
+      ch2_range: {default: 8.0, getter: {q: ":CHANnel2:RANGe?", r: "{:g}"}, setter: {q: ":CHANnel2:RANGe {:s}"}, specs: {min: 0.008, max: 400000, type: float}}
+      ch2_offset: {default: 0.0, getter: {q: ":CHANnel2:OFFSet?", r: "{:g}"}, setter: {q: ":CHANnel2:OFFSet {:s}"}, specs: {type: float}}
+      ch2_coupling: {default: "DC", getter: {q: ":CHANnel2:COUPling?", r: "{:s}"}, setter: {q: ":CHANnel2:COUPling {:s}"}, specs: {valid: ["AC", "DC"], type: str}}
+      ch2_bwlimit: {default: 0, getter: {q: ":CHANnel2:BWLimit?", r: "{:d}"}, setter: {q: ":CHANnel2:BWLimit {:d}"}, specs: {valid: [0, 1], type: int}}
+      ch3_probe: {default: 1.0, getter: {q: ":CHANnel3:PROBe?", r: "{:g}"}, setter: {q: ":CHANnel3:PROBe {:s}"}, specs: {min: 0.1, max: 10000, type: float}}
+      ch3_range: {default: 8.0, getter: {q: ":CHANnel3:RANGe?", r: "{:g}"}, setter: {q: ":CHANnel3:RANGe {:s}"}, specs: {min: 0.008, max: 400000, type: float}}
+      ch3_offset: {default: 0.0, getter: {q: ":CHANnel3:OFFSet?", r: "{:g}"}, setter: {q: ":CHANnel3:OFFSet {:s}"}, specs: {type: float}}
+      ch3_coupling: {default: "DC", getter: {q: ":CHANnel3:COUPling?", r: "{:s}"}, setter: {q: ":CHANnel3:COUPling {:s}"}, specs: {valid: ["AC", "DC"], type: str}}
+      ch3_bwlimit: {default: 0, getter: {q: ":CHANnel3:BWLimit?", r: "{:d}"}, setter: {q: ":CHANnel3:BWLimit {:d}"}, specs: {valid: [0, 1], type: int}}
+      ch4_probe: {default: 1.0, getter: {q: ":CHANnel4:PROBe?", r: "{:g}"}, setter: {q: ":CHANnel4:PROBe {:s}"}, specs: {min: 0.1, max: 10000, type: float}}
+      ch4_range: {default: 8.0, getter: {q: ":CHANnel4:RANGe?", r: "{:g}"}, setter: {q: ":CHANnel4:RANGe {:s}"}, specs: {min: 0.008, max: 400000, type: float}}
+      ch4_offset: {default: 0.0, getter: {q: ":CHANnel4:OFFSet?", r: "{:g}"}, setter: {q: ":CHANnel4:OFFSet {:s}"}, specs: {type: float}}
+      ch4_coupling: {default: "DC", getter: {q: ":CHANnel4:COUPling?", r: "{:s}"}, setter: {q: ":CHANnel4:COUPling {:s}"}, specs: {valid: ["AC", "DC"], type: str}}
+      ch4_bwlimit: {default: 0, getter: {q: ":CHANnel4:BWLimit?", r: "{:d}"}, setter: {q: ":CHANnel4:BWLimit {:d}"}, specs: {valid: [0, 1], type: int}}
+      tb_range: {default: 0.001, getter: {q: ":TIMebase:RANGe?", r: "{:g}"}, setter: {q: ":TIMebase:RANGe {:s}"}, specs: {min: 0.000000002, max: 500, type: float}}
+      tb_position: {default: 0.0, getter: {q: ":TIMebase:POSition?", r: "{:g}"}, setter: {q: ":TIMebase:POSition {:s}"}, specs: {type: float}}
+      trig_source: {default: "CHANnel1", getter: {q: ":TRIGger:EDGE:SOURce?", r: "{:s}"}, setter: {q: ":TRIGger:EDGE:SOURce {:s}"}, specs: {valid: ["CHANnel1", "CHANnel2", "CHANnel3", "CHANnel4", "DIGital0", "DIGital1", "DIGital2", "DIGital3", "DIGital4", "DIGital5", "DIGital6", "DIGital7", "DIGital8", "DIGital9", "DIGital10", "DIGital11", "DIGital12", "DIGital13", "DIGital14", "DIGital15"], type: str}}
+      trig_slope: {default: "POSitive", getter: {q: ":TRIGger:EDGE:SLOPe?", r: "{:s}"}, setter: {q: ":TRIGger:EDGE:SLOPe {:s}"}, specs: {valid: ["POSitive", "NEGative", "EITHer"], type: str}}
+      trig_level: {default: 0.0, getter: {q: ":TRIGger:EDGE:LEVel?", r: "{:g}"}, setter: {q: ":TRIGger:EDGE:LEVel {:s}"}, specs: {type: float}}
+      trig_sweep: {default: "AUTO", getter: {q: ":TRIGger:SWEep?", r: "{:s}"}, setter: {q: ":TRIGger:SWEep {:s}"}, specs: {valid: ["AUTO", "NORMal"], type: str}}
+      wav_source: {default: "CHANnel1", getter: {q: ":WAVeform:SOURce?", r: "{:s}"}, setter: {q: ":WAVeform:SOURce {:s}"}, specs: {valid: ["CHANnel1", "CHANnel2", "CHANnel3", "CHANnel4", "POD1", "POD2"], type: str}}
+      wav_mode: {default: "RAW", getter: {q: ":WAVeform:POINts:MODE?", r: "{:s}"}, setter: {q: ":WAVeform:POINts:MODE {:s}"}, specs: {valid: ["NORMal", "RAW"], type: str}}
+      wav_format: {default: "BYTE", getter: {q: ":WAVeform:FORMat?", r: "{:s}"}, setter: {q: ":WAVeform:FORMat {:s}"}, specs: {valid: ["BYTE", "WORD"], type: str}}
+      pod1_threshold: {default: 1.4, getter: {q: ":POD1:THReshold?", r: "{:g}"}, setter: {q: ":POD1:THReshold {:s}"}, specs: {min: -8, max: 8, type: float}}
+      pod2_threshold: {default: 1.4, getter: {q: ":POD2:THReshold?", r: "{:g}"}, setter: {q: ":POD2:THReshold {:s}"}, specs: {min: -8, max: 8, type: float}}
+
+  keysight-dsox2012a:
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: ":SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-113,"Undefined header"'
+    dialogues:
+      - q: "*IDN?"
+        r: "AGILENT TECHNOLOGIES,DSO-X 2012A,MY00000002,02.43.2018020635"
+      - q: "*CLS"
+      - q: ":SINGle"
+      - q: ":STOP"
+      - q: ":TIMebase:MODE MAIN"
+      - q: ":TIMebase:REFerence CENTer"
+      - q: ":TRIGger:MODE EDGE"
+      - q: ":WAVeform:UNSigned ON"
+      - q: ":WAVeform:BYTeorder LSBFirst"
+      - q: ":WAVeform:POINts 1000"
+      - q: ":CHANnel1:DISPlay ON"
+      - q: ":CHANnel2:DISPlay ON"
+      - q: ":AER?"
+        r: "1"
+      - q: ":OPERegister:CONDition?"
+        r: "+0"
+      - q: ":WAVeform:PREamble?"
+        r: "+0,+0,+1000,+1,+1.00000000E-06,-5.00000000E-04,+0,+4.00000E-02,+3.52000E+00,+128"
+      - q: ":MEASure:FREQuency? CHANnel1"
+        r: "+2.00000E+03"
+      - q: ":MEASure:PERiod? CHANnel1"
+        r: "+5.00000E-04"
+      - q: ":MEASure:DUTYcycle? CHANnel1"
+        r: "+25.0E+00"
+      - q: ":MEASure:VMAX? CHANnel1"
+        r: "+3.28E+00"
+      - q: ":MEASure:VMIN? CHANnel1"
+        r: "+0.0E+00"
+      - q: ":MEASure:VAVerage? DISPlay,CHANnel1"
+        r: "+8.2E-01"
+      - q: ":MEASure:RISetime? CHANnel1"
+        r: "+9.9E+37"
+      - q: ":WAVeform:DATA?"
+        r: "#800001000zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("
+    properties:
+      ch1_probe: {default: 1.0, getter: {q: ":CHANnel1:PROBe?", r: "{:g}"}, setter: {q: ":CHANnel1:PROBe {:s}"}, specs: {min: 0.1, max: 10000, type: float}}
+      ch1_range: {default: 8.0, getter: {q: ":CHANnel1:RANGe?", r: "{:g}"}, setter: {q: ":CHANnel1:RANGe {:s}"}, specs: {min: 0.008, max: 400000, type: float}}
+      ch1_offset: {default: 0.0, getter: {q: ":CHANnel1:OFFSet?", r: "{:g}"}, setter: {q: ":CHANnel1:OFFSet {:s}"}, specs: {type: float}}
+      ch1_coupling: {default: "DC", getter: {q: ":CHANnel1:COUPling?", r: "{:s}"}, setter: {q: ":CHANnel1:COUPling {:s}"}, specs: {valid: ["AC", "DC"], type: str}}
+      ch1_bwlimit: {default: 0, getter: {q: ":CHANnel1:BWLimit?", r: "{:d}"}, setter: {q: ":CHANnel1:BWLimit {:d}"}, specs: {valid: [0, 1], type: int}}
+      ch2_probe: {default: 1.0, getter: {q: ":CHANnel2:PROBe?", r: "{:g}"}, setter: {q: ":CHANnel2:PROBe {:s}"}, specs: {min: 0.1, max: 10000, type: float}}
+      ch2_range: {default: 8.0, getter: {q: ":CHANnel2:RANGe?", r: "{:g}"}, setter: {q: ":CHANnel2:RANGe {:s}"}, specs: {min: 0.008, max: 400000, type: float}}
+      ch2_offset: {default: 0.0, getter: {q: ":CHANnel2:OFFSet?", r: "{:g}"}, setter: {q: ":CHANnel2:OFFSet {:s}"}, specs: {type: float}}
+      ch2_coupling: {default: "DC", getter: {q: ":CHANnel2:COUPling?", r: "{:s}"}, setter: {q: ":CHANnel2:COUPling {:s}"}, specs: {valid: ["AC", "DC"], type: str}}
+      ch2_bwlimit: {default: 0, getter: {q: ":CHANnel2:BWLimit?", r: "{:d}"}, setter: {q: ":CHANnel2:BWLimit {:d}"}, specs: {valid: [0, 1], type: int}}
+      tb_range: {default: 0.001, getter: {q: ":TIMebase:RANGe?", r: "{:g}"}, setter: {q: ":TIMebase:RANGe {:s}"}, specs: {min: 0.000000002, max: 500, type: float}}
+      tb_position: {default: 0.0, getter: {q: ":TIMebase:POSition?", r: "{:g}"}, setter: {q: ":TIMebase:POSition {:s}"}, specs: {type: float}}
+      trig_source: {default: "CHANnel1", getter: {q: ":TRIGger:EDGE:SOURce?", r: "{:s}"}, setter: {q: ":TRIGger:EDGE:SOURce {:s}"}, specs: {valid: ["CHANnel1", "CHANnel2"], type: str}}
+      trig_slope: {default: "POSitive", getter: {q: ":TRIGger:EDGE:SLOPe?", r: "{:s}"}, setter: {q: ":TRIGger:EDGE:SLOPe {:s}"}, specs: {valid: ["POSitive", "NEGative", "EITHer"], type: str}}
+      trig_level: {default: 0.0, getter: {q: ":TRIGger:EDGE:LEVel?", r: "{:g}"}, setter: {q: ":TRIGger:EDGE:LEVel {:s}"}, specs: {type: float}}
+      trig_sweep: {default: "AUTO", getter: {q: ":TRIGger:SWEep?", r: "{:s}"}, setter: {q: ":TRIGger:SWEep {:s}"}, specs: {valid: ["AUTO", "NORMal"], type: str}}
+      wav_source: {default: "CHANnel1", getter: {q: ":WAVeform:SOURce?", r: "{:s}"}, setter: {q: ":WAVeform:SOURce {:s}"}, specs: {valid: ["CHANnel1", "CHANnel2"], type: str}}
+      wav_mode: {default: "RAW", getter: {q: ":WAVeform:POINts:MODE?", r: "{:s}"}, setter: {q: ":WAVeform:POINts:MODE {:s}"}, specs: {valid: ["NORMal", "RAW"], type: str}}
+      wav_format: {default: "BYTE", getter: {q: ":WAVeform:FORMat?", r: "{:s}"}, setter: {q: ":WAVeform:FORMat {:s}"}, specs: {valid: ["BYTE", "WORD"], type: str}}
+
+resources:
+  USB0::0x2A8D::0x1766::MY00000001::0::INSTR:
+    device: keysight-msox3024t
+  USB0::0x0957::0x1797::MY00000002::0::INSTR:
+    device: keysight-dsox2012a
