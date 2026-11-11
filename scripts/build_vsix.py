@@ -13,9 +13,17 @@ vscode/engine/ (staged here, not in git):
 
 build/ (not in git):
   pack-stage/<id>/  what each pack holds that is not in the repository: QEMU,
-                    gdb, the MCP server's wheels, Renode
+                    gdb, the MCP server's wheels, Renode; and the source packs
+                    qemu-src and debug-src (the QEMU release and the MSYS2
+                    source packages), with each binary's record of what it
+                    was built from (packs.STAMP)
   packs/            every pack as a zip, and packs.json, the index; a release
                     of these is what users download from
+
+Licences come from licences/inventory.yaml (tools/pp/licences.py): every pack
+and the VSIX carry THIRD-PARTY-NOTICES.txt, the licence texts their parts ask
+for (LICENSES/) and, with GPL or LGPL parts, SOURCE-OFFER.txt; a file the
+inventory does not cover stops the build.
 
 Every board's demo and every template's firmware must be built.
 
@@ -26,6 +34,7 @@ Every board's demo and every template's firmware must be built.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
 import re
@@ -41,7 +50,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools import store                 # noqa: E402
-from tools.pp import packs              # noqa: E402
+from tools.pp import licences, packs    # noqa: E402
 
 SMOKE_KIT = "atsamd21-xpro"
 EXT = ROOT / "vscode"
@@ -150,9 +159,32 @@ def msys(cmd: str) -> str:
                           text=True).stdout
 
 
+def msys2_packages(files: list[Path]) -> dict[str, str]:
+    """MSYS2 package -> version, of each of @files (in ucrt64/bin)."""
+    out = msys("pacman -Qo " + " ".join(
+        f"'/ucrt64/bin/{f.name}'" for f in files))
+    found = {}
+    for line in out.splitlines():
+        m = re.search(r" is owned by (\S+) (\S+)$", line.strip())
+        if m:
+            found[m[1]] = m[2]
+    if len(found) == 0:
+        raise SystemExit(f"pacman knows none of {[f.name for f in files]}")
+    return dict(sorted(found.items()))
+
+
+def write_stamp(folder: Path, stamp: dict) -> None:
+    (folder / packs.STAMP).write_text(json.dumps(stamp, indent=1),
+                                      encoding="utf-8")
+
+
 def stage_qemu(src: Path) -> None:
-    """Each QEMU a pack of its own, with the DLLs it links beside it."""
+    """Each QEMU a pack of its own, with the DLLs it links beside it, and
+    what it was built from: the patch series (from its git describe and the
+    checkout @src) and the MSYS2 packages of the DLLs."""
     ucrt = MSYS2 / "ucrt64" / "bin"
+    env = dict(os.environ, PATH=str(ucrt) + os.pathsep +
+               os.environ.get("PATH", ""))
     for target, build, exe in (("arm", "build", "qemu-system-arm.exe"),
                                ("avr", "build-avr", "qemu-system-avr.exe"),
                                ("mips", "build-mips",
@@ -175,7 +207,11 @@ def stage_qemu(src: Path) -> None:
         dlls = ucrt_dlls(binary)
         for dll in dlls:
             shutil.copy2(ucrt / dll, out / dll)
-        log(f"qemu-{target}: {len(dlls)} DLLs")
+        stamp = packs.qemu_built_from(binary, src, env)
+        stamp["packages"] = msys2_packages([ucrt / d for d in dlls])
+        write_stamp(out.parent, stamp)
+        log(f"qemu-{target}: {len(dlls)} DLLs, {stamp['describe']}, "
+            f"series {stamp['series']['sha256'][:12]}")
 
 
 def ucrt_dlls(binary: Path) -> list[str]:
@@ -196,7 +232,13 @@ def stage_gdb() -> None:
         source = Path(portable)
         if not (source / "bin" / "gdb-multiarch.exe").is_file():
             raise SystemExit(f"invalid PP_GDB_ROOT: {source}")
-        shutil.copytree(source, PACK_STAGE / "debug" / "gdb")
+        # Its record of the MSYS2 packages it holds, as write_stamp() makes
+        if not (source / packs.STAMP).is_file():
+            raise SystemExit(f"PP_GDB_ROOT: no {packs.STAMP} saying which "
+                             "MSYS2 packages it holds (its source)")
+        shutil.copytree(source, PACK_STAGE / "debug" / "gdb",
+                        ignore=shutil.ignore_patterns(packs.STAMP))
+        shutil.copy2(source / packs.STAMP, PACK_STAGE / "debug" / packs.STAMP)
         log("gdb: staged portable build")
         return
     ucrt = MSYS2 / "ucrt64"
@@ -216,7 +258,30 @@ def stage_gdb() -> None:
                         "ensurepip", "site-packages", "lib2to3",
                         "__pycache__", "config-*", "pydoc_data", "*.a"))
     shutil.copytree(ucrt / "share" / "gdb", out / "share" / "gdb")
+    write_stamp(PACK_STAGE / "debug", {"packages": msys2_packages(
+        [exe] + [ucrt / "bin" / d for d in dlls])})
     log(f"gdb: gdb-multiarch, {len(dlls)} DLLs, Python {pyver}")
+
+
+def stage_sources() -> None:
+    """The source packs: each component the licence inventory says a
+    source pack carries, fetched from its source address (QEMU's release
+    tarball at the top, MSYS2 source packages in msys2/)."""
+    inv = licences.load(ROOT)
+    for pack in (p for p in packs.inventory() if p.kind == "source"):
+        out = PACK_STAGE / pack.id
+        out.mkdir(parents=True, exist_ok=True)
+        for c in inv.components:
+            if pack.id not in c.source_in or \
+                    not c.source.endswith((".tar.xz", ".tar.zst")):
+                continue
+            src = fetch(c.source)
+            dest = out / ("msys2" if "msys2.org" in c.source else "") / \
+                src.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        log(f"{pack.id}: {sum(1 for _ in out.rglob('*.tar.*'))} source "
+            "archives")
 
 
 def stage_renode(src: Path | None, cores: Path | None = None) -> None:
@@ -246,7 +311,8 @@ def default_renode() -> Path | None:
 
 def carried(index: dict, full: bool) -> list[dict]:
     """The packs the VSIX carries: what was asked for and what that needs."""
-    entries = {e["id"]: e for e in index["packs"]}
+    # Source packs stay downloads: SOURCE-OFFER.txt says where they are
+    entries = {e["id"]: e for e in index["packs"] if e["kind"] != "source"}
     if full:
         return list(entries.values())
     chosen: dict[str, dict] = {}
@@ -280,6 +346,111 @@ def stage_packs(full: bool, qemu_src: Path) -> dict:
     log(f"the VSIX carries {len(bundled)} packs, "
         f"{sum(e['download'] for e in bundled) / 2**20:.0f} MiB zipped")
     return index
+
+
+# What a pack or the VSIX gets from the build, not from a component
+GENERATED = (licences.NOTICES, licences.OFFER, "pack.json", "BUILD.txt")
+
+
+def vsix_part(member: str, kinds: dict[str, str]) -> tuple[str, str, str] | None:
+    """(pack, kind, path in it) of VSIX member @member, or None for the
+    notices the build writes; @kinds: pack id -> kind."""
+    rel = member.removeprefix("extension/")
+    if rel in GENERATED or rel.startswith("LICENSES/"):
+        return None
+    m = re.match(r"engine/app/packs/([^/]+)/[^/]+/(.+)", rel)
+    if m:
+        if m[2] in GENERATED or m[2].startswith("LICENSES/"):
+            return None
+        return m[1], kinds.get(m[1], "?"), m[2]
+    if rel.startswith("engine/app/"):
+        return "core", "core", rel[len("engine/app/"):]
+    if rel.startswith("engine/python/"):
+        return "python", "python", member
+    return "vsix", "vsix", member
+
+
+def vsix_terms(members: dict[str, Path], index: dict) -> licences.Terms:
+    """The licences of the VSIX's @members (member -> file on disk)."""
+    kinds = {e["id"]: e["kind"] for e in index["packs"]}
+    parts: dict[tuple[str, str], dict[str, Path]] = {}
+    for member, path in members.items():
+        part = vsix_part(member, kinds)
+        if part:
+            parts.setdefault(part[:2], {})[part[2]] = path
+    found = []
+    for (pack, kind), files in sorted(parts.items()):
+        found.append(licences.terms(pack, kind, sorted(files),
+                                    lambda p, f=files: f[p].read_bytes(),
+                                    ROOT))
+    return licences.merge("vsix", found)
+
+
+def staged_members() -> dict[str, Path]:
+    """What vsce will put in the VSIX, as its members: the extension
+    folder less .vscodeignore's patterns."""
+    ignore = [line.strip() for line in (EXT / ".vscodeignore")
+              .read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.startswith("#")]
+    out = {}
+    for p in sorted(EXT.rglob("*")):
+        rel = p.relative_to(EXT).as_posix()
+        if p.is_file() and not any(fnmatch.fnmatch(rel, g) or
+                                   fnmatch.fnmatch(rel, g.rstrip("*/") + "/*")
+                                   for g in ignore + VSIX_IGNORE):
+            out[f"extension/{rel}"] = p
+    return out
+
+
+# Not in the VSIX either (vsce leaves them out on its own)
+VSIX_IGNORE = ["package-lock.json", ".gitignore", ".vscodeignore",
+               "node_modules/**", "src/**", "test/**"]
+
+
+def write_vsix_notices(index: dict) -> licences.Terms:
+    """The VSIX's LICENSE.txt (the project's, which vsce wants), and the
+    notices of everything it carries: THIRD-PARTY-NOTICES.txt, LICENSES/
+    and SOURCE-OFFER.txt beside package.json."""
+    for old in [EXT / "LICENSES", *(EXT / n for n in GENERATED[:2])]:
+        if old.is_dir():
+            shutil.rmtree(old)
+        elif old.exists():
+            old.unlink()
+    shutil.copyfile(ROOT / "LICENSE", EXT / "LICENSE.txt")
+    t = vsix_terms(staged_members(), index)
+    if t.unmatched:
+        raise SystemExit("no licence in licences/inventory.yaml for:\n  " +
+                         "\n  ".join(t.unmatched[:20]))
+    version = packs.release_version()
+    sources = {e["id"]: f"pack '{e['id']}' {e['version']} ({e['url']})"
+               for e in index["packs"] if e["kind"] == "source"}
+    title = f"Peripheral Pretender VS Code extension {version}"
+    (EXT / licences.NOTICES).write_text(
+        licences.notices(title, t, ROOT, sources), encoding="utf-8")
+    offer = licences.source_offer(title, t, ROOT, sources)
+    if offer:
+        (EXT / licences.OFFER).write_text(offer, encoding="utf-8")
+    for rel, data in licences.notice_files(t, ROOT).items():
+        (EXT / rel).parent.mkdir(parents=True, exist_ok=True)
+        (EXT / rel).write_bytes(data)
+    log(f"VSIX licences: {', '.join(t.ids)}")
+    return t
+
+
+def check_vsix(vsix: Path, index: dict) -> None:
+    """Every member of the built VSIX is covered by the licence inventory,
+    and its notices are in it."""
+    with zipfile.ZipFile(vsix) as z:
+        names = z.namelist()
+        kinds = {e["id"]: e["kind"] for e in index["packs"]}
+        missing = [n for n in names if n.startswith("extension/") and
+                   (part := vsix_part(n, kinds)) and not
+                   licences.load(ROOT).covering(*part)]
+    need = [f"extension/{n}" for n in ("LICENSE.txt", licences.NOTICES)]
+    absent = [n for n in need if n not in names]
+    if missing or absent:
+        raise SystemExit(f"{vsix.name}: no licence for {missing[:10]}; "
+                         f"missing {absent}")
 
 
 def smoke(full: bool) -> None:
@@ -348,6 +519,9 @@ def smoke(full: bool) -> None:
 
 
 def package() -> Path:
+    """vsce package: with the LICENSE.txt write_vsix_notices() put there,
+    vsce takes it as the extension's licence, and its licence check
+    stays on."""
     npm = shutil.which("npm") or "npm"
     if not (EXT / "node_modules").is_dir():
         subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=EXT,
@@ -390,10 +564,13 @@ def main(argv: list[str] | None = None) -> int:
     stage_qemu(args.qemu)
     stage_gdb()
     stage_renode(args.renode, args.renode_cores)
-    stage_packs(args.full, args.qemu)
+    stage_sources()
+    index = stage_packs(args.full, args.qemu)
+    write_vsix_notices(index)
     smoke(args.full)
     if not args.skip_package:
         vsix = package()
+        check_vsix(vsix, index)
         log(f"{vsix} ({vsix.stat().st_size / 2**20:.1f} MiB)")
     return 0
 

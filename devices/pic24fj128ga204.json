@@ -4,7 +4,12 @@
  "source": {
   "edc": "PIC24FJ128GA204.PIC",
   "dfp": "PIC24F-GA-GB_DFP",
-  "dfp_version": "1.11.479"
+  "dfp_version": "1.11.479",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC24FJ128GA204",

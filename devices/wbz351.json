@@ -5,7 +5,12 @@
   "atdf": "WBZ351.atdf",
   "atdf_timestamp": "2025-09-11T08:39:14Z",
   "dfp": "PIC32CX-BZ3_DFP",
-  "dfp_version": "1.4.259"
+  "dfp_version": "1.4.259",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "WBZ351",

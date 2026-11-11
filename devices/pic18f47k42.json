@@ -8,7 +8,12 @@
   "file": "PIC18F47K42.PIC",
   "pack": "PIC18F-K_DFP",
   "version": "1.17.312",
-  "datasheet": "40001919"
+  "datasheet": "40001919",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "memory": {
   "flash": {

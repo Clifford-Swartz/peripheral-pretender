@@ -5,7 +5,12 @@
   "atdf": "WBZ451.atdf",
   "atdf_timestamp": "2023-10-17T09:04:59Z",
   "dfp": "PIC32CX-BZ_DFP",
-  "dfp_version": "1.4.243"
+  "dfp_version": "1.4.243",
+  "notice": {
+   "copyright": "Copyright (c) 2017 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the file's SPDX line; the pack has no LICENSE.txt"
+  }
  },
  "device": {
   "name": "WBZ451",

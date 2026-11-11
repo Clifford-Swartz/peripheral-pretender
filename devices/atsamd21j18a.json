@@ -5,7 +5,12 @@
   "atdf": "ATSAMD21J18A.atdf",
   "atdf_timestamp": "2019-11-25T06:52:33Z",
   "dfp": "SAMD21_DFP",
-  "dfp_version": "3.8.270"
+  "dfp_version": "3.8.270",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMD21J18A",

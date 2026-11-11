@@ -5,7 +5,12 @@
   "atdf": "ATSAML22N18A.atdf",
   "atdf_timestamp": "2025-07-07T00:25:18Z",
   "dfp": "SAML22_DFP",
-  "dfp_version": "3.9.215"
+  "dfp_version": "3.9.215",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAML22N18A",

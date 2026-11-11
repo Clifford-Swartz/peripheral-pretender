@@ -25,13 +25,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import store
+from . import licences
 from .qemu import TARGETS, QemuNotFound, exe_name, find_qemu, list_chips, \
     list_machines, machine_target, qemu_env, qemu_version
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "tools" / "pp_web"
 
-KINDS = ("core", "engine", "family", "board", "clicks", "tool")
+KINDS = ("core", "engine", "family", "board", "clicks", "tool", "source")
 FIDELITY = ("silicon", "datasheet", "estimated")
 CLICK_CATEGORIES = ("display", "sensor", "input", "actuator", "wireless",
                     "interface")
@@ -124,7 +125,13 @@ FAMILIES = {
 SKIP = ("__pycache__", "*.pyc", "make_art.py", "render_click.py",
         "dxf_pads.py", "compose_carrier.py", "recolor_board.py", "gerber_art.py",
         "render_art.py", "*.md")
-GPL = "GPL-2.0-or-later"
+# What QEMU's binaries are built from: upstream and the patches on it
+QEMU_BASE = "v11.1.2"
+# A binary pack's record of what it was built from, staged beside it by
+# scripts/build_vsix.py (its content goes into pack.json "source")
+STAMP = ".pp-source.json"
+# Already compressed: stored as they are
+STORED = (".xz", ".zst", ".gz", ".zip", ".bz2")
 # Earliest engine that reads packs, and whose QEMU has the generic kits
 CORE = ">=0.7"
 ENGINE = ">=0.7"
@@ -143,26 +150,45 @@ class Pack:
     files: list[str] = field(default_factory=list)    # from the root
     built: list[str] = field(default_factory=list)    # staged by a build
     fidelity: dict[str, dict[str, str]] = field(default_factory=dict)
-    licence: str = "MIT"
     notes: str = ""
     title: str = ""
     extra: dict = field(default_factory=dict)    # catalog entries it brings
+    source: str = ""        # the source pack of its GPL and LGPL binaries
 
-    def manifest(self, version: str, root: Path = ROOT) -> dict:
+    def terms(self, root: Path = ROOT, built: list[str] | None = None,
+              read=None) -> licences.Terms:
+        """Its licences, from licences/inventory.yaml: of its files and
+        @built (the build products staged for it); without @built, of what
+        the inventory names for its build products."""
+        if read is None:
+            def read(p):
+                return (root / p).read_bytes()
+        return licences.terms(self.id, self.kind,
+                              sorted(self.files) + list(built or []), read,
+                              root,
+                              declared=bool(self.built) and built is None)
+
+    def manifest(self, version: str, root: Path = ROOT,
+                 terms: licences.Terms | None = None) -> dict:
         """pack.json: what the pack is, needs and holds; sha256 and size
         over its repository files (build products are hashed when they
-        are staged)."""
+        are staged); its licences from licences/inventory.yaml."""
         digest, size = hashlib.sha256(), 0
         for f in sorted(self.files):
             data = (root / f).read_bytes()
             digest.update(f.encode() + b"\0" + data)
             size += len(data)
+        t = terms or self.terms(root)
         m = {"id": self.id, "kind": self.kind, "version": version,
              "requires": dict(sorted(self.requires.items())),
              "provides": {k: sorted(v) for k, v in
                           sorted(self.provides.items()) if v},
-             "licence": self.licence, "files": sorted(self.files),
+             "licence": t.expression, "licences": t.ids,
+             "components": [c.id for c in t.components],
+             "files": sorted(self.files),
              "size": size, "sha256": digest.hexdigest()}
+        if self.source:
+            m["source"] = {"pack": self.source}
         if self.built:
             m["built"] = list(self.built)
         if self.fidelity:
@@ -278,10 +304,10 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
             built=[f"qemu/{exe_name(target).removesuffix('.exe')}.exe "
                    "and the MSYS2 DLLs it "
                    "links (stripped, scripts/build_vsix.py)"],
-            licence=GPL, title=f"QEMU for {target.upper()} boards",
-            notes=f"Built from QEMU v11.1.2 and qemu/patches/ "
-                  f"({_patch_range(root)})" +
-                  (f"; {info['version']}" if info else "")))
+            source="qemu-src", title=f"QEMU for {target.upper()} boards",
+            notes=f"Built from QEMU {QEMU_BASE} and qemu/patches/ "
+                  f"({_patch_range(root)}); the source is the 'qemu-src' "
+                  "pack" + (f"; {info['version']}" if info else "")))
 
     devices = sorted(p.stem for p in (root / "devices").glob("*.json"))
     for family in sorted(set(FAMILIES[d] for d in devices)):
@@ -329,8 +355,10 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
              title="Firmware debugger (gdb)",
              built=["gdb: gdb-multiarch (Arm, AVR) with its Python and data "
                     "directory (scripts/build_vsix.py)"],
-             licence="GPL-3.0-or-later",
-             notes="Only for debugging firmware on the twin."),
+             source="debug-src",
+             notes="Only for debugging firmware on the twin; the source of "
+                   "gdb and its GPL and LGPL libraries is the 'debug-src' "
+                   "pack."),
         Pack("assistant", "tool", requires={"core": CORE},
              title="AI assistant bridge (MCP)",
              files=tree(root / "tools" / "pp_mcp", root),
@@ -349,15 +377,36 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
              title="Renode, a second emulator",
              provides={"engines": ["renode"]},
              files=tree(root / "tools" / "pp_renode", root),
-             built=["renode: the portable Renode build (MIT), unpacked"],
+             built=["renode: the portable Renode build, unpacked, with its "
+                    "licenses/ folder"],
              notes="Boards with a Renode CPU and console run on it from the "
                    "side panel's Engine choice."),
         Pack("analog", "tool", requires={"core": CORE},
              notes="ngspice's shared library, installed separately (MSYS2 "
                    "mingw-w64-ucrt-x86_64-ngspice or $PP_NGSPICE): not "
                    "bundled, FFTW is GPL. The bench solves DC without it."),
+        # The corresponding source of the GPL and LGPL binaries, published
+        # beside them (GPLv2 3, LGPLv2.1 6(d), GPLv3 6(d)): never installed
+        # unless asked for
+        Pack("qemu-src", "source", title="Source of the QEMU packs",
+             files=_patches(root) + ["qemu/setup.sh", "qemu/README.md"],
+             built=[f"qemu-{QEMU_BASE[1:]}.tar.xz (upstream release) and "
+                    "msys2/: the MSYS2 source packages of the LGPL libraries "
+                    "the QEMU packs carry (scripts/build_vsix.py)"],
+             notes=f"QEMU {QEMU_BASE}, the patch series every qemu-* pack of "
+                   "this release was built from, and the build instructions "
+                   "(BUILD.txt)."),
+        Pack("debug-src", "source", title="Source of the debug pack",
+             built=["msys2/: the MSYS2 source packages of gdb and its GPL "
+                    "and LGPL libraries (scripts/build_vsix.py)"],
+             notes="The corresponding source of the 'debug' pack."),
     ]
     return packs
+
+
+def _patches(root: Path) -> list[str]:
+    return sorted(p.relative_to(root).as_posix() for p in
+                  (root / "qemu" / "patches").glob("[0-9][0-9][0-9][0-9]-*.patch"))
 
 
 def _patch_range(root: Path) -> str:
@@ -380,7 +429,8 @@ def manifests(qemu: bool = True, root: Path = ROOT) -> list[dict]:
 def _zip_add(z: zipfile.ZipFile, name: str, data: bytes) -> int:
     """Add @name so that the same content always makes the same zip."""
     info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-    info.compress_type = zipfile.ZIP_DEFLATED
+    info.compress_type = zipfile.ZIP_STORED if name.endswith(STORED) \
+        else zipfile.ZIP_DEFLATED
     info.external_attr = 0o644 << 16
     z.writestr(info, data)
     return len(data)
@@ -389,17 +439,194 @@ def _zip_add(z: zipfile.ZipFile, name: str, data: bytes) -> int:
 def _built_files(folder: Path) -> list[tuple[str, Path]]:
     return [(p.relative_to(folder).as_posix(), p)
             for p in sorted(folder.rglob("*")) if p.is_file() and
+            p.name != STAMP and
             not any(_skipped(part) for part in p.relative_to(folder).parts)]
+
+
+# -- What a binary was built from, and its source -----------------------------
+
+def _patch_ids(text: bytes, cwd: Path | None = None) -> list[str]:
+    """git patch-id --stable of each patch in @text (format-patch output),
+    in order: the same for a patch file and for the commit it made."""
+    r = subprocess.run(["git", "patch-id", "--stable"], input=text,
+                       capture_output=True, cwd=cwd, check=True)
+    return [line.split()[0] for line in r.stdout.decode().splitlines()
+            if line.strip()]
+
+
+def _series(ids: list[str]) -> dict:
+    return {"base": QEMU_BASE, "patches": len(ids),
+            "sha256": hashlib.sha256("\n".join(ids).encode()).hexdigest()}
+
+
+def patch_series(root: Path = ROOT) -> dict:
+    """The patch series in qemu/patches/: {"base", "patches", "sha256"},
+    the sha256 over each patch's patch-id."""
+    text = b"".join((root / p).read_bytes() for p in _patches(root))
+    return _series(_patch_ids(text, root))
+
+
+def qemu_built_from(binary: Path, src: Path, env: dict | None = None) -> dict:
+    """What the QEMU @binary was built from, from its version string (git
+    describe, written into it at build time) and the pp-qemu checkout @src:
+    the series of commits over QEMU_BASE as patch-ids, as patch_series()
+    has it for the patch files. A build from a dirty tree is refused: no
+    patch series says what it holds."""
+    out = subprocess.run([str(binary), "--version"], capture_output=True,
+                         text=True, env=env, check=True).stdout
+    m = re.search(r"\((v[\d.]+)-(\d+)-g([0-9a-f]+)(-dirty)?\)", out)
+    if not m:
+        raise PackError(f"{binary.name}: no git version in {out.strip()!r}")
+    if m[4]:
+        raise PackError(f"{binary.name} was built from a dirty tree "
+                        f"({m[0]}): build it from committed sources")
+    if m[1] != QEMU_BASE:
+        raise PackError(f"{binary.name} is based on {m[1]}, not {QEMU_BASE}")
+    commit = subprocess.run(["git", "-C", str(src), "rev-parse",
+                             f"{m[3]}^{{commit}}"], capture_output=True,
+                            text=True, check=True).stdout.strip()
+    text = subprocess.run(["git", "-C", str(src), "format-patch", "--stdout",
+                           f"{QEMU_BASE}..{commit}"], capture_output=True,
+                          check=True).stdout
+    stamp = {"describe": m[0].strip("()"), "commit": commit,
+             "series": _series(_patch_ids(text, src))}
+    status = binary.parent / "config.status"
+    if status.is_file():
+        exec_line = [x for x in status.read_text(errors="replace")
+                     .splitlines() if x.startswith("exec ")]
+        if exec_line:
+            stamp["configure"] = exec_line[-1].removeprefix("exec ") \
+                .replace(' "$@"', "")
+    return stamp
+
+
+class PackError(Exception):
+    """A pack that must not be built as staged."""
+
+
+def _source_packages(pack_id: str, root: Path) -> dict[str, str]:
+    """MSYS2 package -> version whose source pack @pack_id carries."""
+    out = {}
+    for c in licences.load(root).components:
+        if pack_id in c.source_in:
+            for pkg in c.msys2:
+                out[pkg] = c.version
+    return dict(sorted(out.items()))
+
+
+def source_stamp(pack: Pack, root: Path = ROOT) -> dict:
+    """What source pack @pack holds, as its binary packs' stamps say it."""
+    out: dict = {}
+    if pack.id == "qemu-src":
+        out["series"] = patch_series(root)
+    pkgs = _source_packages(pack.id, root)
+    if pkgs:
+        out["packages"] = pkgs
+    return out
+
+
+def check_source(binary: dict, stamp: dict, source: dict | None,
+                 root: Path = ROOT) -> list[str]:
+    """Why binary pack @binary (its stamp @stamp) does not match its source
+    pack's @source stamp, or []: its patch series and every MSYS2 package
+    it carries, at the version the licence inventory names."""
+    problems = []
+    if source is None:
+        return [f"{binary['id']}: its source pack {binary['source']['pack']} "
+                "is not built"]
+    if "series" in stamp and stamp["series"] != source.get("series"):
+        problems.append(f"{binary['id']} was built from {stamp['series']}, "
+                        f"its source pack holds {source.get('series')}")
+    comps = {p: c for c in licences.load(root).components for p in c.msys2}
+    for pkg, version in sorted(stamp.get("packages", {}).items()):
+        c = comps.get(pkg)
+        if c is None:
+            problems.append(f"{binary['id']}: {pkg} is not in "
+                            "licences/inventory.yaml")
+        elif c.version != version:
+            problems.append(f"{binary['id']}: {pkg} {version} staged, the "
+                            f"licence inventory has {c.version}")
+        elif binary["source"]["pack"] in c.source_in and \
+                source.get("packages", {}).get(pkg) != version:
+            problems.append(f"{binary['id']}: {pkg} {version}, its source "
+                            f"pack has {source.get('packages', {}).get(pkg)}")
+    return problems
+
+
+def _build_text(pack: Pack, stamp: dict) -> str:
+    series = stamp.get("series", {})
+    return f"""{pack.title}
+{"=" * len(pack.title)}
+
+QEMU {QEMU_BASE} (qemu-{QEMU_BASE[1:]}.tar.xz, the upstream release) with the
+{series.get("patches")} patches in qemu/patches/ (patch-id series sha256
+{series.get("sha256")}), as every qemu-* pack of this release was built.
+Each qemu-* pack's pack.json "source" names the same series, the commit it
+was built at and its configure line.
+
+To rebuild, in an MSYS2 UCRT64 shell (Windows), or on Linux or macOS:
+
+  mkdir pp-qemu && tar -xJf qemu-{QEMU_BASE[1:]}.tar.xz -C pp-qemu \
+      --strip-components=1
+  cd pp-qemu && git init -q && git add -A && git commit -qm upstream
+  git am --keep-cr --whitespace=nowarn ../qemu/patches/*.patch
+
+or let qemu/setup.sh clone {QEMU_BASE} and apply the patches itself:
+
+  qemu/setup.sh [--no-build] [QEMU_DIR]
+
+setup.sh then configures and builds each target as the packs were built
+(build/ for Arm, build-avr/, build-mips/, build-pic16/, build-pic18/ and
+build-pic24/: --target-list=<target>-softmmu --without-default-features
+--disable-docs --disable-werror, Arm with --enable-fdt=system), and the
+packs carry the stripped binaries with the MSYS2 DLLs they link.
+
+msys2/ holds the MSYS2 source packages (PKGBUILD, patches and upstream
+tarball) of the GPL and LGPL libraries beside the binaries, at the versions
+the binary packs carry; build them with makepkg-mingw.
+"""
 
 
 def build_pack(pack: Pack, out: Path, stage: Path | None, version: str,
                root: Path = ROOT) -> dict:
     """Write @pack's zip into @out; returns its index entry. @stage/<id>/
-    holds what it has that is not in the repository."""
-    built = _built_files(stage / pack.id) if pack.built and stage else []
+    holds what it has that is not in the repository. Refuses a file the
+    licence inventory does not cover, and a binary pack with no record of
+    what it was built from."""
+    folder = stage / pack.id if pack.built and stage else None
+    built = _built_files(folder) if folder else []
+    staged = dict(built)
+
+    def read(p: str) -> bytes:
+        return staged[p].read_bytes() if p in staged else \
+            (root / p).read_bytes()
+
+    t = pack.terms(root, [rel for rel, _ in built], read)
+    if t.unmatched:
+        raise PackError(f"{pack.id}: no licence in licences/inventory.yaml "
+                        f"for {', '.join(t.unmatched[:5])}")
     tag = store.platform_tag() if pack.built else "any"
-    m = pack.manifest(version, root)
+    m = pack.manifest(version, root, t)
     m["platform"] = tag
+    if pack.source:
+        if not (folder and (folder / STAMP).is_file()):
+            raise PackError(f"{pack.id}: no {STAMP} in the stage: what was "
+                            "it built from?")
+        m["source"].update(json.loads((folder / STAMP).read_text("utf-8")))
+    if pack.kind == "source":
+        m.update(source_stamp(pack, root))
+    # Where its GPL and LGPL parts' source is: the source pack it names
+    sources = {pack.source: f"pack '{pack.source}' {version}"}         if pack.source else {}
+    extra = {licences.NOTICES: licences.notices(
+        f"{pack.title or pack.id} ({pack.id} {version})", t, root,
+        sources).encode()}
+    offer = None if pack.kind == "source" else         licences.source_offer(f"{pack.id} {version}", t, root, sources)
+    if offer:
+        extra[licences.OFFER] = offer.encode()
+    if pack.id == "qemu-src":
+        extra["BUILD.txt"] = _build_text(pack, m).encode()
+    extra.update(licences.notice_files(t, root))
+    m["notices"] = sorted(extra)
     suffix = "" if tag == "any" else f"-{tag}"
     name = f"{pack.id}-{version}{suffix}.zip"
     size = 0
@@ -409,12 +636,17 @@ def build_pack(pack: Pack, out: Path, stage: Path | None, version: str,
             size += _zip_add(z, f, (root / f).read_bytes())
         for rel, path in built:
             size += _zip_add(z, rel, path.read_bytes())
-    data = (out / name).read_bytes()
+        for rel, data in sorted(extra.items()):
+            size += _zip_add(z, rel, data)
+    digest = hashlib.sha256()
+    with open(out / name, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
     entry = {k: m[k] for k in ("id", "kind", "version", "platform", "requires",
-                               "provides", "licence")}
-    entry.update(url=name, size=size, download=len(data),
-                 sha256=hashlib.sha256(data).hexdigest())
-    for k in ("title", "fidelity", "notes"):
+                               "provides", "licence", "licences")}
+    entry.update(url=name, size=size, download=(out / name).stat().st_size,
+                 sha256=digest.hexdigest())
+    for k in ("title", "fidelity", "notes", "source", "series", "packages"):
         if k in m:
             entry[k] = m[k]
     return entry
@@ -424,21 +656,42 @@ def build(out: Path, stage: Path | None = None,
           only: list[str] | None = None, qemu: bool = True,
           root: Path = ROOT) -> dict:
     """Write the packs into @out with their index, packs.json. A pack whose
-    build products are not in @stage is left out and listed in "skipped"."""
+    build products are not in @stage is left out and listed in "skipped".
+    Source packs come first; a binary pack whose source pack (built now, or
+    already in @out) does not hold what it was built from is refused."""
     boards = [_json(p) for p in
               sorted((root / "tools" / "pp_web" / "boards").glob("*/board.json"))]
     engines = {t: engine_info(t, boards) for t in TARGETS} if qemu \
         else {}
     version = release_version(root)
     out.mkdir(parents=True, exist_ok=True)
+    before = {}
+    if (out / "packs.json").is_file():
+        before = {e["id"]: e for e in
+                  _json(out / "packs.json").get("packs", [])
+                  if e.get("kind") == "source" and e["version"] == version}
     entries, skipped = [], []
-    for pack in inventory(root, engines):
+    order = sorted(inventory(root, engines), key=lambda p: p.kind != "source")
+    for pack in order:
         if pack.kind == "core" or (only and pack.id not in only) or \
                 not (pack.files or pack.built):
             continue
         if pack.built and not (stage and (stage / pack.id).is_dir()):
             skipped.append(pack.id)
             continue
+        if pack.source:
+            have = {e["id"]: e for e in entries}
+            source = have.get(pack.source) or before.get(pack.source)
+            stamp_file = stage / pack.id / STAMP
+            stamp = json.loads(stamp_file.read_text("utf-8")) \
+                if stamp_file.is_file() else {}
+            problems = check_source(
+                {"id": pack.id, "source": {"pack": pack.source}}, stamp,
+                source, root)
+            if problems:
+                raise PackError("refusing to build a binary pack whose "
+                                "source pack does not match:\n  " +
+                                "\n  ".join(problems))
         entries.append(build_pack(pack, out, stage, version, root))
     index = {"format": store.INDEX_FORMAT, "version": version,
              "packs": entries}

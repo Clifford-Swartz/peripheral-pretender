@@ -4,7 +4,12 @@
  "source": {
   "edc": "DSPIC33CK64MC105.PIC",
   "dfp": "dsPIC33CK-MC_DFP",
-  "dfp_version": "1.11.412"
+  "dfp_version": "1.11.412",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "DSPIC33CK64MC105",

@@ -5,7 +5,12 @@
   "atdf": "SAM9X75D2G.atdf",
   "atdf_timestamp": "2026-05-13T07:22:22Z",
   "dfp": "SAM9X7_DFP",
-  "dfp_version": "1.14.258"
+  "dfp_version": "1.14.258",
+  "notice": {
+   "copyright": "Copyright (c) 2025 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "SAM9X75D2G",

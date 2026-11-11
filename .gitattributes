@@ -11,3 +11,5 @@ qemu/patches/*.patch -text
 # and these to tlib and renode-infrastructure (renode/setup.sh)
 renode/patches/*/*.patch -text
 *.sh text eol=lf
+# Licence texts as their authors wrote them: never convert line endings
+licences/texts/** -text

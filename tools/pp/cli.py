@@ -344,9 +344,13 @@ def cmd_packs_verb(args: argparse.Namespace) -> int:
     """pp packs list|install|remove|bundle|import|find|build"""
     from .. import store
     if args.verb == "build":
-        from .packs import build
-        index = build(args.out, args.stage, args.only,
-                      qemu=not args.no_qemu)
+        from .packs import PackError, build
+        try:
+            index = build(args.out, args.stage, args.only,
+                          qemu=not args.no_qemu)
+        except PackError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
         print(f"# {len(index['packs'])} packs in {args.out}, "
               f"{_megabytes(sum(e['download'] for e in index['packs']))}",
               file=sys.stderr)

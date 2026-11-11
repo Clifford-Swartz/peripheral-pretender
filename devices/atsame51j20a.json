@@ -5,7 +5,12 @@
   "atdf": "ATSAME51J20A.atdf",
   "atdf_timestamp": "2025-07-02T14:30:08Z",
   "dfp": "SAME51_DFP",
-  "dfp_version": "3.9.267"
+  "dfp_version": "3.9.267",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAME51J20A",

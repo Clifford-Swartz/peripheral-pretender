@@ -5,7 +5,12 @@
   "atdf": "ATtiny1607.atdf",
   "atdf_timestamp": "",
   "dfp": "ATtiny_DFP",
-  "dfp_version": "3.4.278"
+  "dfp_version": "3.4.278",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATtiny1607",

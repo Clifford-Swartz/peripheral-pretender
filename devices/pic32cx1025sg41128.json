@@ -5,7 +5,12 @@
   "atdf": "PIC32CX1025SG41128.atdf",
   "atdf_timestamp": "2025-10-10T13:41:20Z",
   "dfp": "PIC32CX-SG41_DFP",
-  "dfp_version": "1.6.172"
+  "dfp_version": "1.6.172",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CX1025SG41128",

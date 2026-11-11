@@ -5,7 +5,12 @@
   "atdf": "ATSAME70Q21B.atdf",
   "atdf_timestamp": "2025-07-21T07:56:16Z",
   "dfp": "SAME70_DFP",
-  "dfp_version": "4.13.292"
+  "dfp_version": "4.13.292",
+  "notice": {
+   "copyright": "Copyright (c) 2017 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAME70Q21B",

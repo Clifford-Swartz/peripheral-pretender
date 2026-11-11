@@ -5,7 +5,12 @@
   "atdf": "ATSAMD11D14AM.atdf",
   "atdf_timestamp": "2025-07-18T12:13:11Z",
   "dfp": "SAMD11_DFP",
-  "dfp_version": "2.7.195"
+  "dfp_version": "2.7.195",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMD11D14AM",

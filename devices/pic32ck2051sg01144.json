@@ -5,7 +5,12 @@
   "atdf": "PIC32CK2051SG01144.atdf",
   "atdf_timestamp": "2026-09-01T07:32:54Z",
   "dfp": "PIC32CK-SG_DFP",
-  "dfp_version": "1.10.278"
+  "dfp_version": "1.10.278",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CK2051SG01144",

@@ -5,7 +5,12 @@
   "atdf": "ATSAMR34J18B.atdf",
   "atdf_timestamp": "2023-04-12T13:57:45Z",
   "dfp": "SAMR34_DFP",
-  "dfp_version": "2.2.187"
+  "dfp_version": "2.2.187",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMR34J18B",

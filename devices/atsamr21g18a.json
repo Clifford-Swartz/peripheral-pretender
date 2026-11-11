@@ -5,7 +5,12 @@
   "atdf": "ATSAMR21G18A.atdf",
   "atdf_timestamp": "2020-11-26T16:56:39Z",
   "dfp": "SAMR21_DFP",
-  "dfp_version": "2.1.155"
+  "dfp_version": "2.1.155",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the file's SPDX line; the pack has no LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMR21G18A",

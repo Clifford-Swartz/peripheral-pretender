@@ -3,3 +3,7 @@ out/
 engine/
 *.vsix
 .vscode-test/
+LICENSE.txt
+THIRD-PARTY-NOTICES.txt
+SOURCE-OFFER.txt
+LICENSES/

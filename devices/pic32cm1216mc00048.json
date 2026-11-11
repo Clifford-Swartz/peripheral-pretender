@@ -5,7 +5,12 @@
   "atdf": "PIC32CM1216MC00048.atdf",
   "atdf_timestamp": "2021-03-23T20:32:05Z",
   "dfp": "PIC32CM-MC_DFP",
-  "dfp_version": "1.4.67"
+  "dfp_version": "1.4.67",
+  "notice": {
+   "copyright": "Copyright (c) 2019 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the file's SPDX line; the pack has no LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CM1216MC00048",

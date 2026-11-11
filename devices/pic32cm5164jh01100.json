@@ -5,7 +5,12 @@
   "atdf": "PIC32CM5164JH01100.atdf",
   "atdf_timestamp": "2024-08-19T07:01:34Z",
   "dfp": "PIC32CM-JH_DFP",
-  "dfp_version": "1.3.221"
+  "dfp_version": "1.3.221",
+  "notice": {
+   "copyright": "Copyright (c) 2019 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the file's SPDX line; the pack has no LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CM5164JH01100",

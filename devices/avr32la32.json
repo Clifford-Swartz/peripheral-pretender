@@ -5,7 +5,12 @@
   "atdf": "AVR32LA32.atdf",
   "atdf_timestamp": "",
   "dfp": "AVR-Lx_DFP",
-  "dfp_version": "1.4.50"
+  "dfp_version": "1.4.50",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "AVR32LA32",

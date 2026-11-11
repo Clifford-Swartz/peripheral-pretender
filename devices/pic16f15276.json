@@ -4,7 +4,12 @@
  "source": {
   "edc": "PIC16F15276.PIC",
   "dfp": "PIC16F1xxxx_DFP",
-  "dfp_version": "1.32.471"
+  "dfp_version": "1.32.471",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC16F15276",

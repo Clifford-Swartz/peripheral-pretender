@@ -5,7 +5,12 @@
   "atdf": "PIC32CM5164LE00100.atdf",
   "atdf_timestamp": "2022-09-09T06:08:26Z",
   "dfp": "PIC32CM-LE_DFP",
-  "dfp_version": "1.4.336"
+  "dfp_version": "1.4.336",
+  "notice": {
+   "copyright": "Copyright (c) 2019 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CM5164LE00100",
