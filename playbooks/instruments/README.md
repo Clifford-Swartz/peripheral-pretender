@@ -89,6 +89,8 @@ More the table can say:
   checks each (`match` is a regular expression on the reply; `models` limits it to some model
   numbers) and refuses the instrument if one does not hold. It never changes the setting itself.
 - A variant can drop a channel the family has: `"33511B": {channels: {"source:2": null}}`.
+  Every variant whose pattern matches the model number applies, in file order, so one entry can
+  say how many channels a model has and another its bandwidth.
 
 ## 3. An instrument that needs code: write a driver
 

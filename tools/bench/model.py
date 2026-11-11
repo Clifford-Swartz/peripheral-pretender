@@ -85,27 +85,34 @@ class InstrumentModel:
                    for k, rx in self.idn.items())
 
     def for_variant(self, model_number: str) -> "InstrumentModel":
-        """This family narrowed to one model number: its variant's channel
-        limits replace the family defaults. A channel the variant maps to
-        null is one this model number does not have (a one-channel member
-        of a two-channel family)."""
-        for rx, over in self.variants.items():
-            if re.fullmatch(rx, model_number.strip(), re.I):
-                chans = []
-                table = over.get("channels") or {}
-                for c in self.channels:
-                    key = f"{c.capability}:{c.id}"
-                    if key in table and table[key] is None:
-                        continue
-                    extra = table.get(key) or {}
-                    chans.append(Channel(c.id, c.capability,
-                                         {**c.limits, **extra}))
-                return InstrumentModel(
-                    self.id, f"{self.name} ({model_number})",
-                    self.manufacturer, self.driver, self.capabilities,
-                    chans, self.idn, self.manual, self.scpi, {}, self.path,
-                    self.raw)
-        return self
+        """This family narrowed to one model number: its variants' channel
+        limits replace the family defaults. Every variant whose pattern
+        matches applies, in file order (later ones win), so one dimension
+        (channel count) and another (bandwidth) can be separate entries. A
+        channel a matching variant maps to null is one this model number
+        does not have (a one-channel member of a two-channel family)."""
+        number = model_number.strip()
+        matched = [over for rx, over in self.variants.items()
+                   if re.fullmatch(rx, number, re.I)]
+        if not matched:
+            return self
+        dropped: set[str] = set()
+        extra: dict[str, dict] = {}
+        for over in matched:
+            for key, val in (over.get("channels") or {}).items():
+                if val is None:
+                    dropped.add(key)
+                else:
+                    extra.setdefault(key, {}).update(val)
+        chans = [Channel(c.id, c.capability,
+                         {**c.limits, **extra.get(f"{c.capability}:{c.id}",
+                                                  {})})
+                 for c in self.channels
+                 if f"{c.capability}:{c.id}" not in dropped]
+        return InstrumentModel(
+            self.id, f"{self.name} ({model_number})", self.manufacturer,
+            self.driver, self.capabilities, chans, self.idn, self.manual,
+            self.scpi, {}, self.path, self.raw)
 
     def command(self, key: str) -> str | None:
         return (self.scpi.get("commands") or {}).get(key)

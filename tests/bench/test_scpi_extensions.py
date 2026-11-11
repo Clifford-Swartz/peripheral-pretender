@@ -69,6 +69,19 @@ def test_a_variant_drops_a_channel():
     assert i.channels("source") == ["1", "2"]
 
 
+def test_every_matching_variant_applies():
+    m = model(variants={"G.": {"channels": {"source:1": {"max_v": 3}}},
+                        "G2": {"channels": {"source:2": {"max_v": 4},
+                                            "source:1": {"bw": 1}}},
+                        "G1": {"channels": {"source:2": None}}})
+    g2 = m.for_variant("G2")
+    assert g2.limit("source", "1", "max_v") == 3
+    assert g2.limit("source", "1", "bw") == 1
+    assert g2.limit("source", "2", "max_v") == 4
+    assert m.for_variant("G1").channel_ids("source") == ["1"]
+    assert m.for_variant("H9") is m
+
+
 def test_a_shape_with_its_own_template():
     i, t = inst()
     i.set_waveform("2", Waveform("dc", offset_v=1.5))
