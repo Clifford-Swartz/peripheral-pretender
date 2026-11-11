@@ -37,6 +37,10 @@ ENTRY_POINT_GROUP = "peripheral_pretender.bench_drivers"
 BUILTIN = {
     "scpi": "tools.bench.drivers.scpi:ScpiInstrument",
     "rigol-ds1000z": "tools.bench.drivers.rigol_ds1000z:RigolDs1000z",
+    "siglent-sds": "tools.bench.drivers.siglent:SiglentSds",
+    "siglent-sds1000x-e": "tools.bench.drivers.siglent:SiglentSds1000xe",
+    "siglent-spd3303x": "tools.bench.drivers.siglent:SiglentSpd3303x",
+    "siglent-sdg": "tools.bench.drivers.siglent:SiglentSdg",
     "twin": "tools.bench.drivers.twin:TwinInstrument",
     "saleae": "tools.bench.drivers.saleae:SaleaeLogic",
     "sigrok": "tools.bench.drivers.sigrok:SigrokInstrument",

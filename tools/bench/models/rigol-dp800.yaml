@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL DP800 Series programmable linear DC power supplies (three outputs).
+# Every fact is from the Programming Guide cited; page numbers are its.
+schema: pp-instrument/1
+id: rigol-dp800
+name: RIGOL DP800 Series programmable DC power supply
+manufacturer: RIGOL Technologies
+driver: scpi
+manual:
+  - title: "RIGOL Programming Guide, DP800 Series Programmable Linear DC Power Supply"
+    document: PGH03102-1110
+    edition: "Mar. 2013"
+    url: https://www.batronix.com/pdf/Rigol/DP800_ProgrammingGuide_EN.pdf
+    used: >-
+      Parameter types (1-5); :APPLy ranges per channel and model (2-6);
+      :INSTrument[:SELEct]? ratings per model (2-15); :MEASure:CURRent? and
+      :MEASure[:VOLTage]? (2-16, 2-17); :OUTPut:OVP[:STATe], :OUTPut:OVP:VALue,
+      :OUTPut:OCP[:STATe] (2-32 to 2-35); :OUTPut[:STATe] (2-35);
+      [:SOURce[n]]:CURRent and :VOLTage (2-46, 2-48); :SYSTem:ERRor? (2-59);
+      *IDN?; Appendix B factory settings. This edition covers the DP831A,
+      DP832A and DP832 only; later DP800 models (DP811A, DP821A, ...) are not
+      in it and not matched here.
+# *IDN? -> "RIGOL TECHNOLOGIES,DP831A,DP8A000001,00.01.01"
+idn:
+  manufacturer: "RIGOL TECHNOLOGIES"
+  model: "DP83[12]A?"
+capabilities: [supply]
+# Ratings from :INSTrument? (2-15): DP832/DP832A CH1 30V/3A, CH2 30V/3A,
+# CH3 5V/3A (the family default here); DP831A CH1 8V/5A, CH2 30V/2A, CH3
+# -30V/2A. :APPLy accepts a little more (DP832 CH1 to 32 V, 3.2 A; 2-6):
+# the ratings are the limits. Readback uncertainty: not in this guide.
+channels:
+  - {id: "CH1", capability: supply, min_v: 0, max_v: 30.0, max_a: 3.0}
+  - {id: "CH2", capability: supply, min_v: 0, max_v: 30.0, max_a: 3.0}
+  - {id: "CH3", capability: supply, min_v: 0, max_v: 5.0, max_a: 3.0}
+variants:
+  "DP832A?": {channels: {}}
+  "DP831A": {channels: {"supply:CH1": {max_v: 8.0, max_a: 5.0}, "supply:CH2": {max_v: 30.0, max_a: 2.0}, "supply:CH3": {min_v: -30.0, max_v: 0, max_a: 2.0}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # *CLS only: *RST would also reset protection settings (Appendix B)
+  init: ["*CLS"]
+  # -113,"Undefined header; keyword cannot be found" (2-59)
+  error_query: ":SYSTem:ERRor?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    # [:SOURce[n]]:VOLTage / :CURRent, n = 1|2|3 (2-46, 2-48)
+    set_voltage: ":SOURce{n}:VOLTage {volts:.3f}"
+    set_current_limit: ":SOURce{n}:CURRent {amps:.4f}"
+    # :OUTPut[:STATe] [{CH1|CH2|CH3},]{ON|OFF}; the query returns ON or
+    # OFF (2-35)
+    output_on: ":OUTPut CH{n},ON"
+    output_off: ":OUTPut CH{n},OFF"
+    output_query: ":OUTPut? CH{n}"
+    # 1.0000 / 5.0000 (2-16, 2-17)
+    measure_voltage: ":MEASure:VOLTage? CH{n}"
+    measure_current: ":MEASure:CURRent? CH{n}"
+    # Over-voltage protection level and state (2-34, 2-35). Over-current
+    # protection is left out on purpose: it trips at its own level
+    # (:OUTPut:OCP:VALue, default the channel's maximum), not at the
+    # current limit, and the bench gives no level for it.
+    set_ovp: ":OUTPut:OVP:VALue CH{n},{volts:.3f}"
+    ovp_on: ":OUTPut:OVP CH{n},ON"

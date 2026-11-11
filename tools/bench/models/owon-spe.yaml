@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# OWON SPE Series single-channel programmable DC power supplies (SPE3051,
+# SPE3102, SPE3103, SPE6053, SPE6102, SPE6103). Commands from OWON's
+# single-channel programming manual; ratings from the SPE user manual.
+schema: pp-instrument/1
+id: owon-spe
+name: OWON SPE Series programmable DC power supply
+manufacturer: OWON
+driver: scpi
+manual:
+  - title: "Single Channel DC Power Supply Programming Manual (OWON; SP, SPE and SPS series)"
+    document: "no document number or date printed"
+    edition: "as hosted 2025-07"
+    url: https://tm-co.co.jp/wp/wp-content/uploads/2025/07/SP_and_SPE_SPS_programming_manual.pdf
+    used: >-
+      *IDN? ("OWON,<model>,<serial number>,FV:X.XX.XX"); MEASure:VOLTage?,
+      MEASure:CURRent? (replies like 1.000); OUTPut {0|1|ON|OFF}, OUTPut?
+      (returns 1 or 0); CURRent, CURRent:LIMit (OCP level), VOLTage,
+      VOLTage:LIMit (OVP level) and their queries; communication over USB,
+      serial or LAN. OWON lists it as the programming manual for the SP, SPE
+      and SPS series; it names no SPE model itself, documents no error
+      queue and gives no serial settings.
+  - title: "SPE Series single-channel DC power supplies, user manual (Russian edition)"
+    document: "Fujian Lilliput Optoelectronics / testers.ru, v1.0.1"
+    edition: "2022"
+    url: https://static.chipdip.ru/lib/951/DOC023951290.pdf
+    used: "Model table: voltage, current and power of each SPE model."
+# *IDN? -> "OWON,P4305,1715040,FV:V1.0.2" (the manual's example)
+idn:
+  manufacturer: "OWON"
+  model: "SPE(3051|3102|3103|6053|6102|6103)"
+capabilities: [supply]
+# Ratings from the model table: SPE30xx 30 V, SPE60xx 60 V; xx51/xx53 5 A,
+# xx02/xx03 10 A (SPE3051 30 V 5 A 150 W; SPE3102 30 V 10 A 200 W; SPE3103
+# 30 V 10 A 300 W; SPE6053 60 V 5 A 300 W; SPE6102 60 V 10 A 200 W;
+# SPE6103 60 V 10 A 300 W). Power limits voltage times current further.
+channels:
+  - {id: "1", capability: supply, min_v: 0, max_v: 30.0, max_a: 5.0}
+variants:
+  "SPE3051": {channels: {}}
+  "SPE310[23]": {channels: {"supply:1": {max_a: 10.0}}}
+  "SPE6053": {channels: {"supply:1": {max_v: 60.0}}}
+  "SPE610[23]": {channels: {"supply:1": {max_v: 60.0, max_a: 10.0}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # The manual gives no serial settings: put the port's baud_rate (as the
+  # supply's menu shows it) in the bench file entry for an ASRL resource.
+  init: []
+  # No error queue documented: every setting is read back instead, and one
+  # the supply did not take raises (the replies have three decimals).
+  check_errors: false
+  verify:
+    set_voltage: "VOLT?"
+    set_current_limit: "CURR?"
+    set_ovp: "VOLT:LIM?"
+  verify_abs: 0.0015
+  commands:
+    set_voltage: "VOLT {volts:.3f}"
+    set_current_limit: "CURR {amps:.3f}"
+    output_on: "OUTP 1"
+    output_off: "OUTP 0"
+    output_query: "OUTP?"
+    measure_voltage: "MEAS:VOLT?"
+    measure_current: "MEAS:CURR?"
+    # The supply's own over-voltage trip (VOLTage:LIMit). Its over-current
+    # trip (CURRent:LIMit) needs a level the bench does not pass, so it is
+    # left alone; the current limit (CURRent) still holds the output.
+    set_ovp: "VOLT:LIM {volts:.3f}"
