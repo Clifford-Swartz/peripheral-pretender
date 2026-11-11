@@ -97,7 +97,8 @@ def test_platform_from_the_descriptor(tmp_path):
     plat = generate(BOARD, tmp_path)
     repl = plat.repl.read_text(encoding="utf-8")
     assert plat.console == "eusart1" and plat.port == "port"
-    assert plat.load == "sysbus.soc LoadFirmware @{elf}"
+    assert plat.load(tmp_path / "x.elf") == [
+        f"sysbus.soc LoadFirmware @{_monitor_path(tmp_path / 'x.elf')}"]
     assert 'cpu: CPU.PP_Pic16Cpu @ sysbus\n    cpuType: "pic16f1"' in repl
     assert "flash: Memory.MappedMemory @ sysbus 0x0\n    size: 0x8000" in repl
     assert "soc: Miscellaneous.PP_Pic16Soc @ sysbus 0x10000" in repl
