@@ -77,7 +77,7 @@ def board_of(machine: str) -> dict | None:
 
 def why_not(machine: str) -> str | None:
     """Why @machine's board cannot play on Renode here; None if it can."""
-    from tools.pp_renode.platform import CPU_TYPES, console_sercom
+    from tools.pp_renode.platform import console_sercom, has_cpu
     from tools.pp_renode.run import RenodeNotFound, find_renode
     from tools.pp_renode.session import _architecture
     try:
@@ -88,7 +88,7 @@ def why_not(machine: str) -> str | None:
     if board is None:
         return f"no board for machine {machine.split(',')[0]}"
     arch = _architecture(board.get("device", ""))
-    if arch not in CPU_TYPES:
+    if not has_cpu(arch, board.get("device", "")):
         return f"no Renode CPU for {arch or 'its device'}"
     if not console_sercom(board):
         return f"console {board.get('vcom', '?')[:20]!r} is not a SERCOM"
