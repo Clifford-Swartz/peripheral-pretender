@@ -54,15 +54,18 @@ class ProbedRun:
                    if r[3] == pin)
 
 
-def run_probed(elf, machine: str, probes: list[str], *, until: bytes =
+def run_probed(elf, machine: str, probes: list[str], *, until: bytes | None =
                b"PP:EXIT", timeout_s: float = 30.0, icount: str =
                "shift=4,sleep=off", extra: list[str] | None = None,
                workdir: str | os.PathLike | None = None,
-               gdb_port: int | None = None, before_run=None) -> ProbedRun:
+               gdb_port: int | None = None, before_run=None,
+               virtual_s: float | None = None, stop=None) -> ProbedRun:
     """Run @elf on @machine with pads @probes probed until the console
-    shows @until (or @timeout_s of wall time); recorder and console go to
-    files. With @gdb_port QEMU starts halted with its gdbstub there and
-    @before_run(port) gets it before the run goes on."""
+    shows @until (None: never), the twin's virtual time passes @virtual_s
+    seconds, @stop (a threading.Event) is set, or @timeout_s of wall time
+    passes; recorder and console go to files. With @gdb_port QEMU starts
+    halted with its gdbstub there and @before_run(port) gets it before the
+    run goes on."""
     qemu = find_qemu(target=machine_target(machine))
     tmp = Path(workdir or tempfile.mkdtemp(prefix="pp-wire-"))
     tmp.mkdir(parents=True, exist_ok=True)
@@ -78,6 +81,19 @@ def run_probed(elf, machine: str, probes: list[str], *, until: bytes =
     if gdb_port is not None:
         cmd += ["-S", "-gdb", f"tcp:127.0.0.1:{gdb_port}"]
     cmd += extra or []
+    store = trace.Store()
+    offset = 0
+
+    def read_more() -> None:
+        nonlocal offset
+        if not rec.exists():
+            return
+        with open(rec, "rb") as f:
+            f.seek(offset)
+            data = f.read()
+        offset += len(data)
+        store.feed(data)
+
     proc = subprocess.Popen(cmd, env=qemu_env(), stdout=subprocess.DEVNULL,
                             stderr=subprocess.PIPE)
     try:
@@ -85,8 +101,14 @@ def run_probed(elf, machine: str, probes: list[str], *, until: bytes =
             before_run(gdb_port)
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline and proc.poll() is None:
-            if con.exists() and until in con.read_bytes():
+            if until is not None and con.exists() and                     until in con.read_bytes():
                 break
+            if stop is not None and stop.is_set():
+                break
+            if virtual_s is not None:
+                read_more()
+                if store.now >= virtual_s * 1e9:
+                    break
             time.sleep(0.05)
         time.sleep(0.2)                 # the recorder's last records
     finally:
@@ -95,8 +117,7 @@ def run_probed(elf, machine: str, probes: list[str], *, until: bytes =
     if not rec.exists() or rec.stat().st_size == 0:
         raise RuntimeError("no recorder output; qemu said: "
                            + err.decode(errors="replace")[-800:])
-    store = trace.Store()
-    store.feed(rec.read_bytes())
+    read_more()
     return ProbedRun(store, con.read_bytes() if con.exists() else b"")
 
 

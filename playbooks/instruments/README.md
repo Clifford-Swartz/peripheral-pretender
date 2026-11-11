@@ -1,0 +1,178 @@
+# Adding an instrument
+
+You can add an instrument without touching the core. Most SCPI instruments need only a **model
+file**, a page of YAML. An instrument with quirks adds a small **driver**, a Python class. Both can
+live in your own directory, a pip package, or a pack. This follows the way boards are data
+(`tools/pp/kits.py`, `playbooks/kits/`). The design is in `docs/design/bench.md`.
+
+## 0. What you need
+
+- The instrument's **programming manual**. Every fact in a model file comes from it, and the file
+  must cite it (title, document number, edition). A model file without a manual does not load.
+  Data sheet facts (ratings, bandwidth) come from the data sheet or user's guide, also cited.
+- Its connection: VISA (USB-TMC, LAN, GPIB, serial), a vendor SDK, or a program such as
+  `sigrok-cli`.
+- `pip install -r requirements-bench.txt` (PyVISA, pyvisa-py, pyvisa-sim, logic2-automation).
+  These are optional extras: the core does not need them.
+
+## 1. Is it already there?
+
+```
+py -m tools.bench drivers        # drivers, and where each comes from
+py -m tools.bench models         # model files
+py -m tools.bench discover       # what is connected; VISA instruments by *IDN?
+```
+
+If `discover` shows your instrument with a `model`, you are done: wire it in a bench file (step 4).
+
+## 2. A SCPI instrument: write a model file
+
+Copy `tools/bench/models/keysight-e36100b.yaml` (a supply) and edit it. Put the new file in
+`~/.pp/bench/models/` for yourself, or in `tools/bench/models/` to contribute it.
+
+```yaml
+schema: pp-instrument/1
+id: acme-ps3000                  # unique; what bench files name
+name: ACME PS3000 bench supply
+manufacturer: ACME
+driver: scpi                     # the generic driver reads the table below
+manual:
+  - {title: "PS3000 Programming Manual", document: "PS3-PM-01", edition: "Rev C, 2025",
+     used: "SOURce and MEASure subsystems, Error Queue (ch. 4)"}
+idn:                             # regular expressions on the *IDN? fields
+  manufacturer: "ACME.*"
+  model: "PS30[0-9]0"
+capabilities: [supply]
+channels:
+  - {id: "1", capability: supply, max_v: 30, max_a: 3, readback_uncertainty_v: 0.01}
+variants:                        # per model number: what differs
+  "PS3010": {channels: {"supply:1": {max_v: 10, max_a: 5}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  init: ["*CLS"]                 # never anything that changes an output
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true             # read the error queue after every write
+  commands:                      # Python format strings
+    set_voltage: "VOLT {volts:.3f}"
+    set_current_limit: "CURR {amps:.3f}"
+    output_on: "OUTP 1"
+    output_off: "OUTP 0"
+    output_query: "OUTP?"
+    measure_voltage: "MEAS:VOLT?"
+    measure_current: "MEAS:CURR?"
+    set_ovp: "VOLT:PROT {volts:.3f}"   # optional: the instrument's own trips
+    ovp_on: "VOLT:PROT:STAT ON"
+    ocp_on: "CURR:PROT:STAT ON"
+```
+
+Template fields are `{channel}` (the channel's name), `{n}` (its number: `CH2` gives 2), and the
+call's own arguments. The keys each capability uses:
+
+| Capability | Keys |
+|---|---|
+| supply | `set_voltage {volts}`, `set_current_limit {amps}`, `output_on`, `output_off`, `output_query`, `measure_voltage`, `measure_current`; optional `set_ovp {volts}`, `ovp_on`, `ocp_on`, `ocp_off` |
+| measure | a `measure:` table: quantity -> query (`vmax: ":MEAS:ITEM? VMAX,CHAN{n}"`); `invalid_value` if the instrument has one |
+| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number) |
+| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
+
+Two rules:
+- `init` must not change an output. Opening a bench turns outputs off itself.
+- With `check_errors`, a setting the instrument refuses raises an error. The bench never assumes a
+  refused setting was applied.
+
+## 3. An instrument that needs code: write a driver
+
+A driver is a subclass of `Instrument` and of the interfaces for its capabilities
+(`tools/bench/capabilities.py`). It needs a `driver` name and must implement every method of
+those interfaces, in the units their docstrings give.
+- A SCPI instrument with one awkward part subclasses `ScpiInstrument` and keeps the rest in its
+  model file. `tools/bench/drivers/rigol_ds1000z.py` is the example: its waveform comes back as a
+  binary block that a preamble scales.
+- An instrument with a vendor SDK derives from `Instrument` directly. See `drivers/saleae.py`.
+
+```python
+from tools.bench.capabilities import Instrument, LogicAnalyzer, InstrumentError
+from tools.bench.results import DigitalTrace
+
+class AcmeLogic(Instrument, LogicAnalyzer):
+    driver = "acme-logic"
+    description = "ACME LA-16 through its SDK"
+
+    def open(self):                      # connect; change no output
+        ...
+        self.log("api", "connect")       # every command goes to the audit log
+        self.is_open = True
+
+    def channels(self, capability):
+        return [str(i) for i in range(16)]
+
+    def start_logic(self, channels, *, duration_s, sample_rate_hz=None,
+                    threshold_v=None, trigger=None):
+        ...                              # arm, return at once
+
+    def fetch_logic(self, timeout_s=60.0):
+        ...                              # wait; seconds from the capture's start
+        return {ch: DigitalTrace(initial, edges, 0.0, duration_s,
+                                 resolution_s=1 / rate) for ch in ...}
+```
+
+Rules for drivers:
+- Log every command with `self.log(kind, command, response=..., error=...)`.
+- Raise `Unsupported` for a capability that one channel or quantity lacks. The bench then falls
+  back. Raise `InstrumentError` for a failure.
+- Report times in seconds and values in SI units, with the probe applied (analog values are at the
+  probe tip).
+- An output driver must turn its outputs off in `all_off()`. The default implementation calls
+  `set_supply_output` and `set_source_output` for every output channel.
+
+Where the file goes:
+- **Yourself:** `~/.pp/bench/drivers/acme.py`. It is loaded by path.
+- **A package:** add an entry point:
+  ```toml
+  [project.entry-points."peripheral_pretender.bench_drivers"]
+  acme-logic = "acme_pp.driver:AcmeLogic"
+  ```
+- **Contributing:** add the class to `tools/bench/drivers/` and to `registry.BUILTIN`.
+
+## 4. Wire it on a bench file
+
+```yaml
+schema: pp-bench/1
+board: ev66e56a
+instruments:
+  psu: {model: acme-ps3000, resource: "USB0::0x1234::0x5678::SN1::0::INSTR"}
+wiring:
+  rail:3V3: psu.1
+limits:
+  rail:3V3: {min_v: 0, max_v: 3.6, max_a: 0.1}
+safety: {approval: arm, ramp_v_per_s: 5}
+```
+
+Nets are the board's (`pin:<pad>`, `rail:<name>`), as the web bench names them. Give limits for
+every output net: an output without a known limit cannot be armed.
+`playbooks/instruments/examples/sim-desk.yaml` is a whole bench that runs with nothing attached.
+
+## 5. Test it without the instrument
+
+- **SCPI:** describe the instrument for pyvisa-sim, as `tools/bench/sim/scpi-pair.yaml` does
+  (dialogues for queries, properties with `specs` for range checks, an `error_queue`). Then open
+  it with `visa_backend: "<file>@sim"`. Test what it accepts and what it refuses, as
+  `tests/bench/test_scpi_sim.py` does:
+  - the instrument's own refusal surfaces as an `InstrumentError`;
+  - an over-limit request is refused before anything is sent.
+- **Other drivers:** test against the vendor's simulator if there is one, as Logic 2 has simulated
+  devices. Otherwise, inject a transport or a fake SDK object.
+- Then on the instrument itself:
+  - `py -m tools.bench describe <bench>` must identify it;
+  - `py -m tools.bench all-off <bench>` must turn its outputs off;
+  - read the audit log (`safety.audit_log`) to check each command against the manual.
+
+## 6. Hand back
+
+- **Model files:** cite the manual and its edition. Add the instrument to the work list in
+  `docs/design/bench.md`, section 8.
+- **Drivers:** add a test that needs no hardware, and say what is not verified on the real
+  instrument.
+- If this playbook fell short anywhere, fix it.

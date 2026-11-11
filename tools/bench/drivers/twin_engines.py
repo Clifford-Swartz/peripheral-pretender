@@ -1,0 +1,264 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""The engines behind the twin backend: pp-qemu and Renode.
+
+The twin instrument (twin.py) is engine-neutral: it asks an engine to run
+an ELF for a span of virtual time and gets back a RunData, the same shape
+from both:
+
+- pad(name): the pad's level at the start and its changes (t ns, level);
+- console: the console UART's characters, (t ns, byte);
+- resolution_ns: how exact a pad edge's time is;
+- features: what this engine can and cannot show.
+
+QEMU (pp-qemu) runs with the captured pads probed: serial models draw their
+frames on them bit by bit, and the event recorder sends every edge, exact
+to the instruction (-icount; 16 ns at shift 4). Its console comes from the
+recorder's UART_TX records of the board's VCOM UART. A SPICE circuit can
+run alongside (tools/pp_analog).
+
+Renode runs the board's generated platform (tools/pp_renode), stepped from
+its monitor in fixed slices of virtual time (emulation RunFor), reading the
+PORT's pad levels (PP_Port.State) and the console's bytes after each slice.
+So a pad's edges are known to one slice (resolution_ns = the step), and
+what a pad does inside a slice is not seen. Renode's serial models do not
+draw frames on pads: no probed-pad waveforms, so a UART, SPI or I2C line
+cannot be captured or decoded from its pads there, only the console's
+bytes. No circuit co-simulation either. These are features["pad_waveforms"]
+and features["cosim"]: false, and the twin raises Unsupported for them
+rather than return a flat line.
+
+choose() picks the engine for a kit: the "engine" option ("qemu",
+"renode", "auto"); with "auto" ($PP_TWIN_ENGINE, else board.json
+"engine", else qemu): Renode where a kit has moved to it, QEMU for the
+cores Renode lacks (AVR, PIC, MIPS) and as the fallback.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import re
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tools.instruments import wire
+from tools.pp.qemu import QemuNotFound
+
+from ..capabilities import InstrumentError, Unsupported
+
+ENGINES = ("qemu", "renode")
+VCOM = re.compile(r"^\s*(\w+)\s*\(([A-Z]{1,2}\d+)/")
+
+
+def vcom(board: dict | None) -> tuple[str | None, str | None]:
+    """(the console UART's name, its TX pad) from board.json "vcom", e.g.
+    "SERCOM0 (PA06/PA07), EDBG virtual COM port" -> ("SERCOM0", "PA06")."""
+    m = VCOM.match((board or {}).get("vcom", ""))
+    return (m.group(1), m.group(2)) if m else (None, None)
+
+
+@dataclass
+class RunData:
+    engine: str
+    now_ns: int
+    resolution_ns: float
+    pads: dict[str, dict] = field(default_factory=dict)
+    console: list[tuple[int, int]] = field(default_factory=list)
+    cosim: list = field(default_factory=list)
+    probed: object = None           # QEMU: the ProbedRun
+
+    def pad(self, name: str) -> dict:
+        """{"level": level at 0, "edges": [(t ns, level)], "busy": [...]}"""
+        if self.probed is not None:
+            return self.probed.pad(name)
+        if name not in self.pads:
+            raise Unsupported(f"{self.engine}: pad {name} was not watched")
+        return self.pads[name]
+
+
+class QemuEngine:
+    name = "qemu"
+    features = {"pad_waveforms": True, "pad_edges": "every edge",
+                "console": True, "cosim": True}
+
+    def __init__(self, tw):
+        self.tw = tw
+
+    def available(self) -> tuple[bool, str]:
+        if not self.tw.machine:
+            return False, "no QEMU machine for this board"
+        return True, ""
+
+    def resolution_ns(self) -> float:
+        return 2 ** self.tw.shift
+
+    def run(self, elf: Path, pads: list[str], span_s: float, stop) -> RunData:
+        tw = self.tw
+        host, extra = None, []
+        cosim: list = []
+        try:
+            if tw.options.get("circuit"):
+                from tools.pp_analog.launch import HostProcess
+                host = HostProcess(tw.options["circuit"], on_state=lambda t, avg:
+                                   cosim.append((t, avg)))
+                extra = host.qemu_args()
+            workdir = tw.options.get("workdir") or tempfile.mkdtemp(
+                prefix="pp-bench-twin-")
+            run = wire.run_probed(
+                elf, tw.machine, pads, until=None,
+                timeout_s=float(tw.options.get("timeout_s", 120.0)),
+                icount=f"shift={tw.shift},sleep=off", extra=extra,
+                workdir=workdir, virtual_s=span_s, stop=stop)
+        except (QemuNotFound, RuntimeError, OSError) as e:
+            raise InstrumentError(f"twin (QEMU) run failed: {e}") from None
+        finally:
+            if host is not None:
+                host.finish(timeout=5)
+        console = []
+        uart, _ = vcom(tw.board)
+        if uart:
+            from tools.pp import trace
+            src = run.store.source(uart)
+            if src is not None:
+                w = run.store.window(run.store.start, run.store.now)
+                console = [(r[0], r[3] & 0xFF)
+                           for r in w.of(src, (trace.UART_TX,))]
+        return RunData("qemu", run.store.now, self.resolution_ns(),
+                       console=console, cosim=cosim, probed=run)
+
+
+class RenodeEngine:
+    name = "renode"
+    features = {"pad_waveforms": False, "pad_edges": "sampled each step",
+                "console": True, "cosim": False}
+
+    def __init__(self, tw):
+        self.tw = tw
+        self.step_s = float(tw.options.get("renode_step_s", 1e-3))
+
+    def available(self) -> tuple[bool, str]:
+        try:
+            from tools.pp_renode.session import available
+        except ImportError:
+            return False, "the Renode tools are not installed"
+        if not self.tw.board:
+            return False, "Renode needs a board (board.json)"
+        if not available(self.tw.board):
+            return False, ("Renode is not installed, or has no CPU or "
+                           "console for this board")
+        return True, ""
+
+    def resolution_ns(self) -> float:
+        return self.step_s * 1e9
+
+    def run(self, elf: Path, pads: list[str], span_s: float, stop) -> RunData:
+        if self.tw.options.get("circuit"):
+            raise Unsupported("the circuit co-simulation runs on QEMU only")
+        try:
+            return asyncio.run(self._run(elf, pads, span_s, stop))
+        except (OSError, RuntimeError, asyncio.TimeoutError) as e:
+            raise InstrumentError(f"twin (Renode) run failed: {e}") from None
+
+    async def _run(self, elf, pads, span_s, stop) -> RunData:
+        from tools.pp_renode.platform import generate
+        from tools.pp_renode.run import _monitor_path, find_renode, own_config
+        from tools.pp_renode.session import (HEX3, Monitor, _connect,
+                                             _free_port)
+        board = self.tw.board
+        out = Path(tempfile.mkdtemp(prefix="pp-bench-renode-"))
+        plat = generate(board["id"], out, elf=elf)
+        if not plat.console or not plat.port:
+            raise Unsupported(f"{board['id']}: no console or PORT on Renode")
+        mport, uport = _free_port(), _free_port()
+        resc = out / "bench.resc"
+        resc.write_text("\n".join(
+            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+                f'mach create "{board["id"]}"',
+                f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+                *plat.setup, f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                f'emulation CreateServerSocketTerminal {uport} "vcom" false',
+                f"connector Connect sysbus.{plat.console} vcom", ""]),
+            encoding="utf-8")
+        proc = await asyncio.create_subprocess_exec(
+            str(find_renode()), "--disable-gui", "--plain", "--port",
+            str(mport), *own_config(out), _monitor_path(resc),
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL)
+        log = self.tw.log
+        try:
+            r, w = await _connect(mport, proc, "monitor")
+            mon = Monitor(r, w, board["id"])
+            await asyncio.wait_for(mon.wait_prompt(), 180)
+            # Keep the writer: dropping it closes the socket
+            ureader, uwriter = await _connect(uport, proc, "console")
+            groups = {}
+            want = {p: (ord(p[1].upper()) - ord("A"), int(p[2:])) for p in pads}
+
+            async def levels() -> dict[str, int]:
+                text = await mon.execute(f"sysbus.{plat.port} State")
+                g = [int(m.group(2), 16) for m in HEX3.finditer(text)]
+                return {p: (g[gi] >> n) & 1 if gi < len(g) else 0
+                        for p, (gi, n) in want.items()}
+            start = await levels()
+            for p, lv in start.items():
+                groups[p] = {"level": lv, "edges": [], "busy": []}
+            console: list[tuple[int, int]] = []
+            step_ns = int(round(self.step_s * 1e9))
+            t = 0
+            steps = max(1, int(round(span_s / self.step_s)))
+            log("api", f"renode: {steps} steps of {self.step_s:g} s, "
+                f"pads {','.join(pads) or '-'}")
+            for _ in range(steps):
+                if stop.is_set():
+                    break
+                await mon.execute(f'emulation RunFor "{self.step_s:.9f}"')
+                t += step_ns
+                for p, lv in (await levels()).items():
+                    g = groups[p]
+                    last = g["edges"][-1][1] if g["edges"] else g["level"]
+                    if lv != last:
+                        g["edges"].append((t, lv))
+                while True:
+                    try:
+                        data = await asyncio.wait_for(ureader.read(4096),
+                                                      0.001)
+                    except asyncio.TimeoutError:
+                        break
+                    if not data:
+                        break
+                    console += [(t, b) for b in data]
+            w.write(b"quit\n")
+            await w.drain()
+            await asyncio.wait_for(proc.wait(), 10)
+        finally:
+            if proc.returncode is None:
+                proc.kill()
+                await proc.wait()
+        return RunData("renode", t, float(step_ns), groups, console)
+
+
+def choose(tw) -> tuple[object, str]:
+    """The engine for @tw (a TwinInstrument) and why."""
+    wanted = (tw.options.get("engine") or "auto").lower()
+    if wanted not in ENGINES + ("auto",):
+        raise InstrumentError(f"engine {wanted!r}: qemu, renode or auto")
+    if wanted != "auto":
+        eng = (QemuEngine if wanted == "qemu" else RenodeEngine)(tw)
+        ok, why = eng.available()
+        if not ok:
+            raise InstrumentError(f"the twin cannot run on {wanted}: {why}")
+        return eng, f"{wanted} (asked for)"
+    pick = (os.environ.get("PP_TWIN_ENGINE") or
+            (tw.board or {}).get("engine") or "qemu").lower()
+    if pick == "renode":
+        eng = RenodeEngine(tw)
+        ok, why = eng.available()
+        if ok:
+            return eng, "renode (the kit runs on Renode)"
+        q = QemuEngine(tw)
+        if q.available()[0]:
+            return q, f"qemu (fallback: {why})"
+        raise InstrumentError(f"no engine for this board: {why}")
+    return QemuEngine(tw), "qemu"

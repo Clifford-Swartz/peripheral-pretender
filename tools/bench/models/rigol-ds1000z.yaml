@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL DS1000Z Series digital oscilloscopes (four analog channels).
+# Commands from the Programming Guide; ratings from the User's Guide.
+schema: pp-instrument/1
+id: rigol-ds1000z
+name: RIGOL DS1000Z Series digital oscilloscope
+manufacturer: RIGOL Technologies
+# Waveform readback needs Python: a TMC binary block scaled by the
+# :WAVeform:PREamble? reply (drivers/rigol_ds1000z.py). Measurements go
+# through the generic table below.
+driver: rigol-ds1000z
+manual:
+  - title: "RIGOL Programming Guide, DS1000Z Series Digital Oscilloscope"
+    document: PGA19110-1110
+    edition: "May 2019 (software version 00.04.03.SP2)"
+    url: https://beyondmeasure.rigoltech.com/acton/attachment/1579/f-0386/1/-/-/-/-/DS1000Z_Programming%20Guide_EN.pdf
+    used: >-
+      :SINGle, :RUN, :STOP; :ACQuire:SRATe? (2-7); :CHANnel<n> commands
+      (DISPlay, PROBe, SCALe, OFFSet, COUPling, BWLimit); :MEASure:ITEM (2-130);
+      :SYSTem:ERRor?; :TIMebase[:MAIN]:SCALe (2-161); :TRIGger:STATus?,
+      :TRIGger:EDGe:SOURce/SLOPe/LEVel; :WAVeform commands (2-221 to 2-230:
+      SOURce, MODE, FORMat, DATA?, STARt, STOP, PREamble?); *IDN?. Page
+      numbers where the extracted text showed them.
+  - title: "RIGOL User's Guide, DS1000Z Series Digital Oscilloscope"
+    document: UGA17102-1112
+    edition: "Jan. 2014"
+    url: https://www.utee.fekt.vut.cz/sites/default/files/inline-files/ds1054.pdf
+    used: >-
+      Model table (bandwidth, channels; p. XVIII) and Chapter 17
+      Specifications: sample rate, memory depth, input impedance, vertical
+      resolution, time base accuracy.
+# *IDN? -> "RIGOL TECHNOLOGIES,<model>,<serial number>,<software version>"
+idn:
+  manufacturer: "RIGOL TECHNOLOGIES"
+  model: "(DS|MSO)1(05|07|10)4Z.*"
+capabilities: [scope, measure]
+channels:
+  # User's Guide ch. 17: 1 GSa/s with one channel, 500 MSa/s with two,
+  # 250 MSa/s with four; 8-bit vertical resolution; 1 Mohm input; 1 mV/div
+  # to 10 V/div; time base accuracy +/-25 ppm. Bandwidth: per variant.
+  # max_v is the CAT I rating at the BNC (300 Vrms) - the bench file's
+  # limits for the board are far below it.
+  - {id: "CH1", capability: scope, bandwidth_hz: null, max_sample_rate_hz: 1.0e+9, bits: 8, max_v: 300, timebase_ppm: 25}
+  - {id: "CH2", capability: scope, bandwidth_hz: null, max_sample_rate_hz: 1.0e+9, bits: 8, max_v: 300, timebase_ppm: 25}
+  - {id: "CH3", capability: scope, bandwidth_hz: null, max_sample_rate_hz: 1.0e+9, bits: 8, max_v: 300, timebase_ppm: 25}
+  - {id: "CH4", capability: scope, bandwidth_hz: null, max_sample_rate_hz: 1.0e+9, bits: 8, max_v: 300, timebase_ppm: 25}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+variants:
+  # User's Guide model table (p. XVIII) and Bandwidth (-3dB) in ch. 17.
+  # The DS1054Z is not in that edition: its bandwidth stays unknown here.
+  "(DS|MSO)1104Z.*": {channels: {"scope:CH1": {bandwidth_hz: 1.0e+8}, "scope:CH2": {bandwidth_hz: 1.0e+8}, "scope:CH3": {bandwidth_hz: 1.0e+8}, "scope:CH4": {bandwidth_hz: 1.0e+8}}}
+  "(DS|MSO)1074Z.*": {channels: {"scope:CH1": {bandwidth_hz: 7.0e+7}, "scope:CH2": {bandwidth_hz: 7.0e+7}, "scope:CH3": {bandwidth_hz: 7.0e+7}, "scope:CH4": {bandwidth_hz: 7.0e+7}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS"]
+  # Returns "<number>,<message>", e.g. -113,"Undefined header; command
+  # cannot be found"; 0 is no error
+  error_query: ":SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: false            # checked after a capture, not each write
+  commands:
+    # {n} is the channel number (CH2 -> 2)
+    channel_on: ":CHANnel{n}:DISPlay ON"
+    channel_probe: ":CHANnel{n}:PROBe {probe:g}"          # 0.01..1000
+    channel_scale: ":CHANnel{n}:SCALe {volts_per_div:g}"  # 1-2-5 steps
+    channel_offset: ":CHANnel{n}:OFFSet {offset_v:g}"
+    channel_coupling: ":CHANnel{n}:COUPling {coupling}"   # AC|DC|GND
+    channel_bwlimit: ":CHANnel{n}:BWLimit {bwl}"          # 20M|OFF
+    # 5 ns/div to 50 s/div in 1-2-5 steps; the record is 12 divisions
+    timebase_scale: ":TIMebase:MAIN:SCALe {seconds_per_div:g}"
+    trigger_source: ":TRIGger:EDGe:SOURce CHANnel{n}"
+    trigger_slope: ":TRIGger:EDGe:SLOPe {slope}"          # POSitive|NEGative|RFALl
+    trigger_level: ":TRIGger:EDGe:LEVel {level_v:g}"
+    single: ":SINGle"
+    run: ":RUN"
+    stop: ":STOP"
+    trigger_status: ":TRIGger:STATus?"                     # TD|WAIT|RUN|AUTO|STOP
+    sample_rate: ":ACQuire:SRATe?"
+    waveform_source: ":WAVeform:SOURce CHANnel{n}"
+    waveform_mode: ":WAVeform:MODE {mode}"                 # NORMal|MAXimum|RAW
+    waveform_format: ":WAVeform:FORMat BYTE"
+    waveform_start: ":WAVeform:STARt {first}"
+    waveform_stop: ":WAVeform:STOP {last}"
+    waveform_preamble: ":WAVeform:PREamble?"
+    waveform_data: ":WAVeform:DATA?"
+  # :MEASure:ITEM? <item>,<src> (2-130); the reply is in scientific
+  # notation, 9.9E37 when the item cannot be measured (invalid)
+  measure:
+    vmax: ":MEASure:ITEM? VMAX,CHANnel{n}"
+    vmin: ":MEASure:ITEM? VMIN,CHANnel{n}"
+    vpp: ":MEASure:ITEM? VPP,CHANnel{n}"
+    voltage_dc: ":MEASure:ITEM? VAVG,CHANnel{n}"
+    voltage_rms: ":MEASure:ITEM? VRMS,CHANnel{n}"
+    frequency: ":MEASure:ITEM? FREQuency,CHANnel{n}"
+    period: ":MEASure:ITEM? PERiod,CHANnel{n}"
+    rise_time: ":MEASure:ITEM? RTIMe,CHANnel{n}"
+    fall_time: ":MEASure:ITEM? FTIMe,CHANnel{n}"
+    pulse_width_high: ":MEASure:ITEM? PWIDth,CHANnel{n}"
+    pulse_width_low: ":MEASure:ITEM? NWIDth,CHANnel{n}"
+    # The guide does not state PDUTy's unit; a fraction is assumed. Check
+    # it on a real instrument before trusting duty from this table.
+    duty: ":MEASure:ITEM? PDUTy,CHANnel{n}"
+  invalid_value: 9.9e+37

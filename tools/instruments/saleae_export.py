@@ -29,6 +29,7 @@ by Saleae with the same line on a probed twin pad.
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 import struct
@@ -183,8 +184,19 @@ def _rate(num: str, unit: str) -> int:
 
 def parse_rate_pairs(text: str) -> list[tuple[int, int]]:
     """The (digital, analog) pairs an error message lists: "(500000000,
-    0)", "digital: 500 MS/s, analog: 50 MS/s" and the like."""
+    0)", "digital: 500 MS/s, analog: 50 MS/s" and the like, or the JSON
+    objects Logic 2.4.48 lists ({"digital":500000000,"isAnalogDownsampled":
+    false}; no "analog" key is analog 0)."""
     pairs = []
+    for m in re.finditer(r"\{[^{}]*\}", text):
+        try:
+            obj = json.loads(m.group(0))
+        except ValueError:
+            continue
+        if isinstance(obj, dict) and "digital" in obj:
+            pairs.append((int(obj["digital"]), int(obj.get("analog") or 0)))
+    if pairs:
+        return sorted(set(pairs))
     for m in re.finditer(r"\(\s*" + _NUM + r"\s*,\s*" + _NUM + r"\s*\)", text):
         pairs.append((_rate(m[1], m[2]), _rate(m[3], m[4])))
     if not pairs:

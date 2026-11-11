@@ -71,7 +71,15 @@ not answering, a stuck MISO) to test error handling. bench_record and
 bench_replay make a run repeatable: record a bug once, then replay it
 exactly (same instruction timing, same inputs at the same instants) and
 check that it went the same way. The user watches the same bench, so say
-what you change."""
+what you change.
+
+The lab_* tools drive test instruments on a real bench (logic analyzers,
+scopes, supplies, programmers) and the twin behind the same calls, which
+name board nets ("pin:PC0", "rail:3V3"). A bench is a bench file or
+"twin:<board>". lab_bench first; outputs are off until lab_arm (a person
+may have to approve), limits are enforced, and lab_session runs one plan
+on the twin and on the bench and diffs them (edge timing, bits, frames,
+measurements). Never turn on an output the user did not ask for."""
 
 
 class TwinRunResult(TypedDict):
@@ -553,6 +561,8 @@ async def bench_recordings(twin: str | None = None) -> dict[str, Any]:
 
 from .design import register as register_design
 register_design(mcp)
+from .lab import register as register_lab
+register_lab(mcp)
 
 def main() -> None:
     mcp.run("stdio")
