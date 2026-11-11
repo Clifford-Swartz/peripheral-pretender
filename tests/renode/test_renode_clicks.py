@@ -116,6 +116,17 @@ def test_spi_clicks_are_wired_from_the_socket():
     assert setup[-1] == "sysbus.sercom1.ext2_rotaryr Connect"
 
 
+def test_every_models_file_is_there(tmp_path):
+    """The Clicks' model file map does not hide the SoC models' (PP_Mclk5x
+    is in PP_Same5x.cs): one map had replaced the other, and no SAM E5x
+    board loaded."""
+    from tools.pp_renode.platform import generate
+    for board_id in ("atsame54-xpro", "ev15n46a"):
+        missing = [m.name for m in generate(board_id, tmp_path).models
+                   if not m.is_file()]
+        assert not missing, (board_id, missing)
+
+
 def test_the_example_runs_on_renode(renode_proto):
     """The OLED shows the angle, turning the knob changes the picture and
     moves the lit LED, and a push takes it back to rest."""
