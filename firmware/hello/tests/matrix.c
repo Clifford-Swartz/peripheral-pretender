@@ -76,7 +76,7 @@ int main(void)
     }
     console_puts("\r\nPP:EXIT 0\r\n");
     console_flush();
-    delay_ms(400);                          /* the smiley stays a moment */
+    delay_ms(1000);                         /* the smiley stays a second */
 
     for (;;) {
         for (unsigned int i = 0; i < 8U; i++) {

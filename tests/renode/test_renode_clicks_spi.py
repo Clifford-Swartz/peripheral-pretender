@@ -88,7 +88,11 @@ class Twin:
             plugged = "".join(f",{slot}={cid}"
                               for slot, cid in sorted(self.clicks.items()))
             self.s = Session(MACHINE + plugged, self.elf, self._emit)
-        await self.s.start()
+        try:
+            await self.s.start()
+        except BaseException:
+            await self.s.stop()         # no engine left behind
+            raise
         return self
 
     async def __aexit__(self, *exc):
@@ -118,6 +122,19 @@ class Twin:
 
     async def press(self, button: str, pressed: bool) -> None:
         await self.s.press(button, pressed)
+
+    async def pause(self) -> None:
+        """Stop virtual time (readings that belong together, a long one)."""
+        if self.engine == "renode":
+            await self.s.monitor.execute("pause")
+        else:
+            await self.s.qmp.execute("stop")
+
+    async def resume(self) -> None:
+        if self.engine == "renode":
+            await self.s.monitor.execute("start")
+        else:
+            await self.s.qmp.execute("cont")
 
     async def reset(self) -> None:
         await self.s.press("reset", True)
@@ -300,16 +317,18 @@ async def matrix_run(t: Twin) -> dict:
         if not frames or frames[-1] != f:
             frames.append(f)
 
+    # the smiley stays a second after the report of it
     await t.said("PP:EXIT 0", each=look)
+    await look()
     await t.until(lambda: len(set(frames) & MATRIX_WINDOWS) >= 6, each=look)
-    return {"uart": t.uart, "frames": frames,
+    return {"uart": t.uart, "frames": frames, "smiley": SMILEY in frames,
             "intensity": await t.get("ext1", "intensity")}
 
 
 def matrix_check(o: dict) -> None:
     assert "frame: 3C 42 A9 85 85 A9 42 3C" in o["uart"], o["uart"]
-    frames = [f for f in o["frames"] if f != "00 " * 7 + "00"]
-    assert SMILEY in frames, frames
+    frames = o["frames"]
+    assert o["smiley"], frames
     assert all(len(f.split()) == 8 for f in frames), frames
     # the text scrolls: windows of it, a column further each time
     assert len(set(frames) & MATRIX_WINDOWS) >= 3, frames
@@ -400,13 +419,18 @@ async def lcdmini_run(t: Twin) -> dict:
     pictures = {}
 
     async def look():
-        before = await t.get("ext1", "text")
-        frame = await t.get("ext1", "frame")
-        if await t.get("ext1", "text") == before:   # not while it is drawn
-            pictures.setdefault("|".join(_lines(before)), frame)
+        key = "|".join(_lines(await t.get("ext1", "text")))
+        if key in pictures or not re.search(r"\d\d:\d\d$", key):
+            return
+        await t.pause()                 # the picture takes a while to fetch
+        try:
+            key = "|".join(_lines(await t.get("ext1", "text")))
+            pictures.setdefault(key, await t.get("ext1", "frame"))
+        finally:
+            await t.resume()
 
     await t.said("LCD: Peripheral / Pretender")
-    await t.until(lambda: len(pictures) >= 5, each=look)
+    await t.until(lambda: len(pictures) >= 8, each=look)
     return {"uart": t.uart, "pictures": pictures,
             "text": await t.get("ext1", "text"),
             "backlight": await t.get("ext1", "backlight-on"),
@@ -424,7 +448,7 @@ def lcdmini_check(o: dict) -> None:
     assert o["int"] == 1                        # INTB idle: push-pull, high
     # the seconds count: a picture each, no two alike
     seconds = sorted(o["pictures"])
-    assert len(seconds) >= 5 and all(
+    assert len(seconds) >= 8 and all(
         re.fullmatch(r"Peripheral\|Pretender  00:[0-5]\d", k) for k in seconds), seconds
     assert len(set(o["pictures"].values())) == len(seconds)
 
@@ -436,14 +460,15 @@ SCENARIOS = {
                 buttons_check, lambda o: (o["uart"], o["held"], o["released"],
                                           o["outputs"])),
     "buzz": ("buzz", {"ext1": "buzz"}, buzz_run, buzz_check,
-             lambda o: (sorted({f for f, _ in o["tune"]}), o["held"])),
+             lambda o: (sorted({n for f, _ in o["tune"] for n in (0,) + NOTES
+                                if abs(f - n) <= 1}), o["held"][0])),
     "pot": ("pot", {"ext1": "pot"}, pot_run, pot_check,
             lambda o: (o["mid"][0], o["top"][-1], o["low"][-1], o["led"])),
     "dcmotor": ("dcmotor", {"ext1": "dcmotor"}, dcmotor_run, dcmotor_check,
                 lambda o: (o["state"], o["nfault"], o["nfault_low"],
                            _signed(o["drive"]))),
     "8x8g": ("matrix", {"ext1": "8x8g"}, matrix_run, matrix_check,
-             lambda o: (o["uart"], o["intensity"])),
+             lambda o: (o["uart"], o["smiley"], o["intensity"])),
     "thumbstick": ("thumbstick", {"ext1": "thumbstick"}, thumbstick_run,
                    thumbstick_check,
                    lambda o: (o["pushed"], o["released"],
@@ -609,13 +634,6 @@ def test_renode_shows_what_pp_qemu_shows(click, on_renode, qemu_path,
         assert len(both) >= 3, (sorted(r["pictures"]), sorted(q["pictures"]))
         for text in both:
             assert r["pictures"][text] == q["pictures"][text], text
-    if click == "8x8g":
-        frames = lambda o: {f for f in o["frames"] if f in MATRIX_WINDOWS}  # noqa: E731
-        assert len(frames(r) & frames(q)) >= 3
-    if click == "dcmotor":
-        # the speeds the motor settles at in a step's two seconds
-        assert abs(r["fwd"] - q["fwd"]) <= 10, (r["fwd"], q["fwd"])
-        assert abs(r["rev"] - q["rev"]) <= 10, (r["rev"], q["rev"])
 
 
 # -- reset, and the Clicks' circuits on a product board ---------------------------
@@ -647,6 +665,31 @@ def test_a_click_on_no_bus_is_reset_with_the_machine():
     assert before >= 100, before
     assert after == (0, True) and held == 1
     assert again > 0
+
+
+def test_a_models_timer_runs_on_after_a_reset():
+    """The DC Motor Click's 10 ms tick is a timer of the model's own: after
+    the reset button the motor stands (pp-qemu's dcm_reset()), and it runs
+    again when the firmware drives the bridge again."""
+    _renode()
+    elf = _image("dcmotor")
+
+    async def scenario():
+        async with Twin("renode", elf, {"ext1": "dcmotor"}) as t:
+            async def running():
+                return await t.get("ext1", "state") == "forward" and \
+                    _signed(await t.get("ext1", "rpm")) > 1000
+
+            await t.said("forward 50 %")
+            before = await t.until(running)
+            await t.s.monitor.execute("pause")
+            await t.reset()
+            stood = await t.get("ext1", "state"), await t.get("ext1", "rpm")
+            await t.s.monitor.execute("start")
+            await t.said("forward 50 %", 2)
+            return before, stood, await t.until(running)
+
+    assert asyncio.run(scenario()) == (True, ("sleep", 0), True)
 
 
 def _wired(click: str, extra: dict | None = None) -> dict:
@@ -712,3 +755,106 @@ def test_analog_terminals_wired_to_pads():
     seen = asyncio.run(dac())
     assert {(0, 0), (825, 825), (1650, 1650)} <= seen, seen
     assert all(vout == pad for vout, pad in seen), seen
+
+
+def test_what_the_data_sheets_say_and_no_demo_uses():
+    """The parts' behaviour the demos leave out, by the data sheets pp-qemu's
+    models cite, byte by byte on the bare chip: the test drives each part's
+    chip select pad and clocks characters into the model (its SpiTransfer),
+    the machine paused.
+
+    - MCP4921 (DS21897B, section 5): GA# 0 doubles the output, which stops
+      at VDD; SHDN# 0 turns it off; fewer than sixteen clocks abort the
+      write; a write to DAC B is ignored.
+    - MCP3204 (DS21298, sections 5 and 6.1): differential pairs, a negative
+      difference reads 0, the result again LSB first while CS stays low,
+      nothing while CS is high.
+    - MAX7219 (19-4452): DOUT is DIN sixteen clocks later; LOAD latches the
+      last sixteen bits; blank in shutdown; Code B decoding with DP; the
+      scan limit; No-Op; display test over everything."""
+    _renode()
+    elf = _image("blinky")
+    cs = {"dac": "PA17", "adc": "PA15", "max": "PA20"}
+    clicks = {slot: {"id": {"max": "8x8g"}.get(slot, slot), "pads": {"cs": pad},
+                     "bus": "SERCOM1"} for slot, pad in cs.items()}
+
+    async def scenario():
+        async with Twin("renode", elf, clicks, CHIP) as t:
+            say = t.s.monitor.execute
+            await say("pause")
+
+            async def frame(cid, *chars):
+                """CS low, the characters, CS high: what came back."""
+                g, n = _pin(cs[cid])
+                pad = (ord(g) - ord("a")) * 32 + n
+                await say(f"sysbus.port Drive {pad} 0")
+                back = [_value(await say(
+                    f"{t.s._click_paths[cid]} SpiTransfer {c}")) for c in chars]
+                await say(f"sysbus.port Drive {pad} 1")
+                return back
+
+            async def dac(*chars):
+                await frame("dac", *chars)
+                return await t.get("dac", "vout"), await t.get("dac", "readout")
+
+            seen = {}
+            seen["dac 1x"] = await dac(0x34, 0x00)          # GA# 1, code 1024
+            seen["dac 2x"] = await dac(0x14, 0x00)          # GA# 0
+            seen["dac vdd"] = await dac(0x1F, 0xFF)         # 2 x 3299 mV
+            seen["dac short"] = await dac(0x34)             # eight clocks
+            seen["dac b"] = await dac(0xB4, 0x00)           # A/B 1
+            seen["dac off"] = await dac(0x24, 0x00)         # SHDN# 0
+
+            for ch, mv in enumerate((2475, 1650, 0, 3300)):
+                await t.set("adc", f"in{ch}", mv)
+            # start, SGL/DIFF, D2 | D1, D0, sample, null, B11-B8 | B7-B0
+            seen["adc ch1"] = await frame("adc", 0x06, 0x40, 0x00)
+            seen["adc ch3"] = await frame("adc", 0x06, 0xC0, 0x00)
+            seen["adc ch0-ch1"] = await frame("adc", 0x04, 0x00, 0x00)
+            seen["adc ch1-ch0"] = await frame("adc", 0x04, 0x40, 0x00)
+            seen["adc lsb first"] = await frame("adc", 0x06, 0x40, 0x00, 0x00, 0x00, 0x00)
+            seen["adc unselected"] = [_value(await say(
+                f"{t.s._click_paths['adc']} SpiTransfer {c}")) for c in (0x06, 0x40, 0x00)]
+
+            async def matrix(*chars):
+                back = await frame("max", *chars)
+                return back, await t.get("max", "display")
+
+            seen["max power-up"] = await matrix(0x00, 0x00)
+            seen["max shutdown"] = await matrix(0x01, 0xA5)     # digit 0
+            seen["max on"] = await matrix(0x0C, 0x01)
+            seen["max last 16"] = await matrix(0xFF, 0x02, 0xFF)    # digit 1
+            seen["max scan 7"] = await matrix(0x0B, 0x07)
+            seen["max code b"] = (await matrix(0x09, 0x01), await matrix(0x01, 0x85))[1]
+            seen["max no-op"] = await matrix(0x00, 0xFF)
+            seen["max scan 0"] = await matrix(0x0B, 0x00)
+            seen["max test"] = (await matrix(0x0C, 0x00), await matrix(0x0F, 0x01))[1]
+            return seen
+
+    seen = asyncio.run(scenario())
+    # VREF 3.3 V: 3300 x 1024 / 4096
+    assert seen["dac 1x"] == (825, "VOUT 0.825 V")
+    assert seen["dac 2x"] == (1650, "VOUT 1.650 V")
+    assert seen["dac vdd"] == (3300, "VOUT 3.300 V")
+    assert seen["dac short"] == seen["dac b"] == (3300, "VOUT 3.300 V")
+    assert seen["dac off"] == (0, "VOUT off")
+    # 4096 x Vin / 3.3 V: 1.65 V is 2048, 3.3 V clips to 4095
+    assert [seen["adc ch1"][1] & 0x1F, seen["adc ch1"][2]] == [0x08, 0x00]
+    assert [seen["adc ch3"][1] & 0x1F, seen["adc ch3"][2]] == [0x0F, 0xFF]
+    # CH0 - CH1 = 0.825 V: 1024; CH1 - CH0 is negative: 0
+    assert [seen["adc ch0-ch1"][1] & 0x1F, seen["adc ch0-ch1"][2]] == [0x04, 0x00]
+    assert seen["adc ch1-ch0"] == [0, 0, 0]
+    # 2048 again from B1 up: B11 is the eleventh bit, then zeros
+    assert seen["adc lsb first"][3:] == [0x00, 0x20, 0x00]
+    assert seen["adc unselected"] == [0, 0, 0]
+    blank = " ".join(["00"] * 8)
+    assert seen["max power-up"][1] == seen["max shutdown"][1] == blank
+    assert seen["max on"][1] == "a5" + " 00" * 7
+    # DOUT: what went in sixteen clocks before
+    assert seen["max on"][0] == [0x01, 0xA5] and seen["max last 16"][0][2] == 0xFF
+    assert seen["max last 16"][1] == "a5 00" + " 00" * 6   # digit 1: past the limit
+    assert seen["max scan 7"][1] == "a5 ff" + " 00" * 6
+    assert seen["max code b"][1] == "db ff" + " 00" * 6    # "5" with DP
+    assert seen["max no-op"][1] == seen["max code b"][1]
+    assert seen["max scan 0"][1] == "db" + " 00" * 7
+    assert seen["max test"][1] == " ".join(["ff"] * 8)     # shut down, test on

@@ -99,6 +99,12 @@ list of what is left.
    that must be equal. Wait for what the firmware prints, not for a time;
    read two properties that change together twice (a note that ends
    between the buzzer's frequency and its duty is not a wrong duty).
+   What the demo leaves out of the data sheet (the MCP4921's gain and
+   shutdown, the MCP3204's differential pairs, the MAX7219's decoding) is
+   checked with no firmware: the machine paused, the chip select driven
+   on its pad (`sysbus.port Drive <pad> 0`) and characters clocked into
+   the model (`<path> SpiTransfer <byte>`), against the data sheet's
+   numbers (`test_what_the_data_sheets_say_and_no_demo_uses`).
 5. `py -m tools.pp_renode.assembly` compiles every model into the DLL; a
    compile error shows there.
 
