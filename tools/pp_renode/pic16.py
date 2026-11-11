@@ -16,7 +16,8 @@ What it holds, as pp-qemu's pic16-kit machine does:
   and their fields, program flash, EEPROM, device and revision IDs, and the
   clock tables a profile gives (profiles/<device>.yaml "clock");
 - PP_Pic16Port, the "port" (pads, the bench's State and Drive), and the
-  EUSARTs (PP_Pic16Eusart, the console on the board's vcom EUSART), at bus
+  EUSARTs (PP_Pic16Eusart, the console on the board's vcom EUSART; TX on
+  the pads PPS selects, by the descriptor's pps_out codes), at bus
   addresses the CPU never reaches;
 - the kit's LED0 pulling its pad high (an LED from VCC, active low) and
   SW0 released, as pic16-kit does.
@@ -107,6 +108,9 @@ def device_table(dev: dict, prof: dict) -> str:
         lines.append("frq " + " ".join(str(int(m * 1000)) for m in frq))
         for value, (src, frqv, div) in sorted(clock["rstosc"].items()):
             lines.append(f"rstosc {value} {CLOCK_SOURCES[src]} {frqv} {div}")
+    # RxyPPS output codes (the EDC's ppsval: pp-qemu's tx_pps)
+    lines += [f"pps {name} 0x{code:02x}" for name, code in
+              sorted((dev.get("pps_out") or {}).items())]
     return "\n".join(lines) + "\n"
 
 

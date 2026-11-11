@@ -417,6 +417,10 @@ class Platform:
     # renode/pic16: the device sets the CPU's rate itself (PIC16: Fosc/4
     # from the firmware's configuration words); a session leaves it
     own_rate: bool = False
+    # renode/pic16: the port has the event recorder, pad statistics and
+    # probes (Record/Levels/TakeRecords, Stats, Probe; the console's
+    # TakeSent): serial frames on probed pads (tools/pp_renode/probe.py)
+    recorder: bool = False
 
 
 def load_command(plat: "Platform", elf) -> str:
@@ -443,6 +447,12 @@ def _is_pic16_device(device: str) -> bool:
     from .pic16 import is_pic16
     path = store.path(f"devices/{device}.json")
     return path.is_file() and is_pic16(json.loads(path.read_text(encoding="utf-8")))
+
+
+def has_recorder(device: str) -> bool:
+    """renode/pic16: whether @device's platform has the event recorder and
+    probes (Platform.recorder), without generating it"""
+    return bool(device) and _is_pic16_device(device)
 
 
 def console_sercom(board: dict) -> str | None:
@@ -970,7 +980,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         repl = out / f"{board_id}.repl"
         repl.write_text("\n".join(lines), encoding="utf-8")
         return Platform(repl, console, [], models, port, tables, setup, {},
-                        load=pic16.LOAD, own_rate=True)
+                        load=pic16.LOAD, own_rate=True, recorder=True)
     # -- end renode/pic16 -----------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")

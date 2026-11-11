@@ -331,8 +331,31 @@ recipe was there.
 - **Pacing.** The device sets PerformanceInMips to Fosc/4 (whole MIPS, at
   least 1) on every clock change, as the AVR's CLKCTRL model does.
 
-Left for later: the frame on the TX pads PPS selects (pp-qemu drives them;
-the descriptor lacks the EDC's ppsval, so `pic16gen.device_json` would need
-a `pps_out` and a regeneration), the event recorder (pads, EUSART bytes),
-and pp-qemu's per-pad statistics. There is no fleet suite for a PIC16 kit
-yet, on either engine.
+- **Frames on pads, the recorder, pad statistics** (the bench's twin and
+  logic analyzer need them). pp-qemu's PpWire (hw/misc/pp_wire.c) draws a
+  serial frame on a probed pad edge by edge, each edge at the frame's start
+  plus i x num / den ns rounded down, a back-to-back frame starting where
+  the last ended. On Renode a timer fires late (at the CPU's next sync), so
+  never take the time from the handler: record each edge at its *scheduled*
+  time (PP_Pic16Timer.At), start a chained frame at the last one's end, and
+  let the port's recorder keep (t, pad, level) with the time it is handed.
+  The PIC16 port records every pad edge (Record, Levels, TakeRecords), the
+  EUSART each character's start (TakeSent), and accounts each pad's time
+  driven high and low (Stats, pp-qemu's pX-stats). `Platform.recorder`
+  says a platform has them: tools/pp_renode/probe.py runs a probed image,
+  the bench's Renode twin (tools/bench/drivers/twin_engines.py) then gives
+  pad waveforms exact to the ns and the console with each character's
+  time, and RenodeSession's pins become driven-high/low fractions. The
+  probe test (test_renode_pic16.py) decodes every kit's TX pad to the
+  bytes sent, at Fosc / (4 (SPBRG + 1)) = 8625 ns a bit, exactly.
+- **The descriptor's PPS codes.** devices/<device>.json "pps_out" (the
+  EDC's ppsval of every peripheral output, generator/mchpgen/pic16gen.py
+  device_json, PIC16 only) is what pp-qemu's header has as tx_pps; the
+  device table's "pps" lines carry it to the C# device.
+- **Delays run on instruction counts.** XC8's __delay_ms counts a taken
+  branch as two cycles; tlib charges every instruction one (Fosc/4 at
+  PerformanceInMips), so a 150 ms delay takes 100 ms, as it does on
+  pp-qemu at its own rate. Timers in virtual time (Timer0, the EUSART's
+  frames) are exact.
+
+There is no fleet suite for a PIC16 kit yet, on either engine.

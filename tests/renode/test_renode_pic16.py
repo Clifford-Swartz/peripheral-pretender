@@ -105,6 +105,8 @@ def test_platform_from_the_descriptor(tmp_path):
     assert plat.setup == ["sysbus.port Drive 2 1"]            # LED0 on RA2
     table = (tmp_path / "regs" / "device.txt").read_text(encoding="utf-8")
     assert "\ndevice 0x4000 256 0x30d4 0x2000 0x8007\n" in table
+    # The EDC's ppsval (devices/*.json pps_out): pp-qemu's tx_pps
+    assert "\npps TX1 0x0f\n" in table and plat.recorder
     # RC1STA nnnnnrrr, TX1STA nnnnnnrn (POR 0x02): as pp-qemu's header
     assert "\nsfr 0x011d RC1STA 0x00 0xff 0xf8 0x00\n" in table
     assert "\nsfr 0x011e TX1STA 0x02 0xff 0xfd 0x00\n" in table
@@ -321,3 +323,129 @@ def test_bench_session():
     assert "PP blinky: " in uart, uart
     assert {0, 1} <= set(seen), seen
     assert "SW0 pressed" in uart, uart
+
+
+# -- probed pads, the event recorder, pad statistics ---------------------------
+#
+# As tests/instruments/test_probe_wire.py has them for pp-qemu: EUSARTn TX
+# on the pad PPS gives it (the .PIC's ppsval, devices/*.json "pps_out"),
+# BRG16 and BRGH, SPnBRG 68 at Fosc 32 MHz: a bit every Fosc / (4 (SPBRG +
+# 1)) (DS40001985B, EUSART baud rate formulas).
+
+PROBE_KITS = {"dm164144": "RB4", "dm164148": "RD0", "ev35f40a": "RB0",
+              "ev53z50a": "RB4", "ev72j15a": "RB7"}
+BIT_NS = 4 * 69 * 1e9 / 32e6
+
+
+@pytest.mark.parametrize("board", sorted(PROBE_KITS))
+def test_probed_uart_decodes_to_the_models_bytes(board):
+    """The console's frames on its probed TX pad decode to the bytes the
+    EUSART sent, every frame well formed, at the bit time the registers
+    and the clock give, to the nanosecond"""
+    from tools.instruments import wire
+    from tools.pp_renode.probe import run_probed
+    _pic16_renode()
+    elf = _elf(HELLO / KITS[board] / "hello.elf", "make -C firmware/pic16-hello")
+    pad = PROBE_KITS[board]
+    run = run_probed(elf, board, [pad], seconds=1.0, out=_scratch())
+    model = run.uart_tx()
+    p = run.pad(pad)
+    assert len(model) > 100, f"{len(model)} characters"
+    decoded = wire.uart_decode(p["edges"], p["level"], 115200, t_end=run.now_ns)
+    got = bytes(c.value for c in decoded)
+    assert all(c.framing_ok for c in decoded)
+    assert got == model[:len(got)] and len(model) - len(got) <= 1
+    measured = wire.bit_period_ns(p["edges"], 1e9 / 115200)
+    assert measured == pytest.approx(BIT_NS, abs=1)
+    assert measured == pytest.approx(1e9 / 115200, rel=0.01)
+
+
+def test_unprobed_pad_idles():
+    """Not probed, TX drives its pad at the idle level only (pp-qemu draws
+    frames only while a pad is probed); the recorder still sees that"""
+    from tools.pp_renode.probe import run_probed
+    _pic16_renode()
+    elf = _elf(HELLO / KITS[BOARD] / "hello.elf", "make -C firmware/pic16-hello")
+    run = run_probed(elf, BOARD, [], seconds=1.0, out=_scratch())
+    assert len(run.uart_tx()) > 100
+    assert run.pad("RB4")["edges"] == [(run.pad("RB4")["edges"][0][0], 1)]
+    # LED0 (RA2, active low): hello's six toggles, __delay_ms(150) apart.
+    # XC8's delay counts instruction cycles, two for a taken branch on the
+    # part; Renode charges every instruction one (Fosc/4, 125 ns), so it
+    # takes 100 ms (pp-qemu's probed runs, -icount shift=4: 16 ns an
+    # instruction, 12.8 ms)
+    led = run.pad("RA2")["edges"]
+    toggles = [t for t, _ in led]
+    gaps = [(b - a) / 1e9 for a, b in zip(toggles, toggles[1:])]
+    assert len(toggles) == 6 and [lv for _, lv in led] == [0, 1, 0, 1, 0, 1], led
+    assert all(g == pytest.approx(gaps[0], abs=1e-6) for g in gaps), led
+    assert 0.09 < gaps[0] < 0.16, led
+
+
+def test_twin_engine_draws_frames():
+    """The bench's twin on Renode (tools/bench/drivers/twin_engines.py) on
+    a PIC16 kit: pad waveforms, exact edges, the console with each
+    character's time; the TX pad decodes to the console's bytes"""
+    import threading
+    from tools.bench import Bench
+    from tools.bench.drivers.twin_engines import RenodeEngine
+    from tools.instruments import wire
+    _pic16_renode()
+    elf = _elf(HELLO / KITS[BOARD] / "hello.elf", "make -C firmware/pic16-hello")
+    tw = Bench.twin(BOARD, engine="renode").instruments["twin"]
+    eng = RenodeEngine(tw)
+    assert eng.available()[0]
+    assert eng.features["pad_waveforms"] is True and eng.resolution_ns() == 1.0
+    run = eng.run(elf, ["RB4", "RA2"], 1.0, threading.Event())
+    p = run.pad("RB4")
+    got = bytes(c.value for c in wire.uart_decode(p["edges"], p["level"], 115200,
+                                                  t_end=run.now_ns))
+    console = bytes(b for _, b in run.console)
+    assert len(console) > 100 and got == console[:len(got)]
+    times = [t for t, _ in run.console]
+    assert times == sorted(times) and times[1] - times[0] >= 10 * BIT_NS - 1
+
+
+async def _stats(elf: Path, tmp: Path, seconds: float) -> list[int]:
+    renode = find_renode()
+    plat = generate(BOARD, tmp / "plat")
+    port = _free_port()
+    resc = tmp / "stats.resc"
+    resc.write_text("\n".join(
+        [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            f'mach create "{BOARD}"',
+            f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+            *plat.setup, load_command(plat, elf), ""]), encoding="utf-8")
+    proc = await asyncio.create_subprocess_exec(
+        str(renode), "--disable-gui", "--plain", "--port", str(port),
+        *own_config(tmp), _monitor_path(resc), stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+    try:
+        reader, writer = await _connect(port, proc, "monitor")
+        mon = Monitor(reader, writer, BOARD)
+        await asyncio.wait_for(mon.wait_prompt(), 120)
+        await asyncio.wait_for(mon.execute(f'emulation RunFor "{seconds}"'), 300)
+        said = await mon.execute("sysbus.port Stats 0")
+        writer.write(b"quit\n")
+        await writer.drain()
+        await asyncio.wait_for(proc.wait(), 20)
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    return [int(v) for v in said.split() if v.isdigit()]
+
+
+def test_pad_statistics():
+    """pp-qemu's pX-stats: the time accounted to, then each pad's time
+    driven high and low. blinky toggles LED0 (RA2) every 250 ms: driven
+    about half the time each way, from the moment TRIS makes it an output"""
+    _pic16_renode()
+    elf = _elf(HELLO / KITS[BOARD] / "blinky.elf", "make -C firmware/pic16-hello")
+    stats = asyncio.run(_stats(elf, _scratch(), 2.0))
+    assert len(stats) == 1 + 2 * 8
+    acc, high, low = stats[0], stats[1 + 2 * 2], stats[2 + 2 * 2]
+    assert acc == pytest.approx(2e9, rel=0.01)
+    assert high + low == pytest.approx(acc, rel=0.01)
+    assert high == pytest.approx(low, rel=0.15)
+    assert stats[1] == stats[2] == 0            # RA0: never driven

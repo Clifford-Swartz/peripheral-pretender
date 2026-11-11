@@ -133,6 +133,7 @@ class RenodeSession:
     tasks: list[asyncio.Task] = field(default_factory=list)
     _tmp: tempfile.TemporaryDirectory | None = None
     _port: str = ""
+    _stats: dict | None = None
     _click_paths: dict[str, str] = field(default_factory=dict)
     # pp_accept (tools group): Renode's log to this file; monitor commands
     # after the platform loads and before the CPU starts, each of which
@@ -159,6 +160,7 @@ class RenodeSession:
             raise RuntimeError(f"{self.board['id']}: no console or PORT on "
                                "Renode")
         self._port = plat.port
+        self._stats = {} if plat.recorder else None     # renode/pic16
         self.mips = self.cpu_hz / 1e6
         mport, uport = _free_port(), _free_port()
         resc = out / "bench.resc"
@@ -227,10 +229,31 @@ class RenodeSession:
                        for n in range(32)]
         return pins, levels
 
+    async def _duty(self, pins: dict) -> dict:
+        """renode/pic16: each pad's [driven-high, driven-low] fractions
+        since the last poll, from the port's statistics (pp-qemu's
+        pX-stats, as tools/pp_web/session.py reads them)"""
+        out = {}
+        for i, g in enumerate(sorted(pins)):
+            stats = [int(v) for v in (await self.monitor.execute(
+                f"sysbus.{self._port} Stats {i}")).split() if v.isdigit()]
+            prev = self._stats.get(g)
+            self._stats[g] = stats
+            if not prev or not stats or stats[0] <= prev[0]:
+                out[g] = pins[g]
+                continue
+            dt = stats[0] - prev[0]
+            out[g] = [[round((stats[1 + 2 * n] - prev[1 + 2 * n]) / dt, 2),
+                       round((stats[2 + 2 * n] - prev[2 + 2 * n]) / dt, 2)]
+                      for n in range((len(stats) - 1) // 2)] + pins[g][(len(stats) - 1) // 2:]
+        return out
+
     async def _poll(self) -> None:
         while True:
             pins, levels = self._state(
                 await self.monitor.execute(f"sysbus.{self._port} State"))
+            if pins and self._stats is not None:
+                pins = await self._duty(pins)
             if pins and pins != self.pins:
                 self.pins = pins
                 self.emit({"type": "pins", "pins": pins})

@@ -27,13 +27,19 @@
 //   and the EEPROM, then resets as at power-on.
 // - PP_Pic16Port (GPIOPort): the ports' registers (PORTx, LATx, TRISx,
 //   ANSELx, WPUx, ODCONx, SLRCONx, INLVLx, IOCxP/N/F), the pads with an
-//   external driver (Drive) over the pull-ups, IOCIF; State() for the
-//   bench. Registered at a bus address the CPU never reaches.
+//   external driver (Drive) over the pull-ups, IOCIF, a peripheral
+//   output PPS routes (SetPeriph); State() for the bench, Stats() (each
+//   pad's time driven high and low), the event recorder (Record,
+//   Levels, TakeRecords: every pad edge in virtual time) and Probe (the
+//   pads a logic analyzer watches). Registered at a bus address the CPU
+//   never reaches.
 // - PP_Pic16Eusart (UART): asynchronous transmit with pp-qemu's timing
 //   (TXnREG ahead of the shift register, ten bit times at Fosc / (64, 16 or
 //   4 (SPnBRG + 1)), TXnIF, TRMT), each character to Renode's UART as it
-//   starts; receive into RCnREG with RCnIF. Not here (pp-qemu has it): the
-//   frame on the pads PPS selects for TX (the descriptor has no ppsval).
+//   starts (TakeSent: with its time); receive into RCnREG with RCnIF. TX
+//   drives the pads whose RxyPPS names its code ("pps" lines of the table:
+//   the EDC's ppsval) at its idle level, and, while a pad is probed, each
+//   frame bit by bit there (pp-qemu's PpWire).
 //
 
 using System;
@@ -81,6 +87,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var now = NowNs(machine);
             var delay = (ulong)Math.Max(1, atNs - now);
             Armed = true;
+            At = now + (long)delay;
             var entry = new ClockEntry(delay, 1000000000, handler, owner, name, true,
                                        Direction.Ascending, WorkMode.OneShot, 1);
             machine.ClockSource.ExchangeClockEntryWith(handler, _ => entry, () => entry);
@@ -94,6 +101,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         public bool Armed { get; private set; }
+
+        // The instant it is set for (while Armed, and in its handler)
+        public long At { get; private set; }
 
         private void OnTime()
         {
@@ -397,6 +407,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case "rstosc":
                     if(rstosc == null) rstosc = new ResetOsc[8];
                     rstosc[Num(p[1])] = new ResetOsc { Source = (int)Num(p[2]), Frq = (byte)Num(p[3]), Div = (int)Num(p[4]) };
+                    break;
+                case "pps":
+                    // "pps TX1 0x0f": an output's RxyPPS code (the .PIC's ppsval)
+                    if(p[1] == "TX1" || p[1] == "TX2") txPps[p[1][2] - '1'] = (byte)Num(p[2]);
                     break;
                 default:
                     throw new RecoverableException($"{table}: unknown line '{line}'");
@@ -1064,6 +1078,29 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Hook($"SP{id}BRGH", null, null);
         }
 
+        // The pads PPS gives each transmitter: the frame's level there, or
+        // the idle level; the port takes them over LATx (@t: when, -1: now)
+        internal void EusartPads(long t)
+        {
+            for(var pad = 0; pad < ppsAddr.Length; pad++)
+            {
+                var level = -1;
+                for(var n = 0; n < 2 && ppsAddr[pad] >= 0; n++)
+                {
+                    var u = Eusart(n);
+                    if(u != null && txPps[n] != 0 && Mem(ppsAddr[pad]) == txPps[n] && u.TxOn())
+                    {
+                        level = u.WireLevel >= 0 ? u.WireLevel : u.IdleLevel();
+                    }
+                }
+                if(level != ppsDrive[pad])
+                {
+                    ppsDrive[pad] = level;
+                    Port?.SetPeriph(pad, level, t);
+                }
+            }
+        }
+
         // -- set-up and reset (pic16_periph_realize, pic16_periph_reset) --------
 
         private void PeriphRealize()
@@ -1089,6 +1126,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 }
             }
             for(var n = 0; n < 2; n++) EusartRealize(n);
+            // PPS: each pad's RxyPPS; a TX output reaches the pads that name
+            // its code (pp-qemu's eusart_pads)
+            for(var pad = 0; pad < ppsAddr.Length; pad++)
+            {
+                ppsAddr[pad] = SfrAddr($"R{(char)('A' + pad / 8)}{pad % 8}PPS");
+                ppsDrive[pad] = -1;
+                if(ppsAddr[pad] >= 0) Hook($"R{(char)('A' + pad / 8)}{pad % 8}PPS", null, (a, v) => EusartPads(-1));
+            }
             t0Timer = new PP_Pic16Timer(machine, this, "tmr0", () => { Tmr0Sync(); Tmr0Schedule(); });
             Hook("TMR0L", Tmr0lRead, Tmr0lWrite);
             Hook("TMR0H", Tmr0hRead, Tmr0hWrite);
@@ -1102,6 +1147,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             nvmUnlock = 0;
             nvmLatched = 0;
             for(var n = 0; n < 2; n++) Eusart(n)?.ResetState();
+            EusartPads(-1);
             t0BaseCount = 0;
             t0Post = 0;
             t0HighBuf = t0HighLatch = 0;
@@ -1161,6 +1207,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly List<ConfigFieldInfo> configFields = new List<ConfigFieldInfo>();
         private readonly byte[] portImpl = new byte[PP_Pic16Port.Ports];
         private readonly PP_Pic16Eusart[] eusarts = new PP_Pic16Eusart[2];
+        private readonly int[] ppsAddr = new int[PP_Pic16Port.Ports * PP_Pic16Port.Pins];
+        private readonly int[] ppsDrive = new int[PP_Pic16Port.Ports * PP_Pic16Port.Pins];
+        private readonly byte[] txPps = new byte[2];
         private readonly ushort[] userid = new ushort[4];
         private readonly ushort[] nvmLatch = new ushort[32];
         private ushort[] config, configDefault;
@@ -1191,7 +1240,12 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
 
     // The PIC16 ports A to F (pp-qemu's pic16_port.c). The registers are
     // reached through the device's SFRs (PP_Pic16Soc); this peripheral's
-    // own bus window reads 0.
+    // own bus window reads 0. A peripheral output PPS gives a pad (an
+    // EUSART's TX) replaces LATx there (SetPeriph). The event recorder
+    // (Record, TakeRecords) keeps every pad's level changes in virtual time,
+    // as pp-qemu's pp_trace_pad does; Stats gives each pad's time driven
+    // high and low (pp-qemu's pX-stats); Probe names the pads a logic
+    // analyzer watches, on which the EUSARTs draw their frames bit by bit.
     public class PP_Pic16Port : IBytePeripheral, IKnownSize
     {
         public PP_Pic16Port(IMachine machine)
@@ -1255,6 +1309,77 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         // Group @n's pad levels
         public byte Pads(int n) => n < Ports ? Level(g[n]) : (byte)0;
 
+        // pp-qemu's "pX-stats" of group @n: the time accounted to (ns), then
+        // each pad's time driven high and driven low (ns), pad 0 first
+        public string Stats(int n)
+        {
+            if(n < 0 || n >= Ports) return "";
+            var x = g[n];
+            Account(x, Now());
+            var sb = new StringBuilder(x.AccTime.ToString(CultureInfo.InvariantCulture));
+            for(var pin = 0; pin < Pins; pin++)
+            {
+                sb.Append(' ').Append(x.High[pin].ToString(CultureInfo.InvariantCulture))
+                  .Append(' ').Append(x.Low[pin].ToString(CultureInfo.InvariantCulture));
+            }
+            return sb.ToString();
+        }
+
+        // The pads a logic analyzer watches ("RB4,RD0"; "" none): serial
+        // models draw their frames on their pads while any is probed
+        public void Probe(string pads)
+        {
+            probed.Clear();
+            foreach(var name in (pads ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                probed.Add(PadNumber(name));
+            }
+        }
+
+        public bool Probing => probed.Count > 0;
+
+        public bool Recording => recording;
+
+        // The event recorder: from now on keep every pad's level changes
+        public void Record(bool on)
+        {
+            recording = on;
+            if(!on) records.Clear();
+        }
+
+        // Every pad's level now, "pad level" a line ("RB4 1"), for a
+        // recording's start
+        public string Levels()
+        {
+            var sb = new StringBuilder();
+            for(var n = 0; n < Ports; n++)
+            {
+                if(g[n].Impl == 0) continue;
+                var lv = Level(g[n]);
+                for(var pin = 0; pin < Pins; pin++)
+                {
+                    if((g[n].Impl & (1 << pin)) == 0) continue;
+                    sb.AppendFormat("R{0}{1} {2}\n", (char)('A' + n), pin, (lv >> pin) & 1);
+                }
+            }
+            return sb.ToString();
+        }
+
+        // The changes recorded since the last call, in time order: "t_ns
+        // pad level" a line ("123456 RB4 0")
+        public string TakeRecords()
+        {
+            var sb = new StringBuilder();
+            foreach(var r in records.Select((r, i) => Tuple.Create(r, i)).OrderBy(x => x.Item1.Item1)
+                    .ThenBy(x => x.Item2).Select(x => x.Item1))
+            {
+                sb.AppendFormat(CultureInfo.InvariantCulture, "{0} R{1}{2} {3}\n", r.Item1,
+                                (char)('A' + r.Item2 / Pins), r.Item2 % Pins, r.Item3);
+            }
+            records.Clear();
+            return sb.ToString();
+        }
+
         // -- what the device uses ------------------------------------------------
 
         internal void Attach(PP_Pic16Soc s)
@@ -1309,13 +1434,38 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             Update(grp);
         }
 
+        // "periph-out": a peripheral output for pad @pad (group * 8 + pin),
+        // @level -1: none; at virtual time @t (-1: now)
+        internal void SetPeriph(int pad, int level, long t)
+        {
+            int n = pad / Pins, b = pad % Pins;
+            if(n >= Ports) return;
+            var x = g[n];
+            x.PerMask = (byte)(level >= 0 ? x.PerMask | (1 << b) : x.PerMask & ~(1 << b));
+            x.PerLevel = (byte)(level > 0 ? x.PerLevel | (1 << b) : x.PerLevel & ~(1 << b));
+            Update(n, t);
+        }
+
         // -- pads ----------------------------------------------------------------
+
+        private static int PadNumber(string name)
+        {
+            name = name.Trim().ToUpperInvariant();
+            if(name.Length != 3 || name[0] != 'R' || name[1] < 'A' || name[1] >= 'A' + Ports ||
+               name[2] < '0' || name[2] > '7')
+            {
+                throw new RecoverableException($"{name} is not a PIC16 pad (RA0..RF7)");
+            }
+            return (name[1] - 'A') * Pins + (name[2] - '0');
+        }
+
+        private long Now() => PP_Pic16Timer.NowNs(machine);
 
         // The pads this port drives, and the levels it drives them to
         private static byte Drive(Group x, out byte level)
         {
             var output = (byte)(~x.Reg[RegTris] & x.Impl);
-            var lat = x.Reg[RegLat];
+            var lat = (byte)((x.Reg[RegLat] & ~x.PerMask) | (x.PerLevel & x.PerMask));
             // Open drain: a latch of 1 lets go of the pad
             output &= (byte)~(x.Reg[RegOdcon] & lat);
             level = (byte)(lat & output);
@@ -1330,6 +1480,20 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             return (byte)(((level & drive) | (x.ExtLevel & ext) | pull) & x.Impl);
         }
 
+        // Each driven pad's time high and low up to @t
+        private static void Account(Group x, long t)
+        {
+            var dt = t - x.AccTime;
+            if(dt <= 0) return;
+            for(var pin = 0; pin < Pins; pin++)
+            {
+                if((x.PadMask & (1 << pin)) == 0) continue;
+                if((x.PadLevel & (1 << pin)) != 0) x.High[pin] += dt;
+                else x.Low[pin] += dt;
+            }
+            x.AccTime = t;
+        }
+
         private void UpdateIoc()
         {
             var any = false;
@@ -1337,11 +1501,29 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             soc?.IocChanged(any);
         }
 
-        // Sense the edges interrupt-on-change wants
-        private void Update(int grp)
+        // The pads' drive and levels changed (at @t, -1: now): account,
+        // record, and sense the edges interrupt-on-change wants
+        private void Update(int grp, long t = -1)
         {
             var x = g[grp];
+            var drive = Drive(x, out var level);
+            if(t < 0) t = Now();
+            if(drive != x.PadMask || (level & drive) != x.PadLevel)
+            {
+                Account(x, t);
+                x.PadMask = drive;
+                x.PadLevel = (byte)(level & drive);
+            }
             var input = Level(x);
+            var changed = (byte)(input ^ x.TracePads);
+            if(recording && changed != 0)
+            {
+                for(var pin = 0; pin < Pins; pin++)
+                {
+                    if((changed & (1 << pin)) != 0) records.Add(Tuple.Create(t, grp * Pins + pin, (input >> pin) & 1));
+                }
+            }
+            x.TracePads = input;
             var rise = (byte)(input & ~x.InLast);
             var fall = (byte)(~input & x.InLast);
             var edges = (byte)(((rise & x.Reg[RegIocp]) | (fall & x.Reg[RegIocn])) & x.Impl);
@@ -1356,28 +1538,42 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private class Group
         {
             public byte[] Reg = new byte[NRegs];
-            public byte Impl, ExtMask, ExtLevel, InLast;
+            public byte Impl, ExtMask, ExtLevel, InLast, PerMask, PerLevel, PadMask, PadLevel, TracePads;
+            public long AccTime;
+            public long[] High = new long[Pins], Low = new long[Pins];
         }
 
         private readonly IMachine machine;
         private readonly Group[] g = new Group[Ports];
+        private readonly HashSet<int> probed = new HashSet<int>();
+        private readonly List<Tuple<long, int, int>> records = new List<Tuple<long, int, int>>();
+        private bool recording;
         private PP_Pic16Soc soc;
     }
 }
 
 namespace Antmicro.Renode.Peripherals.UART
 {
+    using Antmicro.Renode.Peripherals.GPIOPort;
     using Antmicro.Renode.Peripherals.Miscellaneous;
 
     // EUSARTn of a PIC16 (pp-qemu's pic16_periph.c): its registers are the
     // device's SFRs (PP_Pic16Soc); this peripheral is the UART Renode
-    // connects terminals to, and its own bus window reads 0.
+    // connects terminals to, and its own bus window reads 0. While a pad is
+    // probed (PP_Pic16Port.Probe) each frame goes on the TX pads PPS selects
+    // bit by bit, as pp-qemu's PpWire draws it (hw/misc/pp_wire.c): start, 8
+    // data bits LSB first, stop, a bit every Fosc / (64, 16 or 4 (SPnBRG +
+    // 1)) ns as an exact fraction, each edge rounded down to the ns from the
+    // frame's start; a frame that follows the last within a bit time starts
+    // where it ended. TakeSent gives each character with the virtual time
+    // it went into the shift register (the recorder's UART_TX).
     public class PP_Pic16Eusart : IBytePeripheral, IKnownSize, IUART
     {
         public PP_Pic16Eusart(IMachine machine)
         {
             this.machine = machine;
-            txTimer = new PP_Pic16Timer(machine, this, "eusart-tx", TxDone);
+            txTimer = new PP_Pic16Timer(machine, this, "eusart-tx", () => TxDone(txTimer.At));
+            wireTimer = new PP_Pic16Timer(machine, this, "eusart-wire", () => RunWire(wireTimer.At));
         }
 
         public long Size => 0x10;
@@ -1413,7 +1609,19 @@ namespace Antmicro.Renode.Peripherals.UART
         // Virtual time (s) of every '\n' sent
         public string LineEnds => string.Join(",", lineEnds.Select(t => (t / 1e9).ToString("F6", CultureInfo.InvariantCulture)));
 
+        // The characters sent since the last call: "t_ns byte" a line
+        public string TakeSent()
+        {
+            var sb = new StringBuilder();
+            foreach(var s in sent) sb.AppendFormat(CultureInfo.InvariantCulture, "{0} {1}\n", s.Item1, s.Item2);
+            sent.Clear();
+            return sb.ToString();
+        }
+
         // -- the device's side ---------------------------------------------------
+
+        // The level the frame puts on the TX pads now; -1: none (idle)
+        public int WireLevel { get; private set; } = -1;
 
         internal void Attach(PP_Pic16Soc s, int id)
         {
@@ -1426,6 +1634,11 @@ namespace Antmicro.Renode.Peripherals.UART
         internal void ResetState()
         {
             txTimer.Del();
+            wireTimer.Del();
+            edges.Clear();
+            wirePos = 0;
+            wireEnd = 0;
+            WireLevel = -1;
             tsrBusy = false;
             txregFull = false;
             rxFull = false;
@@ -1450,7 +1663,7 @@ namespace Antmicro.Renode.Peripherals.UART
             }
             else
             {
-                Shift(val);
+                Shift(val, PP_Pic16Timer.NowNs(machine));
             }
             Update();
         }
@@ -1468,28 +1681,37 @@ namespace Antmicro.Renode.Peripherals.UART
         {
             if(!TxOn()) txregFull = false;      // TXEN or SPEN off: TXREG empties
             Update();
+            soc?.EusartPads(-1);
             Drain();
         }
 
+        internal bool TxOn() => soc != null && (soc.Get($"TX{id}STA") & TxstaTxen) != 0 &&
+                                (soc.Get($"RC{id}STA") & RcstaSpen) != 0;
+
+        // TX idles high; BAUDxCON.SCKP inverts it in asynchronous mode
+        internal int IdleLevel() => soc != null && (soc.Get($"BAUD{id}CON") & BaudconSckp) != 0 ? 0 : 1;
+
         private const byte TxstaTrmt = 0x02, TxstaBrgh = 0x04, TxstaTxen = 0x20;
         private const byte RcstaCren = 0x10, RcstaSpen = 0x80;
-        private const byte BaudconBrg16 = 0x08;
+        private const byte BaudconBrg16 = 0x08, BaudconSckp = 0x10;
 
-        private bool TxOn() => soc != null && (soc.Get($"TX{id}STA") & TxstaTxen) != 0 &&
-                               (soc.Get($"RC{id}STA") & RcstaSpen) != 0;
-
-        // The bit time in ns; false while Fosc does not run
-        private bool BitNs(out double ns)
+        // The bit time as a fraction, @num / @den ns; false while Fosc does
+        // not run (pp-qemu's eusart_bit)
+        private bool Bit(out ulong num, out ulong den)
         {
-            ns = 0;
+            num = den = 0;
             var brgh = (soc.Get($"TX{id}STA") & TxstaBrgh) != 0;
             var brg16 = (soc.Get($"BAUD{id}CON") & BaudconBrg16) != 0;
             var brg = (uint)soc.Get($"SP{id}BRGL") | (brg16 ? (uint)soc.Get($"SP{id}BRGH") << 8 : 0);
             var div = brgh && brg16 ? 4u : brgh || brg16 ? 16u : 64u;
             if(soc.FoscHz == 0) return false;
-            ns = (double)div * (brg + 1) * 1e9 / soc.FoscHz;
+            num = (ulong)div * (brg + 1) * 1000000000UL;
+            den = soc.FoscHz;
             return true;
         }
+
+        // @n bit times in ns, rounded down (pp-qemu's pp_wire_ns)
+        private static long WireNs(ulong n, ulong num, ulong den) => (long)(n * num / den);
 
         private void Update()
         {
@@ -1508,24 +1730,89 @@ namespace Antmicro.Renode.Peripherals.UART
             soc.IrqUpdate();
         }
 
-        // @c into the shift register: out on the UART, the frame's end timed
-        private void Shift(byte c)
+        // @c into the shift register at @now: out on the UART, the frame on
+        // the pads while probed, its end timed (pp-qemu's eusart_shift)
+        private void Shift(byte c, long now)
         {
-            var now = PP_Pic16Timer.NowNs(machine);
+            var start = now;
             if(c == (byte)'\n') lineEnds.Add(now);
+            if(soc.Port?.Recording ?? false) sent.Add(Tuple.Create(now, (int)c));
             CharReceived?.Invoke(c);
-            if(!BitNs(out var ns)) return;      // no clock: at once
+            if(!Bit(out var num, out var den)) return;      // no clock: at once
+            if(soc.Port?.Probing ?? false)
+            {
+                // Back to back: on from the last frame's end (pp_wire_send)
+                if(wireEnd != 0 && now >= wireEnd && now - wireEnd < WireNs(1, num, den)) start = wireEnd;
+                var bits = (uint)c << 1 | 1u << 9;
+                if(IdleLevel() == 0) bits ^= 0x3ff;
+                Send(bits, num, den, start);
+            }
             tsrBusy = true;
-            txTimer.Mod(now + (long)Math.Ceiling(ns * FrameBits));
+            txTimer.Mod(start + WireNs(FrameBits, num, den));
         }
 
-        private void TxDone()
+        // A frame's levels from @start, queued behind one still being drawn
+        // (pp_wire_send_segs)
+        private void Send(uint bits, ulong num, ulong den, long start)
+        {
+            int last;
+            if(wirePos < edges.Count && start >= edges[edges.Count - 1].Item1)
+            {
+                edges.RemoveRange(0, wirePos);
+                wirePos = 0;
+                last = edges[edges.Count - 1].Item2;
+            }
+            else
+            {
+                edges.Clear();
+                wirePos = 0;
+                last = -3;
+            }
+            for(var i = 0; i < FrameBits; i++)
+            {
+                var level = (int)(bits >> i) & 1;
+                if(level != last)
+                {
+                    last = level;
+                    edges.Add(Tuple.Create(start + WireNs((ulong)i, num, den), level));
+                }
+            }
+            wireEnd = start + WireNs(FrameBits, num, den);
+            RunWire(PP_Pic16Timer.NowNs(machine));
+        }
+
+        // Draw the edges due by @now, each at its own time; wake for the next
+        private void RunWire(long now)
+        {
+            while(wirePos < edges.Count && edges[wirePos].Item1 <= now)
+            {
+                var e = edges[wirePos++];
+                if(e.Item2 != WireLevel)
+                {
+                    WireLevel = e.Item2;
+                    soc?.EusartPads(e.Item1);
+                }
+            }
+            if(wirePos < edges.Count) wireTimer.Mod(edges[wirePos].Item1);
+        }
+
+        private void TxDone(long at)
         {
             tsrBusy = false;
             if(txregFull && TxOn())
             {
                 txregFull = false;
-                Shift(txreg);
+                Shift(txreg, at);
+            }
+            else if(WireLevel >= 0)
+            {
+                // Back to idle (pp_wire_set(-1)), after the stop bit
+                RunWire(at);
+                wireTimer.Del();
+                edges.Clear();
+                wirePos = 0;
+                WireLevel = -1;
+                soc?.EusartPads(at);
             }
             Update();
         }
@@ -1545,9 +1832,13 @@ namespace Antmicro.Renode.Peripherals.UART
         private const int FrameBits = 10;           // start, 8 data bits, stop
 
         private readonly IMachine machine;
-        private readonly PP_Pic16Timer txTimer;
+        private readonly PP_Pic16Timer txTimer, wireTimer;
         private readonly Queue<byte> inject = new Queue<byte>();
         private readonly List<long> lineEnds = new List<long>();
+        private readonly List<Tuple<long, int>> sent = new List<Tuple<long, int>>();
+        private readonly List<Tuple<long, int>> edges = new List<Tuple<long, int>>();
+        private int wirePos;
+        private long wireEnd;
         private PP_Pic16Soc soc;
         private int id, txif, rcif, txifBit, rcifBit;
         private bool tsrBusy, txregFull, rxFull;
