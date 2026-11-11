@@ -5,7 +5,12 @@
   "atdf": "PIC32MM0064GPL036.atdf",
   "atdf_timestamp": "2021-04-22T10:24:13Z",
   "dfp": "PIC32MM-GPL-0XX_DFP",
-  "dfp_version": "1.6.179"
+  "dfp_version": "1.6.179",
+  "notice": {
+   "copyright": "Copyright (c) 2019 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32MM0064GPL036",
