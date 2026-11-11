@@ -1,8 +1,8 @@
 From adc20ffc7408494974cfbbc241a580ebe2666857 Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:22:38 -0700
-Subject: [PATCH 07/12] pic16: enhanced mid-range PIC16 core ported from
- pp-qemu target/pic16
+Subject: [PATCH] pic16: enhanced mid-range PIC16 core ported from pp-qemu
+ target/pic16
 
 Peripheral Pretender's own PIC16 core (pp-qemu target/pic16), relicensed by
 its author to LGPL-2.1-or-later for tlib. The instruction translators are

@@ -1,7 +1,7 @@
 From e324682720f20ba088712c03e1194f03ca12b8c2 Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:22:47 -0700
-Subject: [PATCH 2/5] Cores: PIC16 glue (renode/arch/pic16)
+Subject: [PATCH] Cores: PIC16 glue (renode/arch/pic16)
 
 Peripheral Pretender: a personal project. AI-assisted code; not for
 submission upstream.

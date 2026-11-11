@@ -1,8 +1,8 @@
 From af466ae912d7219f5d3f15ab28cbfb69c23b1679 Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 15:55:58 -0700
-Subject: [PATCH 02/12] avr: arch_tlb_fill installs the TLB entry (tlib's
- tlb_fill leaves it to the arch)
+Subject: [PATCH] avr: arch_tlb_fill installs the TLB entry (tlib's tlb_fill
+ leaves it to the arch)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---

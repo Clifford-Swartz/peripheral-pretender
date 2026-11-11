@@ -1,7 +1,7 @@
 From ba209a8224db5e54c98938e9699eff37170e281b Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 16:07:54 -0700
-Subject: [PATCH 05/12] avr: decoder regenerated from arch/avr/insn.decode (as
+Subject: [PATCH] avr: decoder regenerated from arch/avr/insn.decode (as
  port_translate.py says)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

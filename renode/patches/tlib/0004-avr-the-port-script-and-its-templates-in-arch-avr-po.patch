@@ -1,8 +1,8 @@
 From 133440bce1621f833a6861f7d653ed85e1505909 Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 16:07:46 -0700
-Subject: [PATCH 04/12] avr: the port script and its templates in arch/avr/port
- (out of the C glob)
+Subject: [PATCH] avr: the port script and its templates in arch/avr/port (out
+ of the C glob)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---

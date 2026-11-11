@@ -718,8 +718,8 @@ come together as follows; do the same for a sixth core.
   probes by pad name; `Platform.recorder`), and `pad_waveforms()` the MIPS
   platforms whose PORT probes pins and whose UARTs draw frames through PPS
   (`Platform.probes`); the bench's RenodeEngine takes either. A core opts
-  in to one of them in its `generate()` (and `RECORDER_CORES`). `lockstep.CORES` has every core; a `Core` either names its
-  kit (`board`: Renode runs the kit's platform) or its memories with a
+  in to one of them in its `generate()` (and `RECORDER_CORES`).
+  `lockstep.CORES` has every core; a `Core` either names its kit (`board`: Renode runs the kit's platform) or its memories with a
   `loader`, and may add `step_memory`, `extra`, `until`, `elf_args` (PIC18)
   and `bp_scale` (PIC24). `pp_accept.renode_kits.SWEPT_TLIB_CORES` says
   which cores' kits the Renode register sweep covers (MIPS so far).

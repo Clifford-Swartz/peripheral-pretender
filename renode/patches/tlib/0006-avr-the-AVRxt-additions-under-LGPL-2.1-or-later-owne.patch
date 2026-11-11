@@ -1,8 +1,8 @@
 From f2100519fe8504604caf30ee206c1b7545740233 Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 17:37:20 -0700
-Subject: [PATCH 06/12] avr: the AVRxt additions under LGPL-2.1-or-later
- (owner's decision)
+Subject: [PATCH] avr: the AVRxt additions under LGPL-2.1-or-later (owner's
+ decision)
 
 pp_avrxt.c takes the LGPL-2.1-or-later header with the provenance line;
 the licence-pending notes go.

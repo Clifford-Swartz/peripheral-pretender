@@ -1,7 +1,7 @@
 From a6bc64f77efea0918e32354c1c8c7acb6b75a1ba Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:55:39 -0700
-Subject: [PATCH 10/12] pic24: I/O ends a TB, and the interrupt's one more
+Subject: [PATCH] pic24: I/O ends a TB, and the interrupt's one more
  instruction is counted
 
 pp-qemu (QEMU 11's cpu_io_recompile(), with or without -icount) ends a

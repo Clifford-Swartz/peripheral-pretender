@@ -1,7 +1,7 @@
 From 655de28fda100d6b474c64f296e8ae489f9ecead Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:33:03 -0700
-Subject: [PATCH 5/5] Cores: MIPS glue (renode/arch/mips)
+Subject: [PATCH] Cores: MIPS glue (renode/arch/mips)
 
 Peripheral Pretender: a personal project. AI-assisted code; not for
 submission upstream.

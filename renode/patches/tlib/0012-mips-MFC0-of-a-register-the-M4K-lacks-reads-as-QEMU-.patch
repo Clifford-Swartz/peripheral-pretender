@@ -1,8 +1,8 @@
 From decdb8ef2b936c9c4fb553b5aef2d31db1c7acce Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:32:54 -0700
-Subject: [PATCH 12/12] mips: MFC0 of a register the M4K lacks reads as QEMU's
- (0, all ones, or RI for PW*)
+Subject: [PATCH] mips: MFC0 of a register the M4K lacks reads as QEMU's (0,
+ all ones, or RI for PW*)
 
 Found by the lockstep image (firmware/mips-insn): QEMU's
 gen_mfc0_unimplemented() gives all ones before Release 6.

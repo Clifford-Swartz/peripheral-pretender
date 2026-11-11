@@ -1,7 +1,7 @@
 From 38e947285f44ade9dbefd4aeb4575d386b12d2a3 Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 16:08:03 -0700
-Subject: [PATCH 1/5] Cores: AVR glue (renode/arch/avr)
+Subject: [PATCH] Cores: AVR glue (renode/arch/avr)
 
 Peripheral Pretender, AI-assisted; not for upstream.
 

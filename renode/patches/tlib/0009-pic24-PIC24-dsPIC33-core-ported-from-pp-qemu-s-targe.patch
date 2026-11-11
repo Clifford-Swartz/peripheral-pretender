@@ -1,8 +1,7 @@
 From 4976b769e2955ebecdb9fc8b7a885c3a73d6ea4d Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:21:32 -0700
-Subject: [PATCH 09/12] pic24: PIC24/dsPIC33 core ported from pp-qemu's
- target/pic24
+Subject: [PATCH] pic24: PIC24/dsPIC33 core ported from pp-qemu's target/pic24
 
 The project's own target/pic24 (relicensed by its owner to
 LGPL-2.1-or-later for tlib): helpers as pp-qemu has them, translate.c

@@ -1,8 +1,8 @@
 From 657211d035b8a782aa00076b78d6c4cabe251c7e Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 16:07:14 -0700
-Subject: [PATCH 03/12] avr: restart a trapped store without counting it; skip
- ALWAYS as a branch; debugger addresses map 1:1
+Subject: [PATCH] avr: restart a trapped store without counting it; skip ALWAYS
+ as a branch; debugger addresses map 1:1
 
 Found by the pp-qemu lockstep (tools/pp_renode/lockstep.py): a single step
 spent on a restarted instruction, tlib's brcond not folding

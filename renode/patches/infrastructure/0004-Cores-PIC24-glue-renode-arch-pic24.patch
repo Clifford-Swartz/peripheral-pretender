@@ -1,7 +1,7 @@
 From 758f5474c3f485f9e19096b6ae364227a2e9dd7f Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:21:38 -0700
-Subject: [PATCH 4/5] Cores: PIC24 glue (renode/arch/pic24)
+Subject: [PATCH] Cores: PIC24 glue (renode/arch/pic24)
 
 Peripheral Pretender: a personal project. AI-assisted code; not for
 submission upstream.

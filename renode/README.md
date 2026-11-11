@@ -61,6 +61,7 @@ Infrastructure equals `pp/main` but for the tlib pointer, which is the replayed 
 | 0010 | pic24: an I/O access ends a TB; the instruction after an interrupt is counted |
 | 0011 | `arch/mips`: the PIC32's M4K core ported from QEMU 11.1.2 target/mips, with pp-qemu's M4K, shadow register sets and EIC; `TARGET_INSN_START_EXTRA_WORDS` 2 for mips in CMakeLists.txt |
 | 0012 | mips: MFC0 of a register the M4K lacks reads as QEMU's (0, all ones, or RI for PW*) |
+| 0013 | mips: microMIPS (QEMU's micromips_translate.c.inc, inlined by the port script) and the PIC32MM's microAptiv UC (Config3.ISA, INTCON.VS vector offsets, PRISS shadow sets) |
 
 ### renode-infrastructure (`patches/infrastructure`)
 

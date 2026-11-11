@@ -1,7 +1,7 @@
 From 0c4550d60c8b440a57e9d3f3e0ec1fc5893c315e Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:49:14 -0700
-Subject: [PATCH 3/5] Cores: the PIC18 core's glue (renode/arch/pic18)
+Subject: [PATCH] Cores: the PIC18 core's glue (renode/arch/pic18)
 
 Peripheral Pretender: a personal project. AI-assisted code; not for
 submission upstream.

@@ -1,7 +1,7 @@
 From 8cde27293f0218f0d428b253386febd2447c83ae Mon Sep 17 00:00:00 2001
 From: Clifford Swartz <cliffordswartz1@gmail.com>
 Date: Tue, 10 Nov 2026 18:03:52 -0700
-Subject: [PATCH 08/12] pic18: PIC18 core ported from pp-qemu target/pic18
+Subject: [PATCH] pic18: PIC18 core ported from pp-qemu target/pic18
  (relicensed LGPL-2.1-or-later)
 
 The PIC18 and PIC18 v6 (K42, Q-series) cores of Peripheral Pretender's
