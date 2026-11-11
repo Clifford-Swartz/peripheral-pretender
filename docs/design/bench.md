@@ -144,6 +144,34 @@ back (`verify:` in the table, or the driver), so a setting they did not take sti
 Generators set their load to HighZ before every waveform, so the voltages the bench checks are
 the open-circuit voltages a board input sees.
 
+**Keysight** (and its Agilent and HP predecessors), written from their programming or user's
+guides. Simulators: `tools/bench/sim/keysight-*.yaml`; tests: `tests/bench/test_keysight_*.py`.
+
+| Model file | Instruments | Driver | Manual |
+|---|---|---|---|
+| `keysight-infiniivision` | InfiniiVision 2000X, 3000T, 4000X, DSO and MSO (not the 1000X) | `keysight-infiniivision` | *InfiniiVision 2000 X-Series Programmer's Guide*, v02.30, 2013; *3000T* and *4000 X-Series Programmer's Guides*, v04.05, Jan. 2015 |
+| `keysight-truevolt` | 34460A, 34461A, 34465A, 34470A | `scpi` | *Truevolt Series DMM Operating and Service Guide*, 34460-90901, Dec. 2013 (34460A/61A); data sheet 5991-1983EN, 2019 |
+| `keysight-trueform` | 33500B (33509B-33522B), 33521A/22A, 33600A (33611A-33622A) | `scpi` (per-shape lines, HighZ first) | *Trueform Series Operating and Service Guide*, 33500-90901, Dec. 2013 |
+| `keysight-e36300` | E36311A, E36312A, E36313A | `scpi` (`(@n)` channel lists) | *E36300 Series Programming Guide*, E36311-90008, Ed. 3, Oct. 2017 |
+| `keysight-e3632a` | E3632A, E3633A, E3634A | `scpi` | *E3632A User's Guide*, E3632-90001; *E3633A/E3634A User's Guide*, E3634-90001; Ed. 2, Apr. 2000 |
+| `keysight-e3640a` | E3640A-E3645A | `scpi` | *E3640A-E3645A User's Guide*, E3640-90001, Ed. 3, Apr. 2000 |
+| `keysight-e3631a` | E3631A (and an E36300 in E3631A persona) | `scpi-ganged-supply` | *E3631A User's Guide*, E3631-90002, Ed. 9, Nov. 2014 |
+| `keysight-e3646a` | E3646A-E3649A | `scpi-ganged-supply` | *E3646A-E3649A User's Guide*, E3646-90001, Ed. 2, Apr. 2000 |
+
+What the Keysight files guard against:
+- The Trueform generators default to a 50 ohm termination, which only scales what is set and
+  shown: into a board's high-impedance input a level set for 50 ohm comes out doubled. Every
+  waveform line sets `OUTPut:LOAD INF` first, shrinks the old waveform (`VOLTage MIN`) before the
+  offset moves, then sets the amplitude, so a live output never passes outside the old and new
+  waveforms' range. `APPLy` is never sent: it turns the output on.
+- The E36300 refuses to open with coupled, paired or tracking outputs (`require:`), since one
+  output would then turn on or change another.
+- The E3631A and E3646A-E3649A have one `OUTPut` for every output. `scpi-ganged-supply` reads each
+  other output's setpoint first and refuses unless it is 0 V or was set by this session. Outputs
+  that program negative volts (the E3631A's and E36311A's -25 V) are not offered.
+- Supplies with two ranges (E3632A-E3634A, E3640A-E3649A) are limited to the low range, which
+  `*RST` selects; the bench does not switch ranges.
+
 **Discovery** (`py -m tools.bench discover`, `lab_instruments(discover=true)`):
 - VISA resources are listed and sent `*IDN?`; each reply picks a model file, and so a driver.
 - Saleae Logic 2 lists its devices.
@@ -161,6 +189,8 @@ Each kind of discovery reports its own errors, so one missing tool does not hide
 | `siglent-sds` | scope, measure | SDS2000X Plus generation: `:WAVeform:PREamble?` is a binary descriptor (vdiv, offset, code_per_div, ADC bits, interval, delay, probe); BYTE or left-aligned 12-bit WORD codes, read in `:WAVeform:MAXPoint?` pieces. |
 | `siglent-sds1000x-e` | scope, measure | `C<n>:WF? DAT2`, scaled by `C<n>:VDIV?`, `C<n>:OFST?`, `TDIV?`, `SARA?` (14 divisions). |
 | `siglent-spd3303x` | supply | The `scpi` driver, with the output state read from `SYSTem:STATus?` bits. |
+| `keysight-infiniivision` | scope, logic, measure | InfiniiVision 2000X/3000T/4000X. One `:SINGle`, armed by `:AER?` and waited for on the run bit of `:OPERegister:CONDition?`; `:CHANnel<n>:RANGe` (8 div) and `:TIMebase:RANGe`/`POSition` (10 div) from the range, duration and trigger position; BYTE or WORD blocks scaled by `:WAVeform:PREamble?`, the whole record (RAW) or 1000 points (NORMal). MSO digital channels come from `POD1`/`POD2` bytes, one bit per channel, as edges at the sample period. Duty is read in percent and made a fraction; digital channels take the time measurements only. |
+| `scpi-ganged-supply` | supply | The `scpi` driver for supplies whose outputs share one on/off switch (E3631A, E3646A-E3649A): before `OUTPut ON` every other output must be at 0 V or set by this session. |
 | `siglent-sdg` | source | The `scpi` driver, plus a read-back of `C<n>:BSWV?` and `C<n>:OUTP?` after every waveform (no error queue; the load must read HighZ). |
 | `saleae` | logic, decode | Logic 2 automation (`Logic.exe --automation`, port 10430). Edges come from Saleae's documented binary export, read by `tools/instruments/saleae_export.py`. Asks for the sample rate wanted, and if Logic refuses it, takes the nearest pair Logic allows. `decode(using="instrument")` adds Logic's own analyzers. |
 | `sigrok` | logic, decode | `sigrok-cli` captures to a VCD. `decode` runs sigrok's UART decoder. |
@@ -372,10 +402,13 @@ The status column uses these words:
 | OWON SPE | SCPI (USB serial) | supply (OVP on arming) | **done** (model file; settings read back) |
 | R&S NGE100, NGL200/NGM200, NGP800 supplies | SCPI (`INST:NSEL n;:...`, `(@n)` lists) | supply | **done** (model files `rs-nge100`, `rs-ngl200`, `rs-ngp800`; chained templates, no code) |
 | Tektronix PWS4000 supplies | SCPI (events read after `*ESR?`) | supply | **done** (model file `tek-pws4000`) |
-| Keysight E36300/E36200, R&S HMC804x | SCPI | multi-channel supplies | planned: model file (`{n}` in the templates selects the channel) |
+| Keysight E36300 | SCPI | supply (three outputs, OVP and OCP on arming) | **done** (model file; coupled outputs refused) |
+| Keysight E3631A, E3632A-E3634A, E3640A-E3649A | SCPI (GPIB, RS-232) | supply | **done** (model files; one-switch supplies on `scpi-ganged-supply`) |
+| Keysight E36200, R&S HMC804x | SCPI | multi-channel supplies | planned: model file (`{n}` in the templates selects the channel) |
 | RIGOL DS1000Z scopes | SCPI | scope, measure | **done** (Python + model file) |
 | RIGOL MSO5000 / DHO800-900 | SCPI | scope, measure | **done** (model files on the DS1000Z driver); logic (MSO digital channels): planned |
-| Keysight InfiniiVision 1000X/2000X/3000T/4000X | SCPI (`:WAVeform:PREamble?`, WORD/BYTE) | scope, logic (MSO), decode, measure | planned: Python driver |
+| Keysight InfiniiVision 2000X/3000T/4000X | SCPI (`:WAVeform:PREamble?`, WORD/BYTE, POD bytes) | scope, logic (MSO), measure | **done** (Python + model file); decode in the scope (`:SBUS`): planned |
+| Keysight InfiniiVision 1000X | SCPI | scope, measure | planned: its programmer's guide was not obtained |
 | Tektronix MSO2/4/5/6, TBS2000 | SCPI (`WFMOutpre?`, `CURVe?`) | scope, logic, measure | **done** (scope; measure on the TBS; `tek-scope` driver + model files `tek-mso2`, `tek-mso456`, `tek-tbs2000`, `tek-tbs1000c`); logic (MSO digital channels) planned |
 | Siglent SDS1000X-E / SDS2000X Plus / SDS800X HD | SCPI (its own waveform header) | scope, measure | **done** (Python drivers + model files) |
 | R&S RTB2000 / RTM3000, MXO 4 | SCPI (`FORM REAL,32`, `CHAN:DATA:HEAD?`) | scope, logic, measure | **done** (scope; measure on RTB/RTM; `rs-scope` driver + model files `rs-rtb2000`, `rs-rtm3000`, `rs-mxo4`); logic planned |
@@ -385,12 +418,14 @@ The status column uses these words:
 | sigrok analyzers (fx2lafw clones, DSLogic, ...) | sigrok-cli | logic, decode | **done** (logic, UART decode) |
 | Rigol DM3058, Siglent SDM3045X / SDM3055 | SCPI | dmm | **done** (model files; ranges rounded up) |
 | R&S HMC8012, Keithley DMM6500 (SCPI command set) | SCPI (`MEAS:...?`) | dmm | **done** (model files `rs-hmc8012`, `keithley-dmm6500`) |
-| Keysight 34461A/34465A | SCPI (`MEAS:VOLT:DC?`) | dmm | planned: model file (`read:` table) |
+| Keysight Truevolt 34460A/34461A/34465A/34470A | SCPI (`MEAS:VOLT:DC?`) | dmm | **done** (model file) |
 | Keithley 2400/2450 SMU | SCPI or TSP | supply + measure | planned: Python for TSP |
 | Rigol DG800, DG800 Pro, DG900 Pro | SCPI (`:SOUR1:APPL`) | source | **done** (model file, per-shape lines) |
 | Siglent SDG1000X / SDG2000X | SCPI (`C1:BSWV ...`) | source | **done** (model file + read-back driver) |
 | R&S HMF2525/HMF2550, Tektronix AFG31000 | SCPI | source | **done** (model files `rs-hmf2500`, `tek-afg31000`) |
-| Keysight 33500B, Rigol DG1000Z, Rigol DG900 (not Pro) | SCPI | source | planned: model file |
+| Keysight Trueform 33500B/33600A | SCPI | source | **done** (model file, per-shape lines) |
+| Keysight B2900 SMUs | SCPI | supply + measure | planned: model file |
+| Rigol DG1000Z, Rigol DG900 (not Pro) | SCPI | source | planned: model file |
 | Joulescope JS110/JS220, Nordic PPK2 | `joulescope` package; PPK2 serial protocol | supply (switch / source), current capture (AnalogTrace in A), logic (PPK2) | **done** (Python + model files) |
 | Rigol DL3000 electronic load | SCPI | needs a `load` capability | planned (vocabulary change) |
 | MPLAB PICkit 4/5, ICD 4/5, Snap, EDBG/nEDBG | IPECMD or MDB; pyOCD (Arm CMSIS-DAP, reusing `harness/`); pymcuprog (AVR UPDI, PIC) | programmer | **done** (`mplab`, `pyocd`, `pymcuprog`) |
@@ -409,6 +444,11 @@ The status column uses these words:
     SPE6103 (`tools/bench/sim/value-*.yaml`, `tests/bench/test_value_sim.py`). pyvisa-sim sends
     text, so the SDS2104X Plus descriptor is ASCII-safe (code_per_div 32, not 30); the Siglent
     decoding of real descriptors, negative codes and 12-bit words is tested on bytes;
+  - pyvisa-sim devices for Keysight: MSO-X 3024T and DSO-X 2012A, 34465A and 34460A, 33522B and
+    33511B, E36312A, E36311A and a coupled E36313A, E3631A (clean, one output left at 12 V, one
+    tracking), E3646A, E3632A (`tools/bench/sim/keysight-*.yaml`,
+    `tests/bench/test_keysight_*.py`). The scope sim holds one stopped acquisition and returns one
+    data block for every source, so arming and waiting are not exercised;
   - Saleae's simulated Logic Pro 16 (the API path only: its data is noise);
   - sigrok's demo driver;
   - the twin on the AVR64EA48 Curiosity Nano hello, and its analog co-simulation (rcstep on the
@@ -437,6 +477,11 @@ The status column uses these words:
   their headers name: the MXO 4's REAL,32 byte order and error query, the NGE100B and the 4
   Series MSO answering their siblings' commands, Tektronix's sample-time formula to one sample,
   and that an RTB2000/RTM3000 measurement place recomputes on a stopped acquisition.
+  Keysight: no real Keysight instrument has answered these tables. Assumed, not read: the
+  E36300's `OUTP:COUP:CHAN?` reply when nothing is coupled (`NONE`); the 34465A/34470A commands
+  (checked against the 2013 guide, which covers the 34460A/61A, and the data sheet); the
+  InfiniiVision 2000X guide read is v02.30 (2013) and may predate a scope's firmware. The serial
+  ports of the older supplies also need DTR/DSR handshaking set in VISA.
 - **Renode:** the twin runs there for run, console and pad levels. Not on Renode: probed-pad
   waveforms (serial lines cannot be captured or decoded from their pads), the circuit
   co-simulation, analog pads beyond ideal levels at step resolution.

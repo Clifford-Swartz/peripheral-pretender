@@ -1,0 +1,198 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent) InfiniiVision X-Series oscilloscopes: 2000 X-Series,
+# 3000T X-Series and 4000 X-Series, DSO and MSO. The three programmer's
+# guides give the same commands for everything used here. The guides have
+# no part number: each is versioned with the firmware it describes, so the
+# document field below is the file Keysight publishes it as.
+# Not covered: the 1000 X-Series (EDUX1002A, DSOX1102G...). Its guide was
+# not obtained, so its model numbers do not match this file.
+schema: pp-instrument/1
+id: keysight-infiniivision
+name: Keysight InfiniiVision X-Series oscilloscope (2000X, 3000T, 4000X)
+manufacturer: Keysight Technologies
+# The waveform comes back as an IEEE 488.2 block scaled by
+# :WAVeform:PREamble?, and the MSO's digital channels as pod bytes, one bit
+# per channel: drivers/keysight_infiniivision.py. Commands and
+# measurements are in the tables below.
+driver: keysight-infiniivision
+manual:
+  - title: "Keysight InfiniiVision 2000 X-Series Oscilloscopes Programmer's Guide"
+    document: 2000_series_prog_guide.pdf
+    edition: "Version 02.30.0000, April 5, 2013"
+    url: "https://xdevs.com/doc/HP_Agilent_Keysight/Programmer%27s%20Guide%20for%20InfiniiVision%202000%20X-Series%20Oscilloscopes%20%28PDF%29%202000_series_prog_guide%20c20141023%20%5B932%5D.pdf"
+    used: >-
+      Model table (p. 3); *IDN? (p. 130), :AER? (p. 152),
+      :OPERegister:CONDition? (p. 167), :SINGle (p. 178); :CHANnel<n>
+      (pp. 220-233); :DIGital<d>:DISPlay (p. 245); :MEASure (pp. 349-373);
+      :POD<n>:THReshold (p. 415); :SYSTem:ERRor? (p. 567); :TIMebase
+      (pp. 579-582); :TRIGger (pp. 598-606); :WAVeform (pp. 627-655).
+  - title: "Keysight InfiniiVision 3000T X-Series Oscilloscopes Programmer's Guide"
+    document: 3kT_X-Series_prog_guide.pdf
+    edition: "Version 04.05.0000, January 8, 2015"
+    url: https://www.keysight.com/upload/cmc_upload/All/3kT_X-Series_prog_guide.pdf
+    used: >-
+      Model table with bandwidths and sample rates (p. 3); *IDN? (p. 180),
+      :AER? (p. 202), :OPERegister:CONDition? run bit 3 (p. 221), :SINGle
+      (p. 232); :CHANnel<n> BWLimit (~25 MHz), COUPling, DISPlay, OFFSet,
+      PROBe (0.1 to 10000), RANGe (full scale = 8 div, 8 mV to 40 V at 1:1)
+      (pp. 274-288); :DIGital<d>:DISPlay (p. 315); :MEASure (pp. 484-524,
+      9.9E+37 when a measurement cannot be made, p. 465); :POD<n>:THReshold
+      (-8 to +8 V, p. 593); :SYSTem:ERRor? (p. 1003); :TIMebase MODE,
+      POSition, RANGe (10 div), REFerence (pp. 1017-1020); :TRIGger:MODE,
+      SWEep, EDGE LEVel/SLOPe/SOURce (pp. 1036-1056); :WAVeform commands
+      and the data formats: voltage = (code - YREFerence) * YINCrement +
+      YORigin, time = (point - XREFerence) * XINCrement + XORigin; POD1 =
+      D7..D0, POD2 = D15..D8, one byte per point (pp. 1115-1143).
+  - title: "Keysight InfiniiVision 4000 X-Series Oscilloscopes Programmer's Guide"
+    document: 4k_X-Series_prog_guide.pdf
+    edition: "Version 04.05.0000, January 8, 2015"
+    url: https://www.keysight.com/upload/cmc_upload/All/4k_X-Series_prog_guide.pdf
+    used: >-
+      Model table (p. 3); *IDN? (p. 188), :AER? (p. 210),
+      :OPERegister:CONDition? (p. 229), :SINGle (p. 240); :CHANnel<n>
+      (pp. 284-298); :DIGital<d>:DISPlay (p. 331); :MEASure (pp. 480-520);
+      :POD<n>:THReshold (p. 589); :SYSTem:ERRor? (p. 1043); :TIMebase
+      (pp. 1055-1059); :TRIGger (pp. 1074-1095); :WAVeform (pp. 1149-1177).
+# *IDN? -> "KEYSIGHT TECHNOLOGIES,<model>,<serial>,X.XX.XX" (3000T p. 180);
+# instruments sold as Agilent say AGILENT TECHNOLOGIES. The guides write the
+# model as "DSO-X 3024T"; the patterns take it with or without the hyphen
+# and space.
+idn:
+  manufacturer: "(KEYSIGHT|AGILENT) TECHNOLOGIES"
+  model: "(DSO|MSO)-?X ?(20[0-2][24]A|30(1|2|3|5)[24]T|310[24]T|40(2|3|5)[24]A|4(10|15)4A)"
+capabilities: [scope, logic, measure]
+# The family default is a 4-channel MSO with 16 digital channels; variants
+# below drop what a model lacks and give its bandwidth (model tables, p. 3
+# of each guide). max_v is not in these guides: unknown here.
+channels:
+  - {id: "CH1", capability: scope, bandwidth_hz: null}
+  - {id: "CH2", capability: scope, bandwidth_hz: null}
+  - {id: "CH3", capability: scope, bandwidth_hz: null}
+  - {id: "CH4", capability: scope, bandwidth_hz: null}
+  - {id: "D0", capability: logic}
+  - {id: "D1", capability: logic}
+  - {id: "D2", capability: logic}
+  - {id: "D3", capability: logic}
+  - {id: "D4", capability: logic}
+  - {id: "D5", capability: logic}
+  - {id: "D6", capability: logic}
+  - {id: "D7", capability: logic}
+  - {id: "D8", capability: logic}
+  - {id: "D9", capability: logic}
+  - {id: "D10", capability: logic}
+  - {id: "D11", capability: logic}
+  - {id: "D12", capability: logic}
+  - {id: "D13", capability: logic}
+  - {id: "D14", capability: logic}
+  - {id: "D15", capability: logic}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+  - {id: "D0", capability: measure}
+  - {id: "D1", capability: measure}
+  - {id: "D2", capability: measure}
+  - {id: "D3", capability: measure}
+  - {id: "D4", capability: measure}
+  - {id: "D5", capability: measure}
+  - {id: "D6", capability: measure}
+  - {id: "D7", capability: measure}
+  - {id: "D8", capability: measure}
+  - {id: "D9", capability: measure}
+  - {id: "D10", capability: measure}
+  - {id: "D11", capability: measure}
+  - {id: "D12", capability: measure}
+  - {id: "D13", capability: measure}
+  - {id: "D14", capability: measure}
+  - {id: "D15", capability: measure}
+# Every pattern that matches applies (model.py), in this order.
+variants:
+  # Bandwidth by model number
+  "(DSO|MSO)-?X ?200[24]A": {channels: &bw70M {"scope:CH1": {bandwidth_hz: 7.0e+7}, "scope:CH2": {bandwidth_hz: 7.0e+7}, "scope:CH3": {bandwidth_hz: 7.0e+7}, "scope:CH4": {bandwidth_hz: 7.0e+7}}}
+  "(DSO|MSO)-?X ?(201[24]A|301[24]T)": {channels: &bw100M {"scope:CH1": {bandwidth_hz: 1.0e+8}, "scope:CH2": {bandwidth_hz: 1.0e+8}, "scope:CH3": {bandwidth_hz: 1.0e+8}, "scope:CH4": {bandwidth_hz: 1.0e+8}}}
+  "(DSO|MSO)-?X ?(202[24]A|302[24]T|402[24]A)": {channels: &bw200M {"scope:CH1": {bandwidth_hz: 2.0e+8}, "scope:CH2": {bandwidth_hz: 2.0e+8}, "scope:CH3": {bandwidth_hz: 2.0e+8}, "scope:CH4": {bandwidth_hz: 2.0e+8}}}
+  "(DSO|MSO)-?X ?(303[24]T|403[24]A)": {channels: &bw350M {"scope:CH1": {bandwidth_hz: 3.5e+8}, "scope:CH2": {bandwidth_hz: 3.5e+8}, "scope:CH3": {bandwidth_hz: 3.5e+8}, "scope:CH4": {bandwidth_hz: 3.5e+8}}}
+  "(DSO|MSO)-?X ?(305[24]T|405[24]A)": {channels: &bw500M {"scope:CH1": {bandwidth_hz: 5.0e+8}, "scope:CH2": {bandwidth_hz: 5.0e+8}, "scope:CH3": {bandwidth_hz: 5.0e+8}, "scope:CH4": {bandwidth_hz: 5.0e+8}}}
+  "(DSO|MSO)-?X ?(310[24]T|4104A)": {channels: &bw1G {"scope:CH1": {bandwidth_hz: 1.0e+9}, "scope:CH2": {bandwidth_hz: 1.0e+9}, "scope:CH3": {bandwidth_hz: 1.0e+9}, "scope:CH4": {bandwidth_hz: 1.0e+9}}}
+  "(DSO|MSO)-?X ?4154A": {channels: {"scope:CH1": {bandwidth_hz: 1.5e+9}, "scope:CH2": {bandwidth_hz: 1.5e+9}, "scope:CH3": {bandwidth_hz: 1.5e+9}, "scope:CH4": {bandwidth_hz: 1.5e+9}}}
+  # 3000T and 4000X: 5 GSa/s interleaved, 2.5 GSa/s on every channel (the
+  # 2000X guide gives no sample rate)
+  "(DSO|MSO)-?X ?[34].*": {channels: {"scope:CH1": {max_sample_rate_hz: 5.0e+9}, "scope:CH2": {max_sample_rate_hz: 5.0e+9}, "scope:CH3": {max_sample_rate_hz: 5.0e+9}, "scope:CH4": {max_sample_rate_hz: 5.0e+9}}}
+  # Two analog channels: a model number ending in 2A or 2T
+  "(DSO|MSO)-?X ?\\d{3}2[AT]": {channels: {"scope:CH3": null, "scope:CH4": null, "measure:CH3": null, "measure:CH4": null}}
+  # 2000X MSO: 8 digital channels (D0-D7)
+  "MSO-?X ?2.*": {channels: &noD8 {"logic:D8": null, "logic:D9": null, "logic:D10": null, "logic:D11": null, "logic:D12": null, "logic:D13": null, "logic:D14": null, "logic:D15": null, "measure:D8": null, "measure:D9": null, "measure:D10": null, "measure:D11": null, "measure:D12": null, "measure:D13": null, "measure:D14": null, "measure:D15": null}}
+  # DSO: no digital channels
+  "DSO-?X ?.*": {channels: {"logic:D0": null, "logic:D1": null, "logic:D2": null, "logic:D3": null, "logic:D4": null, "logic:D5": null, "logic:D6": null, "logic:D7": null, "logic:D8": null, "logic:D9": null, "logic:D10": null, "logic:D11": null, "logic:D12": null, "logic:D13": null, "logic:D14": null, "logic:D15": null, "measure:D0": null, "measure:D1": null, "measure:D2": null, "measure:D3": null, "measure:D4": null, "measure:D5": null, "measure:D6": null, "measure:D7": null, "measure:D8": null, "measure:D9": null, "measure:D10": null, "measure:D11": null, "measure:D12": null, "measure:D13": null, "measure:D14": null, "measure:D15": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  # *CLS clears the status and error queue (p. 125/175/183)
+  init: ["*CLS"]
+  # :SYSTem:ERRor? -> <number>,"<text>"; 0 when empty (p. 567/1003/1043)
+  error_query: ":SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: false            # read after a capture's setup and readout
+  # Options the driver reads (bench file entry): waveform_mode "raw" (the
+  # default: the whole acquisition record, the scope stopped) or "normal"
+  # (the 1000-point measurement record); waveform_format "byte" (the
+  # default) or "word".
+  commands:
+    # {n} the analog channel's number (CH2 -> 2); {d} a digital channel's
+    # (D5 -> 5); {pod} its pod (D0-D7 -> 1, D8-D15 -> 2)
+    channel_on: ":CHANnel{n}:DISPlay ON"
+    channel_probe: ":CHANnel{n}:PROBe {probe:g}"
+    channel_range: ":CHANnel{n}:RANGe {range_v:g}"         # 8 divisions
+    channel_offset: ":CHANnel{n}:OFFSet {offset_v:g}"      # center screen
+    channel_coupling: ":CHANnel{n}:COUPling {coupling}"    # AC|DC
+    channel_bwlimit: ":CHANnel{n}:BWLimit {on}"            # 1: ~25 MHz
+    digital_on: ":DIGital{d}:DISPlay ON"
+    pod_threshold: ":POD{pod}:THReshold {volts:g}"         # -8..+8 V
+    timebase_main: ":TIMebase:MODE MAIN"
+    timebase_range: ":TIMebase:RANGe {seconds:g}"          # 10 divisions
+    timebase_reference: ":TIMebase:REFerence CENTer"
+    # Trigger to the center of the screen, s (a positive value puts the
+    # trigger left of center)
+    timebase_position: ":TIMebase:POSition {seconds:g}"
+    trigger_edge: ":TRIGger:MODE EDGE"
+    trigger_source: ":TRIGger:EDGE:SOURce {source}"        # CHANnel<n>|DIGital<d>
+    trigger_slope: ":TRIGger:EDGE:SLOPe {slope}"           # POSitive|NEGative|EITHer
+    trigger_level: ":TRIGger:EDGE:LEVel {level_v:g}"
+    # NORMal waits for a trigger; AUTO acquires without one
+    trigger_sweep: ":TRIGger:SWEep {sweep}"
+    single: ":SINGle"
+    stop: ":STOP"
+    # Arm Event Register: 1 once armed (cleared by reading it)
+    armed: ":AER?"
+    # Operation Status Condition: bit 3 (8) is set while running
+    condition: ":OPERegister:CONDition?"
+    waveform_source: ":WAVeform:SOURce {source}"           # CHANnel<n>|POD1|POD2
+    waveform_points_mode: ":WAVeform:POINts:MODE {mode}"   # NORMal|RAW
+    waveform_points: ":WAVeform:POINts {points}"
+    waveform_format: ":WAVeform:FORMat {format}"           # BYTE|WORD
+    waveform_unsigned: ":WAVeform:UNSigned ON"             # required for pods
+    waveform_byteorder: ":WAVeform:BYTeorder LSBFirst"
+    waveform_preamble: ":WAVeform:PREamble?"
+    waveform_data: ":WAVeform:DATA?"
+  # :MEASure:<item>? <source>; {source} is CHANnel<n> or DIGital<d>. The
+  # reply is 9.9E+37 when the item cannot be measured on the waveform shown
+  # (3000T p. 465). Each measures the last acquisition on the screen.
+  measure:
+    voltage_dc: ":MEASure:VAVerage? DISPlay,{source}"
+    voltage_rms: ":MEASure:VRMS? DISPlay,DC,{source}"
+    vmax: ":MEASure:VMAX? {source}"
+    vmin: ":MEASure:VMIN? {source}"
+    vpp: ":MEASure:VPP? {source}"
+    frequency: ":MEASure:FREQuency? {source}"
+    period: ":MEASure:PERiod? {source}"
+    rise_time: ":MEASure:RISetime? {source}"
+    fall_time: ":MEASure:FALLtime? {source}"
+    pulse_width_high: ":MEASure:PWIDth? {source}"
+    pulse_width_low: ":MEASure:NWIDth? {source}"
+    # (+pulse width / period) * 100: a percentage (3000T p. 484)
+    duty: ":MEASure:DUTYcycle? {source}"
+  measure_scale: {duty: 0.01}
+  # The items whose <source> may be DIGital<d> (MSO): the time ones
+  digital_measure: [frequency, period, pulse_width_high, pulse_width_low, duty]
+  invalid_value: 9.9e+37

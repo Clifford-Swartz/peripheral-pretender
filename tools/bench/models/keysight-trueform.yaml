@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent) Trueform waveform generators: the 33500B and 33600A
+# Series (and the 33521A/33522A). One guide covers both series; page
+# numbers are the guide's.
+schema: pp-instrument/1
+id: keysight-trueform
+name: Keysight Trueform Series waveform generator (33500B, 33600A)
+manufacturer: Keysight Technologies
+driver: scpi
+manual:
+  - title: "Agilent Trueform Series Operating and Service Guide"
+    document: 33500-90901
+    edition: "Version 1.0, December 2013"
+    url: "https://docs.ampnuts.ru/eevblog.docs/HP_Agilent_Keysight/English%20_%202013-12-01%20_%20PDF%2029.28%20MB%2033500-90901%20c20140226%20%5B587%5D.pdf"
+    used: >-
+      Models and options (pp. 11-13); Maximum Waveform Frequencies by Model
+      (pp. 14-15); FUNCtion (p. 257), FUNCtion:PULSe:DCYCle (p. 268),
+      FUNCtion:RAMP:SYMMetry (p. 273), FUNCtion:SQUare:DCYCle (p. 274);
+      FREQuency (p. 246); *IDN? (p. 284); OUTPut[1|2] and OUTPut[1|2]:LOAD
+      (pp. 319-320); SYSTem:ERRor? (p. 368); VOLTage, VOLTage:LIMit,
+      VOLTage:OFFSet (pp. 395-400). The current edition is Keysight's
+      9018-03714 (not obtained).
+# *IDN? -> "Agilent Technologies,33522B,XXXXXXXXXX,0.179-1.19-8.88-52-00"
+# (p. 284); "Keysight Technologies" is accepted too.
+idn:
+  manufacturer: "(Agilent|Keysight) Technologies"
+  model: "335(09|1[0-2]|19|2[0-2])B|3352[12]A|336[12][12]A"
+capabilities: [source]
+# Levels are into a high-impedance load (a board's input): +/-10 V peak
+# (VOLTage:OFFSet, p. 396). max_frequency_hz is the sine maximum (pp.
+# 14-15): square and pulse are the same or lower, ramps stop at 200 kHz
+# (33500) or 800 kHz (33600). Two-channel models below; the one-channel
+# ones drop channel 2.
+channels:
+  - {id: "1", capability: source, min_v: -10.0, max_v: 10.0, max_frequency_hz: 2.0e+7}
+  - {id: "2", capability: source, min_v: -10.0, max_v: 10.0, max_frequency_hz: 2.0e+7}
+variants:
+  "33509B|33511B": {channels: {"source:1": {max_frequency_hz: 2.0e+7}, "source:2": null}}
+  "33510B|33512B": {channels: {"source:1": {max_frequency_hz: 2.0e+7}, "source:2": {max_frequency_hz: 2.0e+7}}}
+  "33519B|33521B|33521A": {channels: {"source:1": {max_frequency_hz: 3.0e+7}, "source:2": null}}
+  "33520B|33522B|33522A": {channels: {"source:1": {max_frequency_hz: 3.0e+7}, "source:2": {max_frequency_hz: 3.0e+7}}}
+  "33611A": {channels: {"source:1": {max_frequency_hz: 8.0e+7}, "source:2": null}}
+  "33612A": {channels: {"source:1": {max_frequency_hz: 8.0e+7}, "source:2": {max_frequency_hz: 8.0e+7}}}
+  "33621A": {channels: {"source:1": {max_frequency_hz: 1.2e+8}, "source:2": null}}
+  "33622A": {channels: {"source:1": {max_frequency_hz: 1.2e+8}, "source:2": {max_frequency_hz: 1.2e+8}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # *CLS clears the error queue (p. 368); nothing that changes an output
+  init: ["*CLS"]
+  # SYSTem:ERRor? -> +0,"No error", or e.g. -222,"Data out of range" (p. 368)
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    # OUTPut[1|2] {ON|1|OFF|0}, query 0 or 1 (p. 319). APPLy is never used:
+    # it turns the output on (p. 319), and set_waveform must not.
+    source_on: "OUTP{n} ON"
+    source_off: "OUTP{n} OFF"
+    source_query: "OUTP{n}?"
+    # One line per shape, commands joined by ";:" (IEEE 488.2), so the error
+    # queue is read once per waveform. The order keeps every intermediate
+    # state of a live output inside the old and the new waveform's range:
+    #  1. OUTPut:LOAD INF first. The default termination is 50 ohm, and the
+    #     termination only scales what is set and shown, never what comes
+    #     out (p. 320): into a board's high-impedance input a "3.3 Vpp" set
+    #     for 50 ohm would be 6.6 Vpp. With INF, set = actual. (Refused
+    #     while VOLTage:LIMit is on, p. 320: then this raises.)
+    #  2. VOLTage MIN: the old waveform shrinks to its offset.
+    #  3. FUNCtion, FREQuency, then VOLTage:OFFSet: a tiny waveform moves
+    #     from the old offset to the new one.
+    #  4. VOLTage (amplitude, Vpp), then the duty cycle or symmetry (%).
+    # Amplitude first or offset first would each overshoot in one case.
+    set_waveform_sine: "OUTP{n}:LOAD INF;:SOUR{n}:VOLT MIN;:SOUR{n}:FUNC SIN;:SOUR{n}:FREQ {frequency_hz:.10g};:SOUR{n}:VOLT:OFFS {offset_v:.6g};:SOUR{n}:VOLT {amplitude_vpp:.6g}"
+    set_waveform_square: "OUTP{n}:LOAD INF;:SOUR{n}:VOLT MIN;:SOUR{n}:FUNC SQU;:SOUR{n}:FREQ {frequency_hz:.10g};:SOUR{n}:VOLT:OFFS {offset_v:.6g};:SOUR{n}:VOLT {amplitude_vpp:.6g};:SOUR{n}:FUNC:SQU:DCYC {duty_pct:.6g}"
+    set_waveform_pulse: "OUTP{n}:LOAD INF;:SOUR{n}:VOLT MIN;:SOUR{n}:FUNC PULS;:SOUR{n}:FREQ {frequency_hz:.10g};:SOUR{n}:VOLT:OFFS {offset_v:.6g};:SOUR{n}:VOLT {amplitude_vpp:.6g};:SOUR{n}:FUNC:PULS:DCYC {duty_pct:.6g}"
+    # A ramp is a rising sawtooth: symmetry 100 % (p. 273). Waveform.duty
+    # does not apply to ramps.
+    set_waveform_ramp: "OUTP{n}:LOAD INF;:SOUR{n}:VOLT MIN;:SOUR{n}:FUNC RAMP;:SOUR{n}:FREQ {frequency_hz:.10g};:SOUR{n}:VOLT:OFFS {offset_v:.6g};:SOUR{n}:VOLT {amplitude_vpp:.6g};:SOUR{n}:FUNC:RAMP:SYMM 100"
+    # DC: FUNCtion DC, then the level is the offset; amplitude has no
+    # effect (p. 396).
+    set_waveform_dc: "OUTP{n}:LOAD INF;:SOUR{n}:VOLT MIN;:SOUR{n}:FUNC DC;:SOUR{n}:VOLT:OFFS {offset_v:.6g}"

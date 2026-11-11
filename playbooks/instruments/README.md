@@ -102,12 +102,21 @@ More the table can say, when an instrument needs it:
   0.1 %, or `verify_abs`, default 1 mV or mA) raises an error.
 - **Serial ports.** `serial: {baud_rate: 9600, data_bits: 8, stop_bits: 1, parity: none}` for an
   `ASRL` resource; a bench file entry's own `baud_rate` (and the others) win.
+- **Settings that must hold.** `require:` a list of `{query, match, why, models}`: settings the
+  bench needs before it uses the instrument (a supply whose outputs are coupled, so that one turns
+  on with another). Opening checks each (`match` is a regular expression on the reply; `models`
+  limits it to some model numbers) and refuses the instrument if one does not hold. It never
+  changes the setting itself.
+- **Variants.** A variant can drop a channel the family has: `"33511B": {channels:
+  {"source:2": null}}`. Every variant whose pattern matches the model number applies, in file
+  order, so one entry can say how many channels a model has and another its bandwidth.
 
 Two rules:
 - `init` must not change an output. Opening a bench turns outputs off itself.
 - With `check_errors`, a setting the instrument refuses raises an error. The bench never assumes a
   refused setting was applied. An instrument without an error queue reads its settings back
-  (`verify:`), or its driver does.
+  (`verify:`), or its driver does. A query the instrument refuses (no reply) raises with the
+  error queue's entries.
 
 ## 3. An instrument that needs code: write a driver
 

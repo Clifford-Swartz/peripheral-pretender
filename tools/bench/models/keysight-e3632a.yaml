@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent, HP) E3632A, E3633A and E3634A: one output, two ranges,
+# GPIB and RS-232. Two guides with the same command set; page numbers are
+# E3632A / E3633A-E3634A.
+schema: pp-instrument/1
+id: keysight-e3632a
+name: Keysight E3632A/E3633A/E3634A DC power supply
+manufacturer: Keysight Technologies
+driver: scpi
+manual:
+  - title: "Agilent E3632A DC Power Supply User's Guide"
+    document: E3632-90001
+    edition: "Edition 2, April 2000"
+    url: "https://docs.ampnuts.ru/eevblog.docs/HP_Agilent_Keysight/HP%20E3632A%20User%202000.pdf"
+    used: >-
+      Front-panel range keys 15V/7A and 30V/4A (ch. 1); *IDN? (p. 56); OCP/OVP
+      and SCPI command summary; CURRent, VOLTage, VOLTage:PROTection,
+      VOLTage:RANGe, MEASure, OUTPut (ch. 4); SYSTem:ERRor? (p. 76);
+      SYSTem:REMote for RS-232 (p. 100); RS-232 frame: 1 start bit, 8 data
+      bits with no parity (factory), 2 stop bits, DTR/DSR handshake.
+  - title: "Agilent E3633A and E3634A DC Power Supplies User's Guide"
+    document: E3634-90001
+    edition: "Edition 2, April 2000"
+    url: "https://xdevs.com/doc/HP_Agilent_Keysight/HP%20E3633A,%20E3634A%20User%202000.pdf"
+    used: >-
+      Ranges 8V/20A and 20V/10A (E3633A), 25V/7A and 50V/4A (E3634A); *IDN?
+      (p. 58); the same commands as the E3632A (ch. 4).
+# *IDN? -> "HEWLETT-PACKARD,E3632A,0,X.X-X.X-X.X" (E3632A p. 56); the
+# Agilent and Keysight names are accepted too.
+idn:
+  manufacturer: "HEWLETT-PACKARD|(Agilent|Keysight) Technologies"
+  model: "E363[234]A"
+capabilities: [supply]
+# The limits are the low range, the one *RST selects: the bench does not
+# switch ranges (VOLTage:RANGe). With the high range chosen at the front
+# panel, the supply refuses currents above that range's rating (error
+# -222), never more volts than the bench's limits allow.
+channels:
+  - {id: "1", capability: supply, max_v: 15.0, max_a: 7.0}
+variants:
+  "E3632A": {channels: {"supply:1": {max_v: 15.0, max_a: 7.0}}}
+  "E3633A": {channels: {"supply:1": {max_v: 8.0, max_a: 20.0}}}
+  "E3634A": {channels: {"supply:1": {max_v: 25.0, max_a: 7.0}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # RS-232 as shipped: 9600 baud, 8 data bits, no parity, 2 stop bits
+  # (fixed). The DTR/DSR handshake is the VISA port's to set.
+  serial: {baud_rate: 9600, data_bits: 8, stop_bits: 2, parity: none}
+  # SYSTem:REMote is required before RS-232 traffic ("unpredictable
+  # results" otherwise); *CLS after it clears an error it may queue over
+  # GPIB. Neither changes the output.
+  init: ["SYST:REM", "*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    set_voltage: "VOLT {volts:.3f}"
+    set_current_limit: "CURR {amps:.3f}"
+    output_on: "OUTP ON"
+    output_off: "OUTP OFF"
+    output_query: "OUTP?"
+    measure_voltage: "MEAS:VOLT?"
+    measure_current: "MEAS:CURR?"
+    # Over-voltage protection level and state. The over-current trip
+    # (CURRent:PROTection) has its own level, not the current limit, so it
+    # is not armed here: the current limit (constant current) is the guard.
+    set_ovp: "VOLT:PROT {volts:.3f}"
+    ovp_on: "VOLT:PROT:STAT ON"
+    clear_protection: "VOLT:PROT:CLE"

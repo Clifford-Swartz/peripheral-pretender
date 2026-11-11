@@ -189,6 +189,26 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
         self.model = self.model.for_variant(idn["model"])
         for line in self.scpi.get("init", []):
             self.write(line, check=False)
+        self.check_required(idn["model"])
+
+    def check_required(self, model_number: str) -> None:
+        """The table's "require" list: settings of the instrument that must
+        hold before the bench may use it (a supply whose outputs are coupled
+        turns several on at once). Each entry is {query, match (a regular
+        expression on the reply), why, models (optional regular expression
+        on the model number)}. A setting that does not hold closes the
+        instrument and raises: nothing is changed to make it hold."""
+        for req in self.scpi.get("require") or []:
+            models = req.get("models")
+            if models and not re.fullmatch(models, model_number.strip(),
+                                           re.I):
+                continue
+            reply = self.query(req["query"])
+            if not re.search(req["match"], reply.strip(), re.I):
+                self.close()
+                raise InstrumentError(
+                    f"{self.id}: {req['query']} -> {reply!r}: "
+                    f"{req.get('why', 'not a setting the bench can use')}")
 
     def close(self) -> None:
         if self.transport is not None:
@@ -221,9 +241,22 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
             raise
         except Exception as e:
             self.log("query", line, error=str(e))
-            raise InstrumentError(f"{self.id}: {line!r}: {e}") from None
+            raise InstrumentError(f"{self.id}: {line!r}: {e}"
+                                  + self._queued(line)) from None
         self.log("query", line, response=reply)
         return reply
+
+    def _queued(self, line: str) -> str:
+        """After a query failed (no reply: the instrument refused it), the
+        error queue's entries, which say why."""
+        q = self.scpi.get("error_query")
+        if not q or line == q:
+            return ""
+        try:
+            errs = self.errors()
+        except InstrumentError:
+            return ""
+        return f" (error queue: {'; '.join(errs)})" if errs else ""
 
     def query_raw(self, line: str) -> bytes:
         try:
