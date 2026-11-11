@@ -1,0 +1,97 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Siglent SDS2000X Plus, SDS2000X HD and SDS800X HD oscilloscopes: the
+# SDS Series command set (":CHANnel", ":WAVeform"). The waveform needs
+# Python (drivers/siglent.py, SiglentSds): a binary descriptor scales a
+# binary block. Facts from the Programming Guide cited (page numbers are
+# its "n / 757").
+schema: pp-instrument/1
+id: siglent-sds
+name: Siglent SDS2000X Plus / SDS2000X HD / SDS800X HD oscilloscope
+manufacturer: Siglent Technologies
+driver: siglent-sds
+manual:
+  - title: "SDS Series Digital Oscilloscope Programming Guide"
+    document: EN11D
+    edition: "Feb. 2023"
+    url: https://siglentna.com/wp-content/uploads/dlm_uploads/2023/04/SDS-Series_ProgrammingGuide_EN11D.pdf
+    used: >-
+      Supported models and firmware (SDS2000X Plus 1.1.9 and later, SDS2000X
+      HD); *IDN? (p. 18); :ACQuire:POINts? (p. 33); :CHANnel<n>:BWLimit,
+      :COUPling, :OFFSet, :PROBe, :SCALe, :SWITch (p. 51); :MEASure,
+      :MEASure:MODE, :MEASure:SIMPle:ITEM/SOURce/VALue (pp. 256-280);
+      :TIMebase:SCALe; :TRIGger:MODE, :TRIGger:STATus? (pp. 400-401),
+      :TRIGger:EDGE:SOURce/SLOPe/LEVel; :WAVeform:SOURce, STARt, POINt,
+      MAXPoint?, WIDTh, PREamble? (Table 1, the WAVEDESC block), DATA? and
+      the conversion steps (pp. 673-676); the "Read Waveform Data Example"
+      code (byte offsets of the descriptor, pp. 742-743). The guide has no
+      error queue command. The SDS800X HD came after this edition: Siglent
+      lists the SDS Series Programming Guide for it, so it is matched here,
+      but its commands are not checked against a revision that names it.
+# *IDN? -> "Siglent Technologies,SDS5104X,SDS5XDAD2R0160,4.6.0.8.7R1"
+idn:
+  manufacturer: "Siglent Technologies"
+  model: 'SDS2\d{3}X ?(Plus|HD)|SDS8\d{2}X ?HD'
+capabilities: [scope, measure]
+# Up to four analog channels (two on the two-channel models). Bandwidth,
+# input rating and sample rate are in the data sheets, not this guide:
+# unknown here. bits: 8 on the SDS2000X Plus (WIDTh BYTE); the HD models
+# return 12-bit WORD codes, scaled the same way.
+channels:
+  - {id: "CH1", capability: scope, bandwidth_hz: null}
+  - {id: "CH2", capability: scope, bandwidth_hz: null}
+  - {id: "CH3", capability: scope, bandwidth_hz: null}
+  - {id: "CH4", capability: scope, bandwidth_hz: null}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 30000              # the guide's example uses 30 s for data
+  init: []
+  check_errors: false            # no error queue in this guide
+  # Grid numbers in the horizontal direction: 10 on the SDS2000X Plus and
+  # SDS2000X HD (p. 676)
+  divisions_x: 10
+  couplings: {dc: DC, ac: AC}
+  bwlimit: {"on": 20M, "off": FULL}
+  slopes: {rising: RISing, falling: FALLing, either: ALTernate}
+  commands:
+    channel_on: ":CHANnel{n}:SWITch ON"
+    channel_probe: ":CHANnel{n}:PROBe VALue,{probe:.2E}"
+    channel_scale: ":CHANnel{n}:SCALe {volts_per_div:.2E}"
+    channel_offset: ":CHANnel{n}:OFFSet {offset_v:.2E}"
+    channel_coupling: ":CHANnel{n}:COUPling {coupling}"
+    channel_bwlimit: ":CHANnel{n}:BWLimit {bwl}"
+    timebase_scale: ":TIMebase:SCALe {seconds_per_div:.2E}"
+    timebase_query: ":TIMebase:SCALe?"
+    trigger_source: ":TRIGger:EDGE:SOURce C{n}"
+    trigger_slope: ":TRIGger:EDGE:SLOPe {slope}"
+    trigger_level: ":TRIGger:EDGE:LEVel {level_v:.2E}"
+    # SINGle: waits for a trigger, then stops (status Stop)
+    single: ":TRIGger:MODE SINGle"
+    trigger_status: ":TRIGger:STATus?"          # Arm|Ready|Auto|Trig'd|Stop|Roll
+    points: ":ACQuire:POINts?"                  # NR3, e.g. 1.25E+08
+    max_point: ":WAVeform:MAXPoint?"            # points in one piece
+    waveform_source: ":WAVeform:SOURce C{n}"
+    waveform_start: ":WAVeform:STARt {first}"
+    waveform_points: ":WAVeform:POINt {points}"
+    waveform_width: ":WAVeform:WIDTh {width}"   # BYTE|WORD
+    waveform_preamble: ":WAVeform:PREamble?"
+    waveform_data: ":WAVeform:DATA?"
+  # Simple measurements: turn the function on, pick the source and the
+  # item, then :MEASure:SIMPle:VALue? <type> (NR3). DUTY is left out: the
+  # guide does not give its unit.
+  measure:
+    vmax: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM MAX,ON"], query: ":MEASure:SIMPle:VALue? MAX"}
+    vmin: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM MIN,ON"], query: ":MEASure:SIMPle:VALue? MIN"}
+    vpp: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM PKPK,ON"], query: ":MEASure:SIMPle:VALue? PKPK"}
+    voltage_dc: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM MEAN,ON"], query: ":MEASure:SIMPle:VALue? MEAN"}
+    voltage_rms: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM RMS,ON"], query: ":MEASure:SIMPle:VALue? RMS"}
+    frequency: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM FREQ,ON"], query: ":MEASure:SIMPle:VALue? FREQ"}
+    period: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM PER,ON"], query: ":MEASure:SIMPle:VALue? PER"}
+    rise_time: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM RISE,ON"], query: ":MEASure:SIMPle:VALue? RISE"}
+    fall_time: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM FALL,ON"], query: ":MEASure:SIMPle:VALue? FALL"}
+    pulse_width_high: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM PWID,ON"], query: ":MEASure:SIMPle:VALue? PWID"}
+    pulse_width_low: {setup: [":MEASure ON", ":MEASure:MODE SIMPle", ":MEASure:SIMPle:SOURce C{n}", ":MEASure:SIMPle:ITEM NWID,ON"], query: ":MEASure:SIMPle:VALue? NWID"}

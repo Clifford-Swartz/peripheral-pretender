@@ -1,0 +1,79 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL DM3058 and DM3058E 5 1/2 digit digital multimeters, RIGOL command
+# set. Every fact is from the Programming Guide cited; page numbers are
+# its.
+schema: pp-instrument/1
+id: rigol-dm3058
+name: RIGOL DM3058/DM3058E digital multimeter
+manufacturer: RIGOL Technologies
+driver: scpi
+manual:
+  - title: "RIGOL Programming Guide, DM3058/DM3058E Digital Multimeter"
+    document: "DM3058 Programming Guide (no publication number printed)"
+    edition: "Nov. 2021"
+    url: https://cdn-aorpci9.actonsoftware.com/acton/cdna/1579/f-003f/1/3/Programming%20Guide_DM3058.pdf
+    used: >-
+      Parameter types (1-4: discrete range parameters); CMDSET (command set
+      selection); *IDN?; SYSTem:ERRor? (0,"No error"); :FUNCtion commands
+      (3-14, 3-15); :MEASure {AUTO|MANU} and the :MEASure queries and range
+      settings with their range tables (3-29 to 3-43: Table 3-4 DC voltage,
+      3-5 AC voltage, 3-6 DC current, 3-7 AC current, 3-8 2-wire
+      resistance); the RIGOL-command programming examples (ch. 4).
+# *IDN? -> "RIGOL Technologies,DM3058,DM3A020080808,99.00.00.00.00.00"
+idn:
+  manufacturer: "RIGOL Technologies"
+  model: "DM3058E?"
+capabilities: [dmm]
+# One input. The GPIB and LAN interfaces are the DM3058's only (the
+# DM3058E has USB and RS232).
+channels:
+  - {id: "1", capability: dmm}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  # The RIGOL command set (the meter can also emulate other makers'); a
+  # multimeter has no output, so this changes nothing on the board.
+  init: ["CMDSET RIGOL", "*CLS"]
+  error_query: "SYSTem:ERRor?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # Each reading: select the function (3-14), then either :MEASure AUTO
+  # (auto range, as the examples in ch. 4 do) or a range by its index in
+  # the table (setting a range switches to manual), then the query, which
+  # returns scientific notation in V, A, ohm or Hz (3-31).
+  read:
+    voltage_dc:
+      setup: [":FUNCtion:VOLTage:DC"]
+      auto: [":MEASure AUTO"]
+      range: ":MEASure:VOLTage:DC {index}"
+      ranges: [0.2, 2, 20, 200, 1000]                  # Table 3-4
+      query: ":MEASure:VOLTage:DC?"
+    voltage_rms:
+      setup: [":FUNCtion:VOLTage:AC"]
+      auto: [":MEASure AUTO"]
+      range: ":MEASure:VOLTage:AC {index}"
+      ranges: [0.2, 2, 20, 200, 750]                   # Table 3-5
+      query: ":MEASure:VOLTage:AC?"
+    current_dc:
+      setup: [":FUNCtion:CURRent:DC"]
+      auto: [":MEASure AUTO"]
+      range: ":MEASure:CURRent:DC {index}"
+      ranges: [0.0002, 0.002, 0.02, 0.2, 2, 10]        # Table 3-6
+      query: ":MEASure:CURRent:DC?"
+    current_rms:
+      setup: [":FUNCtion:CURRent:AC"]
+      auto: [":MEASure AUTO"]
+      range: ":MEASure:CURRent:AC {index}"
+      ranges: [0.02, 0.2, 2, 10]                       # Table 3-7
+      query: ":MEASure:CURRent:AC?"
+    resistance:
+      setup: [":FUNCtion:RESistance"]
+      auto: [":MEASure AUTO"]
+      range: ":MEASure:RESistance {index}"
+      ranges: [200, 2000, 20000, 200000, 1.0e+6, 1.0e+7, 1.0e+8]  # Table 3-8
+      query: ":MEASure:RESistance?"
+    # Frequency has no range of its own here; asking for one is refused.
+    frequency:
+      setup: [":FUNCtion:FREQuency"]
+      query: ":MEASure:FREQuency?"

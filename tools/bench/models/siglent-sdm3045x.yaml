@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Siglent SDM3045X 4 1/2 digit digital multimeter. Its own Remote Manual
+# (RC06034-E01A) could not be obtained; the commands below are those of
+# the SDM3055 Remote Manual, which shares the command set as far as the
+# SDM3045X User Manual shows (SCPI, the same MEASure functions). The
+# ranges are the SDM3045X's own (User Manual). Check the commands against
+# RC06034 before relying on this file.
+schema: pp-instrument/1
+id: siglent-sdm3045x
+name: Siglent SDM3045X digital multimeter
+manufacturer: Siglent Technologies
+driver: scpi
+manual:
+  - title: "SDM3055/SDM3055A Digital Multimeter Remote Manual"
+    document: RC06035-E01A
+    edition: "2014"
+    url: https://www.int.siglent.com/upload_file/user/SDM3055/SDM3055_RemoteManual_RC06035-E01A.pdf
+    used: >-
+      2.8 MEASure Subsystem (pp. 46-53), the numeric parameter rules and the
+      "9.9E37" overload reply, standing in for the SDM3045X Remote Manual.
+  - title: "SDM3045X Digital Multimeter User Manual"
+    document: UM06034-E01A
+    edition: "2016"
+    url: https://logicbus.com.mx/pdf/238/Manual/SDM3045X_manual.pdf
+    used: >-
+      Range tables of each function (ch. 2: DCV 600 mV-1000 V, ACV 600 mV-750
+      V, DCI 600 uA-10 A, ACI 60 mA-10 A, resistance 600 ohm-100 Mohm).
+idn:
+  manufacturer: "Siglent Technologies"
+  model: "SDM3045X"
+capabilities: [dmm]
+channels:
+  - {id: "1", capability: dmm}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: []
+  check_errors: false
+  read:
+    voltage_dc: {query: "MEAS:VOLT:DC? {range}", ranges: [0.6, 6, 60, 600, 1000]}
+    voltage_rms: {query: "MEAS:VOLT:AC? {range}", ranges: [0.6, 6, 60, 600, 750]}
+    current_dc: {query: "MEAS:CURR:DC? {range}", ranges: [0.0006, 0.006, 0.06, 0.6, 6, 10]}
+    current_rms: {query: "MEAS:CURR:AC? {range}", ranges: [0.06, 0.6, 6, 10]}
+    # The user manual's resistance ranges: 600, 6k, 60k, 600k, 6M, 10M, 100M
+    resistance: {query: "MEAS:RES? {range}", ranges: [600, 6000, 60000, 600000, 6.0e+6, 1.0e+7, 1.0e+8]}
+    frequency: {query: "MEAS:FREQ?"}
+  invalid_value: 9.9e+37
