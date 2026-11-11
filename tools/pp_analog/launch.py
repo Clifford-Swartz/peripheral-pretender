@@ -24,18 +24,24 @@ class HostError(RuntimeError):
 
 
 class HostProcess:
-    """The host serving @circuit; qemu_args() connects a twin to it. With
+    """The host serving @circuit; qemu_args() connects a pp-qemu twin to
+    it, a Renode twin connects to .port (tools/pp_renode/cosim.py). With
     @on_state, the host runs interactive: set_control() changes a live
     control, and on_state(t, {vector: average}) runs (on a reader thread)
-    about 30 times a second."""
+    about 30 times a second. @wave, @log: files the host writes the
+    circuit's waveform and the messages to."""
 
     def __init__(self, circuit: str | Path, tick_us: float = 1000.0,
-                 tmax: float = 100e-6, on_state=None):
+                 tmax: float = 100e-6, on_state=None,
+                 wave: str | Path | None = None,
+                 log: str | Path | None = None):
         self.on_state = on_state
         self.proc = subprocess.Popen(
             [sys.executable, "-m", "tools.pp_analog", "serve",
              str(Path(circuit).resolve()), "--tick-us", str(tick_us),
              "--tmax", str(tmax),
+             *(["--wave", str(Path(wave).resolve())] if wave else []),
+             *(["--log", str(Path(log).resolve())] if log else []),
              *(["--interactive"] if on_state else [])],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             stdin=subprocess.PIPE if on_state else subprocess.DEVNULL,

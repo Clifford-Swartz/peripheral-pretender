@@ -136,6 +136,51 @@ def test_lockstep_edge_between_requests(rc_host):
 
 
 @needs_ngspice
+def test_pads_are_probes_and_the_waveform_is_kept(tmp_path):
+    """For a twin whose analog inputs ask by pad (Renode's PP_Cosim): every
+    pad of the circuit is a probe too, on "pad <id> <pad>" lines that
+    pp-qemu skips. --wave keeps every accepted point, never one past the
+    twin's last request."""
+    from tools.pp_analog import wave
+    path = tmp_path / "rc.cir"
+    path.write_text(RC, encoding="utf-8")
+    host = HostProcess(path, tick_us=0, wave=tmp_path / "rc.wave")
+    try:
+        twin = Twin(host.port)
+        config = twin.ask("hello 1 pic32cm-mc00-cpro 3300")
+        pads = {ln.split()[2]: ln.split()[1] for ln in config
+                if ln.startswith("pad ")}
+        assert set(pads) == {"PA02", "PA04"}
+        probes = [ln.split()[1] for ln in config if ln.startswith("probe ")]
+        assert not set(probes) & set(pads.values())
+        twin.ask("e 0 PA02 z", "e 0 PA04 l", "init 0")
+        ms = 1_000_000
+        twin.ask(f"e {ms} PA04 h", f"s {ms} 0")
+        assert twin.ask(f"s {5 * ms} {pads['PA02']}") == \
+            twin.ask(f"s {5 * ms} 0")
+        # The driving pad's own node: VDD less the drop in its 40 ohms
+        uv = int(twin.ask(f"s {5 * ms} {pads['PA04']}")[0].split()[1])
+        i = 3.3 * math.exp(-4e-3 / TAU) / (10e3 + circ.R_PAD)
+        assert abs(uv / 1e6 - (3.3 - i * circ.R_PAD)) < 0.05e-3
+        twin.sock.close()
+        assert host.finish()["errors"] == []
+    finally:
+        host.kill()
+    w = wave.load(tmp_path / "rc.wave")
+    assert w.nodes == ["pa02", "pa04"]
+    assert w.t == sorted(w.t) and w.t[0] == 0
+    assert 5e-3 - 1e-9 < w.t[-1] <= 5e-3 + 1e-9
+    assert w.at("pa02", 2e-3) == pytest.approx(
+        3.3 * (1 - math.exp(-1e-3 / TAU)), abs=0.05e-3)
+    assert w.crossing("pa04", 1.65) == pytest.approx(1e-3 + 2.5e-9, abs=1e-9)
+    assert w.crossing("pa04", 1.65, rising=False) is None
+    big, when = wave.worst(w, w, "pa02", 0, 4e-3, 100e-6, 1e-3, 1.0001e-3)
+    # The same curve 100 ns apart: its steepest slope, next to the edge
+    assert big == pytest.approx(3.3 / TAU * 100e-9, rel=0.05)
+    assert when <= 200e-6
+
+
+@needs_ngspice
 def test_bad_netlist_fails_at_start(tmp_path):
     path = tmp_path / "bad.cir"
     path.write_text("bad\nr1 PA04 0 notanumber\n", encoding="utf-8")

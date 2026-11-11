@@ -1,8 +1,10 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """The analog host: a circuit in ngspice, in lockstep with a twin's virtual
-time over pp-qemu's co-simulation port (pp_cosim.c has the protocol).
+time over the co-simulation port (pp-qemu's pp_cosim.c has the protocol;
+Renode's PP_Cosim.cs speaks the same one, so the host serves either
+engine and cannot tell which).
 
-QEMU always speaks first and waits for the reply. The transient runs on
+The twin always speaks first and waits for the reply. The transient runs on
 ngspice's background thread, and the protocol lives in its sync callback,
 called before every time step:
 
@@ -24,7 +26,10 @@ with the last voltages, so the twin never hangs, and reports the error.
 For a live view (the engine's bench), set_control() changes a "*pp
 control" value while the circuit runs, and on_state, when set, gets every
 vector's average over the virtual time since the last call, about
-state_hz times a second of host time.
+state_hz times a second of host time. With @wave (a text file), every
+accepted time point is written to it: the virtual time in seconds and the
+voltage of each of the circuit's nodes, a line each ("# t_s node..." heads
+it): what a run on one engine is compared with a run on the other by.
 """
 
 from __future__ import annotations
@@ -108,7 +113,7 @@ class Host:
 
     def __init__(self, circuit: circ.Circuit, tick_ns: int = 1_000_000,
                  tmax: float = circ.TMAX_S, log=None, on_state=None,
-                 state_hz: float = 30.0):
+                 state_hz: float = 30.0, wave=None):
         self.circuit = circuit
         self.controls = dict(circuit.controls)
         self.on_state = on_state        # (t, {vector: average}) -> None
@@ -117,6 +122,8 @@ class Host:
         self.area: dict[str, float] = {}
         self.area_t = 0.0               # ngspice time the areas start at
         self.log = log              # a text file: the messages, both ways
+        self.wave = wave            # a text file: every accepted point
+        self.wave_nodes: list[str] | None = None
         self.tick_ns = tick_ns
         self.tmax = tmax
         self.stop = threading.Event()
@@ -143,7 +150,8 @@ class Host:
 
     def config(self, machine: str, chip: str | None = None) -> list[str]:
         """The reply to the twin's hello: the pads to watch, the ADC inputs
-        the circuit drives, the tick."""
+        the circuit drives (by device path and channel, and by pad), the
+        tick."""
         lines = [f"watch {p}" for p in self.circuit.pads]
         device = circ.machine_device(machine)
         if chip and re.fullmatch(r"[a-zA-Z0-9_-]+", chip):
@@ -156,6 +164,13 @@ class Host:
                 pid = len(self.probes)
                 self.probes[pid] = self.circuit.node[pad]
                 lines.append(f"probe {pid} {path} {ch}")
+        # For a twin whose analog inputs ask by pad (Renode's PP_Cosim;
+        # pp-qemu finds its ADCs by the probes' paths and skips these):
+        # every pad's node, whatever input is on it
+        for pad in self.circuit.pads:
+            pid = len(self.probes)
+            self.probes[pid] = self.circuit.node[pad]
+            lines.append(f"pad {pid} {pad}")
         return lines + [f"tick {self.tick_ns}", "ok"]
 
     def serve(self, sock: socket.socket) -> None:
@@ -343,9 +358,25 @@ class Host:
         t = values.get("time", self.now)
         if self.on_state:
             self._accumulate(t, values)
+        # Not what ngspice steps on its own once the twin has gone, until
+        # serve() halts it
+        if self.wave and not self.stop.is_set():
+            self._record(t, values)
         self.now = t
         self.values = values
         self.recent.append((self.now, values))
+
+    def _record(self, t: float, values: dict[str, float]) -> None:
+        """One line of the waveform: the circuit's own nodes (not the pad
+        sources' targets and conductances, the controls or the branch
+        currents)."""
+        if self.wave_nodes is None:
+            self.wave_nodes = sorted(
+                k for k in values if k != "time" and "#" not in k and
+                not k.startswith(("t_", "g_", "x_")))
+            self.wave.write("# t_s " + " ".join(self.wave_nodes) + "\n")
+        self.wave.write(f"{self.t0 * 1e-9 + t:.9f} " + " ".join(
+            f"{values.get(k, 0.0):.6f}" for k in self.wave_nodes) + "\n")
 
     def _accumulate(self, t: float, values: dict[str, float]) -> None:
         """Integrate every vector over virtual time (trapezoids), and hand
