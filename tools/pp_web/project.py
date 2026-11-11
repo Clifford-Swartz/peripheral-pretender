@@ -347,9 +347,10 @@ class Project:
             c["footprint"] = self.data["views"]["pcb"]["assignments"].get(c["id"])
         circuit = self.data["views"]["circuit"]["placements"]
         # A Click on a socket has no place of its own until it is moved:
-        # Circuit draws it docked to its board
+        # Circuit draws it docked to its board. Columns clear a board's
+        # block (330 wide) and its pin stubs.
         for i, c in enumerate(c for c in components if "host" not in c):
-            circuit.setdefault(c["id"], [80 + (i % 2)*300, 80 + (i // 2)*250])
+            circuit.setdefault(c["id"], [80 + (i % 2)*440, 80 + (i // 2)*250])
         self.data["views"]["simulation"]["placements"] = placed
         if self.data["ui"]["selected"] not in ids | {n["id"] for n in nets}:
             chosen = next((c for c in components
