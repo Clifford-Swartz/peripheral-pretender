@@ -160,7 +160,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // alongside (renode/cosim)
         private long InputUv(uint mux)
         {
-            if(mux < Nain && ainPad[mux] >= 0 && Peer<IPP_Port>("port") is IPP_AnalogPads pads &&
+            if(mux < Nain && ainPad[mux] >= 0 && Peer<IPP_Port>("port") is IPP_CircuitPads pads &&
                pads.PadVoltage(ainPad[mux], NowNs() - TicksToNs((ulong)Bits() * Div()), out var uv))
             {
                 return uv;

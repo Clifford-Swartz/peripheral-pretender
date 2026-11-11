@@ -41,7 +41,7 @@
 // pad's state at its virtual time (Observe: pp-qemu's mchp_port_observe()),
 // takes the levels the circuit puts on the pads the MCU does not drive
 // (Bench: pp-qemu's "pX-bench", over the other external drivers) and
-// answers the analog inputs from it (IPP_AnalogPads.PadVoltage).
+// answers the analog inputs from it (IPP_CircuitPads.PadVoltage).
 //
 
 using System;
@@ -56,7 +56,7 @@ using Antmicro.Renode.Peripherals.Miscellaneous;
 namespace Antmicro.Renode.Peripherals.GPIOPort
 {
     public class PP_Port : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_AnalogPads, IPP_PadStamp,
+        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_CircuitPads, IPP_PadStamp,
         IPeripheralContainer<IPP_PadCircuit, NullRegistrationPoint>
     {
         public PP_Port(IMachine machine, int groups = 2, string extint = "",

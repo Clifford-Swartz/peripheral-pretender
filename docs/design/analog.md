@@ -253,7 +253,7 @@ the console drops a flag file; Renode keeps the console's own file locked while 
 | `pp-cosim` device, `-M ...,cosim=<chardev>` | `PP_Cosim` (models/PP_Cosim.cs), registered on the PORT: `cosim: Miscellaneous.PP_Cosim @ port`, then `sysbus.port.cosim Connect <tcp port> <machine> <chip> <vdd mV>` before the machine starts |
 | `mchp_port_observe()`, `mchp_port_pad_state()` | `PP_Port.Observe()`, `PadChar()`: the same five states from the same masks |
 | the PORT's `pX-bench` property | `PP_Port.Bench(group, mask, level)`: a layer over `Drive()`, as `bench_mask` is over `ext_mask` |
-| `pp_cosim_sample(dev, channel, when)` | `IPP_AnalogPads.PadVoltage(pin, whenNs)` on the PORT, which asks the circuit registered on it (`IPP_PadCircuit.Sample`) |
+| `pp_cosim_sample(dev, channel, when)` | `IPP_CircuitPads.PadVoltage(pin, whenNs)` on the PORT, which asks the circuit registered on it (`IPP_PadCircuit.Sample`) |
 | the tick: a `QEMU_CLOCK_VIRTUAL` timer | a one-shot clock entry at 1 GHz, set again after each tick |
 
 The ADC models that have the hook on pp-qemu have it here: `PP_Adc` (U2247) asks for the end of
@@ -265,9 +265,15 @@ either engine yet (phase 4).
 `probe` lines. Renode's models already know the pad of each of their inputs (`ainPads`), so the host
 also sends `pad <id> <pad>` for every pad of the circuit, and a `PadVoltage(pin)` is probe `<id>`.
 pp-qemu skips lines it does not know; `PP_Cosim` skips `probe`. A model with an analog input on a
-pad needs no entry in any table to read the circuit. A Click's AN pin is a pad too: whatever puts
-its level in front of the ADC and the comparators should answer the same `PadVoltage` question,
-after the circuit and before the model's own `Ain`.
+pad needs no entry in any table to read the circuit.
+
+**With a Click's AN level** (`renode/clicks-spi`: a part puts millivolts on a pad with `DriveMv`,
+the ADCs and comparators read `PadMv`, its interface also on the PORT). An input then reads, in
+this order: the circuit on its pad (`PadVoltage`, which holds the MCU's own drive behind the pad's
+40 Ω, so it comes first, as on pp-qemu); VDDANA or 0 while the MCU drives the pad; the millivolts
+a part puts on it; the model's `Ain`. The circuit's interface is named `IPP_CircuitPads` to stand
+beside that one; `PP_Port.PadVoltage` could later answer with `PadMv` when no circuit does, and be
+the one question an input asks.
 
 ### 7.3 Two things the circuit showed about timers on Renode
 

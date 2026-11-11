@@ -38,7 +38,7 @@
 // Times are virtual nanoseconds; pads are named as in the data sheet
 // (PA05). The PORT tells of its pads (PP_Port.Observe) and asks for the
 // analog inputs (IPP_PadCircuit.Sample, from the ADC models through
-// IPP_AnalogPads). If the host goes away the port stops, and analog inputs
+// IPP_CircuitPads). If the host goes away the port stops, and analog inputs
 // fall back to their models' own inputs.
 //
 // On the PORT: "cosim: Miscellaneous.PP_Cosim @ port", then "sysbus.port.

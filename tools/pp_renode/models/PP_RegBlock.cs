@@ -145,14 +145,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void WatchLevel(int pin, Action<bool> changed);
     }
 
-    // renode/cosim: pads as analog nodes. What an analog input on pad @pin
-    // (group * 32 + n) reads at virtual time @whenNs (not after now), in
-    // microvolts, while something off the chip sets that pad's voltage: a
-    // circuit simulated alongside (PP_Cosim; pp-qemu's pp_cosim_sample()).
-    // False: nothing does, and the model reads its own inputs (the MCU's
-    // drive, its Ain). The PORT implements it (PP_Port); a model asks with
-    // (port as IPP_AnalogPads)?.PadVoltage(...)
-    public interface IPP_AnalogPads : IPeripheral
+    // renode/cosim: pads as nodes of a circuit simulated alongside (PP_Cosim;
+    // pp-qemu's pp_cosim_sample()). What an analog input on pad @pin (group *
+    // 32 + n) reads at virtual time @whenNs (not after now), in microvolts.
+    // False: no circuit is on that pad, and the model reads its other
+    // inputs. The circuit holds the MCU's own drive of the pad (behind the
+    // pad's resistance), so it is asked first, before "the MCU drives the
+    // pad", a level a part puts on the pad (a Click's AN) and the model's
+    // Ain: pp-qemu's order. The PORT implements it (PP_Port); a model asks
+    // with (port as IPP_CircuitPads)?.PadVoltage(...)
+    public interface IPP_CircuitPads : IPeripheral
     {
         bool PadVoltage(int pin, long whenNs, out long microvolts);
     }

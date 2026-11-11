@@ -115,7 +115,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // is simulated alongside (renode/cosim; pp-qemu's pp_cosim_sample())
         private long InputUv(uint mux)
         {
-            if(mux < Nain && ainPad[mux] >= 0 && Port is IPP_AnalogPads pads &&
+            if(mux < Nain && ainPad[mux] >= 0 && Port is IPP_CircuitPads pads &&
                pads.PadVoltage(ainPad[mux], NowNs(), out var uv))
             {
                 return uv;
