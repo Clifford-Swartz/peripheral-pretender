@@ -723,6 +723,10 @@ come together as follows; do the same for a sixth core.
   `loader`, and may add `step_memory`, `extra`, `until`, `elf_args` (PIC18)
   and `bp_scale` (PIC24). `pp_accept.renode_kits.SWEPT_TLIB_CORES` says
   which cores' kits the Renode register sweep covers (MIPS so far).
+- **A Renode-only kit** (`engine: renode` on its kit page, the PIC32MM
+  Curiosity): the generator writes its `devices/<device>.json` and no
+  pp-qemu output (`generator/mchpgen/cli.py` `renode_only_devices()`, from
+  the boards' kit blocks), so it needs no pp-qemu patch.
 - **Build and install**, in an MSYS2 UCRT64 shell:
 
   ```
