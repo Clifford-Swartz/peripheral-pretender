@@ -273,9 +273,10 @@ def renode_platform(core: Core, out: Path, elf: Path | None = None) -> Path:
 def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subprocess.Popen:
     if core.board:
         # the board's platform, its models and loader
+        from .assembly import prelude
         from .platform import generate
         plat = generate(core.board, out / "platform", elf=elf)
-        lines = [f"include @{_monitor_path(m)}" for m in plat.models] + [
+        lines = prelude(plat.models, out)[0] + [
             'mach create "lockstep"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
             *plat.setup, *plat.load(elf)]

@@ -205,6 +205,7 @@ class RenodeEngine:
             raise InstrumentError(f"twin (Renode) run failed: {e}") from None
 
     async def _run(self, elf, pads, span_s, stop) -> RunData:
+        from tools.pp_renode.assembly import prelude
         from tools.pp_renode.platform import generate
         from tools.pp_renode.run import _monitor_path, find_renode, own_config
         from tools.pp_renode.session import (HEX3, Monitor, _connect,
@@ -218,7 +219,7 @@ class RenodeEngine:
         rec = plat.recorder         # renode/pic16
         resc = out / "bench.resc"
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            prelude(plat.models, out)[0] + [
                 f'mach create "{board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup, *plat.load(elf),

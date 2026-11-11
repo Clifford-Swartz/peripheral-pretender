@@ -862,8 +862,11 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     head = lines.index("cpu: CPU.CortexM @ sysbus")
     rest = lines[head:]
     tail = rest[rest.index("    -> cpu@0") + 1:]
+    # Only CPUID's word: a hook without a range runs on every NVIC read
+    # (SysTick's VAL in a delay loop: a third slower)
     setup = [f'sysbus SetHookAfterPeripheralRead nvic "value = '
-             f'{_hex(v8m_cpuid(dev))} if offset == 0xD00 else value"']
+             f'{_hex(v8m_cpuid(dev))} if offset == 0xD00 else value" '
+             '<0xD00 0x4>']
     # The PIC32CK and PIC32CM SG00/GC00 start from the vector table in their
     # boot flash (pp-qemu's init-svtor and init-nsvtor: the Boot ROM, not
     # modelled, leaves it there), not from 0

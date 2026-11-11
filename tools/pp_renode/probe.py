@@ -20,6 +20,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .assembly import prelude
 from .platform import generate
 from .run import _monitor_path, find_renode, own_config
 from .session import Monitor, _connect, _free_port
@@ -57,7 +58,7 @@ async def _run(elf: Path, board: str, probes: list[str], seconds: float,
     log = out / "renode.log"
     resc = out / "probe.resc"
     resc.write_text("\n".join(
-        [f"include @{_monitor_path(m)}" for m in plat.models] + [
+        prelude(plat.models, out)[0] + [
             f"logFile @{_monitor_path(log)} true",
             f'mach create "{board}"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",

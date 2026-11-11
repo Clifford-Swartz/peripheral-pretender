@@ -84,7 +84,13 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
         clicks: dict[str, str] | None = None) -> Result:
     """Run @elf for @seconds of virtual time; @mips: the CPU's rate
     (Renode's default otherwise); @revision, @serial, @clicks (slot ->
-    catalog id): as generate()."""
+    catalog id): as generate(). In the shared Renode while one is
+    active (host.shared())."""
+    from .host import current
+    if current() is not None:
+        return _run_shared(current(), elf, board, seconds, timeout_s,
+                           mips=mips, revision=revision, serial=serial,
+                           clicks=clicks)
     renode = find_renode()
     with tempfile.TemporaryDirectory(prefix="pp-renode-") as tmp:
         out = Path(tmp)
@@ -94,8 +100,10 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
             raise ValueError(f"{board}: no console SERCOM")
         uart = out / "uart.txt"
         resc = out / "run.resc"
+        from .assembly import prelude
+        models, dll = prelude(plat.models, out)
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            models + [
                 f'mach create "{board}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
@@ -119,10 +127,53 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
             log += f"\n[pp_renode] Renode did not quit in {timeout_s:g} s\n"
         text = uart.read_text(encoding="utf-8", errors="replace") \
             if uart.is_file() else ""
-        if not text:
+        if not text and dll is None:
             # Nothing at all: a model that does not compile stops the
-            # script without a word in the log
+            # script without a word in the log (a DLL compiled already)
             from .session import compile_errors
             log += compile_errors(plat.models)
+    m = EXIT.search(text)
+    return Result(text, int(m.group(1)) if m else None, seconds, log)
+
+
+def _run_shared(host, elf: Path, board: str, seconds: float,
+                timeout_s: float, *, mips: int | None, **opts) -> Result:
+    """run() in @host: the same commands, through its monitor."""
+    from .host import MONITOR_ERROR, HostDead
+    with tempfile.TemporaryDirectory(prefix="pp-renode-",
+                                     ignore_cleanup_errors=True) as tmp:
+        out = Path(tmp)
+        plat = generate(board, out, elf=elf, **opts)
+        if not plat.console:
+            raise ValueError(f"{board}: no console SERCOM")
+        uart, logf = out / "uart.txt", out / "renode.log"
+        extra = ""
+        host.begin(logf)
+        try:
+            for command in [
+                    f'mach create "{board}"',
+                    f"machine LoadPlatformDescription "
+                    f"@{_monitor_path(plat.repl)}",
+                    *plat.setup,
+                    *plat.load(elf),          # the core's loader (wave2)
+                    *([f"cpu PerformanceInMips {mips}"] if mips else []),
+                    f"{plat.console} CreateFileBackend "
+                    f"@{_monitor_path(out)}/uart.txt true"]:
+                said = host.execute(command)
+                if MONITOR_ERROR in said:
+                    # As a script stops at a failed command
+                    extra = f"\n{command}: {said}\n"
+                    break
+            else:
+                host.execute(f'emulation RunFor "{seconds}"', timeout_s)
+        except HostDead as exc:
+            extra += f"\n[pp_renode] {exc}\n"
+            host.close()
+        finally:
+            host.end()
+        text = uart.read_text(encoding="utf-8", errors="replace") \
+            if uart.is_file() else ""
+        log = (logf.read_text(encoding="utf-8", errors="replace")
+               if logf.is_file() else "") + extra
     m = EXIT.search(text)
     return Result(text, int(m.group(1)) if m else None, seconds, log)

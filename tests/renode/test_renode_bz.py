@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from tools.pp_renode.assembly import prelude
 from tools.pp_renode.platform import generate
 from tools.pp_renode.run import RenodeNotFound, find_renode, run
 
@@ -197,7 +198,7 @@ def test_bz_blinky_virtual_time(board_id, build, family, irq, did):
         plat = generate(board_id, out)
         resc = out / "b.resc"
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            prelude(plat.models, out)[0] + [
                 f'mach create "{board_id}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}", ""]),

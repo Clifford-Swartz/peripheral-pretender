@@ -135,6 +135,12 @@ py -m tools.pp_accept sweep --engine renode [--boards <id>] [--kinds reset,mask]
 py -m pytest -p no:xdist tests/renode          # the every-kit gate on Renode
 ```
 
+Renode loads our C# models precompiled (`tools/pp_renode/assembly.py`; the first run
+builds the DLL in a few seconds) and `tests/renode` shares one Renode, cleared between
+cases (`tools/pp_renode/host.py`; `PP_RENODE_SHARE=0` gives each case its own).
+`PP_RENODE_MODELS=source` compiles the sources at each start, as before, for working on
+a model.
+
 The steps and the verdicts are QEMU's; `tools/pp_accept/renode.py` says what maps
 across. Waits are in Renode's virtual time, so a slow host changes the run's
 length, not its verdict. A row Renode cannot play (a QEMU option, a property its
