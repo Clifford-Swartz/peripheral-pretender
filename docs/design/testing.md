@@ -46,8 +46,10 @@ Before those two fixes the gate's processes peaked at 24 GB of commit (18
 QEMUs, 9 Renodes, 13 workers) and took the machine to its limit (127.0 of
 127.1 GB): QEMUs exited 1 after their UART connected (the sessions'
 `ConnectionRefused`/`WinError 64`), Renodes dropped their monitor while
-starting. After them: 11.6 GB at peak, 11.1 GB of it resident, Renode most
-of it; green in 15 min beside the same other work. 12 workers and 8 Renode
+starting. After them: 10-14 GB at peak, 9-13 GB of it resident, Renode most
+of it; green in 14-15 min in five of seven runs beside the same other work
+(the other two each found a race, both fixed: a sweep's QEMU port taken
+from the kernel's range, the ambient2 demo's read order). 12 workers and 8 Renode
 lanes stay the defaults: the Renode lanes are the memory, and fewer lanes
 only lengthen the Renode floor. A test outside `tests/renode` that starts a
 Renode is named in `RENODE_TESTS`; the most at once is 11, since
