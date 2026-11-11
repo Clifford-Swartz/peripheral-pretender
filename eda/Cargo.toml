@@ -9,8 +9,18 @@ members = [
     "crates/fab",
     "crates/router",
     "crates/cli",
-    #"crates/py",
-    #"crates/wasm",
+    "crates/py",
+    "crates/wasm",
+]
+
+default-members = [
+    "crates/core",
+    "crates/formats",
+    "crates/checks",
+    "crates/fab",
+    "crates/router",
+    "crates/cli",
+    "crates/wasm",
 ]
 
 [workspace.package]
@@ -34,7 +44,6 @@ pp-eda-router = { path = "crates/router" }
 [profile.release]
 opt-level = 3
 lto = "thin"
-panic = "abort"
 
 [profile.dev]
 opt-level = 1

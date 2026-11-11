@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pp-eda-native"
+description = "Peripheral Pretender EDA core, native module"
+requires-python = ">=3.9"
+dynamic = ["version"]
+
+[tool.maturin]
+module-name = "pp_eda_native"
+bindings = "pyo3"

@@ -1,4 +1,10 @@
-"""Generate two-layer CAM files and a preflight report without changing the project."""
+"""Generate two-layer CAM files and a preflight report without changing the project.
+
+The Gerber and drill files come from the Rust EDA core (tools/pp_eda,
+eda/crates/fab), which reads each file back and compares it with the board
+before returning it. Without the compiled module (py scripts/build_eda.py)
+the pure-Python writer below is used instead.
+"""
 from copy import deepcopy
 from datetime import datetime,timezone
 import csv
@@ -10,6 +16,7 @@ import re
 import zipfile
 
 from . import pcb,pcb_routing
+from .. import pp_eda
 from ._vendor.gerber_writer import DataLayer,Circle,Rectangle,RoundedRectangle,Path as GerberPath,set_generation_software
 
 VERSION='0.13.0'
@@ -130,12 +137,21 @@ def gerber_text(layer):
     return text.replace('%MOMM*%','%TF.Part,Single*%\n%MOMM*%')
 
 
-def build(data,mode='fabrication'):
-    if mode not in ('fabrication','review'):raise ValueError('unknown export mode')
-    data=deepcopy(data);report=preflight(data)
-    if not report['outline_valid']:raise ValueError(report['blockers'][0])
-    if mode=='fabrication' and not report['ready']:raise ValueError('Export blocked: '+' '.join(report['blockers']))
-    layout=data['views']['pcb'];width,height=layout['outline'][1][0],layout['outline'][2][1]
+CORE_FILES={'F_Cu':'F_Cu.gtl','B_Cu':'B_Cu.gbl','F_Mask':'F_Mask.gts','B_Mask':'B_Mask.gbs',
+            'F_Paste':'F_Paste.gtp','F_SilkS':'F_SilkS.gto','Edge_Cuts':'Edge_Cuts.gm1','PTH':'PTH.drl'}
+
+
+def _core_cam(data,report):
+    """Gerber and drill files by the Rust core, read back against the board"""
+    document=pcb_routing.core_document(data,pcb.pin_map,report['checks']['routes'])
+    read=pp_eda.from_project(document,pcb.ROOT)
+    made=pp_eda.gerbers(read['design'],{'mask_expansion':MASK_EXPANSION,'silk_clearance':SILK_CLEARANCE,
+                                         'creation_date':datetime.now(timezone.utc).isoformat()})
+    return {name:made[key] for key,name in CORE_FILES.items()},len(read['design']['board']['vias'])
+
+
+def _python_cam(data,report,layout,width,height):
+    """Gerber and drill files by the vendored gerber_writer: the fallback"""
     xy=lambda p:(float(p[0]),float(height-p[1]))
     layers={
       'F_Cu.gtl':DataLayer('Copper,L1,Top,Signal'),
@@ -149,12 +165,11 @@ def build(data,mode='fabrication'):
     def silk(a,b):
         segment=clipped(a,b,width,height)
         if segment and segment[0]!=segment[1]:layers['F_SilkS.gto'].add_trace_line(xy(segment[0]),xy(segment[1]),.12,'Legend')
-    pads=[];placements=[]
+    pads=[]
     for c in data['components']:
         fid=layout['assignments'].get(c['id']);fp=pcb.LIBRARY.get(fid);at=layout['placements'].get(c['id'])
         if not fp or not at:continue
         rotation=layout['rotations'].get(c['id'],0)
-        if rotation not in (0,90,180,270):raise ValueError('unsupported footprint rotation')
         for pad in fp['pads']:
             if pad['shape'] not in ('rect','roundrect'):raise ValueError('unsupported pad shape')
             center=transform([pad['x'],pad['y']],at,rotation)
@@ -176,7 +191,6 @@ def build(data,mode='fabrication'):
                 for point in points[1:]+points[:1]:path.lineto(xy(point))
                 layers['F_SilkS.gto'].add_region(path,'Legend')
             for a,b in zip(points,points[1:]+points[:1]):silk(a,b)
-        placements.append([c['ref'],fid,*xy(at),(-rotation)%360,'top'])
     vias=[];seen=set()
     for route in report['checks']['routes']:
         # Stale copper is intentionally included only in review archives and flagged in the report.
@@ -198,6 +212,27 @@ def build(data,mode='fabrication'):
         layers['Edge_Cuts.gm1'].add_trace_line(xy(a),xy(b),.05,'Profile')
     files={name:gerber_text(layer).encode('ascii') for name,layer in layers.items()}
     files['PTH.drl']=drill_file(vias,height).encode('ascii')
+    return files,len(vias)
+
+
+def build(data,mode='fabrication'):
+    if mode not in ('fabrication','review'):raise ValueError('unknown export mode')
+    data=deepcopy(data);report=preflight(data)
+    if not report['outline_valid']:raise ValueError(report['blockers'][0])
+    if mode=='fabrication' and not report['ready']:raise ValueError('Export blocked: '+' '.join(report['blockers']))
+    layout=data['views']['pcb'];width,height=layout['outline'][1][0],layout['outline'][2][1]
+    xy=lambda p:(float(p[0]),float(height-p[1]))
+    placements=[]
+    for c in data['components']:
+        fid=layout['assignments'].get(c['id']);at=layout['placements'].get(c['id'])
+        if fid not in pcb.LIBRARY or not at:continue
+        rotation=layout['rotations'].get(c['id'],0)
+        if rotation not in (0,90,180,270):raise ValueError('unsupported footprint rotation')
+        placements.append([c['ref'],fid,*xy(at),(-rotation)%360,'top'])
+    if pp_eda.available():
+        files,via_count=_core_cam(data,report)
+    else:
+        files,via_count=_python_cam(data,report,layout,width,height)
     output=io.StringIO(newline='');csvwriter=csv.writer(output)
     csvwriter.writerow(['Reference','Footprint','X_mm','Y_mm','Rotation_CCW_deg','Side']);csvwriter.writerows(placements)
     files['placement.csv']=output.getvalue().encode('utf8')
@@ -206,12 +241,12 @@ def build(data,mode='fabrication'):
                    'created_utc':datetime.now(timezone.utc).isoformat(),'generator':'Peripheral Pretender '+VERSION,
                    'board_mm':[width,height],'copper_layers':2,'units':'mm',
                    'coordinates':'Common top-view frame: X unchanged, Y = board height - editor Y. Bottom layers are not mirrored.',
-                   'mask_expansion_mm':MASK_EXPANSION,'via_count':len(vias),
+                   'mask_expansion_mm':MASK_EXPANSION,'cam_engine':('pp-eda '+pp_eda.version() if pp_eda.available() else 'python'),'via_count':via_count,
                    'file_sha256':{name:hashlib.sha256(contents).hexdigest() for name,contents in files.items()}})
     files['export-report.json']=json.dumps(public,indent=2,ensure_ascii=True).encode('utf8')
     text=['PERIPHERAL PRETENDER - '+mode.upper()+' EXPORT',
           'REVIEW ONLY - INCOMPLETE BOARD; DO NOT ORDER FROM THIS ZIP.' if mode=='review' else 'Passed the implemented export checks; review CAM files before ordering.',
-          f'Board: {width} x {height} mm; 2 copper layers; {len(vias)} plated via holes.',
+          f'Board: {width} x {height} mm; 2 copper layers; {via_count} plated via holes.',
           '', 'BLOCKERS:',*(report['blockers'] or ['None in the implemented checks.']),
           '', 'NOTES:',*report['warnings'],
           '',public['coordinates'],
