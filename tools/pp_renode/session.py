@@ -90,7 +90,10 @@ def monitor_text(value) -> str:
     if isinstance(value, bool):
         return str(value).lower()
     if isinstance(value, str):
-        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+        # On the monitor's one line; a model that takes text undoes the
+        # escapes (renode/clicks-uart: PP_UartDevice.Unescape)
+        return '"' + value.replace("\\", "\\\\").replace(
+            '"', '\\"').replace("\r", "\\r").replace("\n", "\\n") + '"'
     return str(value)
 
 

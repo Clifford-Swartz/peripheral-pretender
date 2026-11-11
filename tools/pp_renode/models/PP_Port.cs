@@ -94,9 +94,9 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             evctrl = new uint[groups];
             extMask = new uint[groups];
             extLevel = new uint[groups];
-            benchMask = new uint[groups];           // renode/web
+            benchMask = new uint[groups];
             benchLevel = new uint[groups];
-            statDriven = new uint[groups];
+            statDriven = new uint[groups];          // renode/web
             statPads = new uint[groups];
             highNs = new long[groups, 32];
             lowNs = new long[groups, 32];
@@ -180,13 +180,16 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         // -- renode/web: the web workspace's parts bench, as pp-qemu's PORT
         // has it (hw/gpio/mchp_port.c: "pX-bench", "pX-pull", "pX-stats") ------
 
-        // The pads of group @g the parts on the bench drive (@mask) and their
-        // levels: over the other external drivers (Drive), under the MCU's
+        // The parts bench's levels on group @g (renode/cosim has the same
+        // for its circuit; one of the two at a merge): the pads in @mask at
+        // @level, over the other external drivers (Drive); the others let go
         public void Bench(int g, uint mask, uint level)
         {
             if(g < 0 || g >= groups) return;
+            level &= mask;
+            if(benchMask[g] == mask && benchLevel[g] == level) return;
             benchMask[g] = mask;
-            benchLevel[g] = level & mask;
+            benchLevel[g] = level;
             UpdateFunc();
         }
 
@@ -632,7 +635,6 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         {
             var drive = DriveMask(g);
             var periph = Periph(g, out var plevel, out _) & ~drive;
-            // renode/web: the bench's parts over the other external drivers
             var bench = benchMask[g];
             var ext = (extMask[g] | bench) & ~drive & ~periph;
             var elevel = (extLevel[g] & ~bench) | (benchLevel[g] & bench);
@@ -900,7 +902,8 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private readonly List<Action> watchActions = new List<Action>();
         private bool watching;
         private readonly uint[] dir, outv, ctrl, evctrl, extMask, extLevel;
-        private readonly uint[] benchMask, benchLevel, statDriven, statPads;   // renode/web
+        private readonly uint[] benchMask, benchLevel;   // renode/cosim
+        private readonly uint[] statDriven, statPads;    // renode/web
         private readonly long[,] highNs, lowNs;
         private readonly uint[,] fnMask, fnLevel, fnHiz;
         private readonly byte[,] pmux, pincfg;
