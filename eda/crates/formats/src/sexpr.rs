@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! S-expressions as KiCad writes them: a tree of atoms and lists that keeps
 //! every token's text and whether it was quoted, so a subtree this crate
 //! does not understand goes back out exactly as it came in. Our own layer

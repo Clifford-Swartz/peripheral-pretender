@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Units. Lengths are integer nanometres (`Nm`), as KiCad's board database
 //! uses; angles are integer millidegrees (`Mdeg`). Text goes in and out as
 //! exact decimals: no length ever passes through a float on its way to or

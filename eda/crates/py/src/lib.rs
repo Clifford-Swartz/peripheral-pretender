@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Python binding of the EDA core (`pp_eda_native`, an abi3 module: one
 //! build serves every CPython from 3.9). Designs, profiles and reports
 //! cross the boundary as JSON text, files as bytes: the Python side

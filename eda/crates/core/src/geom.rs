@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Geometry kernel for checks, routing and fabrication read-back.
 //!
 //! One primitive carries every copper shape the model has today: a convex

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The design database: schematic and board as one design.
 //!
 //! Connectivity lives in one place (`Design::nets`, by component reference

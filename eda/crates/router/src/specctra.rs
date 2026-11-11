@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Specctra DSN out and SES in: the exchange format external autorouters
 //! take (Freerouting, Topola, TopoR). Coordinates are micrometres with Y
 //! up; ours are nanometres with Y down, so Y is negated both ways.

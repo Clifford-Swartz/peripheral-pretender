@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Read the workspace's project graph (the JSON `tools/pp_web/project.py`
 //! produces, schema version 1) into a design.
 //!

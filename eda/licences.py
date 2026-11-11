@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Clifford Swartz. All rights reserved.
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Every crate the EDA core links, with its licence, from `cargo metadata`.
 
     py eda/licences.py            # print the table (Markdown)

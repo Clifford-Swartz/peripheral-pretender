@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Peripheral Pretender EDA core: the design database (schematic and board
 //! as one design), its units, and the geometry every other crate shares.
 //! Headless, no I/O, builds for wasm32. See docs/design/eda-core.md.

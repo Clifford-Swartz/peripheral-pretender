@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Assembly files: the bill of materials and the placement (CPL, centroid)
 //! file in the columns each fabricator's own sample uses.
 //!

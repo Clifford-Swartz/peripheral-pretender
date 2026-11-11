@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Fabricator rule profiles: data files (eda/profiles/*.json), each number
 //! with the page it came from and the day it was read. A rule a fabricator
 //! does not publish is absent, and a check without its number is skipped

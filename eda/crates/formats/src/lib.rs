@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! File formats of the EDA core: KiCad boards, footprints and projects in
 //! one pinned dialect, and the workspace's project graph.
 

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The pipeline from a board description to fabrication files, as one
 //! function: read, check the netlist, route, check the board against a
 //! fabricator's profile, write each fabricator's packet (each read back

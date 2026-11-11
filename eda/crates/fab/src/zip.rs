@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! A ZIP writer for fabrication packets: deflate, no directories, fixed
 //! timestamps, so the same design always makes the same archive bytes.
 

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Gerber reader and rasteriser: enough of the format to read back what
 //! this crate writes and what KiCad plots, so that a board's Gerbers can be
 //! compared with the model they were made from (and ours with KiCad's).

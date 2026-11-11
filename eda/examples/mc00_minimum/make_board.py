@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Clifford Swartz. All rights reserved.
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Write board.json: the PIC32CM1216MC00048 (TQFP-48) minimum-system board.
 
 Where each thing comes from:

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Read every .kicad_mod under a folder of .pretty libraries; for each,
 //! check that write -> read gives the same model. Prints totals and the
 //! kinds of items kept as text. A robustness run against a whole KiCad

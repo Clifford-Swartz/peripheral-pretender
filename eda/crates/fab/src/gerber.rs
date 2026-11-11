@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Gerber X2 writer (Ucamco "The Gerber Layer Format Specification",
 //! revision 2023.08): one file per layer, millimetres, 4.6 coordinates so
 //! that one coordinate unit is one nanometre and nothing is rounded.

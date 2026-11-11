@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! A small stroke font for reference designators on the legend layer: the
 //! fourteen-segment letters and digits the Python exporter already drew
 //! (tools/pp_web/pcb_export.py), so both paths print the same shapes. It is

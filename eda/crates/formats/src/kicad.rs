@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! KiCad footprints (`.kicad_mod`) and boards (`.kicad_pcb`).
 //!
 //! Dialect. We write exactly one: format version 20260206, which is what

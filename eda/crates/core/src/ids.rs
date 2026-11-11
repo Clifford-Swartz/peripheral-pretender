@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Deterministic identifiers and hashes. An item's UUID is derived from
 //! what it is (design, component reference, index), so the same design
 //! always writes the same file.

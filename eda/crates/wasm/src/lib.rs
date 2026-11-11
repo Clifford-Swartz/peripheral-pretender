@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The EDA core for the browser: the same checks as the Python binding and
 //! the geometry queries a board view needs, as a WebAssembly module. All
 //! values cross as JSON text. No file system: a footprint library is

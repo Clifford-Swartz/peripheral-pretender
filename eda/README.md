@@ -30,12 +30,9 @@ py eda/licences.py --check               # every linked crate is permissively li
 
 ## Licences
 
-**This workspace.** The owner's decision is that the EDA core is closed
-source. The crates are marked `publish = false` and their files carry
-"All rights reserved"; the repository's MIT `LICENSE` was written before
-this folder existed and the owner has yet to say in the repository itself
-which applies here. Until that is written down, treat `eda/crates` as not
-licensed to anyone.
+**This workspace.** MIT, like the rest of the repository (see `LICENSE`):
+the owner's decision of 2026-11-11. The repository is private and the
+crates are marked `publish = false`, so nothing here is released by that.
 
 **What may be linked.** Only permissively licensed crates: MIT, Apache-2.0,
 BSD, Zlib, ISC, Unicode, Unlicense, BSL-1.0, 0BSD, and MPL-2.0 at most. No GPL,

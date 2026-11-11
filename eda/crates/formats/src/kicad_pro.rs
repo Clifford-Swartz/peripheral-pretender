@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The KiCad project file (`.kicad_pro`, JSON): where KiCad keeps net
 //! classes and the board's design-rule minimums. A board file alone does
 //! not carry them, so a design that is to be re-read identically, or

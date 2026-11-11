@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! A small grid router: A* over a square grid on two layers, with vias,
 //! one connection at a time, whole-board retry with the failed nets first.
 //!

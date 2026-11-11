@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! A footprint library: `.kicad_mod` files found under a folder at run
 //! time. Footprints are data kept outside this crate (KiCad's library is
 //! CC-BY-SA 4.0 with its design exception, shipped as its own attributed

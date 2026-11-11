@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The board as shapes: what the checks measure, what the router avoids and
 //! what the fabrication read-back compares the Gerbers with. Everything is
 //! derived from the design on demand and nothing is stored.

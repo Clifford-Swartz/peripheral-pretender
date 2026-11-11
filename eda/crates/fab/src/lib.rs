@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Fabrication outputs of the EDA core: Gerber X2 for every layer, Excellon
 //! drill files, the board outline, BOM and placement files per fabricator,
 //! packed as each fabricator's upload expects; and the check that reads

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The fabrication frame: every output file (Gerber, drill, placement)
 //! uses it, so they register. The origin is the lower-left corner of the
 //! board outline's bounding box, X to the right, Y up; board coordinates

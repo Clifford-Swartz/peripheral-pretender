@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Drill files: Excellon in the XNC subset (metric, absolute, explicit
 //! decimal point), one file for plated holes and one for non-plated, as
 //! fabricators ask for them. Slots are routed with G85. The reader takes

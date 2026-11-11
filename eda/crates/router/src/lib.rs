@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Routing behind one interface. A router takes a placed design and rules
 //! and returns the design with tracks and vias added; which engine did it
 //! is the caller's choice. Two are here: a small grid router of our own,

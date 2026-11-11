@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! The acceptance test of stage 1: the PIC32CM1216MC00048 minimum-system
 //! board, from its description to fabrication files, against the outputs
 //! checked in under eda/examples/mc00_minimum/golden.

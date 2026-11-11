@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Checks of the EDA core: DRC against a fabricator's rule profile and the
 //! design's net classes, and ERC on the netlist.
 

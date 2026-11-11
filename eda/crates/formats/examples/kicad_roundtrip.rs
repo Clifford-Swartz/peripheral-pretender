@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! Read a .kicad_pcb, report what was kept as text, write it back.
 //! `cargo run --example kicad_roundtrip -- in.kicad_pcb out.kicad_pcb [out.json]`
 use pp_eda_formats::kicad;

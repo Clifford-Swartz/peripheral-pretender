@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Clifford Swartz. All rights reserved.
+// Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //! A board described as data: parts with their footprint names, pin nets
 //! and positions, in millimetres. The input of the pipeline from netlist
 //! to fabrication files, small enough to write by hand or from a
