@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Rohde & Schwarz MXO 4 oscilloscopes (four channels). Commands from the
+# user manual's remote control chapter; page numbers are the manual's
+# printed ones.
+schema: pp-instrument/1
+id: rs-mxo4
+name: Rohde & Schwarz MXO 4 oscilloscope
+manufacturer: Rohde & Schwarz
+driver: rs-scope
+manual:
+  - title: "R&S MXO 4 Series Oscilloscope User Manual"
+    document: "1335.5337.02"
+    edition: "Version 03 (firmware 1.2.x.x)"
+    used: >-
+      16.5.4 Error queue; *IDN? ("Rohde&Schwarz,MXO4,1335.5050K04/100222,
+      1.00.0.2"); FORMat[:DATA] REAL,32 (p. 360); RUNSingle/SINGle,
+      asynchronous (p. 378); TIMebase:RANGe (10 divisions, p. 379);
+      CHANnel<ch>:STATe, SCALe, OFFSet, POSition, COUPling (DC|DCLimit|AC),
+      BANDwidth (FULL..B20) (pp. 380-383); CHANnel<ch>:DATA:HEADer? and
+      CHANnel<ch>:DATA[:VALues]? (p. 385); PROBe<ch>:SETup:ATTenuation
+      :MANual (p. 393); TRIGger:EVENt<m>:LEVel<n>[:VALue] (p. 408),
+      :SOURce (C1..C4, p. 409), :EDGE:SLOPe (p. 412); TRIGger:MODE (p. 431).
+# Not in this edition, assumed: the byte order of REAL,32 data (the
+# manual gives a byte order command only for INT,16; little-endian is
+# assumed, as the RTB2000 example sets it), and the error query, which
+# is SCPI's SYSTem:ERRor? (16.5.4 describes the queue without naming it).
+idn:
+  manufacturer: "Rohde&Schwarz"
+  model: "MXO ?4.*"
+# Only the capture: the MXO 4 measurement commands set up result analysis
+# differently from the RTB2000's, and are not used here (the bench
+# computes a measurement from the capture).
+capabilities: [scope]
+channels:
+  - {id: "CH1", capability: scope}
+  - {id: "CH2", capability: scope}
+  - {id: "CH3", capability: scope}
+  - {id: "CH4", capability: scope}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: false
+  divisions: {fit_y: 8}
+  # DCLimit and AC are the 1 Mohm inputs; DC is 50 ohm, never chosen here
+  couplings: {dc: DCLimit, ac: AC}
+  slopes: {rising: POSitive, falling: NEGative, either: EITHer}
+  byte_order: lsb
+  commands:
+    channel_on: "CHAN{n}:STAT ON"
+    channel_probe: "PROB{n}:SET:ATT:MAN {probe:g}"
+    channel_scale: "CHAN{n}:SCAL {volts_per_div:g}"
+    channel_position: "CHAN{n}:POS 0"
+    channel_offset: "CHAN{n}:OFFS {offset_v:g}"
+    channel_coupling: "CHAN{n}:COUP {coupling}"
+    channel_bandwidth: "CHAN{n}:BAND {bandwidth}"
+    timebase_range: "TIM:RANG {seconds:g}"
+    trigger_source: "TRIG:EVEN1:SOUR C{n}"
+    trigger_slope: "TRIG:EVEN1:EDGE:SLOP {slope}"
+    trigger_level: "TRIG:EVEN1:LEV{n}:VAL {level_v:g}"
+    trigger_mode: "TRIG:MODE {mode}"
+    data_format: "FORM REAL,32"
+    single: "SING;*OPC"
+    data_header: "CHAN{n}:DATA:HEAD?"
+    data_values: "CHAN{n}:DATA?"

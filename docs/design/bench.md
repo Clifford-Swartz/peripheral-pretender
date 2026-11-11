@@ -370,22 +370,26 @@ The status column uses these words:
 | Rigol DP800 (DP831A/DP832/DP832A), DP700 | SCPI | supply (OVP on arming) | **done** (model files; `{n}` selects the channel) |
 | Siglent SPD3303X/X-E | SCPI | supply (CH1, CH2) | **done** (model file + status-bit driver) |
 | OWON SPE | SCPI (USB serial) | supply (OVP on arming) | **done** (model file; settings read back) |
-| Keysight E36300/E36200, R&S NGE100 / HMC804x | SCPI | multi-channel supplies | planned: model file (`{n}` in the templates selects the channel) |
+| R&S NGE100, NGL200/NGM200, NGP800 supplies | SCPI (`INST:NSEL n;:...`, `(@n)` lists) | supply | **done** (model files `rs-nge100`, `rs-ngl200`, `rs-ngp800`; chained templates, no code) |
+| Tektronix PWS4000 supplies | SCPI (events read after `*ESR?`) | supply | **done** (model file `tek-pws4000`) |
+| Keysight E36300/E36200, R&S HMC804x | SCPI | multi-channel supplies | planned: model file (`{n}` in the templates selects the channel) |
 | RIGOL DS1000Z scopes | SCPI | scope, measure | **done** (Python + model file) |
 | RIGOL MSO5000 / DHO800-900 | SCPI | scope, measure | **done** (model files on the DS1000Z driver); logic (MSO digital channels): planned |
 | Keysight InfiniiVision 1000X/2000X/3000T/4000X | SCPI (`:WAVeform:PREamble?`, WORD/BYTE) | scope, logic (MSO), decode, measure | planned: Python driver |
-| Tektronix MSO2/4/5/6, TBS2000 | SCPI (`WFMOutpre?`, `CURVe?`) | scope, logic, measure | planned: Python driver |
+| Tektronix MSO2/4/5/6, TBS2000 | SCPI (`WFMOutpre?`, `CURVe?`) | scope, logic, measure | **done** (scope; measure on the TBS; `tek-scope` driver + model files `tek-mso2`, `tek-mso456`, `tek-tbs2000`, `tek-tbs1000c`); logic (MSO digital channels) planned |
 | Siglent SDS1000X-E / SDS2000X Plus / SDS800X HD | SCPI (its own waveform header) | scope, measure | **done** (Python drivers + model files) |
-| R&S RTB2000 / RTM3000 | SCPI | scope, logic, measure | planned |
+| R&S RTB2000 / RTM3000, MXO 4 | SCPI (`FORM REAL,32`, `CHAN:DATA:HEAD?`) | scope, logic, measure | **done** (scope; measure on RTB/RTM; `rs-scope` driver + model files `rs-rtb2000`, `rs-rtm3000`, `rs-mxo4`); logic planned |
 | PicoScope 2000/3000/4000 | vendor SDK (picosdk C API, Python wrappers) | scope, logic (MSO), source | planned: Python driver |
 | Digilent Analog Discovery 2/3, Digital Discovery | vendor SDK (WaveForms `dwf`) | scope, logic, waveform and pattern source, supply | **done** (Python + model files; ratings read from the device) |
 | Saleae Logic 8 / Pro 8 / Pro 16 | gRPC (Logic 2 automation) | logic, decode | **done** (digital); analog channels as a scope: planned |
 | sigrok analyzers (fx2lafw clones, DSLogic, ...) | sigrok-cli | logic, decode | **done** (logic, UART decode) |
 | Rigol DM3058, Siglent SDM3045X / SDM3055 | SCPI | dmm | **done** (model files; ranges rounded up) |
+| R&S HMC8012, Keithley DMM6500 (SCPI command set) | SCPI (`MEAS:...?`) | dmm | **done** (model files `rs-hmc8012`, `keithley-dmm6500`) |
 | Keysight 34461A/34465A | SCPI (`MEAS:VOLT:DC?`) | dmm | planned: model file (`read:` table) |
-| Keithley DMM6500, 2400/2450 SMU | SCPI or TSP | dmm; supply + measure | planned: Python for TSP |
+| Keithley 2400/2450 SMU | SCPI or TSP | supply + measure | planned: Python for TSP |
 | Rigol DG800, DG800 Pro, DG900 Pro | SCPI (`:SOUR1:APPL`) | source | **done** (model file, per-shape lines) |
 | Siglent SDG1000X / SDG2000X | SCPI (`C1:BSWV ...`) | source | **done** (model file + read-back driver) |
+| R&S HMF2525/HMF2550, Tektronix AFG31000 | SCPI | source | **done** (model files `rs-hmf2500`, `tek-afg31000`) |
 | Keysight 33500B, Rigol DG1000Z, Rigol DG900 (not Pro) | SCPI | source | planned: model file |
 | Joulescope JS110/JS220, Nordic PPK2 | `joulescope` package; PPK2 serial protocol | supply (switch / source), current capture (AnalogTrace in A), logic (PPK2) | **done** (Python + model files) |
 | Rigol DL3000 electronic load | SCPI | needs a `load` capability | planned (vocabulary change) |
@@ -398,6 +402,8 @@ The status column uses these words:
 - **Tested on simulators:**
   - pyvisa-sim devices for the SCPI pair, including refused settings and limit cases
     (`tools/bench/sim/scpi-pair.yaml`, `tests/bench/test_scpi_sim.py`);
+  - pyvisa-sim devices for fifteen Rohde & Schwarz and Tektronix instruments, one per model
+    file (`tools/bench/sim/rstek.yaml`, `tests/bench/test_rstek_sim.py`);
   - pyvisa-sim devices for the value brands: RIGOL MSO5104, DHO924S, DP832, DP711 (on a serial
     port), DM3058, DG832; Siglent SDS2104X Plus, SDS1104X-E, SPD3303X, SDM3055, SDG2042X; OWON
     SPE6103 (`tools/bench/sim/value-*.yaml`, `tests/bench/test_value_sim.py`). pyvisa-sim sends
@@ -427,6 +433,10 @@ The status column uses these words:
   differ on the delay's sign), the SDS1000X-E code rule (its guide says code - 255), the SDM3045X
   commands (taken from the SDM3055's manual), the SDS800X HD (newer than the guide read), the
   manufacturer field of the SDG and SDM `*IDN?` replies, and the DHO's WORD format (not used).
+  The R&S and Tektronix files leave out what their manuals do not say, and assume a few things
+  their headers name: the MXO 4's REAL,32 byte order and error query, the NGE100B and the 4
+  Series MSO answering their siblings' commands, Tektronix's sample-time formula to one sample,
+  and that an RTB2000/RTM3000 measurement place recomputes on a stopped acquisition.
 - **Renode:** the twin runs there for run, console and pad levels. Not on Renode: probed-pad
   waveforms (serial lines cannot be captured or decoded from their pads), the circuit
   co-simulation, analog pads beyond ideal levels at step resolution.

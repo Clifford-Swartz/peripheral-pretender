@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Rohde & Schwarz NGP800 power supplies: NGP802/NGP822 (two outputs),
+# NGP804/NGP824/NGP814 (four). Every fact below is from the manual cited;
+# page numbers are the manual's printed ones.
+schema: pp-instrument/1
+id: rs-ngp800
+name: Rohde & Schwarz NGP800 power supply
+manufacturer: Rohde & Schwarz
+driver: scpi
+manual:
+  - title: "R&S NGP800 Power Supply Series User Manual"
+    document: "5601.5610.02"
+    edition: "Version 04"
+    used: >-
+      Models and output ranges (NGP802/804/814 Ch 1-2: 0..32 V, 0..20 A;
+      NGP822/824/814 Ch 3-4: 0..64 V, 0..10 A; 200 W per channel);
+      INSTrument:NSELect (p. 110); [SOURce:]VOLTage and CURRent with a
+      channel list "(@1)" (pp. 117-122); OUTPut[:STATe], OUTPut:SELect,
+      OUTPut:GENeral and Example "Activating the channels" (pp. 124-126);
+      FUSE[:STATe] (OCP, p. 131); [SOURce:]VOLTage:PROTection (OVP,
+      pp. 133-134); MEASure[:SCALar] (pp. 141-143); *IDN?; error queue
+      (0, "No error").
+  - title: "R&S NGP800 Power Supply Series Getting Started"
+    document: "5601.5603.02"
+    edition: "Version 11 (firmware 2.015 and higher)"
+    used: "Model list and part numbers."
+# *IDN? -> "Rohde&Schwarz,<device type>,<part number>/<serial number>,
+# <firmware version>"
+idn:
+  manufacturer: "Rohde&Schwarz"
+  model: "NGP8[02][24]|NGP814"
+capabilities: [supply]
+# The family default is the NGP804 (32 V / 20 A on all four outputs).
+# Each output gives at most 200 W, so 20 A only up to 10 V.
+channels:
+  - {id: "1", capability: supply, max_v: 32.0, max_a: 20.0, max_w: 200.0}
+  - {id: "2", capability: supply, max_v: 32.0, max_a: 20.0, max_w: 200.0}
+  - {id: "3", capability: supply, max_v: 32.0, max_a: 20.0, max_w: 200.0}
+  - {id: "4", capability: supply, max_v: 32.0, max_a: 20.0, max_w: 200.0}
+variants:
+  "NGP802": {channels: {"supply:3": null, "supply:4": null}}
+  "NGP822": {channels: {"supply:1": {max_v: 64.0, max_a: 10.0}, "supply:2": {max_v: 64.0, max_a: 10.0}, "supply:3": null, "supply:4": null}}
+  "NGP824": {channels: {"supply:1": {max_v: 64.0, max_a: 10.0}, "supply:2": {max_v: 64.0, max_a: 10.0}, "supply:3": {max_v: 64.0, max_a: 10.0}, "supply:4": {max_v: 64.0, max_a: 10.0}}}
+  "NGP814": {channels: {"supply:3": {max_v: 64.0, max_a: 10.0}, "supply:4": {max_v: 64.0, max_a: 10.0}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # The NGP800 takes a channel list on each command, so nothing depends on
+  # which channel is selected.
+  commands:
+    set_voltage: "VOLT {volts:.3f},(@{n})"
+    set_current_limit: "CURR {amps:.4f},(@{n})"
+    # "OUTP 1 // activates channel 1 and its output" (p. 124)
+    output_on: "OUTP 1,(@{n})"
+    output_off: "OUTP 0,(@{n})"
+    output_query: "OUTP? (@{n})"
+    measure_voltage: "MEAS:VOLT? (@{n})"
+    measure_current: "MEAS:CURR? (@{n})"
+    set_ovp: "VOLT:PROT:LEV {volts:.3f},(@{n})"
+    ovp_on: "VOLT:PROT 1,(@{n})"
+    ocp_on: "FUSE 1,(@{n})"
+    ocp_off: "FUSE 0,(@{n})"

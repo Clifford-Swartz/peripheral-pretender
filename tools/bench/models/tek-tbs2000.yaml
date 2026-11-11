@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Tektronix TBS2000B oscilloscopes. Every fact below is from the manual cited;
+# page numbers are the manual's.
+schema: pp-instrument/1
+id: tek-tbs2000
+name: Tektronix TBS2000B oscilloscope
+manufacturer: Tektronix
+# The waveform is a CURVe? block scaled by WFMOutpre? fields, and errors
+# come from the event queue (drivers/tek_scope.py); measurements are one
+# compound MEASUrement:IMMed message each (the table below).
+driver: tek-scope
+manual:
+  - title: "TBS2000B Series Digital Oscilloscopes Programmer Manual"
+    document: "077-1149-03"
+    edition: "Revision 03"
+    used: >-
+      ACQuire:STATE and STOPAfter (pp. 45-46); ALLEv? (p. 52); CH<x>:BANdwidth
+      (TWEnty|FULl|<NR3>), COUPling, OFFSet, POSition, PRObe:GAIN (gain 0.1
+      for a 10x probe), SCAle (pp. 62-76); CURVe (p. 92); DATa:SOUrce,
+      STARt, STOP, WIDth (pp. 95-100); *ESR? (p. 115); HEADer (p. 147);
+      HORizontal:DIVisions? ("might return 15", p. 156), MAIn:SCAle,
+      RECOrdlength; *IDN? (p. 168); MEASUrement:IMMed:SOUrce1, TYPe, VALue?
+      (pp. 189-193); SELect:CH<x> (p. 244); TRIGger:A:EDGE:SLOpe
+      (RISe|FALL), SOUrce, TRIGger:A:LEVel:CH<x>, TRIGger:A:MODe; WFMOutpre
+      :BN_Fmt, BYT_Nr, ENCdg, XINcr?, XZEro? ("the time coordinate of the
+      first point"), YMUlt? (value = (code - YOFf) * YMUlt + YZEro), YOFf?,
+      YZEro? (pp. 298-308); event codes 0 and 1.
+# *IDN? -> "TEKTRONIX,TBS2104,CU10100,CF:91.1CT" (p. 168)
+idn:
+  manufacturer: "TEKTRONIX"
+  model: "TBS2[0-9]{2}[24]B?"
+capabilities: [scope, measure]
+channels:
+  - {id: "CH1", capability: scope}
+  - {id: "CH2", capability: scope}
+  - {id: "CH3", capability: scope}
+  - {id: "CH4", capability: scope}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+variants:
+  # The last digit of the model number is the channel count
+  "TBS2[0-9]{2}2B?": {channels: {"scope:CH3": null, "scope:CH4": null, "measure:CH3": null, "measure:CH4": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS", "HEADer OFF"]
+  # Events are readable only after *ESR? is read (event codes 0 and 1:
+  # "No events to report; new events pending *ESR?"): both in one message
+  error_query: "*ESR?;:ALLEv?"
+  no_error: '^\s*\d+\s*;\s*0\s*,'
+  check_errors: false            # checked after the setup and the read
+  # Horizontal divisions are the scope's answer (HORizontal:DIVisions?);
+  # a range is fitted into 8 vertical divisions.
+  divisions: {fit_y: 8}
+  # The edge trigger has no "either" slope on this family
+  slopes: {rising: RISe, falling: FALL}
+  acquire_done: '^\s*0\s*$'      # ACQuire:STATE? is 0 once a single sequence ends
+  commands:
+    channel_on: "SELect:CH{n} ON"
+    # A 10x probe has a gain of 0.1 (CH<x>:PRObe:GAIN)
+    channel_probe: "CH{n}:PRObe:GAIN {gain:g}"
+    channel_scale: "CH{n}:SCAle {volts_per_div:g}"
+    channel_position: "CH{n}:POSition 0"
+    channel_offset: "CH{n}:OFFSet {offset_v:g}"
+    channel_coupling: "CH{n}:COUPling {coupling}"
+    channel_bandwidth: "CH{n}:BANdwidth {bandwidth}"
+    horizontal_divisions: "HORizontal:DIVisions?"
+    horizontal_scale: "HORizontal:MAIn:SCAle {seconds_per_div:g}"
+    trigger_source: "TRIGger:A:EDGE:SOUrce CH{n}"
+    trigger_slope: "TRIGger:A:EDGE:SLOpe {slope}"
+    trigger_level: "TRIGger:A:LEVel:CH{n} {level_v:g}"
+    trigger_mode: "TRIGger:A:MODe {mode}"
+    single: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+    acquire_state: "ACQuire:STATE?"
+    data_source: "DATa:SOUrce CH{n}"
+    # Signed one-byte binary (WFMOutpre:ENCdg, BN_Fmt RI, DATa:WIDth 1)
+    data_format: "WFMOutpre:ENCdg BINary;:WFMOutpre:BN_Fmt RI;:DATa:WIDth 1"
+    record_length: "HORizontal:RECOrdlength?"
+    data_range: "DATa:STARt {first};:DATa:STOP {last}"
+    # XZEro is the time of the first point; no PT_Off on this family
+    wfm_xincr: "WFMOutpre:XINcr?"
+    wfm_xzero: "WFMOutpre:XZEro?"
+    wfm_ymult: "WFMOutpre:YMUlt?"
+    wfm_yoff: "WFMOutpre:YOFf?"
+    wfm_yzero: "WFMOutpre:YZEro?"
+    curve: "CURVe?"
+  # MEASUrement:IMMed:TYPe, :SOUrce1, :VALue? ("might return 9.9000E+37"
+  # when it cannot measure). Duty (PDUty) is left out: its unit is a
+  # percent the table cannot scale.
+  measure:
+    vmax: "MEASUrement:IMMed:TYPe MAXimum;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    vmin: "MEASUrement:IMMed:TYPe MINImum;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    vpp: "MEASUrement:IMMed:TYPe PK2Pk;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    voltage_dc: "MEASUrement:IMMed:TYPe MEAN;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    voltage_rms: "MEASUrement:IMMed:TYPe RMS;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    frequency: "MEASUrement:IMMed:TYPe FREQuency;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    period: "MEASUrement:IMMed:TYPe PERIod;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    rise_time: "MEASUrement:IMMed:TYPe RISe;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    fall_time: "MEASUrement:IMMed:TYPe FALL;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    pulse_width_high: "MEASUrement:IMMed:TYPe PWIdth;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+    pulse_width_low: "MEASUrement:IMMed:TYPe NWIdth;:MEASUrement:IMMed:SOUrce1 CH{n};:MEASUrement:IMMed:VALue?"
+  invalid_value: 9.9e+37

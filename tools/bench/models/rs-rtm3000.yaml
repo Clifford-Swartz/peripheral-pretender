@@ -1,0 +1,91 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Rohde & Schwarz RTM3000 oscilloscopes: RTM3002 (two channels), RTM3004
+# (four). The RTM3000 remote commands for these functions are the
+# RTB2000's (same chapter structure, same commands); each one used here was
+# checked in the RTM3000 manual below.
+schema: pp-instrument/1
+id: rs-rtm3000
+name: Rohde & Schwarz RTM3000 oscilloscope
+manufacturer: Rohde & Schwarz
+# The waveform comes back as a block of floats with a header
+# (drivers/rs_scope.py); measurements need a measurement place set up.
+driver: rs-scope
+manual:
+  - title: "R&S RTM3000 Oscilloscope User Manual"
+    document: "1335.9090.02"
+    edition: "Version 06 (firmware 1.5xx)"
+    used: >-
+      Remote control commands: *IDN? ("Rohde&Schwarz,RTM3004,
+      1335.8794K04/101489,01.402"); SINGle; CHANnel<m>:STATe, SCALe,
+      POSition, OFFSet, COUPling (DCLimit|ACLimit|GND|DC), BANDwidth
+      (FULL|B20); PROBe<m>:SETup:ATTenuation:MANual; TIMebase:RANGe;
+      TRIGger:A:MODE, :SOURce, :EDGE:SLOPe, :LEVel<n>[:VALue];
+      MEASurement<m>[:ENABle], :SOURce, :MAIN, :RESult[:ACTual]? (places
+      1..8, NAN if not measured); FORMat[:DATA], FORMat:BORDer,
+      CHANnel<m>:DATA?, :DATA:HEADer?, :DATA:POINts; SYSTem:ERRor[:NEXT]?.
+idn:
+  manufacturer: "Rohde&Schwarz"
+  model: "RTM300[24]"
+capabilities: [scope, measure]
+# Bandwidth is a license (it does not show in *IDN?), so it stays unknown
+# here.
+channels:
+  - {id: "CH1", capability: scope}
+  - {id: "CH2", capability: scope}
+  - {id: "CH3", capability: scope}
+  - {id: "CH4", capability: scope}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+variants:
+  "RTM3002": {channels: {"scope:CH3": null, "scope:CH4": null, "measure:CH3": null, "measure:CH4": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: false            # checked after the setup and the read
+  # The range asked for is fitted into 8 of the 10 vertical divisions.
+  divisions: {fit_y: 8}
+  couplings: {dc: DCLimit, ac: ACLimit}
+  slopes: {rising: POSitive, falling: NEGative, either: EITHer}
+  byte_order: lsb
+  commands:
+    channel_on: "CHAN{n}:STAT ON"
+    channel_probe: "PROB{n}:SET:ATT:MAN {probe:g}"
+    channel_scale: "CHAN{n}:SCAL {volts_per_div:g}"
+    channel_position: "CHAN{n}:POS 0"
+    channel_offset: "CHAN{n}:OFFS {offset_v:g}"
+    channel_coupling: "CHAN{n}:COUP {coupling}"
+    channel_bandwidth: "CHAN{n}:BAND {bandwidth}"
+    timebase_range: "TIM:RANG {seconds:g}"
+    trigger_source: "TRIG:A:SOUR CH{n}"
+    trigger_slope: "TRIG:A:EDGE:SLOP {slope}"
+    trigger_level: "TRIG:A:LEV{n}:VAL {level_v:g}"
+    trigger_mode: "TRIG:A:MODE {mode}"
+    data_format: "FORM REAL,32;:FORM:BORD LSBF"
+    single: "SING;*OPC"
+    # All stored samples in the displayed time range; only once stopped
+    data_points: "CHAN:DATA:POIN DMAX"
+    data_header: "CHAN{n}:DATA:HEAD?"
+    data_values: "CHAN{n}:DATA?"
+    # Measurement place 4 is the bench's
+    measure_setup: "MEAS4:SOUR CH{n};:MEAS4:MAIN {type};:MEAS4:ENAB ON"
+    measure_result: "MEAS4:RES:ACT? {type}"
+  measure_types:
+    vmax: UPEakvalue
+    vmin: LPEakvalue
+    vpp: PEAK
+    voltage_dc: MEAN
+    voltage_rms: RMS
+    frequency: FREQuency
+    period: PERiod
+    rise_time: RTIMe
+    fall_time: FTIMe
+    pulse_width_high: PPWidth
+    pulse_width_low: NPWidth
+    duty: PDCYcle
+  measure_scale: {duty: 0.01}    # the duty cycle is in %
