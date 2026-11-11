@@ -50,6 +50,15 @@ def physical_elf(elf: Path, out: Path) -> Path:
         if stype == SHT_PROGBITS and flags & SHF_ALLOC and size:
             phdrs.append(struct.pack("<8I", PT_LOAD, off, addr, kseg_to_physical(addr),
                                      size, size, 7, 4))
+    if not phdrs:
+        # no sections (tools.pp.hex2elf's images): their segments
+        phoff, = struct.unpack_from("<I", data, 0x1C)
+        phentsize, phnum = struct.unpack_from("<HH", data, 0x2A)
+        for i in range(phnum):
+            seg = list(struct.unpack_from("<8I", data, phoff + i * phentsize))
+            if seg[0] == PT_LOAD:
+                seg[3] = kseg_to_physical(seg[2])
+                phdrs.append(struct.pack("<8I", *seg))
     # the new program header table at the end of the file
     while len(data) % 4:
         data.append(0)
@@ -100,6 +109,13 @@ def is_mips(dev: dict) -> bool:
 
 def _hex(v: int) -> str:
     return f"0x{v:X}"
+
+
+def _view_regs(ip: dict) -> list[dict]:
+    """The registers of @ip's default view."""
+    view = next((v for v in ip["views"] if v["mode"] == ip.get("default_view")),
+                ip["views"][0])
+    return view["registers"]
 
 
 def _segment(dev: dict, name: str) -> dict:
@@ -183,7 +199,10 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
         elif model == "PP_BzGpio":
             g = ord(name[-1]) - ord("a")
             groups = max(groups, g + 1)
-            lines += [f"    group: {g}"]
+            # pins with an analog function start analog: ANSEL's
+            # implemented bits (pp-qemu's mchp_bz_gpio_set_analog())
+            ansel = next((r for r in _view_regs(ip) if r["name"] == "ANSEL"), None)
+            lines += [f"    group: {g}", f"    analog: {_hex(ansel['impl'] if ansel else 0)}"]
         lines.append("")
     lines += [f"port: GPIOPort.PP_Port @ sysbus {_hex(PORT_BASE)}",
               f"    groups: {groups}", ""]

@@ -199,13 +199,18 @@ namespace Antmicro.Renode.Peripherals.CPU
         // Virtual time now (ns), the CPU's progress in its block counted in
         private long NowNs()
         {
-            SyncTime();
+            // only from this CPU's own thread: Renode refuses it elsewhere (a
+            // clock entry's callback, the monitor), with an [ERROR] in its log
+            if(machine.SystemBus.TryGetCurrentCPU(out var current) && ReferenceEquals(current, this))
+            {
+                SyncTime();
+            }
             return (long)machine.ElapsedVirtualTime.TimeElapsed.TotalNanoseconds;
         }
 
         private uint CountAt(long nowNs)
         {
-            var ticks = (ulong)Math.Max(0, nowNs - countBaseNs) * countHz / 1000000000UL;
+            var ticks = (UInt128)(ulong)Math.Max(0, nowNs - countBaseNs) * countHz / 1000000000UL;
             return countBase + (uint)ticks;
         }
 

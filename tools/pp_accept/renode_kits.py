@@ -48,10 +48,15 @@ FATAL = re.compile(r"CPU abort|Unhandled exception|\[ERROR\]")
 
 def renode_boards() -> dict[str, dict]:
     """Board id -> board.json for each board Renode can generate here."""
-    from tools.pp_renode.platform import CPU_TYPES
+    from tools.pp_renode.platform import CPU_TYPES, has_cpu
     from tools.pp_renode.session import _architecture
+
+    def renode_runs(device: str) -> bool:
+        arch = _architecture(device)
+        # renode/mips: the PIC32 MIPS parts tlib's MIPS core and mips.py cover
+        return arch in CPU_TYPES or (arch == "MIPS" and has_cpu(arch, device))
     return {k: b for k, b in sweep.boards().items()
-            if _architecture(b.get("device", "")) in CPU_TYPES}
+            if renode_runs(b.get("device", ""))}
 
 
 class Bench:
@@ -259,10 +264,12 @@ class Bench:
 def still_running(bench: Bench, key: str, board: dict,
                   hello: Path, seconds: float = 1.0) -> str | None:
     """Why @board does not outlive a sleep on Renode; None when it does."""
+    from tools.pp.qemu import machine_target
+    mips = machine_target(board["machine"]) == "mips"         # renode/mips
     with tempfile.TemporaryDirectory() as d:
         elf = Path(d) / "sleep.elf"
-        elf.write_bytes(tiny.sleep_image(hello, False))
-        addr, _ = tiny.vectors(hello.read_bytes())
+        elf.write_bytes(tiny.sleep_image(hello, False, target="mips" if mips else ""))
+        addr, _ = (tiny.MIPS_RESET - 8, 0) if mips else tiny.vectors(hello.read_bytes())
         mark = bench.log_size()
         try:
             bench.load(key, elf)
@@ -270,7 +277,8 @@ def still_running(bench: Bench, key: str, board: dict,
             pc = bench.pc()
         except sweep.Dead as exc:
             return str(exc)[:300]
-    loop = (addr + 8, addr + 10)          # the wfi, the branch back
+    # the wfi, the branch back (MIPS: the wait, the branch back, its slot)
+    loop = (addr + 8, addr + 12, addr + 16) if mips else (addr + 8, addr + 10)
     fatal = FATAL.search(bench.log_since(mark))
     if fatal:
         text = bench.log_since(mark)
