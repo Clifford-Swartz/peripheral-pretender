@@ -52,6 +52,13 @@ def pytest_configure(config):
         config.option.dist = "loadgroup"
         # the order the workers send (longest first), not the group sizes
         config.option.loadscopereorder = False
+    if worker or getattr(config.option, "numprocesses", None):
+        # Each worker collects every module, and pyvisa (the bench tests)
+        # imports numpy, whose OpenBLAS commits a buffer per hardware
+        # thread when it loads: 750 MB of commit per process on the
+        # 32-thread workstation, 10 GB for the gate's workers, for no work.
+        # Set before the workers start, so they and their children have it.
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 
 @pytest.hookimpl(optionalhook=True)

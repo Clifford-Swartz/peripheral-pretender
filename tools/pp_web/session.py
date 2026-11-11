@@ -30,7 +30,8 @@ from pathlib import Path
 from typing import Awaitable, Callable
 
 from tools.pp import kits
-from tools.pp.qemu import elf_target, find_qemu, machine_target, qemu_env
+from tools.pp.qemu import (accel_args, elf_target, find_qemu, machine_target,
+                           qemu_env)
 from tools.pp.trace import Store, machine_has_trace
 
 POLL_S = 1 / 30
@@ -194,6 +195,7 @@ class Session:
         # QEMU waits for the VCOM client, then the recorder's, then runs
         # (a deterministic run: when go() says)
         args = [str(qemu), "-M", kits.expand(machine),
+                *accel_args(self.extra_args),
                 "-kernel", str(self.elf),
                 "-display", "none", "-monitor", "none",
                 "-icount", DETERMINISTIC_ICOUNT if self.deterministic

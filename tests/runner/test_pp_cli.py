@@ -61,13 +61,56 @@ def test_build_command():
                          extra_args=["-d", "in_asm,unimp", "-s"])
     cmd = build_command(Path("qemu"), Path("fw.elf"), options,
                         ["-serial", "chardev:x"], Path("q.log"))
-    assert cmd == ["qemu", "-M", "mps2-an385", "-display", "none",
+    assert cmd == ["qemu", "-M", "mps2-an385",
+                   "-accel", "tcg,tb-size=64", "-display", "none",
                    "-monitor", "none", "-serial", "chardev:x",
                    "-d", "unimp,guest_errors,invalid_mem,in_asm",
                    "-D", "q.log",
                    "-kernel", "fw.elf", "-icount", "shift=3,sleep=off",
                    "-gdb", "tcp:127.0.0.1:1234", "-S",
                    "-trace", "mchp_*", "-s"]
+
+
+def test_an_accelerator_of_the_callers_replaces_the_runners():
+    options = RunOptions("fw.elf", machine="mps2-an385",
+                         extra_args=["-accel", "tcg,tb-size=512"])
+    cmd = build_command(Path("qemu"), Path("fw.elf"), options, [],
+                        Path("q.log"))
+    assert cmd.count("-accel") == 1 and "tcg,tb-size=512" in cmd
+
+
+@pytest.mark.qemu
+def test_a_run_commits_megabytes_not_a_gigabyte(qemu_path, tmp_path):
+    """QEMU commits its whole translation cache at start on Windows (1 GiB
+    by default): a parallel gate's dozen QEMUs filled the commit limit. A
+    run's QEMU, as the runner starts it, commits under 200 MB."""
+    import subprocess
+    import sys
+    import time
+
+    if sys.platform != "win32":
+        pytest.skip("commit is charged as pages are touched elsewhere")
+    psutil = pytest.importorskip("psutil")
+    from tools.pp.qemu import qemu_env
+    elf = Path(__file__).resolve().parents[2] / "firmware" / "hello" / \
+        "build" / "pic32cm_mc00_cpro" / "hello.elf"
+    if not elf.is_file():
+        pytest.skip("firmware/hello not built")
+    cmd = build_command(qemu_path, elf,
+                        RunOptions(str(elf), machine="pic32cm-mc00-cpro",
+                                   gdb_port=None),
+                        ["-serial", "null"], tmp_path / "q.log") + ["-S"]
+    p = subprocess.Popen(cmd, env=qemu_env(), stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(2)
+        assert p.poll() is None
+        mem = psutil.Process(p.pid).memory_info()
+        private = mem.private
+        assert private < 200 * 2**20, f"{private >> 20} MB"
+    finally:
+        p.kill()
+        p.wait()
 
 
 def test_trace_patterns_from_extra_args():

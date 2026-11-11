@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -225,6 +226,25 @@ def qemu_env(base: dict[str, str] | None = None) -> dict[str, str]:
         if msys2_bin.is_dir():
             env["PATH"] = str(msys2_bin) + os.pathsep + env.get("PATH", "")
     return env
+
+
+# The translation cache for a run, in MiB. QEMU's default is 1 GiB
+# (tcg/region.c DEFAULT_CODE_GEN_BUFFER_SIZE), and on Windows it commits the
+# whole buffer when it starts: every QEMU took a gigabyte of the commit
+# limit while it used 20-30 MB, and a parallel gate's dozen QEMUs filled
+# it. An MCU's firmware (CircuitPython: about 1 MiB of code) translates
+# into a few MiB; a full cache is flushed and refilled, which changes
+# nothing the guest sees.
+TB_SIZE_MIB = 64
+
+
+def accel_args(extra: Sequence[str] = ()) -> list[str]:
+    """-accel for a QEMU run: TCG with a TB_SIZE_MIB cache, unless @extra
+    (the caller's own options) chooses the accelerator itself."""
+    if any(a in ("-accel", "--accel") or a.startswith("accel=") or
+           ",accel=" in a for a in extra):
+        return []
+    return ["-accel", f"tcg,tb-size={TB_SIZE_MIB}"]
 
 
 def _query(qemu: Path, *args: str) -> str:

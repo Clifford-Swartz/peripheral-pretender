@@ -247,8 +247,9 @@ def decode(layout: list, g: str) -> dict:
 
 def start_qemu(core: Core, elf: Path, port: int, log: Path) -> subprocess.Popen:
     from tools.pp.kits import expand
-    from tools.pp.qemu import find_qemu, qemu_env
-    cmd = [str(find_qemu(target=core.qemu_target)), "-M", expand(core.machine), "-display", "none",
+    from tools.pp.qemu import accel_args, find_qemu, qemu_env
+    cmd = [str(find_qemu(target=core.qemu_target)), "-M", expand(core.machine),
+           *accel_args(), "-display", "none",
            "-monitor", "none",
            "-serial", "null", "-kernel", str(elf),
            "-gdb", f"tcp:127.0.0.1:{port}", "-S"]
