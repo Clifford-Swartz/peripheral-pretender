@@ -1,16 +1,17 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 # Simulated Keysight supplies for pyvisa-sim, answering what their model
 # files send (tools/bench/models/keysight-e36300.yaml,
-# keysight-e36xx-single.yaml, keysight-e3631a.yaml,
-# keysight-e3646a.yaml). Open with visa_backend "<this file>@sim".
+# keysight-e3632a.yaml, keysight-e3631a.yaml, keysight-e3646a.yaml).
+# Open with visa_backend "<this file>@sim".
 #
 # What a simulation cannot be:
 # - every refused command queues the same error (-222 "Data out of range"
 #   or -113 "Undefined header"), where a real supply says why;
 # - readbacks are fixed numbers, not the setpoints;
-# - the outputs never trip and the setters accept what the ratings plus
-#   3 % allow (the programming ranges in each guide), so the bench's own
-#   limits are what refuses first.
+# - the outputs never trip; the E36312A's setters accept what its
+#   programming ranges allow (ratings plus 3 %), so the bench's own limits
+#   are what refuses first; the E3631A/E3646A accept only the exact lines
+#   the tests send, and the E3632A any number.
 # delimiter "" keeps a line joined with ";" whole: the model files send
 # "INST:NSEL 1;:VOLT 3.300" as one command.
 spec: "1.1"
@@ -110,6 +111,143 @@ devices:
       - q: "OUTP:TRAC?"
         r: "0"
 
+  # E3631A as shipped: all setpoints 0 V, tracking off
+  e3631a:
+    delimiter: ""
+    eom:
+      ASRL INSTR: {q: "\n", r: "\n"}
+      GPIB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "HEWLETT-PACKARD,E3631A,0,2.1-5.0-1.0"
+      - q: "SYST:REM"
+      - q: "*CLS"
+      - q: "OUTP:TRAC?"
+        r: "0"
+      - q: "OUTP ON"
+      - q: "OUTP OFF"
+      - q: "OUTP?"
+        r: "0"
+      - q: "INST:NSEL 1;:VOLT?"
+        r: "+3.30000000E+00"
+      - q: "INST:NSEL 2;:VOLT?"
+        r: "+0.00000000E+00"
+      - q: "INST:NSEL 3;:VOLT?"
+        r: "+0.00000000E+00"
+      - q: "INST:NSEL 1;:VOLT 3.300"
+      - q: "INST:NSEL 1;:CURR 0.100"
+      - q: "INST:NSEL 2;:VOLT 5.000"
+      - q: "INST:NSEL 2;:CURR 0.050"
+      - q: "INST:NSEL 1;:MEAS:VOLT?"
+        r: "+3.29960000E+00"
+      - q: "INST:NSEL 1;:MEAS:CURR?"
+        r: "+2.10000000E-02"
+
+  # E3631A whose +25 V output was left at 12 V from the front panel
+  e3631a-left-on-12v:
+    delimiter: ""
+    eom:
+      GPIB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Agilent Technologies,E3631A,0,2.1-5.0-1.0"
+      - q: "SYST:REM"
+      - q: "*CLS"
+      - q: "OUTP:TRAC?"
+        r: "0"
+      - q: "OUTP ON"
+      - q: "OUTP OFF"
+      - q: "OUTP?"
+        r: "0"
+      - q: "INST:NSEL 1;:VOLT 3.300"
+      - q: "INST:NSEL 1;:CURR 0.100"
+      - q: "INST:NSEL 2;:VOLT?"
+        r: "+1.20000000E+01"
+      - q: "INST:NSEL 3;:VOLT?"
+        r: "+0.00000000E+00"
+
+  # E3631A in track mode: refused on open
+  e3631a-tracking:
+    delimiter: ""
+    eom:
+      GPIB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "HEWLETT-PACKARD,E3631A,0,2.1-5.0-1.0"
+      - q: "SYST:REM"
+      - q: "*CLS"
+      - q: "OUTP:TRAC?"
+        r: "1"
+
+  # E3646A: two outputs, OVP per output
+  e3646a:
+    delimiter: ""
+    eom:
+      GPIB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Agilent Technologies,E3646A,0,1.4-5.0-1.0"
+      - q: "SYST:REM"
+      - q: "*CLS"
+      - q: "OUTP ON"
+      - q: "OUTP OFF"
+      - q: "OUTP?"
+        r: "0"
+      - q: "INST:NSEL 1;:VOLT:PROT 3.600"
+      - q: "INST:NSEL 1;:VOLT:PROT:STAT ON"
+      - q: "INST:NSEL 1;:VOLT 3.300"
+      - q: "INST:NSEL 1;:CURR 0.100"
+      - q: "INST:NSEL 2;:VOLT?"
+        r: "+0.00000000E+00"
+
+  # E3632A: one output
+  e3632a:
+    eom:
+      GPIB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "HEWLETT-PACKARD,E3632A,0,1.2-5.0-1.0"
+      - q: "SYST:REM"
+      - q: "*CLS"
+      - q: "OUTP ON"
+      - q: "OUTP OFF"
+      - q: "OUTP?"
+        r: "0"
+      - q: "VOLT:PROT:STAT ON"
+      - q: "MEAS:VOLT?"
+        r: "+3.30010000E+00"
+      - q: "MEAS:CURR?"
+        r: "+5.00000000E-03"
+    properties:
+      volt: {default: 0.0, getter: {q: "VOLT?", r: "{:+.8E}"}, setter: {q: "VOLT {:f}"}, specs: {type: float}}
+      curr: {default: 7.0, getter: {q: "CURR?", r: "{:+.8E}"}, setter: {q: "CURR {:f}"}, specs: {type: float}}
+      ovp: {default: 32.0, getter: {q: "VOLT:PROT?", r: "{:+.8E}"}, setter: {q: "VOLT:PROT {:f}"}, specs: {type: float}}
+
 resources:
   USB0::0x2A8D::0x1102::MY00000002::0::INSTR:
     device: e36312a
@@ -117,3 +255,13 @@ resources:
     device: e36311a
   USB0::0x2A8D::0x1102::MY00000003::0::INSTR:
     device: e36313a-coupled
+  GPIB0::5::INSTR:
+    device: e3631a
+  GPIB0::6::INSTR:
+    device: e3631a-left-on-12v
+  GPIB0::7::INSTR:
+    device: e3631a-tracking
+  GPIB0::8::INSTR:
+    device: e3646a
+  GPIB0::9::INSTR:
+    device: e3632a

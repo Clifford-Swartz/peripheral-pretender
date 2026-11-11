@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent) E3640A-E3645A: one output, two ranges, GPIB and
+# RS-232. One guide covers the six; page numbers are the guide's.
+schema: pp-instrument/1
+id: keysight-e3640a
+name: Keysight E3640A-E3645A DC power supply
+manufacturer: Keysight Technologies
+driver: scpi
+manual:
+  - title: "Agilent E3640A-E3645A DC Power Supplies User's Guide"
+    document: E3640-90001
+    edition: "Edition 3, April 2000"
+    url: "https://xdevs.com/doc/HP_Agilent_Keysight/HP%20E3640A,%2041A,%2042A,%2043A,%2044A,%2045A%20User.pdf"
+    used: >-
+      Range table per model (ch. 4, VOLTage:RANGe: P8V/P20V for the
+      E3640A/42A/44A, P35V/P60V for the E3641A/43A/45A, low range at *RST);
+      *IDN? (p. 58); SYSTem:ERRor? (p. 72); VOLTage:PROTection and
+      VOLTage:RANGe (p. 70); OUTPut (p. 86); SYSTem:REMote (p. 92); RS-232
+      frame: 8 data bits with no parity (factory), 2 stop bits (fixed). The
+      supply has over-voltage protection only.
+# *IDN? -> "Agilent Technologies,E3640A,0,X.X-Y.Y-Z.Z" (p. 58)
+idn:
+  manufacturer: "HEWLETT-PACKARD|(Agilent|Keysight) Technologies"
+  model: "E364[0-5]A"
+capabilities: [supply]
+# Limits: the low range, the one *RST selects (the bench does not switch
+# ranges). Ratings from the guide's range table.
+channels:
+  - {id: "1", capability: supply, max_v: 8.0, max_a: 3.0}
+variants:
+  "E3640A": {channels: {"supply:1": {max_v: 8.0, max_a: 3.0}}}
+  "E3641A": {channels: {"supply:1": {max_v: 35.0, max_a: 0.8}}}
+  "E3642A": {channels: {"supply:1": {max_v: 8.0, max_a: 5.0}}}
+  "E3643A": {channels: {"supply:1": {max_v: 35.0, max_a: 1.4}}}
+  "E3644A": {channels: {"supply:1": {max_v: 8.0, max_a: 8.0}}}
+  "E3645A": {channels: {"supply:1": {max_v: 35.0, max_a: 2.2}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  serial: {baud_rate: 9600, data_bits: 8, stop_bits: 2, parity: none}
+  # SYSTem:REMote before RS-232 traffic; *CLS clears what it may queue
+  init: ["SYST:REM", "*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    set_voltage: "VOLT {volts:.3f}"
+    set_current_limit: "CURR {amps:.3f}"
+    output_on: "OUTP ON"
+    output_off: "OUTP OFF"
+    output_query: "OUTP?"
+    measure_voltage: "MEAS:VOLT?"
+    measure_current: "MEAS:CURR?"
+    set_ovp: "VOLT:PROT {volts:.3f}"
+    ovp_on: "VOLT:PROT:STAT ON"
+    clear_protection: "VOLT:PROT:CLE"

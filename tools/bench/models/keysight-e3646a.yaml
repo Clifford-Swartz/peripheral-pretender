@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent) E3646A-E3649A dual-output DC power supplies, two
+# ranges per output, GPIB and RS-232. Page numbers are the guide's.
+schema: pp-instrument/1
+id: keysight-e3646a
+name: Keysight E3646A-E3649A dual-output DC power supply
+manufacturer: Keysight Technologies
+# OUTPut turns both outputs on or off ("Enable or disable the outputs",
+# p. 90): drivers/ganged_supply.py checks the other output first.
+driver: scpi-ganged-supply
+manual:
+  - title: "Agilent E3646A-E3649A Dual Output DC Power Supplies User's Guide"
+    document: E3646-90001
+    edition: "Edition 2, April 2000"
+    url: "https://xdevs.com/doc/HP_Agilent_Keysight/HP%20E3646A,%2047A,%2048A,%2049A%20User.pdf"
+    used: >-
+      Range table per model (8V/3A and 20V/1.5A for the E3646A, 35V/0.8A and
+      60V/0.5A for the E3647A, 8V/5A and 20V/2.5A for the E3648A, 35V/1.4A
+      and 60V/0.8A for the E3649A; low range at *RST, p. 72); *IDN?
+      (p. 60); SYSTem:ERRor? (p. 76); INSTrument:NSELect {1|2} (p. 84);
+      VOLTage:PROTection (p. 86); OUTPut (p. 90); SYSTem:REMote (p. 98);
+      RS-232: 8 data bits with no parity (factory), 2 stop bits (fixed).
+# *IDN? -> "Agilent Technologies,E3646A,0,X.X-Y.Y-Z.Z" (p. 60)
+idn:
+  manufacturer: "HEWLETT-PACKARD|(Agilent|Keysight) Technologies"
+  model: "E364[6-9]A"
+capabilities: [supply]
+# Limits: the low range of each output (the bench does not switch ranges)
+channels:
+  - {id: "1", capability: supply, max_v: 8.0, max_a: 3.0}
+  - {id: "2", capability: supply, max_v: 8.0, max_a: 3.0}
+variants:
+  "E3646A": {channels: {"supply:1": {max_v: 8.0, max_a: 3.0}, "supply:2": {max_v: 8.0, max_a: 3.0}}}
+  "E3647A": {channels: {"supply:1": {max_v: 35.0, max_a: 0.8}, "supply:2": {max_v: 35.0, max_a: 0.8}}}
+  "E3648A": {channels: {"supply:1": {max_v: 8.0, max_a: 5.0}, "supply:2": {max_v: 8.0, max_a: 5.0}}}
+  "E3649A": {channels: {"supply:1": {max_v: 35.0, max_a: 1.4}, "supply:2": {max_v: 35.0, max_a: 1.4}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  serial: {baud_rate: 9600, data_bits: 8, stop_bits: 2, parity: none}
+  init: ["SYST:REM", "*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  ganged_outputs: ["1", "2"]
+  commands:
+    set_voltage: "INST:NSEL {n};:VOLT {volts:.3f}"
+    set_current_limit: "INST:NSEL {n};:CURR {amps:.3f}"
+    voltage_query: "INST:NSEL {n};:VOLT?"
+    output_on: "OUTP ON"
+    output_off: "OUTP OFF"
+    output_query: "OUTP?"
+    measure_voltage: "INST:NSEL {n};:MEAS:VOLT?"
+    measure_current: "INST:NSEL {n};:MEAS:CURR?"
+    # Over-voltage protection per output (p. 86)
+    set_ovp: "INST:NSEL {n};:VOLT:PROT {volts:.3f}"
+    ovp_on: "INST:NSEL {n};:VOLT:PROT:STAT ON"
+    clear_protection: "INST:NSEL {n};:VOLT:PROT:CLE"

@@ -39,6 +39,7 @@ BUILTIN = {
     "rigol-ds1000z": "tools.bench.drivers.rigol_ds1000z:RigolDs1000z",
     "keysight-infiniivision":
         "tools.bench.drivers.keysight_infiniivision:KeysightInfiniiVision",
+    "scpi-ganged-supply": "tools.bench.drivers.ganged_supply:GangedSupply",
     "siglent-sds": "tools.bench.drivers.siglent:SiglentSds",
     "siglent-sds1000x-e": "tools.bench.drivers.siglent:SiglentSds1000xe",
     "siglent-spd3303x": "tools.bench.drivers.siglent:SiglentSpd3303x",
