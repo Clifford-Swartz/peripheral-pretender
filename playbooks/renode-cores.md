@@ -224,6 +224,10 @@ Expose what peripheral models need (AVR: `CcpStatus`, the CPUINT registers,
   the port.
 - `E:/pp-wt/int/build-avr` may predate the newest patches (it had no CCP):
   use the newest pp-qemu build (`build-avr-next`) as the reference.
+- Run Renode tests with `TMP`/`TEMP` in a folder without spaces (the
+  scratch): the bench writes `logFile @<TMP>/...` before the file exists, so
+  it has no 8.3 name yet, and the script stops at the space without a word
+  (every fleet row a TimeoutError).
 - Line endings: tlib's checkout is CRLF (`core.autocrlf`); write LF, git
   converts.
 

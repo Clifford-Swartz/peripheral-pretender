@@ -18,6 +18,7 @@ renode.exe ($PP_RENODE), built from the pp/avr branch of tlib.
 
 import asyncio
 import re
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -53,6 +54,13 @@ def _pp_qemu_avr():
         return find_qemu(target="avr")
     except QemuNotFound as exc:
         pytest.skip(str(exc))
+
+
+def _scratch() -> Path:
+    """A folder for a Renode run under $TMP: Renode's monitor takes no
+    spaces in a path, pytest's tmp_path has the user's name in it, and on a
+    drive without 8.3 names there is no way round that"""
+    return Path(tempfile.mkdtemp(prefix="pp-renode-avr-"))
 
 
 def _elf(folder: Path, app: str, how: str) -> Path:
@@ -98,33 +106,33 @@ def test_other_avr_kits_stay_qemus(tmp_path):
         generate("dm164151", tmp_path)
 
 
-def test_core_lockstep_with_pp_qemu(tmp_path):
+def test_core_lockstep_with_pp_qemu():
     """Every instruction of insn.elf (4130 of them) leaves registers, SREG,
     SP and PC as pp-qemu's do, one GDB step at a time"""
     _avr_renode()
     _pp_qemu_avr()
     elf = _elf(INSN, "insn", "make -C firmware/avr-insn")
-    res = lockstep.lockstep(elf, "avr", out=tmp_path)
+    res = lockstep.lockstep(elf, "avr", out=_scratch())
     assert res.mismatch is None, res.mismatch
     assert res.steps > 4000
 
 
-def test_core_full_speed_with_pp_qemu(tmp_path):
+def test_core_full_speed_with_pp_qemu():
     """insn.elf at full speed (translation blocks of many instructions):
     the same registers and SRAM at its end"""
     _avr_renode()
     _pp_qemu_avr()
     elf = _elf(INSN, "insn", "make -C firmware/avr-insn")
-    res = lockstep.run_to(elf, "avr", "done", (0x806800, 0x800), tmp_path)
+    res = lockstep.run_to(elf, "avr", "done", (0x806800, 0x800), _scratch())
     assert res.mismatch is None, res.mismatch
 
 
-def test_cpu_registers_through_the_data_space(tmp_path):
+def test_cpu_registers_through_the_data_space():
     """ST/STS to SREG and SP: the store runs again as a TB of its own and
     lands; the registers read back (DS40002324, CPU)"""
     _avr_renode()
     elf = _elf(INSN, "cpuregs", "make -C firmware/avr-insn")
-    r = lockstep.renode_at(elf, "avr", "done", tmp_path)
+    r = lockstep.renode_at(elf, "avr", "done", _scratch())
     assert (r["r17"], r["r18"], r["r19"], r["r20"], r["r21"], r["r22"]) == \
         (0x15, 0x00, 0x6F, 0x15, 0x15, 0xFF)
     assert r["sreg"] == 0x15 and r["sp"] == 0x6EFF
@@ -176,12 +184,12 @@ async def _line_ends(elf: Path, seconds: float, tmp: Path) -> tuple[list[float],
     return ends, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
 
 
-def test_unprotected_write_keeps_reset_clock(tmp_path):
+def test_unprotected_write_keeps_reset_clock():
     """The CCP repro's line period is silicon's 6 s, not the 1 s the
     unprotected MCLKCTRLB write would give; the write is logged"""
     _avr_renode()
     elf = _elf(HELLO, "ccp", 'make -C firmware/avr-hello APP="ccp"')
-    ends, log = asyncio.run(_line_ends(elf, 13, tmp_path))
+    ends, log = asyncio.run(_line_ends(elf, 13, _scratch()))
     assert len(ends) >= 3, ends
     periods = [b - a for a, b in zip(ends, ends[1:])]
     for p in periods:
