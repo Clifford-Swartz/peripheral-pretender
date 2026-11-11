@@ -11,7 +11,9 @@ import os
 import pytest
 
 
-@pytest.fixture(scope="session", autouse=True)
+# Per module: the shared Renode ends with tests/renode's last module, not
+# with the session (tests after it get their own Renodes, as they expect)
+@pytest.fixture(scope="module", autouse=True)
 def _shared_renode():
     if os.environ.get("PP_RENODE_SHARE", "1") == "0":
         yield None

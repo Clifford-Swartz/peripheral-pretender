@@ -17,7 +17,9 @@ run.run() and session.monitor() use the shared Host while one is active:
         monitor(board, [...])
 
 A Renode that dies or stops answering is replaced on the next use, and the
-use that saw it fails as it would have on its own Renode.
+use that saw it fails as it would have on its own Renode. One monitor takes
+one use at a time: only the thread that opened shared() uses the shared
+Renode; runs on other threads (check.py's pool) start their own as before.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -108,12 +111,12 @@ class Host:
         return self.proc is not None and self.proc.poll() is None
 
     def close(self) -> None:
-        if self.sock:
+        sock, self.sock = self.sock, None
+        if sock:
             with contextlib.suppress(OSError):
-                self.sock.sendall(b"quit\n")
+                sock.sendall(b"quit\n")
             with contextlib.suppress(OSError):
-                self.sock.close()
-            self.sock = None
+                sock.close()
         if self.proc:
             try:
                 self.proc.wait(5)
@@ -207,23 +210,25 @@ def _free_port() -> int:
 
 
 _shared: Host | None = None
+_owner: int | None = None       # the thread that opened shared()
 
 
 def current() -> Host | None:
-    """The shared Host, while one is active."""
-    return _shared
+    """The shared Host, while one is active, on the thread that opened it."""
+    return _shared if threading.get_ident() == _owner else None
 
 
 @contextlib.contextmanager
 def shared():
-    """Runs and monitor checks in this block share one Renode."""
-    global _shared
+    """Runs and monitor checks in this block (on this thread) share one
+    Renode."""
+    global _shared, _owner
     if _shared is not None:
         yield _shared
         return
-    _shared = Host()
+    _shared, _owner = Host(), threading.get_ident()
     try:
         yield _shared
     finally:
-        host, _shared = _shared, None
+        host, _shared, _owner = _shared, None, None
         host.close()

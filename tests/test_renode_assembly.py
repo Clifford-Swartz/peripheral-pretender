@@ -81,3 +81,18 @@ def test_a_build_that_fails_falls_back(tmp_path, monkeypatch, capsys):
     assert used is None and lines[0].endswith(".cs")
     assert "CS1002" in capsys.readouterr().err
     assert not list((tmp_path / "cache").glob("*.lock"))
+
+
+def test_the_shared_renode_is_its_threads_only():
+    """host.shared(): run() and monitor() on the thread that opened it use
+    it; another thread's (check.py's pool) get their own Renode, never the
+    same monitor at once. Nothing starts until a use."""
+    import threading
+    from tools.pp_renode import host
+    seen = []
+    with host.shared() as h:
+        assert host.current() is h and h.proc is None
+        t = threading.Thread(target=lambda: seen.append(host.current()))
+        t.start()
+        t.join()
+    assert seen == [None] and host.current() is None
