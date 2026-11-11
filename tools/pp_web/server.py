@@ -611,7 +611,8 @@ class Twin:
         btn = c and next((x for x in CLICKS[c["id"]].get("buttons", []) +
                           CLICKS[c["id"]].get("toggles", [])
                           if x["id"] == cid), None)
-        if btn and self.session and self.session.qmp:
+        if btn and self.session and (self.session.qmp or
+                                     self.engine == "renode"):
             try:                        # a button on the Click: held or not
                 await self.session.set_click(slot, btn["property"], bool(value))
             except (RuntimeError, ConnectionError):
@@ -636,7 +637,8 @@ class Twin:
         c = self.click_at(slot)
         inp = c and next((x for x in CLICKS[c["id"]].get("inputs", [])
                           if x["id"] == iid), None)
-        if inp and self.session and self.session.qmp:
+        if inp and self.session and (self.session.qmp or
+                                     self.engine == "renode"):
             try:
                 await self.session.set_click(slot, inp["property"], text)
             except (RuntimeError, ConnectionError):
@@ -670,7 +672,8 @@ class Twin:
         c = self.click_at(slot)
         st = c and next((k for k in CLICKS[c["id"]].get("sticks", [])
                          if k["id"] == sid), None)
-        if not st or not (self.session and self.session.qmp):
+        if not st or not (self.session and (self.session.qmp or
+                                            self.engine == "renode")):
             return
         r = math.hypot(x, y)
         if r > 1:

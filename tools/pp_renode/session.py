@@ -335,6 +335,8 @@ class RenodeSession:
             name = "".join(w[:1].upper() + w[1:] for w in prop.split("-"))
             if isinstance(value, bool):
                 value = str(value).lower()
+            elif isinstance(value, str):    # "x y z", a hex address
+                value = '"' + value.replace('"', "") + '"'
             await self.monitor.execute(f"{path} {name} {value}")
 
     async def set_prop(self, path: str, prop: str, value) -> None:

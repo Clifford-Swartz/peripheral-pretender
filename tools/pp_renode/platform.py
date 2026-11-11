@@ -421,6 +421,54 @@ _ROTARY = {"model": "PP_ClickRotary", "bus": "spi", "pads": True,
 CLICK_MODELS = {
     "thermo8": {"model": "PP_Mcp9808", "bus": "i2c", "pins": {"alertPin": "int"},
                 "params": {"pullUp": "true"}},
+    # -- the I2C Clicks (renode/clicks-i2c). "also": the device's other I2C
+    # addresses. An open-drain output with a pull-up on the Click is the
+    # model's to release high ("pullUp"), not a pull of the platform's.
+    # ADXL345 at 0x53, INT1 on INT; R6 100k on CS, R8 10k on RST
+    "accel": {"model": "PP_Adxl345", "bus": "i2c", "pads": True,
+              "pins": {"int1Pin": "int"}, "pulls": {"cs": 1, "rst": 1}},
+    # MCP79411: the RTCC at 0x6F, its EEPROM at 0x57; MFP on INT, R2 10k
+    "rtc6": {"model": "PP_Mcp7941x", "bus": "i2c", "pads": True,
+             "also": [0x57], "pins": {"mfpPin": "int"},
+             "params": {"pullUp": "true"}},
+    # PCA9685 at 0x40 and LTC2497 at 0x14; OE# on CS, R18 4.7k. The PCA9685
+    # also answers LED All Call (0x70, on at reset), its sub-addresses at
+    # their reset values (0x71, 0x72, 0x74, off at reset) and the general
+    # call's software reset; addresses firmware programs into ALLCALLADR or
+    # SUBADR1-3 are not registered
+    "servo": {"model": "PP_ClickServo", "bus": "i2c", "pads": True,
+              "also": [0x14, 0x70, 0x71, 0x72, 0x74, 0x00],
+              "pins": {"oePin": "cs"}, "pulls": {"cs": 1}},
+    # AT24CM02 at 0x50-0x53 (A17:A16 in the address), WP tied low
+    "eeprom3": {"model": "PP_At24cm02", "bus": "i2c", "pads": True,
+                "also": [0x51, 0x52, 0x53], "pins": {}},
+    # ISL29125 at 0x44, INT (open drain) on INT, R4 4.7k
+    "color2": {"model": "PP_Isl29125", "bus": "i2c", "pads": True,
+               "pins": {"intPin": "int"}, "params": {"pullUp": "true"}},
+    # BME280 at 0x76; R5 10k on RST
+    "weather": {"model": "PP_Bme280", "bus": "i2c", "pads": True,
+                "pins": {}, "pulls": {"rst": 1}},
+    # EMC2301 at 0x2F with a 4-wire fan, ALERT# on INT, R3 10k
+    "fan": {"model": "PP_Emc2301", "bus": "i2c", "pads": True,
+            "pins": {"alertPin": "int"}, "params": {"pullUp": "true"}},
+    # MCP23017 at 0x20, INTA on INT, RESET# on RST
+    "expand2": {"model": "PP_Mcp23017", "bus": "i2c", "pads": True,
+                "pins": {"intaPin": "int", "resetPin": "rst"}},
+    # OPT3001 at 0x44, INT (open drain) on INT, R3 4.7k
+    "ambient2": {"model": "PP_Opt3001", "bus": "i2c", "pads": True,
+                 "pins": {"intPin": "int"}, "params": {"pullUp": "true"}},
+    # MCP9600 at 0x60, ALERT1-4 on INT, PWM, RST and AN
+    "thermok": {"model": "PP_Mcp9600", "bus": "i2c", "pads": True,
+                "pins": {"alert1Pin": "int", "alert2Pin": "pwm",
+                         "alert3Pin": "rst", "alert4Pin": "an"}},
+    # SSD1306 with the 96x39 MI9639BO: on SPI (D/C on PWM, RES# on RST, no
+    # pull resistors), and on I2C at 0x3C/0x3D (SA0 on D/C), in blue
+    "oledw": {"model": "PP_Ssd1306", "bus": "spi", "pads": True,
+              "pins": {"csPin": "cs", "dcPin": "pwm", "resetPin": "rst"}},
+    "oledb": {"model": "PP_Ssd1306I2c", "bus": "i2c", "pads": True,
+              "also": [0x3D], "pins": {"dcPin": "pwm", "resetPin": "rst"},
+              "params": {"color": "0x2CBF"}},
+    # -- end of the I2C Clicks
     # SSD1351: D/C on PWM, RES# on RST, the 15 V supply's EN on INT; R7 100k
     # on CS, R8 10k on RST, R9 10k on INT
     "oledc": {"model": "PP_Ssd1351", "bus": "spi", "pads": True,
@@ -441,6 +489,10 @@ CLICK_MODELS = {
 }
 # The file a Click's model class is in, where it is not its own
 CLICK_FILES = {"PP_Hc595": "PP_ClickRotary"}
+CLICK_FILES["PP_Ssd1306I2c"] = "PP_Ssd1306"           # renode/clicks-i2c
+# Files a Click's model file needs before it, beyond PP_PadDevice ("pads")
+# and PP_I2CAlias ("also"): PP_Ssd1306.cs holds the I2C front end too
+CLICK_DEPS = {"PP_Ssd1306": ["PP_I2CAlias"]}
 
 
 @dataclass
@@ -869,6 +921,7 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
         if not bus:
             continue                    # a device off a bus: not on Renode yet
         name = f"{slot}_{cid}"
+        also = []
         if kind == "i2c":
             m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
             if not m:
@@ -876,6 +929,11 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
             addr = int(m.group(1), 16)
             lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
                       f"    address: {addr}"]
+            # The device's other addresses ("also"): a PP_I2CAlias at each
+            # passes the transfer on to it
+            for a in spec.get("also", []):
+                also += [f"{name}_{a:02x}: Miscellaneous.PP_I2CAlias @ {bus} {_hex(a)}",
+                         f"    device: {name}", f"    address: {a}", ""]
         else:
             # A chip select number of its own on that host: the devices
             # watch their own CS pads
@@ -887,7 +945,7 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
         params = dict(spec.get("params", {}))
         if spec.get("pads") and port != "port":
             params["port"] = f'"{port}"'
-        lines += [f"    {k}: {v}" for k, v in params.items()] + [""]
+        lines += [f"    {k}: {v}" for k, v in params.items()] + [""] + also
         path = paths[slot] = f"sysbus.{bus}.{name}"
         setup += pulls
         if spec.get("pads"):
@@ -1682,6 +1740,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         spec = CLICK_MODELS[cid]
         # the base class before the models that derive from it
         for name in (["PP_PadDevice"] if spec.get("pads") else []) + \
+                (["PP_I2CAlias"] if spec.get("also") else []) + \
+                CLICK_DEPS.get(spec["model"], []) + \
                 [m for m in [spec["model"]] if m]:
             model = MODELS / f"{CLICK_FILES.get(name, name)}.cs"
             if model not in models:
