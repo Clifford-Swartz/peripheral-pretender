@@ -440,7 +440,7 @@ CLICK_MODELS = {
     "relay": {"model": None, "bus": "gpio", "pulls": {"pwm": 0, "cs": 0}},
 }
 # The file a Click's model class is in, where it is not its own
-MODEL_FILES = {"PP_Hc595": "PP_ClickRotary"}
+CLICK_FILES = {"PP_Hc595": "PP_ClickRotary"}
 
 
 @dataclass
@@ -1694,7 +1694,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # the base class before the models that derive from it
         for name in (["PP_PadDevice"] if spec.get("pads") else []) + \
                 [m for m in [spec["model"]] if m]:
-            model = MODELS / f"{MODEL_FILES.get(name, name)}.cs"
+            model = MODELS / f"{CLICK_FILES.get(name, name)}.cs"
             if model not in models:
                 models.append(model)
     repl = out / f"{board_id}.repl"
