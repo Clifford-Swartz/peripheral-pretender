@@ -314,7 +314,8 @@ def test_a_uart_clicks_model_files(tmp_path):
     from tools.pp_renode.platform import generate
     models = generate("ev15n46a", tmp_path, clicks={"ext1": "rn4871"}).models
     assert all(m.is_file() for m in models)
-    assert [m.name for m in models][-3:] ==         ["PP_PadDevice.cs", "PP_UartDevice.cs", "PP_Rnbd451.cs"]
+    assert [m.name for m in models][-3:] == [
+        "PP_PadDevice.cs", "PP_UartDevice.cs", "PP_Rnbd451.cs"]
 
 
 def test_text_goes_to_the_monitor_on_one_line():
@@ -475,6 +476,42 @@ def test_a_module_sends_at_the_uarts_baud_rate():
     assert "".join(chr(value(c)) for c in "$PMT01") == "$PMT01", out
     assert not value("third") & 4 and not value("fast") & 4, out
     assert value("baud") == 9600 and value("baud251") == 115200, out
+
+
+def test_the_benchs_text_reaches_the_module():
+    """Register by register, no firmware: text with a quote, a backslash
+    and CR LF, as RenodeSession.set_click() puts it on the monitor's line,
+    is the packet the other radio sends; the RN2903 takes "mac pause" and
+    "radio rx 0" from DATA and receives it."""
+    from tools.pp_renode.session import RenodeSession
+    dev = json.loads(store.path("devices/pic32cm1216mc00048.json")
+                     .read_text(encoding="utf-8"))
+    base = next(i for i in dev["instances"] if i["name"] == "SERCOM3")["base"]
+    module = "sysbus.sercom3.ext1_lr2"
+    text = 'a "b" \\ c\r\n'
+
+    class Said:
+        def __init__(self):
+            self.commands = []
+
+        async def execute(self, command):
+            self.commands.append(command)
+            return ""
+
+    s = RenodeSession({"id": "x"}, Path("x.elf"), lambda m: None)
+    s.monitor, s._click_paths = Said(), {"ext1": module}
+    asyncio.run(s.set_click("ext1", "peer-send", text))
+    out = asyncio.run(_monitor("ev15n46a", {"ext1": "lr2"}, [
+        "cpu IsHalted true",
+        f"sysbus WriteDoubleWord {base:#x} 0x40100004",         # USART
+        f"sysbus WriteDoubleWord {base + 4:#x} 0x30000",        # RXEN, TXEN
+        f"sysbus WriteDoubleWord {base:#x} 0x40100006",         # ENABLE
+        *s.monitor.commands,
+        *[f"sysbus WriteWord {base + 0x28:#x} {ord(c)}"
+          for c in "mac pause\r\nradio rx 0\r\n"],
+        f"{module} Air", f"{module} AirGen"]))
+    assert out[-2] == 'P2P in: a "b" \\ c', out
+    assert int(out[-1].split()[-1], 16) == 1, out
 
 
 # -- the firmware, on Renode and against pp-qemu -------------------------------
