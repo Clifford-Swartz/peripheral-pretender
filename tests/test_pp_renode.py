@@ -100,7 +100,7 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 3" in jh
     assert "\nptc:" not in jh                         # no registers known
     with pytest.raises(ValueError):
-        generate("ev66e56a", tmp_path / "avr")        # Renode has no AVR8X
+        generate("dm164151", tmp_path / "avr")        # AVR Dx: no models yet
 
 
 def test_register_blocks_behave_as_pp_qemu():
