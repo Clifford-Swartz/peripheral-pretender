@@ -53,7 +53,8 @@ from tools import store
 
 from .assembly import prelude
 from .platform import (CLICK_MODELS, CPU_TYPES, DEFAULT_CPU_HZ,
-                       console_sercom, generate, has_cpu, has_recorder)
+                       console_sercom, generate, has_cpu, has_recorder,
+                       tlib_core)
 from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
@@ -209,6 +210,7 @@ class RenodeSession:
     click_state: dict = field(default_factory=dict)
     _gens: dict = field(default_factory=dict)
     _pp_port: bool = False
+    _bench_ok: bool = False
     _started: bool = False
     _wake: asyncio.Event = field(default_factory=asyncio.Event)
     _n: int = 0
@@ -258,8 +260,9 @@ class RenodeSession:
                      f"{self.board['id']} on Renode ({slot})")
             if why:
                 raise Unsupported(why)
-        if (self.bench_active or self.bench_groups) and not self._pp_port:
-            raise Unsupported(PORT_GAP.format(what="the parts bench"))
+        self._bench_ok = features(self.board)["bench"]
+        if (self.bench_active or self.bench_groups) and not self._bench_ok:
+            raise Unsupported(PORT_GAP.format(what="The parts bench"))
         if self.trace and self._pp_port:
             from tools.pp import trace as tr
             self.trace_store = tr.Store()
@@ -531,7 +534,7 @@ class RenodeSession:
             # renode/web: the bench, what the Clicks show, the timeline
             self._n += 1
             self.frames += 1
-            if self.bench and self.bench_active and self._pp_port:
+            if self.bench and self.bench_active and self._bench_ok:
                 await self._bench_frame()
             if self.watch:
                 await self._watched()
@@ -631,7 +634,7 @@ class RenodeSession:
             self.report(f"{path} {prop}: no model on Renode")
             return
         m = PAD_GROUP.fullmatch(prop) if path == PORT_PATH else None
-        if m and m.group(2) == "bench" and self._pp_port:
+        if m and m.group(2) == "bench" and self._bench_ok:
             mask, level = (int(x, 16) for x in str(value).split())
             command = (f"{where} Bench {ord(m.group(1)) - ord('a')} "
                        f"0x{mask:X} 0x{level:X}")
@@ -729,10 +732,14 @@ def features(board: dict) -> dict:
     "timeline" (the pads' edges in virtual time; no buses, no exceptions).
     Nowhere: "record" (record and replay), "faults", "debug" (a gdb
     server on loopback only), "dgi", "cosim" (a circuit in ngspice)."""
-    pp = _pp_port(board.get("device", ""))
+    device = board.get("device", "")
+    pp = _pp_port(device)
+    # The PIC32 MIPS parts' GPIO blocks drive a PP_Port too: its statistics
+    # and edges, not its pulls (theirs are CNPU and CNPD: no bench)
+    pads = pp or tlib_core(device) == "mips"
     return {"bench": pp, "clicks": pp,
-            "duty": pp or has_recorder(board.get("device", "")),
-            "timeline": pp, "timeline_rows": ["pad"] if pp else [],
+            "duty": pads or has_recorder(device),
+            "timeline": pads, "timeline_rows": ["pad"] if pads else [],
             "record": False, "faults": False, "debug": False, "dgi": False,
             "cosim": False}
 
