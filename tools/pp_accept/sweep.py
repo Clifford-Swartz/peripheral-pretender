@@ -35,6 +35,7 @@ import yaml
 
 from tools import store
 from tools.pp import kits
+from tools.pp.ports import free_port
 from tools.pp.qemu import find_qemu, machine_target, qemu_env
 
 AVR_DATA = 0x800000     # where QEMU's AVR machines keep data space
@@ -65,9 +66,9 @@ class QTest:
     def __init__(self, machine: str, log: Path | None = None,
                  wait_s: float = WAIT_S):
         qemu = find_qemu(target=machine_target(machine))
-        listen = socket.create_server(("127.0.0.1", 0))
-        port = listen.getsockname()[1]
-        listen.close()
+        # From this process's block (tools/pp/ports.py): a port the kernel
+        # picks is free again when closed here, for anyone, until QEMU binds
+        port = free_port()
         args = [str(qemu), "-M", kits.expand(machine), "-accel", "qtest",
                 "-display", "none", "-monitor", "none", "-serial", "null",
                 "-chardev",

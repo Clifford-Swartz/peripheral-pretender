@@ -174,9 +174,10 @@ def pic18_config_args(elf: Path, device: str = "pic18f57q43") -> dict:
 
 
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A port for QEMU's gdbstub or Renode's: from this process's block
+    (tools/pp/ports.py), never one the kernel may hand out again."""
+    from tools.pp.ports import free_port as block_port
+    return block_port()
 
 
 class Rsp:

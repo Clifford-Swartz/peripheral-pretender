@@ -50,7 +50,9 @@ starting. After them: 11.6 GB at peak, 11.1 GB of it resident, Renode most
 of it; green in 15 min beside the same other work. 12 workers and 8 Renode
 lanes stay the defaults: the Renode lanes are the memory, and fewer lanes
 only lengthen the Renode floor. A test outside `tests/renode` that starts a
-Renode is named in `RENODE_TESTS`, so the lanes are the cap.
+Renode is named in `RENODE_TESTS`; the most at once is 11, since
+`test_silicon_applications_on_renode` runs four in its lane
+(`tools/pp_renode/check.py`, `WORKERS`).
 
 What makes it safe to split (the root `conftest.py`, inert without `-n`):
 
