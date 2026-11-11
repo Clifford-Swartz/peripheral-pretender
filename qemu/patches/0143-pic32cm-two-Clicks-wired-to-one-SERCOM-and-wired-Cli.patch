@@ -1,0 +1,83 @@
+From 81490f5de7873b0c66100e8f2557abb39d760084 Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender setup <pp-setup@localhost>
+Date: Wed, 11 Nov 2026 08:00:53 -0700
+Subject: pic32cm: two Clicks wired to one SERCOM, and wired Clicks are reset
+
+A Click wired to pads gets a tap on each SERCOM whose pads fit. Every tap
+asked for chip select index 0, so a second Click on the same SPI host
+(a display and a shift register sharing SCK and MOSI) stopped QEMU with
+"CS index '0x0' in use by a pp-ssi-tap device". Each tap now takes a
+free index.
+
+The hub a wired Click sits on is on no bus, so a machine reset passed it
+by and the Click was never reset: its idle output levels (an encoder's A
+and B high) never reached the pads, and the first edge after start was
+lost. The hub is registered for reset.
+
+Peripheral Pretender: a personal project. AI-assisted code; not for
+submission to upstream QEMU.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ hw/arm/pic32cm_soc.c | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/hw/arm/pic32cm_soc.c b/hw/arm/pic32cm_soc.c
+index 84ecfce0..542a3760 100644
+--- a/hw/arm/pic32cm_soc.c
++++ b/hw/arm/pic32cm_soc.c
+@@ -66,6 +66,7 @@
+ #include "hw/ssi/mchp_qspi.h"
+ #include "hw/ssi/mchp_sqi.h"
+ #include "system/address-spaces.h"
++#include "system/reset.h"
+ #include "target/arm/cpu-qom.h"
+ #include "target/arm/cpu.h"
+ 
+@@ -456,6 +457,22 @@ static bool pic32cm_spi_fits(Pic32cmSocState *s, const char *inst, int sck,
+     return false;
+ }
+ 
++/*
++ * A chip select index nothing on @bus has yet. Each tap is a device of
++ * its own on the SERCOM's bus: two Clicks wired to one SERCOM (a display
++ * and a shift register sharing SCK and MOSI), or one beside a Click on a
++ * header of the same bus, must not both ask for index 0.
++ */
++static uint8_t pic32cm_free_cs(SSIBus *bus)
++{
++    uint8_t cs = 0;
++
++    while (cs < UINT8_MAX && ssi_get_cs(bus, cs)) {
++        cs++;
++    }
++    return cs;
++}
++
+ void pic32cm_soc_wire_click(Pic32cmSocState *s, Object *machine,
+                             const char *name, const char *spec)
+ {
+@@ -521,6 +538,12 @@ void pic32cm_soc_wire_click(Pic32cmSocState *s, Object *machine,
+     hub = qdev_new(TYPE_PP_BUS_HUB);
+     object_property_add_child(machine, hub_name, OBJECT(hub));
+     qdev_realize_and_unref(hub, NULL, &error_fatal);
++    /*
++     * The hub is on no bus, so a machine reset would pass it and the Click
++     * on its buses by: the Click's reset is what puts its idle levels on
++     * the pads (an encoder's A and B high before the first turn).
++     */
++    qemu_register_resettable(OBJECT(hub));
+     sock.spi = pp_bus_hub_spi(hub);
+     sock.i2c = pp_bus_hub_i2c(hub);
+     for (unsigned i = 0; i < s->dev->ninstances; i++) {
+@@ -551,6 +574,7 @@ void pic32cm_soc_wire_click(Pic32cmSocState *s, Object *machine,
+             object_property_set_link(OBJECT(tap), "hub", OBJECT(hub),
+                                      &error_fatal);
+             object_property_add_child(machine, tap_name, OBJECT(tap));
++            qdev_prop_set_uint8(tap, "cs", pic32cm_free_cs((SSIBus *)b));
+             ssi_realize_and_unref(tap, (SSIBus *)b, &error_fatal);
+             ntap++;
+         } else if (bus == MIKROBUS_BUS_I2C &&
+-- 
+2.53.0.windows.2
+
