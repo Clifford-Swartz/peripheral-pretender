@@ -33,6 +33,17 @@ draws: the bench's wires (`kind: "wire"`, editable) and a socket's contacts
 to delete). A wire drawn from a Click's pin lands on the board pin it sits on.
 A new net is named after its one pad (`PA19`).
 
+**Circuit draws every pin of every symbol by default**: someone starting from a
+schematic needs the whole pinout to wire to. Pins carry a `group` (a board's
+header, a chip's port, "Power and system", "Not on a header") and a symbol
+draws its groups under their names, in pin order, shared between its two
+sides; an unused pin is wired like any other. A Click on a socket docks beside
+its header's group, each pin on the row of the board pin it sits on. Hiding a
+symbol's unused pins is asked for per symbol ("Hide unused pins" in the
+inspector), off by default and kept in the view state:
+`views.circuit.hide_unused` (component ids), set with
+`project-view {hide_unused: {component, hidden}}`.
+
 `pcb_states` says, per component, what PCB can do with it: `placed`,
 `unassigned`, `no-footprint` (the library lacks it) or `prototype` (a dev board
 or a Click: no footprint at all; a PCB starts from the chip,

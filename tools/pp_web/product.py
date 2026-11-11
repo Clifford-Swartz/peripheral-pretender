@@ -175,7 +175,7 @@ def place(project) -> None:
     circuit = data["views"]["circuit"]["placements"]
     parts = [c for c in data["components"] if c["kind"] == "part"]
     for i, c in enumerate(parts):
-        circuit[c["id"]] = [520 + (i % 4) * 230, 40 + (i // 4) * 170]
+        circuit[c["id"]] = [900 + (i % 4) * 230, 80 + (i // 4) * 170]
     small = 0
     for c in data["components"]:
         choices = pcb.options(c)

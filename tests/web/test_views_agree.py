@@ -336,38 +336,49 @@ global.document = {createElementNS: (ns, name) => el(name)};
 const Schematic = new Function(fs.readFileSync(process.argv[2], "utf8") +
                                ";return Schematic;")();
 const texts = node => [node.textContent, ...node.children.flatMap(texts)];
-const pin = (i, more = {}) => ({id: "p" + i, number: String(i), name: "P" + i,
-                                connectable: true, ...more});
-// A dev board: ten pins, three in use (two on the side its Click is on)
+const at = s => s.pins.map(p => [p.id, p.side, p.x, p.y]);
+const pin = (id, number, name, more = {}) =>
+  ({id, number, name, connectable: true, ...more});
+// A dev board: two headers of 12 pins (given out of order, as the server
+// sorts them as text) and three pads on no header; three pins in use
 const board = {kind: "assembly", ref: "b1", name: "Some Board (EV0)",
   properties: {device: "chip1"}, source: "twin:b1",
-  pins: [...Array(10).keys()].map(i => pin(i, i === 2 ? {used: true, side: 0, order: 1}
-    : i === 7 ? {used: true, side: 0, order: 0} : i === 4 ? {used: true} : {}))};
-const b = Schematic.symbol(board, false), all = Schematic.symbol(board, true);
-// A Click on a socket: every pin, all facing its board
+  groupSides: {EXT2: 0},
+  pins: [...["EXT1", "EXT2"].flatMap(h => [1, 10, 11, 12, 2, 3, 4, 5, 6, 7, 8, 9]
+           .map(n => pin(h + n, h + "." + n, "S" + n,
+                         {group: h, used: h === "EXT2" && n < 3}))),
+         ...["PA24", "PA25", "PA06"].map(n => pin(n, n, n,
+                         {group: "Not on a header", used: n === "PA25"}))]};
+const full = Schematic.symbol(board), few = Schematic.symbol(board, true);
+// A Click on a socket: pins facing its board, on the rows it is given
 const click = {kind: "assembly", ref: "b1.ext1", name: "A Click", host: {},
-  properties: {chip: "IC1"}, source: "slot:b1/ext1",
-  pins: [...Array(16).keys()].map(i => pin(i, {side: 1, order: i, used: i < 12}))};
-const c = Schematic.symbol(click, true);
-// A bare MCU with nothing wired, and with one pin wired
-const mcu = used => ({kind: "mcu", ref: "u", name: "MCU", properties: {device: "m"},
-  package: {name: "TQFP48"},
-  pins: [...Array(48).keys()].map(i => pin(i, {used: used.includes(i)}))});
+  face: 1, properties: {chip: "IC1"}, source: "slot:b1/ext1",
+  pins: ["an", "rst", "cs", "sck", "5v"].map((n, i) => pin(n, n, n.toUpperCase(),
+      {used: i < 4, ...(i < 4 ? {row: [2, 4, 14, 17][i]} : {})}))};
+const c = Schematic.symbol(click);
+// A 100-pin chip: three ports and the supply pins, numbered round the package
+const chip = {kind: "mcu", ref: "u1", name: "MCU", properties: {device: "m"},
+  package: {name: "TQFP100"},
+  pins: [...Array(100).keys()].map(i => {
+    const port = "ABC"[i % 3], power = i % 10 === 9;
+    return pin("u" + i, String(i + 1), power ? "VDD" : `P${port}${String(Math.floor(i / 3)).padStart(2, "0")}`,
+               {group: power ? "Power and system" : "Port " + port});
+  })};
+const u = Schematic.symbol(chip);
 console.log(JSON.stringify({
-  board: b.pins.map(p => [p.id, p.side, p.y]), boardText: texts(b.g),
-  all: all.pins.length,
-  click: c.pins.map(p => [p.id, p.side, p.x, p.y]), clickWidth: c.width,
-  rowPitch: c.rowPitch, firstRow: c.firstRow,
-  bare: Schematic.symbol(mcu([]), false).pins.length,
-  wired: Schematic.symbol(mcu([40]), false).pins.map(p => p.id),
+  full: at(full), fullText: texts(full.g), few: at(few), fewText: texts(few.g),
+  click: at(c), clickWidth: c.width, rowPitch: c.rowPitch, firstRow: c.firstRow,
+  chip: at(u), chipText: texts(u.g), chipHeight: u.height,
   flag: typeof Schematic.flag}));
 """
 
 
-def test_circuit_symbols_show_pins_in_use_and_dock_a_click(tmp_path):
-    """schematic.js, run in node with a stand-in document: a board draws
-    the pins in use and counts the rest, in the order its Click asks for;
-    a Click on a socket has all its pins on the side facing its board."""
+def test_circuit_symbols_show_the_whole_pinout(tmp_path):
+    """schematic.js, run in node with a stand-in document. A symbol draws
+    every pin, in groups (a board's headers, a chip's ports) and in pin
+    order, no two in one place; hiding the unused ones is asked for, not
+    the default. A Click on a socket has its pins facing its board, on the
+    rows of the board pins they sit on."""
     import shutil
     import subprocess
     node = shutil.which("node")
@@ -384,18 +395,95 @@ def test_circuit_symbols_show_pins_in_use_and_dock_a_click(tmp_path):
                          capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
-    # Three pins in use: p7 then p2 on the left as asked, p4 on the right
-    assert [(p, side) for p, side, _ in out["board"]] == [
-        ("p7", 0), ("p2", 0), ("p4", 1)]
-    assert out["board"][0][2] == out["firstRow"]
-    assert out["board"][1][2] == out["firstRow"] + out["rowPitch"]
-    assert "7 more pins not in use" in out["boardText"]
-    assert "dev board · CHIP1" in out["boardText"]
-    assert out["all"] == 10
-    assert len(out["click"]) == 16
-    assert {(side, x) for _, side, x, _ in out["click"]} == \
-        {(1, out["clickWidth"])}
-    assert [y for *_, y in out["click"]] == [
-        out["firstRow"] + i * out["rowPitch"] for i in range(16)]
-    assert out["bare"] == 8 and out["wired"] == ["p40"]
+    first, pitch = out["firstRow"], out["rowPitch"]
+
+    def column(pins, side):
+        return [p for p, s, _, _ in sorted(
+            (q for q in pins if q[1] == side), key=lambda q: q[3])]
+
+    # The whole pinout by default: 27 pins, each in a place of its own
+    full = out["full"]
+    assert len(full) == 27
+    assert len({(x, y) for _, _, x, y in full}) == 27
+    assert len({y for _, s, _, y in full if s == 0}) == \
+        len([1 for q in full if q[1] == 0])
+    # EXT2 where it was asked (the side its Click is docked), in pin order
+    # 1..12 (not 1, 10, 11, 12, 2 ...), under its name
+    assert column(full, 0)[:12] == [f"EXT2{n}" for n in range(1, 13)]
+    assert column(full, 1)[:12] == [f"EXT1{n}" for n in range(1, 13)]
+    assert column(full, 0)[12:] == ["PA06", "PA24", "PA25"]
+    for name in ("EXT1", "EXT2", "Not on a header", "dev board · CHIP1"):
+        assert name in out["fullText"]
+    assert "2 S2" in out["fullText"]            # the header's name not repeated
+    assert not [t for t in out["fullText"] if "hidden" in t]
+    ys = sorted(y for _, s, _, y in full if s == 0)
+    assert ys[0] == first + pitch               # under the group's name
+    assert all((y - first) % pitch == 0 for y in ys)
+    # Asked to hide the unused: the three in use, and how many are not drawn
+    assert [p for p, *_ in out["few"]] == ["EXT21", "EXT22", "PA25"]
+    assert "24 unused pins hidden" in out["fewText"]
+    # A docked Click: one column on the side facing the board, each pin on
+    # the row it was given, the pin that sits on no board pin after them
+    assert {(s, x) for _, s, x, _ in out["click"]} == {(1, out["clickWidth"])}
+    assert {p: (y - first) // pitch for p, _, _, y in out["click"]} == {
+        "an": 2, "rst": 4, "cs": 14, "sck": 17, "5v": 18}
+    # A 100-pin chip: every pin, by port, both sides in use, readable rows
+    chip = out["chip"]
+    assert len(chip) == 100 and len({(x, y) for _, _, x, y in chip}) == 100
+    left, right = column(chip, 0), column(chip, 1)
+    assert 35 <= len(left) <= 65 and len(left) + len(right) == 100
+    for name in ("Port A", "Port B", "Port C", "Power and system"):
+        assert name in out["chipText"]
+    assert out["chipHeight"] < 80 * pitch
     assert out["flag"] == "function"
+
+
+def test_every_pin_is_drawn_by_default_and_hiding_is_kept(tmp_path,
+                                                          monkeypatch):
+    """Circuit's view state: no symbol hides its unused pins until asked;
+    what is asked is saved with the project. Pins carry the group Circuit
+    draws them in, and an unused pin can be wired."""
+    app = load("mc00-rotary-oled", tmp_path, monkeypatch)
+    doc = app.project_document()
+    assert doc["views"]["circuit"]["hide_unused"] == []
+    board, oled, _ = doc["components"]
+    groups = {p["group"] for p in board["pins"]}
+    assert {"EXT1", "EXT2", "J801", "J803", "Not on a header"} <= groups
+    assert all(p.get("group") for p in board["pins"])
+    # An unused pin (A2 on J803) takes a wire
+    a2 = next(p for p in board["pins"] if p["number"] == "J803.3")
+    assert a2["connectable"] and not [
+        w for w in doc["connections"] if a2["id"] in (w["a"], w["b"])]
+    assert not asyncio.run(app.request({
+        "type": "circuit-part", "action": "add", "part_type": "resistor",
+        "ref": "r1"}))
+    r1 = next(c for c in app.project_document()["components"]
+              if c["ref"] == "r1")
+    assert not asyncio.run(app.request({
+        "type": "circuit-edit", "action": "connect", "a": a2["id"],
+        "b": r1["pins"][0]["id"]}))
+    assert ["hole:b1/J803.3", "r1.a"] in [sorted(w) for w in
+                                         app.bench.data["wires"]]
+    # Hide the board's unused pins: kept, per symbol, across a save
+    assert not asyncio.run(app.request({
+        "type": "project-view", "view": "circuit",
+        "hide_unused": {"component": board["id"], "hidden": True}}))
+    assert app.project_document()["views"]["circuit"]["hide_unused"] == \
+        [board["id"]]
+    again = App(None, None, workspace=tmp_path / "workspace.json")
+    assert again.project_document()["views"]["circuit"]["hide_unused"] == \
+        [board["id"]]
+    for bad in ({"component": "nothing", "hidden": True},
+                {"component": board["id"], "hidden": "yes"}, "all"):
+        assert asyncio.run(again.request({"type": "project-view",
+                                          "hide_unused": bad}))
+    assert not asyncio.run(again.request({
+        "type": "project-view",
+        "hide_unused": {"component": board["id"], "hidden": False}}))
+    assert again.project_document()["views"]["circuit"]["hide_unused"] == []
+    # A bare chip's pins are grouped by port, the supply pins together
+    chip = load("mc00-product-board", tmp_path,
+                monkeypatch).project_document()["components"][0]
+    by_number = {p["number"]: p["group"] for p in chip["pins"]}
+    assert by_number["28"] == "Port A" and by_number["7"] == "Port B"
+    assert by_number["43"] == by_number["40"] == "Power and system"

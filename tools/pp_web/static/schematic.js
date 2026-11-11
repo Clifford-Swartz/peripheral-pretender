@@ -20,7 +20,7 @@ const Schematic = (() => {
     if(p.ohms!==undefined)return metric(p.ohms,"Ω");
     return c.properties.device?.toUpperCase()||c.name;
   }
-  function symbol(c, allPins=false) {
+  function symbol(c, hideUnused=false) {
     const g=el("g",{class:"schematic-geometry"});
     const path=d=>g.append(el("path",{d}));
     const text=(x,y,t,cls="")=>g.append(el("text",{x,y,class:cls,"text-anchor":"middle"},t));
@@ -51,26 +51,40 @@ const Schematic = (() => {
       const pins=c.pins.map(p=>({...p,x:coords[p.number]?.[0]??20,y:coords[p.number]?.[1]??65}));
       return {g,pins,width:200,height:type==="pot"||type==="nmos"?165:133};
     }
-    // MCUs, boards and Clicks are blocks. A block draws the pins in use
-    // (wired or plugged) and counts the rest; expanded, it draws them all.
-    // A bare MCU with nothing wired shows its first pins to start from. A
-    // pin may say its side (0 left, 1 right) and its place in the order:
-    // Studio docks a Click to its board and lines the two rows of pins up.
-    const inUse=c.pins.filter(p=>p.used);
-    const shown=allPins ? c.pins : c.kind==="mcu"&&!inUse.length ? c.pins.slice(0,8) : inUse;
-    const docked=!!c.host, width=docked?210:330, edge=width-20;
-    const sides=[[],[]];
-    shown.forEach((p,i)=>{
-      const side=p.side??(docked?0:null);
-      if(side!==null)sides[side].push({p,i});
-    });
-    shown.forEach((p,i)=>{
-      if((p.side??(docked?0:null))!==null)return;
-      sides[sides[0].length<=sides[1].length?0:1].push({p,i});
-    });
-    for(const side of sides)side.sort((a,b)=>(a.p.order??1e6+a.i)-(b.p.order??1e6+b.i));
-    const rows=Math.max(sides[0].length,sides[1].length);
-    const height=Math.max(110,70+rows*24+(docked?0:6));
+    // MCUs, boards and Clicks are blocks. A block draws every pin: the whole
+    // pinout is there to wire to. hideUnused draws only the pins in use and
+    // counts the rest. Pins are drawn in groups (pin.group: a board's
+    // headers, a chip's ports), each under its name and in pin order, the
+    // groups shared between the two sides; c.groupSides puts a group on a
+    // side (the header a Click is docked beside). A Click on a socket is one
+    // column facing its board (c.face); a pin's row lines it up with the
+    // board pin it sits on.
+    const natural=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+    const shown=hideUnused ? c.pins.filter(p=>p.used) : c.pins;
+    const docked=!!c.host, width=docked?210:330, edge=width-20, PITCH=24, FIRST=83;
+    const placed=[], labels=[];
+    let rows=0;
+    if(docked){
+      const side=c.face??0;
+      let next=shown.reduce((m,p)=>p.row===undefined?m:Math.max(m,p.row+1),0);
+      for(const p of shown)placed.push({p,side,row:p.row??next++});
+      rows=placed.reduce((m,x)=>Math.max(m,x.row+1),0);
+    }else{
+      const groups=new Map();
+      for(const p of shown){const name=p.group||"";if(!groups.has(name))groups.set(name,[]);groups.get(name).push(p);}
+      const sides=c.groupSides||{}, late=name=>/^(Power|Not on)/.test(name)?1:0;
+      const names=[...groups.keys()].sort((x,y)=>((x in sides)?0:1)-((y in sides)?0:1)||late(x)-late(y)||natural(x,y));
+      const fill=[0,0];
+      for(const name of names){
+        const pins=groups.get(name), packaged=pins.every(q=>/^\d+$/.test(q.number));
+        pins.sort((x,y)=>packaged?natural(x.name,y.name)||natural(x.number,y.number):natural(x.number,y.number));
+        const side=sides[name]??(fill[0]<=fill[1]?0:1);
+        if(name&&groups.size>1)labels.push({text:name,side,row:fill[side]++});
+        for(const q of pins)placed.push({p:q,side,row:fill[side]++});
+      }
+      rows=Math.max(fill[0],fill[1]);
+    }
+    const height=Math.max(110,70+rows*PITCH+10);
     g.append(el("rect",{x:20,y:35,width:width-40,height:height-40,class:"ic-body"+(c.kind==="assembly"?" assembly-body":"")}));
     const short=s=>String(s||"").replace(/\s*\(.*$/,"");
     const title=c.kind==="mcu" ? (c.properties.device?.toUpperCase()||c.name) : short(c.name);
@@ -80,19 +94,23 @@ const Schematic = (() => {
     text(width/2,18,c.ref,"project-ref");
     text(width/2,55,title.slice(0,docked?24:34),"project-block-title");
     if(sub)text(width/2,68,sub.slice(0,docked?28:44),"project-symbol-note");
-    if(!shown.length)text(width/2,96,`${c.pins.length} pins · none in use`,"project-symbol-note");
-    const pins=[];
-    sides.forEach((list,side)=>list.forEach(({p},row)=>{
-      const y=83+row*24, x=side?width:0;
-      path(`M${x} ${y}H${side?edge:20}`);
-      const name=p.number===p.name.toLowerCase()||c.host ? p.name : `${p.number} ${p.name}`;
-      const label=el("text",{x:side?edge-8:28,y:y+4,"text-anchor":side?"end":"start",class:"project-pin-label"},name.slice(0,20));
-      label.append(el("title",{},`${p.number} · ${p.name}`));g.append(label);
-      pins.push({...p,x,y,side});
-    }));
     const hidden=c.pins.length-shown.length;
-    if(!allPins&&hidden>0&&shown.length)text(width/2,height+14,`${hidden} more pin${hidden===1?"":"s"} not in use`,"project-symbol-note");
-    return {g,pins,width,height:height+30,rowPitch:24,firstRow:83};
+    if(!shown.length)text(width/2,96,`${c.pins.length} pins hidden · none in use`,"project-symbol-note");
+    for(const l of labels){
+      g.append(el("text",{x:l.side?edge-8:28,y:FIRST+l.row*PITCH+6,"text-anchor":l.side?"end":"start",class:"project-pin-group"},l.text));
+    }
+    const pins=[];
+    for(const {p:q,side,row} of placed){
+      const y=FIRST+row*PITCH, x=side?width:0;
+      path(`M${x} ${y}H${side?edge:20}`);
+      const number=q.group&&q.number.startsWith(q.group+".") ? q.number.slice(q.group.length+1) : q.number;
+      const name=number===q.name||number===q.name.toLowerCase()||c.host ? q.name : `${number} ${q.name}`;
+      const label=el("text",{x:side?edge-8:28,y:y+4,"text-anchor":side?"end":"start",class:"project-pin-label"},name.slice(0,20));
+      label.append(el("title",{},`${q.number} · ${q.name}`));g.append(label);
+      pins.push({...q,x,y,side});
+    }
+    if(hidden>0&&shown.length)text(width/2,height+14,`${hidden} unused pin${hidden===1?"":"s"} hidden`,"project-symbol-note");
+    return {g,pins,width,height:height+30,rowPitch:PITCH,firstRow:FIRST};
   }
   function power(port) {
     const g=el("g",{class:"schematic-power"});
