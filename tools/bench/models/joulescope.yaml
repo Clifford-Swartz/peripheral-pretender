@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Joulescope JS110 and JS220 (tools/bench/drivers/joulescope.py).
+schema: pp-instrument/1
+id: joulescope
+name: Joulescope JS110 / JS220
+manufacturer: Jetperch
+driver: joulescope
+manual:
+  - title: "joulescope Python package (Joulescope driver API, v1 backend)"
+    document: "pypi.org/project/joulescope; joulescope/v1/device.py, parameters_v1.py"
+    edition: "joulescope 1.7.3 (Apache-2.0)"
+    used: >-
+      scan(config) with config 'ignore' leaving the device as it is;
+      Device.open(mode) with 'restore' (update our state from the device);
+      parameter_set('i_range', 'auto' | 'off' | '10 A' ... '18 uA');
+      parameter_set('sampling_frequency'); start(stop_fn, duration), stop(),
+      read(contiguous_duration, out_format='samples_get', fields);
+      stream_buffer.samples_get(start, stop, fields) with fields current (A),
+      voltage (V), power (W); output_sampling_frequency; buffer_duration.
+      Current ranges 10 A down to 18 uA, voltage range 15 V (parameters_v1.py).
+  - title: "Joulescope JS110 / JS220 user's guides"
+    document: "joulescope.com"
+    edition: "not read"
+    used: "Nothing yet: ratings beyond the API's ranges are not claimed"
+idn:
+  manufacturer: "Jetperch"
+  model: "js110|js220"
+capabilities: [scope, measure, supply]
+channels:
+  - {id: current, capability: scope, unit: A}
+  - {id: voltage, capability: scope, unit: V, max_v: 15.0}
+  - {id: power, capability: scope, unit: W}
+  - {id: current, capability: measure}
+  - {id: voltage, capability: measure}
+  - {id: OUT, capability: supply}     # a switch: no rating claimed

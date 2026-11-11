@@ -17,6 +17,11 @@ YINCrement and offset = -(YORigin + YREFerence) * YINCrement.
 NORMal mode reads the 1200 points on screen; options {"waveform_mode":
 "raw"} reads the internal memory instead, in batches of at most 250 000
 points (BYTE format), with the scope stopped.
+
+Other RIGOL scopes with the same :WAVeform commands (MSO5000, DHO800/900)
+run on this driver through their own model files, which set what differs
+in their "scpi:" table: divisions_x (the record's horizontal divisions)
+and raw_batch (points per :WAVeform:DATA? in RAW mode).
 """
 
 from __future__ import annotations
@@ -77,8 +82,9 @@ class RigolDs1000z(ScpiInstrument, Scope):
             self.write(self.cmd("channel_bwlimit", n=n, bwl="20M" if (
                 setup.bandwidth_limit_hz and setup.bandwidth_limit_hz <= 20e6)
                 else "OFF"))
+        divisions = float(self.scpi.get("divisions_x", DIVISIONS_X))
         self.write(self.cmd("timebase_scale",
-                            seconds_per_div=step_125(duration_s / DIVISIONS_X)))
+                            seconds_per_div=step_125(duration_s / divisions)))
         if trigger is not None:
             self.write(self.cmd("trigger_source", n=channel_number(
                 trigger.source)))
@@ -120,8 +126,9 @@ class RigolDs1000z(ScpiInstrument, Scope):
             return pre, parse_block(self.query_raw(self.cmd("waveform_data")))
         data = bytearray()
         points = int(pre["points"])
-        for first in range(1, points + 1, RAW_BATCH):
-            last = min(points, first + RAW_BATCH - 1)
+        batch = int(self.scpi.get("raw_batch", RAW_BATCH))
+        for first in range(1, points + 1, batch):
+            last = min(points, first + batch - 1)
             self.write(self.cmd("waveform_start", first=first))
             self.write(self.cmd("waveform_stop", last=last))
             data += parse_block(self.query_raw(self.cmd("waveform_data")))

@@ -79,7 +79,7 @@ def test_dmm_identifies_and_reads():
 
 def test_dmm_overload_and_open_input_are_not_values():
     with dmm_bench() as b:
-        with pytest.raises(NotMeasurable, match="out of range"):
+        with pytest.raises(NotMeasurable, match="overload"):
             b.dmm("pin:PB3", "voltage_dc", 0.1)        # 100 mV range
         with pytest.raises(NotMeasurable):
             b.dmm("pin:PB3", "resistance")             # open: 9.9E37

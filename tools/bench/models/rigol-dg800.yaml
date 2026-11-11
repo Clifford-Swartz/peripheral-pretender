@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL DG800 Series function/arbitrary waveform generators, and the DG800
+# Pro and DG900 Pro Series, which take the same :SOURce:APPLy and :OUTPut
+# commands. Facts from the two Programming Guides cited.
+schema: pp-instrument/1
+id: rigol-dg800
+name: RIGOL DG800 / DG800 Pro / DG900 Pro function generator
+manufacturer: RIGOL Technologies
+driver: scpi
+manual:
+  - title: "RIGOL Programming Guide, DG800 Series Function/Arbitrary Waveform Generator"
+    document: PGB11100-1110
+    edition: "Jul. 2018 (software version 00.00.01)"
+    url: https://wikigeii.iut-troyes.univ-reims.fr/images/1/1d/Dg822_programming.pdf
+    used: >-
+      Model table (channels, max. output frequency); *IDN?; :OUTPut[<n>]:LOAD
+      (2-43: INFinity is HighZ), :OUTPut[<n>][:STATe] (2-44: returns ON or
+      OFF), :OUTPut[<n>]:VOLLimit (2-46); Table 2-1 frequency ranges per
+      waveform; [:SOURce[<n>]]:APPLy:DC/PULSe/RAMP/SINusoid/SQUare (2-54 and
+      on); :FUNCtion:PULSe:DCYCle and :FUNCtion:SQUare:DCYCle; :SYSTem:ERRor?;
+      the programming examples (APPLy, then :OUTP1 ON).
+  - title: "RIGOL DG800 Pro/DG900 Pro Programming Guide"
+    document: PGB16100-1110
+    edition: "2023 (software version 00.01.00)"
+    url: https://assets.testequity.com/te1/Documents/pdf/rigol/Rigol_DG800-Pro_Programming-Guide_1024.pdf
+    used: >-
+      Model tables (DG821 Pro, DG822 Pro, DG852 Pro; DG902 Pro, DG912 Pro,
+      DG922 Pro); *IDN? (3.5.4); :OUTPut[<n>]:LOAD (INFinity), :OUTPut[<n>]
+      [:STATe] (the query returns 0 or 1); [:SOURce[<n>]]:APPLy:* and the
+      DCYCle commands, same syntax as the DG800's.
+      The DG900 (DG952/DG972/DG992, not Pro) has its own guide (Aug. 2018),
+      which could not be obtained: it is not matched here.
+# *IDN? -> "Rigol Technologies,DG832,DG80000000001,00.01.05.00.03" (DG800);
+# "RIGOL TECHNOLOGIES,<model>,<serial number>,<software version>" (Pro)
+idn:
+  manufacturer: "RIGOL TECHNOLOGIES"
+  model: "DG8[1-3][12]( ?PRO)?|DG852 ?PRO|DG9[0-2]2 ?PRO"
+capabilities: [source]
+# Two channels; the DG811/DG821/DG831 and DG821 Pro have one (CH2 is then
+# refused). max_frequency_hz is the sine maximum (model tables); square
+# and pulse stop lower (Table 2-1: 5 or 10 MHz on the DG800). Output
+# amplitude ratings are in the data sheets, not the guides: not given here.
+channels:
+  - {id: "CH1", capability: source, max_frequency_hz: 3.5e+7}
+  - {id: "CH2", capability: source, max_frequency_hz: 3.5e+7}
+variants:
+  "DG81[12]": {channels: {"source:CH1": {max_frequency_hz: 1.0e+7}, "source:CH2": {max_frequency_hz: 1.0e+7}}}
+  "DG82[12]": {channels: {"source:CH1": {max_frequency_hz: 2.5e+7}, "source:CH2": {max_frequency_hz: 2.5e+7}}}
+  "DG83[12]": {channels: {}}
+  "DG82[12] ?PRO": {channels: {"source:CH1": {max_frequency_hz: 2.5e+7}, "source:CH2": {max_frequency_hz: 2.5e+7}}}
+  "DG852 ?PRO": {channels: {"source:CH1": {max_frequency_hz: 5.0e+7}, "source:CH2": {max_frequency_hz: 5.0e+7}}}
+  "DG902 ?PRO": {channels: {"source:CH1": {max_frequency_hz: 7.0e+7}, "source:CH2": {max_frequency_hz: 7.0e+7}}}
+  "DG912 ?PRO": {channels: {"source:CH1": {max_frequency_hz: 1.5e+8}, "source:CH2": {max_frequency_hz: 1.5e+8}}}
+  "DG922 ?PRO": {channels: {"source:CH1": {max_frequency_hz: 2.0e+8}, "source:CH2": {max_frequency_hz: 2.0e+8}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: ["*CLS"]
+  # -113,"Undefined header; keyword cannot be found"
+  error_query: ":SYSTem:ERRor?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    # Every waveform first sets the channel's load to HighZ (:OUTPut:LOAD
+    # INFinity): the amplitude and offset programmed are then the open-
+    # circuit voltages, which is what a high-impedance board input sees
+    # and what the bench checks against its limits. With the 50 ohm
+    # setting the same numbers would put twice the voltage on a board.
+    # APPLy leaves the output state alone (the examples turn it on after).
+    # Phase 0 is sent explicitly.
+    set_waveform_sine: [":OUTPut{n}:LOAD INFinity", ":SOURce{n}:APPLy:SINusoid {frequency_hz:g},{amplitude_vpp:g},{offset_v:g},0"]
+    set_waveform_square: [":OUTPut{n}:LOAD INFinity", ":SOURce{n}:APPLy:SQUare {frequency_hz:g},{amplitude_vpp:g},{offset_v:g},0", ":SOURce{n}:FUNCtion:SQUare:DCYCle {duty_pct:g}"]
+    set_waveform_pulse: [":OUTPut{n}:LOAD INFinity", ":SOURce{n}:APPLy:PULSe {frequency_hz:g},{amplitude_vpp:g},{offset_v:g},0", ":SOURce{n}:FUNCtion:PULSe:DCYCle {duty_pct:g}"]
+    set_waveform_ramp: [":OUTPut{n}:LOAD INFinity", ":SOURce{n}:APPLy:RAMP {frequency_hz:g},{amplitude_vpp:g},{offset_v:g},0"]
+    # DC: frequency and amplitude are placeholders that must be sent (the
+    # guide's example: :SOUR1:APPL:DC 1,1,2)
+    set_waveform_dc: [":OUTPut{n}:LOAD INFinity", ":SOURce{n}:APPLy:DC 1,1,{offset_v:g}"]
+    source_on: ":OUTPut{n}:STATe ON"
+    source_off: ":OUTPut{n}:STATe OFF"
+    # ON/OFF (DG800) or 1/0 (Pro)
+    source_query: ":OUTPut{n}:STATe?"

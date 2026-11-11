@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Siglent SDM3055 / SDM3055A 5 1/2 digit digital multimeters. Commands
+# from the Remote Manual cited; ranges from the User Manual (page numbers
+# are theirs).
+schema: pp-instrument/1
+id: siglent-sdm3055
+name: Siglent SDM3055 digital multimeter
+manufacturer: Siglent Technologies
+driver: scpi
+manual:
+  - title: "SDM3055/SDM3055A Digital Multimeter Remote Manual"
+    document: RC06035-E01A
+    edition: "2014"
+    url: https://www.int.siglent.com/upload_file/user/SDM3055/SDM3055_RemoteManual_RC06035-E01A.pdf
+    used: >-
+      SCPI parameter types (numeric parameters rounded to the accepted
+      values; "M" means mega, so no unit suffixes are sent); 2.8 MEASure
+      Subsystem (pp. 46-53: MEASure[:VOLTage]:{AC|DC}?,
+      MEASure:CURRent:{AC|DC}?, MEASure:{RESistance|FRESistance}?,
+      MEASure:{FREQuency|PERiod}?, autorange by default, "9.9E37" on
+      overload). This manual documents neither *IDN? nor an error queue.
+  - title: "SDM3055 Digital Multimeter User Manual"
+    document: UM06035-E02A
+    edition: "2014"
+    url: https://logicbus.com.mx/pdf/238/Manual/SDM3055_manual.pdf
+    used: "Range tables of each function (ch. 2)."
+# *IDN? is not in the remote manual; "Siglent Technologies,<model>,..." is
+# the form Siglent's other guides give (SPD3303X, SDS): check it on an
+# instrument.
+idn:
+  manufacturer: "Siglent Technologies"
+  model: "SDM3055A?"
+capabilities: [dmm]
+channels:
+  - {id: "1", capability: dmm}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: []
+  # No error queue in the remote manual: a refused range shows as a
+  # missing reply (a timeout), never as a reading.
+  check_errors: false
+  # MEASure? sets the function, the range (or AUTO) and triggers one
+  # reading; the range is a plain number (no suffix), rounded up here to
+  # the next range the meter has, so a request is never put on a range
+  # that overloads.
+  read:
+    voltage_dc: {query: "MEAS:VOLT:DC? {range}", ranges: [0.2, 2, 20, 200, 1000]}
+    voltage_rms: {query: "MEAS:VOLT:AC? {range}", ranges: [0.2, 2, 20, 200, 750]}
+    current_dc: {query: "MEAS:CURR:DC? {range}", ranges: [0.0002, 0.002, 0.02, 0.2, 2, 10]}
+    # AC current starts at 20 mA (2.8.2)
+    current_rms: {query: "MEAS:CURR:AC? {range}", ranges: [0.02, 0.2, 2, 10]}
+    resistance: {query: "MEAS:RES? {range}", ranges: [200, 2000, 20000, 200000, 2.0e+6, 1.0e+7, 1.0e+8]}
+    # No range of its own; asking for one is refused
+    frequency: {query: "MEAS:FREQ?"}
+  # Overload on a manual range
+  invalid_value: 9.9e+37

@@ -104,7 +104,7 @@ def test_required_settings_close_the_instrument():
 def test_overload_reading_is_not_a_value():
     i, _ = inst(replies={"MEAS? AUTO": "+9.90000000E+37",
                          "MEAS? 10": "+1.25000000E+00"})
-    with pytest.raises(NotMeasurable, match="out of range"):
+    with pytest.raises(NotMeasurable, match="overload"):
         i.read("voltage_dc")
     assert i.read("voltage_dc", range_=10).value == 1.25
 
