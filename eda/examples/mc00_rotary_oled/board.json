@@ -1,0 +1,2804 @@
+{
+ "schema": 1,
+ "name": "MC00 rotary OLED",
+ "id": "6d633030-726f-4c65-8d6f-6c65642d6264",
+ "notes": [
+  "Written by make_board.py; edit that, not this.",
+  "The product design of template mc00-rotary-oled (PIC32CM MC00 Curiosity Pro (EV15N46A) with OLED C Click and Rotary R Click), made by tools/pp_web/product.py convert().",
+  "The MCU rail is 3.3 V, one rail for the board.",
+  "The package is TQFP48: the first the chip's record lists (the kit's page does not say which is fitted; the packages of this chip share one numbered pinout).",
+  "Rotary R Click: 5v (the socket's +5V) is on the MCU's 3.3 V rail: a product board has one rail unless it says otherwise, and what is on this net works from 1.65 V to 5 V.",
+  "Rotary R Click: vcc is 3v3 (3V3): where the Click's jumper is fitted.",
+  "Not on this board, no footprint: SW2 (EC12D1564402). KiCad 10.0.8 has Rotary_Encoder:RotaryEncoder_Alps_EC12E-Switch_Vertical_H20mm, which is the EC12E's hole pattern. The EC12D with push-on switch is drawing No. 5 of the Alps catalogue page (five 1.05 mm holes: A, E, B in one row, C and D in the other, and two frame lugs): a different pattern, not in the library. Needs a land pattern drawn from that drawing and checked against a part.",
+  "Not known: OLED C Click D1 (D2): Nexperia's PMEG3010ER data sheet was not fetched (their server refuses automated clients): its ratings are not checked here against the converter's peak current. The body in OC-CAD-v102 is a SOD-123W.",
+  "Not known: OLED C Click FP1 (FB2): Both schematics draw a ferrite bead here and neither gives its part number or impedance; the converter's data sheet does not ask for one. The part is in the circuit; its value is not known."
+ ],
+ "outline": [
+  [
+   0,
+   0
+  ],
+  [
+   92.0,
+   0
+  ],
+  [
+   92.0,
+   68.0
+  ],
+  [
+   0,
+   68.0
+  ]
+ ],
+ "thickness": 1.6,
+ "net_classes": [
+  {
+   "name": "Default",
+   "clearance": 0.2,
+   "track_width": 0.2,
+   "via_diameter": 0.6,
+   "via_drill": 0.3
+  },
+  {
+   "name": "Power",
+   "clearance": 0.2,
+   "track_width": 0.3,
+   "via_diameter": 0.6,
+   "via_drill": 0.3,
+   "nets": [
+    "VDD",
+    "GND",
+    "VDDANA",
+    "VDDCORE",
+    "EXT1.VCC_15V",
+    "EXT1.VIN_BOOST",
+    "EXT1.SW"
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "ref": "U1",
+   "value": "PIC32CM1216MC00048",
+   "kind": "mcu",
+   "footprint": "Package_QFP:TQFP-48_7x7mm_P0.5mm",
+   "source": "DS60001638E 2, Figure 2-1: Y8X is the 48-pin TQFP, I -40 to +85 C, E -40 to +125 C (AEC-Q100), T tape and reel. The four part numbers are on Microchip's product search (2026-11-11).",
+   "manufacturer": "Microchip Technology",
+   "mpn": "PIC32CM1216MC00048-I/Y8X",
+   "description": "MCU, TQFP48",
+   "pins": [
+    {
+     "number": "1",
+     "name": "PA00",
+     "type": "bidirectional"
+    },
+    {
+     "number": "2",
+     "name": "PA01",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "PA02",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "PA03",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "GNDANA",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "6",
+     "name": "VDDANA",
+     "type": "power_in",
+     "net": "VDDANA"
+    },
+    {
+     "number": "7",
+     "name": "PB08",
+     "type": "bidirectional",
+     "net": "PB08"
+    },
+    {
+     "number": "8",
+     "name": "PB09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "PA04",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "PA05",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PA06",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "PA07",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "PA08",
+     "type": "bidirectional",
+     "net": "PA08"
+    },
+    {
+     "number": "14",
+     "name": "PA09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "PA10",
+     "type": "bidirectional",
+     "net": "PA10"
+    },
+    {
+     "number": "16",
+     "name": "PA11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "VDDIO",
+     "type": "power_in",
+     "net": "VDD"
+    },
+    {
+     "number": "18",
+     "name": "GNDIO",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "19",
+     "name": "PB10",
+     "type": "bidirectional",
+     "net": "PB10"
+    },
+    {
+     "number": "20",
+     "name": "PB11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "PA12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "PA13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "PA14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "PA15",
+     "type": "bidirectional",
+     "net": "PA15"
+    },
+    {
+     "number": "25",
+     "name": "PA16",
+     "type": "bidirectional",
+     "net": "PA16"
+    },
+    {
+     "number": "26",
+     "name": "PA17",
+     "type": "bidirectional",
+     "net": "PA17"
+    },
+    {
+     "number": "27",
+     "name": "PA18",
+     "type": "bidirectional",
+     "net": "PA18"
+    },
+    {
+     "number": "28",
+     "name": "PA19",
+     "type": "bidirectional",
+     "net": "PA19"
+    },
+    {
+     "number": "29",
+     "name": "PA20",
+     "type": "bidirectional",
+     "net": "PA20"
+    },
+    {
+     "number": "30",
+     "name": "PA21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "PA22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "PA23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "PA24",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "PA25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "GNDIO",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "36",
+     "name": "VDDIO",
+     "type": "power_in",
+     "net": "VDD"
+    },
+    {
+     "number": "37",
+     "name": "PB22",
+     "type": "bidirectional",
+     "net": "PB22"
+    },
+    {
+     "number": "38",
+     "name": "PB23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "PA27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "RESET_N",
+     "type": "input",
+     "net": "RESET"
+    },
+    {
+     "number": "41",
+     "name": "PA28",
+     "type": "bidirectional",
+     "net": "PA28"
+    },
+    {
+     "number": "42",
+     "name": "GNDIO",
+     "type": "power_in",
+     "net": "GND"
+    },
+    {
+     "number": "43",
+     "name": "VDDCORE",
+     "type": "power_out",
+     "net": "VDDCORE"
+    },
+    {
+     "number": "44",
+     "name": "VDDIN",
+     "type": "power_in",
+     "net": "VDD"
+    },
+    {
+     "number": "45",
+     "name": "PA30",
+     "type": "bidirectional",
+     "net": "SWCLK"
+    },
+    {
+     "number": "46",
+     "name": "PA31",
+     "type": "bidirectional",
+     "net": "SWDIO"
+    },
+    {
+     "number": "47",
+     "name": "PB02",
+     "type": "bidirectional",
+     "net": "PB02"
+    },
+    {
+     "number": "48",
+     "name": "PB03",
+     "type": "bidirectional"
+    }
+   ],
+   "at": [
+    24.0,
+    19.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C1",
+   "value": "10uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (10 uF from the 2.7 V - 5.5 V supply to ground); Table 46-1 (VDDIO, VDDIN: 10 uF)",
+   "description": "Supply bulk capacitor, 10 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    9.5,
+    31.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "C2",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2",
+   "description": "VDDIN decoupling, 100 nF at the pin",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    21.25,
+    11.75
+   ],
+   "rotation": 180
+  },
+  {
+   "ref": "C3",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2 (each supply pin pair)",
+   "description": "VDDIO decoupling, 100 nF at each pin",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    23.5,
+    26.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C4",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2 (each supply pin pair)",
+   "description": "VDDIO decoupling, 100 nF at each pin",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    31.5,
+    16.5
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "C5",
+   "value": "10uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (10 uF from VDDANA to ground); Table 46-1 (VDDANA: 100 nF and 10 uF)",
+   "description": "VDDANA filter capacitor, 10 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDDANA"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    13.0,
+    18.5
+   ],
+   "rotation": 270
+  },
+  {
+   "ref": "C6",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF, close to the device); Table 46-1 note 2",
+   "description": "VDDANA decoupling, 100 nF at the pin",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDDANA"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    16.5,
+    18.5
+   ],
+   "rotation": 270
+  },
+  {
+   "ref": "FB1",
+   "value": "bead 220R@100MHz",
+   "kind": "ferrite_bead",
+   "footprint": "Inductor_SMD:L_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (series element from the supply to VDDANA); Table 46-1 note 4 (a ferrite bead, e.g. 50 ohm at 20 MHz and 220 ohm at 100 MHz, low DC resistance)",
+   "description": "Ferrite bead from the supply to VDDANA",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "VDDANA"
+    }
+   ],
+   "at": [
+    13.0,
+    22.75
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C7",
+   "value": "1uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (1 uF from VDDCORE to ground); Table 46-1 (VDDCORE: 100 nF and 1 uF)",
+   "description": "VDDCORE capacitor, 1 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDDCORE"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    24.75,
+    8.25
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C8",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-1 (100 nF from VDDCORE to ground); Table 46-1 note 2",
+   "description": "VDDCORE decoupling, 100 nF at the pin",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDDCORE"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    24.75,
+    11.75
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R1",
+   "value": "1k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "DS60001638E 46.8 ('An external pull-up resistor on the SWCLK pin is critical for reliable operations'), Figure 46-11, Table 46-7 (1 kohm)",
+   "description": "SWCLK pull-up, 1 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "SWCLK"
+    }
+   ],
+   "at": [
+    18.75,
+    7.5
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R2",
+   "value": "100k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "DS60001638E Figure 46-5 (100 kohm to VDD), note 1 (optional)",
+   "description": "RESET pull-up, 100 kohm (optional: the pin has one inside)",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "RESET"
+    }
+   ],
+   "at": [
+    32.0,
+    11.5
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "C9",
+   "value": "4.7nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "DS60001638E Figure 46-5 (4.7 nF from RESET to ground); 46.2 (an RC filter on the RESET pin is critical in a noisy environment)",
+   "description": "RESET filter capacitor, 4.7 nF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "RESET"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    35.25,
+    11.5
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R3",
+   "value": "39R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "DS60001638E Figure 46-5 (39 ohm in series with the switch); 46.5 (it discharges the filter capacitor safely)",
+   "description": "Reset switch series resistor, 39 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "RESET"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "RESET_SW"
+    }
+   ],
+   "at": [
+    38.5,
+    11.5
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "SW1",
+   "value": "button",
+   "kind": "button",
+   "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+   "source": "DS60001638E Figure 46-5; 46.5 ('The reset switch can also be removed, if a manual reset is not desired')",
+   "description": "Reset switch (leave out if no manual reset is wanted)",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "RESET_SW"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    37.0,
+    3.75
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "J1",
+   "value": "Cortex Debug 2x5 1.27mm",
+   "kind": "connector",
+   "footprint": "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD",
+   "source": "DS60001638E 46.8.1, Figure 46-12 (pin 1 VTref to VDD, 2 SWDIO, 3 and 5 GND, 4 SWDCLK, 10 RESET; 6 to 9 not connected), Table 46-8",
+   "description": "Programming and debug header (SWD)",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "name": "VTref",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "name": "SWDIO",
+     "net": "SWDIO"
+    },
+    {
+     "number": "3",
+     "type": "passive",
+     "name": "GND",
+     "net": "GND"
+    },
+    {
+     "number": "4",
+     "type": "passive",
+     "name": "SWCLK",
+     "net": "SWCLK"
+    },
+    {
+     "number": "5",
+     "type": "passive",
+     "name": "GND",
+     "net": "GND"
+    },
+    {
+     "number": "6",
+     "type": "passive",
+     "name": "NC",
+     "no_connect": true
+    },
+    {
+     "number": "7",
+     "type": "passive",
+     "name": "NC",
+     "no_connect": true
+    },
+    {
+     "number": "8",
+     "type": "passive",
+     "name": "NC",
+     "no_connect": true
+    },
+    {
+     "number": "9",
+     "type": "passive",
+     "name": "NC",
+     "no_connect": true
+    },
+    {
+     "number": "10",
+     "type": "passive",
+     "name": "nRESET",
+     "net": "RESET"
+    }
+   ],
+   "at": [
+    13.0,
+    8.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "DS1",
+   "value": "PSP27801",
+   "kind": "module",
+   "footprint": "PP_Display:PSP27801_FPC34_P0.7mm_Solder",
+   "source": "PSP27801-A01 7.3 Pin Assignments (pages 12-13) and 8.2 (page 17); SSD1351-1.3 Table 7-2 (BS[1:0] = 00: 4 line SPI), 8.1.3 (D0 SCLK, D1 SDIN, D2 left open, the other data pins and E to ground), Table 7-1 (E/RD# to VSS in serial mode)",
+   "description": "96 x 96 RGB OLED module with its SSD1351 driver, in 4-wire SPI",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "name": "NC",
+     "no_connect": true
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "name": "VLSS",
+     "net": "GND"
+    },
+    {
+     "number": "3",
+     "type": "passive",
+     "name": "VCC",
+     "net": "EXT1.VCC_15V"
+    },
+    {
+     "number": "4",
+     "type": "passive",
+     "name": "VCI",
+     "net": "VDD"
+    },
+    {
+     "number": "5",
+     "type": "passive",
+     "name": "VDD",
+     "net": "EXT1.VDD"
+    },
+    {
+     "number": "6",
+     "type": "passive",
+     "name": "IREF",
+     "net": "EXT1.IREF"
+    },
+    {
+     "number": "7",
+     "type": "passive",
+     "name": "RES#",
+     "net": "PA20"
+    },
+    {
+     "number": "8",
+     "type": "passive",
+     "name": "D/C#",
+     "net": "PB10"
+    },
+    {
+     "number": "9",
+     "type": "passive",
+     "name": "CS#",
+     "net": "PA17"
+    },
+    {
+     "number": "10",
+     "type": "passive",
+     "name": "BS1",
+     "net": "GND"
+    },
+    {
+     "number": "11",
+     "type": "passive",
+     "name": "BS0",
+     "net": "GND"
+    },
+    {
+     "number": "12",
+     "type": "passive",
+     "name": "R/W#",
+     "net": "PB08"
+    },
+    {
+     "number": "13",
+     "type": "passive",
+     "name": "E/RD#",
+     "net": "GND"
+    },
+    {
+     "number": "14",
+     "type": "passive",
+     "name": "D0",
+     "net": "PA19"
+    },
+    {
+     "number": "15",
+     "type": "passive",
+     "name": "D1",
+     "net": "PA18"
+    },
+    {
+     "number": "16",
+     "type": "passive",
+     "name": "D2",
+     "no_connect": true
+    },
+    {
+     "number": "17",
+     "type": "passive",
+     "name": "D3",
+     "net": "GND"
+    },
+    {
+     "number": "18",
+     "type": "passive",
+     "name": "D4",
+     "net": "GND"
+    },
+    {
+     "number": "19",
+     "type": "passive",
+     "name": "D5",
+     "net": "GND"
+    },
+    {
+     "number": "20",
+     "type": "passive",
+     "name": "D6",
+     "net": "GND"
+    },
+    {
+     "number": "21",
+     "type": "passive",
+     "name": "D7",
+     "net": "GND"
+    },
+    {
+     "number": "22",
+     "type": "passive",
+     "name": "D8",
+     "net": "GND"
+    },
+    {
+     "number": "23",
+     "type": "passive",
+     "name": "D9",
+     "net": "GND"
+    },
+    {
+     "number": "24",
+     "type": "passive",
+     "name": "D10",
+     "net": "GND"
+    },
+    {
+     "number": "25",
+     "type": "passive",
+     "name": "D11",
+     "net": "GND"
+    },
+    {
+     "number": "26",
+     "type": "passive",
+     "name": "D12",
+     "net": "GND"
+    },
+    {
+     "number": "27",
+     "type": "passive",
+     "name": "D13",
+     "net": "GND"
+    },
+    {
+     "number": "28",
+     "type": "passive",
+     "name": "D14",
+     "net": "GND"
+    },
+    {
+     "number": "29",
+     "type": "passive",
+     "name": "D15",
+     "net": "GND"
+    },
+    {
+     "number": "30",
+     "type": "passive",
+     "name": "VSL",
+     "net": "EXT1.VSL"
+    },
+    {
+     "number": "31",
+     "type": "passive",
+     "name": "VDDIO",
+     "net": "VDD"
+    },
+    {
+     "number": "32",
+     "type": "passive",
+     "name": "VCOMH",
+     "net": "EXT1.VCOMH"
+    },
+    {
+     "number": "33",
+     "type": "passive",
+     "name": "VCC",
+     "net": "EXT1.VCC_15V"
+    },
+    {
+     "number": "34",
+     "type": "passive",
+     "name": "VSS",
+     "net": "GND"
+    }
+   ],
+   "manufacturer": "Shenzhen Boxing World Technology (P&S)",
+   "mpn": "PSP27801",
+   "at": [
+    70.0,
+    8.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C10",
+   "value": "1uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (C2 on VCI; C1, C2, C4: 1 uF/16 V, 0805)",
+   "description": "VCI capacitor, 1 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    53.0,
+    16.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C11",
+   "value": "1uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (C1 on VDDIO; C1, C2, C4: 1 uF/16 V, 0805)",
+   "description": "VDDIO capacitor, 1 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    59.0,
+    16.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C12",
+   "value": "1uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (C4 on VDD; C1, C2, C4: 1 uF/16 V, 0805); SSD1351-1.3 Table 7-1 (a capacitor between VDD and VSS under all circumstances)",
+   "description": "VDD capacitor, 1 uF: the core regulator's",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    65.0,
+    16.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C13",
+   "value": "4.7uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (C3 on VCC; C3, C5: 4.7 uF/35 V, tantalum type, or Vishay 572D475X0025A2T)",
+   "description": "VCC capacitor at the panel, 4.7 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VCC_15V"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    71.0,
+    16.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C14",
+   "value": "4.7uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (C5 on VCOMH; C3, C5: 4.7 uF/35 V, tantalum type, or Vishay 572D475X0025A2T); SSD1351-1.3 Table 7-1 (a capacitor between VCOMH and VSS)",
+   "description": "VCOMH capacitor, 4.7 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VCOMH"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    77.0,
+    16.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R4",
+   "value": "1M",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (Riref: 1 Mohm 1%, 0603); SSD1351-1.3 8.6 (a resistor between IREF and VSS; about 12.5 uA)",
+   "description": "IREF resistor, 1 Mohm: sets the segment current reference",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.IREF"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    83.0,
+    16.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R5",
+   "value": "50R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "PSP27801-A01 8.2 (RD: 50 ohm 1/4 W); SSD1351-1.3 Table 7-1 (VSL has to connect with resistor and diode to ground)",
+   "description": "VSL resistor, 50 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VSL"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.VSL_D"
+    }
+   ],
+   "at": [
+    53.0,
+    20.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "D1",
+   "value": "RB480K",
+   "kind": "diode_array",
+   "footprint": "Package_TO_SOT_SMD:SOT-343_SC-70-4",
+   "source": "PSP27801-A01 8.2 (D1, D2: RB480K, ROHM); RB480K-R003 page 1 (inner circuit: anode 2 to cathode 1, anode 3 to cathode 4; SOT-343)",
+   "description": "The two VSL diodes in series to ground (one RB480K: two Schottky diodes)",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "name": "K1",
+     "net": "GND"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "name": "A1",
+     "net": "EXT1.VSL_MID"
+    },
+    {
+     "number": "3",
+     "type": "passive",
+     "name": "A2",
+     "net": "EXT1.VSL_D"
+    },
+    {
+     "number": "4",
+     "type": "passive",
+     "name": "K2",
+     "net": "EXT1.VSL_MID"
+    }
+   ],
+   "manufacturer": "ROHM",
+   "mpn": "RB480KTL",
+   "at": [
+    59.0,
+    20.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R6",
+   "value": "100k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SSD1351-1.3 Table 7-1 (CS#: enabled only when pulled low); it gives no value: 100 kohm is OC-SCH-v102 R7",
+   "description": "Pull-up on CS#: not selected while the host's pin is not driven, 100 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "PA17"
+    }
+   ],
+   "at": [
+    65.0,
+    20.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R7",
+   "value": "10k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SSD1351-1.3 Table 7-1 (RES#: keep this pin pulled high during normal operation); it gives no value: 10 kohm is OC-SCH-v102 R8",
+   "description": "Pull-up on RES#, 10 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "PA20"
+    }
+   ],
+   "at": [
+    71.0,
+    20.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "U2",
+   "value": "TPS61041",
+   "kind": "ic",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "source": "SLVS413L Table 4-1 (DBV: SW 1, GND 2, FB 3, EN 4, VIN 5), 5.3 (VIN 1.8 V to 6 V, output to 28 V), 7.2 (typical application); PSP27801-A01 6.1 (VCC 15 V)",
+   "description": "Boost converter making the panel's 15 V from the 3.3 V supply",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "name": "SW",
+     "net": "EXT1.SW"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "name": "GND",
+     "net": "GND"
+    },
+    {
+     "number": "3",
+     "type": "passive",
+     "name": "FB",
+     "net": "EXT1.FB"
+    },
+    {
+     "number": "4",
+     "type": "passive",
+     "name": "EN",
+     "net": "PB02"
+    },
+    {
+     "number": "5",
+     "type": "passive",
+     "name": "VIN",
+     "net": "EXT1.VIN_BOOST"
+    }
+   ],
+   "manufacturer": "Texas Instruments",
+   "mpn": "TPS61041DBVR",
+   "at": [
+    77.0,
+    20.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "L1",
+   "value": "10uH",
+   "kind": "inductor",
+   "footprint": "Inductor_SMD:L_1210_3225Metric",
+   "source": "SLVS413L 5.3 (inductor 2.2 uH to 10 uH) and Table 7-2 (TPS61041: 10 uH, high efficiency)",
+   "description": "Boost inductor, 10 uH",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VIN_BOOST"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.SW"
+    }
+   ],
+   "at": [
+    83.0,
+    20.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "D2",
+   "value": "PMEG3010ER",
+   "kind": "diode",
+   "footprint": "Diode_SMD:Nexperia_CFP3_SOD-123W",
+   "source": "SLVS413L 7.2.2.6 (a Schottky diode must be used; its current rating must meet the converter's peak current); the part is OC-SCH-v102 D1",
+   "description": "Boost rectifier, a Schottky diode",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.SW"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VCC_15V"
+    }
+   ],
+   "manufacturer": "Nexperia",
+   "mpn": "PMEG3010ER,115",
+   "at": [
+    53.0,
+    25.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R8",
+   "value": "220k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SLVS413L 7.2.2.2 equation 5 (VOUT = 1.233 V x (1 + R1/R2)): with 220 kohm + 1.8 Mohm over 180 kohm, 15.07 V; the values are OC-SCH-v102 R1, R2, R3",
+   "description": "Upper feedback resistor, first part, 220 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VCC_15V"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.FB_MID"
+    }
+   ],
+   "at": [
+    59.0,
+    25.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R9",
+   "value": "1.8M",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SLVS413L 7.2.2.2 equation 5 (a maximum of 2.2 Mohm for the upper resistor); the values are OC-SCH-v102 R1, R2, R3",
+   "description": "Upper feedback resistor, second part, 1.8 Mohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.FB_MID"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.FB"
+    }
+   ],
+   "at": [
+    65.0,
+    25.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R10",
+   "value": "180k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SLVS413L 7.2.2.2 equation 5 (typically 200 kohm for the lower resistor); the values are OC-SCH-v102 R1, R2, R3",
+   "description": "Lower feedback resistor, 180 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.FB"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    71.0,
+    25.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C15",
+   "value": "4.7pF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "SLVS413L 7.2.2.2 (a feedforward capacitor across the upper feedback resistor is required; equation 6 gives its value from the switching frequency, 10 pF a starting point); 4.7 pF is OC-SCH-v102 C1",
+   "description": "Feedforward capacitor across the upper feedback resistors, 4.7 pF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VCC_15V"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.FB"
+    }
+   ],
+   "at": [
+    77.0,
+    25.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C16",
+   "value": "4.7uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "SLVS413L 7.2.2.4 and Table 7-3 (4.7 uF/X5R/1210, 25 V, as output capacitor)",
+   "description": "Boost output capacitor, 4.7 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VCC_15V"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    83.0,
+    25.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C17",
+   "value": "10uF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "SLVS413L 7.2.2.5 (4.7 uF is sufficient for most applications; the value can be increased for better filtering) and Table 7-3 (10 uF/X5R/0805, 6.3 V); 10 uF is OC-SCH-v102 C3",
+   "description": "Boost input capacitor, 10 uF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT1.VIN_BOOST"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    53.0,
+    29.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "FB2",
+   "value": "ferrite bead (value not known)",
+   "kind": "ferrite_bead",
+   "footprint": "Inductor_SMD:L_0805_2012Metric",
+   "source": "OC-SCH-v102 FP1 (FERRITE)",
+   "description": "Ferrite bead between the 3.3 V supply and the boost converter's input",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT1.VIN_BOOST"
+    }
+   ],
+   "at": [
+    59.0,
+    29.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R11",
+   "value": "10k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SLVS413L Table 4-1 (EN must not be left floating and needs to be terminated); it gives no value: 10 kohm is OC-SCH-v102 R9",
+   "description": "Pull-down on EN: the 15 V supply stays off until the host turns it on, 10 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "PB02"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    65.0,
+    29.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "U3",
+   "value": "74HC595",
+   "kind": "ic",
+   "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "source": "SCLS041J Table 5-1 Pin Functions (page 3): QA 15, QB-QH 1-7, GND 8, QH' 9, SRCLR 10, SRCLK 11, RCLK 12, OE 13, SER 14, VCC 16; 8 (outputs enabled while OE is low); RR-CAD-v100 (SOIC-16)",
+   "description": "Shift register driving LEDs 1 to 8 (first of the chain)",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "name": "QB",
+     "net": "EXT2.Q2"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "name": "QC",
+     "net": "EXT2.Q3"
+    },
+    {
+     "number": "3",
+     "type": "passive",
+     "name": "QD",
+     "net": "EXT2.Q4"
+    },
+    {
+     "number": "4",
+     "type": "passive",
+     "name": "QE",
+     "net": "EXT2.Q5"
+    },
+    {
+     "number": "5",
+     "type": "passive",
+     "name": "QF",
+     "net": "EXT2.Q6"
+    },
+    {
+     "number": "6",
+     "type": "passive",
+     "name": "QG",
+     "net": "EXT2.Q7"
+    },
+    {
+     "number": "7",
+     "type": "passive",
+     "name": "QH",
+     "net": "EXT2.Q8"
+    },
+    {
+     "number": "8",
+     "type": "passive",
+     "name": "GND",
+     "net": "GND"
+    },
+    {
+     "number": "9",
+     "type": "passive",
+     "name": "QH'",
+     "net": "EXT2.Q7S"
+    },
+    {
+     "number": "10",
+     "type": "passive",
+     "name": "SRCLR#",
+     "net": "PA10"
+    },
+    {
+     "number": "11",
+     "type": "passive",
+     "name": "SRCLK",
+     "net": "PA19"
+    },
+    {
+     "number": "12",
+     "type": "passive",
+     "name": "RCLK",
+     "net": "PA15"
+    },
+    {
+     "number": "13",
+     "type": "passive",
+     "name": "OE#",
+     "net": "GND"
+    },
+    {
+     "number": "14",
+     "type": "passive",
+     "name": "SER",
+     "net": "PA18"
+    },
+    {
+     "number": "15",
+     "type": "passive",
+     "name": "QA",
+     "net": "EXT2.Q1"
+    },
+    {
+     "number": "16",
+     "type": "passive",
+     "name": "VCC",
+     "net": "VDD"
+    }
+   ],
+   "manufacturer": "Texas Instruments",
+   "at": [
+    10.0,
+    46.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "U4",
+   "value": "74HC595",
+   "kind": "ic",
+   "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "source": "SCLS041J Table 5-1 Pin Functions (page 3): QA 15, QB-QH 1-7, GND 8, QH' 9, SRCLR 10, SRCLK 11, RCLK 12, OE 13, SER 14, VCC 16; 8 (outputs enabled while OE is low); RR-CAD-v100 (SOIC-16)",
+   "description": "Shift register driving LEDs 9 to 16 (second of the chain)",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "name": "QB",
+     "net": "EXT2.Q10"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "name": "QC",
+     "net": "EXT2.Q11"
+    },
+    {
+     "number": "3",
+     "type": "passive",
+     "name": "QD",
+     "net": "EXT2.Q12"
+    },
+    {
+     "number": "4",
+     "type": "passive",
+     "name": "QE",
+     "net": "EXT2.Q13"
+    },
+    {
+     "number": "5",
+     "type": "passive",
+     "name": "QF",
+     "net": "EXT2.Q14"
+    },
+    {
+     "number": "6",
+     "type": "passive",
+     "name": "QG",
+     "net": "EXT2.Q15"
+    },
+    {
+     "number": "7",
+     "type": "passive",
+     "name": "QH",
+     "net": "EXT2.Q16"
+    },
+    {
+     "number": "8",
+     "type": "passive",
+     "name": "GND",
+     "net": "GND"
+    },
+    {
+     "number": "9",
+     "type": "passive",
+     "name": "QH'",
+     "net": "PA16"
+    },
+    {
+     "number": "10",
+     "type": "passive",
+     "name": "SRCLR#",
+     "net": "PA10"
+    },
+    {
+     "number": "11",
+     "type": "passive",
+     "name": "SRCLK",
+     "net": "PA19"
+    },
+    {
+     "number": "12",
+     "type": "passive",
+     "name": "RCLK",
+     "net": "PA15"
+    },
+    {
+     "number": "13",
+     "type": "passive",
+     "name": "OE#",
+     "net": "GND"
+    },
+    {
+     "number": "14",
+     "type": "passive",
+     "name": "SER",
+     "net": "EXT2.Q7S"
+    },
+    {
+     "number": "15",
+     "type": "passive",
+     "name": "QA",
+     "net": "EXT2.Q9"
+    },
+    {
+     "number": "16",
+     "type": "passive",
+     "name": "VCC",
+     "net": "VDD"
+    }
+   ],
+   "manufacturer": "Texas Instruments",
+   "at": [
+    10.0,
+    59.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "D3",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 1 (red, anode from R1, cathode to GND)",
+   "description": "LED 1 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED1"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    20.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D4",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 2 (red, anode from R2, cathode to GND)",
+   "description": "LED 2 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED2"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    25.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D5",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 3 (red, anode from R3, cathode to GND)",
+   "description": "LED 3 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED3"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    30.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D6",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 4 (red, anode from R4, cathode to GND)",
+   "description": "LED 4 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED4"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    35.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D7",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 5 (red, anode from R5, cathode to GND)",
+   "description": "LED 5 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED5"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    40.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D8",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 6 (red, anode from R6, cathode to GND)",
+   "description": "LED 6 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED6"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    45.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D9",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 7 (red, anode from R7, cathode to GND)",
+   "description": "LED 7 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED7"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    50.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D10",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 8 (red, anode from R8, cathode to GND)",
+   "description": "LED 8 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED8"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    55.0,
+    47.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D11",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 9 (red, anode from R9, cathode to GND)",
+   "description": "LED 9 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED9"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    20.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D12",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 10 (red, anode from R10, cathode to GND)",
+   "description": "LED 10 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED10"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    25.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D13",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 11 (red, anode from R11, cathode to GND)",
+   "description": "LED 11 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED11"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    30.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D14",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 12 (red, anode from R12, cathode to GND)",
+   "description": "LED 12 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED12"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    35.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D15",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 13 (red, anode from R13, cathode to GND)",
+   "description": "LED 13 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED13"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    40.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D16",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 14 (red, anode from R14, cathode to GND)",
+   "description": "LED 14 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED14"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    45.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D17",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 15 (red, anode from R15, cathode to GND)",
+   "description": "LED 15 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED15"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    50.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "D18",
+   "value": "LED red",
+   "kind": "led",
+   "footprint": "LED_SMD:LED_0805_2012Metric",
+   "source": "RR-SCH-v100 LED 16 (red, anode from R16, cathode to GND)",
+   "description": "LED 16 of the ring of 16",
+   "pins": [
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED16"
+    },
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    55.0,
+    60.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R12",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R1 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 1, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q1"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED1"
+    }
+   ],
+   "at": [
+    20.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R13",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R2 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 2, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q2"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED2"
+    }
+   ],
+   "at": [
+    25.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R14",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R3 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 3, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q3"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED3"
+    }
+   ],
+   "at": [
+    30.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R15",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R4 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 4, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q4"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED4"
+    }
+   ],
+   "at": [
+    35.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R16",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R5 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 5, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q5"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED5"
+    }
+   ],
+   "at": [
+    40.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R17",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R6 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 6, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q6"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED6"
+    }
+   ],
+   "at": [
+    45.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R18",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R7 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 7, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q7"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED7"
+    }
+   ],
+   "at": [
+    50.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R19",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R8 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 8, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q8"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED8"
+    }
+   ],
+   "at": [
+    55.0,
+    42.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R20",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R9 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 9, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q9"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED9"
+    }
+   ],
+   "at": [
+    20.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R21",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R10 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 10, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q10"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED10"
+    }
+   ],
+   "at": [
+    25.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R22",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R11 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 11, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q11"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED11"
+    }
+   ],
+   "at": [
+    30.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R23",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R12 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 12, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q12"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED12"
+    }
+   ],
+   "at": [
+    35.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R24",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R13 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 13, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q13"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED13"
+    }
+   ],
+   "at": [
+    40.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R25",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R14 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 14, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q14"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED14"
+    }
+   ],
+   "at": [
+    45.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R26",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R15 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 15, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q15"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED15"
+    }
+   ],
+   "at": [
+    50.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "R27",
+   "value": "220R",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "RR-SCH-v100 R16 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "description": "Series resistor of LED 16, 220 ohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "EXT2.Q16"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "EXT2.LED16"
+    }
+   ],
+   "at": [
+    55.0,
+    55.0
+   ],
+   "rotation": 90
+  },
+  {
+   "ref": "C18",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "SCLS041J 10 Power Supply Recommendations (page 15): 0.1 uF at each VCC pin, as close to the pin as possible",
+   "description": "Bypass capacitor of a shift register, 100 nF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    66.0,
+    43.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C19",
+   "value": "100nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "SCLS041J 10 Power Supply Recommendations (page 15): 0.1 uF at each VCC pin",
+   "description": "Bypass capacitor of a shift register, 100 nF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    72.0,
+    43.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R28",
+   "value": "4.7k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SCLS041J 6.3 note 1 (inputs must be held at VCC or GND) and Table 5-1 (SRCLR); the data sheet gives no value: 4.7 kohm is RR-SCH-v100 R18",
+   "description": "Pull-up on the registers' clear input: not cleared while the host's pin is not driven, 4.7 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "PA10"
+    }
+   ],
+   "at": [
+    78.0,
+    43.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R29",
+   "value": "4.7k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "SCLS041J 6.3 note 1 (inputs must be held at VCC or GND) and Table 5-1 (RCLK); the data sheet gives no value: 4.7 kohm is RR-SCH-v100 R19",
+   "description": "Pull-down on the latch clock: no latch edge while the host's pin is not driven, 4.7 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "PA15"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    84.0,
+    43.0
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R30",
+   "value": "22k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "EC12D-CAT page 256 (test circuit: a resistor from each of terminals A and B to the supply, common C to ground), page 254 (0.5 mA 5 V DC each lead: 22 kohm is 0.23 mA at 5 V); the value is RR-SCH-v100 R20",
+   "description": "Pull-up of encoder output B, 22 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "PA08"
+    }
+   ],
+   "at": [
+    66.0,
+    47.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "R31",
+   "value": "22k",
+   "kind": "resistor",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "source": "EC12D-CAT page 256 (test circuit), page 254 (0.5 mA 5 V DC each lead); the value is RR-SCH-v100 R21",
+   "description": "Pull-up of encoder output A, 22 kohm",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "VDD"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "PB22"
+    }
+   ],
+   "at": [
+    72.0,
+    47.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C20",
+   "value": "10nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "EC12D-CAT page 256 (sliding noise: chattering 3 ms max., bounce 2 ms max.; it gives no filter); the value is RR-SCH-v100 C7",
+   "description": "Debounce capacitor of encoder output B, 10 nF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "PA08"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    78.0,
+    47.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "C21",
+   "value": "10nF",
+   "kind": "capacitor",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "source": "EC12D-CAT page 256 (sliding noise: chattering 3 ms max., bounce 2 ms max.; it gives no filter); the value is RR-SCH-v100 C8",
+   "description": "Debounce capacitor of encoder output A, 10 nF",
+   "pins": [
+    {
+     "number": "1",
+     "type": "passive",
+     "net": "PB22"
+    },
+    {
+     "number": "2",
+     "type": "passive",
+     "net": "GND"
+    }
+   ],
+   "at": [
+    84.0,
+    47.5
+   ],
+   "rotation": 0
+  },
+  {
+   "ref": "J2",
+   "value": "Supply 1x2 2.54mm",
+   "kind": "connector",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+   "source": "Not in a record: this board's own part. The supply enters here: 3.3 V, the one rail the conversion assumed.",
+   "description": "Supply header: VDD, GND",
+   "pins": [
+    {
+     "number": "1",
+     "net": "VDD",
+     "type": "power_out"
+    },
+    {
+     "number": "2",
+     "net": "GND",
+     "type": "power_out"
+    }
+   ],
+   "at": [
+    5.5,
+    30.0
+   ],
+   "rotation": 0
+  }
+ ]
+}

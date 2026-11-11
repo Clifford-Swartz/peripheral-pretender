@@ -175,5 +175,15 @@
       "device": "pic32cm1216mc00048",
       "package": "TQFP48"
     }
+  },
+  {
+    "id": "mc00-rotary-oled-board",
+    "name": "Rotary angle on an OLED C, as a board",
+    "description": "The Rotary R and OLED C prototype made into a board that starts from the chip: the PIC32CM1216MC00048 with its data sheet's support circuit and each Click's functional circuit, the same firmware on the same pads.",
+    "board": "chip-pic32cm1216mc00048-tqfp48",
+    "product": {
+      "from": "mc00-rotary-oled",
+      "package": "TQFP48"
+    }
   }
 ]

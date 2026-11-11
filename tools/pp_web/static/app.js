@@ -730,15 +730,19 @@ function clickRows(tv) {
       const head = document.createElement("div");
       head.className = "slot-head";
       head.innerHTML = `<b>${h.id}</b><span class="slot-click"></span>`;
-      const off = document.createElement("button");
-      off.className = "slot-off";
-      off.title = isWired ? `Take ${h.slot} off the bench` : `Take the Click off ${h.id}`;
-      off.textContent = "×";
-      off.addEventListener("click", () => {
-        if (isWired) Bench.removePart(h.slot);
-        else send({ type: "click", twin: tv.key, slot: h.slot, click: null });
-      });
-      head.appendChild(off);
+      // A product design's circuit is parts on the bench, not a Click to
+      // take off
+      if (!(c && c.circuit)) {
+        const off = document.createElement("button");
+        off.className = "slot-off";
+        off.title = isWired ? `Take ${h.slot} off the bench` : `Take the Click off ${h.id}`;
+        off.textContent = "×";
+        off.addEventListener("click", () => {
+          if (isWired) Bench.removePart(h.slot);
+          else send({ type: "click", twin: tv.key, slot: h.slot, click: null });
+        });
+        head.appendChild(off);
+      }
       const body = document.createElement("div");
       body.className = "slot-body";
       row.append(head, body);
@@ -746,13 +750,15 @@ function clickRows(tv) {
     }
     const def = c && catalog[c.id], body = row.querySelector(".slot-body");
     row.querySelector(".slot-click").textContent = def
-      ? `${def.name}${isWired ? (c.plugged ? " · wired" : " · not connected") : ""}`
+      ? c.circuit ? `${def.name}'s circuit${c.plugged ? " · on its pads" : " · not connected"}`
+      : `${def.name}${isWired ? (c.plugged ? " · wired" : " · not connected") : ""}`
       : "empty: drag a Click here from the palette";
     row.classList.toggle("empty", !def);
     if (!def) { body.textContent = ""; body.dataset.click = ""; continue; }
     if (body.dataset.click !== c.id) {
       body.dataset.click = c.id;
       body.innerHTML = `<div class="click-desc">${def.chip} · ${def.bus} · ${def.description}</div>`;
+      if (c.circuit) circuitView(body, h, def);
       for (const ctl of def.controls) {
         const r = document.createElement("label");
         r.className = "control";
@@ -826,6 +832,46 @@ function clickRows(tv) {
       sw.style.boxShadow = `0 0 ${(4 + 10 * lit).toFixed(1)}px rgb(${r}, ${g}, ${b})`;
     }
   }
+}
+
+// A product design has no Click board to draw on: what the Click showed
+// (its display, its LEDs) and its push buttons go in its row of the side
+// panel, fed by the same properties of the same model
+function circuitView(body, h, def) {
+  const view = document.createElement("div");
+  view.className = "circuit-view";
+  const d = def.display;
+  if (d && d.type === "panel") {
+    const cv = document.createElement("canvas");
+    cv.className = "click-panel";
+    cv.width = d.width;
+    cv.height = d.height;
+    cv.dataset.prop = `${h.slot}.${d.property}`;
+    view.appendChild(cv);
+  }
+  if (d && d.type === "bits") {
+    const bits = document.createElement("div");
+    bits.className = "circuit-bits";
+    for (const led of d.leds) {
+      const el = document.createElement("div");
+      el.className = "click-led pinned bits";
+      el.style.background = d.color;
+      el.title = led.id || `bit ${led.bit}`;
+      el.dataset.prop = `${h.slot}.${d.property}`;
+      el.dataset.bit = led.bit;
+      bits.appendChild(el);
+    }
+    view.appendChild(bits);
+  }
+  for (const btn of def.buttons || []) {
+    const b = document.createElement("button");
+    b.textContent = btn.id;
+    const hold = (down) => send({ type: "control", twin: h.twin, slot: h.slot, id: btn.id, value: down ? 1 : 0 });
+    b.addEventListener("pointerdown", () => hold(true));
+    for (const up of ["pointerup", "pointerleave"]) b.addEventListener(up, () => hold(false));
+    view.appendChild(b);
+  }
+  if (view.children.length) body.appendChild(view);
 }
 
 // Elements of @tv's: on the board, its wired Clicks on the bench, and the

@@ -25,15 +25,17 @@ const Schematic = (() => {
     const path=d=>g.append(el("path",{d}));
     const text=(x,y,t,cls="")=>g.append(el("text",{x,y,class:cls,"text-anchor":"middle"},t));
     const type=c.kind==="part" ? c.model.split(":")[0] : "block";
-    const common=["resistor","capacitor","inductor","led","diode","button","switch","pot","motor","voltmeter","nmos"];
+    const common=["resistor","capacitor","inductor","ferrite_bead","led","diode","button","switch","pot","motor","voltmeter","nmos"];
     if(common.includes(type)) {
       g.append(el("rect",{x:38,y:30,width:124,height:76,class:"symbol-drag-area"}));
       text(100,23,c.ref,"project-ref");
-      text(100,113,value(c),"symbol-value");
+      text(100,113,type==="ferrite_bead"?"ferrite bead":value(c),"symbol-value");
       let coords={a:[20,65],b:[180,65]};
       if(type==="resistor"||type==="pot"){
         path("M20 65H65M135 65H180");g.append(el("rect",{x:65,y:53,width:70,height:24,class:"iec-resistor"}));
         if(type==="pot"){coords.w=[100,155];path("M100 155V81M95 90L100 81L105 90");}
+      } else if(type==="ferrite_bead"){
+        path("M20 65H62M138 65H180M70 79L130 51");g.append(el("rect",{x:62,y:53,width:76,height:24,rx:12,class:"iec-resistor"}));
       } else if(type==="capacitor") path("M20 65H93M107 65H180M93 43V87M107 43V87");
       else if(type==="inductor") path("M20 65H60a10 10 0 0 1 20 0a10 10 0 0 1 20 0a10 10 0 0 1 20 0a10 10 0 0 1 20 0H180");
       else if(type==="led"||type==="diode") {
@@ -76,7 +78,7 @@ const Schematic = (() => {
       const names=[...groups.keys()].sort((x,y)=>((x in sides)?0:1)-((y in sides)?0:1)||late(x)-late(y)||natural(x,y));
       const fill=[0,0];
       for(const name of names){
-        const pins=groups.get(name), packaged=pins.every(q=>/^\d+$/.test(q.number));
+        const pins=groups.get(name), packaged=c.kind!=="part"&&pins.every(q=>/^\d+$/.test(q.number));
         pins.sort((x,y)=>packaged?natural(x.name,y.name)||natural(x.number,y.number):natural(x.number,y.number));
         const side=sides[name]??(fill[0]<=fill[1]?0:1);
         if(name&&groups.size>1)labels.push({text:name,side,row:fill[side]++});

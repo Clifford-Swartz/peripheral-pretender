@@ -1,0 +1,83 @@
+{
+ "schema": 1,
+ "name": "MC00 rotary OLED",
+ "template": "mc00-rotary-oled",
+ "profile": "jlcpcb-2layer-1oz",
+ "board_mm": [
+  92.0,
+  68.0
+ ],
+ "spread": 1.0,
+ "steps": [
+  {
+   "step": "netlist",
+   "components": 81,
+   "nets": 65,
+   "issues": [],
+   "left_out": [
+    {
+     "ref": "SW2",
+     "what": "EC12D1564402"
+    }
+   ]
+  },
+  {
+   "step": "erc",
+   "errors": 0,
+   "warnings": 0,
+   "messages": []
+  },
+  {
+   "step": "placement",
+   "errors": 0,
+   "connections_to_route": 189,
+   "messages": []
+  },
+  {
+   "step": "route",
+   "connections": 189,
+   "routed": 177,
+   "failed": [
+    "VDDCORE: pad U1.43",
+    "SWCLK: pad U1.45",
+    "PA17: pad R6.2",
+    "PA17: pad U1.26",
+    "PB10: pad U1.19",
+    "PA20: pad R7.2",
+    "PA20: pad U1.29",
+    "VDD: pad U1.44",
+    "EXT1.VCOMH: pad DS1.32",
+    "PA19: pad U3.11",
+    "VDDANA: pad U1.6",
+    "EXT2.LED1: pad R12.2"
+   ],
+   "passes": 8,
+   "tracks": 1194,
+   "vias": 167
+  },
+  {
+   "step": "drc",
+   "profile": "jlcpcb-2layer-1oz",
+   "errors": 10,
+   "warnings": 83,
+   "unrouted": 12,
+   "skipped": [],
+   "by_rule": {
+    "error unconnected": 10,
+    "warning silk-pad-clearance": 3,
+    "warning silk-width": 80
+   }
+  }
+ ],
+ "whole_design": false,
+ "gaps": [
+  "OLED C Click D1 (D2): Nexperia's PMEG3010ER data sheet was not fetched (their server refuses automated clients): its ratings are not checked here against the converter's peak current. The body in OC-CAD-v102 is a SOD-123W.",
+  "OLED C Click FP1 (FB2): Both schematics draw a ferrite bead here and neither gives its part number or impedance; the converter's data sheet does not ask for one. The part is in the circuit; its value is not known."
+ ],
+ "decisions": [
+  "The MCU rail is 3.3 V, one rail for the board.",
+  "The package is TQFP48: the first the chip's record lists (the kit's page does not say which is fitted; the packages of this chip share one numbered pinout).",
+  "Rotary R Click: 5v (the socket's +5V) is on the MCU's 3.3 V rail: a product board has one rail unless it says otherwise, and what is on this net works from 1.65 V to 5 V.",
+  "Rotary R Click: vcc is 3v3 (3V3): where the Click's jumper is fitted."
+ ]
+}

@@ -382,6 +382,59 @@ What this does not show: that a fabricator accepts the upload (not
 uploaded), that the board works (not built), or that the 23 legend
 warnings matter to JLCPCB (they trim legend themselves).
 
+### A second board, not finished: the rotary angle on an OLED
+
+`eda/examples/mc00_rotary_oled` is the first board that comes from a
+prototype instead of a description written for the core: the product design
+`tools/pp_web/product.py` makes of the PIC32CM MC00 Curiosity Pro with an
+OLED C Click and a Rotary R Click (`docs/design/product-board.md` section
+9b). `make_board.py` restates no value: parts, nets, sources and part
+numbers are `product.convert()`'s through `product.description()`,
+footprints are named by `tools/pp_web/parts.json` and `product.FOOTPRINTS`,
+placement is by rule (the chip's block as on the acceptance board, each
+Click's circuit in rows). It runs the acceptance board's steps one at a
+time, so a board that does not finish still reports how far it got
+(`report.json`, held by `tests/eda/test_product_board.py`):
+
+| Step | Result |
+|---|---|
+| description to design | 81 components (the chip, 79 of the design's 80 parts, a supply header), 65 nets |
+| left off | the EC12D encoder: no footprint (KiCad's EC12E pattern is another part's) |
+| ERC | 0 errors, 0 warnings |
+| placement (by rule), 92 x 68 mm | 0 errors |
+| route (grid) | 177 of 189 connections, 8 passes, 1194 tracks, 167 vias; under two minutes |
+| DRC, `jlcpcb-2layer-1oz` | no rule skipped; the only errors are the 12 connections not made (in 10 nets); 83 warnings (80 library legend lines 0.12 mm wide, 3 legend near a pad) |
+| `kicad-cli pcb drc` (KiCad 10.0.8) on the board so far | the same 12 unconnected items; no copper violation; two warnings (a footprint not in KiCad's own library table, one legend overlap) |
+| fabrication files | none: they are made only for a board with every connection routed and no DRC error, and it is "orderable" only with every part on it |
+| `.kicad_pcb`, `.kicad_pro` of the board so far | written; re-read as the same 81 components |
+
+Footprints: 15 KiCad files now (SOIC-16, SOT-23-5, SOT-23-6, SOT-343, a
+1210 inductor and Nexperia's SOD-123W added), and the first of our own:
+`eda/library/pp-footprints/PP_Display.pretty/PSP27801_FPC34_P0.7mm_Solder`,
+the OLED module's solder tail drawn from its specification's "Suggested PCB
+mounting dimensions" (A01, page 20), kept apart from the KiCad originals
+with its source and what the page does not say.
+
+What this board needs from the core, in the order it would help:
+
+1. **Pours** (stage 2a). About half of the 189 connections are supply: 71
+   to GND and 25 to VDD. As tracks they take the channels the signals need
+   round the TQFP, and the connections left are mostly the chip's own pins
+   (PA17, PA20, PB10, VDD, VDDANA, VDDCORE, SWCLK). Spreading the chip's
+   block by 1.3 and by 1.6 routed no more (176 and 177 of 189), so it is
+   not room that is missing.
+2. **Rip-up of single nets and a clean-up pass** (stage 5): the router
+   retries the whole board with the failed nets first and never moves a
+   track that is in the way.
+3. **Placement by constraint** (stage 3): decoupling at its pin, the LED
+   ring round its encoder, the display's tail at an edge. Here the chip's
+   block is the acceptance board's by hand and the rest is rows.
+4. **A footprint for the EC12D encoder**, and a courtyard for the display's
+   glass above its tail.
+5. **Fabricator part numbers**: the design carries manufacturer part
+   numbers for five parts (the MCU, the module, TPS61041DBVR, RB480KTL,
+   PMEG3010ER,115); the passives have none (`product-board.md` question 1).
+
 ## 9. Where the graph, the bench and the core must meet
 
 The support-circuit record names parts the bench has no type for; the core

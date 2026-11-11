@@ -95,12 +95,21 @@ def test_the_mc00_record_is_the_data_sheets_checklist():
     assert wired(f"{ohms[39.0]}.a", "hole:U.40")
     assert wired(f"{ohms[39.0]}.b", f"{switch}.a")
     assert wired(f"{switch}.b", "rail:GND")
-    # What the bench cannot hold is named, not dropped and not faked
-    pending = {x["ref"]: x for x in made["design"]["pending"]}
-    assert set(pending) == {"FB1", "J1"}
-    assert pending["FB1"]["pins"] == {"a": "VDD", "b": "VDDANA"}
-    assert pending["J1"]["pins"] == {"1": "VDD", "2": "SWDIO", "3": "GND",
-                                     "4": "SWCLK", "5": "GND", "10": "RESET"}
+    # The ferrite bead feeds VDDANA from the supply, and the debug header
+    # is on the pins Figure 46-12 gives it: the bench has both part types
+    # now, so nothing is left pending
+    assert made["design"]["pending"] == []
+    assert parts["FB1"]["type"] == "ferrite_bead"
+    assert wired("FB1.a", "rail:3V3") and wired("FB1.b", "hole:U.6")
+    assert notes["FB1"]["spec"]["ohms_at_100_mhz"] == 220
+    assert parts["J1"]["type"] == "cortex_debug_10"
+    assert bench.PARTS["cortex_debug_10"]["terminals"] == \
+        [str(n) for n in range(1, 11)]
+    for pin, end in (("1", "rail:3V3"), ("2", "hole:U.46"),
+                     ("3", "rail:GND"), ("4", "hole:U.45"),
+                     ("5", "rail:GND"), ("10", "hole:U.40")):
+        assert wired(f"J1.{pin}", end)
+    assert not [w for w in wires if {"J1.6", "J1.7", "J1.8", "J1.9"} & w]
     for part in parts.values():
         assert part["type"] in bench.PARTS
     assert made["design"]["orderable"]["orderable"][0] == \
@@ -146,7 +155,14 @@ def test_the_design_is_the_same_in_circuit_and_pcb(tmp_path, monkeypatch):
     assert doc["views"]["pcb"]["outline"]
     # ... and nothing a product board has is a prototype
     assert not [s for s in states.values() if s["state"] == "prototype"]
-    assert {x["ref"] for x in doc["design"]["pending"]} == {"FB1", "J1"}
+    assert doc["design"]["pending"] == []
+    # The bead joins VDDANA's side to the supply's; the debug header's
+    # pins carry the names Figure 46-12 gives them
+    assert by_ref["FB1"]["pins"][1]["id"] in nets["VDDANA"]["pins"]
+    assert by_ref["FB1"]["pins"][0]["id"] in nets["3V3"]["pins"]
+    assert [p["name"] for p in by_ref["J1"]["pins"]][:5] == \
+        ["VTref", "SWDIO", "GND", "SWCLK", "GND"]
+    assert by_ref["J1"]["pins"][3]["id"] in nets["SWCLK"]["pins"]
 
 
 def test_the_design_survives_a_save_and_goes_with_its_chip(tmp_path,
@@ -162,7 +178,8 @@ def test_the_design_survives_a_save_and_goes_with_its_chip(tmp_path,
 
 def test_a_dev_board_says_what_a_board_from_it_needs(tmp_path, monkeypatch):
     """PCB, on a prototype: no footprint, a PCB starts from the chip; the
-    step is named and not yet enabled, and the chip's example opens."""
+    step is named, and enabled once the chip and every Click on the board
+    have their records. Until then it says what is missing."""
     app = load(tmp_path, monkeypatch, "mc00-rotary-oled")
     doc = app.project_document()
     board, oled, rotary = (doc["pcb_states"][c["id"]]
@@ -171,16 +188,28 @@ def test_a_dev_board_says_what_a_board_from_it_needs(tmp_path, monkeypatch):
     assert "PIC32CM1216MC00048" in board["detail"]
     assert board["action"] == {
         "id": "make-board", "label": "Make a board from this",
-        "enabled": False, "device": DEVICE, "record": True,
+        "enabled": True, "twin": "b1", "device": DEVICE, "record": True,
         "example": {"id": "mc00-product-board",
                     "name": "PIC32CM1216MC00048 on its own board"},
         "why": board["action"]["why"]}
-    assert "SSD1351" in oled["detail"] and not oled["action"]["enabled"]
+    assert "pad for pad" in board["action"]["why"]
+    assert "SSD1351" in oled["detail"] and oled["action"]["enabled"]
+    assert oled["action"]["record"] and rotary["action"]["record"]
     assert "74HC595" in rotary["detail"]
+    # A Click with no record yet stops it, and both cards say which
+    thermo = load(tmp_path, monkeypatch, "mc00-thermo").project_document()
+    board, click = (thermo["pcb_states"][c["id"]]
+                    for c in thermo["components"][:2])
+    assert board["action"]["record"] and not board["action"]["enabled"]
+    assert not click["action"]["enabled"] and not click["action"]["record"]
+    for state in (board, click):
+        assert "No functional-circuit record for the Thermo 8 Click" in \
+            state["action"]["why"]
     # A chip with no record yet says so
     jh = load(tmp_path, monkeypatch, "jh01").project_document()
     state = jh["pcb_states"][jh["components"][0]["id"]]
     assert state["action"]["record"] is False
+    assert not state["action"]["enabled"]
     assert "No support-circuit record" in state["action"]["why"]
 
 
@@ -218,7 +247,7 @@ def test_the_twin_runs_the_product_design(qemu_path, qemu_machines, tmp_path):
         return seen, states, len(app.bench.data["parts"])
 
     seen, states, parts = asyncio.run(scenario())
-    assert parts == 13
+    assert parts == 15          # the checklist's parts, bead and header too
     assert "running" in states
     assert seen == {True, False}, "PA23 did not blink"
 
@@ -250,7 +279,14 @@ CLICK_RECORD = {
         {"id": "power_led", "tag": "convenience", "type": "led",
          "pins": {"a": "led", "k": "gnd"},
          "reason": "shows that the Click board has power",
-         "role": "power LED", "source": "SCH-1 LD1"}]}
+         "role": "power LED", "source": "SCH-1 LD1"},
+        # Which net each pin of the socket is on: the Click's interface
+        {"id": "mikrobus", "tag": "convenience", "type": "mikrobus",
+         "pins": {"3v3": "3v3", "gnd": "gnd", "gnd2": "gnd", "sda": "sda"},
+         "not_connected": ["an", "rst", "cs", "sck", "miso", "mosi", "pwm",
+                           "int", "rx", "tx", "scl", "5v"],
+         "reason": "the headers into the socket",
+         "role": "mikroBUS headers", "source": "SCH-1"}]}
 
 
 def test_a_clicks_record_tags_every_part():
@@ -282,6 +318,30 @@ def test_a_clicks_record_tags_every_part():
                broken(lambda r: r["documents"].pop("SCH-1")))
     assert any("decouple: not cross-checked" in p for p in
                broken(lambda r: r["parts"][1].pop("cross_check")))
+    # The socket's pins are part of the record: every one on a net or
+    # said to be open, in one part
+    assert any("one convenience part of type mikrobus" in p for p in
+               broken(lambda r: r["parts"].pop()))
+    assert any("mikrobus: pins do not match" in p for p in
+               broken(lambda r: r["parts"][4]["not_connected"].remove("an")))
+    # What becomes of a part's nets when it is left out: only said of a
+    # part that can be, and about nets the record has
+    assert broken(lambda r: r["parts"][2].update(
+        when_left_out={"join": [["3v3", "vcc_ic"]]})) == []
+    assert any("always taken" in p for p in broken(
+        lambda r: r["parts"][1].update(
+            when_left_out={"join": [["3v3", "vcc_ic"]]})))
+    assert any("joins two known nets" in p for p in broken(
+        lambda r: r["parts"][3].update(
+            when_left_out={"join": [["led", "nowhere"]]})))
+    # A net a jumper selects says from which, and by what part
+    assert any("select is from" in p for p in broken(
+        lambda r: r["nets"]["vcc_ic"].update(
+            select={"from": ["3v3", "gnd"], "fitted": "5v", "by": "shifter"})))
+    assert any("limits_v is [low, high]" in p for p in broken(
+        lambda r: r["nets"]["vcc_ic"].update(limits_v=[5.5, 2.7])))
+    assert any("kind is one of" in p for p in broken(
+        lambda r: r["documents"]["SCH-1"].update(kind="drawing")))
     # A chip's support record needs no tags, but a tag it has is a known one
     chip = json.loads(json.dumps(product.records()[DEVICE]))
     assert product.check(chip) == []

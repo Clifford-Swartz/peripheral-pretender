@@ -47,6 +47,7 @@ R_PAD = 40.0            # an MCU output pad's output resistance (typical)
 R_PULL = 40e3           # an MCU pull resistor (typical)
 G_MIN = 1e-9            # every net to ground, so floating nets solve
 R_SWITCH = 0.05         # a closed button or switch
+R_BEAD = 0.1            # a ferrite bead at DC (a stand-in, not a part's value)
 V_T = 0.05              # LED/diode n*Vt: 20 mA at Vf, about 3 decades/0.35 V
 I_LED_RATED = 0.020     # full brightness
 I_LED_MAX = 0.030       # above this an LED is overdriven
@@ -86,6 +87,10 @@ PARTS = {
                   "props": {"farads": 1e-6}},
     "inductor": {"name": "Inductor", "terminals": ["a", "b"],
                  "props": {"henries": 1e-3, "ohms": 1.0}},
+    # A ferrite bead: to the solver a small series resistance (its DC
+    # resistance; what it does to noise is not modelled)
+    "ferrite_bead": {"name": "Ferrite bead", "terminals": ["a", "b"],
+                     "props": {"ohms": R_BEAD}},
     # A Click board wired on the bench: its mikroBUS pins (the twin plugs
     # it into the pads they are wired to; no load in the DC solve)
     "click": {"name": "Click board", "terminals": [
@@ -93,9 +98,22 @@ PARTS = {
         "pwm", "int", "rx", "tx", "scl", "sda", "5v", "gnd2"],
         "props": {"click": ""}},
 }
+# Packaged parts (tools/pp_web/parts.json): ICs, modules, connectors, an
+# encoder. Numbered terminals with the maker's pin names, a footprint, no
+# load in the DC solve: on a product board an IC's behaviour is the Click
+# model wired to the pads its pins are on (product.py)
+PACKAGED = store.parts()
+for _type, _part in PACKAGED.items():
+    PARTS[_type] = {"name": _part["name"],
+                    "terminals": [n for n, _ in _part["pins"]],
+                    "props": {}, "packaged": _part["class"],
+                    "pin_names": dict(_part["pins"])}
 CLICK_IDS = set(store.clicks())
-# Parts that change in time: a bench with one runs in ngspice
+# Parts that change in time: a bench where one can be seen runs in ngspice
+# (Bench.dynamic)
 DYNAMIC = {"capacitor", "inductor"}
+# Parts that show what their net does
+INDICATORS = {"led", "rgb_led", "motor", "servo", "voltmeter"}
 # Properties a running circuit takes live (ngspice external sources)
 LIVE = {"pressed", "on", "position"}
 R_OPEN = 1e9            # an open switch, and every node's leak to ground
@@ -353,6 +371,10 @@ class Bench:
         self.holes = holes or {}
         self.pad_max = pad_max_ma / 1000
         self.levels: dict[str, int] = {}
+        # Pads a Click's model drives (a product design's circuits: an
+        # encoder's outputs). They read what the model says, so the bench
+        # neither drives them nor takes them for its own inputs.
+        self.model_pads: set[str] = set()
         self.set(bench or {})
 
     def set(self, bench: dict) -> None:
@@ -367,6 +389,11 @@ class Bench:
         for p in self.data["parts"]:
             for t in PARTS[p["type"]]["terminals"]:
                 nets.find(f"{p['id']}.{t}")
+        # A packaged part's pins load nothing here (an IC's behaviour is
+        # its Click's model): a pad wired only to them is left alone
+        self.noload = {f"{p['id']}.{t}" for p in self.data["parts"]
+                       if PARTS[p["type"]].get("packaged")
+                       for t in PARTS[p["type"]]["terminals"]}
         self.ends = nets
         roots = sorted({nets.find(e) for e in nets.up})
         gnd = nets.find("rail:GND")
@@ -387,14 +414,46 @@ class Bench:
 
     @property
     def dynamic(self) -> bool:
-        """Something on the bench changes in time (see DYNAMIC)."""
-        return any(p["type"] in DYNAMIC for p in self.data["parts"])
+        """Something on the bench changes in time where it can be seen: a
+        capacitor or an inductor whose part of the circuit has a pad the
+        bench feeds, or a part that shows what its net does (an LED, a
+        meter, a motor). A part of the circuit is what parts join without
+        passing through a supply. A decoupling capacitor from a rail to
+        ground changes nothing anyone reads, and neither does a filter on
+        a net no pad and no indicator is on: those stay in the DC solve."""
+        find = self.ends.find
+        walls = {find(e) for e in self.ends.up if e.startswith("rail:")}
+        island = _Nets()
+        conducting = [p for p in self.data["parts"]
+                      if not PARTS[p["type"]].get("packaged") and
+                      p["type"] != "click"]
+        for p in conducting:
+            roots = [find(f"{p['id']}.{t}")
+                     for t in PARTS[p["type"]]["terminals"]]
+            roots = [r for r in roots if r not in walls]
+            for r in roots:
+                island.join(roots[0], r)
+        seen = set()            # islands with a fed pad or an indicator
+        for e in self.ends.up:
+            if e.startswith("pin:") and e[4:] not in self.model_pads and \
+                    find(e) not in walls:
+                seen.add(island.find(find(e)))
+        for p in conducting:
+            if p["type"] in INDICATORS:
+                seen |= {island.find(find(f"{p['id']}.{t}"))
+                         for t in PARTS[p["type"]]["terminals"]
+                         if find(f"{p['id']}.{t}") not in walls}
+        return any(island.find(find(f"{p['id']}.{t}")) in seen
+                   for p in conducting if p["type"] in DYNAMIC
+                   for t in PARTS[p["type"]]["terminals"]
+                   if find(f"{p['id']}.{t}") not in walls)
 
     def _pad_attached(self, pad: str) -> bool:
         """The pad's net has something other than the pad itself on it (a
         part, a rail, or another pad: another board's, wired to it)."""
         root, me = self.ends.find(f"pin:{pad}"), f"pin:{pad}"
         return any(self.ends.find(e) == root and e != me and
+                   e not in self.noload and
                    not (e.startswith("hole:") and
                         self.holes.get(e, {}).get("net") == me)
                    for e in self.ends.up)
@@ -492,7 +551,7 @@ class Bench:
         for p in self.data["parts"]:
             pid, t = p["id"], p["type"]
             end = lambda term: self.n(f"{pid}.{term}")      # noqa: E731
-            if t in ("resistor", "motor", "inductor"):
+            if t in ("resistor", "motor", "inductor", "ferrite_bead"):
                 g(end("a"), end("b"), 1 / p["ohms"])
             elif t == "button" and p["pressed"] or t == "switch" and p["on"]:
                 g(end("a"), end("b"), 1 / R_SWITCH)
@@ -609,7 +668,8 @@ class Bench:
                     info["warn"] = f"{abs(amps) * 1000:.0f} mA: over the " \
                                    f"pad's {self.pad_max * 1000:.0f} mA"
                     res.warnings.append(f"{pad}: {info['warn']}")
-            elif self._pad_attached(pad) and st.analog_mv is None:
+            elif self._pad_attached(pad) and st.analog_mv is None and \
+                    pad not in self.model_pads:
                 # An input wired to the bench reads its net's level
                 prev = self.levels.get(pad, 1 if st.pull > 0 else 0)
                 lvl = 1 if vp > HYST_HI * vdd else 0 if vp < HYST_LO * vdd \
@@ -672,8 +732,11 @@ class Analog:
         named, extra = {}, []
         for i, (root, ends) in enumerate(sorted(roots.items())):
             rails = {e[5:] for e in ends if e.startswith("rail:")}
+            # A pad a Click's model drives is not the circuit's to
+            # drive or read: its net is a node like any other
             pads = sorted(bare_pad(e[4:]) for e in ends
-                          if e.startswith("pin:"))
+                          if e.startswith("pin:") and
+                          e[4:] not in b.model_pads)
             if "GND" in rails:
                 node = "0"
             elif "3V3" in rails:
@@ -720,7 +783,7 @@ class Analog:
         pid, t = p["id"].lower(), p["type"]
         n = lambda term: self._n(p["id"], term)             # noqa: E731
         v = self._v
-        if t in ("resistor", "motor"):
+        if t in ("resistor", "motor", "ferrite_bead"):
             return [f"r_{pid} {n('a')} {n('b')} {p['ohms']:g}"]
         if t == "capacitor":
             return [f"c_{pid} {n('a')} {n('b')} {p['farads']:g}"]

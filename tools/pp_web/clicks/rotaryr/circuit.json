@@ -1,0 +1,1353 @@
+{
+ "schema": 1,
+ "click": "rotaryr",
+ "model": "rotaryr",
+ "title": "Rotary R Click: an EC12D encoder in a ring of 16 LEDs on two 74HC595",
+ "product": {
+  "name": "Rotary R Click",
+  "number": "MIKROE-1823",
+  "version": "v100",
+  "source": "https://www.mikroe.com/rotary-r-click (read 2026-11-11)"
+ },
+ "documents": {
+  "SCLS041J": {
+   "kind": "datasheet",
+   "title": "SNx4HC595 8-Bit Shift Registers With 3-State Output Registers",
+   "maker": "Texas Instruments",
+   "revision": "J, revised October 2021",
+   "url": "https://download.mikroe.com/documents/datasheets/SN74HC595_datasheet.pdf",
+   "sha256": "0a0ad4afca2d534a318808e163d6f0e087dd97138e1f48152e8f7337ca8e35e2",
+   "used": "Table 5-1 (page 3), 6.3 (page 4), 9.2 (pages 13-14), 10 (page 15)"
+  },
+  "SCES515N": {
+   "kind": "datasheet",
+   "title": "SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver",
+   "maker": "Texas Instruments",
+   "revision": "N, revised June 2024",
+   "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf",
+   "sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+   "used": "Table 4-1 (page 3), 5.3, 7.3.3 (page 13), Table 7-1 (page 14), 8.4.1 (page 17)"
+  },
+  "EC12D-CAT": {
+   "kind": "datasheet",
+   "title": "EC12E / EC12D 12mm Size Insulated Shaft Type (encoder catalogue pages 254-257)",
+   "maker": "Alps Alpine",
+   "revision": "undated catalogue pages",
+   "url": "https://download.mikroe.com/documents/datasheets/EC12D1564402_datasheet.pdf",
+   "sha256": "7622826003d39b4ea57cc9e1abf0817e0258c07b0546686060b4a4f9777c1384",
+   "used": "page 254 (ratings), 255 (product line), 256 (drawing No. 5, output wave, sliding noise), 257 (switch)"
+  },
+  "RR-SCH-v100": {
+   "kind": "schematic",
+   "title": "ROTARY R Click schematic v100",
+   "maker": "MikroElektronika",
+   "revision": "v100 (2022)",
+   "url": "https://download.mikroe.com/documents/add-on-boards/click/rotary-r/ROTARY_R_click_v100_Schematic.PDF",
+   "sha256": "335f836a5fc1b2cc7238f8cb22835959a713d464ae9a8e012e714499aded21ef",
+   "used": "the one page"
+  },
+  "RR-CAD-v100": {
+   "kind": "cad",
+   "title": "ROTARY R Click 2D and 3D files (ROTARY R_click_v100.step)",
+   "maker": "MikroElektronika",
+   "revision": "v100",
+   "url": "https://download.mikroe.com/documents/2d-3d-files/ROTARY_R_Click_2d_3d_files.zip",
+   "used": "the names of the bodies: SOIC-16, SOT-23-6, EC12D1564402"
+  }
+ },
+ "note": "Values the IC maker's data sheet gives are the data sheet's; where it asks for a part and gives no value (a pull, a bypass capacitor of a translator, the encoder's filter) the value is the schematic's and the part says so. The schematic's two fiducials (FM1, FM2) are not parts of the circuit.",
+ "findings": [
+  "At 5 V all eight LEDs of one register lit is 8 x (5 V - Vf) / 220 ohm, about 113 mA with a 1.9 V red LED: over the 70 mA total SCLS041J 9.2.2 allows. At 3.3 V it is about 51 mA.",
+  "The push switch connects INT to VCC and the Click has no pull-down on it: the host's pad needs one (the example firmware turns on the PORT's).",
+  "The encoder needs the socket's +5V: its pull-ups and the translators' A side are on it. A host that powers only +3.3V (the mikroBUS Xplained Pro adapter with its supply jumper on +3.3V, as tools/pp_web/adapters.json reads its user guide) leaves the translators' outputs off and both encoder signals held low by R24 and R25. The twin does not simulate supplies, so the prototype works there; to confirm on hardware."
+ ],
+ "nets": {
+  "3v3": {
+   "what": "mikroBUS +3.3V (VCC 3.3V)",
+   "source": "RR-SCH-v100: MIKROBUS DEVICE CONN. +3.3V to VCC 3.3V"
+  },
+  "5v": {
+   "what": "mikroBUS +5V (VCC 5V): the encoder's pull-ups and the translators' A side",
+   "limits_v": [
+    1.65,
+    5.0
+   ],
+   "source": "RR-SCH-v100: +5V to VCC 5V; SCES515N 5.3 (VCCA 1.65 V to 5.5 V); EC12D-CAT page 254 (rating: each lead 0.5 mA 5 V DC)"
+  },
+  "vcc": {
+   "what": "The Click's logic supply (VCC), +3.3V or +5V by the PWR SEL jumper",
+   "select": {
+    "from": [
+     "3v3",
+     "5v"
+    ],
+    "by": "pwr_sel",
+    "fitted": "3v3"
+   },
+   "limits_v": [
+    2.0,
+    5.0
+   ],
+   "source": "RR-SCH-v100: PWR SEL. pin 2 to VCC, drawn on VCC 3.3V; SCLS041J 6.3 (VCC 2 V to 6 V); SCES515N 5.3 (VCCB 1.65 V to 5.5 V); EC12D-CAT page 257 (switch rating 1 mA 5 V DC)"
+  },
+  "gnd": {
+   "what": "Ground",
+   "source": "RR-SCH-v100: both GND pins"
+  },
+  "an": {
+   "what": "ENCB_OUT: encoder B, at the logic level",
+   "driven_by": "click",
+   "source": "RR-SCH-v100: AN to ENCB_OUT (U4 pin 4)"
+  },
+  "pwm": {
+   "what": "ENCA_OUT: encoder A, at the logic level",
+   "driven_by": "click",
+   "source": "RR-SCH-v100: PWM to ENCA_OUT (U5 pin 4)"
+  },
+  "int": {
+   "what": "SW: the push switch, high while pressed (no pull on the Click)",
+   "driven_by": "click",
+   "source": "RR-SCH-v100: INT to SW (U1 terminal D); EC12D-CAT page 256 drawing No. 5 (switch D to E)"
+  },
+  "rst": {
+   "what": "RST: the shift registers' clear, active low",
+   "source": "RR-SCH-v100: RST to U2 and U3 pin 10; SCLS041J Table 5-1 (SRCLR)"
+  },
+  "cs": {
+   "what": "LATCH: the storage register clock",
+   "source": "RR-SCH-v100: CS to LATCH, U2 and U3 pin 12; SCLS041J Table 5-1 (RCLK)"
+  },
+  "sck": {
+   "what": "SCK: the shift register clock",
+   "source": "RR-SCH-v100: SCK to U2 and U3 pin 11; SCLS041J Table 5-1 (SRCLK)"
+  },
+  "mosi": {
+   "what": "SDI: serial data into the first shift register",
+   "source": "RR-SCH-v100: MOSI to SDI, U2 pin 14; SCLS041J Table 5-1 (SER)"
+  },
+  "miso": {
+   "what": "SDO: serial data out of the second shift register",
+   "driven_by": "click",
+   "source": "RR-SCH-v100: MISO to SDO, U3 pin 9; SCLS041J Table 5-1 (QH')"
+  },
+  "q7s": {
+   "what": "The cascade: the first register's serial output into the second",
+   "source": "RR-SCH-v100: U2 pin 9 to U3 pin 14"
+  },
+  "enc_a": {
+   "what": "ENC_A: encoder A with its pull-up and filter capacitor",
+   "source": "RR-SCH-v100: ENC_A (R21, C8, U5 pin 3)"
+  },
+  "enc_b": {
+   "what": "ENC_B: encoder B with its pull-up and filter capacitor",
+   "source": "RR-SCH-v100: ENC_B (R20, C7, U4 pin 3)"
+  },
+  "enc_a_t": {
+   "what": "Encoder terminal A, behind the 0 ohm link R23",
+   "source": "RR-SCH-v100: U1 pin 1 (A) to R23"
+  },
+  "enc_b_t": {
+   "what": "Encoder terminal B, behind the 0 ohm link R22",
+   "source": "RR-SCH-v100: U1 pin 3 (B) to R22"
+  },
+  "pwr_a": {
+   "what": "Between the power LED and its resistor",
+   "source": "RR-SCH-v100: R17 to PWR"
+  },
+  "q1": {
+   "what": "LED01: U2 output QA",
+   "source": "RR-SCH-v100: LED01, U2 pin 15"
+  },
+  "led1": {
+   "what": "Anode of LED 1",
+   "source": "RR-SCH-v100: R1 to LED 1"
+  },
+  "q2": {
+   "what": "LED02: U2 output QB",
+   "source": "RR-SCH-v100: LED02, U2 pin 1"
+  },
+  "led2": {
+   "what": "Anode of LED 2",
+   "source": "RR-SCH-v100: R2 to LED 2"
+  },
+  "q3": {
+   "what": "LED03: U2 output QC",
+   "source": "RR-SCH-v100: LED03, U2 pin 2"
+  },
+  "led3": {
+   "what": "Anode of LED 3",
+   "source": "RR-SCH-v100: R3 to LED 3"
+  },
+  "q4": {
+   "what": "LED04: U2 output QD",
+   "source": "RR-SCH-v100: LED04, U2 pin 3"
+  },
+  "led4": {
+   "what": "Anode of LED 4",
+   "source": "RR-SCH-v100: R4 to LED 4"
+  },
+  "q5": {
+   "what": "LED05: U2 output QE",
+   "source": "RR-SCH-v100: LED05, U2 pin 4"
+  },
+  "led5": {
+   "what": "Anode of LED 5",
+   "source": "RR-SCH-v100: R5 to LED 5"
+  },
+  "q6": {
+   "what": "LED06: U2 output QF",
+   "source": "RR-SCH-v100: LED06, U2 pin 5"
+  },
+  "led6": {
+   "what": "Anode of LED 6",
+   "source": "RR-SCH-v100: R6 to LED 6"
+  },
+  "q7": {
+   "what": "LED07: U2 output QG",
+   "source": "RR-SCH-v100: LED07, U2 pin 6"
+  },
+  "led7": {
+   "what": "Anode of LED 7",
+   "source": "RR-SCH-v100: R7 to LED 7"
+  },
+  "q8": {
+   "what": "LED08: U2 output QH",
+   "source": "RR-SCH-v100: LED08, U2 pin 7"
+  },
+  "led8": {
+   "what": "Anode of LED 8",
+   "source": "RR-SCH-v100: R8 to LED 8"
+  },
+  "q9": {
+   "what": "LED09: U3 output QA",
+   "source": "RR-SCH-v100: LED09, U3 pin 15"
+  },
+  "led9": {
+   "what": "Anode of LED 9",
+   "source": "RR-SCH-v100: R9 to LED 9"
+  },
+  "q10": {
+   "what": "LED10: U3 output QB",
+   "source": "RR-SCH-v100: LED10, U3 pin 1"
+  },
+  "led10": {
+   "what": "Anode of LED 10",
+   "source": "RR-SCH-v100: R10 to LED 10"
+  },
+  "q11": {
+   "what": "LED11: U3 output QC",
+   "source": "RR-SCH-v100: LED11, U3 pin 2"
+  },
+  "led11": {
+   "what": "Anode of LED 11",
+   "source": "RR-SCH-v100: R11 to LED 11"
+  },
+  "q12": {
+   "what": "LED12: U3 output QD",
+   "source": "RR-SCH-v100: LED12, U3 pin 3"
+  },
+  "led12": {
+   "what": "Anode of LED 12",
+   "source": "RR-SCH-v100: R12 to LED 12"
+  },
+  "q13": {
+   "what": "LED13: U3 output QE",
+   "source": "RR-SCH-v100: LED13, U3 pin 4"
+  },
+  "led13": {
+   "what": "Anode of LED 13",
+   "source": "RR-SCH-v100: R13 to LED 13"
+  },
+  "q14": {
+   "what": "LED14: U3 output QF",
+   "source": "RR-SCH-v100: LED14, U3 pin 5"
+  },
+  "led14": {
+   "what": "Anode of LED 14",
+   "source": "RR-SCH-v100: R14 to LED 14"
+  },
+  "q15": {
+   "what": "LED15: U3 output QG",
+   "source": "RR-SCH-v100: LED15, U3 pin 6"
+  },
+  "led15": {
+   "what": "Anode of LED 15",
+   "source": "RR-SCH-v100: R15 to LED 15"
+  },
+  "q16": {
+   "what": "LED16: U3 output QH",
+   "source": "RR-SCH-v100: LED16, U3 pin 7"
+  },
+  "led16": {
+   "what": "Anode of LED 16",
+   "source": "RR-SCH-v100: R16 to LED 16"
+  }
+ },
+ "parts": [
+  {
+   "id": "u1",
+   "ref": "U1",
+   "tag": "function",
+   "type": "ec12d_switch",
+   "part": "EC12D1564402",
+   "mpn": "EC12D1564402",
+   "manufacturer": "Alps Alpine",
+   "pins": {
+    "A": "enc_a_t",
+    "B": "enc_b_t",
+    "C": "gnd",
+    "D": "int",
+    "E": "vcc"
+   },
+   "role": "Incremental encoder, 15 pulses and 30 detents a turn, with a push-on switch",
+   "source": "EC12D-CAT page 255 (EC12D1564402: with switch, 30 detents, 15 pulses), page 256 drawing No. 5 (A, B and common C of the encoder; switch between D and E), page 254 (rating 0.5 mA 5 V DC each lead, common 1 mA); the part number is the name of the body in RR-CAD-v100 and of the data sheet MIKROE links",
+   "cross_check": "RR-SCH-v100 U1 (EC12D): 1 A, 3 B, 5 C to GND, 4 D to SW, 2 E to VCC"
+  },
+  {
+   "id": "u2",
+   "ref": "U2",
+   "tag": "function",
+   "type": "sn74hc595_d",
+   "part": "74HC595, SOIC-16",
+   "pins": {
+    "15": "q1",
+    "8": "gnd",
+    "9": "q7s",
+    "10": "rst",
+    "11": "sck",
+    "12": "cs",
+    "13": "gnd",
+    "14": "mosi",
+    "16": "vcc",
+    "1": "q2",
+    "2": "q3",
+    "3": "q4",
+    "4": "q5",
+    "5": "q6",
+    "6": "q7",
+    "7": "q8"
+   },
+   "role": "Shift register driving LEDs 1 to 8 (first of the chain)",
+   "note": "The schematic names no maker. MIKROE's product page links TI's SN74HC595 data sheet (SCLS041J); the Click's 3D model has a SOIC-16 body. No orderable part number is on either.",
+   "source": "SCLS041J Table 5-1 Pin Functions (page 3): QA 15, QB-QH 1-7, GND 8, QH' 9, SRCLR 10, SRCLK 11, RCLK 12, OE 13, SER 14, VCC 16; 8 (outputs enabled while OE is low); RR-CAD-v100 (SOIC-16)",
+   "cross_check": "RR-SCH-v100 U2 (74HC595): Q0 15, Q1-Q7 1-7, Q7S 9, MR 10 to RST, SHCP 11 to SCK, STCP 12 to LATCH, OE 13 to GND, DS 14"
+  },
+  {
+   "id": "u3",
+   "ref": "U3",
+   "tag": "function",
+   "type": "sn74hc595_d",
+   "part": "74HC595, SOIC-16",
+   "pins": {
+    "15": "q9",
+    "8": "gnd",
+    "9": "miso",
+    "10": "rst",
+    "11": "sck",
+    "12": "cs",
+    "13": "gnd",
+    "14": "q7s",
+    "16": "vcc",
+    "1": "q10",
+    "2": "q11",
+    "3": "q12",
+    "4": "q13",
+    "5": "q14",
+    "6": "q15",
+    "7": "q16"
+   },
+   "role": "Shift register driving LEDs 9 to 16 (second of the chain)",
+   "note": "The schematic names no maker. MIKROE's product page links TI's SN74HC595 data sheet (SCLS041J); the Click's 3D model has a SOIC-16 body. No orderable part number is on either.",
+   "source": "SCLS041J Table 5-1 Pin Functions (page 3): QA 15, QB-QH 1-7, GND 8, QH' 9, SRCLR 10, SRCLK 11, RCLK 12, OE 13, SER 14, VCC 16; 8 (outputs enabled while OE is low); RR-CAD-v100 (SOIC-16)",
+   "cross_check": "RR-SCH-v100 U3 (74HC595): Q0 15, Q1-Q7 1-7, Q7S 9, MR 10 to RST, SHCP 11 to SCK, STCP 12 to LATCH, OE 13 to GND, DS 14"
+  },
+  {
+   "id": "led1",
+   "ref": "LED1",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led1",
+    "k": "gnd"
+   },
+   "role": "LED 1 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 1 (red, anode from R1, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 1"
+  },
+  {
+   "id": "led2",
+   "ref": "LED2",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led2",
+    "k": "gnd"
+   },
+   "role": "LED 2 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 2 (red, anode from R2, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 2"
+  },
+  {
+   "id": "led3",
+   "ref": "LED3",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led3",
+    "k": "gnd"
+   },
+   "role": "LED 3 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 3 (red, anode from R3, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 3"
+  },
+  {
+   "id": "led4",
+   "ref": "LED4",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led4",
+    "k": "gnd"
+   },
+   "role": "LED 4 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 4 (red, anode from R4, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 4"
+  },
+  {
+   "id": "led5",
+   "ref": "LED5",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led5",
+    "k": "gnd"
+   },
+   "role": "LED 5 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 5 (red, anode from R5, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 5"
+  },
+  {
+   "id": "led6",
+   "ref": "LED6",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led6",
+    "k": "gnd"
+   },
+   "role": "LED 6 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 6 (red, anode from R6, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 6"
+  },
+  {
+   "id": "led7",
+   "ref": "LED7",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led7",
+    "k": "gnd"
+   },
+   "role": "LED 7 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 7 (red, anode from R7, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 7"
+  },
+  {
+   "id": "led8",
+   "ref": "LED8",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led8",
+    "k": "gnd"
+   },
+   "role": "LED 8 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 8 (red, anode from R8, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 8"
+  },
+  {
+   "id": "led9",
+   "ref": "LED9",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led9",
+    "k": "gnd"
+   },
+   "role": "LED 9 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 9 (red, anode from R9, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 9"
+  },
+  {
+   "id": "led10",
+   "ref": "LED10",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led10",
+    "k": "gnd"
+   },
+   "role": "LED 10 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 10 (red, anode from R10, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 10"
+  },
+  {
+   "id": "led11",
+   "ref": "LED11",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led11",
+    "k": "gnd"
+   },
+   "role": "LED 11 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 11 (red, anode from R11, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 11"
+  },
+  {
+   "id": "led12",
+   "ref": "LED12",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led12",
+    "k": "gnd"
+   },
+   "role": "LED 12 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 12 (red, anode from R12, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 12"
+  },
+  {
+   "id": "led13",
+   "ref": "LED13",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led13",
+    "k": "gnd"
+   },
+   "role": "LED 13 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 13 (red, anode from R13, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 13"
+  },
+  {
+   "id": "led14",
+   "ref": "LED14",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led14",
+    "k": "gnd"
+   },
+   "role": "LED 14 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 14 (red, anode from R14, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 14"
+  },
+  {
+   "id": "led15",
+   "ref": "LED15",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led15",
+    "k": "gnd"
+   },
+   "role": "LED 15 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 15 (red, anode from R15, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 15"
+  },
+  {
+   "id": "led16",
+   "ref": "LED16",
+   "tag": "function",
+   "type": "led",
+   "value": {
+    "color": "red"
+   },
+   "pins": {
+    "a": "led16",
+    "k": "gnd"
+   },
+   "role": "LED 16 of the ring of 16",
+   "note": "No part number on the schematic. The 3D model's LED bodies are named Everlight 67-21SRC-TR8: a body name, not a bill of materials.",
+   "source": "RR-SCH-v100 LED 16 (red, anode from R16, cathode to GND)",
+   "cross_check": "RR-SCH-v100 LED 16"
+  },
+  {
+   "id": "r1",
+   "ref": "R1",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q1",
+    "b": "led1"
+   },
+   "role": "Series resistor of LED 1, 220 ohm",
+   "source": "RR-SCH-v100 R1 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R1"
+  },
+  {
+   "id": "r2",
+   "ref": "R2",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q2",
+    "b": "led2"
+   },
+   "role": "Series resistor of LED 2, 220 ohm",
+   "source": "RR-SCH-v100 R2 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R2"
+  },
+  {
+   "id": "r3",
+   "ref": "R3",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q3",
+    "b": "led3"
+   },
+   "role": "Series resistor of LED 3, 220 ohm",
+   "source": "RR-SCH-v100 R3 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R3"
+  },
+  {
+   "id": "r4",
+   "ref": "R4",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q4",
+    "b": "led4"
+   },
+   "role": "Series resistor of LED 4, 220 ohm",
+   "source": "RR-SCH-v100 R4 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R4"
+  },
+  {
+   "id": "r5",
+   "ref": "R5",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q5",
+    "b": "led5"
+   },
+   "role": "Series resistor of LED 5, 220 ohm",
+   "source": "RR-SCH-v100 R5 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R5"
+  },
+  {
+   "id": "r6",
+   "ref": "R6",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q6",
+    "b": "led6"
+   },
+   "role": "Series resistor of LED 6, 220 ohm",
+   "source": "RR-SCH-v100 R6 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R6"
+  },
+  {
+   "id": "r7",
+   "ref": "R7",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q7",
+    "b": "led7"
+   },
+   "role": "Series resistor of LED 7, 220 ohm",
+   "source": "RR-SCH-v100 R7 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R7"
+  },
+  {
+   "id": "r8",
+   "ref": "R8",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q8",
+    "b": "led8"
+   },
+   "role": "Series resistor of LED 8, 220 ohm",
+   "source": "RR-SCH-v100 R8 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R8"
+  },
+  {
+   "id": "r9",
+   "ref": "R9",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q9",
+    "b": "led9"
+   },
+   "role": "Series resistor of LED 9, 220 ohm",
+   "source": "RR-SCH-v100 R9 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R9"
+  },
+  {
+   "id": "r10",
+   "ref": "R10",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q10",
+    "b": "led10"
+   },
+   "role": "Series resistor of LED 10, 220 ohm",
+   "source": "RR-SCH-v100 R10 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R10"
+  },
+  {
+   "id": "r11",
+   "ref": "R11",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q11",
+    "b": "led11"
+   },
+   "role": "Series resistor of LED 11, 220 ohm",
+   "source": "RR-SCH-v100 R11 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R11"
+  },
+  {
+   "id": "r12",
+   "ref": "R12",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q12",
+    "b": "led12"
+   },
+   "role": "Series resistor of LED 12, 220 ohm",
+   "source": "RR-SCH-v100 R12 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R12"
+  },
+  {
+   "id": "r13",
+   "ref": "R13",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q13",
+    "b": "led13"
+   },
+   "role": "Series resistor of LED 13, 220 ohm",
+   "source": "RR-SCH-v100 R13 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R13"
+  },
+  {
+   "id": "r14",
+   "ref": "R14",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q14",
+    "b": "led14"
+   },
+   "role": "Series resistor of LED 14, 220 ohm",
+   "source": "RR-SCH-v100 R14 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R14"
+  },
+  {
+   "id": "r15",
+   "ref": "R15",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q15",
+    "b": "led15"
+   },
+   "role": "Series resistor of LED 15, 220 ohm",
+   "source": "RR-SCH-v100 R15 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R15"
+  },
+  {
+   "id": "r16",
+   "ref": "R16",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220.0
+   },
+   "pins": {
+    "a": "q16",
+    "b": "led16"
+   },
+   "role": "Series resistor of LED 16, 220 ohm",
+   "source": "RR-SCH-v100 R16 (220 ohm); SCLS041J 9.2.2 (load currents should not exceed 35 mA per output and 70 mA total for the part)",
+   "cross_check": "RR-SCH-v100 R16"
+  },
+  {
+   "id": "c1",
+   "ref": "C1",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-07
+   },
+   "pins": {
+    "a": "vcc",
+    "b": "gnd"
+   },
+   "role": "Bypass capacitor of a shift register, 100 nF",
+   "source": "SCLS041J 10 Power Supply Recommendations (page 15): 0.1 uF at each VCC pin, as close to the pin as possible",
+   "cross_check": "RR-SCH-v100 C1 (100nF, VCC to GND)"
+  },
+  {
+   "id": "c2",
+   "ref": "C2",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-07
+   },
+   "pins": {
+    "a": "vcc",
+    "b": "gnd"
+   },
+   "role": "Bypass capacitor of a shift register, 100 nF",
+   "source": "SCLS041J 10 Power Supply Recommendations (page 15): 0.1 uF at each VCC pin",
+   "cross_check": "RR-SCH-v100 C2 (100nF, VCC to GND)"
+  },
+  {
+   "id": "r18",
+   "ref": "R18",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 4700.0
+   },
+   "pins": {
+    "a": "vcc",
+    "b": "rst"
+   },
+   "role": "Pull-up on the registers' clear input: not cleared while the host's pin is not driven, 4.7 kohm",
+   "source": "SCLS041J 6.3 note 1 (inputs must be held at VCC or GND) and Table 5-1 (SRCLR); the data sheet gives no value: 4.7 kohm is RR-SCH-v100 R18",
+   "cross_check": "RR-SCH-v100 R18 (4K7, RST to VCC)"
+  },
+  {
+   "id": "r19",
+   "ref": "R19",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 4700.0
+   },
+   "pins": {
+    "a": "cs",
+    "b": "gnd"
+   },
+   "role": "Pull-down on the latch clock: no latch edge while the host's pin is not driven, 4.7 kohm",
+   "source": "SCLS041J 6.3 note 1 (inputs must be held at VCC or GND) and Table 5-1 (RCLK); the data sheet gives no value: 4.7 kohm is RR-SCH-v100 R19",
+   "cross_check": "RR-SCH-v100 R19 (4K7, LATCH to GND)"
+  },
+  {
+   "id": "r20",
+   "ref": "R20",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 22000.0
+   },
+   "pins": {
+    "a": "5v",
+    "b": "enc_b"
+   },
+   "role": "Pull-up of encoder output B, 22 kohm",
+   "source": "EC12D-CAT page 256 (test circuit: a resistor from each of terminals A and B to the supply, common C to ground), page 254 (0.5 mA 5 V DC each lead: 22 kohm is 0.23 mA at 5 V); the value is RR-SCH-v100 R20",
+   "cross_check": "RR-SCH-v100 R20 (22K, ENC_B to VCC 5V)"
+  },
+  {
+   "id": "r21",
+   "ref": "R21",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 22000.0
+   },
+   "pins": {
+    "a": "5v",
+    "b": "enc_a"
+   },
+   "role": "Pull-up of encoder output A, 22 kohm",
+   "source": "EC12D-CAT page 256 (test circuit), page 254 (0.5 mA 5 V DC each lead); the value is RR-SCH-v100 R21",
+   "cross_check": "RR-SCH-v100 R21 (22K, ENC_A to VCC 5V)"
+  },
+  {
+   "id": "c7",
+   "ref": "C7",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-08
+   },
+   "pins": {
+    "a": "enc_b",
+    "b": "gnd"
+   },
+   "role": "Debounce capacitor of encoder output B, 10 nF",
+   "source": "EC12D-CAT page 256 (sliding noise: chattering 3 ms max., bounce 2 ms max.; it gives no filter); the value is RR-SCH-v100 C7",
+   "cross_check": "RR-SCH-v100 C7 (10nF, ENC_B to GND)"
+  },
+  {
+   "id": "c8",
+   "ref": "C8",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-08
+   },
+   "pins": {
+    "a": "enc_a",
+    "b": "gnd"
+   },
+   "role": "Debounce capacitor of encoder output A, 10 nF",
+   "source": "EC12D-CAT page 256 (sliding noise: chattering 3 ms max., bounce 2 ms max.; it gives no filter); the value is RR-SCH-v100 C8",
+   "cross_check": "RR-SCH-v100 C8 (10nF, ENC_A to GND)"
+  },
+  {
+   "id": "u5",
+   "ref": "U5",
+   "tag": "support",
+   "type": "sn74lvc1t45_dbv",
+   "part": "74LVC1T45, SOT-23-6",
+   "pins": {
+    "1": "5v",
+    "2": "gnd",
+    "3": "enc_a",
+    "4": "pwm",
+    "5": "5v",
+    "6": "vcc"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "translates encoder output A from the +5V net its pull-up is on to the logic supply",
+   "when_left_out": {
+    "join": [
+     [
+      "enc_a",
+      "pwm"
+     ]
+    ]
+   },
+   "role": "Level translator of encoder output A, A side on +5V, B side on VCC, direction A to B",
+   "note": "The schematic names no maker. TI's SN74LVC1T45 (SCES515N) has this function, this pinout and the SOT-23-6 body of the Click's 3D model; Nexperia's 74LVC1T45 data sheet was not fetched (their server refuses automated clients).",
+   "source": "SCES515N Table 4-1 (page 3): VCCA 1, GND 2, A 3, B 4, DIR 5, VCCB 6; Table 7-1 (page 14): DIR high, A data to B bus; 5.3 (both supplies 1.65 V to 5.5 V; DIR referenced to VCCA); RR-CAD-v100 (SOT-23-6)",
+   "cross_check": "RR-SCH-v100 U5 (74LVC1T45): VccA 1 and DIR 5 to VCC 5V, A 3 to ENC_A, B 4 to ENCA_OUT, VccB 6 to VCC"
+  },
+  {
+   "id": "c6",
+   "ref": "C6",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-07
+   },
+   "pins": {
+    "a": "5v",
+    "b": "gnd"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "bypasses the A-side supply of translator U5",
+   "role": "Bypass capacitor of U5 on +5V, 100 nF",
+   "source": "SCES515N 8.4.1 (page 17): bypass capacitors should be used on power supplies; it gives no value: 100 nF is RR-SCH-v100 C6",
+   "cross_check": "RR-SCH-v100 C6 (100nF, VCC 5V to GND at U5 pin 1)"
+  },
+  {
+   "id": "c3",
+   "ref": "C3",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-07
+   },
+   "pins": {
+    "a": "vcc",
+    "b": "gnd"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "bypasses the B-side supply of translator U5",
+   "role": "Bypass capacitor of U5 on VCC, 100 nF",
+   "source": "SCES515N 8.4.1 (page 17): bypass capacitors should be used on power supplies; it gives no value: 100 nF is RR-SCH-v100 C3",
+   "cross_check": "RR-SCH-v100 C3 (100nF, VCC to GND)"
+  },
+  {
+   "id": "r25",
+   "ref": "R25",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 10000.0
+   },
+   "pins": {
+    "a": "pwm",
+    "b": "gnd"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "holds the output of translator U5 low while a supply of it is off; without the translator it would divide the encoder's pull-up",
+   "role": "Pull-down on the output of U5, 10 kohm",
+   "source": "SCES515N 7.3.3 (Ioff: the outputs are disabled when a supply is at 0 V); the value is RR-SCH-v100 R25",
+   "cross_check": "RR-SCH-v100 R25 (10K, ENCA_OUT to GND)"
+  },
+  {
+   "id": "u4",
+   "ref": "U4",
+   "tag": "support",
+   "type": "sn74lvc1t45_dbv",
+   "part": "74LVC1T45, SOT-23-6",
+   "pins": {
+    "1": "5v",
+    "2": "gnd",
+    "3": "enc_b",
+    "4": "an",
+    "5": "5v",
+    "6": "vcc"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "translates encoder output B from the +5V net its pull-up is on to the logic supply",
+   "when_left_out": {
+    "join": [
+     [
+      "enc_b",
+      "an"
+     ]
+    ]
+   },
+   "role": "Level translator of encoder output B, A side on +5V, B side on VCC, direction A to B",
+   "note": "The schematic names no maker. TI's SN74LVC1T45 (SCES515N) has this function, this pinout and the SOT-23-6 body of the Click's 3D model; Nexperia's 74LVC1T45 data sheet was not fetched (their server refuses automated clients).",
+   "source": "SCES515N Table 4-1 (page 3): VCCA 1, GND 2, A 3, B 4, DIR 5, VCCB 6; Table 7-1 (page 14): DIR high, A data to B bus; 5.3 (both supplies 1.65 V to 5.5 V; DIR referenced to VCCA); RR-CAD-v100 (SOT-23-6)",
+   "cross_check": "RR-SCH-v100 U4 (74LVC1T45): VccA 1 and DIR 5 to VCC 5V, A 3 to ENC_B, B 4 to ENCB_OUT, VccB 6 to VCC"
+  },
+  {
+   "id": "c5",
+   "ref": "C5",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-07
+   },
+   "pins": {
+    "a": "5v",
+    "b": "gnd"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "bypasses the A-side supply of translator U4",
+   "role": "Bypass capacitor of U4 on +5V, 100 nF",
+   "source": "SCES515N 8.4.1 (page 17): bypass capacitors should be used on power supplies; it gives no value: 100 nF is RR-SCH-v100 C5",
+   "cross_check": "RR-SCH-v100 C5 (100nF, VCC 5V to GND at U4 pin 1)"
+  },
+  {
+   "id": "c4",
+   "ref": "C4",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-07
+   },
+   "pins": {
+    "a": "vcc",
+    "b": "gnd"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "bypasses the B-side supply of translator U4",
+   "role": "Bypass capacitor of U4 on VCC, 100 nF",
+   "source": "SCES515N 8.4.1 (page 17): bypass capacitors should be used on power supplies; it gives no value: 100 nF is RR-SCH-v100 C4",
+   "cross_check": "RR-SCH-v100 C4 (100nF, VCC to GND)"
+  },
+  {
+   "id": "r24",
+   "ref": "R24",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 10000.0
+   },
+   "pins": {
+    "a": "an",
+    "b": "gnd"
+   },
+   "needed_when": {
+    "rails_differ": [
+     "5v",
+     "vcc"
+    ]
+   },
+   "reason": "holds the output of translator U4 low while a supply of it is off; without the translator it would divide the encoder's pull-up",
+   "role": "Pull-down on the output of U4, 10 kohm",
+   "source": "SCES515N 7.3.3 (Ioff: the outputs are disabled when a supply is at 0 V); the value is RR-SCH-v100 R24",
+   "cross_check": "RR-SCH-v100 R24 (10K, ENCB_OUT to GND)"
+  },
+  {
+   "id": "pwr_sel",
+   "ref": "PWR SEL.",
+   "tag": "convenience",
+   "type": "jumper",
+   "pins": {
+    "1": "3v3",
+    "2": "vcc",
+    "3": "5v"
+   },
+   "reason": "selects the Click's logic supply, +3.3V (fitted) or +5V: a product board has its rail by design",
+   "when_left_out": {
+    "select": "vcc"
+   },
+   "role": "Supply selection jumper",
+   "source": "RR-SCH-v100 PWR SEL. (1 VCC 3.3V, 2 VCC, 3 VCC 5V; drawn 1-2)"
+  },
+  {
+   "id": "r22",
+   "ref": "R22",
+   "tag": "convenience",
+   "type": "resistor",
+   "value": {
+    "ohms": 0.0
+   },
+   "pins": {
+    "a": "enc_b",
+    "b": "enc_b_t"
+   },
+   "reason": "a 0 ohm link in series with encoder terminal B: a place for a filter resistor the Click does not fit",
+   "when_left_out": {
+    "join": [
+     [
+      "enc_b",
+      "enc_b_t"
+     ]
+    ]
+   },
+   "role": "0 ohm link",
+   "source": "RR-SCH-v100 R22 (0R)"
+  },
+  {
+   "id": "r23",
+   "ref": "R23",
+   "tag": "convenience",
+   "type": "resistor",
+   "value": {
+    "ohms": 0.0
+   },
+   "pins": {
+    "a": "enc_a",
+    "b": "enc_a_t"
+   },
+   "reason": "a 0 ohm link in series with encoder terminal A: a place for a filter resistor the Click does not fit",
+   "when_left_out": {
+    "join": [
+     [
+      "enc_a",
+      "enc_a_t"
+     ]
+    ]
+   },
+   "role": "0 ohm link",
+   "source": "RR-SCH-v100 R23 (0R)"
+  },
+  {
+   "id": "pwr",
+   "ref": "PWR",
+   "tag": "convenience",
+   "type": "led",
+   "value": {
+    "color": "green"
+   },
+   "pins": {
+    "a": "pwr_a",
+    "k": "gnd"
+   },
+   "reason": "shows that the Click board has power",
+   "role": "Power LED",
+   "source": "RR-SCH-v100 PWR (green)"
+  },
+  {
+   "id": "r17",
+   "ref": "R17",
+   "tag": "convenience",
+   "type": "resistor",
+   "value": {
+    "ohms": 2200.0
+   },
+   "pins": {
+    "a": "vcc",
+    "b": "pwr_a"
+   },
+   "reason": "the power LED's series resistor",
+   "role": "Series resistor of the power LED, 2.2 kohm",
+   "source": "RR-SCH-v100 R17 (2K2)"
+  },
+  {
+   "id": "mikrobus",
+   "ref": "MIKROBUS",
+   "tag": "convenience",
+   "type": "mikrobus",
+   "pins": {
+    "an": "an",
+    "rst": "rst",
+    "cs": "cs",
+    "sck": "sck",
+    "miso": "miso",
+    "mosi": "mosi",
+    "3v3": "3v3",
+    "gnd": "gnd",
+    "pwm": "pwm",
+    "int": "int",
+    "5v": "5v",
+    "gnd2": "gnd"
+   },
+   "not_connected": [
+    "rx",
+    "tx",
+    "scl",
+    "sda"
+   ],
+   "reason": "the two 1x8 headers that plug into a mikroBUS socket: on a product board each net goes to the MCU pad its pin sat on",
+   "role": "mikroBUS headers",
+   "source": "RR-SCH-v100 MIKROBUS DEVICE CONN."
+  }
+ ]
+}

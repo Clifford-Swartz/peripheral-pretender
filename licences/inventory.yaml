@@ -95,7 +95,12 @@ components:
     files: ["tools/pp_web/boards/*/board.json", "tools/pp_web/boards/*/circuitpy/**",
             "firmware/**/*.elf", "examples/mplab/**/*.elf"]
   - kind: clicks
-    files: ["tools/pp_web/clicks/*/parts.json"]
+    files: ["tools/pp_web/clicks/*/parts.json",
+            # A Click's circuit record: the owner's reading of the IC makers'
+            # data sheets and of the Click's schematic (it names both, and the
+            # schematic's reference designators): docs/design/product-board.md
+            # section 10 question 3 is whether that may ship in a closed product
+            "tools/pp_web/clicks/*/circuit.json"]
   - pack: "assistant"
     files: ["tools/pp_mcp/**"]
   - pack: "bench"

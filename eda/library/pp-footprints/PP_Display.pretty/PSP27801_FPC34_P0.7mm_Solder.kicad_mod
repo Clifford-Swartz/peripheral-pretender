@@ -1,0 +1,248 @@
+(footprint "PSP27801_FPC34_P0.7mm_Solder"
+	(version 20260206)
+	(generator "pp_eda")
+	(layer "F.Cu")
+	(descr "PSP27801 (PS11096096FR013) OLED module, solder tail: 34 lands at 0.7 mm pitch, 0.4 mm wide, 2.3 mm long, and two 0.7 mm alignment holes 23.7 mm apart, 3.65 mm from the lands' centre line. From 'Suggested PCB mounting dimensions', PSP27801 Product Specification A01 (2013/10/16) page 20. Land 1 is at the left with the alignment holes above the lands, as that figure draws them under the tail's pins 1 to 34: check against a module before an order.")
+	(tags "OLED display FPC solder tail SSD1351")
+	(property "Reference" "REF**"
+		(at 0 -5.2 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "PSP27801_FPC34_P0.7mm_Solder"
+		(at 0 2.6 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -12.6 -4.4)
+		(end 12.6 -4.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -12.6 -4.4)
+		(end -12.6 -1.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 12.6 -4.4)
+		(end 12.6 -1.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_rect
+		(start -12.9 -4.7)
+		(end 12.9 1.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(pad "" np_thru_hole circle
+		(at -11.85 -3.65)
+		(size 0.7 0.7)
+		(drill 0.7)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "" np_thru_hole circle
+		(at 11.85 -3.65)
+		(size 0.7 0.7)
+		(drill 0.7)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "1" smd rect
+		(at -11.55 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd rect
+		(at -10.85 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "3" smd rect
+		(at -10.15 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "4" smd rect
+		(at -9.45 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "5" smd rect
+		(at -8.75 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "6" smd rect
+		(at -8.05 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "7" smd rect
+		(at -7.35 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "8" smd rect
+		(at -6.65 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "9" smd rect
+		(at -5.95 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "10" smd rect
+		(at -5.25 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "11" smd rect
+		(at -4.55 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "12" smd rect
+		(at -3.85 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "13" smd rect
+		(at -3.15 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "14" smd rect
+		(at -2.45 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "15" smd rect
+		(at -1.75 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "16" smd rect
+		(at -1.05 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "17" smd rect
+		(at -0.35 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "18" smd rect
+		(at 0.35 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "19" smd rect
+		(at 1.05 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "20" smd rect
+		(at 1.75 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "21" smd rect
+		(at 2.45 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "22" smd rect
+		(at 3.15 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "23" smd rect
+		(at 3.85 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "24" smd rect
+		(at 4.55 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "25" smd rect
+		(at 5.25 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "26" smd rect
+		(at 5.95 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "27" smd rect
+		(at 6.65 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "28" smd rect
+		(at 7.35 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "29" smd rect
+		(at 8.05 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "30" smd rect
+		(at 8.75 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "31" smd rect
+		(at 9.45 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "32" smd rect
+		(at 10.15 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "33" smd rect
+		(at 10.85 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "34" smd rect
+		(at 11.55 0)
+		(size 0.4 2.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+)

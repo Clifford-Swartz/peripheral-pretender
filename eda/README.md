@@ -26,7 +26,9 @@ py eda/licences.py --check               # every linked crate is permissively li
 | `crates/py`, `crates/wasm` | bindings: `pp_eda_native` (abi3) and `pp_eda_wasm` |
 | `profiles/` | fabricator rule profiles: data, each number with its source |
 | `library/kicad-footprints/` | footprints: data under its own licence, never compiled in |
+| `library/pp-footprints/` | footprints drawn here from a maker's land pattern, where KiCad has none (MIT; each says its document and page) |
 | `examples/mc00_minimum/` | the first board and its golden outputs |
+| `examples/mc00_rotary_oled/` | a prototype's product design as a board (`tools/pp_web/product.py`), as far as the core takes it: `report.json` |
 
 ## Licences
 
@@ -52,7 +54,11 @@ and from files KiCad wrote, not from KiCad's source.
 of the KiCad footprint library (CC-BY-SA 4.0 with the KiCad libraries
 design exception; attribution and licence text in that folder). They are
 read at run time from a folder; no crate embeds one. The tests' own
-footprints are written by hand in the test sources.
+footprints are written by hand in the test sources. `library/pp-footprints`
+is this project's own (MIT): land patterns drawn from a part maker's
+document where the KiCad library has none, each with the document, revision
+and page in its description and in that folder's `README.txt`. The two
+folders are kept apart so that the KiCad one stays unmodified originals.
 
 **Every crate in `Cargo.lock`.** "linked" includes procedural-macro crates,
 which run at build time and leave no code in the product; "build or test

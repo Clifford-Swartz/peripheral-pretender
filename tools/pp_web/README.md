@@ -140,6 +140,27 @@ on the PyKit with a `code.py` that reads D0 and A4 and lights D1:
            ["pot1.w", "hole:J9T.19"]]}
 ```
 
+### Packaged parts, and a board made from a prototype
+
+`parts.json` adds packaged parts to the bench as data: ICs, a display module, connectors, an
+encoder, each a part type with its maker's pin numbers and names, a block symbol and a
+footprint name. They load nothing in the solve: an IC's behaviour is its Click's model. A
+ferrite bead is a small series resistance.
+
+PCB's "Make a board from this" (`product.convert()`, request `{"type": "make-board"}`) turns a
+dev board with Clicks on its sockets into the chip, the circuit its data sheet asks for
+(`chips/support/<device>.json`) and each Click's functional circuit
+(`clicks/<id>/circuit.json`), with every net on the package pin of the pad it was on; the
+prototype's workspace is kept beside the new one. It is enabled when the chip and every Click
+on the board have a record, and says which is missing when not. The design's block keeps, per
+Click, the part terminal each socket signal is on; the server follows those through the
+bench's nets to pads and gives the engine the same `wired=` a Click wired on the bench gets,
+so the Click's model sits where the nets say and the same firmware runs. The side panel shows
+what the Click showed (its display, its LEDs) and its controls in the circuit's row. A
+capacitor makes the bench run in ngspice only where a pad or an indicator can see it, so a
+board's decoupling does not. `docs/design/product-board.md` has the model and what is not
+built; `playbooks/click-boards.md` how to write a Click's circuit record.
+
 ## Data Visualizer panel
 
 On a board whose debugger has a data gateway (`board.json` `"dgi"`: the MC00 Curiosity Pro so far)

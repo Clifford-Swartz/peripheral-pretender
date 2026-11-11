@@ -348,6 +348,15 @@ h2 small { color: var(--muted); font-weight: normal; }
 :is(#bench-svg, .pal-icon) .coil { stroke: #c98a3c; stroke-width: 3; fill: none; }
 :is(#bench-svg, .pal-icon) .body { fill: #2b333d; stroke: #5d6a78; stroke-width: 1.2; }
 :is(#bench-svg, .pal-icon) .bp-resistor .body { fill: #c8a46a; stroke: #6d5530; }
+:is(#bench-svg, .pal-icon) .body.bead { fill: #4a4f57; stroke: #23262b; }
+:is(#bench-svg, .pal-icon) .body.pack { fill: #2b2f36; stroke: #11141a; }
+:is(#bench-svg, .pal-icon) .part .body.pack ~ text.mb-pin { fill: #d7dce4; font-size: 7px; }
+/* A product design's circuit in the side panel: what its Click showed */
+.slot .circuit-view { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.slot .circuit-view .click-panel { position: static; width: 96px; height: 96px; }
+.slot .circuit-view .circuit-bits { display: flex; gap: 3px; flex-wrap: wrap; max-width: 150px; background: #14171c; padding: 5px; border-radius: 6px; }
+.slot .circuit-view .click-led { position: static; width: 11px; height: 11px; border-radius: 50%; }
+.slot .circuit-view button { font: inherit; padding: 2px 8px; }
 :is(#bench-svg, .pal-icon) .glow { opacity: 0; filter: blur(7px); pointer-events: none; }  /* see .led */
 :is(#bench-svg, .pal-icon) .cap { fill: #3a434e; cursor: pointer; }
 :is(#bench-svg, .pal-icon) .bp-button .knob { fill: #c0392b; pointer-events: none; }
