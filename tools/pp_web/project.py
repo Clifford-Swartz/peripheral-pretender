@@ -5,6 +5,13 @@ Circuit and Simulation share the bench connectivity/runtime adapter. Reconcile i
 normalized endpoints into one graph; Circuit and PCB never keep private copies
 of connectivity. Positions are view-specific. UUIDs survive saves and moves;
 deleting a component removes its identity, so a reused runtime key is new.
+
+Everything Simulation draws is a component here: each board ("twin:<key>"),
+each Click on a board's socket ("slot:<key>/<slot>", its sixteen mikroBUS
+pins netted to the header pins or pads they sit on) and each bench part
+("part:<id>"). "connections" are what Circuit draws: the bench's wires
+("wire") and a socket's contacts ("plug", not editable: the Click comes off
+in Simulation). tests/web/test_views_agree.py holds the views to this.
 """
 from __future__ import annotations
 
@@ -12,9 +19,43 @@ from copy import deepcopy
 import math
 from uuid import UUID, uuid4, uuid5
 
+from .. import store
 from .bench import PARTS, RAILS
 
 VIEWS = ("circuit", "pcb", "simulation")
+# A mikroBUS socket's pins, in the socket's order (1-8 down the left row,
+# 16-9 down the right), and what the socket's silk calls them
+MIKROBUS = PARTS["click"]["terminals"]
+MIKROBUS_LABELS = {"an": "AN", "rst": "RST", "cs": "CS", "sck": "SCK",
+                   "miso": "MISO", "mosi": "MOSI", "3v3": "+3.3V",
+                   "gnd": "GND", "pwm": "PWM", "int": "INT", "rx": "RX",
+                   "tx": "TX", "scl": "SCL", "sda": "SDA", "5v": "+5V",
+                   "gnd2": "GND"}
+
+
+def socket_ends(board, header, adapters, holes):
+    """Where each mikroBUS pin of @header's socket goes on @board: {role:
+    end or None}, an end a header hole ("hole:EXT1.18", one of @holes), a
+    pad ("pin:PA4") or a supply ("rail:3V3"), without a board key.
+
+    A socket on an adapter follows the adapter's pin map (adapters.json
+    "pins": the pin of the board's header each mikroBUS pin is on); a
+    socket on the board says where its pins go ("socket_pins"); with
+    neither, only the four pads the machine is told ("mikrobus")."""
+    adapter = (adapters or {}).get(header.get("adapter") or "", {})
+    ends = dict.fromkeys(MIKROBUS)
+    if adapter.get("pins") and any(
+            h["id"] == header["id"] for h in board.get("pin_headers", [])):
+        for role, number in adapter["pins"].items():
+            end = f"hole:{header['id']}.{number}"
+            if role in ends and number and end in holes:
+                ends[role] = end
+        return ends
+    wiring = header.get("socket_pins") or header.get("mikrobus") or {}
+    for role, where in wiring.items():
+        if role in ends and where:
+            ends[role] = f"rail:{where}" if where in RAILS else f"pin:{where}"
+    return ends
 
 
 def _uuid(value):
@@ -68,14 +109,30 @@ class Project:
         if ui.get("view") in VIEWS:
             self.data["ui"]["view"] = ui["view"]
         self.data["ui"]["selected"] = ui.get("selected")
+        # A product design (product.design()): where its parts and net
+        # names come from. None for a prototype.
+        self.data["design"] = deepcopy(saved["design"]) \
+            if isinstance(saved.get("design"), dict) else None
         self.data["power_ports"] = [
             {"id": str(uuid5(UUID(self.data["id"]), "rail:"+name)),
              "name": name, "endpoint": "rail:"+name}
             for name in RAILS]
 
-    def reconcile(self, twins, bench, selected_twin=None):
+    def reconcile(self, twins, bench, selected_twin=None, catalog=None,
+                  adapters=None):
+        """The graph of what is on the workspace now: @twins and the
+        Clicks on their sockets (@catalog: the Click catalog, @adapters:
+        adapters.json), and @bench's parts and wires."""
+        catalog = store.clicks() if catalog is None else catalog
+        design = self.data.get("design")
+        if design and not any(t.key == design.get("twin") and
+                              t.board["id"] == design.get("board")
+                              for t in twins):
+            design = self.data["design"] = None     # its chip has gone
+        noted = (design or {}).get("parts", {})
+        hints = (design or {}).get("net_names", {})
         old = {c["source"]: c for c in self.data["components"]}
-        components, aliases, placed = [], {}, {}
+        components, aliases, placed, plugs = [], {}, {}, []
 
         def component(source, model, kind, ref, name, properties, package=None):
             previous = old.get(source, {})
@@ -97,6 +154,43 @@ class Project:
             c["pins"].append(p)
             for end in ends:
                 aliases.setdefault(end, set()).add(pid)
+            return p
+
+        def click(t, host, header, plugged):
+            """The Click in @header's socket of @t: a component of its
+            own, each mikroBUS pin on the hole, pad or supply it sits on."""
+            slot, key = header["slot"], t.key
+            info = catalog.get(plugged["id"], {})
+            c = component(f"slot:{key}/{slot}", "click:" + plugged["id"],
+                          "assembly", f"{key}.{slot}",
+                          info.get("name") or plugged["id"],
+                          {"click": plugged["id"], "chip": info.get("chip"),
+                           "bus": info.get("bus"), "socket": header["id"]})
+            c["host"] = {"component": host["id"], "slot": slot,
+                         "header": header["id"],
+                         "adapter": header.get("adapter")}
+            holes = t.holes()
+            ends = socket_ends(t.board, header, adapters,
+                               {"hole:" + h.split("/", 1)[1] for h in holes})
+            for role in MIKROBUS:
+                end = ends[role]
+                if end and not end.startswith("rail:"):
+                    kind, bare = end.split(":", 1)
+                    end = f"{kind}:{key}/{bare}"
+                if end and end.startswith("hole:") and \
+                        not holes[end].get("net"):
+                    end = None
+                p = pin(c, role, MIKROBUS_LABELS[role],
+                        [f"slot:{key}/{slot}.{role}", end])
+                p["connectable"] = bool(end)
+                if end:
+                    # A wire drawn from this pin is a wire on what it is
+                    # plugged into (the bench knows no other end for it)
+                    p["via"] = end
+                    plugs.append((c, p, end))
+            at = (header.get("socket") or header).get("at_mm",
+                                                      header["at_mm"])
+            placed[c["id"]] = t.to_bench(at)
 
         for t in twins:
             board = t.board
@@ -131,12 +225,19 @@ class Project:
                     if end not in exposed:
                         pin(c, pad, pad, [end])
             placed[c["id"]] = list(t.at)
+            for header in board["headers"]:
+                plugged = t.clicks.get(header.get("slot"))
+                if plugged:
+                    click(t, c, header, plugged)
         for p in bench.data["parts"]:
             c = component("part:"+p["id"], p["type"]+":"+str(p.get("click", "")),
                           "assembly" if p["type"] == "click" else "part",
                           p["id"], PARTS[p["type"]]["name"],
                           {k: v for k, v in p.items()
                            if k not in ("x", "y", "rot", "plug", "id", "type", "pressed")})
+            if p["id"] in noted:
+                c["design"] = {k: noted[p["id"]][k]
+                               for k in ("role", "source")}
             for terminal in PARTS[p["type"]]["terminals"]:
                 pin(c, terminal, terminal, [f"{p['id']}.{terminal}"])
             placed[c["id"]] = [p.get("x", 0), p.get("y", 0)]
@@ -179,19 +280,28 @@ class Project:
             scores = sorted(((len(keys & (set(n["pins"]) |
                                   {"rail:"+r for r in n["rails"]})), n["id"])
                              for n in old_nets), reverse=True)
-            candidates.append((members, rails, scores))
+            # A new net is called what its design calls it, else after the
+            # one pad it is on ("PA19"; "b2/PA19" with several boards)
+            pads = sorted({e[4:] for e in ends if e.startswith("pin:")})
+            hint = next((hints[e] for e in sorted(ends) if e in hints),
+                        None)
+            if hint is None and len(pads) == 1:
+                hint = pads[0] if len(twins) > 1 else pads[0].split("/")[-1]
+            candidates.append((members, rails, scores, hint))
         # Largest surviving group gets an old identity after a split;
         # after a merge, retain the most-overlapping original net.
         candidates.sort(key=lambda row: row[2][0][0] if row[2] else 0,
                         reverse=True)
         nets, claimed = [], set()
         names = {n["name"] for n in old_nets}
-        for members, rails, scores in candidates:
+        for members, rails, scores, hint in candidates:
             nid = next((nid for score, nid in scores if score and nid not in claimed),
                        str(uuid4()))
             claimed.add(nid)
             previous = next((n for n in old_nets if n["id"] == nid), {})
             name = " / ".join(rails) if rails else previous.get("name")
+            if not name and hint and hint not in names:
+                name = hint                 # the design's name for it
             if not name:
                 number = 1
                 while f"N${number}" in names:
@@ -212,8 +322,20 @@ class Project:
 
         self.data["connections"] = [
             {"id": str(uuid5(UUID(self.data["id"]), "wire:"+json_wire(a, b))),
-             "a": reference(a), "b": reference(b)}
+             "a": reference(a), "b": reference(b), "kind": "wire"}
             for a, b in bench.data["wires"]]
+        for c, p, end in plugs:
+            own = {q["id"] for q in c["pins"]}
+            other = ports.get(end) or primary.get(end) or next(
+                (pid for pid in sorted(aliases.get(end, ()))
+                 if pid not in own), None)
+            if other is None or other in own:
+                p["connectable"] = False
+                p.pop("via", None)
+                continue
+            self.data["connections"].append(
+                {"id": str(uuid5(UUID(c["id"]), "plug:" + p["number"])),
+                 "a": p["id"], "b": other, "kind": "plug"})
         ids = {c["id"] for c in components}
         for view in VIEWS:
             positions = self.data["views"][view]["placements"]
@@ -224,10 +346,12 @@ class Project:
         for c in components:
             c["footprint"] = self.data["views"]["pcb"]["assignments"].get(c["id"])
         circuit = self.data["views"]["circuit"]["placements"]
-        for i, c in enumerate(components):
+        # A Click on a socket has no place of its own until it is moved:
+        # Circuit draws it docked to its board
+        for i, c in enumerate(c for c in components if "host" not in c):
             circuit.setdefault(c["id"], [80 + (i % 2)*300, 80 + (i // 2)*250])
         self.data["views"]["simulation"]["placements"] = placed
-        if self.data["ui"]["selected"] not in ids:
+        if self.data["ui"]["selected"] not in ids | {n["id"] for n in nets}:
             chosen = next((c for c in components
                            if c["source"] == "twin:"+str(selected_twin)), None)
             self.data["ui"]["selected"] = (chosen or
@@ -246,22 +370,40 @@ class Project:
                 if pin["id"] == reference:
                     if not pin["connectable"]:
                         raise ValueError("this terminal is not connected by the board model")
-                    return pin["endpoints"][0]
+                    return pin.get("via") or pin["endpoints"][0]
         raise ValueError("pin is no longer in this project")
 
     def connection_id(self, a, b):
         return str(uuid5(UUID(self.data["id"]), "wire:"+json_wire(a, b)))
+
+    def is_plug(self, cid):
+        """Whether connection @cid is a socket's contact, not a wire"""
+        return any(w["id"] == cid and w["kind"] == "plug"
+                   for w in self.data.get("connections", []))
+
+    def select_source(self, source):
+        """Select the component Simulation calls @source ("twin:b1",
+        "slot:b1/ext1", "part:r1"); its id."""
+        c = next((c for c in self.data["components"]
+                  if c["source"] == source), None)
+        if c is None:
+            raise ValueError(f"nothing on the workspace is {source}")
+        self.data["ui"]["selected"] = c["id"]
+        return c["id"]
 
     def update_view(self, req):
         view = req.get("view", self.data["ui"]["view"])
         if view not in VIEWS:
             raise ValueError("unknown project view")
         selected = req.get("selected", self.data["ui"]["selected"])
+        components = {c["id"] for c in self.data["components"]}
         if selected is not None and (not isinstance(selected, str) or
-                selected not in {c["id"] for c in self.data["components"]}):
+                selected not in components | {n["id"] for n in
+                                              self.data["nets"]}):
             raise ValueError("unknown component")
         position = _position(req["at"]) if "at" in req else None
-        if position is not None and (view != "circuit" or selected is None):
+        if position is not None and (view != "circuit" or
+                                     selected not in components):
             raise ValueError("only Circuit positions can be edited here")
         # Commit only after every field has passed validation.
         self.data["ui"] = {"view": view, "selected": selected}

@@ -37,20 +37,47 @@ const Studio = (() => {
     if (view === "simulation" && !Panels.isDock) requestAnimationFrame(() => Bench.redraw());
     if (persist) update();
   }
+  // The shared selection: a component or a net, the same in every view.
+  const chosenNet = () => project?.nets.find(n => n.id === chosen) || null;
+  const netOf = pin => project.nets.find(n => n.pins.includes(pin)) ||
+    project.nets.find(n => n.rails.includes(project.power_ports?.find(p => p.id === pin)?.name)) || null;
+  function netEnds() {
+    const net = chosenNet();
+    if (!net) return null;
+    const ends = new Set(net.rails.map(r => "rail:" + r));
+    for (const c of project.components) for (const p of c.pins) {
+      if (net.pins.includes(p.id)) for (const e of p.endpoints) ends.add(e);
+    }
+    return ends;
+  }
+  // Simulation's side of it: the board, the Click on its socket, the part
+  // or the wires of the net
+  function markSimulation(c) {
+    if (typeof Bench !== "undefined") {
+      Bench.selectPart(c?.source.startsWith("part:") ? c.source.slice(5) : null);
+      Bench.selectNet(netEnds());
+    }
+    for (const art of document.querySelectorAll(".click-board[data-plugged]")) {
+      art.classList.toggle("selected", !!c && c.source === "slot:" + art.dataset.plugged);
+    }
+  }
   function selectComponent(id, persist = true) {
     chosen = id;
     const c = project?.components.find(c => c.id === id);
-    if (c?.source.startsWith("twin:")) {
-      const key = c.source.slice(5);
-      if (twins[key] && selected !== key) {
-        selected = key;
-        for (const tv of Object.values(twins)) tv.label();
-        renderSide(); Workspace.selected(); Timeline.selected();
-      }
+    const key = c?.source.startsWith("twin:") ? c.source.slice(5)
+      : c?.source.startsWith("slot:") ? c.source.slice(5).split("/")[0] : null;
+    if (key && twins[key] && selected !== key) {
+      selected = key;
+      for (const tv of Object.values(twins)) tv.label();
+      renderSide(); Workspace.selected(); Timeline.selected();
     }
-    if (typeof Bench !== "undefined") Bench.selectPart(c?.source.startsWith("part:") ? c.source.slice(5) : null);
+    markSimulation(c);
     render();
     if (persist) update();
+  }
+  function selectNet(id) {
+    if (!id || chosen === id) return;
+    selectComponent(id);
   }
   function render() {
     if (!project) return;
@@ -66,7 +93,8 @@ const Studio = (() => {
       button.onclick = () => selectComponent(c.id);
       list.append(button);
     }
-    $("project-summary").textContent = `${project.components.length} components · ${project.nets.length} nets`;
+    $("project-summary").textContent = `${project.components.length} component${project.components.length===1?"":"s"} · ${project.nets.length} nets`;
+    renderDesign();
     if (connection && !project.connections?.some(w=>w.id===connection)) connection=null;
     const known=new Set([...project.components.flatMap(c=>c.pins.map(p=>p.id)),...(project.power_ports||[]).map(p=>p.id)]);
     if(wireStart&&!known.has(wireStart))wireStart=null;
@@ -75,9 +103,47 @@ const Studio = (() => {
     renderTools();
     PCB.update(project,chosen);
     Panels.selection(project.components.find(c=>c.id===chosen));
+    markSimulation(project.components.find(c=>c.id===chosen));
+  }
+  // A product design says where it comes from, and what it could not place
+  function renderDesign() {
+    const box = $("project-design"), d = project.design;
+    box.replaceChildren(); box.hidden = !d;
+    if (!d) return;
+    const head = document.createElement("b"); head.textContent = "Product design";
+    const what = document.createElement("p");
+    what.textContent = `${d.device.toUpperCase()} in ${d.package}, with the circuit its data sheet asks for (${Object.keys(d.documents).join(", ")}).`;
+    box.append(head, what);
+    if (d.orderable?.orderable?.length) {
+      const order = document.createElement("p"); order.textContent = "Orderable: " + d.orderable.orderable.join(", ");
+      box.append(order);
+    }
+    for (const x of d.pending || []) {
+      const row = document.createElement("p"); row.className = "design-pending";
+      row.textContent = `${x.ref} · ${x.role}: not in the graph yet (${x.why.split(":")[0]}).`;
+      row.title = x.source; box.append(row);
+    }
+  }
+  function renderNet(panel, net) {
+    const title = document.createElement("h3"); title.textContent = "Net " + net.name;
+    const subtitle = document.createElement("p"); subtitle.className = "project-muted";
+    subtitle.textContent = `${net.pins.length} pin${net.pins.length===1?"":"s"}${net.rails.length?" · supply "+net.rails.join(", "):""}`;
+    const rows = document.createElement("div"); rows.className = "project-pin-list";
+    for (const c of project.components) for (const pin of c.pins) {
+      if (!net.pins.includes(pin.id)) continue;
+      const row = document.createElement("button"); row.type = "button"; row.className = "project-pin";
+      const a = document.createElement("span"); a.textContent = `${c.ref} · ${pin.number===pin.name.toLowerCase()?pin.name:pin.number+" "+pin.name}`;
+      const b = document.createElement("span"); b.textContent = c.name.replace(/\s*\(.*$/, "");
+      row.append(a, b); row.onclick = () => selectComponent(c.id); rows.append(row);
+    }
+    const note = document.createElement("p"); note.className = "project-muted";
+    note.textContent = "The same net is selected in Circuit, PCB and Simulation.";
+    panel.append(title, subtitle, rows, note);
   }
   function renderInspector() {
     const panel = $("component-details"); panel.replaceChildren();
+    const net = chosenNet();
+    if (net) { renderNet(panel, net); return; }
     const c = project.components.find(c => c.id === chosen);
     if (!c) {
       panel.textContent = "Select a component to inspect its package and connections.";
@@ -85,29 +151,35 @@ const Studio = (() => {
     }
     const title = document.createElement("h3"); title.textContent = c.name;
     const subtitle = document.createElement("p"); subtitle.className = "project-muted";
-    subtitle.textContent = `${c.ref} · ${c.kind === "assembly" ? "Reusable assembly" : c.kind === "mcu" ? "Bare MCU" : "Circuit part"}`;
+    const host = c.host && project.components.find(h => h.id === c.host.component);
+    subtitle.textContent = `${c.ref} · ${c.host ? `Click board on ${host?.ref||"its board"} ${c.host.header}` : c.kind === "assembly" ? (c.source.startsWith("twin:") ? "Development board" : "Click board, wired") : c.kind === "mcu" ? "Bare MCU" : "Circuit part"}`;
     panel.append(title, subtitle);
     const dl = document.createElement("dl");
     const field = (name, value) => {
       const dt = document.createElement("dt"), dd = document.createElement("dd");
       dt.textContent = name; dd.textContent = String(value); dl.append(dt, dd);
     };
+    const state = project.pcb_states?.[c.id];
     field("Package", c.package?.name || "Not assigned");
-    field("PCB footprint", c.footprint || "Not assigned");
+    field("PCB footprint", c.footprint || (state ? state.label : "Not assigned"));
     field("Pins / terminals", c.pins.length);
     for (const [name, value] of Object.entries(c.properties)) {
       if (name === "chip_setup") continue;
-      field(name.replaceAll("_", " "), name === "firmware" && value ? String(value).split(/[\\/]/).pop() : value || "Not loaded");
+      field(name.replaceAll("_", " "), name === "firmware" && value ? String(value).split(/[\\/]/).pop() : value || (name === "firmware" ? "Not loaded" : "—"));
     }
+    if (c.design) { field("Role", c.design.role); field("From", c.design.source); }
     panel.append(dl);
+    if (state && state.state === "prototype") {
+      const why = document.createElement("p"); why.className = "project-muted"; why.textContent = state.detail; panel.append(why);
+    }
     const pinSection=document.createElement("details");pinSection.className="tool-section";
     pinSection.open=!!wireStart||(pinSections.get(c.id)??view==="circuit");
     const nets=document.createElement("summary");nets.textContent="Pins and connections";pinSection.append(nets);
     pinSection.ontoggle=()=>pinSections.set(c.id,pinSection.open);
     const pinBody=document.createElement("div");pinBody.className="tool-section-body";pinSection.append(pinBody);panel.append(pinSection);
-    if(c.kind!=="part"){
+    if(c.kind!=="part"&&!c.host){
       const expand=document.createElement("button");
-      expand.textContent=expanded.has(c.id)?"Collapse unused pins":"Show all symbol pins";
+      expand.textContent=expanded.has(c.id)?"Show only pins in use":"Show all symbol pins";
       expand.onclick=()=>{
         expanded.has(c.id)?expanded.delete(c.id):expanded.add(c.id);
         Panels.expand(c.id,expanded.has(c.id));render();$("circuit-fit").click();
@@ -124,8 +196,13 @@ const Studio = (() => {
       row.dataset.search=`${pin.number} ${pin.name}`.toLowerCase();
       row.disabled=pin.connectable===false||busy;
       row.setAttribute("aria-pressed",String(wireStart===pin.id));
-      const p = document.createElement("span"); p.textContent = `${pin.number} · ${pin.name}`;
+      const p = document.createElement("span"); p.textContent = pin.number===pin.name.toLowerCase() ? pin.name : `${pin.number} · ${pin.name}`;
       const n = document.createElement("span"); n.textContent = net?.name || (pin.connectable===false?"NC":"Open");
+      if (net) {
+        // The net's name selects the net, in every view
+        n.className = "project-pin-net"; n.title = "Select net " + net.name;
+        n.onclick = e => { e.stopPropagation(); selectNet(net.id); };
+      }
       row.onclick=()=>wirePin(pin.id);
       row.append(p, n); rows.append(row);
     }
@@ -133,7 +210,7 @@ const Studio = (() => {
     pinBody.append(filter,rows);
     const note = document.createElement("p"); note.className = "project-muted";
     note.textContent = "Shared selection across Circuit, PCB, and Simulation."; panel.append(note);
-    if (c.source.startsWith("twin:")) {
+    if (c.source.startsWith("twin:") || c.source.startsWith("slot:")) {
       const run = document.createElement("button"); run.textContent = "Open in Simulation";
       run.onclick = () => setView("simulation"); panel.append(run);
     }
@@ -173,6 +250,34 @@ const Studio = (() => {
     $("circuit-instruction").textContent=busy?"Updating circuit…":wireStart?`From ${pinName(wireStart)} · choose a second pin, or Escape to cancel`:connection?"Wire selected · Remove wire or Delete to disconnect":"Click two pin circles or drag between them to connect · Escape cancels";
     Panels.wireState(wireStart,connection);
   }
+  // Which pins are in use, and how a Click docks to its board: a Click
+  // sits beside the board (first left, second right, ...), its pins facing
+  // it in socket order, and the board lists the pins it is plugged into on
+  // that side in the same order, so the contacts are straight lines.
+  function circuitPlan() {
+    const owner = new Map(), used = new Set(), hint = new Map(), dock = new Map(), plug = new Map();
+    for (const c of project.components) for (const p of c.pins) owner.set(p.id, c);
+    for (const w of project.connections || []) {
+      used.add(w.a); used.add(w.b);
+      if (w.kind === "plug") plug.set(w.a, w.b);
+    }
+    if (wireStart) used.add(wireStart);
+    const count = new Map();
+    for (const m of project.components) {
+      if (!m.host) continue;
+      const k = count.get(m.host.component) || 0; count.set(m.host.component, k + 1);
+      const side = k % 2, first = [], rest = [];
+      for (const p of m.pins) {
+        const target = plug.get(p.id);
+        if (target && owner.get(target)?.id === m.host.component && !hint.has(target)) {
+          hint.set(target, { side, order: k * 100 + first.length }); first.push(p.id);
+        } else rest.push(p.id);
+      }
+      [...first, ...rest].forEach((id, i) => hint.set(id, { side: 1 - side, order: i }));
+      dock.set(m.id, { host: m.host.component, side, index: k });
+    }
+    return { used, hint, dock, plug };
+  }
   function renderCircuit() {
     if (drag) return;
     const svg = $("circuit-svg"); svg.replaceChildren();
@@ -180,8 +285,10 @@ const Studio = (() => {
     const locations = {}, directions = {}, obstacles = [], wirePaths = [], shapes = [], wires = svgEl("g", {class:"project-nets"});
     svg.append(wires);
     let right = 600, bottom = 360, left=-40, top=-120;
+    const net = chosenNet(), netPins = new Set(net?.pins || []);
+    for (const port of project.power_ports || []) if (net?.rails.includes(port.name)) netPins.add(port.id);
     const terminal=(group,pin,x,y)=>{
-      const target=svgEl("g",{role:"button",tabindex:pin.connectable===false?-1:0,"aria-label":`Connect ${pinName(pin.id)}`,class:`schematic-pin${wireStart===pin.id?" armed":""}${pin.connectable===false?" unavailable":""}`,"data-pin":pin.id});
+      const target=svgEl("g",{role:"button",tabindex:pin.connectable===false?-1:0,"aria-label":`Connect ${pinName(pin.id)}`,class:`schematic-pin${wireStart===pin.id?" armed":""}${pin.connectable===false?" unavailable":""}${netPins.has(pin.id)?" in-net":""}`,"data-pin":pin.id});
       target.append(svgEl("circle",{cx:x,cy:y,r:15,class:"pin-hit"}),svgEl("circle",{cx:x,cy:y,r:4,class:"pin-dot"}),svgEl("title",{},pinName(pin.id)));
       target.addEventListener("pointerdown",e=>{
         e.stopPropagation();if(e.button!==0||pin.connectable===false||busy)return;
@@ -199,21 +306,40 @@ const Studio = (() => {
       terminal(g,port,0,0);shapes.push(g);locations[port.id]=[x,y];
       directions[port.id]=port.name==="GND"?[0,-1]:[0,1];
     });
+    // Geometry first: a docked Click takes its place from its board's
+    const plan = circuitPlan(), geometries = new Map(), places = new Map(), home = new Map();
+    const annotate = c => ({...c, pins: c.pins.map(p => ({...p, used: plan.used.has(p.id), ...(plan.hint.get(p.id) || {})}))});
     for (const c of project.components) {
-      const at = project.views.circuit.placements[c.id] || [80,80];
-      const annotated={...c,pins:c.pins.map(p=>({...p,used:p.id===wireStart||project.nets.some(n=>n.pins.includes(p.id))}))};
-      const geometry=Schematic.symbol(annotated,expanded.has(c.id));
+      if (c.host) continue;
+      geometries.set(c.id, Schematic.symbol(annotate(c), expanded.has(c.id)));
+      places.set(c.id, project.views.circuit.placements[c.id] || [80,80]);
+    }
+    for (const c of project.components) {
+      if (!c.host) continue;
+      const geometry = Schematic.symbol(annotate(c), true);
+      geometries.set(c.id, geometry);
+      const saved = project.views.circuit.placements[c.id], d = plan.dock.get(c.id);
+      const host = geometries.get(d.host), at = places.get(d.host) || [80,80];
+      if (saved || !host) { places.set(c.id, saved || [80,80]); continue; }
+      const mine = c.pins.map(p => plan.plug.get(p.id));
+      const row = host.pins.find(q => q.side === d.side && mine.includes(q.id));
+      const y = at[1] + (row ? row.y - geometry.firstRow : Math.floor(d.index / 2) * 440);
+      places.set(c.id, [d.side ? at[0] + host.width + 110 : at[0] - geometry.width - 110, y]);
+    }
+    for (const c of project.components) {
+      const at = places.get(c.id), geometry = geometries.get(c.id);
       const {width,height}=geometry;
       const [x,y] = at;
       const obstacleIndex=obstacles.length;
       obstacles.push(c.kind==="part"?[x+40,y+32,x+width-40,y+100]:[x+20,y+35,x+width-20,y+height-30]);
       right = Math.max(right, x+width+90); bottom = Math.max(bottom, y+height+60);
       left=Math.min(left,x-60);top=Math.min(top,y-60);
-      const g = svgEl("g", {class:`project-symbol${c.id === chosen ? " selected" : ""}`, "data-component":c.id,transform:`translate(${x} ${y})`});
+      const g = svgEl("g", {class:`project-symbol${c.id === chosen ? " selected" : ""}${c.host ? " docked" : ""}`, "data-component":c.id,transform:`translate(${x} ${y})`});
       g.append(geometry.g);
       geometry.pins.forEach(pin=>{
         terminal(g,pin,pin.x,pin.y);locations[pin.id]=[x+pin.x,y+pin.y];
         directions[pin.id]=pin.x<=20?[-1,0]:pin.x>=width-20?[1,0]:pin.y<=30?[0,-1]:[0,1];
+        home.set(pin.id,{g,x:pin.x,y:pin.y});
       });
       g.addEventListener("pointerdown", e => {
         if(e.button!==0)return;
@@ -235,15 +361,42 @@ const Studio = (() => {
       });
       shapes.push(g);
     }
-    // Draw explicit editable wire edges, never a fictitious tree for a net.
+    // Draw explicit edges, never a fictitious tree for a net: the bench's
+    // wires (editable) and a socket's contacts (the Click comes off in
+    // Simulation). An edge to a supply is a flag at the pin, as on a
+    // schematic, not a line across the sheet to the supply's symbol.
+    const ports = new Map((project.power_ports || []).map(p => [p.id, p.name]));
     for (const w of project.connections||[]) {
-      const a=locations[w.a],b=locations[w.b];if(!a||!b)continue;
+      const a=locations[w.a],b=locations[w.b];
+      const plugged=w.kind==="plug";
+      const supply=ports.has(w.b)?w.b:ports.has(w.a)?w.a:null, pinned=supply===w.b?w.a:w.b;
+      if(supply&&!ports.has(pinned)){
+        const at=home.get(pinned);if(!at)continue;
+        const flag=Schematic.flag(ports.get(supply),directions[pinned][0]>0);
+        flag.setAttribute("transform",`translate(${at.x} ${at.y})`);   // moves with its symbol
+        flag.dataset.connection=w.id;flag.dataset.kind=w.kind;
+        if(netPins.has(pinned))flag.classList.add("net-selected");
+        if(connection===w.id)flag.classList.add("selected");
+        flag.append(svgEl("title",{},`${pinName(pinned)} → ${ports.get(supply)}${plugged?" (socket contact)":""}`));
+        flag.addEventListener("pointerdown",e=>e.stopPropagation());
+        flag.addEventListener("click",e=>{
+          e.stopPropagation();wireStart=null;connection=plugged?null:w.id;
+          const id=netOf(pinned)?.id;
+          if(id&&id!==chosen)selectNet(id);else render();
+        });
+        at.g.append(flag);continue;
+      }
+      if(!a||!b)continue;
       const d=Schematic.route(a,b,directions[w.a],directions[w.b],obstacles);
-      const g=svgEl("g",{class:`circuit-wire${connection===w.id?" selected":""}`,"data-connection":w.id});
+      const g=svgEl("g",{class:`circuit-wire${plugged?" plug":""}${connection===w.id?" selected":""}${netPins.has(w.a)||netPins.has(w.b)?" net-selected":""}`,"data-connection":w.id,"data-kind":w.kind});
       const ink=svgEl("path",{d,class:"wire-ink"}),hit=svgEl("path",{d,class:"wire-hit"});
-      g.append(ink,hit,svgEl("title",{},`${pinName(w.a)} → ${pinName(w.b)}`));
+      g.append(ink,hit,svgEl("title",{},`${pinName(w.a)} → ${pinName(w.b)}${plugged?" (socket contact)":""}`));
       wirePaths.push({wire:w,ink,hit});
-      g.addEventListener("click",e=>{e.stopPropagation();wireStart=null;connection=w.id;render();});
+      g.addEventListener("click",e=>{
+        e.stopPropagation();wireStart=null;connection=plugged?null:w.id;
+        const id=netOf(w.a)?.id||netOf(w.b)?.id;
+        if(id&&id!==chosen)selectNet(id);else render();
+      });
       wires.append(g);
     }
     svg.append(...shapes);
@@ -331,7 +484,16 @@ const Studio = (() => {
   }, selectPart(id){
     const c=project?.components.find(c=>c.source==="part:"+id);
     if(c&&chosen!==c.id)selectComponent(c.id);
-  }, wireState(state){
+  }, selectSource(source){
+    // What Simulation calls it: "slot:b1/ext1" is the Click on that socket
+    const c=project?.components.find(c=>c.source===source);
+    if(c&&chosen!==c.id)selectComponent(c.id);
+  }, selectEnd(end){
+    // A bench end ("r1.a", "hole:b1/EXT1.5"): the net it is on
+    const pin=project?.components.flatMap(c=>c.pins).find(p=>p.endpoints.includes(end));
+    const net=pin?netOf(pin.id):project?.nets.find(n=>end.startsWith("rail:")&&n.rails.includes(end.slice(5)));
+    if(net)selectNet(net.id);
+  }, selectNet, wireState(state){
     wireStart=typeof state.start==="string"?state.start:null;
     connection=typeof state.connection==="string"?state.connection:null;
     render();

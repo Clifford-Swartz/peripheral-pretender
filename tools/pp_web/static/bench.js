@@ -27,6 +27,7 @@ const Bench = (() => {
   let solved = { parts: {}, pads: {}, nets: {}, warnings: [] };
   let svg, layerHoles, layerWires, layerParts, rubber;
   let wiring = null, selected = null, drag = null, held = false;
+  let sharedNet = null, sharedKey = "";  // the project's selected net
   let twinList = [];                     // the boards: key, board, at
   const U = 0.2;                         // mm per drawing unit
   const spin = {};                       // motor id -> angle
@@ -621,6 +622,8 @@ const Bench = (() => {
     }
     const marked = new Set();
     const net = connectedEnds(selected?.wire != null ? data.wires[selected.wire] : []);
+    // The net selected in Circuit or PCB, as the ends it has here
+    for (const end of sharedNet || []) net.add(end);
     data.wires.forEach(([a, b], i) => {
       const pa = endPos(a), pb = endPos(b);
       if (!pa || !pb) return;
@@ -639,7 +642,10 @@ const Bench = (() => {
         g.appendChild(title);
         if (selected && selected.wire === i) g.classList.add("selected");
         g.addEventListener("pointerdown", (e) => e.stopPropagation());
-        g.addEventListener("click", (e) => { e.stopPropagation(); selected = { wire: i }; render(); });
+        g.addEventListener("click", (e) => {
+          e.stopPropagation(); selected = { wire: i }; render();
+          if (typeof Studio !== "undefined") Studio.selectEnd(pw.hole);
+        });
         g.addEventListener("contextmenu", (e) => {     // pull this leg out
           e.preventDefault(); selected = { wire: i }; removeSelected();
         });
@@ -668,7 +674,10 @@ const Bench = (() => {
       title.dataset.end = a;
       g.appendChild(title);
       g.addEventListener("pointerdown", (e) => e.stopPropagation());
-      g.addEventListener("click", (e) => { e.stopPropagation(); selected = { wire: i }; render(); });
+      g.addEventListener("click", (e) => {
+        e.stopPropagation(); selected = { wire: i }; render();
+        if (typeof Studio !== "undefined") Studio.selectEnd(a);
+      });
       g.addEventListener("contextmenu", (e) => {
         e.preventDefault(); selected = { wire: i }; removeSelected();
       });
@@ -921,6 +930,13 @@ const Bench = (() => {
       if (drag || held || (selected?.part || null) === id) return;
       selected = id && data.parts.some(p => p.id === id) ? {part:id} : null;
       render();
+    },
+    // The ends of the net selected in another view (null: none)
+    selectNet(ends) {
+      const key = ends ? [...ends].sort().join() : "";
+      if (key === sharedKey) return;
+      sharedKey = key; sharedNet = ends;
+      if (!drag && !held) render();
     },
     board(msg) {
       twinList = msg.twins || [];

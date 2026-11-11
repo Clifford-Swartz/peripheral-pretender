@@ -51,22 +51,48 @@ const Schematic = (() => {
       const pins=c.pins.map(p=>({...p,x:coords[p.number]?.[0]??20,y:coords[p.number]?.[1]??65}));
       return {g,pins,width:200,height:type==="pot"||type==="nmos"?165:133};
     }
-    // MCUs/assemblies expose every pin when selected. Other symbols can
-    // collapse unused pins; the inspector always offers all terminals.
-    const shown=allPins ? c.pins : c.pins.filter((p,i)=>p.used||i<8);
-    const height=Math.max(110,70+Math.ceil(shown.length/2)*24);
-    g.append(el("rect",{x:20,y:35,width:290,height:height-40,class:"ic-body"}));
-    text(165,18,c.ref,"project-ref");text(165,59,(c.properties.device?.toUpperCase()||c.name).slice(0,25));
-    if(!shown.length)text(165,90,`${c.pins.length} pins · select to expand`,"project-symbol-note");
-    const pins=shown.map((p,i)=>{
-      const side=i%2, y=83+Math.floor(i/2)*24, x=side?330:0;
-      path(`M${x} ${y}H${side?310:20}`);
-      const label=el("text",{x:side?300:30,y:y-5,"text-anchor":side?"end":"start",class:"project-pin-label"},`${p.number} ${p.name}`.slice(0,20));
-      label.append(el("title",{},`${p.number} · ${p.name}`));g.append(label);
-      return {...p,x,y};
+    // MCUs, boards and Clicks are blocks. A block draws the pins in use
+    // (wired or plugged) and counts the rest; expanded, it draws them all.
+    // A bare MCU with nothing wired shows its first pins to start from. A
+    // pin may say its side (0 left, 1 right) and its place in the order:
+    // Studio docks a Click to its board and lines the two rows of pins up.
+    const inUse=c.pins.filter(p=>p.used);
+    const shown=allPins ? c.pins : c.kind==="mcu"&&!inUse.length ? c.pins.slice(0,8) : inUse;
+    const docked=!!c.host, width=docked?210:330, edge=width-20;
+    const sides=[[],[]];
+    shown.forEach((p,i)=>{
+      const side=p.side??(docked?0:null);
+      if(side!==null)sides[side].push({p,i});
     });
-    if(!allPins&&c.pins.length>shown.length)text(165,height+14,`${c.pins.length-shown.length} pins collapsed`,"project-symbol-note");
-    return {g,pins,width:330,height:height+30};
+    shown.forEach((p,i)=>{
+      if((p.side??(docked?0:null))!==null)return;
+      sides[sides[0].length<=sides[1].length?0:1].push({p,i});
+    });
+    for(const side of sides)side.sort((a,b)=>(a.p.order??1e6+a.i)-(b.p.order??1e6+b.i));
+    const rows=Math.max(sides[0].length,sides[1].length);
+    const height=Math.max(110,70+rows*24+(docked?0:6));
+    g.append(el("rect",{x:20,y:35,width:width-40,height:height-40,class:"ic-body"+(c.kind==="assembly"?" assembly-body":"")}));
+    const short=s=>String(s||"").replace(/\s*\(.*$/,"");
+    const title=c.kind==="mcu" ? (c.properties.device?.toUpperCase()||c.name) : short(c.name);
+    const sub=c.host ? (c.properties.chip||"Click board")
+      : c.kind==="assembly"&&c.properties.device ? `dev board · ${c.properties.device.toUpperCase()}`
+      : c.kind==="assembly" ? "Click board" : (c.package?.name||"");
+    text(width/2,18,c.ref,"project-ref");
+    text(width/2,55,title.slice(0,docked?24:34),"project-block-title");
+    if(sub)text(width/2,68,sub.slice(0,docked?28:44),"project-symbol-note");
+    if(!shown.length)text(width/2,96,`${c.pins.length} pins · none in use`,"project-symbol-note");
+    const pins=[];
+    sides.forEach((list,side)=>list.forEach(({p},row)=>{
+      const y=83+row*24, x=side?width:0;
+      path(`M${x} ${y}H${side?edge:20}`);
+      const name=p.number===p.name.toLowerCase()||c.host ? p.name : `${p.number} ${p.name}`;
+      const label=el("text",{x:side?edge-8:28,y:y+4,"text-anchor":side?"end":"start",class:"project-pin-label"},name.slice(0,20));
+      label.append(el("title",{},`${p.number} · ${p.name}`));g.append(label);
+      pins.push({...p,x,y,side});
+    }));
+    const hidden=c.pins.length-shown.length;
+    if(!allPins&&hidden>0&&shown.length)text(width/2,height+14,`${hidden} more pin${hidden===1?"":"s"} not in use`,"project-symbol-note");
+    return {g,pins,width,height:height+30,rowPitch:24,firstRow:83};
   }
   function power(port) {
     const g=el("g",{class:"schematic-power"});
@@ -92,5 +118,12 @@ const Schematic = (() => {
     const points=[a,...(clean[0]||candidates[0]),b];
     return points.map((p,i)=>`${i?"L":"M"}${p[0]} ${p[1]}`).join(" ");
   }
-  return {symbol,power,route};
+  function flag(name,side) {
+    const g=el("g",{class:"schematic-flag"}),dir=side?1:-1;
+    g.append(el("path",{d:`M0 0H${dir*16}`}));
+    g.append(el("rect",{x:side?0:-52,y:-9,width:52,height:18,class:"flag-hit"}));
+    g.append(el("text",{x:dir*20,y:4,"text-anchor":side?"start":"end"},name==="3V3"?"VDD":name==="5V"?"+5V":name));
+    return g;
+  }
+  return {symbol,power,route,flag};
 })();

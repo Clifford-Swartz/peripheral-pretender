@@ -50,16 +50,13 @@ const PCB=(()=>{
     $('pcb-selected').textContent=c?`${c.ref} · ${c.name}`:'Choose a component';
     $('pcb-assign').disabled=!c;$('pcb-rotate').disabled=!c||!c.footprint;
     $('pcb-footprint').disabled=!c;
-    const tray=$('pcb-unassigned');tray.replaceChildren();
-    for(const component of project.components.filter(c=>!c.footprint)){
-      const button=document.createElement('button');button.textContent=component.ref+' · '+component.name;
-      button.onclick=()=>{$('pcb-setup').open=true;Studio.selectComponent(component.id);};tray.append(button);
-    }
+    states();
     $('pcb-assignment-note').textContent=!c?'Select a component to assign its land pattern.':
       (project.pcb_options[c.id]||[]).length?'Choose the physical package you will fit.':
       'No matching footprint bundled for this component yet.';
     routingControls();
-    if(!setupSeeded){$('pcb-setup').open=!project.views.pcb.outline.length||!Object.keys(project.views.pcb.assignments).length;setupSeeded=true;}
+    // Open the setup while there is something to set up: not for a prototype with nothing that has a footprint
+    if(!setupSeeded){$('pcb-setup').open=(!project.views.pcb.outline.length||!Object.keys(project.views.pcb.assignments).length)&&Object.values(project.pcb_options||{}).some(o=>o.length);setupSeeded=true;}
     const issues=project.pcb_routing?.violations||[];
     $('pcb-issues-title').textContent=`Copper checks: ${issues.length} issue${issues.length===1?'':'s'} · 0.2 mm clearance`;
     const list=$('pcb-issues');list.replaceChildren();
@@ -67,6 +64,58 @@ const PCB=(()=>{
     const outline=project.views.pcb.outline;
     if(outline.length&&!['pcb-width','pcb-height'].includes(document.activeElement?.id)){
       $('pcb-width').value=outline[1][0];$('pcb-height').value=outline[2][1];
+    }
+  }
+  // Every component has a state here, placed or not: a dev board or a Click
+  // has no footprint and says so (a PCB starts from the chip), with the
+  // step that turns a prototype into a board.
+  const STATE_NAMES={placed:'Placed',unassigned:'Needs a footprint','no-footprint':'No footprint yet',prototype:'Prototype only'};
+  function states(){
+    const panel=$('pcb-states'),all=project.pcb_states||{};panel.replaceChildren();
+    const placed=project.components.filter(c=>all[c.id]?.state==='placed').length;
+    const prototypes=project.components.filter(c=>all[c.id]?.state==='prototype');
+    panel.classList.toggle('nothing-placed',!placed&&!!project.components.length);
+    panel.hidden=!project.components.length;
+    const head=document.createElement('div');head.className='pcb-states-head';
+    const title=document.createElement('b'),note=document.createElement('p');
+    if(prototypes.length){
+      title.textContent=placed?'Some of this cannot go on a PCB':'This is a prototype, not a board yet';
+      note.textContent='A dev board and a Click are whole boards: they have no footprint. A PCB starts from the chip, with the circuit its data sheet asks for, and each Click becomes its core circuit. The nets stay, pin for pin, so the same firmware runs.';
+    }else{
+      title.textContent=`${placed} of ${project.components.length} on the board`;
+      note.textContent=project.design?`Product design: ${project.design.device.toUpperCase()} ${project.design.package}.`:'';
+    }
+    head.append(title,note);panel.append(head);
+    const order=['prototype','no-footprint','unassigned','placed'];
+    const list=[...project.components].sort((a,b)=>order.indexOf(all[a.id]?.state)-order.indexOf(all[b.id]?.state));
+    for(const c of list){
+      const s=all[c.id];if(!s)continue;
+      const card=document.createElement('div');card.className='pcb-state '+s.state+(c.id===selected?' selected':'');
+      card.dataset.component=c.id;card.dataset.state=s.state;card.tabIndex=0;
+      const name=document.createElement('b');name.textContent=c.ref+' · '+c.name.replace(/\s*\(.*$/,'');
+      const chip=document.createElement('span');chip.className='pcb-state-chip';chip.textContent=s.state==='prototype'?s.label:STATE_NAMES[s.state];
+      const detail=document.createElement('p');detail.textContent=s.detail;
+      card.append(name,chip,detail);
+      card.onclick=e=>{if(e.target.closest('button'))return;if(s.state==='unassigned')$('pcb-setup').open=true;Studio.selectComponent(c.id);};
+      if(s.action){
+        const act=document.createElement('button');act.textContent=s.action.label;act.disabled=!s.action.enabled;
+        act.title=s.action.why||'';act.dataset.action=s.action.id;card.append(act);
+        const why=document.createElement('small');why.textContent=s.action.why||'';card.append(why);
+        if(s.action.example){
+          const show=document.createElement('button');show.textContent='Open the example: '+s.action.example.name;
+          show.dataset.example=s.action.example.id;
+          show.onclick=()=>{if(confirm('Open the example board? It replaces what is on the workspace now.'))send({type:'template',id:s.action.example.id});};
+          card.append(show);
+        }
+      }
+      panel.append(card);
+    }
+    for(const x of project.design?.pending||[]){
+      const card=document.createElement('div');card.className='pcb-state pending';card.dataset.state='pending';
+      const name=document.createElement('b');name.textContent=x.ref+' · '+x.role;
+      const chip=document.createElement('span');chip.className='pcb-state-chip';chip.textContent='Not placed';
+      const detail=document.createElement('p');detail.textContent=x.why+'. '+x.source;
+      card.append(name,chip,detail);panel.append(card);
     }
   }
   function draw(){
@@ -79,6 +128,7 @@ const PCB=(()=>{
     const dimensions=outline.length?[outline[1][0],outline[2][1]]:[50,40];
     svg.append(el('rect',{x:0,y:0,width:dimensions[0],height:dimensions[1],rx:.3,fill:outline.length?'#14332c':'#172825',stroke:visible('pcb-layer-edge')?'#c4d7b3':'none','stroke-width':.18,'stroke-dasharray':outline.length?'':'1 1'}));
     const air=el('g',{class:'pcb-airwires'}),copper=el('g'),parts=el('g');svg.append(air,copper,parts);
+    const net=project.nets.find(n=>n.id===selected),netPins=new Set(net?.pins||[]);
     const locations=new Map();let outside=0,placed=0;
     for(const c of project.components){
       const fp=project.pcb_library[pcb.assignments[c.id]],saved=pcb.placements[c.id];if(!fp||!saved)continue;
@@ -97,7 +147,7 @@ const PCB=(()=>{
           if(q[0]<0||q[1]<0||q[0]>dimensions[0]||q[1]>dimensions[1])offboard=true;
         }
         if(visible('pcb-layer-copper')){
-          const rect=el('rect',{x:pad.x-pad.width/2,y:pad.y-pad.height/2,width:pad.width,height:pad.height,rx:pad.shape==='roundrect'?.08:0,class:'pcb-pad'+(draft&&project.nets.find(n=>n.id===draft.net)?.pins.includes(pin)?' route-target':''),'data-pcb-pad':pin});
+          const rect=el('rect',{x:pad.x-pad.width/2,y:pad.y-pad.height/2,width:pad.width,height:pad.height,rx:pad.shape==='roundrect'?.08:0,class:'pcb-pad'+(draft&&project.nets.find(n=>n.id===draft.net)?.pins.includes(pin)?' route-target':'')+(netPins.has(pin)?' net-selected':''),'data-pcb-pad':pin});
           rect.addEventListener('pointerdown',e=>{if(!routeMode)return;e.preventDefault();e.stopPropagation();routePad(pin,world);});
           const net=project.nets.find(n=>n.pins.includes(pin));
           rect.append(el('title',{},`${c.ref} pad ${pad.number} · ${net?.name||'unconnected'}`));group.append(rect);
@@ -118,10 +168,10 @@ const PCB=(()=>{
       const points=route.points.map((p,i)=>i===0?locations.get(route.a)||p:i===route.points.length-1?locations.get(route.b)||p:p);
       for(let i=0;i<points.length-1;i++){
         const layer=route.layers[i];if(!visible(layer==='F.Cu'?'pcb-layer-copper':'pcb-layer-bottom'))continue;
-        const a=points[i],b=points[i+1],line=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'pcb-track '+(layer==='F.Cu'?'front':'back')+(chosenRoute===route.id?' selected':''),'stroke-width':route.width,'data-pcb-route':route.id});
+        const a=points[i],b=points[i+1],line=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'pcb-track '+(layer==='F.Cu'?'front':'back')+(chosenRoute===route.id?' selected':'')+(net&&route.net===net.id?' net-selected':''),'stroke-width':route.width,'data-pcb-route':route.id});
         line.append(el('title',{},`${layer} · ${route.width} mm`));
         line.onpointerdown=e=>{e.stopPropagation();};
-        line.onclick=e=>{e.stopPropagation();if(routeMode)return;chosenRoute=route.id;routingControls();draw();};
+        line.onclick=e=>{e.stopPropagation();if(routeMode)return;chosenRoute=route.id;routingControls();draw();if(route.net)Studio.selectNet(route.net);};
         const hit=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'pcb-track-hit','stroke-width':Math.max(route.width,.8),'data-pcb-route':route.id});
         hit.onpointerdown=e=>e.stopPropagation();hit.onclick=line.onclick;
         copper.append(line,hit);
@@ -160,7 +210,15 @@ const PCB=(()=>{
       for(const edge of candidates){
         if(find(edge.pa)===find(edge.pb))continue;
         join(edge.pa,edge.pb);links++;
-        if(visible('pcb-layer-air')){const line=el('line',{x1:edge.a[0],y1:edge.a[1],x2:edge.b[0],y2:edge.b[1]});line.append(el('title',{},net.name));air.append(line);}
+        if(visible('pcb-layer-air')){
+          const at={x1:edge.a[0],y1:edge.a[1],x2:edge.b[0],y2:edge.b[1]};
+          const line=el('line',{...at,class:net.id===selected?'net-selected':''});line.append(el('title',{},net.name));
+          // An airwire is a net to pick: the same net lights up in Circuit and Simulation
+          const hit=el('line',{...at,class:'pcb-airwire-hit','data-net':net.id});
+          hit.onpointerdown=e=>{if(!routeMode)e.stopPropagation();};
+          hit.onclick=e=>{if(routeMode)return;e.stopPropagation();Studio.selectNet(net.id);};
+          air.append(line,hit);
+        }
       }
     }
     $('pcb-summary').textContent=`${placed}/${project.components.length} footprints · ${links} unrouted · ${(project.pcb_routing?.routes||[]).length} routes · ${unmapped} net pins without pads · ${supplies} power nets${outside?' · '+outside+' footprints outside board':''}${outline.length?'':' · apply board size to set outline'}`;
