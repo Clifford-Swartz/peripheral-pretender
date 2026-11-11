@@ -58,7 +58,8 @@
  "note": "Values the IC maker's data sheet gives are the data sheet's; where it asks for a part and gives no value (a pull, a bypass capacitor of a translator, the encoder's filter) the value is the schematic's and the part says so. The schematic's two fiducials (FM1, FM2) are not parts of the circuit.",
  "findings": [
   "At 5 V all eight LEDs of one register lit is 8 x (5 V - Vf) / 220 ohm, about 113 mA with a 1.9 V red LED: over the 70 mA total SCLS041J 9.2.2 allows. At 3.3 V it is about 51 mA.",
-  "The push switch connects INT to VCC and the Click has no pull-down on it: the host's pad needs one (the example firmware turns on the PORT's)."
+  "The push switch connects INT to VCC and the Click has no pull-down on it: the host's pad needs one (the example firmware turns on the PORT's).",
+  "The encoder needs the socket's +5V: its pull-ups and the translators' A side are on it. A host that powers only +3.3V (the mikroBUS Xplained Pro adapter with its supply jumper on +3.3V, as tools/pp_web/adapters.json reads its user guide) leaves the translators' outputs off and both encoder signals held low by R24 and R25. The twin does not simulate supplies, so the prototype works there; to confirm on hardware."
  ],
  "nets": {
   "3v3": {

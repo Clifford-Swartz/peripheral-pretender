@@ -1,7 +1,10 @@
 # Product board: from a prototype to a PCB that starts from the chip
 
-Status: designed here; the schema and one worked example are built (section 9). Nothing else in
-this document exists yet. Section 10 is what the owner has decided and what is still open.
+Status: the conversion is built and one prototype goes the whole way through it (section 9):
+the chip's record, two Click circuit records, "Make a board from this", the twin running the
+result with the same firmware. The checks of section 6 and the order package of section 7 are
+not built. Section 8 says what is and is not; section 10 what the owner has decided and what is
+still open.
 
 Someone says "I want to make X". They try it with a dev board and Click boards, in simulation.
 Then they want a board to send to PCBWay or JLCPCB. That board is **not** the dev board with the
@@ -68,7 +71,61 @@ records `from`: the prototype's project id).
    shown as pending in Circuit and PCB. No stand-in part is put in the graph.
 
 The step is refused, with the reason, while any board has no support record or any Click no record
-of its functional circuit. That is what the disabled "Make a board from this" button says today.
+of its functional circuit. That is what a disabled "Make a board from this" button says.
+
+### As built: `product.convert()`
+
+`tools/pp_web/product.py` `convert(board, clicks, adapters, ...)` does steps 1 to 6 for one dev
+board with Clicks on its sockets, and the PCB card's "Make a board from this" runs it on the
+workspace (`App.make_board`, request `{"type": "make-board"}`). The workspace becomes the
+product design under a new project id, with the same firmware; the prototype's workspace file
+is kept beside it (`workspace.prototype.json`) and the design's `from` names it. The button is
+enabled on a dev board and on its Clicks when the chip and every Click on the board have their
+records (`product.missing()` is empty), and otherwise says which record is missing.
+
+What it produces, in the shape `design()` gives (a chip board, a bench, a `design` block):
+
+- **The chip and its support circuit**, as before. The package is the first the chip's record
+  lists unless one is given (the kit pages do not say which is fitted; this chip's packages
+  share one numbered pinout).
+- **Each Click's parts**: those `carry_over()` takes, as bench parts with new references
+  (`U1` is the MCU; Click parts continue the chip's counters). `design["carried"]` has a row for
+  every part of every record: taken or not, the reason, its designator on the Click (`was`) and
+  its reference here.
+- **Nets pad for pad.** The record's `mikrobus` part says which net each socket pin is on;
+  `project.socket_ends()` says where that pin goes on the prototype (through the adapter's pin
+  map to a header pin, or straight to a pad); `board.json` says which pad the header pin is;
+  the chip board says which package pin the pad is. `design["nets"]` is that table
+  (`{"circuit": "ext1", "role": "cs", "header": "EXT1.15", "pad": "PA17", "pin": "26"}`).
+  A part left out that was in series joins its two nets (`when_left_out`).
+- **Rails, decided and written down** (`design["decisions"]`). The MCU rail is one rail at
+  `vdd_mv` (3.3 V unless told). A Click's +3.3V net is on it, its grounds on ground. A Click's
+  +5V net goes on the MCU's rail when the limits of what is on it allow that voltage, and
+  stays on a 5 V rail the product must provide when they do not or when the product is given
+  one (`rails={"5v": "5V"}`). A net a jumper selected takes the jumper's fitted position unless
+  chosen (`choices`). Every net with `limits_v` is checked against the voltage it gets; a
+  failure is in `design["problems"]`, not silently accepted.
+- **What is not known** (`design["gaps"]`): each part's `gap`, a socket signal that reached no
+  pad. **What the dev board itself had** (`design["board_parts"]`): LED0, SW0, the virtual COM
+  port, offered and not placed, because no record gives their values.
+- **The prototype's own bench** (parts wired to header holes) is carried over by pad too. A
+  Click wired on the bench, not on a socket, is not: it is listed as a gap.
+
+**The rail of the owner's example.** The PIC32CM MC00 Curiosity Pro's target supply is 3.3 V or
+5 V by jumper. The conversion assumes **3.3 V**, for two reasons that are in the data: the
+prototype's graph has both sockets' supply on `3V3` (`board.json` EXT pin 20; the mikroBUS
+Xplained Pro's supply jumper on +3.3V, `adapters.json`), and the OLED module's logic supply is
+2.4 V to 3.5 V (PSP27801 A01, 6.1), so a 5 V MCU rail would put 5 V signals on a 3.3 V part.
+`convert(vdd_mv=5000)` says exactly that in `problems`.
+
+**The level-translator rule on real parts.** The Rotary R Click pulls its encoder's outputs up
+to the socket's +5V and translates them to its logic supply with two 74LVC1T45
+(`needed_when: {"rails_differ": ["5v", "vcc"]}` on each, on their four bypass capacitors and on
+the two pull-downs of their outputs). On the one-rail product both nets are on `3V3`: all eight
+parts are left out, each saying "5v and vcc are both on 3V3" and what it was for, and the
+encoder's pull-up, capacitor and output become one net with the MCU's pad. With
+`rails={"5v": "5V"}` they stay, "kept: 5v is on 5V, vcc on 3V3", and the model sits on the
+translator's output. Both cases are tests.
 
 ## 3. How the twin runs a product design
 
@@ -90,6 +147,40 @@ What exists and is enough for the worked example:
   reach those pads (`wiring_fits`). A Click's core IC on a product board is the same model,
   wired to the same pads.
 
+**A Click's circuit on a product board (built).** There is no socket, so there is nothing to
+plug into. `design["circuits"][<slot>]` keeps, per Click, the catalog id of its model and the
+*part terminal* each socket signal is on (`"cs": "DS1.9"`, `"pwm": "SW2.A"`). When the bench
+changes, `App.update_wired()` follows each terminal through the bench's nets to the pad it
+reaches and hands pp-qemu the same `wired=` option a Click wired on the bench gets. The model is
+therefore on the pads the nets say, not on remembered ones: move the display's chip select to
+another pin in Circuit and the model moves with it (a test does). The circuit keeps the slot's
+name, so its model is `/machine/ext1-click` on the dev board and on the product board, and the
+page's controls and watches are the same.
+
+Three things the bench had to learn for this:
+
+- **A packaged part's pins load nothing.** An IC's behaviour is the model, so the DC solve
+  leaves a pad wired only to IC pins alone.
+- **A pad the model drives is the model's** (`driven_by: "click"` on the record's net: the
+  encoder's A and B, the switch, MISO). The bench would otherwise read the net's pull-up and
+  hold the pad high over the model.
+- **A capacitor makes the bench run in ngspice only where it can be seen**: on a net that
+  reaches a pad the bench feeds or an indicator (LED, meter, motor), through parts and not
+  through a supply. Decoupling capacitors, a reset filter and a boost converter's capacitors
+  stay in the DC solve. Before this a product board ran in ngspice in lockstep because of its
+  decoupling, with every SPI clock edge a breakpoint.
+
+And two faults in pp-qemu's wired Clicks that the example found (branch `ui/click-circuits`):
+two Clicks wired to one SERCOM both asked for chip select index 0 and QEMU refused to start;
+and a wired Click was never reset (its hub is on no bus), so its idle output levels never
+reached the pads and the first encoder edge was lost.
+
+**What the model still is:** the Click, not the circuit. The Rotary's model drives its
+encoder outputs push-pull behind the Click's own pull-downs, although on the one-rail product
+they are contacts with pull-ups; the firmware sees the same edges. Parts of the circuit that
+are not the model's (the boost converter, the LED resistors) are on the bench and in the bill
+of materials, and do nothing in simulation. Supplies are not simulated on either board.
+
 What is needed:
 
 - **Pad routing for any chip, not four.** A product board for a chip without a `-chip` machine
@@ -97,8 +188,11 @@ What is needed:
   assumes a kit has LED0 and SW0; a product board has neither and needs them optional. The
   package pin map for more chips comes from the ATDF pinout (`build_chip_packages.py` already
   reviews it against the data sheet for the four).
-- **More part types.** Connector, ferrite bead, crystal (today a number in `chip_setup`),
-  regulator and the rest of a power tree, as bench parts with a symbol and a footprint.
+- **More part types.** Built: a ferrite bead (a small series resistance to the solver) and
+  packaged parts as data (`tools/pp_web/parts.json`: a connector, ICs, a display module, an
+  encoder; numbered pins with the maker's names, a block symbol, a footprint, no load). Still
+  needed: a crystal (today a number in `chip_setup`), a regulator and the rest of a power
+  tree, and behaviour for the parts that have none (a boost converter's output rail).
 - **UART for wired Clicks.** `WIRED_ROLES` has no RX/TX: a UART Click's functional circuit cannot be
   wired to pads yet.
 - **Power is checked, not simulated.** Supply wiring does not power-gate the CPU. A missing
@@ -148,7 +242,7 @@ reference designs (the Curiosity kit schematics in the kit's user guide, which t
 `power` blocks already cite) for what the checklist leaves open; then Microchip's general
 checklists the data sheet points to. Silicon outranks all of them.
 
-### Click: functional-circuit record (schema and rules built, no records yet)
+### Click: functional-circuit record (built; two records)
 
 Decided by the owner (2026-11-11): a product board takes a Click's **functional circuit**. Every
 part of a Click's record carries a tag:
@@ -205,7 +299,42 @@ no function part, no data sheet, no schematic, or a function or support part not
 (`tests/web/test_product.py`). An MCU's support record needs no tags.
 
 `clicks.json` keeps the catalog entry (`chip`, `bus`, controls); `circuit.json` is the schematic and
-physical faces. 38 Clicks are in the catalog; none has a record yet.
+physical faces. 38 Clicks are in the catalog; two have a record: `oledc` (OLED C Click v102
+without ClickID: 1 function, 21 support, 3 convenience parts) and `rotaryr` (Rotary R Click
+v100: 19 function, 32 support of which 8 conditional, 6 convenience). How to write one:
+`playbooks/click-boards.md`, "Circuit record".
+
+**What the two real Clicks added to the schema**, each because a part needed it:
+
+| Addition | What it says | The part that needed it |
+|---|---|---|
+| a `mikrobus` part (convenience, exactly one) | which net each of the sixteen socket pins is on, the rest in `not_connected` | every Click: it is the interface the conversion carries over, and it is left out like any header |
+| `not_connected` on a part | the pins left open on purpose; every pin of a packaged part is in `pins` or here | the OLED module's NC and D2 (SSD1351: D2 open in SPI mode); the debug header's pins 6 to 9 |
+| `when_left_out: {"join": [[net, net]]}` | a part that was in series: without it its two sides are one net | the Rotary R's level translators and its 0 ohm links |
+| `when_left_out: {"select": net}` and a net's `select` (`from`, `fitted`, `by`) | a supply a jumper chose: the design chooses instead, by default the fitted position | the Rotary R's PWR SEL jumper |
+| `limits_v` on a Click's net | the supply range of what is on it, from the data sheets | deciding whether +5V can be the 3.3 V rail; refusing a 5 V rail for the OLED module |
+| `driven_by: "click"` on a net | the Click drives this socket signal | the encoder's outputs: the bench must leave those pads to the model |
+| `model` | the catalog id of the Click's simulation model | attaching it on the product board |
+| `gap` on a part | what is not known, in words; the part has no invented value | the OLED C's ferrite bead (no value on either schematic); its diode's unread data sheet |
+| `difference` | where a schematic and the data sheet disagree; the record has the data sheet's | the VSL resistor: 50 ohm in the module's specification, 51 on one schematic |
+| `rating`, `part`, `mpn`, `manufacturer`, `footprint`, `note` | what the source says of the part itself | capacitor voltages from the module's specification; part numbers the ClickID schematic writes out |
+| document `kind: "cad"`, `sha256`, `revision`, `url` | the 2D/3D files name packages; every document is pinned | SOIC-16, SOT-23-6, SOD-123W came from body names |
+| `variants`, `findings`, `product` | another version's extra parts and why they are not here; what the reading found; the Click's number and version | ClickID; the Rotary's switch without a pull-down |
+
+`product.check()` also refuses: a pin of a known part type neither on a net nor in
+`not_connected`; `when_left_out` on a part that is always taken, or naming unknown nets; a
+`select` without its nets, fitted position and part; `limits_v` that is not `[low, high]`; a
+document of no known kind; a record without its one `mikrobus` part; a `model` the catalog
+lacks.
+
+**Data sheet first, in practice.** Three cases came up. The data sheet gives the value (the
+OLED module's application circuit: every capacitor, the 1 Mohm reference resistor, the 50 ohm
+and two RB480K on VSL): the record has it and names the page. The data sheet requires a part
+and gives no value (a pull on an input that must not float, "bypass capacitors should be
+used", an encoder's pull-up): the record has the schematic's value, says the data sheet gives
+none, and checks it where it can (22 kohm keeps the encoder's lead under its 0.5 mA rating).
+The data sheet gives a formula (the boost converter's feedback divider): the record has the
+schematic's values and the result of the formula (15.07 V, inside the panel's 14.5 to 15.5 V).
 
 ### Symbols and footprints
 
@@ -213,6 +342,19 @@ physical faces. 38 Clicks are in the catalog; none has a record yet.
   at a pinned revision, CC-BY-SA 4.0 with the design exception, attribution kept in
   `ATTRIBUTION.txt`). Grow it per record: a record names the package, the loader takes the
   footprint the library has (`pcb.options`), and a part with none says "no footprint yet".
+- For a board through the EDA core, `product.description()` gives every part of a design its
+  footprint by name: a packaged part's from `parts.json`, a record's own (`footprint`), else
+  its type's default (`product.FOOTPRINTS`: 0805 passives and LEDs, a 1210 inductor, a
+  SOD-123W diode; defaults to change, not facts from a record). KiCad's files are in
+  `eda/library/kicad-footprints` (15 now). Where KiCad has none and the maker's document gives
+  the land pattern, it is drawn into `eda/library/pp-footprints` with its source (the PSP27801
+  module's solder tail, from its specification's page 20). Where the document does not settle
+  it, the part has `"footprint": null` and a `footprint_gap`, and is left off the board: the
+  EC12D encoder (KiCad's EC12E pattern is a different part's; the five holes of the Alps
+  drawing agree with the Click's own pads, but which of the outer two is A, and the lugs'
+  slots, are not settled without a part).
+- The web PCB view still reads its own six footprints, so it places the chip and the 0805
+  parts of a product design and says "no footprint" for the packaged ones.
 - Symbols: drawn by `schematic.js` today. For ICs beyond blocks, KiCad's symbol library under
   the same licence, or generated from the pinout (a block with named pins is honest and enough
   for a checker; a pretty symbol is for the KiCad export).
@@ -283,9 +425,13 @@ drill, `placement.csv`, a report with hashes):
 | `design` block in the project, net names from it, part role and source | Built |
 | PCB states for prototypes, the disabled step | Built |
 | Part tags for a Click's record, the carry-over rule (`product.check`, `product.carry_over`) | Built |
-| Conversion (section 2) | Not built |
-| Functional-circuit records for Clicks | Not built (none of 38) |
-| Part types: connector, ferrite bead, crystal, regulator | Not built |
+| Conversion (section 2): `product.convert()`, "Make a board from this" | Built, for one dev board with Clicks on sockets |
+| Functional-circuit records for Clicks | 2 of 38 (`oledc`, `rotaryr`); the recipe is in `playbooks/click-boards.md` |
+| A Click's model on a product board (section 3) | Built: wired to the pads its circuit's nets reach |
+| Part types: ferrite bead, connector, ICs and modules as data (`parts.json`) | Built |
+| Part types: crystal, regulator | Not built |
+| A product design to the EDA core (`product.description()`), footprints by name | Built; the web PCB view's own library is not grown |
+| The dev board's own parts (LED0, SW0, VCOM) | Listed in the design, not placed |
 | Pad-function readout from the twin; the checks | Not built |
 | Fab profiles (JLCPCB, then PCBWay), per-fab rules and order package; KiCad export | Not built |
 
@@ -327,6 +473,57 @@ pending in both views. VDDANA is therefore not joined to VDD in the graph: the d
 complete, and says so. The MC00 Curiosity Nano's blinky runs on it
 (`tests/web/test_product.py`).
 
+## 9b. Worked example: the rotary angle on an OLED, from prototype to board
+
+The owner's own example. Prototype: template `mc00-rotary-oled` (PIC32CM MC00 Curiosity Pro,
+OLED C Click on EXT1, Rotary R Click on EXT2 through mikroBUS Xplained Pro adapters, firmware
+`examples/mplab/rotary_oledc_angle`). Product: template `mc00-rotary-oled-board`, which is
+`product.convert()` of the first.
+
+**The records.** Sources, fetched 2026-11-11, each pinned by SHA-256 in the record:
+
+| Click | Schematic | Data sheets |
+|---|---|---|
+| OLED C (MIKROE-1585) | MIKROE "OLED C Click schematic v102", without ClickID (the record's designators) and with ClickID (cross-check, part numbers) | PSP27801 Product Specification A01 (2013/10/16); Solomon Systech SSD1351 rev 1.3 (Oct 2009); TI TPS6104x SLVS413L; ROHM RB480K Rev.003 |
+| Rotary R (MIKROE-1823) | MIKROE "ROTARY R Click schematic v100" (2022) | TI SNx4HC595 SCLS041J; TI SN74LVC1T45 SCES515N; Alps Alpine EC12E/EC12D catalogue pages 254-257 |
+
+Gaps, each written in its part: the OLED C's ferrite bead has no value on either schematic;
+Nexperia's PMEG3010ER and 74LVC1T45 data sheets could not be fetched (TI's SN74LVC1T45 is used
+for the translator, which the schematic names without a maker); the 74HC595's and the LEDs'
+orderable numbers are on no document; the encoder has no footprint.
+
+**The conversion.** 80 parts round the chip: the checklist's 15, 22 of the OLED C's 25, 43 of
+the Rotary R's 57.
+
+| | Taken | Left out |
+|---|---|---|
+| OLED C | the module; its five capacitors, IREF resistor, VSL resistor and diodes, two pull-ups; the TPS61041 with inductor, diode, divider, three capacitors, bead and EN pull-down | power LED and its resistor; the mikroBUS headers |
+| Rotary R | the encoder, two 74HC595, 16 LEDs; 16 series resistors, two bypass capacitors, two pulls on the registers' inputs, the encoder's two pull-ups and two capacitors | on one rail: two 74LVC1T45, their four capacitors, two pull-downs. Always: PWR SEL jumper, two 0 ohm links, power LED and its resistor, the headers |
+
+Fifteen socket signals reach the pads the firmware uses (the test reads them from `main.c`'s
+own `#define`s): OLED CS PA17 (pin 26), D/C PB10 (19), RES# PA20 (29), EN PB02 (47), R/W#
+PB08 (7); encoder A PB22 (37), B PA08 (13), switch PA28 (41), LATCH PA15 (24), MR# PA10 (15);
+SCK PA19 (28), MOSI PA18 (27) and MISO PA16 (25) shared.
+
+**The twin.** The same ELF on `pic32cm-mc00-cpro,ext1=oledc,ext2=rotaryr` and on
+`pic32cm1216mc00048-chip,wired=ext1=oledc:...:cs.PA17:.../ext2=rotaryr:...` with 80 parts on
+the bench: the OLED's frame is byte for byte the same at rest, after three detents and after a
+push of the knob; the LED ring's sixteen bits are the same; the UART prints the same
+`angle 0, 12, 24, 36, 0` (`tests/web/test_make_board.py`). On the pp-qemu build before the two
+fixes of section 3 the product run does not start.
+
+**What the reading found** (each record's `findings`): the firmware never drives R/W#, which
+the OLED C puts on AN for the host to hold low (on a product board it can go to ground); the
+Rotary's push switch has no pull-down on the Click; all eight LEDs of one register lit at 5 V
+is over the 74HC595's 70 mA total; and the Rotary R needs the socket's +5V for its encoder,
+which the mikroBUS Xplained Pro does not power while its jumper is on +3.3V (the twin does not
+simulate supplies, so the prototype works here; on that adapter the real Click's encoder would
+be dead: to confirm on hardware).
+
+**The board** (`eda/examples/mc00_rotary_oled`, the acceptance board's pipeline under
+`jlcpcb-2layer-1oz`): see that folder's `report.json` and section 8 of
+`docs/design/eda-core.md`. It is not an orderable board yet, and says why.
+
 ## 10. Decided, and not decided
 
 Decided by the owner, 2026-11-11:
@@ -352,8 +549,9 @@ Questions for the owner:
 4. **The mikroBUS Xplained Pro's UART pins.** DS50002671A Table 4-2 puts "UART_TXD" on EXT
    pin 13, which is the board's RX. The graph follows the table (a Click's TX reaches the
    board's RX); the adapter's schematic should confirm it before the firmware check relies on it.
-5. **Pending parts.** Add connector, ferrite bead, crystal and regulator part types next, or
-   convert Clicks first? The worked example cannot be complete without the first.
+5. **Pending parts.** Answered in part by the example: the ferrite bead, the connector and
+   packaged parts as data are built, and nothing of the two examples is pending. A crystal
+   and a regulator are still to add.
 6. **Decoupling values.** The data sheet's are "typical examples". Ship them as defaults the
    user may change (with the change recorded as theirs), or lock them?
 7. **Two layers only**, or four for the first boards? It sets the fab rules and the router's
@@ -364,3 +562,18 @@ Questions for the owner:
    or ask each time?
 10. **Wording on the order package**: "checked in simulation" is not "guaranteed to work";
     what does the product say?
+11. **A part with no footprint.** The EC12D encoder is left off the board and the board says it
+    is not the whole design. Draw land patterns from makers' drawings ourselves (the PSP27801's
+    was unambiguous; the EC12D's is not without a part in hand), or stop until someone checks
+    one against a part?
+12. **Signals the firmware never drives.** The conversion carries R/W# to the pad the Click had
+    it on, where it floats. Should it apply the data sheet ("connect to VSS in serial mode")
+    and free the pad, offer that as a choice, or wait for the firmware-against-netlist check?
+13. **The +5V of a one-rail product.** The conversion puts a Click's +5V net on the MCU's rail
+    when the limits allow. Is that the right default, or should it ask?
+14. **Default footprints.** 0805 for every passive and LED, a 1210 inductor, a SOD-123W diode
+    are defaults no record gives. A preferred list with the product (as question 1), or the
+    Click's own packages from its 3D files?
+15. **The product template in packs.** `mc00-rotary-oled-board` needs the two Clicks' packs
+    for their records, and the packs builder only reads a template's `clicks`. It falls back
+    to the bare chip without them.

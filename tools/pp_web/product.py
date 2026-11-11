@@ -38,6 +38,21 @@ KINDS = ("datasheet", "schematic", "cad")
 # in parts.json; a record's part may give its own)
 PREFIX = {"resistor": "R", "capacitor": "C", "inductor": "L", "led": "D",
           "diode": "D", "ferrite_bead": "FB", "button": "SW", "switch": "SW"}
+# The footprint a bench part type gets on a board unless its record names
+# one, and the pad each terminal is on. Defaults to change, not facts: a
+# passive's size follows its rating, and no record says 0805. A packaged
+# part's footprint is in parts.json, its pads numbered as its pins are.
+FOOTPRINTS = {
+    "resistor": "Resistor_SMD:R_0805_2012Metric",
+    "capacitor": "Capacitor_SMD:C_0805_2012Metric",
+    "ferrite_bead": "Inductor_SMD:L_0805_2012Metric",
+    "inductor": "Inductor_SMD:L_1210_3225Metric",
+    "led": "LED_SMD:LED_0805_2012Metric",
+    "diode": "Diode_SMD:Nexperia_CFP3_SOD-123W",
+    "button": "Button_Switch_THT:SW_PUSH_6mm"}
+# A diode's and an LED's pad 1 is the cathode in KiCad's footprints
+PADS = {"led": {"a": "2", "k": "1"}, "diode": {"a": "2", "k": "1"}}
+PACKAGE_FOOTPRINT = {"TQFP48": "Package_QFP:TQFP-48_7x7mm_P0.5mm"}
 # What a part of a Click is there for (the owner's decision, 2026-11-11:
 # docs/design/product-board.md section 4)
 TAGS = ("function", "support", "convenience")
@@ -512,6 +527,7 @@ def convert(board: dict, clicks: dict[str, str], adapters: dict | None = None,
     for ref in [q["id"] for q in parts] + [q["ref"] for q in pending]:
         letters = ref.rstrip("0123456789")
         counts[letters] = max(counts.get(letters, 0), int(ref[len(letters):]))
+    counts["U"] = max(counts.get("U", 0), 1)    # U1 is the MCU itself
     circuits, carried, net_rows = {}, [], []
     decisions = [
         f"The MCU rail is {vdd_mv / 1000:g} V, one rail for the board.",
@@ -600,7 +616,8 @@ def convert(board: dict, clicks: dict[str, str], adapters: dict | None = None,
                     "role": part["role"], "source": part["source"],
                     **{k: part[k] for k in (
                         "cross_check", "part", "mpn", "manufacturer",
-                        "rating", "gap", "note", "difference") if k in part}}
+                        "rating", "gap", "note", "difference", "footprint")
+                       if k in part}}
             if "gap" in part:
                 gaps.append(f"{name} {part.get('ref', part['id'])} ({rid}): "
                             + part["gap"])
@@ -685,6 +702,147 @@ def convert(board: dict, clicks: dict[str, str], adapters: dict | None = None,
         "rails": {"vdd_mv": vdd_mv, **(rails or {})}})
     made["chip_setup"] = {"vcc_mv": vdd_mv}
     return made
+
+
+def _value_text(part: dict, note: dict) -> str:
+    """A part's value as a bill of materials writes it"""
+    lib = PACKAGED.get(part["type"])
+    if lib:
+        return lib.get("value") or lib["name"]
+    if "farads" in part:
+        f = part["farads"]
+        for unit, scale in (("uF", 1e-6), ("nF", 1e-9), ("pF", 1e-12)):
+            if f >= scale * 0.999:
+                return f"{round(f / scale, 3):g}{unit}"
+    if part["type"] == "ferrite_bead":
+        spec = note.get("spec")
+        return f"bead {spec['ohms_at_100_mhz']}R@100MHz" if spec else \
+            "ferrite bead (value not known)"
+    if "henries" in part:
+        return f"{round(part['henries'] * 1e6, 3):g}uH"
+    if "ohms" in part:
+        r = part["ohms"]
+        return f"{r / 1e6:g}M" if r >= 1e6 else f"{r / 1000:g}k" \
+            if r >= 1000 else f"{r:g}R"
+    if part["type"] == "led":
+        return f"LED {part.get('color', '')}".strip()
+    return note.get("part") or part["type"]
+
+
+def description(made: dict) -> dict:
+    """A made design (design() or convert()) as the EDA core's board
+    description without the board itself (no outline, no placement):
+    {"parts": [{"ref", "value", "kind", "footprint", "source", "pins",
+    ...}], "nets": {name: [end, ...]}, "missing": [{"ref", "why"}]}.
+
+    Every part has its record's source, a manufacturer part number where
+    the record names one, and the footprint of its package (parts.json),
+    of its record, or the default of its type (FOOTPRINTS). A part with no
+    footprint is in "missing" with the reason, and in no net: a board
+    without it is not the whole design, and says so. Net names: the
+    supplies, the design's own names, else the pad a net is on."""
+    info, data = made["design"], made["bench"]
+    key = info["twin"]
+    chip = json.loads((store.board(made["board"]) / "board.json")
+                      .read_text(encoding="utf-8"))
+    # Nets: the bench's wires as one graph (a package pin's hole is its
+    # pin's own end)
+    up: dict[str, str] = {}
+
+    def find(x: str) -> str:
+        up.setdefault(x, x)
+        while up[x] != x:
+            up[x] = up[up[x]]
+            x = up[x]
+        return x
+
+    def bare(end: str) -> str:
+        return end.replace(f":{key}/", ":")
+
+    for a, b in data["wires"]:
+        up[find(bare(a))] = find(bare(b))
+    hints = {bare(e): n for e, n in info["net_names"].items()}
+    pad_of = {f"hole:U.{q['number']}": q["pad"]
+              for q in chip["package"]["pins"]}
+    groups: dict[str, list[str]] = {}
+    for end in list(up):
+        groups.setdefault(find(end), []).append(end)
+    name_of, used = {}, set()
+    for root, ends in sorted(groups.items()):
+        ends.sort()
+        rail = next((e[5:] for e in ends if e.startswith("rail:")), None)
+        name = {"3V3": "VDD", "GND": "GND", "5V": "+5V"}.get(rail) or \
+            next((hints[e] for e in ends if e in hints), None) or \
+            next((pad_of[e] for e in ends if e in pad_of), None)
+        n = 1
+        while not name or name in used:
+            name, n = f"N${n}", n + 1
+        used.add(name)
+        name_of[root] = name
+
+    def net(end: str) -> str | None:
+        return name_of[find(end)] if end in up else None
+
+    parts, missing = [], []
+    package = info["package"]
+    orderable = (info.get("orderable") or {}).get("orderable") or [""]
+
+    def pin_type(pad: str) -> str:
+        if pad == "VDDCORE":
+            return "power_out"      # the regulator's pin: never fed
+        if pad.startswith(("VDD", "GND")):
+            return "power_in"
+        return "input" if pad == "RESET_N" else "bidirectional"
+
+    parts.append({
+        "ref": "U1", "value": info["device"].upper(), "kind": "mcu",
+        "footprint": PACKAGE_FOOTPRINT.get(package),
+        "source": (info.get("orderable") or {}).get("source", ""),
+        "manufacturer": "Microchip Technology", "mpn": orderable[0],
+        "description": f"MCU, {package}",
+        "pins": [{"number": q["number"], "name": q["pad"],
+                  "type": pin_type(q["pad"]),
+                  **({"net": net(f"hole:U.{q['number']}")}
+                     if net(f"hole:U.{q['number']}") else {})}
+                 for q in chip["package"]["pins"]]})
+    for part in data["parts"]:
+        note = info["parts"].get(part["id"], {})
+        lib = PACKAGED.get(part["type"], {})
+        footprint = note.get("footprint") or lib.get("footprint") or \
+            FOOTPRINTS.get(part["type"])
+        if not footprint:
+            missing.append({"ref": part["id"],
+                            "what": note.get("part") or lib.get("name")
+                            or part["type"],
+                            "why": lib.get("footprint_gap") or
+                            "no footprint for this part type yet"})
+            continue
+        pads = PADS.get(part["type"], {"a": "1", "b": "2"})
+        pins = []
+        for terminal in PARTS[part["type"]]["terminals"]:
+            number = terminal if lib else pads[terminal]
+            end = f"{part['id']}.{terminal}"
+            pin = {"number": number, "type": "passive"}
+            if lib:
+                pin["name"] = dict(lib["pins"])[terminal]
+            if net(end):
+                pin["net"] = net(end)
+            elif lib:
+                pin["no_connect"] = True
+            pins.append(pin)
+        entry = {"ref": part["id"], "value": _value_text(part, note),
+                 "kind": lib.get("class") or part["type"],
+                 "footprint": footprint, "source": note.get("source", ""),
+                 "description": note.get("role", ""), "pins": pins}
+        for field in ("manufacturer", "mpn"):
+            if note.get(field) or lib.get(field):
+                entry[field] = note.get(field) or lib[field]
+        parts.append(entry)
+    placed = {q["ref"] for q in parts}
+    nets = {name_of[root]: [e for e in ends if e.partition(".")[0] in placed
+                            or e.startswith("hole:U.")]
+            for root, ends in groups.items()}
+    return {"parts": parts, "nets": nets, "missing": missing}
 
 
 def place(project) -> None:

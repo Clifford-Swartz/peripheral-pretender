@@ -176,6 +176,95 @@ adapter (ATMBUSADAPTER-XPRO). One of each kind of Click the page can show:
    qemu/patches`), a row in `qemu/README.md`, a paragraph in `tools/pp_web/README.md`, and the
    full gate (`playbooks/onboard-board.md` Phase 5) before each repository commit.
 
+## Circuit record: the Click as a circuit on a product board
+
+A Click in the catalog is a model and a picture. Its **circuit record**
+(`tools/pp_web/clicks/<id>/circuit.json`) is what "Make a board from this" puts on a board that
+starts from the chip (`docs/design/product-board.md` sections 2 and 4): every part of the Click,
+tagged, valued and sourced. Worked examples: `oledc` (a module with a boost converter: 25 parts)
+and `rotaryr` (an encoder, two shift registers, sixteen LEDs, two level translators: 57 parts).
+Two of 38 Clicks have one. The recipe they were written by:
+
+1. **Fetch the documents** into a scratch folder (never the repository), as in step 1 above:
+   the schematic PDF of each version on the product page, the "2D and 3D files" zip, and the
+   data sheet of every IC, module and electromechanical part on the schematic. MIKROE's page
+   links some data sheets (`download.mikroe.com/documents/datasheets/...`); TI's are at
+   `https://www.ti.com/lit/ds/symlink/<part>.pdf`, ROHM's at `fscdn.rohm.com`. Nexperia's server
+   answers `curl` with 403: a part whose data sheet you could not read gets a `gap` saying so.
+   Record each document's revision, URL and SHA-256 (`sha256sum`).
+2. **Read the schematic twice.** Its text layer (`pdftotext`) gives designators and values; the
+   wiring is only in the drawing. Render the page at 110 dpi to find the blocks, then each block
+   at 300 dpi or more (`pdftoppm -r 300 -x <px> -y <px> -W <px> -H <px> -png`: the offsets are
+   pixels at that resolution) and read every pin of every part: which net, which junction dots,
+   which lines only cross. Write down what a pin is *not* connected to as well (the OLED module's
+   D2 is open, on purpose).
+3. **Read each data sheet for four things**: the pin table (numbers and names: they go in
+   `tools/pp_web/parts.json` once per part), the supply limits (a net's `limits_v`), the
+   application circuit or its "recommended components" (values, ratings, part numbers), and
+   what it says of inputs that must not float, bypass capacitors and enables. Note section,
+   table, figure and page for each.
+4. **The version.** Model the version the catalog's picture and the twin's model are of, and say
+   which. Another version's extra parts go under `variants` with why they are not here (the
+   OLED C's ClickID parts). Designators differ between versions: `cross_check` may name both.
+5. **Nets.** One per net of the schematic. A net on a mikroBUS pin is named after the pin
+   (`sck`, `cs`, `int`, `3v3` ...); the rest get short names. Each has `what` and `source`; a
+   supply net has `limits_v` from the data sheets of what is on it; a net a jumper selects has
+   `select` (`from`, `fitted`: the position the schematic draws, `by`: the jumper's part id); a
+   signal the Click drives has `"driven_by": "click"` (the twin leaves that pad to the model).
+6. **Parts.** One entry per part, with its schematic designator in `ref`:
+   - `type`: a bench part type (`resistor`, `capacitor`, `inductor`, `led`, `diode`,
+     `ferrite_bead`, `button`) or a packaged part of `parts.json` (add it there: pins in the
+     maker's numbers and names, a KiCad footprint name, the source of the pinout). Every pin
+     of a packaged part is in `pins` or in `not_connected`.
+   - `tag`: `function` (what the Click is for: the sensor, the display, the LEDs, the
+     encoder), `support` (what the function needs: decoupling, pulls, the supply the panel
+     needs, level translation) or `convenience` (what only the Click board needs: the power
+     LED and its resistor, a supply-select jumper, 0 ohm links, the mikroBUS headers, ClickID).
+   - `source`: the document and place the value comes from. **The IC maker's data sheet
+     first.** Where it gives the value, that value goes in, and a schematic that differs is
+     written in `difference` (the OLED module's 50 ohm against a schematic's 51). Where it
+     asks for a part and gives no value (a pull-up, a bypass capacitor "should be used"), or
+     gives a formula (a feedback divider), the schematic's value goes in and the source says
+     both: what the data sheet requires and that the value is the schematic's. Check such a
+     value against the data sheet where it can be checked (the divider gives 15.07 V, inside
+     the panel's 14.5 to 15.5 V; 22 kohm keeps the encoder's lead under its 0.5 mA).
+   - `cross_check`: the schematic's designator and what it shows, for every function and
+     support part.
+   - `reason`: for a convenience part, why it is one; for a conditional part, what it is for.
+   - `needed_when`: `{"rails_differ": [net, net]}` on a level translator and on what exists
+     only for it (its bypass capacitors, a pull on its output). `when_left_out`: `{"join":
+     [[net, net]]}` on a part that was in series (the translator, a 0 ohm link): without it
+     its two sides are one net; `{"select": net}` on a supply-select jumper.
+   - One convenience part of type `mikrobus` says which net each of the sixteen socket pins is
+     on (`not_connected` for the rest). The conversion carries each of those nets to the pad
+     its pin sat on.
+   - `mpn` and `manufacturer` only where a document names the orderable part (a schematic
+     that writes `TPS61041DBVR`; a 3D body named after the part and the data sheet MIKROE
+     links). A body name alone (an LED's) goes in `note`, not `mpn`.
+   - `gap`: what is not known, in words. **Do not fill it in.** A ferrite bead drawn with no
+     value has no value in the record; a part whose data sheet could not be read says so.
+   - `rating` where the source gives one (`"16 V"`, `"35 V tantalum, or ..."`).
+7. **`findings`**: what the reading turned up that a user of the Click should know (the
+   Rotary R's switch has no pull-down; all eight LEDs of a register at 5 V exceed the
+   register's 70 mA; the OLED C leaves R/W# to the host).
+8. **Check and convert.** `product.check(record)` must return nothing
+   (`tests/web/test_make_board.py::test_the_two_click_records_pass_the_check` runs it on every
+   record). Then convert a prototype with the Click on it and read the result: every part
+   left out has its reason, every socket signal reaches the pad its header pin is on, the
+   supplies are on the rails you expect (`design["decisions"]` says why), and
+   `design["gaps"]` lists what you could not find.
+9. **Footprints.** A packaged part names its KiCad footprint in `parts.json`; copy that file
+   from the installed KiCad library into `eda/library/kicad-footprints` and add its hash to
+   `ATTRIBUTION.txt`. Where KiCad has none: if the maker's document gives a land pattern
+   without ambiguity, draw it into `eda/library/pp-footprints` and say in its description and
+   `README.txt` the document, page and what the page does not say (the PSP27801's tail); if it
+   does not, set `"footprint": null` with a `footprint_gap` and leave the part off the board
+   (the EC12D encoder: KiCad's EC12E pattern is another part's).
+10. **The twin.** Run the prototype and its product design with the same firmware and compare
+    what the Click shows (`test_the_twin_runs_the_product_design_like_the_prototype` is the
+    pattern). The Click's model is attached to the pads its circuit's nets reach, so a wrong
+    net in the record shows up as a dead display or encoder.
+
 ## AVR boards: what a Click needs from the chip
 
 The Nano Base's sockets bring SPI0, TWI0 (I2C), and RST/PWM/INT/CS pins. A Click needs the AVR

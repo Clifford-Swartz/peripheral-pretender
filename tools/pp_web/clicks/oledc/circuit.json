@@ -449,6 +449,7 @@
     "k": "vcc_15v"
    },
    "role": "Boost rectifier, a Schottky diode",
+   "footprint": "Diode_SMD:Nexperia_CFP3_SOD-123W",
    "gap": "Nexperia's PMEG3010ER data sheet was not fetched (their server refuses automated clients): its ratings are not checked here against the converter's peak current. The body in OC-CAD-v102 is a SOD-123W.",
    "source": "SLVS413L 7.2.2.6 (a Schottky diode must be used; its current rating must meet the converter's peak current); the part is OC-SCH-v102 D1",
    "cross_check": "OC-SCH-v102 D1 (PMEG3010ER); OC-SCH-v102-ID D1 (PMEG3010ER,115)"
