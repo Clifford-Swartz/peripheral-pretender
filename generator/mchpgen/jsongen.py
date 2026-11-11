@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 
 from . import GENERATOR, notice, nvmrows
-from .cgen import MPU_CORES, sau_regions
+from .cgen import MPU_CORES, arm_core, sau_regions
 from .device import DeviceSem, InstanceSem
 from .semantics import IpSem, RegSem, ViewSem
 
@@ -120,11 +120,29 @@ def _mips_core(ds: DeviceSem) -> dict:
 def _core_rev(dev, core_revision: int | None) -> dict:
     """The core's revision: cm0p_rev, or cm4_rev, cm7_rev, cm33_rev with
     fpu_present, or a Cortex-M23's cm23_rev from the profile. Armv8-M (M33,
-    M23) adds secure (the Security Extension) and sau_regions."""
+    M23) adds secure (the Security Extension) and sau_regions; a Cortex-M23
+    its MPU regions per security state (MchpDeviceInfo's
+    m23_mpu_ns_regions, m23_mpu_s_regions). Every one: cpuid, SCB->CPUID as
+    MchpDeviceInfo has it."""
+    return _core_rev_items(dev, core_revision) | {
+        "cpuid": arm_core(dev, core_revision)[2]}
+
+
+def _arm_revisions(ds: DeviceSem) -> dict:
+    """MchpDeviceInfo.revisions: DSU.DID.REVISION (classic SAM: CHIPID's
+    VERSION) by silicon revision, the profile's; the first is the default"""
+    return {"revisions": {n: v for n, v in ds.profile.silicon_revisions}}
+
+
+def _core_rev_items(dev, core_revision: int | None) -> dict:
     p = dev.params
     v8m = {"secure": p.get("__SEC_ENABLED") == "1",
            "sau_regions": sau_regions(dev)} if "__CM33_REV" in p or \
         "__ARMv8MBL_REV" in p or "__CM23_REV" in p else {}
+    if "__ARMv8MBL_REV" in p or "__CM23_REV" in p:
+        v8m |= {"mpu_ns_regions": int(p.get("__MPU_NS_REGIONS",
+                                            p.get("__MPU_REGIONS", "0")), 0),
+                "mpu_s_regions": int(p.get("__MPU_S_REGIONS", "0"), 0)}
     if "__CM0P_REV" in p:
         return {"cm0p_rev": int(p["__CM0P_REV"], 0)}
     for core in ("CM4", "CM7", "CM33"):
@@ -154,6 +172,7 @@ def device_json(ds: DeviceSem) -> str:
                  **({"core": MPU_CORES[dev.architecture][1],
                      "midr": MPU_CORES[dev.architecture][0]} if dev.is_mpu
                     else _core_rev(dev, ds.profile.core_revision)),
+                 **_arm_revisions(ds),
                  "mpu_present": p["__MPU_PRESENT"] == "1",
                  "vtor_present": p["__VTOR_PRESENT"] == "1",
                  "dsu_did_signature": int(dev.property_groups.get(
@@ -198,18 +217,42 @@ def device_json(ds: DeviceSem) -> str:
     }
     if dev.is_sam_classic or dev.is_mips:
         del doc["nvm_rows"]
-    if dev.is_mips and dev.pps.get("pins"):
-        # PIC32 MIPS PPS outputs (the EDC's ppsgroup, ppsval): each
-        # remappable pin's RPnR register, pad and group; each output's group
-        # and RPnR value (DS60001185H 12.3.3: an RPnR takes an output of its
-        # pin's group)
-        doc["pps"] = {
-            "pins": [{"reg": name + "R", "pad": pad, "group": g}
-                     for name, pad, g in dev.pps["pins"]],
-            "outs": [{"name": name, "group": g, "value": v}
-                     for name, g, v in dev.pps["outs"]]}
     if dev.is_avr:
         del doc["nvm_rows"]
         doc["data_rows"] = [{"addr": a, "bytes": list(b), "what": w}
                             for a, b, w in ds.profile.data_rows]
+        doc |= _avr_tables(ds)
+    if dev.is_mips and dev.pps.get("pins"):
+        # PIC32 MIPS PPS outputs (the EDC's ppsgroup, ppsval; DS60001185H
+        # 12.3.3: an RPnR takes an output of its pin's group)
+        doc["pps"] = _mips_pps(ds)
     return json.dumps(doc, indent=1) + "\n"
+
+
+def _avr_tables(ds: DeviceSem) -> dict:
+    """What MchpAvrDeviceInfo has beyond the instances: the routes of the
+    waveform outputs, USART TxD, SPI MOSI/SCK and TWI SDA/SCL (pad 8 *
+    group + pin while PORTMUX & mux_mask reads mux_value), and the
+    registers under Configuration Change Protection (key "IOREG" 0xD8 or
+    "SPM" 0x9D), the same tables avrgen.py writes for pp-qemu."""
+    from . import avrgen
+    n = len(ds.diags)       # avrgen's diagnostics: once, from its header
+    routes = avrgen._routes(ds)
+    del ds.diags[n:]
+    return {"routes": [{"instance": i, "index": k, "mux_offset": o,
+                        "mux_mask": m, "mux_value": v, "pad": p}
+                       for i, k, o, m, v, p in routes],
+            "ccp_regs": [{"addr": a, "mask": m, "key": k}
+                         for a, m, k in avrgen._ccp_regs(ds)]}
+
+
+def _mips_pps(ds: DeviceSem) -> dict:
+    """PIC32 MIPS PPS as mipsgen.py writes MchpMipsDeviceInfo's: each
+    remappable pin's RPnR register, pad (port * 32 + bit) and group; each
+    output's group and RPnR value."""
+    pps = ds.device.pps or {"pins": [], "outs": []}
+    return {"pins": [{"reg": name + "R",
+                      "pad": (ord(pad[0]) - ord("A")) * 32 + int(pad[1:]),
+                      "group": group} for name, pad, group in pps["pins"]],
+            "outs": [{"name": name, "group": group, "value": value}
+                     for name, group, value in pps["outs"]]}

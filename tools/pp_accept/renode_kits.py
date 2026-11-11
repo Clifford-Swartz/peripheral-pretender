@@ -3,7 +3,8 @@
 tests/accept/test_every_kit.py and the register sweep of sweep.py, on each
 board Renode can generate (a CPU in tools/pp_renode/platform.CPU_TYPES).
 
-One Renode for all of them: the C# models compile once (25 s), then each
+One Renode for all of them: the C# models load once (precompiled, see
+tools/pp_renode/assembly.py), then each
 board is a machine created, checked and cleared in turn through Renode's
 monitor, so a check of thirty boards costs about what one QEMU check does.
 
@@ -128,11 +129,13 @@ class Bench:
         self.restart()
 
     async def _start(self) -> None:
+        from tools.pp_renode.assembly import prelude
         from tools.pp_renode.run import _monitor_path, find_renode, own_config
         from tools.pp_renode.session import Monitor, _connect, _free_port
         resc = self.home / "bench.resc"
+        models, _ = prelude(self.models, self.home)
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in self.models] +
+            models +
             [f"logFile @{_monitor_path(self.log)} true",
              "emulation SetGlobalAdvanceImmediately true", ""]),
             encoding="utf-8")

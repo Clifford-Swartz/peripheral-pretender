@@ -7,8 +7,10 @@
 // 0xEDB88320, not complemented (the DSU chapter's "32-bit Cyclic Redundancy
 // Check CRC32"). It finishes at once, with STATUSA.DONE; memory the bus
 // cannot read ends it with STATUSA.BERR and DONE. DID.REVISION is the
-// table's (the platform writes the part's revision there). Not modelled, as
-// in pp-qemu: chip erase, MBIST.
+// table's (the platform writes the part's revision there; on the BZ parts,
+// pp-qemu's keep-did, it leaves the table's DID whole). Not modelled, as in
+// pp-qemu: chip erase, MBIST. (The BZ parts had a copy of this model,
+// PP_BzDsu, until the 2026-11-10 cleanup.)
 //
 
 using Antmicro.Renode.Core;

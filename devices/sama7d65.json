@@ -65,6 +65,9 @@
   "nvic_prio_bits": 5,
   "core": "Cortex-A7",
   "midr": 1091551349,
+  "revisions": {
+   "A": 0
+  },
   "mpu_present": false,
   "vtor_present": false,
   "dsu_did_signature": 0,

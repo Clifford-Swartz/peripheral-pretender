@@ -21826,5 +21826,281 @@
   "generators": [],
   "users": []
  },
- "data_rows": []
+ "data_rows": [],
+ "routes": [
+  {
+   "instance": "SPI0",
+   "index": 0,
+   "mux_offset": 1,
+   "mux_mask": 4,
+   "mux_value": 0,
+   "pad": 1
+  },
+  {
+   "instance": "SPI0",
+   "index": 0,
+   "mux_offset": 1,
+   "mux_mask": 4,
+   "mux_value": 1,
+   "pad": 18
+  },
+  {
+   "instance": "SPI0",
+   "index": 1,
+   "mux_offset": 1,
+   "mux_mask": 4,
+   "mux_value": 0,
+   "pad": 3
+  },
+  {
+   "instance": "SPI0",
+   "index": 1,
+   "mux_offset": 1,
+   "mux_mask": 4,
+   "mux_value": 1,
+   "pad": 16
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 1,
+   "mux_value": 0,
+   "pad": 8
+  },
+  {
+   "instance": "TCA0",
+   "index": 0,
+   "mux_offset": 2,
+   "mux_mask": 1,
+   "mux_value": 1,
+   "pad": 11
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 2,
+   "mux_mask": 2,
+   "mux_value": 0,
+   "pad": 9
+  },
+  {
+   "instance": "TCA0",
+   "index": 1,
+   "mux_offset": 2,
+   "mux_mask": 2,
+   "mux_value": 1,
+   "pad": 12
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 2,
+   "mux_mask": 4,
+   "mux_value": 0,
+   "pad": 10
+  },
+  {
+   "instance": "TCA0",
+   "index": 2,
+   "mux_offset": 2,
+   "mux_mask": 4,
+   "mux_value": 1,
+   "pad": 13
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 2,
+   "mux_mask": 8,
+   "mux_value": 0,
+   "pad": 3
+  },
+  {
+   "instance": "TCA0",
+   "index": 3,
+   "mux_offset": 2,
+   "mux_mask": 8,
+   "mux_value": 1,
+   "pad": 19
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 2,
+   "mux_mask": 16,
+   "mux_value": 0,
+   "pad": 4
+  },
+  {
+   "instance": "TCA0",
+   "index": 4,
+   "mux_offset": 2,
+   "mux_mask": 16,
+   "mux_value": 1,
+   "pad": 20
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 2,
+   "mux_mask": 32,
+   "mux_value": 0,
+   "pad": 5
+  },
+  {
+   "instance": "TCA0",
+   "index": 5,
+   "mux_offset": 2,
+   "mux_mask": 32,
+   "mux_value": 1,
+   "pad": 21
+  },
+  {
+   "instance": "TCB0",
+   "index": 0,
+   "mux_offset": 3,
+   "mux_mask": 1,
+   "mux_value": 0,
+   "pad": 5
+  },
+  {
+   "instance": "TCB0",
+   "index": 0,
+   "mux_offset": 3,
+   "mux_mask": 1,
+   "mux_value": 1,
+   "pad": 16
+  },
+  {
+   "instance": "TWI0",
+   "index": 0,
+   "mux_offset": 1,
+   "mux_mask": 16,
+   "mux_value": 0,
+   "pad": 9
+  },
+  {
+   "instance": "TWI0",
+   "index": 0,
+   "mux_offset": 1,
+   "mux_mask": 16,
+   "mux_value": 1,
+   "pad": 1
+  },
+  {
+   "instance": "TWI0",
+   "index": 1,
+   "mux_offset": 1,
+   "mux_mask": 16,
+   "mux_value": 0,
+   "pad": 8
+  },
+  {
+   "instance": "TWI0",
+   "index": 1,
+   "mux_offset": 1,
+   "mux_mask": 16,
+   "mux_value": 1,
+   "pad": 2
+  },
+  {
+   "instance": "USART0",
+   "index": 0,
+   "mux_offset": 1,
+   "mux_mask": 1,
+   "mux_value": 0,
+   "pad": 10
+  },
+  {
+   "instance": "USART0",
+   "index": 0,
+   "mux_offset": 1,
+   "mux_mask": 1,
+   "mux_value": 1,
+   "pad": 1
+  }
+ ],
+ "ccp_regs": [
+  {
+   "addr": 65,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 96,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 97,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 98,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 112,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 113,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 114,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 120,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 124,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 128,
+   "mask": 3,
+   "key": "IOREG"
+  },
+  {
+   "addr": 256,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 257,
+   "mask": 128,
+   "key": "IOREG"
+  },
+  {
+   "addr": 272,
+   "mask": 96,
+   "key": "IOREG"
+  },
+  {
+   "addr": 2706,
+   "mask": 255,
+   "key": "IOREG"
+  },
+  {
+   "addr": 4096,
+   "mask": 255,
+   "key": "SPM"
+  },
+  {
+   "addr": 4097,
+   "mask": 255,
+   "key": "IOREG"
+  }
+ ]
 }

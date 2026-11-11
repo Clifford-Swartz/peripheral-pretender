@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from tools.pp_renode.assembly import prelude
 from tools.pp_renode.platform import generate
 from tools.pp_renode.run import RenodeNotFound, find_renode, run
 
@@ -243,7 +244,7 @@ async def _led_edges(board_id: str, elf: Path, seconds: float,
         plat = generate(board_id, out)
         resc = out / "b.resc"
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            prelude(plat.models, out)[0] + [
                 f'mach create "{board_id}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}", ""]),
@@ -314,7 +315,7 @@ async def _circuitpython(elf: Path, image: Path, out: Path, typed: list[str],
     plat = generate("pykit", out, qspi_image=image)
     resc = out / "cp.resc"
     resc.write_text("\n".join(
-        [f"include @{_monitor_path(m)}" for m in plat.models] + [
+        prelude(plat.models, out)[0] + [
             'mach create "pykit"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
             *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}",
@@ -367,7 +368,7 @@ async def _uart_run(board_id: str, elf: Path, uart: str, out: Path,
     plat = generate(board_id, out)
     resc = out / "u.resc"
     resc.write_text("\n".join(
-        [f"include @{_monitor_path(m)}" for m in plat.models] + [
+        prelude(plat.models, out)[0] + [
             f'mach create "{board_id}"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
             *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}",

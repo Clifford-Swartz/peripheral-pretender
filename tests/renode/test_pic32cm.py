@@ -101,7 +101,10 @@ def _ready(table: Path, reg: str) -> int:
 def test_ready_bits_only_as_a_stopgap(tmp_path):
     """PP_RegBlock reads ...RDY bits as 1 only where pp-qemu's model computes
     a status and Renode has none yet; never in a PLL's DPLLSTATUS, a stored
-    register (USB EPSTATUS) or an instance with a model of its own."""
+    register (USB EPSTATUS, the PCC's ISR) or an instance with a model of
+    its own. On every device: the SAM D5x, SAM D2x, PIC32CK and PIC32CZ
+    read their ready bits as the data sheets give them too (their
+    oscillator models compute them, a plain register file stores them)."""
     from tools.pp_renode.platform import ready_stopgap
     generate("atsaml21-xpro-b", tmp_path)
     regs = tmp_path / "regs"
@@ -110,6 +113,14 @@ def test_ready_bits_only_as_a_stopgap(tmp_path):
     assert _ready(regs / "osc32kctrl.txt", "STATUS") == 0       # PP_Osc32kctrl
     assert _ready(regs / "supc.txt", "STATUS") == 0             # PP_Supc
     assert _ready(regs / "usb.txt", "DEVICE_ENDPOINT[0].EPSTATUS") == 0
+    for board, table, reg in (("atsame54-xpro", "oscctrl", "STATUS"),     # PP_Oscctrl5x
+                              ("atsame54-xpro", "pcc", "ISR"),            # stored
+                              ("atsamd21-xpro", "sysctrl", "PCLKSR"),     # PP_Sysctrl
+                              ("ev33a17a", "supc", "STATUS"),             # PP_Pic32cSupc
+                              ("ev33a17a", "usb", "DEVICE_ENDPOINT[0].EPSTATUS"),
+                              ("ev51s73a", "oscctrl", "STATUS")):         # PP_Pic32cOscctrl
+        generate(board, tmp_path / board)
+        assert _ready(tmp_path / board / "regs" / f"{table}.txt", reg) == 0, (board, reg)
     status = {"name": "STATUS", "access": "R", "flags": ["DYNAMIC", "READ_ONLY"],
               "fields": [{"name": "XOSCRDY", "mask": 1}, {"name": "DFLLRDY", "mask": 0x100},
                          {"name": "RXRDY", "mask": 0x10}]}
@@ -340,20 +351,66 @@ def test_the_images_user_row(tmp_path):
     """generate(elf=): the image's NVM row words (Harmony's #pragma config)
     are in the rows and in the fuse-loaded reset values, as pp-qemu loads
     them before the reset (here: a WDT the user row enables, PER 9)."""
-    from tools.pp_renode.platform import elf_rows, merge_rows
+    from tools.pp_renode.platform import elf_nvm_words, merge_rows
     words = {0: 0x11223344}
     merge_rows(words, {1: b"\xAA\xBB", 6: b"\xCC"}, 0xFFFFFFFF)
     assert words == {0: 0x11BBAA44, 4: 0xFFCCFFFF}
     elf = Path.home() / ".pp" / "elves" / "sam_l21_xpro" / "rstc__rstc_reset_cause.elf"
     if not elf.is_file():
         pytest.skip("the SAM L21 fleet images are not built")
-    assert elf_rows(elf, 0x800000, 0x10000) == {0x4000: b"w\x06\x00\x94\xbb\x00\xff\xff"}
+    # Its two .config_* sections
+    assert elf_nvm_words(elf, 0x800000, 0x10000) == {0x4000: b"w\x06\x00\x94",
+                                                     0x4004: b"\xbb\x00\xff\xff"}
     generate("atsaml21-xpro-b", tmp_path, elf=elf)
     # The fuse lines' first five fields ([e5x] adds where the fuse lives)
     fuses = [" ".join(l.split()[:5])
              for l in (tmp_path / "regs" / "wdt.txt").read_text().splitlines()
              if l.startswith("fuse ")]
     assert "fuse 0 1 0x2 0x2" in fuses and "fuse 1 1 0xF 0x9" in fuses, fuses
+
+
+def _elf(path: Path, segments, sections) -> Path:
+    """A little-endian ELF32 with @segments [(paddr, bytes)] as PT_LOAD
+    program headers and @sections [(addr, bytes)] as PROGBITS, ALLOC section
+    headers (none of a kind: no table of it, as an image made from a hex)."""
+    import struct
+    blobs = [b for _, b in segments] + [b for _, b in sections]
+    data = bytearray(52)
+    offs = []
+    for b in blobs:
+        offs.append(len(data))
+        data += b
+    phoff = len(data) if segments else 0
+    for (addr, b), off in zip(segments, offs):
+        data += struct.pack("<8I", 1, off, addr, addr, len(b), len(b), 7, 1)
+    shoff = len(data) if sections else 0
+    if sections:
+        data += bytes(40)                                   # SHN_UNDEF
+    for (addr, b), off in zip(sections, offs[len(segments):]):
+        data += struct.pack("<10I", 0, 1, 3, addr, off, len(b), 0, 0, 1, 0)
+    struct.pack_into("<4sBBBB8xHHIIIIIHHHHHH", data, 0, b"\x7fELF", 1, 1, 1, 0,
+                     2, 40, 1, 0, phoff, shoff, 0, 52, 32, len(segments),
+                     40, len(sections) + 1 if sections else 0, 0)
+    path.write_bytes(bytes(data))
+    return path
+
+
+def test_one_fuse_reader(tmp_path):
+    """elf_nvm_words(): what a programmer writes from the image, on every
+    core. With section headers, each section's bytes, so the padding a
+    segment has between two of them stays erased (a Harmony image's user row
+    and BOCOR); without them (an image made from a hex file), its segments'
+    bytes."""
+    from tools.pp_renode.platform import elf_nvm_words
+    row = b"\x77\x08\x00\x00"
+    both = _elf(tmp_path / "both.elf", [(0x804000, row + bytes(8) + b"\x5a\xa5\x00\x00")],
+                [(0x804000, row), (0x80400C, b"\x5a\xa5\x00\x00")])
+    assert elf_nvm_words(both, 0x800000, 0x10000) == {0x4000: row,
+                                                     0x400C: b"\x5a\xa5\x00\x00"}
+    segs = _elf(tmp_path / "segs.elf", [(0x804000, row), (0x100, b"\x01")], [])
+    assert elf_nvm_words(segs, 0x800000, 0x10000) == {0x4000: row}
+    secs = _elf(tmp_path / "secs.elf", [], [(0x804004, row), (0x100, b"\x01")])
+    assert elf_nvm_words(secs, 0x800000, 0x10000) == {0x4004: row}
 
 
 def test_shared_lines_are_ored(tmp_path):

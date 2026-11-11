@@ -46,9 +46,26 @@ def test_renode_cores_staged(tmp_path, monkeypatch):
     for name in ours:
         (cores / name).write_bytes(name.encode())
     monkeypatch.setattr(mod, "PACK_STAGE", tmp_path / "stage")
+    # The stand-in renode.exe cannot compile: the models DLL the staged
+    # Renode builds (renode/speed, tools/pp_renode/assembly.py) is a fake
+    # here, and the build is asked of the staged Renode, after its cores
+    from tools.pp_renode import assembly
+    built = []
+
+    def build(exe, out):
+        built.append((Path(exe), Path(out),
+                      sorted(p.name for p in Path(exe).parent.glob(
+                          "platform-lib/*/translate-*.so"))))
+        Path(out).mkdir(parents=True, exist_ok=True)
+        (Path(out) / "k.dll").write_bytes(b"dll")
+        return Path(out) / "k.dll"
+    monkeypatch.setattr(assembly, "build", build)
     mod.stage_renode(renode, cores)
     staged = tmp_path / "stage" / "renode" / "renode" / "platform-lib" / "win-x64"
     assert sorted(p.name for p in staged.glob("translate-*.so")) == \
         sorted(ours + ["translate-arm-m-le.so"])
     for name in ours:
         assert (staged / name).read_bytes() == name.encode()
+    assert built == [(tmp_path / "stage" / "renode" / "renode" / "renode.exe",
+                      tmp_path / "stage" / "renode" / assembly.PACKED,
+                      sorted(ours + ["translate-arm-m-le.so"]))]

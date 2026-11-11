@@ -1,10 +1,12 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """Renode group tz: the ARMv8-M boards (SAM L10/L11, PIC32CM LE00/LS00/
-LS60, PIC32CK SG01/GC01) on Renode's cortex-m23 and cortex-m33, and the
-models they brought: the SAM L1x / PIC32CM Lx OSCCTRL and SUPC (PP_Lx.cs,
-pp-qemu's mchp_lx.c), GCLK sources by name and the CPU clock to SysTick
-(PP_Gclk), PM's PLCFG, a CCL with two LUTs. Platform tests run anywhere;
-the Renode runs skip without Renode or without the images."""
+LS60, PIC32CK SG01/GC01, and since the 2026-11-10 cleanup the PIC32CM
+SG00/GC00, the PIC32CK's generation on a Cortex-M23) on Renode's cortex-m23
+and cortex-m33, and the models they brought: the SAM L1x / PIC32CM Lx
+OSCCTRL and SUPC (PP_Lx.cs, pp-qemu's mchp_lx.c), GCLK sources by name
+(PP_Gclk), the CPU clock to SysTick (the MCLK models), PM's PLCFG, a CCL
+with two LUTs. Platform tests run anywhere; the Renode runs skip without
+Renode or without the images."""
 
 import re
 from pathlib import Path
@@ -21,7 +23,8 @@ BUILD = ROOT / "firmware" / "hello" / "build"
 BOARDS = {"dm320204": "sam_l10_xpro", "dm320205": "sam_l11_xpro",
           "ev80p12a": "pic32cm_le00_cpro", "ev12u44a": "pic32cm_ls00_cpro",
           "ev41c56a": "pic32cm_ls00_cnano", "ev76r77a": "pic32cm_ls60_cpro",
-          "ev33a17a": "pic32ck_sg01_cultra", "ev44p93a": "pic32ck_gc01_cultra"}
+          "ev33a17a": "pic32ck_sg01_cultra", "ev44p93a": "pic32ck_gc01_cultra",
+          "ev53v42a": "pic32cm_sg00_cpro", "ev17v75a": "pic32cm_gc00_cpro"}
 
 
 def _renode():
@@ -54,7 +57,8 @@ def test_v8m_platform(board_id, tmp_path):
     cpu = _block(repl, "cpu")
     assert re.search(r'cpuType: "cortex-m(23|33)"', cpu), cpu
     regions = 16 if board_id in ("ev33a17a", "ev44p93a") else \
-        4 if board_id.startswith("dm3202") else 12
+        4 if board_id.startswith("dm3202") else \
+        8 if board_id in ("ev53v42a", "ev17v75a") else 12
     assert f"numberOfMPURegions: {regions}" in cpu
     assert re.search(r"^    priorityMask: 0x[0-9A-F]+$", repl, re.M)
     for block in ("scb", "icb", "dwt", "coredebug", "dib"):
@@ -66,7 +70,9 @@ def test_v8m_platform(board_id, tmp_path):
                                               ("ev80p12a", False),
                                               ("ev76r77a", True),
                                               ("ev33a17a", True),
-                                              ("ev44p93a", False)])
+                                              ("ev44p93a", False),
+                                              ("ev53v42a", True),
+                                              ("ev17v75a", False)])
 def test_trustzone_where_the_chip_has_it(board_id, secure, tmp_path):
     """__SEC_ENABLED chips get Renode's TrustZone, no SAU (they attribute by
     IDAU) and the NVIC's non-secure alias; the others a plain core."""
@@ -92,7 +98,8 @@ def test_cpuid_and_clock_family(tmp_path):
     assert "cpu InitVectorTableOffset 0x8000000" in plat.setup
     l1x = _block(generate("dm320204", tmp_path / "l10").repl.read_text(), "gclk")
     assert 'sources: "xosc,gclk-in,gen1,osculp32k,xosc32k,osc16m,dfllulp,fdpll96m"' in l1x
-    assert "cpuClock: true" in l1x
+    # The CPU clock is MCLK's (PP_Mclk), not GCLK's
+    assert "cpuClock" not in l1x
     lx = _block(generate("ev80p12a", tmp_path / "le").repl.read_text(), "oscctrl")
     assert "PP_LxOscctrl" in lx and "dfllRefChannel: 3" in lx
     assert "dpllRefChannel: 0" in lx and "dfllUlpRefChannel: 2" in lx
@@ -168,13 +175,19 @@ def test_blinky_rate(board_id):
 
 
 def test_pic32c_sercom_lines(tmp_path):
-    """A PIC32CK SERCOM's NVIC lines as pp-qemu's SoC wires them: the
-    upper line (_56) first, so DRE (regblock line 0) is SERCOMn_0; the
-    EIC's 17 lines capped at 16 (MCHP_REGBLOCK_MAX_LINES)."""
-    repl = generate("ev33a17a", tmp_path).repl.read_text(encoding="utf-8")
-    sercom5 = _block(repl, "sercom5")
-    assert "    0 -> nvic@103" in sercom5 and "    5 -> nvic@102" in sercom5
-    assert "[0-15] -> nvic@[13-28]" in _block(repl, "eic")
+    """A PIC32CK SERCOM's NVIC lines as pp-qemu's SoC wires them since its
+    patch 0116: in NVIC order, the generator's masks saying which flags
+    raise each (the upper line, _56, takes bits 5 and up; DRE is
+    SERCOMn_0); the EIC's 17 lines all connected (EIC_NSCHK, INTFLAG bit
+    31: MCHP_REGBLOCK_MAX_LINES is 32)."""
+    plat = generate("ev33a17a", tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    assert "    [0-5] -> nvic@[102-107]" in _block(repl, "sercom5")
+    table = (tmp_path / "regs" / "sercom5.txt").read_text(encoding="utf-8")
+    assert "\nlines 0xFFFFFFE0 0x1 0x2 0x4 0x8 0x10\n" in table
+    assert "[0-16] -> nvic@[13-29]" in _block(repl, "eic")
+    eic = (tmp_path / "regs" / "eic.txt").read_text(encoding="utf-8")
+    assert re.search(r"\nlines 0x1 0x2 .* 0x8000 0x80000000\n", eic)
 
 
 def test_nvmctrl_u2802_data_flash_busy():
@@ -231,3 +244,29 @@ def test_an_images_fuses_reach_the_platform(tmp_path):
     plain = (generate("dm320204", tmp_path / "b").repl.parent /
              "regs" / "wdt.txt").read_text()
     assert "fuse 0 1 0x2 0x0" in plain
+
+
+def test_pic32cm_sg00_gc00_on_the_pic32ck_models(tmp_path):
+    """The PIC32CM SG00/GC00 (the PIC32CK's generation behind a Cortex-M23)
+    take the PIC32C system controllers, PP_Gclk with the PIC32CK's GENCTRL.SRC
+    numbering (pp-qemu: GCLK 03588 is TYPE_MCHP_GCLK, family PIC32CK), DMAC
+    dma_u2223_v2 on PP_Dmac and SERCOM 03715_cm on PP_Sercom with their seven
+    lines in pp-qemu's order (_6, _5, then _0 to _4), and start from the
+    boot flash (pp-qemu's init-svtor, init-nsvtor)."""
+    for board in ("ev53v42a", "ev17v75a"):
+        plat = generate(board, tmp_path / board)
+        repl = plat.repl.read_text(encoding="utf-8")
+        assert plat.console == "sercom4"
+        for name, model in (("oscctrl", "PP_Pic32cOscctrl"), ("mclk", "PP_Pic32cMclk"),
+                            ("gclk", "PP_Gclk"), ("dmac", "PP_Dmac"),
+                            ("sercom4", "PP_Sercom"), ("tcc0", "PP_Tcc")):
+            assert f"Miscellaneous.{model} @" in _block(repl, name), name
+        assert ('sources: "xosc,gclk-in,gen1,osculp32k,xosc32k,dfll48m,'
+                'pll0-0,pll0-1,pll0-2,pll0-3,pll0-4,pll0-5"') in _block(repl, "gclk")
+        # SERCOM4_6 is line 104: in NVIC order (renode/gen's multi_wire()),
+        # the masks put bits 6 and up on _6 (104), ERROR's bit 5 on _5, DRE
+        # on _0 (106)
+        assert "    [0-6] -> nvic@[104-110]" in _block(repl, "sercom4")
+        table = (tmp_path / board / "regs" / "sercom4.txt").read_text(encoding="utf-8")
+        assert "\nlines 0xFFFFFFC0 0x20 0x1 0x2 0x4 0x8 0x10\n" in table
+        assert "cpu InitVectorTableOffset 0x8000000" in plat.setup

@@ -64,6 +64,11 @@
   "num_irq": 27,
   "nvic_prio_bits": 2,
   "cm0p_rev": 1,
+  "cpuid": 1091356161,
+  "revisions": {
+   "A2": 1,
+   "A1": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 285671680,

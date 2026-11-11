@@ -47,6 +47,10 @@
   "fpu_present": true,
   "secure": false,
   "sau_regions": 0,
+  "cpuid": 1091555856,
+  "revisions": {
+   "A0": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 156250195,

@@ -223,7 +223,10 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
             # Each remappable pin's RPnR, pad and group; each output's group
             # and code (the EDC's ppsgroup, ppsval: DS60001185H 12.3.3)
             pps = dev.get("pps") or {"pins": [], "outs": []}
-            pins = ",".join(f"{p['reg']}:{p['pad']}:{p['group']}" for p in pps["pins"])
+            # the descriptor's pad is port * 32 + bit (renode/gen); the
+            # model takes the port letter and bit ("F0")
+            pins = ",".join(f"{p['reg']}:{chr(65 + p['pad'] // 32)}{p['pad'] % 32}:{p['group']}"
+                            for p in pps["pins"])
             outs = ",".join(f"{o['name']}:{o['group']}:{o['value']}" for o in pps["outs"])
             lines += [f'    pins: "{pins}"', f'    outs: "{outs}"']
         elif model == "PP_Pic32mTmr":

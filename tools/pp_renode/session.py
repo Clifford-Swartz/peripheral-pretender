@@ -37,6 +37,7 @@ from typing import Callable
 
 from tools import store
 
+from .assembly import prelude
 from .platform import (DEFAULT_CPU_HZ, console_sercom, generate,
                        has_cpu)
 from .run import _monitor_path, find_renode, own_config
@@ -162,8 +163,9 @@ class RenodeSession:
         self.mips = self.cpu_hz / 1e6
         mport, uport = _free_port(), _free_port()
         resc = out / "bench.resc"
+        models, _ = prelude(plat.models, out)
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] +
+            models +
             ([f"logFile @{_monitor_path(self.log_file)} true"]
              if self.log_file else []) + [
                 f'mach create "{self.board["id"]}"',
@@ -400,8 +402,9 @@ async def _monitor(board_id: str, commands: list[str]) -> list[str]:
         plat = generate(board_id, out)
         mport = _free_port()
         resc = out / "monitor.resc"
+        models, _ = prelude(plat.models, out)
         resc.write_text("\n".join(
-            [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            models + [
                 f'mach create "{board_id}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup, ""]), encoding="utf-8")
@@ -430,8 +433,32 @@ async def _monitor(board_id: str, commands: list[str]) -> list[str]:
 
 def monitor(board_id: str, commands: list[str]) -> list[str]:
     """Each of @commands' output on @board_id's platform, loaded and not
-    started: register-level checks ("sysbus WriteByte 0x... 1")."""
+    started: register-level checks ("sysbus WriteByte 0x... 1"). In the
+    shared Renode while one is active (host.shared())."""
+    from .host import current
+    if current() is not None:
+        return _monitor_shared(current(), board_id, commands)
     return asyncio.run(_monitor(board_id, commands))
+
+
+def _monitor_shared(host, board_id: str, commands: list[str]) -> list[str]:
+    from .host import HostDead
+    with tempfile.TemporaryDirectory(prefix="pp-renode-",
+                                     ignore_cleanup_errors=True) as tmp:
+        out = Path(tmp)
+        plat = generate(board_id, out)
+        host.begin(out / "renode.log")
+        try:
+            for command in [f'mach create "{board_id}"',
+                            "machine LoadPlatformDescription "
+                            f"@{_monitor_path(plat.repl)}", *plat.setup]:
+                host.execute(command)
+            return [host.execute(c) for c in commands]
+        except HostDead:
+            host.close()
+            raise
+        finally:
+            host.end()
 
 
 async def _compile_errors(models: list[Path]) -> str:

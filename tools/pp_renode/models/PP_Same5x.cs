@@ -259,6 +259,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 case "xosc32k": return Status() != 0 && Field("XOSC32K", "EN32K") != 0 ? xtal32k : 0;
                 case "osculp32k": return Field("OSCULP32K", "EN32K") != 0 ? Osc32kHz : 0;
+                // CLK_RTC_OSC (RTCCTRL.RTCSEL; PP_Gclk computed it from these
+                // registers until the 2026-11-10 cleanup)
+                case "rtc": return PP_Clocks.RtcHz(this, xtal32k);
                 default: return 0;
             }
         }
@@ -303,9 +306,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var gclk = Clocks;
             if(gclk == null) return;
             var div = Value("CPUDIV");
-            var hz = div == 0 ? 0 : PP_Oscctrl5x.HzOf(gclk.GeneratorPeriod(0)) / div;
-            var nvic = Peer<IPeripheral>("nvic") as NVIC;
-            if(nvic != null && hz != 0 && nvic.Frequency != hz) nvic.Frequency = hz;
+            SetCpuClock(div == 0 ? 0 : PP_Clocks.HzFromPeriod(gclk.GeneratorPeriod(0)) / div);
         }
 
         protected override void OnClockChange() => Update();
