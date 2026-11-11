@@ -350,6 +350,48 @@ Renode runs alongside, since it does not depend on steps 3-8:
   `C:/pp/renode` out of the path: `hello` reaches `PP:EXIT 0` on the pack's Renode. The build's
   smoke test covers `debug` and `assistant`, not this one, for its size; `tests/test_store.py`
   checks its command line on a stand-in. Its silicon scoreboard (`check`) stays a checkout's.
+- **R5, speed (2026-11-10):** Renode is to become the main engine, kit by kit; speed came first.
+  - **Start:** Renode compiled our C# models at every start (`include @PP_x.cs`, one Roslyn
+    compilation per file): 9-16 s before the CPU ran. `tools/pp_renode/assembly.py` compiles
+    every file in `models/` together into one DLL with Renode's own compiler (`AdHocCompiler`,
+    driven from Renode's Python; no .NET SDK needed, and the same compiler `include` uses), in
+    about 4 s, once; a session loads it through Renode's `TypeManager` (a generated
+    `pp_models.py` that `include` runs). The DLL is cached as `<key>.dll`, the key a hash of
+    the model sources and of the Renode that compiled it (its `Infrastructure.dll` and
+    `Renode.dll`), in `~/.pp/renode-models` (built by the first process that needs it, the
+    others wait), and the renode pack carries one built when it is staged
+    (`renode-models/`, `scripts/build_vsix.py`). `PP_RENODE_MODELS=source` includes the
+    sources as before, for working on a model; a DLL that cannot be built falls back to
+    them. Session start (launch to CPU running, `RenodeSession`, hello): MC00 16.0 s to 3.8,
+    E54 14.4 to 4.2, D21 13.2 to 3.5, V71 9.5 to 4.2, WBZ451 11.8 to 4.2. What is left is
+    Renode's own start (.NET and its scan of its assemblies, about 2.3 s) and the platform.
+  - **Polling:** profiled with every peripheral access logged (MC00, E54, D21 Harmony
+    examples). The time goes to Renode's bus, not to our models: a read of a `PP_RegBlock`
+    register costs about 0.45 us, Renode's floor for a peripheral access is about 0.4 us, and
+    a read that syncs time (`TranslationCPU.SyncTime`: SysTick's VAL in Renode's own NVIC,
+    our models with timers) about 1.3 us, against 0.01 us for an instruction. The hot loops
+    were Harmony's `SYSTICK_DelayMs` (SysTick VAL, 85-98% of all accesses in `clock_config`,
+    `adc_sample`, `sdadc_sample`: about 10 s of host time per virtual second at 48 MIPS) and
+    `port_led_on_off_polling` (PORT IN and OUTSET/OUTCLR). Two fixes, neither visible to
+    firmware: a PORT write that changes no register no longer recomputes every pad (that
+    loop 43.5 s per virtual second to 14.6), and the v8m SCB.CPUID read hook (SAM L1x,
+    PIC32CM Lx, PIC32CK) is given its word's range, so the NVIC's other reads (SysTick VAL)
+    no longer run it (a third faster). SysTick delays stay Renode's: VAL is exact only after
+    a time sync, and a cheaper VAL would change what the firmware reads. No status-bit loop
+    (SYNCBUSY, RDY) showed up hot in these examples: the models' ready bits come at once or
+    on a timer that ends the CPU's block.
+  - **Tests share a Renode:** `tools/pp_renode/host.py` keeps one Renode with the models
+    loaded; `run()` and `monitor()` use it while `host.shared()` is active
+    (`tests/renode/conftest.py` does for the whole run; `PP_RENODE_SHARE=0` gives each case
+    its own). Each use starts from `EmulationManager.Clear()`: a new emulation, so no machine,
+    time source, terminal or monitor variable survives, and the use's log is its own file.
+    Tests that drive a Renode of their own (`RenodeSession`, the fleet's rows, the kit
+    Bench) still start one, with the DLL. `py -m pytest tests/renode`: 99 min before, 68 after
+    (one run each, on a host other agents' Renodes were loading; the quiet-host figure was
+    about 50). What is left is run time, not start: the every-kit register sweep (14 min, a
+    monitor round trip per access), and the blinky and hello cases, whose firmware waits on
+    SysTick's CTRL or VAL (Renode's NVIC: about 1 us a read, 5-10 s of host time per virtual
+    second at 48 MIPS).
 
 ## 8. Open questions
 
