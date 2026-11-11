@@ -40,6 +40,8 @@ BUILTIN = {
     "keysight-infiniivision":
         "tools.bench.drivers.keysight_infiniivision:KeysightInfiniiVision",
     "scpi-ganged-supply": "tools.bench.drivers.ganged_supply:GangedSupply",
+    "rs-scope": "tools.bench.drivers.rs_scope:RsScope",
+    "tek-scope": "tools.bench.drivers.tek_scope:TekScope",
     "siglent-sds": "tools.bench.drivers.siglent:SiglentSds",
     "siglent-sds1000x-e": "tools.bench.drivers.siglent:SiglentSds1000xe",
     "siglent-spd3303x": "tools.bench.drivers.siglent:SiglentSpd3303x",

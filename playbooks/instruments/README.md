@@ -45,8 +45,9 @@ idn:                             # regular expressions on the *IDN? fields
 capabilities: [supply]
 channels:
   - {id: "1", capability: supply, max_v: 30, max_a: 3, readback_uncertainty_v: 0.01}
-variants:                        # per model number: what differs
+variants:                        # per model number (regex, first match): what differs
   "PS3010": {channels: {"supply:1": {max_v: 10, max_a: 5}}}
+  # "PS3001": {channels: {"supply:2": null}}   # null: this model lacks the channel
 scpi:
   write_termination: "\n"
   read_termination: "\n"
@@ -74,8 +75,13 @@ call's own arguments. The keys each capability uses:
 |---|---|
 | supply | `set_voltage {volts}`, `set_current_limit {amps}`, `output_on`, `output_off`, `output_query`, `measure_voltage`, `measure_current`; optional `set_ovp {volts}`, `ovp_on`, `ocp_on`, `ocp_off` |
 | measure | a `measure:` table: quantity -> query (`vmax: ":MEAS:ITEM? VMAX,CHAN{n}"`); `invalid_value` if the instrument has one |
-| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number) |
+| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number); `invalid_value` (an overload reading) |
 | source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
+
+A template may chain commands with `;` when
+the instrument takes compound messages (IEEE 488.2), as a multi-channel supply does to select its
+channel first: `"INST:NSEL {n};:VOLT {volts:.3f}"`. The error check after the write then covers
+both.
 
 More the table can say, when an instrument needs it:
 - **A list of lines.** Any command key may be a list, sent in order:
@@ -211,6 +217,11 @@ every output net: an output without a known limit cannot be armed.
   `tests/bench/test_scpi_sim.py` does:
   - the instrument's own refusal surfaces as an `InstrumentError`;
   - an over-limit request is refused before anything is sent.
+
+  pyvisa-sim splits a message at `;` by default. For chained templates give the device
+  `delimiter: ""` and a property per channel whose setter is the whole message, as
+  `tools/bench/sim/rstek.yaml` does. Its responses are UTF-8 text with trailing spaces stripped,
+  so a binary block must be printable ASCII that does not end in a space.
 - **Other drivers:** test against the vendor's simulator if there is one, as Logic 2 has simulated
   devices. Otherwise, inject a transport or a fake SDK object: `tests/bench/fakes_sdk.py` has
   fakes for the dwf library (at the ctypes level), the joulescope API, a PPK2 serial port,

@@ -1,0 +1,833 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Simulated Rohde & Schwarz and Tektronix instruments for PyVISA's
+# simulation backend (pyvisa-sim), answering the commands their model files
+# (tools/bench/models/rs-*, tek-*, keithley-dmm6500) send. Open them with
+# visa_backend "<this file>@sim". Tests: tests/bench/test_rstek_sim.py.
+#
+# What a simulation cannot be:
+# - each device takes a whole compound message ("INST:NSEL 1;:VOLT 3.300")
+#   as one command (delimiter ""), so a setting is a property per channel
+#   and there is no "selected channel" state;
+# - a refused command queues one error text per device, where a real
+#   instrument says why; a property's specs are the manual's range (or a
+#   little over, where the manual says the instrument takes more), so a
+#   bench limit test shows the bench refusing first;
+# - readbacks and measurements are fixed numbers, and every scope holds one
+#   capture: a 10 kHz, 25 % duty square wave, 0 V to 3.3 V, 1000 samples
+#   1 us apart, on CH1 only;
+# - an output switched on with one command and read back with another
+#   (the NGE100's OUTP 1 / OUTP:SEL?) does not read back as on;
+# - the AFG31000 echoes ON/OFF for its output state where the real one
+#   answers 1/0 (the driver reads both).
+spec: "1.1"
+
+devices:
+  rs-nge102:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-222,\"Data out of range\""
+    dialogues:
+      - q: "*IDN?"
+        r: "Rohde&Schwarz,NGE102,5601.1414k02/100001,1.40"
+      - q: "*CLS"
+      - q: "INST:NSEL 1;:OUTP 1"
+      - q: "INST:NSEL 1;:MEAS:VOLT?"
+        r: "3.300E+00"
+      - q: "INST:NSEL 1;:MEAS:CURR?"
+        r: "1.200E-02"
+      - q: "INST:NSEL 1;:VOLT:PROT 1"
+      - q: "INST:NSEL 1;:FUSE 1"
+      - q: "INST:NSEL 1;:FUSE 0"
+      - q: "INST:NSEL 2;:OUTP 1"
+      - q: "INST:NSEL 2;:MEAS:VOLT?"
+        r: "3.300E+00"
+      - q: "INST:NSEL 2;:MEAS:CURR?"
+        r: "1.200E-02"
+      - q: "INST:NSEL 2;:VOLT:PROT 1"
+      - q: "INST:NSEL 2;:FUSE 1"
+      - q: "INST:NSEL 2;:FUSE 0"
+    properties:
+      ch1_voltage:
+        default: 0.0
+        getter: {q: "INST:NSEL 1;:VOLT?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 1;:VOLT {:.3f}"}
+        specs: {min: 0, max: 32.0, type: float}
+      ch1_current:
+        default: 3.0
+        getter: {q: "INST:NSEL 1;:CURR?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 1;:CURR {:.3f}"}
+        specs: {min: 0, max: 3.0, type: float}
+      ch1_ovp:
+        default: 32.0
+        getter: {q: "INST:NSEL 1;:VOLT:PROT:LEV?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 1;:VOLT:PROT:LEV {:.3f}"}
+        specs: {min: 0, max: 32.0, type: float}
+      ch1_sel:
+        default: 0
+        getter: {q: "INST:NSEL 1;:OUTP:SEL?", r: "{:d}"}
+        setter: {q: "INST:NSEL 1;:OUTP:SEL {:d}"}
+        specs: {valid: [0, 1], type: int}
+      ch2_voltage:
+        default: 0.0
+        getter: {q: "INST:NSEL 2;:VOLT?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 2;:VOLT {:.3f}"}
+        specs: {min: 0, max: 32.0, type: float}
+      ch2_current:
+        default: 3.0
+        getter: {q: "INST:NSEL 2;:CURR?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 2;:CURR {:.3f}"}
+        specs: {min: 0, max: 3.0, type: float}
+      ch2_ovp:
+        default: 32.0
+        getter: {q: "INST:NSEL 2;:VOLT:PROT:LEV?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 2;:VOLT:PROT:LEV {:.3f}"}
+        specs: {min: 0, max: 32.0, type: float}
+      ch2_sel:
+        default: 0
+        getter: {q: "INST:NSEL 2;:OUTP:SEL?", r: "{:d}"}
+        setter: {q: "INST:NSEL 2;:OUTP:SEL {:d}"}
+        specs: {valid: [0, 1], type: int}
+
+  rs-ngl202:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-222,\"Data out of range\""
+    dialogues:
+      - q: "*IDN?"
+        r: "Rohde&Schwarz,NGL202,3638.3376k03/100002,1.0"
+      - q: "*CLS"
+      - q: "INST:NSEL 1;:MEAS:VOLT?"
+        r: "3.300E+00"
+      - q: "INST:NSEL 1;:MEAS:CURR?"
+        r: "1.200E-02"
+      - q: "INST:NSEL 1;:VOLT:PROT 1"
+      - q: "INST:NSEL 1;:CURR:PROT 1"
+      - q: "INST:NSEL 1;:CURR:PROT 0"
+      - q: "INST:NSEL 2;:MEAS:VOLT?"
+        r: "3.300E+00"
+      - q: "INST:NSEL 2;:MEAS:CURR?"
+        r: "1.200E-02"
+      - q: "INST:NSEL 2;:VOLT:PROT 1"
+      - q: "INST:NSEL 2;:CURR:PROT 1"
+      - q: "INST:NSEL 2;:CURR:PROT 0"
+    properties:
+      ch1_voltage:
+        default: 0.0
+        getter: {q: "INST:NSEL 1;:VOLT?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 1;:VOLT {:.3f}"}
+        specs: {min: 0, max: 20.05, type: float}
+      ch1_current:
+        default: 6.0
+        getter: {q: "INST:NSEL 1;:CURR?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 1;:CURR {:.3f}"}
+        specs: {min: 0, max: 6.01, type: float}
+      ch1_ovp:
+        default: 20.05
+        getter: {q: "INST:NSEL 1;:VOLT:PROT:LEV?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 1;:VOLT:PROT:LEV {:.3f}"}
+        specs: {min: 0, max: 20.05, type: float}
+      ch1_output:
+        default: 0
+        getter: {q: "INST:NSEL 1;:OUTP?", r: "{:d}"}
+        setter: {q: "INST:NSEL 1;:OUTP {:d}"}
+        specs: {valid: [0, 1], type: int}
+      ch2_voltage:
+        default: 0.0
+        getter: {q: "INST:NSEL 2;:VOLT?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 2;:VOLT {:.3f}"}
+        specs: {min: 0, max: 20.05, type: float}
+      ch2_current:
+        default: 6.0
+        getter: {q: "INST:NSEL 2;:CURR?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 2;:CURR {:.3f}"}
+        specs: {min: 0, max: 6.01, type: float}
+      ch2_ovp:
+        default: 20.05
+        getter: {q: "INST:NSEL 2;:VOLT:PROT:LEV?", r: "{:+.8E}"}
+        setter: {q: "INST:NSEL 2;:VOLT:PROT:LEV {:.3f}"}
+        specs: {min: 0, max: 20.05, type: float}
+      ch2_output:
+        default: 0
+        getter: {q: "INST:NSEL 2;:OUTP?", r: "{:d}"}
+        setter: {q: "INST:NSEL 2;:OUTP {:d}"}
+        specs: {valid: [0, 1], type: int}
+
+  rs-ngp814:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-222,\"Data out of range\""
+    dialogues:
+      - q: "*IDN?"
+        r: "Rohde&Schwarz,NGP814,5601.4007k04/100003,2.015"
+      - q: "*CLS"
+      - q: "MEAS:VOLT? (@1)"
+        r: "3.300E+00"
+      - q: "MEAS:CURR? (@1)"
+        r: "1.200E-02"
+      - q: "VOLT:PROT 1,(@1)"
+      - q: "FUSE 1,(@1)"
+      - q: "FUSE 0,(@1)"
+      - q: "MEAS:VOLT? (@2)"
+        r: "3.300E+00"
+      - q: "MEAS:CURR? (@2)"
+        r: "1.200E-02"
+      - q: "VOLT:PROT 1,(@2)"
+      - q: "FUSE 1,(@2)"
+      - q: "FUSE 0,(@2)"
+      - q: "MEAS:VOLT? (@3)"
+        r: "3.300E+00"
+      - q: "MEAS:CURR? (@3)"
+        r: "1.200E-02"
+      - q: "VOLT:PROT 1,(@3)"
+      - q: "FUSE 1,(@3)"
+      - q: "FUSE 0,(@3)"
+      - q: "MEAS:VOLT? (@4)"
+        r: "3.300E+00"
+      - q: "MEAS:CURR? (@4)"
+        r: "1.200E-02"
+      - q: "VOLT:PROT 1,(@4)"
+      - q: "FUSE 1,(@4)"
+      - q: "FUSE 0,(@4)"
+    properties:
+      ch1_voltage:
+        default: 0.0
+        getter: {q: "VOLT? (@1)", r: "{:+.8E}"}
+        setter: {q: "VOLT {:.3f},(@1)"}
+        specs: {min: 0, max: 32.05, type: float}
+      ch1_current:
+        default: 1.0
+        getter: {q: "CURR? (@1)", r: "{:+.8E}"}
+        setter: {q: "CURR {:.4f},(@1)"}
+        specs: {min: 0, max: 20.01, type: float}
+      ch1_ovp:
+        default: 32.05
+        getter: {q: "VOLT:PROT:LEV? (@1)", r: "{:+.8E}"}
+        setter: {q: "VOLT:PROT:LEV {:.3f},(@1)"}
+        specs: {min: 0, max: 32.05, type: float}
+      ch1_output:
+        default: 0
+        getter: {q: "OUTP? (@1)", r: "{:d}"}
+        setter: {q: "OUTP {:d},(@1)"}
+        specs: {valid: [0, 1], type: int}
+      ch2_voltage:
+        default: 0.0
+        getter: {q: "VOLT? (@2)", r: "{:+.8E}"}
+        setter: {q: "VOLT {:.3f},(@2)"}
+        specs: {min: 0, max: 32.05, type: float}
+      ch2_current:
+        default: 1.0
+        getter: {q: "CURR? (@2)", r: "{:+.8E}"}
+        setter: {q: "CURR {:.4f},(@2)"}
+        specs: {min: 0, max: 20.01, type: float}
+      ch2_ovp:
+        default: 32.05
+        getter: {q: "VOLT:PROT:LEV? (@2)", r: "{:+.8E}"}
+        setter: {q: "VOLT:PROT:LEV {:.3f},(@2)"}
+        specs: {min: 0, max: 32.05, type: float}
+      ch2_output:
+        default: 0
+        getter: {q: "OUTP? (@2)", r: "{:d}"}
+        setter: {q: "OUTP {:d},(@2)"}
+        specs: {valid: [0, 1], type: int}
+      ch3_voltage:
+        default: 0.0
+        getter: {q: "VOLT? (@3)", r: "{:+.8E}"}
+        setter: {q: "VOLT {:.3f},(@3)"}
+        specs: {min: 0, max: 64.05, type: float}
+      ch3_current:
+        default: 1.0
+        getter: {q: "CURR? (@3)", r: "{:+.8E}"}
+        setter: {q: "CURR {:.4f},(@3)"}
+        specs: {min: 0, max: 10.01, type: float}
+      ch3_ovp:
+        default: 64.05
+        getter: {q: "VOLT:PROT:LEV? (@3)", r: "{:+.8E}"}
+        setter: {q: "VOLT:PROT:LEV {:.3f},(@3)"}
+        specs: {min: 0, max: 64.05, type: float}
+      ch3_output:
+        default: 0
+        getter: {q: "OUTP? (@3)", r: "{:d}"}
+        setter: {q: "OUTP {:d},(@3)"}
+        specs: {valid: [0, 1], type: int}
+      ch4_voltage:
+        default: 0.0
+        getter: {q: "VOLT? (@4)", r: "{:+.8E}"}
+        setter: {q: "VOLT {:.3f},(@4)"}
+        specs: {min: 0, max: 64.05, type: float}
+      ch4_current:
+        default: 1.0
+        getter: {q: "CURR? (@4)", r: "{:+.8E}"}
+        setter: {q: "CURR {:.4f},(@4)"}
+        specs: {min: 0, max: 10.01, type: float}
+      ch4_ovp:
+        default: 64.05
+        getter: {q: "VOLT:PROT:LEV? (@4)", r: "{:+.8E}"}
+        setter: {q: "VOLT:PROT:LEV {:.3f},(@4)"}
+        specs: {min: 0, max: 64.05, type: float}
+      ch4_output:
+        default: 0
+        getter: {q: "OUTP? (@4)", r: "{:d}"}
+        setter: {q: "OUTP {:d},(@4)"}
+        specs: {valid: [0, 1], type: int}
+
+  tek-pws4323:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "*ESR?;:SYST:ERR?"
+          default: "0;0,\"No events to report; queue empty\""
+          command_error: "32;-222,\"Data out of range\""
+    dialogues:
+      - q: "*IDN?"
+        r: "TEKTRONIX , PWS4323 , 000004 , 1.01-1.20"
+      - q: "*CLS"
+      - q: "SYST:REM"
+      - q: "MEAS:VOLT?"
+        r: "3.3001"
+      - q: "MEAS:CURR?"
+        r: "0.01200"
+      - q: "VOLT:PROT:STAT 1"
+    properties:
+      voltage:
+        default: 1.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 32.5, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3.0, type: float}
+      ovp:
+        default: 35.2
+        getter: {q: "VOLT:PROT?", r: "{:.3f}"}
+        setter: {q: "VOLT:PROT {:.3f}"}
+        specs: {min: 1.0, max: 35.2, type: float}
+      output:
+        default: 0
+        getter: {q: "OUTP?", r: "{:d}"}
+        setter: {q: "OUTP {:d}"}
+        specs: {valid: [0, 1], type: int}
+
+  rs-hmc8012:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-113,\"Undefined header\""
+    dialogues:
+      - q: "*IDN?"
+        r: "HAMEG,HMC8012,12345,01.000"
+      - q: "*CLS"
+      - q: "MEAS:VOLT:DC? AUTO"
+        r: "3.30120000E+00"
+      - q: "MEAS:VOLT:DC? 4"
+        r: "3.30120000E+00"
+      - q: "MEAS:VOLT:DC? 0.4"
+        r: "9.90000000E+37"
+      - q: "MEAS:CURR:DC? AUTO"
+        r: "1.20000000E-02"
+      - q: "MEAS:RES? AUTO"
+        r: "1.00030000E+04"
+      - q: "MEAS:FREQ? AUTO"
+        r: "1.00000000E+04"
+
+  keithley-dmm6500:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: ":SYST:ERR?"
+          default: "0,\"No error;0;0 0\""
+          command_error: "-222,\"Parameter data out of range;1;2019/09/01 12:00:00.000\""
+    dialogues:
+      - q: "*IDN?"
+        r: "KEITHLEY INSTRUMENTS,MODEL DMM6500,04089762,1.6.3d"
+      - q: "*CLS"
+      - q: ":SENS:VOLT:DC:RANG:AUTO ON"
+      - q: ":SENS:VOLT:DC:RANG 10"
+      - q: ":SENS:CURR:DC:RANG:AUTO ON"
+      - q: ":SENS:CURR:AC:RANG:AUTO ON"
+      - q: ":SENS:RES:RANG:AUTO ON"
+      - q: ":MEAS:VOLT:DC?"
+        r: "3.301204E+00"
+      - q: ":MEAS:CURR:DC?"
+        r: "1.200310E-02"
+      - q: ":MEAS:CURR:AC?"
+        r: "9.9e+37"
+      - q: ":MEAS:RES?"
+        r: "1.000210E+04"
+      - q: ":MEAS:FREQ?"
+        r: "1.000000E+04"
+
+  rs-hmf2550:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-222,\"Data out of range\""
+    dialogues:
+      - q: "*IDN?"
+        r: "HAMEG,HMF2550,011299686,HW90000000,SW02.300"
+      - q: "*CLS"
+      - q: "FUNC SIN;:FREQ 1000;:VOLT:UNIT VOLT;:VOLT 3.3;:OUTP:OFFS ON;:VOLT:OFFS 1.65"
+      - q: "FUNC SQU;:FREQ 10000;:VOLT:UNIT VOLT;:VOLT 3.3;:OUTP:OFFS ON;:VOLT:OFFS 1.65;:FUNC:SQU:DCYC 25"
+    properties:
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+
+  tek-afg31022:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-222,\"Data out of range\""
+    dialogues:
+      - q: "*IDN?"
+        r: "TEKTRONIX,AFG31022,C100101,SCPI:99.0 FV:1.0"
+      - q: "*CLS"
+      - q: "SOUR1:FUNC:SHAP SIN;:SOUR1:FREQ:FIX 1000;:SOUR1:VOLT:UNIT VPP;:SOUR1:VOLT:LEV:IMM:AMPL 3.3;:SOUR1:VOLT:LEV:IMM:OFFS 1.65"
+      - q: "SOUR1:FUNC:SHAP PULS;:SOUR1:FREQ:FIX 10000;:SOUR1:VOLT:UNIT VPP;:SOUR1:VOLT:LEV:IMM:AMPL 3.3;:SOUR1:VOLT:LEV:IMM:OFFS 1.65;:SOUR1:PULS:DCYC 25"
+      - q: "SOUR1:FUNC:SHAP DC;:SOUR1:VOLT:LEV:IMM:OFFS 1.2"
+      - q: "SOUR2:FUNC:SHAP SIN;:SOUR2:FREQ:FIX 1000;:SOUR2:VOLT:UNIT VPP;:SOUR2:VOLT:LEV:IMM:AMPL 3.3;:SOUR2:VOLT:LEV:IMM:OFFS 1.65"
+      - q: "SOUR2:FUNC:SHAP PULS;:SOUR2:FREQ:FIX 10000;:SOUR2:VOLT:UNIT VPP;:SOUR2:VOLT:LEV:IMM:AMPL 3.3;:SOUR2:VOLT:LEV:IMM:OFFS 1.65;:SOUR2:PULS:DCYC 25"
+      - q: "SOUR2:FUNC:SHAP DC;:SOUR2:VOLT:LEV:IMM:OFFS 1.2"
+    properties:
+      ch1_output:
+        default: "OFF"
+        getter: {q: "OUTP1:STAT?", r: "{:s}"}
+        setter: {q: "OUTP1:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ch2_output:
+        default: "OFF"
+        getter: {q: "OUTP2:STAT?", r: "{:s}"}
+        setter: {q: "OUTP2:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+
+  rs-rtb2004:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-113,\"Undefined header;CHAN1:SCAL 0.02\""
+    dialogues:
+      - q: "*IDN?"
+        r: "Rohde&Schwarz,RTB2004,1333.1005K04/101489,02.002"
+      - q: "*CLS"
+      - q: "*ESR?"
+        r: "1"
+      - q: "CHAN1:STAT ON"
+      - q: "PROB1:SET:ATT:MAN 10"
+      - q: "PROB1:SET:ATT:MAN 1"
+      - q: "CHAN1:SCAL 0.5"
+      - q: "CHAN1:POS 0"
+      - q: "CHAN1:OFFS 0"
+      - q: "CHAN1:OFFS 1.65"
+      - q: "CHAN1:COUP DCLimit"
+      - q: "CHAN1:COUP ACLimit"
+      - q: "CHAN1:BAND FULL"
+      - q: "CHAN1:BAND B20"
+      - q: "TIM:RANG 0.001"
+      - q: "TRIG:A:SOUR CH1"
+      - q: "TRIG:A:EDGE:SLOP POSitive"
+      - q: "TRIG:A:LEV1:VAL 1.65"
+      - q: "TRIG:A:MODE AUTO"
+      - q: "TRIG:A:MODE NORMal"
+      - q: "SING;*OPC"
+      - q: "FORM REAL,32;:FORM:BORD LSBF"
+      - q: "CHAN:DATA:POIN DMAX"
+      - q: "MEAS4:SOUR CH1;:MEAS4:MAIN FREQuency;:MEAS4:ENAB ON"
+      - q: "MEAS4:SOUR CH1;:MEAS4:MAIN PDCYcle;:MEAS4:ENAB ON"
+      - q: "MEAS4:SOUR CH1;:MEAS4:MAIN RTIMe;:MEAS4:ENAB ON"
+      - q: "CHAN1:DATA:HEAD?"
+        r: "-5.0000E-04,4.9900E-04,1000,1"
+      - q: "CHAN1:DATA?"
+        r: "#44000                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@"
+      - q: "MEAS4:RES:ACT? FREQuency"
+        r: "1.0000E+04"
+      - q: "MEAS4:RES:ACT? PDCYcle"
+        r: "2.5000E+01"
+      - q: "MEAS4:RES:ACT? RTIMe"
+        r: "NAN"
+
+  rs-rtm3002:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-113,\"Undefined header;CHAN1:SCAL 0.02\""
+    dialogues:
+      - q: "*IDN?"
+        r: "Rohde&Schwarz,RTM3002,1335.8794K02/101490,01.402"
+      - q: "*CLS"
+      - q: "*ESR?"
+        r: "1"
+      - q: "CHAN1:STAT ON"
+      - q: "PROB1:SET:ATT:MAN 10"
+      - q: "PROB1:SET:ATT:MAN 1"
+      - q: "CHAN1:SCAL 0.5"
+      - q: "CHAN1:POS 0"
+      - q: "CHAN1:OFFS 0"
+      - q: "CHAN1:OFFS 1.65"
+      - q: "CHAN1:COUP DCLimit"
+      - q: "CHAN1:COUP ACLimit"
+      - q: "CHAN1:BAND FULL"
+      - q: "CHAN1:BAND B20"
+      - q: "TIM:RANG 0.001"
+      - q: "TRIG:A:SOUR CH1"
+      - q: "TRIG:A:EDGE:SLOP POSitive"
+      - q: "TRIG:A:LEV1:VAL 1.65"
+      - q: "TRIG:A:MODE AUTO"
+      - q: "TRIG:A:MODE NORMal"
+      - q: "SING;*OPC"
+      - q: "FORM REAL,32;:FORM:BORD LSBF"
+      - q: "CHAN:DATA:POIN DMAX"
+      - q: "CHAN1:DATA:HEAD?"
+        r: "-5.0000E-04,4.9900E-04,1000,1"
+      - q: "CHAN1:DATA?"
+        r: "#44000                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@"
+
+  rs-mxo4:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: "0,\"No error\""
+          command_error: "-113,\"Undefined header;CHAN1:SCAL 0.02\""
+    dialogues:
+      - q: "*IDN?"
+        r: "Rohde&Schwarz,MXO4,1335.5050K04/100222,1.00.0.2"
+      - q: "*CLS"
+      - q: "*ESR?"
+        r: "1"
+      - q: "CHAN1:STAT ON"
+      - q: "PROB1:SET:ATT:MAN 10"
+      - q: "PROB1:SET:ATT:MAN 1"
+      - q: "CHAN1:SCAL 0.5"
+      - q: "CHAN1:POS 0"
+      - q: "CHAN1:OFFS 0"
+      - q: "CHAN1:OFFS 1.65"
+      - q: "CHAN1:COUP DCLimit"
+      - q: "CHAN1:COUP AC"
+      - q: "CHAN1:BAND FULL"
+      - q: "CHAN1:BAND B20"
+      - q: "TIM:RANG 0.001"
+      - q: "TRIG:EVEN1:SOUR C1"
+      - q: "TRIG:EVEN1:EDGE:SLOP POSitive"
+      - q: "TRIG:EVEN1:LEV1:VAL 1.65"
+      - q: "TRIG:MODE AUTO"
+      - q: "TRIG:MODE NORMal"
+      - q: "SING;*OPC"
+      - q: "FORM REAL,32"
+      - q: "CHAN1:DATA:HEAD?"
+        r: "-5.0000E-04,4.9900E-04,1000,1"
+      - q: "CHAN1:DATA?"
+        r: "#44000                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@                                                                                                                                                                                                                                                                                                            33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@33S@"
+
+  tek-mso54:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "*ESR?;:ALLEv?"
+          default: "0;0,\"No events to report - queue empty\""
+          command_error: "32;-113,\"Undefined header; command cannot be found\""
+    dialogues:
+      - q: "*IDN?"
+        r: "TEKTRONIX,MSO54,C100123,CF:91.1CT"
+      - q: "*CLS"
+      - q: "HEADer OFF"
+      - q: "DISplay:WAVEView1:CH1:STATE ON"
+      - q: "CH1:SCAle 0.5"
+      - q: "CH1:POSition 0"
+      - q: "CH1:OFFSet 0"
+      - q: "CH1:COUPling DC"
+      - q: "CH1:BANdwidth FULl"
+      - q: "CH1:BANdwidth 2e+07"
+      - q: "HORizontal:SCAle 0.0001"
+      - q: "TRIGger:A:EDGE:SOUrce CH1"
+      - q: "TRIGger:A:EDGE:SLOpe RISe"
+      - q: "TRIGger:A:EDGE:SLOpe EITher"
+      - q: "TRIGger:A:LEVel:CH1 1.65"
+      - q: "TRIGger:A:MODe AUTO"
+      - q: "TRIGger:A:MODe NORMal"
+      - q: "CH1:PROBEFunc:EXTAtten 1"
+      - q: "CH1:PROBEFunc:EXTAtten 10"
+      - q: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+      - q: "DATa:SOUrce CH1"
+      - q: "DATa:ENCdg RIBinary;:WFMOutpre:BYT_Nr 1"
+      - q: "DATa:STARt 1;:DATa:STOP 1000"
+      - q: "ACQuire:STATE?"
+        r: "0"
+      - q: "HORizontal:RECOrdlength?"
+        r: "1000"
+      - q: "WFMOutpre:XINcr?"
+        r: "1.0000E-6"
+      - q: "WFMOutpre:XZEro?"
+        r: "1.0000E-9"
+      - q: "WFMOutpre:PT_Off?"
+        r: "500"
+      - q: "WFMOutpre:YMUlt?"
+        r: "60.0000E-3"
+      - q: "WFMOutpre:YOFf?"
+        r: "0.0E+0"
+      - q: "WFMOutpre:YZEro?"
+        r: "-2.4000E+0"
+      - q: "CURVe?"
+        r: "#41000(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________"
+      - q: "CH1:PRObe:GAIN?"
+        r: "100.0000E-3"
+      - q: "CH2:PRObe:GAIN?"
+        r: "1.0000E+0"
+      - q: "DISplay:WAVEView1:CH2:STATE ON"
+      - q: "CH2:PROBEFunc:EXTAtten 10"
+      - q: "CH2:POSition 0"
+      - q: "CH2:OFFSet 0"
+      - q: "CH2:COUPling DC"
+      - q: "CH2:BANdwidth FULl"
+
+  tek-mso24:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "*ESR?;:ALLEv?"
+          default: "0;0,\"No events to report - queue empty\""
+          command_error: "32;-113,\"Undefined header; command cannot be found\""
+    dialogues:
+      - q: "*IDN?"
+        r: "TEKTRONIX,MSO24,C100124,CF:91.1CT FV:1.42.5"
+      - q: "*CLS"
+      - q: "HEADer OFF"
+      - q: "DISplay:WAVEView1:CH1:STATE ON"
+      - q: "CH1:SCAle 0.5"
+      - q: "CH1:POSition 0"
+      - q: "CH1:OFFSet 0"
+      - q: "CH1:COUPling DC"
+      - q: "CH1:BANdwidth FULl"
+      - q: "CH1:BANdwidth 2e+07"
+      - q: "HORizontal:SCAle 0.0001"
+      - q: "TRIGger:A:EDGE:SOUrce CH1"
+      - q: "TRIGger:A:EDGE:SLOpe RISe"
+      - q: "TRIGger:A:EDGE:SLOpe EITher"
+      - q: "TRIGger:A:LEVel:CH1 1.65"
+      - q: "TRIGger:A:MODe AUTO"
+      - q: "TRIGger:A:MODe NORMal"
+      - q: "CH1:PROBEFunc:EXTAtten 10"
+      - q: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+      - q: "DATa:SOUrce CH1"
+      - q: "DATa:ENCdg RIBinary;:WFMOutpre:BYT_Nr 1"
+      - q: "DATa:STARt 1;:DATa:STOP 1000"
+      - q: "ACQuire:STATE?"
+        r: "0"
+      - q: "HORizontal:RECOrdlength?"
+        r: "1000"
+      - q: "WFMOutpre:XINcr?"
+        r: "1.0000E-6"
+      - q: "WFMOutpre:XZEro?"
+        r: "1.0000E-9"
+      - q: "WFMOutpre:PT_Off?"
+        r: "500"
+      - q: "WFMOutpre:YMUlt?"
+        r: "60.0000E-3"
+      - q: "WFMOutpre:YOFf?"
+        r: "0.0E+0"
+      - q: "WFMOutpre:YZEro?"
+        r: "-2.4000E+0"
+      - q: "CURVe?"
+        r: "#41000(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________"
+
+  tek-tbs2104b:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "*ESR?;:ALLEv?"
+          default: "0;0,\"No events to report - queue empty\""
+          command_error: "32;-113,\"Undefined header; command cannot be found\""
+    dialogues:
+      - q: "*IDN?"
+        r: "TEKTRONIX,TBS2104B,CU10100,CF:91.1CT"
+      - q: "*CLS"
+      - q: "HEADer OFF"
+      - q: "SELect:CH1 ON"
+      - q: "CH1:PRObe:GAIN 0.1"
+      - q: "CH1:SCAle 0.5"
+      - q: "CH1:POSition 0"
+      - q: "CH1:OFFSet 0"
+      - q: "CH1:COUPling DC"
+      - q: "CH1:BANdwidth FULl"
+      - q: "HORizontal:MAIn:SCAle 0.0001"
+      - q: "HORizontal:MAIn:SCAle 5e-05"
+      - q: "TRIGger:A:EDGE:SOUrce CH1"
+      - q: "TRIGger:A:EDGE:SLOpe RISe"
+      - q: "TRIGger:A:LEVel:CH1 1.65"
+      - q: "TRIGger:A:MODe AUTO"
+      - q: "TRIGger:A:MODe NORMal"
+      - q: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+      - q: "DATa:SOUrce CH1"
+      - q: "WFMOutpre:ENCdg BINary;:WFMOutpre:BN_Fmt RI;:DATa:WIDth 1"
+      - q: "DATa:STARt 1;:DATa:STOP 1000"
+      - q: "ACQuire:STATE?"
+        r: "0"
+      - q: "HORizontal:RECOrdlength?"
+        r: "1000"
+      - q: "WFMOutpre:XINcr?"
+        r: "1.0000E-6"
+      - q: "WFMOutpre:XZEro?"
+        r: "-5.0000E-4"
+      - q: "WFMOutpre:YMUlt?"
+        r: "60.0000E-3"
+      - q: "WFMOutpre:YOFf?"
+        r: "0.0E+0"
+      - q: "WFMOutpre:YZEro?"
+        r: "-2.4000E+0"
+      - q: "CURVe?"
+        r: "#41000(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________"
+      - q: "MEASUrement:IMMed:TYPe FREQuency;:MEASUrement:IMMed:SOUrce1 CH1;:MEASUrement:IMMed:VALue?"
+        r: "1.0000E+04"
+      - q: "MEASUrement:IMMed:TYPe MAXimum;:MEASUrement:IMMed:SOUrce1 CH1;:MEASUrement:IMMed:VALue?"
+        r: "3.3000E+00"
+      - q: "MEASUrement:IMMed:TYPe RISe;:MEASUrement:IMMed:SOUrce1 CH1;:MEASUrement:IMMed:VALue?"
+        r: "9.9000E+37"
+      - q: "HORizontal:DIVisions?"
+        r: "15"
+
+  tek-tbs1072c:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "*ESR?;:ALLEv?"
+          default: "0;0,\"No events to report - queue empty\""
+          command_error: "32;-113,\"Undefined header; command cannot be found\""
+    dialogues:
+      - q: "*IDN?"
+        r: "TEKTRONIX,TBS1072C,CU10101,CF:91.1CT"
+      - q: "*CLS"
+      - q: "HEADer OFF"
+      - q: "SELect:CH1 ON"
+      - q: "CH1:PRObe:GAIN 0.1"
+      - q: "CH1:SCAle 0.5"
+      - q: "CH1:POSition 0"
+      - q: "CH1:OFFSet 0"
+      - q: "CH1:COUPling DC"
+      - q: "CH1:BANdwidth FULl"
+      - q: "HORizontal:MAIn:SCAle 0.0001"
+      - q: "HORizontal:MAIn:SCAle 5e-05"
+      - q: "TRIGger:A:EDGE:SOUrce CH1"
+      - q: "TRIGger:A:EDGE:SLOpe RISe"
+      - q: "TRIGger:A:LEVel:CH1 1.65"
+      - q: "TRIGger:A:MODe AUTO"
+      - q: "TRIGger:A:MODe NORMal"
+      - q: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+      - q: "DATa:SOUrce CH1"
+      - q: "WFMOutpre:ENCdg BINary;:WFMOutpre:BN_Fmt RI;:DATa:WIDth 1"
+      - q: "DATa:STARt 1;:DATa:STOP 1000"
+      - q: "ACQuire:STATE?"
+        r: "0"
+      - q: "HORizontal:RECOrdlength?"
+        r: "1000"
+      - q: "WFMOutpre:XINcr?"
+        r: "1.0000E-6"
+      - q: "WFMOutpre:XZEro?"
+        r: "-5.0000E-4"
+      - q: "WFMOutpre:YMUlt?"
+        r: "60.0000E-3"
+      - q: "WFMOutpre:YOFf?"
+        r: "0.0E+0"
+      - q: "WFMOutpre:YZEro?"
+        r: "-2.4000E+0"
+      - q: "CURVe?"
+        r: "#41000(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((_________________________"
+      - q: "HORizontal:DIVisions?"
+        r: "20"
+
+resources:
+  USB0::0x0AAD::0x0197::100001::0::INSTR:
+    device: rs-nge102
+  USB0::0x0AAD::0x01A4::100002::0::INSTR:
+    device: rs-ngl202
+  USB0::0x0AAD::0x0198::100003::0::INSTR:
+    device: rs-ngp814
+  USB0::0x0699::0x0391::000004::0::INSTR:
+    device: tek-pws4323
+  USB0::0x0AAD::0x0118::12345::0::INSTR:
+    device: rs-hmc8012
+  USB0::0x05E6::0x6500::04089762::0::INSTR:
+    device: keithley-dmm6500
+  USB0::0x0AAD::0x0119::011299686::0::INSTR:
+    device: rs-hmf2550
+  USB0::0x0699::0x0358::C100101::0::INSTR:
+    device: tek-afg31022
+  USB0::0x0AAD::0x01D6::101489::0::INSTR:
+    device: rs-rtb2004
+  USB0::0x0AAD::0x01D7::101490::0::INSTR:
+    device: rs-rtm3002
+  TCPIP0::192.168.1.44::inst0::INSTR:
+    device: rs-mxo4
+  USB0::0x0699::0x0522::C100123::0::INSTR:
+    device: tek-mso54
+  USB0::0x0699::0x0105::C100124::0::INSTR:
+    device: tek-mso24
+  USB0::0x0699::0x03C7::CU10100::0::INSTR:
+    device: tek-tbs2104b
+  USB0::0x0699::0x03C4::CU10101::0::INSTR:
+    device: tek-tbs1072c

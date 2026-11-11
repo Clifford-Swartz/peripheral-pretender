@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Tektronix AFG31000 Series arbitrary function generators: AFG31021 to
+# AFG31252, one or two outputs. Every fact below is from the manual cited;
+# page numbers are the manual's.
+schema: pp-instrument/1
+id: tek-afg31000
+name: Tektronix AFG31000 Series function generator
+manufacturer: Tektronix
+driver: scpi
+manual:
+  - title: "AFG31000 Series Arbitrary Function Generator Programmer's Manual"
+    document: "077-1488-00"
+    edition: "Revision 00 (a later one, 077-1488-03, November 2020, exists)"
+    used: >-
+      Table 1 AFG31000 models (bandwidth, channels); *IDN? (p. 51);
+      OUTPut[1|2][:STATe] (p. 73); [SOURce[1|2]]:FREQuency[:CW|:FIXed]
+      (p. 122); [SOURce[1|2]]:FUNCtion[:SHAPe] (p. 133);
+      [SOURce[1|2]]:PULSe:DCYCle (p. 142; duty is a pulse setting only:
+      the manual gives no square-wave duty); [SOURce[1|2]]:VOLTage:LEVel
+      :IMMediate:OFFSet and :AMPLitude (pp. 164-165); VOLTage:UNIT (p. 168);
+      SYSTem:ERRor[:NEXT]? (p. 176).
+# *IDN? -> "<Manufacturer>,<Model>,<Serial Number>,<Firmware Level>", the
+# manufacturer TEKTRONIX (p. 51; the example there shows an older AFG3021).
+idn:
+  manufacturer: "TEKTRONIX"
+  model: "AFG31[0-2][025][12]"
+capabilities: [source]
+# Table 1: bandwidth 25/50/100/150/250 MHz; a model number ending in 1 has
+# one channel, in 2 two. Output levels are in the user manual, not here.
+channels:
+  - {id: "1", capability: source, max_frequency_hz: 2.5e+8}
+  - {id: "2", capability: source, max_frequency_hz: 2.5e+8}
+variants:
+  "AFG31021": {channels: {"source:1": {max_frequency_hz: 2.5e+7}, "source:2": null}}
+  "AFG31022": {channels: {"source:1": {max_frequency_hz: 2.5e+7}, "source:2": {max_frequency_hz: 2.5e+7}}}
+  "AFG31051": {channels: {"source:1": {max_frequency_hz: 5.0e+7}, "source:2": null}}
+  "AFG31052": {channels: {"source:1": {max_frequency_hz: 5.0e+7}, "source:2": {max_frequency_hz: 5.0e+7}}}
+  "AFG31101": {channels: {"source:1": {max_frequency_hz: 1.0e+8}, "source:2": null}}
+  "AFG31102": {channels: {"source:1": {max_frequency_hz: 1.0e+8}, "source:2": {max_frequency_hz: 1.0e+8}}}
+  "AFG31151": {channels: {"source:1": {max_frequency_hz: 1.5e+8}, "source:2": null}}
+  "AFG31152": {channels: {"source:1": {max_frequency_hz: 1.5e+8}, "source:2": {max_frequency_hz: 1.5e+8}}}
+  "AFG31251": {channels: {"source:2": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  shapes: {sine: SIN, square: SQU, ramp: RAMP, pulse: PULS, dc: DC}
+  commands:
+    # {n} is the output (1 or 2). The amplitude unit is set to Vpp each
+    # time: the front panel may have left it at Vrms or dBm.
+    set_waveform: "SOUR{n}:FUNC:SHAP {shape};:SOUR{n}:FREQ:FIX {frequency_hz:g};:SOUR{n}:VOLT:UNIT VPP;:SOUR{n}:VOLT:LEV:IMM:AMPL {amplitude_vpp:g};:SOUR{n}:VOLT:LEV:IMM:OFFS {offset_v:g}"
+    # A square wave with a duty is made as a pulse at that duty: the
+    # manual has a duty setting for the pulse function only.
+    set_waveform_square: "SOUR{n}:FUNC:SHAP PULS;:SOUR{n}:FREQ:FIX {frequency_hz:g};:SOUR{n}:VOLT:UNIT VPP;:SOUR{n}:VOLT:LEV:IMM:AMPL {amplitude_vpp:g};:SOUR{n}:VOLT:LEV:IMM:OFFS {offset_v:g};:SOUR{n}:PULS:DCYC {duty_pct:g}"
+    set_waveform_pulse: "SOUR{n}:FUNC:SHAP PULS;:SOUR{n}:FREQ:FIX {frequency_hz:g};:SOUR{n}:VOLT:UNIT VPP;:SOUR{n}:VOLT:LEV:IMM:AMPL {amplitude_vpp:g};:SOUR{n}:VOLT:LEV:IMM:OFFS {offset_v:g};:SOUR{n}:PULS:DCYC {duty_pct:g}"
+    # DC: the level is the offset
+    set_waveform_dc: "SOUR{n}:FUNC:SHAP DC;:SOUR{n}:VOLT:LEV:IMM:OFFS {offset_v:g}"
+    source_on: "OUTP{n}:STAT ON"
+    source_off: "OUTP{n}:STAT OFF"
+    source_query: "OUTP{n}:STAT?"

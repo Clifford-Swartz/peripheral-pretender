@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keithley (Tektronix) DMM6500 6 1/2-digit multimeter, in its SCPI command
+# set. Every fact below is from the manual cited; page numbers are the
+# manual's.
+schema: pp-instrument/1
+id: keithley-dmm6500
+name: Keithley DMM6500 multimeter
+manufacturer: Keithley Instruments (Tektronix)
+driver: scpi
+manual:
+  - title: "Model DMM6500 6 1/2-Digit Multimeter with Scanning Reference Manual"
+    document: "DMM6500-901-01"
+    edition: "Rev. B / September 2019"
+    used: >-
+      *IDN? and *LANG (section 15); :MEASure:<function>? (p. 12-5, "performs
+      the same function as sending :SENSe:FUNCtion, then READ?");
+      [:SENSe[1]]:<function>:RANGe:AUTO and :RANGe[:UPPer] ("the remote
+      interface returns 9.9e+37" on an overrange, pp. 12-104..12-105);
+      :SYSTem:ERRor[:NEXT]? and the empty-queue reply 0,"No error;0;0 0"
+      (p. 12-149).
+# *IDN? -> "KEITHLEY INSTRUMENTS,MODEL DMM6500,04089762,1.6.3d"
+idn:
+  manufacturer: "KEITHLEY INSTRUMENTS"
+  model: "MODEL DMM6500"
+capabilities: [dmm]
+channels:
+  - {id: "1", capability: dmm}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  # The instrument must be in its SCPI command set (*LANG SCPI, then a
+  # power cycle): in TSP it answers *IDN? but none of the commands below.
+  init: ["*CLS"]
+  error_query: ":SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # Autorange is its own command: each quantity sends RANGe:AUTO ON, or
+  # RANGe with the expected reading (the meter picks the range that holds
+  # it, RANGe[:UPPer], p. 12-104), then the MEASure query.
+  read:
+    voltage_dc:
+      auto: ':SENS:VOLT:DC:RANG:AUTO ON'
+      range: ':SENS:VOLT:DC:RANG {range}'
+      query: ':MEAS:VOLT:DC?'
+    voltage_rms:
+      auto: ':SENS:VOLT:AC:RANG:AUTO ON'
+      range: ':SENS:VOLT:AC:RANG {range}'
+      query: ':MEAS:VOLT:AC?'
+    current_dc:
+      auto: ':SENS:CURR:DC:RANG:AUTO ON'
+      range: ':SENS:CURR:DC:RANG {range}'
+      query: ':MEAS:CURR:DC?'
+    current_rms:
+      auto: ':SENS:CURR:AC:RANG:AUTO ON'
+      range: ':SENS:CURR:AC:RANG {range}'
+      query: ':MEAS:CURR:AC?'
+    resistance:
+      auto: ':SENS:RES:RANG:AUTO ON'
+      range: ':SENS:RES:RANG {range}'
+      query: ':MEAS:RES?'
+    # The frequency function has a voltage range, not a frequency one: it
+    # is always read as configured.
+    frequency: ':MEAS:FREQ?'
+  invalid_value: 9.9e+37
