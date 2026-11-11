@@ -71,8 +71,11 @@ impl V {
     pub fn cross(self, o: V) -> f64 {
         self.x * o.y - self.y * o.x
     }
+    /// Square root of a sum of squares rather than `hypot`: IEEE fixes
+    /// the result of each step, so a route or a check comes out the same
+    /// on every platform, where C libraries differ in `hypot`'s last bit.
     pub fn len(self) -> f64 {
-        self.x.hypot(self.y)
+        (self.x * self.x + self.y * self.y).sqrt()
     }
     pub fn dist(self, o: V) -> f64 {
         self.sub(o).len()
@@ -226,7 +229,7 @@ impl BBox {
     pub fn gap(self, o: BBox) -> f64 {
         let dx = (self.min.x - o.max.x).max(o.min.x - self.max.x).max(0.0);
         let dy = (self.min.y - o.max.y).max(o.min.y - self.max.y).max(0.0);
-        dx.hypot(dy)
+        (dx * dx + dy * dy).sqrt()
     }
     pub fn center(self) -> V {
         V::new((self.min.x + self.max.x) / 2.0, (self.min.y + self.max.y) / 2.0)

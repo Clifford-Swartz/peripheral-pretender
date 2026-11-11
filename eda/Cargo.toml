@@ -7,7 +7,7 @@ members = [
     "crates/formats",
     "crates/checks",
     "crates/fab",
-    #"crates/router",
+    "crates/router",
     #"crates/py",
     #"crates/wasm",
 ]
