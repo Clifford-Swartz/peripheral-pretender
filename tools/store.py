@@ -496,7 +496,8 @@ def offers() -> list[dict]:
     found = []
     for pack_id in sorted({e.get("id") for e in index["packs"]} - here):
         entries = _candidates(index, pack_id)
-        if not entries or entries[0]["kind"] == "family":
+        # A family comes with its boards; a source pack is for whoever asks
+        if not entries or entries[0]["kind"] in ("family", "source"):
             continue
         entry = entries[0]
         offer = {k: entry[k] for k in ("id", "kind", "version") if k in entry}

@@ -4,6 +4,7 @@
   "description": "A linked Circuit, PCB, and Simulation workspace for Microchip MCUs and real firmware inside VS Code.",
   "version": "0.21.5",
   "publisher": "cliffordswartz",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Clifford-Swartz/peripheral-pretender.git",
@@ -342,7 +343,7 @@
   "scripts": {
     "compile": "tsc -p .",
     "watch": "tsc -w -p .",
-    "package": "vsce package --target win32-x64 --skip-license",
+    "package": "vsce package --target win32-x64",
     "test": "node test/run.js"
   },
   "devDependencies": {

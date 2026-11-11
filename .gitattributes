@@ -9,3 +9,5 @@ devices/*.json text eol=lf
 # git am applies these to QEMU byte for byte; bash rejects CR
 qemu/patches/*.patch -text
 *.sh text eol=lf
+# Licence texts as their authors wrote them: never convert line endings
+licences/texts/** -text

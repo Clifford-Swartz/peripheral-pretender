@@ -80,7 +80,10 @@ A zip with a `pack.json` at its root:
  "runs_on": {"qemu-arm": "silicon", "renode": "registers"},
  "provides": {"boards": ["ev15n46a"], "templates": ["mc00-rotary-oled", "mc00-thermo"]},
  "fidelity": {"ev15n46a": "silicon"},
- "licence": "MIT", "sha256": "..."}
+ "licence": "MIT AND Apache-2.0 AND LicenseRef-Microchip-Board-Art AND ...",
+ "licences": ["Apache-2.0", "LicenseRef-Microchip-Board-Art", "MIT", "..."],
+ "components": ["peripheral-pretender", "microchip-board-art", "..."],
+ "notices": ["LICENSES/LICENSE", "...", "THIRD-PARTY-NOTICES.txt"], "sha256": "..."}
 ```
 
 - **fidelity** per board and Click: `silicon` (checked on a real board), `datasheet` (built from
@@ -92,8 +95,26 @@ A zip with a `pack.json` at its root:
   38 Clicks `datasheet`.
 - **category** per Click (`display`, `sensor`, `input`, `actuator`, `wireless`, `interface`)
   groups Clicks into packs.
-- **engine packs** carry `licence: GPL-2.0-or-later` and the QEMU version and patch range they
-  were built from, which is how the source offer travels with the binary.
+- **licences** come from `licences/inventory.yaml` (`tools/pp/licences.py`), not from the pack
+  list: each component there says which files of which packs it is, its SPDX licence (or, for
+  `devices/*.json` and wheels, where in the file to read it) and the notice files it needs.
+  `licence` is the SPDX expression of a pack's contents, `licences` the list of what it names.
+  Every pack zip, and the VSIX, carries `THIRD-PARTY-NOTICES.txt` (the subset that applies to it)
+  and the texts under `LICENSES/`; a file no component covers stops the build
+  (`tests/test_licences.py` checks every repository file of every pack).
+- **source packs** (`qemu-src`, `debug-src`, kind `source`) carry the corresponding source of the
+  GPL and LGPL binaries, in the same index and release as the binaries (GPLv2 section 3's
+  "equivalent access to copy the source code from the same place", LGPLv2.1 6(d), GPLv3 6(d)):
+  QEMU v11.1.2's release tarball, the exact patch series (`qemu/patches/`), `qemu/setup.sh` and a
+  `BUILD.txt`, and the MSYS2 source packages of the libraries beside the binaries. Binary packs
+  with GPL or LGPL parts also carry `SOURCE-OFFER.txt`: where that source is, and a three-year
+  written offer (which also covers the VSIX, which is not always downloaded from the same place
+  as the packs). Source packs are never installed unless asked for (`pp packs install qemu-src`).
+- **engine packs** record what they were built from in `source`: the QEMU binary's git describe
+  and commit, the patch series as a hash of each commit's `git patch-id`, the configure line and
+  the MSYS2 package of each DLL. `qemu-src` records the same series hash, from the patch files.
+  `packs.build` refuses a binary pack whose source pack does not match, a DLL whose version is
+  not the inventory's, and a binary built from a dirty tree.
 - **runs_on** names the engines a board runs on, each with how far the board is modelled on it:
   the same board can be silicon-checked on QEMU and registers-only on Renode. Not built: a board
   `requires` its one `qemu-*` engine, and the bench works out at run time whether Renode can take

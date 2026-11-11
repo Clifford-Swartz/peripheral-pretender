@@ -52,8 +52,17 @@ def built(tmp_path_factory) -> Path:
     (stage / "assistant" / "site-packages").mkdir(parents=True)
     (stage / "assistant" / "site-packages" / "pp_fake_wheel.py").write_text(
         "WHEEL = 1\n")
+    # What the binaries were built from, and their source packs (stand-ins)
+    (stage / "qemu-arm" / packs.STAMP).write_text(json.dumps(
+        {"series": packs.patch_series(), "packages": {}}))
+    (stage / "debug" / packs.STAMP).write_text(json.dumps({"packages": {}}))
+    for pack, name in (("qemu-src", "qemu-11.1.2.tar.xz"),
+                       ("debug-src",
+                        "msys2/mingw-w64-gdb-18.1-3.src.tar.zst")):
+        (stage / pack / name).parent.mkdir(parents=True)
+        (stage / pack / name).write_bytes(b"stand-in")
     only = ["qemu-arm", "debug", "assistant", "renode", "pic32cm-mc", "samd2x",
-            BOARD,
+            BOARD, "qemu-src", "debug-src",
             KIT, *(f"clicks-{c}" for c in packs.CLICK_CATEGORIES)]
     try:
         packs.build(out, stage, only, qemu=False)

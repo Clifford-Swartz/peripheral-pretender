@@ -1,0 +1,697 @@
+# Third-party components, and the owner's own, in what Peripheral Pretender
+# ships: the VSIX and each pack. Built from the licence inventory of
+# 2026-11-10 (a factual inventory for the owner's lawyer, not legal advice).
+#
+# tools/pp/licences.py reads this to label every pack (pack.json "licence"
+# and "licences"), to write each artefact's THIRD-PARTY-NOTICES.txt and
+# LICENSES/ folder, and to refuse a build with a file no component covers.
+# tests/test_licences.py checks it.
+#
+# A component:
+#   id, name, version    what it is
+#   licence              SPDX expression; LicenseRef-* are explained under refs
+#   licence_from         instead of licence, read per file: "device-notice"
+#                        (the source.notice the generator writes into
+#                        devices/*.json), "dist-info" (each wheel's METADATA)
+#   copyright            the holder's line, as the component states it
+#   url, source          the project, and where its corresponding source is
+#   source_in            the pack(s) that carry that source (GPL/LGPL parts)
+#   msys2                the MSYS2 package a staged binary comes from: the
+#                        build refuses another version than "version"
+#   notices              files to carry: texts/<path> from licences/texts/,
+#                        or "pack:<path>" for a file the pack itself holds
+#   ships                where it is: {pack: <glob of pack ids>, kind: <pack
+#                        kind>, files: [globs of paths in the pack],
+#                        exclude: [globs]}; pack "vsix" is the extension
+#                        outside its engine, "python" the VSIX's Python
+#   note                 anything a reader of the notices should know
+
+format: 1
+
+# The owner's terms, at the head of every THIRD-PARTY-NOTICES.txt
+owner:
+  name: Peripheral Pretender
+  copyright: Copyright (c) 2026 Clifford Swartz
+  licence: MIT
+  text: LICENSE                       # from the repository root
+  contact: cliffordswartz1@gmail.com
+  repository: https://github.com/Clifford-Swartz/peripheral-pretender
+
+refs:
+  LicenseRef-Microchip-NoLicenceFound: >-
+    Data derived from a Microchip device pack file in which neither the file
+    nor its pack states a licence (AVR-Ex_DFP 2.8.189, AVR64EA48.atdf).
+  LicenseRef-Microchip-XC8: >-
+    Runtime library extracts of the MPLAB XC8 C Compiler, under its licence
+    agreement (texts/microchip-xc8/license.txt).
+  LicenseRef-Microchip-XC16: >-
+    Runtime library extracts of the MPLAB XC16 C Compiler, under its licence
+    agreement (texts/microchip-xc16/MPLAB_XC16_Compiler_License.txt).
+  LicenseRef-Microchip-XC32: >-
+    Runtime library extracts of the MPLAB XC32 C Compiler, under its licence
+    agreement (texts/microchip-xc32/MPLAB_XC32_Compiler_License.txt).
+  LicenseRef-Microchip-Harmony-CSP: >-
+    Built from Microchip's MPLAB Harmony CSP example code, under the licence
+    of its repository (texts/microchip-harmony/csp_apps_pic32cm_mc00-License.md).
+  LicenseRef-Microchip-Board-Art: >-
+    Board pictures rendered from Microchip's published design files, user
+    guide figures, product renders or photos (each board.json "source" says
+    which). No licence for these sources was found; board names, logos and
+    silkscreen belong to their owners.
+  LicenseRef-MikroE-Click-Art: >-
+    Click board pictures rendered from MikroElektronika's published 2D and 3D
+    files. No licence for these sources was found; names and logos belong to
+    their owners.
+  LicenseRef-Newlib: >-
+    The newlib C library's collection of licences (texts/newlib/COPYING.NEWLIB),
+    mostly BSD-style notices that binaries must reproduce.
+  LicenseRef-TCG-BSD-like: >-
+    Renode's tlib TCG code, "released under a BSD like license"
+    (pack:renode/licenses/tcg-license).
+
+components:
+
+# -- The owner's code and data ------------------------------------------------
+
+- id: peripheral-pretender
+  name: Peripheral Pretender (engine, page, tools, board and Click data)
+  version: this release
+  licence: MIT
+  copyright: Copyright (c) 2026 Clifford Swartz
+  url: https://github.com/Clifford-Swartz/peripheral-pretender
+  notices: [LICENSE]
+  ships:
+  - pack: core
+    files: [tools/__init__.py, tools/store.py, tools/model_registry.py,
+            tools/validate_pwm_rc_adc.py, "tools/pp/**", "tools/pp_analog/**",
+            "tools/pp_web/**", "models/**", "board_support/**", "profiles/**",
+            firmware/hello/tests/pwm_rc_adc.c,
+            firmware/hello/circuits/pwm_rc_adc.cir, pack.json]
+    exclude: ["tools/pp_web/_vendor/**", "tools/pp_web/footprints/**",
+              "tools/pp_web/adapters/*/top.png", "tools/pp_web/chips/catalog.json",
+              "board_support/*/generated/*_facts.h"]
+  - kind: board
+    files: ["tools/pp_web/boards/*/board.json", "tools/pp_web/boards/*/circuitpy/**",
+            "firmware/**/*.elf", "examples/mplab/**/*.elf"]
+  - kind: clicks
+    files: ["tools/pp_web/clicks/*/parts.json"]
+  - pack: "assistant"
+    files: ["tools/pp_mcp/**"]
+  - pack: "bench"
+    files: ["tools/bench/**", "tools/instruments/**"]
+  - pack: "renode"
+    files: ["tools/pp_renode/**"]
+  - pack: "qemu-src"
+    files: [qemu/setup.sh, qemu/README.md, BUILD.txt]
+  - pack: vsix
+    files: ["extension/out/**", "extension/media/twin.svg", "extension/media/chat.css",
+            extension/package.json, extension/readme.md, extension/README.md,
+            extension/LICENSE.txt,
+            "extension.vsixmanifest", "[Content_Types].xml"]
+  note: >-
+    Most of this code was written with AI assistance. Renode models
+    (tools/pp_renode/models) are ports of pp-qemu models (GPL-2.0-or-later);
+    tools/pp/templates and firmware/hello/boards reproduce the register
+    accesses MPLAB Harmony generates: both are open questions in the licence
+    inventory (items 13, 14).
+
+- id: pp-qemu-generated-facts
+  name: Board facts generated for pp-qemu
+  version: this release
+  licence: GPL-2.0-or-later
+  copyright: Copyright (c) 2026 Clifford Swartz
+  notices: [texts/qemu/COPYING]
+  ships:
+  - pack: core
+    files: ["board_support/*/generated/*_facts.h"]
+  note: These headers are written for pp-qemu and carry its licence.
+
+- id: jac-workbench
+  name: JAC Workbench (agent loop, MCP client)
+  version: "2026"
+  licence: MIT
+  copyright: Copyright (c) 2026 Clifford Swartz and contributors
+  notices: ["pack:extension/media/jac-LICENSE.txt"]
+  ships:
+  - pack: vsix
+    files: ["extension/media/chat.js", "extension/media/jac-LICENSE.txt",
+            "extension/out/agent/loop.js", "extension/out/mcp/manager.js"]
+
+# -- QEMU and the libraries beside it ----------------------------------------
+
+- id: qemu
+  name: QEMU (the pp-qemu fork)
+  version: v11.1.2 with qemu/patches
+  licence: GPL-2.0-only
+  copyright: Fabrice Bellard and the QEMU contributors; the pp-qemu patches
+    Copyright (c) 2026 Clifford Swartz (GPL-2.0-or-later)
+  url: https://www.qemu.org/
+  source: https://download.qemu.org/qemu-11.1.2.tar.xz
+  source_in: qemu-src
+  notices: [texts/qemu/LICENSE, texts/qemu/COPYING, texts/qemu/COPYING.LIB]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: ["qemu/qemu-system-*.exe"]
+  - pack: qemu-src
+    files: ["qemu/patches/*.patch", "qemu-*.tar.xz"]
+  note: >-
+    QEMU is a trademark of Fabrice Bellard. The pp-qemu patches are
+    AI-assisted and are not submitted to upstream QEMU.
+
+- id: glib2
+  name: GLib
+  version: 2.90.1-1
+  msys2: mingw-w64-ucrt-x86_64-glib2
+  licence: LGPL-2.1-or-later
+  copyright: The GLib authors
+  url: https://gitlab.gnome.org/GNOME/glib
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-glib2-2.90.1-1.src.tar.zst
+  source_in: qemu-src
+  notices: [texts/glib2/COPYING]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/libglib-2.0-0.dll]
+  - pack: qemu-src
+    files: ["msys2/mingw-w64-glib2-*.src.tar.zst"]
+
+- id: libiconv
+  name: GNU libiconv
+  version: 1.19-1
+  msys2: mingw-w64-ucrt-x86_64-libiconv
+  licence: LGPL-2.1-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://www.gnu.org/software/libiconv/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-libiconv-1.19-1.src.tar.zst
+  source_in: [qemu-src, debug-src]
+  notices: [texts/libiconv/COPYING.LIB, texts/libiconv/libcharset/COPYING.LIB]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/libiconv-2.dll]
+  - pack: debug
+    files: [gdb/bin/libiconv-2.dll]
+  - pack: "*-src"
+    files: ["msys2/mingw-w64-libiconv-*.src.tar.zst"]
+
+- id: gettext-runtime
+  name: GNU gettext runtime (libintl)
+  version: 1.0-1
+  msys2: mingw-w64-ucrt-x86_64-gettext-runtime
+  licence: LGPL-2.1-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://www.gnu.org/software/gettext/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-gettext-1.0-1.src.tar.zst
+  source_in: [qemu-src, debug-src]
+  notices: [texts/gettext-runtime/intl/COPYING.LIB]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/libintl-8.dll]
+  - pack: debug
+    files: [gdb/bin/libintl-8.dll]
+  - pack: "*-src"
+    files: ["msys2/mingw-w64-gettext-*.src.tar.zst"]
+
+- id: pcre2
+  name: PCRE2
+  version: 10.49-1
+  msys2: mingw-w64-ucrt-x86_64-pcre2
+  licence: BSD-3-Clause WITH PCRE2-exception
+  copyright: University of Cambridge and the PCRE2 authors
+  url: https://pcre.org/
+  notices: [texts/pcre2/LICENCE.md]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/libpcre2-8-0.dll]
+
+- id: dtc
+  name: libfdt (dtc)
+  version: 1.8.1-1
+  msys2: mingw-w64-ucrt-x86_64-dtc
+  licence: GPL-2.0-or-later OR BSD-2-Clause
+  copyright: David Gibson, IBM Corporation, and the dtc authors
+  url: https://git.kernel.org/pub/scm/utils/dtc/dtc.git/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-dtc-1.8.1-1.src.tar.zst
+  source_in: qemu-src
+  notices: [texts/dtc/GPL]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/libfdt-1.dll]
+  - pack: qemu-src
+    files: ["msys2/mingw-w64-dtc-*.src.tar.zst"]
+  note: libfdt's files say "GPL-2.0-or-later OR BSD-2-Clause".
+
+- id: zlib
+  name: zlib
+  version: 1.3.2-2
+  msys2: mingw-w64-ucrt-x86_64-zlib
+  licence: Zlib
+  copyright: Jean-loup Gailly and Mark Adler
+  url: https://www.zlib.net/
+  notices: [texts/zlib/LICENSE]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/zlib1.dll]
+  - pack: debug
+    files: [gdb/bin/zlib1.dll]
+
+- id: winpthreads
+  name: mingw-w64 winpthreads
+  version: 14.0.0.r426.g4564ee4b5-1
+  msys2: mingw-w64-ucrt-x86_64-libwinpthread
+  licence: MIT AND BSD-3-Clause-Clear
+  copyright: the mingw-w64 project
+  url: https://www.mingw-w64.org/
+  notices: [texts/libwinpthread/COPYING]
+  ships:
+  - pack: "qemu-*"
+    kind: engine
+    files: [qemu/libwinpthread-1.dll]
+  - pack: debug
+    files: [gdb/bin/libwinpthread-1.dll]
+
+# -- The debugger and its libraries -------------------------------------------
+
+- id: gdb
+  name: GDB (gdb-multiarch)
+  version: 18.1-3
+  msys2: mingw-w64-ucrt-x86_64-gdb-multiarch
+  licence: GPL-3.0-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://www.gnu.org/software/gdb/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-gdb-18.1-3.src.tar.zst
+  source_in: debug-src
+  notices: [texts/gdb/COPYING]
+  ships:
+  - pack: debug
+    files: [gdb/bin/gdb-multiarch.exe, "gdb/share/gdb/**"]
+  - pack: debug-src
+    files: ["msys2/mingw-w64-gdb-*.src.tar.zst"]
+
+- id: readline
+  name: GNU Readline
+  version: 8.3.003-1
+  msys2: mingw-w64-ucrt-x86_64-readline
+  licence: GPL-3.0-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://tiswww.case.edu/php/chet/readline/rltop.html
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-readline-8.3.003-1.src.tar.zst
+  source_in: debug-src
+  notices: [texts/readline/COPYING]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libreadline8.dll]
+  - pack: debug-src
+    files: ["msys2/mingw-w64-readline-*.src.tar.zst"]
+
+- id: termcap
+  name: GNU termcap
+  version: 1.3.1-8
+  msys2: mingw-w64-ucrt-x86_64-termcap
+  licence: GPL-2.0-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://www.gnu.org/software/termutils/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-termcap-1.3.1-8.src.tar.zst
+  source_in: debug-src
+  notices: [texts/termcap/LICENSE]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libtermcap-0.dll]
+  - pack: debug-src
+    files: ["msys2/mingw-w64-termcap-*.src.tar.zst"]
+
+- id: gmp
+  name: GNU MP
+  version: 6.3.0-2
+  msys2: mingw-w64-ucrt-x86_64-gmp
+  licence: LGPL-3.0-or-later OR GPL-2.0-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://gmplib.org/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-gmp-6.3.0-2.src.tar.zst
+  source_in: debug-src
+  notices: [texts/gmp/COPYING.LESSERv3, texts/gmp/COPYINGv3, texts/gmp/COPYINGv2]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libgmp-10.dll]
+  - pack: debug-src
+    files: ["msys2/mingw-w64-gmp-*.src.tar.zst"]
+
+- id: mpfr
+  name: GNU MPFR
+  version: 4.2.2-3
+  msys2: mingw-w64-ucrt-x86_64-mpfr
+  licence: LGPL-3.0-or-later
+  copyright: Free Software Foundation, Inc.
+  url: https://www.mpfr.org/
+  source: https://repo.msys2.org/mingw/sources/mingw-w64-mpfr-4.2.2-3.src.tar.zst
+  source_in: debug-src
+  notices: [texts/mpfr/COPYING.LESSER, texts/mpfr/COPYING]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libmpfr-6.dll]
+  - pack: debug-src
+    files: ["msys2/mingw-w64-mpfr-*.src.tar.zst"]
+
+- id: gcc-runtime
+  name: GCC runtime (libgcc, libstdc++)
+  version: 16.2.0-5
+  msys2: [mingw-w64-ucrt-x86_64-libgcc, mingw-w64-ucrt-x86_64-libstdc++]
+  licence: GPL-3.0-or-later WITH GCC-exception-3.1
+  copyright: Free Software Foundation, Inc.
+  url: https://gcc.gnu.org/
+  notices: [texts/gcc/COPYING3, texts/gcc/COPYING.RUNTIME]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libgcc_s_seh-1.dll, gdb/bin/libstdc++-6.dll]
+
+- id: expat
+  name: Expat
+  version: 2.9.0-1
+  msys2: mingw-w64-ucrt-x86_64-expat
+  licence: MIT
+  copyright: Thai Open Source Software Center Ltd, Clark Cooper, and the Expat maintainers
+  url: https://libexpat.github.io/
+  notices: [texts/expat/COPYING]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libexpat-1.dll]
+
+- id: xz
+  name: XZ Utils (liblzma)
+  version: 5.8.4-1
+  msys2: mingw-w64-ucrt-x86_64-xz
+  licence: 0BSD
+  copyright: the XZ Utils authors
+  url: https://tukaani.org/xz
+  notices: [texts/xz/COPYING, texts/xz/COPYING.0BSD]
+  ships:
+  - pack: debug
+    files: [gdb/bin/liblzma-5.dll]
+
+- id: ncurses
+  name: ncurses
+  version: 6.6-4
+  msys2: mingw-w64-ucrt-x86_64-ncurses
+  licence: MIT
+  copyright: Thomas E. Dickey, Free Software Foundation, Inc.
+  url: https://invisible-island.net/ncurses/
+  notices: [texts/ncurses/LICENSE]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libncursesw6.dll]
+
+- id: xxhash
+  name: xxHash
+  version: 0.8.4-1
+  msys2: mingw-w64-ucrt-x86_64-xxhash
+  licence: BSD-2-Clause
+  copyright: Yann Collet
+  url: https://xxhash.com/
+  notices: [texts/xxhash/LICENSE]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libxxhash.dll]
+
+- id: zstd
+  name: Zstandard
+  version: 1.5.7-2
+  msys2: mingw-w64-ucrt-x86_64-zstd
+  licence: BSD-3-Clause OR GPL-2.0-only
+  copyright: Meta Platforms, Inc. and affiliates
+  url: https://facebook.github.io/zstd/
+  notices: [texts/zstd/LICENSE]
+  ships:
+  - pack: debug
+    files: [gdb/bin/libzstd.dll]
+
+- id: python-msys2
+  name: Python (gdb's embedded Python, MSYS2 build)
+  version: 3.14.8-1
+  msys2: mingw-w64-ucrt-x86_64-python
+  licence: PSF-2.0
+  copyright: Python Software Foundation
+  url: https://www.python.org/
+  notices: ["pack:gdb/lib/python3.14/LICENSE.txt"]
+  ships:
+  - pack: debug
+    files: ["gdb/bin/libpython3.*.dll", "gdb/lib/python3.*/**"]
+
+# -- Renode -------------------------------------------------------------------
+
+- id: renode
+  name: Renode
+  version: 1.17.0
+  licence: MIT
+  copyright: Antmicro
+  url: https://renode.io/
+  source: https://github.com/renode/renode/tree/v1.17.0
+  notices: ["pack:renode/licenses/renode-license"]
+  ships:
+  - pack: renode
+    files: ["renode/**"]
+  note: >-
+    Renode's own licenses/ folder (renode/licenses, 345 files) holds the
+    terms of every library it bundles. The entries below name the
+    copyleft ones; the rest are under MIT, Apache-2.0, BSD, ISC and similar
+    terms, each in that folder.
+
+- id: renode-tlib
+  name: tlib (Renode's CPU cores, based on QEMU)
+  version: Renode 1.17.0
+  licence: LGPL-2.1-or-later AND LicenseRef-TCG-BSD-like
+  copyright: Antmicro and the QEMU authors
+  url: https://github.com/antmicro/tlib
+  source: https://github.com/renode/renode/tree/v1.17.0 (submodule src/Infrastructure/src/Emulator/Cores/tlib)
+  notices: ["pack:renode/licenses/tlib-license", "pack:renode/licenses/tcg-license"]
+  ships:
+  - pack: renode
+    files: ["renode/**"]
+
+- id: renode-gtksharp
+  name: Gtk#, GLib#, Gdk#, Gio#, Pango#, Atk#, Cairo# (in Renode)
+  version: Renode 1.17.0
+  licence: LGPL-2.0-only
+  copyright: the GtkSharp authors
+  url: https://github.com/GtkSharp/GtkSharp
+  source: https://github.com/GtkSharp/GtkSharp (the version Renode 1.17.0 names)
+  notices: ["pack:renode/licenses/GtkSharp-license"]
+  ships:
+  - pack: renode
+    files: ["renode/**"]
+
+- id: renode-lgpl3
+  name: NetMQ, Packet.Net (in Renode)
+  version: Renode 1.17.0
+  licence: LGPL-3.0-only
+  copyright: the NetMQ and Packet.Net authors
+  url: https://github.com/zeromq/netmq
+  source: https://github.com/zeromq/netmq and https://github.com/dotpcap/packetnet (the versions Renode 1.17.0 names)
+  notices: ["pack:renode/licenses/NetMQ-license", "pack:renode/licenses/Packet.Net-license"]
+  ships:
+  - pack: renode
+    files: ["renode/**"]
+
+- id: renode-mpl
+  name: AsyncIO, lightningcss (in Renode)
+  version: Renode 1.17.0
+  licence: MPL-2.0
+  copyright: their authors
+  source: https://github.com/zeromq/AsyncIO and https://github.com/parcel-bundler/lightningcss (the versions Renode 1.17.0 names)
+  notices: ["pack:renode/licenses/AsyncIO-license", "pack:renode/licenses/lightningcss-license"]
+  ships:
+  - pack: renode
+    files: ["renode/**"]
+
+- id: renode-permissive
+  name: Renode's other libraries (.NET runtime, IronPython, Mono.Cecil, npm modules and more)
+  version: Renode 1.17.0
+  licence: MIT AND Apache-2.0 AND BSD-3-Clause AND ISC AND 0BSD
+  copyright: their authors
+  notices: ["pack:renode/licenses/"]
+  ships:
+  - pack: renode
+    files: ["renode/**"]
+
+# -- Python and wheels --------------------------------------------------------
+
+- id: python-embeddable
+  name: Python embeddable package (python.org)
+  version: 3.12.10
+  licence: PSF-2.0
+  copyright: Python Software Foundation
+  url: https://www.python.org/
+  notices: ["pack:extension/engine/python/LICENSE.txt"]
+  ships:
+  - pack: python
+    files: ["extension/engine/python/**"]
+    exclude: ["extension/engine/python/Lib/site-packages/**"]
+  note: >-
+    The LICENSE.txt beside it also covers what the build bundles (OpenSSL,
+    libffi, SQLite, bzip2, xz, and Microsoft's vcruntime140, whose
+    redistribution terms it names).
+
+- id: wheels
+  name: Python packages (each wheel's dist-info states its licence)
+  version: as pinned in scripts/build_vsix.py
+  licence_from: dist-info
+  copyright: their authors (each dist-info)
+  notices: ["pack:*.dist-info/"]
+  ships:
+  - pack: python
+    files: ["extension/engine/python/Lib/site-packages/**"]
+  - pack: assistant
+    files: ["site-packages/**"]
+
+# -- Code and data from other projects inside the core -----------------------
+
+- id: gerber-writer
+  name: gerber_writer
+  version: 0.4.3.3
+  licence: Apache-2.0
+  copyright: Karel Tavernier
+  url: https://pypi.org/project/gerber-writer/
+  notices: ["pack:tools/pp_web/_vendor/gerber_writer/LICENSE.txt",
+            "pack:tools/pp_web/_vendor/gerber_writer/ATTRIBUTION.txt"]
+  ships:
+  - pack: core
+    files: ["tools/pp_web/_vendor/**"]
+
+- id: kicad-footprints
+  name: KiCad footprints
+  version: kicad-footprints 3e7accd
+  licence: CC-BY-SA-4.0
+  copyright: the KiCad library contributors
+  url: https://gitlab.com/kicad/libraries/kicad-footprints
+  notices: ["pack:tools/pp_web/footprints/LICENSE.txt",
+            "pack:tools/pp_web/footprints/ATTRIBUTION.txt"]
+  ships:
+  - pack: core
+    files: ["tools/pp_web/footprints/**"]
+  note: CC-BY-SA 4.0 with the KiCad libraries design exception.
+
+- id: microchip-dfp-data
+  name: Device data derived from Microchip device packs (ATDF, EDC)
+  version: per device (devices/*.json "source")
+  licence_from: device-notice
+  copyright: Microchip Technology Inc.
+  url: https://packs.download.microchip.com/
+  notices: [texts/apache/LICENSE-2.0.txt, texts/microchip-dfp/LICENSE.txt]
+  ships:
+  - kind: family
+    files: ["devices/*.json"]
+  - pack: core
+    files: [tools/pp_web/chips/catalog.json]
+  note: >-
+    Each file's source.notice names the pack, version, copyright and licence
+    it was generated from (generator/mchpgen/notice.py).
+
+- id: microchip-board-art
+  name: Board pictures
+  version: per board
+  licence: LicenseRef-Microchip-Board-Art
+  copyright: Microchip Technology Inc. (design files, user guides, renders)
+  notices: []
+  ships:
+  - kind: board
+    files: ["tools/pp_web/boards/*/top.png", "tools/pp_web/boards/*/top.svg"]
+  - pack: core
+    files: ["tools/pp_web/adapters/*/top.png"]
+
+- id: mikroe-click-art
+  name: Click board pictures
+  version: per Click
+  licence: LicenseRef-MikroE-Click-Art
+  copyright: MikroElektronika (2D and 3D files)
+  notices: []
+  ships:
+  - kind: clicks
+    files: ["tools/pp_web/clicks/*/top.png"]
+
+# -- What is compiled into the firmware images ---------------------------------
+
+- id: microchip-dfp-startup
+  name: Microchip device pack startup code, linker scripts and headers
+  version: per board (firmware/*/Makefile, firmware/hello/dfp)
+  licence: Apache-2.0
+  copyright: Microchip Technology Inc.
+  notices: [texts/apache/LICENSE-2.0.txt, texts/microchip-dfp/LICENSE.txt]
+  ships:
+  - kind: board
+    files: ["firmware/**/*.elf"]
+  note: >-
+    firmware/hello/dfp/pic32cm5164le00100_flash.ld is modified from
+    PIC32CM-LE_DFP 1.4.336 (its rom region removed). Some device headers the
+    firmware compiles against (PIC32CM-MC_DFP 1.4.67) carry Microchip's
+    "exclusively with Microchip products" terms instead (licence inventory
+    1.4); whether register definitions carry them into a binary is open.
+
+- id: arm-gcc-runtime
+  name: newlib-nano and libgcc (arm-none-eabi GCC)
+  version: GCC 13.3.0 / 16.1.0, newlib 4.6
+  licence: LicenseRef-Newlib AND GPL-3.0-or-later WITH GCC-exception-3.1
+  copyright: the newlib and GCC authors
+  url: https://sourceware.org/newlib/
+  notices: [texts/newlib/COPYING.NEWLIB, texts/gcc/COPYING.RUNTIME, texts/gcc/COPYING3]
+  ships:
+  - kind: board
+    files: ["firmware/hello/build/**/*.elf"]
+
+- id: xc8-avr-runtime
+  name: MPLAB XC8 for AVR (avr-gcc runtime, avr-libc)
+  version: XC8 v2.50
+  licence: LicenseRef-Microchip-XC8 AND BSD-3-Clause AND GPL-3.0-or-later WITH GCC-exception-3.1
+  copyright: Microchip Technology Inc.; the avr-libc and GCC authors
+  notices: [texts/microchip-xc8/license.txt, texts/microchip-xc8/avr-toolchain-license.txt]
+  ships:
+  - kind: board
+    files: ["firmware/avr-hello/build/**/*.elf"]
+
+- id: xc8-pic-runtime
+  name: MPLAB XC8 for PIC (runtime library)
+  version: XC8 v2.50
+  licence: LicenseRef-Microchip-XC8 AND MIT
+  copyright: Microchip Technology Inc.; the musl authors
+  notices: [texts/microchip-xc8/license.txt, texts/microchip-xc8/COPYRIGHT-MUSL.txt]
+  ships:
+  - kind: board
+    files: ["firmware/pic16-hello/build/**/*.elf", "firmware/pic18-hello/build/**/*.elf"]
+
+- id: xc16-runtime
+  name: MPLAB XC16 (runtime library)
+  version: XC16 v2.10
+  licence: LicenseRef-Microchip-XC16
+  copyright: Microchip Technology Inc.
+  notices: [texts/microchip-xc16/MPLAB_XC16_Compiler_License.txt]
+  ships:
+  - kind: board
+    files: ["firmware/pic24-hello/build/**/*.elf"]
+
+- id: xc32-runtime
+  name: MPLAB XC32 (runtime library, musl)
+  version: XC32 v4.45
+  licence: LicenseRef-Microchip-XC32 AND MIT
+  copyright: Microchip Technology Inc.; the musl authors
+  notices: [texts/microchip-xc32/MPLAB_XC32_Compiler_License.txt, texts/microchip-xc32/COPYING.MUSL]
+  ships:
+  - kind: board
+    files: ["firmware/pic32m-hello/build/**/*.elf", "examples/mplab/**/*.elf"]
+
+- id: harmony-csp
+  name: MPLAB Harmony CSP example (rotary_oledc_angle firmware)
+  version: csp_apps_pic32cm_mc00
+  licence: LicenseRef-Microchip-Harmony-CSP
+  copyright: Copyright (C) 2025 Microchip Technology Inc.
+  url: https://github.com/Microchip-MPLAB-Harmony/csp_apps_pic32cm_mc00
+  notices: [texts/microchip-harmony/csp_apps_pic32cm_mc00-License.md]
+  ships:
+  - kind: board
+    files: ["examples/mplab/**/*.elf"]
+  note: >-
+    Clause 4 of that licence limits execution to Microchip devices; whether
+    it permits running this image in an emulator is open for the owner and
+    Microchip legal (licence inventory item 6).

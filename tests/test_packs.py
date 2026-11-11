@@ -45,6 +45,8 @@ def _shipped() -> set[str]:
     files |= {p.relative_to(ROOT).as_posix()
               for p in (ROOT / "devices").glob("*.json")}
     files |= set(bv.bundled_firmware())
+    # The source of the QEMU packs: the patch series and how to build it
+    files |= set(packs._patches(ROOT)) | {"qemu/setup.sh", "qemu/README.md"}
     return files - {"tools/pp_web/clicks.json", "tools/pp_web/templates.json"}
 
 
