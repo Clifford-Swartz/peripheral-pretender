@@ -5,7 +5,12 @@
   "atdf": "ATSAML11E16A.atdf",
   "atdf_timestamp": "2023-04-12T14:18:55Z",
   "dfp": "SAML11_DFP",
-  "dfp_version": "4.6.350"
+  "dfp_version": "4.6.350",
+  "notice": {
+   "copyright": "Copyright (c) 2019 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAML11E16A",

@@ -5,7 +5,12 @@
   "atdf": "ATSAME54P20A.atdf",
   "atdf_timestamp": "2025-07-02T14:30:10Z",
   "dfp": "SAME54_DFP",
-  "dfp_version": "3.12.283"
+  "dfp_version": "3.12.283",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAME54P20A",

@@ -5,7 +5,12 @@
   "atdf": "WLR089U0.atdf",
   "atdf_timestamp": "2021-07-05T12:48:26Z",
   "dfp": "WLR089_DFP",
-  "dfp_version": "1.1.26"
+  "dfp_version": "1.1.26",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the file's SPDX line; the pack has no LICENSE.txt"
+  }
  },
  "device": {
   "name": "WLR089U0",

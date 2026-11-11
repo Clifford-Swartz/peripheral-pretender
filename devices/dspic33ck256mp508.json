@@ -4,7 +4,12 @@
  "source": {
   "edc": "DSPIC33CK256MP508.PIC",
   "dfp": "dsPIC33CK-MP_DFP",
-  "dfp_version": "1.16.521"
+  "dfp_version": "1.16.521",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "DSPIC33CK256MP508",

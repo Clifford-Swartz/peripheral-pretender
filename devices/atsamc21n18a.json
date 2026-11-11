@@ -5,7 +5,12 @@
   "atdf": "ATSAMC21N18A.atdf",
   "atdf_timestamp": "2025-06-24T07:32:10Z",
   "dfp": "SAMC21_DFP",
-  "dfp_version": "3.9.248"
+  "dfp_version": "3.9.248",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMC21N18A",

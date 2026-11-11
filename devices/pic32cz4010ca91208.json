@@ -5,7 +5,12 @@
   "atdf": "PIC32CZ4010CA91208.atdf",
   "atdf_timestamp": "2024-10-01T16:25:42Z",
   "dfp": "PIC32CZ-CA91_DFP",
-  "dfp_version": "1.4.23"
+  "dfp_version": "1.4.23",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the file's SPDX line; the pack has no LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CZ4010CA91208",

@@ -5,7 +5,12 @@
   "atdf": "PIC32MX470F512H.atdf",
   "atdf_timestamp": "2019-04-22T15:51:44Z",
   "dfp": "PIC32MX_DFP",
-  "dfp_version": "1.7.380"
+  "dfp_version": "1.7.380",
+  "notice": {
+   "copyright": "Copyright (c) 2019 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32MX470F512H",

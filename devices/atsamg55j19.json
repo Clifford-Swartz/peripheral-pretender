@@ -5,7 +5,12 @@
   "atdf": "ATSAMG55J19.atdf",
   "atdf_timestamp": "2023-08-02T16:53:21Z",
   "dfp": "SAMG_DFP",
-  "dfp_version": "3.10.223"
+  "dfp_version": "3.10.223",
+  "notice": {
+   "copyright": "Copyright (c) 2017 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMG55J19",

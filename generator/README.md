@@ -4,6 +4,14 @@ Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE). Open questions ke
 while pp-qemu is GPLv2; GPL obligations when shipping binaries; AI-generated
 code.
 
+Every output carries the notice of the pack data it was made from
+(`mchpgen/notice.py`): `devices/*.json` as `source.notice` (copyright,
+licence, and where that was found), the C headers as a comment above their
+`GPL-2.0-or-later` SPDX line (they are pp-qemu files; the data in them keeps
+its source's notice). The pack's `LICENSE.txt` comes first, then the file's
+own SPDX line; `NOASSERTION` says neither exists (AVR-Ex_DFP 2.8.189).
+Renode's tables (`tools/pp_renode/platform.py`) copy it from the JSON.
+
 The generator reads device ATDFs from the DFPs, the per-IP behavior overlays
 in `overlays/` and the per-device profiles in `profiles/`. From them it
 writes the register tables and device descriptions that the pp-qemu models

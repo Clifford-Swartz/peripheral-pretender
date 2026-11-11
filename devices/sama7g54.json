@@ -5,7 +5,12 @@
   "atdf": "SAMA7G54.atdf",
   "atdf_timestamp": "2026-05-14T13:23:09Z",
   "dfp": "SAMA7G5_DFP",
-  "dfp_version": "1.16.352"
+  "dfp_version": "1.16.352",
+  "notice": {
+   "copyright": "Copyright (c) 2025 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "SAMA7G54",

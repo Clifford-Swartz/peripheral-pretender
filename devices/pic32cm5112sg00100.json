@@ -5,7 +5,12 @@
   "atdf": "PIC32CM5112SG00100.atdf",
   "atdf_timestamp": "2026-07-22T23:44:08Z",
   "dfp": "PIC32CM-SG00_DFP",
-  "dfp_version": "1.2.83"
+  "dfp_version": "1.2.83",
+  "notice": {
+   "copyright": "Copyright (c) 2024 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CM5112SG00100",

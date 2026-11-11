@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from . import GENERATOR, nvmrows
+from . import GENERATOR, notice, nvmrows
 from .cgen import MPU_CORES, sau_regions
 from .device import DeviceSem, InstanceSem
 from .semantics import IpSem, RegSem, ViewSem
@@ -143,7 +143,8 @@ def device_json(ds: DeviceSem) -> str:
         "schema": SCHEMA,
         "generated_by": GENERATOR,
         "source": {"atdf": dev.atdf_file, "atdf_timestamp": dev.timestamp,
-                   "dfp": dev.dfp_name, "dfp_version": dev.dfp_version},
+                   "dfp": dev.dfp_name, "dfp_version": dev.dfp_version,
+                   "notice": notice.json_field(dev.notice)},
         "device": {"name": dev.name, "architecture": dev.architecture,
                    "family": dev.family, "series": dev.series,
                    "variants": dev.variants},

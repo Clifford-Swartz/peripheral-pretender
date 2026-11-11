@@ -5,7 +5,12 @@
   "atdf": "ATSAMDA1J16B.atdf",
   "atdf_timestamp": "2019-12-19T02:19:18Z",
   "dfp": "SAMDA1_DFP",
-  "dfp_version": "2.8.196"
+  "dfp_version": "2.8.196",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMDA1J16B",

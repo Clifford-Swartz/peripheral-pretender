@@ -91,6 +91,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
 from . import atdf
+from .notice import dfp_notice
 
 E = "{http://crownking/edc}"
 L = "{http://crownking/ltx}"
@@ -253,6 +254,8 @@ class Device:
     # pin's ("RPF0": 2); RPnR takes an output of the pin's own group only
     pps_out_group: dict[str, int] = field(default_factory=dict)
     pps_pin_group: dict[str, int] = field(default_factory=dict)
+    # The pack's copyright and licence notice for this file (notice.py)
+    notice: dict = field(default_factory=dict)
 
     @property
     def symbol(self) -> str:
@@ -538,7 +541,8 @@ def parse(path: str) -> Device:
         linear=_span(lin) if lin is not None else (0, 0), sfrs=sfrs,
         vectors=vectors, traps=traps, pins=pins, package=_a(pl, "desc"),
         pps_flavor=_a(pl, "ppsflavor"), pps_out=pps_out,
-        pps_out_group=pps_out_group, pps_pin_group=pps_pin_group)
+        pps_out_group=pps_out_group, pps_pin_group=pps_pin_group,
+        notice=dfp_notice(path))
 
 
 # PIC18: interrupt sources and their PIR/PIE/IPR bits

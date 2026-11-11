@@ -5,7 +5,12 @@
   "atdf": "PIC32CZ8110CA90208.atdf",
   "atdf_timestamp": "2025-10-30T15:26:39Z",
   "dfp": "PIC32CZ-CA90_DFP",
-  "dfp_version": "1.8.226"
+  "dfp_version": "1.8.226",
+  "notice": {
+   "copyright": "Copyright (c) 2021 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CZ8110CA90208",

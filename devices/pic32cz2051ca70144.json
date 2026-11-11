@@ -5,7 +5,12 @@
   "atdf": "PIC32CZ2051CA70144.atdf",
   "atdf_timestamp": "2025-07-21T08:04:19Z",
   "dfp": "PIC32CZ-CA70_DFP",
-  "dfp_version": "1.4.79"
+  "dfp_version": "1.4.79",
+  "notice": {
+   "copyright": "Copyright (c) 2017 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CZ2051CA70144",

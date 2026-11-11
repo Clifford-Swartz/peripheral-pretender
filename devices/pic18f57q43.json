@@ -8,7 +8,12 @@
   "file": "PIC18F57Q43.PIC",
   "pack": "PIC18F-Q_DFP",
   "version": "1.31.492",
-  "datasheet": "DS40002147"
+  "datasheet": "DS40002147",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "memory": {
   "flash": {

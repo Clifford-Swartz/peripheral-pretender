@@ -5,7 +5,12 @@
   "atdf": "ATSAMD20J18.atdf",
   "atdf_timestamp": "2019-11-25T06:48:59Z",
   "dfp": "SAMD20_DFP",
-  "dfp_version": "3.7.231"
+  "dfp_version": "3.7.231",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMD20J18",

@@ -199,6 +199,8 @@ class Device:
     modules: dict[str, Module]
     dfp_name: str = ""
     dfp_version: str = ""
+    # The pack's copyright and licence notice for this file (notice.py)
+    notice: dict = field(default_factory=dict)
     extra: dict[str, str] = field(default_factory=dict)
     # PIC32 MIPS: PPS outputs from the EDC (edc.apply)
     pps: dict = field(default_factory=dict)
@@ -412,6 +414,8 @@ def parse(path: str) -> Device:
         device.params.setdefault("__MPU_PRESENT", "0")
         device.params.setdefault("__VTOR_PRESENT", "0")
     device.dfp_name, device.dfp_version = find_dfp(path)
+    from .notice import dfp_notice
+    device.notice = dfp_notice(path)
     if device.is_mips:
         # PIC32 MIPS: the SFRs come from the pack's EDC file (edc.py)
         from . import edc

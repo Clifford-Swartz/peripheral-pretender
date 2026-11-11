@@ -5,7 +5,12 @@
   "atdf": "ATmega4809.atdf",
   "atdf_timestamp": "",
   "dfp": "ATmega_DFP",
-  "dfp_version": "3.6.299"
+  "dfp_version": "3.6.299",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATmega4809",

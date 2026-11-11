@@ -5,7 +5,12 @@
   "atdf": "ATSAMV71Q21B.atdf",
   "atdf_timestamp": "2025-07-21T07:57:33Z",
   "dfp": "SAMV71_DFP",
-  "dfp_version": "4.13.257"
+  "dfp_version": "4.13.257",
+  "notice": {
+   "copyright": "Copyright (c) 2017 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMV71Q21B",

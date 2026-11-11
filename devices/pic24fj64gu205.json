@@ -4,7 +4,12 @@
  "source": {
   "edc": "PIC24FJ64GU205.PIC",
   "dfp": "PIC24F-GP-GU_DFP",
-  "dfp_version": "1.2.365"
+  "dfp_version": "1.2.365",
+  "notice": {
+   "copyright": "Copyright (c) 2026 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC24FJ64GU205",

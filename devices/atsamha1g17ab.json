@@ -5,7 +5,12 @@
   "atdf": "ATSAMHA1G17AB.atdf",
   "atdf_timestamp": "2020-11-19T13:00:12Z",
   "dfp": "SAMHA1_DFP",
-  "dfp_version": "2.5.190"
+  "dfp_version": "2.5.190",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "ATSAMHA1G17AB",

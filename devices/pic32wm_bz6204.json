@@ -5,7 +5,12 @@
   "atdf": "PIC32WM_BZ6204.atdf",
   "atdf_timestamp": "2026-10-07T08:30:04Z",
   "dfp": "PIC32CX-BZ6_DFP",
-  "dfp_version": "1.5.90"
+  "dfp_version": "1.5.90",
+  "notice": {
+   "copyright": "Copyright (c) 2023 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32WM_BZ6204",

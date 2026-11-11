@@ -5,7 +5,12 @@
   "atdf": "PIC32CM3204GV00064.atdf",
   "atdf_timestamp": "2019-11-25T23:26:27Z",
   "dfp": "PIC32CM-GV_DFP",
-  "dfp_version": "1.3.47"
+  "dfp_version": "1.3.47",
+  "notice": {
+   "copyright": "Copyright (c) 2018 Microchip Technology Inc.",
+   "licence": "Apache-2.0",
+   "basis": "the pack's LICENSE.txt"
+  }
  },
  "device": {
   "name": "PIC32CM3204GV00064",
