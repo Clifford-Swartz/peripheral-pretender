@@ -95,7 +95,13 @@ def inspect(data,library,pin_map):
                 p=route['points'][i]
                 copper.append({'id':route['id'],'net':route['net'],'a':p,'b':p,'radius':route['via_diameter']/2,'layers':list(LAYERS)})
     if pp_eda.available():
-        _core_checks(data,pin_map,routes,issue)
+        try:
+            _core_checks(data,pin_map,routes,issue)
+        except pp_eda.EdaError as e:
+            # Say so, and still check: a board view with no checks at all
+            # is worse than one checked the old way.
+            issue('check-error',[],[0,0],f'The EDA core could not check this board ({e}); the built-in checks ran instead.')
+            _python_checks(pcb,pad_map,copper,issue)
     else:
         _python_checks(pcb,pad_map,copper,issue)
     # Collapse repeat segment/via reports for the same pair and issue kind.

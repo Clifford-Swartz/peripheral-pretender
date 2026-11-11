@@ -168,6 +168,23 @@ To rebuild the VS Code extension: `py scripts/build_vsix.py` (needs Node 22; in 
 `npm ci` once first). It stages QEMU, Python and gdb into `vscode/engine/`, smoke-tests them and
 writes `vscode/peripheral-pretender-win32-x64-<version>.vsix`.
 
+### 8. The EDA core (optional)
+
+The PCB checks and fabrication export of the web view run on a Rust library, `eda/`
+(`docs/design/eda-core.md`). Without it they fall back to pure Python, so this step is only
+needed to work on boards or on the core itself. It needs Rust (rustup, the stable toolchain)
+and `py -m pip install --user maturin`.
+
+```
+py scripts/build_eda.py          # builds the Python module into tools/pp_eda/
+py -m pytest tests/eda -q
+```
+
+For the browser build add `--wasm` (once: `rustup target add wasm32-unknown-unknown` and
+`cargo install wasm-bindgen-cli --version <the wasm-bindgen version in eda/Cargo.lock>`). In `eda/`,
+`cargo test` runs the core's own tests; with KiCad 10 installed (or `PP_KICAD_CLI` set to its
+`kicad-cli`) they also ask KiCad for a second opinion on the golden board.
+
 ## Known gotchas
 
 - **Spaces in paths.** QEMU's configure rejects them; that is why the fork lives in

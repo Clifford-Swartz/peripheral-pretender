@@ -253,6 +253,19 @@ def test_web_checks_agree_between_core_and_fallback(tmp_path, monkeypatch):
 
 
 @native
+def test_a_core_failure_is_reported_and_the_board_is_still_checked(tmp_path, monkeypatch):
+    from tools.pp_web import pcb, pcb_routing
+    app, _ = _app(tmp_path)
+    data = deepcopy(app.project.data)
+    data['views']['pcb']['routes'] = _scenarios(app)['crossing']
+    def refuse(*args, **kwargs):
+        raise pp_eda.EdaError('no such library')
+    monkeypatch.setattr(pp_eda, 'from_project', refuse)
+    kinds = {v['kind'] for v in pcb_routing.inspect(data, pcb.LIBRARY, pcb.pin_map)['violations']}
+    assert kinds == {'check-error', 'short'}
+
+
+@native
 def test_web_export_is_made_by_the_core_and_reads_back(tmp_path):
     from tools.pp_web import pcb, pcb_export, pcb_routing
     app, _ = _app(tmp_path)
