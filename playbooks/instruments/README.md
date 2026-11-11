@@ -45,8 +45,9 @@ idn:                             # regular expressions on the *IDN? fields
 capabilities: [supply]
 channels:
   - {id: "1", capability: supply, max_v: 30, max_a: 3, readback_uncertainty_v: 0.01}
-variants:                        # per model number: what differs
+variants:                        # per model number (regex, first match): what differs
   "PS3010": {channels: {"supply:1": {max_v: 10, max_a: 5}}}
+  # "PS3001": {channels: {"supply:2": null}}   # null: this model lacks the channel
 scpi:
   write_termination: "\n"
   read_termination: "\n"

@@ -86,13 +86,17 @@ class InstrumentModel:
 
     def for_variant(self, model_number: str) -> "InstrumentModel":
         """This family narrowed to one model number: its variant's channel
-        limits replace the family defaults."""
+        limits replace the family defaults, and a channel the variant maps
+        to null is one that model does not have (a two-channel member of a
+        four-channel family)."""
         for rx, over in self.variants.items():
             if re.fullmatch(rx, model_number.strip(), re.I):
                 chans = []
                 for c in self.channels:
-                    extra = over.get("channels", {}).get(
-                        f"{c.capability}:{c.id}", {})
+                    key = f"{c.capability}:{c.id}"
+                    extra = over.get("channels", {}).get(key, {})
+                    if extra is None:
+                        continue
                     chans.append(Channel(c.id, c.capability,
                                          {**c.limits, **extra}))
                 return InstrumentModel(
