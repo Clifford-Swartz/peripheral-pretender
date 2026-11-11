@@ -77,10 +77,31 @@ call's own arguments. The keys each capability uses:
 | dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number) |
 | source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
 
+More the table can say, when an instrument needs it:
+- **A list of lines.** Any command key may be a list, sent in order:
+  `output_on: [":OUTP:LOAD INF", ":OUTP ON"]`.
+- **One shape, its own command.** `set_waveform_square`, `set_waveform_dc`, ... win over the shared
+  `set_waveform` (which then needs no `shapes:` entry for that shape). Templates may also name
+  `{high_v}` and `{low_v}`.
+- **ON/OFF replies.** `output_query` and `source_query` may answer ON/OFF or a number. A reply with
+  more in it takes `on_reply`, a regular expression whose group 1 is the state
+  (`'OUTP (ON|OFF)'` for `C1:OUTP ON,LOAD,HZ`).
+- **Read and measure entries with setup.** A `read:` or `measure:` entry may be a mapping instead of
+  one query: `setup` (lines sent first), `auto` (lines when no range is asked), `range` (lines with
+  `{range}` and `{index}`), `ranges` (full-scale values, ascending; the smallest that holds the
+  request is used, so a range is never rounded down into an overload) and `query`. A plain query
+  may use `{range}` (`AUTO` or the chosen full scale). `invalid_value` also marks a DMM's overload.
+- **No error queue.** `verify:` maps `set_voltage`, `set_current_limit` or `set_ovp` to a query
+  that reads the setting back; a value that does not come back (within `verify_rel`, default
+  0.1 %, or `verify_abs`, default 1 mV or mA) raises an error.
+- **Serial ports.** `serial: {baud_rate: 9600, data_bits: 8, stop_bits: 1, parity: none}` for an
+  `ASRL` resource; a bench file entry's own `baud_rate` (and the others) win.
+
 Two rules:
 - `init` must not change an output. Opening a bench turns outputs off itself.
 - With `check_errors`, a setting the instrument refuses raises an error. The bench never assumes a
-  refused setting was applied.
+  refused setting was applied. An instrument without an error queue reads its settings back
+  (`verify:`), or its driver does.
 
 ## 3. An instrument that needs code: write a driver
 
