@@ -4,6 +4,25 @@
     "part": "ATMBUSADAPTER-XPRO",
     "description": "Xplained Pro extension header to one mikroBUS socket (user guide DS50002671A)",
     "image": "mikrobus-xpro/top.png",
+    "pins_source": "DS50002671A Table 4-2 (pin on EXT to pin function on the Click board; 13 is UART_TXD, 14 UART_RXD); 1.1: a jumper puts the target supply (pin 20) on +3.3V or +5V, here +3.3V",
+    "pins": {
+      "an": 3,
+      "rst": 5,
+      "cs": 15,
+      "sck": 18,
+      "miso": 17,
+      "mosi": 16,
+      "3v3": 20,
+      "gnd": 19,
+      "pwm": 7,
+      "int": 9,
+      "rx": 14,
+      "tx": 13,
+      "scl": 12,
+      "sda": 11,
+      "5v": null,
+      "gnd2": 2
+    },
     "origin_mm": [
       -5.6007,
       30.0

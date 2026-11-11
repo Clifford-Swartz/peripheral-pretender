@@ -67,6 +67,65 @@ def options(component):
             'led':['LED_0805_2012Metric']}.get(component['model'].split(':')[0], [])
 
 
+MAKE_BOARD = "Make a board from this"
+
+
+def states(data, product_devices=(), examples=None):
+    """What PCB can say about each component: {id: {"state", "label",
+    "detail", "action"}}. "placed" and "unassigned" have a footprint in
+    the library; "no-footprint" is a part or package the library lacks;
+    "prototype" is a dev board or a Click, which has no footprint at all:
+    a PCB starts from the chip (docs/design/product-board.md). Its action
+    is the step that design describes, enabled once the chip
+    (@product_devices: those with a support-circuit record) and every
+    Click have what it needs. @examples: {device: {"id", "name"}} of the
+    template that shows a chip's record as a board."""
+    pcb = data['views']['pcb']
+    out = {}
+    for c in data['components']:
+        cid, choices = c['id'], options(c)
+        action = None
+        if c['model'].startswith('click:'):
+            chip = c['properties'].get('chip')
+            state, label = 'prototype', 'Click board: no footprint'
+            detail = (f"On a product board the {c['name']} becomes its core "
+                      f"circuit{' (' + chip + ')' if chip else ''} and "
+                      "passives, from the Click's schematic.")
+            action = {'id': 'make-board', 'label': MAKE_BOARD,
+                      'enabled': False,
+                      'why': "No core-circuit record for this Click yet "
+                             "(docs/design/product-board.md)."}
+        elif c['kind'] == 'assembly' and c['source'].startswith('twin:'):
+            device = (c['properties'].get('device') or '').upper()
+            ready = device.lower() in product_devices
+            state, label = 'prototype', 'Dev board: no footprint'
+            detail = (f"A PCB starts from the chip{' (' + device + ')' if device else ''}"
+                      f", not from the {c['name']}: the MCU plus the support "
+                      "circuit its data sheet requires.")
+            action = {'id': 'make-board', 'label': MAKE_BOARD,
+                      'enabled': False, 'device': device.lower(),
+                      'record': ready,
+                      'example': (examples or {}).get(device.lower()),
+                      'why': ("The chip's support circuit is on record; "
+                              "carrying this board's nets over to it is "
+                              "not built yet" if ready else
+                              "No support-circuit record for this chip yet")
+                      + " (docs/design/product-board.md)."}
+        elif pcb['assignments'].get(cid) and cid in pcb['placements']:
+            state, label, detail = 'placed', 'Placed', pcb['assignments'][cid]
+        elif choices:
+            state, label = 'unassigned', 'Footprint not assigned'
+            detail = 'Choose its land pattern: ' + ', '.join(choices)
+        else:
+            what = (c.get('package') or {}).get('name') if c['kind'] == 'mcu' \
+                else c['name']
+            state, label = 'no-footprint', 'No footprint in the library'
+            detail = f"No footprint is bundled for {what or c['name']} yet."
+        out[cid] = {'state': state, 'label': label, 'detail': detail,
+                    'action': action}
+    return out
+
+
 def pin_map(component):
     if component['kind'] == 'mcu': return {p['number']:p['id'] for p in component['pins']}
     mapping = {'a':'2','k':'1'} if component['model'].startswith('led:') else {'a':'1','b':'2'}

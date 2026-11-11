@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "device": "pic32cm1216mc00048",
+  "title": "PIC32CM1216MC00048 and the circuit its data sheet asks for",
+  "documents": {
+    "DS60001638E": {
+      "title": "PIC32CM MC00 Family Data Sheet",
+      "revision": "E",
+      "year": 2023,
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CM-MC00-Family-Data-Sheet-DS60001638.pdf",
+      "used": "Chapter 46, Schematic Checklist (pages 1003-1013); chapter 2, Ordering Information (Figure 2-1); chapter 4, Pinout and Packaging (48-pin column)"
+    }
+  },
+  "note": "Every value is the data sheet's. Its tables call them typical examples (Table 46-1 note 1, Figure 46-5 note 2): a design that needs other values changes them in its own copy, not here.",
+  "packages": {
+    "TQFP48": {
+      "orderable": ["PIC32CM1216MC00048-I/Y8X", "PIC32CM1216MC00048-E/Y8X", "PIC32CM1216MC00048T-I/Y8X", "PIC32CM1216MC00048T-E/Y8X"],
+      "source": "DS60001638E 2, Figure 2-1: Y8X is the 48-pin TQFP, I -40 to +85 C, E -40 to +125 C (AEC-Q100), T tape and reel. The four part numbers are on Microchip's product search (2026-11-11)."
+    },
+    "VQFN48": {
+      "orderable": ["PIC32CM1216MC00048-I/U5B", "PIC32CM1216MC00048-E/U5B", "PIC32CM1216MC00048T-I/U5B", "PIC32CM1216MC00048T-E/U5B"],
+      "source": "DS60001638E 2, Figure 2-1: U5B is the 48-pin VQFN (wettable flanks). The four part numbers are on Microchip's product search (2026-11-11)."
+    }
+  },
+  "nets": {
+    "VDD": {
+      "rail": "3V3",
+      "pads": ["VDDIN", "VDDIO"],
+      "limits_v": [2.7, 5.5],
+      "source": "DS60001638E 46.3 (single supply, 2.7 V to 5.5 V); Figure 46-1 (VDDIO and VDDIN on the supply)"
+    },
+    "VDDANA": {
+      "pads": ["VDDANA"],
+      "limits_v": [2.7, 5.5],
+      "source": "DS60001638E Table 46-1 (VDDANA 2.7 V to 5.5 V); Figure 46-1 (fed from the supply through a series element)"
+    },
+    "VDDCORE": {
+      "pads": ["VDDCORE"],
+      "source": "DS60001638E Table 46-1 (1.1 V to 1.3 V typical, from the internal regulator: an external decoupling pin, never fed)"
+    },
+    "GND": {
+      "rail": "GND",
+      "pads": ["GNDIO", "GNDANA"],
+      "source": "DS60001638E Figure 46-1 (GND and GNDANA to ground); the chip catalog calls the GND pins GNDIO"
+    },
+    "RESET": {
+      "pads": ["RESET_N"],
+      "source": "DS60001638E 46.5; pinout: pin 40"
+    },
+    "RESET_SW": {
+      "source": "DS60001638E Figure 46-5 (between the 39 ohm resistor and the switch)"
+    },
+    "SWCLK": {
+      "pads": ["PA30"],
+      "source": "DS60001638E 46.8; pinout: pin 45, PA30/SWCLK"
+    },
+    "SWDIO": {
+      "pads": ["PA31"],
+      "source": "DS60001638E 46.8; pinout: pin 46, PA31/SWDIO"
+    }
+  },
+  "parts": [
+    {
+      "id": "bulk_vdd", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-05},
+      "pins": {"a": "VDD", "b": "GND"},
+      "role": "Supply bulk capacitor, 10 uF",
+      "source": "DS60001638E Figure 46-1 (10 uF from the 2.7 V - 5.5 V supply to ground); Table 46-1 (VDDIO, VDDIN: 10 uF)"
+    },
+    {
+      "id": "decouple_vddin", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-07},
+      "pins": {"a": "VDD", "b": "GND"}, "each": "VDDIN",
+      "role": "VDDIN decoupling, 100 nF at the pin",
+      "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2"
+    },
+    {
+      "id": "decouple_vddio", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-07},
+      "pins": {"a": "VDD", "b": "GND"}, "each": "VDDIO",
+      "role": "VDDIO decoupling, 100 nF at each pin",
+      "source": "DS60001638E Figure 46-1 (100 nF, close to the device, for every pin); Table 46-1 note 2 (each supply pin pair)"
+    },
+    {
+      "id": "bulk_vddana", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-05},
+      "pins": {"a": "VDDANA", "b": "GND"},
+      "role": "VDDANA filter capacitor, 10 uF",
+      "source": "DS60001638E Figure 46-1 (10 uF from VDDANA to ground); Table 46-1 (VDDANA: 100 nF and 10 uF)"
+    },
+    {
+      "id": "decouple_vddana", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-07},
+      "pins": {"a": "VDDANA", "b": "GND"}, "each": "VDDANA",
+      "role": "VDDANA decoupling, 100 nF at the pin",
+      "source": "DS60001638E Figure 46-1 (100 nF, close to the device); Table 46-1 note 2"
+    },
+    {
+      "id": "bead_vddana", "prefix": "FB", "type": "ferrite_bead",
+      "spec": {"ohms_at_20_mhz": 50, "ohms_at_100_mhz": 220, "dc_resistance": "low"},
+      "pins": {"a": "VDD", "b": "VDDANA"},
+      "role": "Ferrite bead from the supply to VDDANA",
+      "source": "DS60001638E Figure 46-1 (series element from the supply to VDDANA); Table 46-1 note 4 (a ferrite bead, e.g. 50 ohm at 20 MHz and 220 ohm at 100 MHz, low DC resistance)"
+    },
+    {
+      "id": "bulk_vddcore", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-06},
+      "pins": {"a": "VDDCORE", "b": "GND"},
+      "role": "VDDCORE capacitor, 1 uF",
+      "source": "DS60001638E Figure 46-1 (1 uF from VDDCORE to ground); Table 46-1 (VDDCORE: 100 nF and 1 uF)"
+    },
+    {
+      "id": "decouple_vddcore", "prefix": "C", "type": "capacitor", "value": {"farads": 1e-07},
+      "pins": {"a": "VDDCORE", "b": "GND"}, "each": "VDDCORE",
+      "role": "VDDCORE decoupling, 100 nF at the pin",
+      "source": "DS60001638E Figure 46-1 (100 nF from VDDCORE to ground); Table 46-1 note 2"
+    },
+    {
+      "id": "pullup_swclk", "prefix": "R", "type": "resistor", "value": {"ohms": 1000.0},
+      "pins": {"a": "VDD", "b": "SWCLK"},
+      "role": "SWCLK pull-up, 1 kohm",
+      "source": "DS60001638E 46.8 ('An external pull-up resistor on the SWCLK pin is critical for reliable operations'), Figure 46-11, Table 46-7 (1 kohm)"
+    },
+    {
+      "id": "pullup_reset", "prefix": "R", "type": "resistor", "value": {"ohms": 100000.0},
+      "pins": {"a": "VDD", "b": "RESET"},
+      "role": "RESET pull-up, 100 kohm (optional: the pin has one inside)",
+      "source": "DS60001638E Figure 46-5 (100 kohm to VDD), note 1 (optional)"
+    },
+    {
+      "id": "filter_reset", "prefix": "C", "type": "capacitor", "value": {"farads": 4.7e-09},
+      "pins": {"a": "RESET", "b": "GND"},
+      "role": "RESET filter capacitor, 4.7 nF",
+      "source": "DS60001638E Figure 46-5 (4.7 nF from RESET to ground); 46.2 (an RC filter on the RESET pin is critical in a noisy environment)"
+    },
+    {
+      "id": "series_reset", "prefix": "R", "type": "resistor", "value": {"ohms": 39.0},
+      "pins": {"a": "RESET", "b": "RESET_SW"},
+      "role": "Reset switch series resistor, 39 ohm",
+      "source": "DS60001638E Figure 46-5 (39 ohm in series with the switch); 46.5 (it discharges the filter capacitor safely)"
+    },
+    {
+      "id": "switch_reset", "prefix": "SW", "type": "button",
+      "pins": {"a": "RESET_SW", "b": "GND"},
+      "role": "Reset switch (leave out if no manual reset is wanted)",
+      "source": "DS60001638E Figure 46-5; 46.5 ('The reset switch can also be removed, if a manual reset is not desired')"
+    },
+    {
+      "id": "debug", "prefix": "J", "type": "connector", "part": "Cortex Debug Connector (10-pin)",
+      "pins": {"1": "VDD", "2": "SWDIO", "3": "GND", "4": "SWCLK", "5": "GND", "10": "RESET"},
+      "not_connected": ["6", "7", "8", "9"],
+      "role": "Programming and debug header (SWD)",
+      "source": "DS60001638E 46.8.1, Figure 46-12 (pin 1 VTref to VDD, 2 SWDIO, 3 and 5 GND, 4 SWDCLK, 10 RESET; 6 to 9 not connected), Table 46-8"
+    }
+  ],
+  "options": [
+    {
+      "id": "crystal", "what": "A crystal on XIN/XOUT with two load capacitors",
+      "why_not_here": "The checklist gives no values: the load capacitors are calculated from the crystal's data sheet and the XOSC electrical specifications.",
+      "source": "DS60001638E 46.7.2, Figure 46-8, Table 46-4 notes 1 and 2"
+    },
+    {
+      "id": "crystal_32k", "what": "A 32.768 kHz crystal on XIN32/XOUT32 with two load capacitors",
+      "why_not_here": "No values in the checklist: calculated from the crystal's data sheet and the XOSC32K electrical specifications.",
+      "source": "DS60001638E 46.7.4, Figure 46-10, Table 46-6"
+    },
+    {
+      "id": "vref", "what": "An external analog reference on VREFA or VREFB, each with 100 nF and 4.7 uF to ground",
+      "why_not_here": "Only when the application uses an external reference.",
+      "source": "DS60001638E 46.4, Figures 46-3 and 46-4, Table 46-2"
+    },
+    {
+      "id": "supply_inductor", "what": "A 10 uH inductor between the external supply and VDD",
+      "why_not_here": "Table 46-1 lists it for VDDIO and VDDIN (notes 1 and 3); Figure 46-1 does not draw it.",
+      "source": "DS60001638E Table 46-1"
+    },
+    {
+      "id": "dual_supply", "what": "A separate I/O supply on VDDIO with its own 10 uF",
+      "why_not_here": "This record is the single-supply circuit.",
+      "source": "DS60001638E Figure 46-2"
+    },
+    {
+      "id": "reset_eft", "what": "The EFT reset circuit instead: 330 ohm in series, 2.2 kohm and 100 pF to VDD",
+      "why_not_here": "It does not filter low-frequency glitches, so it does not suit a reset button; the general-purpose circuit is the one here.",
+      "source": "DS60001638E Figure 46-6"
+    },
+    {
+      "id": "jtag_20", "what": "A 20-pin IDC JTAG connector instead of the 10-pin Cortex Debug Connector",
+      "why_not_here": "One debug header is enough; the 10-pin one is smaller.",
+      "source": "DS60001638E 46.8.2, Figure 46-13, Table 46-9"
+    }
+  ]
+}

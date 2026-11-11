@@ -165,5 +165,15 @@
       ],
       "anchors": {}
     }
+  },
+  {
+    "id": "mc00-product-board",
+    "name": "PIC32CM1216MC00048 on its own board",
+    "description": "A product board starts from the chip: the MCU in TQFP-48 with the supply, reset and debug circuit of its data sheet's schematic checklist (DS60001638E chapter 46), with footprints in PCB.",
+    "board": "chip-pic32cm1216mc00048-tqfp48",
+    "product": {
+      "device": "pic32cm1216mc00048",
+      "package": "TQFP48"
+    }
   }
 ]

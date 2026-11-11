@@ -50,6 +50,7 @@
     <aside id="project-rail" aria-label="Project components">
       <h2>Components</h2><div id="project-components"></div>
       <p id="project-summary"></p>
+      <div id="project-design" hidden></div>
     </aside>
     <aside id="palette">
       <div class="pal-search">
@@ -76,7 +77,7 @@
       <details id="pcb-checks"><summary id="pcb-issues-title">Copper checks</summary><div id="pcb-issues"></div></details>
       <div id="pcb-unassigned" aria-label="Components awaiting footprints"></div>
       </div>
-      <div id="pcb-canvas"><svg id="pcb-svg" role="group" aria-label="PCB layout in millimetres"></svg></div>
+      <div id="pcb-canvas"><svg id="pcb-svg" role="group" aria-label="PCB layout in millimetres"></svg><div id="pcb-states" aria-label="What each component is on a PCB" hidden></div></div>
       <div class="design-caption"><span id="pcb-summary"></span><span id="pcb-export-status" role="status"></span><span> · Drag to place; wheel to zoom. Checks cover copper clearance and board edges.</span><span id="pcb-error" role="alert"></span></div>
     </section>
     <aside id="project-inspector" aria-label="Component inspector" hidden>

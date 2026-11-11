@@ -73,6 +73,7 @@ from tools import store
 from . import bench as benchlib
 from . import timeline as tl
 from .dgiview import DgiView
+from . import product
 from .project import Project
 from . import pcb, pcb_export
 from tools.model_registry import coverage
@@ -338,7 +339,9 @@ def board_list() -> list[dict]:
         boards.append({"id": b["id"], "name": b["name"],
                        "kind": b.get("kind", "board"),
                        "device": b.get("device"), "machine": b["machine"],
-                       "image": f"/boards/{b['id']}/{b['image']}"})
+                       "image": f"/boards/{b['id']}/{b['image']}",
+                       # A board with no picture yet: the page asks for none
+                       "pictured": (folder / b["image"]).is_file()})
     return boards
 
 
@@ -1398,9 +1401,13 @@ class App:
         return data if isinstance(data, dict) else {}
 
     def project_document(self) -> dict:
-        doc = self.project.reconcile(self.twins, self.bench, self.selected)
+        doc = self.project.reconcile(self.twins, self.bench, self.selected,
+                                     CLICKS, ADAPTERS)
         return {**doc, "design_api": 1, "pcb_library": pcb.LIBRARY,
                 "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
+                "pcb_states": pcb.states(doc, product.devices(), {
+                    t["product"]["device"]: {"id": t["id"], "name": t["name"]}
+                    for t in TEMPLATES if t.get("product")}),
                 "pcb_routing": pcb.pcb_routing.inspect(doc, pcb.LIBRARY, pcb.pin_map),
                 "pcb_pin_maps": {c["id"]: pcb.pin_map(c) for c in doc["components"]}, "circuit_edit": {"undo": bool(self.circuit_past),
                                         "redo": bool(self.circuit_future)}}
@@ -1430,7 +1437,7 @@ class App:
             pending.write_text(json.dumps(
                 {"version": 3, "boards": boards, "bench": bench,
                  "project": {k:v for k,v in self.project_document().items()
-                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "design_api")},
+                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "pcb_states", "design_api")},
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
             pending.replace(self.workspace_file)
@@ -1596,6 +1603,9 @@ class App:
                 wires.append([a, b])
             elif action == "disconnect":
                 cid = req.get("connection")
+                if self.project.is_plug(cid):
+                    return ("this is a Click's socket contact, not a wire: "
+                            "take the Click off its socket in Simulation")
                 wires = [w for w in wires if self.project.connection_id(*w) != cid]
                 if len(wires) == len(before):
                     return "connection is no longer in this project"
@@ -2007,7 +2017,23 @@ class App:
                     c["id"]: c["default"] for c in CLICKS[cid]["controls"]}}
         t.kept_elf = fw if fw and fw.is_file() else None
         self.twins, self.selected = [t], t.key
-        self.load_bench(tpl.get("bench") or {})
+        # A product design: the chip and what its data sheet asks for
+        # around it, from its support-circuit record
+        made = None
+        if tpl.get("product"):
+            try:
+                made = product.design(tpl["product"]["device"],
+                                      tpl["product"]["package"], t.key)
+            except ValueError as e:     # no record here: the bare chip
+                print(f"[pp_web] template {tid}: {e}", flush=True)
+        self.load_bench(made["bench"] if made else tpl.get("bench") or {})
+        self.project.data["design"] = made["design"] if made else None
+        if made:
+            self.project.data["nets"] = []      # named by the design
+            self.project.data["views"]["pcb"].update(
+                assignments={}, placements={}, rotations={}, routes=[])
+            self.project_document()
+            product.place(self.project)
         self._changed()
         await self.bench_frame(None)
         await t.start(t.kept_elf)
@@ -2186,8 +2212,23 @@ class App:
                 return str(e)
             component = next((c for c in self.project.data["components"]
                               if c["id"] == self.project.data["ui"]["selected"]), None)
-            if component and component["source"].startswith("twin:"):
-                self.selected = component["source"][5:]
+            if component and component["source"].startswith(("twin:",
+                                                             "slot:")):
+                self.selected = component["source"][5:].split("/")[0]
+            self.save_workspace()
+            self.emit({"type": "project", "project": self.project_document()})
+        elif kind == "select-item":
+            # What Simulation calls it ("twin:b1", "slot:b1/ext1",
+            # "part:r1"): the selection of every view
+            self.project_document()
+            try:
+                self.project.select_source(str(req.get("source")))
+            except ValueError as e:
+                return str(e)
+            source = str(req.get("source"))
+            key = source.split(":", 1)[1].split("/")[0]
+            if source.startswith(("twin:", "slot:")) and self.twin(key):
+                self.selected = key
             self.save_workspace()
             self.emit({"type": "project", "project": self.project_document()})
         elif kind == "select-board":
