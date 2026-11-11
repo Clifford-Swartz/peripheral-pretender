@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL DP700 Series programmable linear DC power supplies (one output,
+# RS232 only). Every fact is from the Programming Guide cited.
+schema: pp-instrument/1
+id: rigol-dp700
+name: RIGOL DP700 Series programmable DC power supply
+manufacturer: RIGOL Technologies
+driver: scpi
+manual:
+  - title: "RIGOL Programming Guide, DP700 Series Programmable Linear DC Power Supply"
+    document: PGH05101-1110
+    edition: "Jun. 2016 (software version 00.01.02)"
+    url: https://www.batronix.com/files/Rigol/Labornetzteile/DP700/DP700_ProgrammingGuide_EN.pdf
+    used: >-
+      Model table (DP711 30 V/5 A, DP712 50 V/3 A); RS232 commands end with
+      "\n" (ch. 1); *IDN?; :APPLy ranges (2-2); :MEASure (2-9);
+      :OUTPut:OVP[:STATe], :OUTPut:OVP:VALue (2-19, 2-20); :OUTPut[:STATe]
+      (2-21); [:SOURce[<n>]]:CURRent and :VOLTage (2-22, 2-25);
+      :SYSTem:COMMunicate:RS232:BAUD/DATABit/PARItybit/STOPBit (2-31, 2-32:
+      defaults 9600, 8, NONE, 1); :SYSTem:ERRor? (2-33).
+# *IDN? -> "RIGOL TECHNOLOGIES,<model>,<serial number>,<software version>"
+idn:
+  manufacturer: "RIGOL TECHNOLOGIES"
+  model: "DP71[12]"
+capabilities: [supply]
+# Ratings (model table); :APPLy accepts up to 32 V / 5.3 A (DP711) and
+# 53 V / 3.2 A (DP712) (2-2): the ratings are the limits. The DP700's
+# channel is CH1 (also named P30V or P50V).
+channels:
+  - {id: "CH1", capability: supply, min_v: 0, max_v: 30.0, max_a: 5.0}
+variants:
+  "DP711": {channels: {}}
+  "DP712": {channels: {"supply:CH1": {max_v: 50.0, max_a: 3.0}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # The RS232 defaults (2-31, 2-32); a bench file entry's baud_rate wins
+  # when the front panel was changed.
+  serial: {baud_rate: 9600, data_bits: 8, stop_bits: 1, parity: none}
+  init: ["*CLS"]
+  # -113,"Undefined header; keyword cannot be found" (2-33); the queue
+  # keeps the last 5 errors.
+  error_query: ":SYSTem:ERRor?"
+  no_error: '^\+?0,'
+  check_errors: true
+  commands:
+    set_voltage: ":SOURce{n}:VOLTage {volts:.3f}"
+    set_current_limit: ":SOURce{n}:CURRent {amps:.4f}"
+    # :OUTPut[:STATe] [<channel>,]<state>; the query returns ON or OFF
+    output_on: ":OUTPut:STATe CH{n},ON"
+    output_off: ":OUTPut:STATe CH{n},OFF"
+    output_query: ":OUTPut:STATe? CH{n}"
+    measure_voltage: ":MEASure:VOLTage? CH{n}"
+    measure_current: ":MEASure:CURRent? CH{n}"
+    # OVP 0.01 V to 33 V on the DP711 (2-20). OCP is left out: it trips at
+    # its own level (:OUTPut:OCP:VALue), not at the current limit.
+    set_ovp: ":OUTPut:OVP:VALue CH{n},{volts:.3f}"
+    ovp_on: ":OUTPut:OVP CH{n},ON"

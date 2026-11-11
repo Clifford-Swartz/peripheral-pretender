@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Siglent SDS1000X-E oscilloscopes: the older Siglent command set (C1:VDIV,
+# C1:WF? DAT2). The waveform needs Python (drivers/siglent.py,
+# SiglentSds1000xe). Facts from the Programming Guide cited (page numbers
+# are its, from its index).
+schema: pp-instrument/1
+id: siglent-sds1000x-e
+name: Siglent SDS1000X-E oscilloscope
+manufacturer: Siglent Technologies
+driver: siglent-sds1000x-e
+manual:
+  - title: "Digital Oscilloscope Series Programming Guide"
+    document: PG01-E02B
+    edition: "2019"
+    url: https://www.electrokit.com/upload/product/41016/41016415/ProgrammingGuide_PG01-E02B.pdf
+    used: >-
+      *IDN? (p. 19); COMM_HEADER (p. 23); ARM_ACQUISITION (p. 25); INR? (p.
+      160: bit 0 new signal acquired); ATTENUATION (p. 41); BANDWIDTH_LIMIT
+      (p. 42); COUPLING (p. 43); OFFSET (p. 44); TRACE; VOLT_DIV; TIME_DIV;
+      SAMPLE_RATE?; TRIG_MODE; TRIG_SELECT (EDGE, hold type OFF); TRIG_SLOPE;
+      TRIG_LEVEL; PARAMETER_VALUE? (p. 119); WAVEFORM? DAT2 and the
+      conversion steps for the SDS1000X-E (pp. 243-248). Siglent's newer
+      revision PG01-E02D was not read. The guide has no error queue command
+      for this series.
+# *IDN? -> "Siglent Technologies,SDS1204X-E,SDS1EBAC0L0098,7.6.1.15"
+idn:
+  manufacturer: "Siglent Technologies"
+  model: 'SDS1[012]0[24]X-E'
+capabilities: [scope, measure]
+# Bandwidth and input ratings are in the data sheet, not this guide:
+# unknown here. Codes are 8 bits.
+channels:
+  - {id: "CH1", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH2", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH3", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH4", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 30000
+  # Replies without the command header (numbers with units: "SARA?" ->
+  # "1.00E+09Sa/s"); a scope setting, no output changes
+  init: ["CHDR OFF"]
+  check_errors: false
+  # The time formula's grid is 14 on the SDS1000X-E (p. 247)
+  divisions_x: 14
+  # D1M / A1M: DC or AC coupling at 1 Mohm (COUPLING)
+  couplings: {dc: D1M, ac: A1M}
+  bwlimit: {"on": "ON", "off": "OFF"}
+  slopes: {rising: POS, falling: NEG}
+  commands:
+    channel_on: "C{n}:TRA ON"
+    # ATTN takes 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, ...
+    channel_probe: "C{n}:ATTN {probe:g}"
+    # Values in E-notation with their unit, as the replies give them
+    channel_scale: "C{n}:VDIV {volts_per_div:.2E}V"
+    channel_offset: "C{n}:OFST {offset_v:.2E}V"
+    channel_coupling: "C{n}:CPL {coupling}"
+    channel_bwlimit: "BWL C{n},{bwl}"
+    timebase_scale: "TDIV {seconds_per_div:.2E}S"
+    trigger_source: "TRSE EDGE,SR,C{n},HT,OFF"
+    trigger_slope: "C{n}:TRSL {slope}"
+    trigger_level: "C{n}:TRLV {level_v:.2E}V"
+    single: ["TRMD SINGLE", "ARM"]
+    acquired: "INR?"
+    timebase_query: "TDIV?"
+    sample_rate: "SARA?"
+    vdiv_query: "C{n}:VDIV?"
+    offset_query: "C{n}:OFST?"
+    waveform_data: "C{n}:WF? DAT2"
+  # C1:PAVA? <parameter> -> "<parameter>,<value with unit>"; a value of
+  # stars means not measurable. DUTY is left out: the guide does not give
+  # its unit.
+  measure:
+    vmax: "C{n}:PAVA? MAX"
+    vmin: "C{n}:PAVA? MIN"
+    vpp: "C{n}:PAVA? PKPK"
+    voltage_dc: "C{n}:PAVA? MEAN"
+    voltage_rms: "C{n}:PAVA? RMS"
+    frequency: "C{n}:PAVA? FREQ"
+    period: "C{n}:PAVA? PER"
+    rise_time: "C{n}:PAVA? RISE"
+    fall_time: "C{n}:PAVA? FALL"
+    pulse_width_high: "C{n}:PAVA? PWID"
+    pulse_width_low: "C{n}:PAVA? NWID"

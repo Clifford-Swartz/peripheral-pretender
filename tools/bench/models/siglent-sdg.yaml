@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Siglent SDG1000X and SDG2000X function/arbitrary waveform generators.
+# The table sends the waveform; a small driver (drivers/siglent.py,
+# SiglentSdg) reads it back, since these models keep no error queue.
+# Facts from the Programming Guide cited (page numbers are its).
+schema: pp-instrument/1
+id: siglent-sdg
+name: Siglent SDG1000X / SDG2000X function generator
+manufacturer: Siglent Technologies
+driver: siglent-sdg
+manual:
+  - title: "SDG Series Function/Arbitrary Waveform Generator Programming Guide"
+    document: "SDG Programming Guide (no document number printed)"
+    edition: "2016"
+    url: https://www.electrokit.com/upload/product/41013/41013714/SDG_Programming_Guide.pdf
+    used: >-
+      *IDN? (p. 11); CMR? (p. 17: not on the SDG1000X or SDG2000X);
+      3.3 Output Command (pp. 18-19: C<n>:OUTP ON|OFF, LOAD,HZ; the query
+      returns "C1:OUTP ON,LOAD,HZ,PLRT,NOR"; LOAD 50 to 100000 or HZ on
+      both); 3.4 Basic Wave Command (pp. 20-21: C<n>:BSWV WVTP, FRQ, AMP,
+      OFST, DUTY for square and pulse only; OFST is not settable for DC;
+      the query's reply format). Siglent's current revision (PG02-E05C,
+      2024) could not be obtained.
+# *IDN? -> "*IDN SDG, SDG5162, 120465, 5.01.02.05, 02-00-00-21-24" is the
+# guide's example (an SDG5000); the X models' manufacturer field is taken
+# as either that or "Siglent Technologies" (the form of Siglent's other
+# guides): check it on an instrument.
+idn:
+  manufacturer: '(\*IDN )?SDG|Siglent Technologies'
+  model: 'SDG(10[36]2|2042|2082|2122)X'
+capabilities: [source]
+# Two channels. Frequency and amplitude ratings are in the data sheets,
+# not this guide: not given here.
+channels:
+  - {id: "CH1", capability: source}
+  - {id: "CH2", capability: source}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: []
+  # No error queue on these models (CMR? is marked absent, p. 17): the
+  # driver reads every waveform back instead.
+  check_errors: false
+  shapes: {sine: SINE, square: SQUARE, pulse: PULSE, ramp: RAMP}
+  on_reply: 'OUTP\s*(ON|OFF)'
+  commands:
+    # The load goes to HighZ first: the amplitude and offset are then the
+    # open-circuit voltages a high-impedance board input sees, which is
+    # what the bench checks against its limits (at 50 ohm the same numbers
+    # would put twice the voltage on a board). One BSWV carries every
+    # parameter; DUTY only for square and pulse (p. 20). DC is left out:
+    # the guide says OFST cannot be set for it.
+    set_waveform_sine: ["C{n}:OUTP LOAD,HZ", "C{n}:BSWV WVTP,SINE,FRQ,{frequency_hz:g},AMP,{amplitude_vpp:g},OFST,{offset_v:g}"]
+    set_waveform_square: ["C{n}:OUTP LOAD,HZ", "C{n}:BSWV WVTP,SQUARE,FRQ,{frequency_hz:g},AMP,{amplitude_vpp:g},OFST,{offset_v:g},DUTY,{duty_pct:g}"]
+    set_waveform_pulse: ["C{n}:OUTP LOAD,HZ", "C{n}:BSWV WVTP,PULSE,FRQ,{frequency_hz:g},AMP,{amplitude_vpp:g},OFST,{offset_v:g},DUTY,{duty_pct:g}"]
+    set_waveform_ramp: ["C{n}:OUTP LOAD,HZ", "C{n}:BSWV WVTP,RAMP,FRQ,{frequency_hz:g},AMP,{amplitude_vpp:g},OFST,{offset_v:g}"]
+    waveform_query: "C{n}:BSWV?"
+    source_on: "C{n}:OUTP ON"
+    source_off: "C{n}:OUTP OFF"
+    # "C1:OUTP ON,LOAD,HZ,PLRT,NOR"
+    source_query: "C{n}:OUTP?"

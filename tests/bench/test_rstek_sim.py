@@ -180,15 +180,18 @@ def test_ngp800_channel_ratings_follow_the_variant():
 
 # -- multimeters ------------------------------------------------------------------
 
-@pytest.mark.parametrize("name,fixed,over", [("hmc", 4, 0.4),
-                                             ("dmm6500", 10, 0.1)])
+@pytest.mark.parametrize("name,fixed,over", [
+    ("hmc", 4, ("voltage_dc", 0.4)),
+    # The DMM6500 sim answers one fixed reading per query: its overload is
+    # on AC current
+    ("dmm6500", 10, ("current_rms", None))])
 def test_dmm_reads_ranges_and_overload(name, fixed, over):
     with bench(name, wiring={"pin:PA0": f"{name}.1"}) as b:
         m = b.dmm("pin:PA0", "voltage_dc")
         assert m.value == pytest.approx(3.3012, abs=1e-4) and m.unit == "V"
         assert b.dmm("pin:PA0", "voltage_dc", range_=fixed).value > 3.3
-        with pytest.raises(InstrumentError, match="over the range"):
-            b.dmm("pin:PA0", "voltage_dc", range_=over)
+        with pytest.raises(InstrumentError, match="overload"):
+            b.dmm("pin:PA0", over[0], range_=over[1])
         assert b.dmm("pin:PA0", "current_dc").unit == "A"
         assert b.dmm("pin:PA0", "resistance").value > 1e4
         assert b.dmm("pin:PA0", "frequency").value == 1e4
@@ -197,8 +200,11 @@ def test_dmm_reads_ranges_and_overload(name, fixed, over):
         with pytest.raises(Unsupported):
             b.dmm("pin:PA0", "vpp")
     if name == "dmm6500":
-        assert ":SENS:VOLT:DC:RANG:AUTO ON;:MEAS:VOLT:DC?" in [
-            e["command"] for e in b.audit.entries if e["kind"] == "query"]
+        # Autorange and a fixed range are commands of their own, then the
+        # MEASure query
+        w = writes(b, name)
+        assert ":SENS:VOLT:DC:RANG:AUTO ON" in w
+        assert ":SENS:VOLT:DC:RANG 10" in w
 
 
 # -- generators ---------------------------------------------------------------------

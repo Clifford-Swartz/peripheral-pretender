@@ -1,0 +1,111 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# RIGOL MSO5000 Series digital oscilloscopes. Their :WAVeform, :MEASure and
+# :CHANnel commands are the DS1000Z's, so they run on the DS1000Z driver
+# (drivers/rigol_ds1000z.py); what differs is in the scpi table below.
+# Every fact is from the Programming Guide cited; page numbers are its.
+schema: pp-instrument/1
+id: rigol-mso5000
+name: RIGOL MSO5000 Series digital oscilloscope
+manufacturer: RIGOL Technologies
+driver: rigol-ds1000z
+manual:
+  - title: "RIGOL Programming Guide, MSO5000 Series Digital Oscilloscope"
+    document: PGA25100-1110
+    edition: "Oct. 2018"
+    url: https://www.lambdaphoto.co.uk/pdfs/Rigol/LAMBDA_MSO5_programming_guide.pdf
+    used: >-
+      Model table (bandwidth, analog channels; Document Overview);
+      :ACQuire:SRATe?; :CHANnel<n>:BWLimit (values per model),
+      :PROBe, :SCALe, :OFFSet, :COUPling, :DISPlay; :MEASure:ITEM (2-111);
+      :RUN, :STOP, :SINGle; :SYSTem:ERRor[:NEXT]? and :SYSTem:GAMount? (10
+      horizontal grids, 2-150); :TIMebase[:MAIN]:SCALe;
+      :TRIGger:STATus?, :TRIGger:EDGE:SOURce/SLOPe/LEVel (2-162); :WAVeform
+      commands (2-224 to 2-229: SOURce, MODE, FORMat, POINts, DATA?, STARt,
+      STOP, PREamble?); *IDN?. Page numbers where the extracted text
+      showed them. A newer edition (May 2020) exists; it was not
+      read.
+# *IDN? -> "RIGOL TECHNOLOGIES,<model>,<serial number>,<software version>"
+idn:
+  manufacturer: "RIGOL TECHNOLOGIES"
+  model: "MSO5(07[24]|10[24]|204|354).*"
+capabilities: [scope, measure]
+# Four analog channels; the MSO5072 and MSO5102 have two (CH3/CH4 there
+# are refused by the instrument). The 16 digital channels (MSO) are not
+# driven here: logic capture is not implemented for this family yet.
+# max_v: the input rating is not in the programming guide: unknown here.
+channels:
+  - {id: "CH1", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH2", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH3", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH4", capability: scope, bandwidth_hz: null, bits: 8}
+  - {id: "CH1", capability: measure}
+  - {id: "CH2", capability: measure}
+  - {id: "CH3", capability: measure}
+  - {id: "CH4", capability: measure}
+variants:
+  # Model table, Analog Bandwidth column
+  "MSO507[24].*": {channels: {"scope:CH1": {bandwidth_hz: 7.0e+7}, "scope:CH2": {bandwidth_hz: 7.0e+7}, "scope:CH3": {bandwidth_hz: 7.0e+7}, "scope:CH4": {bandwidth_hz: 7.0e+7}}}
+  "MSO510[24].*": {channels: {"scope:CH1": {bandwidth_hz: 1.0e+8}, "scope:CH2": {bandwidth_hz: 1.0e+8}, "scope:CH3": {bandwidth_hz: 1.0e+8}, "scope:CH4": {bandwidth_hz: 1.0e+8}}}
+  "MSO5204.*": {channels: {"scope:CH1": {bandwidth_hz: 2.0e+8}, "scope:CH2": {bandwidth_hz: 2.0e+8}, "scope:CH3": {bandwidth_hz: 2.0e+8}, "scope:CH4": {bandwidth_hz: 2.0e+8}}}
+  "MSO5354.*": {channels: {"scope:CH1": {bandwidth_hz: 3.5e+8}, "scope:CH2": {bandwidth_hz: 3.5e+8}, "scope:CH3": {bandwidth_hz: 3.5e+8}, "scope:CH4": {bandwidth_hz: 3.5e+8}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS"]
+  # <Message Number>,"<Message Content>", e.g. -113,"Undefined header;
+  # command cannot be found"
+  error_query: ":SYSTem:ERRor?"
+  no_error: '^\+?0,'
+  check_errors: false            # checked after a capture, not each write
+  # :SYSTem:GAMount? returns a fixed 10 (2-150); NORMal mode reads 1000
+  # points (:WAVeform:POINts, 2-226).
+  divisions_x: 10
+  # RAW reads: the guide gives no maximum per :WAVeform:DATA? ("related to
+  # the memory depth and the return format", 2-229); its own example reads
+  # 10 000 points, so batches stay at that.
+  raw_batch: 10000
+  commands:
+    channel_on: ":CHANnel{n}:DISPlay ON"
+    channel_probe: ":CHANnel{n}:PROBe {probe:g}"
+    channel_scale: ":CHANnel{n}:SCALe {volts_per_div:g}"
+    channel_offset: ":CHANnel{n}:OFFSet {offset_v:g}"
+    channel_coupling: ":CHANnel{n}:COUPling {coupling}"   # AC|DC|GND
+    # 20M|OFF on every model (the MSO5204/5354 add 100M, 200M)
+    channel_bwlimit: ":CHANnel{n}:BWLimit {bwl}"
+    timebase_scale: ":TIMebase:MAIN:SCALe {seconds_per_div:g}"
+    trigger_source: ":TRIGger:EDGE:SOURce CHANnel{n}"
+    trigger_slope: ":TRIGger:EDGE:SLOPe {slope}"          # POSitive|NEGative|RFALl
+    trigger_level: ":TRIGger:EDGE:LEVel {level_v:g}"
+    single: ":SINGle"
+    run: ":RUN"
+    stop: ":STOP"
+    trigger_status: ":TRIGger:STATus?"                     # TD|WAIT|RUN|AUTO|STOP
+    sample_rate: ":ACQuire:SRATe?"
+    waveform_source: ":WAVeform:SOURce CHANnel{n}"
+    waveform_mode: ":WAVeform:MODE {mode}"                 # NORMal|MAXimum|RAW
+    # BYTE: one byte per point (2-225)
+    waveform_format: ":WAVeform:FORMat BYTE"
+    waveform_start: ":WAVeform:STARt {first}"
+    waveform_stop: ":WAVeform:STOP {last}"
+    # 10 fields, as the DS1000Z's (:WAVeform:PREamble?)
+    waveform_preamble: ":WAVeform:PREamble?"
+    waveform_data: ":WAVeform:DATA?"
+  # :MEASure:ITEM? <item>,<src> returns scientific notation (2-111)
+  measure:
+    vmax: ":MEASure:ITEM? VMAX,CHANnel{n}"
+    vmin: ":MEASure:ITEM? VMIN,CHANnel{n}"
+    vpp: ":MEASure:ITEM? VPP,CHANnel{n}"
+    voltage_dc: ":MEASure:ITEM? VAVG,CHANnel{n}"
+    voltage_rms: ":MEASure:ITEM? VRMS,CHANnel{n}"
+    frequency: ":MEASure:ITEM? FREQuency,CHANnel{n}"
+    period: ":MEASure:ITEM? PERiod,CHANnel{n}"
+    rise_time: ":MEASure:ITEM? RTIMe,CHANnel{n}"
+    fall_time: ":MEASure:ITEM? FTIMe,CHANnel{n}"
+    pulse_width_high: ":MEASure:ITEM? PWIDth,CHANnel{n}"
+    pulse_width_low: ":MEASure:ITEM? NWIDth,CHANnel{n}"
+    # PDUTy's unit is not stated: left out (the bench computes duty from a
+    # capture instead).
+  # The MSO5000 guide does not state its "cannot measure" reply; this is
+  # the DS1000Z guide's (9.9E37), which no real reading reaches.
+  invalid_value: 9.9e+37

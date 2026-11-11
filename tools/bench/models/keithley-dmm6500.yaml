@@ -35,25 +35,30 @@ scpi:
   error_query: ":SYST:ERR?"
   no_error: '^\+?0,'
   check_errors: true
-  # Autorange is its own command, so each quantity has an auto and a
-  # ranged form. A range is the expected reading; the meter picks the
-  # range that holds it (RANGe[:UPPer], p. 12-104).
+  # Autorange is its own command: each quantity sends RANGe:AUTO ON, or
+  # RANGe with the expected reading (the meter picks the range that holds
+  # it, RANGe[:UPPer], p. 12-104), then the MEASure query.
   read:
     voltage_dc:
-      auto: ':SENS:VOLT:DC:RANG:AUTO ON;:MEAS:VOLT:DC?'
-      range: ':SENS:VOLT:DC:RANG {range};:MEAS:VOLT:DC?'
+      auto: ':SENS:VOLT:DC:RANG:AUTO ON'
+      range: ':SENS:VOLT:DC:RANG {range}'
+      query: ':MEAS:VOLT:DC?'
     voltage_rms:
-      auto: ':SENS:VOLT:AC:RANG:AUTO ON;:MEAS:VOLT:AC?'
-      range: ':SENS:VOLT:AC:RANG {range};:MEAS:VOLT:AC?'
+      auto: ':SENS:VOLT:AC:RANG:AUTO ON'
+      range: ':SENS:VOLT:AC:RANG {range}'
+      query: ':MEAS:VOLT:AC?'
     current_dc:
-      auto: ':SENS:CURR:DC:RANG:AUTO ON;:MEAS:CURR:DC?'
-      range: ':SENS:CURR:DC:RANG {range};:MEAS:CURR:DC?'
+      auto: ':SENS:CURR:DC:RANG:AUTO ON'
+      range: ':SENS:CURR:DC:RANG {range}'
+      query: ':MEAS:CURR:DC?'
     current_rms:
-      auto: ':SENS:CURR:AC:RANG:AUTO ON;:MEAS:CURR:AC?'
-      range: ':SENS:CURR:AC:RANG {range};:MEAS:CURR:AC?'
+      auto: ':SENS:CURR:AC:RANG:AUTO ON'
+      range: ':SENS:CURR:AC:RANG {range}'
+      query: ':MEAS:CURR:AC?'
     resistance:
-      auto: ':SENS:RES:RANG:AUTO ON;:MEAS:RES?'
-      range: ':SENS:RES:RANG {range};:MEAS:RES?'
+      auto: ':SENS:RES:RANG:AUTO ON'
+      range: ':SENS:RES:RANG {range}'
+      query: ':MEAS:RES?'
     # The frequency function has a voltage range, not a frequency one: it
     # is always read as configured.
     frequency: ':MEAS:FREQ?'

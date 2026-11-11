@@ -50,7 +50,8 @@ class Transport:
 class VisaTransport(Transport):
     def __init__(self, resource: str, backend: str = "", *,
                  write_termination: str = "\n", read_termination: str = "\n",
-                 timeout_ms: int = 5000, encoding: str = "ascii"):
+                 timeout_ms: int = 5000, encoding: str = "ascii",
+                 serial: dict | None = None):
         try:
             import pyvisa
         except ImportError:
@@ -70,6 +71,28 @@ class VisaTransport(Transport):
             self.inst.encoding = encoding
         except AttributeError:
             pass
+        if serial and resource.upper().startswith("ASRL"):
+            self._serial(serial)
+
+    def _serial(self, serial: dict) -> None:
+        """A serial port's settings (model file "serial:", bench file
+        options): baud_rate, data_bits, stop_bits (1, 1.5, 2) and parity
+        (none, odd, even)."""
+        from pyvisa import constants
+        stop = {1: constants.StopBits.one, 1.5: constants.StopBits.one_and_a_half,
+                2: constants.StopBits.two}
+        try:
+            if "baud_rate" in serial:
+                self.inst.baud_rate = int(serial["baud_rate"])
+            if "data_bits" in serial:
+                self.inst.data_bits = int(serial["data_bits"])
+            if "stop_bits" in serial:
+                self.inst.stop_bits = stop[float(serial["stop_bits"])]
+            if "parity" in serial:
+                self.inst.parity = getattr(constants.Parity,
+                                           str(serial["parity"]).lower())
+        except (KeyError, AttributeError, ValueError) as e:
+            raise InstrumentError(f"serial settings {serial}: {e}") from None
 
     def write(self, line: str) -> None:
         self.inst.write(line)
@@ -114,6 +137,16 @@ def channel_number(channel: str) -> int:
     return int(m.group(1))
 
 
+def as_list(x) -> list:
+    """A table value that may be one line or a list of lines."""
+    if x is None:
+        return []
+    return list(x) if isinstance(x, (list, tuple)) else [x]
+
+
+SERIAL_OPTIONS = ("baud_rate", "data_bits", "stop_bits", "parity")
+
+
 class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
     """Driven by its model file's command table."""
 
@@ -137,12 +170,15 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
             if not resource:
                 raise InstrumentError(f"{self.id}: no VISA resource in the "
                                       "bench file")
+            serial = dict(self.scpi.get("serial") or {})
+            serial.update({k: self.options[k] for k in SERIAL_OPTIONS
+                           if k in self.options})
             self.transport = VisaTransport(
                 resource, self.options.get("visa_backend", ""),
                 write_termination=self.scpi.get("write_termination", "\n"),
                 read_termination=self.scpi.get("read_termination", "\n"),
                 timeout_ms=int(self.scpi.get("timeout_ms", 5000)),
-                encoding=self.scpi.get("encoding", "ascii"))
+                encoding=self.scpi.get("encoding", "ascii"), serial=serial)
             self.log("api", f"open {resource}")
         self.is_open = True
         idn = self.identify()
@@ -224,7 +260,97 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
         if template is None:
             raise Unsupported(f"{self.id}: the model file has no {key!r} "
                               "command")
+        if isinstance(template, (list, tuple)):
+            raise InstrumentError(f"{self.id}: {key!r} is a list of lines; "
+                                  "send it with send()")
         return template.format(**values)
+
+    def lines(self, key: str, **values) -> list[str]:
+        """The table's @key filled with @values: one command, or a list of
+        them sent in order (a generator's load, shape and duty)."""
+        template = self.model.command(key)
+        if template is None:
+            raise Unsupported(f"{self.id}: the model file has no {key!r} "
+                              "command")
+        return [t.format(**values) for t in as_list(template)]
+
+    def send(self, key: str, **values) -> None:
+        for line in self.lines(key, **values):
+            self.write(line)
+
+    def _on(self, reply: str) -> bool:
+        """An output state reply: ON/OFF or a number. With "on_reply" in the
+        table, a regular expression whose group 1 is the state (C1:OUTP
+        ON,LOAD,HZ -> ON)."""
+        text = reply
+        rx = self.scpi.get("on_reply")
+        if rx:
+            m = re.search(rx, reply)
+            if not m:
+                raise InstrumentError(f"{self.id}: no output state in "
+                                      f"{reply!r}")
+            text = m.group(1)
+        t = text.strip().strip('"').upper()
+        if t == "ON":
+            return True
+        if t == "OFF":
+            return False
+        return self._number(t) != 0
+
+    def _verify(self, key: str, channel: str, expected: float) -> None:
+        """For an instrument without an error queue: read a setting back
+        ("verify:" table, key -> query) and raise if it was not applied."""
+        q = (self.scpi.get("verify") or {}).get(key)
+        if not q:
+            return
+        got = self._number(self.query(q.format(**self._fill(channel))))
+        tol = max(abs(expected) * float(self.scpi.get("verify_rel", 1e-3)),
+                  float(self.scpi.get("verify_abs", 1e-3)))
+        if abs(got - expected) > tol:
+            raise InstrumentError(
+                f"{self.id} did not apply {key} {expected:g} on {channel}: "
+                f"it reads back {got:g}")
+
+    def _table_reply(self, entry, channel: str, range_=None) -> str:
+        """Run one "read:" or "measure:" table entry and return the reply.
+        An entry is a query, or a mapping: "setup" lines, "auto" lines (no
+        range asked), "range" lines with {range} and {index}, "ranges" (the
+        full-scale values, ascending: the smallest that holds the request
+        is chosen), and the "query"."""
+        fill = self._fill(channel)
+        if isinstance(entry, str):
+            rng = "AUTO" if range_ is None else f"{range_:g}"
+            return self.query(entry.format(**fill, range=rng))
+        for line in as_list(entry.get("setup")):
+            self.write(line.format(**fill))
+        rng, index = "AUTO", None
+        if range_ is None:
+            for line in as_list(entry.get("auto")):
+                self.write(line.format(**fill))
+        else:
+            ranges = entry.get("ranges")
+            if ranges:
+                index = next((i for i, r in enumerate(ranges)
+                              if float(r) >= range_ * (1 - 1e-9)), None)
+                if index is None:
+                    raise InstrumentError(
+                        f"{self.id}: {range_:g} is above the largest range "
+                        f"({float(ranges[-1]):g})")
+                rng = f"{float(ranges[index]):g}"
+            else:
+                rng = f"{range_:g}"
+            if "range" in entry:
+                for line in as_list(entry["range"]):
+                    self.write(line.format(**fill, range=rng, index=index))
+            elif "{range" not in entry["query"]:
+                raise Unsupported(f"{self.id}: no range setting for this "
+                                  "reading")
+        return self.query(entry["query"].format(**fill, range=rng,
+                                                 index=index))
+
+    def _invalid(self, value: float) -> bool:
+        invalid = self.scpi.get("invalid_value")
+        return invalid is not None and abs(value) >= float(invalid) * 0.99
 
     def identify(self) -> dict:
         from ..model import parse_idn
@@ -239,14 +365,6 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
             raise InstrumentError(f"{self.id}: not a number: {reply!r}") \
                 from None
 
-    def _state(self, reply: str) -> bool:
-        """An on/off reply: 1 or 0, or the words ON and OFF (some
-        instruments answer an output query with a word)."""
-        word = reply.split(",")[0].strip().upper()
-        if word in ("ON", "OFF"):
-            return word == "ON"
-        return self._number(reply) != 0
-
     def _fill(self, channel: str, **values) -> dict:
         try:
             n = channel_number(channel)
@@ -257,19 +375,19 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
     # -- power supply ---------------------------------------------------------
 
     def set_voltage(self, channel, volts):
-        self.write(self.cmd("set_voltage", **self._fill(channel, volts=volts)))
+        self.send("set_voltage", **self._fill(channel, volts=volts))
+        self._verify("set_voltage", channel, volts)
 
     def set_current_limit(self, channel, amps):
-        self.write(self.cmd("set_current_limit",
-                            **self._fill(channel, amps=amps)))
+        self.send("set_current_limit", **self._fill(channel, amps=amps))
+        self._verify("set_current_limit", channel, amps)
 
     def set_supply_output(self, channel, on):
-        self.write(self.cmd("output_on" if on else "output_off",
-                            **self._fill(channel)))
+        self.send("output_on" if on else "output_off", **self._fill(channel))
 
     def supply_output(self, channel):
-        return self._state(self.query(self.cmd("output_query",
-                                               **self._fill(channel))))
+        return self._on(self.query(self.cmd("output_query",
+                                            **self._fill(channel))))
 
     def measure_voltage(self, channel):
         value = self._number(self.query(self.cmd("measure_voltage",
@@ -288,13 +406,14 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
     def set_protection(self, channel, *, ovp_v, ocp):
         did = False
         if ovp_v is not None and self.model.command("set_ovp"):
-            self.write(self.cmd("set_ovp", **self._fill(channel, volts=ovp_v)))
+            self.send("set_ovp", **self._fill(channel, volts=ovp_v))
+            self._verify("set_ovp", channel, ovp_v)
             if self.model.command("ovp_on"):
-                self.write(self.cmd("ovp_on", **self._fill(channel)))
+                self.send("ovp_on", **self._fill(channel))
             did = True
         key = "ocp_on" if ocp else "ocp_off"
         if self.model.command(key):
-            self.write(self.cmd(key, **self._fill(channel)))
+            self.send(key, **self._fill(channel))
             did = True
         if not did:
             raise Unsupported(f"{self.id}: no protection commands")
@@ -309,10 +428,8 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
         table = self.scpi.get("measure") or {}
         if quantity not in table:
             raise Unsupported(f"{self.id}: cannot measure {quantity}")
-        value = self._number(self.query(table[quantity].format(
-            **self._fill(channel))))
-        invalid = self.scpi.get("invalid_value")
-        if invalid is not None and abs(value) >= float(invalid) * 0.99:
+        value = self._number(self._table_reply(table[quantity], channel))
+        if self._invalid(value):
             raise NotMeasurable(f"{self.id}: {quantity} on {channel} could "
                                 f"not be measured (instrument says {value:g})")
         return Measurement(quantity, value, v.unit_of(quantity),
@@ -321,49 +438,46 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
     # -- multimeter (a read table) ---------------------------------------------------
 
     def read(self, quantity, *, range_=None, channel="1"):
-        """A read: entry is one template with {range} ("AUTO" or the
-        number), or {auto: ..., range: ...} for an instrument whose
-        autorange is a separate command."""
         table = self.scpi.get("read") or {}
         if quantity not in table:
             raise Unsupported(f"{self.id}: cannot read {quantity}")
-        entry = table[quantity]
-        if isinstance(entry, dict):
-            entry = entry["auto"] if range_ is None else entry["range"]
-        rng = "AUTO" if range_ is None else f"{range_:g}"
-        value = self._number(self.query(entry.format(
-            **self._fill(channel, range=rng))))
-        invalid = self.scpi.get("invalid_value")
-        if invalid is not None and abs(value) >= float(invalid) * 0.99:
-            raise InstrumentError(f"{self.id}: {quantity} is over the range "
-                                  f"(instrument says {value:g})")
+        value = self._number(self._table_reply(table[quantity], channel,
+                                               range_))
+        if self._invalid(value):
+            raise NotMeasurable(f"{self.id}: {quantity} overload (instrument "
+                                f"says {value:g}): use a larger range")
         return Measurement(quantity, value, v.unit_of(quantity),
                            source=self.id, method="instrument")
 
     # -- signal source -----------------------------------------------------------------
 
-    def set_waveform(self, channel, waveform):
-        """The table's set_waveform_<shape> if it has one (an instrument
-        whose shapes take different commands), else set_waveform."""
+    def waveform_values(self, waveform) -> dict:
+        """What a set_waveform template can name: {shape} (through the
+        "shapes:" map), {frequency_hz}, {amplitude_vpp}, {offset_v},
+        {duty_pct}, {high_v}, {low_v}."""
         shapes = self.scpi.get("shapes") or {}
-        if waveform.shape not in shapes:
-            raise Unsupported(f"{self.id}: no {waveform.shape} waveform")
+        return dict(shape=shapes.get(waveform.shape, waveform.shape),
+                    frequency_hz=waveform.frequency_hz,
+                    amplitude_vpp=waveform.amplitude_vpp,
+                    offset_v=waveform.offset_v, duty_pct=waveform.duty * 100,
+                    high_v=waveform.high_v(), low_v=waveform.low_v())
+
+    def set_waveform(self, channel, waveform):
+        # A shape of its own ("set_waveform_square": its command, or its
+        # lines) wins over the shared "set_waveform" with the shapes map.
         key = f"set_waveform_{waveform.shape}"
         if self.model.command(key) is None:
+            if waveform.shape not in (self.scpi.get("shapes") or {}) or                     self.model.command("set_waveform") is None:
+                raise Unsupported(f"{self.id}: no {waveform.shape} waveform")
             key = "set_waveform"
-        self.write(self.cmd(key, **self._fill(
-            channel, shape=shapes[waveform.shape],
-            frequency_hz=waveform.frequency_hz,
-            amplitude_vpp=waveform.amplitude_vpp,
-            offset_v=waveform.offset_v, duty_pct=waveform.duty * 100)))
+        self.send(key, **self._fill(channel, **self.waveform_values(waveform)))
 
     def set_source_output(self, channel, on):
-        self.write(self.cmd("source_on" if on else "source_off",
-                            **self._fill(channel)))
+        self.send("source_on" if on else "source_off", **self._fill(channel))
 
     def source_output(self, channel):
-        return self._state(self.query(self.cmd("source_query",
-                                               **self._fill(channel))))
+        return self._on(self.query(self.cmd("source_query",
+                                            **self._fill(channel))))
 
 
 def discover_visa(backend: str = "", query: str = "?*::INSTR",

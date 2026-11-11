@@ -10,7 +10,8 @@ fails, 2 on a usage or instrument error.
   drivers                                  the drivers, and where they come from
   models                                   the instrument model files
   discover [--no-visa] [--no-saleae] [--no-sigrok] [--visa-backend B]
-           [--sigrok-driver demo]          what is connected
+           [--sigrok-driver demo] [--sdk]  what is connected (--sdk: also
+                                           Digilent, Joulescope, PPK2, probes)
   describe BENCH                           instruments, wiring, limits
   capture BENCH --net pin:PC0 [--net ...] --duration S [--rate HZ]
            [--firmware ELF] [--out FILE]   edges per net
@@ -94,7 +95,8 @@ def cmd_discover(args):
     found = registry.discover(visa=not args.no_visa, saleae=not args.no_saleae,
                               sigrok=not args.no_sigrok,
                               visa_backend=args.visa_backend,
-                              sigrok_drivers=args.sigrok_driver or None)
+                              sigrok_drivers=args.sigrok_driver or None,
+                              sdk=args.sdk)
     _out(args, found)
 
 
@@ -207,6 +209,8 @@ def main(argv=None) -> int:
     d.add_argument("--no-sigrok", action="store_true")
     d.add_argument("--visa-backend", default="")
     d.add_argument("--sigrok-driver", action="append")
+    d.add_argument("--sdk", action="store_true",
+                   help="also list what the vendor-SDK drivers see")
     sub.add_parser("describe").add_argument("bench")
     c = sub.add_parser("capture")
     c.add_argument("bench")

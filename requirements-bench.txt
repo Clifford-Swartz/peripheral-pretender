@@ -6,3 +6,13 @@ pyvisa-py>=0.8         # a pure-Python VISA backend (USB-TMC, LAN, serial)
 pyvisa-sim>=0.7        # simulated SCPI instruments (tools/bench/sim, tests)
 logic2-automation>=1.0 # Saleae Logic 2 (drivers/saleae.py)
 # sigrok-cli is a program, not a package: https://sigrok.org (drivers/sigrok.py)
+# Vendor-SDK drivers (tools/bench/drivers): each optional, each skipped
+# cleanly when missing, so they are commented out: install the ones for
+# the instruments you have. Digilent's dwf library comes with the WaveForms
+# install (digilent.com), not from PyPI.
+# joulescope>=1.0       # Joulescope JS110/JS220 (drivers/joulescope.py)
+# pyserial>=3.5         # Nordic PPK2 (drivers/ppk2.py)
+# pyocd>=0.36           # Arm probes: CMSIS-DAP, EDBG, nEDBG (drivers/pyocd_probe.py)
+# pymcuprog>=3.14       # AVR/PIC Curiosity Nanos via nEDBG (drivers/pymcuprog_nedbg.py)
+# pylink-square>=1.0    # SEGGER J-Link (drivers/jlink.py)
+# MPLAB IPECMD/MDB come with MPLAB X (drivers/mplab_cli.py)

@@ -75,18 +75,39 @@ call's own arguments. The keys each capability uses:
 |---|---|
 | supply | `set_voltage {volts}`, `set_current_limit {amps}`, `output_on`, `output_off`, `output_query`, `measure_voltage`, `measure_current`; optional `set_ovp {volts}`, `ovp_on`, `ocp_on`, `ocp_off` |
 | measure | a `measure:` table: quantity -> query (`vmax: ":MEAS:ITEM? VMAX,CHAN{n}"`); `invalid_value` if the instrument has one |
-| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number); or quantity -> `{auto: ..., range: ...}` when autorange is its own command; `invalid_value` (an overload reading) |
-| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; `set_waveform_<shape>` (`set_waveform_dc`) for a shape that takes other commands; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
+| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number); `invalid_value` (an overload reading) |
+| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
 
-An output query may answer `1`/`0` or `ON`/`OFF`. A template may chain commands with `;` when
+A template may chain commands with `;` when
 the instrument takes compound messages (IEEE 488.2), as a multi-channel supply does to select its
 channel first: `"INST:NSEL {n};:VOLT {volts:.3f}"`. The error check after the write then covers
 both.
 
+More the table can say, when an instrument needs it:
+- **A list of lines.** Any command key may be a list, sent in order:
+  `output_on: [":OUTP:LOAD INF", ":OUTP ON"]`.
+- **One shape, its own command.** `set_waveform_square`, `set_waveform_dc`, ... win over the shared
+  `set_waveform` (which then needs no `shapes:` entry for that shape). Templates may also name
+  `{high_v}` and `{low_v}`.
+- **ON/OFF replies.** `output_query` and `source_query` may answer ON/OFF or a number. A reply with
+  more in it takes `on_reply`, a regular expression whose group 1 is the state
+  (`'OUTP (ON|OFF)'` for `C1:OUTP ON,LOAD,HZ`).
+- **Read and measure entries with setup.** A `read:` or `measure:` entry may be a mapping instead of
+  one query: `setup` (lines sent first), `auto` (lines when no range is asked), `range` (lines with
+  `{range}` and `{index}`), `ranges` (full-scale values, ascending; the smallest that holds the
+  request is used, so a range is never rounded down into an overload) and `query`. A plain query
+  may use `{range}` (`AUTO` or the chosen full scale). `invalid_value` also marks a DMM's overload.
+- **No error queue.** `verify:` maps `set_voltage`, `set_current_limit` or `set_ovp` to a query
+  that reads the setting back; a value that does not come back (within `verify_rel`, default
+  0.1 %, or `verify_abs`, default 1 mV or mA) raises an error.
+- **Serial ports.** `serial: {baud_rate: 9600, data_bits: 8, stop_bits: 1, parity: none}` for an
+  `ASRL` resource; a bench file entry's own `baud_rate` (and the others) win.
+
 Two rules:
 - `init` must not change an output. Opening a bench turns outputs off itself.
 - With `check_errors`, a setting the instrument refuses raises an error. The bench never assumes a
-  refused setting was applied.
+  refused setting was applied. An instrument without an error queue reads its settings back
+  (`verify:`), or its driver does.
 
 ## 3. An instrument that needs code: write a driver
 
@@ -133,6 +154,25 @@ Rules for drivers:
 - An output driver must turn its outputs off in `all_off()`. The default implementation calls
   `set_supply_output` and `set_source_output` for every output channel.
 
+A driver on a vendor SDK (see `drivers/digilent.py`, `joulescope.py`, `ppk2.py`):
+- Import the SDK only when the instrument opens, through `drivers/sdk.py`'s `need()`, so a
+  missing SDK is an `InstrumentError` with its install line and never breaks the registry or the
+  tests. Take the SDK object as a constructor argument too, so tests can hand in a fake.
+- `open()` must not change an output. If the SDK's open applies defaults (Joulescope's would
+  connect the board), ask it not to.
+- Ask the device for its ranges when the SDK can tell you, and refuse a request outside them
+  before sending it. Claim a rating in the model file only with the manual cited.
+- A supply that cannot limit current calls `drivers/sdk.no_current_limit()`.
+- A class-level `discover()` (a static method returning dicts) makes
+  `py -m tools.bench discover --sdk` list your devices. It must only list.
+
+A programmer derives from `drivers/programmer.GuardedProgrammer`, which holds the bench-file
+permission (`serial`, `allow`, `flash`), the image check (ELF or Intel hex, only program flash)
+and the refusal to erase. It implements `_probes()`, optionally `_device_flash()`, and calls
+`self.permit(action)` and `self.check_image(image)` before touching the target. Follow
+`docs/silicon-harness.md` section 13: never chip erase, never the user row, fuses or security
+bits, never unlock a part.
+
 Where the file goes:
 - **Yourself:** `~/.pp/bench/drivers/acme.py`. It is loaded by path.
 - **A package:** add an entry point:
@@ -174,7 +214,10 @@ every output net: an output without a known limit cannot be armed.
   `tools/bench/sim/rstek.yaml` does. Its responses are UTF-8 text with trailing spaces stripped,
   so a binary block must be printable ASCII that does not end in a space.
 - **Other drivers:** test against the vendor's simulator if there is one, as Logic 2 has simulated
-  devices. Otherwise, inject a transport or a fake SDK object.
+  devices. Otherwise, inject a transport or a fake SDK object: `tests/bench/fakes_sdk.py` has
+  fakes for the dwf library (at the ctypes level), the joulescope API, a PPK2 serial port,
+  pyOCD, pymcuprog, IPECMD/MDB and pylink. Test the refusals as well as the happy path: no
+  output on open, all off on close and on error, limits refused before anything is sent.
 - Then on the instrument itself:
   - `py -m tools.bench describe <bench>` must identify it;
   - `py -m tools.bench all-off <bench>` must turn its outputs off;

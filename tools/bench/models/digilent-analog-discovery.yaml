@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Digilent Analog Discovery 2 and Analog Discovery 3, through the WaveForms
+# SDK (tools/bench/drivers/digilent.py).
+#
+# What is NOT here, on purpose: ratings (sample rates, ranges, buffer depths,
+# supply ranges). Digilent's reference manuals could not be read when this
+# file was written (digilent.com refused automated downloads, 2026-11-10), so
+# no number from them is claimed. The driver asks the device itself through
+# the SDK at open (FDwfAnalogInFrequencyInfo, ...ChannelRangeInfo,
+# ...BufferSizeInfo, FDwfAnalogOutNodeAmplitudeInfo/OffsetInfo,
+# FDwfAnalogIOChannelNodeSetInfo) and refuses requests outside what the
+# device reports. Add the manuals' figures here, cited, when they are read.
+schema: pp-instrument/1
+id: digilent-analog-discovery
+name: Digilent Analog Discovery 2 / 3
+manufacturer: Digilent
+driver: digilent-waveforms
+manual:
+  - title: "WaveForms SDK Reference Manual"
+    document: "Digilent, digilent.com/reference/software/waveforms/waveforms-sdk/reference-manual"
+    edition: "not read (download refused); the API as dwf.h declares it, mirrored by dwfpy 1.2.0 (MIT) bindings.py and constants.py"
+    used: >-
+      Function names and arguments (FDwfEnum*, FDwfDeviceOpen/Close/ParamSet,
+      FDwfAnalogIn*, FDwfDigitalIn*, FDwfAnalogOut*, FDwfDigitalOut*,
+      FDwfAnalogIO*); constants: devid (AD2 3, AD3 10), DwfState Done 2,
+      trigsrc None 0 / DetectorAnalogIn 2 / DetectorDigitalIn 3, trigtype Edge 0,
+      slope Rise 0 / Fall 1 / Either 2, func DC 0 Sine 1 Square 2 RampUp 4
+      Pulse 7, AnalogOutNode Carrier 0, AnalogOutIdle Disable 0, DigitalOut
+      type Pulse 0 / Custom 1, idle Z 3, AnalogIO node Enable 1 / Voltage 2 /
+      Current 3, DwfParamOnClose 4 (0 continue, 1 stop, 2 shutdown); custom
+      pattern bits LSB first.
+  - title: "Analog Discovery 2 Reference Manual; Analog Discovery 3 Reference Manual"
+    document: "Digilent, digilent.com/reference/test-and-measurement/"
+    edition: "not read (download refused)"
+    used: >-
+      Channel names only, as WaveForms labels them: scope 1/2, wavegen W1/W2,
+      DIO 0-15, supplies V+/V-. Checked against the device at open: the
+      driver offers only the channels the device reports.
+# FDwfEnumDeviceName gives the model name.
+idn:
+  manufacturer: "Digilent"
+  model: "Analog Discovery ?[23].*"
+capabilities: [scope, logic, source, supply]
+pattern_first: 0              # DigitalOut channel 0 is DIO 0
+channels:
+  - {id: CH1, capability: scope}
+  - {id: CH2, capability: scope}
+  - {id: "0", capability: logic}
+  - {id: "1", capability: logic}
+  - {id: "2", capability: logic}
+  - {id: "3", capability: logic}
+  - {id: "4", capability: logic}
+  - {id: "5", capability: logic}
+  - {id: "6", capability: logic}
+  - {id: "7", capability: logic}
+  - {id: "8", capability: logic}
+  - {id: "9", capability: logic}
+  - {id: "10", capability: logic}
+  - {id: "11", capability: logic}
+  - {id: "12", capability: logic}
+  - {id: "13", capability: logic}
+  - {id: "14", capability: logic}
+  - {id: "15", capability: logic}
+  - {id: W1, capability: source}
+  - {id: W2, capability: source}
+  - {id: "0", capability: source}
+  - {id: "1", capability: source}
+  - {id: "2", capability: source}
+  - {id: "3", capability: source}
+  - {id: "4", capability: source}
+  - {id: "5", capability: source}
+  - {id: "6", capability: source}
+  - {id: "7", capability: source}
+  - {id: "8", capability: source}
+  - {id: "9", capability: source}
+  - {id: "10", capability: source}
+  - {id: "11", capability: source}
+  - {id: "12", capability: source}
+  - {id: "13", capability: source}
+  - {id: "14", capability: source}
+  - {id: "15", capability: source}
+  - {id: V+, capability: supply}
+  - {id: V-, capability: supply}

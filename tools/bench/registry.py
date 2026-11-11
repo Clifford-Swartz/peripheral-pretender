@@ -39,10 +39,21 @@ BUILTIN = {
     "rigol-ds1000z": "tools.bench.drivers.rigol_ds1000z:RigolDs1000z",
     "rs-scope": "tools.bench.drivers.rs_scope:RsScope",
     "tek-scope": "tools.bench.drivers.tek_scope:TekScope",
+    "siglent-sds": "tools.bench.drivers.siglent:SiglentSds",
+    "siglent-sds1000x-e": "tools.bench.drivers.siglent:SiglentSds1000xe",
+    "siglent-spd3303x": "tools.bench.drivers.siglent:SiglentSpd3303x",
+    "siglent-sdg": "tools.bench.drivers.siglent:SiglentSdg",
     "twin": "tools.bench.drivers.twin:TwinInstrument",
     "saleae": "tools.bench.drivers.saleae:SaleaeLogic",
     "sigrok": "tools.bench.drivers.sigrok:SigrokInstrument",
     "sim": "tools.bench.drivers.sim:SimInstrument",
+    "digilent-waveforms": "tools.bench.drivers.digilent:DigilentWaveforms",
+    "joulescope": "tools.bench.drivers.joulescope:Joulescope",
+    "ppk2": "tools.bench.drivers.ppk2:Ppk2",
+    "pyocd": "tools.bench.drivers.pyocd_probe:PyocdProbe",
+    "pymcuprog": "tools.bench.drivers.pymcuprog_nedbg:PymcuprogNedbg",
+    "mplab": "tools.bench.drivers.mplab_cli:MplabCli",
+    "jlink": "tools.bench.drivers.jlink:JLinkProbe",
 }
 
 
@@ -152,9 +163,11 @@ def list_models() -> list[dict]:
 
 def discover(*, visa: bool = True, saleae: bool = True, sigrok: bool = True,
              visa_backend: str = "", saleae_port: int = 10430,
-             sigrok_drivers: list[str] | None = None) -> dict:
+             sigrok_drivers: list[str] | None = None,
+             sdk: bool = False) -> dict:
     """What is connected, by kind; each kind's errors are reported, not
-    raised, so one missing tool does not hide the others."""
+    raised, so one missing tool does not hide the others. @sdk adds what
+    the vendor-SDK drivers list (discover_drivers)."""
     out = {"visa": [], "saleae": [], "sigrok": [], "errors": {}}
     if visa:
         from .drivers.scpi import discover_visa
@@ -174,4 +187,25 @@ def discover(*, visa: bool = True, saleae: bool = True, sigrok: bool = True,
             out["sigrok"] = discover_sigrok(sigrok_drivers)
         except Exception as e:
             out["errors"]["sigrok"] = str(e)
+    if sdk:
+        out["sdk"] = discover_drivers(out["errors"])
     return out
+
+
+def discover_drivers(errors: dict | None = None) -> list[dict]:
+    """Ask every driver class that has a `discover` callable (a vendor
+    SDK's device list: Digilent, Joulescope, PPK2, debug probes) what is
+    connected. Listing only: nothing is opened or changed. A driver whose
+    SDK is missing reports that under errors["<driver>"]."""
+    found = []
+    for name, info in sorted(drivers().items()):
+        if not info.target:
+            continue
+        try:
+            fn = getattr(info.load(), "discover", None)
+            if callable(fn):
+                found += fn()
+        except Exception as e:
+            if errors is not None:
+                errors[name] = str(e)
+    return found
