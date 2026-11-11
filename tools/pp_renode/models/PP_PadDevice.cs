@@ -12,6 +12,12 @@
 //              and at each change (QEMU's qemu_irq into the device)
 //   an output  Drive(pad, level): 0 or 1, -1 to let go (QEMU's qemu_set_irq
 //              with the -1 "not driving" convention of the Click models)
+//   an analog  DriveMv(pad, mv): millivolts on the pad, -1 to let go (a
+//   output     Click's AN; QEMU's MIKROBUS_AN line into the ADCs' "ain"):
+//              the ADC and AC inputs on that pad read them
+//   an analog  AnalogMv(pad): what the pad carries in millivolts: VDD or 0
+//   input      while the MCU drives it, else an analog source on it, else
+//              -1 (nothing: the input keeps what the bench set)
 //
 // The pads are bound by Connect(), which the platform runs once it is
 // loaded ("sysbus.sercom1.ext1_oledc Connect": platform.py click_entries),
@@ -56,9 +62,32 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(pad >= 0 && port != null) port.WatchLevel(pad, changed);
         }
 
+        // An input with no resistor on it, which reads high while nothing
+        // drives its pad (pp-qemu's -1 "undriven" on a RESET# input): @low
+        // says whether the MCU drives the pad low, now and at each change
+        protected void InputDrivenLow(int pad, Action<bool> low)
+        {
+            if(pad < 0 || port == null) return;
+            Action check = () => low(port.PadDriven(pad, out var level) && !level);
+            port.Watch(pad, check);
+            check();
+        }
+
         protected void Drive(int pad, int level)
         {
             if(pad >= 0 && port != null) port.Drive(pad, level);
+        }
+
+        protected void DriveMv(int pad, int mv)
+        {
+            if(pad >= 0) (port as IPP_AnalogPads)?.DriveMv(pad, mv);
+        }
+
+        protected int AnalogMv(int pad, int vddMv = 3300)
+        {
+            if(pad < 0 || port == null) return -1;
+            if(port.PadDriven(pad, out var level)) return level ? vddMv : 0;
+            return (port as IPP_AnalogPads)?.PadMv(pad) ?? -1;
         }
 
         // Virtual time now, in nanoseconds

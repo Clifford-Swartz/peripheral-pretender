@@ -145,6 +145,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void WatchLevel(int pin, Action<bool> changed);
     }
 
+    // Analog levels on pads (PP_Port), in millivolts: a part off the chip
+    // with an analog pin puts one on its pad (a Click's AN output; pp-qemu's
+    // MIKROBUS_AN line into the "ain" of the ADCs behind the socket's AN
+    // pad), and a model that reads a pad as an analog input takes it while
+    // the MCU does not drive the pad itself (the ADCs and ACs: their
+    // @ainPads). The pad's digital level is not changed by it.
+    public interface IPP_AnalogPads : IPeripheral
+    {
+        // Something off the chip puts @mv millivolts on pad @pin (group *
+        // 32 + n); -1 lets go
+        void DriveMv(int pin, int mv);
+
+        // The millivolts something off the chip puts on pad @pin; -1: nothing
+        int PadMv(int pin);
+
+        // Call @changed when PadMv(@pin) changes (the AC compares again)
+        void WatchMv(int pin, Action changed);
+    }
+
     // An analog output other models read (PP_Dac: VOUT and the internal
     // input of the ADC and AC), in mV; VOUT -1 while it does not drive it
     public interface IPP_DacOutput : IPeripheral
