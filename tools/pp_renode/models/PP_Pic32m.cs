@@ -37,13 +37,33 @@
 //   nothing waits or shifts. The character goes out (Renode's IUART) as
 //   its frame starts. Received characters fill the 8-level FIFO, OERR when
 //   it overflows. The requests: error (OERR, FERR, PERR), receive
-//   (URXISEL), transmit (UTXISEL): lines 0, 1 and 2.
+//   (URXISEL), transmit (UTXISEL): lines 0, 1 and 2. Clearing UTXEN or ON
+//   drops what waits and what shifts. The TX output (idle high, low with
+//   UTXINV; none while off) reaches the pins PPS selects, and while one of
+//   them is probed (PP_Port.Probe) each frame goes on it bit by bit, edge
+//   by edge at its bit times (pp-qemu's pp_wire).
+// PPSOUT ("ppsout"): the RPnR registers; each remappable pin takes the
+//   output of its group (the EDC's ppsgroup) whose code (ppsval) its RPnR
+//   holds (DS60001185H 12.3.3), from @pins ("RPB0R:B0:3,...": register,
+//   pad, group) and @outs ("U1TX:2:3,...": output, group, code). A pin
+//   whose output is UARTn's TX is handed to it (the GPIO block's
+//   PINCFG.PMUXEN on the PORT, function A) while its transmitter is on, and
+//   shows its level; else the pin is the port's.
 // TMR: Timer1 (type A, TCKPS 1, 8, 64, 256) and Timer2-5 (type B, 1 to
 //   256) count PBCLK over the prescaler up to PR, then reset to 0 and pulse
 //   their interrupt. Not modelled: T32 pairs, external clocks, gating.
 //
-// Not here, unlike pp-qemu: the UART frames on the pads (pp_wire) and the
-// PPS hand-over of UART TX pins to the UART.
+// PIC32MM (renode/mips, no pp-qemu model; DS60001324B): the same EVIC with
+//   the vector spacing in INTCON.VS (the controller presents the offset,
+//   EBase + 0x200 + vector * (VS << 3): the pack's linker script) and the
+//   shadow set of each priority in PRISS (PRInSS; single-vector mode SS0);
+//   the clock and reset unit ("cru", PP_Pic32mmCru): SYSCLK from FRC over
+//   FRCDIV, the system PLL (FRC or POSC times PLLMULT over PLLODIV), POSC,
+//   SOSC or LPRC, from FOSCSEL at reset (Registers 8-1, 8-2, 23-5); PBCLK
+//   is SYSCLK; CLKSTAT shows every enabled source ready.
+//
+// Not here, as in pp-qemu: the PPS inputs (stored; a UART receives from its
+// host whatever pins it is mapped to) and outputs other than UART TX.
 //
 
 using System;
@@ -51,13 +71,25 @@ using System.Collections.Generic;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.Bus;
 using Antmicro.Renode.Peripherals.CPU;
+using Antmicro.Renode.Peripherals.GPIOPort;
 using Antmicro.Renode.Peripherals.UART;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
+    // The oscillator block the UARTs and timers take PBCLK from ("osc" on a
+    // PIC32MX, "cru" on a PIC32MM)
+    public interface IPP_Pic32mClock : IPeripheral
+    {
+        ulong PbclkHz { get; }
+        event Action PbclkChanged;
+    }
+
     // The configuration words: DEVCFG3 is the first word at @config
     public static class PP_Pic32mConfig
     {
+        public static IPP_Pic32mClock Clock(Func<string, IPP_Pic32mClock> peer) =>
+            peer("osc") ?? peer("cru");
+
         public static uint Devcfg(IMachine machine, long config, int n) =>
             machine.SystemBus.ReadDoubleWord((ulong)(config + 4 * (3 - n)));
     }
@@ -69,9 +101,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // @vectors: "irq:vector,..." (the descriptor's interrupt table);
         // @config: the configuration words' address (DEVCFG3)
         public PP_Pic32mEvic(IMachine machine, string table, long size = 0x400,
-            string vectors = "", int irqs = 0, long config = 0, int shadowSets = 1)
+            string vectors = "", int irqs = 0, long config = 0, int shadowSets = 1,
+            bool intconVs = false)
             : base(machine, table, size)
         {
+            this.intconVs = intconVs;
             this.irqs = Math.Min(irqs, MaxIrq);
             this.config = config;
             this.shadowSets = shadowSets;
@@ -164,7 +198,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     }
                 }
             }
-            if(!mvec)
+            if(intconVs)
+            {
+                // PIC32MM: PRISS (SS0 in single-vector mode, PRInSS)
+                var priss = V("PRISS");
+                if(!mvec)
+                {
+                    bestVec = 0;
+                    srs = priss & 1;
+                }
+                else
+                {
+                    srs = bestIp != 0 ? (priss >> (int)(4 * bestIp)) & 0xF : 0;
+                }
+            }
+            else if(!mvec)
             {
                 bestVec = 0;
                 srs = (intcon & IntconSs0) != 0 ? 1u : 0u;
@@ -175,7 +223,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             if(shadowSets == 0) srs = 0;
             if(bestIp != 0) SetReg32("INTSTAT", bestVec | bestIp << 8);
-            cpu?.EicRequest(bestIp, bestVec, srs);
+            if(intconVs && mvec)
+            {
+                // the pack's linker script: EBase + 0x200 + vector * (VS << 3)
+                var vs = (intcon >> 16) & 0x7F;
+                cpu?.EicRequestOffset(bestIp, bestVec, 0x200 + bestVec * (vs << 3), srs);
+            }
+            else
+            {
+                cpu?.EicRequest(bestIp, bestVec, srs);
+            }
         }
 
         // DS60001185H Register 28-4: FSRSSEL<2:0> is DEVCFG3<18:16>
@@ -193,6 +250,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly int irqs;
         private readonly long config;
         private readonly int shadowSets;
+        private readonly bool intconVs;
         private PP_MipsCpu cpu;
         private bool linked;
         private uint? fsrssel;
@@ -200,7 +258,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // -- OSC --------------------------------------------------------------------
 
-    public class PP_Pic32mOsc : PP_BzBlock
+    public class PP_Pic32mOsc : PP_BzBlock, IPP_Pic32mClock
     {
         public PP_Pic32mOsc(IMachine machine, string table, long size = 0x400,
             long config = 0, long poscHz = 0, long soscHz = 0)
@@ -342,14 +400,148 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong sysclk = FrcHz, pbclk = FrcHz / 8;
     }
 
+    // -- PIC32MM CRU ------------------------------------------------------------
+
+    public class PP_Pic32mmCru : PP_BzBlock, IPP_Pic32mClock
+    {
+        // @foscsel: the FOSCSEL configuration word's address (DS60001324B
+        // Table 23-3: 0x1FC017D4)
+        public PP_Pic32mmCru(IMachine machine, string table, long size = 0x400,
+            long foscsel = 0, long poscHz = 0, long soscHz = 0)
+            : base(machine, table, size)
+        {
+            this.foscsel = foscsel;
+            this.poscHz = (ulong)poscHz;
+            this.soscHz = (ulong)soscHz;
+        }
+
+        public ulong SysclkHz
+        {
+            get
+            {
+                Load();
+                return sysclk;
+            }
+        }
+
+        public ulong PbclkHz => SysclkHz;
+
+        public event Action PbclkChanged;
+
+        protected override bool ReadsHaveEffects => true;
+
+        protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
+        {
+            if(!loaded)
+            {
+                Load();
+                return Get(Storage(r), idx);
+            }
+            return stored;
+        }
+
+        protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
+        {
+            Load();
+            var name = Storage(r).Name;
+            if(name == "OSCCON")
+            {
+                var v = V("OSCCON");
+                if((v & Oswen) != 0)
+                {
+                    // The switch to NOSC completes at once
+                    v = (v & ~(7u << 12)) | (((v >> 8) & 7) << 12);
+                    SetReg32("OSCCON", v & ~Oswen);
+                }
+            }
+            Update();
+        }
+
+        protected override void ResetHold()
+        {
+            loaded = false;
+        }
+
+        // OSCCON and SPLLCON from FOSCSEL (Registers 8-1, 8-2, 23-5): read
+        // once the image is there
+        private void Load()
+        {
+            if(loaded) return;
+            loaded = true;
+            var cfg = machine.SystemBus.ReadDoubleWord((ulong)foscsel);
+            var fnosc = cfg & 7;
+            uint v = fnosc << 12 | fnosc << 8;
+            if(((cfg >> 6) & 1) != 0) v |= Soscen;
+            poscOff = ((cfg >> 8) & 3) == 3;
+            SetReg32("OSCCON", v);
+            // PLLMULT 3x, PLLODIV 1 (Register 8-2's reset), PLLICLK from PLLSRC
+            SetReg32("SPLLCON", 1u << 16 | (((cfg >> 4) & 1) != 0 ? PllIclk : 0));
+            Update();
+        }
+
+        private ulong Sysclk(uint osccon)
+        {
+            var frc = FrcHz / Div256[(osccon >> 24) & 7];
+            switch((osccon >> 12) & 7)
+            {
+                case 1:
+                {
+                    var spll = V("SPLLCON");
+                    ulong input = (spll & PllIclk) != 0 ? FrcHz : (poscOff ? 0 : poscHz);
+                    return input * PllMult[(spll >> 16) & 7] / Div256[(spll >> 24) & 7];
+                }
+                case 2: return poscOff ? 0 : poscHz;
+                case 4: return (osccon & Soscen) != 0 ? soscHz : 0;
+                case 5: return LprcHz;
+                default: return frc;
+            }
+        }
+
+        private void Update()
+        {
+            var osccon = V("OSCCON");
+            var sys = Sysclk(osccon);
+            // CLKSTAT: every source that runs is ready at once
+            uint stat = FrcRdy | SpdivRdy | LprcRdy;
+            if(!poscOff && poscHz != 0) stat |= PoscRdy;
+            if((osccon & Soscen) != 0 && soscHz != 0) stat |= SoscRdy;
+            if(((osccon >> 12) & 7) == 1) stat |= SpllRdy;
+            SetReg32("CLKSTAT", stat);
+            var changed = sys != sysclk;
+            sysclk = sys;
+            if(!changed) return;
+            var cpu = Peer<PP_MipsCpu>("cpu");
+            if(cpu != null && sys != 0)
+            {
+                cpu.CountFrequency = sys / 2;
+                cpu.PerformanceInMips = (uint)Math.Max(1, sys / 1000000);
+            }
+            PbclkChanged?.Invoke();
+        }
+
+        private static readonly uint[] PllMult = { 2, 3, 4, 6, 8, 12, 24, 24 };
+        private static readonly uint[] Div256 = { 1, 2, 4, 8, 16, 32, 64, 256 };
+        private const ulong FrcHz = 8000000, LprcHz = 32000;
+        private const uint Oswen = 1u << 0, Soscen = 1u << 1, PllIclk = 1u << 7;
+        private const uint SpllRdy = 1u << 7, LprcRdy = 1u << 5, SoscRdy = 1u << 4;
+        private const uint PoscRdy = 1u << 2, SpdivRdy = 1u << 1, FrcRdy = 1u << 0;
+
+        private readonly long foscsel;
+        private readonly ulong poscHz, soscHz;
+        private bool poscOff, loaded;
+        private ulong sysclk = FrcHz;
+    }
+
     // -- UART -------------------------------------------------------------------
 
     public class PP_Pic32mUart : PP_BzBlock, IUART
     {
-        public PP_Pic32mUart(IMachine machine, string table, long size = 0x400)
+        public PP_Pic32mUart(IMachine machine, string table, long size = 0x400, int number = 0)
             : base(machine, table, size)
         {
-            txTimer = new VTimer(this, "uart-tx", _ => TxDone());
+            this.number = number;
+            txTimer = new VTimer(this, "uart-tx", at => TxDone(at));
+            wireTimer = new VTimer(this, "uart-wire", at => WireStep(at));
         }
 
         // -- IUART ---------------------------------------------------------------
@@ -376,7 +568,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             get
             {
-                var hz = Cached<PP_Pic32mOsc>("osc")?.PbclkHz ?? 0;
+                var hz = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>)?.PbclkHz ?? 0;
                 var div = ((V("UxMODE") & ModeBrgh) != 0 ? 4u : 16u) * ((V("UxBRG") & 0xFFFF) + 1);
                 return (uint)(hz / div);
             }
@@ -435,7 +627,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if(TxEnabled() && txCount < Fifo)
                 {
                     txFifo[txCount++] = (ushort)(written & 0x1FF);
-                    if(!tsrBusy) TxLoad();
+                    if(!tsrBusy) TxLoad(-1);
                 }
                 // else: off (ignored) or full (UTXBF: the character is lost)
             }
@@ -497,52 +689,119 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private bool TxEnabled() => On() && (V("UxSTA") & StaUtxen) != 0;
 
-        private void Update() => UpdateIrq();
-
-        // The frame's length in bits and its time (ns); 0 with no PBCLK
-        private int Frame(out long ns)
+        private void Update()
         {
-            ns = 0;
-            var hz = Cached<PP_Pic32mOsc>("osc")?.PbclkHz ?? 0;
+            UpdateIrq();
+            TxOut(-1);
+        }
+
+        // TX idles high; UTXINV inverts it (IrDA off)
+        private int Idle() => (V("UxSTA") & StaUtxinv) != 0 ? 0 : 1;
+
+        // The TX output: while ON and UTXEN the frame's level or idle, else
+        // -1 (the pin's); to the PPS, at @at (-1: now)
+        private void TxOut(long at)
+        {
+            var level = !TxEnabled() ? -1 : wireLevel >= 0 ? wireLevel : Idle();
+            if(level == txLevel) return;
+            txLevel = level;
+            Cached<PP_Pic32mPpsout>("ppsout")?.UartTx(number, level, at);
+        }
+
+        // The frame of @c (@bits, the first on the wire in bit 0), its length
+        // in bits and its bit time (ns); 0 with no PBCLK
+        private int Frame(ushort c, out ulong bits, out double bitNs)
+        {
+            bits = 0;
+            bitNs = 0;
+            var hz = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>)?.PbclkHz ?? 0;
             if(hz == 0) return 0;
             var mode = V("UxMODE");
             var pdsel = (mode >> 1) & 3;
-            var n = 1 + (pdsel == 3 ? 9 : 8) + (pdsel == 1 || pdsel == 2 ? 1 : 0) +
-                    ((mode & ModeStsel) != 0 ? 2 : 1);
+            var data = pdsel == 3 ? 9 : 8;
+            var d = (ulong)c & ((1UL << data) - 1);
+            bits = d << 1;                              // the start bit: 0
+            var n = 1 + data;
+            if(pdsel == 1 || pdsel == 2)                // even, odd parity
+            {
+                var ones = 0;
+                for(var v = d; v != 0; v >>= 1) ones += (int)(v & 1);
+                bits |= (ulong)((ones & 1) ^ (pdsel == 2 ? 1 : 0)) << n++;
+            }
+            var stop = (mode & ModeStsel) != 0 ? 2 : 1;
+            bits |= ((1UL << stop) - 1) << n;
+            n += stop;
+            if(Idle() == 0) bits ^= (1UL << n) - 1;    // UTXINV
             // Equations 21-1 and 21-2
-            var bitNs = (double)((mode & ModeBrgh) != 0 ? 4 : 16) * ((V("UxBRG") & 0xFFFF) + 1) * 1e9 / hz;
-            ns = (long)Math.Ceiling(bitNs * n);
+            bitNs = (double)((mode & ModeBrgh) != 0 ? 4 : 16) * ((V("UxBRG") & 0xFFFF) + 1) * 1e9 / hz;
             return n;
         }
 
-        // The next character into the shift register
-        private void TxLoad()
+        // The next character into the shift register, at @at (-1: now)
+        private void TxLoad(long at)
         {
             var c = txFifo[0];
             txCount--;
             Array.Copy(txFifo, 1, txFifo, 0, txCount);
             CharReceived?.Invoke((byte)c);
-            if(Frame(out var ns) == 0)
+            var n = Frame(c, out var bits, out var bitNs);
+            if(n == 0)
             {
                 tsrBusy = false;            // no clock: at once
                 return;
             }
+            var start = at >= 0 ? at : NowNs();
             tsrBusy = true;
-            txTimer.Mod(NowNs() + ns);
+            txTimer.Mod(start + (long)Math.Ceiling(bitNs * n));
+            if(Cached<PP_Pic32mPpsout>("ppsout")?.Probing(number) == true)
+            {
+                wireBits = bits;
+                wireN = n;
+                wireK = 0;
+                wireStart = start;
+                wireBitNs = bitNs;
+                WireStep(start);
+            }
         }
 
-        private void TxDone()
+        // The wire at bit wireK of the frame, from @at; then the timer for the
+        // next bit of the other level (the stop bits last to the frame's end)
+        private void WireStep(long at)
+        {
+            var level = (int)((wireBits >> wireK) & 1);
+            wireLevel = level;
+            TxOut(at);
+            var k = wireK + 1;
+            while(k < wireN && (int)((wireBits >> k) & 1) == level) k++;
+            if(k < wireN)
+            {
+                wireK = k;
+                wireTimer.Mod(wireStart + (long)Math.Round(k * wireBitNs));
+            }
+        }
+
+        private void TxDone(long at)
         {
             tsrBusy = false;
-            if(txCount != 0 && TxEnabled()) TxLoad();
+            if(txCount != 0 && TxEnabled())
+            {
+                TxLoad(at);
+            }
+            else if(wireLevel >= 0)
+            {
+                wireLevel = -1;             // back to idle
+                TxOut(at);
+            }
             Update();
         }
 
         private void TxAbort()
         {
             txTimer?.Del();
+            wireTimer?.Del();
             txCount = 0;
             tsrBusy = false;
+            wireLevel = -1;
         }
 
         private const int Fifo = 8;                 // DS60001185H 20.0
@@ -551,11 +810,152 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const uint StaPerr = 1u << 3, StaRidle = 1u << 4, StaTrmt = 1u << 8;
         private const uint StaUtxbf = 1u << 9, StaUtxen = 1u << 10, StaUrxen = 1u << 12;
 
+        private const uint StaUtxinv = 1u << 13;
+
         private readonly ushort[] rx = new ushort[Fifo];
         private readonly ushort[] txFifo = new ushort[Fifo];
-        private readonly VTimer txTimer;
+        private readonly VTimer txTimer, wireTimer;
+        private readonly int number;
         private int rxHead, rxCount, txCount;
         private bool tsrBusy;
+        private int txLevel = -2, wireLevel = -1;
+        private ulong wireBits;
+        private int wireN, wireK;
+        private long wireStart;
+        private double wireBitNs;
+    }
+
+    // -- PPSOUT -------------------------------------------------------------------
+
+    public class PP_Pic32mPpsout : PP_BzBlock
+    {
+        public PP_Pic32mPpsout(IMachine machine, string table, long size = 0x400,
+            string pins = "", string outs = "")
+            : base(machine, table, size)
+        {
+            foreach(var item in pins.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var f = item.Split(':');
+                pinReg.Add(f[0]);
+                pinPad.Add((f[1][0] - 'A') * 32 + int.Parse(f[1].Substring(1)));
+                pinGroup.Add(int.Parse(f[2]));
+            }
+            foreach(var item in outs.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var f = item.Split(':');
+                outGroup.Add(int.Parse(f[1]));
+                outValue.Add(int.Parse(f[2]));
+                var n = 0;
+                outUart.Add(f[0].StartsWith("U") && f[0].EndsWith("TX") &&
+                            int.TryParse(f[0].Substring(1, f[0].Length - 3), out n) ? n : 0);
+            }
+            sel = new int[pinReg.Count];
+            drive = new int[pinReg.Count];
+            for(var k = 0; k < sel.Length; k++) sel[k] = drive[k] = -1;
+        }
+
+        // UARTn's TX at @level (-1: off), from @at (-1: now)
+        public void UartTx(int n, int level, long at)
+        {
+            if(n <= 0 || n >= uartTx.Length) return;
+            uartTx[n] = level;
+            Drive(at);
+        }
+
+        // Whether a pad UARTn's TX can reach (a pin of a group that has UnTX)
+        // is probed: its frames go on the wire bit by bit then
+        public bool Probing(int n)
+        {
+            var port = Cached<PP_Port>("port");
+            if(port == null) return false;
+            for(var k = 0; k < pinPad.Count; k++)
+            {
+                if(!port.Probed(pinPad[k])) continue;
+                for(var j = 0; j < outUart.Count; j++)
+                {
+                    if(outUart[j] == n && outGroup[j] == pinGroup[k]) return true;
+                }
+            }
+            return false;
+        }
+
+        // Each pin's output: the one of its group with the code its RPnR
+        // holds; a code no output of the group has selects none (LATx)
+        private void Update()
+        {
+            for(var k = 0; k < sel.Length; k++)
+            {
+                var v = (int)V(pinReg[k]);
+                sel[k] = -1;
+                for(var j = 0; v != 0 && j < outUart.Count; j++)
+                {
+                    if(outGroup[j] == pinGroup[k] && outValue[j] == v)
+                    {
+                        sel[k] = j;
+                        break;
+                    }
+                }
+            }
+            Drive(-1);
+        }
+
+        // The pins whose output is a UART's TX: handed to it (PMUXEN, function
+        // A) while its transmitter is on, at its level; else the GPIO's. A pin
+        // taken is driven before it is muxed and one given back is unmuxed
+        // before it is let go, so the pad does not glitch
+        private void Drive(long at)
+        {
+            var port = Cached<PP_Port>("port");
+            if(port == null) return;
+            port.At(at);
+            try
+            {
+                var level = new int[sel.Length];
+                var mask = new uint[Groups];
+                for(var k = 0; k < sel.Length; k++)
+                {
+                    var n = sel[k] >= 0 ? outUart[sel[k]] : 0;
+                    level[k] = n > 0 && n < uartTx.Length ? uartTx[n] : -1;
+                    if(level[k] >= 0 && pinPad[k] / 32 < Groups) mask[pinPad[k] / 32] |= 1u << (pinPad[k] % 32);
+                }
+                for(var k = 0; k < sel.Length; k++)
+                {
+                    if(level[k] >= 0 && level[k] != drive[k])
+                    {
+                        drive[k] = level[k];
+                        port.DriveFunction(pinPad[k], 0, level[k]);
+                    }
+                }
+                for(var g = 0; g < Groups; g++)
+                {
+                    Cached<PP_BzGpio>("port" + (char)('a' + g))?.SetPpsMask(mask[g]);
+                }
+                for(var k = 0; k < sel.Length; k++)
+                {
+                    if(level[k] < 0 && drive[k] >= 0)
+                    {
+                        drive[k] = -1;
+                        port.DriveFunction(pinPad[k], 0, -1);
+                    }
+                }
+            }
+            finally
+            {
+                port.At(-1);
+            }
+        }
+
+        protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we) => Update();
+
+        protected override void ResetExit() => Update();
+
+        private const int Groups = 11;              // PORTA..PORTK
+
+        private readonly List<string> pinReg = new List<string>();
+        private readonly List<int> pinPad = new List<int>(), pinGroup = new List<int>();
+        private readonly List<int> outGroup = new List<int>(), outValue = new List<int>(), outUart = new List<int>();
+        private readonly int[] sel, drive;
+        private readonly int[] uartTx = { -1, -1, -1, -1, -1, -1, -1 };
     }
 
     // -- TMR --------------------------------------------------------------------
@@ -629,7 +1029,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Subscribe()
         {
             if(subscribed) return;
-            var osc = Cached<PP_Pic32mOsc>("osc");
+            var osc = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>);
             if(osc == null) return;
             subscribed = true;
             osc.PbclkChanged += () =>
@@ -641,7 +1041,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             };
         }
 
-        private ulong Pbclk() => lastHz = Cached<PP_Pic32mOsc>("osc")?.PbclkHz ?? 0;
+        private ulong Pbclk() => lastHz = PP_Pic32mConfig.Clock(Cached<IPP_Pic32mClock>)?.PbclkHz ?? 0;
 
         private uint Prescale(uint con)
         {

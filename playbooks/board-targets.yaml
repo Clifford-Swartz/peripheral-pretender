@@ -109,8 +109,9 @@ kits:
   - {kit: EV17P63A, name: dsPIC33AK Curiosity Nano, device: dsPIC33AK128MC106}
   - {kit: DM330030, name: dsPIC33CK Curiosity, device: dsPIC33CK256MP508, checked: true, status: done}
 
-  # PIC32 MIPS: the PIC32MX (M4K) runs; the microAptiv parts need their cores
-  - {kit: DM320101, name: PIC32MM Curiosity, device: PIC32MM0064GPL036}
+  # PIC32 MIPS: the PIC32MX (M4K) runs; the PIC32MM (microAptiv UC) on Renode only;
+  # the MK and MZ need the microAptiv MPU core and DSP r2
+  - {kit: DM320101, name: PIC32MM Curiosity, device: PIC32MM0064GPL036, checked: true, status: done}
   - {kit: DM320103, name: PIC32MX470 Curiosity, device: PIC32MX470F512H, checked: true, status: done}
   - {kit: EV87D54A, name: PIC32MZ DA Curiosity, device: PIC32MZ2064DAR176}
   - {kit: EV15D86A, name: PIC32MK MCA Curiosity Pro, device: PIC32MK0512MCF100}

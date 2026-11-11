@@ -31,3 +31,18 @@ programmed by drag and drop (`py -m harness.nano_run <hex> --allow-program --out
 |---|---|---|
 | `*-vcom.bin` | VCOM bytes of `firmware/avr-hello` apps, 2026-10-14 | compared byte for byte by `tests/golden/test_avr64ea48_silicon.py` |
 | `adc-silicon.txt` | VCOM bytes of `APP=adc` (VDD 3.31 V, 2026-10-15) | a record: the codes follow the supply; the twin passes the same checks (`test_adc_checks_pass`). Its SIGROW TEMPSENSE0/1 (0xFDCE, 0xEC7E) are in `profiles/avr64ea48.yaml` |
+
+## `pic32mm0064gpl036-mdb/`
+
+Not silicon: the MPLAB X v6.20 simulator (MDB, Hwtool SIM, device
+PIC32MM0064GPL036), 2026-11-10, for the PIC32MM Curiosity (DM320101), which
+runs on Renode only (pp-qemu has no microAptiv core) and has no silicon here.
+
+| file | content | how |
+|---|---|---|
+| `hello.txt`, `isa.txt`, `blinky.txt` | UART2 output of `firmware/pic32m-hello` (board `pic32mm_curiosity`) | `py -m harness.mdb_sim firmware/pic32m-hello/build/pic32mm_curiosity/<app>.elf --device PIC32MM0064GPL036 --uart 2` |
+
+The simulator models no DEVID, no OSCCON, a generic microAptiv's CP0
+(Config3 with the DSP ASE, PRId 0x00010000) and no PRISS shadow sets, and
+its RB7 reads low (no board pull-up on SW0). `tests/renode/test_renode_mips.py`
+compares the rest; the data sheet (DS60001324B) gives those values.

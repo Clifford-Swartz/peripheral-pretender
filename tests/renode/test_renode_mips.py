@@ -31,6 +31,10 @@ ROOT = Path(__file__).resolve().parents[2]
 INSN = ROOT / "firmware" / "mips-insn" / "build"
 HELLO = ROOT / "firmware" / "pic32m-hello" / "build" / "pic32mx470_curiosity"
 BOARD = "dm320103"
+# PIC32MM Curiosity: Renode only (microAptiv UC, microMIPS)
+MM_HELLO = ROOT / "firmware" / "pic32m-hello" / "build" / "pic32mm_curiosity"
+MM_BOARD = "dm320101"
+MM_SIM = ROOT / "golden" / "pic32mm0064gpl036-mdb"
 
 
 def _mips_renode() -> Path:
@@ -151,3 +155,135 @@ def test_isa_passes():
     res = run(elf, BOARD, seconds=1.0)
     assert res.firmware_exit == 0, res.uart + res.log[-2000:]
     assert "isa: 00 failures" in res.uart
+
+
+# -- the PIC32MM Curiosity (DM320101): Renode only, no pp-qemu reference ---
+#
+# No lockstep partner: the checks are the data sheet's (DS60001324B) and the
+# MPLAB simulator's transcripts of the same images (golden/
+# pic32mm0064gpl036-mdb). The simulator models no DEVID, no OSCCON and a
+# generic microAptiv's CP0 (Config3 with DSP, no MCU-only ISA), and no
+# PRISS shadow sets: those lines differ, by the data sheet.
+
+
+def _sim(app: str) -> list[str]:
+    return (MM_SIM / f"{app}.txt").read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+
+
+def test_mm_platform_from_the_descriptor(tmp_path):
+    """The microAptiv UC; the clock and reset unit from FOSCSEL (Table
+    23-3: 0x1FC017D4); the interrupt controller with INTCON.VS and PRISS;
+    UART2 (the mikroBUS console) on vectors 42, 40, 41 (Table 7-2)"""
+    plat = generate(MM_BOARD, tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    assert plat.console == "uart2"
+    assert 'cpuType: "microAptivUC"' in repl
+    assert "ram: Memory.MappedMemory @ sysbus 0x0\n    size: 0x2000" in repl
+    assert "cru: Miscellaneous.PP_Pic32mmCru @ sysbus 0x1F802000" in repl
+    assert "    foscsel: 0x1FC017D4" in repl and "    soscHz: 32768" in repl
+    assert "int: Miscellaneous.PP_Pic32mEvic @ sysbus 0x1F80F000" in repl
+    assert "    intconVs: true" in repl
+    assert "    [0-2] -> int@[42, 40, 41]" in repl
+    assert "tmr1: Miscellaneous.PP_Pic32mTmr @ sysbus 0x1F808000" in repl
+
+
+def test_mm_hello_data_sheet_and_simulator():
+    """hello: DEVID (Table 23-1), PRId (DS60001192B Register 50-27),
+    Config, Config1, Config3 (Registers 3-1 to 3-3), OSCCON on the system
+    PLL (FOSCSEL FNOSC = PLL); the six 150 ms delays on the core timer at
+    SYSCLK / 2 (24 MHz: FRC x 3); the rest as the simulator prints it"""
+    _mips_renode()
+    elf = _elf(MM_HELLO, "hello", "make -C firmware/pic32m-hello BOARD=pic32mm_curiosity")
+    early = run(elf, MM_BOARD, seconds=0.8)
+    assert early.firmware_exit is None, early.uart
+    res = run(elf, MM_BOARD, seconds=1.0)
+    assert res.firmware_exit == 0, res.log[-2000:]
+    lines = res.uart.replace("\r\n", "\n").split("\n")
+    assert ("id: devid=0x06B16053 prid=0x00019E00 config=0xA4210582 "
+            "config1=0x80000012 config3=0x00237068") in lines
+    assert "clock: osccon=0x00001100" in lines
+    same = [l for l in _sim("hello") if not l.startswith(("id:", "clock:"))]
+    assert [l for l in lines if not l.startswith(("id:", "clock:"))] == same
+
+
+def test_mm_isa_passes():
+    """isa.elf in microMIPS: the instruction results, exceptions, the core
+    timer and software interrupts through INTCON.VS offsets, PRISS's shadow
+    set for priority 7. The simulator agrees but for the shadow set it does
+    not model"""
+    _mips_renode()
+    elf = _elf(MM_HELLO, "isa", "make -C firmware/pic32m-hello BOARD=pic32mm_curiosity")
+    res = run(elf, MM_BOARD, seconds=1.0)
+    assert res.firmware_exit == 0, res.uart + res.log[-2000:]
+    assert "isa: 00 failures" in res.uart
+    sim = _sim("isa")
+    assert [l for l in sim if l.startswith("FAIL")] == [
+        "FAIL srs CSS got=0x00000000 want=0x00000001",
+        "FAIL srs rdpgpr sp got=0x80001FA8 want=0x80001FB0"]
+
+
+def test_mm_blinky_starts():
+    """blinky on Timer1 (no Timer2 on the PIC32MM): its banner. SW0 has the
+    board's pull-up here; the simulator's RB7 reads low (pressed)"""
+    _mips_renode()
+    elf = _elf(MM_HELLO, "blinky", "make -C firmware/pic32m-hello BOARD=pic32mm_curiosity")
+    res = run(elf, MM_BOARD, seconds=1.0)
+    lines = res.uart.replace("\r\n", "\n").split("\n")
+    assert lines[:2] == _sim("blinky")[:2]
+    assert not any("SW0 pressed" in l for l in lines)
+
+
+# -- UART1 on its pad through PPS, probed (pp-qemu patches 0139-0141) ---------
+
+# hello: UART1 TX on RPF0 (PF00) by RPF0R = 3 (U1TX, the EDC's ppsval in
+# group 2), BRGH, U1BRG 103 at PBCLK 48 MHz: PBCLK / (4 (U1BRG + 1))
+# (DS60001107H Equation 21-2), as tests/instruments/test_probe_wire.py has
+# it for pp-qemu
+MX_BIT_NS = 4 * 104 * 1e9 / 48e6
+
+
+def test_platform_routes_pps_outputs(tmp_path):
+    """PPSOUT takes the generated remappable pins and outputs (the EDC's
+    ppsgroup and ppsval); the UARTs know their number"""
+    plat = generate(BOARD, tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    assert plat.probes
+    assert "ppsout: Miscellaneous.PP_Pic32mPpsout @ sysbus 0x1F80FB40" in repl
+    pins = next(l for l in repl.split("\n") if l.startswith("    pins:"))
+    outs = next(l for l in repl.split("\n") if l.startswith("    outs:"))
+    assert "RPF0R:F0:2" in pins and "U1TX:2:3" in outs
+    assert "uart1: Miscellaneous.PP_Pic32mUart @ sysbus 0x1F806000\n" in repl
+    assert "    number: 1" in repl
+    assert not generate(MM_BOARD, tmp_path / "mm").probes
+
+
+def test_twin_on_renode_draws_uart1_on_its_pad():
+    """The bench's Renode twin probes PF00: UART1's frames are on it bit by
+    bit, decode to the console's bytes, at the bit time BRGH and U1BRG give
+    to the nanosecond; PE04 (LED1, a GPIO) is recorded edge by edge too"""
+    from tools.bench import Bench
+    from tools.instruments import wire
+    _mips_renode()
+    elf = _elf(HELLO, "hello", "make -C firmware/pic32m-hello")
+    bench = Bench.twin(BOARD, engine="renode", renode_step_s=0.01)
+    tw = bench.instruments["twin"]
+    assert tw.features["pad_waveforms"] is True
+    with bench:
+        bench.arm("target")
+        bench.program(elf)
+        bench.reset(halt=True)
+        bench.start_logic(["pin:PF00", "pin:PE04"], 1.0)
+        bench.run()
+        cap = bench.fetch_logic()
+        console = bytes(f.value for f in tw.console_frames())
+    tr = cap.traces["pin:PF00"]
+    assert tr.resolution_s < 1e-7                   # an instruction, not a step
+    decoded = wire.uart_decode(tr.edges_ns(), tr.initial, 115200,
+                               t_end=tr.t_end_s * 1e9)
+    got = bytes(c.value for c in decoded)
+    assert len(got) > 100 and all(c.framing_ok for c in decoded)
+    assert got == console[:len(got)] and len(console) - len(got) <= 1
+    assert b"PIC32MX470F512H on PIC32MX470 Curiosity" in got
+    measured = wire.bit_period_ns(tr.edges_ns(), 1e9 / 115200)
+    assert measured == pytest.approx(MX_BIT_NS, abs=1)
+    assert len(cap.traces["pin:PE04"].edges) >= 6   # hello's blinks

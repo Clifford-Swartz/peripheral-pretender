@@ -423,6 +423,9 @@ class Platform:
     # probes (Record/Levels/TakeRecords, Stats, Probe; the console's
     # TakeSent): serial frames on probed pads (tools/pp_renode/probe.py)
     recorder: bool = False
+    # renode/mips: the PORT records probed pads (Probe, Edges) and the
+    # serial models draw their frames on them (pad_waveforms())
+    probes: bool = False
 
     def load(self, elf: Path) -> list[str]:
         """Monitor commands that put @elf on the bus, after setup."""
@@ -481,6 +484,20 @@ def has_recorder(device: str) -> bool:
     """Whether @device's platform has the event recorder and probes
     (Platform.recorder), without generating it (renode/pic16)"""
     return bool(device) and tlib_core(device) in RECORDER_CORES
+
+
+def pad_waveforms(board_id: str) -> bool:
+    """renode/mips: whether @board_id's platform draws its serial lines'
+    frames on probed pads (the PIC32MX UARTs through PPS: Platform.probes).
+    The PIC16's recorder is the other way to it (has_recorder())."""
+    from .mips import pad_waveforms as mips_waveforms
+    board = json.loads((store.board(board_id) / "board.json")
+                       .read_text(encoding="utf-8"))
+    if tlib_core(board.get("device", "")) != "mips":
+        return False
+    dev = json.loads(store.path(f"devices/{board['device']}.json")
+                     .read_text(encoding="utf-8"))
+    return mips_waveforms(dev)
 
 
 def console_sercom(board: dict) -> str | None:
@@ -1048,7 +1065,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # Renode's LoadELF takes physical addresses: mips.loadable()
         return Platform(repl, console, [], models, port, tables, setup, {},
                         lambda image, folder: [
-                            f"sysbus LoadELF @{_monitor_path(mips.loadable(image, folder))}"])
+                            f"sysbus LoadELF @{_monitor_path(mips.loadable(image, folder))}"],
+                        probes=mips.pad_waveforms(dev))
     # -- end renode/mips ------------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")

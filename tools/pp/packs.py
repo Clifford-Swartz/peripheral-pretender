@@ -105,6 +105,7 @@ FAMILIES = {
     "pic24fj64gu205": "pic24f-gu",
     "dspic33ck64mc105": "dspic33ck-mc",
     "dspic33ck256mp508": "dspic33ck-mp",
+    "pic32mm0064gpl036": "pic32mm",
     "avr64ea48": "avr-ea",
     "atsame51j20a": "same5x",
     "pic16f18446": "pic16f1",

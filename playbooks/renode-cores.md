@@ -267,8 +267,8 @@ Expose what peripheral models need (AVR: `CcpStatus`, the CPUINT registers,
 | PIC16 (enhanced mid-range) | done: 10.1 | target/pic16, 2.2 k lines, ours (LGPL in tlib) | the five PIC16 Curiosity Nanos (any `pic16f1` device) | under a day |
 | PIC18 | done: 10.2 | target/pic18, 3.1 k lines, ours (LGPL in tlib) | the five PIC18 kits (`PIC18_DEVICES`) | |
 | PIC24/dsPIC | done: 10.3 | target/pic24, 3.9 k lines, ours (LGPL in tlib) | the five PIC24/dsPIC kits (`PIC24_DEVICES`) | two days |
-| PIC32 MIPS, M4K | done: 10.4 | QEMU target/mips (LGPL; GPL files rewritten) + pp's M4K/shadow sets/EIC | the PIC32MX470 Curiosity (`MIPS_DEVICES`) | one session |
-| PIC32 MIPS, microAptiv | next | as the M4K | PIC32MM (microMIPS), PIC32MK and MZ (DSP r2, the MZ EF's FPU, a TLB on MZ) | 1-2 weeks |
+| PIC32 MIPS: M4K, microAptiv UC | done: 10.4 | QEMU target/mips (LGPL; GPL files rewritten) + pp's M4K/shadow sets/EIC; microMIPS | the PIC32MX470 Curiosity; the PIC32MM Curiosity (DM320101), Renode only (`MIPS_DEVICES`) | one session each |
+| PIC32 MIPS, microAptiv (MK, MZ) | next | as the M4K | PIC32MK and MZ: DSP r2, the MZ EF's FPU, a TLB on MZ | 1-2 weeks |
 | more kits of a done core | next | | the device's facts and models (C# ports of pp-qemu's peripherals), then the core's test file and the Renode fleet for the kit | per kit |
 
 A time is for core + lockstep image + C# class; the board's models come on
@@ -633,10 +633,57 @@ What it taught:
   compare and a store.
 
 Not done: MTC0 to registers the M4K lacks is ignored (QEMU stores a few:
-Index, Wired, EntryHi, ...), the PPS hand-over of UART TX pins and the UART
-frames on the pads (pp_wire), the microAptiv cores. There is no fleet suite
-for the PIC32MX470 Curiosity (no Microchip example images): `fleet --engine
-renode` has no rows for it.
+Index, Wired, EntryHi, ...). There is no fleet suite for the PIC32 MIPS
+kits (no Microchip example images): `fleet --engine renode` has no rows for
+them.
+
+#### The microAptiv UC: the PIC32MM Curiosity (DM320101), Renode only
+
+No pp-qemu model, so no lockstep partner: the checks are the data sheet's
+(DS60001324B) and the MPLAB simulator's transcripts of the same images
+(`py -m harness.mdb_sim <elf> --device PIC32MM0064GPL036 --uart 2`, kept in
+`golden/pic32mm0064gpl036-mdb`). The core is the same tlib port with the
+microMIPS decoder (QEMU's micromips_translate.c.inc, LGPL) inlined by the
+port script, Config3.ISA = 1 so the core resets into microMIPS, and the
+EVIC's INTCON.VS offsets (`tlib_mips_eic_request_offset()`: EBase + 0x200
++ vector * (VS << 3)) and PRISS shadow sets.
+
+- **A Renode MappedMemory must be a whole number of 4 KiB pages.** The
+  PIC32MM's 6 KiB boot flash made LoadPlatformDescription stop with no
+  message (the monitor just waits). Bisect a silent platform by dropping
+  peripherals from the .repl (a scratch `bisect_repl.py`); round up.
+- The EDC gives the PIC32MM's system registers as SABA blocks that overlap
+  in one flat 32-bit window: the generator splits them by name (PPSIN,
+  PPSOUT, PMD, INT, ANCFG, CFG), and its interrupts have no irq-index (the
+  vector is the IRQ).
+- A kit whose chip only Renode has: `engine: renode` on its kit page and
+  in board.json's kit block. QEMU's machine list leaves it out; the kit
+  tests skip the QEMU side.
+- The MPLAB simulator models a generic microAptiv (Config3 with DSP, no
+  MCU-only ISA bits), no DEVID, no OSCCON and no PRISS shadow sets: expect
+  those lines to differ, by the data sheet, and nothing else.
+
+#### UART frames on probed pads, and PPS (pp-qemu patches 0139-0141)
+
+The PIC32MX470 Curiosity's Renode twin draws UART frames on the pads PPS
+gives them, so the bench's Renode twin can probe and decode them:
+
+- The generator puts the EDC's PPS tables in the device JSON (`"pps"`:
+  each remappable pin's RPnR, pad and group, each output's group and code);
+  `PP_Pic32mPpsout` selects each pin's output from them after each RPnR
+  write and hands a pin whose output is UARTn's TX to the UART while its
+  transmitter is on (the GPIO block's PINCFG.PMUXEN, function A on the
+  PORT: `PP_Port.DriveFunction`).
+- `PP_Port.Probe(pin)` records the pad's edges at their virtual time and
+  `Edges()` hands them over; while a pad its TX reaches is probed, the
+  UART puts each frame on it bit by bit with a clock entry per level
+  change, stamping each edge with the entry's own instant (`PP_Port.At`),
+  not `ElapsedVirtualTime` read in the callback.
+- The bench (`tools/bench/drivers/twin_engines.py`) probes the captured
+  pads where `platform.pad_waveforms()` says so and reads `Edges` after
+  each RunFor step: edges exact to an instruction, not to a step.
+- A pad handed over is driven before it is muxed and unmuxed before it is
+  let go; the other order shows a glitch on the probed pad.
 
 ## 11. One Renode with every core (renode/cores)
 
@@ -666,9 +713,12 @@ come together as follows; do the same for a sixth core.
   `Platform.loader` (image, folder) -> monitor commands, for the PIC16
   (`LoadFirmware`), the PIC24 (program words at twice their address) and
   MIPS (`mips.loadable()`, physical addresses); `sysbus LoadELF` otherwise.
-  `has_recorder()` is the cores in `RECORDER_CORES` (the PIC16 so far: the
-  event recorder, pad statistics, probes); a core opts in there and in its
-  `generate()`. `lockstep.CORES` has every core; a `Core` either names its
+  Pad waveforms on Renode come two ways: `has_recorder()` is the cores in
+  `RECORDER_CORES` (the PIC16 so far: the event recorder, pad statistics,
+  probes by pad name; `Platform.recorder`), and `pad_waveforms()` the MIPS
+  platforms whose PORT probes pins and whose UARTs draw frames through PPS
+  (`Platform.probes`); the bench's RenodeEngine takes either. A core opts
+  in to one of them in its `generate()` (and `RECORDER_CORES`). `lockstep.CORES` has every core; a `Core` either names its
   kit (`board`: Renode runs the kit's platform) or its memories with a
   `loader`, and may add `step_memory`, `extra`, `until`, `elf_args` (PIC18)
   and `bp_scale` (PIC24). `pp_accept.renode_kits.SWEPT_TLIB_CORES` says

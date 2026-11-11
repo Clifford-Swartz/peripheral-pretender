@@ -643,10 +643,31 @@ def edc_path(atdf_path: str, device: str) -> str | None:
     return path if os.path.isfile(path) else None
 
 
+# PIC32MM: the "SABA" integration (DOS 02610) is one module source for the
+# interrupt controller, the PPS, the peripheral module disables and the
+# configuration block, their SFRs spread over the SFR space (DS60001324B
+# Table 4-2 onwards). Its SFRs go to blocks by name, as the data sheet's
+# chapters have them; the ports keep their edc:grp (PORTA..)
+SABA_BLOCKS = [(r"RPCON|RPINR\d+", "PPSIN"), (r"RPOR\d+", "PPSOUT"),
+               (r"PMDCON|PMD\d+", "PMD"),
+               (r"INTCON|PRISS|INTSTAT|IPTMR|IFS\d+|IEC\d+|IPC\d+|OFF\d+", "INT"),
+               (r"ANCFG", "ANCFG"), (r"CFGCON|DEVID|SYSKEY", "CFG")]
+
+
+def _saba(s: Sfr) -> str | None:
+    """The block of a SABA SFR (SABA_BLOCKS), None for another source"""
+    if not _source(s.modsrc)[1].startswith("SABA"):
+        return None
+    for pattern, block in SABA_BLOCKS:
+        if re.fullmatch(pattern, s.name):
+            return block
+    return None
+
+
 def _owner(s: Sfr) -> str:
     """The instance a PIC32 SFR belongs to."""
     block = _source(s.modsrc)[1]
-    return s.peripheral or s.grp or \
+    return _saba(s) or s.peripheral or s.grp or \
         SOURCE_NAMES.get(block.split("_")[-1], block.upper())
 
 
@@ -706,6 +727,10 @@ def apply(dev: atdf.Device, path: str) -> None:
     for (source, sig), names in sorted(layouts.items(),
                                        key=lambda kv: by_inst[kv[1][0]][0].addr):
         mod_name = _module_name(dev, source)
+        if _source(source)[1].startswith("SABA"):
+            # PIC32MM: the blocks of SABA_BLOCKS, and the ports
+            mod_name = "GPIO" if names[0].startswith("PORT") else \
+                _saba(by_inst[names[0]][0]) or mod_name
         if mod_name in used:
             mod_name = f"{mod_name}_{names[0]}"
         used[mod_name] = 1

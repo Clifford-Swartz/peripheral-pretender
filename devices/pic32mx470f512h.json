@@ -67836,5 +67836,296 @@
  "events": {
   "generators": [],
   "users": []
+ },
+ "pps": {
+  "pins": [
+   {
+    "reg": "RPB0R",
+    "pad": "B0",
+    "group": 3
+   },
+   {
+    "reg": "RPB1R",
+    "pad": "B1",
+    "group": 2
+   },
+   {
+    "reg": "RPB10R",
+    "pad": "B10",
+    "group": 1
+   },
+   {
+    "reg": "RPB14R",
+    "pad": "B14",
+    "group": 4
+   },
+   {
+    "reg": "RPB15R",
+    "pad": "B15",
+    "group": 3
+   },
+   {
+    "reg": "RPB2R",
+    "pad": "B2",
+    "group": 3
+   },
+   {
+    "reg": "RPB3R",
+    "pad": "B3",
+    "group": 2
+   },
+   {
+    "reg": "RPB5R",
+    "pad": "B5",
+    "group": 1
+   },
+   {
+    "reg": "RPB6R",
+    "pad": "B6",
+    "group": 4
+   },
+   {
+    "reg": "RPB7R",
+    "pad": "B7",
+    "group": 3
+   },
+   {
+    "reg": "RPB8R",
+    "pad": "B8",
+    "group": 3
+   },
+   {
+    "reg": "RPB9R",
+    "pad": "B9",
+    "group": 1
+   },
+   {
+    "reg": "RPC13R",
+    "pad": "C13",
+    "group": 2
+   },
+   {
+    "reg": "RPC14R",
+    "pad": "C14",
+    "group": 1
+   },
+   {
+    "reg": "RPD0R",
+    "pad": "D0",
+    "group": 4
+   },
+   {
+    "reg": "RPD1R",
+    "pad": "D1",
+    "group": 4
+   },
+   {
+    "reg": "RPD10R",
+    "pad": "D10",
+    "group": 1
+   },
+   {
+    "reg": "RPD11R",
+    "pad": "D11",
+    "group": 2
+   },
+   {
+    "reg": "RPD2R",
+    "pad": "D2",
+    "group": 1
+   },
+   {
+    "reg": "RPD3R",
+    "pad": "D3",
+    "group": 2
+   },
+   {
+    "reg": "RPD4R",
+    "pad": "D4",
+    "group": 3
+   },
+   {
+    "reg": "RPD5R",
+    "pad": "D5",
+    "group": 4
+   },
+   {
+    "reg": "RPD8R",
+    "pad": "D8",
+    "group": 4
+   },
+   {
+    "reg": "RPD9R",
+    "pad": "D9",
+    "group": 3
+   },
+   {
+    "reg": "RPE3R",
+    "pad": "E3",
+    "group": 3
+   },
+   {
+    "reg": "RPE5R",
+    "pad": "E5",
+    "group": 2
+   },
+   {
+    "reg": "RPF0R",
+    "pad": "F0",
+    "group": 2
+   },
+   {
+    "reg": "RPF1R",
+    "pad": "F1",
+    "group": 1
+   },
+   {
+    "reg": "RPF3R",
+    "pad": "F3",
+    "group": 4
+   },
+   {
+    "reg": "RPF4R",
+    "pad": "F4",
+    "group": 1
+   },
+   {
+    "reg": "RPF5R",
+    "pad": "F5",
+    "group": 2
+   },
+   {
+    "reg": "RPG6R",
+    "pad": "G6",
+    "group": 3
+   },
+   {
+    "reg": "RPG7R",
+    "pad": "G7",
+    "group": 2
+   },
+   {
+    "reg": "RPG8R",
+    "pad": "G8",
+    "group": 1
+   },
+   {
+    "reg": "RPG9R",
+    "pad": "G9",
+    "group": 4
+   }
+  ],
+  "outs": [
+   {
+    "name": "C1OUT",
+    "group": 3,
+    "value": 13
+   },
+   {
+    "name": "C2OUT",
+    "group": 1,
+    "value": 13
+   },
+   {
+    "name": "OC1",
+    "group": 4,
+    "value": 12
+   },
+   {
+    "name": "OC2",
+    "group": 4,
+    "value": 11
+   },
+   {
+    "name": "OC3",
+    "group": 1,
+    "value": 11
+   },
+   {
+    "name": "OC4",
+    "group": 2,
+    "value": 11
+   },
+   {
+    "name": "OC5",
+    "group": 3,
+    "value": 11
+   },
+   {
+    "name": "REFCLKO",
+    "group": 3,
+    "value": 3
+   },
+   {
+    "name": "SDO1",
+    "group": 4,
+    "value": 8
+   },
+   {
+    "name": "SDO2",
+    "group": 2,
+    "value": 6
+   },
+   {
+    "name": "SS1",
+    "group": 3,
+    "value": 7
+   },
+   {
+    "name": "SS2",
+    "group": 4,
+    "value": 6
+   },
+   {
+    "name": "U1RTS",
+    "group": 4,
+    "value": 3
+   },
+   {
+    "name": "U1TX",
+    "group": 2,
+    "value": 3
+   },
+   {
+    "name": "U2RTS",
+    "group": 4,
+    "value": 1
+   },
+   {
+    "name": "U2TX",
+    "group": 2,
+    "value": 1
+   },
+   {
+    "name": "U3RTS",
+    "group": 3,
+    "value": 1
+   },
+   {
+    "name": "U3TX",
+    "group": 1,
+    "value": 1
+   },
+   {
+    "name": "U4RTS",
+    "group": 1,
+    "value": 2
+   },
+   {
+    "name": "U4TX",
+    "group": 3,
+    "value": 2
+   },
+   {
+    "name": "U5RTS",
+    "group": 2,
+    "value": 4
+   },
+   {
+    "name": "U5TX",
+    "group": 4,
+    "value": 4
+   }
+  ]
  }
 }

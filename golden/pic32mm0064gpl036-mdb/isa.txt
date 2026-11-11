@@ -1,0 +1,6 @@
+
+PP pic32m-hello isa: PIC32MM0064GPL036 on PIC32MM Curiosity (DM320101)
+FAIL srs CSS got=0x00000000 want=0x00000001
+FAIL srs rdpgpr sp got=0x80001FA8 want=0x80001FB0
+isa: 02 failures
+PP:EXIT 2

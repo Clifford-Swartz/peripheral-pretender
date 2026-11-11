@@ -1,0 +1,62 @@
+{
+  "id": "dm320101",
+  "name": "PIC32MM Curiosity (DM320101)",
+  "machine": "pic32mm-curiosity",
+  "kit": {
+    "qemu": "pic32m-kit",
+    "vcom": 2,
+    "engine": "renode"
+  },
+  "device": "pic32mm0064gpl036",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Renode only (pp-qemu has no microAptiv core): hello, blinky and isa (firmware/pic32m-hello) run on tlib's MIPS core with microMIPS; the MPLAB simulator runs the same images; never against silicon. From data sheet DS60001324B (the microAptiv UC's configuration registers 3-1 to 3-4, the oscillator chapter 8, the interrupt controller chapter 7, the configuration words 23-3), the PIC32 Family Reference Manual sections 8 and 50 and the pack's EDC file. Modelled: the interrupt controller (INTCON.VS spacing, PRISS shadow sets), the oscillator (FRC, the system PLL, SOSC, LPRC) from the configuration words, GPIO, UART, Timer1. Not modelled: the MCCP/SCCP timers, ADC, SPI, I2C, CLC, comparators, RTCC, CRC, the watchdog, sleep. The board's drawing positions are not yet measured (at_mm 0)."
+  },
+  "demo_elf": "firmware/pic32m-hello/build/pic32mm_curiosity/blinky.elf",
+  "crystals": {
+    "SOSC": 32768
+  },
+  "vcom": "UART2 (PB11/PB10) on mikroBUS: the PICkit On-Board has no virtual COM port",
+  "source": "Microchip user guide DS50002555A (schematics rev. 1.0), data sheet DS60001324B",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    50.0
+  ],
+  "size_mm": [
+    80.0,
+    50.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED1",
+      "at_mm": [
+        0.0,
+        0.0
+      ],
+      "pin": "PA00",
+      "active_low": false,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "S1",
+      "at_mm": [
+        0.0,
+        0.0
+      ],
+      "size_mm": [
+        6.0,
+        3.5
+      ],
+      "action": "sw0",
+      "pin": "PB07",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

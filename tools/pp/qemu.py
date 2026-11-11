@@ -259,7 +259,8 @@ def list_machines(qemu: Path) -> list[Machine]:
     names = {m.name for m in machines}
     return machines + [Machine(name, board["name"])
                        for name, board in sorted(kits.kits().items())
-                       if board["kit"]["qemu"] in names]
+                       if board["kit"]["qemu"] in names
+                       and board["kit"].get("engine", "qemu") == "qemu"]
 
 
 def list_chips(qemu: Path, target: str = "arm") -> list[str]:
