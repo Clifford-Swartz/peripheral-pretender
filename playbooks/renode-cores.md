@@ -264,7 +264,7 @@ Expose what peripheral models need (AVR: `CcpStatus`, the CPUINT registers,
 | PIC16 (enhanced mid-range) | done: 10.1 | target/pic16, 2.2 k lines, ours (LGPL in tlib) | the five PIC16 Curiosity Nanos (any `pic16f1` device) | under a day |
 | PIC18 | done: 10.2 | target/pic18, 3.1 k lines, ours (LGPL in tlib) | the five PIC18 kits (`PIC18_DEVICES`) | |
 | PIC24/dsPIC | done: 10.3 | target/pic24, 3.9 k lines, ours (LGPL in tlib) | the five PIC24/dsPIC kits (`PIC24_DEVICES`) | two days |
-| PIC32 MIPS | next | QEMU target/mips (52 k lines in tcg/, LGPL) + pp's M4K/shadow sets/EIC | port the subset PIC32 needs from QEMU 11, not from tlib's old base; the CP0, TLB-less segments, shadow register sets, EIC vectors | 3-4 weeks |
+| PIC32 MIPS, M4K | done: 10.4 | QEMU target/mips (LGPL; GPL files rewritten) + pp's M4K/shadow sets/EIC | the PIC32MX470 Curiosity (`MIPS_DEVICES`) | one session |
 | PIC32 MIPS, microAptiv | next | as the M4K | PIC32MM (microMIPS), PIC32MK and MZ (DSP r2, the MZ EF's FPU, a TLB on MZ) | 1-2 weeks |
 | more kits of a done core | next | | the device's facts and models (C# ports of pp-qemu's peripherals), then the core's test file and the Renode fleet for the kit | per kit |
 
@@ -556,3 +556,81 @@ What this core taught:
   position or IVT base (pp-qemu's header had them): `pic24gen.device_json()`
   now writes a `pic24` block and the configuration words' fields. Note
   CORE_END is 0x56 on the PIC24FJ256GA705 (not 0x80): the first SFR.
+
+### 10.4 PIC32 MIPS (renode/mips)
+
+Branch `renode/mips` (repo) and `pp/mips` (tlib, Infrastructure) in
+`E:/pp-wt/r-mips-*`. The M4K of the PIC32MX (MIPS32 Release 2, MIPS16e, one
+GPR shadow set, EIC mode, the fixed mapping MMU) runs: `firmware/mips-insn`
+(every MIPS32r2 and MIPS16e class, exceptions, CP0 reads of every register
+and select) in lockstep with pp-qemu for 16818 instructions, then at full
+speed with all 128 KB of RAM compared; the PIC32MX470 Curiosity's hello,
+isa and blinky give pp-qemu's console; the kit's register sweep finds what
+QEMU's finds, no more, no less.
+
+What the port is:
+
+- `arch/mips/port/port_translate.py` makes translate.c from QEMU's
+  translate.c and mips16e_translate.c.inc: it resolves the preprocessor
+  for a 32-bit system emulator (a small unifdef: TARGET_MIPS64 and
+  CONFIG_USER_ONLY undefined), turns the translators of what the M4K lacks
+  (FPU, DSP, MSA, Release 6, Loongson, TX79, MT, XPA) into Reserved
+  Instruction stubs by function name, and replaces gen_mfc0()/gen_mtc0()
+  with the M4K's CP0 (`translate_cp0.c.in`: QEMU's cases for the M4K's
+  registers; the others read as QEMU reads them on an M4K: 0, all ones, or
+  Reserved Instruction for PW*). 15 k lines of QEMU go through it; it
+  compiled after five missing names.
+- cpu.h and helper.h are written, not copied (section 8): QEMU's cpu.h,
+  internal.h, mips-defs.h and helper.h are GPL. hflags, the ISA flags and
+  the exception numbers are encodings of our own; compute_hflags() too.
+- helper.c, op_helper.c: the LGPL pieces (reset from cpu.c, interrupts from
+  tlb_helper.c, segments from physaddr.c, cp0.c, exception.c, the helpers),
+  with pp-qemu's shadow sets and EIC.
+- `TARGET_INSN_START_EXTRA_WORDS` 2 (CMakeLists.txt): MIPS's insn_start is
+  the PC, the pending branch's hflags and its target.
+- `ALIGNED_ONLY` (op_helper.c, before softmmu_exec.h): every MIPS32r2 load
+  and store is aligned; `do_unaligned_access()` raises AdEL/AdES. QEMU
+  says it per access with MO_ALIGN; LWL/LWR/SWL/SWR only make aligned ones.
+- Count/Compare live in C# (PP_MipsCpu): Count from virtual time at the
+  rate the oscillator model sets (SYSCLK / 2), the match a one-shot clock
+  entry at 1 GHz; tlib asks through callbacks. The core timer and the
+  software interrupts are the EVIC's inputs (events), the EVIC answers with
+  `EicRequest(level, vector, shadow set)`.
+
+What it taught:
+
+- **The single step matches QEMU's** without any work: tlib ends a TB of
+  one instruction after a branch with the branch state saved
+  (save_cpu_state()), as QEMU does; the delay slot is the next step. An
+  exception spends the step, as QEMU's (cpu_loop_exit_restore() counts it).
+- tlib checks for leaked temps after every instruction
+  (`tcg_check_temp_count()`): free the tracked temps in
+  gen_intermediate_code(), with the delay slot's branch in the same call.
+- QEMU's `gen_mfc0_unimplemented()` gives **all ones** before Release 6:
+  firmware that probes CP0 sees it. The lockstep image found it on its
+  first full run.
+- XC32 links at kseg addresses with p_paddr = p_vaddr, and **its boot flash
+  segments overlap** (the debug exception's segment spans the exception
+  vectors' with zeros in the file). pp-qemu loads sections; Renode's LoadELF
+  loads segments. `mips.loadable()` writes a copy with a segment per
+  allocated section at its physical address: without it, the first
+  exception jumps into zeros.
+- GDB's 'm' on pp-qemu answers E22 to a read bigger than its packet buffer:
+  read memory in 1 KB pieces (`lockstep.read_memory`). Its addresses are
+  virtual: compare RAM through kseg1 (0xA0000000).
+- A model that looks up the CPU (`Peer<PP_MipsCpu>("cpu")`) at reset runs
+  while the platform is being built: the CPU is not there yet. Look again
+  later; do not remember the miss.
+- `SyncTime()` from anything but the CPU's own thread (a clock entry's
+  callback, the monitor) is an [ERROR] in Renode's log, which the every-kit
+  gate counts as fatal: check `TryGetCurrentCPU` first, as PP_RegBlock does.
+- QEMU's MIPS16e `translator_lduw_end()` reads the extended instruction's
+  second half: `lduw_code()` in tlib, through the code MMU index.
+- Single CPU per tlib: SC's `tcg_gen_atomic_cmpxchg_tl()` is a load, a
+  compare and a store.
+
+Not done: MTC0 to registers the M4K lacks is ignored (QEMU stores a few:
+Index, Wired, EntryHi, ...), the PPS hand-over of UART TX pins and the UART
+frames on the pads (pp_wire), the microAptiv cores. There is no fleet suite
+for the PIC32MX470 Curiosity (no Microchip example images): `fleet --engine
+renode` has no rows for it.

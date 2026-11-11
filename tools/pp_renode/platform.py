@@ -1036,6 +1036,20 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                         lambda image, folder: pic24.load_commands(
                             image, folder, _monitor_path, dev))
     # -- end renode/pic24 -----------------------------------------------------
+    # -- renode/mips: a PIC32 MIPS device has its own generator, mips.py ------
+    from . import mips
+    if mips.is_mips(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = mips.generate(
+            board_id, board, dev, out, MODELS, regblock_table)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        from .run import _monitor_path
+        # Renode's LoadELF takes physical addresses: mips.loadable()
+        return Platform(repl, console, [], models, port, tables, setup, {},
+                        lambda image, folder: [
+                            f"sysbus LoadELF @{_monitor_path(mips.loadable(image, folder))}"])
+    # -- end renode/mips ------------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)
