@@ -52,7 +52,7 @@ list of what is left.
    PP_Hc595); a Click that is more than one device gets a class of its own
    on top (PP_ClickRotary).
 3. Add the `CLICK_MODELS` entry. If the class is not in a file of its own
-   name, add it to `MODEL_FILES`.
+   name, add it to `CLICK_FILES`.
 4. Test against pp-qemu with firmware that uses the Click (the Click's
    example under `firmware/hello` or `examples/`): the same readings and
    controls at the same steps, on the dev board with the Click in a socket
