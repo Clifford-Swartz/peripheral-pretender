@@ -239,6 +239,14 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
             raise InstrumentError(f"{self.id}: not a number: {reply!r}") \
                 from None
 
+    def _state(self, reply: str) -> bool:
+        """An on/off reply: 1 or 0, or the words ON and OFF (some
+        instruments answer an output query with a word)."""
+        word = reply.split(",")[0].strip().upper()
+        if word in ("ON", "OFF"):
+            return word == "ON"
+        return self._number(reply) != 0
+
     def _fill(self, channel: str, **values) -> dict:
         try:
             n = channel_number(channel)
@@ -260,8 +268,8 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
                             **self._fill(channel)))
 
     def supply_output(self, channel):
-        return self._number(self.query(self.cmd("output_query",
-                                                **self._fill(channel)))) != 0
+        return self._state(self.query(self.cmd("output_query",
+                                               **self._fill(channel))))
 
     def measure_voltage(self, channel):
         value = self._number(self.query(self.cmd("measure_voltage",
@@ -313,22 +321,37 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
     # -- multimeter (a read table) ---------------------------------------------------
 
     def read(self, quantity, *, range_=None, channel="1"):
+        """A read: entry is one template with {range} ("AUTO" or the
+        number), or {auto: ..., range: ...} for an instrument whose
+        autorange is a separate command."""
         table = self.scpi.get("read") or {}
         if quantity not in table:
             raise Unsupported(f"{self.id}: cannot read {quantity}")
+        entry = table[quantity]
+        if isinstance(entry, dict):
+            entry = entry["auto"] if range_ is None else entry["range"]
         rng = "AUTO" if range_ is None else f"{range_:g}"
-        value = self._number(self.query(table[quantity].format(
+        value = self._number(self.query(entry.format(
             **self._fill(channel, range=rng))))
+        invalid = self.scpi.get("invalid_value")
+        if invalid is not None and abs(value) >= float(invalid) * 0.99:
+            raise InstrumentError(f"{self.id}: {quantity} is over the range "
+                                  f"(instrument says {value:g})")
         return Measurement(quantity, value, v.unit_of(quantity),
                            source=self.id, method="instrument")
 
     # -- signal source -----------------------------------------------------------------
 
     def set_waveform(self, channel, waveform):
+        """The table's set_waveform_<shape> if it has one (an instrument
+        whose shapes take different commands), else set_waveform."""
         shapes = self.scpi.get("shapes") or {}
         if waveform.shape not in shapes:
             raise Unsupported(f"{self.id}: no {waveform.shape} waveform")
-        self.write(self.cmd("set_waveform", **self._fill(
+        key = f"set_waveform_{waveform.shape}"
+        if self.model.command(key) is None:
+            key = "set_waveform"
+        self.write(self.cmd(key, **self._fill(
             channel, shape=shapes[waveform.shape],
             frequency_hz=waveform.frequency_hz,
             amplitude_vpp=waveform.amplitude_vpp,
@@ -339,8 +362,8 @@ class ScpiInstrument(Instrument, PowerSupply, Meter, Dmm, SignalSource):
                             **self._fill(channel)))
 
     def source_output(self, channel):
-        return self._number(self.query(self.cmd("source_query",
-                                                **self._fill(channel)))) != 0
+        return self._state(self.query(self.cmd("source_query",
+                                               **self._fill(channel))))
 
 
 def discover_visa(backend: str = "", query: str = "?*::INSTR",

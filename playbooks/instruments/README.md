@@ -74,8 +74,13 @@ call's own arguments. The keys each capability uses:
 |---|---|
 | supply | `set_voltage {volts}`, `set_current_limit {amps}`, `output_on`, `output_off`, `output_query`, `measure_voltage`, `measure_current`; optional `set_ovp {volts}`, `ovp_on`, `ocp_on`, `ocp_off` |
 | measure | a `measure:` table: quantity -> query (`vmax: ":MEAS:ITEM? VMAX,CHAN{n}"`); `invalid_value` if the instrument has one |
-| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number) |
-| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
+| dmm | a `read:` table: quantity -> query, with `{range}` (`AUTO` or a number); or quantity -> `{auto: ..., range: ...}` when autorange is its own command; `invalid_value` (an overload reading) |
+| source | `set_waveform` with `{shape}`, `{frequency_hz}`, `{amplitude_vpp}`, `{offset_v}`, `{duty_pct}`; `set_waveform_<shape>` (`set_waveform_dc`) for a shape that takes other commands; a `shapes:` map (sine -> `SIN`...); `source_on`, `source_off`, `source_query` |
+
+An output query may answer `1`/`0` or `ON`/`OFF`. A template may chain commands with `;` when
+the instrument takes compound messages (IEEE 488.2), as a multi-channel supply does to select its
+channel first: `"INST:NSEL {n};:VOLT {volts:.3f}"`. The error check after the write then covers
+both.
 
 Two rules:
 - `init` must not change an output. Opening a bench turns outputs off itself.
