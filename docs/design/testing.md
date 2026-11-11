@@ -25,12 +25,32 @@ On the 16-core, 32 GB workstation the serial gate took 73 min on a quiet
 machine and 133 min beside two other agents' gates; with `-n 12` it takes
 about 18 min on the same busy machine. Renode is three quarters of the time
 (`tests/renode`, `tests/test_pp_renode.py`), so more workers than 12 buy
-little: the eight Renode lanes below set the floor. It wants about 10 GB of
-memory (eight Renodes, a dozen QEMUs); do not start it beside another gate or
-a Renode fleet, and use fewer workers on a machine doing other work. On
-2026-11-10 one run beside two other agents' gates and a Renode swarm ran the
-machine out of commit memory, and Renodes failed to start threads. Without
-`-n` nothing changes.
+little: the eight Renode lanes below set the floor. Do not start it beside
+another gate or a Renode fleet (take `E:/pp-wt/GATE-BUSY` on the workstation).
+Without `-n` nothing changes.
+
+**Memory is commit, not RAM.** Windows charges a process for what it
+reserves to write, whether or not it touches it, and a process that cannot
+get its charge dies at start. Measured on 2026-11-11 (32 threads, 31 GB RAM,
+a commit limit of 94-127 GB of which other work held 70-100 GB):
+
+| Per process | Commit | Working set |
+|---|---|---|
+| QEMU, default `-accel tcg` | 1044 MB (the 1 GiB translation buffer) | 20-30 MB |
+| QEMU, `tb-size=64` (`qemu.accel_args()`, every run since) | 82 MB | 20-30 MB |
+| a pytest worker (pyvisa imports numpy; OpenBLAS, 32 threads) | 750-850 MB | 30-150 MB |
+| the same with `OPENBLAS_NUM_THREADS=1` (conftest, under `-n`) | 17 MB | |
+| Renode with a board | 0.8-2.2 GB | about the same |
+
+Before those two fixes the gate's processes peaked at 24 GB of commit (18
+QEMUs, 9 Renodes, 13 workers) and took the machine to its limit (127.0 of
+127.1 GB): QEMUs exited 1 after their UART connected (the sessions'
+`ConnectionRefused`/`WinError 64`), Renodes dropped their monitor while
+starting. After them: 11.6 GB at peak, 11.1 GB of it resident, Renode most
+of it; green in 15 min beside the same other work. 12 workers and 8 Renode
+lanes stay the defaults: the Renode lanes are the memory, and fewer lanes
+only lengthen the Renode floor. A test outside `tests/renode` that starts a
+Renode is named in `RENODE_TESTS`, so the lanes are the cap.
 
 What makes it safe to split (the root `conftest.py`, inert without `-n`):
 
@@ -46,8 +66,8 @@ What makes it safe to split (the root `conftest.py`, inert without `-n`):
   serial run. `@pytest.mark.xdist_group("name")` puts tests together by hand.
 - **Renode lanes.** Renode's tests go in eight groups (`RENODE_LANES`), filled
   longest first: at most eight Renodes from the gate at once. Each is a .NET
-  process of half a gigabyte and several threads; twelve at once starved each
-  other past their host-time limits.
+  process of up to two gigabytes and several threads; twelve at once starved
+  each other past their host-time limits.
 - **Order.** The longest tests and groups go first (`tests/slow.json`: every
   test of 10 s or more in a serial `--durations=0` run), so none starts last.
   Regenerate it when the gate changes shape; a stale entry only costs time.

@@ -25,7 +25,12 @@ from pathlib import Path
 import pytest
 
 PORT_BASE, PORT_SPAN = 30000, 400       # below Windows' 49152 ephemeral range
-RENODE_TESTS = ("tests/renode/", "tests/test_pp_renode.py")
+RENODE_TESTS = ("tests/renode/", "tests/test_pp_renode.py",
+                # elsewhere, but each starts a Renode: in a lane, so the
+                # lanes are the cap (11 Renodes at once without them)
+                "tests/bench/test_bench_backends.py::"
+                "test_twin_on_renode_against_the_twin_on_qemu",
+                "tests/web/test_workspace.py::test_bench_switches_engine")
 RENODE_LANES = 8
 
 # The tests of 10 s or more in a serial run (seconds, --durations=0 on the
