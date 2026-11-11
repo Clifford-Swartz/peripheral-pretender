@@ -1,0 +1,307 @@
+{
+  "design": {
+    "components": 21,
+    "id": "6d633030-6d69-4e69-8d75-6d2d626f6172",
+    "name": "MC00 minimum system",
+    "nets": 13,
+    "tracks": 234,
+    "vias": 18
+  },
+  "schema": 1,
+  "sha256": {
+    "MC00-minimum-system-B_Cu.gbl": "dd936f84b166c3587a9cd75d64fb3d8db186e88844b08c416305385e67430d81",
+    "MC00-minimum-system-B_Mask.gbs": "43fbd0d8d9d33b6b891f5cfa821797345c5809e78cb2aa97e99582d3295c33e0",
+    "MC00-minimum-system-B_Paste.gbp": "891093dcc0e7a75d576120ac379159911b67608ce57518b8a8a857ddff058355",
+    "MC00-minimum-system-B_SilkS.gbo": "cea3426653d39d3b00bd6921826497eb0903cedf6826340dcddb89ea085093ad",
+    "MC00-minimum-system-Edge_Cuts.gm1": "c441403c75a4df25520968905b7a42b9aa6681bc0a9e26c9ebf28252f97efed7",
+    "MC00-minimum-system-F_Cu.gtl": "c9311f62cc58492ab5d66c234eee654d9e47f8769915655be6511b727fb218c6",
+    "MC00-minimum-system-F_Mask.gts": "1b1d89d2be18f42dfc0527b23d38604ebf0f7ba8c4889ac24bec82b9c41f2b3f",
+    "MC00-minimum-system-F_Paste.gtp": "ccb3b54dca6c60f61ead72467577c5d2a8d7938767ac955983733ae0ef0fbf1c",
+    "MC00-minimum-system-F_SilkS.gto": "c055cbd4b1ab8a093c147c8922868629924cdc05f5b4244b4b3729c4ea218a51",
+    "MC00-minimum-system-NPTH.drl": "34cc41101fb94f91959e04c8dff2a39313251a4a14a5dbdbd5185cb71959b7a7",
+    "MC00-minimum-system-PTH.drl": "b96abff5af8db80fbd79932c7bd83f58180fead2aa0beb8f9d85d47a78166c37",
+    "MC00-minimum-system-jlcpcb-bom.csv": "4eee7045999c3a9991482f27ad0a8a91df7eefa3736e998be75db4005b435c84",
+    "MC00-minimum-system-jlcpcb-cpl.csv": "1ea3687acba0b6b5e1934114eee97cd7e16869b4d570417fa8b51131bf9b4a60",
+    "MC00-minimum-system-jlcpcb-gerbers.zip": "c31ad41b4fb858b78b063abd71474b187c12bba1dc160d9315a2fcfbde4214dc",
+    "MC00-minimum-system-pcbway-bom.csv": "ca99e1ecb3d26074e575fb1ab6beba63a857b26893a12a0c77e876e6b442023e",
+    "MC00-minimum-system-pcbway-centroid.csv": "707dff852be1c5e2b04501c59dd6799f9540f61ff4c9f6eabdb5a86cdd45e065",
+    "MC00-minimum-system-pcbway-gerbers.zip": "c31ad41b4fb858b78b063abd71474b187c12bba1dc160d9315a2fcfbde4214dc",
+    "MC00-minimum-system.kicad_pcb": "54e84f05f75ed2e423bab9c211a8652161adfe51aa394d3700c4d3876c570c18",
+    "MC00-minimum-system.kicad_pro": "36a2e99768818c34b6c0d168501ee5ba9ad55e7dae7ef18ffcb650079f3512ff",
+    "design.json": "da219d1864c3919b20a7ae79f468b0d4ea1581a3604901919727552b7efcbd30"
+  },
+  "steps": [
+    {
+      "components": 21,
+      "issues": [],
+      "nets": 13,
+      "pins_on_nets": 62,
+      "step": "netlist"
+    },
+    {
+      "errors": 0,
+      "info": 32,
+      "step": "erc",
+      "warnings": 0
+    },
+    {
+      "connections_to_route": 53,
+      "errors": 0,
+      "step": "placement"
+    },
+    {
+      "connections": 53,
+      "failed": [],
+      "grid_nm": 250000,
+      "passes": 1,
+      "routed": 53,
+      "router": "grid",
+      "step": "route",
+      "tracks": 234,
+      "vias": 18
+    },
+    {
+      "counted": {
+        "_holes": 32,
+        "_pads": 102,
+        "_tracks": 234,
+        "_vias": 18,
+        "silk-pad-clearance": 2,
+        "silk-width": 21
+      },
+      "errors": 0,
+      "profile": "jlcpcb-2layer-1oz",
+      "skipped_rules": [],
+      "step": "drc",
+      "unrouted": 0,
+      "warning_rules": {
+        "silk-pad-clearance": 2,
+        "silk-width": 21
+      },
+      "warnings": 23
+    },
+    {
+      "packets": [
+        {
+          "fab": "jlcpcb",
+          "read_back": {
+            "drills_match": true,
+            "layers": [
+              {
+                "differing_pixels": 0,
+                "draws": 204,
+                "file_pixels": 458741,
+                "flashes": 120,
+                "layer": "F_Cu",
+                "model_pixels": 458741,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 30,
+                "file_pixels": 164713,
+                "flashes": 32,
+                "layer": "B_Cu",
+                "model_pixels": 164713,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 298905,
+                "flashes": 102,
+                "layer": "F_Mask",
+                "model_pixels": 298905,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 100028,
+                "flashes": 14,
+                "layer": "B_Mask",
+                "model_pixels": 100028,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 198877,
+                "flashes": 88,
+                "layer": "F_Paste",
+                "model_pixels": 198877,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 0,
+                "flashes": 0,
+                "layer": "B_Paste",
+                "model_pixels": 0,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 270,
+                "file_pixels": 73001,
+                "flashes": 102,
+                "layer": "F_SilkS",
+                "model_pixels": 73001,
+                "positions_match": true,
+                "regions": 1
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 0,
+                "flashes": 0,
+                "layer": "B_SilkS",
+                "model_pixels": 0,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 4,
+                "file_pixels": 19503,
+                "flashes": 0,
+                "layer": "Edge_Cuts",
+                "model_pixels": 19503,
+                "positions_match": true,
+                "regions": 0
+              }
+            ],
+            "non_plated_holes": 0,
+            "ok": true,
+            "pixel_nm": 19997.0,
+            "plated_holes": 32
+          },
+          "zip": "MC00-minimum-system-jlcpcb-gerbers.zip",
+          "zip_sha256": "c31ad41b4fb858b78b063abd71474b187c12bba1dc160d9315a2fcfbde4214dc",
+          "zipped_files": 11
+        },
+        {
+          "fab": "pcbway",
+          "read_back": {
+            "drills_match": true,
+            "layers": [
+              {
+                "differing_pixels": 0,
+                "draws": 204,
+                "file_pixels": 458741,
+                "flashes": 120,
+                "layer": "F_Cu",
+                "model_pixels": 458741,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 30,
+                "file_pixels": 164713,
+                "flashes": 32,
+                "layer": "B_Cu",
+                "model_pixels": 164713,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 298905,
+                "flashes": 102,
+                "layer": "F_Mask",
+                "model_pixels": 298905,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 100028,
+                "flashes": 14,
+                "layer": "B_Mask",
+                "model_pixels": 100028,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 198877,
+                "flashes": 88,
+                "layer": "F_Paste",
+                "model_pixels": 198877,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 0,
+                "flashes": 0,
+                "layer": "B_Paste",
+                "model_pixels": 0,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 270,
+                "file_pixels": 73001,
+                "flashes": 102,
+                "layer": "F_SilkS",
+                "model_pixels": 73001,
+                "positions_match": true,
+                "regions": 1
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 0,
+                "file_pixels": 0,
+                "flashes": 0,
+                "layer": "B_SilkS",
+                "model_pixels": 0,
+                "positions_match": true,
+                "regions": 0
+              },
+              {
+                "differing_pixels": 0,
+                "draws": 4,
+                "file_pixels": 19503,
+                "flashes": 0,
+                "layer": "Edge_Cuts",
+                "model_pixels": 19503,
+                "positions_match": true,
+                "regions": 0
+              }
+            ],
+            "non_plated_holes": 0,
+            "ok": true,
+            "pixel_nm": 19997.0,
+            "plated_holes": 32
+          },
+          "zip": "MC00-minimum-system-pcbway-gerbers.zip",
+          "zip_sha256": "c31ad41b4fb858b78b063abd71474b187c12bba1dc160d9315a2fcfbde4214dc",
+          "zipped_files": 11
+        }
+      ],
+      "step": "fabrication"
+    },
+    {
+      "bytes": 145171,
+      "dialect": 20260206,
+      "re_read_identical": true,
+      "read_issues": [],
+      "second_write_identical": true,
+      "step": "kicad"
+    }
+  ]
+}

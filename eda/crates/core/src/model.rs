@@ -587,6 +587,7 @@ impl Design {
         self.board.net_classes.sort_by(|a, b| (a.name != "Default", &a.name).cmp(&(b.name != "Default", &b.name)));
         let design_id = self.id.clone();
         for c in &mut self.components {
+            c.pins.sort_by_key(|p| natural_key(&p.number));
             if c.id.is_empty() {
                 c.id = crate::ids::uuid_from(&[&design_id, "component", &c.reference]);
             }

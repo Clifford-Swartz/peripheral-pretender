@@ -1,0 +1,18 @@
+Designator,Footprint,Mid X,Mid Y,Ref X,Ref Y,Pad X,Pad Y,TB,Rotation,Comment
+C1,C_0805_2012Metric,7.5mm,5mm,7.5mm,5mm,7.5mm,4.05mm,T,90,10uF
+C2,C_0805_2012Metric,19.25mm,24.25mm,19.25mm,24.25mm,20.2mm,24.25mm,T,180,100nF
+C3,C_0805_2012Metric,21.5mm,9.5mm,21.5mm,9.5mm,20.55mm,9.5mm,T,0,100nF
+C4,C_0805_2012Metric,29.5mm,19.5mm,29.5mm,19.5mm,29.5mm,18.55mm,T,90,100nF
+C5,C_0805_2012Metric,11mm,17.5mm,11mm,17.5mm,11mm,18.45mm,T,270,10uF
+C6,C_0805_2012Metric,14.5mm,17.5mm,14.5mm,17.5mm,14.5mm,18.45mm,T,270,100nF
+C7,C_0805_2012Metric,22.75mm,27.75mm,22.75mm,27.75mm,21.8mm,27.75mm,T,0,1uF
+C8,C_0805_2012Metric,22.75mm,24.25mm,22.75mm,24.25mm,21.8mm,24.25mm,T,0,100nF
+C9,C_0805_2012Metric,33.25mm,24.5mm,33.25mm,24.5mm,33.25mm,23.55mm,T,90,4.7nF
+D1,LED_0805_2012Metric,35mm,17mm,35mm,17mm,34.0625mm,17mm,T,0,LED
+FB1,L_0805_2012Metric,11mm,13.25mm,11mm,13.25mm,9.9375mm,13.25mm,T,0,bead 220R@100MHz
+J1,PinHeader_2x05_P1.27mm_Vertical_SMD,11mm,28mm,11mm,28mm,9.05mm,30.54mm,T,0,Cortex Debug 2x5 1.27mm
+R1,R_0805_2012Metric,16.75mm,28.5mm,16.75mm,28.5mm,16.75mm,27.5875mm,T,90,1k
+R2,R_0805_2012Metric,30mm,24.5mm,30mm,24.5mm,30mm,23.5875mm,T,90,100k
+R3,R_0805_2012Metric,36.5mm,24.5mm,36.5mm,24.5mm,36.5mm,23.5875mm,T,90,39R
+R4,R_0805_2012Metric,39mm,17mm,39mm,17mm,38.0875mm,17mm,T,0,1k
+U1,TQFP-48_7x7mm_P0.5mm,22mm,17mm,22mm,17mm,17.8375mm,19.75mm,T,0,PIC32CM1216MC00048

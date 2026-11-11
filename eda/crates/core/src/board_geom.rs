@@ -485,12 +485,21 @@ pub fn connectivity(design: &Design, items: &[CopperItem]) -> Connectivity {
             }
         }
     }
-    // Pads of one component that share a number are one node inside the
-    // part (a tact switch's paired legs), connected whether or not copper
-    // joins them.
+    // Pads of one component that share a number are separate lands: each
+    // needs copper, as KiCad's DRC requires, unless the footprint says
+    // such pads are jumpers (joined inside the part).
+    let jumpers: std::collections::BTreeSet<&str> = design
+        .components
+        .iter()
+        .filter(|c| c.footprint.as_ref().map(|f| f.unknown.iter().any(|u| u == "(duplicate_pad_numbers_are_jumpers yes)")).unwrap_or(false))
+        .map(|c| c.reference.as_str())
+        .collect();
     let mut by_pin: BTreeMap<(String, String), usize> = BTreeMap::new();
     for (i, item) in items.iter().enumerate() {
         if let ItemRef::Pad { reference, number, .. } = &item.item {
+            if !jumpers.contains(reference.as_str()) {
+                continue;
+            }
             if let Some(&first) = by_pin.get(&(reference.clone(), number.clone())) {
                 let (a, b) = (find(&mut parent, i), find(&mut parent, first));
                 parent[a] = b;

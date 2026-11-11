@@ -18,6 +18,7 @@
 //! | `hole-to-hole` | gap between two hole edges | `min_via_hole_to_hole` (two vias), else `min_pad_hole_to_hole` |
 //! | `silk-over-pad` | legend ink on a mask opening | none (error) |
 //! | `silk-pad-clearance` | legend ink near a mask opening | `min_silk_to_pad` (warning: the export trims it) |
+//! | `silk-outside-board` | legend beyond the board edge | none (warning) |
 //! | `silk-width`, `silk-text-height` | legend stroke width, text height | `min_silk_width`, `min_silk_text_height` (warnings) |
 //! | `courtyard-overlap` | two courtyards on a side overlapping | none |
 //! | `unconnected` | a net whose pads the copper does not join | none |
@@ -389,6 +390,22 @@ fn silk_checks(ctx: &mut Ctx, design: &Design, mask_expansion: f64) {
                 Some(gap),
                 Some(required),
             );
+        }
+    }
+    // Legend off the board is not printed, and text there is lost.
+    let outline: Vec<V> = design.board.outline.iter().map(|p| p.v()).collect();
+    if outline.len() >= 3 {
+        let mut off: BTreeMap<String, V> = BTreeMap::new();
+        for s in &strokes {
+            for p in [s.a, s.b] {
+                if !point_in_polygon(p, &outline) {
+                    off.entry(s.reference.clone()).or_insert(p);
+                }
+            }
+        }
+        for (reference, at) in off {
+            let silk = ItemRef::Silk { reference };
+            ctx.push("silk-outside-board", Severity::Warning, format!("{silk} runs off the board"), vec![silk, ItemRef::Outline], at, None, None);
         }
     }
     let mut thin: BTreeMap<String, (f64, V)> = BTreeMap::new();

@@ -715,7 +715,12 @@ pub fn prepare(design: &mut Design) {
         wanted.push(SOURCE_KEY.to_string());
         wanted.extend(c.fab_parts.keys().filter(|k| k.as_str() != "jlcpcb").map(|k| format!("{FAB_PREFIX}{k}")));
         let values: Vec<(String, String)> = wanted.iter().map(|k| (k.clone(), field_value(c, k).unwrap_or_default())).collect();
+        let dnp = c.dnp;
         let Some(fp) = &mut c.footprint else { continue };
+        fp.attr.retain(|a| a != "dnp");
+        if dnp {
+            fp.attr.push("dnp".into());
+        }
         for (key, value) in values {
             match fp.properties.iter_mut().find(|p| p.key == key) {
                 Some(p) => p.value = value,

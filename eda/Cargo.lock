@@ -90,6 +90,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pp-eda"
+version = "0.1.0"
+dependencies = [
+ "pp-eda-checks",
+ "pp-eda-core",
+ "pp-eda-fab",
+ "pp-eda-formats",
+ "pp-eda-router",
+ "serde_json",
+]
+
+[[package]]
 name = "pp-eda-checks"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,23 @@
+[package]
+name = "pp-eda"
+description = "Peripheral Pretender EDA core: the pipeline from a board description to fabrication files, and its command line"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+name = "pp_eda"
+
+[[bin]]
+name = "pp-eda"
+path = "src/main.rs"
+
+[dependencies]
+pp-eda-core.workspace = true
+pp-eda-formats.workspace = true
+pp-eda-checks.workspace = true
+pp-eda-fab.workspace = true
+pp-eda-router.workspace = true
+serde_json.workspace = true

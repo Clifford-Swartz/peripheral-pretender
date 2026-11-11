@@ -5,6 +5,7 @@
 pub mod kicad;
 pub mod kicad_pro;
 pub mod library;
+pub mod netlist;
 pub mod project;
 pub mod sexpr;
 
