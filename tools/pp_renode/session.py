@@ -98,17 +98,19 @@ def monitor_text(value) -> str:
     return str(value)
 
 
-def monitor_value(text: str):
+def monitor_value(text: str, exact: bool = False):
     """What the monitor printed for a property, as QMP gives pp-qemu's:
-    "0x00000100" is 256, "True" is True, anything else the string."""
-    t = text.strip()
+    "0x00000100" is 256, "True" is True, anything else the string. @exact:
+    the value as PP_Port.Save wrote it, a string to the character (a
+    module's text keeps its CR LF, which the monitor's terminal drops)."""
+    t = text if exact else text.strip()
     if t in ("True", "False"):
         return t == "True"
     if re.fullmatch(r"-?0x[0-9A-Fa-f]+", t):
         return int(t, 16)
     if re.fullmatch(r"-?\d+", t):
         return int(t)
-    return t.strip('"')
+    return t if exact else t.strip('"')
 
 
 def _free_port() -> int:
@@ -369,21 +371,23 @@ class RenodeSession:
             return self._click_paths.get(m.group(1))
         return None
 
-    async def get_prop(self, path: str, prop: str, big: bool = False):
+    async def get_prop(self, path: str, prop: str, exact: bool = False):
         """pp-qemu's property @prop of QOM @path, from the model that
-        stands for it: its value as QMP would give it. @big: through a
-        file (a panel's picture). Unsupported if there is none."""
+        stands for it: its value as QMP would give it. @exact: through a
+        file (PP_Port.Save), for a long value (a panel's picture) or text
+        that must come to the character. Unsupported if there is none."""
         where = self._resolve(path)
         if not where:
             raise Unsupported(f"{path} has no model on Renode")
-        if big and self._pp_port:
+        if exact and self._pp_port:
             self._n += 1
             file = Path(self._tmp.name) / f"value{self._n % 4}.txt"
             said = await self.monitor.execute(
                 f'sysbus.{self._port} Save "{where}" "{member(prop)}" '
                 f'"{_monitor_path(file)}"')
             if not said.strip():
-                return await asyncio.to_thread(file.read_text, "utf-8")
+                raw = await asyncio.to_thread(file.read_bytes)
+                return monitor_value(raw.decode("utf-8", "replace"), True)
         said = await self.monitor.execute(f"{where} {member(prop)}")
         if MONITOR_ERROR in said:
             raise Unsupported(f"{where} has no {member(prop)} on Renode "
@@ -403,7 +407,7 @@ class RenodeSession:
                         state[key] = self.click_state[key]
                         continue
                     self._gens[key] = g
-                state[key] = await self.get_prop(path, prop, big=bool(gen))
+                state[key] = await self.get_prop(path, prop, exact=True)
             except Unsupported as e:
                 self.watch.remove(entry)
                 self.report(f"{key}: {e}")
@@ -451,7 +455,7 @@ class RenodeSession:
         from tools.pp import trace as tr
         store = self.trace_store
         try:
-            text = await self.get_prop(PORT_PATH, "edges", big=True)
+            text = await self.get_prop(PORT_PATH, "edges", exact=True)
         except Unsupported:
             return
         if self._stats is None:         # no statistics to say the time

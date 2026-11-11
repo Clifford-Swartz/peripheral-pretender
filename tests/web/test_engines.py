@@ -269,6 +269,65 @@ def test_what_renode_cannot_run_is_said_and_goes_to_pp_qemu(tmp_path,
         "debug": False, "dgi": False, "cosim": False}
 
 
+def test_toggles_text_and_monitors_reach_a_click_on_renode(tmp_path,
+                                                           monkeypatch):
+    """A Click's panel is more than sliders: a toggle (the phone is
+    connected), a line of text (what it sends), a monitor (what it got).
+    The server sends and polls all of them on Renode as on pp-qemu, by the
+    model's C# names, text quoted on the monitor's one line; a property
+    the model lacks is reported, once, and left out."""
+    quiet(monkeypatch)
+    from tools.pp_renode.session import RenodeSession
+    app = App("ev15n46a", None, workspace=tmp_path / "w.json")
+    views = Views()
+    app.emit = views
+    t = app.twin("b1")
+    asyncio.run(app.plug("ext1", "rn4871"))
+    watch = t.click_watch()
+    assert ("ext1.connected", "/machine/ext1-click", "connected") in watch
+    assert ("ext1.central-rx", "/machine/ext1-click", "central-rx") in watch
+
+    said = {"Connected": "False", "CentralRx": "echo: hello twin"}
+    sent = []
+
+    class Monitor:
+        async def execute(self, command):
+            sent.append(command)
+            where, name, *value = command.split(" ", 2)
+            assert where == "sysbus.sercom3.ext1_rn4871"
+            if value and name == "Connected":
+                said[name] = value[0].capitalize()
+            return said.get(name, "") if name in said or value else \
+                f"There was an error executing command '{command}'"
+
+    s = RenodeSession(t.board, Path("x.elf"), t.emit,
+                      watch=[*watch, ("ext1.rssi", "/machine/ext1-click",
+                                      "rssi")])
+    s.monitor = Monitor()
+    s._click_paths = {"ext1": "sysbus.sercom3.ext1_rn4871"}
+    t.session, t.running_engine = s, "renode"
+
+    async def play():
+        await app.request({"type": "control", "slot": "ext1",
+                           "id": "connected", "value": 1})
+        await app.request({"type": "click-text", "slot": "ext1",
+                           "id": "send", "text": 'say "hi"\r\n'})
+        await s._watched()
+        await s._watched()
+    asyncio.run(play())
+    t.session = None
+    assert sent[:2] == [
+        "sysbus.sercom3.ext1_rn4871 Connected true",
+        'sysbus.sercom3.ext1_rn4871 CentralTx "say \\"hi\\"\\r\\n"']
+    assert views.last("clickstate")["state"] == {
+        "ext1.connected": True, "ext1.central-rx": "echo: hello twin"}
+    # Asked for once, said once, never shown
+    assert sent.count("sysbus.sercom3.ext1_rn4871 Rssi") == 1
+    assert t.unsupported == ["ext1.rssi: sysbus.sercom3.ext1_rn4871 has no "
+                             "Rssi on Renode (rssi)"]
+    assert views.last("engine")["unsupported"] == t.unsupported
+
+
 @pytest.mark.qemu
 def test_a_twin_falls_back_while_it_must_and_says_why(
         qemu_path, qemu_machines, tmp_path):
