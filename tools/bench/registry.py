@@ -37,6 +37,8 @@ ENTRY_POINT_GROUP = "peripheral_pretender.bench_drivers"
 BUILTIN = {
     "scpi": "tools.bench.drivers.scpi:ScpiInstrument",
     "rigol-ds1000z": "tools.bench.drivers.rigol_ds1000z:RigolDs1000z",
+    "keysight-infiniivision":
+        "tools.bench.drivers.keysight_infiniivision:KeysightInfiniiVision",
     "twin": "tools.bench.drivers.twin:TwinInstrument",
     "saleae": "tools.bench.drivers.saleae:SaleaeLogic",
     "sigrok": "tools.bench.drivers.sigrok:SigrokInstrument",
