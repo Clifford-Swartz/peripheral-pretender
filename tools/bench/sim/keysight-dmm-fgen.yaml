@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Simulated Keysight Truevolt DMMs and Trueform waveform generators for
+# pyvisa-sim, answering what tools/bench/models/keysight-truevolt.yaml
+# and keysight-trueform.yaml send. Open with visa_backend
+# "<this file>@sim".
+#
+# What a simulation cannot be:
+# - the meters read fixed numbers: 3.29871 V DC, 12.34 mA DC, 1.000 kHz,
+#   an open input on resistance (9.9E37), and an overload on the 100 mV
+#   range (9.9E37);
+# - the generators accept exactly the lines the tests send (a 33522B: a
+#   3.3 V square wave at 10 kHz, 25 % duty, 0 V to 3.3 V, and a 1.2 V DC
+#   level, on either channel); any other line is refused with -222, as a
+#   setting out of range would be;
+# - errors carry one text per device;
+# - the USB resource names are made up (vendor 0x2A8D or 0x0957 is
+#   Keysight's or Agilent's; the product IDs are not checked).
+spec: "1.1"
+
+devices:
+  keysight-34465a:
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Keysight Technologies,34465A,MY00000001,A.02.14-02.40-02.14-00.49-03-01"
+      - q: "*CLS"
+      - q: "MEAS:VOLT:DC? AUTO"
+        r: "+3.29871000E+00"
+      - q: "MEAS:VOLT:DC? 10"
+        r: "+3.29870500E+00"
+      - q: "MEAS:VOLT:DC? 0.1"
+        r: "+9.90000000E+37"
+      - q: "MEAS:VOLT:AC? AUTO"
+        r: "+1.16600000E+00"
+      - q: "MEAS:CURR:DC? AUTO"
+        r: "+1.23400000E-02"
+      - q: "MEAS:CURR:DC? 0.1"
+        r: "+1.23400100E-02"
+      - q: "MEAS:CURR:AC? AUTO"
+        r: "+1.00000000E-04"
+      - q: "MEAS:RES? AUTO"
+        r: "+9.90000000E+37"
+      - q: "MEAS:FREQ?"
+        r: "+1.00000300E+03"
+      - q: "MEAS:PER?"
+        r: "+9.99997000E-04"
+
+  keysight-34460a:
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Agilent Technologies,34460A,MY00000002,A.01.06-02.05-01.06-00.35-01-01"
+      - q: "*CLS"
+      - q: "MEAS:VOLT:DC? AUTO"
+        r: "+5.00010000E+00"
+
+  # Two channels. Each waveform line is matched whole (delimiter "").
+  keysight-33522b:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Agilent Technologies,33522B,MY00000003,3.05-1.19-2.00-52-00"
+      - q: "*CLS"
+      - q: "OUTP1 ON"
+      - q: "OUTP1 OFF"
+      - q: "OUTP2 ON"
+      - q: "OUTP2 OFF"
+      - q: "OUTP1?"
+        r: "0"
+      - q: "OUTP2?"
+        r: "0"
+      - q: "OUTP1:LOAD INF;:SOUR1:VOLT MIN;:SOUR1:FUNC SQU;:SOUR1:FREQ 10000;:SOUR1:VOLT:OFFS 1.65;:SOUR1:VOLT 3.3;:SOUR1:FUNC:SQU:DCYC 25"
+      - q: "OUTP2:LOAD INF;:SOUR2:VOLT MIN;:SOUR2:FUNC SQU;:SOUR2:FREQ 10000;:SOUR2:VOLT:OFFS 1.65;:SOUR2:VOLT 3.3;:SOUR2:FUNC:SQU:DCYC 25"
+      - q: "OUTP1:LOAD INF;:SOUR1:VOLT MIN;:SOUR1:FUNC DC;:SOUR1:VOLT:OFFS 1.2"
+      - q: "OUTP2:LOAD INF;:SOUR2:VOLT MIN;:SOUR2:FUNC DC;:SOUR2:VOLT:OFFS 1.2"
+
+  # One channel: anything sent to channel 2 is refused
+  keysight-33511b:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-113,"Undefined header"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Keysight Technologies,33511B,MY00000004,4.03-1.19-2.00-58-00"
+      - q: "*CLS"
+      - q: "OUTP1 ON"
+      - q: "OUTP1 OFF"
+      - q: "OUTP1?"
+        r: "0"
+
+resources:
+  USB0::0x2A8D::0x0101::MY00000001::0::INSTR:
+    device: keysight-34465a
+  USB0::0x2A8D::0x1301::MY00000002::0::INSTR:
+    device: keysight-34460a
+  USB0::0x0957::0x2C07::MY00000003::0::INSTR:
+    device: keysight-33522b
+  USB0::0x0957::0x2807::MY00000004::0::INSTR:
+    device: keysight-33511b

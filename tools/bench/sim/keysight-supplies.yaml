@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Simulated Keysight supplies for pyvisa-sim, answering what their model
+# files send (tools/bench/models/keysight-e36300.yaml,
+# keysight-e36xx-single.yaml, keysight-e3631a.yaml,
+# keysight-e3646a.yaml). Open with visa_backend "<this file>@sim".
+#
+# What a simulation cannot be:
+# - every refused command queues the same error (-222 "Data out of range"
+#   or -113 "Undefined header"), where a real supply says why;
+# - readbacks are fixed numbers, not the setpoints;
+# - the outputs never trip and the setters accept what the ratings plus
+#   3 % allow (the programming ranges in each guide), so the bench's own
+#   limits are what refuses first.
+# delimiter "" keeps a line joined with ";" whole: the model files send
+# "INST:NSEL 1;:VOLT 3.300" as one command.
+spec: "1.1"
+
+devices:
+  # E36312A: three positive outputs, 6 V/5 A, 25 V/1 A, 25 V/1 A
+  e36312a:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Keysight Technologies,E36312A,MY00000002,2.0.4-1.0.4-1.12"
+      - q: "*CLS"
+      - q: "OUTP:COUP:CHAN?"
+        r: "NONE"
+      - q: "OUTP:PAIR?"
+        r: "OFF"
+      - q: "OUTP:TRAC?"
+        r: "0"
+      - q: "MEAS:VOLT? (@1)"
+        r: "+3.29950000E+00"
+      - q: "MEAS:CURR? (@1)"
+        r: "+2.15000000E-02"
+      - q: "MEAS:VOLT? (@2)"
+        r: "+5.00100000E+00"
+      - q: "MEAS:CURR? (@2)"
+        r: "+1.00000000E-03"
+      - q: "MEAS:VOLT? (@3)"
+        r: "+0.00000000E+00"
+      - q: "MEAS:CURR? (@3)"
+        r: "+0.00000000E+00"
+      - q: "CURR:PROT:STAT ON,(@1)"
+      - q: "CURR:PROT:STAT ON,(@2)"
+      - q: "CURR:PROT:STAT ON,(@3)"
+      - q: "CURR:PROT:STAT OFF,(@1)"
+      - q: "CURR:PROT:STAT OFF,(@2)"
+      - q: "CURR:PROT:STAT OFF,(@3)"
+    properties:
+      v1: {default: 0.0, getter: {q: "VOLT? (@1)", r: "{:+.8E}"}, setter: {q: "VOLT {:f},(@1)"}, specs: {min: 0, max: 6.18, type: float}}
+      v2: {default: 0.0, getter: {q: "VOLT? (@2)", r: "{:+.8E}"}, setter: {q: "VOLT {:f},(@2)"}, specs: {min: 0, max: 25.75, type: float}}
+      v3: {default: 0.0, getter: {q: "VOLT? (@3)", r: "{:+.8E}"}, setter: {q: "VOLT {:f},(@3)"}, specs: {min: 0, max: 25.75, type: float}}
+      c1: {default: 5.0, getter: {q: "CURR? (@1)", r: "{:+.8E}"}, setter: {q: "CURR {:f},(@1)"}, specs: {min: 0, max: 5.15, type: float}}
+      c2: {default: 1.0, getter: {q: "CURR? (@2)", r: "{:+.8E}"}, setter: {q: "CURR {:f},(@2)"}, specs: {min: 0, max: 1.03, type: float}}
+      c3: {default: 1.0, getter: {q: "CURR? (@3)", r: "{:+.8E}"}, setter: {q: "CURR {:f},(@3)"}, specs: {min: 0, max: 1.03, type: float}}
+      ovp1: {default: 6.6, getter: {q: "VOLT:PROT? (@1)", r: "{:+.8E}"}, setter: {q: "VOLT:PROT {:f},(@1)"}, specs: {min: 0, max: 6.6, type: float}}
+      ovp2: {default: 27.5, getter: {q: "VOLT:PROT? (@2)", r: "{:+.8E}"}, setter: {q: "VOLT:PROT {:f},(@2)"}, specs: {min: 0, max: 27.5, type: float}}
+      ovp3: {default: 27.5, getter: {q: "VOLT:PROT? (@3)", r: "{:+.8E}"}, setter: {q: "VOLT:PROT {:f},(@3)"}, specs: {min: 0, max: 27.5, type: float}}
+      o1: {default: 0, getter: {q: "OUTP? (@1)", r: "{:d}"}, setter: {q: "OUTP {:d},(@1)"}, specs: {valid: [0, 1], type: int}}
+      o2: {default: 0, getter: {q: "OUTP? (@2)", r: "{:d}"}, setter: {q: "OUTP {:d},(@2)"}, specs: {valid: [0, 1], type: int}}
+      o3: {default: 0, getter: {q: "OUTP? (@3)", r: "{:d}"}, setter: {q: "OUTP {:d},(@3)"}, specs: {valid: [0, 1], type: int}}
+
+  # E36311A: its output 3 is the -25 V one, which the model does not offer
+  e36311a:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-113,"Undefined header"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Keysight Technologies,E36311A,MY00000001,2.0.4-1.0.4-1.12"
+      - q: "*CLS"
+      - q: "OUTP:COUP:CHAN?"
+        r: "NONE"
+      - q: "OUTP:TRAC?"
+        r: "0"
+      - q: "OUTP 0,(@1)"
+      - q: "OUTP 0,(@2)"
+
+  # E36313A whose outputs 1 and 2 are coupled: the bench must refuse it
+  e36313a-coupled:
+    delimiter: ""
+    eom:
+      USB INSTR: {q: "\n", r: "\n"}
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '+0,"No error"'
+          command_error: '-113,"Undefined header"'
+    dialogues:
+      - q: "*IDN?"
+        r: "Keysight Technologies,E36313A,MY00000003,2.0.4-1.0.4-1.12"
+      - q: "*CLS"
+      - q: "OUTP:COUP:CHAN?"
+        r: "CH1,CH2"
+      - q: "OUTP:PAIR?"
+        r: "OFF"
+      - q: "OUTP:TRAC?"
+        r: "0"
+
+resources:
+  USB0::0x2A8D::0x1102::MY00000002::0::INSTR:
+    device: e36312a
+  USB0::0x2A8D::0x1102::MY00000001::0::INSTR:
+    device: e36311a
+  USB0::0x2A8D::0x1102::MY00000003::0::INSTR:
+    device: e36313a-coupled

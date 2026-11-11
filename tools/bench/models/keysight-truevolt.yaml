@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight (Agilent) Truevolt digital multimeters: 34460A, 34461A, 34465A,
+# 34470A. Every fact below is from the documents cited; page numbers are
+# the guide's.
+schema: pp-instrument/1
+id: keysight-truevolt
+name: Keysight Truevolt Series digital multimeter
+manufacturer: Keysight Technologies
+driver: scpi
+manual:
+  - title: "Agilent Truevolt Series DMM Operating and Service Guide"
+    document: 34460-90901
+    edition: "SCPI Programming Reference Version 1.04, December 2013"
+    url: "https://docs.ampnuts.ru/eevblog.docs/HP_Agilent_Keysight/3446XA_34470A/34460-90901%20Truevolt%20Series%20Digital%20Multimeters%20Operating%20and%20Service%20Guide%20%28PDF%20format%29%20c20140121%20%5B352%5D.pdf"
+    used: >-
+      Overload reading 9.9E37 (p. 140); *IDN? (p. 156); MEASure:CURRent,
+      MEASure:FREQuency/PERiod, MEASure:RESistance, MEASure:VOLTage
+      (pp. 167-172); SYSTem:ERRor? (p. 230). This edition covers the 34460A
+      and 34461A only: the current guide (9018-03876) adds the 34465A and
+      34470A, which take the same MEASure commands (checked here against the
+      data sheet below only, not against their own guide).
+  - title: "Keysight Truevolt Series Digital Multimeters 34460A, 34461A, 34465A, 34470A, Data Sheet"
+    document: 5991-1983EN
+    edition: "August 20, 2019"
+    url: https://www.utee.fekt.vut.cz/sites/default/files/inline-files/34465a.pdf
+    used: >-
+      Model comparison table: DCV 100 mV to 1000 V, ACV to 750 V,
+      DCI 100 uA to 3 A (34460A, no 10 A terminal) or to 10 A (others; 1 uA
+      range on the 34465A/34470A), resistance to 100 Mohm (34460A/61A) or
+      1 Gohm (34465A/70A), frequency 3 Hz to 300 kHz.
+# *IDN? -> "Agilent Technologies,34461A,<serial>,ff.ff-pp.pp-mm.mm-gg.gg-bb-pp"
+# (p. 156); meters with Keysight firmware say "Keysight Technologies":
+# both are accepted. With
+# SYSTem:IDENtify HP34401A the meter answers as a 34401A: then this model
+# does not match, and it should not (it then speaks the 34401A's dialect).
+idn:
+  manufacturer: "(Keysight|Agilent) Technologies"
+  model: "3446[015]A|34470A"
+capabilities: [dmm]
+# One measurement input. max_v / max_a are the top ranges (data sheet):
+# what the meter can be asked to read, not limits for a board.
+channels:
+  - id: "1"
+    capability: dmm
+    max_v: 1000.0
+    max_a: 10.0
+    max_ohm: 1.0e+8
+variants:
+  "34460A": {channels: {"dmm:1": {max_a: 3.0}}}
+  "34461A": {channels: {"dmm:1": {max_a: 10.0}}}
+  "3446[5]A|34470A": {channels: {"dmm:1": {max_a: 10.0, max_ohm: 1.0e+9}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  # A MEASure? at 10 PLC with autorange, or an AC reading, can take seconds
+  timeout_ms: 15000
+  # *CLS clears the error queue; nothing else (a DMM has no output)
+  init: ["*CLS"]
+  # SYSTem:ERRor? -> +0,"No error" or e.g. -222,"Data out of range" (p. 230)
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # An overload (signal above the manual range, or an open input on
+  # resistance) reads 9.9E37 (p. 140): not a value.
+  invalid_value: 9.9e+37
+  # MEASure:<function>? [{<range>|AUTO|MIN|MAX|DEF}]: the function, range
+  # and a default resolution in one query, then one reading (pp. 165-172).
+  # {range} is AUTO or a number in the quantity's unit.
+  read:
+    voltage_dc: "MEAS:VOLT:DC? {range}"
+    voltage_rms: "MEAS:VOLT:AC? {range}"
+    # On the 34461A, the 10 A range uses the 10 A terminal; ranges of 3 A
+    # and below (and AUTO) the 3 A terminal (p. 140).
+    current_dc: "MEAS:CURR:DC? {range}"
+    current_rms: "MEAS:CURR:AC? {range}"
+    resistance: "MEAS:RES? {range}"
+    # FREQuency/PERiod take no AUTO: their <range> is the expected
+    # frequency (3 Hz to 300 kHz) and only sets the resolution (p. 168).
+    # The voltage range autoranges. So the range asked for is not sent.
+    frequency: "MEAS:FREQ?"
+    period: "MEAS:PER?"

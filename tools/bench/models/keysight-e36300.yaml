@@ -1,0 +1,95 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Keysight E36300 Series triple-output programmable DC power supplies:
+# E36311A, E36312A, E36313A. Every fact below is from the guide cited;
+# page numbers are the guide's.
+schema: pp-instrument/1
+id: keysight-e36300
+name: Keysight E36300 Series triple-output DC power supply
+manufacturer: Keysight Technologies
+driver: scpi
+manual:
+  - title: "Keysight E36300 Series Programmable DC Power Supplies, Programming Guide"
+    document: E36311-90008
+    edition: "Edition 3, October 27, 2017"
+    url: https://xdevs.com/doc/HP_Agilent_Keysight/E36300A/E36311-90008_programming_guide.pdf
+    used: >-
+      Programming ranges per output and model (p. 16); channel lists (p. 17);
+      error queue (p. 18); CURRent (p. 44), CURRent:PROTection:STATe (p. 47);
+      *IDN? (p. 55); MEASure (p. 69); OUTPut[:STATe] and
+      OUTPut[:STATe]:COUPle:CHANnel (p. 71); OUTPut:PAIR (p. 73);
+      OUTPut:TRACk (p. 74); SYSTem:ERRor? (p. 82); VOLTage (p. 89),
+      VOLTage:PROTection (p. 90).
+# *IDN? -> "Keysight Technologies,E36311A,MY00000001,X.X.X-X.X.X-X.X" (p. 55).
+# With SYSTem:PERSona the supply can answer as an E3631A; it then matches
+# keysight-e3631a (and behaves like one: its outputs switch together).
+idn:
+  manufacturer: "(Keysight|Agilent) Technologies"
+  model: "E3631[123]A"
+capabilities: [supply]
+# Outputs 1, 2, 3 (P6V, P25V, N25V or CH1-CH3, p. 16), commands addressed
+# by channel list "(@n)" (p. 17). The ratings are the limits: the supply
+# programs 3 % beyond them (6.18 V, 25.75 V, 5.15 A...), where its
+# specifications no longer hold. The family default is the E36312A.
+channels:
+  - {id: "1", capability: supply, max_v: 6.0, max_a: 5.0, resolution_v: 0.001, resolution_a: 0.001}
+  - {id: "2", capability: supply, max_v: 25.0, max_a: 1.0, resolution_v: 0.001, resolution_a: 0.001}
+  - {id: "3", capability: supply, max_v: 25.0, max_a: 1.0, resolution_v: 0.001, resolution_a: 0.001}
+variants:
+  # The E36311A's output 3 is -25 V (0 to -25.75 V, p. 16). The bench's
+  # limits and its over-voltage arming assume a positive output, so that
+  # output is not offered here.
+  "E36311A": {channels: {"supply:3": null}}
+  "E36312A": {channels: {}}
+  "E36313A": {channels: {"supply:1": {max_a: 10.0}, "supply:2": {max_a: 2.0}, "supply:3": {max_a: 2.0}}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  # *CLS clears the error queue (p. 82); nothing that changes an output
+  init: ["*CLS"]
+  # SYSTem:ERRor? -> +0,"No error" or e.g. -222,"Data out of range" (p. 82)
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # Settings under which turning one output on turns on another, or
+  # setting one sets another. The bench arms outputs one at a time, so it
+  # refuses the supply until they are off (front panel or SCPI, by a person).
+  require:
+    # Coupled outputs "turn on and off together when any one of them is
+    # turned on or off" (p. 71). The query lists the coupled channels; the
+    # guide does not show its reply when none are, NONE (the *RST value
+    # it gives) is assumed. Check on a real supply.
+    - query: "OUTP:COUP:CHAN?"
+      match: '^"?NONE"?$'
+      why: "outputs are coupled (they turn on together): uncouple them (OUTP:COUP:CHAN NONE)"
+    # Series or parallel pairing joins outputs 2 and 3 (p. 73, E36312A and
+    # E36313A only)
+    - query: "OUTP:PAIR?"
+      match: '^OFF$'
+      models: "E3631[23]A"
+      why: "outputs are paired (series, parallel or tracking): set OUTP:PAIR OFF"
+    # Track mode: a change to one 25 V output is mirrored in the other (p. 74)
+    - query: "OUTP:TRAC?"
+      match: '^0$'
+      why: "track mode is on (the 25 V outputs follow each other): set OUTP:TRAC OFF"
+  commands:
+    # [SOURce:]VOLTage <v>, (@<chanlist>) (p. 89); beyond the range: -222
+    set_voltage: "VOLT {volts:.3f},(@{n})"
+    # [SOURce:]CURRent <a>, (@<chanlist>) (p. 44)
+    set_current_limit: "CURR {amps:.3f},(@{n})"
+    # OUTPut[:STATe] ON|1|OFF|0, (@<chanlist>); the query needs a space before
+    # the channel list, else -103 (pp. 17, 71); replies 0 or 1
+    output_on: "OUTP 1,(@{n})"
+    output_off: "OUTP 0,(@{n})"
+    output_query: "OUTP? (@{n})"
+    # MEASure[:SCALar]:VOLTage[:DC]? (@<chanlist>), and CURRent (p. 69)
+    measure_voltage: "MEAS:VOLT? (@{n})"
+    measure_current: "MEAS:CURR? (@{n})"
+    # Over-voltage protection level (p. 90); it has no state: always on.
+    set_ovp: "VOLT:PROT {volts:.3f},(@{n})"
+    # Over-current protection: the output turns off when it stays in
+    # constant current longer than the OCP delay (p. 47)
+    ocp_on: "CURR:PROT:STAT ON,(@{n})"
+    ocp_off: "CURR:PROT:STAT OFF,(@{n})"
+    # Clears an OVP/OCP latch (p. 74)
+    clear_protection: "OUTP:PROT:CLE (@{n})"
