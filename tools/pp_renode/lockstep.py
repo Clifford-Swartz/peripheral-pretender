@@ -29,6 +29,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .mips import physical_elf
 from .run import _monitor_path, find_renode, own_config
 
 MODELS = Path(__file__).resolve().parent / "models"
@@ -43,6 +44,7 @@ class Core:
     cpu_args: dict          # more constructor arguments
     memories: list          # (name, base, size) on Renode's system bus
     reg_layout: list        # ('g' packet) (name, bytes), in order
+    load: object = None     # (elf, out) -> the ELF Renode loads, if not @elf
 
 
 CORES = {
@@ -51,6 +53,14 @@ CORES = {
     "avr": Core("avr", "avr64ea48-cnano", "PP_AvrCpu", "avrxt", {"initSp": "0x7FFF"},
                 [("flash", 0x0, 0x10000), ("sram", 0x806800, 0x1800)],
                 [(f"r{i}", 1) for i in range(32)] + [("sreg", 1), ("sp", 2), ("pc", 4)]),
+    # PIC32MX470F512H (M4K): RAM at 0, program flash at 0x1D000000, boot
+    # flash at 0x1FC00000 (DS60001185H, Memory Organization; physical)
+    "mips": Core("mips", "pic32mx470-curiosity", "PP_MipsCpu", "M4K", {},
+                 [("ram", 0x0, 0x20000), ("flash", 0x1D000000, 0x80000),
+                  ("boot", 0x1FC00000, 0x3000)],
+                 [(f"r{i}", 4) for i in range(32)]
+                 + [("sr", 4), ("lo", 4), ("hi", 4), ("bad", 4), ("cause", 4), ("pc", 4)],
+                 load=lambda elf, out: physical_elf(elf, out)),
 }
 
 
@@ -127,8 +137,9 @@ def decode(layout: list, g: str) -> dict:
 
 
 def start_qemu(core: Core, elf: Path, port: int, log: Path) -> subprocess.Popen:
+    from tools.pp.kits import expand
     from tools.pp.qemu import find_qemu, qemu_env
-    cmd = [str(find_qemu(target=core.qemu_target)), "-M", core.machine, "-display", "none", "-monitor", "none",
+    cmd = [str(find_qemu(target=core.qemu_target)), "-M", expand(core.machine), "-display", "none", "-monitor", "none",
            "-serial", "null", "-kernel", str(elf),
            "-gdb", f"tcp:127.0.0.1:{port}", "-S"]
     return subprocess.Popen(cmd, stdout=log.open("wb"), stderr=subprocess.STDOUT,
@@ -147,6 +158,8 @@ def renode_platform(core: Core, out: Path) -> Path:
 
 def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subprocess.Popen:
     repl = renode_platform(core, out)
+    if core.load:
+        elf = core.load(elf, out)
     resc = out / "lockstep.resc"
     resc.write_text("\n".join([
         f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",
@@ -158,6 +171,16 @@ def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subp
         [str(find_renode()), "--disable-gui", "--plain", "--port", "-1",
          *own_config(out), _monitor_path(resc)],
         stdout=log.open("wb"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+
+
+def read_memory(c: Rsp, base: int, size: int, chunk: int = 0x400) -> str:
+    """@size bytes from @base over GDB, in packets QEMU's gdbstub takes
+    (it answers E22 to a read bigger than its packet buffer)."""
+    out = []
+    for at in range(base, base + size, chunk):
+        n = min(chunk, base + size - at)
+        out.append(c.command(f"m{at:x},{n:x}", lambda p: p[:1] not in ("S", "T", "O")))
+    return "".join(out)
 
 
 def symbol(elf: Path, name: str) -> int | None:
@@ -190,8 +213,7 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
             c.command(f"Z0,{stop_pc:x},2", lambda p: p in ("OK", "") or p.startswith("E"))
             c.command("c", lambda p: p[:1] in ("S", "T"))
             regs = decode(core.reg_layout, c.regs())
-            mem = c.command(f"m{memory[0]:x},{memory[1]:x}",
-                            lambda p: p[:1] not in ("S", "T", "O")) if memory else ""
+            mem = read_memory(c, *memory) if memory else ""
             seen[name] = (regs, mem)
         (a, ma), (b, mb) = seen["qemu"], seen["renode"]
         if a != b:

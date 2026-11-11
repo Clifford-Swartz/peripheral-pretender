@@ -23,6 +23,7 @@ from pathlib import Path
 
 from tools import store
 
+from .mips import loadable
 from .platform import generate
 
 EXIT = re.compile(r"PP:EXIT (\d+)")
@@ -99,7 +100,7 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
                 f'mach create "{board}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
-                f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                f"sysbus LoadELF @{_monitor_path(loadable(Path(elf), out))}",  # renode/mips
                 *([f"cpu PerformanceInMips {mips}"] if mips else []),
                 f"{plat.console} CreateFileBackend "
                 f"@{_monitor_path(out)}/uart.txt true",

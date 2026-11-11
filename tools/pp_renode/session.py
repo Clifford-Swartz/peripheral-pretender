@@ -40,6 +40,7 @@ from tools import store
 
 from .platform import (DEFAULT_CPU_HZ, console_sercom, generate,
                        has_cpu)
+from .mips import loadable
 from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
@@ -169,7 +170,7 @@ class RenodeSession:
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
-                f"sysbus LoadELF @{_monitor_path(self.elf)}",
+                f"sysbus LoadELF @{_monitor_path(loadable(self.elf, out))}",  # renode/mips
                 f"cpu PerformanceInMips {int(self.mips)}",
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom",

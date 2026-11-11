@@ -422,7 +422,9 @@ def has_cpu(arch: str | None, device: str) -> bool:
     Cortex-M cores Renode brings, and the AVR8X parts tlib's AVR core and
     avr.py cover (renode/avr)."""
     from .avr import AVR_DEVICES
-    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES)
+    from .mips import MIPS_DEVICES      # renode/mips
+    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES) or \
+        (arch == "MIPS" and device.lower() in MIPS_DEVICES)
 
 
 def console_sercom(board: dict) -> str | None:
@@ -938,6 +940,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         repl.write_text("\n".join(lines), encoding="utf-8")
         return Platform(repl, console, [], models, port, tables, setup, {})
     # -- end renode/avr -------------------------------------------------------
+    # -- renode/mips: a PIC32 MIPS device has its own generator, mips.py ------
+    from . import mips
+    if mips.is_mips(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = mips.generate(
+            board_id, board, dev, out, MODELS, regblock_table)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        return Platform(repl, console, [], models, port, tables, setup, {})
+    # -- end renode/mips ------------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)
