@@ -101,7 +101,14 @@ class Bench:
         self.log = self.home / f"renode-{self.starts}.log"
         self.board = None
         self.loop = asyncio.new_event_loop()
-        self.loop.run_until_complete(self._start())
+        try:
+            self.loop.run_until_complete(self._start())
+        except (OSError, asyncio.TimeoutError) as exc:
+            # What Renode said before it went: the only trace of why
+            raise RuntimeError(
+                f"Renode {self.starts} did not start ({exc!r}); exit "
+                f"{self.proc.returncode if self.proc else None}; console: "
+                f"{self.last_words()}") from exc
 
     def restart(self) -> None:
         """After a death: a new Renode, the same models and platforms."""
