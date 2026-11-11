@@ -111,6 +111,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private IPP_Port Port => port ?? (port = Peer<IPP_Port>("port"));
 
+        // Input @mux in microvolts: from the circuit on the board when one
+        // is simulated alongside (renode/cosim; pp-qemu's pp_cosim_sample())
+        private long InputUv(uint mux)
+        {
+            if(mux < Nain && ainPad[mux] >= 0 && Port is IPP_AnalogPads pads &&
+               pads.PadVoltage(ainPad[mux], NowNs(), out var uv))
+            {
+                return uv;
+            }
+            return InputMv(mux) * 1000L;
+        }
+
         // DS 33.8.2
         private long RefUv()
         {
@@ -145,9 +157,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var neg = Field("INPUTCTRL", "MUXNEG");
             var diff = Field("CTRLB", "DIFFMODE") != 0;
             var bits = Bits();
-            long uv = InputMv(MuxNow()) * 1000L;
+            long uv = InputUv(MuxNow());
             long refUv = RefUv(), code, max, min;
-            if(diff && neg != NegGnd && neg != NegIognd) uv -= InputMv(neg) * 1000L;
+            if(diff && neg != NegGnd && neg != NegIognd) uv -= InputUv(neg);
             uv = uv * Gain16() / 16;
             if(refUv <= 0) return 0;
             if(diff)

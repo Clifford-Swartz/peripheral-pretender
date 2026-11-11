@@ -96,6 +96,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tick-us", type=float, default=1000.0, metavar="US",
                    help="with --circuit: how often input pads read the "
                         "circuit, in virtual microseconds (0: never)")
+    p.add_argument("--wave", metavar="FILE",
+                   help="with --circuit: write every time point of the "
+                        "circuit's nodes to FILE (seconds, then volts)")
+    p.add_argument("--engine", choices=("qemu", "renode"), default="qemu",
+                   help="the engine the twin runs on (default qemu); renode "
+                        "runs the machine's board on Renode, with the "
+                        "circuit in the same lockstep")
     p.add_argument("--json", action="store_true",
                    help="print one JSON object instead of the live "
                         "transcript and summary")
@@ -173,6 +180,8 @@ def options_from_args(args: argparse.Namespace) -> RunOptions:
         log_path=args.log,
         circuit=args.circuit,
         tick_us=args.tick_us,
+        circuit_wave=args.wave,
+        engine=args.engine,
     )
 
 
@@ -253,8 +262,11 @@ def report(result: RunResult, err: TextIO) -> None:
     for warning in result.warnings:
         print(f"[pp] warning: {warning}", file=err)
     print(verdict(result), file=err)
-    for line in format_summary(result.unimplemented_summary):
-        print(line, file=err)
+    if result.engine == "renode":
+        print("[pp] model backlog: not counted on Renode", file=err)
+    else:
+        for line in format_summary(result.unimplemented_summary):
+            print(line, file=err)
     if result.trace is not None:
         _report_trace(result.trace, err)
     if result.analog is not None:

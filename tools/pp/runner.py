@@ -49,7 +49,7 @@ from .protocol import ExitScanner, process_exit_status
 from .qemu import (DEFAULT_MACHINE, EM_ARM, EM_AVR, EM_MIPS, EM_PIC,
                    EM_PIC24, accel_args, find_qemu,
                    machine_target, qemu_env, trace_events)
-from .unimp import summarize_log
+from .unimp import LogSummary, summarize_log
 
 EXIT_TIMEOUT = 124      # no PP:EXIT before the timeout (as GNU timeout)
 EXIT_NO_EXIT_LINE = 125  # QEMU ended without printing PP:EXIT
@@ -108,6 +108,13 @@ class RunOptions:
     # its pads are the twin's, the ADC reads it
     circuit: str | os.PathLike[str] | None = None
     tick_us: float = 1000.0
+    # With a circuit: a file for every time point of its nodes
+    circuit_wave: str | os.PathLike[str] | None = None
+    # "qemu" (pp-qemu), or "renode": the board of @machine on Renode
+    # (tools.pp_renode), until PP:EXIT or the timeout, with the circuit in
+    # the same lockstep; what only pp-qemu has (gdb, trace events, input,
+    # extra arguments, the model backlog) is refused or empty there
+    engine: str = "qemu"
 
 
 @dataclass
@@ -128,6 +135,7 @@ class RunResult:
     detail: str | None = None       # why the run ended, where the CPU was
     warnings: list[str] = field(default_factory=list)
     analog: dict | None = None      # the analog host's report (--circuit)
+    engine: str = "qemu"
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
@@ -137,6 +145,10 @@ def run(options: RunOptions) -> RunResult:
     """Run *options.elf* on QEMU until PP:EXIT, QEMU exit or timeout."""
     elf = Path(options.elf).resolve()
     target = check_elf(elf)
+    if options.engine == "renode":
+        return _run_renode(options, elf)
+    if options.engine != "qemu":
+        raise RunnerError(f"no engine {options.engine!r} (qemu, renode)")
     if options.circuit is not None and options.icount_shift is None:
         options = dataclasses.replace(options,
                                       icount_shift=CIRCUIT_ICOUNT_SHIFT)
@@ -214,9 +226,78 @@ def _analog_host(options: RunOptions):
         return None
     from tools.pp_analog.launch import HostError, HostProcess
     try:
-        return HostProcess(options.circuit, tick_us=options.tick_us)
+        return HostProcess(options.circuit, tick_us=options.tick_us,
+                           wave=options.circuit_wave)
     except HostError as e:
         raise RunnerError(str(e)) from e
+
+
+# Renode runs until PP:EXIT or the host timeout; this bounds the virtual
+# time of a run with no timeout
+RENODE_MAX_S = 3600.0
+
+
+def _run_renode(options: RunOptions, elf: Path) -> RunResult:
+    """options.elf on the Renode platform of options.machine's board."""
+    from tools.pp_analog.launch import HostError
+    from tools.pp_renode import cosim
+    from tools.pp_renode.run import RenodeNotFound, run as renode_run
+    refused = [name for name, given in (
+        ("--gdb", options.gdb_port is not None),
+        ("--trace", bool(options.trace)),
+        ("--input", options.input_text is not None),
+        ("--icount", options.icount_shift is not None),
+        ("--log", options.log_path is not None),
+        ("--extra-args", bool(options.extra_args))) if given]
+    if refused:
+        raise RunnerError(f"{', '.join(refused)}: not on the Renode engine")
+    _check_options(options)
+    board = cosim.board_of_machine(options.machine)
+    if board is None:
+        raise RunnerError(f"no board is machine {options.machine}")
+    timeout = options.timeout_s if options.timeout_s is not None \
+        else RENODE_MAX_S
+    t0 = time.monotonic()
+    try:
+        res = renode_run(elf, board, RENODE_MAX_S, timeout,
+                         circuit=options.circuit, tick_us=options.tick_us,
+                         wave=options.circuit_wave, until_exit=True)
+    except (RenodeNotFound, HostError, cosim.CosimError, ValueError) as e:
+        raise RunnerError(str(e)) from e
+    duration = time.monotonic() - t0
+    if options.on_uart and res.uart:
+        options.on_uart(res.uart.encode("utf-8", "replace"))
+    warnings: list[str] = []
+    if res.firmware_exit is not None:
+        status, exit_code = STATUS_EXIT, process_exit_status(res.firmware_exit)
+    else:
+        status, exit_code = STATUS_TIMEOUT, EXIT_TIMEOUT
+    if res.analog and res.analog["errors"]:
+        warnings += [f"circuit: {e}" for e in res.analog["errors"]]
+        if exit_code == 0:
+            exit_code = EXIT_ANALOG
+    return RunResult(
+        exit_code=exit_code,
+        status=status,
+        firmware_exit=res.firmware_exit,
+        uart=res.uart.replace("\r\n", "\n"),
+        unimplemented_summary=LogSummary().as_dict(),
+        trace=None,
+        qemu_stderr_tail="",
+        qemu_returncode=None,
+        duration_s=round(duration, 3),
+        machine=options.machine,
+        elf=str(elf),
+        command=[sys.executable, "-m", "tools.pp_renode", "run", str(elf),
+                 "--board", board,
+                 *(["--circuit", str(options.circuit)]
+                   if options.circuit is not None else [])],
+        detail=None if status == STATUS_EXIT else
+        f"no PP:EXIT in {res.seconds:g} s of virtual time on Renode",
+        warnings=warnings,
+        analog=res.analog,
+        engine="renode",
+    )
 
 
 # The targets an XC8 8-bit PIC image (EM_PIC) may run on: the machine says
