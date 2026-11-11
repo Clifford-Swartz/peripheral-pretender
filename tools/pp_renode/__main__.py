@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
-"""py -m tools.pp_renode platform|run|check: a board on Renode."""
+"""py -m tools.pp_renode platform|run|check|lockstep: a board on Renode."""
 
 from __future__ import annotations
 
@@ -35,6 +35,14 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--seconds", type=float, default=None,
                    help="virtual seconds each (default: check.py's)")
     c.add_argument("--json", action="store_true")
+    sub.add_parser("lockstep", add_help=False,
+                   help="one image on pp-qemu and Renode, compared after "
+                        "every instruction (tools/pp_renode/lockstep.py)")
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["lockstep"]:
+        from . import lockstep
+        return lockstep.main(argv[1:])
     args = ap.parse_args(argv)
     if args.command == "platform":
         plat = generate(args.board, args.out)
