@@ -25,8 +25,12 @@ On the 16-core, 32 GB workstation the serial gate took 73 min on a quiet
 machine and 133 min beside two other agents' gates; with `-n 12` it takes
 about 18 min on the same busy machine. Renode is three quarters of the time
 (`tests/renode`, `tests/test_pp_renode.py`), so more workers than 12 buy
-little: the eight Renode lanes below set the floor. Fewer than 12 on a
-machine that is doing other work. Without `-n` nothing changes.
+little: the eight Renode lanes below set the floor. It wants about 10 GB of
+memory (eight Renodes, a dozen QEMUs); do not start it beside another gate or
+a Renode fleet, and use fewer workers on a machine doing other work. On
+2026-11-10 one run beside two other agents' gates and a Renode swarm ran the
+machine out of commit memory, and Renodes failed to start threads. Without
+`-n` nothing changes.
 
 What makes it safe to split (the root `conftest.py`, inert without `-n`):
 
