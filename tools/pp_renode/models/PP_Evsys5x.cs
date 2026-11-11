@@ -7,8 +7,9 @@
 // users whose USER register holds n + 1. On the asynchronous path the users
 // follow the generator's level; on the synchronous and resynchronized paths
 // an edge selected by EDGSEL is an event: it sets CHINTFLAG.EVD (OVR when
-// EVD was still set) and pulses the users. IRQ lines: EVSYS_0..3 for
-// channels 0-3, EVSYS_OTHER for the rest. Users are always ready
+// EVD was still set) and pulses the users. CHANNEL.PATH's values and the
+// channels behind each IRQ line come from the table (the generator's field
+// values and line masks; renode/gen). Users are always ready
 // (CHSTATUS.RDYUSR, READYUSR); channels never busy.
 // Generators and users are the descriptor's event table (@events, as
 // PP_Evsys takes it); models drive generators and take user events through
@@ -48,12 +49,26 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             userOffset = user?.Offset ?? 0;
             while(nch < 32 && Find($"CHANNEL[{nch}].CHANNEL") != null) nch++;
             userLevel = new bool[nusers];
+            // renode/gen: CHANNEL.PATH's encoding, from the table's field
+            // values (the ATDF's): U2504 0 synchronous, 1 resynchronized, 2
+            // asynchronous; 03601 (PIC32CK, PIC32CZ, PIC32CM SG00/GC00) has
+            // no synchronous path, 0 is asynchronous (pp-qemu's patch 0120)
+            var ch0 = Find("CHANNEL[0].CHANNEL");
+            if(ch0 != null && ch0.Fields.TryGetValue("PATH", out var pm) && pm != 0)
+            {
+                pathMask = pm;
+                pathSync = ch0.Values.TryGetValue("PATH.SYNCHRONOUS", out var s) ? s : uint.MaxValue;
+                pathResync = ch0.Values.TryGetValue("PATH.RESYNCHRONIZED", out var r) ? r : uint.MaxValue;
+            }
         }
+
+        // renode/gen: PATH's mask and its synchronous and resynchronized
+        // values (uint.MaxValue: none); every other value is asynchronous
+        private readonly uint pathMask = 0x300, pathSync = 0, pathResync = 1;
 
         private const int ChOffset = 0x20, ChStride = 8;
         private const int RChannel = 0, RIntenset = 5, RIntflag = 6, RStatus = 7;
         private const uint Evd = 0x2, Ovr = 0x1;
-        private const uint PathAsync = 2;
         private const uint EdgeRising = 1, EdgeFalling = 2, EdgeBoth = 3;
 
         // -- IPP_Events --------------------------------------------------------
@@ -77,7 +92,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private int Evgen(int ch) => (int)(Channel(ch) & 0x7F);
 
-        private uint Path(int ch) => (Channel(ch) >> 8) & 3;
+        private bool Async(int ch)
+        {
+            var path = (Channel(ch) & pathMask) >> (int)Ctz(pathMask);
+            return path != pathSync && path != pathResync;
+        }
 
         private uint Edgsel(int ch) => (Channel(ch) >> 10) & 3;
 
@@ -110,7 +129,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 var sel = UserChannel(u);
                 var ch = (int)sel - 1;
-                SetUser(u, sel != 0 && ch < nch && Path(ch) >= PathAsync && GenLevel(Evgen(ch)));
+                SetUser(u, sel != 0 && ch < nch && Async(ch) && GenLevel(Evgen(ch)));
             }
         }
 
@@ -130,7 +149,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Edge(int ch, bool rising)
         {
             var edge = Edgsel(ch);
-            if(Path(ch) >= PathAsync) return;
+            if(Async(ch)) return;
             if(edge == EdgeBoth || edge == (rising ? EdgeRising : EdgeFalling)) Event(ch);
         }
 
@@ -151,7 +170,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             for(var ch = 0; ch < nch; ch++)
             {
                 if(((channels >> ch) & 1) == 0) continue;
-                if(Path(ch) >= PathAsync)
+                if(Async(ch))
                 {
                     for(var u = 0; u < nusers; u++)
                     {
@@ -167,17 +186,34 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private uint Pending(int ch) =>
             Peek(ChOffset + ch * ChStride + RIntflag, 1) & Peek(ChOffset + ch * ChStride + RIntenset, 1);
 
+        // INTSTATUS: bit n for channel n with an enabled flag set
+        private uint Intstatus()
+        {
+            uint v = 0;
+            for(var ch = 0; ch < nch; ch++) if(Pending(ch) != 0) v |= 1u << ch;
+            return v;
+        }
+
+        // renode/gen: the lines the pending channels raise, by the
+        // generator's masks over INTSTATUS (overlay irq_flags), which follow
+        // each data sheet's line mapping: SAM D5x/E5x and PIC32CK EVSYS_0..3
+        // and EVSYS_OTHER, PIC32CM Lx EVSYS_0..7, PIC32CM SG00/GC00 and
+        // PIC32CZ a line per channel 0-11, WBZ EVSYS_0_3 and EVSYS_4_11; a
+        // channel in no mask (asynchronous only) raises none (pp-qemu's
+        // ev_irq_lines() since its patch 0119)
         protected override uint IrqLines(int n)
         {
+            var pend = Intstatus();
+            if(LineMasks == null) return pend != 0 ? 1u : 0;
             uint lines = 0;
-            for(var ch = 0; ch < nch; ch++)
+            for(var k = 0; k < n && k < LineMasks.Length; k++)
             {
-                if(Pending(ch) != 0) lines |= 1u << Math.Min(ch, 4);
+                if((pend & LineMasks[k]) != 0) lines |= 1u << k;
             }
             return lines;
         }
 
-        protected override bool IrqPending() => IrqLines(5) != 0;
+        protected override bool IrqPending() => IrqLines(LineMasks?.Length ?? 1) != 0;
 
         // -- register hooks ----------------------------------------------------
 
@@ -197,9 +233,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     }
                     return Mask("INTPEND", "READY");
                 case "INTSTATUS":
-                    uint v = 0;
-                    for(var ch = 0; ch < nch; ch++) if(Pending(ch) != 0) v |= 1u << ch;
-                    return v;
+                    return Intstatus();
                 case "BUSYCH":
                     return 0;
                 case "READYUSR":

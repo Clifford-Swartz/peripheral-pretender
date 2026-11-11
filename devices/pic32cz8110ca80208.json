@@ -55,6 +55,10 @@
   "nvic_prio_bits": 3,
   "cm7_rev": 257,
   "fpu_present": true,
+  "cpuid": 1092600433,
+  "revisions": {
+   "A0": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 153092179,

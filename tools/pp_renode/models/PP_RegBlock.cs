@@ -349,7 +349,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         // One line per item: "name N", "size N", "selector OFFSET SHIFT WIDTH",
-        // "view VALUE NAME", "irq FLAG ENABLE", "reg NAME OFFSET SIZE COUNT
+        // "lines MASK...", "view VALUE NAME", "irq FLAG ENABLE", "reg NAME OFFSET SIZE COUNT
         // STRIDE ALIAS RESET IMPL WMASK W1C RDZ ENPROT SYNCBUSY FLAGS READY",
         // "field REG NAME MASK", "ovr OFFSET SIZE VALUE", "fuse OFFSET SIZE
         // MASK VALUE"; the first view is the one at reset
@@ -365,6 +365,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 {
                     case "name": Name = f[1]; break;
                     case "size": regsSize = (int)Num(f[1]); break;
+                    case "lines":
+                        // renode/gen: the flags behind each NVIC line, the
+                        // generator's irq_masks ("lines MASK0 MASK1 ...")
+                        lineMasks = new uint[f.Length - 1];
+                        for(var k = 1; k < f.Length; k++) lineMasks[k - 1] = Num(f[k]);
+                        break;
                     case "selector":
                         selOffset = (int)Num(f[1]);
                         selShift = (int)Num(f[2]);
@@ -839,7 +845,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // -- [e5x] multi-line interrupts ----------------------------------------
 
-        public const int MaxLines = 16;     // MCHP_REGBLOCK_MAX_LINES
+        // MCHP_REGBLOCK_MAX_LINES (renode/gen: 32, as pp-qemu's since its
+        // patch 0116: the PIC32CK and PIC32CM SG00/GC00 EIC have 17 lines)
+        public const int MaxLines = 32;
 
         public IReadOnlyDictionary<int, IGPIO> Connections { get; }
 
@@ -858,12 +866,30 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private int lineCount = -1;
 
+        // renode/gen: the INTFLAG bits behind each line, from the data
+        // sheet's interrupt line mapping (the generator's irq_masks, the
+        // table's "lines"); null: none given
+        protected uint[] LineMasks => lineMasks;
+
+        private uint[] lineMasks;
+
         // Each of the @n lines' level, a bit per line (pp-qemu's irq_lines
-        // hook); by default INTFLAG bit k is line k and the last line takes
-        // the bits above it
+        // hook); by default line k is raised by the flags of the table's
+        // "lines" mask k (mchp_regblock_update_irq() with irq_masks); with
+        // no masks INTFLAG bit k is line k and the last line takes the
+        // bits above it
         protected virtual uint IrqLines(int n)
         {
             var flags = PendingFlags();
+            if(lineMasks != null)
+            {
+                uint raised = 0;
+                for(var k = 0; k < n && k < lineMasks.Length; k++)
+                {
+                    if((flags & lineMasks[k]) != 0) raised |= 1u << k;
+                }
+                return raised;
+            }
             var lines = flags & ((1u << (n - 1)) - 1);
             if((flags >> (n - 1)) != 0) lines |= 1u << (n - 1);
             return lines;

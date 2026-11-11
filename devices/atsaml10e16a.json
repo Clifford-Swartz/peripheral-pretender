@@ -76,6 +76,12 @@
   "cm23_rev": 256,
   "secure": false,
   "sau_regions": 0,
+  "mpu_ns_regions": 4,
+  "mpu_s_regions": 0,
+  "cpuid": 1092407808,
+  "revisions": {
+   "atdf": 0
+  },
   "mpu_present": true,
   "vtor_present": true,
   "dsu_did_signature": 545521664,

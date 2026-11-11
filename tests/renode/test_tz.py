@@ -168,13 +168,19 @@ def test_blinky_rate(board_id):
 
 
 def test_pic32c_sercom_lines(tmp_path):
-    """A PIC32CK SERCOM's NVIC lines as pp-qemu's SoC wires them: the
-    upper line (_56) first, so DRE (regblock line 0) is SERCOMn_0; the
-    EIC's 17 lines capped at 16 (MCHP_REGBLOCK_MAX_LINES)."""
-    repl = generate("ev33a17a", tmp_path).repl.read_text(encoding="utf-8")
-    sercom5 = _block(repl, "sercom5")
-    assert "    0 -> nvic@103" in sercom5 and "    5 -> nvic@102" in sercom5
-    assert "[0-15] -> nvic@[13-28]" in _block(repl, "eic")
+    """A PIC32CK SERCOM's NVIC lines as pp-qemu's SoC wires them since its
+    patch 0116: in NVIC order, the generator's masks saying which flags
+    raise each (the upper line, _56, takes bits 5 and up; DRE is
+    SERCOMn_0); the EIC's 17 lines all connected (EIC_NSCHK, INTFLAG bit
+    31: MCHP_REGBLOCK_MAX_LINES is 32)."""
+    plat = generate("ev33a17a", tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    assert "    [0-5] -> nvic@[102-107]" in _block(repl, "sercom5")
+    table = (tmp_path / "regs" / "sercom5.txt").read_text(encoding="utf-8")
+    assert "\nlines 0xFFFFFFE0 0x1 0x2 0x4 0x8 0x10\n" in table
+    assert "[0-16] -> nvic@[13-29]" in _block(repl, "eic")
+    eic = (tmp_path / "regs" / "eic.txt").read_text(encoding="utf-8")
+    assert re.search(r"\nlines 0x1 0x2 .* 0x8000 0x80000000\n", eic)
 
 
 def test_nvmctrl_u2802_data_flash_busy():

@@ -67846,177 +67846,177 @@
   "pins": [
    {
     "reg": "RPB0R",
-    "pad": "B0",
+    "pad": 32,
     "group": 3
    },
    {
     "reg": "RPB1R",
-    "pad": "B1",
+    "pad": 33,
     "group": 2
    },
    {
     "reg": "RPB10R",
-    "pad": "B10",
+    "pad": 42,
     "group": 1
    },
    {
     "reg": "RPB14R",
-    "pad": "B14",
+    "pad": 46,
     "group": 4
    },
    {
     "reg": "RPB15R",
-    "pad": "B15",
+    "pad": 47,
     "group": 3
    },
    {
     "reg": "RPB2R",
-    "pad": "B2",
+    "pad": 34,
     "group": 3
    },
    {
     "reg": "RPB3R",
-    "pad": "B3",
+    "pad": 35,
     "group": 2
    },
    {
     "reg": "RPB5R",
-    "pad": "B5",
+    "pad": 37,
     "group": 1
    },
    {
     "reg": "RPB6R",
-    "pad": "B6",
+    "pad": 38,
     "group": 4
    },
    {
     "reg": "RPB7R",
-    "pad": "B7",
+    "pad": 39,
     "group": 3
    },
    {
     "reg": "RPB8R",
-    "pad": "B8",
+    "pad": 40,
     "group": 3
    },
    {
     "reg": "RPB9R",
-    "pad": "B9",
+    "pad": 41,
     "group": 1
    },
    {
     "reg": "RPC13R",
-    "pad": "C13",
+    "pad": 77,
     "group": 2
    },
    {
     "reg": "RPC14R",
-    "pad": "C14",
+    "pad": 78,
     "group": 1
    },
    {
     "reg": "RPD0R",
-    "pad": "D0",
+    "pad": 96,
     "group": 4
    },
    {
     "reg": "RPD1R",
-    "pad": "D1",
+    "pad": 97,
     "group": 4
    },
    {
     "reg": "RPD10R",
-    "pad": "D10",
+    "pad": 106,
     "group": 1
    },
    {
     "reg": "RPD11R",
-    "pad": "D11",
+    "pad": 107,
     "group": 2
    },
    {
     "reg": "RPD2R",
-    "pad": "D2",
+    "pad": 98,
     "group": 1
    },
    {
     "reg": "RPD3R",
-    "pad": "D3",
+    "pad": 99,
     "group": 2
    },
    {
     "reg": "RPD4R",
-    "pad": "D4",
+    "pad": 100,
     "group": 3
    },
    {
     "reg": "RPD5R",
-    "pad": "D5",
+    "pad": 101,
     "group": 4
    },
    {
     "reg": "RPD8R",
-    "pad": "D8",
+    "pad": 104,
     "group": 4
    },
    {
     "reg": "RPD9R",
-    "pad": "D9",
+    "pad": 105,
     "group": 3
    },
    {
     "reg": "RPE3R",
-    "pad": "E3",
+    "pad": 131,
     "group": 3
    },
    {
     "reg": "RPE5R",
-    "pad": "E5",
+    "pad": 133,
     "group": 2
    },
    {
     "reg": "RPF0R",
-    "pad": "F0",
+    "pad": 160,
     "group": 2
    },
    {
     "reg": "RPF1R",
-    "pad": "F1",
+    "pad": 161,
     "group": 1
    },
    {
     "reg": "RPF3R",
-    "pad": "F3",
+    "pad": 163,
     "group": 4
    },
    {
     "reg": "RPF4R",
-    "pad": "F4",
+    "pad": 164,
     "group": 1
    },
    {
     "reg": "RPF5R",
-    "pad": "F5",
+    "pad": 165,
     "group": 2
    },
    {
     "reg": "RPG6R",
-    "pad": "G6",
+    "pad": 198,
     "group": 3
    },
    {
     "reg": "RPG7R",
-    "pad": "G7",
+    "pad": 199,
     "group": 2
    },
    {
     "reg": "RPG8R",
-    "pad": "G8",
+    "pad": 200,
     "group": 1
    },
    {
     "reg": "RPG9R",
-    "pad": "G9",
+    "pad": 201,
     "group": 4
    }
   ],

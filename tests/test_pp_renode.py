@@ -66,7 +66,10 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "dgi_i2c: Miscellaneous.PP_DgiTarget @ sercom2 0x28" in repl
     assert "flash: Memory.MappedMemory @ sysbus 0x0\n    size: 0x20000" in repl
     assert "nvm_rows: Python.PythonPeripheral @ sysbus 0x800000" in repl
-    assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 2" in repl
+    # and on the IOBUS (PORT_IOBUS; renode/gen)
+    assert ("port: GPIOPort.PP_Port @ { sysbus 0x41000000; sysbus new "
+            "Bus.BusRangeRegistration { address: 0x60000000; size: 0x100; "
+            "offset: 0x0 } }\n    groups: 2") in repl
     assert "    [0-16] -> eic@[0-16]" in repl
     assert "eic: Miscellaneous.PP_Eic @ sysbus 0x40002800" in repl
     assert "tc0: Miscellaneous.PP_Tc @ sysbus 0x42003000" in repl
@@ -97,7 +100,9 @@ def test_platform_from_the_descriptor(tmp_path):
     assert rows.read(0x6020, 4) == 419758014            # OTP5 word 0
     assert rows.read(0x100, 4) == 0xFFFF_FFFF           # erased
     jh = generate("ev81x90a", tmp_path / "jh01").repl.read_text(encoding="utf-8")
-    assert "port: GPIOPort.PP_Port @ sysbus 0x41000000\n    groups: 3" in jh
+    assert ("port: GPIOPort.PP_Port @ { sysbus 0x41000000; sysbus new "
+            "Bus.BusRangeRegistration { address: 0x60000000; size: 0x200; "
+            "offset: 0x0 } }\n    groups: 3") in jh
     assert "\nptc:" not in jh                         # no registers known
     with pytest.raises(ValueError):
         generate("dm164151", tmp_path / "avr")        # AVR Dx: no models yet

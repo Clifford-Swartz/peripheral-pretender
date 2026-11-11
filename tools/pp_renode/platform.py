@@ -50,10 +50,11 @@ CPU_TYPES.update({"CORTEX-M23": "cortex-m23", "CORTEX-M33": "cortex-m33"})
 # modelled there either
 CORE_IPS |= {"scb", "icb", "coredebug", "dib", "fpu", "dwt", "fpb", "itm",
              "tpiu"}
-# MPU regions per security state, by series prefix (pp-qemu's
-# m23_mpu_ns_regions: ATDF __MPU_[NS_]REGIONS; PIC32CK: its data sheet's 16,
-# the ATDF says 8). Renode has one count for both banks
-V8M_MPU_REGIONS = {"SAML1": 4, "PIC32CML": 12, "PIC32CK": 16}
+# MPU regions per security state where the descriptor has none (renode/gen:
+# the Cortex-M23s' come from it): the PIC32CK's data sheet's 16, the ATDF
+# says 8 (pp-qemu's pic32cm_soc.c sets the same). Renode has one count for
+# both banks
+V8M_MPU_REGIONS = {"PIC32CK": 16}
 # The SAM L1x and PIC32CM Lx system controllers (pp-qemu's mchp_lx.c)
 TZ_BEHAVIOUR = {"oscctrl_u2119_l1x": "PP_LxOscctrl",
                 "oscctrl_u2119_lx": "PP_LxOscctrl",
@@ -501,6 +502,13 @@ def pad_waveforms(board_id: str) -> bool:
     return mips_waveforms(dev)
 
 
+def prio_mask(dev: dict) -> int:
+    """renode/gen: the NVIC priority byte's implemented bits, its top
+    core.nvic_prio_bits (ATDF __NVIC_PRIO_BITS) as on pp-qemu's NVIC."""
+    bits = dev["core"].get("nvic_prio_bits", 8)
+    return (0xFF << (8 - bits)) & 0xFF
+
+
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
     vcom = board.get("vcom", "")
@@ -677,6 +685,9 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
            f"({inst['ip']}). Regenerated, never edited.",
            *(f"# {line}" for line in notice),
            f"name {inst['name'].lower()}", f"size {ip['size']}"]
+    masks = line_masks(inst)                                # renode/gen
+    if masks:
+        out.append("lines " + " ".join(_hex(m) for m in masks))
     if ip.get("selector"):
         s = ip["selector"]
         out.append(f"selector {s['offset']} {s['shift']} {s['width']}")
@@ -797,12 +808,9 @@ def v8m_secure(dev: dict) -> bool:
 
 
 def v8m_cpuid(dev: dict) -> int:
-    """SCB.CPUID with the chip's core revision (rNpM as 0xN0M)."""
-    rev = dev["core"].get("cm23_rev", dev["core"].get("cm33_rev", 0))
-    part = 0xD20 if dev["device"]["architecture"] == "CORTEX-M23" else 0xD21
-    arch = 0xC if part == 0xD20 else 0xF
-    return (0x41 << 24 | ((rev >> 8) & 0xF) << 20 | arch << 16 | part << 4 |
-            (rev & 0xF))
+    """SCB.CPUID with the chip's core revision: the descriptor's (renode/
+    gen: core.cpuid, pp-qemu's MchpDeviceInfo.cpuid)."""
+    return dev["core"]["cpuid"]
 
 
 def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
@@ -820,15 +828,18 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     - SCB.CPUID as the chip's: Renode's cortex-m33 is r1p0, the PIC32CK's
       r0p0 (its cortex-m23 is r1p0 as the SAM L1x and PIC32CM L parts)."""
     series = dev["device"].get("series", "")
-    regions = next((n for p, n in V8M_MPU_REGIONS.items()
-                    if series.startswith(p)), 8)
+    # renode/gen: a Cortex-M23's from the descriptor (ATDF __MPU_[NS_]REGIONS,
+    # pp-qemu's m23_mpu_ns_regions); Renode has one count for both banks
+    regions = dev["core"].get("mpu_ns_regions") or next(
+        (n for p, n in V8M_MPU_REGIONS.items() if series.startswith(p)), 8)
     secure = v8m_secure(dev)
-    bits = dev["core"].get("nvic_prio_bits", 8)
     cpu = ["cpu: CPU.CortexM @ sysbus",
            f'    cpuType: "{CPU_TYPES[dev["device"]["architecture"]]}"',
            "    nvic: nvic", f"    numberOfMPURegions: {regions}"]
     if secure:
-        cpu += ["    enableTrustZone: true", "    numberOfSAURegions: 0"]
+        # renode/gen: SAU_TYPE.SREGION from the descriptor (0 on all of these)
+        cpu += ["    enableTrustZone: true",
+                f"    numberOfSAURegions: {dev['core'].get('sau_regions', 0)}"]
         nvic = ["nvic: IRQControllers.NVIC @ {",
                 "    sysbus new Bus.BusPointRegistration { address: 0xE000E000; cpu: cpu };",
                 "    sysbus new Bus.BusMultiRegistration { address: 0xE002E000; "
@@ -836,7 +847,7 @@ def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
     else:
         nvic = ["nvic: IRQControllers.NVIC @ sysbus 0xE000E000"]
     nvic += [f"    systickFrequency: {cpu_hz}",
-             f"    priorityMask: {_hex((0xFF << (8 - bits)) & 0xFF)}",
+             f"    priorityMask: {_hex(prio_mask(dev))}",
              "    -> cpu@0"]
     head = lines.index("cpu: CPU.CortexM @ sysbus")
     rest = lines[head:]
@@ -882,23 +893,46 @@ def elf_nvm_words(elf: Path, rows: dict) -> dict[int, int]:
     return out
 
 
-def tz_wire(inst: dict, dev: dict, wire: list[str]) -> list[str]:
-    """@wire, the instance's NVIC wiring, as pp-qemu's SoC connects it:
-    at most MCHP_REGBLOCK_MAX_LINES (16) lines (the PIC32CK EIC's 17th,
-    EIC_NSCHK, stays unconnected); a PIC32C SERCOM's upper line first
-    (PIC32CK: _56, then _0.._4; PIC32CZ: _6, _5, _0.._4), so regblock line
-    k is NVIC line k + n - 5 for k < 5, n - 1 - k above."""
-    irq = inst.get("irq") or {}
-    n = irq.get("lines", 1)
+# renode/gen: PP_RegBlock.MaxLines, pp-qemu's MCHP_REGBLOCK_MAX_LINES
+MAX_LINES = 32
+
+
+def multi_wire(irq: dict | None, wire: list[str]) -> list[str]:
+    """@wire, the instance's NVIC wiring, as pp-qemu's SoC connects it
+    (pic32cm_realize_periph()): an instance with several lines connects
+    regblock line k to NVIC line irq + k, at most MAX_LINES of them; the
+    table's "lines" (line_masks()) say which flags raise each."""
+    irq = irq or {}
+    n = min(irq.get("lines", 1), MAX_LINES)
     if irq.get("shared") or n <= 1:
         return wire
-    n = min(n, 16)
-    pic32c = dev["device"]["architecture"] in ("CORTEX-M33", "CORTEX-M7") and \
-        dev["device"].get("family", "").startswith("PIC32C")
-    if inst["module"] == "SERCOM" and pic32c and n >= 5:
-        return [f"    {k} -> nvic@{irq['line'] + (k + n - 5 if k < 5 else n - 1 - k)}"
-                for k in range(n)]
     return [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
+
+
+def alias_registration(inst: dict) -> str | None:
+    """renode/gen: the second view of an instance's registers outside its
+    slot (the descriptor's alias, pp-qemu's MchpInstanceInfo.alias_*: the
+    PORT and the JH01 DIVAS on the IOBUS at 0x60000000), as a registration:
+    its first alias.size bytes there, as pp-qemu's alias region maps them.
+    None without one, or for one inside the slot (the SAM L11 and PIC32CM
+    LS secure aliases: not mapped here yet)."""
+    a = inst.get("alias") or {}
+    base, size = a.get("base") or 0, a.get("size") or 0
+    if not size or inst["base"] <= base < inst["base"] + inst["slot_size"]:
+        return None
+    return (f"sysbus new Bus.BusRangeRegistration {{ address: {_hex(base)}; "
+            f"size: {_hex(size)}; offset: 0x0 }}")
+
+
+def line_masks(inst: dict) -> list[int]:
+    """renode/gen: the flags behind each NVIC line of an instance with
+    several (the descriptor's irq.line_flags: the generator's irq_masks,
+    from the data sheet's interrupt line mapping, generator/mchpgen/
+    irqlines.py); [] for one line."""
+    irq = inst.get("irq") or {}
+    if irq.get("shared") or irq.get("lines", 1) <= 1:
+        return []
+    return list(irq.get("line_flags") or [])[:MAX_LINES]
 
 
 def in_nvm_rows(m: dict, dev: dict) -> bool:
@@ -965,23 +999,13 @@ def tz_params(model: str, inst: dict, dev: dict, board: dict,
 # --- end group tz ---
 
 
-def default_revision(device: str) -> int | None:
-    """[e5x] DSU.DID.REVISION of the device profile's first (default)
-    silicon revision, following its "like" chain, as pp-qemu's machines
-    take it; None without one."""
-    import yaml
-    seen = set()
-    while device and device not in seen:
-        seen.add(device)
-        f = store.find(f"profiles/{device.lower()}.yaml")
-        if f is None:
-            return None
-        prof = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
-        revs = prof.get("silicon_revisions")
-        if isinstance(revs, dict) and revs:
-            return int(next(iter(revs.values())))
-        device = str(prof.get("like") or "")
-    return None
+def default_revision(dev: dict) -> int | None:
+    """[e5x] DSU.DID.REVISION of the first (default) silicon revision, as
+    pp-qemu's machines take it: the descriptor's core.revisions (renode/
+    gen; the generator resolves the profile's "like" chain); None without
+    one."""
+    revs = dev["core"].get("revisions") or {}
+    return int(next(iter(revs.values()))) if revs else None
 
 
 # -- renode/pic32cm: what an image puts in the NVM rows
@@ -1114,7 +1138,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # [e5x] the profile's default silicon revision; not on the BZ parts,
     # whose DSU keeps its DID (pp-qemu's keep-did; integration)
     if revision is None and not is_bz(dev):
-        revision = default_revision(board["device"])         # [e5x]
+        revision = default_revision(dev)                     # [e5x]
     # [e5x] A board whose console is its USB device's CDC port (the PyKit's
     # CircuitPython REPL): PP_Usb's built-in host is the serial port
     if console is None and board.get("vcom", "").startswith("USB") and             any(i["ip"] == "usb_u2222" for i in dev["instances"]):
@@ -1135,16 +1159,15 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         # (0x411FC272); the M4's is 0x410FC240 with the core's revision
         # (r0pN: pp-qemu's 0x410FC241). Every Cortex-M4 part needs this
         if arch == "CORTEX-M4" and "cm4_rev" in dev["core"]:
-            cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
+            cpuid = _hex(dev["core"]["cpuid"])          # renode/gen
             setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                       'if offset == 0xD00 else value" <0xD00 0x4>']
 
     # -- group sam7: SCB.CPUID of a Cortex-M7 with the ATDF's revision
     # (Renode's cortex-m7 reports r1p2; pp-qemu sets the ATDF's)
     if arch == "CORTEX-M7" and "cm7_rev" in dev["core"]:
-        rev = dev["core"]["cm7_rev"]
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = '
-                  f'{_hex(0x411FC270 & ~0xF0000F | (rev >> 8 & 0xF) << 20 | (rev & 0xF))} '
+                  f'{_hex(dev["core"]["cpuid"])} '             # renode/gen
                   'if offset == 0xD00 else value" <0xD00 0x4>']
     pic32cz = board["device"].lower().startswith("pic32cz")
     # The reset vector table: the boot flash (pp-qemu's init-nsvtor, the
@@ -1154,7 +1177,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         setup += [f"cpu VectorTableOffset {_hex(bfm['base'])}"]
     # -- end group sam7
     if arch == "CORTEX-M0PLUS" and "cm0p_rev" in dev["core"]:
-        cpuid = _hex(0x410CC600 | dev["core"]["cm0p_rev"])
+        cpuid = _hex(dev["core"]["cpuid"])              # renode/gen
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                   'if offset == 0xD00 else value & 0xFFFFFF1F if offset == 0xD9C '
                   'else value & 0x1707FF3F if offset == 0xDA0 else value" <0xD00 0xA4>']
@@ -1162,7 +1185,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # Cortex-M7's (0x411FC272); the chip's is 0x410FC24n, r0pN its revision
     # (integration: the BZ parts set the same hook above)
     if arch == "CORTEX-M4" and "cm4_rev" in dev["core"] and not bz:
-        cpuid = _hex(0x410FC240 | dev["core"]["cm4_rev"])
+        cpuid = _hex(dev["core"]["cpuid"])              # renode/gen
         setup += [f'sysbus SetHookAfterPeripheralRead nvic "value = {cpuid} '
                   'if offset == 0xD00 else value" <0xD00 0x4>']
     lines = [f"// Generated by tools/pp_renode/platform.py for {board_id} "
@@ -1174,6 +1197,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              "    nvic: nvic", "",
              "nvic: IRQControllers.NVIC @ sysbus 0xE000E000",
              f"    systickFrequency: {cpu_hz}",
+             # renode/gen: the priority bits the chip implements (ATDF
+             # __NVIC_PRIO_BITS, pp-qemu's num-prio-bits); Renode's NVIC
+             # keeps all 8 by default
+             f"    priorityMask: {_hex(prio_mask(dev))}",
              "    -> cpu@0", ""]
     if arch in ("CORTEX-M23", "CORTEX-M33"):            # group tz
         lines, v8m_setup = v8m_core(dev, cpu_hz, lines)
@@ -1304,13 +1331,12 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             users.append(name)
         # samdc: end
         # [e5x] An instance with consecutive lines (SAM D5x/E5x: SERCOMn_0
-        # to _3): PP_RegBlock's numbered outputs, as pp-qemu's lines k + 1
-        # (integration: the BZ and PIC32CZ parts keep their groups' wiring)
-        if not (bz or pic32cz):
-            if irq and not irq.get("shared") and irq.get("lines", 1) > 1:
-                n = irq["lines"]
-                wire = [f"    [0-{n - 1}] -> nvic@[{irq['line']}-{irq['line'] + n - 1}]"]
-            wire = tz_wire(inst, dev, wire)                         # group tz
+        # to _3): PP_RegBlock's numbered outputs, as pp-qemu's lines k + 1.
+        # renode/gen: on every part, in NVIC order, the table's "lines"
+        # masks saying which flags raise each (the generator's irq_masks:
+        # pp-qemu's patch 0116 put the PIC32C SERCOM order group tz's
+        # tz_wire() applied into the masks); at most MaxLines (32)
+        wire = multi_wire(irq, wire)
         if inst["ip"].startswith("port_u2210") or pick(inst) == "PP_Port" or                 pic32cz and inst["ip"] == "port_03720":       # sam7: PORT 03720
             groups = {int(m.group(1)) for r in _view(ip)["registers"]
                       if (m := re.match(r"GROUP\[(\d+)\]", r["name"]))}
@@ -1318,6 +1344,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             if pic32cz and (inst.get("alias") or {}).get("base"):
                 # sam7: the PORT at its IOBUS and its APB addresses
                 at = f"{{ {at}; sysbus {_hex(inst['alias']['base'])} }}"
+            elif alias_registration(inst):                  # renode/gen
+                at = f"{{ {at}; {alias_registration(inst)} }}"
             lines += [f"{name}: GPIOPort.PP_Port @ {at}",
                       f"    groups: {len(groups) or 1}"]
             if eic and extint:
@@ -1361,6 +1389,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             if mfile not in models:
                 models.append(mfile)
         where = bz_registration(inst, dev) if bz else f"sysbus {_hex(inst['base'])}"
+        if not bz and not pic32cz and alias_registration(inst):    # renode/gen
+            where = f"{{ {where}; {alias_registration(inst)} }}"
         lines += [f"{name}: Miscellaneous.{model} @ {where}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
