@@ -61,8 +61,8 @@ session, shown as "not on Renode: ..."), and `features()` in
 | `pins` (each pad's time driven high and low: a dimmed LED) | `pX-stats` | the level at the frame (PIC16: its recorder's statistics) | `PP_Port.Stats()`: the same totals in virtual time |
 | board buttons, reset | machine properties, `system_reset` | pads driven by pin, `machine Reset` | the same |
 | Clicks in sockets | `-M ...,ext1=<click>` | models for some Clicks, controls set after the start | controls in place before the first instruction (`hold`, `release()`) |
-| `clickstate` (`ext1.frame`, `ext2.outputs`: panels, LED rings, sound) | `watch`, QOM properties, a picture only when its generation moves | none | `watch`: the models' C# properties; a picture through a file (the monitor's terminal takes 150 ms for 24 KiB, `PP_Port.Save` a few) |
-| Click controls, buttons, text, sticks | `set_click` | controls only | all of them, for the properties the model has; the others reported |
+| `clickstate` (`ext1.frame`, `ext2.outputs`, a toggle's state, a monitor's text: panels, LED rings, sound) | `watch`, QOM properties, a picture only when its generation moves | none | `watch`: the models' C# properties, through a file (`PP_Port.Save`): the monitor's terminal takes 150 ms for a 24 KiB picture and drops a text's CR LF |
+| Click controls, buttons, toggles, text inputs, sticks | `set_click` | controls only | all of them, for the properties the model has (text quoted and escaped on the monitor's one line); the others reported |
 | the bench solver's input: pads' drive, pulls, analog outputs | `pX-stats`, `pX-pull`, `analog_out` properties | none | `Stats()`, `Pull()`, the DAC's `Vout` |
 | the bench solver's output: levels on pads, voltages on ADC inputs | `pX-bench`, the ADC's `ain` | none | `PP_Port.Bench()` (over the other external drivers, under the MCU's, as pp-qemu orders them), `PP_Adc.Ain` |
 | Clicks wired to pads (a bench part, a product design's circuit) | `wired=` | `click_entries()` took one SERCOM | on every SERCOM whose pads fit, as pp-qemu taps each |
