@@ -348,7 +348,9 @@ def _architecture(device: str) -> str | None:
     dev = store.path(f"devices/{device}.json")
     if not dev.is_file():
         return None
-    return json.loads(dev.read_text(encoding="utf-8"))["device"]["architecture"]
+    doc = json.loads(dev.read_text(encoding="utf-8"))
+    # the 8-bit PICs' descriptors name the device and the architecture apart
+    return doc["device"]["architecture"] if isinstance(doc["device"], dict) else doc.get("architecture")
 
 
 def available(board: dict) -> bool:
