@@ -147,6 +147,7 @@ upstream, because QEMU declines AI-generated contributions (`docs/devel/code-pro
 | 0139 | PIC32MX PPSOUT: the RPnR registers with the EDC's grouped output codes (MchpMipsPpsPin/MchpMipsPpsOut) |
 | 0140 | PIC32 MIPS PPS hands U{n}TX pins over from the GPIO blocks (`mchp_bz_gpio_set_pps`) |
 | 0141 | PIC32MX UART transmit timing: 8-level FIFO, UTXBF/TRMT, UTXISEL, PBCLK/(16 or 4·(UxBRG+1)) (FRM DS60001107H Eq. 21-1/21-2), PDSEL, STSEL, UTXINV; frames on probed pads |
+| 0142 | Generated tables carry their device pack's notice (copyright and licence of the DFP each table derives from); comments only, no behaviour change |
 
 ## Setting it up
 
