@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "pcbway-2layer-standard",
+  "name": "PCBWay, FR-4, 2 layers, standard PCB service",
+  "fab": "pcbway",
+  "units": "mm",
+  "sources": [
+    {
+      "url": "https://www.pcbway.com/capabilities.html",
+      "fetched": "2026-11-11",
+      "what": "PCB Capabilities, the standard-PCB table: every number in 'rules'; the quoted text is in 'quotes'"
+    }
+  ],
+  "notes": [
+    "PCBWay's standard table publishes fewer limits than JLCPCB's. A rule that is absent here is not checked under this profile; the report lists what was skipped. A board that passes the JLCPCB profile is inside every limit below.",
+    "The same page carries a second, detailed process table (reported by the fetch as 'normal process': copper to milled edge 0.25 mm, plated slot >=0.5 mm, via hole spacing >=11 mil, component hole spacing >=16 mil). Which service tier it binds was not clear from the page, so those numbers are not rules here.",
+    "The page is read by a model through a web fetch; a number here is as good as that reading."
+  ],
+  "rules": {
+    "min_track_width": 0.10,
+    "min_clearance": 0.10,
+    "min_via_drill": 0.15,
+    "min_pth_drill": 0.15,
+    "max_drill": 6.0,
+    "min_via_annular_ring": 0.15,
+    "min_pth_annular_ring": 0.15,
+    "min_silk_width": 0.15,
+    "min_silk_text_height": 0.8,
+    "min_board_size": [3.0, 3.0],
+    "max_board_size": [600.0, 1200.0]
+  },
+  "recommended": {
+    "min_via_drill": 0.20,
+    "min_pth_drill": 0.20
+  },
+  "quotes": {
+    "min_track_width": "Min track/spacing: \"0.1mm/4mil\"",
+    "min_clearance": "the same row",
+    "min_via_drill": "Drill size (CNC): \"0.15-6.0mm\"; \"Min drill size is 0.15mm, max drill is 6.0mm.\" The detailed table starts at 0.20 mm, recorded as the recommendation",
+    "min_pth_drill": "the same row",
+    "max_drill": "the same row",
+    "min_via_annular_ring": "Min annular ring: \"0.15mm(6mil)\"",
+    "min_pth_annular_ring": "the same row",
+    "min_silk_width": "\"Minimum Character Width(Legend)\": \"0.15mm\"",
+    "min_silk_text_height": "Minimum character height: \"0.8mm\"",
+    "min_board_size": "\"(min 3*3mm)\"",
+    "max_board_size": "\"Single-sided PCB and double-sided PCB: 600*1200mm\""
+  },
+  "not_published": {
+    "min_via_diameter": "not stated in the standard table",
+    "min_npth_drill": "not stated in the standard table",
+    "min_plated_slot_width": "not stated in the standard table",
+    "min_via_hole_to_hole": "not stated in the standard table",
+    "min_pad_hole_to_hole": "not stated in the standard table",
+    "min_via_hole_to_track": "not stated in the standard table",
+    "min_pth_hole_to_track": "not stated in the standard table",
+    "min_copper_to_edge": "not stated in the standard table (\"+/-0.2mm for CNC routing\" is the outline tolerance, not a clearance)",
+    "min_silk_to_pad": "not stated in the standard table",
+    "min_mask_bridge": "not stated in the standard table"
+  },
+  "mask_expansion": 0.0
+}

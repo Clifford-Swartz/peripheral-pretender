@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "jlcpcb-2layer-1oz",
+  "name": "JLCPCB, FR-4, 2 layers, 1 oz copper, standard service",
+  "fab": "jlcpcb",
+  "units": "mm",
+  "sources": [
+    {
+      "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+      "fetched": "2026-11-11",
+      "what": "PCB Manufacturing & Assembly Capabilities: every number in 'rules'; the quoted text is in 'quotes'"
+    }
+  ],
+  "notes": [
+    "These are the fabricator's limits, not design targets: the design's own net classes are checked as well and are usually wider.",
+    "Where the page gives a recommended value and an absolute minimum, the rule is the absolute minimum and the recommendation is in 'recommended'; a finding below the recommendation is a warning.",
+    "Solder mask expansion is stated as 1:1 (the fabricator adjusts it), so exports open the mask at pad size.",
+    "The page is read by a model through a web fetch; a number here is as good as that reading. Check the page before relying on a limit that a design sits exactly on."
+  ],
+  "rules": {
+    "min_track_width": 0.10,
+    "min_clearance": 0.10,
+    "min_via_drill": 0.15,
+    "min_via_diameter": 0.25,
+    "min_via_annular_ring": 0.05,
+    "min_pth_drill": 0.15,
+    "max_drill": 6.3,
+    "min_pth_annular_ring": 0.18,
+    "min_npth_drill": 0.50,
+    "min_plated_slot_width": 0.50,
+    "min_via_hole_to_hole": 0.20,
+    "min_pad_hole_to_hole": 0.45,
+    "min_via_hole_to_track": 0.20,
+    "min_pth_hole_to_track": 0.28,
+    "min_copper_to_edge": 0.20,
+    "min_silk_width": 0.15,
+    "min_silk_text_height": 1.0,
+    "min_silk_to_pad": 0.15,
+    "min_mask_bridge": 0.10,
+    "min_board_size": [3.0, 3.0],
+    "max_board_size": [670.0, 600.0]
+  },
+  "recommended": {
+    "min_pth_annular_ring": 0.25,
+    "min_pth_hole_to_track": 0.35,
+    "min_via_annular_ring": 0.075
+  },
+  "quotes": {
+    "min_track_width": "Min. trace width/spacing, 1 oz: \"0.10 / 0.10 mm (4 / 4 mil)\" (1- and 2-layer)",
+    "min_clearance": "the spacing half of the same row; also \"SMD pad to pad (different nets) 0.15mm\" and \"Pad to track (1 oz) 0.1mm\", which this profile does not yet check separately",
+    "min_via_drill": "Min. via hole size/diameter: \"0.15mm hole size / 0.25mm via diameter\" (2-layer)",
+    "min_via_diameter": "the same row",
+    "min_via_annular_ring": "\"Via diameter should be 0.1mm(0.15mm preferred) larger than Via hole size.\": 0.1 mm on the diameter is a 0.05 mm ring, 0.15 mm is 0.075 mm",
+    "min_pth_drill": "PTH hole size: \"2-layer: 0.15 - 6.3 mm\"",
+    "max_drill": "the same row",
+    "min_pth_annular_ring": "PTH annular ring, 1 oz (2-layer): \"Recommended 0.25 mm or above; absolute minimum 0.18 mm\"",
+    "min_npth_drill": "Min. non-plated hole: \"0.50mm\"",
+    "min_plated_slot_width": "Min. plated slot width: \"2-layer: 0.5mm\"",
+    "min_via_hole_to_hole": "Via hole-to-hole spacing: \"0.2mm\"",
+    "min_pad_hole_to_hole": "Pad hole-to-hole spacing: \"0.45mm\"",
+    "min_via_hole_to_track": "Via to track: \"0.2mm\"",
+    "min_pth_hole_to_track": "PTH to track: \"0.35mm is recommended, minimum 0.28mm\"",
+    "min_copper_to_edge": "\"Copper clearance from routed board edges: >=0.2 mm\" (V-cut edges: >=0.4 mm, not in this profile)",
+    "min_silk_width": "Min. silkscreen line width: \">=0.15mm\"",
+    "min_silk_text_height": "Min. text height: \"40 mil (1.0mm)\"",
+    "min_silk_to_pad": "Pad to silkscreen: \"0.15mm\"",
+    "min_mask_bridge": "Solder mask bridge, 1 oz: \"Min. pad spacing: 0.10 mm (green, red, yellow, blue, purple)\"; black and white need 0.13 mm. Recorded, not yet checked",
+    "min_board_size": "\"FR4/Rogers/PTFE: 3 x 3 mm\"",
+    "max_board_size": "\"FR4(2-layer): 670 x 600 mm\""
+  },
+  "not_published": {
+    "same_net_hole_to_hole": "the page does not separate same-net from different-net hole spacing; the two hole-to-hole rules are applied to every pair",
+    "min_npth_to_copper": "no separate number for a non-plated hole to copper; the PTH-to-track minimum is used"
+  },
+  "mask_expansion": 0.0
+}

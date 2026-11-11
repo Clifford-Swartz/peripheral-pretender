@@ -1,0 +1,30 @@
+Footprints by the KiCad Library Team and contributors.
+
+Unmodified originals from the KiCad 10.0.8 footprint libraries (the files the
+official KiCad 10.0.8 release installs under share/kicad/footprints), format
+version 20260206. Source: https://gitlab.com/kicad/libraries/kicad-footprints
+
+Licensed CC-BY-SA 4.0 with the KiCad libraries design exception; see
+LICENSE.md and LICENSE.txt in this folder. Under that exception a board
+designed with these footprints, and the fabrication files made from it, carry
+no share-alike duty; this collection of footprint files does.
+
+This folder is data. Nothing in it is compiled into the EDA core (eda/crates):
+the core reads footprints from a folder at run time, and this one can be
+replaced, extended or shipped as its own pack.
+
+Files (SHA-256 of each as copied):
+
+e284d5bbfb435ef0ad577512ffc7da06ea7cf5c87753287922d89e84c7f4a2a7  Button_Switch_THT.pretty/SW_PUSH_6mm.kicad_mod
+e890bdf55fa18fc6df6878eb1b5251a991e1b93985509175eb269d3d002880b4  Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod
+71158f156a00d4903a68a01b17915ed373945ed4dfa125081b98fab91e7a9604  Connector_PinHeader_1.27mm.pretty/PinHeader_2x05_P1.27mm_Vertical_SMD.kicad_mod
+e5c0d699660a4479fa2414cc5be1835c6f52a38630dd85a2d18aab4dcd3ff8e5  Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod
+8952158347d7b7cc13924c62dccb0c48911af892bb009a0de27cb4d3c25cc1bb  Connector_PinHeader_2.54mm.pretty/PinHeader_1x04_P2.54mm_Vertical.kicad_mod
+15dfbe449e081e5b3f763a98cb582b4a639ec3d0287bce64fc216072cb85d03e  Inductor_SMD.pretty/L_0805_2012Metric.kicad_mod
+ce3a8266ee445b343374e2391b3b931a2bbc27f83d4f06af397cbea91df53178  LED_SMD.pretty/LED_0805_2012Metric.kicad_mod
+2c95a6c6aa64368dfdc0bfbe8e00fb7d2ef22eb6f3fa954d6d6c70ee9acd264a  Package_QFP.pretty/TQFP-48_7x7mm_P0.5mm.kicad_mod
+949bbbe025b509557866ddd9fcb0403244571f3ceb4f954c9766ee622d18421c  Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod
+
+Four of these (TQFP-48, R, C and LED 0805) also exist, from an earlier library
+revision, in tools/pp_web/footprints for the web PCB view. The two folders
+should become one pack; until then the web view reads its own.

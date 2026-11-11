@@ -147,6 +147,10 @@ pub struct Pin {
     #[serde(skip_serializing_if = "String::is_empty")]
     pub name: String,
     pub etype: PinType,
+    /// Left unconnected on purpose (KiCad's no-connect flag): the ERC
+    /// does not report it, and does report it if it is wired after all.
+    #[serde(skip_serializing_if = "is_false")]
+    pub no_connect: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -205,6 +209,7 @@ pub struct Footprint {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TextStyle {
+    /// Height then width, the order KiCad writes `(size h w)`.
     pub size: (Nm, Nm),
     pub thickness: Nm,
     /// Other children of `font` and of `effects`, as written.

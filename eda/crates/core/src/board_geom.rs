@@ -325,7 +325,7 @@ fn push_graphic(g: &Graphic, placement: &Placement, reference: &str, front: bool
         let shown = text.replace("${REFERENCE}", reference);
         let angle = upright(placement.rotation as i64 + *rotation as i64);
         let center = place(at.v(), placement.at, placement.rotation);
-        for (a, b) in text_strokes(&shown, center, angle, (size.0 as f64, size.1 as f64)) {
+        for (a, b) in text_strokes(&shown, center, angle, (size.1 as f64, size.0 as f64)) {
             strokes.push(SilkStroke { reference: reference.to_string(), front, a, b, width: thickness as f64, text: true });
         }
         return;
@@ -377,7 +377,7 @@ pub fn silk(design: &Design) -> (Vec<SilkStroke>, Vec<SilkRegion>) {
             let thickness = p.style.as_ref().map(|s| s.thickness).unwrap_or(150_000);
             let angle = upright(placement.rotation as i64 + p.rotation as i64);
             let center = place(p.at.v(), placement.at, placement.rotation);
-            for (a, b) in text_strokes(&text, center, angle, (size.0 as f64, size.1 as f64)) {
+            for (a, b) in text_strokes(&text, center, angle, (size.1 as f64, size.0 as f64)) {
                 strokes.push(SilkStroke { reference: c.reference.clone(), front, a, b, width: thickness as f64, text: true });
             }
         }
