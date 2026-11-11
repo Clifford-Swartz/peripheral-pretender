@@ -345,11 +345,20 @@ def board_list() -> list[dict]:
     return boards
 
 
+def template_firmware(tpl: dict) -> str | None:
+    """The firmware of template @tpl: its own, else that of the prototype
+    template it is the product design of ("product": {"from": ...}: the
+    same ELF runs on both, and it ships once, with the prototype)."""
+    src = (tpl.get("product") or {}).get("from")
+    return tpl.get("firmware") or next(
+        (t.get("firmware") for t in TEMPLATES if t["id"] == src), None)
+
+
 def template_list() -> list[dict]:
     """The templates the page offers, each with whether its firmware is
     built here (else the board's own firmware runs)."""
-    return [{**t, "built": bool(t.get("firmware")) and
-             store.find(t["firmware"]) is not None}
+    return [{**t, "built": bool(template_firmware(t)) and
+             store.find(template_firmware(t)) is not None}
             for t in TEMPLATES if store.board(t["board"])]
 
 
@@ -2071,7 +2080,8 @@ class App:
         tpl = next((x for x in TEMPLATES if x["id"] == tid), None)
         if not tpl or not store.board(tpl["board"]):
             return
-        fw = store.path(tpl["firmware"]) if tpl.get("firmware") else None
+        fw = store.path(template_firmware(tpl)) if template_firmware(tpl) \
+            else None
         for t in list(self.twins):
             await t.stop()
         self.twins, self.selected = [], None

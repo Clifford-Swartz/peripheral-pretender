@@ -310,6 +310,66 @@ def test_it_is_refused_while_a_record_is_missing():
     assert product.missing(prototype(), CLICKS) == []
 
 
+# -- what the bench learned for it -----------------------------------------
+
+def test_the_bench_holds_a_bead_and_packaged_parts():
+    """A ferrite bead conducts at DC; a packaged part has its maker's pins
+    and loads nothing, so a pad wired only to an IC pin is left alone."""
+    assert bench.PARTS["ferrite_bead"]["terminals"] == ["a", "b"]
+    lib = bench.PARTS["sn74hc595_d"]
+    assert lib["terminals"] == [str(n) for n in range(1, 17)]
+    assert lib["pin_names"]["14"] == "SER" and lib["packaged"] == "ic"
+    b = bench.Bench({"parts": [
+        {"id": "FB1", "type": "ferrite_bead"},
+        {"id": "R1", "type": "resistor", "ohms": 1000.0},
+        {"id": "U1", "type": "sn74hc595_d"}],
+        "wires": [["FB1.a", "rail:3V3"], ["FB1.b", "R1.a"],
+                  ["R1.b", "rail:GND"], ["U1.14", "pin:PA18"],
+                  ["U1.10", "pin:PA10"], ["R1.a", "pin:PA10"]]})
+    res = b.solve({"PA18": bench.Pad(), "PA10": bench.Pad()})
+    # 3.3 V through the bead's 0.1 ohm into 1 kohm: all but 0.3 mV
+    assert res.nets["R1.a"] == pytest.approx(3.3, abs=0.001)
+    assert res.inputs == {"PA10": 1}            # PA18: only an IC's pin
+    # A pad a Click's model drives reads the model, not its pull-up
+    b.model_pads = {"PA10"}
+    assert b.solve({"PA10": bench.Pad()}).inputs == {}
+
+
+def test_a_capacitor_runs_in_ngspice_only_where_it_can_be_seen():
+    def dynamic(parts, wires, model=()):
+        b = bench.Bench({"parts": parts, "wires": wires})
+        b.model_pads = set(model)
+        return b.dynamic
+
+    cap = {"id": "C1", "type": "capacitor"}
+    res = {"id": "R1", "type": "resistor"}
+    # Decoupling, rail to ground: nothing reads it
+    assert not dynamic([cap], [["C1.a", "rail:3V3"], ["C1.b", "rail:GND"]])
+    # An RC on a pad: the pad reads it charge
+    rc = [["R1.a", "pin:PA02"], ["R1.b", "C1.a"], ["C1.b", "rail:GND"],
+          ["C1.a", "pin:PA03"]]
+    assert dynamic([cap, res], rc)
+    # ... unless a Click's model owns those pads (an encoder's filter)
+    assert not dynamic([cap, res], rc, model={"PA02", "PA03"})
+    # A filter on a net no pad is on, behind a button: nothing to see
+    button = {"id": "SW1", "type": "button"}
+    reset = [["R1.a", "rail:3V3"], ["R1.b", "C1.a"], ["C1.b", "rail:GND"],
+             ["SW1.a", "C1.a"], ["SW1.b", "rail:GND"]]
+    assert not dynamic([cap, res, button], reset)
+    # The same with an LED across the capacitor: it fades, and that shows
+    led = {"id": "D1", "type": "led"}
+    assert dynamic([cap, res, button, led],
+                   reset + [["D1.a", "C1.a"], ["D1.k", "rail:GND"]])
+    # The whole product design has capacitors and none of them is seen
+    made = convert()
+    chip = json.loads((store.board(made["board"]) / "board.json")
+                      .read_text(encoding="utf-8"))
+    b = bench.Bench(made["bench"], holes=bench.header_holes(chip))
+    assert sum(p["type"] == "capacitor" for p in b.data["parts"]) == 21
+    b.model_pads = {"PB22", "PA08", "PA28", "PA16"}
+    assert not b.dynamic
+
+
 # -- on the workspace ------------------------------------------------------
 
 def test_make_a_board_from_this_on_the_workspace(tmp_path, monkeypatch):
@@ -396,10 +456,16 @@ def test_the_product_template_is_the_conversion_of_the_prototype(tmp_path,
     states = Counter(s["state"] for s in doc["pcb_states"].values())
     assert states["placed"] == 69 and states["no-footprint"] == 12
     assert doc["views"]["pcb"]["outline"][2][1] >= 70
+    # The prototype's firmware, which ships once, with the prototype
+    assert "firmware" not in next(t for t in server.TEMPLATES
+                                  if t["id"] == "mc00-rotary-oled-board")
     assert app.twins[0].kept_elf == store.path(
         next(t for t in server.TEMPLATES
              if t["id"] == "mc00-rotary-oled")["firmware"]) or \
         not ELF.is_file()
+    assert next(t for t in server.template_list()
+                if t["id"] == "mc00-rotary-oled-board")["built"] == \
+        ELF.is_file()
 
 
 # -- on the twin -----------------------------------------------------------
