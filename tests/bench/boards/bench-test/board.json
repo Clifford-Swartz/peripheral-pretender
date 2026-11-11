@@ -1,0 +1,10 @@
+{
+  "id": "bench-test",
+  "name": "Bench test board: an AVR64EA48 with no power block",
+  "machine": "avr64ea48-cnano",
+  "device": "avr64ea48",
+  "source": "tests/bench/conftest.py: the instrument drivers' tests wire their outputs to this board, so the bench file's limits alone apply (a real board's power block, playbooks/kits, would refuse what these tests drive)",
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

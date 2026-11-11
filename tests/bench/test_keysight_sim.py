@@ -31,9 +31,14 @@ PSU_11 = "USB0::0x2A8D::0x1102::MY00000001::0::INSTR"
 PSU_13C = "USB0::0x2A8D::0x1102::MY00000003::0::INSTR"
 
 
+# The bench tests' own board: the AVR64EA48's pads and no power block,
+# so the bench file's limits alone apply (tests/bench/conftest.py)
+pytestmark = pytest.mark.usefixtures("bench_test_board")
+
+
 def bench(instruments, wiring, limits=None, approval="none"):
     return Bench(benchfile.parse({
-        "schema": "pp-bench/1", "name": "keysight", "board": "ev66e56a",
+        "schema": "pp-bench/1", "name": "keysight", "board": "bench-test",
         "instruments": instruments, "wiring": wiring,
         "limits": limits or {}, "safety": {"approval": approval}}))
 

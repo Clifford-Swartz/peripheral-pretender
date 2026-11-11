@@ -42,8 +42,13 @@ SDG = "USB0::0xF4EC::0x1102::SDG2XCAX000001::0::INSTR"
 SPE = "ASRL4::INSTR"
 
 
+# The bench tests' own board: the AVR64EA48's pads and no power block,
+# so the bench file's limits alone apply (tests/bench/conftest.py)
+pytestmark = pytest.mark.usefixtures("bench_test_board")
+
+
 def spec(inst, wiring, limits=None, **over):
-    d = {"schema": "pp-bench/1", "name": "sim", "board": "ev66e56a",
+    d = {"schema": "pp-bench/1", "name": "sim", "board": "bench-test",
          "instruments": inst, "wiring": wiring, "limits": limits or {},
          "safety": {"approval": "none"}}
     d.update(over)
