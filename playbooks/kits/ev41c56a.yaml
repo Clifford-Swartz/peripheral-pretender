@@ -44,3 +44,56 @@ profile:
   reset_overrides:
     DSU: {DID: 0x20860102}
     NVMCTRL: {PARAM: 0x10032000}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005567B: PIC32CM LS00 Curiosity Nano+ Touch Evaluation Kit User Guide (rev B, 2024), including
+    the R4 schematics'
+  - 'DS60001615L: PIC32CM LE00/LS00/LS60 Family Data Sheet (rev L, 2026)'
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 1.7
+      max_v: 3.6
+      max_a: 0.5
+      feed: VTG pin on the edge connector, after shorting VOFF to GND
+      backpowers_debugger: false
+      source: 'DS70005567B 3.3.1 (MIC5353 target regulator, hardware ~1.7-5.1 V, debugger firmware limits
+        1.7-3.6 V, 3.3 V in production; MIC5353 500 mA max), 3.3.2 (external supply on VTG only with VOFF
+        shorted to GND; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB);
+        DS60001615L Table 49-2 (DC_5/DC_5A: VDD, AVDD 1.62-3.63 V). Narrowest: min 1.7 (guide), max 3.6
+        (guide; MCU 3.63)'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: DS70005567B Figure 3-1 / pinout (VBUS edge pin), 3.3 (USB 4.4-5.25 V), Figure 3-2 and schematic
+        POWER SUPPLY sheet (VBUS_EDGE through F1 PTC, hold 500 mA)
+    TARGET_USB_P5V0:
+      net: TARGET_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: DS70005567B 3.3 (target can be powered through either USB connector; USB 4.4-5.25 V), schematic
+        POWER SUPPLY sheet (TARGET_USB_P5V0 from the USB connector, ORed with nEDBG_USB_P5V0 through BAT54
+        diodes D1/D2 into INPUT_P5V0)
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VTG
+    above_vdd_v: 0.3
+    source: DS60001615L Table 49-1 and Table 50-1 (voltage on any pin -0.3 V .. VDD+0.3 V / AVDD+0.3 V),
+      at VTG = 3.3 V
+  mcu:
+    device: PIC32CM5164LS00048
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.62, 3.63]
+    pin_abs_max: -0.3 V .. VDD+0.3 V (AVDD+0.3 V for AVDD pins)
+    source: 'DS60001615L Table 49-1 (Absolute Maximum: VDD/AVDD -0.3..+3.80 V), Table 49-2 (DC_5/DC_5A:
+      1.62-3.63 V, LE00/LS00)'
+  gaps:
+  - DS70005567B does not say whether VTG fed with the USB cables removed back-powers the level shifters
+    or the debugger (only that they are powered down when USB is removed).
+  - The VBUS edge pin and the target USB VBUS are USB-sourced; the guide neither says they may be fed
+    from a bench supply nor states a load current for VBUS (the schematic shows only F1 hold 500 mA).

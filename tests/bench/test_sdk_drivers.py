@@ -32,7 +32,10 @@ from tools.bench.drivers.programmer import image_ranges, outside
 from tools.bench.drivers.pymcuprog_nedbg import PymcuprogNedbg
 from tools.bench.drivers.pyocd_probe import PyocdProbe
 
-BOARD = "ev66e56a"
+BOARD = "bench-test"
+# The bench tests' own board: the AVR64EA48's pads and no power block,
+# so the bench file's limits alone apply (tests/bench/conftest.py)
+pytestmark = pytest.mark.usefixtures("bench_test_board")
 
 
 def bench(instruments, wiring, limits=None, built=None, approval="none"):

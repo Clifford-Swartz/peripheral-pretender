@@ -281,5 +281,56 @@
      "sticks": [{"id": "tilt", "mode": "tilt", "label": "Tilt the PyKit",
                  "range": 1000, "xyz_property": "accel",
                  "at_mm": [186.0, 17.6], "size_mm": 9}]}
-  ]
+  ],
+  "power": {
+    "documents": [
+      "SCH 02-01318 rev 3: Microchip Curiosity CircuitPython (EV78P89A) schematic, 2 sheets (2025-09-05; C:/pp/pykit/CoffeeTronics-PyKit/Schematics/Curiosity_CircuitPython_Dev_Board.PDF)",
+      "SCH 03-02-01326 rev 3: PyKit Ruler (EV82H04A) schematic, 1 sheet (2025-09-10; C:/pp/pykit/CoffeeTronics-PyKit/Schematics/PyKit_Ruler.PDF)",
+      "DS60001507N: SAM D5x/E5x Family Complete Data Sheet (rev N, 2026)"
+    ],
+    "rails": {
+      "P3V3": {
+        "net": "+3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "SCH 02-01318 rev 3 sheet 1 (Power & Filtering: U3 MCP1826S/3.3V from VBUS gives +3V3; +3V3 on J9 pin 1 VCC, QWIIC J1, SWD header J10 pin 1, MCU VDDIO/VDDANA); SCH 03-02-01326 rev 3 (VCC_P3V3 from J2 pin 1)",
+        "aliases": [
+          "3V3"
+        ]
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "source": "SCH 02-01318 rev 3 sheet 1 (USB-C J5 VBUS, straight to U3 VIN, J9 pin 48, CAN transceiver U8 VCC; no fuse or switch shown); SCH 03-02-01326 rev 3 (J2 pin 48 VBUS)",
+        "aliases": [
+          "5V"
+        ]
+      }
+    },
+    "pins": {
+      "min_v": -0.6,
+      "max_v": 3.8,
+      "vdd_rail": "P3V3",
+      "above_vdd_v": 0.6,
+      "source": "DS60001507N Table 54-1 (VPIN: GND-0.6 V .. VDD+0.6 V), at +3V3 = 3.3 V; capped at the absolute maximum VDD, 3.8 V (the pin margin over VDD at the nominal VDD gave 3.9 V)"
+    },
+    "mcu": {
+      "device": "ATSAME51J20A",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.71,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.6 V .. VDD+0.6 V",
+      "source": "DS60001507N Table 54-1 (Absolute Maximum Ratings: VDD 0..3.8 V; VPIN GND-0.6 .. VDD+0.6 V), Table 54-2 (General Operating Conditions: VDDIO, VDDIOB, VDDANA 1.71-3.63 V)"
+    },
+    "gaps": [
+      "No user guide for the Curiosity PyKit Explorer, the Curiosity CircuitPython board (EV78P89A) or the PyKit Ruler (EV82H04A) was found (Microchip document search and the local copies); only the two schematics. Nothing says any rail may be fed from outside, so no rail has limits.",
+      "The MCP1826S (U3) output current is not stated on the schematic; no max_a for +3V3.",
+      "VBUS: no voltage range or load current is stated for this board; range_v left out. The schematic shows no fuse on VBUS.",
+      "The Ruler has a 1.8 V domain (VCC_P1V8 from U2 MIC5309-1.8, IMU U3 ICM-20948) behind BSS138 level shifters Q1/Q2 (SCL_1.8V, SDA_1.8V, SDO/ADR_1.8V, INT_1.8V); signals on that side must stay within the 1.8 V domain, which the MCU pin limits above do not cover.",
+      "The 0.6 V margin of DS60001507N Table 54-1 gives 3.9 V at 3.3 V, above the 3.8 V VDD absolute maximum; there is no tighter pin table in the data sheet.",
+      "The kit on the desk reported cpu.voltage 3.30 V (read-only REPL probe 2026-10-14, docs/research/pykit-explorer.md), consistent with nominal 3.3 V."
+    ]
+  }
 }

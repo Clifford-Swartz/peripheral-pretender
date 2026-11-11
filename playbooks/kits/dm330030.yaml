@@ -59,3 +59,66 @@ profile:
     - "dsPIC33CK256MP508 family data sheet (DS70005349): oscillator, UART registers"
     - "dsPIC33/PIC24 FRM, Oscillator Module with High-Speed PLL (FPLLO = FPLLI x M / (N1 x N2 x N3))"
     - "EDC DSPIC33CK256MP508.PIC (dsPIC33CK-MP_DFP 1.16.521): SFRs, vectors, configuration words (single-partition subspace), pins"
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002859A: dsPIC33CK Curiosity Development Board User''s Guide (rev A, 2019; Appendix A schematics
+    rev 2.0, Figures A-1 to A-8)'
+  - 'DS70005349K: dsPIC33CK256MP508 Family Data Sheet (rev K)'
+  rails:
+    V5V_EXT:
+      net: +5V_EXT
+      nominal_v: 5.0
+      feed: J2 pins 47/48 (+5V_EXT; GND_D on J2 pins 49/50), with the J11 jumper moved from +5V USB (pins
+        2-3, production default) to +5V external (pins 1-2)
+      source: 'DS50002859A 2.1.2 (an external +5 VDC may optionally be connected through the J2, J4 connector;
+        move the J11 jumper from +5V USB to +5V external), 2.1.3 (max 400 mA recommended to the mikroBUS
+        click boards), Table A-2 (J2 pins 47, 48: +5V_EXT, input external power, selectable via J11),
+        Figure A-1 (J11: +5V_EXT / +5V / +5V_USB; JP1 to be placed on pin 2-3; +5V -> U2 MCP1755 3.3V)'
+    V5V_USB:
+      net: +5V_USB
+      feed: false
+      source: DS50002859A 2.1.1 (primarily powered from the USB Micro-B connector J7; 500 mA per USB 2.0),
+        2.5.1 (J7 supplies power to the rest of the board and the mikroBUS A and B, up to 400 mA), Figure
+        A-1
+    V3V3:
+      net: +3.3V
+      nominal_v: 3.3
+      feed: false
+      source: 'DS50002859A 2.1.2 (+3.3 VDC on J1/J3 may power an external circuit from the dsPIC33CK LDO;
+        max 50 mA recommended), Table A-1 (J1 pin 2 +3.3V: output limit 50 mA), Figure A-1 (U2 MCP1755/3.3V,
+        TP4 +3.3V)'
+    V3V3PK:
+      net: 3V3PK
+      nominal_v: 3.3
+      feed: false
+      source: DS50002859A 2.1.3 (mikroBUS +3.3 VDC is connected to +3V3PK on the PKOB4 LDO, which can
+        supply up to 500 mA), Table B-1 (U5P MCP1727T-3302E/MF)
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: V3V3
+    above_vdd_v: 0.3
+    source: 'DS70005349K 33.0 Absolute Maximum Ratings (any pin not 5V tolerant: -0.3 V .. VDD+0.3 V;
+      5V-tolerant pins -0.3 .. 5.5 V when VDD >= 3.0 V): the tighter, at VDD = 3.3 V (DS50002859A U2 MCP1755
+      3.3 V)'
+  mcu:
+    device: dsPIC33CK256MP508
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [3.0, 3.6]
+    pin_abs_max: VSS-0.3 V .. VDD+0.3 V (not 5V tolerant); -0.3 .. 5.5 V on 5V-tolerant pins when VDD
+      >= 3.0 V (3.6 V when VDD < 3.0 V)
+    source: DS70005349K 33.0 Absolute Maximum Ratings (VDD -0.3 .. +4.0 V), Table 33-1 (VDD 3.0-3.6 V,
+      -40..+125 C), Table 33-4 DC10 (VDD 3.0-3.6 V)
+  gaps:
+  - DS50002859A gives no voltage range and no input current limit for +5V_EXT ('+5 VDC'); 400 mA is a
+    recommendation for the mikroBUS load, not for the input. No min_v/max_v/max_a written, so the bench
+    must not arm it.
+  - Whether +5V_EXT also powers the PKOB4 LDO (3V3PK, U5P) is not readable from the pages checked (Figure
+    A-1 shows only U2 on +5V); backpowers_debugger left out.
+  - 'MCU current measurement: J9 is unpopulated; the guide says to cut trace NT1 (it says ''the two pins
+    of J1'', apparently meaning J9) and solder a jumper into J9. Not a feed point.'
+  - The J11 production default is inferred from the schematic note on JP1 ('to be placed on pin 2-3',
+    +5V_USB side) and 2.1.2 ('moved from +5V USB').
+  - board.json for dm330030 has no 3V3/5V header nets to map.

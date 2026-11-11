@@ -58,5 +58,83 @@
       "pullup": true
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005578B: PIC32CM SG00/GC00 Curiosity Pro User's Guide (rev B, 04/2025)",
+      "PIC32CMGC-SG-Curiosity-Pro-Schematics (PCBA rev 2, sheet 2 'Power'), from the kit design documentation",
+      "DS60001916A: PIC32CM GC00 Family Data Sheet (rev A)"
+    ],
+    "rails": {
+      "VCC_EXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "Extension Power Header J201 pin 1 (EXT_5V), GND on J201 pin 2; no jumper or strap needed (diode-ORed with both USB inputs). For USB host operation the supply must be 5.0 V +-2%.",
+        "backpowers_debugger": true,
+        "source": "DS70005578B Table 3-2 (External Power Header: 4.3-5.5 V DC if USB host is not required, 5 V +-2% for USB host; up to 2 A maximum), 3.7 / Table 3-5 / Figure 3-11 (VCC_EXT_P5V0 is a 5V external input); schematic sheet 2: VCC_EXT_P5V0 -> FB202 -> D206 -> VCC_P5V0, which feeds both U201 (MIC5528 for 'PKOB4 and Accessories') and U202 (MIC5528 for the target MCU)"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "DS70005578B Table 3-5 / Figure 3-11 (VCC_P5V0 is a 5V output: unregulated 5V derived from one of the input sources), Table 3-8 (+5V power rail on the Arduino power header)"
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS70005578B Table 3-5 / Figure 3-11 (VCC_P3V3 is a 3.3V output, regulated), 3.7 ('do not exceed the total current limitation of the on-board regulator'), 3.3 (MIC5528-3.3 LDOs, 500 mA each); schematic sheet 2: VCC_P3V3 is U201's output, the same LDO that feeds VCC_PKOB_P3V3"
+      },
+      "VCC_MCU_VDDIO": {
+        "net": "VCC_MCU_VDDIO",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS70005578B 3.3 (J202 routes all power to the target device; populated with a jumper; for power measurement with external equipment), schematic sheet 2 (J202 between VCC_MCU_P3V3 from U202 MIC5528-3.3 and VCC_MCU_VDDIO; note: 'remove the jumper JS202 and connect an ammeter')"
+      },
+      "VBUS_DEBUG": {
+        "net": "PKOB_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.75,
+          5.25
+        ],
+        "source": "DS70005578B Table 3-2 (Embedded Debugger USB: 4.75-5.25 V, 500 mA per USB spec.); schematic sheet 2 (PKOB_USB_P5V0 -> D205 -> VCC_P5V0)"
+      },
+      "VBUS0": {
+        "net": "VBUS0",
+        "feed": false,
+        "range_v": [
+          4.75,
+          5.25
+        ],
+        "source": "DS70005578B Table 3-2 (Target USB: 4.75-5.25 V, 500 mA per USB spec.), 3.13 (in host mode VBUS0 is driven by MIC2005A U200 from VCC_P5V0); schematic sheet 2 (VBUS0 -> D204 -> VCC_P5V0)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_MCU_VDDIO",
+      "above_vdd_v": 0.3,
+      "source": "DS60001916A Table 40-1 and Table 41-1 (voltage on any pin that is not 5V tolerant: -0.3 V .. VDDIO+0.3 V; 5V-tolerant pins -0.3 .. 5.5 V when VDDIO >= 1.9 V): the tighter, at VDDIO = 3.3 V (fixed by U202 MIC5528-3.3, DS70005578B 3.3)"
+    },
+    "mcu": {
+      "device": "PIC32CM5112GC00100",
+      "vdd_abs_max_v": 4.03,
+      "vdd_operating_v": [
+        1.71,
+        3.63
+      ],
+      "pin_abs_max": "VSS-0.3 V .. VDDIO+0.3 V (non-5V-tolerant pins); -0.3 .. 5.5 V on 5V-tolerant pins when VDDIO >= 1.9 V",
+      "source": "DS60001916A Table 40-1 (85 C) and Table 41-1 (125 C) Absolute Maximum Electrical Characteristics (VDD/AVDD/VDDIO/VDDREG -0.3 .. 4.03 V), Table 40-3 DC_5 and Table 40-6 REG_37/39/40 (VDDIO, AVDD, VDDREG 1.71-3.63 V)"
+    },
+    "gaps": [
+      "The MCU VDD is fixed at 3.3 V by the target LDO U202; DS70005578B gives no way to feed VCC_MCU_VDDIO from outside (J202 is documented for an ammeter only), so no target-VDD rail is armable.",
+      "DS70005578B gives no current limit for a load drawn from VCC_P5V0/VCC_P3V3 beyond 'do not exceed the LDOs' (500 mA each).",
+      "Arduino VIN (J403 pin 8) is tied to VCC_P5V0 through R401; the guide only says to depopulate R401 to apply a different shield voltage. Nothing says VIN may be fed with R401 fitted; not listed as a feedable rail.",
+      "DS70005578B does not say whether feeding EXT_5V while a USB cable is connected is allowed; the schematic shows the three inputs diode-ORed (D204, D205, D206).",
+      "DS70005578B Table 3-5 net name VEXT_P5V0 vs schematic VCC_EXT_P5V0: same pin (J201 pin 1)."
+    ]
+  }
 }

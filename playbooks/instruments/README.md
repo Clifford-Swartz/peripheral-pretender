@@ -199,14 +199,17 @@ board: ev66e56a
 instruments:
   psu: {model: acme-ps3000, resource: "USB0::0x1234::0x5678::SN1::0::INSTR"}
 wiring:
-  rail:3V3: psu.1
+  rail:VBUS_VIN: psu.1          # the Nano Base's J16 input
 limits:
-  rail:3V3: {min_v: 0, max_v: 3.6, max_a: 0.1}
+  rail:VBUS_VIN: {max_a: 0.1}   # tightens the board's 4.5-5.25 V, 0.5 A
 safety: {approval: arm, ramp_v_per_s: 5}
 ```
 
-Nets are the board's (`pin:<pad>`, `rail:<name>`), as the web bench names them. Give limits for
-every output net: an output without a known limit cannot be armed.
+Nets are the board's (`pin:<pad>`, `rail:<name>`), as the web bench names them. A board's
+board.json `"power"` block gives the limits of its rails and pins, from its user guide and data
+sheet (`playbooks/onboard-board.md`, Phase 2 step 6); a bench file's `limits` can only tighten them. Give limits for
+any other output net: an output without a known limit cannot be armed, and a rail the board marks
+`feed: false` (VBUS, a regulator's output) is never driven.
 `playbooks/instruments/examples/sim-desk.yaml` is a whole bench that runs with nothing attached.
 
 ## 5. Test it without the instrument

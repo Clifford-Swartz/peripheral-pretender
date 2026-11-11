@@ -29,5 +29,81 @@
      "int_pin": "PC24"},
     {"id": "EXT3", "ref": "J202", "at_mm": [30.0, 5.7], "pins": 20,
      "int_pin": "PA28"}
-  ]
+  ],
+  "power": {
+    "documents": [
+      "DS70005482B: PIC32CM JH01 Curiosity Pro Evaluation Kit User Guide (rev B, 07/2022)",
+      "DS60001632H: PIC32CM JH00/JH01 Family Data Sheet (rev H, 2026)"
+    ],
+    "rails": {
+      "V5_0V_EXT": {
+        "net": "5.0V_EXT",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "Power header (marking PWR) pin 1 '5.0V_EXT', GND on pin 2; no jumper needed: the auto MUX gives external power priority over the EDBG USB",
+        "backpowers_debugger": true,
+        "source": "DS70005482B Table 4-1 (external power 4.3-5.5 V; recommended maximum 2 A due to the input protection maximum current specification), Table 4-2 (pin 1 5.0V_EXT: external 5V input), 4.1 (priority: external power, then EDBG USB), Figure 4-1 (External 5V input -> Auto MUX -> VCC_P5V0 -> Regulator 3.3V -> VCC_P3V3 -> EDBG)"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "DS70005482B Table 4-2 (pin 3 5.0V_IN: unregulated 5V, output, derived from one of the input sources), Table 4-7 (J802 IOREF and 5.0V = VCC_P5V0), Table 4-11, Table 4-12"
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS70005482B Table 4-7 (J802 3.3V = VCC_P3V3), Figure 4-1 (Regulator 3.3V output, also powers the EDBG), 'Power Header' section ('do not exceed the total current limitation of the on-board regulator when using the 3.3V or 5.0V pin')"
+      },
+      "VCC": {
+        "net": "VCC_TARGET_P3V3_P5V0",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS70005482B Table 4-2 (pin 4 VCC: regulated 3.3V or 5.0V, output, main power supply for the kit), Table 4-13 (VCC_SEL), Table 4-31 (J102 default setting in production is 5.0V; J101 remove JS100 to measure current to the MCU), 'Current Measurement Header' (replace the jumper with an ammeter; removing it while powered may power the MCU through its I/O pins and damage it), Table 4-16"
+      },
+      "VBUS_DEBUG": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005482B Table 4-1 (Embedded debugger USB: 4.4-5.25 V, 500 mA, according to USB spec.)"
+      },
+      "EXT_VS": {
+        "net": "VS_LIN",
+        "feed": "LIN header J503 pin 1 (VS), only with JS500 removed from J502 (production default: mounted): the ATA663211 LIN transceiver is then powered from the LIN bus",
+        "source": "DS70005482B Table 4-25 (J503: VS, GND, LIN), Table 4-27 (J502 LIN VCC power: VS to VCC_TARGET_P3V3_P5V0), Table 4-31 (J502: remove the jumper when the LIN transceiver is powered from the LIN bus; default mounted)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC",
+      "above_vdd_v": 0.3,
+      "source": "DS60001632H 46.2 Absolute Maximum Ratings (voltage on any pin: -0.3 V .. VDD/VDDIO+0.3 V). The production default VCC_SEL is 5.0 V (DS70005482B Table 4-31), which gives 5.3 V; VCC_SEL can also be 3.3 V, which gives 3.6 V. The bench cannot see the jumper, so the tighter (3.3 V setting) is written. DS70005482B 4.2.2 CAUTION: 5 V on an I/O pin while the MCU runs at 3.3 V can damage the kit."
+    },
+    "mcu": {
+      "device": "PIC32CM5164JH01100",
+      "vdd_abs_max_v": 5.8,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "GND-0.3 V .. VDD/VDDIO+0.3 V",
+      "source": "DS60001632H 46.2 Absolute Maximum Ratings (VDD -0.3 .. +5.8 V, VDDIO -0.3 .. +5.8 V, any pin -0.3 .. VDD/VDDIO+0.3 V; table unnumbered, columns misaligned in text extraction, read in order), Table 46-1 DC_5 (85 C) and Table 47-1 DC_7 (125 C): VDDIO, VDDIN, AVDD 2.7-5.5 V; Table 46-4 'Standard Operating Conditions: VDD and VDDIO 2.7V to 5.5V'"
+    },
+    "gaps": [
+      "The production-default target voltage is 5.0 V (VCC_SEL at 5.0V, DS70005482B Table 4-31), unlike the MC00 Curiosity Pro (default 3.3 V). The pins limit is written for the 3.3 V setting; at the default 5.0 V the data sheet allows up to 5.3 V on a pin.",
+      "No target-VDD rail is armable: DS70005482B documents the CURRENT MEASURE header (J101) for an ammeter only and warns against removing the jumper while powered.",
+      "DS70005482B does not give the power header's reference designator.",
+      "LDO current ratings: DS70005482B Table 1-2 lists a '3.3V, 300 mA LDO' and a '3.3V, 500 mA LDO' (MIC5504-3.3, MIC5209-3.3) but the columns are misaligned in the PDF text, so which one feeds VCC_P3V3 is not certain; no max_a written for any output rail.",
+      "EXT VS (LIN bus supply on J503): no voltage or current limits in DS70005482B. Not armable.",
+      "Arduino J802 VIN is Not Connected (Table 4-7); J802 IOREF is VCC_P5V0 per Table 4-7 (it does not follow the selected target voltage).",
+      "DS70005482B has no schematic; backpowers_debugger for the external input rests on Figure 4-1 (block diagram).",
+      "board.json for ev81x90a has no 3V3/5V header nets to map."
+    ]
+  }
 }

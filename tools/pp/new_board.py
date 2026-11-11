@@ -21,7 +21,9 @@ onboarding is reading the user guide:
                                  board.h and board.c (configuration words)
   tools/pp_web/boards/<id>/      board.json, whose "kit" block makes it a
                                  machine (tools/pp/kits.py; art comes from
-                                 the art tools)
+                                 the art tools), and whose "power" block
+                                 is the bench layer's rails and limits
+                                 (tools/bench; --power writes only that)
   profiles/<device>.yaml         when the chip is new
   generator/devices.txt, tools/pp/packs.py, scripts/fetch_packs.py
   pp-qemu                        when the chip is new: its SoC type and
@@ -1496,11 +1498,48 @@ def board_json(kit: dict) -> None:
     }
     if sw.get("pullup"):
         board["buttons"][0]["pullup"] = True
-    for key in ("pin_headers",):
+    for key in ("pin_headers", "power"):
         if key in kit:
             board[key] = kit[key]
     (out / "board.json").write_text(json.dumps(board, indent=2) + "\n",
                                     newline="\n")
+
+
+def set_power(path: Path, power: dict | None) -> bool:
+    """board.json's "power" (the bench layer's rails and limits, tools/bench)
+    set to @power, or removed when None. Only that key changes: it is the
+    file's last, and the rest keeps its bytes. True if the file changed."""
+    raw = path.read_bytes().decode("utf-8")
+    board = json.loads(raw)
+    if board.get("power") == power:
+        return False
+    eol = "\r\n" if "\r\n" in raw else "\n"
+    body = raw.replace("\r\n", "\n").rstrip()
+    at = body.rfind('\n  "power": ')
+    if "power" in board:
+        body = body[:at].rstrip(",") + "\n}" if at >= 0 else ""
+    if power is not None and body.endswith("\n}"):
+        block = json.dumps({"power": power}, indent=2)[2:-2]
+        body = body[:-2] + ",\n" + block + "\n}"
+    want = {k: v for k, v in board.items() if k != "power"}
+    if power is not None:
+        want["power"] = power
+    try:
+        ok = json.loads(body) == want
+    except ValueError:
+        ok = False
+    if not ok:                          # not the layout this writes: all of it
+        body = json.dumps(want, indent=2)
+    path.write_bytes((body + "\n").replace("\n", eol).encode("utf-8"))
+    return True
+
+
+def power(kit: dict) -> None:
+    """The kit page's "power" into its board.json (playbooks/onboard-board.md,
+    Phase 2 step 6)."""
+    path = ROOT / "tools" / "pp_web" / "boards" / kit["id"] / "board.json"
+    if set_power(path, kit.get("power")):
+        print(f"{kit['id']}: board.json power")
 
 
 def mpu_checks(kit: dict) -> None:
@@ -1556,9 +1595,15 @@ def load(path: str | Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("kit", nargs="+")
+    ap.add_argument("--power", action="store_true",
+                    help="only write each kit's power block into its "
+                    "board.json")
     args = ap.parse_args()
     for path in args.kit:
         kit = load(path)
+        if args.power:
+            power(kit)
+            continue
         if kit.get("mpu"):
             mpu_checks(kit)
             profile(kit)

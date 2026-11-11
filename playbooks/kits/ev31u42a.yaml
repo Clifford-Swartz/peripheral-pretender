@@ -53,3 +53,116 @@ checked: >-
   connector, the RGB LED's PWM colours on the page.
 source: "Microchip design documentation v1 (Gerbers, pick and place), user guide DS00006006, data sheet 00005998"
 art: {size_mm: [133.0, 100.0]}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS00006006C: PIC32 BZ6 Curiosity Board User''s Guide (rev C, 09/2026)'
+  - '02-01090 rev 1: PIC32-BZ6 Curiosity Board schematic (PCB 04-12156 rev 1, 7/15/2026, hardware design
+    documentation v1; sheet 3 IO Connectors, sheet 5 Module Pinout, sheet 9 Power, sheet 10 USB)'
+  - 'DS00005998E: PIC32CX-BZ6 and PIC32WM-BZ6 Family Data Sheet (rev E, 05/2026, preliminary)'
+  rails:
+    APP_VDD:
+      net: APP_VDD
+      nominal_v: 3.3
+      min_v: 2.3
+      max_v: 3.6
+      max_a: 0.5
+      feed: 'External power supply header J203 pin 1 (GND pin 2), only after removing R213 and mounting
+        R217 (0R) (default: R213 mounted, R217 DNP); JP201 fitted on J205'
+      backpowers_debugger: false
+      source: 'DS00006006C 3.1 / Table 3-3 (external power supply on J203, 1.9-3.6V; external supply =
+        remove R213, mount R217), Figure 3-2 (Power Supply Header 1.9-3.6V), 3.5/3.6 (translators support
+        target voltage 1.9-3.6V), 3.19 ''Limitations of Using Battery and External Power Supply'' (QSPI
+        flash U801 2.3-3.6V, temperature sensor U800 2.3-3.6V); schematic sheet 9 note (''Voltage Range
+        is 1.9V-3.6V''); DS00005998E Table 49-2 DC_5 (VDD/VDDIO, AVDD 1.9-3.6 V). Narrowest: 2.3-3.6 V.
+        max_a 0.5 A = the on-board supply the external input replaces: MIC33153 buck (U203, 1.2A) followed
+        by MIC94325 ripple blocker (IC200), whose data sheet DS00006006C cites as ''MIC94325/45/55 500
+        mA LDO with Ripple Blocker Technology (DS20006524)''; the narrower 500 mA used. Not backpowering:
+        schematic sheet 9 (APP_VDD -> R217 -> TVDD; PKoB4 on 3V3_PKOB from U201 on 5V0_PKOB4 from 5V_VBUS_DBG),
+        Figure 5-10 Serial Wire Debug (TVDD only on the translators'' VCCB side, ''Buffer voltage range
+        is 1.2V to 5.5V'')'
+    EXT_5V:
+      net: J201 '2 PIN PWR 5V INPUT' (to 5V0 through Q200 and J202 pins 1-2)
+      nominal_v: 5.0
+      feed: External 5V header J201 pin 1 (+), pin 2 GND, with the J202 jumper on pins 1-2 (polarity per
+        the +/- marking)
+      backpowers_debugger: false
+      source: DS00006006C 3.1 item 3 (external 5V on 1x2 male header J201 according to the +/- marking),
+        Table 3-2 (J202 pins 1-2 = external 5V supply from J201); schematic sheet 9 (J201 pin 1 -> Q200
+        IRLML6402 -> J202 pin 1/2 -> 5V0; J200 barrel jack DNP), sheet 10 (5V0 feeds the MIC2005A U102
+        host VBUS switch and the CC muxes, not the PKoB4). No voltage tolerance or current is given anywhere
+        for J201; min_v/max_v/max_a left out
+    TVDD:
+      net: TVDD
+      nominal_v: 3.3
+      feed: false
+      source: DS00006006C Table 3-5 (J904 pin 2 VDD_VIOREF = TVDD), Tables 3-7/3-8 (mikroBUS +3.3V '3.3V
+        power'), Table 3-10 (XPRO pin 20 VCC 'Target supply voltage' 3.3V), Table 3-11 (J910 pins 71/74
+        +3.3V VCC), Table 3-12 (J908-10 +3V3 'Input power supply' VDD); schematic sheet 3 (all these pins
+        on TVDD), sheet 9 (3V3_MOD -> R213 -> TVDD). External power is documented only on J203.
+    TGT_VDD:
+      net: TGT_VDD
+      nominal_v: 3.3
+      feed: false
+      source: 'DS00006006C 3.3 (J205 ''I-MEAS'': remove JP201 and connect an ammeter; R232 shunt DNP;
+        mount JP201 for normal operation); schematic sheet 9 (J205 between TVDD and TGT_VDD), sheet 5
+        (TGT_VDD -> module VDD/AVDD). Only an ammeter is documented.'
+    5V0:
+      net: 5V0
+      nominal_v: 5.0
+      feed: false
+      source: DS00006006C Tables 3-7/3-8 (mikroBUS +5V '5V power'), Table 3-11 (J910 pins 5/20 '5V from
+        USB or external power'); schematic sheet 9 (J202 common -> 5V0, TP200), sheet 3 (J903/J905 pin
+        10, J910 pins 5/20 on 5V0). The documented 5 V input is J201.
+    VBUS_DEBUG:
+      net: 5V_VBUS_DBG
+      feed: false
+      source: DS00006006C 3.1 item 1, note under Table 3-3 (maximum available current from debug USB J100
+        is limited to 500 mA, shared between battery charging and the target); schematic sheet 9/10 (J100
+        VBUS -> 5V_VBUS_DBG -> MIC2042 U200 and J202 pins 3-4)
+    VBUS_TARGET:
+      net: 5V_VBUS_MOD
+      feed: false
+      source: DS00006006C 3.1 item 2 (target USB-C J103 can power the board), 3.5 (in host mode J102 lets
+        U102 drive VBUS; do not mount J102/J104/J105/J106 otherwise); schematic sheet 10 (J103 VBUS =
+        5V_VBUS_MOD; MIC2005A U102 from 5V0 via J102), sheet 5 (module VBUS)
+    VBAT:
+      net: VBAT
+      feed: false
+      source: DS00006006C 3.1 item 4 (4.2V Li-ion/Li-Po battery on J204, minimum 400 mAh, charge voltage
+        4.2V), 3.2 (MCP73871-2CC U202 charges from USB at 100 mA fast charge), 3.19 (designed for a 4.2V
+        battery; low-battery indicator at 3.1V); schematic sheet 9 (J204 on U202 VBAT, D204 5V TVS). No
+        allowed input range for a supply on J204 is given.
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: TGT_VDD
+    above_vdd_v: 0.3
+    source: 'DS00005998E Table 49-1 (voltage on any non-5V tolerant pin: -0.3 V .. VDD+0.3 V; 5V tolerant
+      pins -0.3 V .. +5.5 V when VDD >= 1.9 V; D+/D- -0.3 V .. VDD+0.3 V; applies to the PIC32WM-BZ6 module,
+      49.1 note): the tighter, at TGT_VDD = 3.3 V (DS00006006C 3.1)'
+  mcu:
+    device: PIC32WM-BZ6204UE-I (PIC32WM-BZ6204 module, PIC32CX2051BZ62132 SoC)
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [1.9, 3.6]
+    pin_abs_max: -0.3 V .. VDD+0.3 V (non-5V tolerant pins); 5V tolerant pins -0.3 V .. +5.5 V at VDD
+      >= 1.9 V
+    source: 'DS00005998E Table 49-1 (Absolute Maximum Ratings: VDD33/VDDIO/AVDD -0.3 V to +4.0 V; pin
+      limits as above; VBUS -0.4 V to +5.5 V), Table 49-2 DC_5/DC_6/DC_7 (VDD/VDDIO, AVDD 1.9-3.6 V)'
+  gaps:
+  - 'EXT_5V (J201): DS00006006C says only ''External 5V''; no tolerance, no current limit. The bench cannot
+    arm it until a range is documented.'
+  - The schematic sheet 9 application note says 'External Supply from J5'; the guide and the schematic
+    connector are J203.
+  - max_a 0.5 A for APP_VDD is the MIC94325 ripple blocker rating (title of DS20006524 as cited by DS00006006C);
+    the guide states no current for an external supply on J203.
+  - Feeding J203 with R213 still mounted would fight the 3V3_MOD supply; the precondition (R213 off, R217
+    on) is a solder change the bench cannot verify.
+  - No USB input voltage range is given for J100 or J103.
+  - 'VBAT/J204: only the battery type (4.2V Li-ion/Li-Po) is given, no allowed range for a supply; with
+    5 V present the MCP73871 would charge whatever is on J204 at 100 mA. Not feedable.'
+  - Which module pins are 5V tolerant is in the data sheet pinout tables (not checked here); the pin limit
+    uses the non-5V-tolerant rule for all pins.
+  - No current rating is given for loads on the mikroBUS/XPRO/J910 supply pins.
+  - board.json for ev31u42a has no headers, so no rail-name cross-check was possible.

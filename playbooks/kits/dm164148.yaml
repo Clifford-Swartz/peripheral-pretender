@@ -32,3 +32,58 @@ source: "Microchip design files rev 2 (Gerbers, pick and place), user guide DS50
 art: {size_mm: [73.66, 20.32]}
 profile:
   references: []
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002900B: PIC16F15376 Curiosity Nano Hardware User Guide (rev B, 2019)'
+  - 'DS40001866B: PIC16(L)F15356/75/76/85/86 Full-Featured 28/40/44/48-Pin Microcontrollers Data Sheet
+    (rev B, 2016-2018)'
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 2.3
+      max_v: 5.1
+      max_a: 0.5
+      feed: VTG pin on the edge connector, after shorting VOFF to GND
+      backpowers_debugger: false
+      source: 'DS50002900B 3.3.1 (MIC5353 target regulator, hardware range about 1.7-5.1 V; debugger firmware
+        limits VTG to 2.3-5.1 V; set to 3.3 V in production; MIC5353 500 mA max load), 3.3.2 (external
+        supply on VTG with VOFF shorted to GND; level shifters 5.5 V abs. max.; PIC16F15376 standard operating
+        2.3-5.5 V), 3.3.3 (debugger and level shifters powered from the USB cable, powered down when it
+        is removed). DS40001866B 37.2 (PIC16F15356/75/76/85/86 VDD 2.3 V (FOSC <= 16 MHz) / 2.5 V (FOSC
+        <= 32 MHz) .. 5.5 V). Narrowest: min 2.3 (debugger limit and MCU VDDMIN), max 5.1 (debugger limit,
+        below 5.5 V level shifters and MCU VDDMAX)'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS50002900B Table 3-2 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3
+        (VBUS output pin with PTC fuse)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VTG
+    above_vdd_v: 0.3
+    source: DS40001866B 37.1 Absolute Maximum Ratings (voltage on all other pins -0.3 V .. VDD+0.3 V),
+      at the production VTG of 3.3 V (DS50002900B 3.3.1)
+  mcu:
+    device: PIC16F15376
+    vdd_abs_max_v: 6.5
+    vdd_operating_v: [2.3, 5.5]
+    pin_abs_max: '-0.3 V .. VDD+0.3 V (MCLR: -0.3 V .. +9.0 V)'
+    source: 'DS40001866B 37.1 Absolute Maximum Ratings (VDD pin -0.3 V .. +6.5 V for PIC16F15356/75/76/85/86;
+      MCLR -0.3 V .. +9.0 V; all other pins -0.3 V .. VDD+0.3 V; max current on VDD pin for 40-pin devices
+      350 mA at -40..+85 C, 120 mA at 85..125 C (28-pin: 250/85 mA); any I/O pin 50 mA; clamp current
+      20 mA), 37.2 Standard Operating Conditions (PIC16F15356/75/76/85/86 VDDMIN 2.3 V at FOSC <= 16 MHz,
+      2.5 V at FOSC <= 32 MHz; VDDMAX 5.5 V)'
+  gaps:
+  - DS50002900B does not say whether an external supply on VTG is safe, or back-powers the debugger, with
+    the USB cable removed (later Curiosity Nano guides say it is safe; this one does not).
+  - 'DS50002900B does not state the kit''s PIC16F15376 package pin count; the VDD-pin current rating above
+    uses the 40-pin row (DS40001866B Table 4: PIC16(L)F15376 is a 40/44-pin device).'
+  - The 2.3 V minimum holds only for FOSC <= 16 MHz; at 32 MHz the PIC16F15376 needs VDD >= 2.5 V (DS40001866B
+    37.2).
+  - MCLR (DBG3) has its own absolute maximum of +9.0 V (DS40001866B 37.1); pins.max_v covers ordinary
+    I/O only.

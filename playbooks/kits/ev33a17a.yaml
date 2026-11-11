@@ -32,3 +32,103 @@ checked: >-
   writes, SQI, CAN, Ethernet and USB are not modelled; sleep modes act as idle.
 source: "Microchip design files R2 (positions from the .PcbDoc, no Gerbers), user guide DS70005529 (Figure 2-1 for the art), data sheet DS60001795H"
 art: {size_mm: [90.0, 135.0]}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005529C: PIC32CK SG01/GC01 Curiosity Ultra User''s Guide (EV33A17A/EV44P93A) (rev C, 1/2025),
+    including the R2 schematics on pages 18-21 (POWER, Net Ties, Target MCU VDDREG-VDDIO-VDDIOB Net Ties,
+    Target MCU, Arduino headers)'
+  - 'DS60001795H: PIC32CK SG01/SG00/GC01/GC00 Family Data Sheet (rev H, 03/2026)'
+  rails:
+    VIN:
+      net: VCC_6P5V_14P0V_IN
+      nominal_v: 12.0
+      min_v: 6.5
+      max_v: 14.0
+      max_a: 1.0
+      feed: 2.5 mm DC barrel jack J200 (center positive per the polarity symbol on the schematic), through
+        series diode D202 (B320-13-F)
+      backpowers_debugger: true
+      source: DS70005529C Table 2-1 item 1 (2.5 mm Barrel 6.5V-14V Power Input), 2.3 Figure 2-3 (6.5V-14V
+        -> 5V SMPS buck); schematic p.18 POWER (J200 label '6.5 - 14V DC - 1A'; J200 -> D202 -> VCC_6P5V_14P0V_IN
+        -> U200 MIC24052, VOUT = 5.35 V -> D204 -> VCC_P5V0 -> U201 MCP1727/3.3V -> VCC_P3V3); Net Ties
+        NT201 VCC_P3V3 = VCC_PKOB_P3V3, so this input powers the PKoB4. nominal_v 12 is only the middle
+        of the stated range
+    VCC_EXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      max_v: 5.5
+      feed: Power Header J201 pin 1, GND pin 2, through diode D206 (CUS08F30) into VCC_P5V0; J201 pin
+        3 is VCC_P5V0 and pin 4 VCC_P3V3
+      backpowers_debugger: true
+      source: Schematic p.18 POWER (note 'VCC_EXT_P5V0 is a voltage input - 5.5V Max'; Power Header J201
+        pinout; D206 into VCC_P5V0; NT201 VCC_P3V3 = VCC_PKOB_P3V3); DS70005529C 2.3 (board can be powered
+        by an external 5 V supply on the 2 x 2 header), 4.1 (for USB Host VBUS, 'a 5V external power supply
+        should be connected to the J201 connector')
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'Schematic p.18 (diode-OR into VCC_P5V0: VBUS0 via D201, VBUS1 via D203, buck VOUT via D204,
+        PKOB_USB_P5V0 via D205, VCC_EXT_P5V0 via D206; J201 pin 3), Arduino J401 pin 5 5.0V and pin 8
+        VIN (through R401), mikroBUS +5V (P5V0), X32 header pin 22 ''VCC_P5V0 5.0 VDC Power Rail'''
+    Arduino_VIN:
+      net: VIN
+      feed: false
+      source: 'Schematic (Arduino headers): J401 pin 8 VIN = VCC_P5V0 through R401; note ''If the shield
+        requires a voltage different than 5V, depopulate R401 and apply the desired voltage on J401 pin
+        8'' (then the pin reaches only the shield)'
+    VCC_P3V3:
+      net: VCC_P3V3
+      feed: false
+      source: Schematic p.18 (U201 MCP1727/3.3V output; J201 pin 4; NT200 to VCC_MCU_VDDIO_P3V3; NT201
+        to VCC_PKOB_P3V3), Arduino J401 3.3V/IOREF, mikroBUS +3.3V, EXT headers pin 20 VCC 'Power for
+        extension boards (3.3V)', X32 header pin 20
+    VCC_MCU_VDDIO_P3V3:
+      net: VCC_MCU_VDDIO_P3V3
+      feed: false
+      source: 'Schematic p.18 Net Ties (NT200: VCC_P3V3 = VCC_MCU_VDDIO_P3V3; NT203: VCC_MCU_VDDREG =
+        VCC_MCU_VDDIO_P3V3; NT204: VCC_MCU_VDDIOB_P3V3 = VCC_MCU_VDDIO_P3V3); p.20 Target MCU (VDDIO,
+        VDDIOB, VDDREG pins on these nets). No current-measurement header is documented'
+    VBUS0:
+      net: VBUS0
+      feed: false
+      source: Schematic p.18 USB0 Dual Role (USB Type-C) and POWER (VBUS0 -> D201 -> VCC_P5V0; MIC2005A
+        power switch for host VBUS); DS70005529C 4.1 (host VBUS 4.75-5.25 V at 500 mA only after replacing
+        D207/D210 and D204/D206 and feeding 5 V on J201)
+    VBUS1:
+      net: VBUS1
+      feed: false
+      source: Schematic p.18 USB1 Host/Device (micro A/B) and POWER (VBUS1 -> D203 -> VCC_P5V0)
+    PKOB_USB_P5V0:
+      net: PKOB_USB_P5V0
+      feed: false
+      source: DS70005529C 2.3 (board can be powered from the PKoB4 USB connector's 5 V); schematic p.18
+        (PKOB_USB_P5V0 -> D205 -> VCC_P5V0)
+  pins:
+    min_v: -0.4
+    max_v: 3.7
+    vdd_rail: VCC_MCU_VDDIO_P3V3
+    above_vdd_v: 0.4
+    source: 'DS60001795H Table 52-1 (pin that is not 5V tolerant: -0.4 V to VDDIO+0.4 V; 5V-tolerant pins
+      -0.4 V to 5.5 V only when VDDIO >= 1.9 V; USBFS D+/D- -0.4 V to VDDIO+0.4 V); chapter 53 (125 C)
+      states no other pin limit. I/O pins follow VDDIO (and VDDIOB for the VDDIOB group); on the kit VDDIO,
+      VDDIOB and VDDREG are all one 3.3 V net (schematic p.18 NT200/NT203/NT204), so 3.3 + 0.4 = 3.7 V;
+      the 5.5 V figure is not used'
+  mcu:
+    device: PIC32CK2051SG01144
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [1.71, 3.63]
+    pin_abs_max: -0.4 V .. VDDIO+0.4 V (not 5V tolerant); -0.4 V .. 5.5 V for 5V-tolerant pins when VDDIO
+      >= 1.9 V; USBHS D+/D- -0.4 V .. 5.3 V; USBHS VBUS -0.3 V .. 5.25 V
+    source: DS60001795H Table 52-1 (VDD / VDDIO / VDDREG -0.3 V to +4.0 V), Table 52-3 and Table 52-6
+      (VDDREG = VDDIO = AVDD 1.71-3.63 V)
+  gaps:
+  - 'DS70005529C 2.3 says the board can also take ''an external 5V or 3.3V supply which can be connected
+    through a 2 x 2 header, J2''. No J2 exists in the schematic (the 2 x 2 power header is J201) and no
+    pin or limit is given for a 3.3 V feed; J201 pin 4 is the MCP1727 output VCC_P3V3. VCC_P3V3 is left
+    feed: false until this is settled.'
+  - No lower limit and no current figure are documented for VCC_EXT_P5V0; min_v and max_a left out.
+  - The 1 A for VIN is only the label printed at J200 on the schematic; the guide text gives no current.
+  - J305 routes PB04 to SUPC_VBAT or PDEC QDI0; nothing documents feeding VBAT from outside.
+  - The MCP1727 (U201) output current and the MIC24052 (U200) rating are not stated in the guide.

@@ -58,11 +58,14 @@ class ApprovalDenied(SafetyError):
 @dataclass
 class Limit:
     """What a net may be driven to: volts min..max, at most @max_a amps.
-    @source says where each bound came from."""
+    @source says where each bound came from. @feed false: the net must not
+    be driven at all (a board's own output, such as VBUS); no other limit
+    lifts that."""
     min_v: float | None = None
     max_v: float | None = None
     max_a: float | None = None
     source: list[str] = field(default_factory=list)
+    feed: bool = True
 
     def tighter(self, other: "Limit") -> "Limit":
         def lo(a, b):
@@ -71,11 +74,13 @@ class Limit:
         def hi(a, b):
             return b if a is None else a if b is None else min(a, b)
         return Limit(lo(self.min_v, other.min_v), hi(self.max_v, other.max_v),
-                     hi(self.max_a, other.max_a), self.source + other.source)
+                     hi(self.max_a, other.max_a), self.source + other.source,
+                     self.feed and other.feed)
 
     def to_json(self) -> dict:
         return {"min_v": self.min_v, "max_v": self.max_v,
-                "max_a": self.max_a, "source": self.source}
+                "max_a": self.max_a, "source": self.source,
+                **({} if self.feed else {"feed": False})}
 
     @classmethod
     def from_json(cls, d: dict, source: str) -> "Limit":
@@ -126,6 +131,9 @@ class Guard:
 
     def check_voltage(self, net: str, volts: float) -> None:
         lim = self.limit_for(net)
+        if lim is not None and not lim.feed:
+            self._refuse(net, "must not be driven (from "
+                         f"{', '.join(lim.source)})")
         if lim is None or lim.max_v is None:
             self._refuse(net, "no voltage limit known: add one to the bench "
                          "file's limits (or the board's power rails)")

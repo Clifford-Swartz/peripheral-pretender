@@ -27,3 +27,79 @@ profile:
   reset_overrides:
     DSU: {DID: 0x10010319}
     NVMCTRL: {PARAM: 0x00031000}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'Atmel-42243D: SAM R21 Xplained Pro User Guide (rev D, 04/2016)'
+  - 'SAMR21_Xplained_Pro_design_documentation_release_rev3: SAM R21 Xplained Pro schematics, PCBA rev
+    3 (2015)'
+  - 'Atmel-42223G: SAM R21 Datasheet (rev G, 05/2016)'
+  rails:
+    VEXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header (marked PWR) pin 1 VEXT_P5V0, GND pin 2; no precondition (the kit switches to
+        it automatically, highest priority)
+      backpowers_debugger: true
+      source: 'Atmel-42243D Table 3-3 (external power 4.3-5.5 V if USB host operation is not required,
+        5 V +-2% for USB host; recommended maximum 2 A due to the input protection maximum current specification)
+        and 3.4.2 Table 3-5 (pin 1 External 5V input; kit auto-switches to external power); priority list
+        in 3.3 (external power first) and Table 3-5 (VCC_P3V3 is the main supply for the kit) and schematic
+        rev3 power sheet (VCC_EXT_P5V0 -> TPS2113 -> VCC_P5V0 -> SPX3819 -> VCC_P3V3, which also supplies
+        VCC_EDBG_P3V3): it powers the whole kit including the EDBG'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'Atmel-42243D Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources)'
+    VCC_P3V3:
+      net: VCC_TARGET_P3V3
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 3.3
+      max_a: 0.5
+      feed: 'Power header pin 4 (3V3) and GND pin 2, ONLY after the 1.8V Operation modification: all 0-ohm
+        resistors connecting the EDBG and the on-board 3.3 V regulator to the ATSAMR21G18A de-soldered
+        (guide Figure 4-1); then program through an external debugger on the 2x5 50mil Cortex header.
+        Unmodified, this pin is the regulator output and must not be fed.'
+      backpowers_debugger: false
+      source: 'Atmel-42243D 4.3 (1.8V Operation: remove EDBG and regulator connections, supply the desired
+        voltage through power header pin 4 and GND pin 2; ''Applying a voltage greater than 3.3V may damage
+        the board permanently'' gives max 3.3 V; the voltage goes directly to the ATSAMR21G18A and the
+        extension headers, the EDBG is disconnected) and Table 3-5 (unmodified: VCC_P3V3 is a regulated
+        3.3V output); min 1.8 V from Atmel-42223G Table 42-2 (VDD 1.8 V min with BOD33 disabled, max 3.6
+        V; the guide''s 3.3 V is narrower); max_a 0.5 from schematic rev3 power sheet note on the regulator
+        this input replaces (SPX3819R2-L ''Exar 500mA low noise LDO voltage regulator'')'
+    VBUS:
+      net: VCC_EDBG_USB_P5V0 / VCC_TARGET_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'Atmel-42243D Table 3-3 (Embedded debugger USB and Target USB: 4.4-5.25 V, 500 mA, according
+        to USB spec.); schematic rev3 power sheet (USB power inputs VCC_EDBG_USB_P5V0, VCC_TARGET_USB_P5V0)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_P3V3
+    above_vdd_v: 0.3
+    source: Atmel-42223G Table 42-1 and Table C-1 (VPIN GND-0.3 V .. VDD+0.3 V; both agree), at VDD =
+      3.3 V
+  mcu:
+    device: ATSAMR21G18A
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.8, 3.6]
+    pin_abs_max: GND-0.3 V .. VDD+0.3 V
+    source: 'Atmel-42223G Table 42-1 (Absolute Maximum Ratings: VDD 0-3.8 V, VPIN GND-0.3 V..VDD+0.3 V),
+      Table 42-2 (General Operating Conditions: VDD on VDDIN/VDDIO/VDDANA 1.8 V (BOD33 disabled) to 3.6
+      V); Table C-1/C-2 (125 C) give the same for the G18A'
+  gaps:
+  - No document gives a current limit for feeding through the current measurement header (VCC_TARGET_P3V3
+    -> VCC_MCU_P3V3) and nothing says it may be fed; not listed as a feed point.
+  - 'Pin naming differs: guide Table 3-5 calls power header pin 4 VCC_P3V3, schematic rev3 labels the
+    connector pin VCC_TARGET_P3V3.'
+  - RFP/RFN/AVDD/DVDD pins have a tighter limit (-0.3 .. 2.0 V, Atmel-42223G Table 42-1 VANA); they are
+    RF/internal pins, not on any header.
+  - The 4.3-5.5 V VEXT range is for no USB host operation; for USB host the guide requires 5 V +-2% (4.9-5.1
+    V).

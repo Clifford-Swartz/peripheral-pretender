@@ -57,5 +57,60 @@
       "pullup": true
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50002589A: PIC24FJ256GA7 Curiosity Development Board Quick Start Guide (rev A; Figure 1 and Figure 2: schematics rev 1.0)",
+      "DS30010118E: PIC24FJ256GA705 Family Data Sheet (rev E)"
+    ],
+    "rails": {
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "source": "DS50002589A 'Board Power-up' (the board is intended to be powered through the micro-B USB connector USB1), Figure 2 'PKOB USB Interface' (VBUS -> TH1 500 mA polyfuse -> 5V; D1 DNP, bypassed by net tie NT2)"
+      },
+      "V5V": {
+        "net": "5V",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50002589A Figure 2 (5V is USB VBUS after polyfuse TH1; MIC5528 U5 input), Figure 1 (mikroBUS sockets)"
+      },
+      "V3V3": {
+        "net": "3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50002589A 'Board Power-up' (MIC5528 linear regulator U5 generates the +3.3V rail used by the PIC24FJ256GA705), Figure 2 'Power Supply' (U5 MIC5528 3V3: VIN = 5V, VOUT = 3V3)"
+      },
+      "U1_VDD": {
+        "net": "U1_VDD",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50002589A Figure 1 (3V3 -> NT1 net tie / J1 current measurement point, DNP -> U1_VDD)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "U1_VDD",
+      "above_vdd_v": 0.3,
+      "source": "DS30010118E 32.0 Absolute Maximum Ratings (any pin not 5.5V tolerant: -0.3 V .. VDD+0.3 V; 5.5V-tolerant pins -0.3 .. +6.0 V when VDD >= 2.0 V): the tighter, at VDD = 3.3 V (DS50002589A MIC5528 3.3 V rail)"
+    },
+    "mcu": {
+      "device": "PIC24FJ256GA705",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        2.0,
+        3.6
+      ],
+      "pin_abs_max": "VSS-0.3 V .. VDD+0.3 V (non-5.5V-tolerant pins); -0.3 .. 6.0 V on 5.5V-tolerant pins and MCLR when VDD >= 2.0 V",
+      "source": "DS30010118E 32.0 Absolute Maximum Ratings (VDD -0.3 .. +4.0 V), Table 32-3 DC10 (VDD 2.0-3.6 V; standard operating conditions 2.0-3.6 V)"
+    },
+    "gaps": [
+      "DS50002589A describes no external power input and no way to feed any rail ('intended to be powered through the micro-B USB connector'). Nothing is armable.",
+      "The QSG gives no current rating for 5V or 3V3 other than the 500 mA polyfuse TH1 on VBUS; no USB VBUS voltage range is given.",
+      "Whether the PKOB (PIC24FJ256GB106) shares the 3V3 rail with the target is not stated in the QSG text; backpowers_debugger not stated.",
+      "The MCU current measurement point J1 is DNP with a net tie NT1 across it; using it needs a cut of NT1 (not described in the QSG).",
+      "board.json for dm240016 has no 3V3/5V header nets to map."
+    ]
+  }
 }

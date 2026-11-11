@@ -55,8 +55,8 @@ def test_describe_capture_decode_and_a_refused_supply():
         ("lab_decode", {"bench": DESK, "protocol": "uart",
                         "lines": {"rx": "pin:PC0"},
                         "settings": {"baud": 114942.5}, "duration_s": 0.003}),
-        ("lab_arm", {"bench": DESK, "net": "rail:3V3"}),
-        ("lab_supply", {"bench": DESK, "net": "rail:3V3", "volts": 5.0,
+        ("lab_arm", {"bench": DESK, "net": "rail:VBUS_VIN"}),
+        ("lab_supply", {"bench": DESK, "net": "rail:VBUS_VIN", "volts": 6.0,
                         "current_limit_a": 0.05}),
         ("lab_instruments", {}),
     ])
@@ -75,19 +75,19 @@ def test_describe_capture_decode_and_a_refused_supply():
 
 def test_a_person_approves_arming_then_the_limit_still_holds():
     (arm, over, ok), asked = run([
-        ("lab_arm", {"bench": DESK, "net": "rail:3V3"}),
-        ("lab_supply", {"bench": DESK, "net": "rail:3V3", "volts": 5.0,
+        ("lab_arm", {"bench": DESK, "net": "rail:VBUS_VIN"}),
+        ("lab_supply", {"bench": DESK, "net": "rail:VBUS_VIN", "volts": 6.0,
                         "current_limit_a": 0.05, "on": True}),
-        ("lab_supply", {"bench": DESK, "net": "rail:3V3", "volts": 3.3,
+        ("lab_supply", {"bench": DESK, "net": "rail:VBUS_VIN", "volts": 5.0,
                         "current_limit_a": 0.05, "on": True}),
     ], answer=True)
-    assert not arm.is_error and data(arm)["armed"] == ["rail:3V3"]
-    assert asked and "arm rail:3V3" in asked[0]
-    assert over.is_error and "outside 0..3.6 V" in over.content[0].text
+    assert not arm.is_error and data(arm)["armed"] == ["rail:VBUS_VIN"]
+    assert asked and "arm rail:VBUS_VIN" in asked[0]
+    assert over.is_error and "outside 4.5..5.25 V" in over.content[0].text
     assert not ok.is_error and data(ok)["on"] is True
 
 
 def test_a_person_declines():
-    (arm,), asked = run([("lab_arm", {"bench": DESK, "net": "rail:3V3"})],
+    (arm,), asked = run([("lab_arm", {"bench": DESK, "net": "rail:VBUS_VIN"})],
                         answer=False)
     assert asked and arm.is_error and "declined" in arm.content[0].text

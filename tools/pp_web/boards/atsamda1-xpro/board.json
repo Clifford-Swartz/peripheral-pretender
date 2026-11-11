@@ -53,5 +53,101 @@
       "pin": "PA15"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "Atmel-9400B: SAMDA1 Xplained Pro User Guide (rev B, 10/2016)",
+      "A09-2379 rev 1 (PCBA rev 2): SAMDA1 Xplained Pro design documentation (schematics, 9/14/2015), from the kit's design files",
+      "DS40001882H: SAM D21/DA1 Family Complete Datasheet (rev H, 2021)"
+    ],
+    "rails": {
+      "VEXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.9,
+        "max_v": 5.1,
+        "max_a": 2.0,
+        "feed": "PWR header J100 pin 1 (VEXT_P5V0 / VCC_EXT_P5V0, GND on pin 2). The kit switches to it automatically; it overrides USB power (VS_LIN can override it).",
+        "backpowers_debugger": true,
+        "source": "Atmel-9400B Table 3-3 Option 1 (5 V +/-2% (+/-100 mV) for USB host operation, 4.3-5.5 V if USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the input protection maximum current), 3.3.1 (priority), Table 3-4 (MCU_VCC_SEL 2-3: VCC(EDBG) = VCC_P3V3); A09-2379 sheet 6 'Power supply' (VCC_EXT_P5V0 -> Q100/Q101 -> VCC_P5V0 -> U100 SPX3819 -> VCC_P3V3; U102 STMPS2161 drives target USB VBUS from VCC_P5V0 in host mode; note 'For USB host mode we need a voltage between 4.4V to 5.25V'). The target USB can act as host (feature list: 'device and reduced host mode') and the bench cannot know the firmware, so 5 V +/-2% = 4.9-5.1 V is used."
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "Atmel-9400B Table 3-6 (PWR pin 3: unregulated 5V, output derived from ext. 5V input, USB target or USB EDBG); A09-2379 sheet 6"
+      },
+      "VCC_P3V3_CON": {
+        "net": "VCC_P3V3_CON",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Atmel-9400B Table 3-6 (PWR pin 4: regulated 3.3V, output, used as main power for the kit), 3.4.2 (do not exceed the 3.3V regulated output current limitation (85mA)); A09-2379 sheet 6 (VCC_P3V3_CON joined to U100 SPX3819 output VCC_P3V3 by R108 0R; U100 note 'Exar 500mA low noise LDO', current limit 800 mA)"
+      },
+      "VS_LIN": {
+        "net": "VS_LIN_P12V0",
+        "nominal_v": 12.0,
+        "min_v": 8.0,
+        "max_v": 16.0,
+        "max_a": 0.8,
+        "feed": "HV header J203, VS_LIN pin (GND / LIN_GND on the same header). To run the MCU and EDBG from it put MCU_VCC_SEL (J102) on pin 1-2, and EXT_VCC_SEL (J103) on pin 1-2 for the extension headers; it overrides the other sources.",
+        "backpowers_debugger": true,
+        "source": "Atmel-9400B Table 3-3 Option 3 (External Power 2, HV 20-pin connector: 8-16VDC; 800mA max 12VDC power source; marking HV), 3.3.1 (option 3 can override any other source), Table 3-4 (MCU_VCC_SEL 1-2: VCC(SAMDA1J16A) = VCC(EDBG) = VCC_LINTRX_P3V3), Table 4-4 (HV header VS_LIN: LIN voltage supply, e.g. 12VDC), 4.2.5 (ATA663231 regulates VS_LIN to 3.3 V, up to 85 mA); A09-2379 sheet 4 (VS_LIN_P12V0 -> D201 MBRS340 -> ATA663231 VS; C202 10uF/50V) and sheet 6 (VS_LIN_P12V0 -> U103 NCV4266 5 V VREG (note: VS_LIN 0-28 V, VIN_max 40 V, Imax 150 mA) -> Q103 -> VCC_P5V0 when no USB or external 5 V is present -> U100 -> VCC_P3V3: the EDBG is powered from VS_LIN in either MCU_VCC_SEL position). Range = the guide's 8-16 V (inside the NCV4266 note's 0-28 V)."
+      },
+      "VCC_TARGET_P3V3": {
+        "net": "VCC_TARGET_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Atmel-9400B 3.3.2 (VCC_MCU_P3V3 is connected via a jumper to the main power plane VCC_TARGET_P3V3); A09-2379 sheet 6 (MCU VCC Select J102 output SAMDA1_PCB_Supply = VCC_TARGET_P3V3)"
+      },
+      "VCC_MCU_P3V3": {
+        "net": "VCC_MCU_P3V3",
+        "feed": false,
+        "source": "Atmel-9400B 3.3.2 (replace the jumper with an ammeter; do not power the board without the jumper or an ammeter, the SAMDA1 may be powered through its I/O pins); A09-2379 sheet 6 (J101: VCC_TARGET_P3V3 / VCC_MCU_P3V3)"
+      },
+      "EDBG_USB": {
+        "net": "VCC_EDBG_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-9400B Table 3-3 Option 2A (embedded debugger USB: 4.4-5.25 V, 500 mA according to USB spec; DEBUG USB). Informational."
+      },
+      "TARGET_USB": {
+        "net": "VCC_TARGET_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-9400B Table 3-3 Option 2B (target USB: 4.4-5.25 V, 500 mA according to USB spec; TARGET USB). Informational; in host mode the kit drives this VBUS."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS40001882H Table 41-2 (SAM DA1: VPIN GND-0.6 V .. VDD+0.6 V), Table 37-2 (GND-0.6 .. VDD+0.6 V), Table 38-1 and Table 40-2 (GND-0.3 .. VDD+0.3 V): the tighter of the data sheet's tables, at VDD = 3.3 V"
+    },
+    "mcu": {
+      "device": "ATSAMDA1J16B",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        2.7,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.6 V .. VDD+0.6 V (SAM DA1 Table 41-2); GND-0.3 V .. VDD+0.3 V in Tables 38-1/40-2",
+      "source": "DS40001882H 41 'SAM DA1 Electrical Characteristics': Table 41-2 (Absolute Maximum Ratings: VDD 0-3.8 V, VPIN +/-0.6 V), Table 41-3 (Supply Characteristics: VDDIO/VDDIN/VDDANA 2.7-3.63 V, TA -40 to 105 C)"
+    },
+    "gaps": [
+      "DS40001882H: the DA1-specific Table 41-2 gives the pin absolute maximum as +/-0.6 V; the D21 Tables 38-1 and 40-2 of the same data sheet give +/-0.3 V. The tighter is used.",
+      "The PWR header pin 4 (VCC_P3V3_CON) is ambiguous: Atmel-9400B Table 3-6 calls it an output, but 3.3.1 says the kit can be powered by 'an external power 5V or 3.3 VCC source through the 4-pin power header' and the A09-2379 sheet 6 note says 'Or, apply VC=3.3V on pin 4'. No tolerance or current is given and feeding it back-drives the U100 LDO output; left as feed: false.",
+      "Atmel-9400B 3.4.2 limits the 3.3 V output to 85 mA, while the schematic note rates U100 (SPX3819) at 500 mA; 85 mA matches the ATA663231 VREG (4.2.5). Unclear which the 85 mA refers to.",
+      "VS_LIN max_a 0.8 A is the guide's 'Current Req.' for Option 3; the regulators on VS_LIN are rated far lower (schematic: NCV4266 Imax 150 mA; guide 4.2.5: ATA663231 85 mA). A lower bench limit may be preferable. The guide's Table 3-3 text also says the HV regulator 'drops it to 5VDC and then VREG(5V) drops it to 3.3VDC', which matches the NCV4266 path, while Table 3-4 routes VCC_LINTRX_P3V3 (ATA663231) to the MCU/EDBG with MCU_VCC_SEL 1-2.",
+      "Atmel-9400B gives no voltage limits for the ATA663231 VS pin beyond the 8-16 VDC input range.",
+      "VEXT_P5V0: 4.3-5.5 V is allowed by Atmel-9400B when USB host is not used.",
+      "The guide names the MCU 'SAMDA1J16A'; the kit page says ATSAMDA1J16B. The data sheet values are the same for both.",
+      "board.json for atsamda1-xpro has no pin_headers, so no name comparison was possible."
+    ]
+  }
 }

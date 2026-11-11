@@ -47,3 +47,89 @@ profile:
   references:
     - "DS70005504E (PIC32CX-BZ2 and WBZ45 Family Data Sheet) 12.13.8: DSU.DID"
     - "ATDF WBZ450 (PIC32CX-BZ_DFP 1.4.243): DSU_DID 0x9B0B; upper bits not documented"
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50003639A: WBZ450 Curiosity Board User''s Guide (rev A, 02/2024)'
+  - '02-00548 rev 2: WBZ450 Curiosity Board schematic (design package, 12/11/2023; sheet 4 Power, sheet
+    7 Serial Wire Debug, sheet 9 WBZ450 Module, sheet 10 Peripherals & Connectors)'
+  - 'DS70005504E: PIC32CX-BZ2 and WBZ45 Family Data Sheet (rev E, 2025)'
+  rails:
+    APP_VDD:
+      net: APP_VDD
+      nominal_v: 3.3
+      min_v: 2.3
+      max_v: 3.6
+      max_a: 1.5
+      feed: 'External power supply header J3 pin 1 (GND pin 2), only after removing R10 and mounting R17
+        (0R) (default: R10 mounted, R17 not mounted); J4 shunt fitted'
+      backpowers_debugger: false
+      source: 'DS50003639A 3.1 (external power supply header J3, 1.9-3.6V; Table 3-2: external supply
+        = do not mount R10, mount R17), Figure 3-2 (Power Supply Header 1.9V-3.6V), 3.4/3.5 (level translators
+        support target voltage 1.9-3.6V), 3.13 ''Limitations of Using Battery and External Power Supply''
+        (temperature sensor U16 2.3-3.6V when powered from the external header); DS70005504E Table 43-2
+        DC_5 (VDDIO/VDDANA 1.9-3.6 V). Narrowest: 2.3-3.6 V. max_a 1.5 A = the on-board regulator U3 the
+        external supply replaces (DS50003639A 3.1 cites ''MCP1727 1.5A ... LDO Regulator'' DS21999). Not
+        backpowering: schematic sheet 4 (J3 -> Q1 -> APP_VDD -> R17 -> TVDD; PKoB4 on 3V3_PKOB from U7
+        on 5V0), sheet 7 (TVDD only on the 74LVC1T45 VCCB side, note ''Buffer voltage range is 1.2V to
+        5.5V'')'
+    TVDD:
+      net: TVDD
+      nominal_v: 3.3
+      feed: false
+      source: Schematic sheet 4 (3V3 -> R10 0R -> TVDD; APP_VDD -> R17 DNP -> TVDD; J4 pin 2; TVDD_GOOD
+        divider to PKoB4), sheet 10 (J10 VCC, U16, D4, pull-ups on TVDD); DS50003639A Table 3-4 (J10 pin
+        1 VCC 'RF module power supply'). The guide documents external power only on J3.
+    TGT_VDD:
+      net: TGT_VDD
+      nominal_v: 3.3
+      feed: false
+      source: DS50003639A 3.10 (J4 'I-MEAS' power measurement header; the shunt must be populated under
+        normal conditions); schematic sheet 4 (J4 pin 1 TGT_VDD, pin 2 TVDD, R23 1R DNP), sheet 9 (TGT_VDD
+        on U10 VDD and VDD_A). Only an ammeter is documented on J4.
+    3V3:
+      net: 3V3
+      nominal_v: 3.3
+      feed: false
+      source: DS50003639A 3.1 (U3 generates 3.3V for the module and associated circuits); schematic sheet
+        4 (U3 VOUT = 3V3). Not on any connector except through R10 to TVDD.
+    VBUS:
+      net: VBUS
+      feed: false
+      source: DS50003639A 3.1 (USB powers the board through J7), note under Figure 3-3 (maximum available
+        current from J7 is limited to 500 mA, shared between battery charging and the target); schematic
+        sheet 4 (VBUS -> MIC2042 U5, UVLO 4.13 V, power good 4.41 V)
+    VBAT:
+      net: VBAT
+      feed: false
+      source: DS50003639A 3.1 (4.2V Li-ion/Li-Po battery on J5, minimum 400 mAh, charge voltage 4.2V),
+        3.2 (MCP73871-2CC U6 charges from USB at 100 mA fast charge; automatic USB/battery selection),
+        3.13 (designed for a 4.2V battery); schematic sheet 4 (J5 on U6 VBAT). No allowed input range
+        for a supply on J5 is given.
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: TGT_VDD
+    above_vdd_v: 0.3
+    source: 'DS70005504E Table 43-1 (voltage on any pin: -0.3 V .. VDD+0.3 V) at the default TGT_VDD =
+      3.3 V (DS50003639A 3.1)'
+  mcu:
+    device: WBZ450PE-I (WBZ450 module, PIC32CX-BZ2 SoC)
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [1.9, 3.6]
+    pin_abs_max: -0.3 V .. VDD+0.3 V
+    source: 'DS70005504E Table 43-1 (Absolute Maximum Ratings: VDD/VDDIO -0.3 V to +4.0 V; any pin -0.3
+      V to VDD+0.3 V), Table 43-2 DC_5/DC_7 (VDDIO, VDDANA 1.9-3.6 V; same voltage on VDDIN and VDDIO),
+      Table 43-5 (standard operating conditions VDDIO = VDDANA 1.9-3.6 V)'
+  gaps:
+  - max_a 1.5 A is the MCP1727 rating (title of DS21999 as cited by DS50003639A); the guide states no
+    current for an external supply on J3. The USB input is limited to 500 mA shared.
+  - DS70005504E has no separate 'operating conditions' VDD table; the 1.9-3.6 V range comes from Table
+    43-2 (frequency vs voltage) and the standard operating conditions of Table 43-5.
+  - Feeding J3 with R10 still mounted would fight the U3 3.3 V regulator; the precondition (R10 off, R17
+    on) is a solder change the bench cannot verify.
+  - 'VBUS: DS50003639A gives no USB input voltage range.'
+  - 'VBAT/J5: only the battery type (4.2V Li-ion/Li-Po) is given, no allowed range for a supply; with
+    USB present the MCP73871 would charge whatever is on J5 at 100 mA. Not feedable.'
+  - board.json for ev22l65a has no headers, so no rail-name cross-check was possible.

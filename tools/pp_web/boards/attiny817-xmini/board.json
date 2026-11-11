@@ -52,5 +52,64 @@
       "pin": "PC5"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50002657B: ATtiny817 Xplained Mini User Guide (rev B, 2019)",
+      "A09-2658 rev 4: ATtiny817 Xplained Mini schematics and BOM (design documentation release rev4)",
+      "DS40002288A: ATtiny417/814/816/817 tinyAVR 1-series Complete Datasheet (rev A, 2020)"
+    ],
+    "rails": {
+      "VIN": {
+        "net": "VCC_VIN",
+        "nominal_v": 5.0,
+        "feed": "J203 (Arduino power header footprint) pin 8 VIN, ONLY after the input voltage select header J102 is soldered in with a jumper set to VIN and the bypass 0-ohm R103 removed (guide 4.1); not connected to the kit supply in the default configuration. No voltage range is documented, so the bench must not arm it.",
+        "source": "DS50002657B 4.1 (kit can be powered by an external voltage input VIN; J102 selects USB or VIN; R103 bypass by default; remove bypass resistors when jumpers are used) and Figure 4-2 ('External input 5V'), Table 1-1 (default: 5.0V USB powered; VIN needs a soldering-iron modification), Table 4-4 (J203 pin 8 VIN: external voltage input)"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "DS50002657B Table 4-4 (J203 pin 5 5.0V = VCC_P5V0) and Table 4-1 (J200 pin 2 VCC = VCC_P5V0); 4.1 (5.0 V from USB, 500 mA PTC resettable fuse): a USB-derived output"
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "feed": false,
+        "source": "DS50002657B Table 4-4 (J203 pin 4 3.3V = VCC_P3V3), 4.1 (on-board 3.3V/150 mA regulator output)"
+      },
+      "VCC_TARGET": {
+        "net": "VCC_TARGET",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50002657B Table 4-4 (J203 pin 1/2 IOREF = VCC_TARGET), 4.1 (target and mEDBG powered from the 5.0 V USB voltage by default through R103/R100 bypasses), 4.3 (VCC_TARGET fed from VCC_BOARD through R104; only an ammeter may replace R104)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "source": "DS50002657B 4.1 (default power source is 5.0V from USB; the USB port is protected with a 500 mA PTC resettable fuse)"
+      }
+    },
+    "pins": {
+      "min_v": -0.5,
+      "max_v": 5.5,
+      "vdd_rail": "VCC_TARGET",
+      "above_vdd_v": 0.5,
+      "source": "DS40002288A Table 36-1 (VPIN -0.5 V .. VDD+0.5 V), at the kit's nominal VDD = 5.0 V (USB-powered target, DS50002657B 4.1/Table 1-1)"
+    },
+    "mcu": {
+      "device": "ATtiny817-MFR",
+      "vdd_abs_max_v": 6.0,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "-0.5 V .. VDD+0.5 V (RESET pin: -0.5 .. 13 V)",
+      "source": "DS40002288A Table 36-1 (Absolute Maximum Ratings), Table 36-2 (VDD 1.8-5.5 V; extended temperature range only down to 2.7 V), 38.1 Product Information (ATtiny817-MFR: 2.7-5.5 V); part number ATtiny817-MFR from the A09-2658 rev 4 BOM"
+    },
+    "gaps": [
+      "DS50002657B gives no voltage range or current limit for VIN; no min_v/max_v/max_a for it. backpowers_debugger not stated for VIN (with the default R100 bypass the kit input voltage feeds both the ATtiny817 and the mEDBG, guide 4.1).",
+      "The target VDD is the USB voltage (nominally 5.0 V) behind a 500 mA PTC; the guide gives no USB voltage range. At a low USB voltage the pin limit (VDD+0.5 V) is below 5.5 V, e.g. 4.9 V at VDD = 4.4 V.",
+      "In the 3.3 V configuration (J100 set to the regulator, R100 removed) the pin limit is 3.8 V; the bench cannot see which configuration the board is in.",
+      "No document says the 3.3 V regulator (150 mA) output or VCC_TARGET may be fed from outside."
+    ]
+  }
 }

@@ -20,9 +20,14 @@ LIM = {"rail:3V3": {"min_v": 0, "max_v": 3.6, "max_a": 0.1},
        "rail:VTG": {"min_v": 0, "max_v": 5.5, "max_a": 0.05}}
 
 
+# The bench tests' own board: the AVR64EA48's pads and no power block,
+# so the bench file's limits alone apply (tests/bench/conftest.py)
+pytestmark = pytest.mark.usefixtures("bench_test_board")
+
+
 def bench(model, resource, wiring=None):
     return Bench(benchfile.parse({
-        "schema": "pp-bench/1", "name": "e36xx", "board": "ev66e56a",
+        "schema": "pp-bench/1", "name": "e36xx", "board": "bench-test",
         "instruments": {"psu": {"model": model, "resource": resource,
                                 "visa_backend": PS}},
         "wiring": wiring or {"rail:3V3": "psu.1"}, "limits": LIM,

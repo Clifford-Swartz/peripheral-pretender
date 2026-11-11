@@ -51,5 +51,63 @@
       "pin": "PA27"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005552C: PIC32CM JH01 Curiosity Nano+ Touch Evaluation Kit User's Guide (rev C, 2026), including the schematics in the appendix",
+      "DS60001632H: PIC32CM JH00/JH01 Family Data Sheet (rev H, 2026)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 2.7,
+        "max_v": 3.6,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND",
+        "backpowers_debugger": false,
+        "source": "DS70005552C 3.3.1 (MIC5353 target regulator, hardware ~1.7-5.1 V, debugger firmware limits 1.7-3.6 V, 3.3 V in production; MIC5353 500 mA max), 3.3.2 (external supply on VTG only with VOFF shorted to GND; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB); DS60001632H Table 46-1 (DC_5: VDDIO, VDDIN, AVDD 2.7-5.5 V). Narrowest: min 2.7 (MCU; guide 1.7), max 3.6 (guide debugger limit; MCU 5.5, level shifters 5.5)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005552C Figure 3-1 (VBUS edge pin), 3.3 (USB 4.4-5.25 V), Figure 3-2 (VBUS_EDGE through PTC fuse), schematic POWER SUPPLY sheet p.18 (F1 PTC, hold 500 mA, between P5V0 and VBUS_EDGE)"
+      },
+      "VS_LIN": {
+        "net": "VS",
+        "min_v": 5.0,
+        "max_v": 28.0,
+        "feed": "J14 pin 1 (VS) of the LIN header, with the Alternate LIN Power jumper JS1 on J12 removed (J12 ties P5V0, the USB 5 V, directly to VS_LIN)",
+        "source": "DS70005552C schematic LIN Interface sheet p.20 (note: 'the external power supply VS should be in this range of 5V-28V'; VS_LIN below ~4.5 V disables LIN transmission; J12/JS1 'Alternate LIN Power' connects P5V0 to VS_LIN), 4.2.5 (LIN transceiver)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS60001632H 46.2 Absolute Maximum Ratings (voltage on any pin -0.3 V .. VDD/VDDIO+0.3 V), at VTG = 3.3 V"
+    },
+    "mcu": {
+      "device": "PIC32CM5164JH01048",
+      "vdd_abs_max_v": 5.8,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDD/VDDIO+0.3 V",
+      "source": "DS60001632H 46.2 Absolute Maximum Ratings (VDD, VDDIO -0.3..+5.8 V; any pin -0.3..VDD/VDDIO+0.3 V), Table 46-1 (DC_5 2.7-5.5 V, industrial), Table 47-1 (DC_7 2.7-5.5 V, extended)"
+    },
+    "gaps": [
+      "VS_LIN: no current limit for an external VS supply is given; max_a left out. The 5-28 V range comes only from a schematic note, not the guide text; the guide does not say whether JS1 is fitted at delivery, nor give the voltage ratings of C31/C32/C37 on VS_LIN. The schematic names the LIN transceiver ATA663211 (U12) while 4.2.5 names ATA6661.",
+      "Figure 3-2 shows an 'External 5V Input (INPUT_P5V0)' feeding Input P5V0, CAN and LIN, but neither the guide text nor the schematic names a connector for it; not treated as a feedable rail.",
+      "DS70005552C does not say whether the VBUS edge pin may be fed (no 'output' statement either); feed false. It gives no current a load may draw from VBUS beyond the F1 hold current (500 mA) on the schematic.",
+      "DS70005552C does not say whether VTG fed with the USB cable removed back-powers the level shifters or the debugger (only that they are powered down when USB is removed).",
+      "The debugger limits VTG to 3.6 V although the MCU runs to 5.5 V; a 5 V external VTG is within the MCU and level-shifter ratings but outside what the guide allows for the kit, so max_v stays 3.6."
+    ]
+  }
 }

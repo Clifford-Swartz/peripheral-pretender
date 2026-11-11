@@ -222,6 +222,23 @@ single machines in this build; run the whole test.
 5. **Run it:** `py -m tools.pp run firmware/hello/build/<board>/hello.elf --machine <machine>`.
    The runner picks `qemu-system-arm` or `qemu-system-avr` from the ELF; Click options go in the
    machine string (`-M avr64ea48-cnano,mb1=8x8g`).
+6. **Power facts.** The bench layer (`tools/bench`, `docs/design/bench.md` section 5) arms a
+   bench supply or source on the board only within limits the board states. Give the kit page a
+   `power:` block; `py -m tools.pp.new_board --power playbooks/kits/<id>.yaml` copies it into
+   `board.json` (a board without a kit page carries it in its manifest or its `board.json`):
+   - `rails`: every rail reachable from outside (edge pins, header pins, test points, jacks),
+     keyed by the board's own name (`VTG`, `VCC_EXT_P5V0`, `VBUS`, `[A-Za-z0-9_]+`), with `net`,
+     `nominal_v`, and either `feed: false` (an output: VBUS, a regulator's output, anything no
+     document says may be fed) or `feed: "<where, and what to do first>"` with `min_v`, `max_v`
+     and `max_a`, `backpowers_debugger`, and `aliases` for other names `board.json` uses;
+   - `pins`: `min_v`/`max_v` for any MCU I/O pin at the nominal VDD (`vdd_rail`, `above_vdd_v`),
+     never above the absolute maximum VDD;
+   - `mcu`: absolute maximum VDD, operating range, pin absolute maximum;
+   - `documents`, a `source` (document, revision, section or table) on every number, and `gaps`.
+   A rail's range is the narrowest of the user guide's external-supply range, the MCU's operating
+   range and any part on it (the level shifters' 5.5 V); `max_a` is a current a document gives
+   (the regulator the bench supply replaces). Never guess: leave a number out and say so in
+   `gaps`; the bench then refuses that rail. `tests/bench/test_power.py` checks every board.
 
 **Gate 2:** `hello` prints `PP:EXIT 0` with an empty model backlog; the new qtest passes. For a
 CircuitPython board, also: the stock CircuitPython boots to the REPL (see the section at the end).

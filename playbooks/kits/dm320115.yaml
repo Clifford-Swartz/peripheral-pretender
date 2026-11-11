@@ -24,3 +24,60 @@ profile:
     - "megaAVR 0-series data sheet (CLKCTRL, memory map)"
     - "ATDF ATmega4809 (ATmega_DFP 3.6.299): signature, memory segments"
   silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002804B: ATmega4809 Curiosity Nano Hardware User Guide (rev B, 10/2020)'
+  - 'DS40002173C: ATmega4808/4809 Complete Datasheet (rev C, 2021)'
+  - ATmega4809 Curiosity Nano schematics, PCB assembly rev 9 (Microchip design files, local C:/pp/downloads/dm320115/schematic.pdf)
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 5.5
+      max_a: 0.5
+      feed: VTG pin on the Curiosity Nano edge connector, after shorting VOFF to GND (or with no USB cable
+        in the DEBUG connector); never apply a voltage to VOFF
+      backpowers_debugger: false
+      source: 'DS50002804B 3.3.1 (MIC5353 hardware range approx. 1.7-5.1 V; debugger firmware limits 1.8-5.5
+        V; set to 3.3 V at manufacture; MIC5353 maximum current load 500 mA), 3.3.2 (external supply on
+        VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; ATmega4809
+        standard operating condition 1.8-5.5 V; debugger and level shifters powered from USB and powered
+        down when the USB cable is removed). Narrowest: DS40002173C Table 32-2 (VDD 1.8-5.5 V; the kit''s
+        ATmega4809-AFR is listed 1.8-5.5 V in the DS40002173C ordering table, the 2.7 V minimum applies
+        to the -VAO auto grade) = 1.8-5.5 V; 5.5 V also equals the level shifters'' absolute maximum.'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS50002804B Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3
+        (VBUS output pin); schematic rev 9 note (MIC2008 power switch limits VCC_VBUS current to 500 mA)'
+  pins:
+    min_v: -0.5
+    max_v: 3.8
+    vdd_rail: VTG
+    above_vdd_v: 0.5
+    source: DS40002173C Table 32-1 (pin voltage -0.5 V .. VDD+0.5 V) at the production VTG of 3.3 V (DS50002804B
+      3.3.1)
+  mcu:
+    device: ATmega4809
+    vdd_abs_max_v: 6.0
+    vdd_operating_v: [1.8, 5.5]
+    pin_abs_max: -0.5 V .. VDD+0.5 V
+    source: DS40002173C Table 32-1 (Absolute Maximum Ratings), Table 32-2 (General Operating Conditions)
+  gaps:
+  - DS50002804B describes board revisions up to 8 (micro-USB, PTC fuse on VBUS); the current schematic
+    (PCBA rev 9) has USB-C and a 'power input and current limit redesign' (MIC2008 switch, 500 mA) not
+    covered by the guide. The target regulator is still a MIC5353 in rev 9; no newer user guide was found.
+  - 'DS40002173C Table 32-2 has a second row ''VAO - Auto Grade and Extended Operating temperature range:
+    2.7-5.5 V''; the ordering table lists the kit''s ATmega4809-AFR (extended temperature, not VAO) at
+    1.8-5.5 V. If the row is read as applying to all extended-temperature parts, min_v would be 2.7 V.'
+  - 'The VTG upper bound of 5.5 V is both the MCU''s maximum operating VDD and the level shifters'' absolute
+    maximum (DS50002804B 3.3.2): no margin is documented.'
+  - DS50002804B does not say whether VTG fed with the USB cable removed back-powers the debugger; it says
+    the debugger is powered down without USB and that the level shifters' VTG-side supply pins draw up
+    to about 5 uA from VTG.
+  - Pin limits assume VTG = 3.3 V; the pin maximum moves with VTG (VDD+0.5 V), and positive injection
+    above VDD+0.6 V needs a series resistor (DS40002173C Table 32-1 note 1).

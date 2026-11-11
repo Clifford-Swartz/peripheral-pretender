@@ -41,3 +41,104 @@ profile:
     user_row: [0xFE9A9239, 0xAEECFF80]
     serial_addrs: [0x008061FC, 0x00806010, 0x00806014, 0x00806018]
     serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005520B: PIC32CX SG41/SG61 Curiosity Ultra User Guide (EV06X38A/EV09H35A) (rev B, 01/2023)'
+  - '03-00576 Rev 5: PIC32CX SGxx Curiosity Ultra schematic (8/26/2022), sheets 2 Power, 3 PKOB4, 4 Target
+    MCU, 5 Shield Headers, 9 MikroBUS and X32 Audio'
+  - 'DS60001715K: PIC32CX SG41/SG60/SG61 Family Data Sheet (rev K, 03/2026)'
+  rails:
+    VCC_5P0V_IN:
+      net: VCC_5P0V_IN
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      feed: POWER header J202 pins 1 and 3 (5VIN), GND on pin 2; for USB Host operation on TARGET USB
+        the input must be 5 V +/-2% (4.9-5.1 V)
+      backpowers_debugger: false
+      source: 'DS70005520B Table 4-1 (External Power Header: 4.3 V to 5.5 V if USB Host operation is not
+        required; 5 V +/-2% (+/-100 mV) for USB Host operation), 4.2.1 Table 4-2 (J202 pins 1/3 = VCC_5P0V_IN
+        external 5 V input); 03-00576 R5 sheet 2: J202 -> Q201 IRLML6402 polarity protection -> VCC_5P0V;
+        debugger feed VCC_PKOB_VBUS enters VCC_5P0V through Schottky D202 (MBR230LSFT1G, anode on VCC_PKOB_VBUS),
+        so VCC_5P0V cannot reach the PKoB4 supply; PKoB4 5 V comes from VCC_PKOB_VBUS via MIC2042 U304
+        (sheet 3)'
+    VIN:
+      net: VCC_6P0V_14P0V_IN
+      nominal_v: 12.0
+      min_v: 6.0
+      max_v: 14.0
+      feed: DC barrel jack J201 (2.1 mm, silkscreen 'VIN 6 to 14V'); sheet 2 shows the center-positive
+        polarity symbol
+      backpowers_debugger: false
+      source: 'DS70005520B Table 4-1 (External Jack Connector: 6 V to 14 V, silkscreen VIN 6 to 14V),
+        Figure 4-1; 03-00576 R5 sheet 2 (''6V to 14V input, 5V out Power Supply'': J201 -> Q200 IRLML6402
+        -> MIC24052 U200 -> D204 -> FB200 -> VCC_5P0V; D202 blocks VCC_5P0V from VCC_PKOB_VBUS). nominal_v
+        12 is only the middle of the stated range, not a documented value'
+    VCC_5P0V:
+      net: VCC_5P0V
+      feed: false
+      source: 03-00576 R5 sheet 5 (Arduino J500 pin 5 '5.0V' = VCC_5P0V; J502 ICSP pin 2), sheet 9 (mikroBUS
+        J901 pin 7 +5V = VCC_5P0V; X32 header J902 pin 20); sheet 2 (main 5 V bus fed from POWER header,
+        debug USB, target USB and the 6-14 V regulator). DS70005520B Table 4-7/Table 4-6 name it VCC_P5V0
+    VCC_3P3V:
+      net: VCC_3P3V
+      feed: false
+      source: 'DS70005520B 4.2.1 Table 4-2 (J202 pin 4 3V3: regulated 3.3 V output, main supply for the
+        kit; ''care must be taken not to exceed the total current limitation of the on-board regulator''),
+        Tables 4-3/4-7 (EXT VCC, Arduino 3.3V/IOREF), mikroBUS +3.3V; 03-00576 R5 sheet 2 (U201 MIC5528-3.3YMT-TR
+        ''3.3V LDO - Accessories'', note: 500 mA LDO, current limit 525 mA min)'
+    VCC_MCU_3P3V:
+      net: VCC_MCU_3P3V
+      feed: false
+      source: 'DS70005520B 4.2.5 (J203 CURRENT MEASUREMENT: all power to the MCU routed through this header;
+        remove the jumper and replace it with an ammeter; removing it while powered may power the MCU
+        through its I/O pins and damage it), Figure 4-1; 03-00576 R5 sheet 2 (U202 MIC5528-3.3YMT-TR ''3.3V
+        LDO - MCU'' -> J203 -> VCC_MCU_3P3V), sheet 4 (all U401 VDD pins on VCC_MCU_3P3V, AVDD through
+        FB400)'
+    VCC_TARGET_USB_5P0V:
+      net: VCC_TARGET_USB_5P0V
+      feed: false
+      range_v: [4.75, 5.25]
+      source: DS70005520B Table 4-1 (Target USB 4.75-5.25 V per USB specification); 03-00576 R5 sheet
+        2 (J200 VBUS -> D203 to VCC_5P0V; Q202 bypass drives VBUS from VCC_5P0V when VBUS_EN (PC19) is
+        low, USB Host)
+    VCC_PKOB_VBUS:
+      net: VCC_PKOB_VBUS
+      feed: false
+      range_v: [4.75, 5.25]
+      source: DS70005520B Table 4-1 (Debug USB 4.75-5.25 V per USB specification); 03-00576 R5 sheet 3
+        (J300 VBUS = VCC_PKOB_VBUS)
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_MCU_3P3V
+    above_vdd_v: 0.3
+    source: 'DS60001715K Table 55-1 (voltage on any pins -0.3 V to (VDD+0.3 V) and -0.3 V to (AVDD+0.3
+      V), both listed; the same table covers -40 to +125 C, chapter 56 has no separate absolute-maximum
+      table), at VCC_MCU_3P3V = 3.3 V (every U401 VDD pin on VCC_MCU_3P3V, AVDD from it through FB400:
+      03-00576 R5 sheet 4)'
+  mcu:
+    device: PIC32CX1025SG61128
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [2.7, 3.63]
+    pin_abs_max: -0.3 V .. VDD+0.3 V and -0.3 V .. AVDD+0.3 V (Table 55-1 lists both for any pin)
+    source: 'DS60001715K Table 55-1 (Absolute Maximum Electrical Characteristics: VDD/AVDD -0.3 V to +3.8
+      V; any pin -0.3 V to VDD+0.3 V), Table 55-3 (PIC32CX SG60/SG61 VDD, AVDD 2.7-3.63 V, same voltage
+      on VDD and AVDD)'
+  gaps:
+  - 'No current limit stated for the POWER header (VCC_5P0V_IN) or the 6-14 V jack: the only figure is
+    the Table 4-1 note that an external source is needed when 500 mA from USB is not enough; the MIC24052
+    rating is not given in the documents. max_a left out on both.'
+  - Nothing says VCC_MCU_3P3V may be fed from a bench supply through J203; 4.2.5 only allows an ammeter
+    in place of the jumper.
+  - Nothing says VCC_5P0V (Arduino 5V, mikroBUS +5V) or VCC_3P3V may be fed; they are documented only
+    as outputs. VCC_5P0V is the same net as the POWER header input after Q201, so feeding the Arduino
+    5V pin would bypass the polarity protection (inference, not stated).
+  - 'Rail name mismatch: DS70005520B Tables 4-6/4-7/4-11 call the 5 V header rail VCC_P5V0; schematic
+    03-00576 R5 calls it VCC_5P0V.'
+  - PKoB4 sheet 3 uses VCC_MCU_3P3V for target sensing/VTREF; whether the target-side buffers load the
+    MCU rail when the debug USB is unplugged is not stated.
+  - With VBUS_EN (PC19) driven low, VCC_5P0V (including a bench supply on J202) is driven out of TARGET
+    USB J200 VBUS (sheet 2 Q202).

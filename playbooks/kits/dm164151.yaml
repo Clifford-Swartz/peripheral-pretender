@@ -24,3 +24,53 @@ profile:
     - "DS40002183B (AVR128DA28/32/48/64) 11.5.5, OSCHF 4 MHz at reset"
     - "ATDF AVR128DA48 (AVR-Dx_DFP 2.8.343): signature, memory segments"
   silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002971B: AVR128DA48 Curiosity Nano Hardware User Guide (rev B, 09/2020)'
+  - 'DS40002183E: AVR128DA28/32/48/64 Complete Data Sheet (rev E, 2024)'
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 5.5
+      max_a: 0.5
+      feed: VTG pin on the Curiosity Nano edge connector, after shorting VOFF to GND (or with no USB cable
+        in the DEBUG connector); never apply a voltage to VOFF
+      backpowers_debugger: false
+      source: 'DS50002971B 3.3.1 (MIC5353 hardware range approx. 1.7-5.1 V; debugger firmware limits 1.8-5.5
+        V; set to 3.3 V at manufacture; MIC5353 maximum current load 500 mA), 3.3.2 (external supply on
+        VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; AVR128DA48
+        standard operating condition 1.8-5.5 V; debugger and level shifters powered from USB and powered
+        down when the USB cable is removed). Narrowest: DS40002183E Table 37-3 (VDD 1.8-5.5 V, industrial
+        and extended) = 1.8-5.5 V; 5.5 V also equals the level shifters'' absolute maximum.'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS50002971B Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3
+        (VBUS output pin behind a PTC fuse)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VTG
+    above_vdd_v: 0.3
+    source: 'DS40002183E Table 37-1 (all pins other than VDD: -0.3 V .. VDD+0.3 V) at the production VTG
+      of 3.3 V (DS50002971B 3.3.1)'
+  mcu:
+    device: AVR128DA48
+    vdd_abs_max_v: 6.5
+    vdd_operating_v: [1.8, 5.5]
+    pin_abs_max: -0.3 V .. VDD+0.3 V (RESET pin the same); clamp current 20 mA max
+    source: DS40002183E Table 37-1 (Absolute Maximum Ratings), Table 37-3 (Standard Operating Conditions)
+  gaps:
+  - 'The VTG upper bound of 5.5 V is both the MCU''s maximum operating VDD and the level shifters'' absolute
+    maximum (DS50002971B 3.3.2): no margin is documented; a bench setpoint below 5.5 V is advisable.'
+  - DS50002971B does not say whether VTG fed with the USB cable removed back-powers the debugger; it says
+    the debugger is powered down without USB and that the level shifters' VTG-side supply pins draw up
+    to about 5 uA from VTG.
+  - Pin limits assume VTG = 3.3 V; the pin maximum moves with VTG (VDD+0.3 V).
+  - AVR128DA48 has a single VDD domain (no VDDIO2/MVIO on AVR DA); nothing else to cover.
+  - No current limit is documented for the VBUS output beyond the PTC fuse curve (DS50002971B 3.3.3).

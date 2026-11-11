@@ -53,5 +53,84 @@
       "pin": "PA15"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "Atmel-42220B: SAM D21 Xplained Pro User Guide (rev B, 04/2016)",
+      "A09-2130 rev 2: SAM D21 Xplained Pro design documentation (schematics, 28.09.2015), from the kit's design files",
+      "DS40001882H: SAM D21/DA1 Family Complete Datasheet (rev H, 2021)"
+    ],
+    "rails": {
+      "VEXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.9,
+        "max_v": 5.1,
+        "max_a": 2.0,
+        "feed": "Power header J100 pin 1 (VEXT_P5V0 / VCC_EXT_P5V0, GND on pin 2). The kit switches to it automatically and gives it priority over EDBG USB and target USB.",
+        "backpowers_debugger": true,
+        "source": "Atmel-42220B Table 3-3 (external power: 5 V +/-2% (+/-100 mV) for USB host operation, 4.3-5.5 V if USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the input protection maximum current), 3.3 (priority 1. external power); A09-2130 sheet 2 'Power supply' (VCC_EXT_P5V0 -> Q100/Q101 -> VCC_P5V0 -> U100 SPX3819 -> VCC_P3V3; in USB host mode Q103/Q104 put VCC_P5V0 on VCC_TARGET_USB_P5V0 (VBUS_HOST_EN); note '4.3V to 5.5V is possible but for USB host operation it should be 5V +-2%') and sheet 5 (R425 0R joins VCC_P3V3 to VCC_EDBG_P3V3): the EDBG runs from it. The kit has a USB host capable target USB port and the bench cannot know if the firmware uses host mode, so the narrower 4.9-5.1 V (5 V +/-2%) is used; 4.3-5.5 V is allowed when USB host is not used."
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "Atmel-42220B Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources); A09-2130 sheet 2"
+      },
+      "VCC_TARGET_P3V3": {
+        "net": "VCC_TARGET_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Atmel-42220B Table 3-5 (power header pin 4: VCC_P3V3, regulated 3.3V, output, used as main power supply for the kit), EXT pin 20 VCC; A09-2130 sheet 2 (J100 pin 4 = VCC_TARGET_P3V3, joined to VCC_P3V3 by R108 0R; U100 SPX3819 'Exar 500mA low noise LDO', current limit 800 mA, VOUT = 3.293 V)"
+      },
+      "VCC_MCU_P3V3": {
+        "net": "VCC_MCU_P3V3",
+        "feed": false,
+        "source": "Atmel-42220B 4.1.2 (MCU current measurement header: all power to the ATSAMD21J18A goes through it; remove the jumper and replace it with an ammeter; removing it while powered may power the MCU through its I/O pins and damage it); A09-2130 sheet 2 (J101: VCC_TARGET_P3V3 / VCC_MCU_P3V3)"
+      },
+      "EDBG_USB": {
+        "net": "VCC_EDBG_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42220B Table 3-3 (embedded debugger USB: 4.4-5.25 V, 500 mA according to the USB spec; DEBUG USB). Informational: a USB host feeds it."
+      },
+      "TARGET_USB": {
+        "net": "VCC_TARGET_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42220B Table 3-3 (target USB: 4.4-5.25 V, 500 mA according to the USB spec; TARGET USB); A09-2130 sheet 2 (in host mode the kit drives VBUS from VCC_P5V0). Informational."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS40001882H Table 37-2 (GND-0.6 V .. VDD+0.6 V) and Table 38-1 (GND-0.3 V .. VDD+0.3 V): the tighter, at VDD = 3.3 V"
+    },
+    "mcu": {
+      "device": "ATSAMD21J18A",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.62,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.3 V .. VDD+0.3 V",
+      "source": "DS40001882H Table 37-2 (Absolute Maximum Ratings: VDD 0-3.8 V), Table 37-3 (General Operating Conditions: VDD 1.62-3.63 V, 1.62 V with BOD33 disabled), Table 38-1 (VPIN +/-0.3 V)"
+    },
+    "gaps": [
+      "DS40001882H Table 37-2 (+/-0.6 V) and Table 38-1 (+/-0.3 V) disagree on the pin absolute maximum; the tighter is used.",
+      "VEXT_P5V0 range: 4.9-5.1 V is used because the target USB can run as host; if the firmware never uses USB host, Atmel-42220B allows 4.3-5.5 V.",
+      "Atmel-42220B Table 3-5 names power header pin 4 VCC_P3V3; the rev 2 schematic (A09-2130 sheet 2) shows J100 pin 4 = VCC_TARGET_P3V3 (0R R108 from VCC_P3V3). Used the schematic name.",
+      "Atmel-42220B has no power block diagram; the back-power path is from the schematic only.",
+      "No rated current for the 3.3 V output other than the schematic note on U100 (SPX3819, 500 mA; current limit 800 mA).",
+      "Nothing in Atmel-42220B says VCC_MCU_P3V3 or VCC_TARGET_P3V3 may be fed from an external supply.",
+      "board.json for atsamd21-xpro has no pin_headers, so no name comparison was possible."
+    ]
+  }
 }

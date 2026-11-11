@@ -53,5 +53,68 @@
       "pin": "PB2"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50003037A: AVR128DB48 Curiosity Nano Hardware User Guide (rev A, 09/2020)",
+      "DS40002247A: AVR128DB28/32/48/64 Preliminary Datasheet (rev A, 2020)",
+      "AVR DB Family (AVR128DB28/32/48/64) Data Sheet, rev B 01/2023, onlinedocs GUID-09746E70-A26B-4669-B803-2A1D0E0F7E70 en-US-19 (document number not shown online)",
+      "AVR128DB48 Curiosity Nano schematics rev 4 (Microchip design files, local C:/pp/downloads/ev35l43a/schematic.pdf)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 1.8,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "feed": "VTG pin on the Curiosity Nano edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector); never apply a voltage to VOFF",
+        "backpowers_debugger": false,
+        "source": "DS50003037A 4.3.1 (MIC5353 hardware range approx. 1.7-5.1 V; debugger firmware limits 1.8-5.5 V; set to 3.3 V at manufacture; MIC5353 maximum current load 500 mA), 4.3.2 (external supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; AVR128DB48 standard operating condition 1.8-5.5 V; debugger and level shifters powered from USB and powered down when the USB cable is removed). Narrowest: DS40002247A Table 39-3 / Table 39-4 (VDD 1.8-5.5 V) = 1.8-5.5 V; 5.5 V also equals the level shifters' absolute maximum."
+      },
+      "VDDIO2": {
+        "net": "VDDIO2",
+        "nominal_v": 3.3,
+        "min_v": 1.8,
+        "max_v": 5.5,
+        "feed": "J212 (pin 1 = positive, pin 2 = GND; no reverse-polarity protection), only after removing R204 (the 0-ohm link from VCC_TARGET to VDDIO2) with the board disconnected from USB and external power. By default (R204 fitted, single-supply mode) VDDIO2 is VCC_TARGET and must not be fed separately.",
+        "source": "DS50003037A 5.1.3 (MVIO on PC0-PC7; default single-supply mode, VCC_TARGET to VDDIO2 through R204; dual-supply mode: remove R204, supply at J212; 'absolute maximum external voltage range for the AVR128DB48 is 1.8-5.5V'). Narrowest of that and DS40002247A Table 39-4 / AVR DB rev B Table 39-3 (VDDIO2 1.62-5.5 V) = 1.8-5.5 V. Nominal 3.3 V because VDDIO2 = VCC_TARGET by default."
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS50003037A Table 4-3 (VBUS: VBUS voltage for external use), 4.3 (USB 4.4-5.25 V), 4.3.3 (VBUS output pin behind a PTC fuse)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS40002247A Table 39-1 and AVR DB rev B Table 39-1 (RESET and all other pins: -0.3 V .. VDD+0.3 V; MVIO pins: -0.3 V .. VDDIO2+0.3 V) at the production VTG of 3.3 V (DS50003037A 4.3.1); in the default single-supply mode VDDIO2 = VTG, so PC0-PC7 share the limit"
+    },
+    "mcu": {
+      "device": "AVR128DB48",
+      "vdd_abs_max_v": 6.5,
+      "vdd_operating_v": [
+        1.8,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V; MVIO pins (PC0-PC7) -0.3 V .. VDDIO2+0.3 V; VDD and VDDIO2 pins -0.3 .. 6.5 V; clamp current 20 mA max",
+      "source": "DS40002247A Table 39-1 (Absolute Maximum Ratings), Table 39-3 (Standard Operating Conditions), Table 39-4 (Supply Voltage: VDD 1.8-5.5 V, VDDIO2 1.62-5.5 V); AVR DB rev B Table 39-1 (MVIO pin row), Table 39-2 (VDD 1.8-5.5 V), Table 39-3 (VDD 1.8-5.5 V, VDDIO2 1.62-5.5 V)"
+    },
+    "gaps": [
+      "VDDIO2 (dual-supply mode): no current limit for an external supply at J212 is documented (max_a left out); the board must be modified (R204 removed) first, which the bench cannot verify.",
+      "In dual-supply mode the MVIO pins PC0-PC7 are referenced to VDDIO2, not VTG (AVR DB rev B Table 39-1: -0.3 .. VDDIO2+0.3 V; rev A Table 39-1 has no separate MVIO row). If VDDIO2 is set below VTG, the PC0-PC7 pin maximum is VDDIO2+0.3 V.",
+      "DS50003037A calls 1.8-5.5 V the 'absolute maximum external voltage range' for VDDIO2, while DS40002247A gives VDDIO2 operating 1.62-5.5 V and VDDIO2 pin absolute maximum -0.3..6.5 V; the narrower 1.8-5.5 V is used.",
+      "Only the preliminary DS40002247A (rev A, 2020) PDF could be downloaded; the rev B (01/2023) numbers were read from Microchip onlinedocs, which does not show the document number. The two agree on every number used here.",
+      "The VTG upper bound of 5.5 V equals the level shifters' absolute maximum (DS50003037A 4.3.2): no margin is documented.",
+      "DS50003037A does not say whether VTG fed with the USB cable removed back-powers the debugger; it says the debugger is powered down without USB and that the level shifters' VTG-side supply pins draw up to about 5 uA from VTG.",
+      "DS50003037A describes board revision 2; the local schematic is PCBA rev 4 (USB-C, MIC2008 VBUS switch) and is not described by the guide. The target regulator is still a MIC5353."
+    ]
+  }
 }

@@ -53,5 +53,67 @@
       "pin": "PB23"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "Atmel-42463A: Atmel SAM W25 Xplained Pro User Guide (rev A, 06/2015)",
+      "SAMW25_Xplained_Pro_design_documentation: SAM W25 Xplained Pro schematics and BOM (from the ATSAMW25 Xplained Pro design files)",
+      "DS70005460A: IEEE 802.11 b/g/n SmartConnect Wi-Fi Module ATSAMW25-MR210PB / -MR510PB Datasheet (rev A, 2021)",
+      "DS40001882H: SAM D21/DA1 Family Complete Datasheet (rev H, 2021)"
+    ],
+    "rails": {
+      "VCC_EXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "Power header PWR pin 1 VCC_EXT_P5V0, GND pin 2; no precondition (the kit switches to it automatically, highest priority)",
+        "backpowers_debugger": true,
+        "source": "Atmel-42463A Table 3-3 (external power 4.3-5.5 V if USB host operation is not required, 5 V +-2% for USB host; recommended maximum 2 A due to the input protection maximum current specification), 3.3 (priority: external power first) and 3.4.2 Table 3-5 (pin 1 External 5V input, auto-switch); powers the EDBG: schematic power sheet (VCC_EXT_P5V0 -> TPS2113 -> VCC_P5V0 -> TLV1117LV33 -> VCC_P3V3, the kit's main 3.3 V, which also feeds VCC_EDBG_P3V3); the LDO's 6.0 V Vin max (BOM line) is wider than 5.5 V"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "Atmel-42463A Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources)"
+      },
+      "VCC_TARGET_P3V3": {
+        "net": "VCC_TARGET_P3V3",
+        "feed": false,
+        "source": "Atmel-42463A Table 3-5 (pin 4: regulated 3.3V, output, used as main power for the kit), 3.3.1 (VCC_MCU_P3V3 plane fed from VCC_TARGET_P3V3 through the current measurement jumper); extension header pin 20 VCC"
+      },
+      "VBUS": {
+        "net": "VCC_EDBG_USB_P5V0 / VCC_TARGET_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42463A Table 3-3 (Embedded debugger USB and Target USB: 4.4-5.25 V, 500 mA, according to USB spec)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS70005460A Table 5-1 (module pin voltage GND-0.3 V .. VCC+0.3 V); DS40001882H Table 37-2 (GND-0.6 V .. VDD+0.6 V) and Table 38-1 (GND-0.3 V .. VDD+0.3 V): the tighter, at VCC = 3.3 V"
+    },
+    "mcu": {
+      "device": "ATSAMD21G18A (in the ATSAMW25H18-MR510PB module)",
+      "vdd_abs_max_v": 3.63,
+      "vdd_operating_v": [
+        2.7,
+        3.6
+      ],
+      "pin_abs_max": "GND-0.3 V .. VCC+0.3 V",
+      "source": "DS70005460A Table 5-1 (module VCC abs. max 3.63 V, VBAT 5.0 V; pins GND-0.3..VCC+0.3 V) and Table 5-5 (VCC on VDDIO_A/VDDIO 2.7-3.6 V; VBATT 3.0-4.3 V): tighter than the bare die, DS40001882H Table 37-2 (VDD 3.8 V abs. max) and Table 37-3 (VDD 1.62-3.63 V)"
+    },
+    "gaps": [
+      "Atmel-42463A describes no modification for running the kit at another voltage and does not say VCC_TARGET_P3V3 may be fed from outside; no feedable 3.3 V rail.",
+      "No document gives a feed rule or current for the current measurement header (VCC_MCU_P3V3).",
+      "The kit's 5V input lists one external range only; the user guide does not say whether the module's VBAT is on VCC_P3V3 or VCC_MCU_P3V3 (the schematic text extraction was not conclusive).",
+      "DS70005460A covers the MR210PB/MR510PB modules; the kit's module is printed ATSAMW25H18-MR510PB (the 'H18' variant name appears only in the user guide and BOM)."
+    ]
+  }
 }

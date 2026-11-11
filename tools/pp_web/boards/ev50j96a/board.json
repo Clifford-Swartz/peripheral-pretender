@@ -51,5 +51,57 @@
       "pin": "PB7"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS40002193A: ATtiny3217 Curiosity Nano Hardware User Guide (rev A, 03/2020)",
+      "DS40002205A: ATtiny3216/3217 Complete Datasheet (rev A, 2020)",
+      "ATtiny3217 Curiosity Nano schematics / design documentation PCBA rev 2 and rev 3 (Microchip design files, local C:/pp/downloads/ev50j96a/)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 2.7,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "feed": "VTG pin on the Curiosity Nano edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector); never apply a voltage to VOFF",
+        "backpowers_debugger": false,
+        "source": "DS40002193A 3.3.1 (MIC5353 hardware range approx. 1.7-5.1 V; debugger firmware limits 1.8-5.5 V; set to 3.3 V at manufacture; MIC5353 maximum current load 500 mA), 3.3.2 (external supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; 'standard operating condition of the ATtiny3217 is 1.8-5.5V'; debugger and level shifters powered from USB and powered down when the USB cable is removed). Narrowest: the kit mounts ATtiny3217-MFR (BOM of PCBA rev 2 and rev 3), the extended -40..125 C grade, which DS40002205A Table 36-2 note 3 ensures only down to 2.7 V and the DS40002205A ordering table lists as 2.7-5.5 V = 2.7-5.5 V; 5.5 V also equals the level shifters' absolute maximum."
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS40002193A Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3 (VBUS output pin behind a PTC fuse)"
+      }
+    },
+    "pins": {
+      "min_v": -0.5,
+      "max_v": 3.8,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.5,
+      "source": "DS40002205A Table 36-1 (pin voltage -0.5 V .. VDD+0.5 V) at the production VTG of 3.3 V (DS40002193A 3.3.1)"
+    },
+    "mcu": {
+      "device": "ATtiny3217 (ATtiny3217-MFR, extended temperature grade)",
+      "vdd_abs_max_v": 6.0,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "-0.5 V .. VDD+0.5 V (RESET pin -0.5 .. 13 V)",
+      "source": "DS40002205A Table 36-1 (Absolute Maximum Ratings), Table 36-2 (General Operating Conditions: 1.8-5.5 V; note 3: extended temperature range only ensured down to 2.7 V), ordering information (ATtiny3217-MFR: 2.7-5.5 V, -40..125 C)"
+    },
+    "gaps": [
+      "Documents disagree on the low end: DS40002193A 3.3.1/3.3.2 give 1.8-5.5 V (and the debugger allows 1.8 V), but the kit's ATtiny3217-MFR is the extended-temperature part, specified only from 2.7 V (DS40002205A). min_v uses 2.7 V; below 2.7 V the MCU is outside its specification but this is not a damage limit.",
+      "The VTG upper bound of 5.5 V equals the level shifters' absolute maximum (DS40002193A 3.3.2): no margin is documented.",
+      "DS40002193A does not say whether VTG fed with the USB cable removed back-powers the debugger; it says the debugger is powered down without USB and that the level shifters' VTG-side supply pins draw up to about 5 uA from VTG.",
+      "DS40002193A describes board revision 2; the local schematic is PCBA rev 3 (USB-C, MIC2008 VBUS switch) and is not described by the guide. The target regulator is still a MIC5353.",
+      "Pin limits assume VTG = 3.3 V; the pin maximum moves with VTG (VDD+0.5 V), and positive injection above VDD+0.6 V needs a series resistor (DS40002205A Table 36-1 note)."
+    ]
+  }
 }

@@ -26,3 +26,86 @@ profile:
   reset_overrides:
     DSU: {DID: 0x10030100}
     NVMCTRL: {PARAM: 0x00030100}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'Atmel-42349B: SAM D11 Xplained Pro User Guide (rev B, 04/2016)'
+  - 'A09-2178 rev 3: SAM D11 Xplained Pro design documentation (schematics, 28.09.2015), from the kit''s
+    design files'
+  - 'Atmel-42363H: SAM D11 Datasheet (rev H, 09/2016)'
+  rails:
+    VEXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header J100 pin 1 (VEXT_P5V0 / VCC_EXT_P5V0, GND on pin 2). The kit switches to it automatically
+        and gives it priority over EDBG USB and target USB.
+      backpowers_debugger: true
+      source: 'Atmel-42349B Table 3-3 (external power: 5 V +/-2% for USB host operation, 4.3-5.5 V if
+        USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the
+        input protection maximum current), 3.3 (priority 1. external power), Table 3-5 (VEXT_P5V0 external
+        5V input); A09-2178 sheet 2 ''Power supply'' (VCC_EXT_P5V0 -> Q100 polarity protection -> Q101
+        -> VCC_P5V0 -> U100 SPX3819 3.3 V LDO -> VCC_P3V3; note: ''can be used to power the whole board
+        and has a higher priority than the USB power inputs'') and sheet 5 ''Embedded Debugger'' (R425
+        0R joins VCC_P3V3 to VCC_EDBG_P3V3): the EDBG runs from it. The MCU does not see this rail directly
+        (it is regulated to 3.3 V). 4.3-5.5 V applies: sheet 2 has no path from VCC_P5V0 to the target
+        USB VBUS (the TPS2113 only takes power from it), so the kit cannot act as USB host.'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'Atmel-42349B Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources);
+        A09-2178 sheet 2'
+    VCC_TARGET_P3V3:
+      net: VCC_TARGET_P3V3
+      nominal_v: 3.3
+      feed: false
+      source: 'Atmel-42349B Table 3-5 (power header pin 4: regulated 3.3V, output, used as main power
+        supply for the kit), Table 4-1 (EXT1 pin 20 VCC); A09-2178 sheet 2 (J100 pin 4 = VCC_TARGET_P3V3,
+        switched by Q103 from VCC_P3V3; U100 SPX3819 ''Exar 500mA low noise LDO'', VOUT = 3.293 V)'
+    VCC_MCU_P3V3:
+      net: VCC_MCU_P3V3
+      feed: false
+      source: 'Atmel-42349B 4.1.2 (MCU current measurement header: all power to the ATSAMD11D14A goes
+        through it; remove the jumper and replace it with an ammeter; removing it while powered may power
+        the MCU through its I/O pins and damage it); A09-2178 sheet 2 (J101: VCC_TARGET_P3V3 / VCC_MCU_P3V3)'
+    EDBG_USB:
+      net: VCC_EDBG_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'Atmel-42349B Table 3-3 (embedded debugger USB: 4.4-5.25 V, 500 mA according to the USB
+        spec; DEBUG USB). Informational: a USB host feeds it.'
+    TARGET_USB:
+      net: VCC_TARGET_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'Atmel-42349B Table 3-3 (target USB: 4.4-5.25 V, 500 mA according to the USB spec; TARGET
+        USB). Informational: a USB host feeds it.'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_TARGET_P3V3
+    above_vdd_v: 0.3
+    source: Atmel-42363H Table 35-1 and Table 40-1 (VPIN GND-0.6 V .. VDD+0.6 V; rev H changed them from
+      GND-0.3 V .. VDD+0.3 V, see the rev H revision history); the tighter (earlier) GND-0.3 .. VDD+0.3
+      V is used, matching the D21 family's Table 38-1, at VDD = 3.3 V
+  mcu:
+    device: ATSAMD11D14AM
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.62, 3.63]
+    pin_abs_max: GND-0.6 V .. VDD+0.6 V (rev H; GND-0.3 V .. VDD+0.3 V before rev H)
+    source: 'Atmel-42363H Table 35-1 (Absolute maximum ratings: VDD 0-3.8 V), Table 35-2 (General operating
+      conditions: VDD 1.62-3.63 V, 1.62 V with BOD33 disabled), Table 35-3; A.2 Table 40-1 and A.3 Table
+      40-2 (105 C: same values)'
+  gaps:
+  - Atmel-42363H is the newest SAM D11 data sheet found (Microchip's DS-numbered D11 data sheet URL returned
+    403). Rev H loosened VPIN to +/-0.6 V; the pin limit here uses the older +/-0.3 V.
+  - Atmel-42349B Table 3-5 names power header pin 4 VCC_P3V3; the rev 3 schematic (A09-2178 sheet 2) shows
+    J100 pin 4 = VCC_TARGET_P3V3 (after the EDBG-controlled switch Q103). Used the schematic name.
+  - Atmel-42349B has no power block diagram; the back-power path is from the schematic only.
+  - No rated current is given for VCC_TARGET_P3V3 as an output other than the schematic note on U100 (SPX3819,
+    500 mA; current limit 800 mA).
+  - Nothing in Atmel-42349B says VCC_MCU_P3V3 or VCC_TARGET_P3V3 may be fed from an external supply.
+  - board.json for atsamd11-xpro has no pin_headers, so no name comparison was possible.

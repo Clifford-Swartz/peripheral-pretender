@@ -54,5 +54,57 @@
       "pin": "PD13"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005517B: dsPIC33CK64MC105 Curiosity Nano User's Guide (rev B, July 2024)",
+      "dsPIC33CK64MC105 Curiosity Nano schematics (design documentation, 03-11356)",
+      "DS70005399D: dsPIC33CK64MC105 Family Data Sheet (rev D, 2019-2021)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 3.0,
+        "max_v": 3.6,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector)",
+        "backpowers_debugger": false,
+        "source": "DS70005517B 3.2.1 (MIC5353 target regulator, hardware range about 1.7-5.1 V; debugger firmware limits VTG to 3.0-3.6 V; set to 3.3 V in production; note: max input voltage of the dsPIC33CK64MC105 must never exceed 3.6 V; MIC5353 500 mA max load), 3.2.2 (external supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V abs. max.; dsPIC33CK64MC105 standard operating 3.0-3.6 V; debugger and level shifters powered from the USB cable, powered down when it is removed). DS70005399D Table 31-1 and Table 31-4 DC10 (VDD 3.0-3.6 V). Narrowest: 3.0 .. 3.6 (debugger limit = MCU DC10; well below the 5.5 V level shifters)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005517B Table 3-2 (VBUS: VBUS voltage for external use), 3.2 (USB 4.4-5.25 V), 3.2.3 (VBUS output pin, behind the power supply's start-up delay, slew-rate and current limiter)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS70005399D 31.0 Absolute Maximum Ratings (pins not 5V tolerant -0.3 V .. VDD+0.3 V; 5V tolerant pins -0.3 V .. +5.5 V): the tighter, at the production VTG of 3.3 V (DS70005517B 3.2.1)"
+    },
+    "mcu": {
+      "device": "dsPIC33CK64MC105",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        3.0,
+        3.6
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V (pins not 5V tolerant); 5V tolerant pins -0.3 V .. +5.5 V",
+      "source": "DS70005399D 31.0 Absolute Maximum Ratings (VDD -0.3 V .. +4.0 V; pin ratings as above; max current into VDD pins 300 mA, out of VSS pins 300 mA; regular I/O 15 mA, RB1/RC8/RC9/RD8 25 mA; all I/Os 200 mA), Table 31-1 (VDD 3.0-3.6 V, 100 MIPS), Table 31-4 DC10 (VDD 3.0-3.6 V)"
+    },
+    "gaps": [
+      "DS70005517B gives no current figure for the VBUS output's current limiter (3.2.3 shows only a voltage-vs-current chart).",
+      "DS70005517B does not say whether VTG fed with the USB cable removed back-powers the debugger; it says only that the level shifters' VTG-side supply pins draw about 5 uA (worst case) then.",
+      "MCLR is not separately rated in DS70005399D 31.0; it falls under the 5V tolerant or non-tolerant rule per the Pin Diagrams section, which was not checked pin by pin. pins.max_v uses the non-tolerant rating (VDD+0.3 V) for every pin.",
+      "DS70005399D (2019-2021) is the newest revision found (DS70005399E-H returned 403 at the guessed ww1.microchip.com URL; the Microchip document search does not index this family).",
+      "VBOR is 2.68-2.99 V (DS70005399D BO10); the device is functional between VBORMIN and 3.0 V with degraded analog, but min_v keeps the 3.0 V DC10 limit."
+    ]
+  }
 }

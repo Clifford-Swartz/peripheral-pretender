@@ -34,3 +34,78 @@ profile:
     user_row: [0xD8E0C7FF, 0xFFFFFF5D]
     serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
     serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'Atmel-42102D: SAM D20 Xplained Pro User Guide (rev D, 04/2016)'
+  - 'A09-1873 rev 6: SAM D20 Xplained Pro design documentation (schematics, 22.07.2015), from the kit''s
+    design files'
+  - 'DS60001504E: SAM D20 Family Complete Datasheet (rev E, 11/2020)'
+  rails:
+    VEXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header J100 pin 1 (VEXT_P5V0 / VCC_EXT_P5V0, GND on pin 2). The kit switches to it automatically
+        and gives it priority over EDBG USB.
+      backpowers_debugger: true
+      source: 'Atmel-42102D Table 3-3 (external power: 5 V +/-2% for USB host operation, 4.3-5.5 V if
+        USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the
+        input protection maximum current), 3.3 (priority 1. external power), Table 3-5 (VEXT_P5V0 external
+        5V input); A09-1873 sheet 2 ''Power supply'' (VCC_EXT_P5V0 -> Q100 polarity protection -> Q101
+        -> VCC_P5V0 -> U100 SPX3819 3.3 V LDO -> VCC_P3V3; Q103 disconnects EDBG USB when INPUT_VOLTAGE_DETECTED)
+        and sheet 5 ''Embedded Debugger'' (R425 0R joins VCC_P3V3 to VCC_EDBG_P3V3): the EDBG runs from
+        it. The MCU does not see this rail directly (it is regulated to 3.3 V).'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'Atmel-42102D Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources);
+        A09-1873 sheet 2'
+    VCC_TARGET_P3V3:
+      net: VCC_TARGET_P3V3
+      nominal_v: 3.3
+      feed: false
+      source: 'Atmel-42102D Table 3-5 (power header pin 4: VCC_P3V3, regulated 3.3V, output, used as main
+        power supply for the kit), EXT pin 20 VCC; A09-1873 sheet 2 (J100 pin 4 = VCC_TARGET_P3V3, joined
+        to VCC_P3V3 by R108 0R; U100 SPX3819 ''Exar 500mA low noise LDO'', current limit 800 mA, VOUT
+        = 3.293 V)'
+    VCC_MCU_P3V3:
+      net: VCC_MCU_P3V3
+      feed: false
+      source: 'Atmel-42102D 4.1.2 (MCU current measurement header: all power to the ATSAMD20J18A goes
+        through it; remove the jumper and replace it with an ammeter; removing it while powered may power
+        the MCU through its I/O pins and damage it); A09-1873 sheet 2 (J101: VCC_TARGET_P3V3 / VCC_MCU_P3V3)'
+    EDBG_USB:
+      net: VCC_EDBG_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'Atmel-42102D Table 3-3 (embedded debugger USB: 4.4-5.25 V, 500 mA according to the USB
+        spec; DEBUG USB). Informational: a USB host feeds it.'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_TARGET_P3V3
+    above_vdd_v: 0.3
+    source: 'DS60001504E Table 32-1 (85 C) and Table 33-1 (105 C): VPIN GND-0.6 V .. VDD+0.6 V; Table
+      34-1 (AEC-Q100 125 C): GND-0.3 V .. VDD+0.3 V. The tighter, at VDD = 3.3 V.'
+  mcu:
+    device: ATSAMD20J18A
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.62, 3.63]
+    pin_abs_max: GND-0.3 V .. VDD+0.3 V
+    source: 'DS60001504E Table 32-1 (Absolute maximum ratings: VDD 0-3.8 V, VPIN +/-0.6 V), Table 32-3
+      (General operating conditions: VDD/VDDANA 1.62-3.63 V, 1.62 V with BOD33 disabled), Table 32-4 (supply
+      1.62-3.63 V), Table 34-1 (VPIN +/-0.3 V, the tighter)'
+  gaps:
+  - 'DS60001504E disagrees with itself on the pin absolute maximum: Tables 32-1/33-1 say GND-0.6 .. VDD+0.6
+    V, Table 34-1 says GND-0.3 .. VDD+0.3 V. The tighter is used.'
+  - Atmel-42102D Table 3-5 names power header pin 4 VCC_P3V3; the rev 6 schematic (A09-1873 sheet 2) shows
+    J100 pin 4 = VCC_TARGET_P3V3 (0R R108 from VCC_P3V3). Used the schematic name.
+  - Atmel-42102D has no power block diagram; the back-power path is from the schematic only.
+  - No rated current for the 3.3 V output other than the schematic note on U100 (SPX3819, 500 mA; current
+    limit 800 mA).
+  - Nothing in Atmel-42102D says VCC_MCU_P3V3 or VCC_TARGET_P3V3 may be fed from an external supply.
+  - board.json for atsamd20-xpro has no pin_headers, so no name comparison was possible.

@@ -41,8 +41,13 @@ R = {
 }
 
 
+# The bench tests' own board: the AVR64EA48's pads and no power block,
+# so the bench file's limits alone apply (tests/bench/conftest.py)
+pytestmark = pytest.mark.usefixtures("bench_test_board")
+
+
 def bench(*names, wiring=None, limits=None, **over):
-    d = {"schema": "pp-bench/1", "name": "rstek-sim", "board": "ev66e56a",
+    d = {"schema": "pp-bench/1", "name": "rstek-sim", "board": "bench-test",
          "instruments": {n: {"model": R[n][0], "resource": R[n][1],
                              "visa_backend": SIM} for n in names},
          "wiring": wiring or {}, "limits": limits or {},

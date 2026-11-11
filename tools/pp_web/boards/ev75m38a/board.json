@@ -59,5 +59,82 @@
       "pullup": true
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50004143A: SAMA7D65 Curiosity Pro User Guide (rev A, 2026)",
+      "02-01341 rev 1: SAMA7D65 Curiosity Pro schematic (PCB 04-12402 rev 1, 30-Jul-2026; design package rev1, sheet 10 PMIC, sheet 13 PWR-Entry)",
+      "DS60001851E: SAMA7D6 Series Data Sheet (rev E, 2025)"
+    ],
+    "rails": {
+      "5V_JACK": {
+        "net": "5V_JACK",
+        "nominal_v": 5.0,
+        "min_v": 5.0,
+        "max_v": 5.0,
+        "max_a": 6.0,
+        "feed": "DC jack J84, 2.1 mm centre-positive plug; no jumper needed (the automatic power switch prioritises the wall adapter)",
+        "source": "DS50004143A Table 2-3 (DC jack: input voltage 5 VDC, absolute maximum input voltage 6 VDC, current capability 6A), 3.1.1 (external AC-to-DC +5V wall adapter, 2.1 mm centre-positive plug into J84), 3.1.1.1 (overvoltage and reverse voltage protection), 3.1.1.3 (automatic power switch prioritises the wall adapter); schematic sheet 13 ('Scaled OVP 1.8V Vref Trip~5.6V'). Only 5 VDC is given as the input voltage, so min_v = max_v = 5.0 (6 V is an absolute maximum, ~5.6 V the OVP trip). max_a = the guide's 'current capability 6A'"
+      },
+      "USBA_VBUS_5V": {
+        "net": "USBA_VBUS_5V",
+        "feed": false,
+        "source": "DS50004143A 3.1.1 (USB port A J1, USB Type-C, can power the board), 3.1.1.2 (USB port has limited power, typically 500 mA); schematic sheet 13 (USBA_VBUS_5V into the automatic power switch). No input voltage range is given."
+      },
+      "5V_MAIN": {
+        "net": "5V_MAIN",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50004143A 3.1.1.3 (automatic power switch output 5V_MAIN), Figure 3-6 (PMIC inputs on 5V_MAIN), 3.1.3 (extra supplies on 5V_MAIN), Tables 3-22/3-23 (mikroBUS 5V = 5V_MAIN), Table 3-24 (RPi 5V pins = 5V_MAIN)"
+      },
+      "VDD_3V3": {
+        "net": "VDD_3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50004143A 3.1.2 (MCP16502 DCDC1 3.3V supplies the SAMA7D65 I/O pads and devices, VDD_3V3; Figure 3-6 'max 1A'), 3.2.1 (3.3V for VDDIOP0, VDDIOP1, VDDQSPI0/1, VDDSDMMC0, VDDSDMMC2, VDDIN33, VDDUTMI), Tables 3-22/3-23 (mikroBUS VCC = VDD_3V3), Table 3-24 (RPi 3V3 = VDD_3V3)"
+      },
+      "VDD_3V3_B": {
+        "net": "VDD_3V3_B",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50004143A 3.1.3 (additional 3.3V VDD_3V3_B and 2.5V VDD_2V5_B rails for add-on slots), Table 2-5 (JP16/J83 PMIC-selectable VDD_3V3_B enable)"
+      },
+      "VLDO1_VLDO2": {
+        "net": "VLDO1, VLDO2",
+        "feed": false,
+        "source": "DS50004143A 3.1.2 (VLDO1 1V8 and VLDO2 3V3, max 0.3A, available for unrestricted use), Table 2-5 (J75/J76 VLDO1/VLDO2 output/measurement, no jumper); schematic sheet 10"
+      },
+      "VBAT": {
+        "net": "VBAT",
+        "feed": false,
+        "source": "DS50004143A 3.1.4 (CR1220 coin cell maintains VDDBU; JP17/J85 must be in place for proper MPU operation; removing JP17 during operation causes an immediate reset), Figure 3-8 (VDD_3V3 and the cell -> VBAT). No external supply on VBAT is documented."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.3,
+      "vdd_rail": "VDD_3V3",
+      "above_vdd_v": 0.0,
+      "source": "DS50004143A 2.3 ('The maximum voltage that the I/O pins can tolerate is 3.3V. Applying higher voltages (such as 5V) to an I/O pin could damage the board') is the tightest; DS60001851E Table 85.5 (VIN -0.3 V .. VDD+0.3 V of the pin's supply = 3.6 V at VDD_3V3) and Table 85.2 (digital or analog input pins -0.3 V .. 4.0 V). The mikroBUS/RPi header pins (DS50004143A Tables 3-22..3-24) are VDDIN33, VDDIOP0, VDDIOP1, VDDQSPI0, VDDGMAC0 (PB7) and VDDGMAC1 (PD20) pins (DS60001851E Table 8.1), all on VDD_3V3 (DS50004143A 3.2.1, Figure 3-10 VDDIOMAC on VDD_3V3)"
+    },
+    "mcu": {
+      "device": "SAMA7D65",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        1.7,
+        3.6
+      ],
+      "pin_abs_max": "-0.3 V .. 4.0 V (abs. max.); recommended VIN -0.3 V .. VDD+0.3 V of the pin's supply",
+      "source": "DS60001851E Table 85.2 (Absolute Maximum Ratings: VDDIOPx, VDDQSPI0, VDDSDMMCx, VDDGMAC0/1 -0.3 V to 4.0 V; VDDIN33, VBAT, VDDLVDS -0.3 V to 4.0 V; VDDDPHY, VDDANA, VDDIN25 -0.3 V to 3.0 V; VDDCORE/VDDCPU -0.3 V to 1.4 V; VDDIODDR -0.3 V to 2.0 V; input pins -0.3 V to 4.0 V), Table 85.4 (VDDIOP[0,1], VDDGMAC, VDDQSPI, VDDSDMMC 1.7-3.6 V; VDDIN33/VDDUTMII 3.0-3.6 V; VDDANA 2.4-2.6 V), Table 85.5"
+    },
+    "gaps": [
+      "Connector names disagree inside DS50004143A: 2.2 'Power Sources' says USB on J3 and DC jack J1; 3.1.1, the connector list (J84 DC jack 5V power, J1 USB-C port A) and the schematic say J84 and J1. The schematic designators are used.",
+      "J84: the guide gives only '5 VDC' (no tolerance), so the bench may set exactly 5.0 V and nothing else. max_a 6.0 A is the guide's 'current capability' of the jack input, not a protective limit.",
+      "No on-board debugger (JTAG header, FTDI header, MCP2221A for the PAC1934 port): the guide does not say what the DC jack powers on that side, so backpowers_debugger is left out.",
+      "USB-C J1: no input voltage range given.",
+      "The pin limit 3.3 V is the guide's board statement; the data sheet would allow VDD+0.3 V = 3.6 V (recommended) and 4.0 V (absolute). Pins on VDDSDMMC1 (microSD, 1.8V operation selectable by JP16/J83) or VDD_SDMMC2 (VLDO1 1.8 V option) run lower, but those are not on the headers.",
+      "Table 2-5 lists JP17 twice (J85 and J49); the guide's jumper table text is garbled in extraction.",
+      "board.json for ev75m38a has no headers, so no rail-name cross-check was possible."
+    ]
+  }
 }

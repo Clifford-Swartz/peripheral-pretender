@@ -43,7 +43,7 @@ import threading
 from pathlib import Path
 
 from .. import vocabulary as v
-from ..benchfile import board_pads, board_rails, read_board
+from ..benchfile import board_pads, board_rail, board_rails, read_board
 from ..capabilities import (Instrument, InstrumentError, LogicAnalyzer,
                             Meter, PowerSupply, Programmer, Scope,
                             Unsupported)
@@ -296,6 +296,13 @@ class TwinInstrument(Instrument, LogicAnalyzer, Scope, Meter, PowerSupply,
             return 0.0
         if name == "5V":
             return 5.0
+        # A rail the board's power block gives a nominal voltage, other
+        # than the MCU's own VDD, which is the twin's
+        rail = board_rail(self.board, name)
+        pins = ((self.board or {}).get("power") or {}).get("pins") or {}
+        if rail and rail.get("nominal_v") is not None and \
+                board_rail(self.board, pins.get("vdd_rail", "")) is not rail:
+            return float(rail["nominal_v"])
         return self.vdd
 
     @property
