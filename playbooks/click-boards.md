@@ -192,7 +192,10 @@ carrier's image (`boards/compose_carrier.py`, see `tools/pp_web/README.md`) and 
 header a `socket` (`at_mm`: centre between the two 1x8 rows from the carrier's pick-and-place;
 `rotation`: 90 when AN is to the right of the GND/+3.3V end of the row, as on the Nano Base) and
 its `mikrobus` pins. The pins come from the carrier's user guide (socket signals to edge pins)
-combined with the board's edge-pin table. On the machine side, name the sockets after the
+combined with the board's edge-pin table. Give each socket its `socket_pins` too: all sixteen
+mikroBUS pins (`an` .. `gnd2`, in socket order) and the pad or supply (`3V3`, `5V`, `GND`) each
+is on. Circuit and PCB draw a plugged Click from it, and `tests/web/test_views_agree.py` holds it
+to `mikrobus` and to the machine. On the machine side, name the sockets after the
 carrier (`mb1=` .. `mb3=`).
 
 ## Adapter
@@ -202,4 +205,6 @@ pick-and-place, and add it to `tools/pp_web/adapters.json`: where its socket mee
 header (`header_at_mm`) and how it holds the Click (`socket`: centre and rotation). Map the
 Click's AN/PWM pins to the adapter's labelled rows to get the rotation right. Check the pin
 mapping against the adapter's user guide; the twin's wiring must follow it (for example INT on
-extension pin 9).
+extension pin 9). Give the adapter its `pins` (each mikroBUS pin to the pin of the board's header,
+`null` where it goes nowhere) with `pins_source`: the project graph nets a plugged Click through
+it, to the board's `pin_headers` entry with the header's id.

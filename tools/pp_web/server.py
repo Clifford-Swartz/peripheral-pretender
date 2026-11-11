@@ -2019,9 +2019,13 @@ class App:
         self.twins, self.selected = [t], t.key
         # A product design: the chip and what its data sheet asks for
         # around it, from its support-circuit record
-        made = product.design(tpl["product"]["device"],
-                              tpl["product"]["package"], t.key) \
-            if tpl.get("product") else None
+        made = None
+        if tpl.get("product"):
+            try:
+                made = product.design(tpl["product"]["device"],
+                                      tpl["product"]["package"], t.key)
+            except ValueError as e:     # no record here: the bare chip
+                print(f"[pp_web] template {tid}: {e}", flush=True)
         self.load_bench(made["bench"] if made else tpl.get("bench") or {})
         self.project.data["design"] = made["design"] if made else None
         if made:

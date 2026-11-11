@@ -936,7 +936,7 @@ const Bench = (() => {
       const key = ends ? [...ends].sort().join() : "";
       if (key === sharedKey) return;
       sharedKey = key; sharedNet = ends;
-      if (!drag && !held) render();
+      if (svg && !drag && !held) render();       // no bench in a docked panel
     },
     board(msg) {
       twinList = msg.twins || [];

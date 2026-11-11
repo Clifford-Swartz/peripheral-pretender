@@ -310,3 +310,92 @@ def test_socket_pin_data_agrees_with_what_the_machine_wires():
                 if end and end.startswith("hole:"):
                     end = holes[end]["net"]
                 assert end == rail, (board["id"], header["id"], role)
+
+
+def test_the_page_asks_for_no_picture_a_board_lacks():
+    """A board with no picture yet (its art is not rendered) is listed
+    without one, and the palette asks for none: no 404 in the console."""
+    from tools import store
+    boards = {b["id"]: b for b in server.board_list()}
+    for board_id, folder in store.boards().items():
+        b = json.loads((folder / "board.json").read_text("utf-8"))
+        assert boards[board_id]["pictured"] == (folder / b["image"]).is_file()
+    script = (ROOT / "tools/pp_web/static/workspace.js").read_text("utf-8")
+    assert "pictured !== false" in script
+    assert 'src="${b.image}"' not in script.replace(
+        'b && b.pictured !== false ? `<img src="${b.image}" alt="">`', "")
+    assert "boardImage(" not in script
+
+
+NODE_CHECK = r"""
+const fs = require("fs");
+const el = name => ({name, attrs: {}, children: [], textContent: "",
+  setAttribute(k, v) { this.attrs[k] = String(v); },
+  append(...c) { this.children.push(...c); }});
+global.document = {createElementNS: (ns, name) => el(name)};
+const Schematic = new Function(fs.readFileSync(process.argv[2], "utf8") +
+                               ";return Schematic;")();
+const texts = node => [node.textContent, ...node.children.flatMap(texts)];
+const pin = (i, more = {}) => ({id: "p" + i, number: String(i), name: "P" + i,
+                                connectable: true, ...more});
+// A dev board: ten pins, three in use (two on the side its Click is on)
+const board = {kind: "assembly", ref: "b1", name: "Some Board (EV0)",
+  properties: {device: "chip1"}, source: "twin:b1",
+  pins: [...Array(10).keys()].map(i => pin(i, i === 2 ? {used: true, side: 0, order: 1}
+    : i === 7 ? {used: true, side: 0, order: 0} : i === 4 ? {used: true} : {}))};
+const b = Schematic.symbol(board, false), all = Schematic.symbol(board, true);
+// A Click on a socket: every pin, all facing its board
+const click = {kind: "assembly", ref: "b1.ext1", name: "A Click", host: {},
+  properties: {chip: "IC1"}, source: "slot:b1/ext1",
+  pins: [...Array(16).keys()].map(i => pin(i, {side: 1, order: i, used: i < 12}))};
+const c = Schematic.symbol(click, true);
+// A bare MCU with nothing wired, and with one pin wired
+const mcu = used => ({kind: "mcu", ref: "u", name: "MCU", properties: {device: "m"},
+  package: {name: "TQFP48"},
+  pins: [...Array(48).keys()].map(i => pin(i, {used: used.includes(i)}))});
+console.log(JSON.stringify({
+  board: b.pins.map(p => [p.id, p.side, p.y]), boardText: texts(b.g),
+  all: all.pins.length,
+  click: c.pins.map(p => [p.id, p.side, p.x, p.y]), clickWidth: c.width,
+  rowPitch: c.rowPitch, firstRow: c.firstRow,
+  bare: Schematic.symbol(mcu([]), false).pins.length,
+  wired: Schematic.symbol(mcu([40]), false).pins.map(p => p.id),
+  flag: typeof Schematic.flag}));
+"""
+
+
+def test_circuit_symbols_show_pins_in_use_and_dock_a_click(tmp_path):
+    """schematic.js, run in node with a stand-in document: a board draws
+    the pins in use and counts the rest, in the order its Click asks for;
+    a Click on a socket has all its pins on the side facing its board."""
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    static = ROOT / "tools/pp_web/static"
+    for script in sorted(static.glob("*.js")):
+        parsed = subprocess.run([node, "--check", str(script)],
+                                capture_output=True, text=True)
+        assert parsed.returncode == 0, parsed.stderr
+    check = tmp_path / "check.js"
+    check.write_text(NODE_CHECK, encoding="utf-8")
+    run = subprocess.run([node, str(check), str(static / "schematic.js")],
+                         capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    # Three pins in use: p7 then p2 on the left as asked, p4 on the right
+    assert [(p, side) for p, side, _ in out["board"]] == [
+        ("p7", 0), ("p2", 0), ("p4", 1)]
+    assert out["board"][0][2] == out["firstRow"]
+    assert out["board"][1][2] == out["firstRow"] + out["rowPitch"]
+    assert "7 more pins not in use" in out["boardText"]
+    assert "dev board · CHIP1" in out["boardText"]
+    assert out["all"] == 10
+    assert len(out["click"]) == 16
+    assert {(side, x) for _, side, x, _ in out["click"]} == \
+        {(1, out["clickWidth"])}
+    assert [y for *_, y in out["click"]] == [
+        out["firstRow"] + i * out["rowPitch"] for i in range(16)]
+    assert out["bare"] == 8 and out["wired"] == ["p40"]
+    assert out["flag"] == "function"
