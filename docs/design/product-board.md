@@ -1,7 +1,7 @@
 # Product board: from a prototype to a PCB that starts from the chip
 
 Status: designed here; the schema and one worked example are built (section 9). Nothing else in
-this document exists yet, and section 10 is what the owner has to decide.
+this document exists yet. Section 10 is what the owner has decided and what is still open.
 
 Someone says "I want to make X". They try it with a dev board and Click boards, in simulation.
 Then they want a board to send to PCBWay or JLCPCB. That board is **not** the dev board with the
@@ -29,8 +29,8 @@ one from a prototype, in the same graph (`tools/pp_web/project.py`) and the same
 - each dev board is replaced by its MCU in a package, plus the support circuit the data sheet
   requires: supply pins and decoupling, clock, reset, the programming and debug header, and
   whatever else that MCU's schematic checklist chapter lists;
-- each Click is replaced by its core circuit: the sensor or driver IC and its passives, from the
-  Click's published schematic;
+- each Click is replaced by its functional circuit: what the Click is for and what that needs
+  to work, not what only the Click board needs (section 4);
 - nets carry over pin for pin, so the same firmware runs.
 
 Decision: a product design is not a second document type. It is a workspace whose boards are
@@ -58,15 +58,17 @@ records `from`: the prototype's project id).
    board, not in the support record. The conversion lists them and the user keeps or drops each
    (firmware that blinks LED0 needs an LED on that pad; a crystal sets `chip_setup` `xosc_hz`).
    The debugger's virtual COM port becomes a header or nothing.
-5. **Click to core circuit.** Each Click's core-circuit record (section 4) is instantiated; its
-   mikroBUS pins are the nets of step 3. Supplies come from the product's rails; a Click that
-   used +5V needs a 5 V rail the product has to provide (a check, section 6).
+5. **Click to functional circuit.** Each Click's record (section 4) is instantiated: its
+   function and support parts, not its convenience parts, each support part checked against this
+   design (`product.carry_over`). Its mikroBUS pins are the nets of step 3. Supplies come from the
+   product's rails; a Click that used +5V needs a 5 V rail the product has to provide (a check,
+   section 6). Every part left out is listed with its reason, and can be put back.
 6. **What cannot be placed is listed, never faked.** A part the bench has no type for (a
    connector, a ferrite bead, a regulator) stays in the record and the bill of materials and is
    shown as pending in Circuit and PCB. No stand-in part is put in the graph.
 
-The step is refused, with the reason, while any board has no support record or any Click no core
-circuit. That is what the disabled "Make a board from this" button says today.
+The step is refused, with the reason, while any board has no support record or any Click no record
+of its functional circuit. That is what the disabled "Make a board from this" button says today.
 
 ## 3. How the twin runs a product design
 
@@ -97,7 +99,7 @@ What is needed:
   reviews it against the data sheet for the four).
 - **More part types.** Connector, ferrite bead, crystal (today a number in `chip_setup`),
   regulator and the rest of a power tree, as bench parts with a symbol and a footprint.
-- **UART for wired Clicks.** `WIRED_ROLES` has no RX/TX: a UART Click's core circuit cannot be
+- **UART for wired Clicks.** `WIRED_ROLES` has no RX/TX: a UART Click's functional circuit cannot be
   wired to pads yet.
 - **Power is checked, not simulated.** Supply wiring does not power-gate the CPU. A missing
   supply connection is an electrical-rule failure (section 6), not a twin that fails to boot.
@@ -146,21 +148,64 @@ reference designs (the Curiosity kit schematics in the kit's user guide, which t
 `power` blocks already cite) for what the checklist leaves open; then Microchip's general
 checklists the data sheet points to. Silicon outranks all of them.
 
-### Click: core-circuit record (designed, not built)
+### Click: functional-circuit record (schema and rules built, no records yet)
 
-`tools/pp_web/clicks/<id>/core.json`, beside the Click's art:
+Decided by the owner (2026-11-11): a product board takes a Click's **functional circuit**. Every
+part of a Click's record carries a tag:
 
-- `documents`: the MIKROE schematic (PDF name, version, date) and the IC's data sheet;
-- `ic`: manufacturer part number, package, footprint; `model`: the Click model that is its
-  behaviour (the catalog id, wired with `wired=`);
-- `nets` keyed by mikroBUS role (`sck`, `cs`, `int`, `3v3` ...) plus internal nets;
-- `parts`: as in an MCU record, each with a value and the schematic reference it came from
-  (`R3`, sheet 1);
-- `left_out`: what is on the Click but not in the core circuit (the power LED, the socket
-  headers, jumpers), each with the setting assumed.
+| Tag | What it is | Examples | On a product board |
+|---|---|---|---|
+| `function` | What the Click is for | the sensor, the display, the LEDs, the encoder | taken |
+| `support` | What the function needs to work | decoupling, pull-ups, level shifting | taken, after a check against the design |
+| `convenience` | What only the Click board needs | the power LED, the voltage-select jumper, the mikroBUS headers | left out |
 
-`clicks.json` keeps the catalog entry (`chip`, `bus`, controls); `core.json` is the schematic and
-physical faces. 38 Clicks are in the catalog; none has a core record.
+- **Support parts are checked against the actual design.** A support part may say when it is
+  needed: `"needed_when": {"rails_differ": ["3v3", "vcc_ic"]}` is a level shifter. It is left out
+  when the MCU and the part share a rail, and kept, with the reason shown, when they do not (and
+  kept while the rails are not known). `rails_differ` is the one condition so far; others are
+  added as records need them.
+- **The user or the assistant can override any part**, in either direction; the override is
+  recorded as a choice, with the default it replaced.
+- **Every part left out carries its stated reason**: a convenience part's `reason` (why it is
+  one), a conditional part's `reason` (what it is for) with what the design made of it.
+- **Data comes from the IC maker's data sheet first, cross-checked against the Click's
+  schematic.** A record lists both kinds of document (`"kind": "datasheet"`, `"schematic"`); a
+  part's `source` names a document, and every function and support part has a `cross_check`
+  naming the schematic (`"SCH-1 C3"`). Where the two disagree, the data sheet's value goes in
+  the record and the difference is written in the part.
+
+`tools/pp_web/clicks/<id>/circuit.json`, beside the Click's art:
+
+```json
+{
+  "schema": 1,
+  "click": "thermo8",
+  "documents": {"<IC data sheet>": {"kind": "datasheet"}, "<schematic>": {"kind": "schematic"}},
+  "nets": {"vcc_ic": {"source": "..."}, "3v3": {"source": "..."}, "sda": {"source": "..."}},
+  "parts": [
+    {"id": "sensor", "tag": "function", "type": "ic", "pins": {"1": "vcc_ic"},
+     "role": "...", "source": "<data sheet> ...", "cross_check": "<schematic> U1"},
+    {"id": "shifter", "tag": "support", "type": "ic", "pins": {"1": "3v3", "2": "vcc_ic"},
+     "needed_when": {"rails_differ": ["3v3", "vcc_ic"]}, "reason": "...",
+     "role": "...", "source": "...", "cross_check": "<schematic> U2"},
+    {"id": "power_led", "tag": "convenience", "type": "led", "pins": {"a": "led", "k": "gnd"},
+     "reason": "shows that the Click board has power", "role": "...", "source": "<schematic> LD1"}
+  ]
+}
+```
+
+Also in a record: the IC's manufacturer part number, package and footprint; `model`: the Click
+model that is its behaviour (the catalog id, wired with `wired=`); nets keyed by mikroBUS role
+(`sck`, `cs`, `int`, `3v3` ...) plus internal nets.
+
+`product.check()` refuses a Click record with an untagged part, an unknown tag, a convenience or
+conditional part without a reason, a condition on anything but a support part or on unknown nets,
+no function part, no data sheet, no schematic, or a function or support part not cross-checked.
+`product.carry_over(record, rails, overrides)` gives, per part, whether it is taken and why
+(`tests/web/test_product.py`). An MCU's support record needs no tags.
+
+`clicks.json` keeps the catalog entry (`chip`, `bus`, controls); `circuit.json` is the schematic and
+physical faces. 38 Clicks are in the catalog; none has a record yet.
 
 ### Symbols and footprints
 
@@ -171,13 +216,16 @@ physical faces. 38 Clicks are in the catalog; none has a core record.
 - Symbols: drawn by `schematic.js` today. For ICs beyond blocks, KiCad's symbol library under
   the same licence, or generated from the pinout (a block with named pins is honest and enough
   for a checker; a pretty symbol is for the KiCad export).
-- Part numbers: the MCU's orderable numbers from the data sheet's ordering chapter and
-  Microchip's product search; passives are the open question (section 10).
+- Part numbers: the design stores **manufacturer part numbers**, nothing fab-specific. The
+  MCU's orderable numbers come from the data sheet's ordering chapter and Microchip's product
+  search, an IC's from its record. The export maps them to each fab (section 7). Which
+  manufacturer part a generic passive gets by default is open (section 10).
 
 ## 5. What the views show
 
-- Circuit: the chip with the pins in use, its parts with values, supplies as flags at the pin.
-  A part's inspector says its role and source. Pending parts are listed under the components.
+- Circuit: the chip with its whole pinout (grouped by port; a symbol hides its unused pins only
+  when asked), its parts with values, supplies as flags at the pin. A part's inspector says its
+  role and source. Pending parts are listed under the components.
 - PCB: a footprint for everything the library has one for, placed in rows to drag from; a state
   for the rest (`no-footprint`, pending). The first placement does not put decoupling at its
   pin: placement near a pin is a constraint to add (`each` gives the pin).
@@ -190,9 +238,9 @@ connection is unrouted, and it refuses the same way while any of these fails.
 
 | Check | What it proves | What it needs |
 |---|---|---|
-| Firmware against the netlist | Every pin function the firmware actually selects is on a net that expects it, and every net that needs a function gets it | From the running twin: each pad's selected function over a scenario (PORT `PINCFG.PMUXEN` and `PMUX` on Arm, PORTMUX and peripheral enables on AVR), mapped to a signal by `devices/<device>.json`. Not exposed today: a QOM property or recorder event per pad. From the graph: what each net connects to (a core circuit's `sck`, an LED, nothing), which the core records give. `wiring_fits` is the start of the rule set |
+| Firmware against the netlist | Every pin function the firmware actually selects is on a net that expects it, and every net that needs a function gets it | From the running twin: each pad's selected function over a scenario (PORT `PINCFG.PMUXEN` and `PMUX` on Arm, PORTMUX and peripheral enables on AVR), mapped to a signal by `devices/<device>.json`. Not exposed today: a QOM property or recorder event per pad. From the graph: what each net connects to (a Click circuit's `sck`, an LED, nothing), which the Click records give. `wiring_fits` is the start of the rule set |
 | Electrical rules | Every supply pin on its supply and decoupled as the record says; one driver per net; no floating input; reset and SWCLK pulled as the checklist says; nothing pending | The support record as the rule set (each `parts` entry is a requirement to find in the graph); pin directions from the firmware check; the bench solver's pad currents and overdrive warnings |
-| Rail limits | Every rail within the limits of everything on it, and within what feeds it | `limits_v` per net in the support and core records; `board.json` `power` blocks (all kits have them: rails, limits, the document for each number) for a prototype; supply currents per part, which no record has yet |
+| Rail limits | Every rail within the limits of everything on it, and within what feeds it | `limits_v` per net in the support and Click records; `board.json` `power` blocks (all kits have them: rails, limits, the document for each number) for a prototype; supply currents per part, which no record has yet |
 | The user's scenarios | What worked on the prototype works on the product | A recording made on the prototype (`docs/design/timeline.md`: exact replay) replayed on the product design, inputs mapped by pad (SW0 becomes the part on its pad, a socket's Click becomes the wired one); the same UART text and pad activity. Bench scripts (`tools/bench`) run unchanged against pads |
 | Fab design rules | The copper can be made by the chosen fab | A rule file per fab (track, space, drill, annular ring, edge, mask, silk), each number with its source and date. Today one fixed set (`pcb_routing.RULES`: 0.2 mm clearance, 0.25 mm edge, 0.15 mm track) |
 
@@ -201,13 +249,27 @@ does, not against what a schematic says the firmware should do.
 
 ## 7. The order package
 
+Decided by the owner (2026-11-11): **JLCPCB first, PCBWay second, and no difference to the
+customer.** The design is the same whichever fab makes it: it stores manufacturer part numbers,
+and the fab is chosen at export. The export step does the mapping, from one profile per fab:
+
+| | JLCPCB (first) | PCBWay (second) |
+|---|---|---|
+| Parts | each manufacturer part number mapped to JLCPCB's catalogue number, and whether it is a basic or an extended part there | manufacturer part numbers as they are |
+| Bill of materials | that fab's columns | that fab's columns |
+| Placement file | that fab's columns | that fab's columns |
+| Gerber and drill | as that fab names them | as that fab names them |
+
+A part a fab does not stock, or stocks only as an extended part, is reported at export, with the
+alternatives; it does not change the design. Each profile's column layout and each mapping is
+taken from the fab's published template and catalogue when the profile is built, with its date.
+
 From `tools/pp_web/pcb_export.py`, which makes the fabrication ZIP today (seven Gerber layers,
 drill, `placement.csv`, a report with hashes):
 
-- per fab: Gerber and drill as that fab names them, a bill of materials and a pick-and-place
-  file in that fab's column layout, from one profile file per fab;
 - the bill of materials from the graph: reference, value, footprint, manufacturer part number,
   and for a record's part its `role` and `source`;
+- per fab, from its profile: the mapping above;
 - a KiCad export (schematic, board, project) so the design can be finished or reviewed in KiCad:
   the footprints already are KiCad's;
 - the proof: the check report, the scenarios that passed, the firmware image's hash.
@@ -220,11 +282,12 @@ drill, `placement.csv`, a report with hashes):
 | PIC32CM1216MC00048 record | Built |
 | `design` block in the project, net names from it, part role and source | Built |
 | PCB states for prototypes, the disabled step | Built |
+| Part tags for a Click's record, the carry-over rule (`product.check`, `product.carry_over`) | Built |
 | Conversion (section 2) | Not built |
-| Core-circuit records for Clicks | Not built |
+| Functional-circuit records for Clicks | Not built (none of 38) |
 | Part types: connector, ferrite bead, crystal, regulator | Not built |
 | Pad-function readout from the twin; the checks | Not built |
-| Per-fab rules and order package; KiCad export | Not built |
+| Fab profiles (JLCPCB, then PCBWay), per-fab rules and order package; KiCad export | Not built |
 
 ## 9. Worked example: PIC32CM1216MC00048 from its schematic checklist
 
@@ -264,31 +327,40 @@ pending in both views. VDDANA is therefore not joined to VDD in the graph: the d
 complete, and says so. The MC00 Curiosity Nano's blinky runs on it
 (`tests/web/test_product.py`).
 
-## 10. Not decided: questions for the owner
+## 10. Decided, and not decided
 
-1. **Passives' part numbers.** One preferred-parts list per fab (JLCPCB's basic parts, PCBWay's
-   stock), or generic values the user's buyer fills in? It decides whether the bill of materials
-   can be ordered as is.
-2. **Which fab first**, and whether assembly (pick and place) is in the first order package or
-   bare boards only.
-3. **How much of a Click to carry over.** Core circuit only, or optionally its level shifters,
-   power LED and jumpers? Per Click, or one rule?
-4. **Core records for 38 Clicks**: by hand from each MIKROE schematic (slow, exact), or drafted
-   by an agent and reviewed against the schematic before a record is accepted?
-5. **MIKROE's schematics** are published for each Click; may a core circuit derived from one
-   ship in a closed product? The KiCad footprints' licence is settled; this is not.
-6. **The mikroBUS Xplained Pro's UART pins.** DS50002671A Table 4-2 puts "UART_TXD" on EXT
+Decided by the owner, 2026-11-11:
+
+- **How much of a Click to carry over: the functional circuit.** Function and support parts by
+  default, convenience parts left out; support parts checked against the design; any part can be
+  overridden; every part left out has its reason; the IC maker's data sheet first, cross-checked
+  against the Click's schematic (section 4).
+- **JLCPCB first, PCBWay second, no difference to the customer.** The design stores manufacturer
+  part numbers; the export maps to each fab (section 7).
+
+Questions for the owner:
+
+1. **Default parts for generic passives.** The design stores manufacturer part numbers; which
+   manufacturer part does "100 nF, 0805" get when the user has not chosen one: one preferred
+   list kept with the product, or none until the user or the assistant picks?
+2. **Records for 38 Clicks**: by hand from each IC data sheet and MIKROE schematic (slow,
+   exact), or drafted by an agent and reviewed against both before a record is accepted?
+3. **MIKROE's schematics** are published for each Click. Values now come from the IC maker's
+   data sheet, with the schematic as the cross-check; may a record that names the schematic's
+   reference designators ship in a closed product? The KiCad footprints' licence is settled;
+   this is not.
+4. **The mikroBUS Xplained Pro's UART pins.** DS50002671A Table 4-2 puts "UART_TXD" on EXT
    pin 13, which is the board's RX. The graph follows the table (a Click's TX reaches the
    board's RX); the adapter's schematic should confirm it before the firmware check relies on it.
-7. **Pending parts.** Add connector, ferrite bead, crystal and regulator part types next, or
+5. **Pending parts.** Add connector, ferrite bead, crystal and regulator part types next, or
    convert Clicks first? The worked example cannot be complete without the first.
-8. **Decoupling values.** The data sheet's are "typical examples". Ship them as defaults the
+6. **Decoupling values.** The data sheet's are "typical examples". Ship them as defaults the
    user may change (with the change recorded as theirs), or lock them?
-9. **Two layers only**, or four for the first boards? It sets the fab rules and the router's
+7. **Two layers only**, or four for the first boards? It sets the fab rules and the router's
    scope.
-10. **Where a product design lives.** A second workspace file beside the prototype (designed
-    here), or both in one file with a switch?
-11. **The dev board's own parts** (LED0, SW0, crystals, the virtual COM port): keep by default
-    or ask each time?
-12. **Liability wording** on the order package: "checked in simulation" is not "guaranteed to
-    work"; what does the product say?
+8. **Where a product design lives.** A second workspace file beside the prototype (designed
+   here), or both in one file with a switch?
+9. **The dev board's own parts** (LED0, SW0, crystals, the virtual COM port): keep by default
+   or ask each time?
+10. **Wording on the order package**: "checked in simulation" is not "guaranteed to work";
+    what does the product say?
