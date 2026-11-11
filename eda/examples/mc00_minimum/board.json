@@ -4,7 +4,7 @@
  "id": "6d633030-6d69-4e69-8d75-6d2d626f6172",
  "notes": [
   "Written by make_board.py; edit that, not this.",
-  "Support circuit: tools/pp_web/chips/support/pic32cm1216mc00048.json (sha256 d01e8a44da86c4e6aae4713c6e05c1358f1cddaa55acb0e4d92b4048997f34b7), which cites DS60001638E: Chapter 46, Schematic Checklist (pages 1003-1013); chapter 2, Ordering Information (Figure 2-1); chapter 4, Pinout and Packaging (48-pin column).",
+  "Support circuit: tools/pp_web/chips/support/pic32cm1216mc00048.json (sha256 of its text with LF line ends 6961c46b7b53bfbfa1d80c8c3be9cbb869be0e11843f7787fc810e2e081bf623), which cites DS60001638E: Chapter 46, Schematic Checklist (pages 1003-1013); chapter 2, Ordering Information (Figure 2-1); chapter 4, Pinout and Packaging (48-pin column).",
   "Board parts beyond the checklist (J2, J3, D1, R4, SW2) follow the PIC32CM MC00 Curiosity Pro pin choices so that its hello image runs here."
  ],
  "outline": [

@@ -100,6 +100,8 @@ def value_text(part):
 def main():
     record_bytes = RECORD.read_bytes()
     record = json.loads(record_bytes)
+    # A checkout may give the record either line ending; the hash is of its LF form.
+    record_hash = hashlib.sha256(record_bytes.replace(bytes([13, 10]), bytes([10]))).hexdigest()
     chip = next(c for c in json.loads(CATALOG.read_text(encoding='utf8')) if c['device'] == record['device'])
     pad_names = chip['pins']                       # index 0 is pin 1
     doc = next(iter(record['documents']))
@@ -186,7 +188,7 @@ def main():
         'id': '6d633030-6d69-4e69-8d75-6d2d626f6172',
         'notes': [
             'Written by make_board.py; edit that, not this.',
-            f"Support circuit: {RECORD.relative_to(ROOT).as_posix()} (sha256 {hashlib.sha256(record_bytes).hexdigest()}), which cites {doc}: {record['documents'][doc]['used']}.",
+            f"Support circuit: {RECORD.relative_to(ROOT).as_posix()} (sha256 of its text with LF line ends {record_hash}), which cites {doc}: {record['documents'][doc]['used']}.",
             'Board parts beyond the checklist (J2, J3, D1, R4, SW2) follow the PIC32CM MC00 Curiosity Pro pin choices so that its hello image runs here.',
         ],
         'outline': [[0, 0], [BOARD_MM[0], 0], [BOARD_MM[0], BOARD_MM[1]], [0, BOARD_MM[1]]],
