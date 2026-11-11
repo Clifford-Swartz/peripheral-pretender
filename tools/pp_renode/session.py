@@ -1,14 +1,28 @@
 # Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 """A board's twin on Renode for the bench (docs/design/packs.md, step R2):
 the interface and messages of tools/pp_web/session.Session for what runs
-on Renode today: the console both ways, the pads (LEDs, levels), the
-board's buttons and reset. What it does not have (Click models, the event
-recorder, faults, replay, DGI) it leaves out: no QMP, no trace store, so
-the server's QEMU-only paths stay off.
+on Renode: the console both ways, the pads (LEDs with their duty cycles,
+levels), the board's buttons and reset, the Click boards that have a model
+(in a socket or wired to pads) with their controls and what they show
+("clickstate"), the parts bench (the pads' drive, pulls and analog
+outputs to the solver; its levels and voltages back onto the pads and the
+ADC), and the timeline's pads (docs/design/renode-workspace.md).
+
+What Renode does not have is said, never made up: features() says what a
+board's platform can do before it starts (the server runs the twin on
+pp-qemu when it needs more, saying why), and a session that meets
+something it cannot do while running (a property a model lacks) sends
+{"type": "unsupported", "what": [...]} and leaves the value out. Not here:
+record and replay, injected faults, the debugger, DGI, bus traffic and
+exceptions on the timeline, the analog co-simulation.
 
 Renode runs headless with its monitor on a local port and the console
 SERCOM on a socket terminal; each frame the PORT model's State() gives
-every group's driven pads (by the PORT or a peripheral), levels and pulls.
+every group's driven pads (by the PORT or a peripheral), levels and pulls,
+and its Stats() each pad's time driven high and low, as pp-qemu's
+"pX-stats" (PP_Port; the PIC16 port has its own). A long value (a panel's
+picture) comes through a file: the monitor's terminal is slow (24 KiB in
+150 ms, 10 ms by file).
 
 Pacing: Renode charges each instruction at the CPU's PerformanceInMips,
 however fast the host runs it, so a firmware polling a register runs
@@ -33,13 +47,13 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import Awaitable, Callable
 
 from tools import store
 
 from .assembly import prelude
-from .platform import (DEFAULT_CPU_HZ, console_sercom, generate,
-                       has_cpu)
+from .platform import (CLICK_MODELS, CPU_TYPES, DEFAULT_CPU_HZ,
+                       console_sercom, generate, has_cpu, has_recorder)
 from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
@@ -50,10 +64,58 @@ TIME = re.compile(r"Elapsed (Virtual|Host) Time: (\d+):(\d+):([\d.]+)")
 HEX3 = re.compile(r"([0-9A-F]{8}) ([0-9A-F]{8}) ([0-9A-F]{8})")
 # What the monitor says when a command fails (pp_accept, tools group)
 MONITOR_ERROR = "There was an error executing command"
+# The monitor's Python (pp_link.py, included once the machine is there): a
+# long value into a file instead of through the terminal
+LINK_PY = '''\
+def mc_pp_save(path, member, file):
+    value = getattr(self.Machine[path], member)
+    if callable(value):
+        value = value()
+    f = open(file, "w")
+    f.write(str(value))
+    f.close()
+'''
+PORT_PATH = "/machine/soc/port"         # pp-qemu's PORT, as the server says
+PAD_GROUP = re.compile(r"p([a-z])-(bench|short)")
+EDGE = re.compile(r"^\s*(\d+) (\d+) ([01])\s*$", re.M)
+EDGE_LIMIT = 20000              # edges the PORT keeps between two frames
+# sleep(): N virtual seconds may take this many times N of the host's
+SLEEP_LIMIT = 20
 
 
 class SetupError(RuntimeError):
     """A command before start failed: the board cannot do what was asked."""
+
+
+class Unsupported(RuntimeError):
+    """What was asked for is not on Renode (yet): the reason, for the page."""
+
+
+def member(prop: str) -> str:
+    """A model's C# member for pp-qemu's property: "frame-gen", "FrameGen"."""
+    return "".join(w[:1].upper() + w[1:] for w in prop.split("-"))
+
+
+def monitor_text(value) -> str:
+    """@value as the monitor takes it: true, 35500, "0=1200" (quoted)."""
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, str):
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return str(value)
+
+
+def monitor_value(text: str):
+    """What the monitor printed for a property, as QMP gives pp-qemu's:
+    "0x00000100" is 256, "True" is True, anything else the string."""
+    t = text.strip()
+    if t in ("True", "False"):
+        return t == "True"
+    if re.fullmatch(r"-?0x[0-9A-Fa-f]+", t):
+        return int(t, 16)
+    if re.fullmatch(r"-?\d+", t):
+        return int(t)
+    return t.strip('"')
 
 
 def _free_port() -> int:
@@ -82,13 +144,19 @@ class Monitor:
         self.lock = asyncio.Lock()
 
     async def wait_prompt(self) -> str:
-        buf = b""
+        buf = bytearray()
+        end = self.prompt.encode()
         while True:
-            chunk = await self.reader.read(4096)
+            chunk = await self.reader.read(65536)
             if not chunk:
                 raise ConnectionError("Renode's monitor closed")
             buf += chunk
-            text = IAC.sub(b"", buf).decode(errors="replace").replace("\r", "")
+            # A panel's picture comes in many small pieces: the whole of it
+            # is looked at only once its end could be the prompt
+            if not (buf.endswith(end) or 0xFF in buf[-8:]):
+                continue
+            text = IAC.sub(b"", bytes(buf)).decode(errors="replace") \
+                .replace("\r", "")
             if text.endswith(self.prompt):
                 return text[:-len(self.prompt)]
 
@@ -111,18 +179,43 @@ class RenodeSession:
     elf: Path
     emit: Callable[[dict], None]
     groups: tuple[str, ...] = ("a", "b")
-    clicks: dict[str, str] = field(default_factory=dict)    # slot -> Click id
+    # slot -> Click id (in that socket), or {"id", "pads": {mikroBUS pin:
+    # pad}, "bus": its SERCOMs} for a Click's circuit wired to pads
+    clicks: dict[str, str | dict] = field(default_factory=dict)
     cpu_hz: int = DEFAULT_CPU_HZ
     engine: str = "renode"
-    # What the server looks for on a QEMU session: none of it here
+    # What the server looks for on a QEMU session and Renode has not
     qmp: None = None
-    trace_store: None = None
     dgi_port: None = None
     deterministic: bool = False
     running: bool = False
+    # renode/web: the workspace's session, as tools/pp_web/session.Session
+    # has it. Properties the page shows: (key, pp-qemu's QOM path, property
+    # [, generation property]); the path is resolved here (_resolve)
+    watch: list[tuple[str, ...]] = field(default_factory=list)
+    # Called each frame with {"pins", "pulls", "analog"} while the parts
+    # bench has anything on this board's pads
+    bench: Callable[[dict], Awaitable[None]] | None = None
     bench_active: bool = False
     bench_groups: tuple[str, ...] = ()
+    bench_analog: tuple[tuple[str, str, str], ...] = ()
+    # Each pad's time driven high and low between frames (a dimmed LED at
+    # its brightness), where the PORT keeps them; else its level at the frame
+    duty: bool = False
+    # The timeline: the PORT records every pad's edges in virtual time
+    # into a trace store (tools/pp/trace.py), where it can (features())
+    trace: bool = False
+    trace_store: object | None = None
+    # Loaded and not started until release(): the Clicks' controls are in
+    # place before the firmware's first instruction
+    hold: bool = False
+    unsupported: list[str] = field(default_factory=list)
+    virtual_ns: int = 0
     click_state: dict = field(default_factory=dict)
+    _gens: dict = field(default_factory=dict)
+    _pp_port: bool = False
+    _started: bool = False
+    _n: int = 0
     pins: dict[str, list[list[float]]] = field(default_factory=dict)
     levels: dict[str, int] = field(default_factory=dict)
     mips: float = 0.0
@@ -159,10 +252,30 @@ class RenodeSession:
             raise RuntimeError(f"{self.board['id']}: no console or PORT on "
                                "Renode")
         self._port = plat.port
-        self._stats = {} if plat.recorder else None     # renode/pic16
+        # renode/web: what this platform's PORT can do for the workspace
+        self._pp_port = any(m.name == "PP_Port.cs" for m in plat.models)
+        for slot, plugged in self.clicks.items():
+            cid = plugged["id"] if isinstance(plugged, dict) else plugged
+            why = click_gap(cid) or (
+                None if slot in plat.clicks or not CLICK_MODELS[cid]["model"]
+                else f"the {cid} Click cannot be attached to "
+                     f"{self.board['id']} on Renode ({slot})")
+            if why:
+                raise Unsupported(why)
+        if (self.bench_active or self.bench_groups) and not self._pp_port:
+            raise Unsupported(PORT_GAP.format(what="the parts bench"))
+        if self.trace and self._pp_port:
+            from tools.pp import trace as tr
+            self.trace_store = tr.Store()
+            self.trace_store.parser.names[tr.SRC_PORT] = "PORT"
+        # renode/pic16: its recorder's statistics, always; PP_Port's on request
+        self._stats = {} if plat.recorder or (self.duty and self._pp_port) \
+            else None
         self.mips = self.cpu_hz / 1e6
         mport, uport = _free_port(), _free_port()
         resc = out / "bench.resc"
+        link = out / "pp_link.py"
+        link.write_text(LINK_PY, encoding="utf-8")
         models, _ = prelude(plat.models, out)
         resc.write_text("\n".join(
             models +
@@ -170,13 +283,14 @@ class RenodeSession:
              if self.log_file else []) + [
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+                f"include @{_monitor_path(link)}",
                 *plat.setup,
                 *plat.load(self.elf),
                 *([] if plat.own_rate else
                   [f"cpu PerformanceInMips {int(self.mips)}"]),
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom",
-                *([] if self.before_start else ["start"]), ""]),
+                *([] if self.before_start or self.hold else ["start"]), ""]),
             encoding="utf-8")
         self.proc = await asyncio.create_subprocess_exec(
             str(renode), "--disable-gui", "--plain", "--port", str(mport),
@@ -199,23 +313,179 @@ class RenodeSession:
             if MONITOR_ERROR in said:
                 raise SetupError(f"{command}: {said.strip()[-300:]}")
         ureader, self.uart_writer = await _connect(uport, self.proc, "console")
-        if self.before_start:
-            await self.monitor.execute("start")
-        self.running = True
+        if self.trace_store is not None:
+            await self._record_pads()
+        # Asked for and not on this board's port model: said, not made up
+        if self.trace and self.trace_store is None:
+            self.report("the timeline (this board's port model records no "
+                        "edges for it)")
+        if self.duty and self._stats is None:
+            self.report("LED brightness (this board's port model gives each "
+                        "pad's level at the frame, not its duty cycle)")
         self.tasks = [asyncio.create_task(self._uart(ureader)),
                       asyncio.create_task(self._poll()),
-                      *([asyncio.create_task(self._pace())] if self.pace
-                        else []),
                       asyncio.create_task(self._watch())]
+        if not self.hold:
+            await self.release()
+
+    async def release(self) -> None:
+        """Run a held session (hold): its settings are in place. Once."""
+        if self._started:
+            return
+        self._started = True
+        if self.before_start or self.hold:
+            await self.monitor.execute("start")
+        self.running = True
+        if self.pace:
+            self.tasks.append(asyncio.create_task(self._pace()))
         self.emit({"type": "status", "state": "running",
                    "elf": self.elf.name, "engine": "renode"})
 
     async def _uart(self, reader: asyncio.StreamReader) -> None:
+        # UTF-8, terminal control sequences dropped (as on pp-qemu)
+        from tools.pp_web.session import plain_text
         dec = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        pending = ""
         while data := await reader.read(4096):
-            text = dec.decode(data)
+            text, pending = plain_text(pending, dec.decode(data))
             if text:
                 self.emit({"type": "uart", "data": text})
+
+    # -- renode/web: what Renode cannot do, said ---------------------------
+
+    def report(self, what: str) -> None:
+        """Tell the page, once, of something this session cannot do."""
+        if what not in self.unsupported:
+            self.unsupported.append(what)
+            self.emit({"type": "unsupported", "engine": "renode",
+                       "what": list(self.unsupported)})
+
+    def _resolve(self, path: str) -> str | None:
+        """The monitor's name for pp-qemu's QOM @path: the PORT, a
+        peripheral of the chip, a Click by its slot; None for what has no
+        model here (a board's own parts)."""
+        if path == PORT_PATH:
+            return f"sysbus.{self._port}"
+        if path.startswith("/machine/soc/"):
+            return "sysbus." + path[len("/machine/soc/"):]
+        m = re.fullmatch(r"/machine/(.+)-click", path)
+        if m:
+            return self._click_paths.get(m.group(1))
+        return None
+
+    async def get_prop(self, path: str, prop: str, big: bool = False):
+        """pp-qemu's property @prop of QOM @path, from the model that
+        stands for it: its value as QMP would give it. @big: through a
+        file (a panel's picture). Unsupported if there is none."""
+        where = self._resolve(path)
+        if not where:
+            raise Unsupported(f"{path} has no model on Renode")
+        if big:
+            self._n += 1
+            file = Path(self._tmp.name) / f"value{self._n % 4}.txt"
+            said = await self.monitor.execute(
+                f'pp_save "{where}" "{member(prop)}" '
+                f'"{_monitor_path(file)}"')
+            if not said.strip():
+                return await asyncio.to_thread(file.read_text, "utf-8")
+        said = await self.monitor.execute(f"{where} {member(prop)}")
+        if MONITOR_ERROR in said:
+            raise Unsupported(f"{where} has no {member(prop)} on Renode "
+                              f"({prop})")
+        return monitor_value(said)
+
+    async def _watched(self) -> None:
+        """What the Clicks show ("clickstate"), each sent on change; a
+        picture is fetched only when its generation moved."""
+        state = {}
+        for entry in list(self.watch):
+            key, path, prop, *gen = entry
+            try:
+                if gen:
+                    g = await self.get_prop(path, gen[0])
+                    if key in self.click_state and self._gens.get(key) == g:
+                        state[key] = self.click_state[key]
+                        continue
+                    self._gens[key] = g
+                state[key] = await self.get_prop(path, prop, big=bool(gen))
+            except Unsupported as e:
+                self.watch.remove(entry)
+                self.report(f"{key}: {e}")
+        if state != self.click_state:
+            self.click_state = state
+            self.emit({"type": "clickstate", "state": state})
+
+    async def _bench_frame(self) -> None:
+        """The pads' drive, pulls and analog outputs to the bench's solver."""
+        pulls, analog = {}, {}
+        for g in self.bench_groups:
+            said = (await self.monitor.execute(
+                f"sysbus.{self._port} Pull {ord(g) - ord('a')}")).split()
+            if len(said) == 2:
+                pulls[g] = (int(said[0], 16), int(said[1], 16))
+        for pad, path, prop in self.bench_analog:
+            try:
+                analog[pad] = int(await self.get_prop(path, prop))
+            except (Unsupported, ValueError) as e:
+                self.report(f"{pad} as an analog output: {e}")
+        await self.bench({"pins": self.pins, "pulls": pulls,
+                          "analog": analog})
+
+    async def _record_pads(self) -> None:
+        """Before the first instruction: the PORT records every pad's
+        edges from now on, and the store starts with each pad's level (as
+        pp-qemu's recorder says them in its HELLO)."""
+        from tools.pp import trace as tr
+        port = f"sysbus.{self._port}"
+        await self.monitor.execute(f"{port} EdgeLimit {EDGE_LIMIT}")
+        said = await self.monitor.execute(f"{port} ProbeAll")
+        if MONITOR_ERROR in said:
+            self.trace_store = None
+            self.report("the timeline: this PORT model records no edges")
+            return
+        _, levels = self._state(await self.monitor.execute(f"{port} State"))
+        for g, pads in sorted(levels.items()):
+            for n in range(32):
+                self.trace_store.add(0, tr.PAD, tr.SRC_PORT,
+                                     (ord(g) - ord("a")) * 32 + n,
+                                     pads >> n & 1)
+
+    async def _edges(self) -> None:
+        """The probed pads' edges since the last frame, into the store."""
+        from tools.pp import trace as tr
+        store = self.trace_store
+        try:
+            text = await self.get_prop(PORT_PATH, "edges", big=True)
+        except Unsupported:
+            return
+        if self._stats is None:         # no statistics to say the time
+            now = await self._times()
+            if now:
+                self.virtual_ns = max(self.virtual_ns, round(now[0] * 1e9))
+        for m in EDGE.finditer(str(text)):
+            store.add(int(m.group(1)), tr.PAD, tr.SRC_PORT, int(m.group(2)),
+                      int(m.group(3)))
+        store.parser.now = max(store.parser.now, self.virtual_ns)
+        if self._n % 40 == 0:           # what the PORT dropped, now and then
+            with contextlib.suppress(Unsupported, TypeError, ValueError):
+                store.parser.lost = int(await self.get_prop(PORT_PATH,
+                                                            "lost-edges"))
+
+    async def sleep(self, seconds: float) -> None:
+        """Wait @seconds of the twin's virtual time (the host's while it is
+        not known), as tools/pp_web/session.Session.sleep()."""
+        loop = asyncio.get_running_loop()
+        start = await self._times()
+        limit = loop.time() + seconds * SLEEP_LIMIT + 1
+        if not start:
+            await asyncio.sleep(seconds)
+            return
+        while loop.time() < limit and self.proc.returncode is None:
+            now = await self._times()
+            if not now or now[0] - start[0] >= seconds:
+                break
+            await asyncio.sleep(0.01)
+    # -- end renode/web ----------------------------------------------------
 
     def _state(self, text: str) -> tuple[dict, dict]:
         pins, levels = {}, {}
@@ -239,6 +509,8 @@ class RenodeSession:
                 f"sysbus.{self._port} Stats {i}")).split() if v.isdigit()]
             prev = self._stats.get(g)
             self._stats[g] = stats
+            if stats:
+                self.virtual_ns = max(self.virtual_ns, stats[0])
             if not prev or not stats or stats[0] <= prev[0]:
                 out[g] = pins[g]
                 continue
@@ -260,6 +532,14 @@ class RenodeSession:
             if levels and levels != self.levels:
                 self.levels = levels
                 self.emit({"type": "levels", "levels": levels})
+            # renode/web: the bench, what the Clicks show, the timeline
+            self._n += 1
+            if self.bench and self.bench_active and self._pp_port:
+                await self._bench_frame()
+            if self.watch:
+                await self._watched()
+            if self.trace_store is not None:
+                await self._edges()
             await asyncio.sleep(POLL_S)
 
     async def _times(self) -> tuple[float, float] | None:
@@ -328,17 +608,40 @@ class RenodeSession:
                 f"sysbus.{self._port} Drive {pin} {0 if pressed else release}")
 
     async def set_click(self, slot: str, prop: str, value) -> None:
-        """Set property @prop ("temperature") of the Click in @slot, if it
-        has a Renode model: its C# property, "Temperature"."""
-        path = self._click_paths.get(slot)
-        if path and self.monitor:
-            name = "".join(w[:1].upper() + w[1:] for w in prop.split("-"))
-            if isinstance(value, bool):
-                value = str(value).lower()
-            await self.monitor.execute(f"{path} {name} {value}")
+        """Set property @prop ("temperature") of the Click in @slot: its
+        model's C# property, "Temperature". A Click or a property with no
+        model is reported, not made up."""
+        if not self.monitor:
+            return
+        if slot not in self._click_paths:
+            self.report(f"{slot}.{prop}: no model of that Click on Renode")
+            return
+        await self.set_prop(f"/machine/{slot}-click", prop, value)
 
     async def set_prop(self, path: str, prop: str, value) -> None:
-        """No QOM properties on Renode."""
+        """Set pp-qemu's property @prop of QOM @path on the model that
+        stands for it here: the PORT's "pX-bench" (the parts bench's levels
+        on pads), a peripheral's or a Click's property by its C# name
+        ("ain" is Ain). What has no model is reported (report())."""
+        where = self._resolve(path)
+        if not where or not self.monitor:
+            self.report(f"{path} {prop}: no model on Renode")
+            return
+        m = PAD_GROUP.fullmatch(prop) if path == PORT_PATH else None
+        if m and m.group(2) == "bench" and self._pp_port:
+            mask, level = (int(x, 16) for x in str(value).split())
+            command = (f"{where} Bench {ord(m.group(1)) - ord('a')} "
+                       f"0x{mask:X} 0x{level:X}")
+        elif m:
+            # A short (an injected fault), or a PORT without the bench
+            if str(value).split() != ["0", "0"]:
+                self.report(f"{prop} on this board's PORT: not on Renode")
+            return
+        else:
+            command = f"{where} {member(prop)} {monitor_text(value)}"
+        said = await self.monitor.execute(command)
+        if MONITOR_ERROR in said:
+            self.report(f"{where} has no {member(prop)} on Renode ({prop})")
 
     async def go(self) -> None:
         """Nothing to start: Renode sessions are not deterministic."""
@@ -382,6 +685,53 @@ def _architecture(device: str) -> str | None:
     doc = json.loads(dev.read_text(encoding="utf-8"))
     # the 8-bit PICs' descriptors name the device and the architecture apart
     return doc["device"]["architecture"] if isinstance(doc["device"], dict) else doc.get("architecture")
+
+
+# -- renode/web: what a board's platform can do for the web workspace ------
+
+PORT_GAP = ("{what} on Renode needs the PIC32CM/SAM PORT model (PP_Port); "
+            "this board's chip has another port")
+
+
+def click_gap(cid: str) -> str | None:
+    """Why the Click @cid cannot run on Renode (None: it has a model)."""
+    return None if cid in CLICK_MODELS else \
+        f"the {cid} Click has no Renode model yet"
+
+
+@functools.lru_cache(maxsize=None)
+def _pp_port(device: str) -> bool:
+    """Whether @device's pads on Renode are PP_Port's (the generic Cortex-M
+    platform of platform.generate(): not a classic SAM's PIO, an AVR's, a
+    PIC's)."""
+    path = store.path(f"devices/{device}.json")
+    if not device or not path.is_file():
+        return False
+    dev = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(dev.get("device"), dict):
+        return False                    # an 8-bit PIC's descriptor
+    from . import avr, mips, pic16, pic18, pic24, sam
+    if pic18.is_pic18(dev) or avr.is_avr8x(dev) or pic16.is_pic16(dev) or \
+            pic24.is_pic24(dev) or mips.is_mips(dev):
+        return False
+    return dev["device"].get("architecture") in CPU_TYPES and \
+        not sam.is_classic_sam(dev)
+
+
+def features(board: dict) -> dict:
+    """What the web workspace gets from @board on Renode, before a session
+    starts: "bench" (the parts bench: its levels on pads, the pulls, the
+    ADC's inputs), "clicks" (Click boards in sockets and wired to pads),
+    "duty" (each pad's time driven high and low: a dimmed LED), and
+    "timeline" (the pads' edges in virtual time; no buses, no exceptions).
+    Nowhere: "record" (record and replay), "faults", "debug" (a gdb
+    server on loopback only), "dgi", "cosim" (a circuit in ngspice)."""
+    pp = _pp_port(board.get("device", ""))
+    return {"bench": pp, "clicks": pp,
+            "duty": pp or has_recorder(board.get("device", "")),
+            "timeline": pp, "timeline_rows": ["pad"] if pp else [],
+            "record": False, "faults": False, "debug": False, "dgi": False,
+            "cosim": False}
 
 
 def available(board: dict) -> bool:

@@ -167,6 +167,7 @@ class Session:
     _actions: dict = field(default_factory=dict)  # id -> action
     _next_id: int = 1
     click_state: dict[str, object] = field(default_factory=dict)
+    engine: str = "qemu"                # tools/pp_renode's says "renode"
     proc: asyncio.subprocess.Process | None = None
     qmp: Qmp | None = None
     uart_writer: asyncio.StreamWriter | None = None

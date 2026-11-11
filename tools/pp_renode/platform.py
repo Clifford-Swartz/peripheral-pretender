@@ -868,19 +868,30 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
             continue
         if not bus:
             continue                    # a device off a bus: not on Renode yet
-        name = f"{slot}_{cid}"
+        name = re.sub(r"\W", "_", f"{slot}_{cid}")    # a wired part's id
+        # renode/web: a wired Click's pads can be those of several SERCOMs
+        # ("sercom1 sercom3"); it is on each of them, as pp-qemu taps every
+        # SERCOM that fits (pic32cm_soc_wire_click), and the firmware's
+        # PMUX says which one talks
+        hosts = bus.split()
+        bus = hosts[0]
         if kind == "i2c":
             m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
             if not m:
                 continue
             addr = int(m.group(1), 16)
-            lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
+            at = "; ".join(f"{h} {_hex(addr)}" for h in hosts)
+            lines += [f"{name}: Miscellaneous.{spec['model']} @ "
+                      + (at if len(hosts) == 1 else f"{{ {at} }}"),
                       f"    address: {addr}"]
         else:
             # A chip select number of its own on that host: the devices
             # watch their own CS pads
-            n = selects[bus] = selects.get(bus, -1) + 1
-            lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {n}"]
+            for h in hosts:
+                selects[h] = selects.get(h, -1) + 1
+            at = "; ".join(f"{h} {selects[h]}" for h in hosts)
+            lines += [f"{name}: Miscellaneous.{spec['model']} @ "
+                      + (at if len(hosts) == 1 else f"{{ {at} }}")]
         for param, role in spec["pins"].items():
             if pads.get(role):
                 lines += [f"    {param}: {_pin(pads[role])}"]

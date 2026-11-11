@@ -109,6 +109,13 @@ Not designed yet:
   pp-qemu passes millivolts on the AN line; the Renode ADC and AC models
   need the same input.
 - **UART Clicks**: a device on a SERCOM's UART, as the SPI and I2C ones are.
-- **The web workspace on Renode**: the bench's wires and loose parts, the
-  Click panels (the OLED's picture, the LED ring), and the analog
-  co-simulation all drive a pp-qemu session today.
+- **The analog co-simulation** drives a pp-qemu session only.
+
+The web workspace runs a twin on Renode (`docs/design/renode-workspace.md`):
+a Click in `CLICK_MODELS` shows on the page as it does on pp-qemu, in a
+socket or wired to pads, and a workspace with a Click that is not there
+yet runs on pp-qemu and says which Click. So a port needs nothing in
+`tools/pp_web`: give the model the C# properties the catalog names
+(`tools/pp_web/clicks.json`: a control's, button's or display's `property`,
+`frame-gen` as `FrameGen`), and add the Click to a both-engines case in
+`tests/web/test_engines.py`.
