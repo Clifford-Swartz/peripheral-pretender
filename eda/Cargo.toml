@@ -5,7 +5,7 @@ resolver = "2"
 members = [
     "crates/core",
     "crates/formats",
-    #"crates/checks",
+    "crates/checks",
     #"crates/fab",
     #"crates/router",
     #"crates/py",
