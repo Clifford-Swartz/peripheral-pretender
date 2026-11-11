@@ -219,14 +219,24 @@ def stage_gdb() -> None:
     log(f"gdb: gdb-multiarch, {len(dlls)} DLLs, Python {pyver}")
 
 
-def stage_renode(src: Path | None) -> None:
+def stage_renode(src: Path | None, cores: Path | None = None) -> None:
     """The portable Renode build, unpacked; without one the pack is left
-    out."""
+    out. @cores: CPU cores built from tlib for the twin's own architectures
+    (translate-<arch>-<endian>.so, playbooks/renode-cores.md), added to its
+    platform-lib, where Renode loads a core by its CPU's Architecture."""
     if src is None or not (src / "renode.exe").is_file():
         log("renode: no portable build, pack left out")
         return
-    shutil.copytree(src, PACK_STAGE / "renode" / "renode")
-    log(f"renode: {src.name}")
+    dest = PACK_STAGE / "renode" / "renode"
+    shutil.copytree(src, dest)
+    added = []
+    for so in sorted(cores.glob("translate-*.so")) if cores else []:
+        lib = next(iter(sorted(dest.glob("platform-lib/*/"))), None)
+        if lib is None:
+            break
+        shutil.copy2(so, lib / so.name)
+        added.append(so.name)
+    log(f"renode: {src.name}" + (f", cores {', '.join(added)}" if added else ""))
 
 
 def default_renode() -> Path | None:
@@ -359,6 +369,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--renode", type=Path, default=default_renode(),
                     help="unpacked portable Renode build (default: the "
                          "newest in C:/pp/renode)")
+    ap.add_argument("--renode-cores", type=Path, default=None,
+                    help="folder of tlib cores built for Renode "
+                         "(translate-avr-le.so, ...; playbooks/renode-cores.md)")
     ap.add_argument("--full", action="store_true",
                     help="carry every pack, for use with no network")
     ap.add_argument("--skip-package", action="store_true",
@@ -376,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     stage_app()
     stage_qemu(args.qemu)
     stage_gdb()
-    stage_renode(args.renode)
+    stage_renode(args.renode, args.renode_cores)
     stage_packs(args.full, args.qemu)
     smoke(args.full)
     if not args.skip_package:
