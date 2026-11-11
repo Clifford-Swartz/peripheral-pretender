@@ -471,8 +471,11 @@ def slim(tmp_path_factory) -> Path:
 
 
 def in_slim(slim: Path, code: str, home: Path, **env) -> subprocess.CompletedProcess:
+    # A slim install has its engines from packs: a checkout's own (PP_QEMU,
+    # PP_RENODE) would be found first and hide what the packs lack
     clean = {k: v for k, v in os.environ.items()
-             if k not in ("PYTHONPATH", "PP_BOARDS", "PP_QEMU", "PP_QEMU_AVR")}
+             if k not in ("PYTHONPATH", "PP_BOARDS", "PP_QEMU", "PP_QEMU_AVR",
+                          "PP_RENODE")}
     clean.update(PP_PACKS=str(home), **env)
     return subprocess.run([sys.executable, "-c", code], cwd=slim, env=clean,
                           capture_output=True, text=True, timeout=120)
