@@ -43,6 +43,19 @@ class Core:
     cpu_args: dict          # more constructor arguments
     memories: list          # (name, base, size) on Renode's system bus
     reg_layout: list        # ('g' packet) (name, bytes), in order
+    # Monitor commands that load the image (elf, out folder); None: LoadELF
+    loader: object = None
+    # A breakpoint's address for a symbol's value (PIC24: program word P
+    # is at bus address 2 * P, as in pp-qemu)
+    bp_scale: int = 1
+
+
+def _pic24_loader(elf: Path, out: Path) -> list[str]:
+    from .pic24 import load_commands
+    return load_commands(elf, out, _monitor_path)
+
+
+_PIC24_REGS = [(f"w{i}", 2) for i in range(16)] + [("pc", 4), ("sr", 2)]
 
 
 CORES = {
@@ -51,6 +64,22 @@ CORES = {
     "avr": Core("avr", "avr64ea48-cnano", "PP_AvrCpu", "avrxt", {"initSp": "0x7FFF"},
                 [("flash", 0x0, 0x10000), ("sram", 0x806800, 0x1800)],
                 [(f"r{i}", 1) for i in range(32)] + [("sreg", 1), ("sp", 2), ("pc", 4)]),
+    # PIC24FJ256GA705 (PIC24F): flash 0x2AF00 words, the bus at twice the
+    # program address; SFRs from 0x80, RAM 0x0800-0x47FF (DS30010118E,
+    # Table 4-1, Figure 4-3); the data space at 0x04000000 (pp-qemu)
+    "pic24f": Core("pic24", "pic24-kit,chip=pic24fj256ga705-soc,led0-pad=PA08,led0-high=on,"
+                   "sw0-pad=PA11,sw0-pullup=on,vcom=1", "PP_Pic24Cpu", "pic24f",
+                   {"coreRegsEnd": "0x80"},
+                   [("flash", 0x0, 0x56000), ("sfr", 0x04000000, 0x800),
+                    ("ram", 0x04000800, 0x4000)],
+                   _PIC24_REGS, _pic24_loader, 2),
+    # dsPIC33CK64MC105 (dsPIC33C): flash 0xAF00 words, the CPU's registers
+    # below 0x5C, SFRs to 0x0FFF, RAM 0x1000-0x2FFF (DS70005399)
+    "dspic33": Core("pic24", "pic24-kit,chip=dspic33ck64mc105-soc,led0-pad=PD10,sw0-pad=PD13,"
+                    "vcom=1", "PP_Pic24Cpu", "dspic33", {"coreRegsEnd": "0x5C"},
+                    [("flash", 0x0, 0x16000), ("sfr", 0x04000000, 0x1000),
+                     ("ram", 0x04001000, 0x2000)],
+                    _PIC24_REGS, _pic24_loader, 2),
 }
 
 
@@ -152,7 +181,7 @@ def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subp
         f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",
         'mach create "lockstep"',
         f"machine LoadPlatformDescription @{_monitor_path(repl)}",
-        f"sysbus LoadELF @{_monitor_path(elf)}",
+        *(core.loader(elf, out) if core.loader else [f"sysbus LoadELF @{_monitor_path(elf)}"]),
         f"machine StartGdbServer {port}", ""]), encoding="utf-8")
     return subprocess.Popen(
         [str(find_renode()), "--disable-gui", "--plain", "--port", "-1",
@@ -187,7 +216,7 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
         seen = {}
         for name, c in (("qemu", q), ("renode", r)):
             c.command("?")
-            c.command(f"Z0,{stop_pc:x},2", lambda p: p in ("OK", "") or p.startswith("E"))
+            c.command(f"Z0,{stop_pc * core.bp_scale:x},2", lambda p: p in ("OK", "") or p.startswith("E"))
             c.command("c", lambda p: p[:1] in ("S", "T"))
             regs = decode(core.reg_layout, c.regs())
             mem = c.command(f"m{memory[0]:x},{memory[1]:x}",
@@ -223,7 +252,8 @@ def renode_at(elf: Path, core_name: str = "avr", until: str = "done",
     try:
         r = Rsp(port, 120)
         r.command("?")
-        r.command(f"Z0,{symbol(elf, until):x},2", lambda p: p in ("OK", "") or p.startswith("E"))
+        r.command(f"Z0,{symbol(elf, until) * core.bp_scale:x},2",
+                  lambda p: p in ("OK", "") or p.startswith("E"))
         r.command("c", lambda p: p[:1] in ("S", "T"))
         return decode(core.reg_layout, r.regs())
     finally:

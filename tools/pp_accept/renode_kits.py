@@ -200,7 +200,8 @@ class Bench:
         for command in plat.setup:
             self.ask(command)
         if elf:
-            self.ask(f"sysbus LoadELF @{_monitor_path(elf)}")
+            for command in plat.load(elf):
+                self.ask(command)
         else:
             # No firmware: the CPU stays out of it, as under qtest (it would
             # fetch erased flash and lock up while time is stepped)

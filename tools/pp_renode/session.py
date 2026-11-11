@@ -169,7 +169,7 @@ class RenodeSession:
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
-                f"sysbus LoadELF @{_monitor_path(self.elf)}",
+                *plat.load(self.elf),
                 f"cpu PerformanceInMips {int(self.mips)}",
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom",

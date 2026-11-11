@@ -292,7 +292,9 @@ def device_json(d: Pic24Device) -> str:
                        "fields": [{"name": f.name, "shift": f.shift,
                                    "width": f.width} for f in s.fields]}
                       for s in d.sfrs],
-        "config": [{"name": c.name, "addr": c.addr, "default": c.default}
+        "config": [{"name": c.name, "addr": c.addr, "default": c.default,
+                    "fields": [{"name": f.name, "shift": f.shift,
+                                "width": f.width} for f in c.fields]}
                    for c in e.configs],
         "signals": [{"pad": pad, "pin": n, "function": f"RP{rp}" if rp >= 0
                      else "", "pmux": -1, "instance": "", "group": "",
@@ -303,6 +305,16 @@ def device_json(d: Pic24Device) -> str:
         "pps_out": dict(sorted(e.pps_out.items(), key=lambda kv: kv[1])),
         "gclk_channels": [], "dmac_triggers": [],
         "events": {"generators": [], "users": []},
+        # The facts of the header's Pic24DeviceInfo that the rest of the
+        # file does not carry (tools/pp_renode/pic24.py builds the Renode
+        # platform from them)
+        "pic24": {"code_end": e.code[1],
+                  "ivt_base": e.span("VectorSector")[0],
+                  "devid_addr": e.devid_addr,
+                  "core_end": d.core_end,
+                  "intcon2_gie": d.has_field("INTCON2", "GIE"),
+                  "intcon1_div0err": d.field_shift("INTCON1", "DIV0ERR"),
+                  "fnosc": list(d.config_field("FNOSC"))},
     }
     return json.dumps(doc, indent=1) + "\n"
 

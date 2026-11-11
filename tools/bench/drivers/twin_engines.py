@@ -176,7 +176,7 @@ class RenodeEngine:
             [f"include @{_monitor_path(m)}" for m in plat.models] + [
                 f'mach create "{board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-                *plat.setup, f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                *plat.setup, *plat.load(Path(elf)),
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom", ""]),
             encoding="utf-8")

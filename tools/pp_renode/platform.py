@@ -411,6 +411,16 @@ class Platform:
     tables: list[Path] = field(default_factory=list)    # PP_RegBlock tables
     setup: list[str] = field(default_factory=list)  # monitor commands after it
     clicks: dict[str, str] = field(default_factory=dict)    # slot -> monitor path
+    # renode/pic24: monitor commands that load an image (image, folder)
+    # when Renode's LoadELF cannot (an XC16 ELF: program word P at 2 * P)
+    loader: object = None
+
+    def load(self, elf: Path) -> list[str]:
+        """Monitor commands that put @elf on the bus, after setup."""
+        from .run import _monitor_path
+        if self.loader is not None:
+            return self.loader(Path(elf), self.repl.parent)
+        return [f"sysbus LoadELF @{_monitor_path(Path(elf))}"]
 
 
 def _hex(v: int) -> str:
@@ -422,7 +432,9 @@ def has_cpu(arch: str | None, device: str) -> bool:
     Cortex-M cores Renode brings, and the AVR8X parts tlib's AVR core and
     avr.py cover (renode/avr)."""
     from .avr import AVR_DEVICES
-    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES)
+    from .pic24 import PIC24_DEVICES
+    return (arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES)
+            or (arch == "PIC24" and device.lower() in PIC24_DEVICES))
 
 
 def console_sercom(board: dict) -> str | None:
@@ -938,6 +950,19 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         repl.write_text("\n".join(lines), encoding="utf-8")
         return Platform(repl, console, [], models, port, tables, setup, {})
     # -- end renode/avr -------------------------------------------------------
+    # -- renode/pic24: a PIC24/dsPIC device, pic24.py -------------------------
+    from . import pic24
+    if pic24.is_pic24(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = pic24.generate(
+            board_id, board, dev, out, MODELS)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        from .run import _monitor_path
+        return Platform(repl, console, [], models, port, tables, setup, {},
+                        lambda image, folder: pic24.load_commands(
+                            image, folder, _monitor_path, dev))
+    # -- end renode/pic24 -----------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)
