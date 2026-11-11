@@ -392,6 +392,10 @@ Renode runs alongside, since it does not depend on steps 3-8:
     monitor round trip per access), and the blinky and hello cases, whose firmware waits on
     SysTick's CTRL or VAL (Renode's NVIC: about 1 us a read, 5-10 s of host time per virtual
     second at 48 MIPS).
+  - **Fleet on Renode,** before and after, the same verdicts: MC00 222 s to 76 (its five rows;
+    `port_led_on_off_polling` no longer times out once before passing), JH-VL Nano 20 to 9,
+    DM320119 19 to 10, SAM E70 Xplained Ultra 436 to 360 (19 rows, mostly waits in virtual
+    time, which run at the host's pace while the CPU sleeps).
 
 ## 8. Open questions
 
