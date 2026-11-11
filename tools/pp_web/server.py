@@ -784,13 +784,8 @@ class Twin:
         ADC channels read their pad's voltage."""
         if not (self.session and self.session.qmp):
             return
-        # A pad the model of a product design's circuit drives (an
-        # encoder's outputs) reads what the model says, not the level the
-        # bench's DC solve gives the net its pull-up is on
-        theirs = {w["pins"][r] for w in self.wired().values() if w["plugged"]
-                  for r in w.get("drives", []) if r in w["pins"]}
         inputs = {b: lvl for p, lvl in res.inputs.items()
-                  for k, b in [_bare(p)] if k == self.key and b not in theirs}
+                  for k, b in [_bare(p)] if k == self.key}
         groups = set(self.bench_groups()) | set(self.bench_applied)
         for g, (mask, level) in benchlib.pad_drives(inputs, groups).items():
             val = f"{mask:x} {level:x}"
@@ -1828,6 +1823,12 @@ class App:
                           "values": values or {
                               c["id"]: c["default"]
                               for c in CLICKS[model]["controls"]}}
+        # A pad the model of a circuit drives (an encoder's outputs)
+        # reads what the model says, not the level the bench would give
+        # the net its pull-up is on
+        b.model_pads = {f"{w['twin']}/{w['pins'][r]}" for w in wired.values()
+                        if w["plugged"] for r in w.get("drives", [])
+                        if r in w["pins"]}
         changed = wired != old or warn != self.wired_warnings
         self.wired, self.wired_warnings = wired, warn
         return changed
