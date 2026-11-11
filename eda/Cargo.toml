@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Clifford Swartz. See eda/README.md for the licence of this
+# workspace and of every crate it links.
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    #"crates/formats",
+    #"crates/checks",
+    #"crates/fab",
+    #"crates/router",
+    #"crates/py",
+    #"crates/wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+authors = ["Clifford Swartz"]
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+pp-eda-core = { path = "crates/core" }
+pp-eda-formats = { path = "crates/formats" }
+pp-eda-checks = { path = "crates/checks" }
+pp-eda-fab = { path = "crates/fab" }
+pp-eda-router = { path = "crates/router" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+panic = "abort"
+
+[profile.dev]
+opt-level = 1
+
+[profile.test]
+opt-level = 2

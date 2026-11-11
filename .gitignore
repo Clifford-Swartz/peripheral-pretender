@@ -21,3 +21,9 @@ MPLABXLog.xml
 
 # Embedder tool state
 .embedder/
+
+# Rust EDA core (eda/): build outputs; the native module is built by scripts/build_eda.py
+eda/target/
+tools/pp_eda/*.pyd
+tools/pp_eda/*.so
+tools/pp_eda/_wasm/
