@@ -158,7 +158,9 @@ class GdbMi:
     """A gdb process in MI mode.  Use as a context manager."""
 
     gdb: str | None = None
-    timeout: float = 10.0
+    # a guard against a gdb that hangs: answers take milliseconds, but
+    # 10 s ran out on a loaded host (a parallel test run)
+    timeout: float = 30.0
     proc: subprocess.Popen = field(init=False, repr=False)
     log: deque = field(default_factory=lambda: deque(maxlen=200), repr=False)
 

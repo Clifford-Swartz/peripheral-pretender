@@ -384,7 +384,10 @@ async def _monitor(board_id: str, commands: list[str]) -> list[str]:
             outputs = [await mon.execute(c) for c in commands]
             writer.write(b"quit\n")
             await writer.drain()
-            await asyncio.wait_for(proc.wait(), STOP_S)
+            # the outputs are in: a Renode slow to quit (a loaded host) is
+            # killed below, not a failure
+            with contextlib.suppress(asyncio.TimeoutError):
+                await asyncio.wait_for(proc.wait(), STOP_S)
         finally:
             if proc.returncode is None:
                 proc.kill()
@@ -418,7 +421,8 @@ async def _compile_errors(models: list[Path]) -> str:
                 errors.append(out)
         writer.write(b"quit\n")
         await writer.drain()
-        await asyncio.wait_for(proc.wait(), STOP_S)
+        with contextlib.suppress(asyncio.TimeoutError):  # killed below
+            await asyncio.wait_for(proc.wait(), STOP_S)
     finally:
         if proc.returncode is None:
             proc.kill()

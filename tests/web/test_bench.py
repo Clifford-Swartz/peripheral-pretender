@@ -152,12 +152,14 @@ def test_bench_button_and_led_on_the_mc00(qemu_path, qemu_machines,
                 "wires": [["pin:PA25", "sw1.a"], ["sw1.b", "rail:GND"],
                           ["rail:3V3", "r1.a"], ["r1.b", "d1.a"],
                           ["d1.k", "pin:PA24"]]})
-            await asyncio.sleep(2.0)
+            # blinks counted in the twin's time: a loaded host stretches
+            # it, and a host-time window saw 3 flips
+            await app.session.sleep(2.0)
             slow = len(states)
             pull = str(await app.session.qmp.execute(
                 "qom-get", path="/machine/soc/port", property="pa-pull"))
             await app.bench_prop("sw1", "pressed", True)
-            await asyncio.sleep(2.0)
+            await app.session.sleep(2.0)
             bench = str(await app.session.qmp.execute(
                 "qom-get", path="/machine/soc/port", property="pa-bench"))
             await app.bench_prop("sw1", "pressed", False)

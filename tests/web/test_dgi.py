@@ -54,9 +54,17 @@ def test_dgi_on_the_mc00(qemu_path, qemu_machines):
                 out["before"] = await d.poll(DGI_I2C)
                 await d.enable(DGI_I2C)
                 await d.enable(DGI_GPIO, timestamps=True)
-                await asyncio.sleep(0.3)
-                out["i2c"] = await d.poll(DGI_I2C)
-                out["gpio"] = await d.poll(DGI_GPIO)
+                # until there is enough of both: the twin's time follows
+                # the host's only while the host has time to spare, and
+                # 0.3 s of a loaded host's held 10 packets, not 15
+                out["i2c"] = out["gpio"] = b""
+                end = asyncio.get_running_loop().time() + 30
+                while asyncio.get_running_loop().time() < end and (
+                        len(data_stream(out["i2c"])[0]) < 15 or
+                        len(out["gpio"]) < 16 * 5):
+                    await asyncio.sleep(0.1)
+                    out["i2c"] += await d.poll(DGI_I2C)
+                    out["gpio"] += await d.poll(DGI_GPIO)
                 out["spi"] = await d.poll(DGI_SPI)
             return out
         finally:

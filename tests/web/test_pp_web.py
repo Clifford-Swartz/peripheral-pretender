@@ -255,15 +255,57 @@ async def _until(cond, timeout: float = 30.0) -> bool:
     return True
 
 
-def _toggles(updates: list[tuple[float, dict]]) -> list[float]:
-    """Times at which LED0 went on or off."""
+def _frame_toggles(updates: list[tuple[float, dict]], lit) -> list[float]:
+    """Times at which the page's frames saw LED0 go on or off; @lit(pins):
+    on, off, or None for a frame without its group (the twin's time did
+    not move in it)."""
     times, last = [], None
     for t, pins in updates:
-        on = _led0(pins) > 0.5
+        on = lit(pins)
+        if on is None:
+            continue
         if last is not None and on != last:
             times.append(t)
         last = on
     return times
+
+
+def _pad_toggles(store, pad: str, t0: int, t1: int) -> int:
+    """Edges of @pad ("PA24") from @t0 to @t1, virtual ns, as the recorder
+    stamped them."""
+    from tools.pp.trace import PAD, SRC_PORT
+    pin = store.pad_number(pad)
+    level, n = store.level_at(pin, t0), 0
+    for _, kind, src, a, b in store.records(t0, t1):
+        if kind == PAD and src == SRC_PORT and a == pin:
+            n += level is not None and b != level
+            level = b
+    return n
+
+
+async def _blink(s: Session, updates: list, pad: str, lit):
+    """blinky: LED0's toggles in 2 s of the twin's time, then in 1 s with
+    SW0 held, counted from the recorder's edges where the machine has one,
+    else from the page's frames; and the toggles the frames saw. The frames
+    are sampled on the host's time: a loaded host stretches and jolts the
+    twin's time against it (shift=auto catches up in bursts), and a frame
+    count of an 8 Hz blink came out at 4."""
+    store = s.trace_store
+    t0 = store.now if store else 0
+    await s.sleep(2.0)
+    t1 = store.now if store else 0
+    slow = _frame_toggles(updates, lit)
+    n = len(updates)
+    await s.press("sw0", True)
+    t2 = store.now if store else 0
+    await s.sleep(1.0)
+    t3 = store.now if store else 0
+    await s.press("sw0", False)
+    fast = _frame_toggles(updates[n:], lit)
+    if store:
+        return (_pad_toggles(store, pad, t0, t1),
+                _pad_toggles(store, pad, t2, t3), len(slow) + len(fast))
+    return len(slow), len(fast), len(slow) + len(fast)
 
 
 @pytest.mark.qemu
@@ -286,23 +328,19 @@ def test_session_blinks_and_reads_sw0(qemu_path, qemu_machines):
         s = Session("pic32cm-mc00-cpro", BLINKY, emit)
         await s.start()
         try:
-            await s.sleep(2.0)       # the twin's time: blinks in it
-            slow = _toggles(updates)
-            n = len(updates)
-            await s.press("sw0", True)
-            await s.sleep(1.0)
-            await s.press("sw0", False)
-            fast = _toggles(updates[n:])
+            counts = await _blink(s, updates, "PA24", lambda pins: (
+                _led0(pins) > 0.5 if "a" in pins else None))
             await asyncio.sleep(0.3)
         finally:
             await s.stop()
-        return slow, fast, "".join(uart)
+        return counts, "".join(uart)
 
-    slow, fast, uart = asyncio.run(scenario())
+    (slow, fast, page), uart = asyncio.run(scenario())
     assert "PP blinky" in uart and "SW0 pressed" in uart
-    # 2 Hz: a toggle every 250 ms; 8 Hz while SW0 is held (sampled at 30 Hz)
-    assert 5 <= len(slow) <= 10, slow
-    assert len(fast) >= 7, fast
+    # 2 Hz: a toggle every 250 ms; 8 Hz while SW0 is held
+    assert 5 <= slow <= 10, slow
+    assert fast >= 7, fast
+    assert page >= 2, page                  # the page sees it blink
 
 
 @pytest.mark.qemu
@@ -325,17 +363,9 @@ def test_session_blinks(kit_qemu, board_id, name):
         pytest.skip(f"{board['demo_elf']} not built")
     pin = board["leds"][0]["pin"]                       # "PC05"
 
-    def led0(pins):
-        return pins[pin[1].lower()][int(pin[2:])][1]
-
-    def toggles(updates):
-        times, last = [], None
-        for t, pins in updates:
-            on = led0(pins) > 0.5
-            if last is not None and on != last:
-                times.append(t)
-            last = on
-        return times
+    def lit(pins):
+        group = pins.get(pin[1].lower())
+        return None if group is None else group[int(pin[2:])][1] > 0.5
 
     async def scenario():
         updates, uart = [], []
@@ -350,23 +380,18 @@ def test_session_blinks(kit_qemu, board_id, name):
                     groups=pin_groups(board))
         await s.start()
         try:
-            await s.sleep(2.0)       # the twin's time: blinks in it
-            slow = toggles(updates)
-            n = len(updates)
-            await s.press("sw0", True)
-            await s.sleep(1.0)
-            await s.press("sw0", False)
-            fast = toggles(updates[n:])
+            counts = await _blink(s, updates, pin, lit)
             await asyncio.sleep(0.3)
         finally:
             await s.stop()
-        return slow, fast, "".join(uart)
+        return counts, "".join(uart)
 
-    slow, fast, uart = asyncio.run(scenario())
+    (slow, fast, page), uart = asyncio.run(scenario())
     assert "PP blinky" in uart and name in uart, uart
     assert "SW0 pressed" in uart, uart
-    assert 5 <= len(slow) <= 10, slow
-    assert len(fast) >= 7, fast
+    assert 5 <= slow <= 10, slow
+    assert fast >= 7, fast
+    assert page >= 2, page                  # the page sees it blink
 
 
 @pytest.mark.qemu
@@ -665,14 +690,8 @@ def test_session_ev66e56a_blinky_and_8x8g():
             pytest.skip(f"{app}.elf not built (make -C firmware/avr-hello)")
     board = json.loads((BOARDS / "ev66e56a" / "board.json").read_text())
 
-    def toggles(updates):
-        times, last = [], None
-        for t, pins in updates:
-            on = pins["b"][3][1] > 0.5
-            if last is not None and on != last:
-                times.append(t)
-            last = on
-        return times
+    def lit(pins):
+        return pins["b"][3][1] > 0.5 if "b" in pins else None
 
     async def scenario():
         updates, uart, states = [], [], []
@@ -689,13 +708,7 @@ def test_session_ev66e56a_blinky_and_8x8g():
                     groups=pin_groups(board))
         await s.start()
         try:
-            await s.sleep(2.0)       # the twin's time: blinks in it
-            slow = toggles(updates)
-            n = len(updates)
-            await s.press("sw0", True)
-            await s.sleep(1.0)
-            await s.press("sw0", False)
-            fast = toggles(updates[n:])
+            slow, fast, page = await _blink(s, updates, "PB3", lit)
             await asyncio.sleep(0.3)
         finally:
             await s.stop()
@@ -707,12 +720,13 @@ def test_session_ev66e56a_blinky_and_8x8g():
             await asyncio.sleep(1.5)
         finally:
             await m.stop()
-        return slow, fast, "".join(uart), states
+        return (slow, fast, page), "".join(uart), states
 
-    slow, fast, uart, states = asyncio.run(scenario())
+    (slow, fast, page), uart, states = asyncio.run(scenario())
     assert "PP blinky" in uart and "SW0 pressed" in uart, uart
-    assert 5 <= len(slow) <= 10, slow
-    assert len(fast) >= 7, fast
+    assert 5 <= slow <= 10, slow
+    assert fast >= 7, fast
+    assert page >= 2, page                  # the page sees it blink
     assert "frame: 3C 42 A9 85 85 A9 42 3C" in uart, uart
     frames = {f for f in states if f}
     assert len(frames) >= 3, frames        # the text scrolls
@@ -746,19 +760,23 @@ def test_session_buzz(qemu_path, qemu_machines):
 
         s = Session("pic32cm-mc00-cpro,ext1=buzz", BUZZ_DEMO, emit,
                     watch=[slot_watch("ext1", *p) for p in watched(CLICKS["buzz"])])
+        def whole_tune():
+            heard = {f for f, _ in tones}
+            return 0 in heard and all(any(abs(f - n) <= 1 for f in heard)
+                                      for n in (523, 659, 784, 1047))
+
         await s.start()
         try:
-            await asyncio.sleep(2.5)
+            # until the page has heard every note and a rest: it polls on
+            # the host's time, and a loaded host missed the 784 Hz one
+            await _until(whole_tune)
+            await s.sleep(0.5)
             tune = list(tones)
             await s.press("sw0", True)
             # The firmware looks at SW0 between notes; under load that can
             # take a while, so wait for the A4 rather than sampling once
-            held = (0, 0)
-            for _ in range(40):
-                await asyncio.sleep(0.1)
-                held = tones[-1]
-                if held[0] == 440:
-                    break
+            await _until(lambda: tones[-1][0] == 440)
+            held = tones[-1]
             await s.press("sw0", False)
             await asyncio.sleep(0.5)
             after = tones[-1]
