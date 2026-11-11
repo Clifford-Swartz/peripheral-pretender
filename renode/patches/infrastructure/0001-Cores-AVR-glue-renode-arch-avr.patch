@@ -1,0 +1,31 @@
+From 38e947285f44ade9dbefd4aeb4575d386b12d2a3 Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 16:08:03 -0700
+Subject: [PATCH 1/5] Cores: AVR glue (renode/arch/avr)
+
+Peripheral Pretender, AI-assisted; not for upstream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../Cores/renode/arch/avr/renode_avr_callbacks.c         | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+ create mode 100644 src/Emulator/Cores/renode/arch/avr/renode_avr_callbacks.c
+
+diff --git a/src/Emulator/Cores/renode/arch/avr/renode_avr_callbacks.c b/src/Emulator/Cores/renode/arch/avr/renode_avr_callbacks.c
+new file mode 100644
+index 000000000..df5b6f39b
+--- /dev/null
++++ b/src/Emulator/Cores/renode/arch/avr/renode_avr_callbacks.c
+@@ -0,0 +1,9 @@
++//
++// Peripheral Pretender, AI-assisted. MIT License, as the rest of this
++// directory (Renode's glue between tlib and the C# CPU class).
++//
++#include "arch_callbacks.h"
++#include "renode_imports.h"
++
++EXTERNAL_AS(void, AvrWdr, tlib_avr_wdr)
++EXTERNAL_AS(void, AvrIrqEvent, tlib_avr_irq_event, int32_t, int32_t)
+-- 
+2.53.0.windows.2
+

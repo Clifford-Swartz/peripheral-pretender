@@ -1,0 +1,487 @@
+From 133440bce1621f833a6861f7d653ed85e1505909 Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 16:07:46 -0700
+Subject: [PATCH 04/12] avr: the port script and its templates in arch/avr/port
+ (out of the C glob)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/avr/port/port_translate.py   | 113 +++++++++++++++
+ arch/avr/port/translate_head.c.in | 104 +++++++++++++
+ arch/avr/port/translate_tail.c.in | 233 ++++++++++++++++++++++++++++++
+ 3 files changed, 450 insertions(+)
+ create mode 100644 arch/avr/port/port_translate.py
+ create mode 100644 arch/avr/port/translate_head.c.in
+ create mode 100644 arch/avr/port/translate_tail.c.in
+
+diff --git a/arch/avr/port/port_translate.py b/arch/avr/port/port_translate.py
+new file mode 100644
+index 00000000..9e415b07
+--- /dev/null
++++ b/arch/avr/port/port_translate.py
+@@ -0,0 +1,113 @@
++"""Port QEMU 11's target/avr/translate.c to tlib's translator API.
++
++    py arch/avr/port/port_translate.py <pp-qemu>/target/avr/translate.c arch/avr/translate.c
++    (QEMU's decoder: <pp-qemu>/scripts/decodetree.py --decode decode_insn --insnwidth 16
++     -o arch/avr/decode-insn.c.inc arch/avr/insn.decode)
++
++Peripheral Pretender, AI-assisted; LGPL-2.1-or-later, as tlib.
++
++The instruction translators (trans_*) are kept as QEMU has them; this
++script rewrites the QEMU 11 idioms tlib does not have and replaces the
++TranslatorOps glue at the end with tlib's hooks (translate_tail.c.in next
++to this script; translate_head.c.in starts the file). Each rewrite is listed in RULES with why; an expected count
++guards against QEMU changing under us.
++"""
++
++import re
++import sys
++from pathlib import Path
++
++HEADER = Path(__file__).with_name("translate_head.c.in").read_text()
++TAIL = Path(__file__).with_name("translate_tail.c.in").read_text()
++
++# (pattern, replacement, expected count or None)
++RULES = [
++    # tlib names the env pointer cpu_env; globals hang off TCG_AREG0
++    (r"tcg_global_mem_new_i32\(tcg_env, ", "tcg_global_mem_new_i32(TCG_AREG0, ", 17),
++    (r"\btcg_env\b", "cpu_env", None),
++    # QEMU 11 temps live for the whole TB and are freed by TCG; tlib's
++    # plain temps die at a label and must be freed: a tracked local temp
++    (r"\btcg_temp_new_i32\(\)", "avr_temp_new()", None),
++    (r"\btcg_temp_new\(\)", "avr_temp_new()", None),
++    # QEMU 11 constants are interned and never freed: a tracked local
++    (r"\btcg_constant_i32\(", "avr_const(", None),
++    # labels are ints in tlib
++    (r"TCGLabel \*(\w+) = gen_new_label\(\)", r"int \1 = gen_new_label()", 2),
++    # the state struct
++    (r"\bCPUAVRState\b", "CPUState", None),
++    (r"void avr_cpu_tcg_init\(void\)", "void translate_init(void)", 1),
++    # code fetch: tlib reads code through the code MMU index
++    (r"translator_lduw_end\(ctx->env, &ctx->base, ctx->npc\+\+ \* 2, MO_LE\)",
++     "lduw_code(ctx->npc++ * 2)", 1),
++    # no indirect TB lookup in tlib: return to the CPU loop
++    (r"tcg_gen_lookup_and_goto_ptr\(\);", "gen_exit_tb_no_chaining(ctx->base.tb);", None),
++    # translator state kept in DisasContext (tlib's base has no max_insns)
++    (r"ctx->base\.max_insns = MIN\(ctx->base\.max_insns,\s*ctx->base\.num_insns \+ 1\);",
++     "ctx->max_insns = MIN(ctx->max_insns, ctx->num_insns + 1);", 1),
++    # TCGv is an index in tlib: NULL is TCGV_UNUSED
++    (r"ctx->skip_var1 == NULL", "TCGV_IS_UNUSED_I32(ctx->skip_var1)", None),
++    (r"ctx->skip_var1 = NULL;", "TCGV_UNUSED_I32(ctx->skip_var1);", None),
++]
++
++
++def port(src: str) -> str:
++    # the instruction translators: from the first helper after the
++    # DisasContext definition to the core translation mechanism
++    start = src.index("void avr_cpu_tcg_init(void)")
++    end = src.index("/*\n *  Core translation mechanism functions:")
++    body = src[start:end]
++
++    # the globals, before the DisasContext (which lives in cpu.h)
++    gstart = src.index("static TCGv cpu_pc;")
++    gend = src.index("#define DISAS_EXIT")
++    globs = src[gstart:gend]
++
++    body = globs + body
++    for pat, rep, expect in RULES:
++        body, n = re.subn(pat, rep, body)
++        if expect is not None and n != expect:
++            sys.exit(f"rule {pat!r}: {n} matches, expected {expect}")
++
++    # gen_goto_tb: tlib chains with gen_exit_tb(tb, n) on the same page
++    old_goto = body[body.index("static void gen_goto_tb("):]
++    old_goto = old_goto[:old_goto.index("\n}\n") + 3]
++    new_goto = '''static void gen_goto_tb(DisasContext *ctx, unsigned tb_slot_idx,
++                        target_ulong dest)
++{
++    TranslationBlock *tb = ctx->base.tb;
++
++    /*
++     * pp: a TB of one instruction that may open or count a CCP window
++     * looks its successor up: the TB flags change with the window.
++     */
++    if (!(tb->flags & (TB_FLAGS_FULL_ACCESS | TB_FLAGS_CCP)) &&
++        ((dest * 2) & TARGET_PAGE_MASK) == (tb->pc & TARGET_PAGE_MASK)) {
++        tcg_gen_goto_tb(tb_slot_idx);
++        tcg_gen_movi_i32(cpu_pc, dest);
++        gen_exit_tb(tb, tb_slot_idx);
++    } else {
++        tcg_gen_movi_i32(cpu_pc, dest);
++        gen_exit_tb_no_chaining(tb);
++    }
++    ctx->base.is_jmp = DISAS_NORETURN;
++}
++'''
++    body = body.replace(old_goto, new_goto)
++
++    # SLEEP: tlib resumes at the saved PC, which must be past SLEEP
++    sleep = "static bool trans_SLEEP(DisasContext *ctx, arg_SLEEP *a)\n{\n"
++    if sleep not in body:
++        sys.exit("trans_SLEEP not found")
++    body = body.replace(sleep, sleep + "    tcg_gen_movi_tl(cpu_pc, ctx->npc);\n")
++
++    return HEADER + body + TAIL
++
++
++def main() -> None:
++    src = Path(sys.argv[1]).read_text()
++    out = port(src)
++    Path(sys.argv[2]).write_text(out, newline="\n")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/arch/avr/port/translate_head.c.in b/arch/avr/port/translate_head.c.in
+new file mode 100644
+index 00000000..7c7085e7
+--- /dev/null
++++ b/arch/avr/port/translate_head.c.in
+@@ -0,0 +1,104 @@
++/*
++ * AVR translation to TCG for tlib
++ *
++ * Ported from QEMU's target/avr/translate.c:
++ * Copyright (c) 2019-2020 Michael Rolnik
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, see
++ * <http://www.gnu.org/licenses/lgpl-2.1.html>
++ *
++ * GENERATED by tools/port_translate.py (Peripheral Pretender) from QEMU
++ * 11.1.2's target/avr/translate.c with the pp-qemu changes: do not edit,
++ * change the script or its translate_head.c / translate_tail.c. The
++ * instruction translators are QEMU's; the rewrites map QEMU 11's
++ * translator API onto tlib's (temps, constants, labels, the TB loop).
++ * Lines marked "pp:" carry Peripheral Pretender AVRxt additions (licence
++ * note in pp_avrxt.c).
++ */
++
++#include "cpu.h"
++#include "arch_callbacks.h"
++#include "tb-helper.h"
++#include "bit_helper.h"
++
++/* QEMU names tlib spells differently */
++#define TCGV_IS_UNUSED_I32(x) (GET_TCGV_I32(x) == -1)
++#define LOG_UNIMP LOG_LEVEL_WARNING
++#define qemu_log_mask(level, ...) tlib_printf(level, __VA_ARGS__)
++
++#ifndef MIN
++#define MIN(a, b) ((a) < (b) ? (a) : (b))
++#endif
++
++/* QEMU's DISAS_TARGET_n and the generic ones tlib lacks */
++#define DISAS_NORETURN 4  /* the TB has ended in the instruction */
++#define DISAS_TOO_MANY 5  /* the TB ends after this instruction */
++#define DISAS_EXIT     6  /* We want return to the cpu main loop.  */
++#define DISAS_LOOKUP   7  /* We have a variable condition exit.  */
++#define DISAS_CHAIN    8  /* We have a single condition exit.  */
++
++/*
++ * Temps of one instruction. QEMU 11 temps live until the TB ends and TCG
++ * frees them; tlib's must be freed, and a plain tlib temp dies at a label
++ * (AVR's skips branch over an instruction). So every temp is a local
++ * temp, freed when its instruction is translated, except the skip
++ * operands the next instruction reads.
++ */
++#define AVR_MAX_INSN_TEMPS 64
++static TCGv_i32 avr_insn_temps[AVR_MAX_INSN_TEMPS];
++static int avr_n_insn_temps;
++
++static TCGv_i32 avr_track(TCGv_i32 t)
++{
++    if (avr_n_insn_temps >= AVR_MAX_INSN_TEMPS) {
++        tlib_abort("AVR: too many TCG temps in one instruction");
++    }
++    avr_insn_temps[avr_n_insn_temps++] = t;
++    return t;
++}
++
++static TCGv_i32 avr_temp_new(void)
++{
++    return avr_track(tcg_temp_local_new_i32());
++}
++
++static TCGv_i32 avr_const(int32_t value)
++{
++    return avr_track(tcg_const_local_i32(value));
++}
++
++static bool avr_same_temp(TCGv_i32 a, TCGv_i32 b)
++{
++    return !TCGV_IS_UNUSED_I32(a) && !TCGV_IS_UNUSED_I32(b) &&
++           GET_TCGV_I32(a) == GET_TCGV_I32(b);
++}
++
++/* Free the instruction's temps, keeping the skip operands for the next */
++static void avr_free_insn_temps(DisasContext *ctx, bool keep_skip)
++{
++    int i, kept = 0;
++
++    for (i = 0; i < avr_n_insn_temps; i++) {
++        TCGv_i32 t = avr_insn_temps[i];
++
++        if (keep_skip && (avr_same_temp(t, ctx->skip_var0) ||
++                          avr_same_temp(t, ctx->skip_var1))) {
++            avr_insn_temps[kept++] = t;
++        } else {
++            tcg_temp_free_i32(t);
++        }
++    }
++    avr_n_insn_temps = kept;
++}
++
+diff --git a/arch/avr/port/translate_tail.c.in b/arch/avr/port/translate_tail.c.in
+new file mode 100644
+index 00000000..91b6814d
+--- /dev/null
++++ b/arch/avr/port/translate_tail.c.in
+@@ -0,0 +1,233 @@
++/*
++ *  Core translation mechanism functions:
++ *
++ *    - translate()
++ *    - canonicalize_skip()
++ *    - tlib's hooks: setup_disas_context(), gen_intermediate_code(),
++ *      gen_intermediate_code_epilogue(), restore_state_to_opc(), ...
++ *
++ *  QEMU's TranslatorOps (init_disas_context, insn_start, translate_insn,
++ *  tb_stop) map onto tlib's hooks one to one; tlib's loop calls
++ *  gen_intermediate_code() once per instruction and stops when it
++ *  returns 0 or is_jmp is no longer DISAS_NEXT.
++ */
++static void translate(DisasContext *ctx)
++{
++    uint32_t opcode = next_word(ctx);
++
++    if (!decode_insn(ctx, opcode)) {
++        gen_helper_unsupported(cpu_env);
++        ctx->base.is_jmp = DISAS_NORETURN;
++    }
++}
++
++/* Standardize the cpu_skip condition to NE.  */
++static bool canonicalize_skip(DisasContext *ctx)
++{
++    switch (ctx->skip_cond) {
++    case TCG_COND_NEVER:
++        /* Normal case: cpu_skip is known to be false.  */
++        return false;
++
++    case TCG_COND_ALWAYS:
++        /*
++         * Breakpoint case: cpu_skip is known to be true, via TB_FLAGS_SKIP.
++         * The breakpoint is on the instruction being skipped, at the start
++         * of the TranslationBlock.  No need to update.
++         */
++        return false;
++
++    case TCG_COND_NE:
++        if (TCGV_IS_UNUSED_I32(ctx->skip_var1)) {
++            tcg_gen_mov_tl(cpu_skip, ctx->skip_var0);
++        } else {
++            tcg_gen_xor_tl(cpu_skip, ctx->skip_var0, ctx->skip_var1);
++            TCGV_UNUSED_I32(ctx->skip_var1);
++        }
++        break;
++
++    default:
++        /* Convert to a NE condition vs 0. */
++        if (TCGV_IS_UNUSED_I32(ctx->skip_var1)) {
++            tcg_gen_setcondi_tl(ctx->skip_cond, cpu_skip, ctx->skip_var0, 0);
++        } else {
++            tcg_gen_setcond_tl(ctx->skip_cond, cpu_skip,
++                               ctx->skip_var0, ctx->skip_var1);
++            TCGV_UNUSED_I32(ctx->skip_var1);
++        }
++        ctx->skip_cond = TCG_COND_NE;
++        break;
++    }
++    ctx->skip_var0 = cpu_skip;
++    return true;
++}
++
++/* QEMU's avr_tr_init_disas_context */
++void setup_disas_context(DisasContextBase *base, CPUState *env)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    uint32_t tb_flags = ctx->base.tb->flags;
++
++    ctx->env = env;
++    ctx->npc = ctx->base.pc / 2;
++    ctx->num_insns = 0;
++    ctx->max_insns = TCG_MAX_INSNS;
++    avr_n_insn_temps = 0;
++
++    ctx->skip_cond = TCG_COND_NEVER;
++    TCGV_UNUSED_I32(ctx->skip_var0);
++    TCGV_UNUSED_I32(ctx->skip_var1);
++    if (tb_flags & TB_FLAGS_SKIP) {
++        ctx->skip_cond = TCG_COND_ALWAYS;
++        ctx->skip_var0 = cpu_skip;
++    }
++
++    if (tb_flags & TB_FLAGS_FULL_ACCESS) {
++        /*
++         * This flag is set by ST/LD instruction we will regenerate it ONLY
++         * with mem/cpu memory access instead of mem access
++         */
++        ctx->max_insns = 1;
++    }
++    if (tb_flags & TB_FLAGS_CCP) {
++        /* pp: a CCP window counts executed instructions: one per TB */
++        ctx->max_insns = 1;
++    }
++}
++
++/* tlib stores the PC before each instruction unless told not to */
++void gen_sync_pc(DisasContext *ctx)
++{
++    tcg_gen_movi_tl(cpu_pc, ctx->base.pc / 2);
++}
++
++int gen_breakpoint(DisasContextBase *base, CPUBreakpoint *bp)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    tcg_gen_movi_tl(cpu_pc, ctx->base.pc / 2);
++    gen_helper_debug(cpu_env);
++    ctx->base.is_jmp = DISAS_NORETURN;
++    return 1;
++}
++
++/* QEMU's avr_tr_insn_start and avr_tr_translate_insn */
++int gen_intermediate_code(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    target_long npc_first = ctx->npc;
++    int skip_label = -1;
++
++    ctx->num_insns++;
++    tcg_gen_insn_start(ctx->npc * 2);
++
++    if (ctx->base.tb->flags & TB_FLAGS_CCP) {
++        gen_helper_ccp_tick(cpu_env); /* pp */
++    }
++
++    /* Conditionally skip the next instruction, if indicated.  */
++    if (ctx->skip_cond != TCG_COND_NEVER) {
++        skip_label = gen_new_label();
++        if (avr_same_temp(ctx->skip_var0, cpu_skip)) {
++            /*
++             * Copy cpu_skip so that we may zero it before the branch.
++             * This ensures that cpu_skip is non-zero after the label
++             * if and only if the skipped insn itself sets a skip.
++             */
++            ctx->skip_var0 = avr_temp_new();
++            tcg_gen_mov_tl(ctx->skip_var0, cpu_skip);
++            tcg_gen_movi_tl(cpu_skip, 0);
++        }
++        if (ctx->skip_cond == TCG_COND_ALWAYS) {
++            /* QEMU 11's brcond folds ALWAYS into a branch; tlib's does not */
++            tcg_gen_br(skip_label);
++        } else if (TCGV_IS_UNUSED_I32(ctx->skip_var1)) {
++            tcg_gen_brcondi_tl(ctx->skip_cond, ctx->skip_var0, 0, skip_label);
++        } else {
++            tcg_gen_brcond_tl(ctx->skip_cond, ctx->skip_var0,
++                              ctx->skip_var1, skip_label);
++            TCGV_UNUSED_I32(ctx->skip_var1);
++        }
++        ctx->skip_cond = TCG_COND_NEVER;
++        TCGV_UNUSED_I32(ctx->skip_var0);
++    }
++
++    translate(ctx);
++
++    ctx->base.pc = ctx->npc * 2;
++    ctx->base.tb->size += (ctx->npc - npc_first) * 2;
++
++    if (skip_label >= 0) {
++        canonicalize_skip(ctx);
++        gen_set_label(skip_label);
++
++        switch (ctx->base.is_jmp) {
++        case DISAS_NORETURN:
++            ctx->base.is_jmp = DISAS_CHAIN;
++            break;
++        case DISAS_NEXT:
++            if (ctx->base.tb->flags & TB_FLAGS_SKIP) {
++                ctx->base.is_jmp = DISAS_TOO_MANY;
++            }
++            break;
++        default:
++            break;
++        }
++    }
++
++    avr_free_insn_temps(ctx, ctx->skip_cond != TCG_COND_NEVER);
++
++    if (ctx->base.is_jmp == DISAS_NEXT) {
++        target_ulong page_first = ctx->base.tb->pc & TARGET_PAGE_MASK;
++
++        if ((ctx->base.pc - page_first) >= TARGET_PAGE_SIZE - 4) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        } else if (ctx->num_insns >= ctx->max_insns) {
++            ctx->base.is_jmp = DISAS_TOO_MANY;
++        }
++    }
++    return ctx->base.is_jmp == DISAS_NEXT;
++}
++
++/* QEMU's avr_tr_tb_stop */
++uint32_t gen_intermediate_code_epilogue(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    bool nonconst_skip = canonicalize_skip(ctx);
++    /*
++     * Because we disable interrupts while env->skip is set,
++     * we must return to the main loop to re-evaluate afterward.
++     */
++    bool force_exit = ctx->base.tb->flags & TB_FLAGS_SKIP;
++
++    switch (ctx->base.is_jmp) {
++    case DISAS_NORETURN:
++        tlib_assert(!nonconst_skip);
++        break;
++    case DISAS_NEXT:
++    case DISAS_TOO_MANY:
++    case DISAS_CHAIN:
++        if (!nonconst_skip && !force_exit) {
++            gen_goto_tb(ctx, 1, ctx->npc);
++            break;
++        }
++        tcg_gen_movi_tl(cpu_pc, ctx->npc);
++        /* fall through */
++    case DISAS_LOOKUP:
++    case DISAS_EXIT:
++        gen_exit_tb_no_chaining(ctx->base.tb);
++        break;
++    default:
++        tlib_abort("AVR: unexpected is_jmp at the end of a TB");
++    }
++    /* the skip operands of the last instruction, if any */
++    avr_free_insn_temps(ctx, false);
++    return 0;
++}
++
++void restore_state_to_opc(CPUState *env, TranslationBlock *tb,
++                          target_ulong *data)
++{
++    env->pc_w = data[0] / 2;
++}
++
+-- 
+2.53.0.windows.2
+

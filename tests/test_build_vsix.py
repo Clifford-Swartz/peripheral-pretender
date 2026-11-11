@@ -28,3 +28,27 @@ def test_bundled_firmware_covers_boards_and_templates():
         demo = json.loads(b.read_text(encoding="utf-8")).get("demo_elf")
         if demo:
             assert demo in firmware, b.parent.name
+
+
+def test_renode_cores_staged(tmp_path, monkeypatch):
+    """--renode-cores: every tlib core of ours (renode/setup.sh's cores/
+    folder) goes into the Renode pack's platform-lib, next to Renode's own
+    cores (renode/cores)."""
+    mod = _build_vsix()
+    renode = tmp_path / "renode_1.17.0-portable"
+    lib = renode / "platform-lib" / "win-x64"
+    lib.mkdir(parents=True)
+    (renode / "renode.exe").write_bytes(b"")
+    (lib / "translate-arm-m-le.so").write_bytes(b"arm")
+    cores = tmp_path / "cores"
+    cores.mkdir()
+    ours = [f"translate-{c}-le.so" for c in ("avr", "pic16", "pic18", "pic24", "mips")]
+    for name in ours:
+        (cores / name).write_bytes(name.encode())
+    monkeypatch.setattr(mod, "PACK_STAGE", tmp_path / "stage")
+    mod.stage_renode(renode, cores)
+    staged = tmp_path / "stage" / "renode" / "renode" / "platform-lib" / "win-x64"
+    assert sorted(p.name for p in staged.glob("translate-*.so")) == \
+        sorted(ours + ["translate-arm-m-le.so"])
+    for name in ours:
+        assert (staged / name).read_bytes() == name.encode()

@@ -64,6 +64,9 @@ whole Renode tree at the release tag, not tlib alone.
 
 ## 3. Toolchain and build
 
+Every core of ours, built from the repo at once: `renode/setup.sh`
+(section 11). What follows is how a new core is developed.
+
 One-time, in a scratch folder (`E:/pp-wt/r-<core>-scratch`):
 
 ```
@@ -634,3 +637,50 @@ Index, Wired, EntryHi, ...), the PPS hand-over of UART TX pins and the UART
 frames on the pads (pp_wire), the microAptiv cores. There is no fleet suite
 for the PIC32MX470 Curiosity (no Microchip example images): `fleet --engine
 renode` has no rows for it.
+
+## 11. One Renode with every core (renode/cores)
+
+The cores were ported on separate branches (`pp/<core>` in tlib and
+Infrastructure, `renode/<core>` in the repo), each from tlib's `pp/avr`. They
+come together as follows; do the same for a sixth core.
+
+- **tlib `pp/main`** merges `pp/avr`, `pp/pic16`, `pp/pic18`, `pp/pic24` and
+  `pp/mips`. The cores share almost nothing outside `arch/<core>`: the
+  `ARCH_HAS_IO_HOOKS` hook in `include/softmmu_template.h` (the AVR's; the
+  PICs do without it) and `TARGET_INSN_START_EXTRA_WORDS` in CMakeLists.txt
+  (MIPS: 2). The five merged without a conflict. **Infrastructure `pp/main`**
+  merges the five glue folders (`Cores/renode/arch/<core>`); the only
+  conflict is the tlib pointer, set to tlib's `pp/main`.
+- **The repo** keeps them as patch series, `renode/patches/tlib` and
+  `renode/patches/infrastructure`, exported from `pp/series` (the same
+  commits in one line), on the commits Renode v1.17.0 pins (renode/README.md
+  says which and why). `renode/setup.sh` clones the pins, applies the series
+  (`git am --keep-cr`) and builds every core;
+  `py scripts/check_renode_replay.py --src <checkouts>` proves the replay
+  equals `pp/main`. Never edit a patch by hand: change the branch, export.
+- **Python**: one `platform.tlib_core(device)` says which core of ours runs
+  a device (the AVR8X, PIC18, PIC24 and MIPS parts by list, a PIC16 by its
+  core type) and `has_cpu()` is `CPU_TYPES` or that. `generate()` has one
+  block per core (PIC18 first: its descriptor's `device` is a name, not an
+  object) and every platform loads an image through `Platform.load()`:
+  `Platform.loader` (image, folder) -> monitor commands, for the PIC16
+  (`LoadFirmware`), the PIC24 (program words at twice their address) and
+  MIPS (`mips.loadable()`, physical addresses); `sysbus LoadELF` otherwise.
+  `has_recorder()` is the cores in `RECORDER_CORES` (the PIC16 so far: the
+  event recorder, pad statistics, probes); a core opts in there and in its
+  `generate()`. `lockstep.CORES` has every core; a `Core` either names its
+  kit (`board`: Renode runs the kit's platform) or its memories with a
+  `loader`, and may add `step_memory`, `extra`, `until`, `elf_args` (PIC18)
+  and `bp_scale` (PIC24). `pp_accept.renode_kits.SWEPT_TLIB_CORES` says
+  which cores' kits the Renode register sweep covers (MIPS so far).
+- **Build and install**, in an MSYS2 UCRT64 shell:
+
+  ```
+  renode/setup.sh --install <portable Renode> <scratch>/pp-renode
+  export PP_RENODE=<portable Renode>/renode.exe
+  py -m pytest tests/renode/test_renode_{avr,pic16,pic18,pic24,mips}.py
+  py scripts/build_vsix.py --renode-cores <scratch>/pp-renode/cores
+  ```
+
+  Install into a copy of the portable Renode, never into one other agents
+  run. Each test file skips when its core is missing from `PP_RENODE`.

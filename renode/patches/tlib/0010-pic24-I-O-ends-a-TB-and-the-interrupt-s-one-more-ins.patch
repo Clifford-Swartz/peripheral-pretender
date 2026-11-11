@@ -1,0 +1,326 @@
+From a6bc64f77efea0918e32354c1c8c7acb6b75a1ba Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 18:55:39 -0700
+Subject: [PATCH 10/12] pic24: I/O ends a TB, and the interrupt's one more
+ instruction is counted
+
+pp-qemu (QEMU 11's cpu_io_recompile(), with or without -icount) ends a
+TB after any instruction that reaches an SFR: helper_io_check does the
+same after an instruction whose data access hit the SFRs (io_end, from
+the emulator). An exit request returns to the emulator before a TB
+runs, so irq_step's one more instruction is counted, not assumed. With
+both, the interrupt tests' stack frames match pp-qemu and the MPLAB X
+simulator.
+
+Peripheral Pretender: a personal project. AI-assisted code; not for
+submission upstream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ arch/pic24/arch_exports.c           |  5 ++++
+ arch/pic24/arch_exports.h           |  1 +
+ arch/pic24/cpu.h                    | 17 ++++++++++++
+ arch/pic24/helper.c                 | 41 +++++++++++++++++++++++++++++
+ arch/pic24/helper.h                 |  1 +
+ arch/pic24/port/port_translate.py   |  3 +++
+ arch/pic24/port/translate_head.c.in |  8 ++++++
+ arch/pic24/port/translate_tail.c.in | 15 +++++++++++
+ arch/pic24/translate.c              | 29 +++++++++++++++++---
+ 9 files changed, 117 insertions(+), 3 deletions(-)
+
+diff --git a/arch/pic24/arch_exports.c b/arch/pic24/arch_exports.c
+index 722d6933..da51b678 100644
+--- a/arch/pic24/arch_exports.c
++++ b/arch/pic24/arch_exports.c
+@@ -46,6 +46,8 @@ uint32_t tlib_pic24_get_state(int32_t which)
+             return (uint32_t)cpu->irq_level;
+         case PIC24_STATE_TRAPS:
+             return cpu->traps;
++        case PIC24_STATE_IO_END:
++            return cpu->io_end;
+         default:
+             return 0;
+     }
+@@ -65,6 +67,9 @@ void tlib_pic24_set_state(int32_t which, uint32_t value)
+         case PIC24_STATE_IVT_BASE:
+             cpu->ivt_base = value & 0x7ffffe;
+             break;
++        case PIC24_STATE_IO_END:
++            cpu->io_end = value & 0xffff;
++            break;
+         default:
+             break;
+     }
+diff --git a/arch/pic24/arch_exports.h b/arch/pic24/arch_exports.h
+index 5517e3c4..6ec469e9 100644
+--- a/arch/pic24/arch_exports.h
++++ b/arch/pic24/arch_exports.h
+@@ -19,6 +19,7 @@ enum {
+     PIC24_STATE_IRQ_VECTOR = 5,    /* read: what the controller pushed */
+     PIC24_STATE_IRQ_LEVEL = 6,
+     PIC24_STATE_TRAPS = 7, /* read: pending traps */
++    PIC24_STATE_IO_END = 8, /* end of the SFRs: I/O ends a TB there */
+ };
+ 
+ /*
+diff --git a/arch/pic24/cpu.h b/arch/pic24/cpu.h
+index 4373f391..2a4310d1 100644
+--- a/arch/pic24/cpu.h
++++ b/arch/pic24/cpu.h
+@@ -162,13 +162,30 @@ typedef struct CPUState {
+      * instruction after the one setting an IFS flag completes first.
+      */
+     uint32_t irq_step;
++    /*
++     * tlib: the instruction count when irq_step became 2. tlib may come
++     * back to the interrupt check without running a TB (an exit request
++     * returns to the emulator first), so "one more instruction" is
++     * counted, not assumed.
++     */
++    uint64_t irq_step_mark;
+     uint32_t ivt_base; /* program address of IVT entry 0 */
+     uint32_t vector;   /* the IVT entry being taken */
+ 
++    /*
++     * tlib: an instruction reached the SFRs (core_regs_end to io_end).
++     * pp-qemu ends a TB after any instruction that does I/O (QEMU 11's
++     * cpu_io_recompile(), with or without -icount): interrupts are
++     * checked there. The translator checks this after each instruction
++     * that accesses the data space (helper_io_check).
++     */
++    uint32_t io_access;
++
+     /* Kept over a reset (pp-qemu: the CPU object's properties) */
+     uint64_t features;
+     uint32_t sp_reset;      /* W15 at reset */
+     uint32_t core_regs_end; /* end of the CPU's data addresses (0x80) */
++    uint32_t io_end;        /* end of the SFRs (0: no I/O boundaries) */
+ 
+     CPU_COMMON
+ } CPUState;
+diff --git a/arch/pic24/helper.c b/arch/pic24/helper.c
+index 6fc70085..84f65b83 100644
+--- a/arch/pic24/helper.c
++++ b/arch/pic24/helper.c
+@@ -200,6 +200,11 @@ int process_interrupt(int interrupt_request, CPUState *env)
+     if(entry >= PIC24_NUM_TRAPS && env->irq_step == 1) {
+         /* One more instruction first (a TB of one, back here) */
+         env->irq_step = 2;
++        env->irq_step_mark = env->instructions_count_total_value;
++        return 0;
++    }
++    if(entry >= PIC24_NUM_TRAPS && env->irq_step == 2 && env->instructions_count_total_value == env->irq_step_mark) {
++        /* tlib: back here before that instruction ran */
+         return 0;
+     }
+     env->irq_step = 0;
+@@ -625,6 +630,9 @@ static uint32_t data_read(CPUState *env, uint32_t ea, int size, void *ra)
+     if(ea >= 0x8000) {
+         return eds_read(env, ea, size, ra);
+     }
++    if(ea < env->io_end) {
++        env->io_access = 1;
++    }
+     return size == 1 ? ldb_idx(ea, PIC24_MMU_DATA_IDX, ra) : ldw_idx(ea, PIC24_MMU_DATA_IDX, ra);
+ }
+ 
+@@ -645,6 +653,8 @@ static void data_write(CPUState *env, uint32_t ea, uint32_t val, int size, void
+             return;
+         }
+         ea = (env->dswpag & 0x1ff) << 15 | (ea & 0x7fff);
++    } else if(ea < env->io_end) {
++        env->io_access = 1;
+     }
+     if(size == 1) {
+         __inner_stb_mmu(ea, val, PIC24_MMU_DATA_IDX, ra);
+@@ -1341,6 +1351,37 @@ void HELPER(illegal)(CPUState *env)
+     cpu_loop_exit(env);
+ }
+ 
++/*
++ * After an instruction that may have reached the SFRs: if it did, and
++ * more instructions follow in this TB, the TB ends here (pp-qemu: QEMU
++ * rewinds a TB whose middle instruction does I/O and runs it to that
++ * instruction alone, cpu_io_recompile()), so interrupts are checked
++ * after it as pp-qemu checks them.
++ */
++void HELPER(io_check)(CPUState *env)
++{
++    void *ra = GETPC();
++    TranslationBlock *tb;
++    int executed;
++
++    if(!env->io_access) {
++        return;
++    }
++    env->io_access = 0;
++    tb = tb_find_pc((uintptr_t)ra);
++    if(!tb) {
++        return;
++    }
++    executed = cpu_restore_state_to_next_instruction(env, tb, (uintptr_t)ra);
++    if(executed < 0) {
++        return; /* the last instruction: the TB ends anyway */
++    }
++    if(env->block_finished_hook_present) {
++        tlib_on_block_finished(tb->pc, executed);
++    }
++    cpu_loop_exit_without_hook(env);
++}
++
+ /* A breakpoint (tlib's gen_breakpoint) */
+ void HELPER(debug)(CPUState *env)
+ {
+diff --git a/arch/pic24/helper.h b/arch/pic24/helper.h
+index 63605597..eadb66fc 100644
+--- a/arch/pic24/helper.h
++++ b/arch/pic24/helper.h
+@@ -60,5 +60,6 @@ DEF_HELPER_1(reset, noreturn, env)
+ DEF_HELPER_1(illegal, noreturn, env)
+ DEF_HELPER_2(trap, void, env, i32)
+ DEF_HELPER_1(debug, noreturn, env)
++DEF_HELPER_1(io_check, void, env)
+ 
+ #include "def-helper.h"
+diff --git a/arch/pic24/port/port_translate.py b/arch/pic24/port/port_translate.py
+index 04e1f22a..0d123c91 100644
+--- a/arch/pic24/port/port_translate.py
++++ b/arch/pic24/port/port_translate.py
+@@ -42,6 +42,9 @@ RULES = [
+     # code fetch: tlib reads code through the code MMU index
+     (r"translator_ldl_end\(ctx->env, &ctx->base, PIC24_PROG_PHYS\(pc\),\s*MO_LE\) & 0xffffff",
+      "p24_fetch(pc)", 1),
++    # data space accesses may reach the SFRs: the instruction is checked
++    # for I/O after it (p24_insn_mem, helper_io_check)
++    (r"\bgen_helper_(ld|st|dsp_mac)\(", r"p24_mem(), gen_helper_\1(", 3),
+     (r"g_assert_not_reached\(\);", 'tlib_abort("PIC24: unreachable");\n        __builtin_unreachable();', None),
+ ]
+ 
+diff --git a/arch/pic24/port/translate_head.c.in b/arch/pic24/port/translate_head.c.in
+index bcff688f..0ab9df77 100644
+--- a/arch/pic24/port/translate_head.c.in
++++ b/arch/pic24/port/translate_head.c.in
+@@ -86,6 +86,14 @@ static void p24_free_insn_temps(void)
+     p24_n_insn_temps = 0;
+ }
+ 
++/* The instruction being translated accesses the data space */
++static bool p24_insn_mem;
++
++static void p24_mem(void)
++{
++    p24_insn_mem = true;
++}
++
+ /* A program word (24 bits): two 16-bit words of the code space */
+ static uint32_t p24_fetch(uint32_t pc)
+ {
+diff --git a/arch/pic24/port/translate_tail.c.in b/arch/pic24/port/translate_tail.c.in
+index fd5c3aa0..8238d3fe 100644
+--- a/arch/pic24/port/translate_tail.c.in
++++ b/arch/pic24/port/translate_tail.c.in
+@@ -48,6 +48,11 @@ int gen_intermediate_code(CPUState *env, DisasContextBase *base)
+ 
+     ctx->num_insns++;
+     tcg_gen_insn_start(PIC24_PROG_PHYS(ctx->npc));
++    if(ctx->num_insns == 1) {
++        /* no I/O seen yet in this TB (helper_io_check) */
++        tcg_gen_st_i32(p24_const(0), cpu_env, offsetof(CPUState, io_access));
++    }
++    p24_insn_mem = false;
+ 
+     ctx->pc = ctx->npc;
+     ctx->insn = p24_fetch(ctx->pc);
+@@ -72,6 +77,16 @@ int gen_intermediate_code(CPUState *env, DisasContextBase *base)
+     if(ctx->base.is_jmp == DISAS_NEXT && ctx->num_insns >= ctx->max_insns) {
+         ctx->base.is_jmp = DISAS_TOO_MANY;
+     }
++    if(ctx->base.is_jmp == DISAS_NEXT && p24_insn_mem) {
++        /* pp-qemu: an instruction that did I/O ends its TB (helper_io_check) */
++        TCGv_i32 io = p24_temp_new();
++        int none = gen_new_label();
++
++        tcg_gen_ld_i32(io, cpu_env, offsetof(CPUState, io_access));
++        tcg_gen_brcondi_i32(TCG_COND_EQ, io, 0, none);
++        gen_helper_io_check(cpu_env);
++        gen_set_label(none);
++    }
+     p24_free_insn_temps();
+     return ctx->base.is_jmp == DISAS_NEXT;
+ }
+diff --git a/arch/pic24/translate.c b/arch/pic24/translate.c
+index bfe5ceda..b14f9f38 100644
+--- a/arch/pic24/translate.c
++++ b/arch/pic24/translate.c
+@@ -86,6 +86,14 @@ static void p24_free_insn_temps(void)
+     p24_n_insn_temps = 0;
+ }
+ 
++/* The instruction being translated accesses the data space */
++static bool p24_insn_mem;
++
++static void p24_mem(void)
++{
++    p24_insn_mem = true;
++}
++
+ /* A program word (24 bits): two 16-bit words of the code space */
+ static uint32_t p24_fetch(uint32_t pc)
+ {
+@@ -225,13 +233,13 @@ static TCGv_i32 gen_ld(TCGv_i32 ea, int size)
+ {
+     TCGv_i32 v = p24_temp_new();
+ 
+-    gen_helper_ld(v, cpu_env, ea, p24_const(size));
++    p24_mem(), gen_helper_ld(v, cpu_env, ea, p24_const(size));
+     return v;
+ }
+ 
+ static void gen_st(TCGv_i32 ea, TCGv_i32 v, int size)
+ {
+-    gen_helper_st(cpu_env, ea, v, p24_const(size));
++    p24_mem(), gen_helper_st(cpu_env, ea, v, p24_const(size));
+ }
+ 
+ /* RAM, never an SFR, on every device so far: 0x1000-0x7FFF */
+@@ -964,7 +972,7 @@ static bool trans_DSP_MAC(DisasContext *ctx, arg_none *a)
+     if (!dsp_ok(ctx)) {
+         return false;
+     }
+-    gen_helper_dsp_mac(cpu_env, p24_const(ctx->insn));
++    p24_mem(), gen_helper_dsp_mac(cpu_env, p24_const(ctx->insn));
+     return true;
+ }
+ 
+@@ -1733,6 +1741,11 @@ int gen_intermediate_code(CPUState *env, DisasContextBase *base)
+ 
+     ctx->num_insns++;
+     tcg_gen_insn_start(PIC24_PROG_PHYS(ctx->npc));
++    if(ctx->num_insns == 1) {
++        /* no I/O seen yet in this TB (helper_io_check) */
++        tcg_gen_st_i32(p24_const(0), cpu_env, offsetof(CPUState, io_access));
++    }
++    p24_insn_mem = false;
+ 
+     ctx->pc = ctx->npc;
+     ctx->insn = p24_fetch(ctx->pc);
+@@ -1757,6 +1770,16 @@ int gen_intermediate_code(CPUState *env, DisasContextBase *base)
+     if(ctx->base.is_jmp == DISAS_NEXT && ctx->num_insns >= ctx->max_insns) {
+         ctx->base.is_jmp = DISAS_TOO_MANY;
+     }
++    if(ctx->base.is_jmp == DISAS_NEXT && p24_insn_mem) {
++        /* pp-qemu: an instruction that did I/O ends its TB (helper_io_check) */
++        TCGv_i32 io = p24_temp_new();
++        int none = gen_new_label();
++
++        tcg_gen_ld_i32(io, cpu_env, offsetof(CPUState, io_access));
++        tcg_gen_brcondi_i32(TCG_COND_EQ, io, 0, none);
++        gen_helper_io_check(cpu_env);
++        gen_set_label(none);
++    }
+     p24_free_insn_temps();
+     return ctx->base.is_jmp == DISAS_NEXT;
+ }
+-- 
+2.53.0.windows.2
+

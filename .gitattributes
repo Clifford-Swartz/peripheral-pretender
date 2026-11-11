@@ -8,4 +8,6 @@ profiles/*.yaml text eol=lf
 devices/*.json text eol=lf
 # git am applies these to QEMU byte for byte; bash rejects CR
 qemu/patches/*.patch -text
+# and these to tlib and renode-infrastructure (renode/setup.sh)
+renode/patches/*/*.patch -text
 *.sh text eol=lf

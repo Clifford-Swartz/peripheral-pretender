@@ -1,0 +1,37 @@
+From 0c4550d60c8b440a57e9d3f3e0ec1fc5893c315e Mon Sep 17 00:00:00 2001
+From: Clifford Swartz <cliffordswartz1@gmail.com>
+Date: Tue, 10 Nov 2026 18:49:14 -0700
+Subject: [PATCH 3/5] Cores: the PIC18 core's glue (renode/arch/pic18)
+
+Peripheral Pretender: a personal project. AI-assisted code; not for
+submission upstream.
+---
+ .../renode/arch/pic18/renode_pic18_callbacks.c   | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+ create mode 100644 src/Emulator/Cores/renode/arch/pic18/renode_pic18_callbacks.c
+
+diff --git a/src/Emulator/Cores/renode/arch/pic18/renode_pic18_callbacks.c b/src/Emulator/Cores/renode/arch/pic18/renode_pic18_callbacks.c
+new file mode 100644
+index 000000000..b15473b00
+--- /dev/null
++++ b/src/Emulator/Cores/renode/arch/pic18/renode_pic18_callbacks.c
+@@ -0,0 +1,16 @@
++//
++// Peripheral Pretender: a personal project. AI-assisted code; not for
++// submission upstream. MIT License, as the rest of this directory
++// (Renode's glue between tlib and the C# CPU class).
++//
++#include "arch_callbacks.h"
++#include "renode_imports.h"
++
++EXTERNAL_AS(uint32_t, Pic18IrqResolve, tlib_pic18_irq_resolve, int32_t)
++EXTERNAL_AS(void, Pic18IrqTaken, tlib_pic18_irq_taken, int32_t, int32_t)
++EXTERNAL_AS(void, Pic18Retfie, tlib_pic18_retfie, int32_t)
++EXTERNAL_AS(void, Pic18Reset, tlib_pic18_reset, int32_t)
++EXTERNAL_AS(void, Pic18Clrwdt, tlib_pic18_clrwdt)
++EXTERNAL_AS(void, Pic18Sleep, tlib_pic18_sleep)
++EXTERNAL_AS(void, Pic18Tblwt, tlib_pic18_tblwt, uint32_t, uint32_t)
++EXTERNAL_AS(void, Pic18PowerOn, tlib_pic18_power_on)
+-- 
+2.53.0.windows.2
+
