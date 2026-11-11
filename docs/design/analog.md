@@ -316,6 +316,11 @@ Where the differences come from:
   filter that moves 33 V/s at its steepest. A sampled voltage is at most 0.62 mV apart, under the
   ADC's LSB of 0.81 mV, so a reading moves by one code or not at all.
 
+- **`pwm_rc`** (the PWM demo: the TCC alone, no firmware in its timing) shows the link by itself.
+  The pad rises 140 times in 1.4 s, 10,000,000 ns apart on both engines, and the filter's node is
+  within 1.1 µV of pp-qemu's throughout. Where the pads move at the same instants, the circuit is
+  the same; every difference above is the firmware reaching a register at a different time.
+
 With both engines at 8 ns an instruction (`--icount 3`, 125 MIPS), `rcstep` differs in one reading
 of 80 by one millivolt.
 

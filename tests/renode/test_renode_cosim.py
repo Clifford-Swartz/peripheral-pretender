@@ -23,6 +23,9 @@ Tolerances between the engines, and where they come from:
   SysTick, whose 1 ms period is 19 ns shorter on Renode (its NVIC's, not
   ours): 24 us by the second stage, 47 us by the third, so the PWM
   restarts and the samples come that much earlier against a 33 V/s slope.
+- pwm_rc (the TCC's PWM alone, no firmware in its timing): the filter's
+  node within 50 uV (measured 1.1 uV over 1.4 s): where the pads move at
+  the same instants, the circuit is the same.
 """
 
 import math
@@ -43,6 +46,7 @@ RCSTEP_CIR = HELLO / "circuits" / "rcstep.cir"
 BLINKY = HELLO / "build" / "pic32cm_mc00_cpro" / "blinky.elf"
 PWM = HELLO / "build" / "pic32cm_mc00_cnano" / "pwm_rc_adc.elf"
 PWM_CIR = HELLO / "circuits" / "pwm_rc_adc.cir"
+PWM_ONLY = HELLO / "build" / "pic32cm_mc00_cnano" / "pwm_rc.elf"
 MC00, MC00_MACHINE = "ev15n46a", "pic32cm-mc00-cpro"
 NANO, NANO_MACHINE = "ev10n93a", "pic32cm-mc00-cnano"
 PORT_B = 0x41000080                 # PORT group 1 on the PIC32CM MC00
@@ -357,3 +361,36 @@ def test_pwm_rc_adc_the_same_on_both_engines(qemu_path, qemu_machines,
     assert end > 3.7
     worst, when = wave.worst(qw, rw, "pa02", -50e-6, end, 20e-6, q0, r0)
     assert worst < 2e-3, (worst, when)
+
+
+@needs_ngspice
+@pytest.mark.qemu
+def test_pwm_rc_the_same_on_both_engines(qemu_path, qemu_machines, tmp_path):
+    """The PWM demo (100 Hz, 75 %, running for ever) into the same RC: no
+    firmware in the timing, so the two engines' pads move at the same
+    instants after the enable and the filter's node is the same."""
+    from tools.pp import RunOptions, run
+    from tools.pp_analog import wave
+    from tools.pp_renode.run import run as renode_run
+    if NANO_MACHINE not in qemu_machines:
+        pytest.skip(f"no {NANO_MACHINE} machine")
+    q = run(RunOptions(elf=_built(PWM_ONLY), machine=NANO_MACHINE,
+                       qemu=qemu_path, timeout_s=5, circuit=PWM_CIR,
+                       circuit_wave=tmp_path / "qemu.wave"))
+    assert q.status == "timeout" and q.analog["errors"] == []
+    r = renode_run(PWM_ONLY, NANO, 1.0, circuit=PWM_CIR,
+                   wave=tmp_path / "renode.wave")
+    assert r.firmware_exit is None and r.analog["errors"] == []
+    assert r.analog["twin"]["late"] == 0
+    qw, rw = (wave.load(tmp_path / f"{e}.wave") for e in ("qemu", "renode"))
+    q0, r0 = (w.crossing("pa14", 1.65) for w in (qw, rw))
+    assert q0 is not None and r0 is not None and abs(q0 - r0) < 5e-6
+    end = min(qw.t[-1] - q0, rw.t[-1] - r0)
+    assert end > 0.3, end
+    worst, when = wave.worst(qw, rw, "pa02", -20e-6, end, 20e-6, q0, r0)
+    assert worst < 50e-6, (worst, when)
+    # and it is the RC's: the envelope's rise towards 75 % of VDD
+    tau = (10e3 + 40) * 10e-6
+    mid = rw.at("pa02", r0 + 0.3)
+    assert 0.75 * 3.3 * (1 - math.exp(-0.3 / tau)) == pytest.approx(mid,
+                                                                    abs=0.05)
