@@ -42,3 +42,94 @@ profile:
       - {addr: 0x00800100, value: 0x00055019, what: "TEMP_LOG word 0 (placeholder)"}
       - {addr: 0x00800104, value: 0xCB2A5A00, what: "TEMP_LOG word 1 (placeholder)"}
       - {addr: 0x00800108, value: 0x009ECB90, what: "TEMP_LOG word 2 (placeholder)"}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005321A: SAM E54 Xplained Pro User''s Guide (rev A, 07/2017)'
+  - 'A09-2748: SAM E54 Xplained Pro design documentation, release rev 9 (sheet 5 ''Extension connectors'':
+    PCBA revision 5, 06.07.2017), from the kit''s design files'
+  - 'DS60001507N: SAM D5x/E5x Family Complete Data Sheet (rev N, 2026)'
+  rails:
+    VEXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.9
+      max_v: 5.1
+      max_a: 2.0
+      feed: PWR header J400 pin 1 (VEXT_P5V0 / VCC_EXT_P5V0, GND on pin 2). The kit switches to it automatically
+        and gives it priority over EDBG USB and target USB.
+      backpowers_debugger: true
+      source: 'DS70005321A Table 4-4 (external power: 5 V +/-2% (+/-100 mV) for USB host operation, 4.3-5.5
+        V if USB host operation is not required; maximum recommended current 2 A), 4.4 (priority 1. external
+        power), Table 4-6 (VEXT_P5V0 external 5V input pin), 5.1 and Figure 5-1 (External 5V input ->
+        VCC_P5V0 -> one 3.3 V regulator for the EDBG & XAM, one for the ATSAME54P20A and peripherals:
+        the EDBG runs from it); A09-2748 sheet 5 note (''can be used to power the whole board and it has
+        a higher priority than the USB power inputs''). The target USB supports host operation and the
+        bench cannot know the firmware, so 5 V +/-2% = 4.9-5.1 V is used.'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'DS70005321A Table 4-6 (pin 3: unregulated 5V, an output derived from one of the input sources);
+        A09-2748 sheet 5 note (VCC_P5V0 (output))'
+    VCC_TARGET_P3V3:
+      net: VCC_TARGET_P3V3
+      nominal_v: 3.3
+      feed: false
+      source: 'DS70005321A Table 4-6 (power header pin 4 ''VCC_P3V3'': regulated 3.3V, an output, used
+        as main power supply for the kit), 4.5.2 (do not exceed the recommended current limit of the on-board
+        regulator when using the 3.3V pin), EXT pin 20 / Cortex debug VCC tables (VCC_TARGET_P3V3); A09-2748
+        sheet 5 (J400 pin 4 = VCC_TARGET_P3V3, note: ''VCC_TARGET_P3V3 (output) target supply voltage'')'
+    VCC_MCU_P3V3:
+      net: VCC_MCU_P3V3
+      feed: false
+      source: 'DS70005321A 5.2.10 (MCU current measurement header: all power to the ATSAME54P20A routed
+        through it; remove the jumper and replace it with an ammeter; removing it while powered may power
+        the MCU through its I/O pins and damage it), 5.4.4 (XAM BYPASS/MEASURE jumpers; external measurement
+        tools on the MCU power measurement header in BYPASS)'
+    VCC_SUPERCAP:
+      net: VCC_SUPERCAP
+      feed: false
+      source: 'DS70005321A 5.2.5 and Table 5-7 (VBAT Select header: pin 1 VCC_SUPERCAP, pin 2 PB03 (VBAT),
+        pin 3 VCC_MCU_P3V3), 5.1 and 5.3.5 (47 mF super capacitor charged to 3.3 V from the target 3.3
+        V net through 220 ohm)'
+    EDBG_USB:
+      net: VCC_EDBG_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005321A Table 4-4 (embedded debugger USB: 4.4-5.25 V, 500 mA according to USB spec;
+        DEBUG USB). Informational.'
+    TARGET_USB:
+      net: VCC_TARGET_USB_P5V0
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005321A Table 4-4 (target USB: 4.4-5.25 V, 500 mA according to USB spec; TARGET USB).
+        Informational.'
+  pins:
+    min_v: -0.6
+    max_v: 3.8
+    vdd_rail: VCC_TARGET_P3V3
+    above_vdd_v: 0.6
+    source: DS60001507N Table 54-1 (VPIN GND-0.6 V .. VDD+0.6 V) at VDD = 3.3 V; the 105 C and 125 C chapters
+      (55, 56) give no other pin absolute maximum, and the injection current notes (Table 56-1) also use
+      VDDIO+0.6 / VSS-0.6. No tighter table found.; capped at the absolute maximum VDD, 3.8 V (the pin
+      margin over VDD at the nominal VDD gave 3.9 V)
+  mcu:
+    device: ATSAME54P20A
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.71, 3.63]
+    pin_abs_max: GND-0.6 V .. VDD+0.6 V
+    source: 'DS60001507N Table 54-1 (Absolute Maximum Ratings: VDD 0-3.8 V, VPIN GND-0.6 V .. VDD+0.6
+      V), Table 54-2 (General Operating Conditions: VDDIO/VDDIOB/VDDANA/VBAT 1.71-3.63 V, 1.71 V with
+      BOD33 disabled)'
+  gaps:
+  - DS60001507N has a single pin absolute maximum (VDD+0.6 V); at VDD = 3.3 V this is 3.9 V, above the
+    3.8 V VDD absolute maximum. Unlike the D21 data sheet there is no tighter +/-0.3 V table. The caller
+    may want to cap pins at 3.6 V for consistency with the other SAM kits.
+  - 'VEXT_P5V0: 4.3-5.5 V is allowed by DS70005321A when USB host is not used.'
+  - DS70005321A Table 4-6 names power header pin 4 VCC_P3V3; the schematic (A09-2748 sheet 5) shows J400
+    pin 4 = VCC_TARGET_P3V3. Used the schematic name.
+  - DS70005321A gives no rated current for either 3.3 V regulator.
+  - Nothing in DS70005321A says VCC_MCU_P3V3, VCC_TARGET_P3V3 or the VBAT header may be fed from an external
+    supply.
+  - board.json for atsame54-xpro has no pin_headers, so no name comparison was possible.

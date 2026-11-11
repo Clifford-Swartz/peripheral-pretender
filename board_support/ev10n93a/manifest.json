@@ -906,5 +906,58 @@
     "hardware_compared": false
   },
   "source_summary": "Microchip DS70005445A; PCBA R2 schematic, Gerbers and pick/place. Rev 2 corrects the DBG0/DBG2 swap.",
-  "compare_to": "pic32cm1216mc00048"
+  "compare_to": "pic32cm1216mc00048",
+  "power": {
+    "documents": [
+      "DS70005445A: PIC32CM MC00 Curiosity Nano Users Guide (rev A, 2020), including the R2 schematics in section 6",
+      "DS60001638E: PIC32CM MC00 Family Data Sheet (rev E, 2023)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 2.7,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND",
+        "backpowers_debugger": false,
+        "source": "DS70005445A 3.3.1 (MIC5353 target regulator, hardware ~2.7-5.1 V, debugger firmware limits 2.7-5.6 V, 3.3 V in production; MIC5353 500 mA max), 3.3.2 (external supply on VTG only with VOFF shorted to GND; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB), section 4 table (VCC_TARGET 2.7-5.5 V supply voltage); DS60001638E Table 43-2 / Table 43-5 (VDD and VDDIO 2.7-5.5 V). Narrowest: min 2.7 (MCU, guide), max 5.5 (MCU operating = level shifter abs. max.)",
+        "aliases": [
+          "3V3"
+        ]
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005445A Table 3-2 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS60001638E Table 43-1 (voltage on any pin -0.3 V .. VDD/VDDIO+0.3 V), at VTG = 3.3 V; Table 43-11 notes 1-4 (injection current beyond GND-0.3 / VDDIO+0.3) agree"
+    },
+    "mcu": {
+      "device": "PIC32CM1216MC00032",
+      "vdd_abs_max_v": 5.8,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDD/VDDIO+0.3 V",
+      "source": "DS60001638E Table 43-1 (Absolute Maximum Ratings: VDD and VDDIO -0.3..+5.8 V), Table 43-2 (DC_5: VDDIO, VDDIN, VDDANA 2.7-5.5 V, industrial), Table 43-5 (standard operating conditions 2.7-5.5 V)"
+    },
+    "gaps": [
+      "DS70005445A 3.3.1 gives the debugger firmware VTG limits as 2.7-5.6 V: 5.6 V exceeds both the level shifters' 5.5 V abs. max. (3.3.2) and the MCU's 5.5 V operating maximum; 5.5 V is used.",
+      "max_v 5.5 V is the level shifters' absolute maximum with no margin; the guide gives no lower recommended external-supply maximum.",
+      "DS70005445A does not say whether VTG fed with the USB cable removed back-powers the level shifters or the debugger (it says only that they are powered down when USB is removed).",
+      "The schematic shows a PTC fuse F100 on VBUS (hold 500 mA, trip 1000 mA); the guide states no current a load may draw from the VBUS pin."
+    ]
+  }
 }

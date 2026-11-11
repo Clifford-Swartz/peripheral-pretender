@@ -42,3 +42,61 @@ checked: >-
   Not run on this kit: no silicon. The drill list names the PIC18F47K40; the user guide (DS40001856C, rev C) says the kit ships with a PIC18F47Q10 (1.1), and that is the chip modelled. Its core is the legacy PIC18 core ("egg" in the .PIC: no vectored interrupts, 12-bit LFSR, high/low priority vectors at 0x08/0x18, fast register stack), a variant of the core checked against the MPLAB X simulator on a PIC18F57Q43 image (tests/test_pic18.py); the legacy differences were written from DS40002043F (chapters 15 and 38) and are not compared with the simulator. The virtual COM port reaches the chip only through header J47 wired by the user: the twin assumes EUSART1 on RC6/RC7. Modelled from the data sheet (DS40002043F): high/low priority interrupts, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ; switches complete at once), I/O ports, PPS for the EUSART, EUSART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADC, CCP, PWM, MSSP, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change. The mikroBUS sockets, potentiometer and second switch are not modelled.
 source: "user guide DS40001856C (Figure 1-2 for the art, schematic rev 2 for the pins)"
 art: {size_mm: [134.39, 68.34]}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS40001856C: Curiosity High Pin Count (HPC) Development Board User''s Guide (rev C, 2020; Appendix
+    A schematic rev 2, Figures A-2 to A-5)'
+  - 'DS40002043F: PIC18F27/47Q10 Data Sheet (rev F, 2024)'
+  rails:
+    VBUS:
+      net: VBUS
+      feed: false
+      source: DS40001856C Figure 1-1 item 1 (USB micro connector), Figure A-2 sheet 'USB High Speed' (J12
+        VBUS -> U1 MIC2042 -> 5V0)
+    V5V0:
+      net: 5V0
+      nominal_v: 5.0
+      feed: false
+      source: DS40001856C Figure A-2 (5V0 is the output of load switch U1 MIC2042 from USB VBUS), Figure
+        A-5 (mikroBUS +5V = 5V0)
+    V3V3:
+      net: 3V3
+      nominal_v: 3.3
+      feed: false
+      backpowers_debugger: true
+      source: DS40001856C Figure A-2 (U2 MCP1727 3.3V, '3.3V LDO PIC VDD', from 5V0), Figure A-3 (PKOB4
+        ATSAME70N21 VDDIO/VDDIN from 3V3), Figure A-5 (mikroBUS +3.3V = 3V3)
+    TVDD:
+      net: TVDD
+      feed: false
+      source: 'DS40001856C Figure 1-1 item 2 (3.3/5V power jumper), Figure A-3 sheet ''Power'' (J45: 5V0
+        / BOARD_VDD / 3V3), Figure A-5 (J48 BOARD_VDD -> TVDD; TVDD to the target sockets J9/J10 and headers
+        J8/J11)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: TVDD
+    above_vdd_v: 0.3
+    source: 'DS40002043F 39.1 Absolute Maximum Ratings (on all other pins: -0.3 V .. VDD+0.3 V), at the
+      lower J45 setting TVDD = 3.3 V. DS40001856C does not document a default J45 position; at 5 V the
+      data sheet allows 5.3 V.'
+  mcu:
+    device: PIC18F47Q10
+    vdd_abs_max_v: 6.5
+    vdd_operating_v: [1.8, 5.5]
+    pin_abs_max: 'VSS-0.3 V .. VDD+0.3 V (MCLR: -0.3 .. +9.0 V)'
+    source: DS40002043F 39.1 Absolute Maximum Ratings (VDD pin -0.3 .. +6.5 V; MCLR -0.3 .. +9.0 V; all
+      other pins -0.3 .. VDD+0.3 V), 39.2 Standard Operating Conditions (VDDMIN 1.8 V, VDDMAX 5.5 V) and
+      Table 39-1 D002
+  gaps:
+  - 'DS40001856C describes no external power input and no way to feed any rail: the board is powered from
+    the USB connector only. Nothing is armable.'
+  - 'DS40001856C does not state the default position of the 3.3/5V jumper J45 or how to set it (only ''Item
+    2: 3.3/5V power jumper'' and the schematic). The pins limit is written for the 3.3 V setting.'
+  - No current rating for 5V0 (MIC2042 U1) or 3V3 (MCP1727 U2) is stated in DS40001856C; no VBUS voltage
+    range is given.
+  - The kit can carry a 28-pin or 40-pin PIC in sockets J9/J10; the limits here are for the shipped PIC18F47Q10
+    (DS40001856C 1.1).
+  - board.json for dm164136 has no 3V3/5V header nets to map.

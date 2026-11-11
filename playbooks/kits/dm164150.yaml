@@ -40,3 +40,57 @@ checked: >-
   Not run on this kit: no silicon. The PIC18 CPU was written from the PIC18F27/47/57Q43 data sheet (DS40002147H, chapter 44) and its instruction test image matches the MPLAB X v6.20 simulator but for 15 bytes where the simulator departs from the data sheet (tests/test_pic18.py). Modelled from the data sheet: the vectored interrupt controller with context save, resets with PCON0, the oscillator (RSTOSC, NOSC/NDIV, OSCFRQ, switches complete at once), I/O ports, PPS for the UART, UART asynchronous 8-bit modes, Timer0. Every other SFR keeps what software writes (.PIC reset values, writable bits) and is logged as not modelled: ADCC, DMA, CCP, PWM, SPI, I2C, Timer1-6, SMT, CLC, NCO, CWG, DAC, comparators, CRC/scanner, NVM writes (TBLWT), watchdog, interrupt-on-change.
 source: "Microchip design files rev 3 (Gerbers, pick and place), user guide DS40002186B"
 art: {size_mm: [83.82, 20.32]}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS40002186B: PIC18F57Q43 Curiosity Nano Hardware User Guide (rev B, 2020)'
+  - 'DS40002147H: PIC18F27/47/57Q43 Microcontrollers Data Sheet (rev H, 2019-2024)'
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 5.5
+      max_a: 0.5
+      feed: VTG pin on the edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG
+        connector)
+      backpowers_debugger: false
+      source: 'DS40002186B 3.3.1 (MIC5353 target regulator, hardware range about 1.7-5.1 V; debugger firmware
+        limits VTG to 1.8-5.5 V; set to 3.3 V in production; MIC5353 500 mA max load), 3.3.2 (external
+        supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V abs. max.; PIC18F57Q43
+        standard operating 1.8-5.5 V; debugger and level shifters powered from the USB cable, powered
+        down when it is removed). DS40002147H 47.2 and Table 47-1 D002 (VDD 1.8-5.5 V). Narrowest: 1.8
+        (debugger limit, MCU VDDMIN) .. 5.5 (debugger limit, MCU VDDMAX, level shifters'' abs. max.)'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS40002186B Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3
+        (VBUS output pin with PTC fuse)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VTG
+    above_vdd_v: 0.3
+    source: DS40002147H 47.1 Absolute Maximum Ratings (voltage on all other pins -0.3 V .. VDD+0.3 V),
+      at the production VTG of 3.3 V (DS40002186B 3.3.1)
+  mcu:
+    device: PIC18F57Q43
+    vdd_abs_max_v: 6.5
+    vdd_operating_v: [1.8, 5.5]
+    pin_abs_max: '-0.3 V .. VDD+0.3 V (MCLR: -0.3 V .. +9.0 V)'
+    source: DS40002147H 47.1 Absolute Maximum Ratings (VDD pin -0.3 V .. +6.5 V; MCLR -0.3 V .. +9.0 V;
+      all other pins -0.3 V .. VDD+0.3 V; max current on VDD pin (40-pin devices) 350 mA at -40..+85 C,
+      120 mA at 85..125 C; on VSS 350/120 mA; any I/O pin +/-50 mA; clamp current +/-20 mA), 47.2 Standard
+      Operating Conditions and Table 47-1 D002 (VDD 1.8-5.5 V)
+  gaps:
+  - max_v 5.5 V equals the on-board level shifters' absolute maximum (DS40002186B 3.3.2); the documents
+    give no lower recommended operating limit for the level shifters, so there is no margin at the top
+    of the range.
+  - DS40002186B does not say whether VTG fed with the USB cable removed back-powers the debugger; it says
+    only that the level shifters' VTG-side supply pins draw about 5 uA (worst case) then.
+  - DS40002147H 47.1 gives VDD-pin current for '28-pin' and '40-pin devices' only; the 48-pin PIC18F57Q43
+    is assumed to fall under the 40-pin row (350 mA).
+  - MCLR (DBG3) has its own absolute maximum of +9.0 V (DS40002147H 47.1); pins.max_v covers ordinary
+    I/O only.

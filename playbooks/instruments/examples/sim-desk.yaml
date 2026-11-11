@@ -2,7 +2,7 @@
 # (tools/bench/sim/scpi-pair.yaml) and a simulated logic analyzer playing
 # a known UART line. The tests run it; so can you:
 #   py -m tools.bench describe playbooks/instruments/examples/sim-desk.yaml
-#   py -m tools.bench supply playbooks/instruments/examples/sim-desk.yaml rail:3V3 --volts 3.3 --amps 0.05 --on --yes
+#   py -m tools.bench supply playbooks/instruments/examples/sim-desk.yaml rail:VBUS_VIN --volts 5 --amps 0.05 --on --yes
 schema: pp-bench/1
 name: sim-desk
 board: ev66e56a                # AVR64EA48 Curiosity Nano (tools/pp_web/boards)
@@ -23,12 +23,14 @@ instruments:
 wiring:
   pin:PC0: la.0                # USART1 TxD, the VCOM line
   pin:PB3: {to: scope.CH1, probe: 10}   # LED0
-  rail:3V3: psu.1
+  # The Nano Base's J16 (the MCP73871 input, after cutting J11). Its limits,
+  # 4.5-5.25 V and 0.5 A, and pin:* (-0.3..3.6 V) come from the board's
+  # "power" block (playbooks/kits, DS50002839C); rail:3V3 is the base's own
+  # regulator output there, which the bench refuses to drive.
+  rail:VBUS_VIN: psu.1
 limits:
-  # The AVR64EA48 Nano's limits belong in its board.json "power" block,
-  # from its user guide; until then the bench file carries them.
-  rail:3V3: {min_v: 0.0, max_v: 3.6, max_a: 0.1}
-  "pin:*": {min_v: -0.3, max_v: 3.6}
+  # A bench file can only tighten the board's limits
+  rail:VBUS_VIN: {max_a: 0.1}
 safety:
   approval: arm                # a person approves each arming
   ramp_v_per_s: 10.0

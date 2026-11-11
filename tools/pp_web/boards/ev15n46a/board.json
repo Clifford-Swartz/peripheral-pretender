@@ -422,5 +422,87 @@
      "slot": "ext2", "int_pin": "PA28",
      "mikrobus": {"rst": "PA10", "pwm": "PB22", "int": "PA28", "cs": "PA15"},
      "adapter": "mikrobus-xpro"}
-  ]
+  ],
+  "power": {
+    "documents": [
+      "DS70005440A: PIC32CM MC00 Curiosity Pro Evaluation Kit User Guide (rev A, November 2020; includes schematics, 5.4)",
+      "DS60001638E: PIC32CM MC00 Family Data Sheet (rev E, 2023)"
+    ],
+    "rails": {
+      "VCC_EXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "Power header J100 pin 1 (VEXT_P5V0, 'External 5V input'), GND on pin 2; the same net is on the Arduino power header J802 'VIN'. No jumper needed: the power multiplexer (Q100/Q101) gives the external input priority over DEBUG USB. 5.0 V +-2% is required if USB host operation is used.",
+        "backpowers_debugger": true,
+        "source": "DS70005440A Table 3-3 (external power: 4.3-5.5 V if USB host operation is not required, 5 V +-2% for USB host; recommended maximum 2 A due to the input protection maximum current specification), 3.4.2 / Table 3-5 (VEXT_P5V0 external 5V input), Table 4-3 (J802 VIN = VCC_EXT_P5V0), Figure 4-1 and schematic 'POWER SUPPLY' (page 31: VCC_EXT_P5V0 -> power multiplexer -> VCC_IN_P5V0 -> F100 -> J103 -> VCC_P5V0 -> U100 MIC5528 '3.3V LDO - EDBG' and U101 '3.3V LDO - Target')"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "DS70005440A Table 3-5 (VCC_P5V0: unregulated 5V, output, derived from one of the input sources), Table 4-3 (J802 5V = VCC_P5V0)",
+        "aliases": [
+          "5V"
+        ]
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS70005440A Table 4-3 (J802 3.3V = VCC_P3V3), Table 4-22 (R309/R310: 3.3V linear regulator output for Target and MCU sections), schematic page 31 (U101 MIC5528-3.3, 'Iout max = 500mA' note on the LDO)",
+        "aliases": [
+          "3V3"
+        ]
+      },
+      "VCC_TARGET_P3V3_P5V0": {
+        "net": "VCC_TARGET_P3V3_P5V0",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS70005440A Table 3-5 (J100 pin 4 'VCC_P3V3_P5V0': regulated 3.3V or 5.0V, output, main power supply for the kit; whether it is before or after the power switch is not stated), 4.2.3 / Table 4-8 (VCC_SEL J102), Table 4-22 (J102: default setting in production is 3.3V; J101: remove JS100 to measure current), 'Current Measurement Header (J101)' (replace the jumper with an ammeter; removing it while powered may power the MCU through its I/O pins and damage it)"
+      },
+      "VBUS_DEBUG": {
+        "net": "VCC_EDBG_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005440A Table 3-3 (Embedded debugger USB: 4.4-5.25 V, 500 mA, according to USB spec.); schematic page 31 (VCC_EDBG_USB_P5V0 into the power multiplexer)"
+      },
+      "EXT_VS": {
+        "net": "VS_LIN",
+        "feed": "LIN header J503 pin 1 (EXT VS), only with JS502 removed (production default DNP): the ATA663211 LIN transceiver is then powered from the LIN bus",
+        "source": "DS70005440A 4.3.4 / Table 4-17 (J503: EXT VS, GND, LIN), Table 4-19 and Table 4-22 (JS502 powers VS_LIN from VCC_TARGET_P3V3_P5V0; remove it when the LIN transceiver is powered from the LIN bus; default DNP)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3_P5V0",
+      "above_vdd_v": 0.3,
+      "source": "DS60001638E Table 43-1 (voltage on any pin: -0.3 V .. VDD/VDDIO+0.3 V), at the production-default VCC_SEL = 3.3 V (DS70005440A Table 4-22). With J102 at 5V the limit becomes 5.3 V; DS70005440A CAUTION above Table 4-3: 5 V on an I/O pin while the MCU runs at 3.3 V could damage the board."
+    },
+    "mcu": {
+      "device": "PIC32CM1216MC00048",
+      "vdd_abs_max_v": 5.8,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "GND-0.3 V .. VDD/VDDIO+0.3 V",
+      "source": "DS60001638E Table 43-1 (Absolute Maximum Ratings: VDD and VDDIO -0.3 .. +5.8 V; any pin -0.3 .. VDD/VDDIO+0.3 V), Table 43-2 DC_5 and Table 43-5 (VDDIO, VDDIN, VDDANA 2.7-5.5 V), Table 44-1 (125 C: 2.7-5.5 V)"
+    },
+    "gaps": [
+      "No target-VDD rail is armable: DS70005440A documents J101 for an ammeter only and warns against removing it while powered; nothing allows feeding VCC_TARGET_P3V3_P5V0 from a bench supply.",
+      "The bench's pin limit (3.6 V) holds only for the production-default VCC_SEL = 3.3 V. If J102 is moved to 5V (pins 1-2) the MCU, peripherals and extension headers run at VCC_P5V0 and the pin limit becomes VDD+0.3 V; the bench cannot see the jumper.",
+      "EXT VS (LIN bus supply on J503): DS70005440A gives no voltage or current limits for it; the ATA663211 data sheet is not cited by the guide. No limits written, so the bench must not arm it.",
+      "VREFA (J701 pin 2) may take an external reference across pins 2-3 (DS70005440A 4.2.4); DS60001638E Table 43-1 prints 'VREFA with respect to VDDANA: -0.3V to (VDDANA-0.3V)', which looks like a typo for +0.3 V. Not a power rail; not given limits here.",
+      "DS70005440A states no current limit for loads on VCC_P5V0 or VCC_P3V3 other than 'do not exceed the total current limitation of the on-board regulator' (schematic note: MIC5528 Iout max 500 mA).",
+      "Level converters between the target and EDBG sections: the guide gives no voltage limits for them.",
+      "board.json labels J802 VIN as net '5V': on this kit VIN is VCC_EXT_P5V0, the external power input, not the VCC_P5V0 output. board.json labels J802 IOREF, EXT1/EXT2 VCC and J701 VCC as '3V3': they are VCC_TARGET_P3V3_P5V0 (and the filtered VCC_AREF_P3V3_P5V0), which are 5 V when VCC_SEL is at 5V.",
+      "board.json's pin headers call the Arduino 3V3 pin, IOREF and the EXT1/EXT2 and J701 VCC pins all '3V3', and the Arduino 5V and VIN pins '5V': rail:3V3 and rail:5V are VCC_P3V3 and VCC_P5V0 here (neither may be fed); feed VIN as rail:VCC_EXT_P5V0."
+    ]
+  }
 }

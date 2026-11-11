@@ -53,5 +53,96 @@
       "pin": "PC01"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "Atmel-42474B: SAM L22 Xplained Pro User Guide (rev B, 12/2015)",
+      "A09-2547 rev 4: SAM L22 Xplained Pro design documentation (schematics, 01.12.2015), from the kit's design files",
+      "DS60001465D: SAM L22 Family Complete Data Sheet (rev D, 08/2023)"
+    ],
+    "rails": {
+      "VEXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "PWR header J202 pin 1 (VEXT_P5V0 / VCC_EXT_P5V0, GND on pin 2). The kit switches to it automatically and gives it priority over EDBG USB and target USB.",
+        "backpowers_debugger": true,
+        "source": "Atmel-42474B Table 3-3 (external power: 5 V +/-2% for USB host operation, 4.3-5.5 V if USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the input protection maximum current), 3.4 (priority 1. external power), 4.1 and Figure 4-1 (External 5V input -> VCC_P5V0 -> one 3.3 V regulator for the EDBG & XAM, one for the ATSAML22N18A and peripherals); A09-2547 sheet 5 'Power supply' (VCC_EXT_P5V0 -> Q100/Q101 -> VCC_P5V0 -> U100 TLV70033 -> R108 0R -> VCC_EDBG_P3V3, and U103 TPS73533 -> VCC_P3V3 for the target). 4.3-5.5 V applies: sheet 5 has no path from VCC_P5V0 to the target USB VBUS (no host power switch), so the kit cannot supply USB host VBUS."
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "Atmel-42474B Table 3-6 (pin 3: unregulated 5V, output, derived from one of the input sources); A09-2547 sheet 4 note (VCC_P5V0 (output))"
+      },
+      "VCC_TARGET_P3V3": {
+        "net": "VCC_TARGET_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Atmel-42474B Table 3-6 (power header pin 4 'VCC_P3V3': regulated 3.3V, output, used as main power supply for the kit), EXT pin 20 VCC; A09-2547 sheet 4 (J202 pin 4 = VCC_TARGET_P3V3, note 'VCC_TARGET_P3V3 (output)'), sheet 5 (U103 TPS73533 '500mA low noise LDO', current limit 1170 mA; J101 routes it directly or through the current measurement)"
+      },
+      "VCC_MCU_P3V3": {
+        "net": "VCC_MCU_P3V3",
+        "feed": false,
+        "source": "Atmel-42474B 4.2.6 (MCU current measurement header: all power to the ATSAML22N18A goes through it; remove the jumper and replace it with an ammeter; removing it while powered may power the MCU through its I/O pins and damage it); A09-2547 sheet 5 (J102 bypass/measure; J103 external measurement header; note: through the current measurement the supply varies from 3.3 V to 3.2 V)"
+      },
+      "VBAT": {
+        "net": "PB03_VBAT",
+        "min_v": 1.62,
+        "max_v": 3.63,
+        "feed": "VBAT SELECT header pin 2 (PB03/VBAT), with the VBAT SELECT jumper removed.",
+        "backpowers_debugger": false,
+        "source": "Atmel-42474B 4.3.5 and Table 4-16 (VBAT SELECT: pin 1 super capacitor 47 mF, pin 2 PB03/VBAT, pin 3 board supply; default 2-3); A09-2547 sheet 2 note ('VBAT power supply domain selection ... Or connect external input to pin 2: VBAT = [1.62V - 3.63V]'; pin 2 goes only to the MCU's PB03_VBAT); DS60001465D 9.2 ('VBAT powers the Automatic Power Switch. Voltage is 1.62V to 3.63V')"
+      },
+      "VCC_SUPERCAP": {
+        "net": "VCC_SUPERCAP",
+        "feed": false,
+        "source": "Atmel-42474B 4.1 and 4.3.5 (47 mF super capacitor charged to 3.3 V from the target 3.3 V net through 220 ohm; VBAT SELECT pin 1)"
+      },
+      "EDBG_USB": {
+        "net": "VCC_EDBG_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42474B Table 3-3 (embedded debugger USB: 4.4-5.25 V, 500 mA according to USB spec; DEBUG USB). Informational."
+      },
+      "TARGET_USB": {
+        "net": "VCC_TARGET_USB_P5V0",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42474B Table 3-3 (target USB: 4.4-5.25 V, 500 mA according to USB spec; TARGET USB). Informational."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS60001465D Table 44-1 (VPIN GND-0.3 V .. VDD+0.3 V) at VDD = 3.3 V. Its revision history: rev C (06/2023) 'Updated Absolute Maximum Ratings with new VPIN specifications'; an earlier Atmel revision had 'Vpin increased' (the +/-0.6 V of the injection current notes, 44.x Table notes 3-4)."
+    },
+    "mcu": {
+      "device": "ATSAML22N18A",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.62,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.3 V .. VDD+0.3 V",
+      "source": "DS60001465D Table 44-1 (Absolute Maximum Ratings: VDD 0-3.8 V, VPIN GND-0.3 V .. VDD+0.3 V), Table 44-2 (General Operating Conditions: VDDIO/VDDANA 1.62-3.63 V, the same voltage on both)"
+    },
+    "gaps": [
+      "Older SAM L22 data sheet revisions (before rev C, 06/2023) gave a looser pin absolute maximum (+/-0.6 V); the current +/-0.3 V is used.",
+      "VBAT: no current limit given (no max_a); whether an external VBAT may exceed VDD is not stated.",
+      "No current limit is given for VCC_MCU_P3V3 or VCC_TARGET_P3V3 as inputs; nothing says they may be fed.",
+      "Atmel-42474B Table 3-6 names power header pin 4 VCC_P3V3; the schematic shows J202 pin 4 = VCC_TARGET_P3V3. Used the schematic name.",
+      "The Segment LCD connector (Atmel-42474B Table 3-5) has 'Backlight V+' (pin 47) and 'Backlight V-' (pin 48) with no voltage or direction given; not listed as a rail and not to be fed.",
+      "board.json for atsaml22-xpro-b has no pin_headers, so no name comparison was possible."
+    ]
+  }
 }

@@ -259,5 +259,55 @@
         ]
       ]
     }
-  ]
+  ],
+  "power": {
+    "documents": [
+      "DS70005600B: PIC32CM JH-Value Line Curiosity Nano+ Touch Evaluation Kit User Guide (rev B, 2025)",
+      "DS60001880B: PIC32CM64/32 JH00 Family Data Sheet (rev B, 2025)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 5.0,
+        "min_v": 2.7,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector); do not apply any voltage to VOFF",
+        "backpowers_debugger": false,
+        "source": "DS70005600B 4.6.1 (MIC5353 target regulator, hardware ~1.7-5.1 V, debugger firmware limits 1.8-5.5 V, factory default 5.0 V), Table 1-1 (MIC5353 500 mA), feature list (MIC5353 500 mA max output current), 4.6.2 External Supply (VOFF shorted to GND, or no USB cable; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB, powered down when USB removed; with USB unplugged ~5 uA worst case feeds the level shifters' supply pins); DS60001880B Table 39-2 (DC_5: VDDIO, VDDIN, AVDD 2.7-5.5 V). Narrowest: min 2.7 (MCU; debugger 1.8), max 5.5 (MCU operating = level shifter abs. max. = debugger limit)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005600B Table 3-2 (VBUS: VBUS voltage for external use), 4.6 (USB 4.4-5.25 V; VBUS slew-rate limited and current limited to 500 mA by MIC2008), 4.6.5 VBUS Output Pin (output for external 5 V components; voltage drops with load, Figure 4-6)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS60001880B Table 39-1 and Table 40-1 (voltage on any pin -0.3 V .. VDDIO+0.3 V; both tables agree), at VTG = 5.0 V (factory default, DS70005600B 4.6.1); the guide disagrees with itself on the factory VTG (5.0 V in 4.6.1, a 1.7-3.6 V regulator in the feature list): held at VTG = 3.3 V, VDD+0.3 V = 3.6 V, the tighter"
+    },
+    "mcu": {
+      "device": "PIC32CM6408JH00064",
+      "vdd_abs_max_v": 6.1,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDDIO+0.3 V",
+      "source": "DS60001880B Table 39-1 (MCU Absolute Maximum: VDDIO -0.3..+6.1 V; any pin -0.3..VDDIO+0.3 V), Table 39-2 (DC_5: 2.7-5.5 V, industrial), Table 40-1/40-2 (125 C: same)"
+    },
+    "gaps": [
+      "DS70005600B disagrees with itself on the target voltage: the feature list says the MIC5353 gives '1.7V to 3.6V output voltage'; 4.6.1 says debugger limits 1.8-5.5 V and factory default 5.0 V. nominal_v uses 4.6.1 (5.0 V); if the kit is set to 3.3 V, pins max becomes 3.6 V.",
+      "max_v 5.5 V is the level shifters' absolute maximum with no margin; the guide gives no lower recommended external-supply maximum.",
+      "DS70005600B names the VBUS current limiter both U108 (4.6) and U202 (4.6.3); the 500 mA limit is stated once (4.6).",
+      "The Target Power strap J101 (POWER, 100-mil footprint) and Power Supply strap are ammeter points; the guide does not say an external supply may be fed there."
+    ]
+  }
 }

@@ -53,5 +53,53 @@
       "pin": "PB17"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005599B: PIC32CM GV-Value Line Curiosity Nano+ Touch Evaluation Kit User Guide (rev B, 2025)",
+      "DS60001881B: PIC32CM16/32 GV00 Family Data Sheet (rev B, 2025)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "min_v": 1.8,
+        "max_v": 3.6,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector); do not apply any voltage to VOFF",
+        "backpowers_debugger": false,
+        "source": "DS70005599B feature list (MIC5353 1.7-3.6 V output, 500 mA max), Table 1-1 (MIC5353 500 mA), 4.6.1 (debugger firmware limits 1.8-5.5 V), 4.6.2 External Supply (VOFF shorted to GND, or no USB cable; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB, powered down when USB removed); DS60001881B Table 31-2 (DC_5: VDDIO, VDDIN, AVDD 1.62-3.63 V). Narrowest: min 1.8 (debugger limit; feature list 1.7, MCU 1.62), max 3.6 (feature list; MCU 3.63; the guide's 5.5 V debugger/level-shifter figures exceed the MCU)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005599B Table 3-2 (VBUS: VBUS voltage for external use), 4.6 (USB 4.4-5.25 V; VBUS slew-rate limited and current limited to 500 mA by MIC2008), 4.6.5 VBUS Output Pin (output for external 5 V components; Figure 4-6)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS60001881B Table 31-1 and Table 32-1 (voltage on any pin -0.3 V .. VDDIO+0.3 V; both agree)"
+    },
+    "mcu": {
+      "device": "PIC32CM3204GV00064",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.62,
+        3.63
+      ],
+      "pin_abs_max": "-0.3 V .. VDDIO+0.3 V",
+      "source": "DS60001881B Table 31-1 (MCU Absolute Maximum: VDDIO -0.3..+3.8 V; any pin -0.3..VDDIO+0.3 V), Table 31-2 (DC_5: 1.62-3.63 V, industrial), Table 32-2 (DC_7: 2.7-3.63 V, extended, 125 C)"
+    },
+    "gaps": [
+      "SAFETY: DS70005599B 4.6.1 says the debugger's VTG limits are 1.8-5.5 V and the factory default target voltage is 5.0 V; the PIC32CM GV00 absolute maximum VDDIO is 3.8 V (DS60001881B Table 31-1). The text looks copied from the JH-VL guide (DS70005600B, a 5 V part). The feature list of the same guide says 1.7-3.6 V. The limits above use 3.6 V; the actual factory setting must be measured on the kit before trusting either.",
+      "No document gives a usable nominal VTG; nominal_v and pins.max_v are left out. The bench should compute the pin limit from the set VTG (VTG + 0.3 V).",
+      "DS70005599B names the VBUS current limiter both U108 (4.6) and U202 (4.6.3); the 500 mA limit is stated once (4.6).",
+      "The Target Power strap (POWER) and Power Supply strap are ammeter points; the guide does not say an external supply may be fed there."
+    ]
+  }
 }

@@ -1429,5 +1429,57 @@
       "all peripheral modes"
     ],
     "hardware_compared": false
+  },
+  "power": {
+    "documents": [
+      "DS70005432B: SAM E51 Curiosity Nano User Guide (rev B, 2023), including the schematics",
+      "DS60001507N: SAM D5x/E5x Family Complete Data Sheet (rev N, 2026)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 1.8,
+        "max_v": 3.6,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND",
+        "backpowers_debugger": false,
+        "source": "DS70005432B 3.3.1 (MIC5353 target regulator; debugger firmware limits 1.8-3.6 V, 3.3 V in production; MIC5353 500 mA max), 3.3.2 (external supply on VTG only with VOFF shorted to GND; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB), section 4 table (VCC_TARGET 1.8-3.6 V supply voltage); DS60001507N Table 54-2 (VDDIO/VDDANA 1.71-3.63 V). Narrowest: min 1.8 (guide), max 3.6 (guide; MCU 3.63, level shifters 5.5)",
+        "aliases": [
+          "3V3"
+        ]
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005432B Table 3-2 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V)"
+      }
+    },
+    "pins": {
+      "min_v": -0.6,
+      "max_v": 3.8,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.6,
+      "source": "DS60001507N Table 54-1 (VPIN: GND-0.6 V .. VDD+0.6 V), at VTG = 3.3 V; Table 54-3 notes 1-2 (injection current starts beyond VSS-0.6 / VDDIO+0.6) agree; capped at the absolute maximum VDD, 3.8 V (the pin margin over VDD at the nominal VDD gave 3.9 V)"
+    },
+    "mcu": {
+      "device": "ATSAME51J20A",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.71,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.6 V .. VDD+0.6 V",
+      "source": "DS60001507N Table 54-1 (Absolute Maximum Ratings: VDD 0..3.8 V; VPIN GND-0.6 .. VDD+0.6 V), Table 54-2 (General Operating Conditions: VDDIO, VDDIOB, VDDANA 1.71-3.63 V)"
+    },
+    "gaps": [
+      "DS60001507N gives only one pin table (Table 54-1, VDD+0.6 V); at VTG = 3.3 V that is 3.9 V, above the 3.8 V VDD absolute maximum. The 105 C and 125 C chapters (55, 56) restate only injection current with the same GND-0.6 / VDDIO+0.6 thresholds.",
+      "DS70005432B does not say whether VTG fed with the USB cable removed back-powers the level shifters or the debugger (it says only that they are powered down when USB is removed).",
+      "The schematic shows a PTC fuse F100 on VBUS (hold 500 mA, trip 1000 mA); the guide states no current a load may draw from the VBUS pin."
+    ]
   }
 }

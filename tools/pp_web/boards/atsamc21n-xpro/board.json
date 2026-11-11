@@ -53,5 +53,83 @@
       "pin": "PB19"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005318A: SAMC21N Xplained Pro User Guide (rev A, 05/2017)",
+      "DS60001479N: SAM C20/C21 Family Data Sheet (rev N, 10/2026)"
+    ],
+    "rails": {
+      "VEXT_P5V0": {
+        "net": "VEXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "PWR header pin 1 (VEXT_P5V0, GND on pin 2); also reachable as VIN on Arduino header J802 pin 8 (VCC_EXT_P5V0). The kit switches to it automatically and gives it priority over EDBG USB.",
+        "backpowers_debugger": true,
+        "source": "DS70005318A Table 3-3 (external power: 5 V +/-2% for USB host operation, 4.3-5.5 V if USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the input protection maximum current), 3.3 (priority: external power first), Table 3-5 (VEXT_P5V0 external 5V input), Table 4-4 (J802 pin 8 VIN = VCC_EXT_P5V0), Figure 4-1 (External 5V input -> Auto Power mux -> VCC_P5V0 -> Regulator 3.3V -> VCC_EDBG -> EDBG). The SAM C21N has no USB, so 4.3-5.5 V applies; with VCC_SEL at 5.0 V this rail reaches the MCU VDD, and 4.3-5.5 V lies inside DS60001479N Table 45-2 (VDDIN 2.7-5.5 V; chapter 47 refers C21N to it)."
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "DS70005318A Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources), Table 4-4 (J802 pin 5 '5V' = VCC_P5V0)"
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "feed": false,
+        "source": "DS70005318A Table 3-5 (power header pin 4: regulated 3.3V, output, used as main power supply for the kit), Table 4-4 (J802 pin 4 '3.3V'), Figure 4-1; 3.4.2 (do not exceed the total current limitation of the on-board regulator when using the 3.3V or 5.0V pin)"
+      },
+      "VCC_TARGET_P3V3_P5V0": {
+        "net": "VCC_TARGET_P3V3_P5V0",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS70005318A 4.2.3 and Table 4-28 J102/JS101 (VCC_SEL selects 3.3 V or 5.0 V for the target section; default setting in production is 5.0V), Table 4-4 (J802 pin 2 IOREF), Table 4-12 (Cortex Debug pin 1), EXT pin 20 VCC (power for extension board), 4.1 and Figure 4-1 (EDBG-controlled power switch feeds it)"
+      },
+      "VCC_MCU_P3V3_P5V0": {
+        "net": "VCC_MCU_P3V3_P5V0",
+        "feed": false,
+        "source": "DS70005318A 4.2.6 (MCU current measurement header: all power to the ATSAMC21N18A routed through it; remove the jumper and replace it with an ammeter; removing it while powered may power the MCU through its I/O pins and damage it), Table 4-28 J101/JS100"
+      },
+      "VS_LIN": {
+        "net": "VS",
+        "feed": false,
+        "source": "DS70005318A LIN header pin 1 VS (4.3.x LIN tables), Table 4-28 J502/JS500 (mount to power the LIN transceiver from VCC_TARGET_P3V3_P5V0; remove when the LIN transceiver is powered from the LIN bus; mounted in production)"
+      },
+      "EDBG_USB": {
+        "net": "DEBUG USB VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005318A Table 3-3 (embedded debugger USB: 4.4-5.25 V and 500 mA according to the USB spec; connector marked DEBUG USB). Informational: a USB host feeds it, not a bench supply."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3_P5V0",
+      "above_vdd_v": 0.3,
+      "source": "DS60001479N Table 45-1 (VPIN GND-0.3 V .. VDD+0.3 V; chapter 47 refers SAM C20/C21 N to the E/G/J 85 C chapter for values it does not list). Taken at VDD = 3.3 V (VCC_SEL 3.3 V position), the lower of the two jumper-selectable target voltages, because the bench cannot see the jumper (DS70005318A 4.2.3; caution in 4.2.2: 5 V on an I/O pin with the MCU at 3.3 V could damage the board). At the production-default 5.0 V it would be 5.3 V."
+    },
+    "mcu": {
+      "device": "ATSAMC21N18A",
+      "vdd_abs_max_v": 6.1,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "GND-0.3 V .. VDD+0.3 V",
+      "source": "DS60001479N Table 45-1 (Absolute maximum ratings: VDD 0-6.1 V; VPIN GND-0.3 V .. VDD+0.3 V), Table 45-2 (General operating conditions: VDDIN/VDDANA 2.7-5.5 V), 47 (SAM C20/C21 N: only temperature in Table 47-1, all else from the E/G/J chapters)"
+    },
+    "gaps": [
+      "The target voltage is jumper-selectable (VCC_SEL: 3.3 V or 5.0 V, production default 5.0 V); the pin limit uses the 3.3 V case. A bench that knows the jumper is at 5.0 V could allow VDD+0.3 = 5.3 V.",
+      "DS70005318A gives no rated current for the on-board 3.3 V regulators or the power switch; no max_a for the output rails.",
+      "Nothing in DS70005318A says VCC_MCU or VCC_TARGET may be fed from an external supply; it only says to insert an ammeter.",
+      "LIN VS may be powered from the LIN bus with JS500 removed, but DS70005318A gives no voltage or current range for VS.",
+      "DS70005318A Table 3-5 names power header pin 4 VCC_P3V3 (on the SAM C21 Xplained Pro the same pin is VCC_P3V3_P5V0).",
+      "board.json for atsamc21n-xpro has no pin_headers, so no name comparison was possible."
+    ]
+  }
 }

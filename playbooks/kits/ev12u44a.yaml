@@ -55,3 +55,82 @@ profile:
     serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
     words:
       - {addr: 0x00806020, value: 0xBFFFFFFF, what: "Software calibration row, placeholder (DFLL48M COARSE 31)"}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005443E: PIC32CM LE00/LS00/LS60 Curiosity Pro User Guide (rev E, 03/2022)'
+  - 'DS60001615L: PIC32CM LE00/LS00/LS60 Family Data Sheet (rev L, 2026)'
+  rails:
+    VCC_EXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header J202 (POWER) pin 1 or pin 3 (5V IN), GND on pin 2. 5.0 V +-2% is required if
+        the target USB is used in host mode.
+      backpowers_debugger: true
+      source: 'DS70005443E Table 4-1 (external power: 4.3-5.5 V if USB host operation is not required,
+        5 V +-2% for USB host; recommended maximum 2 A), 4.2.1 / Table 4-2 (J202 pins 1 and 3: VCC_EXT_P5V0,
+        external 5V input), 4.1 and Figure 4-1 (external 5V input, EDBG USB and target USB -> VCC_P5V0
+        -> one 3.3 V regulator for EDBG and XAM, one for MCU and peripherals)'
+    VCC_TARGET_P3V3:
+      net: VCC_TARGET_P3V3
+      nominal_v: 3.3
+      feed: false
+      source: 'DS70005443E Table 4-2 (J202 pin 4 3V3: regulated 3.3V, output, used as main power supply
+        for the kit), 4.2.1 (''do not exceed the total current limitation of the on-board regulator when
+        using the 3.3V pin''), Table 4-7 (mikroBUS +3.3V), Table 4-8 (J500 IOREF and 3.3V)'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: DS70005443E Table 4-8 (J500 5V = VCC_P5V0), Table 4-7 (mikroBUS +5V = VCC_P5V0), Figure
+        4-1 (VCC_P5V0 is the multiplexed 5 V from the three inputs)
+    VCC_MCU_P3V3:
+      net: VCC_MCU_P3V3
+      nominal_v: 3.3
+      feed: false
+      source: 'DS70005443E 4.2.5 / Table 4-13 (J203: all power to the MCU; remove the jumper and replace
+        it with an ammeter; removing it while powered may power the MCU through its I/O pins and damage
+        it), 4.5 (J204/J205 XAM jumpers)'
+    VBUS_DEBUG:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005443E Table 4-1 (EDBG USB: 4.4-5.25 V, 500 mA, according to USB specifications)'
+    VBUS_TARGET:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005443E Table 4-1 (Target USB: 4.4-5.25 V, 500 mA, according to USB specifications),
+        4.2.6 (in host mode VBUS is enabled by VBUS_HOST_EN)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_MCU_P3V3
+    above_vdd_v: 0.3
+    source: 'DS60001615L Table 49-1 and Table 50-1 (voltage on any pin: -0.3 V .. VDD+0.3 V, and AVDD+0.3
+      V), at VDD = AVDD = 3.3 V (fixed by the kit''s MIC5528-3.3 regulator, DS70005443E Table 1-2 and
+      Figure 4-1)'
+  mcu:
+    device: PIC32CM5164LS00100
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.62, 3.63]
+    pin_abs_max: VSS-0.3 V .. VDD+0.3 V (AVDD+0.3 V for pins on AVDD)
+    source: 'DS60001615L Table 49-1 (85 C) and Table 50-1 (125 C) Absolute Maximum Electrical Characteristics
+      (VDD/AVDD -0.3 .. +3.80 V; any pin -0.3 .. VDD+0.3 V / AVDD+0.3 V), Table 49-2 DC_5 (PIC32CM LE00/LS00:
+      VDD, AVDD 1.62-3.63 V, 85 C), Table 50-2 DC_7 (125 C: 1.62-3.63 V), Table 49-7 standard operating
+      conditions VDD=AVDD 1.62-3.63 V'
+  gaps:
+  - 'No target-VDD rail is armable: DS70005443E documents J203 for an ammeter only (or the XAM via J204/J205)
+    and warns against removing the jumper while powered.'
+  - DS70005443E gives no current figure for the 3.3 V regulators beyond 'do not exceed the total current
+    limitation of the on-board regulator' (Table 1-2 names two MIC5528-3.3YMT; no rating stated in the
+    guide).
+  - Arduino J500 VIN is N/C (Table 4-8).
+  - backpowers_debugger for the external input rests on Figure 4-1 (block diagram); DS70005443E has no
+    schematic.
+  - DS70005443E does not say whether external power and a USB cable may be connected at the same time,
+    nor how the inputs are selected (no priority stated, unlike the MC00/JH01 guides).
+  - board.json for ev12u44a has no 3V3/5V header nets to map.

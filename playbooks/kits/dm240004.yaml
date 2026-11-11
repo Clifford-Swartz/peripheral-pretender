@@ -54,3 +54,60 @@ profile:
   references:
     - "EDC PIC24FJ128GA204.PIC (PIC24F-GA-GB_DFP 1.11.479): SFRs, vectors, configuration words, pins, PPS output values"
     - "PIC24F FRM section 6 (DS39700C), Register 6-2: CLKDIV.RCDIV, the FRC postscaler"
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002534A: PIC24F Curiosity Development Board Quick Start Guide (rev A; Figure 1 and Figure 2:
+    schematics rev 1.0)'
+  - 'DS30010038C: PIC24FJ128GA204 Family Data Sheet (rev C)'
+  rails:
+    VBUS:
+      net: VBUS
+      feed: false
+      source: DS50002534A 'Board Power-up' (the board is intended to be powered through the micro-B USB
+        connector USB1), Figure 1 'PKOB USB Interface' (VBUS -> TH1 500 mA polyfuse -> 5V)
+    V5V:
+      net: 5V
+      nominal_v: 5.0
+      feed: false
+      source: DS50002534A Figure 1 (5V is USB VBUS after polyfuse TH1), Figure 2 (mikroBUS interface +5V)
+    V3V3:
+      net: 3V3
+      nominal_v: 3.3
+      feed: false
+      source: DS50002534A 'Board Power-up' (MCP1703 linear regulator generates the +3.3V rail used by
+        the PIC24FJ128GA204), Figure 1 'Power Supply' (U5 MCP1703/3.3V, VIN = 5V, VOUT = 3V3), Figure
+        2 (mikroBUS +3.3V)
+    U7_VDD:
+      net: U7_VDD
+      nominal_v: 3.3
+      feed: false
+      source: DS50002534A Figure 2 (J6 current measurement point between 3V3 and U7_VDD)
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: U7_VDD
+    above_vdd_v: 0.3
+    source: 'DS30010038C 32.0 Absolute Maximum Ratings (any pin not 5.5V tolerant: -0.3 V .. VDD+0.3 V;
+      5.5V-tolerant pins -0.3 .. +6.0 V when VDD >= 2.0 V): the tighter, at VDD = 3.3 V (DS50002534A MCP1703
+      3.3 V rail)'
+  mcu:
+    device: PIC24FJ128GA204
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [2.0, 3.6]
+    pin_abs_max: VSS-0.3 V .. VDD+0.3 V (non-5.5V-tolerant pins); -0.3 .. 6.0 V on 5.5V-tolerant pins
+      and MCLR when VDD >= 2.0 V
+    source: DS30010038C 32.0 Absolute Maximum Ratings (VDD -0.3 .. +4.0 V), Table 32-3 DC10 (VDD 2.0-3.6
+      V, BOR disabled; VBOR-3.6 V with BOR enabled)
+  gaps:
+  - DS50002534A describes no external power input and no way to feed any rail ('intended to be powered
+    through the micro-B USB connector'). Nothing is armable.
+  - The QSG has no current rating for 5V or 3V3 other than the 500 mA polyfuse TH1 on VBUS (Figure 1);
+    no USB VBUS voltage range is given.
+  - Whether the PKOB (PIC24FJ256GB106) shares the 3V3 rail with the target is not readable with certainty
+    in the QSG schematic; backpowers_debugger not stated.
+  - 'Regulator designator: QSG text says U6, schematic Figure 1 says U5 (MCP1703/3.3V).'
+  - DS30010038C (rev C) is the revision that could be downloaded; requests for a rev D URL were refused
+    (HTTP 403), so whether a newer revision exists is unknown.
+  - board.json for dm240004 has no 3V3/5V header nets to map.

@@ -33,3 +33,89 @@ checked: >-
 source: "Microchip design files rev 16 (Gerbers rev 12; no pick and place file, positions measured on the render), user guide Atmel-42408C"
 art: {size_mm: [90.0, 135.0]}
 profile: {}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'Atmel-42408C: SAM V71 Xplained Ultra User Guide (rev C, 09/2015)'
+  - SAM V71 Xplained Ultra design documentation, PCBA revision 16 (schematics; design.zip 'revision 16',
+    2021)
+  - 'DS60001527J: SAM E70/S70/V70/V71 Family Complete Data Sheet (rev J, 2026)'
+  rails:
+    VIN:
+      net: VCC_EXT_P5V0_P14V0
+      min_v: 5.0
+      max_v: 14.0
+      feed: 2.1 mm DC jack J100 (positive center), marked VIN; also Arduino power header J501 pin 8 (VIN)
+        and MediaLB connector J405 pin 40 (12V0 CONTINUOUS). No precondition (highest priority source).
+      backpowers_debugger: true
+      source: 'Atmel-42408C 4.1 (kit can be powered from a 5-14V DC jack input; Figure 4-1), 1.1 (External
+        power input 5-14V), Table 3-3 (External jack input VIN: ''Kit specific'') and 3.3 priority (external
+        jack input first; the selected source powers the whole kit, EDBG included, Figure 4-1), Table
+        4-5 (J501 pin 8 = VCC_EXT_P5V0_P14V0); schematic rev16 top level (TPS62143 ''supports 5V to 17V
+        input''; ''Vin has to be 12V when MediaLB extensions are used''): the guide''s 5-14 V is narrower;
+        MediaLB note at J405: pin 40 needs 12 V nominal (9-14 V) for MediaLB boards'
+    VEXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: 'Power header PWR pin 1 VEXT_P5V0, GND pin 2, ONLY with nothing on the DC jack (VIN): the
+        jack''s 5 V regulator output drives the same net VCC_EXT_P5V0 (schematic rev16).'
+      backpowers_debugger: true
+      source: Atmel-42408C Table 3-3 (external power 4.3-5.5 V if USB host operation is not required,
+        5 V +-2% for USB host; recommended maximum 2 A due to the input protection maximum current specification),
+        3.3 priority, 3.4.3 Table 3-6 (pin 1 External 5V input); schematic rev16 top-level note ('Connect
+        a power supply if a target MCU with USB host is present and VCC_EXT_P5V0_P17V0 is not used'; 'This
+        power input can be used to power the whole board')
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'Atmel-42408C Table 3-6 (pin 3: unregulated 5V, output, derived from one of the input sources);
+        Table 4-5 (J501 pin 5 5V)'
+    VCC_P3V3:
+      net: VCC_P3V3
+      feed: false
+      source: 'Atmel-42408C Table 3-6 (pin 4: regulated 3.3V, output, used as main power supply for the
+        kit)'
+    VCC_TARGET_P3V3:
+      net: VCC_TARGET_P3V3
+      feed: false
+      source: Atmel-42408C Table 4-5 (J501 pins 2 IOREF and 4 3.3V), extension headers VCC; schematic
+        rev16 (target supply from the on-board converter; the MCU can switch the regulator off via PC17,
+        Table 4-1)
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'Atmel-42408C Table 3-3 (Embedded debugger USB and Target USB: 4.4-5.25 V, 500 mA, according
+        to USB spec.)'
+  pins:
+    min_v: -0.3
+    max_v: 3.3
+    vdd_rail: VCC_TARGET_P3V3
+    above_vdd_v: 0.0
+    source: Atmel-42408C 4.2.3 caution ('the maximum voltage that the I/O pins can tolerate is 3.3V'),
+      tighter than DS60001527J Table 57-1 (voltage on input pins -0.3 V .. +4.0 V) and Table 57-3 (VIH
+      max VDDIO+0.3 V); min from Table 57-1
+  mcu:
+    device: ATSAMV71Q21B
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [3.0, 3.6]
+    pin_abs_max: -0.3 V .. +4.0 V (absolute, not relative to VDDIO)
+    source: 'DS60001527J Table 57-1 (Absolute Maximum Ratings: voltage on input pins -0.3..+4.0 V; maximum
+      operating voltage VDDIO/VDDIN 4.0 V, VDDCORE 1.4 V), Table 57-3 (DC Characteristics: VDDIO and VDDIN
+      3.0-3.6 V, VDDIO must equal VDDIN)'
+  gaps:
+  - No nominal voltage for VIN is stated (5-14 V; 12 V only when MediaLB boards are used), so nominal_v
+    is left out.
+  - 'No max_a for VIN: Atmel-42408C Table 3-3 says ''Kit specific'' for the jack''s current; the schematic
+    does not give an input current limit.'
+  - A newer guide (DS70005488) exists but could not be downloaded (403); the online edition (onlinedocs
+    GUID-6E803592 en-US-3) shows the same power text as Atmel-42408C.
+  - VBAT / V_SUPERCAP (SUPER CAP header, Table 4-17) is the on-board supercap backup net; no document
+    says it may be fed.
+  - No document gives a feed rule for the MCU current measurement header or the VDDCORE header J201.
+  - With the on-board regulator switched off by firmware (PC17), only the MCU stays powered (4.1 Info);
+    pins then must not drive the unpowered peripherals.

@@ -39,3 +39,105 @@ profile:
   silicon_revisions: {A: 0}
   reset_overrides:
     CHIPID: {CHIPID_CIDR: 0xA1AF0E00, CHIPID_EXID: 0x00000002}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005572B: PIC32CZ CA70 Curiosity Ultra User Guide (EV56T44A/EA60E74A) (rev B, 08/2024), including
+    the schematics on pages 16-18 (POWER, MCU Current Measurement, Net Tie, MCU POWER, Arduino headers)'
+  - 'DS60001825G: PIC32CZ CA70/MC70 Family Data Sheet (rev G, 07/2026)'
+  rails:
+    VIN:
+      net: VCC_6P5V_14P0V_IN
+      nominal_v: 12.0
+      min_v: 6.5
+      max_v: 14.0
+      max_a: 1.0
+      feed: 2.5 mm DC barrel jack J200 (silkscreen 'VIN 6.5-14 V'; center positive per the polarity symbol
+        on the schematic), through series diode D202 (SK34-TP)
+      backpowers_debugger: true
+      source: 'DS70005572B Table 2-3 (External jack input 6.5 V to 14 V; recommended supply minimum 1
+        A, not to exceed 2 A; highest priority source); schematic p.16 POWER (J200 label ''6.5 - 14V DC
+        - 1A''; J200 -> D202 -> VCC_6P5V_14P0V_IN -> U200 MIC24052, VOUT = 5.35 V -> BUCK_VOUT -> D204
+        -> VCC_P5V0 -> U201 MCP1727/3.3V -> VCC_P3V3; Net Tie NT200 VCC_P3V3 = VCC_PKOB_P3V3, so this
+        input powers the PKoB4). max_a: the lower of the schematic''s 1 A and the guide''s 2 A. nominal_v
+        12 is only the middle of the stated range'
+    VCC_EXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power Header J201 (silkscreen POWER) pin 1, GND pin 2, through diode D206 (CUS08F30) into
+        VCC_P5V0; for USB Host operation 5 V +/-2% (4.9-5.1 V). J201 pin 3 is VCC_P5V0 and pin 4 VCC_P3V3
+        (outputs)
+      backpowers_debugger: true
+      source: 'DS70005572B Table 2-3 (External Power, marking POWER: 5 V +/-2% (+/-100 mV) for USB Host
+        operation, 4.3 V to 5.5 V if USB Host operation is not required; recommended minimum 1 A, not
+        to exceed 2 A); schematic p.16 (note ''VCC_EXT_P5V0 is a voltage input - 5.5V Max''; J201 pinout;
+        D206 into VCC_P5V0; NT200 VCC_P3V3 = VCC_PKOB_P3V3)'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'Schematic p.16 (diode-OR of VBUS0 via D201, BUCK_VOUT via D204, PKOB_USB_P5V0 via D205,
+        VCC_EXT_P5V0 via D206; J201 pin 3), Arduino header 5V and VIN (through R401), mikroBUS +5V; DS70005572B
+        2.3 (source priority: jack, external power, debugger USB, target USB)'
+    Arduino_VIN:
+      net: VIN
+      feed: false
+      source: 'Schematic (Arduino headers): J401 pin 8 VIN = VCC_P5V0 through R401; note ''If the shield
+        requires a voltage different than 5V, depopulate R401 and apply the desired voltage on J401 pin
+        8'' (then the pin reaches only the shield)'
+    VCC_P3V3:
+      net: VCC_P3V3
+      feed: false
+      source: Schematic p.16 (U201 MCP1727/3.3V output; J201 pin 4; J202 pin 1; NT200 to VCC_PKOB_P3V3),
+        Arduino 3.3V/IOREF, mikroBUS +3.3V, EXT headers VCC
+    VCC_MCU_VDDIN:
+      net: VCC_MCU_VDDIN
+      feed: false
+      source: 'Schematic p.16 MCU Current Measurement (J202: pin 1 VCC_P3V3, pin 2 VCC_MCU_VDDIN; note
+        ''To measure the current drawn by the MCU, remove the jumper (JS202) and connect an ammeter in
+        series''); MCU POWER sheet (VDDIN and all VDDIO pins on VCC_MCU_VDDIN)'
+    VBUS0:
+      net: VBUS0
+      feed: false
+      range_v: [4.75, 5.25]
+      source: 'DS70005572B Table 2-3 (Target USB 4.75-5.25 V per USB spec, 500 mA; marking TARGET USB);
+        schematic p.16 (VBUS0 -> D201 -> VCC_P5V0; note: to power a USB device, power the board from J200
+        and pull PC25 (VBUS0_EN) low to enable U202)'
+    PKOB_USB_P5V0:
+      net: PKOB_USB_P5V0
+      feed: false
+      range_v: [4.75, 5.25]
+      source: DS70005572B Table 2-3 (Embedded debugger USB 4.75-5.25 V per USB spec, 500 mA; marking DEBUG
+        USB); schematic p.16 (PKOB_USB_P5V0 -> D205 -> VCC_P5V0)
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_MCU_VDDIN
+    above_vdd_v: 0.3
+    source: DS60001825G Table 57-1 (voltage on any input pin -0.3 V to VDDIO+0.3 V; D+/D- the same) at
+      VDDIO = 3.3 V; I/O lines are powered by VDDIO (data sheet section 7 Power Supplies), on the kit
+      VDDIO = VDDIN = VCC_MCU_VDDIN (schematic MCU POWER). Chapter 58 (105 C) has no separate absolute-maximum
+      table
+  mcu:
+    device: PIC32CZ2051CA70144
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [2.5, 3.6]
+    pin_abs_max: -0.3 V .. VDDIO+0.3 V
+    source: DS60001825G Table 57-1 (VDDIO, VDDUTMII, VDDPLLUSB, VDDIN -0.3 V to +4.0 V; VDDCORE, VDDUTMIC,
+      VDDPLL -0.3 V to +1.4 V; any input pin -0.3 V to VDDIO+0.3 V), Table 57-5 REG_33/REG_34 (VDDIO,
+      VDDIN 2.5-3.6 V), Table 57-2; section 7 (VDDIN and VDDIO must have the same level; USB needs VDDIO
+      >= 3.0 V)
+  gaps:
+  - 'Input current figures disagree: schematic p.16 prints ''6.5 - 14V DC - 1A'' at J200, DS70005572B
+    Table 2-3 recommends a supply of at least 1 A and not over 2 A for both the jack and the POWER header.
+    max_a for VIN uses 1 A; for VCC_EXT_P5V0 only the 2 A figure exists.'
+  - Nothing says VCC_MCU_VDDIN may be fed from a bench supply through J202; only an ammeter in place of
+    JS202 is documented.
+  - Nothing says VCC_P5V0 or VCC_P3V3 may be fed; documented only as outputs on J201 pins 3/4 and the
+    headers.
+  - The MCP1727 (U201) output current and the MIC24052 (U200) rating are not stated in the guide.
+  - The guide does not say whether the PKoB4 USB host link tolerates the board being powered while the
+    debug USB is unplugged (PKoB4 3.3 V is VCC_P3V3 via NT200).

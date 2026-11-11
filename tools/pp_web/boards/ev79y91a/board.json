@@ -55,5 +55,91 @@
       "pin": "PB04"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50003681A: WBZ451HPE Curiosity Board User's Guide (rev A, 05/2024)",
+      "02-00994 rev 1: WBZ451HPE Curiosity Board schematic (PCB 04-12064 rev 1, 1/19/2024; sheet 3 Power, sheets 5/8 translators, sheet 9 WBZ451HPE (XPRO headers J37/J38), sheet 10 UI/Connectors)",
+      "DS70005504E: PIC32CX-BZ2 and WBZ45 Family Data Sheet (rev E, 2025; covers the WBZ451H module)"
+    ],
+    "rails": {
+      "APP_VDD": {
+        "net": "APP_VDD",
+        "nominal_v": 3.3,
+        "min_v": 2.3,
+        "max_v": 3.6,
+        "max_a": 1.5,
+        "feed": "External power supply header J5 pin 1 (GND pin 2), only after removing R26 and mounting R32 (0R) (default: R26 mounted, R32 DNP); JP1 fitted on J6",
+        "backpowers_debugger": false,
+        "source": "DS50003681A 3.1 item 3 / Table 3-2 (external power supply on J5, 1.9-3.6V; external supply = do not mount R26, mount R32), Figure 3-2 (Power Supply Header 1.9V-3.6V), 3.15 'Limitations of Using Battery and External Power Supply' (QSPI flash U6 2.3-3.6V, temperature sensor U3 2.3-3.6V); DS70005504E Table 43-2 DC_5 (VDDIO/VDDANA 1.9-3.6 V). Narrowest: 2.3-3.6 V. max_a 1.5 A = the on-board regulator U10 the external supply replaces (DS50003681A 3.1 cites 'MCP1727 1.5A ... LDO Regulator' DS21999). Not backpowering: schematic sheet 3 (APP_VDD -> R32 -> TVDD; PKoB4 on 3V3_PKOB from U13 on 5V0), sheets 5/8 (TVDD only on the translators' target-side supply)"
+      },
+      "TVDD": {
+        "net": "TVDD",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Schematic sheet 3 (3V3 -> R26 0R -> TVDD; APP_VDD -> R32 DNP -> TVDD), sheet 9 (QSPI flash U7 VDD on TVDD), sheet 10 (J36 VCC, U3 temp sensor, LED D5, pull-ups on TVDD); DS50003681A Table 3-4 (debug header pin 1 VCC 'RF module power supply'). External power is documented only on J5."
+      },
+      "TGT_VDD": {
+        "net": "TGT_VDD",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50003681A 3.3 (J6 'I-MEAS': remove JP1 and connect an ammeter; R36 shunt DNP); schematic sheet 3 (J6 between TVDD and TGT_VDD), sheet 9 (TGT_VDD on U6 VDD pins 27/28 and VDD_A). Only an ammeter is documented."
+      },
+      "3V3": {
+        "net": "3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50003681A 3.1 (U10 generates 3.3V for the module and associated circuits), Table 3-1 (U10, U13 MCP1727-3302E/MF, LDO 3.3V), Table 3-6 (mikroBUS +3.3V '3.3V power'); schematic sheet 3 ('Target 3.3V Regulator' U10 MCP1727 3.3V, VOUT = 3V3), sheet 10 (J4 pin 7 = 3V3)"
+      },
+      "3V3_PKOB": {
+        "net": "3V3_PKOB",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50003681A Table 3-7 (XPRO pin 20 +3.3V); schematic sheet 9 (J37/J38 pin 20 = 3V3_PKOB), sheet 3 (U13 MCP1727 3.3V on 5V0 -> 3V3_PKOB, the PKoB4 supply)"
+      },
+      "5V0": {
+        "net": "5V0",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50003681A Table 3-6 (mikroBUS +5V), Figure 3-2 (VBUS -> 5V0); schematic sheet 3 (MIC2042 U19 VOUT = 5V0), sheet 10 (J4 pin 10 = 5V0)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "source": "DS50003681A 3.1 (USB Type-C J7 powers the board), note under Figure 3-3 (maximum available current from J7 is limited to 500 mA, shared between battery charging and the target); schematic sheet 3 (VBUS -> MIC2042 U19, UVLO 4.13 V, power good 4.41 V)"
+      },
+      "VBAT": {
+        "net": "VBAT",
+        "feed": false,
+        "source": "DS50003681A 3.1 (4.2V Li-ion/Li-Po battery on J3, minimum 400 mAh, charge voltage 4.2V), 3.2 (MCP73871-2CC U12 charges from USB at 100 mA fast charge; automatic USB/battery selection), 3.15 (designed for a 4.2V battery; low-battery indicator at 3.1V). No allowed input range for a supply on J3 is given."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "TGT_VDD",
+      "above_vdd_v": 0.3,
+      "source": "DS70005504E Table 43-1 (voltage on any pin: -0.3 V .. VDD+0.3 V) at TGT_VDD = 3.3 V (DS50003681A 3.1 U10 3.3V; Table 3-1 MCP1727-3302E). See gaps for the guide's '3V' wording."
+    },
+    "mcu": {
+      "device": "WBZ451HPE-I (WBZ451H module, PIC32CX-BZ2 SoC with external FEM)",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        1.9,
+        3.6
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V",
+      "source": "DS70005504E Table 43-1 (Absolute Maximum Ratings: VDD/VDDIO -0.3 V to +4.0 V; any pin -0.3 V to VDD+0.3 V), Table 43-2 DC_5/DC_7 (VDDIO, VDDANA 1.9-3.6 V), Table 43-40 (WBZ451H RF characteristics at VDDIO = VDDANA 1.9-3.6 V)"
+    },
+    "gaps": [
+      "Nominal target VDD disagrees inside DS50003681A: 3.1 item 2, Table 3-1 (MCP1727-3302E) and the schematic ('Target 3.3V Regulator') say 3.3 V; 3.1 item 3, Figure 3-2 ('3VLDO') and 3.15 say the default is 3V (text carried over from the WBZ451 guide). 3.3 V used. If it were 3.0 V the pin limit would be 3.3 V.",
+      "XPRO headers J37/J38 pin 20 is 3V3_PKOB (debugger supply) while the module I/O on those headers runs on TGT_VDD; with J5 at a lower voltage an XPRO board would drive module pins from 3.3 V. Not documented in the guide.",
+      "max_a 1.5 A is the MCP1727 rating (title of DS21999 as cited by DS50003681A); the guide states no current for an external supply on J5. The USB input is limited to 500 mA shared.",
+      "Feeding J5 with R26 still mounted would fight U10; the precondition (R26 off, R32 on) is a solder change the bench cannot verify.",
+      "VBUS: DS50003681A gives no USB input voltage range.",
+      "VBAT/J3: only the battery type (4.2V Li-ion/Li-Po) is given, no allowed range for a supply; with USB present the MCP73871 would charge whatever is on J3 at 100 mA. Not feedable.",
+      "No current rating is given for loads on the mikroBUS +3.3V/+5V or XPRO +3.3V pins.",
+      "board.json for ev79y91a has no headers, so no rail-name cross-check was possible."
+    ]
+  }
 }

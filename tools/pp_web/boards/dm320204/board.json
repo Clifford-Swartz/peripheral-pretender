@@ -53,5 +53,70 @@
       "pin": "PA27"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005359C: SAM L10/SAM L11 Xplained Pro User Guide (rev C, 2019)",
+      "DS60001513J: SAM L10/L11 Family Data Sheet (rev J, 2023)"
+    ],
+    "rails": {
+      "VCC_EXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.3,
+        "max_v": 5.5,
+        "max_a": 2.0,
+        "feed": "Power header PWR pin 1 (marked 5.0V IN), GND pin 2; no precondition (the kit switches to it automatically, highest priority)",
+        "backpowers_debugger": true,
+        "source": "DS70005359C Table 3-4 (External Power 4.3-5.5 V; recommended maximum 2 A due to the input protection maximum current specification), 3.4 priority (external power before Embedded debugger USB: it powers the whole kit, EDBG included; 5. XAM Configuration: EDBG and XAM on a separate regulator from the same kit supply), 3.5.2 Table 3-6 (pin 1 External 5V input)"
+      },
+      "VCC_MUX_P5V0": {
+        "net": "VCC_MUX_P5V0",
+        "feed": false,
+        "source": "DS70005359C Table 3-6 (pin 3 marked 5.0V: unregulated 5V, output, derived from one of the input sources)"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "DS70005359C Table 4-3/4-4 (mikroBUS +5V and X32 pin 20 [+5V] on net VCC_P5V0); no document says it may be fed"
+      },
+      "VCC_TARGET_P3V3": {
+        "net": "VCC_TARGET_P3V3",
+        "feed": false,
+        "source": "DS70005359C Table 3-6 (pin 4 marked VCC: regulated 3.3V, output, used as main power supply for the kit); also EXT header pin 20, mikroBUS +3.3V, X32 pin 18, Cortex Debug pin 1, current measurement header pin 2 (Table 4-6)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS70005359C Table 3-4 (Embedded Debugger USB 4.4-5.25 V, 500 mA, according to USB specifications)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_TARGET_P3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS60001513J Table 46-2 (VPIN GND-0.3 V .. VDD+0.3 V; the only absolute-maximum table, chapters 47/48 refer back to it), at VDD = 3.3 V"
+    },
+    "mcu": {
+      "device": "ATSAML10E16A",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.62,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.3 V .. VDD+0.3 V",
+      "source": "DS60001513J Table 46-2 (Absolute Maximum Ratings: VDD 0-3.8 V, VPIN GND-0.3..VDD+0.3 V), Table 46-3 (General Operating Conditions, 85 C: VDDIO/VDDANA 1.62-3.63 V); Table 47-1 (125 C) the same; Table 48-1 (AEC-Q100 Grade 1) 1.8-3.63 V"
+    },
+    "gaps": [
+      "DS70005359C describes no modification for operating the kit at another voltage and does not say VCC_TARGET_P3V3 may be fed: no feedable 3.3 V rail.",
+      "DS70005359C gives no current rating for the on-board 3.3 V regulator ('total current limitation of the on-board regulator', 3.5.2, no number).",
+      "No document gives a feed rule or current for the current measurement header (VCC_MCU_P3V3) or the XAM MCU/I/O jumpers.",
+      "DS70005359C does not say whether VCC_P5V0 (mikroBUS/X32 +5V) and VCC_MUX_P5V0 (PWR pin 3) are the same net."
+    ]
+  }
 }

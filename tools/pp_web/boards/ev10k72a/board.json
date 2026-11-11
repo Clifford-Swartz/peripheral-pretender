@@ -54,5 +54,57 @@
       "pin": "PA12"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50003124A: PIC24FJ64GU205 Curiosity Nano Hardware User Guide (rev A, 2021)",
+      "PIC24FJ64GU205 Curiosity Nano schematics (design documentation, PCBA rev 2)",
+      "DS30010221D: PIC24FJ64GP205/GU205 Family Data Sheet (rev D, Advance Information, 2020-2022)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 2.0,
+        "max_v": 3.6,
+        "max_a": 0.5,
+        "feed": "VTG pin on the edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector)",
+        "backpowers_debugger": false,
+        "source": "DS50003124A 3.3.1 (MIC5353 target regulator, hardware range about 1.7-5.1 V; debugger firmware limits VTG to 2.0-3.6 V; set to 3.3 V in production; MIC5353 500 mA max load), 3.3.2 (external supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V abs. max.; PIC24FJ64GU205 standard operating 2.0-3.6 V; debugger and level shifters powered from the USB cable, powered down when it is removed). DS30010221D Table 30-3 DC10 (VDD 2.0-3.6 V). Narrowest: 2.0 (debugger limit, MCU DC10 min) .. 3.6 (debugger limit, MCU DC10 max; well below the 5.5 V level shifters)"
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS50003124A Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V; board powered from either USB port through a power MUX, target USB port preferred when both are connected), 3.3.3 (VBUS output pin with PTC fuse)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS30010221D 30.1 Absolute Maximum Ratings (pins not 5.5 V tolerant -0.3 V .. VDD+0.3 V; 5.5 V tolerant pins incl. MCLR -0.3 V .. +6.0 V when VDD >= 2.0 V, +4.0 V when VDD = 0 V): the tighter, at the production VTG of 3.3 V (DS50003124A 3.3.1)"
+    },
+    "mcu": {
+      "device": "PIC24FJ64GU205",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        2.0,
+        3.6
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V (not 5.5 V tolerant pins); 5.5 V tolerant pins incl. MCLR: -0.3 V .. +6.0 V at VDD >= 2.0 V, -0.3 V .. +4.0 V at VDD = 0 V; AVDD (VDD-0.3 V) .. lesser of 4.0 V or VDD+0.3 V",
+      "source": "DS30010221D 30.1 Absolute Maximum Ratings (VDD -0.3 V .. +4.0 V; pin ratings as above; max current into VDD 250 mA, out of VSS 300 mA; any I/O pin 25 mA; all ports 200 mA), Table 30-3 DC10 (VDD 2.0-3.6 V), Figure 30-1 note (lower boundary 2.0 V or VBOR)"
+    },
+    "gaps": [
+      "The kit has a second Micro-USB connector (target USB, DS50003124A 4.2.5) that can also power the board through the power MUX (3.3 Info); it is a USB port, not a bench-supply input, and is not listed as a rail. Nothing says whether the edge VBUS pin carries the MUX output (either USB port) or only the debugger USB VBUS; the schematic text extraction was not legible enough to tell.",
+      "DS50003124A does not say whether VTG fed with both USB cables removed back-powers the debugger; it says only that the level shifters' VTG-side supply pins draw about 5 uA (worst case) then.",
+      "DS30010221D does not list which PIC24FJ64GU205 pins are 5.5 V tolerant in the sections read; pins.max_v uses the non-tolerant rating (VDD+0.3 V) for every pin. MCLR is in the 5.5 V tolerant group (+6.0 V at VDD >= 2.0 V).",
+      "DS30010221D is marked Advance Information; the Microchip document search also indexes rev C. Rev D was read.",
+      "The schematic notes say the level shifters have a minimum supply of 1.65 V; that does not bind here (MCU minimum 2.0 V)."
+    ]
+  }
 }

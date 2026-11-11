@@ -36,3 +36,80 @@ profile:
   silicon_revisions: {A: 0}
   reset_overrides:
     CHIPID: {CHIPID_CIDR: 0x24570AE0, CHIPID_EXID: 0x00000000}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005488A: SAM G55 Curiosity Audio Board User''s Guide (rev A, 2021), including the schematics
+    in 2.1'
+  - 'Atmel-11289F: SAM G55G / SAM G55J Datasheet (rev F, 27-May-16; the data sheet Microchip links for
+    ATSAMG55J19)'
+  rails:
+    VCC_5P0V_IN:
+      net: VCC_5P0V_IN
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: PWR header J100, pins 1/3 (VCC_5P0V_IN) and pin 2 (GND); the kit selects external power first.
+        For USB host operation on TARGET USB the supply must be 5 V +-2% (4.9-5.1 V)
+      source: 'DS70005488A 1.3 Table 1-2 (External power, connector PWR: 5 V +-2% (+-100 mV) for USB host
+        operation, 4.3-5.5 V if USB host operation is not required; recommended minimum 1 A, recommended
+        maximum 2 A due to the input protection maximum current), schematic power sheet p.12 (J100 pinout;
+        Q100 AO3413 polarity protection; F100 MC36213 fuse to VCC_5P0V)'
+    VCC_3P3V:
+      net: VCC_3P3V
+      feed: false
+      source: 'DS70005488A 1.6 (EXT1 pin 20 VCC: power for extension boards, 3.3 V), schematic p.12 (VCC_3P3V
+        from U100 MIC5528-3.3, ''500mA low noise LDO'', current limit 525 mA min) and p.14 (mikroBUS +3.3V,
+        EXT1 pin 20 on VCC_3P3V)'
+    VCC_5P0V:
+      net: VCC_5P0V
+      feed: false
+      source: DS70005488A Table 1-5 (mikroBUS pin +5V), X32 pinout (pin 20 +5.0v), schematic p.12 (VCC_5P0V
+        after F100 from the selected 5 V source) and p.14
+    VCC_MCU_3P3V:
+      net: VCC_MCU_3P3V
+      nominal_v: 3.3
+      feed: false
+      source: DS70005488A schematic p.12 (3.3V linear regulator Target U101 MIC5528-3.3YMT; J102 Current
+        Measurement header between 3P3V and VCC_MCU_3P3V), p.13 (VCC_MCU_3P3V on the MCU supply pins)
+    DEBUG_USB_VBUS:
+      net: VCC_EDBG_USB_5P0V
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005488A 1.3 Table 1-2 (Embedded debugger USB, DEBUG USB: 4.4-5.25 V, 500 mA per USB
+        spec.)'
+    TARGET_USB_VBUS:
+      net: VCC_TARGET_USB_5P0V
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005488A 1.3 Table 1-2 (Target USB, TARGET USB: 4.4-5.25 V, 500 mA per USB spec.), schematic
+        p.12 (Q101 AO3413 on VCC_EDBG_USB_5P0V, J101 target USB VBUS on VCC_TARGET_USB_5P0V)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_MCU_3P3V
+    above_vdd_v: 0.3
+    source: 'Atmel-11289F Table 39-1 (voltage on input pins -0.3 V .. +4 V) and Table 39-3 (VIH max VDDIO+0.3
+      V): the tighter, at VDDIO = 3.3 V'
+  mcu:
+    device: ATSAMG55J19
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [1.62, 3.6]
+    pin_abs_max: -0.3 V .. +4 V (VIH max VDDIO+0.3 V)
+    source: 'Atmel-11289F Table 39-1 (Absolute Maximum Ratings: VDDIO 4 V; input pins -0.3..+4 V), Table
+      39-2 (Recommended Operating Conditions: VDDIO 1.62-3.6 V, typ 3.3 V), Table 39-3 (DC Characteristics)'
+  gaps:
+  - 'VCC_5P0V_IN: max_a 2.0 is the guide''s recommended maximum supply rating (input protection), not
+    a measured load; the guide does not rate fuse F100 (MC36213) on the schematic text.'
+  - 'DS70005488A does not say whether external power on PWR back-powers the EDBG: the 5 V sources are
+    joined (Q100, Q101 and the target USB path) onto one node that feeds both the EDBG and target regulators,
+    so the EDBG is powered from PWR (schematic p.12), but the guide does not state it; backpowers_debugger
+    left out.'
+  - 'VCC_MCU_3P3V: the guide text says nothing about J102/JS102 or feeding the MCU supply from outside;
+    treated as not feedable. No target-rail current figure beyond the MIC5528 regulator (500 mA class)
+    on the schematic.'
+  - VCC_3P3V on J100 pin 4 and the extension headers is an output of U100; nothing says it may be fed.
+  - No newer SAM G55 data sheet than Atmel-11289F (2016) was found; Microchip's product page links that
+    one.

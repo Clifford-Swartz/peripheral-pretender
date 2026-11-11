@@ -30,3 +30,78 @@ profile:
     user_row: [0xD8E0E2FF, 0xFFFFFC5A]
     serial_addrs: [0x0080A00C, 0x0080A040, 0x0080A044, 0x0080A048]
     serial_default: [0x50500000, 0x00000001, 0x00000002, 0x00000003]
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50003184A: SAM HA1G17A Xplained Pro User Guide (rev A, 2021)'
+  - 'DS20005841D: ATSAMHAxGXXA Low-Power Automotive SiP with Cortex-M0+ and LIN SBC, Complete Datasheet
+    (rev D, 2021)'
+  rails:
+    VEXT_P5V0:
+      net: VEXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header PWR pin 1 VEXT_P5V0, GND pin 2; no precondition (auto-selected, highest priority)
+      backpowers_debugger: true
+      source: DS50003184A Table 2-3 (external power 4.3-5.5 V if USB host operation is not required, 5
+        V +-2% for USB host; recommended maximum current 2 A), 2.3 priority and Note (the priority selects
+        the supply of the EDBG and VCC_P3V3_CON), 2.4.2 Table 2-5 (pin 1 external 5V input)
+    VS:
+      net: VS
+      min_v: 6.0
+      max_v: 28.0
+      feed: 'VS and GND on connector HV (HV extension header pin 9 VS, GND pins 2/11/19); no precondition.
+        Lowest priority: used when neither VEXT_P5V0 nor DEBUG USB supplies the kit.'
+      backpowers_debugger: true
+      source: DS50003184A Table 2-3 (External HV input 6-28 V on VS and GND of connector HV; supplies
+        the LIN bus and the SBC; SBC regulator specified for up to 85 mA; use a supply that can deliver
+        at least 500 mA), 2.3 priority list (External HV input third) and Note (the priority selects the
+        supply of the EDBG); within DS20005841D 3.3.1 (LIN operating voltage VS = 5-28 V) and Table 37-2
+        (VVS abs. max -0.3..+40 V)
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'DS50003184A Table 2-5 (pin 3: unregulated 5V, an output derived from one of the input sources)'
+    VCC_P3V3:
+      net: VCC_P3V3
+      feed: false
+      source: 'DS50003184A Table 2-5 (pin 4: regulated 3.3V, an output used as the main power supply for
+        the kit), 3.2.3 Table 3-4 (on-board 500 mA voltage regulator)'
+    VCC_TARGET_P3V3:
+      net: VCC_TARGET_P3V3
+      feed: false
+      source: DS50003184A 3.2.3 Table 3-4 (VCC_TARGET is the jumper-selected output of either the LIN
+        SBC regulator VCC_LINTRX_P3V3, max 85 mA, or the on-board 500 mA regulator VCC_P3V3), Table 3-5
+        (Cortex Debug pin 1), extension header pin 20 VCC
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: DS50003184A Table 2-3 (Embedded debugger USB 4.4-5.25 V, 500 mA, according to USB specification)
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VCC_TARGET_P3V3
+    above_vdd_v: 0.3
+    source: DS20005841D Table 37-4 (microcontroller VPIN GND-0.3 V .. VDD+0.3 V), at VDD = 3.3 V
+  mcu:
+    device: ATSAMHA1G17A-B
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [2.7, 3.63]
+    pin_abs_max: 'GND-0.3 V .. VDD+0.3 V (LIN-SBC pins: LIN -27..+40 V, VS -0.3..+40 V, RxD/TxD/EN/NRES
+      -0.3..+5.5 V)'
+    source: 'DS20005841D Table 37-4 (Maximum Ratings of the Microcontroller: VDD 0-3.8 V, VPIN GND-0.3..VDD+0.3
+      V), Table 37-2/37-3 (LIN-SBC ratings), Table 37-7 (General Operating Conditions: VDD/VDDANA 2.7-3.63
+      V)'
+  gaps:
+  - 'No nominal voltage for VS is given (DS50003184A: 6-28 V only), so nominal_v is left out.'
+  - 'No max_a for VS: DS50003184A gives only a minimum supply capability (''at least 500 mA'') and the
+    SBC regulator output rating (85 mA), not a limit for the input.'
+  - No document says VCC_P3V3, VCC_TARGET_P3V3 or the current measurement header may be fed from outside;
+    no modification for other target voltages is described.
+  - Whether VS and VEXT_P5V0 may be applied at the same time is not stated beyond the priority list.
+  - The LIN pin (HV header pin 7) is a high-voltage bus pin (-27..+40 V), not limited by the MCU pin rule;
+    the bench pin limits apply to MCU I/O only.

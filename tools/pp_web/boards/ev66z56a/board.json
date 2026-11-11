@@ -54,5 +54,85 @@
       "pin": "PD00"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005405B: SAM E54 Curiosity Ultra Users Guide (EV66Z56A) (rev B, 02/2025), including Figure 1-3 Power Block Diagram, Table 1-2 (TSS), Figure 2-2 Power Schematic (p.19), Target MCU schematic (p.21), Figure 2-5 Arduino UNO Schematic (p.22)",
+      "DS60001507N: SAM D5x/E5x Family Data Sheet (rev N, 2026)"
+    ],
+    "rails": {
+      "VIN": {
+        "net": "VCC_EXT_5P0V_14P0V",
+        "nominal_v": 12.0,
+        "min_v": 6.5,
+        "max_v": 14.0,
+        "max_a": 1.5,
+        "feed": "DC barrel jack J201, center positive, through series diode D200 (SK34-TP)",
+        "backpowers_debugger": true,
+        "source": "Schematic Figure 2-2 p.19 (J201 label '6.5 - 14V DC - 1.5 A'; J201 -> D200 -> VCC_EXT_5P0V_14P0V -> U200 MIC24052, BUCK_VOUT = 5.35 V -> D204 -> VCC_5P0V; U201 MIC5528 '3.3V Linear Regulator - EDBG and Accessories' on VCC_5P0V feeds VCC_EDBG_3P3V, so this input powers the EDBG); DS70005405B 1.3 (center-positive barrel jack; 'accept up to 16V'), Figure 1-3 (Barrel Jack 5.5v-14v). Range = narrowest of 6.5-14 V (schematic), 5.5-14 V (Figure 1-3), up to 16 V (1.3 text). nominal_v 12 is only the middle of the stated range"
+      },
+      "VCC_5P0V_IN": {
+        "net": "VCC_5P0V_IN",
+        "nominal_v": 5.0,
+        "feed": "Power Connector J202 pin 1 (GND pin 2), through D208 'Polarity Protection' (MBR230LSFT1G) into VCC_5P0V; J202 pin 3 is VCC_5P0V and pin 4 VCC_3P3V",
+        "backpowers_debugger": true,
+        "source": "Schematic Figure 2-2 p.19 (Power Connector J202 pinout; D208 from VCC_5P0V_IN to the 5 V bus; U201 MIC5528 on VCC_5P0V feeds VCC_EDBG_3P3V). No voltage or current limit for this input appears anywhere in DS70005405B; min_v/max_v/max_a left out"
+      },
+      "VCC_5P0V": {
+        "net": "VCC_5P0V",
+        "feed": false,
+        "source": "Schematic Figure 2-2 p.19 (5 V bus: BUCK_VOUT via D204, VCC_5P0V_IN via D208, VCC_EDBG_USB_5P0V via D202, VCC_TARGET_USB_5P0V via D203; J202 pin 3), Figure 2-5 p.22 (Arduino J500 pin 5 5.0V; J500 pin 8 VIN through R501 0R; J502 ICSP); Figure 1-3 (5.0 V test point)"
+      },
+      "Arduino_VIN": {
+        "net": "VIN",
+        "feed": false,
+        "source": "Schematic Figure 2-5 p.22: J500 pin 8 VIN = VCC_5P0V through R501 (0R); note 'If the shield requires a voltage different than 5V, depopulate R501 and apply the desired voltage on J500 pin 8'. This contradicts DS70005405B 1.3 and Figure 1-3 (power can come in through the Arduino Vin, before the reverse voltage protection); see gaps"
+      },
+      "VCC_3P3V": {
+        "net": "VCC_3P3V",
+        "feed": false,
+        "source": "Schematic Figure 2-2 p.19 (U201 MIC5528-3.3YMT '3.3V Linear Regulator - EDBG and Accessories' -> L202 -> VCC_3P3V; J202 pin 4); DS70005405B Table 1-2 (MIC5528-3.3YMT: LDO 3.3V 0.5A), extension headers pin 20 VCC 'Power for extension boards (3.3V)', Arduino 3.3V/IOREF"
+      },
+      "VCC_MCU_3P3V": {
+        "net": "VCC_MCU_3P3V",
+        "feed": false,
+        "source": "Schematic Figure 2-2 p.19 (U202 MIC5528-3.3YMT '3.3V Linear Regulator - Target MCU' -> J203 (jumper JS203) -> VCC_MCU_3P3V; note 'To measure the current drawn by the MCU, remove the jumper JS203 and connect an ammeter in series'); p.21 (VDDIO on VCC_MCU_3P3V; VDDANA through the VDDANA filter; VDDIOB through 'VDDIOB disconnect')"
+      },
+      "VCC_TARGET_USB_5P0V": {
+        "net": "VCC_TARGET_USB_5P0V",
+        "feed": false,
+        "source": "Schematic Figure 2-2 p.19 (J200 target USB VBUS -> FB201 -> VCC_TARGET_USB_5P0V -> D203 -> VCC_5P0V; U203 MIC2005A host power switch, note: to power a USB device, power the board from J201 and pull PC19 (VBUS_EN) low); Figure 1-3 (Target USB 5.0 V, OTG bypass)"
+      },
+      "VCC_EDBG_USB_5P0V": {
+        "net": "VCC_EDBG_USB_5P0V",
+        "feed": false,
+        "source": "Schematic Figure 2-2 p.19 (VCC_EDBG_USB_5P0V -> D202 -> VCC_5P0V); Figure 1-3 (EDBG USB 5.0 V)"
+      }
+    },
+    "pins": {
+      "min_v": -0.6,
+      "max_v": 3.8,
+      "vdd_rail": "VCC_MCU_3P3V",
+      "above_vdd_v": 0.6,
+      "source": "DS60001507N Table 54-1 (VPIN: GND-0.6 V .. VDD+0.6 V; VDD is VDDIO and VDDANA, 54.3 note) at VCC_MCU_3P3V = 3.3 V; chapters 55 (105 C) and 56 (125 C) add no pin-voltage limit. VDDIO, VDDANA and VDDIOB all from VCC_MCU_3P3V (schematic p.21), so one I/O domain at 3.3 V; capped at the absolute maximum VDD, 3.8 V (the pin margin over VDD at the nominal VDD gave 3.9 V)"
+    },
+    "mcu": {
+      "device": "ATSAME54P20A",
+      "vdd_abs_max_v": 3.8,
+      "vdd_operating_v": [
+        1.71,
+        3.63
+      ],
+      "pin_abs_max": "GND-0.6 V .. VDD+0.6 V",
+      "source": "DS60001507N Table 54-1 (Absolute Maximum Ratings: VDD 0 to 3.8 V; VPIN GND-0.6 V to VDD+0.6 V), Table 54-2 (General Operating Conditions: VDDIO, VDDIOB, VDDANA, VBAT 1.71-3.63 V; same voltage on VDDIO and VDDANA, VDDIOB <= VDDIO)"
+    },
+    "gaps": [
+      "Barrel jack input range disagrees across DS70005405B: 1.3 text 'accept up to 16V', Figure 1-3 '5.5v-14v', schematic J201 '6.5 - 14V DC - 1.5 A'. The narrowest (6.5-14 V) is used; the 1.5 A is only the schematic label.",
+      "Barrel jack size disagrees: DS70005405B 1.3 and Table 1-1 item 13 say 2.1 mm; schematic J201 is EJ508B '2.5mmID/5.5mmOD'.",
+      "Arduino VIN disagrees: DS70005405B 1.3 says power can enter through the Arduino Vin before the reverse voltage protection; the rev B schematic (Figure 2-5) ties J500 pin 8 to VCC_5P0V through R501, after the protection. Do not feed it.",
+      "No voltage, current or precondition is documented for J202 pin 1 (VCC_5P0V_IN); only the schematic shows it as an input. The bench will not arm it.",
+      "Nothing says VCC_MCU_3P3V may be fed through J203; only an ammeter in place of JS203 is documented.",
+      "No current rating for the 5 V bus or the MIC24052 output is given beyond Table 1-2 'BUCK REGULATOR 12V 6A' (a part description, not a board limit)."
+    ]
+  }
 }

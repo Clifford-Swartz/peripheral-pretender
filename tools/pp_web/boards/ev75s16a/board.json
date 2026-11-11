@@ -53,5 +53,66 @@
       "pin": "PF2"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50003842B: AVR32SD32 Curiosity Nano User Guide (rev B, 04/2025)",
+      "AVR32SD20/28/32 Preliminary Data Sheet, rev A 02/2025, onlinedocs GUID-DBD827FF-30F8-4370-93C9-7EC3C6244FB4 en-US-7 (document number not shown online)",
+      "AVR32SD32 Curiosity Nano schematics rev 3 (Microchip design files, local C:/pp/downloads/ev75s16a/schematic.pdf)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 2.7,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "feed": "VTG pin on the Curiosity Nano edge connector, after shorting VOFF to GND (or with no USB cable in the DEBUG connector); never apply a voltage to VOFF",
+        "backpowers_debugger": false,
+        "source": "DS50003842B 4.7.2 (MIC5353 hardware range approx. 1.7-5.1 V; debugger firmware limits 2.7-5.5 V; factory default 3.3 V; MIC5353 maximum current load 500 mA), 4.7.3 (external supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; AVR32SD32 standard operating condition 2.7-5.5 V; debugger and level shifters powered from USB and powered down when the USB cable is removed). Narrowest: AVR32SD rev A Table 46-2 / Table 46-3 (VDD 2.7-5.5 V) = 2.7-5.5 V; 5.5 V also equals the level shifters' absolute maximum."
+      },
+      "VDDIO2": {
+        "net": "VDDIO2",
+        "nominal_v": 3.3,
+        "min_v": 1.71,
+        "max_v": 5.5,
+        "feed": "J119 (1x2 100 mil footprint), only after removing the 0-ohm resistor R109 that connects VCC_TARGET to VDDIO2. By default VDDIO2 is VCC_TARGET and must not be fed separately.",
+        "source": "DS50003842B 4.3 (MVIO PC0-PC3 powered only by VDDIO2; VCC_TARGET supplies VDDIO2 through R109 by default; remove R109 and supply VDDIO2 at J119; VDDIO2 may go below 2.7 V, minimum 1.71 V). Narrowest of that and AVR32SD rev A Table 46-3 (VDDIO2 1.71-5.5 V) = 1.71-5.5 V. Nominal 3.3 V because VDDIO2 = VCC_TARGET by default."
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS50003842B Table 3-2 (VBUS: VBUS voltage for external use), 4.7 (VBUS slew-rate limited and current limited to 500 mA by U202 MIC2008; USB 4.4-5.25 V), 4.7.6 (VBUS output pin)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "AVR32SD rev A Table 46-1 (all other pins: -0.3 V .. VDD+0.3 V; MVIO pins: -0.3 V .. VDDIO2+0.3 V) at the factory default VTG of 3.3 V (DS50003842B 4.7.2); by default VDDIO2 = VTG, so PC0-PC3 share the limit"
+    },
+    "mcu": {
+      "device": "AVR32SD32",
+      "vdd_abs_max_v": 6.5,
+      "vdd_operating_v": [
+        2.7,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V; MVIO pins (PC0-PC3) -0.3 V .. VDDIO2+0.3 V; RESET -0.3 .. 9.0 V; VDD and VDDIO2 pins -0.3 .. 6.5 V; clamp current 20 mA max",
+      "source": "AVR32SD rev A Table 46-1 (Absolute Maximum Ratings), Table 46-2 (Standard Operating Conditions: VDD 2.7-5.5 V, industrial and extended), Table 46-3 (Supply Voltage: VDD 2.7-5.5 V, VDDIO2 1.71-5.5 V)"
+    },
+    "gaps": [
+      "The AVR32SD32 data sheet was read on Microchip onlinedocs (preliminary rev A, 02/2025); no PDF or document number was found.",
+      "VDDIO2: no current limit for an external supply at J119 is documented (max_a left out); the board must be modified (R109 removed) first, which the bench cannot verify. DS50003842B gives no polarity or protection note for J119.",
+      "In dual-supply use with an external VDDIO2 below VTG, the PC0-PC3 pin maximum is VDDIO2+0.3 V, not VTG+0.3 V.",
+      "The VTG upper bound of 5.5 V equals the level shifters' absolute maximum (DS50003842B 4.7.3): no margin is documented.",
+      "DS50003842B does not say whether VTG fed with the USB cable removed back-powers the debugger; it says the debugger is powered down without USB and that the level shifters' VTG-side supply pins draw a few uA from VTG.",
+      "Known issue in DS50003842B 5.1.2: the VBUS MIC2008 slew-rate limit is wired wrong on revisions 2 and 3 (about 50 V/ms instead of 2 V/ms); informational, VBUS is not fed."
+    ]
+  }
 }

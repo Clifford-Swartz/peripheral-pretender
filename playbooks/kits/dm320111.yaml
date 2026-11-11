@@ -33,3 +33,73 @@ profile:
     - "ATDF ATSAMR34J18B (SAMR34_DFP 2.2.187): DSU_DID"
   reset_overrides:
     DSU: {DID: 0x10810228}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002803D: SAM R34 Xplained Pro Evaluation Kit User Guide (rev D, 2020)'
+  - 'DS70005356C: SAM R34/R35 Low Power LoRa Sub-GHz SiP Datasheet (rev C, 2019)'
+  rails:
+    VEXT_P5V0:
+      net: VEXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header J100 pin 1 VEXT_P5V0, GND pin 2; no precondition (auto-selected, highest priority)
+      backpowers_debugger: true
+      source: 'DS50002803D Table 3-4 (external power 4.3-5.5 V if USB host operation is not required,
+        5 V +-2% for USB host; maximum current up to 2 A due to the input protection maximum current specification),
+        3.5 priority (external power first), 3.6.2 Table 3-6 (pin 1 external 5V input), 4.2 (one power
+        mux feeds two 3.3 V regulators, one for the EDBG and XAM: it powers the EDBG)'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'DS50002803D Table 3-6 (pin 3: unregulated 5V, an output derived from one of the input sources)'
+    VCC_P3V3:
+      net: VCC_P3V3
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 3.3
+      feed: 'Power header J100 pin 4 (3V3) and GND pin 2, ONLY after the 4.6.1 modification: both jumpers
+        removed from current measurement headers J101/J102 with their center pins (pin 2) joined by a
+        wire or ammeter, and all EDBG disconnect resistors of Table 4-16 removed; program with an external
+        debugger on the 2x5 50-mil Cortex Debug Connector. Unmodified, this pin is the regulator output
+        and must not be fed.'
+      backpowers_debugger: false
+      source: 'DS50002803D 4.6.1 (Operating at Other Voltages: disconnect EDBG and on-board regulator,
+        power via J100 pin 4 and pin 2; ''Applying a voltage greater than 3.3V may damage the board permanently''
+        gives max 3.3 V; supply goes directly to the SAM R34 and the extension headers) and Table 3-6
+        (unmodified: regulated 3.3V output); min 1.8 V from DS70005356C Table 11-2 (VDDIN/VDDIO/VDDANA
+        1.8-3.63 V)'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS50002803D Table 3-4 (Embedded debugger USB and Target USB: 4.4-5.25 V, 500 mA, according
+        to the USB spec)'
+  pins:
+    min_v: -0.6
+    max_v: 3.8
+    vdd_rail: VCC_P3V3
+    above_vdd_v: 0.6
+    source: DS70005356C Table 11-1 (VPIN GND-0.6 V .. VDD+0.6 V, VDD max 3.6 V), at VDD = 3.3 V; only
+      one table in this data sheet; capped at the absolute maximum VDD, 3.8 V (the pin margin over VDD
+      at the nominal VDD gave 3.9 V)
+  mcu:
+    device: ATSAMR34J18B
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.8, 3.63]
+    pin_abs_max: GND-0.6 V .. VDD+0.6 V
+    source: 'DS70005356C Table 11-1 (Absolute Maximum Ratings: VDD 0-3.8 V, VPIN GND-0.6..VDD+0.6 V),
+      Table 11-2 (General Operating Conditions: VDDIN/VDDIO/VDDANA 1.8-3.63 V)'
+  gaps:
+  - 'No max_a for VCC_P3V3: DS50002803D does not rate the target 3.3 V regulator; the schematic is only
+    in the SAM R34 Chip-Down/IC Reference Design Package (secure download, not obtained).'
+  - The TCXO (XC1 TG2016SMN) and RF switch (U900 SKY13373-460LF) sit on the target supply (DS50002803D
+    Table 4-17); their supply ranges are not in the guide, so min_v 1.8 V is the MCU's only.
+  - DS70005356C has a single absolute-maximum table (GND-0.6 V .. VDD+0.6 V); no 105/125 C table to tighten
+    it.
+  - No document gives a feed rule or current for the J101/J102 current measurement headers.
+  - Table 3-4 is titled 'Power Sources for WLR089 Xplained Pro Evaluation Board' in DS50002803D (copy
+    error in the guide); its content is used as the SAM R34 kit's.

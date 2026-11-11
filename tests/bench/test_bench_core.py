@@ -181,7 +181,10 @@ def test_bench_file_nets_are_the_boards():
 
 def test_example_bench_file_parses():
     spec = benchfile.load(ROOT / "playbooks/instruments/examples/sim-desk.yaml")
-    assert spec.limits["rail:3V3"].max_v == 3.6
+    lim = spec.limits["rail:VBUS_VIN"]           # the board's, tightened
+    assert (lim.min_v, lim.max_v, lim.max_a) == (4.5, 5.25, 0.1)
+    assert not spec.limits["rail:3V3"].feed      # the base's regulator
+    assert spec.limits["pin:*"].max_v == 3.6
     assert Path(spec.instruments["psu"]["visa_backend"][:-4]).is_file()
 
 

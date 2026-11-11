@@ -87,16 +87,19 @@ def test_twin_captures_decodes_and_measures(twin):
 
 def test_twin_supply_is_virtual_but_guarded(twin):
     with twin:
-        with pytest.raises(SafetyError, match="no limits"):
+        # The Nano Base's 3V3 is its regulator's output (board.json power)
+        with pytest.raises(SafetyError, match="must not be driven"):
             twin.arm("rail:3V3")
-    t = Bench.twin("ev66e56a", limits={"rail:3V3": benchfile.Limit(
-        0, 3.6, 0.1, ["test"])})
+    t = Bench.twin("ev66e56a", limits={"rail:VBUS_VIN": benchfile.Limit(
+        None, None, 0.1, ["test"])})
     with t:
-        t.arm("rail:3V3")
+        t.arm("rail:VBUS_VIN")
         with pytest.raises(SafetyError, match="outside"):
-            t.set_supply("rail:3V3", 5.0, 0.05, on=True)
-        t.set_supply("rail:3V3", 3.3, 0.05, on=True)
-        r = t.read_supply("rail:3V3")
+            t.set_supply("rail:VBUS_VIN", 6.0, 0.05, on=True)
+        with pytest.raises(SafetyError, match="above 0.1 A"):
+            t.set_supply("rail:VBUS_VIN", 5.0, 0.2, on=True)
+        t.set_supply("rail:VBUS_VIN", 5.0, 0.05, on=True)
+        r = t.read_supply("rail:VBUS_VIN")
         assert r["on"] and r["voltage"]["method"] == "model"
 
 
@@ -230,12 +233,13 @@ def test_cli_lists_and_refuses(capsys):
     assert "keysight-e36100b" in capsys.readouterr().out
     pytest.importorskip("pyvisa_sim")
     desk = str(ROOT / "playbooks/instruments/examples/sim-desk.yaml")
-    assert cli(["supply", desk, "rail:3V3", "--volts", "9", "--amps", "0.05",
+    assert cli(["supply", desk, "rail:VBUS_VIN", "--volts", "9", "--amps", "0.05",
                 "--yes"]) == 2
     assert "outside" in capsys.readouterr().err
-    assert cli(["--json", "supply", desk, "rail:3V3", "--volts", "3.3",
+    assert cli(["--json", "supply", desk, "rail:VBUS_VIN", "--volts", "5",
                 "--amps", "0.05", "--on", "--yes"]) == 0
     out = json.loads(capsys.readouterr().out)
+    # The simulated supply measures 3.3 V whatever is set (scpi-pair.yaml)
     assert out["on"] and out["readback"]["voltage"]["value"] == 3.3
 
 

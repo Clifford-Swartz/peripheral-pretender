@@ -53,5 +53,82 @@
       "pin": "PA02"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "Atmel-42389B: SAM G55 Xplained Pro User Guide (rev B, 04/2016)",
+      "Atmel-11289F: SAM G55G / SAM G55J Datasheet (rev F, 27-May-16)"
+    ],
+    "rails": {
+      "VEXT_P5V0": {
+        "net": "VEXT_P5V0",
+        "nominal_v": 5.0,
+        "min_v": 4.9,
+        "max_v": 5.1,
+        "max_a": 2.0,
+        "feed": "PWR header pin 1 (VEXT_P5V0, GND on pin 2). The kit switches to it automatically and gives it priority over EDBG USB and target USB.",
+        "source": "Atmel-42389B Table 3-3 (external power: 5 V +/-2% (+/-100 mV) for USB host operation, 4.3-5.5 V if USB host operation is not required; recommended minimum 1 A, recommended maximum 2 A due to the input protection maximum current), 3.3 (priority 1. external power), Table 3-5 (VEXT_P5V0 external 5V input), 1.1 (target USB connection with host and device support). The bench cannot know if the firmware uses USB host, so 5 V +/-2% = 4.9-5.1 V is used. The MCU does not see this rail directly (the guide's Table 3-5 says the regulated 3.3 V is the main power supply for the kit)."
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "Atmel-42389B Table 3-5 (pin 3: unregulated 5V, output, derived from one of the input sources)"
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Atmel-42389B Table 3-5 (power header pin 4: regulated 3.3V, output, used as main power supply for the kit), 3.4.2 (do not exceed the total current limitation of the on-board regulator when using the 3.3V pin), EXT pin 20 VCC (power for extension board)"
+      },
+      "VCC_MCU": {
+        "net": "MCU current measurement header",
+        "feed": false,
+        "source": "Atmel-42389B 4.1.3 (MCU current measurement header: all power to the ATSAMG55J19 goes through it; remove the jumper and replace it with an ammeter; removing it while powered may power the MCU through its I/O pins and damage it)"
+      },
+      "EDBG_USB": {
+        "net": "DEBUG USB VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42389B Table 3-3 (embedded debugger USB: 4.4-5.25 V, 500 mA according to USB spec; DEBUG USB). Informational."
+      },
+      "TARGET_USB": {
+        "net": "TARGET USB VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "Atmel-42389B Table 3-3 (target USB: 4.4-5.25 V, 500 mA according to USB spec; TARGET USB). Informational."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VCC_P3V3",
+      "above_vdd_v": 0.3,
+      "source": "Atmel-11289F Table 39-1 (voltage on input pins with respect to ground: -0.3 V to +4 V, absolute) and Table 39-3 (VIH max VDDIO + 0.3 V): the tighter, at VDDIO = 3.3 V"
+    },
+    "mcu": {
+      "device": "ATSAMG55J19",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        1.62,
+        3.6
+      ],
+      "pin_abs_max": "-0.3 V .. +4 V with respect to ground",
+      "source": "Atmel-11289F Table 39-1 (Absolute Maximum Ratings: VDDIO 4 V; input pins -0.3 V to +4 V), Table 39-2 (Recommended Operating Conditions: VDDIO 1.62-3.6 V), Table 39-3 note 1 (USB pads PA21/PA22 need VDDIO 3.0-3.6 V), Table 39-4 (regulator VDDIO input 1.62-3.60 V)"
+    },
+    "gaps": [
+      "No schematic or design files for the SAM G55 Xplained Pro were available (local copy has none; Microchip design-file URLs returned 403), and Atmel-42389B has no power block diagram. Whether VEXT_P5V0 powers the EDBG is therefore not documented here: backpowers_debugger left out. (On the sibling D20/D21 Xplained Pros it does.)",
+      "Atmel-11289F gives the pin absolute maximum as an absolute -0.3..+4 V, not VDD-relative; the pin limit uses the tighter VIH max (VDDIO+0.3 V) from Table 39-3.",
+      "VEXT_P5V0: 4.3-5.5 V is allowed by Atmel-42389B when USB host is not used.",
+      "Atmel-11289F (2016) is the newest SAM G55 data sheet found locally; a newer Microchip revision was not checked.",
+      "Net names: the guide gives no net name for the MCU side of the current measurement header or for the USB VBUS inputs; keys VCC_MCU / EDBG_USB / TARGET_USB are placeholders.",
+      "No rated current for the on-board 3.3 V regulator is given in Atmel-42389B.",
+      "board.json for atsamg55-xpro has no pin_headers, so no name comparison was possible."
+    ]
+  }
 }

@@ -24,3 +24,55 @@ profile:
     - "tinyAVR 0-series ATtiny807/1607 data sheet (CLKCTRL)"
     - "ATDF ATtiny1607 (ATtiny_DFP 3.4.278): signature, memory segments"
   silicon_revisions: {A: 0x00}   # no silicon seen; REVID is a placeholder
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50002897C: ATtiny1607 Curiosity Nano Hardware User Guide (rev C, 12/2020)'
+  - 'DS40002312A: ATtiny804/806/807/1604/1606/1607 Complete Datasheet (rev A, 2021)'
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 5.5
+      max_a: 0.5
+      feed: VTG pin on the Curiosity Nano edge connector, after shorting VOFF to GND (or with no USB cable
+        in the DEBUG connector); never apply a voltage to VOFF
+      backpowers_debugger: false
+      source: 'DS50002897C 3.3.1 (MIC5353 hardware range approx. 1.7-5.1 V; debugger firmware limits 1.8-5.5
+        V; set to 3.3 V at manufacture; MIC5353 maximum current load 500 mA), 3.3.2 (external supply on
+        VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; ATtiny1607
+        standard operating condition 1.8-5.5 V; debugger and level shifters powered from USB and powered
+        down when the USB cable is removed). Narrowest: DS40002312A Table 31-2 (VDD 1.8-5.5 V; the kit''s
+        ATtiny1607-MNR is the standard -40..105 C grade per the DS50002897C schematic BOM and DS40002312A
+        ordering table) = 1.8-5.5 V; the 5.5 V upper bound also equals the level shifters'' absolute maximum.'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS50002897C Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3
+        (VBUS output pin behind a PTC fuse)'
+  pins:
+    min_v: -0.5
+    max_v: 3.8
+    vdd_rail: VTG
+    above_vdd_v: 0.5
+    source: DS40002312A Table 31-1 (pin voltage -0.5 V .. VDD+0.5 V) at the production VTG of 3.3 V (DS50002897C
+      3.3.1)
+  mcu:
+    device: ATtiny1607
+    vdd_abs_max_v: 6.0
+    vdd_operating_v: [1.8, 5.5]
+    pin_abs_max: -0.5 V .. VDD+0.5 V (RESET pin -0.5 .. 13 V)
+    source: DS40002312A Table 31-1 (Absolute Maximum Ratings), Table 31-2 (General Operating Conditions;
+      extended temperature range only ensured down to 2.7 V, not the kit's -MNR part)
+  gaps:
+  - 'The VTG upper bound of 5.5 V is both the MCU''s maximum operating VDD and the level shifters'' absolute
+    maximum (DS50002897C 3.3.2): no margin is documented; a bench setpoint below 5.5 V is advisable.'
+  - DS50002897C does not say whether VTG fed with the USB cable removed back-powers the debugger; it says
+    the debugger is powered down without USB and that the level shifters' VTG-side supply pins draw up
+    to about 5 uA from VTG.
+  - Pin limits assume VTG = 3.3 V; the pin maximum moves with VTG (VDD+0.5 V), and positive injection
+    above VDD+0.6 V needs a series resistor (DS40002312A Table 31-1 note 1).
+  - No current limit is documented for the VBUS output beyond the PTC fuse curve (DS50002897C Figure 3-6).

@@ -59,5 +59,83 @@
       "pullup": true
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "02-01331 rev 1: SAMA7G54 Curiosity Pro schematic (PCB 04-12392 rev 1, 11-Aug-2026; REV1 design package; sheet 3 PIO muxing and jumper settings, sheet 5 MPU-PWR, sheet 10 PMIC, sheet 12 PWR-Aux, sheet 13 PWR-Entry, sheet 18 uSD-SDMMC1, sheet 30 M.2-SDMMC0, sheets 31-33 RasPi/mBUS-0/mBUS-1). No user guide is published for EV53H00A.",
+      "DS60001765D: SAMA7G5 Series Data Sheet (rev D, 2025)"
+    ],
+    "rails": {
+      "5V_JACK": {
+        "net": "5V_JACK",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "Schematic sheet 13 ('5V Power Supply'; J84 POWER 2.1mm -> 5V_JACK -> Q11 SI4943CDY -> 5V_DC; 'Scaled OVP 1.8V Vref Trip~5.6V' MIC6270 U18). No input voltage range or current is stated on the schematic and there is no user guide, so the jack is not armable."
+      },
+      "USBA_VBUS_5V": {
+        "net": "USBA_VBUS_5V",
+        "feed": false,
+        "source": "Schematic sheet 13 (USBA_VBUS_5V -> FB17 -> Q13 -> 5V_MAIN), sheet 39. No range stated."
+      },
+      "5V_MAIN": {
+        "net": "5V_MAIN",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "Schematic sheet 13 (automatic power switch output 5V_MAIN), sheet 10 (PMIC inputs '(5V0) 5V_MAIN'), sheets 31-33 (RPi and mikroBUS 5V pins on 5V_MAIN)"
+      },
+      "VDD_3V3": {
+        "net": "VDD_3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Schematic sheet 10 (MCP16502 DCDC1 '(3V3)' -> VDD_3V3, 'max 1A'), sheet 5 (VDDIOP0/1, VDDQSPI0/1, VDDSDMMC2, VDDIN33, VDDUTMI on VDD_3V3), sheets 31-33 (RPi and mikroBUS 3V3 pins)"
+      },
+      "VDD_3V3_B": {
+        "net": "VDD_3V3_B",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "Schematic sheet 12 (PWR-Aux: VDD_3V3_B, VDD_2V5_B from 5V_MAIN), sheet 3 jumper table (J83 'Always/PMIC selectable VDD_3V3_B enable', default 2-3 Always)"
+      },
+      "VDD_SDMMC0": {
+        "net": "VDD_SDMMC0",
+        "nominal_v": 1.8,
+        "feed": false,
+        "source": "Schematic sheet 30 (TPS2117 U30: VIN1 VDD_3V3_B, VIN2 VLDO1, PR1 = M2_VIO_CFG; J97/JP3), sheet 10 (VLDO1 '(1V8)'), sheet 5 (VDDSDMMC0 ball on VDD_SDMMC0)"
+      },
+      "VLDO1_VLDO2": {
+        "net": "VLDO1, VLDO2",
+        "feed": false,
+        "source": "Schematic sheet 10 (MCP16502 VLDO1 1V8 and VLDO2 3V3, 'max 0.3A', on J75/J76)"
+      },
+      "VBAT": {
+        "net": "VBAT",
+        "feed": false,
+        "source": "Schematic sheet 13 (VDD_3V3 and BT1 CR1220 through BAT54C D15 -> J85 -> VBAT), sheet 3 jumper table (J85 'VBAT series jumper', default 1-2), sheet 5 (MPU VBAT). No external supply documented."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 2.1,
+      "vdd_rail": "VDD_SDMMC0",
+      "above_vdd_v": 0.3,
+      "source": "DS60001765D Table 80.5 (VIN -0.3 V .. VDD+0.3 V, VDD = the pin's supply per the Pin Description table) at the lowest header I/O supply: mikroBUS TX/RX (PA7/PA8), the shared TWD/TWCK (PA10/PA11) and RPi GPIO27 (PA9) are VDDSDMMC0 pins (DS60001765D Table 8.1 Pin Description; schematic sheet 3 PIO muxing), and VDD_SDMMC0 can be VLDO1 = 1.8 V (schematic sheets 10, 30): 1.8 + 0.3 = 2.1 V. All other header pins sit on VDDIOP0/VDDIOP1/VDDIN33/VDDQSPI0 = VDD_3V3, where the limit is 3.6 V. Table 80.2 absolute maximum on any input pin -0.3 V .. 4.0 V."
+    },
+    "mcu": {
+      "device": "SAMA7G54",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        1.7,
+        3.6
+      ],
+      "pin_abs_max": "-0.3 V .. 4.0 V (abs. max.); recommended VIN -0.3 V .. VDD+0.3 V of the pin's supply",
+      "source": "DS60001765D Table 80.2 (Absolute Maximum Ratings: VDDIOPx, VDDQSPIx, VDDSDMMCx, VDDIN33, VBAT, VDDUTMII -0.3 V to 4.0 V; VDDDPHY, VDDANA -0.3 V to 3.0 V; VDDCORE/VDDCPU -0.3 V to 1.4 V; VDDIODDR -0.3 V to 2.0 V; input pins -0.3 V to 4.0 V), Table 80.4 (VDDIOP[0,1], VDDQSPI[0,1], VDDSDMMC[0,1,2] 1.7-3.6 V; VDDIN33/VDDUTMII 3.0-3.6 V; VDDANA 2.4-2.6 V), Table 80.5"
+    },
+    "gaps": [
+      "No user guide: no external supply input has a stated range anywhere (the schematic labels J84 only '5V Power Supply' with an OVP trip of ~5.6 V), so no rail is feedable. A user guide or a schematic note with the J84 input range is needed before the bench may arm the jack.",
+      "Pin limit: 2.1 V is the safe figure because the header pins PA7..PA11 are on VDD_SDMMC0, which the TPS2117 U30 switches to VLDO1 (1.8 V) or VDD_3V3_B (3.3 V) on M2_VIO_CFG (M.2 card / J97). Which source is selected with no M.2 card and the default J97/JP3 position is not stated on the schematic; with VDD_SDMMC0 = 3.3 V the limit would be 3.6 V (still the per-pin rule for all other header pins).",
+      "VDD_SDMMC1 (microSD, PC0..PC2 etc.) is also switchable to 1.8 V by J45/1V8SEL; none of its pins are on the mikroBUS/RPi headers (header pin PC3 is VDDIN33 per DS60001765D Table 8.1).",
+      "No on-board debugger (JTAG header J64, FTDI/MCP2221A serial); backpowers_debugger not applicable and left out.",
+      "No current ratings for the header 3.3 V/5 V pins beyond the PMIC labels (DCDC 'max 1A', VLDO 'max 0.3A').",
+      "board.json for ev53h00a has no headers, so no rail-name cross-check was possible."
+    ]
+  }
 }

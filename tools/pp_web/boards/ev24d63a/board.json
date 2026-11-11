@@ -51,5 +51,56 @@
       "pin": "PC0"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS50004120A: AVR32LA32 Curiosity Nano User Guide (rev A, 05/2026)",
+      "DS40002684A: AVR32LA14/20/28/32 Preliminary Data Sheet (rev A, 05/2026)",
+      "AVR32LA32 Curiosity Nano schematics rev 4 (Microchip design files, local C:/pp/downloads/ev24d63a/schematic.pdf)"
+    ],
+    "rails": {
+      "VTG": {
+        "net": "VTG",
+        "nominal_v": 3.3,
+        "min_v": 1.62,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "feed": "VTG pin on the Curiosity Nano edge connector, only after pulling VOFF to GND; never apply a voltage to VOFF",
+        "source": "DS50004120A 8.1 (MIC5353 target regulator; debugger restricts output to the AVR32LA32 range 1.62-5.5 V; default 3.3 V; MIC5353 can supply up to 500 mA), 8.2 (external supply on VTG after pulling VOFF to GND), Table 8-1 (AVR32LA32 operating range 1.62-5.5 V; absolute maximum external voltage 5.5 V). Narrowest: DS40002684A Table 35-3 / Table 35-4 (VDD 1.62-5.5 V) = 1.62-5.5 V; 5.5 V also equals the board's absolute maximum external voltage."
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS50004120A 8.3 (VBUS output pin, not regulated, follows the USB input; same start-up delay and current limit as the board input), 8 (USB input typically 4.4-5.25 V; current-limiting IC restricts the supply current to approx. 500 mA), 8.6 (MIC2009 current limit cuts off VBUS on excessive current)"
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "VTG",
+      "above_vdd_v": 0.3,
+      "source": "DS40002684A Table 35-1 (all pins other than VDD and RESET: -0.3 V .. VDD+0.3 V) at the default VTG of 3.3 V (DS50004120A 8.1)"
+    },
+    "mcu": {
+      "device": "AVR32LA32",
+      "vdd_abs_max_v": 6.0,
+      "vdd_operating_v": [
+        1.62,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V (RESET pin -0.3 .. 9.0 V); clamp current 20 mA max",
+      "source": "DS40002684A Table 35-1 (Absolute Maximum Ratings), Table 35-3 (Standard Operating Conditions), Table 35-4 (Supply Voltage)"
+    },
+    "gaps": [
+      "DS50004120A does not say whether VTG fed with the USB cable removed back-powers the debugger (it says USB powers the debugger and level shifters, and that the level shifters draw up to 5 uA when USB is disconnected); backpowers_debugger left out.",
+      "Unlike the older Curiosity Nano guides, DS50004120A does not state that feeding VTG with no USB cable is safe; the feed precondition is VOFF pulled to GND only.",
+      "The VTG upper bound of 5.5 V equals the board's stated absolute maximum external voltage (DS50004120A Table 8-1): no margin is documented.",
+      "The kit page names no user guide; DS50004120A (rev A, 05/2026) was found and downloaded. The data sheet is a preliminary rev A.",
+      "Pin limits assume VTG = 3.3 V; the pin maximum moves with VTG (VDD+0.3 V)."
+    ]
+  }
 }

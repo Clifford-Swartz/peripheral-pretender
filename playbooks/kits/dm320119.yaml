@@ -26,3 +26,44 @@ profile:
   reset_overrides:
     DSU: {DID: 0x10012693}
     NVMCTRL: {PARAM: 0x04030800}    # NVMP 2048, PSZ 3 (64 B), RWWEEP 64
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS70005409D: SAM D21 Curiosity Nano Evaluation Kit User''s Guide (rev D, 2020)'
+  - 'DS40001882H: SAM D21/DA1 Family Complete Datasheet (rev H, 2021)'
+  rails:
+    VTG:
+      net: VTG
+      nominal_v: 3.3
+      min_v: 1.7
+      max_v: 3.6
+      max_a: 0.5
+      feed: VTG pin on the edge connector, after shorting VOFF to GND
+      backpowers_debugger: false
+      source: DS70005409D 3.3.1 (debugger firmware limits VTG to 1.7-3.6 V, set to 3.3 V in production;
+        MIC5353 target regulator 500 mA max), 3.3.2 (external supply on VTG only with VOFF shorted to
+        GND; level shifters 5.5 V abs. max.; debugger and level shifters powered from USB); within DS40001882H
+        Table 37-3 (VDD 1.62-3.63 V)
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS70005409D Table 3-2 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V)'
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: VTG
+    above_vdd_v: 0.3
+    source: 'DS40001882H Table 37-2 (GND-0.6 V .. VDD+0.6 V) and Table 38-1 (GND-0.3 V .. VDD+0.3 V):
+      the tighter, at VTG = 3.3 V'
+  mcu:
+    device: ATSAMD21G17D
+    vdd_abs_max_v: 3.8
+    vdd_operating_v: [1.62, 3.63]
+    pin_abs_max: GND-0.3 V .. VDD+0.3 V
+    source: DS40001882H Table 37-2 (Absolute Maximum Ratings), Table 37-3 (General Operating Conditions),
+      Table 38-1
+  gaps:
+  - DS70005409D does not say whether VTG fed with the USB cable removed back-powers the level shifters
+    or the debugger.

@@ -49,3 +49,99 @@ checked: >-
   RGB LED's PWM colours on the page.
 source: "Microchip design package R3 (Gerbers, pick and place, schematic 02-00376 R3), user guide DS50003580, data sheet DS70005541E"
 art: {size_mm: [77.0, 38.0]}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50003580A: WBZ351 Curiosity Board User''s Guide (rev A, 11/2023; Appendix A reference schematics,
+    Figures 5-1..5-5)'
+  - '02-00376 rev 3: WBZ351 Curiosity Board schematic (design package R3, 2/22/2023; sheet 1 Block Diagram/Power
+    Tree, sheet 2 Power, sheet 3 WBZ351, sheet 4 UI/Connectors)'
+  - 'DS70005541E: PIC32CX-BZ3/PIC32CX-BZ36 SoC and WBZ35x Module Family Data Sheet (rev E, 09/2025)'
+  rails:
+    TGT_VDD:
+      net: TGT_VDD
+      nominal_v: 3.3
+      min_v: 2.3
+      max_v: 3.6
+      max_a: 1.5
+      feed: J5 (I-MEAS) pin 2, GND on J5 pin 3, with the J5 shunt (pins 1-2) removed and R36 not mounted
+        (R36 is mounted by default)
+      backpowers_debugger: false
+      source: 'DS50003580A 3.1 / Table 3-2 (external power supply 1.9-3.6V on J5 pin 2, GND J5 pin 3,
+        do not mount R36; default 3.3V from the on-board regulator), Figure 3-2 (Power Supply Header 1.9V-3.6V),
+        3.15 ''Limitations of Using Battery and External Power Supply'' (QSPI flash U7 2.3-3.6V, temperature
+        sensor U3 2.3-3.6V when powered from the external header), 3.5/3.6 (level translators support
+        target voltage 1.9-3.6V); DS70005541E Table 43-2 (VDD/VDDIO 1.9-3.6 V) and Table 43-3 DC_5. Narrowest:
+        max 3.6 V (guide, data sheet, translators); min 2.3 V (guide''s QSPI/temp sensor limit, tighter
+        than 1.9 V). max_a 1.5 A = the on-board regulator U10 the external supply replaces (DS50003580A
+        3.1 cites ''MCP1727 1.5A, Low Voltage, Low Quiescent Current LDO Regulator'' DS21999). Not backpowering:
+        schematic sheet 3 shows TGT_VDD only on U6 VDD (pins 27/28) and VDD_A (via R156); PKoB4 runs on
+        3V3_PKOB from U13 on 5V0 (sheet 2)'
+    TVDD:
+      net: TVDD
+      nominal_v: 3.3
+      feed: false
+      source: Schematic sheet 2 (TVDD tied to 3V3 through R26 0R; J5 pin 1; TVDD_GOOD divider to PKoB4),
+        sheet 3 (QSPI flash U7 VDD and pull-ups on TVDD), sheet 4 (J36 VCC, U3 temp sensor, button pull-ups
+        on TVDD). DS50003580A gives no external supply on J5 pin 1.
+    3V3:
+      net: 3V3
+      nominal_v: 3.3
+      feed: false
+      source: DS50003580A 3.1 (U10 MCP1727 generates 3.3V for the module and associated circuits), Table
+        3-7 (J4 pin 7 +3.3V '3V power'); schematic sheet 2 (U10 VOUT = 3V3), sheet 4 (J4 pin 7 = 3V3,
+        J20 pin 20 = 3V3)
+    5V0:
+      net: 5V0
+      nominal_v: 5.0
+      feed: false
+      source: DS50003580A Table 3-7 (J4 pin 10 +5V '5V power'), Figure 3-2 (VBUS -> power distribution
+        switch -> 5V0); schematic sheet 2 (MIC2042 U19 VOUT = 5V0), sheet 4 (J4 pin 10 = 5V0)
+    VBUS:
+      net: VBUS
+      feed: false
+      source: DS50003580A 3.1 (host PC powers the board over USB through J7), note under Table 3-2 (maximum
+        current from the PC host USB is limited to 500 mA, shared between battery charging and the target);
+        schematic sheet 2 (VBUS -> MIC2042 U19, UVLO 4.13 V, power good 4.41 V)
+    VBAT:
+      net: VBAT
+      feed: false
+      source: DS50003580A 3.1 (4.2V Li-ion/Li-Po battery on J3, minimum 400 mAh, charge voltage 4.2V),
+        3.2 (MCP73871-2CC charges the battery from USB at 100 mA fast charge; automatic selection between
+        USB and battery), 3.15 (designed for a 4.2V battery; low-battery indicator at 3.1V); schematic
+        sheet 2 (J3 on U12 VBAT pins 14/15, D8 5V TVS). No allowed input range for a supply on J3 is given.
+  pins:
+    min_v: -0.3
+    max_v: 3.6
+    vdd_rail: TGT_VDD
+    above_vdd_v: 0.3
+    source: 'DS70005541E Table 43-1 (voltage on any digital I/O pin: -0.3 V .. VDDIO+0.3 V; applies to
+      the WBZ35x module, 43.1 note) at TGT_VDD = 3.3 V (DS50003580A 3.1 default)'
+  mcu:
+    device: WBZ351PE-I (WBZ351 module, PIC32CX-BZ3 SoC)
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [1.9, 3.6]
+    pin_abs_max: -0.3 V .. VDDIO+0.3 V
+    source: 'DS70005541E Table 43-1 (Absolute Maximum Ratings: VDD/VDDIO -0.3 V to +4.0 V; any digital
+      I/O pin -0.3 V to VDDIO+0.3 V), Table 43-2 (Operating Conditions: VDD/VDDIO 1.9-3.6 V; same voltage
+      on VDD and AVDD), Table 43-3 DC_5'
+  gaps:
+  - 'Rail naming disagrees: DS50003580A Table 3-2 and Figure 5-5 call J5 pin 2 the external input; the
+    schematic (sheet 2) names it TGT_VDD and J5 pin 1 TVDD, while the sheet 1 power tree draws ''3V3 ->
+    jumper -> TVDD (WBZ351, QSPI FLASH)'' and ''External Power -> APP_VDD''. The rail key follows sheet
+    2.'
+  - 'Schematic sheet 2 ties TVDD to 3V3 through R26 (0R, mounted): with J5 open and TGT_VDD fed at another
+    voltage, the QSPI flash, temp sensor, button/SWD pull-ups and translators stay on 3.3 V, so module
+    pins pulled up to TVDD can exceed TGT_VDD+0.3 V when TGT_VDD < 3.0 V. DS50003580A does not mention
+    R26. The guide''s 3.15 says the QSPI flash and temp sensor are on the external supply; the schematic
+    puts them on TVDD.'
+  - max_a 1.5 A is the MCP1727 rating (title of DS21999 as cited by DS50003580A); the guide states no
+    current for an external supply on J5. The USB input is limited to 500 mA shared (note under Table
+    3-2).
+  - 'VBUS: DS50003580A gives no USB input voltage range.'
+  - 'VBAT/J3: only the battery type (4.2V Li-ion/Li-Po) is given, no allowed range for a supply; with
+    USB present the MCP73871 would charge whatever is on J3 at 100 mA. Not feedable.'
+  - No current rating is given for loads on the mikroBUS +3.3V/+5V pins.
+  - DS70005541E Table 43-1 refers to a note (3) on the I/O pin voltage that is not printed.
+  - board.json for ev19j06a has no headers, so no rail-name cross-check was possible.

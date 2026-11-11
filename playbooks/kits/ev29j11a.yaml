@@ -33,3 +33,101 @@ checked: >-
 source: "Microchip design files rev 1 (Gerbers and pick and place), user guide DS50004158A, data sheet DS60001813E, Harmony csp_apps_sam_9x7"
 art: {size_mm: [215.0, 150.0]}
 profile: {}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50004158A: SAM9X75 Curiosity Pro User Guide (rev A, 2026)'
+  - '02-01213 rev 1: SAM9X75 Curiosity Pro schematic (PCB 04-12277 rev 1, 07-May-2026; design package
+    rev1, sheet 9 PMIC, sheet 11 extra supplies, sheet 12 PWR-Entry)'
+  - 'DS60001813E: SAM9X7 Series Data Sheet (rev E, 2026)'
+  - 'DS60001827: SAM9X75 System-in-Package (SiP) MPU with up to 2-Gbit DDR SDRAM data sheet (online version
+    via Microchip document search; section 10 defers all electrical characteristics to DS60001813)'
+  rails:
+    5V_JACK:
+      net: 5V_JACK
+      nominal_v: 5.0
+      min_v: 5.0
+      max_v: 5.0
+      max_a: 6.0
+      feed: DC jack J84, 2.1 mm centre-positive plug; no jumper needed (automatic power switch picks 5V_DC
+        over USB)
+      source: 'DS50004158A Table 2-3 (DC jack: input voltage 5 VDC, absolute maximum input voltage 6 VDC,
+        current capability 6A), 3.1.1 (external AC-to-DC +5V wall adapter, 2.1 mm centre-positive plug
+        into J84), 3.1.1.1 (overvoltage and reverse voltage protection, SI4943CDY + MIC6270); schematic
+        sheet 12 (''Scaled OVP 1.8V Vref Trip~5.6V''). Only 5 VDC is given as the input voltage, so min_v
+        = max_v = 5.0 (6 V is an absolute maximum, never a setting; ~5.6 V is the OVP trip). max_a = the
+        guide''s ''current capability 6A'' for the jack'
+    USBA_VBUS_5V:
+      net: USBA_VBUS_5V
+      feed: false
+      source: DS50004158A 3.1.1 (USB port A J1 can power the board), 3.1.1.2 (USB port has limited power,
+        typically 500 mA; use the DC supply if a USB host port is needed), Figure 3-4; schematic sheet
+        12 (USBA_VBUS_5V -> Q13 -> 5V_MAIN). No input voltage range is given for a non-USB supply on J1.
+    5V_MAIN:
+      net: 5V_MAIN
+      nominal_v: 5.0
+      feed: false
+      source: DS50004158A 3.1.1.3 (automatic power switch output), Figure 3-6 (PMIC inputs on 5V_MAIN),
+        3.1.3 (MIC23450 on 5V_MAIN), Tables 3-16/3-17 (mikroBUS 5V = 5V_MAIN), Table 3-18 (RPi pins 2/4
+        = 5V_MAIN), 3.4.1 (the board supplies 5V to the daughter board); schematic sheet 12
+    VDD_3V3:
+      net: VDD_3V3
+      nominal_v: 3.3
+      feed: false
+      source: DS50004158A 3.1.2 (MCP16502 DCDC1 3.3V supplies the SAM9X75 I/O pads and devices, VDD_3V3;
+        Figure 3-6 'max 1A'), Tables 3-16/3-17 (mikroBUS VCC = VDD_3V3), Table 3-18 (RPi 3V3 pins = VDD_3V3),
+        3.4.12.2 (JTAG)
+    VDD_3V3_B:
+      net: VDD_3V3_B
+      nominal_v: 3.3
+      feed: false
+      source: DS50004158A 3.1.3 (MIC23450 provides VDD_3V3_B, VDD_2V5_B and VDD_1V0_B for add-on slots),
+        Table 2-5 (JP16/J83 PMIC-selectable VDD_3V3_B enable); schematic sheet 11
+    VLDO1_VLDO2:
+      net: VLDO1, VLDO2
+      feed: false
+      source: DS50004158A 3.1.2 (VLDO1 1V8/2V5/3V3 and VLDO2 3V3, max 0.3A, available for unrestricted
+        use; headers J75/J76 give access), note under Table 2-5 (J75 and J76 are voltage measurement points
+        and must not have jumpers on); schematic sheet 9
+    VBAT:
+      net: VBAT
+      feed: false
+      source: DS50004158A 2.6 / 3.1.2 (3V CR1220 coin cell in BT1 maintains VDDBU; JP17/J85 must be in
+        place for proper MPU operation), Table 2-5 (JP17 - J85 closed 1-2); schematic sheet 12 (VDD_3V3
+        and BT1 through BAT54C D15 -> J85 -> VBAT). No external supply on VBAT is documented.
+  pins:
+    min_v: -0.3
+    max_v: 3.3
+    vdd_rail: VDD_3V3
+    above_vdd_v: 0.0
+    source: 'DS50004158A 2.3 (''The maximum voltage that the I/O pins can tolerate is 3.3V. Applying higher
+      voltages (such as 5V) to an I/O pin could damage the board'') is the tightest; DS60001813E Table
+      74.5 (VIN -0.3 V .. VDD+0.3 V of the pin''s VDDIOPx = 3.6 V at VDD_3V3) and Table 74.2 (any digital
+      or analog input pin -0.3 V .. 4.0 V). the mikroBUS/RPi header pins (DS50004158A Tables 3-16..3-18)
+      are VDDIOP0, VDDIOP1, VDDQSPI and VDDANA pins (DS60001813E Table 8.1), all 3.3 V on this board (DS50004158A
+      3.1.2: VDD_3V3 supplies the I/O pads; DS60001813E Table 74.4 note 1: VDDANA and VDDIN33 from one
+      source, 3.0-3.6 V); no header pin is on VDDLVDS (PC2..PC7)'
+  mcu:
+    device: SAM9X75D2G (SAM9X75 SiP with 2 Gbit DDR3L)
+    vdd_abs_max_v: 4.0
+    vdd_operating_v: [1.7, 3.6]
+    pin_abs_max: -0.3 V .. 4.0 V (abs. max.); recommended VIN -0.3 V .. VDDIOPx+0.3 V
+    source: 'DS60001813E Table 74.2 (Absolute Maximum Ratings: VDDIOP0/1/2, VDDANA, VDDIN33, VDDNF, VDDQSPI,
+      VDDBU -0.3 V to 4.0 V; VDDCORE -0.3 V to 1.4 V; VDDIOM -0.3 V to 2.0 V; digital or analog input
+      pins -0.3 V to 4.0 V), Table 74.4 (VDDIOP0/1/2, VDDNF, VDDQSPI 1.70-3.60 V; VDDIN33/VDDANA 3.00-3.60
+      V), Table 74.5; DS60001827 section 10 (SiP electrical characteristics are those of DS60001813)'
+  gaps:
+  - 'J84: the guide gives only ''5 VDC'' (no tolerance), so the bench may set exactly 5.0 V and nothing
+    else. max_a 6.0 A is the guide''s ''current capability'' of the jack input, not a protective limit;
+    a lower bench limit is the operator''s choice.'
+  - 'No on-board debugger (JTAG header, FTDI header, MCP2221A for the PAC1934 port): DS50004158A says
+    nothing about what the DC jack powers on the MCP2221A side, so backpowers_debugger is left out.'
+  - 'USB-C J1: no voltage range is given for the input; 3.1.1.2 also allows ''a 5 VDC supply'' on the
+    USB port without a tolerance.'
+  - The pin limit 3.3 V is the guide's board statement; the data sheet would allow VDD+0.3 V = 3.6 V (recommended)
+    and 4.0 V (absolute).
+  - DS60001827 (SiP data sheet) was read online; its revision letter was not visible.
+  - No current rating for the mikroBUS/RPi 3.3 V and 5 V pins beyond the PMIC's 'max 1A' per buck channel
+    (Figure 3-6).
+  - board.json for ev29j11a has no headers, so no rail-name cross-check was possible.

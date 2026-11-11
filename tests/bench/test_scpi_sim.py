@@ -22,6 +22,8 @@ PSU = "USB0::0x2A8D::0x1602::MY00000001::0::INSTR"
 SCOPE = "USB0::0x1AB1::0x04CE::DS1ZA000000001::0::INSTR"
 
 
+# rail:VDD: a rail the board's power block does not name, so the bench
+# file's limits alone apply (these tests are about the instrument)
 def spec(approval="none", limits=None, ramp=None, **over):
     d = {"schema": "pp-bench/1", "name": "sim", "board": "ev66e56a",
          "instruments": {
@@ -29,10 +31,10 @@ def spec(approval="none", limits=None, ramp=None, **over):
                      "visa_backend": SIM},
              "scope": {"model": "rigol-ds1000z", "resource": SCOPE,
                        "visa_backend": SIM}},
-         "wiring": {"rail:3V3": "psu.1",
+         "wiring": {"rail:VDD": "psu.1",
                     "pin:PB3": {"to": "scope.CH1", "probe": 10}},
          "limits": limits if limits is not None else
-         {"rail:3V3": {"min_v": 0, "max_v": 3.6, "max_a": 0.1}},
+         {"rail:VDD": {"min_v": 0, "max_v": 3.6, "max_a": 0.1}},
          "safety": {"approval": approval,
                     **({"ramp_v_per_s": ramp, "ramp_step_v": 1.0}
                        if ramp else {})}}
@@ -61,13 +63,13 @@ def test_supply_arm_ramp_readback():
     with Bench(spec(ramp=100.0)) as b:
         b.guard.sleep = sleeps.append
         with pytest.raises(SafetyError, match="not armed"):
-            b.set_supply("rail:3V3", 3.3, 0.05, on=True)
+            b.set_supply("rail:VDD", 3.3, 0.05, on=True)
         assert "VOLT 3.300" not in writes(b)
-        b.arm("rail:3V3")
+        b.arm("rail:VDD")
         # Arming sets the instrument's own trips from the limits
         assert writes(b)[-3:] == ["VOLT:PROT 3.600", "VOLT:PROT:STAT ON",
                                   "CURR:PROT:STAT ON"]
-        b.set_supply("rail:3V3", 3.3, 0.05, on=True)
+        b.set_supply("rail:VDD", 3.3, 0.05, on=True)
         w = writes(b)
         i = w.index("OUTP 1")
         assert w[i - 2:i] == ["CURR 0.050", "VOLT 0.000"]
@@ -75,21 +77,21 @@ def test_supply_arm_ramp_readback():
         assert w[i + 1:] == ["VOLT 0.825", "VOLT 1.650", "VOLT 2.475",
                              "VOLT 3.300"]
         assert sleeps == [pytest.approx(0.00825)] * 4
-        r = b.read_supply("rail:3V3")
+        r = b.read_supply("rail:VDD")
         assert r["on"] and r["voltage"]["value"] == 3.3
         assert r["voltage"]["uncertainty"] == 0.005 and \
             r["current"]["unit"] == "A"
-        assert b.measure("rail:3V3", "voltage_dc").value == 3.3
+        assert b.measure("rail:VDD", "voltage_dc").value == 3.3
 
 
 def test_safety_refuses_an_over_limit_request_before_sending_it():
     with Bench(spec()) as b:
-        b.arm("rail:3V3")
+        b.arm("rail:VDD")
         before = len(b.audit.entries)
         with pytest.raises(SafetyError, match="outside 0..3.6 V"):
-            b.set_supply("rail:3V3", 5.0, 0.05, on=True)
+            b.set_supply("rail:VDD", 5.0, 0.05, on=True)
         with pytest.raises(SafetyError, match="above 0.1 A"):
-            b.set_supply("rail:3V3", 3.3, 0.5)
+            b.set_supply("rail:VDD", 3.3, 0.5)
         sent = [e for e in b.audit.entries[before:] if e["kind"] == "write"]
         assert sent == []
         assert "VOLT 5.000" not in writes(b)
@@ -98,33 +100,33 @@ def test_safety_refuses_an_over_limit_request_before_sending_it():
 def test_no_limits_no_arming():
     with Bench(spec(limits={})) as b:
         with pytest.raises(SafetyError, match="no limits known"):
-            b.arm("rail:3V3")
+            b.arm("rail:VDD")
 
 
 def test_the_instrument_refusing_is_an_error_too():
     # A bench limit wider than the E36103B takes (20.6 V, OVP 22 V in the
     # sim): the instrument's error queue says -222 and the driver raises
-    with Bench(spec(limits={"rail:3V3": {"max_v": 21, "max_a": 0.1}})) as b:
-        b.arm("rail:3V3")
+    with Bench(spec(limits={"rail:VDD": {"max_v": 21, "max_a": 0.1}})) as b:
+        b.arm("rail:VDD")
         with pytest.raises(InstrumentError, match="-222"):
-            b.set_supply("rail:3V3", 21.0, 0.05)
-    with Bench(spec(limits={"rail:3V3": {"max_v": 30, "max_a": 0.1}})) as b:
+            b.set_supply("rail:VDD", 21.0, 0.05)
+    with Bench(spec(limits={"rail:VDD": {"max_v": 30, "max_a": 0.1}})) as b:
         with pytest.raises(InstrumentError, match="VOLT:PROT 30"):
-            b.arm("rail:3V3")                   # its OVP stops at 22 V
-        assert "rail:3V3" not in b.guard.armed
+            b.arm("rail:VDD")                   # its OVP stops at 22 V
+        assert "rail:VDD" not in b.guard.armed
 
 
 def test_approval_policy():
     with Bench(spec(approval="arm")) as b:
         with pytest.raises(ApprovalDenied, match="no one to ask"):
-            b.arm("rail:3V3")
+            b.arm("rail:VDD")
         b.guard.approver = lambda change: False
         with pytest.raises(ApprovalDenied, match="declined"):
-            b.arm("rail:3V3")
+            b.arm("rail:VDD")
         seen = []
         b.guard.approver = lambda change: seen.append(change.text()) or True
-        b.arm("rail:3V3")
-        assert "arm rail:3V3" in seen[0] and "max_v=3.6" in seen[0]
+        b.arm("rail:VDD")
+        assert "arm rail:VDD" in seen[0] and "max_v=3.6" in seen[0]
         assert any(e["command"].startswith("approved: arm")
                    for e in b.audit.entries)
 
@@ -133,8 +135,8 @@ def test_an_exception_turns_outputs_off():
     b = Bench(spec())
     with pytest.raises(RuntimeError):
         with b:
-            b.arm("rail:3V3")
-            b.set_supply("rail:3V3", 3.3, 0.05, on=True)
+            b.arm("rail:VDD")
+            b.set_supply("rail:VDD", 3.3, 0.05, on=True)
             raise RuntimeError("the session failed")
     assert writes(b)[-1] == "OUTP 0" and not b.is_open
     assert "all outputs off" in [e["command"] for e in b.audit.entries[-4:]]
@@ -144,14 +146,14 @@ def test_dry_run_sends_nothing():
     with Bench(spec(approval="arm")) as b:
         b.dry_run = True
         n = len(writes(b))
-        b.arm("rail:3V3")                       # nobody asked in a dry run
-        b.set_supply("rail:3V3", 3.3, 0.05, on=True)
+        b.arm("rail:VDD")                       # nobody asked in a dry run
+        b.set_supply("rail:VDD", 3.3, 0.05, on=True)
         assert len(writes(b)) == n
         would = [e["command"] for e in b.audit.entries
                  if e["kind"] == "dry-run"]
         assert "output on" in would and "voltage 3.3 V" in would
         with pytest.raises(SafetyError):
-            b.set_supply("rail:3V3", 9.0, 0.05)
+            b.set_supply("rail:VDD", 9.0, 0.05)
 
 
 def test_scope_capture_scaled_by_the_preamble():

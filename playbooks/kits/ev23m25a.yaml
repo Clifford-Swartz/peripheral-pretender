@@ -33,3 +33,81 @@ profile:
     - "ATDF WLR089U0 (WLR089_DFP 1.1.26): DSU_DID"
   reset_overrides:
     DSU: {DID: 0x10810228}
+# Power: the rails a bench may reach, their limits and where each number comes from
+# (tools/bench reads them from board.json; py -m tools.pp.new_board --power writes it)
+power:
+  documents:
+  - 'DS50003040A: WLR089 Xplained Pro (EV23M25A) User Guide (rev A, 2020)'
+  - 'WLR089_Xplained_Pro_Schematics_BoM: WLR089 Xplained Pro schematics and BOM, revision 1 (from the
+    EV23M25A design documentation package)'
+  - 'DS70005435: WLR089U0 Low Power LoRa Sub-GHz Module Data Sheet (online edition onlinedocs GUID-BC5AB492
+    en-US-1; revision letter not obtained)'
+  - 'DS70005356C: SAM R34/R35 Low Power LoRa Sub-GHz SiP Datasheet (rev C, 2019)'
+  rails:
+    VEXT_P5V0:
+      net: VCC_EXT_P5V0
+      nominal_v: 5.0
+      min_v: 4.3
+      max_v: 5.5
+      max_a: 2.0
+      feed: Power header J100 pin 1 VEXT_P5V0, GND pin 2; no precondition (auto-selected, highest priority)
+      backpowers_debugger: true
+      source: 'DS50003040A Table 2-4 (external power 4.3-5.5 V if USB host operation is not required,
+        5 V +-2% for USB host; maximum current up to 2 A due to the input protection maximum current specification),
+        2.6 priority (external power first), 2.7.2 Table 2-6 (pin 1 external 5V input), 3.1 (power MUX
+        feeds two 3.3 V regulators, one for the EDBG and XAM: it powers the EDBG); schematic power sheet
+        (VCC_P5V0 feeds TLV70033 for VCC_EDBG_P3V3)'
+    VCC_P5V0:
+      net: VCC_P5V0
+      feed: false
+      source: 'DS50003040A Table 2-6 (pin 3: unregulated 5V, an output derived from one of the input sources)'
+    VCC_P3V3:
+      net: VCC_P3V3
+      nominal_v: 3.3
+      min_v: 1.8
+      max_v: 3.5
+      max_a: 0.5
+      feed: 'Power header J100 pin 4 (3V3) and GND pin 2, ONLY after the 3.5.1 modification: both jumpers
+        removed from current measurement headers J101/J102 with their center pins (pin 2) joined by a
+        wire or ammeter, and all EDBG disconnect resistors of Table 3-15 removed; program through the
+        2x5 50-mil Cortex debug connector with an external programmer. Unmodified, this pin is the regulator
+        output and must not be fed.'
+      backpowers_debugger: false
+      source: 'DS50003040A 3.5.1 (Operating at Other Voltages: disconnect EDBG and regulator, power via
+        J100 pin 4 and pin 2; ''Applying a voltage greater than 3.5V may damage the board permanently'';
+        supply goes directly to the WLR089U0 and the extension headers) and Table 2-6 (unmodified: regulated
+        3.3V output); range = DS70005435 7.2 Recommended Operating Conditions (VDD 1.8-3.5 V), same 3.5
+        V as the guide; schematic top-level note (low voltage operation down to 1.8 V through J100 pin
+        4, EDBG disconnected); max_a 0.5 from the schematic power sheet note on the target regulator this
+        input replaces (U103 TPS73533, ''500mA low noise LDO voltage regulator'')'
+    VBUS:
+      net: VBUS
+      feed: false
+      range_v: [4.4, 5.25]
+      source: 'DS50003040A Table 2-4 (Embedded debugger USB and Target USB: 4.4-5.25 V, 500 mA, according
+        to the USB spec)'
+  pins:
+    min_v: -0.6
+    max_v: 3.6
+    vdd_rail: VCC_P3V3
+    above_vdd_v: 0.6
+    source: DS70005435 7.1 Absolute Maximum Ratings (pin voltage GND-0.6 V .. VDD+0.6 V, VDD max 3.6 V;
+      derived from the ATSAMR34J18B SiP), same as DS70005356C Table 11-1; at VDD = 3.3 V; capped at the
+      absolute maximum VDD, 3.6 V (the pin margin over VDD at the nominal VDD gave 3.9 V)
+  mcu:
+    device: ATSAMR34J18B (in the WLR089U0 module)
+    vdd_abs_max_v: 3.6
+    vdd_operating_v: [1.8, 3.5]
+    pin_abs_max: GND-0.6 V .. VDD+0.6 V
+    source: 'DS70005435 7.1 (module VDD 0-3.6 V abs. max, pins GND-0.6..VDD+0.6 V) and 7.2 (supply 1.8-3.5
+      V): tighter than the bare SiP, DS70005356C Table 11-1 (VDD 3.8 V) and Table 11-2 (1.8-3.63 V)'
+  gaps:
+  - The DS70005435 PDF could not be downloaded (403); figures are from its online edition, revision letter
+    unknown.
+  - 'DS50003040A is inconsistent about the current measurement header: 3.2.3 describes a 1x2 header J103
+    for the module supply, 3.5.1 says to remove jumpers from 3-pin headers J101 and J102 (the schematic
+    has J101 ''Power to peripherals'' and J102 ''Power to MCU''). Check the board before modifying.'
+  - No document gives a feed rule or current for the current measurement headers; J302 (PB03 VBAT/VCC_MCU
+    select) is not described as a supply input.
+  - The other parts on the target supply (on-board peripherals, extension headers) have no ranges in DS50003040A;
+    1.8 V min is the module's.

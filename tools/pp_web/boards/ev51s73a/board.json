@@ -54,5 +54,93 @@
       "pin": "PB24"
     }
   ],
-  "headers": []
+  "headers": [],
+  "power": {
+    "documents": [
+      "DS70005522C: PIC32CZ CA80/CA90 Curiosity Ultra User Guide (EV61X20A/EV16W43A) (rev C, 08/2023), including the R4 schematics on pages 19-22 (POWER, PICKit on Board 4, Target Microcontroller, Arduino Uno Compatible Headers)",
+      "DS70005587A: PIC32CZ CA8x/CA9x Curiosity Ultra Board Change Notice (rev A, 2024)",
+      "DS60001749L: PIC32CZ CA8x/CA9x Family Data Sheet (rev L, 04/2026)"
+    ],
+    "rails": {
+      "VIN": {
+        "net": "VCC_6P5V_14P0V_IN",
+        "nominal_v": 12.0,
+        "min_v": 6.5,
+        "max_v": 14.0,
+        "max_a": 1.5,
+        "feed": "2.5 mm DC barrel jack J100 (center positive per the polarity symbol on the schematic), through series diode D103 (SK34-TP)",
+        "backpowers_debugger": true,
+        "source": "DS70005522C 2.3 (powered through the barrel connector with the kit's wall supply or any 6.5-14 V DC > 750 mA supply), Table 2-1 item 1 (2.5 mm Barrel 6.5V-14V Power Input); schematic p.19 POWER (J100 label '6.5 - 14V DC - 1.5 A'; J100 -> D103 -> VCC_6P5V_14P0V_IN -> U100 MIC24052 buck, Vout 5.35 V -> D102 -> VCC_P5V0 -> U103 MCP1727 3.3 V -> VCC_P3V3); p.19 Net ties: NT202 ties VCC_P3V3 to VCC_PKOB_P3V3, so this input powers the PKoB4. max_a is the 1.5 A printed at J100; the > 750 mA in 2.3 is the minimum supply capability. nominal_v 12 is only the middle of the stated range"
+      },
+      "VCC_EXT_P5V0": {
+        "net": "VCC_EXT_P5V0",
+        "nominal_v": 5.0,
+        "max_v": 5.5,
+        "feed": "External Power Header J101 pin 1 (GND pin 2), through Schottky D107 (MBR230LSFT1G) into VCC_P5V0. J101's pin-out is not the Xplained Pro standard (footprint error, DS70005522C 2.5 note): pin 1 VCC_EXT_P5V0, pin 2 GND, pin 3 VCC_P5V0, pin 4 VCC_P3V3",
+        "backpowers_debugger": true,
+        "source": "Schematic p.19 POWER: note at J101 'VCC_EXT_P5V0 is a voltage input and must not exceed 5.5V'; Power Header J101 pinout; D107 from VCC_EXT_P5V0 to VCC_P5V0; NT202 ties VCC_P3V3 to VCC_PKOB_P3V3. DS70005587A 1.1 (for USB Host VBUS 4.75-5.25 V at 500 mA after replacing D110/D112 with 0 ohm, 'a 5V external power supply should be connected to the J101 connector')"
+      },
+      "VCC_P5V0": {
+        "net": "VCC_P5V0",
+        "feed": false,
+        "source": "Schematic p.19 (VCC_P5V0 = MIC24052 output after D102, or VCC_EXT_P5V0 after D107; J101 pin 3), p.22 (Arduino J402 pin 5 '5.0V'; J402 pin 8 VIN through R401 0R; ICSP J400); DS70005522C Table 2-3 (mikroBUS +5V 'P5V0'), X32 header pin 20 VCC_P5V0 '5.0 VDC Power Rail'"
+      },
+      "Arduino_VIN": {
+        "net": "VIN",
+        "feed": false,
+        "source": "Schematic p.22 Arduino Uno Compatible Headers: J402 pin 8 VIN = VCC_P5V0 through R401 (0R); note 'If the shield requires a voltage different than 5V, depopulate R401 and apply the desired voltage on J402 pin 8' (then the pin reaches only the shield)"
+      },
+      "VCC_P3V3": {
+        "net": "VCC_P3V3",
+        "feed": false,
+        "source": "Schematic p.19 (U103 MCP1727/3.3V output; J101 pin 4; NT201 to VCC_MCU_P3V3, NT202 to VCC_PKOB_P3V3), p.22 (Arduino J402 IOREF and 3.3V); DS70005522C Table 2-3 (mikroBUS +3.3V VCC_P3V3), EXT headers pin 20 VCC 'Power for extension boards (3.3V)', X32 pin 18"
+      },
+      "VCC_MCU_P3V3": {
+        "net": "VCC_MCU_P3V3",
+        "feed": false,
+        "source": "Schematic p.19 Net ties (NT201: VCC_P3V3 = VCC_MCU_P3V3), p.21 (U300C: every VDDIO ball on VCC_MCU_P3V3; AVDD from it); no current-measurement header is documented"
+      },
+      "VBUS0": {
+        "net": "VBUS0",
+        "feed": false,
+        "source": "Schematic p.19 USB0 Host/Device: J102 (micro A/B) VBUS reaches the MCU USB0 VBUS sense; VBUS0 from U107 MIC2026 (fed from VCC_P5V0) enters through D112. DS70005587A 1.1 (host VBUS 4.75-5.25 V needs D110/D112 replaced by 0 ohm)"
+      },
+      "VBUS1": {
+        "net": "VBUS1",
+        "feed": false,
+        "source": "Schematic p.19 USB1 Dual Role (J103 USB Type-C) and USB0/USB1 Power (U107 MIC2026 OUTB from VCC_P5V0)"
+      },
+      "PKOB_USB_P5V0": {
+        "net": "PKOB_USB_P5V0",
+        "feed": false,
+        "source": "Schematic p.20 PICKit on Board 4: J200 (micro-AB, PKoB USB) VBUS -> L202 -> PKOB_USB_P5V0; the net appears on no other sheet: the debug USB does not power the board (DS70005522C 2.3: the board is powered through the barrel connector)"
+      }
+    },
+    "pins": {
+      "min_v": -0.4,
+      "max_v": 3.7,
+      "vdd_rail": "VCC_MCU_P3V3",
+      "above_vdd_v": 0.4,
+      "source": "DS60001749L Table 48-1 (non-5V-tolerant pins PAD_VSS-0.4 V to VDDIO+0.4 V; 5V-tolerant pins up to 5.5 V only when VDDIO >= 3.0 V, else VDDIO+0.4 V); Table 49-1 (105 C) adds no pin limit. I/O pins follow VDDIO (the only I/O supply domain; VDDREG 1.8 V feeds the core regulator, AVDD the analog), all VDDIO balls on VCC_MCU_P3V3 = 3.3 V (schematic p.21 U300C), so 3.3 + 0.4 = 3.7 V; the 5.5 V figure is not used"
+    },
+    "mcu": {
+      "device": "PIC32CZ8110CA80208",
+      "vdd_abs_max_v": 4.0,
+      "vdd_operating_v": [
+        1.75,
+        3.63
+      ],
+      "pin_abs_max": "PAD_VSS-0.4 V .. VDDIO+0.4 V (non-5V-tolerant pins); PAD_VSS-0.4 V .. 5.5 V for 5V-tolerant pins when VDDIO >= 3.0 V; D+/D- VSS-0.4 V .. 5.3 V; VBUS -0.3 V .. 5.0 V",
+      "source": "DS60001749L Table 48-1 (VDDIO -0.3 V to +4.0 V; no VDDREG absolute maximum listed), Table 48-3 and Table 48-6 (VDDIO = AVDD 1.75-3.63 V, VDDREG 1.75-1.85 V); kit VDDREG = VCC_MCU_VDDREG_P1V8 from U101 MIC5355 (schematic p.19, p.21)"
+    },
+    "gaps": [
+      "DS70005522C is written for EV61X20A (CA80) and EV16W43A (CA90); it does not name EV51S73A. Microchip's EV51S73A page links this guide and the PIC32CZ CAxx Curiosity Ultra R4 design files, and the guide's schematics are R4.",
+      "No lower limit is documented for VCC_EXT_P5V0 (only 'must not exceed 5.5V'); min_v left out. No current figure for J101; max_a left out.",
+      "Nothing documents a current-measurement jumper or an external feed for the MCU 3.3 V rail; VCC_MCU_P3V3 is net-tied to VCC_P3V3.",
+      "The PKoB4 runs from VCC_P3V3 (NT202), so with only the debug USB plugged in the debugger has no supply per the schematic; the guide does not say this in words.",
+      "The MCP1727 (U103) output current and the MIC24052 ratings are not stated in the guide.",
+      "DS60001749L Table 48-1 lists no absolute maximum for VDDREG or AVDD separately; vdd_abs_max_v is the VDDIO figure.",
+      "DS70005587A (board change notice) describes USB host/Type-C reworks only; whether a given EV51S73A board ships with them is not stated."
+    ]
+  }
 }

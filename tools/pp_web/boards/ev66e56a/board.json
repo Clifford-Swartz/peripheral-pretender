@@ -129,5 +129,80 @@
         "rotation": 90
       }
     }
-  ]
+  ],
+  "power": {
+    "documents": [
+      "DS50003494A: AVR64EA48 Curiosity Nano Hardware User Guide (rev A, 02/2023)",
+      "DS50002839C: Curiosity Nano Base for Click boards Hardware User Guide (rev C, 09/2021; latest, also online), including its schematic (6.2, Figure 6-3)",
+      "DS40002443A: AVR64EA28/32/48 Data Sheet (rev A)"
+    ],
+    "rails": {
+      "3V3": {
+        "net": "VTG_P3V3",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50002839C 3.2 (VOFF of the Curiosity Nano is pulled low on the base, disabling the Nano's supply, and 3.3 V is supplied from the base to the microcontroller; Table 3-1: R11 connects the MIC33050 output to VTG_P3V3, R12 connects the Curiosity Nano VCC (VTG) to VTG_P3V3, R15 ties VOFF to GND, J15 = 3.3 V output header (not mounted)); Table 3-3 (MIC33050 output current limit 600 mA at 5.0 V input). No document allows feeding this net from outside."
+      },
+      "VTG": {
+        "net": "VTG (Nano edge pin; the same net as VTG_P3V3 when mounted on the base)",
+        "nominal_v": 3.3,
+        "feed": false,
+        "source": "DS50003494A 3.3.1 (MIC5353, debugger limits 1.8-5.5 V, factory default 3.3 V, 500 mA), 3.3.2 (external supply on VTG with VOFF shorted to GND or no USB cable; level shifters 5.5 V absolute maximum; AVR64EA48 1.8-5.5 V). Mounted on the base, VTG is driven by the base's MIC33050 through R11/R12 (DS50002839C Table 3-1), so the Nano-alone external-supply procedure does not apply."
+      },
+      "5V0": {
+        "net": "VTG_P5V0",
+        "nominal_v": 5.0,
+        "feed": false,
+        "source": "DS50002839C 3.2 (5.0 V for the mikroBUS sockets; R16/R17/R18 connect 5.0 V to mikroBUS sockets 1-3), Table 3-1 (J14 = 5.0 V output header, not mounted), Table 3-3 (MCP16417 boost output current limit 480-1000 mA depending on input voltage); schematic net VTG_P5V0. No document allows feeding this net from outside."
+      },
+      "VBUS_VIN": {
+        "net": "VBUS_VIN (J16, MCP73871 input)",
+        "min_v": 4.5,
+        "max_v": 5.25,
+        "max_a": 0.5,
+        "feed": "J16 (1x2 2.54 mm header, not mounted by default: MCP73871 input voltage and GND), only after cutting J11 (the strap that brings USB voltage from the Curiosity Nano)",
+        "source": "DS50002839C 3.2 ('Cut J11 and supply an external 4.5-6V voltage through J16'), Table 3-1 (J11 closed = USB voltage from Curiosity Nano; J16 = MCP73871 input voltage and GND); schematic (Figure 6-3) label at J16 'VBUS Voltage +4.4V to +5.25V'. Narrowest: 4.5 V (text) .. 5.25 V (schematic) = 4.5-5.25 V. max_a 0.5: Table 3-2 marks 400-500 mA as the default MCP73871 input current limit and 3.3 gives 500 mA when powered from a Curiosity Nano; the lower documented figure is used (see gaps)."
+      },
+      "VBUS": {
+        "net": "VBUS",
+        "feed": false,
+        "range_v": [
+          4.4,
+          5.25
+        ],
+        "source": "DS50003494A Table 3-3 (VBUS: VBUS voltage for external use), 3.3 (USB 4.4-5.25 V), 3.3.3 (VBUS output pin behind a PTC fuse); DS50002839C Table 3-1 (J11 closed: the Nano's USB voltage supplies the base), 3.3 (500 mA current limit when the base is powered from a Curiosity Nano over USB)"
+      },
+      "BATTERY": {
+        "net": "Li-Ion/LiPo battery connector (JST B2B-PH), MCP73871 VBAT",
+        "feed": false,
+        "source": "DS50002839C 3.3 (MCP73871-2CC charger for 4.20 V Li-Ion/LiPo batteries; only use Li-Ion/LiPo batteries with a nominal voltage of 4.20 V that can take a 500 mA charge current; battery switch at the upper right corner). Nothing allows a bench supply on the battery input."
+      }
+    },
+    "pins": {
+      "min_v": -0.3,
+      "max_v": 3.6,
+      "vdd_rail": "3V3",
+      "above_vdd_v": 0.3,
+      "source": "DS40002443A Table 35-1 (all other pins: -0.3 V .. VDD+0.3 V) at VDD = VTG_P3V3 = 3.3 V (DS50002839C 3.2)"
+    },
+    "mcu": {
+      "device": "AVR64EA48",
+      "vdd_abs_max_v": 6.0,
+      "vdd_operating_v": [
+        1.8,
+        5.5
+      ],
+      "pin_abs_max": "-0.3 V .. VDD+0.3 V (RESET pin -0.3 .. 9 V)",
+      "source": "DS40002443A Table 35-1 (Absolute Maximum Ratings), Table 35-3 (Standard Operating Conditions), Table 35-4 (Supply Voltage: VDD 1.8-5.5 V); the kit's AVR64EA48-I/PT per DS50003494A schematic BOM"
+    },
+    "gaps": [
+      "No document allows feeding 3V3 (VTG_P3V3), VTG or 5V0 (VTG_P5V0) from a bench supply while the Nano is on the base: they are regulator outputs. DS50002839C 3.2 describes removing R11 and R15 to run the base from the Nano's variable VTG instead; it does not describe an external supply on VTG_P3V3. So rail:3V3 has no limits and the bench will refuse to arm it.",
+      "Nano alone (off the base): DS50003494A allows VTG 1.8-5.5 V (5.5 V = level shifters' absolute maximum; DS40002443A Table 35-3 1.8-5.5 V), 0.5 A (MIC5353), after VOFF to GND. Not applied here because on the base the MIC33050 drives the same net.",
+      "J16 input voltage disagrees: DS50002839C 3.2 text says 4.5-6 V, the schematic (Figure 6-3) label at J16 says +4.4 V to +5.25 V. The narrower 4.5-5.25 V is used.",
+      "J16 default input current limit disagrees: DS50002839C 3.3 text ('default input current is limited to 1.8A'), Table 3-5 defaults (J9 closed, J12 closed, J13 open) and the schematic note (IL = 1.65 A) give about 1.5-1.8 A, but Table 3-2 marks the 400-500 mA setting as the default (and rev 3 boards defaulted to 500 mA). max_a 0.5 is the conservative documented figure; it is a charger input limit, not a damage rating.",
+      "J16 pin numbering/polarity is not stated in the DS50002839C text.",
+      "The base guide states no MIC33050 or MCP16417 input or output voltage tolerances beyond Table 3-3; no current rating is given for J14/J15 or the mikroBUS supply pins beyond the regulator output limits in Table 3-3.",
+      "DS50003494A does not say whether VTG fed with the USB cable removed back-powers the debugger (on the base, VTG is powered whenever the base has power, e.g. from J16 or a battery, even with the Nano's USB unplugged)."
+    ]
+  }
 }
