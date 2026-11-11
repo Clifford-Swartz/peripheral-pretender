@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import socket
 import subprocess
 import sys
 import time
@@ -21,8 +20,8 @@ from test_mcp_server import server_params,field,PROJECT_ROOT
 
 @pytest.fixture
 def design_engine(tmp_path):
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+    from tools.pp.ports import free_port
+    port=free_port()
     env={**os.environ,'PP_WEB_ENGINES':str(tmp_path/'engines'),'PP_WEB_BENCH_DIR':str(tmp_path/'bench')}
     process=subprocess.Popen([sys.executable,'-m','tools.pp_web','--port',str(port)],cwd=PROJECT_ROOT,env=env,
                              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,

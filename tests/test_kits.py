@@ -20,10 +20,10 @@ KITS = ("ev10n93a", "ev29g58a", "ev76s68a", "ev16b95a",
         *sorted(p.stem for p in (ROOT / "playbooks/kits").glob("*.yaml")))
 
 
-def _run(elf, machine, qemu):
+def _run(elf, machine, qemu, *extra):
     return subprocess.run(
         [sys.executable, "-m", "tools.pp", "run", str(elf), "--machine",
-         machine, "--qemu", str(qemu), "--timeout", "20"],
+         machine, "--qemu", str(qemu), "--timeout", "20", *extra],
         cwd=ROOT, capture_output=True, text=True, timeout=40)
 
 
@@ -117,7 +117,10 @@ def test_sysctrl_generation(qemu_path, qemu_machines, board, machine):
         pytest.skip(f"QEMU build has no {machine} machine")
     if not elf.is_file():
         pytest.skip(f"{elf} not built")
-    res = _run(elf, machine, qemu_path)
+    # Fixed virtual time: without -icount the timers run on the host's
+    # clock in QEMU's main loop while the CPU runs in its own thread, and on
+    # a loaded host delay_ms(2) ended before the WDT's early warning fired
+    res = _run(elf, machine, qemu_path, "--icount", "5")
     assert res.returncode == 0, res.stdout + res.stderr
 
 

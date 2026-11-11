@@ -5,7 +5,6 @@ console."""
 
 import json
 import os
-import socket
 import subprocess
 import sys
 import time
@@ -48,9 +47,8 @@ def test_timeline_rows_compact_for_an_assistant(monkeypatch):
 
 
 def _port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port
+    return free_port()
 
 
 @pytest.mark.qemu

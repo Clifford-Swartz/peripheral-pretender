@@ -13,6 +13,7 @@ import pytest
 
 from tools.instruments import wire
 from tools.pp import kits
+from tools.pp.ports import free_port
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parents[2]
 
@@ -259,7 +260,7 @@ def test_wrong_baud_garbles_the_line(kit_qemu, tmp_path):
         gdb.resume()
 
     run = wire.run_probed(elf, machine, [pad], workdir=tmp_path,
-                          gdb_port=12550, before_run=poke)
+                          gdb_port=free_port(), before_run=poke)
     for gdb in sessions:
         gdb.close()
     model = run.uart_tx(src)

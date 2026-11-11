@@ -142,8 +142,9 @@ def test_isa_matches_simulator(kit_qemu, dev, name):
                     f"BOARD={board} tests)")
     res = subprocess.run(
         [sys.executable, "-m", "tools.pp", "run", str(elf), "--machine",
-         machine, "--qemu", str(qemu), "--timeout", "30"],
-        cwd=ROOT, capture_output=True, text=True, timeout=60)
+         machine, "--qemu", str(qemu), "--timeout", "120"],
+        # a hang guard: isa_dsp's dump takes 20 s of a free host's time
+        cwd=ROOT, capture_output=True, text=True, timeout=180)
     assert res.returncode == 0, res.stdout + res.stderr
     twin = [w for line in res.stdout.splitlines()
             if _WORDS.match(line.strip()) for w in line.split()]

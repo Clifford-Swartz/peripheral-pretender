@@ -4,7 +4,6 @@ and what the target sends it (dgi.elf: Data Stream packets over I2C every
 10 ms, DGI GPIO0 toggled with them)."""
 
 import asyncio
-import socket
 from pathlib import Path
 
 import pytest
@@ -23,9 +22,8 @@ def test_data_stream_packets():
 
 
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port
+    return free_port()
 
 
 @pytest.mark.qemu
@@ -56,9 +54,17 @@ def test_dgi_on_the_mc00(qemu_path, qemu_machines):
                 out["before"] = await d.poll(DGI_I2C)
                 await d.enable(DGI_I2C)
                 await d.enable(DGI_GPIO, timestamps=True)
-                await asyncio.sleep(0.3)
-                out["i2c"] = await d.poll(DGI_I2C)
-                out["gpio"] = await d.poll(DGI_GPIO)
+                # until there is enough of both: the twin's time follows
+                # the host's only while the host has time to spare, and
+                # 0.3 s of a loaded host's held 10 packets, not 15
+                out["i2c"] = out["gpio"] = b""
+                end = asyncio.get_running_loop().time() + 30
+                while asyncio.get_running_loop().time() < end and (
+                        len(data_stream(out["i2c"])[0]) < 15 or
+                        len(out["gpio"]) < 16 * 5):
+                    await asyncio.sleep(0.1)
+                    out["i2c"] += await d.poll(DGI_I2C)
+                    out["gpio"] += await d.poll(DGI_GPIO)
                 out["spi"] = await d.poll(DGI_SPI)
             return out
         finally:

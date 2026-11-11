@@ -10,6 +10,9 @@ mcp>=1.28
 pyserial>=3.5
 pyocd>=0.45.1
 
+# optional: parallel test runs, pytest -n 12 (docs/design/testing.md)
+pytest-xdist>=3.8
+
 # optional: firmware/hello/mock/run_mock.py (runs hello.elf without the twin)
 unicorn>=2.1.4
 # optional: validating the QEMU board documentation (.rst)

@@ -73,9 +73,8 @@ def image_from(src: Path, dest: Path) -> Path:
 
 
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 def run(elf: Path, image: Path, lines: list[str] | None = None,

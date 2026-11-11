@@ -28,7 +28,6 @@ import contextlib
 import functools
 import json
 import re
-import socket
 import subprocess
 import sys
 import tempfile
@@ -57,9 +56,8 @@ class SetupError(RuntimeError):
 
 
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 async def _connect(port: int, proc, what: str, timeout: float = 60.0):
@@ -386,7 +384,10 @@ async def _monitor(board_id: str, commands: list[str]) -> list[str]:
             outputs = [await mon.execute(c) for c in commands]
             writer.write(b"quit\n")
             await writer.drain()
-            await asyncio.wait_for(proc.wait(), STOP_S)
+            # the outputs are in: a Renode slow to quit (a loaded host) is
+            # killed below, not a failure
+            with contextlib.suppress(asyncio.TimeoutError):
+                await asyncio.wait_for(proc.wait(), STOP_S)
         finally:
             if proc.returncode is None:
                 proc.kill()
@@ -420,7 +421,8 @@ async def _compile_errors(models: list[Path]) -> str:
                 errors.append(out)
         writer.write(b"quit\n")
         await writer.drain()
-        await asyncio.wait_for(proc.wait(), STOP_S)
+        with contextlib.suppress(asyncio.TimeoutError):  # killed below
+            await asyncio.wait_for(proc.wait(), STOP_S)
     finally:
         if proc.returncode is None:
             proc.kill()

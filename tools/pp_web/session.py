@@ -25,7 +25,6 @@ import codecs
 import contextlib
 import json
 import re
-import socket
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Awaitable, Callable
@@ -38,6 +37,9 @@ POLL_S = 1 / 30
 QMP_LINE_LIMIT = 4 * 1024 * 1024
 DETERMINISTIC_ICOUNT = "shift=4,sleep=off"      # 16 ns an instruction
 STOP_S = 3.0                    # the most stopping QEMU may take per step
+# Session.sleep: N virtual seconds may take this many times N of the
+# host's (as a wait on Renode, tools/pp_accept/renode.py WAIT_LIMIT)
+SLEEP_LIMIT = 20
 PORT_PATH = "/machine/soc/port"
 # Terminal control sequences (CircuitPython sets the window title with
 # OSC and moves the cursor with CSI); the page shows plain text
@@ -65,9 +67,8 @@ def qom_text(value) -> str:
 
 
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    from tools.pp.ports import free_port as pick
+    return pick()
 
 
 class Qmp:
@@ -158,6 +159,9 @@ class Session:
     replay: dict | None = None
     vcom: str | None = None             # its VCOM ("sercom0", "usart1")
     initial: list = field(default_factory=list)  # [path, prop, value]
+    # Start paused until release(): what the page set (a Click's controls)
+    # is in place before the firmware's first instruction, not raced by it
+    hold: bool = False
     running: bool = False               # a deterministic one: go() was
     _actions: dict = field(default_factory=dict)  # id -> action
     _next_id: int = 1
@@ -194,7 +198,7 @@ class Session:
                 "-display", "none", "-monitor", "none",
                 "-icount", DETERMINISTIC_ICOUNT if self.deterministic
                 else "shift=auto,sleep=on",
-                *(["-S"] if self.deterministic else []),
+                *(["-S"] if self.deterministic or self.hold else []),
                 "-chardev", f"socket,id=vcom,host=127.0.0.1,port={uart_port},"
                             "server=on,wait=on",
                 *(["-chardev", f"socket,id=pptrace,host=127.0.0.1,"
@@ -248,6 +252,28 @@ class Session:
         self.running = True
         self.emit({"type": "status", "state": "running",
                    "elf": self.elf.name})
+
+    async def release(self) -> None:
+        """Run a held session (hold): its settings are in place."""
+        await self.qmp.execute("cont")
+
+    async def sleep(self, seconds: float) -> None:
+        """Wait @seconds of the twin's virtual time, where the machine has
+        the event recorder (its time comes every 20 ms); else the host's.
+        The twin keeps up with the host's clock (icount shift=auto) only
+        while the host has time to spare: on a loaded one it falls
+        behind, and a wait in the host's time sees less of the firmware
+        (an RTC stamp of 12:00:00 for 12:00:01, fewer blinks)."""
+        store = self.trace_store
+        if store is None:
+            await asyncio.sleep(seconds)
+            return
+        loop = asyncio.get_running_loop()
+        end = store.now + round(seconds * 1e9)
+        limit = loop.time() + seconds * SLEEP_LIMIT + 1
+        while store.now < end and loop.time() < limit and \
+                self.proc.returncode is None:
+            await asyncio.sleep(0.005)
 
     def _trace_line(self, line: str) -> None:
         self.trace_writer.write((line + "\n").encode())
