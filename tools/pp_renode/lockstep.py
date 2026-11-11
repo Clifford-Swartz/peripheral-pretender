@@ -27,6 +27,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
+from typing import Callable
 from pathlib import Path
 
 from .run import _monitor_path, find_renode, own_config
@@ -51,6 +52,9 @@ class Core:
     # the CPU class's .cs
     extra: list = field(default_factory=list)
     until: str = "done"     # where a run stops by default
+    # [renode/pic18] more constructor arguments from the image (what the
+    # SoC would take from its configuration bits)
+    elf_args: Callable[[Path], dict] | None = None
 
 
 CORES = {
@@ -80,8 +84,32 @@ CORES = {
                                ("access", 0xC00500, 0x60)],
                   extra=["core: Miscellaneous.PP_Pic18CoreRegs @ sysbus 0x8004D8",
                          "    cpu: cpu", ""],
-                  until="loop"),
+                  until="loop", elf_args=lambda elf: pic18_config_args(elf)),
 }
+
+
+def pic18_config_args(elf: Path, device: str = "pic18f57q43") -> dict:
+    """What PP_Pic18Soc takes from the configuration bits, for a platform
+    without it: XINST = 0 turns the extended instruction set on
+    (DS40002147H 8.5); the field from devices/<device>.json."""
+    import json
+
+    from elftools.elf.elffile import ELFFile
+    from tools import store
+    dev = json.loads(store.path(f"devices/{device}.json").read_text(encoding="utf-8"))
+    cfg = {c["address"]: c for c in dev["config"]}
+    data = {a: c["default"] for a, c in cfg.items()}
+    with elf.open("rb") as f:
+        for seg in ELFFile(f).iter_segments():
+            if seg["p_type"] == "PT_LOAD" and seg["p_filesz"]:
+                for i, b in enumerate(seg.data()):
+                    if seg["p_paddr"] + i in data:
+                        data[seg["p_paddr"] + i] = b
+    for a, c in cfg.items():
+        for fl in c["fields"]:
+            if fl["name"] == "XINST":
+                return {"xinst": "true" if not (data[a] >> fl["shift"]) & 1 else "false"}
+    return {}
 
 
 def free_port() -> int:
@@ -165,8 +193,11 @@ def start_qemu(core: Core, elf: Path, port: int, log: Path) -> subprocess.Popen:
                             stdin=subprocess.DEVNULL, env=qemu_env())
 
 
-def renode_platform(core: Core, out: Path) -> Path:
-    args = "".join(f"\n    {k}: {v}" for k, v in core.cpu_args.items())
+def renode_platform(core: Core, out: Path, elf: Path | None = None) -> Path:
+    cpu_args = dict(core.cpu_args)
+    if core.elf_args and elf:
+        cpu_args.update(core.elf_args(elf))
+    args = "".join(f"\n    {k}: {v}" for k, v in cpu_args.items())
     lines = [f"cpu: CPU.{core.cpu_class} @ sysbus", f'    cpuType: "{core.cpu_type}"{args}', ""]
     for name, base, size in core.memories:
         lines += [f"{name}: Memory.MappedMemory @ sysbus 0x{base:X}", f"    size: 0x{size:X}", ""]
@@ -177,7 +208,7 @@ def renode_platform(core: Core, out: Path) -> Path:
 
 
 def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subprocess.Popen:
-    repl = renode_platform(core, out)
+    repl = renode_platform(core, out, elf)
     resc = out / "lockstep.resc"
     resc.write_text("\n".join([
         f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",

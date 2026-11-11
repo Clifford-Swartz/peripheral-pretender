@@ -14,7 +14,8 @@
 // interrupt controller). The layout of data memory (pp-qemu's CPU
 // properties): ramBase/ramEnd, the GPRs; accessRam, the data address of
 // access offset 0; accessSfr, that of access offset 0x60, less 0x60;
-// stackDepth.
+// stackDepth. xinst: the extended instruction set, for a platform without
+// PP_Pic18Soc (which takes it from the configuration bits).
 //
 // The address spaces on the system bus, as pp-qemu has them: program
 // memory at 0, data memory at 0x800000, the GPRs again at 0xC00000 (page
@@ -45,7 +46,8 @@ namespace Antmicro.Renode.Peripherals.CPU
     public class PP_Pic18Cpu : TranslationCPU
     {
         public PP_Pic18Cpu(string cpuType, IMachine machine, uint ramBase = 0, uint ramEnd = 0,
-                           uint accessRam = 0, uint accessSfr = 0xF00, uint stackDepth = 31)
+                           uint accessRam = 0, uint accessSfr = 0xF00, uint stackDepth = 31,
+                           bool xinst = false)
             : base(cpuType, machine, Endianess.LittleEndian)
         {
             SetState(StateRamBase, ramBase);
@@ -53,6 +55,9 @@ namespace Antmicro.Renode.Peripherals.CPU
             SetState(StateAccLo, accessRam);
             SetState(StateAccHi, accessSfr);
             SetState(StateStackDepth, stackDepth);
+            // The SoC sets it from the configuration (XINST) at power-on; a
+            // platform without the SoC says it here
+            Xinst = xinst;
         }
 
         // -- the SoC's view ----------------------------------------------------
