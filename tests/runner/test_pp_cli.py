@@ -289,6 +289,76 @@ def test_directory_and_non_elf_from_the_cli(tmp_path, capsys):
     assert "not an ELF file" in capsys.readouterr().err
 
 
+# --- the engine ----------------------------------------------------------------
+
+def test_engine_renode_takes_what_renode_can_do(tmp_path, monkeypatch):
+    """--engine renode runs the machine's board on Renode (tools.pp_renode)
+    until PP:EXIT, the circuit along; what only pp-qemu has is refused
+    before anything starts."""
+    from tools.pp_renode import run as rr
+    elf = _write(tmp_path / "fw.elf", arm_elf_header())
+    for options, word in ((dict(gdb_port=1234), "--gdb"),
+                          (dict(trace=["x"]), "--trace"),
+                          (dict(input_text="a"), "--input"),
+                          (dict(icount_shift=3), "--icount"),
+                          (dict(extra_args=["-s"]), "--extra-args")):
+        with pytest.raises(runner.RunnerError, match=f"{word}: not on the "):
+            runner.run(RunOptions(elf=elf, engine="renode", **options))
+    with pytest.raises(runner.RunnerError, match="no board is machine"):
+        runner.run(RunOptions(elf=elf, engine="renode", machine="none-such"))
+    with pytest.raises(runner.RunnerError, match="no engine 'bochs'"):
+        runner.run(RunOptions(elf=elf, engine="bochs"))
+    seen = {}
+
+    def fake(image, board, seconds, timeout_s, **kw):
+        seen.update(board=board, timeout_s=timeout_s, **kw)
+        return rr.Result("hi\r\nPP:EXIT 3\r\n", 3, 0.26, "",
+                         {"samples": 5, "errors": [], "twin": {"late": 0}})
+
+    monkeypatch.setattr(rr, "run", fake)
+    echoed = []
+    res = runner.run(RunOptions(elf=elf, engine="renode", timeout_s=7,
+                                machine="pic32cm-mc00-cpro", circuit="rc.cir",
+                                circuit_wave="rc.wave", tick_us=250,
+                                on_uart=echoed.append))
+    assert seen == {"board": "ev15n46a", "timeout_s": 7, "circuit": "rc.cir",
+                    "tick_us": 250, "wave": "rc.wave", "until_exit": True}
+    assert (res.exit_code, res.status, res.firmware_exit) == (3, "exit", 3)
+    assert res.uart == "hi\nPP:EXIT 3\n" and b"".join(echoed) == \
+        b"hi\r\nPP:EXIT 3\r\n"
+    assert res.engine == "renode" and res.analog["samples"] == 5
+    assert res.unimplemented_summary["total"] == 0
+    err = io.StringIO()
+    cli.report(res, err)
+    assert "[pp] model backlog: not counted on Renode" in err.getvalue()
+    assert "[pp] circuit: 5 ADC samples" in err.getvalue()
+    # The circuit failed mid-run: as on pp-qemu, a passing firmware saw a
+    # frozen circuit
+    monkeypatch.setattr(rr, "run", lambda *a, **k: rr.Result(
+        "PP:EXIT 0\r\n", 0, 0.1, "", {"errors": ["singular matrix"]}))
+    res = runner.run(RunOptions(elf=elf, engine="renode",
+                                machine="pic32cm-mc00-cpro", circuit="x"))
+    assert res.exit_code == runner.EXIT_ANALOG
+    assert res.warnings == ["circuit: singular matrix"]
+    # No PP:EXIT in the time given
+    monkeypatch.setattr(rr, "run", lambda *a, **k: rr.Result(
+        "", None, 1.0, ""))
+    res = runner.run(RunOptions(elf=elf, engine="renode",
+                                machine="pic32cm-mc00-cpro"))
+    assert (res.exit_code, res.status) == (runner.EXIT_TIMEOUT, "timeout")
+
+
+def test_engine_and_wave_from_the_command_line():
+    args = cli.build_parser().parse_args(
+        ["run", "fw.elf", "--circuit", "rc.cir", "--wave", "rc.wave",
+         "--engine", "renode"])
+    options = cli.options_from_args(args)
+    assert (options.engine, options.circuit, options.circuit_wave) == \
+        ("renode", "rc.cir", "rc.wave")
+    assert cli.options_from_args(cli.build_parser().parse_args(
+        ["run", "fw.elf"])).engine == "qemu"
+
+
 # --- extra QEMU args -------------------------------------------------------------
 
 def test_extra_args_log_file_and_machine():

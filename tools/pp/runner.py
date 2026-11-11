@@ -240,8 +240,12 @@ RENODE_MAX_S = 3600.0
 def _run_renode(options: RunOptions, elf: Path) -> RunResult:
     """options.elf on the Renode platform of options.machine's board."""
     from tools.pp_analog.launch import HostError
-    from tools.pp_renode import cosim
-    from tools.pp_renode.run import RenodeNotFound, run as renode_run
+    try:
+        from tools.pp_renode import cosim
+        from tools.pp_renode.run import RenodeNotFound, run as renode_run
+    except ImportError as e:            # the renode pack brings it
+        raise RunnerError("the Renode engine is not installed (the renode "
+                          f"pack): {e}") from e
     refused = [name for name, given in (
         ("--gdb", options.gdb_port is not None),
         ("--trace", bool(options.trace)),
