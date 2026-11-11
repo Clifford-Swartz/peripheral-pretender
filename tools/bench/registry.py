@@ -41,6 +41,13 @@ BUILTIN = {
     "saleae": "tools.bench.drivers.saleae:SaleaeLogic",
     "sigrok": "tools.bench.drivers.sigrok:SigrokInstrument",
     "sim": "tools.bench.drivers.sim:SimInstrument",
+    "digilent-waveforms": "tools.bench.drivers.digilent:DigilentWaveforms",
+    "joulescope": "tools.bench.drivers.joulescope:Joulescope",
+    "ppk2": "tools.bench.drivers.ppk2:Ppk2",
+    "pyocd": "tools.bench.drivers.pyocd_probe:PyocdProbe",
+    "pymcuprog": "tools.bench.drivers.pymcuprog_nedbg:PymcuprogNedbg",
+    "mplab": "tools.bench.drivers.mplab_cli:MplabCli",
+    "jlink": "tools.bench.drivers.jlink:JLinkProbe",
 }
 
 

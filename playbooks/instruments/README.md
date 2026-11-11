@@ -127,6 +127,25 @@ Rules for drivers:
 - An output driver must turn its outputs off in `all_off()`. The default implementation calls
   `set_supply_output` and `set_source_output` for every output channel.
 
+A driver on a vendor SDK (see `drivers/digilent.py`, `joulescope.py`, `ppk2.py`):
+- Import the SDK only when the instrument opens, through `drivers/sdk.py`'s `need()`, so a
+  missing SDK is an `InstrumentError` with its install line and never breaks the registry or the
+  tests. Take the SDK object as a constructor argument too, so tests can hand in a fake.
+- `open()` must not change an output. If the SDK's open applies defaults (Joulescope's would
+  connect the board), ask it not to.
+- Ask the device for its ranges when the SDK can tell you, and refuse a request outside them
+  before sending it. Claim a rating in the model file only with the manual cited.
+- A supply that cannot limit current calls `drivers/sdk.no_current_limit()`.
+- A class-level `discover()` (a static method returning dicts) makes
+  `py -m tools.bench discover --sdk` list your devices. It must only list.
+
+A programmer derives from `drivers/programmer.GuardedProgrammer`, which holds the bench-file
+permission (`serial`, `allow`, `flash`), the image check (ELF or Intel hex, only program flash)
+and the refusal to erase. It implements `_probes()`, optionally `_device_flash()`, and calls
+`self.permit(action)` and `self.check_image(image)` before touching the target. Follow
+`docs/silicon-harness.md` section 13: never chip erase, never the user row, fuses or security
+bits, never unlock a part.
+
 Where the file goes:
 - **Yourself:** `~/.pp/bench/drivers/acme.py`. It is loaded by path.
 - **A package:** add an entry point:
@@ -163,7 +182,10 @@ every output net: an output without a known limit cannot be armed.
   - the instrument's own refusal surfaces as an `InstrumentError`;
   - an over-limit request is refused before anything is sent.
 - **Other drivers:** test against the vendor's simulator if there is one, as Logic 2 has simulated
-  devices. Otherwise, inject a transport or a fake SDK object.
+  devices. Otherwise, inject a transport or a fake SDK object: `tests/bench/fakes_sdk.py` has
+  fakes for the dwf library (at the ctypes level), the joulescope API, a PPK2 serial port,
+  pyOCD, pymcuprog, IPECMD/MDB and pylink. Test the refusals as well as the happy path: no
+  output on open, all off on close and on error, limits refused before anything is sent.
 - Then on the instrument itself:
   - `py -m tools.bench describe <bench>` must identify it;
   - `py -m tools.bench all-off <bench>` must turn its outputs off;

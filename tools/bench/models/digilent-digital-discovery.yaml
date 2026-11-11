@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Digilent Digital Discovery, through the WaveForms SDK
+# (tools/bench/drivers/digilent.py).
+#
+# As for digilent-analog-discovery.yaml: no ratings are claimed (the reference
+# manual could not be read, 2026-11-10); the driver reads them from the device.
+# The logic channels the device reports at open (FDwfDigitalInBitsInfo) narrow
+# the list below, so a channel the SDK does not sample is never offered.
+schema: pp-instrument/1
+id: digilent-digital-discovery
+name: Digilent Digital Discovery
+manufacturer: Digilent
+driver: digilent-waveforms
+manual:
+  - title: "WaveForms SDK Reference Manual"
+    document: "Digilent, digilent.com/reference/software/waveforms/waveforms-sdk/reference-manual"
+    edition: "not read (download refused); the API as dwf.h declares it, mirrored by dwfpy 1.2.0 (MIT) bindings.py and constants.py"
+    used: "Function names, arguments and constants (devid Digital Discovery 4); see digilent-analog-discovery.yaml"
+  - title: "Digital Discovery Reference Manual"
+    document: "Digilent, digilent.com/reference/test-and-measurement/digital-discovery/"
+    edition: "not read (download refused)"
+    used: >-
+      Channel names only, as WaveForms labels them: DIN 0-23 and DIO 24-39
+      in the logic analyzer, the pattern generator on DIO 24-39, the VIO
+      supply. Unverified until checked against a device.
+idn:
+  manufacturer: "Digilent"
+  model: "Digital Discovery.*"
+capabilities: [logic, source, supply]
+pattern_first: 24             # DigitalOut channel 0 is DIO 24
+channels:
+  - {id: "0", capability: logic}           # DIN0
+  - {id: "1", capability: logic}           # DIN1
+  - {id: "2", capability: logic}           # DIN2
+  - {id: "3", capability: logic}           # DIN3
+  - {id: "4", capability: logic}           # DIN4
+  - {id: "5", capability: logic}           # DIN5
+  - {id: "6", capability: logic}           # DIN6
+  - {id: "7", capability: logic}           # DIN7
+  - {id: "8", capability: logic}           # DIN8
+  - {id: "9", capability: logic}           # DIN9
+  - {id: "10", capability: logic}           # DIN10
+  - {id: "11", capability: logic}           # DIN11
+  - {id: "12", capability: logic}           # DIN12
+  - {id: "13", capability: logic}           # DIN13
+  - {id: "14", capability: logic}           # DIN14
+  - {id: "15", capability: logic}           # DIN15
+  - {id: "16", capability: logic}           # DIN16
+  - {id: "17", capability: logic}           # DIN17
+  - {id: "18", capability: logic}           # DIN18
+  - {id: "19", capability: logic}           # DIN19
+  - {id: "20", capability: logic}           # DIN20
+  - {id: "21", capability: logic}           # DIN21
+  - {id: "22", capability: logic}           # DIN22
+  - {id: "23", capability: logic}           # DIN23
+  - {id: "24", capability: logic}           # DIO24
+  - {id: "25", capability: logic}           # DIO25
+  - {id: "26", capability: logic}           # DIO26
+  - {id: "27", capability: logic}           # DIO27
+  - {id: "28", capability: logic}           # DIO28
+  - {id: "29", capability: logic}           # DIO29
+  - {id: "30", capability: logic}           # DIO30
+  - {id: "31", capability: logic}           # DIO31
+  - {id: "32", capability: logic}           # DIO32
+  - {id: "33", capability: logic}           # DIO33
+  - {id: "34", capability: logic}           # DIO34
+  - {id: "35", capability: logic}           # DIO35
+  - {id: "36", capability: logic}           # DIO36
+  - {id: "37", capability: logic}           # DIO37
+  - {id: "38", capability: logic}           # DIO38
+  - {id: "39", capability: logic}           # DIO39
+  - {id: "24", capability: source}
+  - {id: "25", capability: source}
+  - {id: "26", capability: source}
+  - {id: "27", capability: source}
+  - {id: "28", capability: source}
+  - {id: "29", capability: source}
+  - {id: "30", capability: source}
+  - {id: "31", capability: source}
+  - {id: "32", capability: source}
+  - {id: "33", capability: source}
+  - {id: "34", capability: source}
+  - {id: "35", capability: source}
+  - {id: "36", capability: source}
+  - {id: "37", capability: source}
+  - {id: "38", capability: source}
+  - {id: "39", capability: source}
+  - {id: VIO, capability: supply}

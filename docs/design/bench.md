@@ -40,7 +40,7 @@ Capabilities are small interfaces in `tools/bench/capabilities.py`. A driver der
 | `decode` | `ProtocolDecoder` | `decode(protocol, {role: channel}, settings)` -> frames (the instrument's own analyzers) |
 | `measure` | `Meter` | `measure(channel, quantity)` -> a measurement |
 | `supply` | `PowerSupply` | `set_voltage(ch, V)`, `set_current_limit(ch, A)`, `set_supply_output(ch, on)`, `measure_voltage(ch)` (V), `measure_current(ch)` (A), `set_protection(ch, ovp_v, ocp)` |
-| `source` | `SignalSource` | `set_waveform(ch, Waveform(shape, frequency_hz, amplitude_vpp, offset_v, duty))`, `set_source_output(ch, on)`, `load_pattern(ch, DigitalTrace)` |
+| `source` | `SignalSource` | `set_waveform(ch, Waveform(shape, frequency_hz, amplitude_vpp, offset_v, duty))`, `set_source_output(ch, on)`, `load_pattern(ch, DigitalTrace)` (the bench's `set_pattern(net, trace)`) |
 | `dmm` | `Dmm` | `read(quantity, range_, channel)` -> a measurement |
 | `programmer` | `Programmer` | `program(image)`, `reset(halt)`, `run()`, `halt()`, `erase()` |
 
@@ -88,7 +88,8 @@ Every backend returns the same four formats (`tools/bench/results.py`). Each con
 
 **Drivers are plugins.** The registry (`tools/bench/registry.py`) finds them in three places, and
 the first driver with a given name wins:
-1. Built in: `twin`, `scpi`, `rigol-ds1000z`, `saleae`, `sigrok`, `sim`.
+1. Built in: `twin`, `scpi`, `rigol-ds1000z`, `saleae`, `sigrok`, `sim`, and the vendor-SDK
+   drivers `digilent-waveforms`, `joulescope`, `ppk2`, `pyocd`, `pymcuprog`, `mplab`, `jlink`.
 2. Installed Python packages, through the entry point group `peripheral_pretender.bench_drivers`.
 3. The user's directory, `~/.pp/bench/drivers/*.py` (`$PP_BENCH_HOME` moves it).
 
@@ -134,6 +135,15 @@ Each kind of discovery reports its own errors, so one missing tool does not hide
 | `saleae` | logic, decode | Logic 2 automation (`Logic.exe --automation`, port 10430). Edges come from Saleae's documented binary export, read by `tools/instruments/saleae_export.py`. Asks for the sample rate wanted, and if Logic refuses it, takes the nearest pair Logic allows. `decode(using="instrument")` adds Logic's own analyzers. |
 | `sigrok` | logic, decode | `sigrok-cli` captures to a VCD. `decode` runs sigrok's UART decoder. |
 | `sim` | logic | Plays known waveforms (a UART text, a square wave, a VCD, an edge list), sampled the way an analyzer samples them. For tests and rehearsals. |
+| `digilent-waveforms` | scope, logic, source, supply | Analog Discovery 2/3, Digital Discovery through the WaveForms SDK (dwf, from the WaveForms install), by ctypes. Ranges, rates and buffers are read from the device and checked before anything is sent. Source: W1/W2 waveforms, and on DIO pins a square wave or a pattern (`Bench.set_pattern`). |
+| `joulescope` | scope, measure, supply | JS110/JS220 (`joulescope` package). Current, voltage, power traces; the pass-through switch is supply `OUT` (current range off/auto). Opened with `config="ignore"`, `mode="restore"`, so opening changes nothing. |
+| `ppk2` | supply, scope, measure, logic | Nordic PPK2 over its serial port (pyserial): source mode (0.8-5 V) or ampere mode, current at 100 kS/s, D0-D7. |
+| `pyocd`, `pymcuprog`, `mplab`, `jlink` | programmer | Arm probes (CMSIS-DAP, EDBG, nEDBG) via pyOCD; AVR/PIC Curiosity Nanos via pymcuprog; PICkit/ICD/Snap via IPECMD or MDB; J-Link via pylink-square. All behind `drivers/programmer.py` (section 5, *Programmers*). |
+
+Each vendor SDK is an optional extra (`requirements-bench.txt`): a driver module never imports
+its SDK when loaded, and opening an instrument whose SDK is missing raises `InstrumentError` with
+the install line. `py -m tools.bench discover --sdk` also asks these drivers what is connected
+(a listing only; `registry.discover_drivers`).
 
 ### The twin's engines
 
@@ -226,6 +236,23 @@ layer is `tools/bench/safety.py` and the output methods of `Bench`.
   The approval is a callback that receives a `Change`. The CLI asks on the terminal, and `--yes`
   means the person running it says yes in advance. The MCP tools ask through MCP elicitation. A
   client that cannot ask gets a refusal, never an approval.
+- **Programmers.** A real programmer touches a board only as its bench entry says:
+  ```yaml
+  prog: {driver: pyocd, serial: ATML3203081800001234, target: pic32cm5164jh01100,
+         allow: [program, reset, run], flash: [[0x1000, 0x80000]]}
+  ```
+  Without `serial` it does nothing; it checks that probe is the one connected; each action must
+  be in `allow` (erase never is); and an image (ELF or Intel hex) is refused unless every byte lies
+  in the part's program flash (the driver's knowledge of the part, narrowed by `flash`), so
+  configuration words, fuses, lock bits, the user row and security bits are never written and a
+  part cannot be locked from here. pyOCD runs with `auto_unlock` off and sector erase only, and for
+  PIC32CM JH/MC parts re-checks the security bit, BOOTPROT and region locks first
+  (`harness/silicon.py`); for another family it needs `protection_check: none`. pymcuprog erases
+  flash pages only, never a chip erase, and always ends its session. IPECMD gets `-MP` (program
+  memory) and never `-E`. These mirror `docs/silicon-harness.md` section 13.
+- **Supplies that cannot limit current** (the Analog Discovery 2's V+/V-, a Joulescope, a PPK2):
+  `set_current_limit` refuses unless the instrument's bench entry says `no_current_limit_ok: true`;
+  the audit log records that the limit was not enforced.
 - **Dry run.** `Session(bench, dry_run=True)` runs the plan on the twin, then walks the bench's
   steps through the safety layer without sending anything. Limits, wiring and arming are checked,
   and the audit log lists what would have been sent. A plan that the limits refuse fails on the
@@ -318,17 +345,18 @@ The status column uses these words:
 | Siglent SDS1000X-E / SDS2000X+ | SCPI (its own waveform header) | scope, measure | planned: Python driver |
 | R&S RTB2000 / RTM3000 | SCPI | scope, logic, measure | planned |
 | PicoScope 2000/3000/4000 | vendor SDK (picosdk C API, Python wrappers) | scope, logic (MSO), source | planned: Python driver |
-| Digilent Analog Discovery 2/3 | vendor SDK (WaveForms `dwf`) | scope, logic, pattern source, supply | planned: Python driver |
+| Digilent Analog Discovery 2/3, Digital Discovery | vendor SDK (WaveForms `dwf`) | scope, logic, waveform and pattern source, supply | **done** (Python + model files; ratings read from the device) |
 | Saleae Logic 8 / Pro 8 / Pro 16 | gRPC (Logic 2 automation) | logic, decode | **done** (digital); analog channels as a scope: planned |
 | sigrok analyzers (fx2lafw clones, DSLogic, ...) | sigrok-cli | logic, decode | **done** (logic, UART decode) |
 | Keysight 34461A/34465A, Rigol DM3058, Siglent SDM3045X | SCPI (`MEAS:VOLT:DC?`) | dmm | planned: model file (`read:` table) |
 | Keithley DMM6500, 2400/2450 SMU | SCPI or TSP | dmm; supply + measure | planned: Python for TSP |
 | Keysight 33500B, Rigol DG800/DG1000Z | SCPI (`APPL:SQU`, `:SOUR1:APPL`) | source | planned: model file (`set_waveform`, `shapes`) |
 | Siglent SDG | SCPI (`C1:BSWV ...`) | source | planned: Python driver |
-| Joulescope, Nordic PPK2 | vendor Python API, serial protocol | supply + current capture (AnalogTrace in A) | planned |
+| Joulescope JS110/JS220, Nordic PPK2 | `joulescope` package; PPK2 serial protocol | supply (switch / source), current capture (AnalogTrace in A), logic (PPK2) | **done** (Python + model files) |
 | Rigol DL3000 electronic load | SCPI | needs a `load` capability | planned (vocabulary change) |
-| MPLAB PICkit 5 / ICD 5 / nEDBG | MDB scripting, pyOCD (Arm CMSIS-DAP), pymcuprog (AVR UPDI) | programmer | planned: reuse `harness/` (pyOCD) |
-| SEGGER J-Link, OpenOCD | pylink / JLinkExe; OpenOCD's TCL port | programmer | planned |
+| MPLAB PICkit 4/5, ICD 4/5, Snap, EDBG/nEDBG | IPECMD or MDB; pyOCD (Arm CMSIS-DAP, reusing `harness/`); pymcuprog (AVR UPDI, PIC) | programmer | **done** (`mplab`, `pyocd`, `pymcuprog`) |
+| SEGGER J-Link | pylink-square | programmer | **done** (`jlink`) |
+| OpenOCD | OpenOCD's TCL port | programmer | planned |
 
 ## 9. What is verified, and what is not
 
@@ -342,6 +370,14 @@ The status column uses these words:
   - the twin on Renode against the twin on QEMU (MC00 blinky);
   - twin-vs-bench sessions against a simulated analyzer;
   - the `lab_*` tools over stdio, with an elicitation callback.
+- **The vendor-SDK drivers** run against fakes of their SDKs (`tests/bench/fakes_sdk.py`,
+  `tests/bench/test_sdk_drivers.py`): the dwf library at the ctypes level, the joulescope API, a
+  serial port speaking the PPK2 protocol, and pyOCD, pymcuprog, IPECMD/MDB and pylink. Where an
+  SDK is installed, a test checks the names and arguments the driver calls exist. None has met a
+  real device. Digilent's manuals could not be read when the driver was written (their site
+  refused the download), so its model files claim no ratings and the driver reads them from the
+  device; the Digital Discovery's DIO numbering (DigitalOut 0 = DIO 24) is unverified. Unverified
+  for `mplab`: IPECMD `-OL` with no other operation (run), and without it (held in reset).
 - **Not verified on hardware:** no real supply, scope, analyzer or board has been through this
   layer yet. The command tables follow the cited manuals, but a real E36103B and DS1104Z have not
   answered them. The DS1000Z `PDUTy` unit is assumed to be a fraction (the guide does not say).
@@ -349,5 +385,5 @@ The status column uses these words:
 - **Renode:** the twin runs there for run, console and pad levels. Not on Renode: probed-pad
   waveforms (serial lines cannot be captured or decoded from their pads), the circuit
   co-simulation, analog pads beyond ideal levels at step resolution.
-- **Not built yet:** real programmer drivers (sessions on silicon with firmware need one), Saleae
-  analog channels, and multi-board bench files.
+- **Not built yet:** Saleae analog channels, multi-board bench files, `set_pattern` in the CLI and
+  MCP tools.
