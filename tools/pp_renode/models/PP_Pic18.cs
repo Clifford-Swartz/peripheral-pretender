@@ -71,6 +71,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             vcomTxPad = PadNumber(vcomTx);
             vcomRxPad = PadNumber(vcomRx);
             sfr = new byte[size];
+            hooks = new Hook[size];
+            accHi = (int)cpu.AccessSfr;    // the layout is the CPU's, fixed
             index = new int[size];
             for(var i = 0; i < size; i++) index[i] = -1;
             Load(table);
@@ -86,7 +88,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             // The kit: an LED from VCC pulls its pad high while nothing
             // drives it; the switch's pull-up
             var led = PadNumber(led0);
-            if(led >= 0 && !led0High) Drive(led, 1);
+            if(led >= 0 && !led0High) DrivePadNumber(led, 1);
             sw0Pad = PadNumber(sw0);
             this.sw0Pullup = sw0Pullup;
             UpdateSw0();
@@ -111,7 +113,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(core >= 0) return cpu.CoreRead(core);
             if(addr >= ramBase && addr < ramEnd) return machine.SystemBus.ReadByte(OffsetRam + (ulong)addr);
             if(index[addr] < 0) return 0;               // unimplemented: 0 (9.4)
-            if(hooks.TryGetValue(addr, out var h) && h.Read != null) return h.Read(addr);
+            var h = hooks[addr];
+            if(h != null && h.Read != null) return h.Read(addr);
             return sfr[addr];
         }
 
@@ -134,7 +137,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var r = regs[index[addr]];
             var old = sfr[addr];
             sfr[addr] = (byte)((old & ~r.Wmask) | (value & r.Wmask));
-            if(hooks.TryGetValue(addr, out var h) && h.Write != null)
+            var h = hooks[addr];
+            if(h != null && h.Write != null)
             {
                 h.Write(addr, sfr[addr], old);
                 return;
@@ -187,7 +191,27 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public void DrivePad(string pad, int level)
         {
             var n = PadNumber(pad);
-            if(n >= 0) Drive(n, level);
+            if(n >= 0) DrivePadNumber(n, level);
+        }
+
+        // The bench's port interface (tools/pp_renode/session.py, as
+        // PP_Port's): @pin is group * 32 + bit ("RB4" 36)
+        public void Drive(int pin, int level)
+        {
+            int g = pin / 32, b = pin % 32;
+            if(g < portGroups && b < Pins) DrivePadNumber(g * Pins + b, level);
+        }
+
+        // "DRIVEN PADS PULLS" per group, hex: the pads the chip drives,
+        // every pad's level, the weak pull-ups (WPUx)
+        public string State()
+        {
+            var sb = new System.Text.StringBuilder();
+            for(var g = 0; g < portGroups; g++)
+            {
+                sb.AppendFormat("{0:X8} {1:X8} {2:X8}\n", Driven(g), Pads(g), Reg(wpu[g]));
+            }
+            return sb.ToString();
         }
 
         public bool Sw0Pressed
@@ -274,7 +298,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void HookSfr(int addr, Func<int, byte> read, Action<int, byte, byte> write)
         {
-            if(addr >= 0) hooks[addr] = new Hook { Read = read, Write = write };
+            if(addr >= 0 && addr < size) hooks[addr] = new Hook { Read = read, Write = write };
         }
 
         private void HookSfr(string name, Func<int, byte> read, Action<int, byte, byte> write) =>
@@ -282,7 +306,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private int CoreReg(int addr)
         {
-            var off = addr - (int)cpu.AccessSfr;
+            var off = addr - accHi;
             if(off >= 0xD8 && off <= 0xFF && !(off >= 0xF0 && off <= 0xF2)) return off;
             return -1;
         }
@@ -434,7 +458,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void IrqUpdate()
         {
-            var pending = irqs.Any(Active);
+            var pending = false;
+            for(var i = 0; i < irqs.Count && !pending; i++) pending = Active(irqs[i]);
             if(pending != line)
             {
                 line = pending;
@@ -758,6 +783,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return (byte)((outv & drive) | (extLevel[g] & ext) | (wpuv & ~drive & ~ext));
         }
 
+        // The pads the chip drives in group @g (pp-qemu's pic18_port_driven())
+        private byte Driven(int g)
+        {
+            byte trisv = Reg(tris[g]), latv = Reg(lat[g]), od = Reg(odcon[g]);
+            PortPeriph(g, out var pmask, out var plevel);
+            var outv = (latv & ~pmask) | (plevel & pmask);
+            return (byte)((~trisv | pmask) & ~(od & outv));
+        }
+
         private byte PortRead(int a)
         {
             for(var g = 0; g < portGroups; g++)
@@ -782,7 +816,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             for(var g = 0; g < portGroups; g++) padCache[g] = Pads(g);
         }
 
-        private void Drive(int pad, int level)
+        private void DrivePadNumber(int pad, int level)
         {
             var g = pad / 8;
             var bit = (byte)(1 << (pad % 8));
@@ -800,7 +834,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void UpdateSw0()
         {
-            if(sw0Pad >= 0) Drive(sw0Pad, sw0Pressed ? 0 : sw0Pullup ? 1 : -1);
+            if(sw0Pad >= 0) DrivePadNumber(sw0Pad, sw0Pressed ? 0 : sw0Pullup ? 1 : -1);
         }
 
         public static int PadNumber(string name)
@@ -1257,7 +1291,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly Dictionary<string, int> byName = new Dictionary<string, int>();
         private readonly List<Irq> irqs = new List<Irq>();
         private readonly Dictionary<string, ConfigField> config = new Dictionary<string, ConfigField>();
-        private readonly Dictionary<int, Hook> hooks = new Dictionary<int, Hook>();
+        private readonly Hook[] hooks;
+        private readonly int accHi;
         private readonly Dictionary<int, int> logged = new Dictionary<int, int>();
         private readonly Queue<byte> inject = new Queue<byte>();
         private readonly List<long> lineEnds = new List<long>();

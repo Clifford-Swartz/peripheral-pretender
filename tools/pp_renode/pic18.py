@@ -237,4 +237,4 @@ def generate(board_id: str, board: dict, dev: dict, out: Path):
               f'    sw0: "{sw.get("pin", "")}"',
               f"    sw0Pullup: {'true' if sw.get('pullup') else 'false'}", ""]
     models = [MODELS / f for f in MODELS_FILES]
-    return lines, setup, models, [tab], console(board), ""
+    return lines, setup, models, [tab], console(board), "soc"
