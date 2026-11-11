@@ -52,6 +52,16 @@ def kits() -> dict[str, dict]:
                  store.generation())
 
 
+def renode_only(board: dict) -> bool:
+    """Whether @board (a board.json) is a kit pp-qemu has no model of: its
+    "kit" block says "engine": "renode" (playbooks/kits/<kit>.yaml
+    `engine: renode`; the PIC32MM's microAptiv UC). QEMU lists no machine
+    for it (qemu.list_machines), the generator writes it no pp-qemu outputs,
+    and the QEMU sweeps leave it to Renode's (tools/pp_accept/renode_kits.py)."""
+    return str((board.get("kit") or {}).get("engine") or "qemu").lower() \
+        == "renode"
+
+
 def find(machine: str | None) -> dict | None:
     """The board of @machine ("name" or "name,prop=value"), if it is data."""
     return kits().get((machine or "").split(",")[0])

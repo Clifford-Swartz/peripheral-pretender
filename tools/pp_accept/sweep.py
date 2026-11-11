@@ -407,7 +407,9 @@ def sweep_board(key: str, board: dict, seed: int, writes: int,
 def run(keys: list[str] | None = None, seed: int = 1, writes: int = 20000,
         jobs: int = 8, kinds=("reset", "mask", "fuzz"),
         reduce: bool = False) -> list[Finding]:
-    found = boards()
+    # A Renode-only kit has no QEMU machine: Renode's sweep covers it
+    # (renode_kits.run, over these same boards())
+    found = {k: b for k, b in boards().items() if not kits.renode_only(b)}
     chosen = {k: b for k, b in found.items() if not keys or k in keys}
     with ThreadPoolExecutor(jobs) as pool:
         results = pool.map(lambda kv: sweep_board(*kv, seed, writes, kinds, reduce),

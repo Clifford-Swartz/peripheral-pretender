@@ -260,7 +260,7 @@ def list_machines(qemu: Path) -> list[Machine]:
     return machines + [Machine(name, board["name"])
                        for name, board in sorted(kits.kits().items())
                        if board["kit"]["qemu"] in names
-                       and board["kit"].get("engine", "qemu") == "qemu"]
+                       and not kits.renode_only(board)]
 
 
 def list_chips(qemu: Path, target: str = "arm") -> list[str]:
