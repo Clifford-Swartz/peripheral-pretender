@@ -12,6 +12,8 @@ Nothing here changes a run without -n. With it:
   module-scoped fixture go to one worker together, so the fixture is
   built once, as in a serial run;
 - tests marked xdist_group("name") run on one worker, one after another;
+- Renode's tests run in RENODE_LANES groups, so only that many Renodes
+  run at once;
 - the longest tests (and groups) are sent first, so none of them starts
   last.
 """

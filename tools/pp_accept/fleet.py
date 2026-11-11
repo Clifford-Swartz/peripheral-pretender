@@ -53,6 +53,11 @@ BAD = ("FAIL", "CRASH", "TIMEOUT")
 SLACK_S = 45            # past a scenario's own waits: start-up, a busy host
 # Renode compiles its C# models at each start: about 25 s before the CPU runs
 SLACK = {"qemu": SLACK_S, "renode": 150}
+# A wait is in the twin's virtual time on both engines and may take this
+# many times its length of the host's (Session.sleep, renode.wait_virtual);
+# the deadline around a whole example allows the same, or a loaded host
+# cut a row short while each of its waits was still within its own limit
+WAIT_LIMIT = 20
 ENGINES = ("qemu", "renode")
 
 
@@ -143,6 +148,11 @@ def waits(ex: dict) -> float:
                if k == "wait")
 
 
+def deadline(ex: dict, engine: str) -> float:
+    """Host seconds an example may take, all its waits and start-up."""
+    return waits(ex) * WAIT_LIMIT + SLACK[engine]
+
+
 async def play_example(suite: dict, name: str, elf: Path,
                        engine: str = "qemu"):
     ex = suite["examples"][name]
@@ -162,7 +172,7 @@ def one(suite_file: Path, name: str, elves: Path,
     try:
         res = asyncio.run(asyncio.wait_for(
             play_example(suite, name, elves / f"{name}.elf", engine),
-            waits(ex) + SLACK[engine]))
+            deadline(ex, engine)))
     except Unsupported as exc:
         return {"state": "skip", "detail": str(exc)[:300],
                 "seconds": round(time.monotonic() - t0, 1), "engine": engine}
@@ -179,7 +189,7 @@ def _spawn(suite_file: Path, name: str, elves: Path, ex: dict,
            engine: str = "qemu") -> dict:
     args = [sys.executable, "-m", "tools.pp_accept", "one", str(suite_file),
             name, "--elves", str(elves), "--engine", engine]
-    limit = waits(ex) + 2 * SLACK[engine]
+    limit = deadline(ex, engine) + SLACK[engine]
     try:
         p = subprocess.run(args, cwd=ROOT, capture_output=True, text=True,
                            timeout=limit, encoding="utf-8", errors="replace")

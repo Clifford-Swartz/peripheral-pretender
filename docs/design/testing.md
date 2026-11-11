@@ -9,10 +9,60 @@ question the one above cannot.
 
 | Layer | Question | Needs | Time | Runs in |
 |---|---|---|---|---|
-| Unit tests | does each tool and model do what it says | QEMU | 17 min | the gate |
+| Unit tests | does each tool and model do what it says | QEMU, Renode | 73 min; 18 with `-n 12` | the gate |
 | Every kit | does each kit stay up, and do its registers match the chip's tables | QEMU, `hello.elf` | under a minute | the gate |
 | The fleet | does Microchip's firmware still do what its acceptance file says | QEMU, the images | 5 min | by hand, before a merge that touches a model |
 | Silicon | is any of this true | the board | | `harness/`, `tools.periph` |
+
+## Running the gate fast
+
+```
+py -m pip install --user pytest-xdist            # optional, once
+py -m pytest tests harness/tests -q -n 12        # 12 workers
+```
+
+On the 16-core, 32 GB workstation the serial gate took 73 min on a quiet
+machine and 133 min beside two other agents' gates; with `-n 12` it takes
+about 18 min on the same busy machine. Renode is three quarters of the time
+(`tests/renode`, `tests/test_pp_renode.py`), so more workers than 12 buy
+little: the eight Renode lanes below set the floor. Fewer than 12 on a
+machine that is doing other work. Without `-n` nothing changes.
+
+What makes it safe to split (the root `conftest.py`, inert without `-n`):
+
+- **Ports.** Every TCP port a test or tool hands to QEMU, Renode or a web view
+  comes from `tools/pp/ports.py`. Under xdist each worker has its own block of
+  400 ports from 30000 up, below Windows' ephemeral range, so a port picked and
+  released cannot be given to another worker (or an outgoing connection) before
+  the server binds it. A new test that needs a port calls `free_port()` there,
+  never a fixed number.
+- **Groups.** Distribution is `loadgroup`. Tests of a module that share a
+  module-scoped fixture (a sweep of every kit, a QEMU kept for a module, the
+  golden captures) run on one worker, so the fixture is built once as in a
+  serial run. `@pytest.mark.xdist_group("name")` puts tests together by hand.
+- **Renode lanes.** Renode's tests go in eight groups (`RENODE_LANES`), filled
+  longest first: at most eight Renodes from the gate at once. Each is a .NET
+  process of half a gigabyte and several threads; twelve at once starved each
+  other past their host-time limits.
+- **Order.** The longest tests and groups go first (`tests/slow.json`: every
+  test of 10 s or more in a serial `--durations=0` run), so none starts last.
+  Regenerate it when the gate changes shape; a stale entry only costs time.
+- **Time.** A test that waits for the twin waits for the event (a UART line, a
+  property, a whole turn) with a deadline, or for the twin's virtual time
+  (`Session.sleep`, from the event recorder's 20 ms TIME records), never a
+  fixed host sleep: the twin keeps up with the host's clock (icount
+  `shift=auto`) only while the host has time to spare, and a parallel gate is
+  a loaded host. Counts of blinks come from the recorder's edges. A test whose
+  firmware races a model's timers runs at a fixed `--icount` (without it QEMU's
+  timers run on the host's clock in the main loop, apart from the CPU). The
+  fleet's `wait` steps are in virtual time on QEMU too, as on Renode, and an
+  example's deadline allows each wait 20 times its length. A web session starts
+  halted until the page's Click controls are set, so the firmware never reads a
+  model's reset value first. Host-time limits that remain are hang guards.
+
+Nothing in the gate needs to run alone. A test that cannot share the machine
+should be fixed as above; if it cannot be, give it an `xdist_group` of its own
+and say why beside it.
 
 ## Every kit
 
@@ -62,6 +112,9 @@ Images are built from Microchip's examples and stay out of the repository, in
 
 The twin runs paced to the host clock here, so counts lean on a free host. Keep
 `--jobs` well under the core count, and do not run it beside anything heavy.
+A `wait` step is in the twin's virtual time where the machine has the event
+recorder (as on Renode), so a busy host lengthens a run rather than cutting
+what the example got done.
 
 ## On Renode
 
