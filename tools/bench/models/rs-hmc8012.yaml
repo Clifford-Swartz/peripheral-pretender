@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Rohde & Schwarz (HAMEG) HMC8012 digital multimeter. Every fact below is
+# from the manual cited; page numbers are the manual's.
+schema: pp-instrument/1
+id: rs-hmc8012
+name: Rohde & Schwarz HMC8012 digital multimeter
+manufacturer: Rohde & Schwarz
+driver: scpi
+manual:
+  - title: "R&S HMC8012 Digital Multimeter SCPI Programmers Manual"
+    document: "5800.5699.02"
+    edition: "Version 01 (January 2016)"
+    url: https://www.rohde-schwarz.com/file/HMC8012_SCPI_ProgrammersManual_en_01.pdf
+    used: >-
+      *IDN? (p. 23); SYSTem:ERRor[:NEXT]? (p. 26); MEASure commands with
+      their ranges and the 9.90000000E+37 overload reply (pp. 30-35);
+      program messages and the ";" separator (1.x Basics).
+# *IDN? -> "HAMEG,HMC8012,12345,01.000" (p. 23). Later firmware may say
+# Rohde&Schwarz instead; this edition shows only HAMEG.
+idn:
+  manufacturer: "HAMEG|Rohde&Schwarz"
+  model: "HMC8012"
+capabilities: [dmm]
+# Ranges (pp. 30-35): DC/AC V 400 mV, 4 V, 40 V, 400 V, 750 V (max_v is the
+# top range: the input's rating is in the user manual, not used here);
+# DC/AC I 20 mA, 200 mA, 2 A, 10 A; 2-wire resistance 400 ohm to 250 Mohm.
+channels:
+  - {id: "1", capability: dmm, max_v: 750.0, max_a: 10.0}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # MEASure:<function>? [{<Range>|AUTO|MIN|MAX|DEF}]: configures, triggers
+  # and returns one reading. A range is the expected value; the meter
+  # picks the range that holds it.
+  read:
+    voltage_dc: "MEAS:VOLT:DC? {range}"
+    voltage_rms: "MEAS:VOLT:AC? {range}"
+    current_dc: "MEAS:CURR:DC? {range}"
+    current_rms: "MEAS:CURR:AC? {range}"
+    resistance: "MEAS:RES? {range}"
+    # The frequency range parameter is the AC voltage range of the signal,
+    # not a frequency: always autorange it.
+    frequency: "MEAS:FREQ? AUTO"
+  # "If the input signal is greater than can be measured on the selected
+  # range (manual ranging), the instrument returns 9.90000000E+37."
+  invalid_value: 9.9e+37

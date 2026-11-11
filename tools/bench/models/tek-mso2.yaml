@@ -1,0 +1,77 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Tektronix 2 Series MSO oscilloscopes: MSO22 (two channels), MSO24
+# (four). Every fact below is from the manual cited; page numbers are its
+# own.
+schema: pp-instrument/1
+id: tek-mso2
+name: Tektronix 2 Series MSO oscilloscope
+manufacturer: Tektronix
+# The waveform is a CURVe? block scaled by WFMOutpre? fields, and errors
+# come from the event queue (drivers/tek_scope.py).
+driver: tek-scope
+manual:
+  - title: "2 Series Mixed Signal Oscilloscope MSO22, MSO24 Programmer Manual"
+    document: "077-1776-01"
+    edition: "Revision 01 (firmware 1.42.5 and above)"
+    used: >-
+      Waveform Transfer group; ACQuire:STATE and STOPAfter (p. 2-77);
+      ALLEv? (p. 2-108); CH<x>:BANdwidth (p. 2-178), COUPling (p. 2-179),
+      OFFSet (p. 2-186), POSition and PROBEFunc:EXTAtten (p. 2-187; the
+      only probe attenuation command in this manual), SCAle (p. 2-189);
+      CURVe; DATa:ENCdg, SOUrce, STARt, STOP; DISplay:WAVEView<x>:CH<x>
+      :STATE; *ESR? (p. 2-313); HEADer (p. 2-334); HORizontal:RECOrdlength
+      (p. 2-341), SCAle (p. 2-343; ten divisions); *IDN? (p. 2-343);
+      TRIGger:A:EDGE:SLOpe (RISe|FALL|EITher, p. 2-632), SOUrce (p. 2-633),
+      TRIGger:A:LEVel:CH<x>, TRIGger:A:MODe (p. 2-651); WFMOutpre:BYT_Nr,
+      PT_Off?, XINcr?, XZEro?, YMUlt?, YOFf?, YZEro? (pp. 2-663..2-674);
+      event codes 0 and 1 ("new events pending *ESR?").
+# *IDN? -> "TEKTRONIX,MSO24,C100123,CF:91.1CT FV:1.42.5" (p. 2-343)
+idn:
+  manufacturer: "TEKTRONIX"
+  model: "MSO2[24]"
+capabilities: [scope]
+channels:
+  - {id: "CH1", capability: scope}
+  - {id: "CH2", capability: scope}
+  - {id: "CH3", capability: scope}
+  - {id: "CH4", capability: scope}
+variants:
+  "MSO22": {channels: {"scope:CH3": null, "scope:CH4": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 10000
+  init: ["*CLS", "HEADer OFF"]
+  error_query: "*ESR?;:ALLEv?"
+  no_error: '^\s*\d+\s*;\s*0\s*,'
+  check_errors: false            # checked after the setup and the read
+  divisions: {x: 10, fit_y: 8}
+  slopes: {rising: RISe, falling: FALL, either: EITher}
+  acquire_done: '^\s*0\s*$'      # ACQuire:STATE? is 0 once a single sequence ends
+  commands:
+    channel_on: "DISplay:WAVEView1:CH{n}:STATE ON"
+    # "the attenuation value as a multiplier to the given scale factor"
+    channel_probe: "CH{n}:PROBEFunc:EXTAtten {probe:g}"
+    channel_scale: "CH{n}:SCAle {volts_per_div:g}"
+    channel_position: "CH{n}:POSition 0"
+    channel_offset: "CH{n}:OFFSet {offset_v:g}"
+    channel_coupling: "CH{n}:COUPling {coupling}"
+    channel_bandwidth: "CH{n}:BANdwidth {bandwidth}"
+    horizontal_scale: "HORizontal:SCAle {seconds_per_div:g}"
+    trigger_source: "TRIGger:A:EDGE:SOUrce CH{n}"
+    trigger_slope: "TRIGger:A:EDGE:SLOpe {slope}"
+    trigger_level: "TRIGger:A:LEVel:CH{n} {level_v:g}"
+    trigger_mode: "TRIGger:A:MODe {mode}"
+    single: "ACQuire:STOPAfter SEQuence;:ACQuire:STATE ON"
+    acquire_state: "ACQuire:STATE?"
+    data_source: "DATa:SOUrce CH{n}"
+    data_format: "DATa:ENCdg RIBinary;:WFMOutpre:BYT_Nr 1"
+    record_length: "HORizontal:RECOrdlength?"
+    data_range: "DATa:STARt {first};:DATa:STOP {last}"
+    wfm_xincr: "WFMOutpre:XINcr?"
+    wfm_xzero: "WFMOutpre:XZEro?"
+    wfm_pt_off: "WFMOutpre:PT_Off?"
+    wfm_ymult: "WFMOutpre:YMUlt?"
+    wfm_yoff: "WFMOutpre:YOFf?"
+    wfm_yzero: "WFMOutpre:YZEro?"
+    curve: "CURVe?"

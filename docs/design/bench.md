@@ -314,9 +314,9 @@ The status column uses these words:
 | RIGOL DS1000Z scopes | SCPI | scope, measure | **done** (Python + model file) |
 | RIGOL MSO5000 / DHO800-900 | SCPI | scope, logic (MSO), measure | planned: subclass of the DS1000Z driver |
 | Keysight InfiniiVision 1000X/2000X/3000T/4000X | SCPI (`:WAVeform:PREamble?`, WORD/BYTE) | scope, logic (MSO), decode, measure | planned: Python driver |
-| Tektronix MSO2/4/5/6, TBS2000 | SCPI (`WFMOutpre?`, `CURVe?`) | scope, logic, measure | planned: Python driver |
+| Tektronix MSO2/4/5/6, TBS2000 | SCPI (`WFMOutpre?`, `CURVe?`) | scope, logic, measure | **done** (scope; measure on the TBS; `tek-scope` driver + model files `tek-mso2`, `tek-mso456`, `tek-tbs2000`, `tek-tbs1000c`); logic (MSO digital channels) planned |
 | Siglent SDS1000X-E / SDS2000X+ | SCPI (its own waveform header) | scope, measure | planned: Python driver |
-| R&S RTB2000 / RTM3000 | SCPI | scope, logic, measure | planned |
+| R&S RTB2000 / RTM3000, MXO 4 | SCPI (`FORM REAL,32`, `CHAN:DATA:HEAD?`) | scope, logic, measure | **done** (scope; measure on RTB/RTM; `rs-scope` driver + model files `rs-rtb2000`, `rs-rtm3000`, `rs-mxo4`); logic planned |
 | PicoScope 2000/3000/4000 | vendor SDK (picosdk C API, Python wrappers) | scope, logic (MSO), source | planned: Python driver |
 | Digilent Analog Discovery 2/3 | vendor SDK (WaveForms `dwf`) | scope, logic, pattern source, supply | planned: Python driver |
 | Saleae Logic 8 / Pro 8 / Pro 16 | gRPC (Logic 2 automation) | logic, decode | **done** (digital); analog channels as a scope: planned |
@@ -329,12 +329,18 @@ The status column uses these words:
 | Rigol DL3000 electronic load | SCPI | needs a `load` capability | planned (vocabulary change) |
 | MPLAB PICkit 5 / ICD 5 / nEDBG | MDB scripting, pyOCD (Arm CMSIS-DAP), pymcuprog (AVR UPDI) | programmer | planned: reuse `harness/` (pyOCD) |
 | SEGGER J-Link, OpenOCD | pylink / JLinkExe; OpenOCD's TCL port | programmer | planned |
+| R&S NGE100, NGL200/NGM200, NGP800 supplies | SCPI (`INST:NSEL n;:...`, `(@n)` lists) | supply | **done** (model files `rs-nge100`, `rs-ngl200`, `rs-ngp800`; chained templates, no code) |
+| Tektronix PWS4000 supplies | SCPI (events read after `*ESR?`) | supply | **done** (model file `tek-pws4000`) |
+| R&S HMC8012, Keithley DMM6500 (SCPI command set) | SCPI (`MEAS:...?`) | dmm | **done** (model files `rs-hmc8012`, `keithley-dmm6500`) |
+| R&S HMF2525/HMF2550, Tektronix AFG31000 | SCPI | source | **done** (model files `rs-hmf2500`, `tek-afg31000`) |
 
 ## 9. What is verified, and what is not
 
 - **Tested on simulators:**
   - pyvisa-sim devices for the SCPI pair, including refused settings and limit cases
     (`tools/bench/sim/scpi-pair.yaml`, `tests/bench/test_scpi_sim.py`);
+  - pyvisa-sim devices for fifteen Rohde & Schwarz and Tektronix instruments, one per model
+    file (`tools/bench/sim/rstek.yaml`, `tests/bench/test_rstek_sim.py`);
   - Saleae's simulated Logic Pro 16 (the API path only: its data is noise);
   - sigrok's demo driver;
   - the twin on the AVR64EA48 Curiosity Nano hello, and its analog co-simulation (rcstep on the
@@ -346,6 +352,10 @@ The status column uses these words:
   layer yet. The command tables follow the cited manuals, but a real E36103B and DS1104Z have not
   answered them. The DS1000Z `PDUTy` unit is assumed to be a fraction (the guide does not say).
   The DS1054Z's bandwidth is not in the cited user's guide, so it is unknown here.
+  The R&S and Tektronix files leave out what their manuals do not say, and assume a few things
+  their headers name: the MXO 4's REAL,32 byte order and error query, the NGE100B and the 4
+  Series MSO answering their siblings' commands, Tektronix's sample-time formula to one sample,
+  and that an RTB2000/RTM3000 measurement place recomputes on a stopped acquisition.
 - **Renode:** the twin runs there for run, console and pad levels. Not on Renode: probed-pad
   waveforms (serial lines cannot be captured or decoded from their pads), the circuit
   co-simulation, analog pads beyond ideal levels at step resolution.

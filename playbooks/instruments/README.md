@@ -168,6 +168,11 @@ every output net: an output without a known limit cannot be armed.
   `tests/bench/test_scpi_sim.py` does:
   - the instrument's own refusal surfaces as an `InstrumentError`;
   - an over-limit request is refused before anything is sent.
+
+  pyvisa-sim splits a message at `;` by default. For chained templates give the device
+  `delimiter: ""` and a property per channel whose setter is the whole message, as
+  `tools/bench/sim/rstek.yaml` does. Its responses are UTF-8 text with trailing spaces stripped,
+  so a binary block must be printable ASCII that does not end in a space.
 - **Other drivers:** test against the vendor's simulator if there is one, as Logic 2 has simulated
   devices. Otherwise, inject a transport or a fake SDK object.
 - Then on the instrument itself:

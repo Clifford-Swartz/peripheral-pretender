@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Rohde & Schwarz NGE100 power supplies: NGE102 (two outputs) and NGE103
+# (three outputs). Every fact below is from the manual cited; page numbers
+# are the manual's printed ones.
+schema: pp-instrument/1
+id: rs-nge100
+name: Rohde & Schwarz NGE100 power supply
+manufacturer: Rohde & Schwarz
+driver: scpi
+manual:
+  - title: "R&S NGE100 Power Supply User Manual"
+    document: "5601.1314.02"
+    edition: "Version 04 (firmware 1.40 or higher)"
+    used: >-
+      Key features (ratings: 32 V, 3 A, 33.6 W per channel); 6.6.5 Channel
+      Selecting (INSTrument:NSELect, p. 84); 6.6.6 Output Setting
+      (OUTPut[:STATe], OUTPut:SELect, OUTPut:GENeral, pp. 85-86); 6.6.7 Fuse
+      Setting (FUSE[:STATe], p. 87); 6.6.8 OVP Setting (pp. 89-90); 6.6.10
+      Measurement Commands (p. 92); 6.6.11 voltage and current (p. 93);
+      *IDN? (p. 79); compound commands with ";" (Remote Control basics);
+      error queue (SYSTem:ERRor?, 0,"No error").
+# *IDN? -> "Rohde&Schwarz,NGE103,5601.1414k03/100421,1.20" (p. 79).
+# The NGE100B models (NGE102B, NGE103B) answer with a B and have their own
+# manual (NGE100B User Manual), which was not available to check: their
+# match here assumes the same commands.
+idn:
+  manufacturer: "Rohde&Schwarz"
+  model: "NGE10[23]B?"
+capabilities: [supply]
+# Each output: 0 V to 32 V, 0 A to 3 A, at most 33.6 W (so 3 A only up to
+# 11.2 V). The power limit is the instrument's; a bench file's limits for
+# a board rail are far below it.
+channels:
+  - {id: "1", capability: supply, max_v: 32.0, max_a: 3.0, max_w: 33.6, resolution_v: 0.01}
+  - {id: "2", capability: supply, max_v: 32.0, max_a: 3.0, max_w: 33.6, resolution_v: 0.01}
+  - {id: "3", capability: supply, max_v: 32.0, max_a: 3.0, max_w: 33.6, resolution_v: 0.01}
+variants:
+  # Channel 3 is only valid for the NGE103 (INSTrument:NSELect, p. 84)
+  "NGE102B?": {channels: {"supply:3": null}}
+scpi:
+  write_termination: "\n"
+  read_termination: "\n"
+  timeout_ms: 5000
+  init: ["*CLS"]
+  error_query: "SYST:ERR?"
+  no_error: '^\+?0,'
+  check_errors: true
+  # Every setting acts on the selected channel, so each template selects
+  # it first in the same compound message (INST:NSEL, p. 84).
+  commands:
+    set_voltage: "INST:NSEL {n};:VOLT {volts:.3f}"
+    set_current_limit: "INST:NSEL {n};:CURR {amps:.3f}"
+    # OUTPut[:STATe] ON activates the selected channel and the master
+    # output (p. 85). Off deactivates the channel itself (OUTPut:SELect,
+    # p. 86), which leaves the other channels and the master as they are;
+    # the query reads that channel state.
+    output_on: "INST:NSEL {n};:OUTP 1"
+    output_off: "INST:NSEL {n};:OUTP:SEL 0"
+    output_query: "INST:NSEL {n};:OUTP:SEL?"
+    measure_voltage: "INST:NSEL {n};:MEAS:VOLT?"
+    measure_current: "INST:NSEL {n};:MEAS:CURR?"
+    # OVP level in 100 mV steps (p. 90); the fuse is the over-current trip
+    # (p. 87)
+    set_ovp: "INST:NSEL {n};:VOLT:PROT:LEV {volts:.3f}"
+    ovp_on: "INST:NSEL {n};:VOLT:PROT 1"
+    ocp_on: "INST:NSEL {n};:FUSE 1"
+    ocp_off: "INST:NSEL {n};:FUSE 0"
+    clear_protection: "INST:NSEL {n};:VOLT:PROT:CLE"
