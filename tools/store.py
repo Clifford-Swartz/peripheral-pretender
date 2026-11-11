@@ -191,6 +191,13 @@ def templates() -> list[dict]:
     return found
 
 
+def parts() -> dict[str, dict]:
+    """The packaged parts the bench can hold (tools/pp_web/parts.json):
+    {type: {"name", "class", "pins", "footprint", ...}}."""
+    return {k: v for k, v in (_catalog("parts") or {}).items()
+            if isinstance(v, dict)}
+
+
 def clicks() -> dict[str, dict]:
     """The Click catalog here: the checkout's, and each Click pack's."""
     found = dict(_catalog("clicks") or {})

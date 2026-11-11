@@ -1,0 +1,646 @@
+{
+ "schema": 1,
+ "click": "oledc",
+ "model": "oledc",
+ "title": "OLED C Click: a PSP27801 96x96 RGB OLED (SSD1351) and its 15 V supply",
+ "product": {
+  "name": "OLED C Click",
+  "number": "MIKROE-1585",
+  "version": "v102, without ClickID",
+  "source": "https://www.mikroe.com/oled-c-click (read 2026-11-11)"
+ },
+ "documents": {
+  "PSP27801-A01": {
+   "kind": "datasheet",
+   "title": "PS11096096FR013 / PSP27801 Specification for Approval",
+   "maker": "Shenzhen Boxing World Technology (P&S)",
+   "revision": "A01, 2013/10/16",
+   "url": "https://download.mikroe.com/documents/datasheets/psp27801-product-specification-a0.pdf",
+   "sha256": "973104078255d74b94979a8bca1fc82db35dbd8b4d6cd7ae2c7f046ba750801e",
+   "used": "6.1 (page 8), 7.3 (pages 12-13), 8.2 Application Circuit (page 17), 10 (page 20: suggested PCB mounting dimensions)"
+  },
+  "SSD1351-1.3": {
+   "kind": "datasheet",
+   "title": "SSD1351 128 RGB x 128 Dot Matrix OLED/PLED Segment/Common Driver with Controller",
+   "maker": "Solomon Systech",
+   "revision": "1.3, October 2009",
+   "url": "https://download.mikroe.com/documents/datasheets/ssd1351-revision-1.3.pdf",
+   "sha256": "4d597dd5fad248428a14358be0b600e95981545d32bd154730754846a9c6196c",
+   "used": "Tables 7-1 and 7-2 (pages 14-16), 8.1.3 (page 20), 8.6, 8.10"
+  },
+  "SLVS413L": {
+   "kind": "datasheet",
+   "title": "TPS6104x Low-Power, DC-DC Boost Converters in SOT-23 and WSON Packages",
+   "maker": "Texas Instruments",
+   "revision": "L, revised August 2026",
+   "url": "https://www.ti.com/lit/ds/symlink/tps61041.pdf",
+   "sha256": "6cdca27bfce2aa901281361729cfebaac6b4ecf85f5fc1fac41b81bb7e673d18",
+   "used": "Table 4-1, 5.3, 7.2 (typical application), 7.2.2.2 to 7.2.2.6, Tables 7-2 and 7-3"
+  },
+  "RB480K-R003": {
+   "kind": "datasheet",
+   "title": "RB480K Schottky Barrier Diode",
+   "maker": "ROHM",
+   "revision": "Rev.003, 2018/06/07",
+   "url": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/diode/schottky_barrier/rb480ktl-e.pdf",
+   "sha256": "494028cb085327b80fa8d53e2cb45edd4e6901ec304ce616fa5e0001897cb962",
+   "used": "page 1 (outline, inner circuit, ratings)"
+  },
+  "OC-SCH-v102": {
+   "kind": "schematic",
+   "title": "OLED C Click schematic v102 (without ClickID)",
+   "maker": "MikroElektronika",
+   "revision": "v102 (2024)",
+   "url": "https://download.mikroe.com/documents/add-on-boards/click/oled-c/oled-c-click-schematic-v102-noID.pdf",
+   "sha256": "b620cbee7e0b6e76fc70c2815c0f64d547c147057037c4f3af5bef6704f009e1",
+   "used": "the one page; the designators in this record are this schematic's"
+  },
+  "OC-SCH-v102-ID": {
+   "kind": "schematic",
+   "title": "OLED C Click schematic v102 (with ClickID)",
+   "maker": "MikroElektronika",
+   "revision": "v102 (2024)",
+   "url": "https://download.mikroe.com/documents/add-on-boards/click/oled-c/OLED_C_Click_Schematic_v102.pdf",
+   "sha256": "7aaaea25f57c4e591ca1e3b61607578a5cdc040251f64bee28af238a51003ce4",
+   "used": "the one page: the same circuit with other designators, part numbers written out, and the ClickID parts"
+  },
+  "OC-CAD-v102": {
+   "kind": "cad",
+   "title": "OLED C Click 2D and 3D files, v102 without ClickID (OLED_C_click_v102.step)",
+   "maker": "MikroElektronika",
+   "revision": "v102",
+   "url": "https://download.mikroe.com/documents/2d-3d-files/OLED_C_click_2d_3d_files_NOID_v102.zip",
+   "used": "the names of the bodies: SOD123W, DBV0005A, 0805 capacitors"
+  }
+ },
+ "note": "The designators are those of the schematic without ClickID (the version the catalog's picture and the twin's model are of). Values the module's specification and the converter's data sheet give are theirs; where they ask for a part and give no value (a pull, the feedback divider for 15 V, the feedforward capacitor) the value is the schematic's and the part says so.",
+ "variants": [
+  {
+   "id": "clickid",
+   "what": "The ClickID version adds a DS28E36BQ identification memory (U2) with R5 1 kohm and C9 0.47 uF, and a 74LVC1G3157GV analog switch (U3) with R11 10 kohm that hands the host's CS to the memory while RST is low",
+   "why_not_here": "It lets a host identify the Click board: a product board has nothing to identify. All of it would be convenience.",
+   "source": "OC-SCH-v102-ID, the ClickID frame"
+  }
+ ],
+ "findings": [
+  "R/W# is on the AN pin and nothing on the Click pulls it: the host must drive it low (SSD1351-1.3 Table 7-1 wants it at VSS in serial mode). The rotary_oledc_angle example never drives that pad. On a product board R/W# can go to ground and free the pad."
+ ],
+ "nets": {
+  "3v3": {
+   "what": "mikroBUS +3.3V (VCC-3V3): the driver's logic and interface supply, and the boost converter's input",
+   "limits_v": [
+    2.4,
+    3.5
+   ],
+   "source": "PSP27801-A01 6.1 (VCI 2.4 V to 3.5 V; VDDIO 1.65 V to VCI); SLVS413L 5.3 (VIN 1.8 V to 6 V); OC-SCH-v102: +3.3V to VCC-3V3"
+  },
+  "gnd": {
+   "what": "Ground",
+   "source": "OC-SCH-v102: both GND pins"
+  },
+  "an": {
+   "what": "R/W#: the Click puts it on AN for the host to hold low",
+   "source": "OC-SCH-v102: AN to R/W, OLED1 pin 12; SSD1351-1.3 Table 7-1 (in serial mode R/W# must be connected to VSS)"
+  },
+  "rst": {
+   "what": "RES#: reset, active low",
+   "source": "OC-SCH-v102: RST to OLED1 pin 7; SSD1351-1.3 Table 7-1 (RES#)"
+  },
+  "cs": {
+   "what": "CS#: chip select",
+   "source": "OC-SCH-v102: CS to OLED1 pin 9; SSD1351-1.3 Table 7-1 (CS#)"
+  },
+  "sck": {
+   "what": "SCLK (D0)",
+   "source": "OC-SCH-v102: SCK to OLED1 pin 14; SSD1351-1.3 8.1.3 (D0 acts as SCLK)"
+  },
+  "mosi": {
+   "what": "SDIN (D1)",
+   "source": "OC-SCH-v102: MOSI to SDI, OLED1 pin 15; SSD1351-1.3 8.1.3 (D1 acts as SDIN)"
+  },
+  "pwm": {
+   "what": "D/C#: data or command",
+   "source": "OC-SCH-v102: PWM to D/C, OLED1 pin 8; SSD1351-1.3 Table 7-1 (D/C#)"
+  },
+  "int": {
+   "what": "EN: enable of the 15 V boost converter",
+   "source": "OC-SCH-v102: INT to EN, U1 pin 4; SLVS413L Table 4-1 (EN)"
+  },
+  "vin_boost": {
+   "what": "The boost converter's input, behind the ferrite bead",
+   "source": "OC-SCH-v102: FP1, C3, U1 pin 5, L1"
+  },
+  "sw": {
+   "what": "The boost converter's switch node",
+   "source": "OC-SCH-v102: U1 pin 1, L1, D1; SLVS413L Table 4-1 (SW)"
+  },
+  "fb": {
+   "what": "The boost converter's feedback node",
+   "source": "OC-SCH-v102: U1 pin 3, R2, R3, C1; SLVS413L Table 4-1 (FB)"
+  },
+  "fb_mid": {
+   "what": "Between the two upper feedback resistors",
+   "source": "OC-SCH-v102: R1 to R2"
+  },
+  "vcc_15v": {
+   "what": "VCC-15V: the panel's driving supply",
+   "limits_v": [
+    14.5,
+    15.5
+   ],
+   "source": "PSP27801-A01 6.1 (VCC 14.5 V, 15 V typical, 15.5 V); OC-SCH-v102: VCC-15V, OLED1 pins 3 and 33"
+  },
+  "vdd": {
+   "what": "VDD: the driver's core supply, from its own regulator",
+   "source": "SSD1351-1.3 Table 7-1 (VDD) and 8.10; OC-SCH-v102: OLED1 pin 5 to C8"
+  },
+  "iref": {
+   "what": "IREF: segment current reference",
+   "source": "SSD1351-1.3 Table 7-1 (IREF); OC-SCH-v102: OLED1 pin 6 to R5"
+  },
+  "vsl": {
+   "what": "VSL: segment voltage reference",
+   "source": "SSD1351-1.3 Table 7-1 (VSL); OC-SCH-v102: OLED1 pin 30 to R6"
+  },
+  "vsl_d": {
+   "what": "Between the VSL resistor and its diodes",
+   "source": "OC-SCH-v102: R6 to D2B"
+  },
+  "vsl_mid": {
+   "what": "Between the two VSL diodes",
+   "source": "OC-SCH-v102: D2B to D2A"
+  },
+  "vcomh": {
+   "what": "VCOMH: COM deselected level",
+   "source": "SSD1351-1.3 Table 7-1 (VCOMH); OC-SCH-v102: OLED1 pin 32 to C5"
+  },
+  "pwr_a": {
+   "what": "Between the power LED and its resistor",
+   "source": "OC-SCH-v102: R4 to PWR1"
+  }
+ },
+ "parts": [
+  {
+   "id": "oled1",
+   "ref": "OLED1",
+   "tag": "function",
+   "type": "psp27801",
+   "part": "PSP27801",
+   "mpn": "PSP27801",
+   "manufacturer": "Shenzhen Boxing World Technology (P&S)",
+   "pins": {
+    "2": "gnd",
+    "3": "vcc_15v",
+    "4": "3v3",
+    "5": "vdd",
+    "6": "iref",
+    "7": "rst",
+    "8": "pwm",
+    "9": "cs",
+    "10": "gnd",
+    "11": "gnd",
+    "12": "an",
+    "13": "gnd",
+    "14": "sck",
+    "15": "mosi",
+    "30": "vsl",
+    "31": "3v3",
+    "32": "vcomh",
+    "33": "vcc_15v",
+    "34": "gnd",
+    "17": "gnd",
+    "18": "gnd",
+    "19": "gnd",
+    "20": "gnd",
+    "21": "gnd",
+    "22": "gnd",
+    "23": "gnd",
+    "24": "gnd",
+    "25": "gnd",
+    "26": "gnd",
+    "27": "gnd",
+    "28": "gnd",
+    "29": "gnd"
+   },
+   "not_connected": [
+    "1",
+    "16"
+   ],
+   "role": "96 x 96 RGB OLED module with its SSD1351 driver, in 4-wire SPI",
+   "source": "PSP27801-A01 7.3 Pin Assignments (pages 12-13) and 8.2 (page 17); SSD1351-1.3 Table 7-2 (BS[1:0] = 00: 4 line SPI), 8.1.3 (D0 SCLK, D1 SDIN, D2 left open, the other data pins and E to ground), Table 7-1 (E/RD# to VSS in serial mode)",
+   "cross_check": "OC-SCH-v102 OLED1 (PSP27801): 2 and 34 GND, 3 and 33 VCC-15V, 4 and 31 VCC-3V3, 5 C8, 6 R5, 7 RST, 8 D/C, 9 CS, 10, 11 and 13 GND, 12 R/W, 14 SCK, 15 SDI, 16 open, 17-29 GND, 30 R6, 32 C5; the same on OC-SCH-v102-ID"
+  },
+  {
+   "id": "c6",
+   "ref": "C6",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-06
+   },
+   "pins": {
+    "a": "3v3",
+    "b": "gnd"
+   },
+   "role": "VCI capacitor, 1 uF",
+   "source": "PSP27801-A01 8.2 (C2 on VCI; C1, C2, C4: 1 uF/16 V, 0805)",
+   "cross_check": "OC-SCH-v102 C6 (1uF, OLED1 pin 4); OC-SCH-v102-ID C6",
+   "rating": "16 V"
+  },
+  {
+   "id": "c7",
+   "ref": "C7",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-06
+   },
+   "pins": {
+    "a": "3v3",
+    "b": "gnd"
+   },
+   "role": "VDDIO capacitor, 1 uF",
+   "source": "PSP27801-A01 8.2 (C1 on VDDIO; C1, C2, C4: 1 uF/16 V, 0805)",
+   "cross_check": "OC-SCH-v102 C7 (1uF, OLED1 pin 31); OC-SCH-v102-ID C8",
+   "rating": "16 V"
+  },
+  {
+   "id": "c8",
+   "ref": "C8",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-06
+   },
+   "pins": {
+    "a": "vdd",
+    "b": "gnd"
+   },
+   "role": "VDD capacitor, 1 uF: the core regulator's",
+   "source": "PSP27801-A01 8.2 (C4 on VDD; C1, C2, C4: 1 uF/16 V, 0805); SSD1351-1.3 Table 7-1 (a capacitor between VDD and VSS under all circumstances)",
+   "cross_check": "OC-SCH-v102 C8 (1uF, OLED1 pin 5); OC-SCH-v102-ID C7",
+   "rating": "16 V"
+  },
+  {
+   "id": "c4",
+   "ref": "C4",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 4.7e-06
+   },
+   "pins": {
+    "a": "vcc_15v",
+    "b": "gnd"
+   },
+   "role": "VCC capacitor at the panel, 4.7 uF",
+   "source": "PSP27801-A01 8.2 (C3 on VCC; C3, C5: 4.7 uF/35 V, tantalum type, or Vishay 572D475X0025A2T)",
+   "cross_check": "OC-SCH-v102 C4 (4.7uF, VCC-15V at OLED1 pins 3 and 33); OC-SCH-v102-ID C4",
+   "rating": "35 V tantalum, or Vishay 572D475X0025A2T"
+  },
+  {
+   "id": "c5",
+   "ref": "C5",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 4.7e-06
+   },
+   "pins": {
+    "a": "vcomh",
+    "b": "gnd"
+   },
+   "role": "VCOMH capacitor, 4.7 uF",
+   "source": "PSP27801-A01 8.2 (C5 on VCOMH; C3, C5: 4.7 uF/35 V, tantalum type, or Vishay 572D475X0025A2T); SSD1351-1.3 Table 7-1 (a capacitor between VCOMH and VSS)",
+   "cross_check": "OC-SCH-v102 C5 (4.7uF, OLED1 pin 32); OC-SCH-v102-ID C5",
+   "rating": "35 V tantalum, or Vishay 572D475X0025A2T"
+  },
+  {
+   "id": "r5",
+   "ref": "R5",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 1000000.0
+   },
+   "pins": {
+    "a": "iref",
+    "b": "gnd"
+   },
+   "role": "IREF resistor, 1 Mohm: sets the segment current reference",
+   "source": "PSP27801-A01 8.2 (Riref: 1 Mohm 1%, 0603); SSD1351-1.3 8.6 (a resistor between IREF and VSS; about 12.5 uA)",
+   "cross_check": "OC-SCH-v102 R5 (1M, OLED1 pin 6 to GND); OC-SCH-v102-ID R6",
+   "rating": "1%"
+  },
+  {
+   "id": "r6",
+   "ref": "R6",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 50.0
+   },
+   "pins": {
+    "a": "vsl",
+    "b": "vsl_d"
+   },
+   "role": "VSL resistor, 50 ohm",
+   "source": "PSP27801-A01 8.2 (RD: 50 ohm 1/4 W); SSD1351-1.3 Table 7-1 (VSL has to connect with resistor and diode to ground)",
+   "cross_check": "OC-SCH-v102 R6 (50R 1/2W); OC-SCH-v102-ID R10 (51 Ohms)",
+   "rating": "1/4 W",
+   "difference": "The module's specification says 50 ohm 1/4 W; OC-SCH-v102 draws 50R 1/2W and OC-SCH-v102-ID 51 Ohms. The record has the specification's."
+  },
+  {
+   "id": "d2",
+   "ref": "D2",
+   "tag": "support",
+   "type": "rb480k",
+   "part": "RB480K",
+   "mpn": "RB480KTL",
+   "manufacturer": "ROHM",
+   "pins": {
+    "3": "vsl_d",
+    "4": "vsl_mid",
+    "2": "vsl_mid",
+    "1": "gnd"
+   },
+   "role": "The two VSL diodes in series to ground (one RB480K: two Schottky diodes)",
+   "source": "PSP27801-A01 8.2 (D1, D2: RB480K, ROHM); RB480K-R003 page 1 (inner circuit: anode 2 to cathode 1, anode 3 to cathode 4; SOT-343)",
+   "cross_check": "OC-SCH-v102 D2B, D2A (RB480K, in series from R6 to GND); OC-SCH-v102-ID D2 (RB480KTL: 3 from R10, 4 to 2, 1 to GND)"
+  },
+  {
+   "id": "r7",
+   "ref": "R7",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 100000.0
+   },
+   "pins": {
+    "a": "3v3",
+    "b": "cs"
+   },
+   "role": "Pull-up on CS#: not selected while the host's pin is not driven, 100 kohm",
+   "source": "SSD1351-1.3 Table 7-1 (CS#: enabled only when pulled low); it gives no value: 100 kohm is OC-SCH-v102 R7",
+   "cross_check": "OC-SCH-v102 R7 (100K, CS to VCC-3V3); OC-SCH-v102-ID R8"
+  },
+  {
+   "id": "r8",
+   "ref": "R8",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 10000.0
+   },
+   "pins": {
+    "a": "3v3",
+    "b": "rst"
+   },
+   "role": "Pull-up on RES#, 10 kohm",
+   "source": "SSD1351-1.3 Table 7-1 (RES#: keep this pin pulled high during normal operation); it gives no value: 10 kohm is OC-SCH-v102 R8",
+   "cross_check": "OC-SCH-v102 R8 (10K, RST to VCC-3V3); OC-SCH-v102-ID R9"
+  },
+  {
+   "id": "u1",
+   "ref": "U1",
+   "tag": "support",
+   "type": "tps61041_dbv",
+   "part": "TPS61041",
+   "mpn": "TPS61041DBVR",
+   "manufacturer": "Texas Instruments",
+   "pins": {
+    "1": "sw",
+    "2": "gnd",
+    "3": "fb",
+    "4": "int",
+    "5": "vin_boost"
+   },
+   "role": "Boost converter making the panel's 15 V from the 3.3 V supply",
+   "source": "SLVS413L Table 4-1 (DBV: SW 1, GND 2, FB 3, EN 4, VIN 5), 5.3 (VIN 1.8 V to 6 V, output to 28 V), 7.2 (typical application); PSP27801-A01 6.1 (VCC 15 V)",
+   "cross_check": "OC-SCH-v102 U1 (TPS61041); OC-SCH-v102-ID U1 (TPS61041DBVR)"
+  },
+  {
+   "id": "l1",
+   "ref": "L1",
+   "tag": "support",
+   "type": "inductor",
+   "value": {
+    "henries": 1e-05
+   },
+   "pins": {
+    "a": "vin_boost",
+    "b": "sw"
+   },
+   "role": "Boost inductor, 10 uH",
+   "note": "SLVS413L Table 7-2 names Murata LQH3C100K24 as a 10 uH inductor for the TPS61041; the schematic names no part.",
+   "source": "SLVS413L 5.3 (inductor 2.2 uH to 10 uH) and Table 7-2 (TPS61041: 10 uH, high efficiency)",
+   "cross_check": "OC-SCH-v102 L1 (10uH); OC-SCH-v102-ID L1"
+  },
+  {
+   "id": "d1",
+   "ref": "D1",
+   "tag": "support",
+   "type": "diode",
+   "part": "PMEG3010ER",
+   "mpn": "PMEG3010ER,115",
+   "manufacturer": "Nexperia",
+   "pins": {
+    "a": "sw",
+    "k": "vcc_15v"
+   },
+   "role": "Boost rectifier, a Schottky diode",
+   "gap": "Nexperia's PMEG3010ER data sheet was not fetched (their server refuses automated clients): its ratings are not checked here against the converter's peak current. The body in OC-CAD-v102 is a SOD-123W.",
+   "source": "SLVS413L 7.2.2.6 (a Schottky diode must be used; its current rating must meet the converter's peak current); the part is OC-SCH-v102 D1",
+   "cross_check": "OC-SCH-v102 D1 (PMEG3010ER); OC-SCH-v102-ID D1 (PMEG3010ER,115)"
+  },
+  {
+   "id": "r1",
+   "ref": "R1",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 220000.0
+   },
+   "pins": {
+    "a": "vcc_15v",
+    "b": "fb_mid"
+   },
+   "role": "Upper feedback resistor, first part, 220 kohm",
+   "source": "SLVS413L 7.2.2.2 equation 5 (VOUT = 1.233 V x (1 + R1/R2)): with 220 kohm + 1.8 Mohm over 180 kohm, 15.07 V; the values are OC-SCH-v102 R1, R2, R3",
+   "cross_check": "OC-SCH-v102 R1 (220K); OC-SCH-v102-ID R1"
+  },
+  {
+   "id": "r2",
+   "ref": "R2",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 1800000.0
+   },
+   "pins": {
+    "a": "fb_mid",
+    "b": "fb"
+   },
+   "role": "Upper feedback resistor, second part, 1.8 Mohm",
+   "source": "SLVS413L 7.2.2.2 equation 5 (a maximum of 2.2 Mohm for the upper resistor); the values are OC-SCH-v102 R1, R2, R3",
+   "cross_check": "OC-SCH-v102 R2 (1M8); OC-SCH-v102-ID R2"
+  },
+  {
+   "id": "r3",
+   "ref": "R3",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 180000.0
+   },
+   "pins": {
+    "a": "fb",
+    "b": "gnd"
+   },
+   "role": "Lower feedback resistor, 180 kohm",
+   "source": "SLVS413L 7.2.2.2 equation 5 (typically 200 kohm for the lower resistor); the values are OC-SCH-v102 R1, R2, R3",
+   "cross_check": "OC-SCH-v102 R3 (180K); OC-SCH-v102-ID R3"
+  },
+  {
+   "id": "c1",
+   "ref": "C1",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 4.7e-12
+   },
+   "pins": {
+    "a": "vcc_15v",
+    "b": "fb"
+   },
+   "role": "Feedforward capacitor across the upper feedback resistors, 4.7 pF",
+   "source": "SLVS413L 7.2.2.2 (a feedforward capacitor across the upper feedback resistor is required; equation 6 gives its value from the switching frequency, 10 pF a starting point); 4.7 pF is OC-SCH-v102 C1",
+   "cross_check": "OC-SCH-v102 C1 (4.7pF, VCC-15V to FB); OC-SCH-v102-ID C1"
+  },
+  {
+   "id": "c2",
+   "ref": "C2",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 4.7e-06
+   },
+   "pins": {
+    "a": "vcc_15v",
+    "b": "gnd"
+   },
+   "role": "Boost output capacitor, 4.7 uF",
+   "source": "SLVS413L 7.2.2.4 and Table 7-3 (4.7 uF/X5R/1210, 25 V, as output capacitor)",
+   "cross_check": "OC-SCH-v102 C2 (4.7uF, VCC-15V to GND); OC-SCH-v102-ID C2",
+   "rating": "25 V"
+  },
+  {
+   "id": "c3",
+   "ref": "C3",
+   "tag": "support",
+   "type": "capacitor",
+   "value": {
+    "farads": 1e-05
+   },
+   "pins": {
+    "a": "vin_boost",
+    "b": "gnd"
+   },
+   "role": "Boost input capacitor, 10 uF",
+   "source": "SLVS413L 7.2.2.5 (4.7 uF is sufficient for most applications; the value can be increased for better filtering) and Table 7-3 (10 uF/X5R/0805, 6.3 V); 10 uF is OC-SCH-v102 C3",
+   "cross_check": "OC-SCH-v102 C3 (10uF); OC-SCH-v102-ID C3",
+   "rating": "6.3 V"
+  },
+  {
+   "id": "fp1",
+   "ref": "FP1",
+   "tag": "support",
+   "type": "ferrite_bead",
+   "pins": {
+    "a": "3v3",
+    "b": "vin_boost"
+   },
+   "role": "Ferrite bead between the 3.3 V supply and the boost converter's input",
+   "gap": "Both schematics draw a ferrite bead here and neither gives its part number or impedance; the converter's data sheet does not ask for one. The part is in the circuit; its value is not known.",
+   "source": "OC-SCH-v102 FP1 (FERRITE)",
+   "cross_check": "OC-SCH-v102 FP1; OC-SCH-v102-ID FB1"
+  },
+  {
+   "id": "r9",
+   "ref": "R9",
+   "tag": "support",
+   "type": "resistor",
+   "value": {
+    "ohms": 10000.0
+   },
+   "pins": {
+    "a": "int",
+    "b": "gnd"
+   },
+   "role": "Pull-down on EN: the 15 V supply stays off until the host turns it on, 10 kohm",
+   "source": "SLVS413L Table 4-1 (EN must not be left floating and needs to be terminated); it gives no value: 10 kohm is OC-SCH-v102 R9",
+   "cross_check": "OC-SCH-v102 R9 (10K, EN to GND); OC-SCH-v102-ID R4"
+  },
+  {
+   "id": "pwr1",
+   "ref": "PWR1",
+   "tag": "convenience",
+   "type": "led",
+   "value": {
+    "color": "green"
+   },
+   "pins": {
+    "a": "pwr_a",
+    "k": "gnd"
+   },
+   "reason": "shows that the Click board has power",
+   "role": "Power LED",
+   "source": "OC-SCH-v102 PWR1 (green)"
+  },
+  {
+   "id": "r4",
+   "ref": "R4",
+   "tag": "convenience",
+   "type": "resistor",
+   "value": {
+    "ohms": 470.0
+   },
+   "pins": {
+    "a": "3v3",
+    "b": "pwr_a"
+   },
+   "reason": "the power LED's series resistor",
+   "role": "Series resistor of the power LED, 470 ohm",
+   "source": "OC-SCH-v102 R4 (470)"
+  },
+  {
+   "id": "mikrobus",
+   "ref": "MIKROBUS",
+   "tag": "convenience",
+   "type": "mikrobus",
+   "pins": {
+    "an": "an",
+    "rst": "rst",
+    "cs": "cs",
+    "sck": "sck",
+    "mosi": "mosi",
+    "3v3": "3v3",
+    "gnd": "gnd",
+    "pwm": "pwm",
+    "int": "int",
+    "gnd2": "gnd"
+   },
+   "not_connected": [
+    "miso",
+    "rx",
+    "tx",
+    "scl",
+    "sda",
+    "5v"
+   ],
+   "reason": "the two 1x8 headers that plug into a mikroBUS socket: on a product board each net goes to the MCU pad its pin sat on",
+   "role": "mikroBUS headers",
+   "source": "OC-SCH-v102 MIKROBUS DEVICE CONN."
+  }
+ ]
+}

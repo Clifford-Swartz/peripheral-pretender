@@ -70,18 +70,40 @@ def options(component):
 MAKE_BOARD = "Make a board from this"
 
 
-def states(data, product_devices=(), examples=None):
+MAKES = ("Makes a new design on this workspace: the chip with the circuit "
+         "its data sheet asks for and each Click's functional circuit, every "
+         "net carried over pad for pad, running the same firmware. The "
+         "prototype is kept in a file beside the workspace.")
+
+
+def states(data, product_devices=(), examples=None, lacks=None,
+           click_records=()):
     """What PCB can say about each component: {id: {"state", "label",
     "detail", "action"}}. "placed" and "unassigned" have a footprint in
     the library; "no-footprint" is a part or package the library lacks;
     "prototype" is a dev board or a Click, which has no footprint at all:
     a PCB starts from the chip (docs/design/product-board.md). Its action
-    is the step that design describes, enabled once the chip
-    (@product_devices: those with a support-circuit record) and every
-    Click have what it needs. @examples: {device: {"id", "name"}} of the
-    template that shows a chip's record as a board."""
+    is the step that design describes ("make-board": product.convert),
+    enabled once the chip (@product_devices: those with a support-circuit
+    record) and every Click on the board (@click_records: those with a
+    functional-circuit record) have what it needs. @lacks: {board key:
+    what its conversion still lacks}; the reason shown while disabled.
+    @examples: {device: {"id", "name"}} of the template that shows a
+    chip's record as a board."""
     pcb = data['views']['pcb']
+    lacks = lacks or {}
     out = {}
+
+    def make(key, **more):
+        """The step for the board with @key, and whether it can be done"""
+        missing = lacks.get(key)
+        return {'id': 'make-board', 'label': MAKE_BOARD,
+                'enabled': missing == [], 'twin': key, **more,
+                'why': MAKES if missing == [] else
+                '; '.join(m[:1].upper() + m[1:] for m in missing or
+                          ['Not known for this board'])
+                + ' (docs/design/product-board.md).'}
+
     for c in data['components']:
         cid, choices = c['id'], options(c)
         action = None
@@ -92,10 +114,14 @@ def states(data, product_devices=(), examples=None):
                       f"functional circuit{' (' + chip + ')' if chip else ''}"
                       ": what it is for and what that needs to work. Its "
                       "headers, power LED and jumpers stay behind.")
-            action = {'id': 'make-board', 'label': MAKE_BOARD,
-                      'enabled': False,
-                      'why': "No functional-circuit record for this Click yet "
-                             "(docs/design/product-board.md)."}
+            key = c['source'].split(':', 1)[1].split('/')[0] \
+                if c['source'].startswith('slot:') else None
+            action = make(key, record=c['properties'].get('click')
+                          in click_records)
+            if key is None:
+                action.update(enabled=False, why=(
+                    'A Click wired on the bench: put it on a socket of its '
+                    'board first (docs/design/product-board.md).'))
         elif c['kind'] == 'assembly' and c['source'].startswith('twin:'):
             device = (c['properties'].get('device') or '').upper()
             ready = device.lower() in product_devices
@@ -103,15 +129,9 @@ def states(data, product_devices=(), examples=None):
             detail = (f"A PCB starts from the chip{' (' + device + ')' if device else ''}"
                       f", not from the {c['name']}: the MCU plus the support "
                       "circuit its data sheet requires.")
-            action = {'id': 'make-board', 'label': MAKE_BOARD,
-                      'enabled': False, 'device': device.lower(),
-                      'record': ready,
-                      'example': (examples or {}).get(device.lower()),
-                      'why': ("The chip's support circuit is on record; "
-                              "carrying this board's nets over to it is "
-                              "not built yet" if ready else
-                              "No support-circuit record for this chip yet")
-                      + " (docs/design/product-board.md)."}
+            action = make(c['source'][5:], device=device.lower(),
+                          record=ready,
+                          example=(examples or {}).get(device.lower()))
         elif pcb['assignments'].get(cid) and cid in pcb['placements']:
             state, label, detail = 'placed', 'Placed', pcb['assignments'][cid]
         elif choices:

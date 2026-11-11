@@ -258,10 +258,14 @@ class Project:
                           {k: v for k, v in p.items()
                            if k not in ("x", "y", "rot", "plug", "id", "type", "pressed")})
             if p["id"] in noted:
-                c["design"] = {k: noted[p["id"]][k]
-                               for k in ("role", "source")}
+                # Its role, where its value is from, and the rest its
+                # record says (the Click it was part of, a gap)
+                c["design"] = {k: v for k, v in noted[p["id"]].items()
+                               if k != "record"}
+            names = PARTS[p["type"]].get("pin_names", {})
             for terminal in PARTS[p["type"]]["terminals"]:
-                pin(c, terminal, terminal, [f"{p['id']}.{terminal}"])
+                pin(c, terminal, names.get(terminal, terminal),
+                    [f"{p['id']}.{terminal}"])
             placed[c["id"]] = [p.get("x", 0), p.get("y", 0)]
 
         # Use a separate union-find, so looking at a project never mutates

@@ -1,0 +1,94 @@
+{
+  "_": "Packaged parts for the bench: each is a part type with numbered terminals (tools/pp_web/bench.py PARTS), a symbol drawn from its pin names, and a footprint. None loads the DC solve: an IC's behaviour on a product board is the Click model wired to the pads its pins are on (docs/design/product-board.md section 3). Pin numbers and names are the maker's; 'source' says where they were read. 'footprint' is a KiCad library name (eda/library/kicad-footprints) or one of eda/library/pp-footprints (drawn from the maker's own land pattern, where KiCad has none).",
+  "cortex_debug_10": {
+    "name": "Cortex Debug Connector (10-pin)",
+    "class": "connector",
+    "prefix": "J",
+    "pins": [["1", "VTref"], ["2", "SWDIO"], ["3", "GND"], ["4", "SWCLK"], ["5", "GND"],
+             ["6", "NC"], ["7", "NC"], ["8", "NC"], ["9", "NC"], ["10", "nRESET"]],
+    "footprint": "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD",
+    "value": "Cortex Debug 2x5 1.27mm",
+    "source": "DS60001638E (PIC32CM MC00 Family Data Sheet, revision E) 46.8.1, Figure 46-12 and Table 46-8: 1 VTref, 2 SWDIO, 3 and 5 GND, 4 SWDCLK, 10 RESET; 6 to 9 not connected"
+  },
+  "header_1x02": {
+    "name": "Pin header, 1x2, 2.54 mm",
+    "class": "connector",
+    "prefix": "J",
+    "pins": [["1", "1"], ["2", "2"]],
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "value": "1x2 2.54mm",
+    "source": "A generic two-pin header; no document"
+  },
+  "psp27801": {
+    "name": "PSP27801 OLED module (SSD1351, 96x96 RGB)",
+    "class": "module",
+    "prefix": "DS",
+    "manufacturer": "Shenzhen Boxing World Technology (P&S)",
+    "mpn": "PSP27801",
+    "pins": [["1", "NC"], ["2", "VLSS"], ["3", "VCC"], ["4", "VCI"], ["5", "VDD"], ["6", "IREF"],
+             ["7", "RES#"], ["8", "D/C#"], ["9", "CS#"], ["10", "BS1"], ["11", "BS0"], ["12", "R/W#"],
+             ["13", "E/RD#"], ["14", "D0"], ["15", "D1"], ["16", "D2"], ["17", "D3"], ["18", "D4"],
+             ["19", "D5"], ["20", "D6"], ["21", "D7"], ["22", "D8"], ["23", "D9"], ["24", "D10"],
+             ["25", "D11"], ["26", "D12"], ["27", "D13"], ["28", "D14"], ["29", "D15"], ["30", "VSL"],
+             ["31", "VDDIO"], ["32", "VCOMH"], ["33", "VCC"], ["34", "VSS"]],
+    "footprint": "PP_Display:PSP27801_FPC34_P0.7mm_Solder",
+    "value": "PSP27801",
+    "source": "PSP27801 Product Specification A01 (2013/10/16) 7.3 Pin Assignments (pages 12-13); 8.2 Application Circuit (page 17) for the pin numbers of VCC (3, 33), VCI 4, VDD 5, IREF 6, RES# 7, D/C# 8, CS# 9, BS1 10, BS0 11, R/W# 12, E/RD# 13, D0-D15 14-29, VSL 30, VDDIO 31, VCOMH 32, VLSS 2, VSS 34, NC 1"
+  },
+  "tps61041_dbv": {
+    "name": "TPS61041 boost converter (SOT-23-5)",
+    "class": "ic",
+    "prefix": "U",
+    "manufacturer": "Texas Instruments",
+    "mpn": "TPS61041DBVR",
+    "pins": [["1", "SW"], ["2", "GND"], ["3", "FB"], ["4", "EN"], ["5", "VIN"]],
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "value": "TPS61041",
+    "source": "SLVS413L (TPS6104x data sheet) Table 4-1 Pin Functions, DBV column: SW 1, GND 2, FB 3, EN 4, VIN 5. The orderable number is the one on MIKROE's OLED C Click schematic v102 (ClickID): TPS61041DBVR"
+  },
+  "rb480k": {
+    "name": "RB480K dual Schottky diode (SOT-343)",
+    "class": "diode_array",
+    "prefix": "D",
+    "manufacturer": "ROHM",
+    "mpn": "RB480KTL",
+    "pins": [["1", "K1"], ["2", "A1"], ["3", "A2"], ["4", "K2"]],
+    "footprint": "Package_TO_SOT_SMD:SOT-343_SC-70-4",
+    "value": "RB480K",
+    "source": "ROHM RB480K data sheet Rev.003 (2018/06/07) page 1, Outline (SOT-343, SC-82, UMD4) and Inner Circuit: (1) cathode, (2) anode, (3) anode, (4) cathode; one diode 2 to 1, the other 3 to 4. Taping code TL"
+  },
+  "sn74hc595_d": {
+    "name": "SN74HC595 8-bit shift register (SOIC-16)",
+    "class": "ic",
+    "prefix": "U",
+    "manufacturer": "Texas Instruments",
+    "pins": [["1", "QB"], ["2", "QC"], ["3", "QD"], ["4", "QE"], ["5", "QF"], ["6", "QG"], ["7", "QH"],
+             ["8", "GND"], ["9", "QH'"], ["10", "SRCLR#"], ["11", "SRCLK"], ["12", "RCLK"],
+             ["13", "OE#"], ["14", "SER"], ["15", "QA"], ["16", "VCC"]],
+    "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+    "value": "74HC595",
+    "source": "SCLS041J (SNx4HC595 data sheet, revised October 2021) Table 5-1 Pin Functions (page 3), SOIC column; D package SOIC (16) 9.90 mm x 3.90 mm (page 1)"
+  },
+  "sn74lvc1t45_dbv": {
+    "name": "SN74LVC1T45 level translator (SOT-23-6)",
+    "class": "ic",
+    "prefix": "U",
+    "manufacturer": "Texas Instruments",
+    "pins": [["1", "VCCA"], ["2", "GND"], ["3", "A"], ["4", "B"], ["5", "DIR"], ["6", "VCCB"]],
+    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+    "value": "74LVC1T45",
+    "source": "SCES515N (SN74LVC1T45 data sheet, revised June 2024) Table 4-1 Pin Functions (page 3), DBV column: VCCA 1, GND 2, A 3, B 4, DIR 5, VCCB 6"
+  },
+  "ec12d_switch": {
+    "name": "EC12D encoder with push-on switch",
+    "class": "encoder",
+    "prefix": "SW",
+    "manufacturer": "Alps Alpine",
+    "mpn": "EC12D1564402",
+    "pins": [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"], ["E", "E"]],
+    "footprint": null,
+    "footprint_gap": "KiCad 10.0.8 has Rotary_Encoder:RotaryEncoder_Alps_EC12E-Switch_Vertical_H20mm, which is the EC12E's hole pattern. The EC12D with push-on switch is drawing No. 5 of the Alps catalogue page (five 1.05 mm holes: A, E, B in one row, C and D in the other, and two frame lugs): a different pattern, not in the library. Needs a land pattern drawn from that drawing and checked against a part.",
+    "value": "EC12D1564402",
+    "source": "Alps Alpine EC12E/EC12D catalogue pages 254-257 (MIKROE's copy, EC12D1564402_datasheet.pdf): page 255 product line (EC12D1564402: 30 detents, 15 pulses, with switch), page 256 drawing No. 5 (terminals A, B, C of the encoder, D and E of the switch)"
+  }
+}

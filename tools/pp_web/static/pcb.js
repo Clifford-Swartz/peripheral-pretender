@@ -100,6 +100,7 @@ const PCB=(()=>{
       if(s.action){
         const act=document.createElement('button');act.textContent=s.action.label;act.disabled=!s.action.enabled;
         act.title=s.action.why||'';act.dataset.action=s.action.id;card.append(act);
+        if(s.action.id==='make-board'&&s.action.enabled)act.onclick=()=>{if(confirm('Make a board from this prototype? The workspace becomes the product design; the prototype is kept in a file beside it.'))send({type:'make-board',twin:s.action.twin});};
         const why=document.createElement('small');why.textContent=s.action.why||'';card.append(why);
         if(s.action.example){
           const show=document.createElement('button');show.textContent='Open the example: '+s.action.example.name;

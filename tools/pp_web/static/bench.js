@@ -98,6 +98,10 @@ const Bench = (() => {
        <path class="coil" d="M-24 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/>
        <rect class="hit" x="-26" y="-10" width="52" height="14"/>
        <text y="-13">${fmtUnit(p.henries, "H")}</text>` },
+    ferrite_bead: { terms: { a: [-40, 0], b: [40, 0] }, draw: () =>
+      `<path class="lead" d="M-40 0H-22M22 0H40"/>
+       <rect class="body bead" x="-22" y="-9" width="44" height="18" rx="9"/>
+       <text y="-14">ferrite bead</text>` },
     voltmeter: { terms: { p: [-24, 22], n: [24, 22] }, draw: () =>
       `<path class="lead" d="M-24 22V12M24 22V12"/>
        <rect class="body meter" x="-32" y="-14" width="64" height="26" rx="4"/>
@@ -133,7 +137,36 @@ const Bench = (() => {
       },
     };
   }
-  function shapeOf(p) { return p.type === "click" ? clickShape(p) : SHAPES[p.type]; }
+  // A packaged part (bench.py PACKAGED: an IC, a module, a connector):
+  // a body with its pins down two sides in package order, each with the
+  // maker's name for it. Its behaviour is not here: on a product board
+  // the Click's model is wired to the pads its pins are on.
+  const packShapes = {};
+  function packShape(type) {
+    const def = lib[type];
+    if (!def || !def.packaged) return null;
+    if (packShapes[type]) return packShapes[type];
+    const pins = def.terminals, rows = Math.ceil(pins.length / 2), P = 14, W = 46;
+    const top = -(rows - 1) * P / 2, terms = {};
+    pins.forEach((t, i) => {
+      terms[t] = i < rows ? [-W - 14, top + i * P] : [W + 14, top + (pins.length - 1 - i) * P];
+    });
+    const draw = (p) => {
+      const names = def.pin_names || {};
+      const legs = pins.map((t) => {
+        const [x, y] = terms[t], left = x < 0;
+        return `<path class="lead" d="M${x} ${y}H${left ? -W : W}"/>
+          <text class="mb-pin" x="${left ? -W + 4 : W - 4}" y="${y + 3}"
+                text-anchor="${left ? "start" : "end"}">${t === names[t] ? t : `${t} ${names[t] || ""}`}</text>`;
+      }).join("");
+      return `<rect class="body pack" x="${-W}" y="${top - P}" width="${2 * W}" height="${rows * P + P}" rx="4"/>
+        ${legs}<text y="${top - P - 5}">${p.id ? p.id + " · " : ""}${def.name.replace(/\s*\(.*$/, "")}</text>`;
+    };
+    return (packShapes[type] = { terms, draw });
+  }
+  function shapeOf(p) {
+    return p.type === "click" ? clickShape(p) : SHAPES[p.type] || packShape(p.type);
+  }
   const LED_COLORS = { red: "#ff3b2f", yellow: "#ffd21a", orange: "#ff8c1a",
                        green: "#2bff55", blue: "#3b82ff", white: "#ffffff" };
   const RAIL_COLORS = { "3V3": "#ff6b5e", "5V": "#ffae42", GND: "#6f7c8c" };
@@ -336,6 +369,11 @@ const Bench = (() => {
 
   // A part type drawn on its own: the palette's icons
   function icon(type) {
+    if (lib[type] && lib[type].packaged) {
+      return `<svg class="pal-icon" viewBox="-50 -42 100 84"><g class="part">
+        <rect class="body pack" x="-22" y="-26" width="44" height="52" rx="4"/>
+        <path class="lead" d="M-34 -15H-22M-34 0H-22M-34 15H-22M22 -15H34M22 0H34M22 15H34"/></g></svg>`;
+    }
     const shape = SHAPES[type];
     if (!shape) return "";
     const p = { id: "", type, ...(lib[type] ? lib[type].props : {}) };
@@ -346,7 +384,8 @@ const Bench = (() => {
   function boxes() {
     const out = [];
     for (const p of data.parts) {
-      const r = p.type === "click" ? 30 : 10;
+      const r = p.type === "click" ? 30 : lib[p.type] && lib[p.type].packaged
+        ? 14 + lib[p.type].terminals.length * 0.7 : 10;
       out.push([p.x - r, p.y - r, p.x + r, p.y + r]);
     }
     for (const at of Object.values(data.anchors)) out.push([at[0] - 8, at[1] - 4, at[0] + 8, at[1] + 4]);

@@ -47,6 +47,7 @@ R_PAD = 40.0            # an MCU output pad's output resistance (typical)
 R_PULL = 40e3           # an MCU pull resistor (typical)
 G_MIN = 1e-9            # every net to ground, so floating nets solve
 R_SWITCH = 0.05         # a closed button or switch
+R_BEAD = 0.1            # a ferrite bead at DC (a stand-in, not a part's value)
 V_T = 0.05              # LED/diode n*Vt: 20 mA at Vf, about 3 decades/0.35 V
 I_LED_RATED = 0.020     # full brightness
 I_LED_MAX = 0.030       # above this an LED is overdriven
@@ -86,6 +87,10 @@ PARTS = {
                   "props": {"farads": 1e-6}},
     "inductor": {"name": "Inductor", "terminals": ["a", "b"],
                  "props": {"henries": 1e-3, "ohms": 1.0}},
+    # A ferrite bead: to the solver a small series resistance (its DC
+    # resistance; what it does to noise is not modelled)
+    "ferrite_bead": {"name": "Ferrite bead", "terminals": ["a", "b"],
+                     "props": {"ohms": R_BEAD}},
     # A Click board wired on the bench: its mikroBUS pins (the twin plugs
     # it into the pads they are wired to; no load in the DC solve)
     "click": {"name": "Click board", "terminals": [
@@ -93,6 +98,16 @@ PARTS = {
         "pwm", "int", "rx", "tx", "scl", "sda", "5v", "gnd2"],
         "props": {"click": ""}},
 }
+# Packaged parts (tools/pp_web/parts.json): ICs, modules, connectors, an
+# encoder. Numbered terminals with the maker's pin names, a footprint, no
+# load in the DC solve: on a product board an IC's behaviour is the Click
+# model wired to the pads its pins are on (product.py)
+PACKAGED = store.parts()
+for _type, _part in PACKAGED.items():
+    PARTS[_type] = {"name": _part["name"],
+                    "terminals": [n for n, _ in _part["pins"]],
+                    "props": {}, "packaged": _part["class"],
+                    "pin_names": dict(_part["pins"])}
 CLICK_IDS = set(store.clicks())
 # Parts that change in time: a bench with one runs in ngspice
 DYNAMIC = {"capacitor", "inductor"}
@@ -492,7 +507,7 @@ class Bench:
         for p in self.data["parts"]:
             pid, t = p["id"], p["type"]
             end = lambda term: self.n(f"{pid}.{term}")      # noqa: E731
-            if t in ("resistor", "motor", "inductor"):
+            if t in ("resistor", "motor", "inductor", "ferrite_bead"):
                 g(end("a"), end("b"), 1 / p["ohms"])
             elif t == "button" and p["pressed"] or t == "switch" and p["on"]:
                 g(end("a"), end("b"), 1 / R_SWITCH)
@@ -720,7 +735,7 @@ class Analog:
         pid, t = p["id"].lower(), p["type"]
         n = lambda term: self._n(p["id"], term)             # noqa: E731
         v = self._v
-        if t in ("resistor", "motor"):
+        if t in ("resistor", "motor", "ferrite_bead"):
             return [f"r_{pid} {n('a')} {n('b')} {p['ohms']:g}"]
         if t == "capacitor":
             return [f"c_{pid} {n('a')} {n('b')} {p['farads']:g}"]

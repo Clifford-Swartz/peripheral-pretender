@@ -377,6 +377,14 @@ def chip_ports(board: dict) -> set[str]:
             if re.fullmatch(r"P[A-Z][0-9]+", s["pad"])}
 
 
+def _bare_end(end: str) -> str:
+    """A bench end without its board's key: "hole:b1/EXT1.3" ->
+    "hole:EXT1.3"."""
+    kind, sep, rest = end.partition(":")
+    return f"{kind}:{rest.rpartition('/')[2]}" if sep and \
+        kind in ("hole", "pin") else end
+
+
 def _bare(pad: str) -> tuple[str, str]:
     """"b2/PA05" -> ("b2", "PA05"); "PA05" -> ("", "PA05")."""
     key, _, bare = pad.rpartition("/")
@@ -776,8 +784,13 @@ class Twin:
         ADC channels read their pad's voltage."""
         if not (self.session and self.session.qmp):
             return
+        # A pad the model of a product design's circuit drives (an
+        # encoder's outputs) reads what the model says, not the level the
+        # bench's DC solve gives the net its pull-up is on
+        theirs = {w["pins"][r] for w in self.wired().values() if w["plugged"]
+                  for r in w.get("drives", []) if r in w["pins"]}
         inputs = {b: lvl for p, lvl in res.inputs.items()
-                  for k, b in [_bare(p)] if k == self.key}
+                  for k, b in [_bare(p)] if k == self.key and b not in theirs}
         groups = set(self.bench_groups()) | set(self.bench_applied)
         for g, (mask, level) in benchlib.pad_drives(inputs, groups).items():
             val = f"{mask:x} {level:x}"
@@ -1403,11 +1416,16 @@ class App:
     def project_document(self) -> dict:
         doc = self.project.reconcile(self.twins, self.bench, self.selected,
                                      CLICKS, ADAPTERS)
+        # What "Make a board from this" still lacks, per board
+        lacks = {t.key: product.missing(
+            t.board, {s: c["id"] for s, c in t.clicks.items() if c})
+            for t in self.twins}
         return {**doc, "design_api": 1, "pcb_library": pcb.LIBRARY,
                 "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
                 "pcb_states": pcb.states(doc, product.devices(), {
                     t["product"]["device"]: {"id": t["id"], "name": t["name"]}
-                    for t in TEMPLATES if t.get("product")}),
+                    for t in TEMPLATES if t.get("product", {}).get("device")},
+                    lacks, set(product.click_records())),
                 "pcb_routing": pcb.pcb_routing.inspect(doc, pcb.LIBRARY, pcb.pin_map),
                 "pcb_pin_maps": {c["id"]: pcb.pin_map(c) for c in doc["components"]}, "circuit_edit": {"undo": bool(self.circuit_past),
                                         "redo": bool(self.circuit_future)}}
@@ -1766,6 +1784,50 @@ class App:
                           "values": values or {
                               c["id"]: c["default"]
                               for c in CLICKS[cid]["controls"]}}
+        # A product design's circuits: each Click's model goes on the
+        # pads the nets say (the part terminal of each socket signal,
+        # followed through the bench's wires to a pad)
+        design = self.project.data.get("design") or {}
+        owner = self.twin(design.get("twin"))
+        for cid, circuit in (design.get("circuits") or {}).items():
+            model = circuit.get("model")
+            if not owner or owner.board["id"] != design.get("board") or \
+                    model not in CLICKS:
+                continue
+            on = lambda end: roots.get(b.ends.find(end), set()) \
+                if end in b.ends.up else set()      # noqa: E731
+            pins = {}
+            for role, end in circuit["terminals"].items():
+                pads = sorted(e[4:] for e in on(end) if e.startswith("pin:"))
+                if role in WIRED_ROLES and pads:
+                    pins[role] = _bare(pads[0])[1]
+            name = circuit["name"]
+            ok = all(any(e.startswith("rail:") for e in on(end))
+                     for end in circuit.get("power", []))
+            bus = CLICKS[model].get("bus", "").split()[0] if \
+                CLICKS[model].get("bus") else ""
+            if not ok:
+                warn.append(f"{cid} ({name}): a supply pin of its circuit "
+                            "is on no rail")
+            elif bus in ("SPI", "I2C"):
+                need = ("sck", "mosi") if bus == "SPI" else ("sda", "scl")
+                if not all(r in pins for r in need):
+                    warn.append(f"{cid} ({name}): its "
+                                f"{' and '.join(r.upper() for r in need)} "
+                                "reach no pad")
+                    ok = False
+                elif not wiring_fits(bus, pins, owner.sercoms):
+                    warn.append(f"{cid} ({name}): no SERCOM has {bus} on "
+                                + ", ".join(f"{r.upper()} {pins[r]}"
+                                            for r in need))
+            values = (old.get(cid) or {}).get("values") \
+                if (old.get(cid) or {}).get("id") == model else None
+            wired[cid] = {"id": model, "pins": pins, "plugged": ok,
+                          "twin": owner.key, "circuit": name,
+                          "drives": circuit.get("drives", []),
+                          "values": values or {
+                              c["id"]: c["default"]
+                              for c in CLICKS[model]["controls"]}}
         changed = wired != old or warn != self.wired_warnings
         self.wired, self.wired_warnings = wired, warn
         return changed
@@ -1836,7 +1898,10 @@ class App:
                 "offers": self.offers,
                 "bench_lib": {t: {"name": d["name"],
                                   "terminals": d["terminals"],
-                                  "props": d["props"]}
+                                  "props": d["props"],
+                                  **({"packaged": d["packaged"],
+                                      "pin_names": d["pin_names"]}
+                                     if d.get("packaged") else {})}
                               for t, d in benchlib.PARTS.items()},
                 "bench_pins": [p for t in self.twins for p in t.bench_pins()],
                 "bench_holes": self.bench.holes}
@@ -2018,25 +2083,89 @@ class App:
         t.kept_elf = fw if fw and fw.is_file() else None
         self.twins, self.selected = [t], t.key
         # A product design: the chip and what its data sheet asks for
-        # around it, from its support-circuit record
+        # around it, from its support-circuit record; "from": a
+        # prototype template made into a board (product.convert)
         made = None
-        if tpl.get("product"):
-            try:
-                made = product.design(tpl["product"]["device"],
-                                      tpl["product"]["package"], t.key)
-            except ValueError as e:     # no record here: the bare chip
-                print(f"[pp_web] template {tid}: {e}", flush=True)
-        self.load_bench(made["bench"] if made else tpl.get("bench") or {})
+        want = tpl.get("product") or {}
+        try:
+            if want.get("from"):
+                src = next(x for x in TEMPLATES if x["id"] == want["from"])
+                proto = json.loads((store.board(src["board"]) / "board.json")
+                                   .read_text(encoding="utf-8"))
+                made = product.convert(
+                    proto, src.get("clicks") or {}, ADAPTERS, key=t.key,
+                    package=want.get("package"), bench=src.get("bench"))
+                made["design"]["from"]["template"] = src["id"]
+            elif want:
+                made = product.design(want["device"], want["package"], t.key)
+        except ValueError as e:         # no record here: the bare chip
+            print(f"[pp_web] template {tid}: {e}", flush=True)
+        self._take_design(t, made, tpl.get("bench"))
+        self._changed()
+        await self.bench_frame(None)
+        await t.start(t.kept_elf)
+
+    def _take_design(self, t: Twin, made: dict | None,
+                     bench: dict | None = None) -> None:
+        """The workspace's one board @t is product design @made (else a
+        prototype with @bench): its bench, its design block, a first
+        placement."""
+        if made and made.get("chip_setup"):
+            t.chip_setup = t.checked_chip_setup(made["chip_setup"])
         self.project.data["design"] = made["design"] if made else None
+        self.load_bench(made["bench"] if made else bench or {})
         if made:
             self.project.data["nets"] = []      # named by the design
             self.project.data["views"]["pcb"].update(
                 assignments={}, placements={}, rotations={}, routes=[])
             self.project_document()
             product.place(self.project)
+
+    async def make_board(self, key: str | None = None) -> str | None:
+        """ "Make a board from this": the prototype (board @key with the
+        Clicks on its sockets and its bench) becomes a product design on
+        this workspace, running the same firmware. The prototype is kept
+        in a file beside the workspace. Returns why not, if not."""
+        t = self.twin(key) or self.primary
+        if not t:
+            return "add a board first"
+        if len(self.twins) != 1:
+            return "a board is made from one prototype board at a time"
+        clicks = {s: c["id"] for s, c in t.clicks.items() if c}
+        try:
+            made = product.convert(
+                t.board, clicks, ADAPTERS, key=t.key,
+                vdd_mv=int(round(self.bench.vdd * 1000)),
+                bench={"parts": self.bench.data["parts"],
+                       "wires": [[_bare_end(e) for e in w]
+                                 for w in self.bench.data["wires"]]})
+        except ValueError as e:
+            return str(e)
+        self.save_workspace()
+        kept = self.workspace_file.with_name(
+            self.workspace_file.stem + ".prototype.json")
+        try:
+            shutil.copy2(self.workspace_file, kept)
+            made["design"]["from"]["workspace"] = str(kept)
+        except OSError:
+            pass
+        made["design"]["from"]["project"] = self.project.data["id"]
+        fw = t.kept_elf or t.elf
+        for old in list(self.twins):
+            await old.stop()
+        self.twins, self.selected = [], None
+        self.load_bench({})
+        # A new project: the prototype's is in the file kept beside it
+        self.project = Project({"name": made["design"]["title"]})
+        self.project.data["ui"]["view"] = "circuit"
+        new = Twin(self, t.key, made["board"])
+        new.kept_elf = fw if fw and Path(fw).is_file() else None
+        self.twins, self.selected = [new], new.key
+        self._take_design(new, made)
         self._changed()
         await self.bench_frame(None)
-        await t.start(t.kept_elf)
+        await new.start(new.kept_elf)
+        return None
 
     # -- the page -------------------------------------------------------------
 
@@ -2259,6 +2388,8 @@ class App:
                 await t.set_engine(str(req.get("engine")))
         elif kind == "template":
             await self.apply_template(str(req.get("id")))
+        elif kind == "make-board":
+            return await self.make_board(req.get("twin"))
         elif kind == "bench":
             await self.set_bench(req.get("bench") or {})
         elif kind == "bench-prop":
