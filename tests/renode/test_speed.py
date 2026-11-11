@@ -70,6 +70,8 @@ def test_a_shared_renode_keeps_nothing_between_uses():
         first = monitor(MC00, [f"sysbus ReadWord {addr}",
                                f"sysbus WriteWord {addr} 0x1234",
                                f"sysbus ReadWord {addr}",
+                               # No firmware: the CPU stays out of it
+                               "cpu IsHalted true",
                                'emulation RunFor "0.01"'])
         second = monitor(MC00, [f"sysbus ReadWord {addr}",
                                 "emulation GetTimeSourceInfo"])
@@ -92,21 +94,25 @@ def test_a_shared_run_is_the_run_alone(monkeypatch):
     assert one.uart == two.uart == alone.uart
 
 
-def test_a_use_lets_go_of_its_files(tmp_path):
+def test_a_use_lets_go_of_its_files():
     """After a use, its console file and log can be removed (Windows keeps
     open files): the clear closes what the use opened."""
+    import tempfile
     _renode()
     elf = _hello()
     from tools.pp_renode.platform import generate
-    plat = generate(MC00, tmp_path / "plat", elf=elf)
-    uart, log = tmp_path / "uart.txt", tmp_path / "renode.log"
+    # Not tmp_path: the monitor takes no space in a path of a file that
+    # does not exist yet (no 8.3 name for it)
+    tmp = Path(tempfile.mkdtemp(prefix="pp-renode-"))
+    plat = generate(MC00, tmp / "plat", elf=elf)
+    uart, log = tmp / "uart.txt", tmp / "renode.log"
     with host.shared() as h:
         h.begin(log)
         for c in [f'mach create "{MC00}"',
                   f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                   *plat.setup, f"sysbus LoadELF @{_monitor_path(elf)}",
                   f"{plat.console} CreateFileBackend @{_monitor_path(uart)} true",
-                  'emulation RunFor "1"']:
+                  'emulation RunFor "3"']:
             h.execute(c)
         h.end()
         assert "PP:EXIT" in uart.read_text(encoding="utf-8", errors="replace")
