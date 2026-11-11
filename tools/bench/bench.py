@@ -453,6 +453,9 @@ class Bench:
             return change
         cap, inst, r = self._output_route(net)
         lim = self.guard.limit_for(net)
+        if lim is not None and not lim.feed:
+            self.guard._refuse(net, "must not be driven: the board says "
+                               f"feed: false (from {', '.join(lim.source)})")
         if lim is None or lim.max_v is None or \
                 (cap == v.SUPPLY and lim.max_a is None):
             self.guard._refuse(net, "no limits known (max_v" + (

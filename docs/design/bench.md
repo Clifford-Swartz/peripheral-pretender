@@ -177,13 +177,12 @@ instruments:
   scope: {model: rigol-ds1000z, resource: "TCPIP0::192.168.1.20::INSTR"}
 wiring:
   pin:PC0: la.0                 # net: instrument.channel
-  rail:3V3: psu.1
+  rail:VBUS_VIN: psu.1          # the Nano Base's J16 input (board.json "power")
   pin:PB3: {to: scope.CH2, probe: 10}
   pin:PD1: [la.1, scope.CH1]    # one net, two instruments
   target: prog                  # the programmer, when there is one
-limits:
-  rail:3V3: {min_v: 0, max_v: 3.6, max_a: 0.1}
-  "pin:*":  {min_v: -0.3, max_v: 3.6}
+limits:                         # tighten the board's own (4.5-5.25 V, 0.5 A; pins -0.3..3.6 V)
+  rail:VBUS_VIN: {max_a: 0.1}
 safety: {approval: arm, ramp_v_per_s: 5, ramp_step_v: 0.1, audit_log: audit.jsonl}
 ```
 
@@ -208,8 +207,17 @@ layer is `tools/bench/safety.py` and the output methods of `Bench`.
   `with Bench(...)` block or a session, and interpreter exit (`atexit`). The programmer counts as
   an output: program, reset, run and halt need `arm("target")`.
 - **Limits.** A request outside the limits is refused before anything is sent. Limits come from:
-  - the board: a `board.json` `"power"` block, `{"rails": {"3V3": {"min_v", "max_v", "max_a",
-    "source"}}, "pins": {...}}`, with `source` naming the document;
+  - the board: a `board.json` `"power"` block, `{"rails": {"VTG": {"min_v", "max_v", "max_a",
+    "feed", "aliases", "source", ...}}, "pins": {...}, "mcu": {...}}`, with `source` naming the
+    document, revision and table of every number. It comes from the kit page
+    (`playbooks/kits/<id>.yaml`, `py -m tools.pp.new_board --power`; how to write one:
+    `playbooks/onboard-board.md`, Phase 2 step 6). Every board has one: the rails a person can
+    reach, the user guide's range and current for each rail that may be fed, and the MCU's
+    absolute maximum pin voltage at the nominal VDD for `pin:*`. A rail with `"feed": false`
+    (VBUS, a regulator's output, or one no document says may be fed) is never armed, whatever a
+    bench file says. A rail whose range or current no document gives has no limit, so it cannot
+    be armed until a bench file gives one. `aliases` are the web bench's names for the same net
+    (`rail:3V3` on a Curiosity Nano is its VTG);
   - the bench file's `limits` (a net or a glob such as `pin:*`).
 
   When both give a bound, the tighter one wins. An output with no known limit cannot be armed.

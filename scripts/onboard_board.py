@@ -180,7 +180,9 @@ def outputs(m, root=ROOT):
     board["fidelity"] = {"level": "datasheet", "checked":
         "Exact package and board wiring reviewed; not compared with this physical kit. "
         "Shared peripheral implementations do not validate every mode on this device."}
-    make = (f"# {banner}\nDEVICE := pic32cm1216mc00032\n"
+    if m.get("power"):          # the bench layer's rails and limits (tools/bench)
+        board["power"] = m["power"]
+    make =(f"# {banner}\nDEVICE := pic32cm1216mc00032\n"
             f"DFP_DIR := {m['dfp']['name']}/{m['dfp']['version']}/PIC32CM1216MC00032\n"
             f"VCOM_IRQ := {uart['irq']}\nVCOM_HANDLER := {uart['instance']}_Handler\n") if is_mc else None
     result = {root / "board_support" / m["id"] / "generated" / (m["firmware_board"] + "_facts.h"): qemu,

@@ -131,15 +131,30 @@ def board_pads(board: dict) -> set[str]:
 
 
 def board_limits(board: dict, board_id: str) -> dict[str, Limit]:
-    """Limits the board states: board.json "power": {"rails": {name:
-    {"min_v", "max_v", "max_a", "source"}}, "pins": {"min_v", "max_v",
-    "source"}}. "source" names the document each comes from."""
+    """Limits the board states: board.json "power" (from the kit page's
+    "power", playbooks/onboard-board.md, Phase 2 step 6):
+
+        {"rails": {name: {"min_v", "max_v", "max_a", "feed", "aliases",
+                          "source", ...}},
+         "pins": {"min_v", "max_v", "source", ...}}
+
+    "source" names the document each number comes from. A rail with
+    "feed": false is the board's own output (VBUS, a regulator's output):
+    it must not be driven, whatever a bench file says. A rail with no
+    max_v (and, for a supply, no max_a) cannot be armed until a bench file
+    gives one: no document gave it. "aliases" are other names board.json
+    uses for the same net (the web bench's "3V3")."""
     power = board.get("power") or {}
     out = {}
     for name, r in (power.get("rails") or {}).items():
         src = f"board {board_id}: {r.get('source', 'board.json')}"
-        out[f"rail:{name}"] = Limit(r.get("min_v"), r.get("max_v"),
-                                    r.get("max_a"), [src])
+        if r.get("feed") is False:
+            lim = Limit(source=[src], feed=False)
+        else:
+            lim = Limit(r.get("min_v"), r.get("max_v"), r.get("max_a"), [src])
+        for key in [name, *r.get("aliases", [])]:
+            out[f"rail:{key}"] = out[f"rail:{key}"].tighter(lim) \
+                if f"rail:{key}" in out else lim
     pins = power.get("pins")
     if pins:
         out["pin:*"] = Limit(pins.get("min_v"), pins.get("max_v"),
@@ -151,8 +166,92 @@ def board_limits(board: dict, board_id: str) -> dict[str, Limit]:
 def board_rails(board: dict | None) -> set[str]:
     rails = set(RAILS)
     if board:
-        rails |= set(((board.get("power") or {}).get("rails") or {}))
+        for name, r in ((board.get("power") or {}).get("rails") or {}).items():
+            rails |= {name, *r.get("aliases", [])}
     return rails
+
+
+def board_rail(board: dict | None, name: str) -> dict | None:
+    """The power block's entry of rail @name (or of a rail it aliases)."""
+    for key, r in (((board or {}).get("power") or {}).get("rails") or {}).items():
+        if name == key or name in r.get("aliases", []):
+            return r
+    return None
+
+
+_RAIL_NAME = re.compile(r"[A-Za-z0-9_]+$")
+
+
+def check_power(power: dict) -> list[str]:
+    """What is wrong with a board's "power" block, as the bench reads it:
+    empty when it is usable. Every number needs a source; a rail is either
+    fed (feed: where, with limits or none) or not (feed: false, no
+    limits)."""
+    problems = []
+
+    def number(where, d, key):
+        x = d.get(key)
+        if x is not None and (isinstance(x, bool)
+                              or not isinstance(x, (int, float))):
+            problems.append(f"{where}.{key}: not a number ({x!r})")
+            return None
+        return x
+    if not isinstance(power, dict):
+        return ["power: not an object"]
+    unknown = set(power) - {"rails", "pins", "mcu", "documents", "gaps"}
+    if unknown:
+        problems.append(f"power: unknown keys {sorted(unknown)}")
+    rails = power.get("rails") or {}
+    names: dict[str, str] = {}
+    for name, r in rails.items():
+        where = f"rails.{name}"
+        for key in [name, *r.get("aliases", [])]:
+            if not _RAIL_NAME.match(key):
+                problems.append(f"{where}: {key!r} is not a rail name "
+                                "(rail:<letters, digits, _>)")
+            if key in names:
+                problems.append(f"{where}: {key} is also {names[key]}")
+            names[key] = where
+        if not r.get("source"):
+            problems.append(f"{where}: no source")
+        lo, hi, amps = (number(where, r, k) for k in ("min_v", "max_v", "max_a"))
+        number(where, r, "nominal_v")
+        feed = r.get("feed")
+        if feed is False:
+            if any(x is not None for x in (lo, hi, amps)):
+                problems.append(f"{where}: feed false, yet limits")
+            continue
+        if not isinstance(feed, str) or not feed:
+            problems.append(f"{where}: feed must say where it may be fed, "
+                            "or be false")
+        if lo is not None and hi is not None and lo > hi:
+            problems.append(f"{where}: min_v {lo} above max_v {hi}")
+        if hi is not None and hi <= 0:
+            problems.append(f"{where}: max_v {hi} not above 0")
+        if amps is not None and amps <= 0:
+            problems.append(f"{where}: max_a {amps} not above 0")
+        nominal = r.get("nominal_v")
+        if isinstance(nominal, (int, float)) and hi is not None and \
+                lo is not None and not lo <= nominal <= hi:
+            problems.append(f"{where}: nominal_v {nominal} outside "
+                            f"{lo}..{hi}")
+    pins = power.get("pins")
+    if pins is not None:
+        lo, hi = number("pins", pins, "min_v"), number("pins", pins, "max_v")
+        if not pins.get("source"):
+            problems.append("pins: no source")
+        if lo is not None and hi is not None and lo > hi:
+            problems.append(f"pins: min_v {lo} above max_v {hi}")
+        if pins.get("vdd_rail") and pins["vdd_rail"] not in names:
+            problems.append(f"pins.vdd_rail {pins['vdd_rail']} is not a rail")
+        top = number("mcu", power.get("mcu") or {}, "vdd_abs_max_v")
+        if hi is not None and top is not None and hi > top:
+            problems.append(f"pins: max_v {hi} above the MCU's absolute "
+                            f"maximum VDD {top}")
+    mcu = power.get("mcu")
+    if mcu is not None and not mcu.get("source"):
+        problems.append("mcu: no source")
+    return problems
 
 
 # -- parsing -------------------------------------------------------------------------
