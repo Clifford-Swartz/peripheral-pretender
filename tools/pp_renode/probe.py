@@ -20,7 +20,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .platform import generate, load_command
+from .platform import generate
 from .run import _monitor_path, find_renode, own_config
 from .session import Monitor, _connect, _free_port
 
@@ -61,7 +61,7 @@ async def _run(elf: Path, board: str, probes: list[str], seconds: float,
             f"logFile @{_monitor_path(log)} true",
             f'mach create "{board}"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-            *plat.setup, load_command(plat, elf),
+            *plat.setup, *plat.load(elf),
             f'sysbus.{plat.port} Probe "{",".join(probes)}"',
             f"sysbus.{plat.port} Record true", ""]), encoding="utf-8")
     proc = await asyncio.create_subprocess_exec(

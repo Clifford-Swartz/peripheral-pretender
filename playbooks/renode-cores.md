@@ -239,29 +239,46 @@ Expose what peripheral models need (AVR: `CcpStatus`, the CPUINT registers,
   insn.decode are LGPL-2.1-or-later (Michael Rolnik); `disas.c` is
   GPL-2.0-or-later and is not ported (Renode disassembles with LLVM);
   scripts/decodetree.py is LGPL-2.1-or-later. target/mips: LGPL-2.1-or-later
-  (translate.c, op_helper.c, micromips/mips16e, fpu.c, dsp_helper.c).
+  (translate.c, op_helper.c, micromips/mips16e, fpu.c, dsp_helper.c), but
+  see section 10.4: not every file.
+- A QEMU file **without a licence header is GPL-2.0-or-later** (QEMU's
+  LICENSE, point 2): write its counterpart for tlib, do not copy it.
 - Our own code: pp-qemu's new files are GPL-2.0-or-later (the provenance
-  header). **target/pic16, pic18 and pic24 are entirely ours and GPL**: they
-  cannot go into LGPL tlib until the owner relicenses them (he holds the
-  copyright; the decision is his). The AVR's pp changes (AVRxt models,
-  CPUINT levels, CCP, SEI recheck) were made inside LGPL QEMU files; in the
-  port they sit in `arch/avr/pp_avrxt.c`, every call marked `pp:`, with the
-  licence marked pending. Do the same: keep GPL code isolated and say so.
+  header). The owner holds the copyright of target/pic16, pic18 and pic24
+  and of the AVR's pp changes, and **approved LGPL-2.1-or-later for them in
+  tlib** (2026-11-10): the AVRxt additions (AVRxt models, CPUINT levels,
+  CCP, SEI recheck, made inside LGPL QEMU files; in the port they sit in
+  `arch/avr/pp_avrxt.c`, every call marked `pp:`) and the three PIC cores.
+  Every tlib file of ours carries an LGPL-2.1-or-later header and the
+  provenance line. The C# models that re-express pp-qemu's hw/ in Renode
+  are under the repository's MIT licence.
+- A new core: check every file it comes from, keep code whose licence does
+  not allow LGPL out of tlib, and say so in its section.
 - Never submit any of this upstream (QEMU, Renode, Antmicro).
 
-## 9. The next cores
+## 9. The cores and the next ones
 
-| core | pp-qemu source | port notes | effort |
-|---|---|---|---|
-| PIC16 (enhanced mid-range) | target/pic16, 2.2 k lines, ours (GPL) | licence first; core registers in every bank: `ARCH_HAS_IO_HOOKS`; 14-bit words, word-addressed program memory (byte PC in tlib, as AVR); hardware stack; shadow registers on interrupt; `firmware/pic16-insn` exists | 2-3 days after the licence decision |
-| PIC18 | target/pic18, 3.1 k lines, ours (GPL) | as PIC16; plus TBLPTR/TABLAT, the access bank, FSR modes, two interrupt priorities, extended instructions | 3-4 days |
-| PIC24/dsPIC | target/pic24, 3.9 k lines, ours (GPL) | 24-bit instructions (an `insnwidth` of 24, fetched as two 16-bit words), W0-W15 in the SFR space (`ARCH_HAS_IO_HOOKS`), PSV/EDS windows, REPEAT/DO loops; dsPIC accumulators and DSP; target word 16 | 1-1.5 weeks |
-| PIC32 MIPS | QEMU target/mips (52 k lines in tcg/, LGPL) + pp's M4K/shadow sets/EIC (3ef5518b, inside LGPL files) | tlib has no MIPS: port the subset PIC32 needs (MIPS32r2, MIPS16e or microMIPS, DSP r2 on MZ, FPU on MZ EF) from QEMU 11, not from tlib's old base; the CP0, TLB-less segments, shadow register sets, EIC vectors | 3-4 weeks |
+| core | status | pp-qemu source | kits on Renode / notes | time |
+|---|---|---|---|---|
+| AVR (AVRxt) | done: sections 1-7 | target/avr (LGPL) + pp's AVRxt additions | the AVR64EA48 Curiosity Nano; the other AVR8X kits need their devices in `avr.py` (`AVR_DEVICES`) and models | per kit |
+| PIC16 (enhanced mid-range) | done: 10.1 | target/pic16, 2.2 k lines, ours (LGPL in tlib) | the five PIC16 Curiosity Nanos (any `pic16f1` device) | under a day |
+| PIC18 | done: 10.2 | target/pic18, 3.1 k lines, ours (LGPL in tlib) | the five PIC18 kits (`PIC18_DEVICES`) | |
+| PIC24/dsPIC | next | target/pic24, 3.9 k lines, ours | 24-bit instructions, W0-W15 in the SFR space, PSV/EDS windows, REPEAT/DO loops; dsPIC accumulators and DSP | 1-1.5 weeks |
+| PIC32 MIPS | next | QEMU target/mips (52 k lines in tcg/, LGPL) + pp's M4K/shadow sets/EIC | port the subset PIC32 needs from QEMU 11, not from tlib's old base; the CP0, TLB-less segments, shadow register sets, EIC vectors | 3-4 weeks |
+| PIC32 MIPS, microAptiv | next | as the M4K | PIC32MM (microMIPS), PIC32MK and MZ (DSP r2, the MZ EF's FPU, a TLB on MZ) | 1-2 weeks |
+| more kits of a done core | next | | the device's facts and models (C# ports of pp-qemu's peripherals), then the core's test file and the Renode fleet for the kit | per kit |
 
-Each estimate is for core + lockstep image + C# class; the board's models
-(C# ports of pp-qemu's peripherals) come on top, per kit.
+A time is for core + lockstep image + C# class; the board's models come on
+top, per kit. A core of ours in Renode is a tlib architecture
+(`translate-<arch>-le.so`), a C# CPU class, a platform generator in
+`tools/pp_renode/<core>.py` reached from `platform.tlib_core()` and
+`generate()`, a `CORES` entry in `lockstep.py` and a test file
+`tests/renode/test_renode_<core>.py`; section 11 builds them all.
 
-## 10. The PIC16 port (renode/pic16): what it taught
+## 10. The ported cores
+
+Each core's port, in the order they were merged (`renode/cores`).
+### 10.1 PIC16 (renode/pic16)
 
 Branches: repo `renode/pic16`, tlib and Infrastructure `pp/pic16` (on
 `pp/avr`). Status: the enhanced mid-range PIC16 core runs 8176 instructions
@@ -296,12 +313,12 @@ recipe was there.
   `Marshal.ReadByte` (no unsafe code in Renode's Roslyn).
 - **Firmware Renode's LoadELF cannot read.** An XC8 ELF has program
   addresses in words (and the configuration words at 0x8007 would land in
-  the data space). `Platform.load` names the command that loads an image
+  the data space). `Platform.loader` makes the command that loads an image
   ("sysbus.soc LoadFirmware @{elf}", a port of pp-qemu's
   pic16_load_firmware: ELF or Intel hex, flash, configuration words, user
-  ID, EEPROM, then a power-on reset); `platform.load_command()` gives it to
+  ID, EEPROM, then a power-on reset); `Platform.load()` gives it to
   run.py, session.py, pp_accept's renode_kits.py and lockstep.py, which used
-  "sysbus LoadELF" each.
+  "sysbus LoadELF" each (PIC24 and MIPS load through it too).
 - **A reset the CPU asks for.** RESET and a stack error with STVREN call
   back into C# (`tlib_pic16_reset_cause`), which records PCON0's cause and
   calls `machine.RequestReset()`: that runs at the next synchronised state,
@@ -359,3 +376,95 @@ recipe was there.
   frames) are exact.
 
 There is no fleet suite for a PIC16 kit yet, on either engine.
+
+### 10.2 PIC18 (renode/pic18)
+
+Done: tlib's `arch/pic18` (branch `pp/pic18` of tlib, from `pp/avr`; the
+glue `Cores/renode/arch/pic18` on `pp/pic18` of Infrastructure), the C#
+CPU `PP_Pic18Cpu`, the SoC `PP_Pic18Soc` (models/PP_Pic18.cs) and the
+platform generator `tools/pp_renode/pic18.py` for the five PIC18 kits
+(PIC18F57Q43, F16Q40, F16Q41, F47K42 Curiosity Nanos; Curiosity HPC with
+the PIC18F47Q10). Proof (tests/renode/test_renode_pic18.py): three images
+in lockstep with pp-qemu (isa.elf 7119, firmware/pic18-insn insn.elf 7896
+and xinst.elf 2826 instructions) and at full speed with the GPRs compared;
+isa.elf's results equal the MPLAB X simulator's golden but for
+tests/test_pic18.py's departures; pic18-hello's console on every kit as
+pp-qemu prints it; irq.elf's 16 checks; blinky's Timer0 interrupt.
+
+Licence: target/pic18 has two commits, both Peripheral Pretender's, written
+from the data sheets, no code copied from QEMU files (the QOM glue is QEMU
+API use and is not ported). The owner relicensed it for tlib: every file
+under `arch/pic18` is LGPL-2.1-or-later with the provenance line, the
+decoder generated by QEMU's decodetree.py (LGPL). hw/pic18 is not in tlib;
+PP_Pic18Soc re-expresses it in C# under the repository's MIT licence, as
+PP_Avr8x.cs did avr8x_soc.c (the same copyright holder).
+
+What the PIC18 taught (add to section 7 when a second core meets it):
+
+- **No `ARCH_HAS_IO_HOOKS`.** pp-qemu's PIC18 never lets the core registers
+  reach the bus: the translator turns WREG, BSR, PROD, PCLATH into TCG
+  globals and every other core-register or run-time operand into
+  `helper_ld`/`helper_st`, which read the CPU state. The port keeps that.
+  The bus still needs a view of them for debuggers and tools: the SoC
+  forwards 0x?D8-0x?FF (not 0x?F0-0x?F2, PCON0-2) to `CoreRead/CoreWrite`;
+  a platform without the SoC (the lockstep) has `PP_Pic18CoreRegs`.
+- **MMU mode suffixes are names in tlib's namespace.** `MMU_MODE0_SUFFIX
+  _code` redefines `ldub_code` (softmmu_exec.h): pick others (`_prog`,
+  `_dmem`, `_gpr`).
+- **GPRs that share a page with SFRs.** The Q-series has SFRs and GPRs in
+  one 1 KB page (0x400-0x7FF). pp-qemu's answer carries over unchanged: the
+  GPRs again, page aligned, at 0xC00000 (PIC18_OFFSET_RAM) through their
+  own MMU index; on Renode a MappedMemory there, and the SoC reads GPR
+  addresses of data memory through it for tools.
+- **Renode maps whole pages, once.** Program memory areas smaller than a
+  page are mapped as whole pages; two in one page (the K42's DCI at
+  0x3FFF00 and the IDs at 0x3FFFFC) must be one memory: an overlap stops
+  the platform's script without a word, and `run()` waits for its timeout.
+- **tlib's `gen_sync_pc()` is a hook.** tlib calls it before every
+  instruction with that instruction's PC; pp-qemu's PIC18 has a static one
+  that stores the next PC before a helper. The port script renames
+  pp-qemu's (`pic18_sync_npc`).
+- **A NULL TCGv.** QEMU 11 code that passes NULL for "no operand" (a carry
+  in, a core register without a global) becomes `TCGV_UNUSED` in tlib,
+  where index 0 is a valid temp: the script rewrites `return NULL`,
+  `if (g)` and `, NULL)` and refuses to finish if a NULL is left.
+- **tlib checks for leaked temps after every instruction**: the tracked
+  local temps (as the AVR's) are freed at the end of each.
+- **A helper that leaves the TB after its instruction** (a write to PCL at a
+  run-time address, SLEEP, RESET, a stack reset): tlib's `cpu_loop_exit()`
+  finds the instruction by the PC, which after a jump is anywhere, and the
+  TB's whole count stays declared. `pic18_exit_after_insn()` counts the
+  instructions run with `cpu_restore_state_and_restore_instructions_count
+  (..., true)` and puts the helper's PC back.
+- **The SoC's interrupt controller as callbacks.** pp-qemu's PIC18IntcOps
+  (resolve, taken, retfie) are `[Export]`s that ask the SoC model; GPIO 0
+  is its request line. GIE set while the line is already high raises no
+  edge: `IrqRecheck` (an export) sets `tb_restart_request`, so the next
+  TB's header returns to the CPU loop and `process_interrupt()` runs,
+  without leaving tlib.
+- **Configuration bits at power-on.** XINST, STVREN, MVECEN and RSTOSC come
+  from program memory, which the image fills after the platform is built.
+  The core calls `PowerOn` once from `cpu_exec_prologue()` (its first run)
+  and the SoC applies the power-on reset then; later resets (`machine
+  RequestReset` from the RESET instruction or a stack overflow, the CPU
+  waiting meanwhile: `reset_wait`, `cpu_has_work()` false) read them again.
+  Renode logs "No action for reset - macro <machine>.reset is not
+  registered" for each: harmless.
+- **pp-qemu's gdbstub has four registers** (PC, WREG, STATUS, BSR): the
+  lockstep compares the core registers and the access RAM as memory after
+  every step (`Core.step_memory`).
+- **pic-as images carry no label symbols**: the lockstep stops at the
+  image's first `BRA $` (0xD7FF, `--until loop`); `-misa=xinst` assembles
+  the extended instruction set, and without the SoC the lockstep takes
+  XINST from the image's configuration bits (`PP_Pic18Cpu xinst`).
+- Polling SFRs at Fosc/4 = 16 MIPS is the slow case: every SFR access is a
+  call into C#, and a TB ends after it (as pp-qemu ends it, for the
+  interrupt latency). Not measured on a free host.
+
+Not done: no PIC18 kit has an acceptance suite (no Harmony examples), so
+the fleet on Renode has nothing to run for them; the every-kit gate on
+Renode (tools/pp_accept/renode_kits.py) takes Cortex-M boards only. Not
+modelled on Renode, as on pp-qemu: everything pp-qemu logs as not
+modelled; the event recorder and probed-pad UART frames (pp-qemu's
+pp_trace/pp_wire) are not ported. The bench (session.py) takes
+PP_Pic18Soc as its console and its port (State, Drive, as PP_Port's).

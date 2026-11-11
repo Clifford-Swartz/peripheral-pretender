@@ -39,7 +39,7 @@ from typing import Callable
 from tools import store
 
 from .platform import (DEFAULT_CPU_HZ, console_sercom, generate,
-                       has_cpu, load_command)
+                       has_cpu)
 from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
@@ -171,7 +171,7 @@ class RenodeSession:
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
-                load_command(plat, self.elf),
+                *plat.load(self.elf),
                 *([] if plat.own_rate else
                   [f"cpu PerformanceInMips {int(self.mips)}"]),
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
@@ -379,7 +379,9 @@ def _architecture(device: str) -> str | None:
     dev = store.path(f"devices/{device}.json")
     if not dev.is_file():
         return None
-    return json.loads(dev.read_text(encoding="utf-8"))["device"]["architecture"]
+    doc = json.loads(dev.read_text(encoding="utf-8"))
+    # the 8-bit PICs' descriptors name the device and the architecture apart
+    return doc["device"]["architecture"] if isinstance(doc["device"], dict) else doc.get("architecture")
 
 
 def available(board: dict) -> bool:

@@ -33,7 +33,7 @@ import pytest
 
 from tools.pp.qemu import QemuNotFound, find_qemu
 from tools.pp_renode import lockstep, pic16
-from tools.pp_renode.platform import generate, load_command
+from tools.pp_renode.platform import generate
 from tools.pp_renode.run import (RenodeNotFound, _monitor_path, find_renode,
                                  own_config, run)
 from tools.pp_renode.session import Monitor, _connect, _free_port
@@ -237,7 +237,7 @@ async def _blinky(elf: Path, tmp: Path) -> tuple[list[float], str]:
         [f"include @{_monitor_path(m)}" for m in plat.models] + [
             f'mach create "{BOARD}"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-            *plat.setup, load_command(plat, elf),
+            *plat.setup, *plat.load(elf),
             f"{plat.console} CreateFileBackend @{_monitor_path(tmp)}/uart.txt true",
             ""]), encoding="utf-8")
     proc = await asyncio.create_subprocess_exec(
@@ -415,7 +415,7 @@ async def _stats(elf: Path, tmp: Path, seconds: float) -> list[int]:
         [f"include @{_monitor_path(m)}" for m in plat.models] + [
             f'mach create "{BOARD}"',
             f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-            *plat.setup, load_command(plat, elf), ""]), encoding="utf-8")
+            *plat.setup, *plat.load(elf), ""]), encoding="utf-8")
     proc = await asyncio.create_subprocess_exec(
         str(renode), "--disable-gui", "--plain", "--port", str(port),
         *own_config(tmp), _monitor_path(resc), stdin=asyncio.subprocess.DEVNULL,

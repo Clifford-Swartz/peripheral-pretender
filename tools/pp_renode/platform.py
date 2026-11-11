@@ -29,6 +29,7 @@ import re
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 from tools import store
 
@@ -411,9 +412,10 @@ class Platform:
     tables: list[Path] = field(default_factory=list)    # PP_RegBlock tables
     setup: list[str] = field(default_factory=list)  # monitor commands after it
     clicks: dict[str, str] = field(default_factory=dict)    # slot -> monitor path
-    # renode/pic16: the monitor command that loads the firmware ("{elf}" the
-    # image's monitor path) when Renode's LoadELF cannot (word addresses)
-    load: str = "sysbus LoadELF @{elf}"
+    # The tlib cores: monitor commands that load an image (image, folder)
+    # when Renode's LoadELF cannot take it as it is (PIC16, PIC24: program
+    # words at byte addresses; MIPS: virtual addresses); Platform.load()
+    loader: Callable[[Path, Path], list[str]] | None = None
     # renode/pic16: the device sets the CPU's rate itself (PIC16: Fosc/4
     # from the firmware's configuration words); a session leaves it
     own_rate: bool = False
@@ -422,43 +424,70 @@ class Platform:
     # TakeSent): serial frames on probed pads (tools/pp_renode/probe.py)
     recorder: bool = False
 
-
-def load_command(plat: "Platform", elf) -> str:
-    """The monitor command that loads @elf into @plat's machine."""
-    from .run import _monitor_path
-    return plat.load.format(elf=_monitor_path(Path(elf)))
+    def load(self, elf: Path) -> list[str]:
+        """Monitor commands that put @elf on the bus, after setup."""
+        from .run import _monitor_path
+        if self.loader is not None:
+            return self.loader(Path(elf), self.repl.parent)
+        return [f"sysbus LoadELF @{_monitor_path(Path(elf))}"]
 
 
 def _hex(v: int) -> str:
     return f"0x{v:X}"
 
 
-def has_cpu(arch: str | None, device: str) -> bool:
-    """Whether Renode has a CPU (and the models) for @device of @arch: the
-    Cortex-M cores Renode brings, and the AVR8X parts tlib's AVR core and
-    avr.py cover (renode/avr)."""
+def tlib_core(device: str) -> str | None:
+    """The core of ours in tlib that runs @device, with its platform
+    generator in this package ("avr", "pic16", "pic18", "pic24" or "mips":
+    playbooks/renode-cores.md, section 10); None for any other device. The
+    AVR8X, PIC18, PIC24 and MIPS parts are listed (the kits each port
+    checked); a PIC16 is any enhanced mid-range part (pic16.is_pic16())."""
     from .avr import AVR_DEVICES
-    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES) or \
-        _is_pic16_device(device)      # renode/pic16
+    from .mips import MIPS_DEVICES
+    from .pic18 import PIC18_DEVICES
+    from .pic24 import PIC24_DEVICES
+    d = (device or "").lower()
+    for core, devices in (("avr", AVR_DEVICES), ("pic18", PIC18_DEVICES),
+                          ("pic24", PIC24_DEVICES), ("mips", MIPS_DEVICES)):
+        if d in devices:
+            return core
+    return "pic16" if d and _is_pic16_device(d) else None
 
 
 def _is_pic16_device(device: str) -> bool:
     """renode/pic16: an enhanced mid-range PIC16 (tlib's PIC16 core)"""
     from .pic16 import is_pic16
     path = store.path(f"devices/{device}.json")
-    return path.is_file() and is_pic16(json.loads(path.read_text(encoding="utf-8")))
+    if not path.is_file():
+        return False
+    dev = json.loads(path.read_text(encoding="utf-8"))
+    # the 8-bit PICs' descriptors: a PIC18's "device" is its name alone
+    return isinstance(dev.get("device"), dict) and is_pic16(dev)
+
+
+def has_cpu(arch: str | None, device: str) -> bool:
+    """Whether Renode has a CPU (and the models) for @device of @arch: the
+    Cortex-M cores Renode brings (CPU_TYPES), and the parts our tlib cores
+    and their generators cover (tlib_core())."""
+    return arch in CPU_TYPES or tlib_core(device) is not None
+
+
+# The tlib cores whose platforms have the event recorder and probes
+# (Platform.recorder); a core opts in here and in its generate()
+RECORDER_CORES = {"pic16"}
 
 
 def has_recorder(device: str) -> bool:
-    """renode/pic16: whether @device's platform has the event recorder and
-    probes (Platform.recorder), without generating it"""
-    return bool(device) and _is_pic16_device(device)
+    """Whether @device's platform has the event recorder and probes
+    (Platform.recorder), without generating it (renode/pic16)"""
+    return bool(device) and tlib_core(device) in RECORDER_CORES
 
 
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
-    m = re.match(r"((?:SERCOM|USART|UART)\d+)\b", board.get("vcom", ""))  # sam7: (US)ART
-    if not m and board.get("vcom", "").startswith("EUSART"):  # renode/pic16
+    vcom = board.get("vcom", "")
+    m = re.match(r"((?:SERCOM|E?USART|UART)\d+)\b", vcom)  # sam7: (US)ART; PIC18: EUSART
+    if not m and vcom.startswith("EUSART"):  # renode/pic16: the kit's EUSART
         from .pic16 import console
         return console(board)
     return m.group(1) if m else None
@@ -960,6 +989,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
                      .read_text(encoding="utf-8"))
+    # -- renode/pic18: a PIC18 device has its own generator, pic18.py --------
+    from . import pic18
+    if pic18.is_pic18(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = pic18.generate(
+            board_id, board, dev, out)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        return Platform(repl, console, [], models, port, tables, setup, {})
+    # -- end renode/pic18 -----------------------------------------------------
     arch = dev["device"]["architecture"]
     # -- renode/avr: an AVR8X device has its own generator, avr.py -----------
     from . import avr
@@ -979,8 +1018,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             board_id, board, dev, out)
         repl = out / f"{board_id}.repl"
         repl.write_text("\n".join(lines), encoding="utf-8")
+        from .run import _monitor_path
         return Platform(repl, console, [], models, port, tables, setup, {},
-                        load=pic16.LOAD, own_rate=True, recorder=True)
+                        lambda image, folder: [pic16.LOAD.format(elf=_monitor_path(image))],
+                        own_rate=True, recorder="pic16" in RECORDER_CORES)
     # -- end renode/pic16 -----------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")

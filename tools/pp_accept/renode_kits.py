@@ -200,8 +200,8 @@ class Bench:
         for command in plat.setup:
             self.ask(command)
         if elf:
-            from tools.pp_renode.platform import load_command
-            self.ask(load_command(plat, elf))
+            for command in plat.load(elf):
+                self.ask(command)
         else:
             # No firmware: the CPU stays out of it, as under qtest (it would
             # fetch erased flash and lock up while time is stepped)
