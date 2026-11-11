@@ -14529,22 +14529,230 @@
   {
    "name": "CONFIG4",
    "addr": 88056,
-   "default": 65535
+   "default": 65535,
+   "fields": [
+    {
+     "name": "DSWDTPS",
+     "shift": 0,
+     "width": 5
+    },
+    {
+     "name": "DSWDTOSC",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "DSBOREN",
+     "shift": 6,
+     "width": 1
+    },
+    {
+     "name": "DSWDTEN",
+     "shift": 7,
+     "width": 1
+    },
+    {
+     "name": "DSSWEN",
+     "shift": 8,
+     "width": 1
+    },
+    {
+     "name": "RES3",
+     "shift": 9,
+     "width": 1
+    },
+    {
+     "name": "PLLDIV",
+     "shift": 10,
+     "width": 4
+    },
+    {
+     "name": "I2C1SEL",
+     "shift": 14,
+     "width": 1
+    },
+    {
+     "name": "IOL1WAY",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "CONFIG3",
    "addr": 88058,
-   "default": 65535
+   "default": 65535,
+   "fields": [
+    {
+     "name": "WPFP",
+     "shift": 0,
+     "width": 7
+    },
+    {
+     "name": "RES1",
+     "shift": 7,
+     "width": 1
+    },
+    {
+     "name": "SOSCSEL",
+     "shift": 8,
+     "width": 1
+    },
+    {
+     "name": "WDTWIN",
+     "shift": 9,
+     "width": 2
+    },
+    {
+     "name": "PLLSS",
+     "shift": 11,
+     "width": 1
+    },
+    {
+     "name": "BOREN",
+     "shift": 12,
+     "width": 1
+    },
+    {
+     "name": "WPDIS",
+     "shift": 13,
+     "width": 1
+    },
+    {
+     "name": "WPCFG",
+     "shift": 14,
+     "width": 1
+    },
+    {
+     "name": "WPEND",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "CONFIG2",
    "addr": 88060,
-   "default": 47103
+   "default": 47103,
+   "fields": [
+    {
+     "name": "POSCMD",
+     "shift": 0,
+     "width": 2
+    },
+    {
+     "name": "RES0",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "WDTCLK",
+     "shift": 3,
+     "width": 2
+    },
+    {
+     "name": "OSCIOFCN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "FCKSM",
+     "shift": 6,
+     "width": 2
+    },
+    {
+     "name": "FNOSC",
+     "shift": 8,
+     "width": 3
+    },
+    {
+     "name": "RES2",
+     "shift": 11,
+     "width": 1
+    },
+    {
+     "name": "ALTCMPI",
+     "shift": 12,
+     "width": 1
+    },
+    {
+     "name": "WDTCMX",
+     "shift": 13,
+     "width": 1
+    },
+    {
+     "name": "VBTBOR",
+     "shift": 14,
+     "width": 1
+    },
+    {
+     "name": "IESO",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "CONFIG1",
    "addr": 88062,
-   "default": 32767
+   "default": 32767,
+   "fields": [
+    {
+     "name": "WDTPS",
+     "shift": 0,
+     "width": 4
+    },
+    {
+     "name": "FWPSA",
+     "shift": 4,
+     "width": 1
+    },
+    {
+     "name": "WINDIS",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "FWDTEN",
+     "shift": 6,
+     "width": 2
+    },
+    {
+     "name": "ICS",
+     "shift": 8,
+     "width": 2
+    },
+    {
+     "name": "LPCFG",
+     "shift": 10,
+     "width": 1
+    },
+    {
+     "name": "DEBUG",
+     "shift": 11,
+     "width": 1
+    },
+    {
+     "name": "GWRP",
+     "shift": 12,
+     "width": 1
+    },
+    {
+     "name": "GCP",
+     "shift": 13,
+     "width": 1
+    },
+    {
+     "name": "JTAGEN",
+     "shift": 14,
+     "width": 1
+    },
+    {
+     "name": "SIGN",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   }
  ],
  "signals": [
@@ -15348,5 +15556,17 @@
  "events": {
   "generators": [],
   "users": []
+ },
+ "pic24": {
+  "code_end": 88056,
+  "ivt_base": 4,
+  "devid_addr": 16711680,
+  "core_end": 86,
+  "intcon2_gie": false,
+  "intcon1_div0err": -1,
+  "fnosc": [
+   88060,
+   8
+  ]
  }
 }

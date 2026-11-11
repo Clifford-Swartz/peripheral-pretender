@@ -24225,77 +24225,322 @@
   {
    "name": "FSEC",
    "addr": 44800,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "BWRP",
+     "shift": 0,
+     "width": 1
+    },
+    {
+     "name": "BSS",
+     "shift": 1,
+     "width": 2
+    },
+    {
+     "name": "BSEN",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "GWRP",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "GSS",
+     "shift": 6,
+     "width": 2
+    },
+    {
+     "name": "CWRP",
+     "shift": 8,
+     "width": 1
+    },
+    {
+     "name": "CSS",
+     "shift": 9,
+     "width": 3
+    },
+    {
+     "name": "AIVTDIS",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FBSLIM",
    "addr": 44816,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "BSLIM",
+     "shift": 0,
+     "width": 13
+    }
+   ]
   },
   {
    "name": "FSIGN",
    "addr": 44820,
-   "default": 16744447
+   "default": 16744447,
+   "fields": [
+    {
+     "name": "SIGN",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FOSCSEL",
    "addr": 44824,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "FNOSC",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "IESO",
+     "shift": 7,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FOSC",
    "addr": 44828,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "POSCMD",
+     "shift": 0,
+     "width": 2
+    },
+    {
+     "name": "OSCIOFNC",
+     "shift": 2,
+     "width": 1
+    },
+    {
+     "name": "FCKSM",
+     "shift": 6,
+     "width": 2
+    },
+    {
+     "name": "PLLKEN",
+     "shift": 8,
+     "width": 1
+    },
+    {
+     "name": "XTCFG",
+     "shift": 10,
+     "width": 2
+    },
+    {
+     "name": "XTBST",
+     "shift": 12,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FWDT",
    "addr": 44832,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "RWDTPS",
+     "shift": 0,
+     "width": 5
+    },
+    {
+     "name": "RCLKSEL",
+     "shift": 5,
+     "width": 2
+    },
+    {
+     "name": "WINDIS",
+     "shift": 7,
+     "width": 1
+    },
+    {
+     "name": "WDTWIN",
+     "shift": 8,
+     "width": 2
+    },
+    {
+     "name": "SWDTPS",
+     "shift": 10,
+     "width": 5
+    },
+    {
+     "name": "FWDTEN",
+     "shift": 15,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FPOR",
    "addr": 44836,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "BORLVL",
+     "shift": 4,
+     "width": 2
+    },
+    {
+     "name": "BISTDIS",
+     "shift": 6,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FICD",
    "addr": 44840,
-   "default": 16777183
+   "default": 16777183,
+   "fields": [
+    {
+     "name": "ICS",
+     "shift": 0,
+     "width": 2
+    },
+    {
+     "name": "JTAGEN",
+     "shift": 5,
+     "width": 1
+    },
+    {
+     "name": "DEBUG",
+     "shift": 7,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FDMTIVTL",
    "addr": 44844,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "DMTIVTL",
+     "shift": 0,
+     "width": 16
+    }
+   ]
   },
   {
    "name": "FDMTIVTH",
    "addr": 44848,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "DMTIVTH",
+     "shift": 0,
+     "width": 16
+    }
+   ]
   },
   {
    "name": "FDMTCNTL",
    "addr": 44852,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "DMTCNTL",
+     "shift": 0,
+     "width": 16
+    }
+   ]
   },
   {
    "name": "FDMTCNTH",
    "addr": 44856,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "DMTCNTH",
+     "shift": 0,
+     "width": 16
+    }
+   ]
   },
   {
    "name": "FDMT",
    "addr": 44860,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "DMTDIS",
+     "shift": 0,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FDEVOPT",
    "addr": 44864,
-   "default": 16776447
+   "default": 16776447,
+   "fields": [
+    {
+     "name": "ALTI2C1",
+     "shift": 3,
+     "width": 1
+    },
+    {
+     "name": "MCA",
+     "shift": 7,
+     "width": 1
+    },
+    {
+     "name": "MAXTEMP",
+     "shift": 8,
+     "width": 2
+    },
+    {
+     "name": "SMB3EN",
+     "shift": 10,
+     "width": 1
+    },
+    {
+     "name": "SPI2PIN",
+     "shift": 13,
+     "width": 1
+    }
+   ]
   },
   {
    "name": "FALTREG",
    "addr": 44868,
-   "default": 16777215
+   "default": 16777215,
+   "fields": [
+    {
+     "name": "CTXT1",
+     "shift": 0,
+     "width": 3
+    },
+    {
+     "name": "CTXT2",
+     "shift": 4,
+     "width": 3
+    },
+    {
+     "name": "CTXT3",
+     "shift": 8,
+     "width": 3
+    },
+    {
+     "name": "CTXT4",
+     "shift": 12,
+     "width": 3
+    }
+   ]
   }
  ],
  "signals": [
@@ -25086,5 +25331,17 @@
  "events": {
   "generators": [],
   "users": []
+ },
+ "pic24": {
+  "code_end": 44800,
+  "ivt_base": 4,
+  "devid_addr": 16711680,
+  "core_end": 92,
+  "intcon2_gie": true,
+  "intcon1_div0err": 6,
+  "fnosc": [
+   44824,
+   0
+  ]
  }
 }

@@ -1023,6 +1023,19 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                         lambda image, folder: [pic16.LOAD.format(elf=_monitor_path(image))],
                         own_rate=True, recorder="pic16" in RECORDER_CORES)
     # -- end renode/pic16 -----------------------------------------------------
+    # -- renode/pic24: a PIC24/dsPIC device, pic24.py -------------------------
+    from . import pic24
+    if pic24.is_pic24(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = pic24.generate(
+            board_id, board, dev, out, MODELS)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        from .run import _monitor_path
+        return Platform(repl, console, [], models, port, tables, setup, {},
+                        lambda image, folder: pic24.load_commands(
+                            image, folder, _monitor_path, dev))
+    # -- end renode/pic24 -----------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)

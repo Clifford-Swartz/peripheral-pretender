@@ -263,7 +263,7 @@ Expose what peripheral models need (AVR: `CcpStatus`, the CPUINT registers,
 | AVR (AVRxt) | done: sections 1-7 | target/avr (LGPL) + pp's AVRxt additions | the AVR64EA48 Curiosity Nano; the other AVR8X kits need their devices in `avr.py` (`AVR_DEVICES`) and models | per kit |
 | PIC16 (enhanced mid-range) | done: 10.1 | target/pic16, 2.2 k lines, ours (LGPL in tlib) | the five PIC16 Curiosity Nanos (any `pic16f1` device) | under a day |
 | PIC18 | done: 10.2 | target/pic18, 3.1 k lines, ours (LGPL in tlib) | the five PIC18 kits (`PIC18_DEVICES`) | |
-| PIC24/dsPIC | next | target/pic24, 3.9 k lines, ours | 24-bit instructions, W0-W15 in the SFR space, PSV/EDS windows, REPEAT/DO loops; dsPIC accumulators and DSP | 1-1.5 weeks |
+| PIC24/dsPIC | done: 10.3 | target/pic24, 3.9 k lines, ours (LGPL in tlib) | the five PIC24/dsPIC kits (`PIC24_DEVICES`) | two days |
 | PIC32 MIPS | next | QEMU target/mips (52 k lines in tcg/, LGPL) + pp's M4K/shadow sets/EIC | port the subset PIC32 needs from QEMU 11, not from tlib's old base; the CP0, TLB-less segments, shadow register sets, EIC vectors | 3-4 weeks |
 | PIC32 MIPS, microAptiv | next | as the M4K | PIC32MM (microMIPS), PIC32MK and MZ (DSP r2, the MZ EF's FPU, a TLB on MZ) | 1-2 weeks |
 | more kits of a done core | next | | the device's facts and models (C# ports of pp-qemu's peripherals), then the core's test file and the Renode fleet for the kit | per kit |
@@ -468,3 +468,91 @@ modelled on Renode, as on pp-qemu: everything pp-qemu logs as not
 modelled; the event recorder and probed-pad UART frames (pp-qemu's
 pp_trace/pp_wire) are not ported. The bench (session.py) takes
 PP_Pic18Soc as its console and its port (State, Drive, as PP_Port's).
+
+### 10.3 PIC24 and dsPIC (renode/pic24)
+
+Branches: repo `renode/pic24` (E:/pp-wt/r-pic24-repo); `pp/pic24` in tlib,
+Infrastructure and renode (E:/pp-wt/r-pic24-scratch/renode). The core is
+`arch/pic24` in tlib (`translate-pic24-le.so`, cpuType `pic24f`, `pic24e`,
+`dspic33`), the C# side `PP_Pic24Cpu.cs` and `PP_Pic24Soc.cs`, the platform
+`tools/pp_renode/pic24.py`, the tests `tests/renode/test_renode_pic24.py`.
+All five PIC24/dsPIC kits generate (DM240004, DM240016, EV10K72A,
+EV88G73A, DM330030). Two days, not 1-1.5 weeks: pp-qemu's PIC24 keeps
+the CPU's registers in its helpers, and the instruction tests with the
+MPLAB X simulator's goldens were already there.
+
+What this core taught:
+
+- **Licence.** target/pic24 is the project's own code (one commit, the pp
+  provenance header, no third-party copyright); the owner relicensed it to
+  LGPL-2.1-or-later for tlib. The QOM, gdbstub and vmstate files are not
+  ported; every tlib file carries an LGPL-2.1-or-later header and the
+  provenance line.
+- **No `ARCH_HAS_IO_HOOKS`.** Every data access goes through
+  `helper_ld`/`helper_st`, which serve the CPU's registers (W0-W15, SR,
+  CORCON, the dsPIC's accumulators) below `core_regs_end` themselves. A
+  helper without flags makes TCG write the W globals back before it and
+  reload them after: no trap and restart as AVR's `fullacc`.
+- **Two addresses for one PC.** pp-qemu puts program word P at bus address
+  2 * P. TB pcs, `CPU_PC()`, `insn_start`, breakpoints and the C# `PC`
+  property are bus addresses; `env->pc` and GDB's PC register (pp-qemu's
+  'g' packet, `GetRegister`) are P. Renode runs a breakpoint's hooks by
+  the `PC` property: with `PC` = P, `c` to a breakpoint never stopped. A
+  breakpoint on a symbol (a program address) goes at twice it on both
+  engines (`Core.bp_scale`).
+- **Renode cannot load an XC16 ELF** (four file bytes per program word, at
+  twice `p_paddr`): `pic24.load_commands()` lays it out as pp-qemu's
+  `pic24_load_elf()` over a flash erased to FF FF FF 00, for
+  `sysbus LoadBinary`. `Platform.load()` gives a platform's load commands;
+  run.py, session.py, the bench and the sweep use it, not `LoadELF`.
+- **QEMU 11 ends a TB after I/O, without -icount too.** An MMIO access in
+  the middle of a TB makes QEMU rewind and run up to that instruction as a
+  TB of its own (`cpu_io_recompile`, `-d exec` shows it). So interrupts are
+  checked right after any instruction that touched an SFR; tlib runs the
+  TB to its end. The port marks an SFR access (`io_end` from the platform)
+  and, after an instruction that accessed data, `helper_io_check` restores
+  to the next instruction and leaves the loop
+  (`cpu_restore_state_to_next_instruction`, which also counts the
+  instructions right). Without it isa_irq's stack frame held a return
+  address two instructions late.
+- **"One more instruction" must be counted.** pp-qemu takes an interrupt
+  one instruction after it becomes pending (`irq_step`). In tlib an exit
+  request (`cpu_interrupt()` sets one) brings the loop back to
+  `process_interrupt()` before any TB runs, so the step was skipped:
+  `irq_step_mark` keeps the instruction count and waits for it to move.
+- **`cpu_restore_state()` counts.** tlib's version also adds the TB's
+  instructions to the executed count. To read the PC mid-TB and go on
+  (PCL/PCH reads), use `cpu_restore_state_from_tb()`.
+- **TB length.** tlib's `TCG_MAX_INSNS` is 10000, QEMU's translator stops
+  at 512: the port caps at 512.
+- **Port script rules.** `TCGv_i32 v = NULL` is an int conversion in tlib
+  (GCC 14: an error): `MAKE_TCGV_I32(-1)`. `tlib_abort()` is not
+  noreturn: `__builtin_unreachable()` after it. A non-raw Python string
+  in a rewrite turns `\b` into a backspace: write rules as raw strings and
+  keep the expected counts.
+- **Events, not a BQL.** pp-qemu's CPU calls the SoC (traps, RESET,
+  PWRSAV, the vector taken); in tlib that is one callback,
+  `tlib_pic24_event(ev, arg)`, raised in C# as `CoreEvent`. The interrupt
+  controller pushes its best request with `tlib_pic24_set_irq(vector,
+  level)` (`PP_Pic24Cpu.SetPendingIrq`).
+- **The SoC is one peripheral.** The SFRs are one flat file with the UARTs
+  mapped over it in pp-qemu; Renode registrations cannot overlap, so
+  `PP_Pic24Soc` covers the SFR space and runs the UARTs inside, the
+  console as its own `IUART` (console and port are both `soc`). It takes
+  the CPU as a constructor argument (`cpu: cpu`), so CoreEvent is
+  subscribed before the first instruction.
+- **Reset reads the flash.** pp-qemu sets OSCCON from FNOSC (a
+  configuration word) at reset, after its loader; Renode builds the machine
+  before the image is loaded, so `PP_Pic24Soc` does that part at the first
+  access after a reset (`Boot()`), and sets the CPU's MIPS to FCY there.
+- **Lockstep through the kit.** With the core and memories alone the run
+  parted at the first SFR read (RPINR18's reset value): `Core.board` runs
+  the kit's whole generated platform. Stop before the console's polling
+  loops (pp-qemu without -icount takes UART timing from the host clock).
+  Do not step through interrupts: pp-qemu's gdbstub steps with them masked
+  (QEMU's SSTEP_NOIRQ), Renode's takes them; isa_irq is compared at full
+  speed and by its golden.
+- **Generator facts.** `devices/<device>.json` had no CORE_END, FNOSC
+  position or IVT base (pp-qemu's header had them): `pic24gen.device_json()`
+  now writes a `pic24` block and the configuration words' fields. Note
+  CORE_END is 0x56 on the PIC24FJ256GA705 (not 0x80): the first SFR.
