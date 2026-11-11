@@ -249,6 +249,9 @@ def device_json(sem: PicSem) -> str:
         "instances": [],
         "interrupts": [],
         "signals": signals,
+        # renode/pic16: the RxyPPS output code of each peripheral output
+        # (the .PIC's ppsval; the device header's tx_pps are TX1 and TX2)
+        "pps_out": dict(sorted(dev.pps_out.items())),
     }
     return json.dumps(doc, indent=1) + "\n"
 

@@ -589,6 +589,202 @@ def reset_image() -> str:
     return HEAD + RESET_BODY + TAIL.format(done=DONE)
 
 
+# -- lockstep.S: every instruction class, seeded, for the Renode port ----------
+#
+# A seeded run of every instruction of Table 37-3 but SLEEP, RESET and TRIS
+# on boundary and random operands, with W, STATUS (C, DC, Z), BSR, the file
+# register and the FSRs set at random before each. It keeps to the CPU and
+# its GPRs: f is common RAM, a GPR of a bank that has them (banks 0-24 of
+# the PIC16F18446), a core register or INDFn on GPRs, linear memory, the
+# EEPROM or program flash; never an SFR. tools/pp_renode/lockstep.py runs
+# it on pp-qemu and Renode one instruction at a time and compares the CPU
+# after each (tests/renode/test_renode_pic16.py). It ends at LOCKSTEP_DONE.
+
+LOCKSTEP_SEED = 16
+LOCKSTEP_COUNT = 1200
+LOCKSTEP_DONE = 0x3F00          # word address of done:
+GPR_BANKS = 25                  # banks 0-24: GPRs at x20h-x6Fh
+FD_OPS = BINARY + CARRY + UNARY
+CORE_F = {"WREG": 0x09, "STATUS": 0x03, "FSR0L": 0x04, "FSR0H": 0x05,
+          "FSR1L": 0x06, "FSR1H": 0x07, "BSR": 0x08, "PCLATH": 0x0A}
+
+
+class Lockstep:
+    def __init__(self, seed: int):
+        import random
+        self.rng = random.Random(seed)
+        self.out: list[str] = []
+        self.subs: list[str] = []
+        self.label = 0
+
+    def new_label(self) -> str:
+        self.label += 1
+        return f"L{self.label}"
+
+    def value(self) -> int:
+        r = self.rng
+        return r.choice(VALUES) if r.random() < 0.5 else r.randrange(256)
+
+    def emit(self, *lines: str) -> None:
+        self.out += [f"    {x}" for x in lines]
+
+    def fsr_target(self, n: int, kind: str) -> int:
+        """FSRn at a safe address of @kind; its value is returned"""
+        r = self.rng
+        if kind == "linear":
+            a = 0x2040 + r.randrange(0xF00)
+        elif kind == "flash":
+            a = 0x8000 + r.randrange(0x4000)
+        elif kind == "eeprom":
+            a = 0x7000 + r.randrange(0x100)
+        else:                                   # common RAM, traditional
+            a = 0x70 + r.randrange(15)
+        self.emit(f"movlw   0x{a >> 8:02X}", f"movwf   FSR{n}H",
+                  f"movlw   0x{a & 0xFF:02X}", f"movwf   FSR{n}L")
+        return a
+
+    def operand(self) -> str:
+        """A file register f, set up (BSR, its value)"""
+        r = self.rng
+        kind = r.choices(["common", "gpr", "core", "indf"], [4, 4, 2, 2])[0]
+        self.emit(f"movlb   {r.randrange(GPR_BANKS)}")
+        if kind == "common":
+            f = 0x70 + r.randrange(15)
+            self.emit(f"movlw   0x{self.value():02X}", f"movwf   0x{f:02X}")
+            return f"0x{f:02X}"
+        if kind == "gpr":
+            f = 0x20 + r.randrange(0x50)
+            self.emit(f"movlw   0x{self.value():02X}", f"movwf   0x{f:02X}")
+            return f"0x{f:02X}"
+        if kind == "core":
+            name = r.choice(sorted(CORE_F))
+            if name not in ("WREG", "STATUS", "BSR"):
+                self.emit(f"movlw   0x{self.value():02X}", f"movwf   {name}")
+            return name
+        n = r.randrange(2)
+        self.fsr_target(n, r.choice(["linear", "linear", "common"]))
+        self.emit(f"movlw   0x{self.value():02X}", f"movwi   0[FSR{n}]")
+        return f"INDF{n}"
+
+    def flags_and_w(self) -> None:
+        self.emit(f"movlw   0x{self.rng.randrange(8):02X}", "movwf   STATUS",
+                  f"movlw   0x{self.value():02X}")
+
+    def simple(self) -> str:
+        """A one-word instruction for after a skip or in a subroutine"""
+        r = self.rng
+        f = 0x70 + r.randrange(15)
+        return r.choice([f"movlw   0x{self.value():02X}", f"incf    0x{f:02X}, f",
+                         f"addlw   0x{self.value():02X}", f"comf    0x{f:02X}, w",
+                         f"xorwf   0x{f:02X}, f"])
+
+    def block(self) -> None:
+        r = self.rng
+        kind = r.choices(
+            ["fd", "clr", "bit", "skip", "literal", "movlb", "movlp", "ind",
+             "addfsr", "call", "callw", "brw", "bra", "goto", "pcl", "inherent"],
+            [30, 4, 8, 10, 10, 2, 2, 10, 4, 4, 2, 2, 2, 2, 2, 2])[0]
+        if kind == "fd":
+            op = r.choice(FD_OPS)
+            f = self.operand()
+            self.flags_and_w()
+            self.emit(f"{op:7} {f}, {r.randrange(2)}")
+        elif kind == "clr":
+            choice = r.choice(["clrf", "movwf", "clrw"])
+            f = self.operand()
+            self.flags_and_w()
+            self.emit("clrw" if choice == "clrw" else f"{choice:7} {f}")
+        elif kind == "bit":
+            f = self.operand()
+            self.flags_and_w()
+            self.emit(f"{r.choice(['bcf', 'bsf']):7} {f}, {r.randrange(8)}")
+        elif kind == "skip":
+            op = r.choice(["btfsc", "btfss", "decfsz", "incfsz"])
+            f = self.operand()
+            self.flags_and_w()
+            arg = r.randrange(8) if op.startswith("btf") else r.randrange(2)
+            self.emit(f"{op:7} {f}, {arg}", self.simple())
+        elif kind == "literal":
+            op = r.choice(LITERAL + ("movlw",))
+            self.flags_and_w()
+            self.emit(f"{op:7} 0x{self.value():02X}")
+        elif kind == "movlb":
+            self.emit(f"movlb   {r.randrange(64)}")
+        elif kind == "movlp":
+            self.emit(f"movlp   0x{r.randrange(128):02X}")
+        elif kind == "ind":
+            n = r.randrange(2)
+            write = r.random() < 0.5
+            target = "linear" if write else \
+                r.choice(["linear", "linear", "flash", "eeprom", "common"])
+            self.fsr_target(n, target)
+            if target in ("linear", "common"):
+                self.emit(f"movlw   0x{self.value():02X}", f"movwi   0[FSR{n}]")
+            self.flags_and_w()
+            op = "movwi" if write else "moviw"
+            if r.random() < 0.5:
+                mode = r.choice(["++FSR{}", "--FSR{}", "FSR{}++", "FSR{}--"]).format(n)
+                self.emit(f"{op}   {mode}")
+            else:
+                self.emit(f"{op}   {r.randrange(-32, 32)}[FSR{n}]")
+        elif kind == "addfsr":
+            n = r.randrange(2)
+            self.fsr_target(n, "linear")
+            self.flags_and_w()
+            self.emit(f"addfsr  FSR{n}, {r.randrange(-32, 32)}")
+        elif kind in ("call", "callw"):
+            sub = self.new_label()
+            ret = r.choices(["return", "retlw", "retfie"], [5, 5, 1])[0]
+            self.subs += [f"{sub}:", f"    {self.simple()}",
+                          f"    retlw   0x{self.value():02X}" if ret == "retlw"
+                          else f"    {ret}"]
+            self.flags_and_w()
+            if kind == "call":
+                self.emit(f"movlp   high({sub})", f"call    {sub} & 0x7FF")
+            else:
+                self.emit(f"movlp   high({sub})", f"movlw   low({sub})", "callw")
+            if ret == "retfie":
+                self.emit("bcf     INTCON, 7")     # GIE back off
+        elif kind == "brw":
+            self.flags_and_w()
+            self.emit(f"movlw   {r.randrange(3)}", "brw", "movlw   0xE1",
+                      "movlw   0xE2", "movlw   0xE3")
+        elif kind == "bra":
+            to = self.new_label()
+            self.flags_and_w()
+            self.emit(f"bra     {to}", *[self.simple() for _ in range(r.randrange(3))])
+            self.out.append(f"{to}:")
+        elif kind == "goto":
+            to = self.new_label()
+            self.flags_and_w()
+            self.emit(f"movlp   high({to})", f"goto    {to} & 0x7FF", self.simple())
+            self.out.append(f"{to}:")
+        elif kind == "pcl":
+            to = self.new_label()
+            self.flags_and_w()
+            if r.random() < 0.5:
+                self.emit("movf    PCL, w")
+            else:
+                self.emit(f"movlp   high({to})", f"movlw   low({to})",
+                          "movwf   PCL", self.simple())
+                self.out.append(f"{to}:")
+        else:
+            self.flags_and_w()
+            self.emit(r.choice(["nop", "clrwdt"]))
+
+
+def lockstep_image(seed: int = LOCKSTEP_SEED,
+                   count: int = LOCKSTEP_COUNT) -> str:
+    g = Lockstep(seed)
+    g.out = ["main:", "    clrf    STATUS", "    movlb   0"]
+    for _ in range(count):
+        g.block()
+    g.emit("movlp   high(done)", "goto    done & 0x7FF")
+    return (HEAD + "\n".join(g.out + g.subs) + "\n\n"
+            "    PSECT   lockdone, class=CODE, delta=2, abs\n"
+            f"    ORG     0x{LOCKSTEP_DONE:04X}\n" + TAIL.format(done=DONE))
+
+
 def main(argv: list[str]) -> int:
     out = Path(argv[1]) if len(argv) > 1 else Path(__file__).parent
     out.mkdir(parents=True, exist_ok=True)
@@ -596,6 +792,8 @@ def main(argv: list[str]) -> int:
     (out / "core.S").write_text(core(), encoding="utf-8", newline="\n")
     (out / "reset.S").write_text(reset_image(), encoding="utf-8",
                                  newline="\n")
+    (out / "lockstep.S").write_text(lockstep_image(), encoding="utf-8",
+                                    newline="\n")
     return 0
 
 

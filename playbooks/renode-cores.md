@@ -260,3 +260,102 @@ Expose what peripheral models need (AVR: `CcpStatus`, the CPUINT registers,
 
 Each estimate is for core + lockstep image + C# class; the board's models
 (C# ports of pp-qemu's peripherals) come on top, per kit.
+
+## 10. The PIC16 port (renode/pic16): what it taught
+
+Branches: repo `renode/pic16`, tlib and Infrastructure `pp/pic16` (on
+`pp/avr`). Status: the enhanced mid-range PIC16 core runs 8176 instructions
+of every class (`firmware/pic16-insn` lockstep.elf, seeded) in lockstep with
+pp-qemu, register for register, and the same image at full speed to the
+same registers and every GPR bank; the three instruction images
+(alu, core, reset) log on Renode what they log on pp-qemu, byte for byte
+(and so what the MPLAB X simulator logs, but DC after ADDWFC/SUBWFB, as on
+pp-qemu); pic16-hello prints pp-qemu's console on all five PIC16 Curiosity
+Nanos; blinky's Timer0 interrupt paces LED0 at 2 Hz and SW0 is read
+(`tests/renode/test_renode_pic16.py`). Time: under a day, once the AVR's
+recipe was there.
+
+- **Licence.** target/pic16 is ours (every file carries the pp provenance
+  header and GPL-2.0-or-later; no code from GPL-only QEMU files: the
+  boilerplate follows target/avr, which is LGPL; disas.c is our own table
+  and is not ported). The owner relicensed it to LGPL-2.1-or-later for
+  tlib; every tlib file says so. The C# device (PP_Pic16.cs) ports
+  hw/pic16, also ours, under the repo's MIT licence.
+- **Not every bus-space register needs `ARCH_HAS_IO_HOOKS`.** pp-qemu's
+  PIC16 never puts a core register (x00h-x0Bh) on the bus: translate.c
+  handles f < 0x0C itself and INDFn goes through a helper. Only a debugger
+  reads them through the bus, and the device model answers from the core
+  (`tlib_pic16_core_read/write`, PP_Pic16Cpu.CoreRead). The PIC16 port
+  does not define the hooks.
+- **Share the device's memory with the core.** GPRs and SFRs share the
+  data space's pages, so in tlib every data access would be I/O, a trip to
+  C#. pp-qemu gives the CPU the device's array and a map of the GPR bytes;
+  here the C# device allocates both unmanaged (`Marshal.AllocHGlobal`) and
+  hands the pointers to tlib (`tlib_pic16_set_memory`): GPRs never leave
+  tlib, SFRs go to the bus. The device reads the same bytes with
+  `Marshal.ReadByte` (no unsafe code in Renode's Roslyn).
+- **Firmware Renode's LoadELF cannot read.** An XC8 ELF has program
+  addresses in words (and the configuration words at 0x8007 would land in
+  the data space). `Platform.load` names the command that loads an image
+  ("sysbus.soc LoadFirmware @{elf}", a port of pp-qemu's
+  pic16_load_firmware: ELF or Intel hex, flash, configuration words, user
+  ID, EEPROM, then a power-on reset); `platform.load_command()` gives it to
+  run.py, session.py, pp_accept's renode_kits.py and lockstep.py, which used
+  "sysbus LoadELF" each.
+- **A reset the CPU asks for.** RESET and a stack error with STVREN call
+  back into C# (`tlib_pic16_reset_cause`), which records PCON0's cause and
+  calls `machine.RequestReset()`: that runs at the next synchronised state,
+  so until then the core must not go on. `reset_pending` makes
+  `cpu_has_work()` false; `cpu_reset()` clears it.
+- **Two IRQ lines into one `CPU_INTERRUPT_HARD`.** `tlib_set_irq` clears
+  HARD when any line drops, and Renode drops OnGPIO before the CPU has
+  started. Keep the lines in the core (`irq_level`, set by an export in
+  OnGPIO) and give `base.OnGPIO` the OR of them (it also wakes a sleeping
+  CPU).
+- **MMU suffixes.** `_data` is tlib's own (the NB_MMU_MODES index) and
+  `_code` collides with `ldub_code`: PIC16 uses `_flash` and `_ram`, as the
+  AVR's `_flash` and `_sram`.
+- **Temps.** tlib checks for leaked temps after every instruction; free
+  them all there. Plain temps do when no translator reads one after a
+  label (the PIC16's skips branch only to their two exits).
+- **`cpu_exit()`** (GIE set with an interrupt pending, an SFR write through
+  an FSR) is `tb_restart_request = 1`: the next TB's header leaves.
+- **Peripherals that are not on the CPU's bus.** The port and the EUSARTs
+  are reached through the device's SFRs, but the bench needs `sysbus.port
+  State/Drive` and `connector Connect sysbus.eusart1`: they are
+  peripherals at bus addresses the CPU never reaches (0x20000 up).
+- **pic-as images have no symbol table.** lockstep reads the symbol table
+  at the end of `<image>.lst` (words) or takes a byte address (`--until
+  0x7E00`). In generated sources write `call label & 0x7FF` after a
+  `movlp high(label)`, or pic-as warns of a fixup overflow beyond 2K words.
+- **Pacing.** The device sets PerformanceInMips to Fosc/4 (whole MIPS, at
+  least 1) on every clock change, as the AVR's CLKCTRL model does.
+
+- **Frames on pads, the recorder, pad statistics** (the bench's twin and
+  logic analyzer need them). pp-qemu's PpWire (hw/misc/pp_wire.c) draws a
+  serial frame on a probed pad edge by edge, each edge at the frame's start
+  plus i x num / den ns rounded down, a back-to-back frame starting where
+  the last ended. On Renode a timer fires late (at the CPU's next sync), so
+  never take the time from the handler: record each edge at its *scheduled*
+  time (PP_Pic16Timer.At), start a chained frame at the last one's end, and
+  let the port's recorder keep (t, pad, level) with the time it is handed.
+  The PIC16 port records every pad edge (Record, Levels, TakeRecords), the
+  EUSART each character's start (TakeSent), and accounts each pad's time
+  driven high and low (Stats, pp-qemu's pX-stats). `Platform.recorder`
+  says a platform has them: tools/pp_renode/probe.py runs a probed image,
+  the bench's Renode twin (tools/bench/drivers/twin_engines.py) then gives
+  pad waveforms exact to the ns and the console with each character's
+  time, and RenodeSession's pins become driven-high/low fractions. The
+  probe test (test_renode_pic16.py) decodes every kit's TX pad to the
+  bytes sent, at Fosc / (4 (SPBRG + 1)) = 8625 ns a bit, exactly.
+- **The descriptor's PPS codes.** devices/<device>.json "pps_out" (the
+  EDC's ppsval of every peripheral output, generator/mchpgen/pic16gen.py
+  device_json, PIC16 only) is what pp-qemu's header has as tx_pps; the
+  device table's "pps" lines carry it to the C# device.
+- **Delays run on instruction counts.** XC8's __delay_ms counts a taken
+  branch as two cycles; tlib charges every instruction one (Fosc/4 at
+  PerformanceInMips), so a 150 ms delay takes 100 ms, as it does on
+  pp-qemu at its own rate. Timers in virtual time (Timer0, the EUSART's
+  frames) are exact.
+
+There is no fleet suite for a PIC16 kit yet, on either engine.

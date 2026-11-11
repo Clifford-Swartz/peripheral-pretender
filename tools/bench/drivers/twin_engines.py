@@ -27,6 +27,12 @@ bytes. No circuit co-simulation either. These are features["pad_waveforms"]
 and features["cosim"]: false, and the twin raises Unsupported for them
 rather than return a flat line.
 
+renode/pic16: a platform with an event recorder (Platform.recorder: the
+PIC16 kits) has its port record every pad edge in virtual time and its
+serial models draw their frames on the captured pads (probed), as pp-qemu
+does: pads come back edge by edge, exact to the nanosecond, the console
+with each character's own time, and features["pad_waveforms"] is true.
+
 choose() picks the engine for a kit: the "engine" option ("qemu",
 "renode", "auto"); with "auto" ($PP_TWIN_ENGINE, else board.json
 "engine", else qemu): Renode where a kit has moved to it, QEMU for the
@@ -136,6 +142,18 @@ class RenodeEngine:
     def __init__(self, tw):
         self.tw = tw
         self.step_s = float(tw.options.get("renode_step_s", 1e-3))
+        # renode/pic16: the recorder's edges and frames on probed pads
+        if self._recorder():
+            self.features = {"pad_waveforms": True, "pad_edges": "every edge",
+                             "console": True, "cosim": False}
+
+    def _recorder(self) -> bool:
+        """renode/pic16: whether the board's platform has the recorder"""
+        try:
+            from tools.pp_renode.platform import has_recorder
+        except ImportError:
+            return False
+        return bool(self.tw.board) and has_recorder(self.tw.board.get("device", ""))
 
     def available(self) -> tuple[bool, str]:
         try:
@@ -150,7 +168,7 @@ class RenodeEngine:
         return True, ""
 
     def resolution_ns(self) -> float:
-        return self.step_s * 1e9
+        return 1.0 if self.features["pad_waveforms"] else self.step_s * 1e9
 
     def run(self, elf: Path, pads: list[str], span_s: float, stop) -> RunData:
         if self.tw.options.get("circuit"):
@@ -161,7 +179,7 @@ class RenodeEngine:
             raise InstrumentError(f"twin (Renode) run failed: {e}") from None
 
     async def _run(self, elf, pads, span_s, stop) -> RunData:
-        from tools.pp_renode.platform import generate
+        from tools.pp_renode.platform import generate, load_command
         from tools.pp_renode.run import _monitor_path, find_renode, own_config
         from tools.pp_renode.session import (HEX3, Monitor, _connect,
                                              _free_port)
@@ -171,12 +189,15 @@ class RenodeEngine:
         if not plat.console or not plat.port:
             raise Unsupported(f"{board['id']}: no console or PORT on Renode")
         mport, uport = _free_port(), _free_port()
+        rec = plat.recorder         # renode/pic16
         resc = out / "bench.resc"
         resc.write_text("\n".join(
             [f"include @{_monitor_path(m)}" for m in plat.models] + [
                 f'mach create "{board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
-                *plat.setup, f"sysbus LoadELF @{_monitor_path(Path(elf))}",
+                *plat.setup, load_command(plat, elf),
+                *([f'sysbus.{plat.port} Probe "{",".join(pads)}"',
+                   f"sysbus.{plat.port} Record true"] if rec else []),
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom", ""]),
             encoding="utf-8")
@@ -204,17 +225,41 @@ class RenodeEngine:
             start = await levels()
             for p, lv in start.items():
                 groups[p] = {"level": lv, "edges": [], "busy": []}
+            if rec:
+                # renode/pic16: the recorder's levels at the start
+                from tools.pp_renode.probe import parse_records
+                for line in (await mon.execute(
+                        f"sysbus.{plat.port} Levels")).splitlines():
+                    pad_lv = line.split()
+                    if len(pad_lv) == 2 and pad_lv[0] in groups:
+                        groups[pad_lv[0]]["level"] = int(pad_lv[1])
             console: list[tuple[int, int]] = []
-            step_ns = int(round(self.step_s * 1e9))
+            # renode/pic16: the recorder keeps every edge; a step is how often
+            # a stop is seen
+            step_s = max(self.step_s, 0.05) if rec else self.step_s
+            step_ns = int(round(step_s * 1e9))
             t = 0
-            steps = max(1, int(round(span_s / self.step_s)))
-            log("api", f"renode: {steps} steps of {self.step_s:g} s, "
+            steps = max(1, int(round(span_s / step_s)))
+            log("api", f"renode: {steps} steps of {step_s:g} s, "
                 f"pads {','.join(pads) or '-'}")
             for _ in range(steps):
                 if stop.is_set():
                     break
-                await mon.execute(f'emulation RunFor "{self.step_s:.9f}"')
+                await mon.execute(f'emulation RunFor "{step_s:.9f}"')
                 t += step_ns
+                if rec:
+                    # renode/pic16: every edge, and each character's time
+                    edges: dict = {}
+                    parse_records(await mon.execute(
+                        f"sysbus.{plat.port} TakeRecords"), edges)
+                    for p in groups:
+                        groups[p]["edges"] += edges.get(p, [])
+                    for line in (await mon.execute(
+                            f"sysbus.{plat.console} TakeSent")).splitlines():
+                        tb = line.split()
+                        if len(tb) == 2 and tb[0].isdigit():
+                            console.append((int(tb[0]), int(tb[1])))
+                    continue
                 for p, lv in (await levels()).items():
                     g = groups[p]
                     last = g["edges"][-1][1] if g["edges"] else g["level"]
@@ -236,7 +281,7 @@ class RenodeEngine:
             if proc.returncode is None:
                 proc.kill()
                 await proc.wait()
-        return RunData("renode", t, float(step_ns), groups, console)
+        return RunData("renode", t, self.resolution_ns(), groups, console)
 
 
 def choose(tw) -> tuple[object, str]:
