@@ -411,6 +411,18 @@ class Platform:
     tables: list[Path] = field(default_factory=list)    # PP_RegBlock tables
     setup: list[str] = field(default_factory=list)  # monitor commands after it
     clicks: dict[str, str] = field(default_factory=dict)    # slot -> monitor path
+    # renode/pic16: the monitor command that loads the firmware ("{elf}" the
+    # image's monitor path) when Renode's LoadELF cannot (word addresses)
+    load: str = "sysbus LoadELF @{elf}"
+    # renode/pic16: the device sets the CPU's rate itself (PIC16: Fosc/4
+    # from the firmware's configuration words); a session leaves it
+    own_rate: bool = False
+
+
+def load_command(plat: "Platform", elf) -> str:
+    """The monitor command that loads @elf into @plat's machine."""
+    from .run import _monitor_path
+    return plat.load.format(elf=_monitor_path(Path(elf)))
 
 
 def _hex(v: int) -> str:
@@ -422,12 +434,23 @@ def has_cpu(arch: str | None, device: str) -> bool:
     Cortex-M cores Renode brings, and the AVR8X parts tlib's AVR core and
     avr.py cover (renode/avr)."""
     from .avr import AVR_DEVICES
-    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES)
+    return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES) or \
+        _is_pic16_device(device)      # renode/pic16
+
+
+def _is_pic16_device(device: str) -> bool:
+    """renode/pic16: an enhanced mid-range PIC16 (tlib's PIC16 core)"""
+    from .pic16 import is_pic16
+    path = store.path(f"devices/{device}.json")
+    return path.is_file() and is_pic16(json.loads(path.read_text(encoding="utf-8")))
 
 
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
     m = re.match(r"((?:SERCOM|USART|UART)\d+)\b", board.get("vcom", ""))  # sam7: (US)ART
+    if not m and board.get("vcom", "").startswith("EUSART"):  # renode/pic16
+        from .pic16 import console
+        return console(board)
     return m.group(1) if m else None
 
 
@@ -938,6 +961,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         repl.write_text("\n".join(lines), encoding="utf-8")
         return Platform(repl, console, [], models, port, tables, setup, {})
     # -- end renode/avr -------------------------------------------------------
+    # -- renode/pic16: an enhanced mid-range PIC16, pic16.py -------------------
+    from . import pic16
+    if pic16.is_pic16(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = pic16.generate(
+            board_id, board, dev, out)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        return Platform(repl, console, [], models, port, tables, setup, {},
+                        load=pic16.LOAD, own_rate=True)
+    # -- end renode/pic16 -----------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")
     out.mkdir(parents=True, exist_ok=True)

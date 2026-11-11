@@ -15,7 +15,13 @@ has the core, its flash and its RAM, nothing else. pp-qemu runs the whole
 kit; a peripheral access would read differently.
 
 Each core: CORES[name] says pp-qemu's machine and binary, Renode's CPU
-class, its cpuType and the memories (playbooks/renode-cores.md).
+class, its cpuType and the memories (playbooks/renode-cores.md). A core
+whose CPU cannot run without its device (the PIC16: GPRs and SFRs share the
+data space) names a board instead, and Renode runs the board's platform
+(platform.generate()) with its loader, pp-qemu the kit.
+
+--until takes a symbol, or a byte address (0x...). PIC images (pic-as)
+carry no symbol table: their list file's (<image>.lst) is read, in words.
 """
 
 from __future__ import annotations
@@ -43,6 +49,7 @@ class Core:
     cpu_args: dict          # more constructor arguments
     memories: list          # (name, base, size) on Renode's system bus
     reg_layout: list        # ('g' packet) (name, bytes), in order
+    board: str | None = None    # renode/pic16: the board's platform instead
 
 
 CORES = {
@@ -51,6 +58,12 @@ CORES = {
     "avr": Core("avr", "avr64ea48-cnano", "PP_AvrCpu", "avrxt", {"initSp": "0x7FFF"},
                 [("flash", 0x0, 0x10000), ("sram", 0x806800, 0x1800)],
                 [(f"r{i}", 1) for i in range(32)] + [("sreg", 1), ("sp", 2), ("pc", 4)]),
+    # renode/pic16: the PIC16F18446 Curiosity Nano (DM164144), whose chip
+    # firmware/pic16-insn targets; pp-qemu's 'g' packet (gdbstub.c)
+    "pic16": Core("pic16", "pic16-kit,chip=pic16f18446-soc,led0-pad=RA2,sw0-pad=RC2",
+                  "PP_Pic16Cpu", "pic16f1", {}, [],
+                  [("w", 1), ("status", 1), ("bsr", 1), ("pclath", 1), ("fsr0", 2),
+                   ("fsr1", 2), ("stkptr", 1), ("pc", 4)], board="dm164144"),
 }
 
 
@@ -146,14 +159,23 @@ def renode_platform(core: Core, out: Path) -> Path:
 
 
 def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subprocess.Popen:
-    repl = renode_platform(core, out)
+    if core.board:
+        # renode/pic16: the board's platform, its models and loader
+        from .platform import generate, load_command
+        plat = generate(core.board, out / "plat")
+        lines = [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            'mach create "lockstep"',
+            f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+            *plat.setup, load_command(plat, elf)]
+    else:
+        repl = renode_platform(core, out)
+        lines = [f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",
+                 'mach create "lockstep"',
+                 f"machine LoadPlatformDescription @{_monitor_path(repl)}",
+                 f"sysbus LoadELF @{_monitor_path(elf)}"]
     resc = out / "lockstep.resc"
-    resc.write_text("\n".join([
-        f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",
-        'mach create "lockstep"',
-        f"machine LoadPlatformDescription @{_monitor_path(repl)}",
-        f"sysbus LoadELF @{_monitor_path(elf)}",
-        f"machine StartGdbServer {port}", ""]), encoding="utf-8")
+    resc.write_text("\n".join(lines + [f"machine StartGdbServer {port}", ""]),
+                    encoding="utf-8")
     return subprocess.Popen(
         [str(find_renode()), "--disable-gui", "--plain", "--port", "-1",
          *own_config(out), _monitor_path(resc)],
@@ -161,19 +183,35 @@ def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subp
 
 
 def symbol(elf: Path, name: str) -> int | None:
-    """The address of @name in @elf (ELF32 little-endian symbol table)."""
+    """The address of @name in @elf (ELF32 little-endian symbol table); a
+    byte address "0x..." as it is; a pic-as image's symbol from its list
+    file, a word address, as a byte address."""
+    import re
+    if name.startswith("0x"):
+        return int(name, 16)
     from elftools.elf.elffile import ELFFile        # pyelftools
     with elf.open("rb") as f:
         tab = ELFFile(f).get_section_by_name(".symtab")
         hits = tab.get_symbol_by_name(name) if tab else None
-        return hits[0]["st_value"] if hits else None
+        if hits:
+            return hits[0]["st_value"]
+    lst = elf.with_suffix(".lst")
+    if lst.is_file():
+        # the list file's symbol table: "name ADDR" pairs, words
+        m = re.search(rf"(?:^|\s){re.escape(name)} ([0-9A-F]{{4}})\b",
+                      lst.read_text(errors="replace").split("Symbol Table")[-1])
+        if m:
+            return int(m.group(1), 16) * 2
+    return None
 
 
 def run_to(elf: Path, core_name: str = "avr", until: str = "done",
-           memory: tuple[int, int] | None = None, out: Path | None = None) -> Result:
+           memory: tuple[int, int] | list | None = None, out: Path | None = None) -> Result:
     """Run both engines at full speed (translation blocks of many
     instructions, chained) to the symbol @until and compare the registers
-    and @memory (data-space base, size: read over GDB) there."""
+    and @memory (data-space base, size: read over GDB; or a list of such)
+    there."""
+    ranges = [memory] if isinstance(memory, tuple) else list(memory or [])
     core = CORES[core_name]
     tmp = Path(out or tempfile.mkdtemp(prefix="pp-lockstep-"))
     tmp.mkdir(parents=True, exist_ok=True)
@@ -190,16 +228,18 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
             c.command(f"Z0,{stop_pc:x},2", lambda p: p in ("OK", "") or p.startswith("E"))
             c.command("c", lambda p: p[:1] in ("S", "T"))
             regs = decode(core.reg_layout, c.regs())
-            mem = c.command(f"m{memory[0]:x},{memory[1]:x}",
-                            lambda p: p[:1] not in ("S", "T", "O")) if memory else ""
+            mem = [c.command(f"m{base:x},{size:x}", lambda p: p[:1] not in ("S", "T", "O"))
+                   for base, size in ranges]
             seen[name] = (regs, mem)
         (a, ma), (b, mb) = seen["qemu"], seen["renode"]
         if a != b:
             diff = ", ".join(f"{k}: qemu {a[k]:#x} renode {b[k]:#x}" for k in a if a[k] != b[k])
             return Result(0, f"at {until}: {diff}", a)
-        if ma != mb:
-            first = next(i for i in range(0, min(len(ma), len(mb)), 2) if ma[i:i + 2] != mb[i:i + 2])
-            return Result(0, f"at {until}: memory differs from {memory[0] + first // 2:#x}", a)
+        for (base, _), x, y in zip(ranges, ma, mb):
+            if x != y:
+                first = next((i for i in range(0, min(len(x), len(y)), 2) if x[i:i + 2] != y[i:i + 2]),
+                             min(len(x), len(y)))
+                return Result(0, f"at {until}: memory differs from {base + first // 2:#x}", a)
         return Result(0, None, a)
     finally:
         for c in (q, r):
@@ -211,9 +251,10 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
 
 
 def renode_at(elf: Path, core_name: str = "avr", until: str = "done",
-              out: Path | None = None) -> dict:
+              out: Path | None = None, memory: list | None = None) -> dict:
     """Renode alone: run @elf to the symbol @until, its registers there
-    (for checks against the data sheet where pp-qemu differs)."""
+    (for checks against the data sheet where pp-qemu differs); with
+    @memory ((base, size), ...) the bytes there too, under "memory"."""
     core = CORES[core_name]
     tmp = Path(out or tempfile.mkdtemp(prefix="pp-lockstep-"))
     tmp.mkdir(parents=True, exist_ok=True)
@@ -225,7 +266,13 @@ def renode_at(elf: Path, core_name: str = "avr", until: str = "done",
         r.command("?")
         r.command(f"Z0,{symbol(elf, until):x},2", lambda p: p in ("OK", "") or p.startswith("E"))
         r.command("c", lambda p: p[:1] in ("S", "T"))
-        return decode(core.reg_layout, r.regs())
+        regs = decode(core.reg_layout, r.regs())
+        if memory:
+            regs["memory"] = b"".join(
+                bytes.fromhex(r.command(f"m{base:x},{size:x}",
+                                        lambda p: p[:1] not in ("S", "T", "O")))
+                for base, size in memory)
+        return regs
     finally:
         if r:
             r.close()
@@ -289,10 +336,11 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", type=Path, help="keep the logs here")
     ap.add_argument("--run", action="store_true",
                     help="run at full speed to --until, compare registers and --memory")
-    ap.add_argument("--memory", help="base,size (hex) of memory to compare with --run")
+    ap.add_argument("--memory", action="append",
+                    help="base,size (hex) of memory to compare with --run (repeatable)")
     a = ap.parse_args(argv)
     if a.run:
-        mem = tuple(int(x, 16) for x in a.memory.split(",")) if a.memory else None
+        mem = [tuple(int(x, 16) for x in m.split(",")) for m in a.memory or []]
         res = run_to(a.elf, a.core, a.until, mem, a.out)
         if res.mismatch:
             print(f"DIFFER {res.mismatch}")

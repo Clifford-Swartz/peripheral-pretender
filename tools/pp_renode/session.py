@@ -39,7 +39,7 @@ from typing import Callable
 from tools import store
 
 from .platform import (DEFAULT_CPU_HZ, console_sercom, generate,
-                       has_cpu)
+                       has_cpu, load_command)
 from .run import _monitor_path, find_renode, own_config
 
 POLL_S = 1 / 20
@@ -169,8 +169,9 @@ class RenodeSession:
                 f'mach create "{self.board["id"]}"',
                 f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
                 *plat.setup,
-                f"sysbus LoadELF @{_monitor_path(self.elf)}",
-                f"cpu PerformanceInMips {int(self.mips)}",
+                load_command(plat, self.elf),
+                *([] if plat.own_rate else
+                  [f"cpu PerformanceInMips {int(self.mips)}"]),
                 f'emulation CreateServerSocketTerminal {uport} "vcom" false',
                 f"connector Connect sysbus.{plat.console} vcom",
                 *([] if self.before_start else ["start"]), ""]),
@@ -184,6 +185,13 @@ class RenodeSession:
         self.monitor = Monitor(reader, writer, self.board["id"])
         # The script has run once its machine's prompt shows
         await asyncio.wait_for(self.monitor.wait_prompt(), 60)
+        if plat.own_rate:
+            # renode/pic16: the device's rate is the chip's, and the top
+            said = await self.monitor.execute("cpu PerformanceInMips")
+            m = re.search(r"0x[0-9A-Fa-f]+|\d+", said)     # "0x00000008"
+            if m:
+                self.mips = float(int(m.group(0), 0))
+                self.cpu_hz = int(self.mips * 1e6)
         for command in self.before_start:
             said = await self.monitor.execute(command)
             if MONITOR_ERROR in said:
