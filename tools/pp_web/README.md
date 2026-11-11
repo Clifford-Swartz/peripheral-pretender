@@ -63,9 +63,9 @@ MPLAB, and with `--watch` on that folder the page follows every build.
   Its signals (ALERT on INT) light from the PORT's `pa-levels`/`pb-levels`, which include
   external drivers and pulls.
 - Engines: a board runs on pp-qemu or on Renode (`tools/pp_renode/session.py` gives the
-  server the same session). The side panel's **Engine** picks for a board: its own (the
-  board's `"engine"` in `board.json`, else pp-qemu), pp-qemu or Renode; the workspace file's
-  `"engine"` picks for every board without a choice. A board chosen for Renode runs on
+  server the same session). The side panel's **Engine** picks for a board: the default (the
+  workspace file's `"engine"`, else the board's `"engine"` in `board.json`, else pp-qemu),
+  pp-qemu or Renode. A board chosen for Renode runs on
   pp-qemu while Renode cannot run what is there (a Click with no Renode model yet, a
   recording, a fault), and the panel says why. What each engine has:
   `docs/design/renode-workspace.md`.

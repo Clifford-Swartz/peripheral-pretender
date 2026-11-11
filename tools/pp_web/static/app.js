@@ -1229,7 +1229,7 @@ function showEngine(tv) {
   for (const o of $("engine").options) {
     o.disabled = o.value !== "auto" && !tv.engines.includes(o.value);
     if (o.value === "auto") {
-      o.textContent = `Board's own (${tv.engineDefault === "renode" ? "Renode" : "pp-qemu"})`;
+      o.textContent = `Default (${tv.engineDefault === "renode" ? "Renode" : "pp-qemu"})`;
     }
   }
   $("engine").value = tv.engineChoice;

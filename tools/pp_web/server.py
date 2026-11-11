@@ -539,7 +539,7 @@ class Twin:
                 "chip_setup": self.chip_setup, "name": self.board["name"], "spi_hosts": self.hosts["spi"],
                 "engine": self.engine, "engines": self.engines,
                 "engine_choice": self.engine_choice or "auto",
-                "engine_default": board_engine(self.board),
+                "engine_default": self.engine_default,
                 "engine_running": self.running_engine,
                 "engine_reason": self.engine_reason,
                 "unsupported": self.unsupported,
@@ -557,10 +557,16 @@ class Twin:
             board_engine(self.board)
         return want if want in self.engines else self.engines[0]
 
+    @property
+    def engine_default(self) -> str:
+        """What it runs on with no choice of its own ("auto")"""
+        want = self.app.engine_choice or board_engine(self.board)
+        return want if want in self.engines else self.engines[0]
+
     def engine_message(self) -> dict:
         return {"type": "engine", "twin": self.key, "engine": self.engine,
                 "choice": self.engine_choice or "auto",
-                "default": board_engine(self.board),
+                "default": self.engine_default,
                 "engines": self.engines, "running": self.running_engine,
                 "reason": self.engine_reason,
                 "unsupported": self.unsupported}
