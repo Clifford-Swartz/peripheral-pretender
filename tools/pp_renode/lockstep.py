@@ -48,6 +48,9 @@ class Core:
     # A breakpoint's address for a symbol's value (PIC24: program word P
     # is at bus address 2 * P, as in pp-qemu)
     bp_scale: int = 1
+    # The kit whose whole Renode platform runs the image (its SFRs read as
+    # pp-qemu's do); "" for the core and memories alone
+    board: str = ""
 
 
 def _pic24_loader(elf: Path, out: Path) -> list[str]:
@@ -65,21 +68,21 @@ CORES = {
                 [("flash", 0x0, 0x10000), ("sram", 0x806800, 0x1800)],
                 [(f"r{i}", 1) for i in range(32)] + [("sreg", 1), ("sp", 2), ("pc", 4)]),
     # PIC24FJ256GA705 (PIC24F): flash 0x2AF00 words, the bus at twice the
-    # program address; SFRs from 0x80, RAM 0x0800-0x47FF (DS30010118E,
-    # Table 4-1, Figure 4-3); the data space at 0x04000000 (pp-qemu)
-    "pic24f": Core("pic24", "pic24-kit,chip=pic24fj256ga705-soc,led0-pad=PA08,led0-high=on,"
-                   "sw0-pad=PA11,sw0-pullup=on,vcom=1", "PP_Pic24Cpu", "pic24f",
-                   {"coreRegsEnd": "0x80"},
+    # program address; the CPU's registers below 0x56, RAM 0x0800-0x47FF
+    # (DS30010118E, Table 4-1, Figure 4-3); the data space at 0x04000000
+    # (pp-qemu). The memories serve a run without the kit (board "")
+    "pic24f": Core("pic24", "pic24fj256ga7-curiosity", "PP_Pic24Cpu", "pic24f",
+                   {"coreRegsEnd": "0x56"},
                    [("flash", 0x0, 0x56000), ("sfr", 0x04000000, 0x800),
                     ("ram", 0x04000800, 0x4000)],
-                   _PIC24_REGS, _pic24_loader, 2),
+                   _PIC24_REGS, _pic24_loader, 2, "dm240016"),
     # dsPIC33CK64MC105 (dsPIC33C): flash 0xAF00 words, the CPU's registers
     # below 0x5C, SFRs to 0x0FFF, RAM 0x1000-0x2FFF (DS70005399)
-    "dspic33": Core("pic24", "pic24-kit,chip=dspic33ck64mc105-soc,led0-pad=PD10,sw0-pad=PD13,"
-                    "vcom=1", "PP_Pic24Cpu", "dspic33", {"coreRegsEnd": "0x5C"},
+    "dspic33": Core("pic24", "dspic33ck64mc105-cnano", "PP_Pic24Cpu", "dspic33",
+                    {"coreRegsEnd": "0x5C"},
                     [("flash", 0x0, 0x16000), ("sfr", 0x04000000, 0x1000),
                      ("ram", 0x04001000, 0x2000)],
-                    _PIC24_REGS, _pic24_loader, 2),
+                    _PIC24_REGS, _pic24_loader, 2, "ev88g73a"),
 }
 
 
@@ -156,8 +159,10 @@ def decode(layout: list, g: str) -> dict:
 
 
 def start_qemu(core: Core, elf: Path, port: int, log: Path) -> subprocess.Popen:
+    from tools.pp.kits import expand
     from tools.pp.qemu import find_qemu, qemu_env
-    cmd = [str(find_qemu(target=core.qemu_target)), "-M", core.machine, "-display", "none", "-monitor", "none",
+    cmd = [str(find_qemu(target=core.qemu_target)), "-M", expand(core.machine), "-display", "none",
+           "-monitor", "none",
            "-serial", "null", "-kernel", str(elf),
            "-gdb", f"tcp:127.0.0.1:{port}", "-S"]
     return subprocess.Popen(cmd, stdout=log.open("wb"), stderr=subprocess.STDOUT,
@@ -175,14 +180,22 @@ def renode_platform(core: Core, out: Path) -> Path:
 
 
 def start_renode(core: Core, elf: Path, port: int, out: Path, log: Path) -> subprocess.Popen:
-    repl = renode_platform(core, out)
+    if core.board:
+        from .platform import generate
+        plat = generate(core.board, out / "platform", elf=elf)
+        script = [f"include @{_monitor_path(m)}" for m in plat.models] + [
+            'mach create "lockstep"',
+            f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}",
+            *plat.setup, *plat.load(elf)]
+    else:
+        repl = renode_platform(core, out)
+        script = [
+            f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",
+            'mach create "lockstep"',
+            f"machine LoadPlatformDescription @{_monitor_path(repl)}",
+            *(core.loader(elf, out) if core.loader else [f"sysbus LoadELF @{_monitor_path(elf)}"])]
     resc = out / "lockstep.resc"
-    resc.write_text("\n".join([
-        f"include @{_monitor_path(MODELS / (core.cpu_class + '.cs'))}",
-        'mach create "lockstep"',
-        f"machine LoadPlatformDescription @{_monitor_path(repl)}",
-        *(core.loader(elf, out) if core.loader else [f"sysbus LoadELF @{_monitor_path(elf)}"]),
-        f"machine StartGdbServer {port}", ""]), encoding="utf-8")
+    resc.write_text("\n".join([*script, f"machine StartGdbServer {port}", ""]), encoding="utf-8")
     return subprocess.Popen(
         [str(find_renode()), "--disable-gui", "--plain", "--port", "-1",
          *own_config(out), _monitor_path(resc)],
@@ -226,6 +239,9 @@ def run_to(elf: Path, core_name: str = "avr", until: str = "done",
         if a != b:
             diff = ", ".join(f"{k}: qemu {a[k]:#x} renode {b[k]:#x}" for k in a if a[k] != b[k])
             return Result(0, f"at {until}: {diff}", a)
+        if memory and not (len(ma) == len(mb) == 2 * memory[1]):
+            return Result(0, f"at {until}: memory read short (qemu {len(ma) // 2}, "
+                             f"renode {len(mb) // 2} of {memory[1]} bytes)", a)
         if ma != mb:
             first = next(i for i in range(0, min(len(ma), len(mb)), 2) if ma[i:i + 2] != mb[i:i + 2])
             return Result(0, f"at {until}: memory differs from {memory[0] + first // 2:#x}", a)

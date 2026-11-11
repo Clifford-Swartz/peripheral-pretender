@@ -158,6 +158,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 break;
             case EvIrqEnter:
                 if(r.Inttreg != null) Set(r.Inttreg, (uint)(arg & 0xff) | (Cpu.Ipl & 7) << 8);
+                {
+                    // pp-qemu's -d int line: the frame's PC<15:0> and PC<22:16>
+                    var sp = (ulong)Cpu.GetRegister(15) & 0xfffe;
+                    var lo = machine.SystemBus.ReadWord(0x04000000UL + sp - 4);
+                    var hi = machine.SystemBus.ReadWord(0x04000000UL + sp - 2) & 0x7f;
+                    this.Log(LogLevel.Debug, "exception {0} (IVT entry), return to 0x{1:X6}, level {2}",
+                             arg, (uint)hi << 16 | lo, Cpu.Ipl | ((uint)Cpu.CORCON & 8));
+                }
                 break;
             case EvReset:
                 Set(r.Rcon, Get(r.Rcon) | RconSwr);
@@ -858,7 +866,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(!Armed) return;
                 Armed = false;
-                lock(owner.sync) fire(at);
+                // No lock here: the clock source calls this holding its own,
+                // and the CPU's accesses take ours, then the clock source's
+                // (Mod): the two orders deadlocked (DM240004's hello hung)
+                fire(at);
             }
 
             private readonly PP_Pic24Soc owner;

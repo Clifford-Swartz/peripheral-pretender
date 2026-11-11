@@ -12,7 +12,7 @@
 // "pic24e" (PIC24E: the E encodings, the stack from 0x1000), "dspic33"
 // (dsPIC33E/C: PIC24E and the DSP engine). coreRegsEnd: the end of the
 // CPU's own registers in the data space (0x80 on PIC24F; the device's
-// first SFR on the others).
+// first SFR on the others). sfrEnd: the end of the SFRs.
 //
 // The address spaces on the system bus, as pp-qemu lays them out: program
 // word P at 2 * P (four bytes, the fourth the phantom byte), the data
@@ -44,10 +44,19 @@ namespace Antmicro.Renode.Peripherals.CPU
 {
     public class PP_Pic24Cpu : TranslationCPU
     {
-        public PP_Pic24Cpu(string cpuType, IMachine machine, uint coreRegsEnd = 0x80)
+        public PP_Pic24Cpu(string cpuType, IMachine machine, uint coreRegsEnd = 0x80, uint sfrEnd = 0)
             : base(cpuType, machine, Endianess.LittleEndian)
         {
             CoreRegsEnd = coreRegsEnd;
+            SfrEnd = sfrEnd;
+        }
+
+        // The end of the SFRs: an instruction that reaches them ends its
+        // translation block, as in pp-qemu (0: no such boundaries)
+        public uint SfrEnd
+        {
+            get => TlibPic24GetState(StateIoEnd);
+            set => TlibPic24SetState(StateIoEnd, value);
         }
 
         // The end of the CPU's registers in the data space
@@ -128,10 +137,13 @@ namespace Antmicro.Renode.Peripherals.CPU
         }
 
         [Register]
+        // The bus address of the instruction (2 * P), as tlib's translation
+        // blocks and breakpoints (Renode runs a breakpoint's hooks by PC);
+        // register PC (GDB's, GetRegister) is the program address P
         public override RegisterValue PC
         {
-            get => GetRegisterValue32((int)Pic24Registers.PC);
-            set => SetRegisterValue32((int)Pic24Registers.PC, value);
+            get => GetRegisterValue32((int)Pic24Registers.PC) * 2;
+            set => SetRegisterValue32((int)Pic24Registers.PC, (uint)(ulong)value / 2);
         }
 
         [Register]
@@ -206,6 +218,7 @@ namespace Antmicro.Renode.Peripherals.CPU
         private const int StateIrqVector = 5;
         private const int StateIrqLevel = 6;
         private const int StateTraps = 7;
+        private const int StateIoEnd = 8;
 
 #pragma warning disable 649
         [Import(Name = "tlib_set_register_value_32")]

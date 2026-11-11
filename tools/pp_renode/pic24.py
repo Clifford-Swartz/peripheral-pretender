@@ -97,7 +97,8 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path)
              "Regenerated, never edited.", "",
              "cpu: CPU.PP_Pic24Cpu @ sysbus",
              f'    cpuType: "{dev["core"]["type"]}"',
-             f"    coreRegsEnd: {_hex(core_end)}", "",
+             f"    coreRegsEnd: {_hex(core_end)}",
+             f"    sfrEnd: {_hex(sfr_end)}", "",
              "flash: Memory.MappedMemory @ sysbus 0x0",
              f"    size: {_hex(_up(prog_phys(words)))}", "",
              # DEVID and DEVREV (DS Figure 4-1), read with table reads
