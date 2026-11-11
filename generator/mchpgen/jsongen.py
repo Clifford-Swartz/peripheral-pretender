@@ -197,6 +197,16 @@ def device_json(ds: DeviceSem) -> str:
     }
     if dev.is_sam_classic or dev.is_mips:
         del doc["nvm_rows"]
+    if dev.is_mips and dev.pps.get("pins"):
+        # PIC32 MIPS PPS outputs (the EDC's ppsgroup, ppsval): each
+        # remappable pin's RPnR register, pad and group; each output's group
+        # and RPnR value (DS60001185H 12.3.3: an RPnR takes an output of its
+        # pin's group)
+        doc["pps"] = {
+            "pins": [{"reg": name + "R", "pad": pad, "group": g}
+                     for name, pad, g in dev.pps["pins"]],
+            "outs": [{"name": name, "group": g, "value": v}
+                     for name, g, v in dev.pps["outs"]]}
     if dev.is_avr:
         del doc["nvm_rows"]
         doc["data_rows"] = [{"addr": a, "bytes": list(b), "what": w}

@@ -13,7 +13,10 @@ features (describe() lists them):
   virtual time (renode_step_s, 1 ms by default), so an edge is known to a
   step; its serial models draw nothing on pads, so a serial line cannot be
   captured from its pads there (Unsupported, not a flat line). The
-  console's bytes come from both, as console_frames().
+  console's bytes come from both, as console_frames(). renode/mips: on a
+  platform that probes (the PIC32MX470 Curiosity), the captured pads are
+  probed on Renode too: every edge at its virtual time, and the UARTs'
+  frames drawn on the pads PPS gives them (features["pad_waveforms"]).
 
 - Programming stores the ELF. Time is the twin's virtual time from reset.
   A capture of T seconds runs the firmware T seconds of virtual time from

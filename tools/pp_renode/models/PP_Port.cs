@@ -26,6 +26,12 @@
 // The bench drives pads with Drive(pin, level) (level 0, 1, or -1 to let
 // go) and reads them with State(): "DRIVEN PADS PULLS" per group, hex.
 // Models watch pads they read as analog inputs (Watch: the AC).
+// renode/mips: the bench probes pads (Probe, pp-qemu's pp-trace.probe):
+// each change of a probed pad is recorded at its virtual time, and Edges()
+// hands the record over. A serial model draws its frames bit by bit while
+// a pad it reaches is probed (Probed), stamping each edge with its timer's
+// instant (At). DriveFunction(pin, function, level) drives one pad's
+// function directly (pp-qemu's "pmux-in" of that pad: the PIC32 PPS).
 // @resetValues ("offset:size:value,...") holds the descriptor's reset overrides
 // (SWCLK's pin muxed at reset). Loaded with "include @PP_Port.cs", after
 // PP_RegBlock.cs.
@@ -36,6 +42,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.Bus;
+using Antmicro.Renode.Peripherals.CPU;
 using Antmicro.Renode.Peripherals.Miscellaneous;
 
 namespace Antmicro.Renode.Peripherals.GPIOPort
@@ -163,6 +170,67 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             return string.Join(" ", Enumerable.Range(0, groups).Select(g =>
                 $"{Driven(g):X8} {Pads(g):X8} {Pulls(g):X8}"));
         }
+
+        // -- renode/mips: probed pads -------------------------------------------
+
+        // Record pad @pin's changes from now on
+        public void Probe(int pin)
+        {
+            if(pin < 0 || pin / 32 >= groups || probed.ContainsKey(pin)) return;
+            probed[pin] = PadLevel(pin);
+        }
+
+        public bool Probed(int pin) => probed.ContainsKey(pin);
+
+        // The probed pads' changes since the last call, oldest first: a line
+        // "t_ns pin level" each
+        public string Edges()
+        {
+            var text = string.Join("\n", edges.Select(e => $"{e.Item1} {e.Item2} {e.Item3}"));
+            edges.Clear();
+            return text;
+        }
+
+        // The edges that follow happen at @ns (a timer's instant), until the
+        // next At(-1)
+        public void At(long ns) => stampNs = ns;
+
+        // How exactly an edge made by the CPU is timed: one instruction
+        public double EdgeResolutionNs()
+        {
+            var cpu = machine.SystemBus.GetCPUs().OfType<TranslationCPU>().FirstOrDefault();
+            return cpu == null || cpu.PerformanceInMips == 0 ? 1000.0 : 1000.0 / cpu.PerformanceInMips;
+        }
+
+        // Pad @pin's function @func at @level (0, 1; -1 not driving)
+        public void DriveFunction(int pin, int func, int level)
+        {
+            int g = pin / 32, bit = pin % 32;
+            if(g >= groups || func < 0 || func >= Funcs) return;
+            var m = 1u << bit;
+            fnMask[g, func] = level >= 0 ? fnMask[g, func] | m : fnMask[g, func] & ~m;
+            fnHiz[g, func] &= ~m;
+            fnLevel[g, func] = level > 0 ? fnLevel[g, func] | m : fnLevel[g, func] & ~m;
+            UpdateFunc();
+        }
+
+        private void RecordProbes()
+        {
+            if(probed.Count == 0) return;
+            long t = -1;
+            foreach(var pin in probed.Keys.ToList())
+            {
+                var level = PadLevel(pin);
+                if(level == probed[pin]) continue;
+                probed[pin] = level;
+                if(t < 0) t = stampNs >= 0 ? stampNs : NowNs();
+                edges.Add(Tuple.Create(t, pin, level ? 1 : 0));
+            }
+        }
+
+        private readonly Dictionary<int, bool> probed = new Dictionary<int, bool>();
+        private readonly List<Tuple<long, int, int>> edges = new List<Tuple<long, int, int>>();
+        private long stampNs = -1;
 
         // -- peripherals (IPP_Port) --------------------------------------------
 
@@ -422,6 +490,7 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private void UpdateFunc()
         {
             CheckWatches();
+            RecordProbes();
             if(funcA.Count != 0)
             {
                 var level = new bool[FuncInputs];

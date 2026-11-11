@@ -411,6 +411,9 @@ class Platform:
     tables: list[Path] = field(default_factory=list)    # PP_RegBlock tables
     setup: list[str] = field(default_factory=list)  # monitor commands after it
     clicks: dict[str, str] = field(default_factory=dict)    # slot -> monitor path
+    # renode/mips: the PORT records probed pads (Probe, Edges) and the
+    # serial models draw their frames on them
+    probes: bool = False
 
 
 def _hex(v: int) -> str:
@@ -425,6 +428,17 @@ def has_cpu(arch: str | None, device: str) -> bool:
     from .mips import MIPS_DEVICES      # renode/mips
     return arch in CPU_TYPES or (arch == "AVR8X" and device.lower() in AVR_DEVICES) or \
         (arch == "MIPS" and device.lower() in MIPS_DEVICES)
+
+
+def pad_waveforms(board_id: str) -> bool:
+    """renode/mips: whether @board_id's platform draws its serial lines'
+    frames on probed pads (the PIC32MX UARTs through PPS)."""
+    from .mips import pad_waveforms as mips_waveforms
+    board = json.loads((store.board(board_id) / "board.json")
+                       .read_text(encoding="utf-8"))
+    dev = json.loads(store.path(f"devices/{board['device']}.json")
+                     .read_text(encoding="utf-8"))
+    return mips_waveforms(dev)
 
 
 def console_sercom(board: dict) -> str | None:
@@ -948,7 +962,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             board_id, board, dev, out, MODELS, regblock_table)
         repl = out / f"{board_id}.repl"
         repl.write_text("\n".join(lines), encoding="utf-8")
-        return Platform(repl, console, [], models, port, tables, setup, {})
+        return Platform(repl, console, [], models, port, tables, setup, {},
+                        probes=mips.pad_waveforms(dev))
     # -- end renode/mips ------------------------------------------------------
     if arch not in CPU_TYPES:
         raise ValueError(f"{board_id}: no Renode CPU for {arch}")

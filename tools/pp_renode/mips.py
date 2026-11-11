@@ -93,7 +93,7 @@ MODELS_FILES = ["PP_MipsCpu.cs", "PP_RegBlock.cs", "PP_Port.cs", "PP_Bz.cs", "PP
 PIC32M_MODELS = {"INT": "PP_Pic32mEvic", "OSC": "PP_Pic32mOsc", "UART": "PP_Pic32mUart",
                  "TMR1": "PP_Pic32mTmr", "TMR": "PP_Pic32mTmr", "GPIO": "PP_BzGpio",
                  "RCON": "PP_BzRcon", "BMX": "PP_BzSfr", "PCACHE": "PP_BzSfr",
-                 "CFG": "PP_BzSfr", "PPSIN": "PP_BzSfr", "PPSOUT": "PP_BzSfr"}
+                 "CFG": "PP_BzSfr", "PPSIN": "PP_BzSfr", "PPSOUT": "PP_Pic32mPpsout"}
 # PIC32MM (DS60001324B): the clock and reset unit, the interrupt controller
 # with INTCON.VS and PRISS; GPIO_PORTB.. are its ports' layouts
 PIC32MM_MODELS = {"INT": "PP_Pic32mEvic", "CLK_CRU_UPB": "PP_Pic32mmCru",
@@ -116,6 +116,12 @@ CONFIG_OFFSET = 0x2FF0
 
 def is_mips(dev: dict) -> bool:
     return dev["device"]["architecture"] == "MIPS"
+
+
+def pad_waveforms(dev: dict) -> bool:
+    """Whether the platform draws UART frames on probed pads: the parts
+    whose PPS outputs the generator has (the PIC32MX's grouped codes)."""
+    return is_mips(dev) and bool((dev.get("pps") or {}).get("pins"))
 
 
 def _hex(v: int) -> str:
@@ -210,8 +216,16 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
                       f"    soscHz: {crystals.get('SOSC', 0)}"]
         elif model == "PP_Pic32mUart":
             n = name[len("uart"):]
+            lines += [f"    number: {n}"]
             lines += [f"    [0-2] -> int@[{irq_of[f'UART{n}_ERR']}, {irq_of[f'UART{n}_RX']}, "
                       f"{irq_of[f'UART{n}_TX']}]"]
+        elif model == "PP_Pic32mPpsout":
+            # Each remappable pin's RPnR, pad and group; each output's group
+            # and code (the EDC's ppsgroup, ppsval: DS60001185H 12.3.3)
+            pps = dev.get("pps") or {"pins": [], "outs": []}
+            pins = ",".join(f"{p['reg']}:{p['pad']}:{p['group']}" for p in pps["pins"])
+            outs = ",".join(f"{o['name']}:{o['group']}:{o['value']}" for o in pps["outs"])
+            lines += [f'    pins: "{pins}"', f'    outs: "{outs}"']
         elif model == "PP_Pic32mTmr":
             n = name[len("tmr"):]
             if inst["module"] == "TMR1":   # Timer1 is type A on both

@@ -231,3 +231,59 @@ def test_mm_blinky_starts():
     lines = res.uart.replace("\r\n", "\n").split("\n")
     assert lines[:2] == _sim("blinky")[:2]
     assert not any("SW0 pressed" in l for l in lines)
+
+
+# -- UART1 on its pad through PPS, probed (pp-qemu patches 0139-0141) ---------
+
+# hello: UART1 TX on RPF0 (PF00) by RPF0R = 3 (U1TX, the EDC's ppsval in
+# group 2), BRGH, U1BRG 103 at PBCLK 48 MHz: PBCLK / (4 (U1BRG + 1))
+# (DS60001107H Equation 21-2), as tests/instruments/test_probe_wire.py has
+# it for pp-qemu
+MX_BIT_NS = 4 * 104 * 1e9 / 48e6
+
+
+def test_platform_routes_pps_outputs(tmp_path):
+    """PPSOUT takes the generated remappable pins and outputs (the EDC's
+    ppsgroup and ppsval); the UARTs know their number"""
+    plat = generate(BOARD, tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    assert plat.probes
+    assert "ppsout: Miscellaneous.PP_Pic32mPpsout @ sysbus 0x1F80FB40" in repl
+    pins = next(l for l in repl.split("\n") if l.startswith("    pins:"))
+    outs = next(l for l in repl.split("\n") if l.startswith("    outs:"))
+    assert "RPF0R:F0:2" in pins and "U1TX:2:3" in outs
+    assert "uart1: Miscellaneous.PP_Pic32mUart @ sysbus 0x1F806000\n" in repl
+    assert "    number: 1" in repl
+    assert not generate(MM_BOARD, tmp_path / "mm").probes
+
+
+def test_twin_on_renode_draws_uart1_on_its_pad():
+    """The bench's Renode twin probes PF00: UART1's frames are on it bit by
+    bit, decode to the console's bytes, at the bit time BRGH and U1BRG give
+    to the nanosecond; PE04 (LED1, a GPIO) is recorded edge by edge too"""
+    from tools.bench import Bench
+    from tools.instruments import wire
+    _mips_renode()
+    elf = _elf(HELLO, "hello", "make -C firmware/pic32m-hello")
+    bench = Bench.twin(BOARD, engine="renode", renode_step_s=0.01)
+    tw = bench.instruments["twin"]
+    assert tw.features["pad_waveforms"] is True
+    with bench:
+        bench.arm("target")
+        bench.program(elf)
+        bench.reset(halt=True)
+        bench.start_logic(["pin:PF00", "pin:PE04"], 1.0)
+        bench.run()
+        cap = bench.fetch_logic()
+        console = bytes(f.value for f in tw.console_frames())
+    tr = cap.traces["pin:PF00"]
+    assert tr.resolution_s < 1e-7                   # an instruction, not a step
+    decoded = wire.uart_decode(tr.edges_ns(), tr.initial, 115200,
+                               t_end=tr.t_end_s * 1e9)
+    got = bytes(c.value for c in decoded)
+    assert len(got) > 100 and all(c.framing_ok for c in decoded)
+    assert got == console[:len(got)] and len(console) - len(got) <= 1
+    assert b"PIC32MX470F512H on PIC32MX470 Curiosity" in got
+    measured = wire.bit_period_ns(tr.edges_ns(), 1e9 / 115200)
+    assert measured == pytest.approx(MX_BIT_NS, abs=1)
+    assert len(cap.traces["pin:PE04"].edges) >= 6   # hello's blinks

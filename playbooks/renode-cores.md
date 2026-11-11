@@ -337,7 +337,54 @@ What it taught:
   compare and a store.
 
 Not done: MTC0 to registers the M4K lacks is ignored (QEMU stores a few:
-Index, Wired, EntryHi, ...), the PPS hand-over of UART TX pins and the UART
-frames on the pads (pp_wire), the microAptiv cores. There is no fleet suite
-for the PIC32MX470 Curiosity (no Microchip example images): `fleet --engine
-renode` has no rows for it.
+Index, Wired, EntryHi, ...). There is no fleet suite for the PIC32 MIPS
+kits (no Microchip example images): `fleet --engine renode` has no rows for
+them.
+
+### The microAptiv UC: the PIC32MM Curiosity (DM320101), Renode only
+
+No pp-qemu model, so no lockstep partner: the checks are the data sheet's
+(DS60001324B) and the MPLAB simulator's transcripts of the same images
+(`py -m harness.mdb_sim <elf> --device PIC32MM0064GPL036 --uart 2`, kept in
+`golden/pic32mm0064gpl036-mdb`). The core is the same tlib port with the
+microMIPS decoder (QEMU's micromips_translate.c.inc, LGPL) inlined by the
+port script, Config3.ISA = 1 so the core resets into microMIPS, and the
+EVIC's INTCON.VS offsets (`tlib_mips_eic_request_offset()`: EBase + 0x200
++ vector * (VS << 3)) and PRISS shadow sets.
+
+- **A Renode MappedMemory must be a whole number of 4 KiB pages.** The
+  PIC32MM's 6 KiB boot flash made LoadPlatformDescription stop with no
+  message (the monitor just waits). Bisect a silent platform by dropping
+  peripherals from the .repl (a scratch `bisect_repl.py`); round up.
+- The EDC gives the PIC32MM's system registers as SABA blocks that overlap
+  in one flat 32-bit window: the generator splits them by name (PPSIN,
+  PPSOUT, PMD, INT, ANCFG, CFG), and its interrupts have no irq-index (the
+  vector is the IRQ).
+- A kit whose chip only Renode has: `engine: renode` on its kit page and
+  in board.json's kit block. QEMU's machine list leaves it out; the kit
+  tests skip the QEMU side.
+- The MPLAB simulator models a generic microAptiv (Config3 with DSP, no
+  MCU-only ISA bits), no DEVID, no OSCCON and no PRISS shadow sets: expect
+  those lines to differ, by the data sheet, and nothing else.
+
+### UART frames on probed pads, and PPS (pp-qemu patches 0139-0141)
+
+The PIC32MX470 Curiosity's Renode twin draws UART frames on the pads PPS
+gives them, so the bench's Renode twin can probe and decode them:
+
+- The generator puts the EDC's PPS tables in the device JSON (`"pps"`:
+  each remappable pin's RPnR, pad and group, each output's group and code);
+  `PP_Pic32mPpsout` selects each pin's output from them after each RPnR
+  write and hands a pin whose output is UARTn's TX to the UART while its
+  transmitter is on (the GPIO block's PINCFG.PMUXEN, function A on the
+  PORT: `PP_Port.DriveFunction`).
+- `PP_Port.Probe(pin)` records the pad's edges at their virtual time and
+  `Edges()` hands them over; while a pad its TX reaches is probed, the
+  UART puts each frame on it bit by bit with a clock entry per level
+  change, stamping each edge with the entry's own instant (`PP_Port.At`),
+  not `ElapsedVirtualTime` read in the callback.
+- The bench (`tools/bench/drivers/twin_engines.py`) probes the captured
+  pads where `platform.pad_waveforms()` says so and reads `Edges` after
+  each RunFor step: edges exact to an instruction, not to a step.
+- A pad handed over is driven before it is muxed and unmuxed before it is
+  let go; the other order shows a glitch on the probed pad.
