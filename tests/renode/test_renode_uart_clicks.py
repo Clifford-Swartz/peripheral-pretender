@@ -66,7 +66,7 @@ class Twin:
     def log(self) -> str:
         raise NotImplementedError
 
-    async def until(self, text, seconds=60.0):
+    async def until(self, text, seconds=120.0):
         """Wait for @text on the UART (a loaded host is slow, never wrong)."""
         for _ in range(int(seconds / 0.05)):
             if text in self.log():
@@ -184,10 +184,10 @@ async def lr2_steps(t):
     join, an uplink and MikroElektronika's point-to-point packet pass; then
     the page, as the other radio, sends a line the firmware receives, and as
     the network sends a downlink that arrives with the next uplink."""
-    await t.until("PP:EXIT", 90)
+    await t.until("PP:EXIT", 180)
     await t.text("downlink", "hi node")
     await t.text("peer", "hello twin")
-    await t.until("downlink: hi node", 120)
+    await t.until("downlink: hi node", 300)
     return {"air": await t.read("air")}
 
 
