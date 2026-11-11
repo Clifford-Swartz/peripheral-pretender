@@ -228,6 +228,28 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         uint SpiTransfer(uint tx);
     }
 
+    // A device on a UART's lines (a module on a Click), as pp-qemu's chardev
+    // between a UART and its module: the UART it is on, a character the MCU
+    // sent (as its frame starts: QEMU's chr_write), and the UART can take a
+    // character again (QEMU's chr_accept_input)
+    public interface IPP_UartDevice : IPeripheral
+    {
+        void UartAttach(IPP_UartHost host);
+        void UartReceive(byte value);
+        void UartAcceptInput();
+    }
+
+    // The UART such a device is on. UartCanReceive: how many characters it
+    // takes now (QEMU's qemu_chr_be_can_write): none while its receiver is
+    // off or full, or while a character from a device is on the line.
+    // UartSend: a character from the device, which takes one frame at the
+    // baud rate the UART is set to before the receiver has it
+    public interface IPP_UartHost : IPeripheral
+    {
+        int UartCanReceive();
+        void UartSend(byte value);
+    }
+
     // [e5x] A serial flash on the QSPI bus (PP_Qspi), as pp-qemu's SSI
     // peripherals: chip select (true: selected, the line low), and a byte
     // each way per transfer

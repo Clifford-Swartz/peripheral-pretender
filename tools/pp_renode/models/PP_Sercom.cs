@@ -32,6 +32,17 @@
 // IPP_I2CDevice, or a chip select number for an IPP_SpiDevice. Not on
 // Renode: the event recorder, the injected faults.
 //
+// A module on the USART's lines (a UART Click) registers with no address,
+// "name: Type @ sercom3", as an IPP_UartDevice: pp-qemu's chardev between
+// the SERCOM and the module. It gets each character the MCU sends as its
+// frame starts (as the terminal does, if one is connected: both are on the
+// line). A character it sends takes one frame on the line at the baud rate
+// of BAUD and the GCLK channel (FrameNs; no time where there is no such
+// rate) and is then in the receive buffer; the device is told when the
+// next one can go (the line free and room in the buffer), so, as with a
+// chardev, nothing overruns while firmware does not read. A character
+// whose frame ends with the receiver off or full is lost.
+//
 // renode/pic32cm: pp-qemu's bench properties. SpiLoopback ("spi-loopback"):
 // a wire from the SPI host's MOSI to its MISO. PaceTx ("pace-tx"): a USART
 // character takes its frame time on the wire at the baud rate of BAUD and
@@ -51,7 +62,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
     public class PP_Sercom : PP_RegBlock, IUART,
         IPeripheralContainer<IPP_I2CDevice, NumberRegistrationPoint<int>>,
-        IPeripheralContainer<IPP_SpiDevice, NumberRegistrationPoint<int>>
+        IPeripheralContainer<IPP_SpiDevice, NumberRegistrationPoint<int>>,
+        IPeripheralContainer<IPP_UartDevice, NullRegistrationPoint>, IPP_UartHost
     {
         public PP_Sercom(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, bool paceTx = false)
@@ -59,6 +71,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             stopTimer = new VTimer(this, "i2c-stop", _ => StopDone());
             frameTimer = new VTimer(this, "frame", _ => FrameEnd());     // renode/pic32cm
+            lineTimer = new VTimer(this, "rx-line", _ => LineEnd());
             // [bz] pp-qemu's pace-tx as a constructor parameter (the BZ SoC's);
             // integration: one implementation, renode/pic32cm's PaceTx
             PaceTx = paceTx;
@@ -153,6 +166,37 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             machine.UnregisterAsAChildOf(this, device);
         }
 
+        public void Register(IPP_UartDevice device, NullRegistrationPoint point)
+        {
+            uartDevices.Add(device);
+            machine.RegisterAsAChildOf(this, device, point);
+            device.UartAttach(this);
+        }
+
+        public void Unregister(IPP_UartDevice device)
+        {
+            uartDevices.Remove(device);
+            machine.UnregisterAsAChildOf(this, device);
+        }
+
+        public IEnumerable<NullRegistrationPoint> GetRegistrationPoints(IPP_UartDevice device)
+        {
+            if(uartDevices.Contains(device)) yield return NullRegistrationPoint.Instance;
+        }
+
+        IEnumerable<IRegistered<IPP_UartDevice, NullRegistrationPoint>>
+            IPeripheralContainer<IPP_UartDevice, NullRegistrationPoint>.Children
+        {
+            get
+            {
+                foreach(var d in uartDevices)
+                {
+                    yield return new Registered<IPP_UartDevice, NullRegistrationPoint>(
+                        d, NullRegistrationPoint.Instance);
+                }
+            }
+        }
+
         public IEnumerable<NumberRegistrationPoint<int>> GetRegistrationPoints(IPP_I2CDevice device)
         {
             foreach(var kv in i2cDevices)
@@ -205,6 +249,39 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         public uint BaudRate => 115200;
+
+        // -- a module on the lines (IPP_UartHost) --------------------------------
+
+        public int UartCanReceive() => !lineBusy && CanReceive() > 0 ? 1 : 0;
+
+        // A character from a module: on the line for one frame, then received
+        public void UartSend(byte value)
+        {
+            if(lineBusy) return;        // two at once collide: lost
+            var ns = FrameNs();
+            if(ns <= 0)
+            {
+                if(CanReceive() > 0) Receive(value);
+                return;
+            }
+            lineChar = value;
+            lineBusy = true;
+            lineTimer.Mod(NowNs() + ns);
+        }
+
+        private void LineEnd()
+        {
+            lineBusy = false;
+            if(CanReceive() > 0) Receive(lineChar);
+            UartReady();
+        }
+
+        // The line is free and the receiver has room: the modules may send
+        private void UartReady()
+        {
+            if(uartDevices.Count == 0 || UartCanReceive() == 0) return;
+            foreach(var d in uartDevices) d.UartAcceptInput();
+        }
 
         public Bits StopBits => Field("CTRLB", "SBMODE") != 0 ? Bits.Two : Bits.One;
 
@@ -289,6 +366,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             txBufFull = false;
             txBusy = true;
             CharReceived?.Invoke((byte)txShift);
+            foreach(var d in uartDevices) d.UartReceive((byte)txShift);
             var ns = PaceTx ? FrameNs() : 0;      // renode/pic32cm
             if(ns > 0) frameTimer.Mod(NowNs() + ns);
             else TxDone();
@@ -332,6 +410,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 rxCount--;
                 Update();
                 Drain();
+                UartReady();
             }
             return data;
         }
@@ -349,6 +428,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             else if(!wasOn && on)
             {
                 Drain();
+                UartReady();
             }
         }
 
@@ -658,6 +738,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             stopTimer?.Del();
             frameTimer?.Del();      // renode/pic32cm
+            lineTimer?.Del();
+            lineBusy = false;
             txBufFull = false;
             txBusy = false;
             rxCount = 0;
@@ -673,6 +755,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly VTimer stopTimer;
         private readonly VTimer frameTimer;     // renode/pic32cm
         private readonly Queue<byte> inject = new Queue<byte>();
+        private readonly List<IPP_UartDevice> uartDevices = new List<IPP_UartDevice>();
+        private readonly VTimer lineTimer;
+        private bool lineBusy;
+        private byte lineChar;
         private readonly ushort[] rxBuf = new ushort[RxDepth];
         private ushort txBuf, txShift;
         private bool txBufFull, txBusy, rxOverflow;

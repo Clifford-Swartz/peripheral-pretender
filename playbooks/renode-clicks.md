@@ -9,7 +9,7 @@ list of what is left.
 
 - **The table.** `CLICK_MODELS` in `tools/pp_renode/platform.py` is pp-qemu's
   `mikrobus_clicks[]` (`hw/misc/mikrobus.c`) again: the C# model, the bus
-  (`i2c`, `spi`, `gpio`), which constructor parameter is which socket pin,
+  (`i2c`, `spi`, `uart`, `gpio`), which constructor parameter is which socket pin,
   the Click's pull resistors, other parameters. Copy the entry's facts from
   the QEMU table: it cites the Click's schematic for each resistor.
 - **The wiring.** `click_entries()` turns the table into platform lines and
@@ -25,6 +25,11 @@ list of what is left.
   character: a device with a chip select watches its own CS pad and takes
   nothing while it is high; a device without one (a 74HC595 chain) shifts
   everything, as on the wire.
+- **A UART.** A module on a socket's TX and RX (a GNSS, Bluetooth or LoRa
+  module) derives from `PP_UartDevice` and registers on the UART with no
+  address, `ext1_gnss: Miscellaneous.PP_QuectelL86 @ sercom3`; the entry's
+  bus is `uart` and the socket's UART is the board's
+  `mikrobus_buses["uart"]`. See "UART Clicks" below.
 - **Pads.** A model with GPIO pins derives from `PP_PadDevice`
   (`models/PP_PadDevice.cs`): `Input(pad, changed)` for a pin the device
   reads (the pad's level, whoever drives it), `Drive(pad, level)` for a pin
@@ -52,7 +57,7 @@ list of what is left.
    PP_Hc595); a Click that is more than one device gets a class of its own
    on top (PP_ClickRotary).
 3. Add the `CLICK_MODELS` entry. If the class is not in a file of its own
-   name, add it to `MODEL_FILES`.
+   name, add it to `CLICK_FILES`.
 4. Test against pp-qemu with firmware that uses the Click (the Click's
    example under `firmware/hello` or `examples/`): the same readings and
    controls at the same steps, on the dev board with the Click in a socket
@@ -61,6 +66,55 @@ list of what is left.
 5. `py -m tools.pp_renode.assembly` compiles every model into the DLL; a
    compile error shows there.
 
+## UART Clicks
+
+pp-qemu models a module on a UART as a chardev between the SERCOM and the
+module (`TYPE_CHARDEV_...`, `CLICK_UART` in `mikrobus_clicks[]`), with a
+`uart_pin` handler for its socket pins. On Renode it is a device on the
+UART, as the I2C and SPI ones are on their buses
+(`tests/renode/test_renode_uart_clicks.py`):
+
+- **The two sides** (`PP_RegBlock.cs`). The module is an `IPP_UartDevice`:
+  `UartReceive(character)` is QEMU's `chr_write`, `UartAcceptInput()` its
+  `chr_accept_input`. The UART is an `IPP_UartHost`: `UartCanReceive()` is
+  QEMU's `qemu_chr_be_can_write`, `UartSend(character)` its
+  `qemu_chr_be_write`. `PP_Sercom` is a host in its USART modes (so is
+  `PP_Pic32cSercom`, which derives from it); the other UART models are
+  hosts once they implement the two methods and call the two others.
+- **MCU to module.** The module gets each character as its frame starts,
+  where the terminal gets it too (`CharReceived`): a console on the same
+  UART still sees everything, as with pp-qemu's `mikrobus_uart_share()`.
+- **Module to MCU.** A character takes one frame on the line at the baud
+  rate the UART is set to (BAUD, the GCLK channel, the frame format;
+  no time when the UART has no clock) and is then in the receive buffer.
+  One character is on the line at a time; the UART tells the module when
+  the next can go (the line free, room in the buffer), so nothing overruns
+  while firmware does not read, as with a chardev. A character whose frame
+  ends with the receiver off or full is lost. The rate is the MCU's, not
+  the module's: a module set to another rate still gets through, as on
+  pp-qemu.
+- **`PP_UartDevice`** is the module's base: `Put(text)` queues text for the
+  MCU (QEMU's `out` buffer, with its size), `Flush()` sends what the UART
+  takes now, and the UART's `UartAcceptInput()` sends the rest. It is a
+  `PP_PadDevice`: RESET and the other socket pins are `Input()` and
+  `Drive()`, the entry has `"pads": True`. A QEMU model's own pacing timer
+  (the L86's 10 bits a character) is not ported: the line paces.
+- **One module on a UART.** Two UART Clicks on sockets that share a UART
+  do not load (pp-qemu: "ext1 and ext2 share one UART").
+- **Reset.** The board's reset leaves the module running (`Reset()` does
+  nothing), as the MCU's reset leaves a QEMU chardev; the module's own
+  RESET pin is what restarts it.
+- **Text from the bench.** `RenodeSession.set_click()` quotes a text value
+  and escapes CR, LF, the quote and the backslash for the monitor's one
+  line; a text property's setter calls `PP_UartDevice.Unescape()`.
+- **Commands to run with a Click** are the entry's `"setup"` (the GNSS's
+  date and time are the machine's clock: `machine RealTimeClockMode
+  HostTimeUTC`, pp-qemu's default `-rtc`).
+
+Not on Renode yet: the web workspace's toggles, text inputs and monitors
+for these Clicks (the phone, the network, "On the air"): the server sends
+them over QMP only. Sliders (the GNSS's position) do work.
+
 ## Found on the way
 
 - The rotary/OLED example prints `angle 0, 12, 36, 0` on Renode and
@@ -68,11 +122,27 @@ list of what is left.
   state is the same and no encoder edge is lost: the firmware redraws once
   across two detents on Renode. The engines' virtual time per instruction
   differs; which is nearer silicon is not known.
+- The UART Clicks' firmware prints the same text on both engines. What
+  differs is when a reply's characters arrive: on pp-qemu the RN4871 and
+  RN2903 chardevs hand a reply over as fast as firmware reads it, on Renode
+  it comes a frame apart at the UART's baud rate (the frame time of
+  DS60001632 30.6.2.3), as on the wire. The L86 is paced on both, by its own
+  baud rate on pp-qemu and by the UART's on Renode: the same while the two
+  agree.
+- `CLICK_MODELS`' file map had taken the name of the SoC models' map
+  (`MODEL_FILES`), so 28 boards (SAM D5x/E5x, SAM L and R34, PIC32CM
+  LE/LS/GC/SG, PIC32CK, PIC32CX SG, PIC32CZ, the BZ modules) listed model
+  files that do not exist. Tried on the SAM E54 Xplained Pro: it did not
+  load in a Renode of its own (the tests' shared Renode has the whole
+  assembly and did not show it). The Clicks' map is `CLICK_FILES` now.
 
 ## Status
 
 Done: `thermo8`, `oledc`, `rotaryg/r/b/y`, `7seg`, `ledringr` (PP_Hc595),
 `relay` (resistors only).
+
+Done on a UART: `gnss` (PP_QuectelL86), `rn4871` (PP_Rn4871, in
+PP_Rnbd451.cs with the RNBD451), `lr2` (PP_Rn2903).
 
 | Click | QEMU device | Bus | Needs |
 |---|---|---|---|
@@ -97,9 +167,6 @@ Done: `thermo8`, `oledc`, `rotaryg/r/b/y`, `7seg`, `ledringr` (PP_Hc595),
 | `expand2` | MCP23017 | i2c | its 16 pins to the bench |
 | `ambient2` | OPT3001 | i2c | |
 | `thermok` | MCP9600 | i2c | |
-| `gnss` | Quectel L86 | uart | a device on a SERCOM's UART |
-| `rn4871` | RN4871 | uart | the same |
-| `lr2` | RN2903 | uart | the same |
 
 Not designed yet:
 
@@ -108,7 +175,6 @@ Not designed yet:
 - **Analog pins** (AN as a voltage: `pot`, `adc`'s inputs, `dac`'s output):
   pp-qemu passes millivolts on the AN line; the Renode ADC and AC models
   need the same input.
-- **UART Clicks**: a device on a SERCOM's UART, as the SPI and I2C ones are.
 - **The web workspace on Renode**: the bench's wires and loose parts, the
   Click panels (the OLED's picture, the LED ring), and the analog
   co-simulation all drive a pp-qemu session today.
