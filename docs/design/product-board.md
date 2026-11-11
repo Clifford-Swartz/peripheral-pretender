@@ -574,6 +574,8 @@ Questions for the owner:
 14. **Default footprints.** 0805 for every passive and LED, a 1210 inductor, a SOD-123W diode
     are defaults no record gives. A preferred list with the product (as question 1), or the
     Click's own packages from its 3D files?
-15. **The product template in packs.** `mc00-rotary-oled-board` needs the two Clicks' packs
-    for their records, and the packs builder only reads a template's `clicks`. It falls back
-    to the bare chip without them.
+15. **The product template in packs.** `mc00-rotary-oled-board` runs its prototype's
+    firmware, which ships once, in the prototype board's pack, and needs the two Clicks' packs
+    for their records. The packs builder reads only a template's own `clicks` and `firmware`,
+    so the chip's pack requires neither: on a slim install without them the template falls
+    back to the bare chip. Should a product template's pack require its prototype's?
