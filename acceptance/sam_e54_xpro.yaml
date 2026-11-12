@@ -243,6 +243,7 @@ examples:
   sercom__spi__master__spi_ping_pong_with_dma:
     should: "DMA ping-pong buffers over SERCOM6 with MOSI wired to MISO; LED0 on while they match"
     qemu_args: [-global, mchp-sercom.spi-loopback=on, -global, mchp-sercom.pace-tx=on]
+    icount: 4
     steps: wait 1.5
     expect: {led_on: {LED0: true}, backlog_max: 0}
     verdict: pass
