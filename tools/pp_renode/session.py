@@ -56,6 +56,20 @@ class SetupError(RuntimeError):
     """A command before start failed: the board cannot do what was asked."""
 
 
+def monitor_value(value) -> str:
+    """@value as the monitor takes a property's value on its one line: a
+    boolean as true or false, a number as it is, text quoted, with the
+    backslash, the quote, CR and LF escaped. The monitor undoes the quote's
+    escape; a model that takes free text undoes the rest
+    (PP_PadDevice.Unescape)."""
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, str):
+        return '"' + value.replace("\\", "\\\\").replace(
+            '"', '\\"').replace("\r", "\\r").replace("\n", "\\n") + '"'
+    return str(value)
+
+
 def _free_port() -> int:
     from tools.pp.ports import free_port as pick
     return pick()
@@ -333,14 +347,8 @@ class RenodeSession:
         path = self._click_paths.get(slot)
         if path and self.monitor:
             name = "".join(w[:1].upper() + w[1:] for w in prop.split("-"))
-            if isinstance(value, bool):
-                value = str(value).lower()
-            elif isinstance(value, str):
-                # Text on the monitor's one line: the model undoes the
-                # escapes (PP_UartDevice.Unescape)
-                value = '"' + value.replace("\\", "\\\\").replace(
-                    '"', '\\"').replace("\r", "\\r").replace("\n", "\\n") + '"'
-            await self.monitor.execute(f"{path} {name} {value}")
+            await self.monitor.execute(
+                f"{path} {name} {monitor_value(value)}")
 
     async def set_prop(self, path: str, prop: str, value) -> None:
         """No QOM properties on Renode."""

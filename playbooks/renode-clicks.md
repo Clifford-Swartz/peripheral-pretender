@@ -197,6 +197,59 @@ them over QMP only. Sliders (the GNSS's position) do work.
   by second (296 x 82 pixels); the DC motor settles at the same speeds
   (2999 rpm forward at full drive, -1499 backward at half).
 
+## I2C Clicks
+
+Worked on the twelve of `tests/renode/test_renode_clicks_i2c.py`, which
+runs each Click's pp-qemu test (`test_session_<click>` in
+`tests/web/test_pp_web.py`) on Renode through the same side of the server,
+on the bare chip with the Click wired, and on pp-qemu, and compares.
+
+- **The model** derives from `PP_PadDevice` and implements
+  `IPP_I2CDevice`, also without pins: the base class has virtual time
+  (`NowNs()`, `PadTimer`) for a clock, a conversion, a write cycle, a fan.
+  Mark the entry `"pads": True`.
+- **More than one address** (pp-qemu: `match_and_add`): the model
+  implements `IPP_I2CMultiAddress` (`models/PP_I2CAlias.cs`) and the entry
+  lists the other addresses as `"also"`; the platform puts a `PP_I2CAlias`
+  at each, which passes START on with its address. The device may NACK one
+  (an SSD1306 answers only the address SA0 selects). Only fixed addresses:
+  one that firmware programs (the PCA9685's ALLCALLADR) is not registered.
+- **An open-drain output with a pull-up on the Click** (INT, ALERT#, MFP)
+  is the model's to release high: constructor parameter `pullUp`, set in
+  the entry's `"params"`, and no `"pulls"` entry for that pin. The
+  platform's pull and the model's drive are the same outside drive on the
+  pad, so a platform pull there would be lost at the first release.
+- **An input the Click leaves floating** reads low through `Input()`. Where
+  pp-qemu reads its undriven line as high (the MCP23017's RESET#, no
+  resistor on the Expand 2), watch the MCU's drive instead
+  (`IPP_Port.Watch()` and `PadDriven()`), as PP_Mcp23017 does.
+- **A bench property's error** is a `RecoverableException`: the monitor
+  says it and goes on, as QMP does. An `ArgumentException` from a setter
+  ends Renode's monitor connection.
+- **Strings** (`"x y z"`, an address typed on the page) reach the model
+  quoted (`RenodeSession.set_click()`); a getter's text is compared with
+  pp-qemu's, so keep its format.
+- **A file with two models** (PP_Ssd1306.cs: the SPI and the I2C front
+  end): the second class in `CLICK_FILES`, and what the file needs besides
+  PP_PadDevice in `CLICK_DEPS`, or a session that includes the sources
+  (`PP_RENODE_MODELS=source`) does not compile.
+
+Found on the way:
+
+- `PP_Sercom` sends STOP to a device that did not acknowledge START;
+  pp-qemu's I2C bus does not. A model for which that matters ignores it
+  (PP_ClickServo: a busy LTC2497 would start its conversion again).
+- The EEPROM 3 example counts its ACK polls through the 5 ms write cycle:
+  50 on pp-qemu, 49 on Renode. The models are the same; the engines' time
+  per instruction is not. The AT24CM02 data sheet gives only the 10 ms
+  maximum, so neither is the better one.
+- A reading that eases toward its value (the BME280's IIR filter) goes
+  through the same steps on both engines; which steps the firmware's print
+  catches depends on when the bench moved the slider.
+- pp-qemu's MCP9600 header says ALERT1 is on PWM and ALERT2 on INT; its
+  Click table, the catalog and the example have ALERT1 on INT, and so has
+  the Renode entry.
+
 ## Status
 
 Done: `thermo8`, `oledc`, `rotaryg/r/b/y`, `7seg`, `ledringr` (PP_Hc595),
@@ -215,18 +268,18 @@ MCP23x17 core is a class inside it, to share with the MCP23017 of
 
 | Click | QEMU device | Bus | Needs |
 |---|---|---|---|
-| `oledw` | SSD1306 | spi | PP_Ssd1306 (PP_Ssd1351 is the pattern) |
-| `oledb` | SSD1306 | i2c | the same model on I2C |
-| `accel` | ADXL345 | i2c | |
-| `rtc6` | MCP79411 | i2c | virtual time for the clock |
-| `servo` | click-servo (PCA9685) | i2c | |
-| `eeprom3` | AT24CM02 | i2c | |
-| `color2` | ISL29125 | i2c | |
-| `weather` | BME280 | i2c | |
-| `fan` | EMC2301 | i2c | the tachometer's timing |
-| `expand2` | MCP23017 | i2c | its 16 pins to the bench |
-| `ambient2` | OPT3001 | i2c | |
-| `thermok` | MCP9600 | i2c | |
+| `oledw` | SSD1306 | spi | done (`test_renode_clicks_i2c.py`): PP_Ssd1306 |
+| `oledb` | SSD1306 | i2c | done (`test_renode_clicks_i2c.py`): PP_Ssd1306I2c, 0x3C/0x3D by SA0 |
+| `accel` | ADXL345 | i2c | done (`test_renode_clicks_i2c.py`): PP_Adxl345 |
+| `rtc6` | MCP79411 | i2c | done (`test_renode_clicks_i2c.py`): PP_Mcp7941x, 0x6F and 0x57 |
+| `servo` | click-servo (PCA9685) | i2c | done (`test_renode_clicks_i2c.py`): PP_ClickServo, with the LTC2497 at 0x14 |
+| `eeprom3` | AT24CM02 | i2c | done (`test_renode_clicks_i2c.py`): PP_At24cm02, 0x50-0x53 |
+| `color2` | ISL29125 | i2c | done (`test_renode_clicks_i2c.py`): PP_Isl29125 |
+| `weather` | BME280 | i2c | done (`test_renode_clicks_i2c.py`): PP_Bme280 |
+| `fan` | EMC2301 | i2c | done (`test_renode_clicks_i2c.py`): PP_Emc2301 and its fan |
+| `expand2` | MCP23017 | i2c | done (`test_renode_clicks_i2c.py`): PP_Mcp23017 (its core, `PP_Mcp23017.Mcp23x17`, is the MCP23S17's too) |
+| `ambient2` | OPT3001 | i2c | done (`test_renode_clicks_i2c.py`): PP_Opt3001 |
+| `thermok` | MCP9600 | i2c | done (`test_renode_clicks_i2c.py`): PP_Mcp9600 |
 
 Left of the SPI and GPIO part:
 
