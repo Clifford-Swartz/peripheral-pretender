@@ -22,6 +22,7 @@
 
 using System;
 using Antmicro.Renode.Core;
+using Antmicro.Renode.Exceptions;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
@@ -47,7 +48,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(value < -40000 || value > 125000)
                 {
-                    throw new ArgumentException("temperature out of range (-40000 to 125000 milli-degrees C)");
+                    // the monitor says it and goes on (an ArgumentException ends
+                    // its connection)
+                    throw new RecoverableException(
+                        "temperature out of range (-40000 to 125000 milli-degrees C)");
                 }
                 temperature = value;
                 Update();

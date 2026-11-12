@@ -2,16 +2,18 @@
 """py -m tools.pp_analog: the analog host.
 
   serve CIRCUIT [--port N] [--tick-us US] [--tmax S] [--log FILE]
-        [--interactive]
+        [--wave FILE] [--interactive]
       Load CIRCUIT into ngspice, listen on 127.0.0.1 (port N, default any)
       and print "ready <port>"; serve one twin (QEMU with
       -chardev socket,id=cosim,host=127.0.0.1,port=<port>,nodelay=on and
-      -machine cosim=cosim) until it goes away; then print "done <json>"
+      -machine cosim=cosim, or Renode with a PP_Cosim on its PORT told to
+      Connect <port>) until it goes away; then print "done <json>"
       (the run's statistics and errors). Exit 0, or 2 if ngspice failed
       during the run. --interactive: read "set NAME VALUE" lines (live
       controls) on stdin, and print "state <json>" lines, {"t": virtual
       seconds, "avg": {vector: average since the last line}}, about 30
-      times a second.
+      times a second. --wave: every accepted time point of the circuit's
+      nodes to FILE, "t_s volts..." a line.
   check CIRCUIT [--machine M]
       Load CIRCUIT into ngspice and print its pads and the ADC inputs on
       them.
@@ -39,8 +41,9 @@ def _host(args: argparse.Namespace):
     if getattr(args, "interactive", False):
         def on_state(t, avg):
             print("state " + json.dumps({"t": t, "avg": avg}), flush=True)
+    wave = open(args.wave, "w", encoding="utf-8") if args.wave else None
     host = Host(circ.load(args.circuit), tick_ns=int(args.tick_us * 1000),
-                tmax=args.tmax, log=log, on_state=on_state)
+                tmax=args.tmax, log=log, on_state=on_state, wave=wave)
     if on_state:
         threading.Thread(target=_controls, args=(host,), daemon=True).start()
     return host
@@ -69,6 +72,9 @@ def cmd_serve(args: argparse.Namespace) -> int:
             return 1
     with sock:
         host.serve(sock)
+    for f in (host.log, host.wave):
+        if f:
+            f.close()
     stats = dataclasses.asdict(host.stats)
     print("done " + json.dumps(stats), flush=True)
     return 2 if host.stats.errors else 0
@@ -102,6 +108,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--accept-timeout", type=float, default=60.0)
     s.add_argument("--log", metavar="FILE",
                    help="write the messages, both ways, to FILE")
+    s.add_argument("--wave", metavar="FILE",
+                   help="write every accepted time point of the circuit's "
+                        "nodes to FILE")
     s.add_argument("--interactive", action="store_true",
                    help="live controls on stdin, state lines on stdout")
     c = sub.add_parser("check", help="load a circuit and list its pads")

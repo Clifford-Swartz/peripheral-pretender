@@ -403,13 +403,175 @@ def bz_params(inst: dict, dev: dict, board: dict) -> list[str]:
 # [bz] end
 
 
-# Clicks with a model on Renode (models/), by catalog id: the C# model, its
-# constructor parameters that are socket pads ("alertPin": the INT pad), and
-# the pull-ups the Click puts on its outputs (pp-qemu's mikrobus_clicks[])
+# Clicks with a model on Renode (models/), by catalog id, as pp-qemu's
+# mikrobus_clicks[] (hw/misc/mikrobus.c) has them
+# (tests/renode/test_renode_clicks.py holds the two tables together):
+#   "model"   the C# class; None where the Click is resistors only
+#   "bus"     "i2c": at the catalog's address on the socket's I2C host, and
+#             at each of its other fixed addresses ("also": a PP_I2CAlias
+#             there passes the transfer on);
+#             "spi": on the socket's SPI host, with a chip select number of
+#             its own;
+#             "uart": a module on the socket's UART, with no address (a
+#             PP_UartDevice; one to a UART);
+#             "gpio": on no bus: on the system bus with no address
+#   "pins"    the constructor parameters that are socket pins ("alertPin":
+#             the INT pad). Pins past the mikroBUS ones ("ch0", "vout": the
+#             Click's terminals) are given only where a circuit wires them
+#             to pads
+#   "pulls"   the resistors on the Click that pull a socket pin up (1) or
+#             down (0) while nothing drives it. Not for a pin the model
+#             drives: a pad has one driver from off the chip, so there the
+#             model drives the resistor's level while it lets go (an open
+#             drain's "pullUp", a switch's "pull" or "releasedLevel")
+#   "params"  other constructor parameters
+#   "pads"    True: the model derives from PP_PadDevice and is bound to its
+#             pads once the platform is loaded
+#   "setup"   monitor commands the Click needs once the platform is loaded
+# The entries cite the Click's schematic for each resistor, as QEMU's do.
+_ROTARY = {"model": "PP_ClickRotary", "bus": "spi", "pads": True,
+           "pins": {"latchPin": "cs", "mrPin": "rst", "encAPin": "pwm",
+                    "encBPin": "an", "swPin": "int"},
+           # R18 4.7k on RST, R19 4.7k on CS; R24/R25 pull the encoder's
+           # outputs down, which the model drives itself
+           "pulls": {"rst": 1, "cs": 0},
+           "params": {"length": "2"}}
+_BUTTON = {"model": "PP_ClickButton", "bus": "gpio", "pads": True,
+           "pins": {"outPin": "int"},
+           # R2/R3 10k pull INT down
+           "params": {"releasedLevel": "0"}}
+# A MAX7219 and its 8x8 matrix, LOAD on CS, no pull resistors
+_MATRIX = {"model": "PP_Max7219", "bus": "spi", "pads": True,
+           "pins": {"loadPin": "cs"}, "params": {"length": "1"}}
 CLICK_MODELS = {
-    "thermo8": {"model": "PP_Mcp9808", "pins": {"alertPin": "int"},
+    # -- I2C ------------------------------------------------------------------
+    # MCP9808 at 0x18, ALERT (open drain) on INT
+    "thermo8": {"model": "PP_Mcp9808", "bus": "i2c", "pins": {"alertPin": "int"},
                 "params": {"pullUp": "true"}},
+    # ADXL345 at 0x53, INT1 on INT; R6 100k on CS, R8 10k on RST
+    "accel": {"model": "PP_Adxl345", "bus": "i2c", "pads": True,
+              "pins": {"int1Pin": "int"}, "pulls": {"cs": 1, "rst": 1}},
+    # MCP79411: the RTCC at 0x6F, its EEPROM at 0x57; MFP on INT, R2 10k
+    "rtc6": {"model": "PP_Mcp7941x", "bus": "i2c", "pads": True,
+             "also": [0x57], "pins": {"mfpPin": "int"},
+             "params": {"pullUp": "true"}},
+    # PCA9685 at 0x40 and LTC2497 at 0x14; OE# on CS, R18 4.7k. The PCA9685
+    # also answers LED All Call (0x70, on at reset), its sub-addresses at
+    # their reset values (0x71, 0x72, 0x74, off at reset) and the general
+    # call's software reset; addresses firmware programs into ALLCALLADR or
+    # SUBADR1-3 are not registered
+    "servo": {"model": "PP_ClickServo", "bus": "i2c", "pads": True,
+              "also": [0x14, 0x70, 0x71, 0x72, 0x74, 0x00],
+              "pins": {"oePin": "cs"}, "pulls": {"cs": 1}},
+    # AT24CM02 at 0x50-0x53 (A17:A16 in the address), WP tied low
+    "eeprom3": {"model": "PP_At24cm02", "bus": "i2c", "pads": True,
+                "also": [0x51, 0x52, 0x53], "pins": {}},
+    # ISL29125 at 0x44, INT (open drain) on INT, R4 4.7k
+    "color2": {"model": "PP_Isl29125", "bus": "i2c", "pads": True,
+               "pins": {"intPin": "int"}, "params": {"pullUp": "true"}},
+    # BME280 at 0x76; R5 10k on RST
+    "weather": {"model": "PP_Bme280", "bus": "i2c", "pads": True,
+                "pins": {}, "pulls": {"rst": 1}},
+    # EMC2301 at 0x2F with a 4-wire fan, ALERT# on INT, R3 10k
+    "fan": {"model": "PP_Emc2301", "bus": "i2c", "pads": True,
+            "pins": {"alertPin": "int"}, "params": {"pullUp": "true"}},
+    # MCP23017 at 0x20, INTA on INT, RESET# on RST
+    "expand2": {"model": "PP_Mcp23017", "bus": "i2c", "pads": True,
+                "pins": {"intaPin": "int", "resetPin": "rst"}},
+    # OPT3001 at 0x44, INT (open drain) on INT, R3 4.7k
+    "ambient2": {"model": "PP_Opt3001", "bus": "i2c", "pads": True,
+                 "pins": {"intPin": "int"}, "params": {"pullUp": "true"}},
+    # MCP9600 at 0x60, ALERT1-4 on INT, PWM, RST and AN
+    "thermok": {"model": "PP_Mcp9600", "bus": "i2c", "pads": True,
+                "pins": {"alert1Pin": "int", "alert2Pin": "pwm",
+                         "alert3Pin": "rst", "alert4Pin": "an"}},
+    # SSD1306 with the 96x39 MI9639BO on I2C at 0x3C/0x3D (SA0 on D/C), in
+    # blue; RES# on RST, no pull resistors
+    "oledb": {"model": "PP_Ssd1306I2c", "bus": "i2c", "pads": True,
+              "also": [0x3D], "pins": {"dcPin": "pwm", "resetPin": "rst"},
+              "params": {"color": "0x2CBF"}},
+    # -- SPI ------------------------------------------------------------------
+    # The same SSD1306 and panel on SPI, in white: D/C on PWM, RES# on RST
+    "oledw": {"model": "PP_Ssd1306", "bus": "spi", "pads": True,
+              "pins": {"csPin": "cs", "dcPin": "pwm", "resetPin": "rst"}},
+    # SSD1351: D/C on PWM, RES# on RST, the 15 V supply's EN on INT; R7 100k
+    # on CS, R8 10k on RST, R9 10k on INT
+    "oledc": {"model": "PP_Ssd1351", "bus": "spi", "pads": True,
+              "pins": {"csPin": "cs", "dcPin": "pwm", "resetPin": "rst",
+                       "vccPin": "int"},
+              "pulls": {"cs": 1, "rst": 1, "int": 0}},
+    "rotaryg": _ROTARY, "rotaryr": _ROTARY, "rotaryb": _ROTARY, "rotaryy": _ROTARY,
+    # Two digits on two 74HC595; R19 4.7k on RST, R22/R23 4.7k on PWM
+    "7seg": {"model": "PP_Hc595", "bus": "spi", "pads": True,
+             "pins": {"latchPin": "cs", "mrPin": "rst"},
+             "pulls": {"rst": 1, "pwm": 1}, "params": {"length": "2"}},
+    # 32 LEDs on four 74HC595, no pull resistors
+    "ledringr": {"model": "PP_Hc595", "bus": "spi", "pads": True,
+                 "pins": {"latchPin": "cs", "mrPin": "rst"},
+                 "params": {"length": "4"}},
+    "8x8g": _MATRIX, "8x8r": _MATRIX, "8x8y": _MATRIX, "8x8b": _MATRIX,
+    # MCP3204 with the joystick on CH0/CH1, its switch on INT (R3 10k up,
+    # the model's "pull"); R2 100k on CS
+    "thumbstick": {"model": "PP_ClickThumbstick", "bus": "spi", "pads": True,
+                   "pins": {"csPin": "cs", "buttonPin": "int"},
+                   "pulls": {"cs": 1}, "params": {"pull": "1"}},
+    # MCP3204, CH0-CH3 on its terminals; R7 100k on CS
+    "adc": {"model": "PP_Mcp3204", "bus": "spi", "pads": True,
+            "pins": {"csPin": "cs", "in0Pin": "ch0", "in1Pin": "ch1",
+                     "in2Pin": "ch2", "in3Pin": "ch3"},
+            "pulls": {"cs": 1}},
+    # MCP4921, LDAC tied low, VOUT on its terminals; R4 100k on CS
+    "dac": {"model": "PP_Mcp4921", "bus": "spi", "pads": True,
+            "pins": {"csPin": "cs", "voutPin": "vout"},
+            "pulls": {"cs": 1}},
+    # MCP23S17 (CS, RESET# on RST, INTB on INT) with the LCD on its port B,
+    # MCP4161 contrast (CS2 on AN), backlight on PWM; R4 10k on CS, R5 10k
+    # on AN, R1 1k on PWM
+    "lcdmini": {"model": "PP_ClickLcdmini", "bus": "spi", "pads": True,
+                "pins": {"csPin": "cs", "cs2Pin": "an", "resetPin": "rst",
+                         "backlightPin": "pwm", "intPin": "int"},
+                "pulls": {"cs": 1, "an": 1, "pwm": 1}},
+    # -- on no bus ------------------------------------------------------------
+    "buttong": _BUTTON, "buttonr": _BUTTON, "buttony": _BUTTON,
+    # The piezo's transistor on PWM, R1 10k pulling it down
+    "buzz": {"model": "PP_ClickBuzzer", "bus": "gpio", "pads": True,
+             "pins": {"inPin": "pwm"}, "pulls": {"pwm": 0}},
+    # The wiper, buffered onto AN: an analog level on the pad, 0-2.048 V
+    "pot": {"model": "PP_ClickPot", "bus": "gpio", "pads": True,
+            "pins": {"anPin": "an"}},
+    # DRV8833: PWM, SELECT1 on RST, SELECT2 on CS, nSLEEP on AN (R3 47k
+    # up), nFAULT on INT (R4 2k2 up, the model's "pull")
+    "dcmotor": {"model": "PP_ClickDcmotor", "bus": "gpio", "pads": True,
+                "pins": {"pwmPin": "pwm", "sel1Pin": "rst", "sel2Pin": "cs",
+                         "nsleepPin": "an", "nfaultPin": "int"},
+                "pulls": {"an": 1}, "params": {"pull": "1"}},
+    # No device: the relay drivers' base resistors pull PWM and CS down
+    "relay": {"model": None, "bus": "gpio", "pulls": {"pwm": 0, "cs": 0}},
+    # -- UART -----------------------------------------------------------------
+    # Quectel L86 on the UART, RESET on RST (the module's own pull-up);
+    # FORCE_ON on CS is not modelled, only its R4 10k. The date and time of
+    # a fix are the machine's clock: the host's UTC, as pp-qemu's -rtc
+    "gnss": {"model": "PP_QuectelL86", "bus": "uart", "pads": True,
+             "pins": {"resetPin": "rst"}, "pulls": {"cs": 1, "rst": 1},
+             "setup": ["machine RealTimeClockMode HostTimeUTC"]},
+    # RN4871 on the UART, RST_N on RST; R1 10k on RST
+    "rn4871": {"model": "PP_Rn4871", "bus": "uart", "pads": True,
+               "pins": {"resetPin": "rst"}, "pulls": {"rst": 1}},
+    # RN2903 on the UART, RESET on RST; R3 10k on RST, UART_CTS (INT) low
+    "lr2": {"model": "PP_Rn2903", "bus": "uart", "pads": True,
+            "pins": {"resetPin": "rst"}, "pulls": {"rst": 1, "int": 0}},
 }
+# The file a Click's model class is in, where it is not its own
+CLICK_FILES = {"PP_Hc595": "PP_ClickRotary", "PP_Rn4871": "PP_Rnbd451",
+               "PP_ClickThumbstick": "PP_Mcp3204",
+               "PP_Ssd1306I2c": "PP_Ssd1306"}
+# The files a Click's model file needs before it, beyond those its entry
+# says (PP_PadDevice for "pads", PP_UartDevice on a UART, PP_I2CAlias for
+# "also"): PP_Ssd1306.cs holds the I2C front end too, and the MCP23017 and
+# the LCD mini's MCP23S17 are one core
+CLICK_DEPS = {"PP_Ssd1306": ["PP_I2CAlias"],
+              "PP_Mcp23017": ["PP_Mcp23x17"],
+              "PP_ClickLcdmini": ["PP_Mcp23x17"]}
 
 
 @dataclass
@@ -783,28 +945,130 @@ def _pin(pad: str) -> int:
     return (ord(pad[1]) - ord("A")) * 32 + int(pad[2:])
 
 
-def click_entries(board: dict, clicks: dict[str, str]) -> tuple[list[str], dict]:
-    """The platform lines of the Clicks plugged in @clicks (slot -> catalog
-    id) that have a Renode model, and their monitor paths by slot."""
+def socket_pads(board: dict, header: dict) -> dict[str, str]:
+    """The pad each mikroBUS pin of @header's socket is on ("an": "PB08"),
+    through an adapter's pin map where the socket is on one (the web
+    workspace's socket_ends(): adapters.json, the board's header holes)."""
+    from tools.pp_web import bench as web_bench, project as web_project
+    adapters = json.loads((Path(web_bench.__file__).parent / "adapters.json")
+                          .read_text(encoding="utf-8"))
+    holes = web_bench.header_holes(board)
+    pads = {}
+    for role, end in web_project.socket_ends(board, header, adapters, holes).items():
+        net = holes.get(end, {}).get("net") if (end or "").startswith("hole:") else end
+        if net and net.startswith("pin:"):
+            pads[role] = net[4:]
+    return pads
+
+
+def click_model_files(spec: dict) -> list[str]:
+    """The classes a CLICK_MODELS entry needs compiled, those its model
+    derives from or uses before the model (CLICK_FILES: the file each is
+    in)."""
+    model = spec.get("model")
+    if not model:
+        return []
+    return (["PP_PadDevice"] if spec.get("pads") else []) + \
+        (["PP_UartDevice"] if spec.get("bus") == "uart" else []) + \
+        (["PP_I2CAlias"] if spec.get("also") else []) + \
+        CLICK_DEPS.get(model, []) + [model]
+
+
+def click_entries(board: dict, clicks: dict, port: str = "port"
+                  ) -> tuple[list[str], dict, list[str]]:
+    """The platform lines of the Clicks in @clicks that have a Renode model,
+    their monitor paths by slot, and the monitor commands that finish them
+    once the platform is loaded (the Click's pull resistors on its pads,
+    then the model bound to them).
+
+    @clicks maps a slot to a catalog id (the Click plugged into that header's
+    socket), or, for a Click's circuit wired to pads with no socket (a
+    product board), to {"id": catalog id, "pads": {mikroBUS pin: pad},
+    "bus": the SERCOM its bus pins are on}."""
     catalog = store.clicks()
     buses = board.get("mikrobus_buses", {})
-    lines, paths = [], {}
-    for slot, cid in sorted(clicks.items()):
+    lines, paths, setup = [], {}, []
+    selects: dict[str, int] = {}
+    uarts: dict[str, str] = {}
+    for slot, plugged in sorted(clicks.items()):
+        wired = plugged if isinstance(plugged, dict) else {}
+        cid = wired.get("id", plugged)
         spec, info = CLICK_MODELS.get(cid), catalog.get(cid, {})
-        header = next((h for h in board["headers"] if h.get("slot") == slot), None)
-        m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
-        if not spec or not header or not m or "i2c" not in buses:
+        if not spec:
             continue                    # no model here: the Click stays QEMU's
-        bus, addr, name = buses["i2c"].lower(), int(m.group(1), 16), f"{slot}_{cid}"
-        lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
-                  f"    address: {addr}"]
-        for param, pin in spec["pins"].items():
-            pad = header["mikrobus"].get(pin)
-            if pad:
-                lines += [f"    {param}: {_pin(pad)}"]
-        lines += [f"    {k}: {v}" for k, v in spec.get("params", {}).items()] + [""]
-        paths[slot] = f"sysbus.{bus}.{name}"
-    return lines, paths
+        kind = spec.get("bus", "i2c")
+        if wired:
+            pads, bus = wired.get("pads", {}), (wired.get("bus") or "").lower()
+        else:
+            header = next((h for h in board.get("headers", [])
+                           if h.get("slot") == slot), None)
+            if not header or (kind != "gpio" and kind not in buses):
+                continue
+            pads = socket_pads(board, header)
+            bus = buses.get(kind, "").lower()
+        pulls = [f"sysbus.{port} Drive {_pin(pads[role])} {level}"
+                 for role, level in spec.get("pulls", {}).items() if pads.get(role)]
+        if not spec.get("model"):
+            setup += pulls              # resistors only: nothing to model
+            continue
+        if not bus and kind != "gpio":
+            continue                    # the socket has no such bus
+        name = re.sub(r"\W", "_", f"{slot}_{cid}")    # a wired part's id
+        # A wired Click's pads can be those of several SERCOMs ("sercom1
+        # sercom3"); it is on each of them, as pp-qemu taps every SERCOM
+        # that fits (pic32cm_soc_wire_click), and the firmware's PMUX says
+        # which one talks
+        hosts = bus.split()
+        bus = hosts[0] if hosts else ""
+
+        def at(points: list[str]) -> str:
+            return points[0] if len(points) == 1 else \
+                "{ " + "; ".join(points) + " }"
+        head, also = f"{name}: Miscellaneous.{spec['model']} @ ", []
+        if kind == "gpio":
+            # On no bus: on the system bus with no address (a monitor path,
+            # and reset with the machine)
+            lines += [head + "sysbus"]
+        elif kind == "i2c":
+            m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
+            if not m:
+                continue
+            addr = int(m.group(1), 16)
+            lines += [head + at([f"{h} {_hex(addr)}" for h in hosts]),
+                      f"    address: {addr}"]
+            # The device's other addresses: a PP_I2CAlias at each passes
+            # the transfer on to it
+            for a in spec.get("also", []):
+                also += [f"{name}_{a:02x}: Miscellaneous.PP_I2CAlias @ "
+                         + at([f"{h} {_hex(a)}" for h in hosts]),
+                         f"    device: {name}", f"    address: {a}", ""]
+        elif kind == "uart":
+            # One module on a UART's lines (pp-qemu's machines say the
+            # same), and a module on one UART: the first that fits
+            if bus in uarts:
+                raise ValueError(f"{uarts[bus]} and {slot} share one UART "
+                                 f"({bus.upper()}): plug one UART Click")
+            uarts[bus] = slot
+            lines += [head + bus]
+        else:
+            # A chip select number of its own on each host: the devices
+            # watch their own CS pads
+            for h in hosts:
+                selects[h] = selects.get(h, -1) + 1
+            lines += [head + at([f"{h} {selects[h]}" for h in hosts])]
+        for param, role in spec.get("pins", {}).items():
+            if pads.get(role):
+                lines += [f"    {param}: {_pin(pads[role])}"]
+        params = dict(spec.get("params", {}))
+        if spec.get("pads") and port != "port":
+            params["port"] = f'"{port}"'
+        lines += [f"    {k}: {v}" for k, v in params.items()] + [""] + also
+        path = paths[slot] = f"sysbus.{name}" if kind == "gpio" else \
+            f"sysbus.{bus}.{name}"
+        setup += pulls + spec.get("setup", [])
+        if spec.get("pads"):
+            setup.append(f"{path} Connect")
+    return lines, paths, setup
 
 
 # --- group tz: ARMv8-M core ---
@@ -1585,12 +1849,16 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                   for b in board.get("buttons", []) if b.get("pullup") and b.get("pin")]
         setup += [f"sysbus.{port} Drive {_pin(pad)} 1"            # [e5x]
                   for pad in MACHINE_PULLUPS.get(board.get("machine", ""), [])]
-    click_lines, click_paths = click_entries(board, clicks or {})
+    click_lines, click_paths, click_setup = click_entries(board, clicks or {},
+                                                          port or "port")
     lines += click_lines
-    for cid in sorted(set((clicks or {}).values()) & set(CLICK_MODELS)):
-        model = MODELS / f"{CLICK_MODELS[cid]['model']}.cs"
-        if model not in models:
-            models.append(model)
+    setup += click_setup
+    ids = {c.get("id") if isinstance(c, dict) else c for c in (clicks or {}).values()}
+    for cid in sorted(ids & set(CLICK_MODELS)):
+        for name in click_model_files(CLICK_MODELS[cid]):
+            model = MODELS / f"{CLICK_FILES.get(name, name)}.cs"
+            if model not in models:
+                models.append(model)
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
     return Platform(repl, (console or "").lower(), pydev, models, port, tables,

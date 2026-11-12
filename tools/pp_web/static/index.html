@@ -133,8 +133,9 @@
       </div>
       <div class="hint" id="hint"></div>
       <div id="engine-row" hidden>
-        <label>Engine <select id="engine" title="What runs the firmware: the firmware starts again on the one chosen">
-          <option value="qemu">QEMU</option>
+        <label>Engine <select id="engine" title="What runs the firmware: the firmware starts again on the one chosen. Default: the workspace's engine, else the board's own">
+          <option value="auto">Default</option>
+          <option value="qemu">pp-qemu</option>
           <option value="renode">Renode</option>
         </select></label>
         <small id="engine-note"></small>

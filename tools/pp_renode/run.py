@@ -3,6 +3,10 @@
 console (docs/design/packs.md section 5, step R1).
 
     py -m tools.pp_renode run <elf> --board ev15n46a [--seconds 3]
+        [--circuit board.cir]
+
+--circuit: a SPICE netlist simulated alongside, in lockstep (cosim.py); the
+run then ends at the firmware's PP:EXIT, or after --seconds.
 
 Renode comes from $PP_RENODE (renode.exe), the renode pack, or
 C:/pp/renode/*/renode.exe.
@@ -18,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,6 +43,11 @@ class Result:
     firmware_exit: int | None
     seconds: float              # virtual time run
     log: str                    # Renode's own output
+    # With a circuit: the analog host's report ({"samples", "ticks",
+    # "events", "steps", "errors"}) and, under "twin", what Renode's end
+    # counted (cosim.stats())
+    analog: dict | None = None
+    host_s: float = 0.0         # host seconds the virtual time took
 
 
 def find_renode() -> Path:
@@ -81,16 +91,39 @@ def _monitor_path(p: Path) -> str:
 def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
         timeout_s: float = 120.0, *, mips: int | None = None,
         revision: int | None = None, serial: list[int] | None = None,
-        clicks: dict[str, str] | None = None) -> Result:
+        clicks: dict[str, str] | None = None,
+        circuit: str | os.PathLike[str] | None = None,
+        tick_us: float = 1000.0, wave: str | os.PathLike[str] | None = None,
+        cosim_log: str | os.PathLike[str] | None = None,
+        until_exit: bool = False) -> Result:
     """Run @elf for @seconds of virtual time; @mips: the CPU's rate
-    (Renode's default otherwise); @revision, @serial, @clicks (slot ->
+    (Renode's default otherwise; with a circuit, cosim.MIPS, pp-qemu's
+    rate in its circuit runs); @revision, @serial, @clicks (slot ->
     catalog id): as generate(). In the shared Renode while one is
-    active (host.shared())."""
-    from .host import current
-    if current() is not None:
-        return _run_shared(current(), elf, board, seconds, timeout_s,
-                           mips=mips, revision=revision, serial=serial,
-                           clicks=clicks)
+    active (host.shared()).
+
+    @circuit: a SPICE netlist simulated alongside, in lockstep (cosim.py;
+    @tick_us: how often input pads read it; @wave, @cosim_log: files for
+    the circuit's waveform and the link's messages). With a circuit, or
+    @until_exit, the run ends at the firmware's PP:EXIT if that comes
+    before @seconds."""
+    from .host import Host, current
+    until_exit = until_exit or circuit is not None
+    if circuit is not None and mips is None:
+        from .cosim import MIPS as mips
+    if current() is not None or until_exit:
+        # A run that ends at PP:EXIT is driven through the monitor: a
+        # Renode of its own when none is shared
+        host = current() or Host()
+        try:
+            return _run_shared(host, elf, board, seconds, timeout_s,
+                               mips=mips, revision=revision, serial=serial,
+                               clicks=clicks, circuit=circuit,
+                               tick_us=tick_us, wave=wave,
+                               cosim_log=cosim_log, until_exit=until_exit)
+        finally:
+            if current() is None:
+                host.close()
     renode = find_renode()
     with tempfile.TemporaryDirectory(prefix="pp-renode-") as tmp:
         out = Path(tmp)
@@ -136,10 +169,49 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
     return Result(text, int(m.group(1)) if m else None, seconds, log)
 
 
+def _analog_host(circuit, tick_us: float, wave, cosim_log):
+    """The analog host serving @circuit, started (tools/pp_analog)."""
+    from tools.pp_analog.launch import HostProcess
+    return HostProcess(circuit, tick_us=tick_us, wave=wave, log=cosim_log)
+
+
+def _exit_hook(console: str, flag: Path) -> str:
+    """The monitor command that makes @flag when the console prints its
+    PP:EXIT line (Renode keeps the console's file to itself while it is
+    open, so the line cannot be read there during the run)."""
+    return (f'{console} AddLineHook "PP:EXIT" '
+            f'"open(\'{_monitor_path(flag.parent)}/{flag.name}\', \'w\')'
+            '.close()"')
+
+
+def _run_sliced(host, flag: Path, seconds: float, timeout_s: float) -> float:
+    """Run up to @seconds of virtual time, a slice at a time, until the
+    console has printed PP:EXIT (_exit_hook()); the virtual time run."""
+    from .cosim import SLICE_S
+    deadline = time.monotonic() + timeout_s
+    done = 0.0
+    while done < seconds - 1e-9:
+        step = min(SLICE_S, seconds - done)
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        host.execute(f'emulation RunFor "{step:.6f}"', left)
+        done += step
+        if flag.is_file():
+            break
+    return done
+
+
 def _run_shared(host, elf: Path, board: str, seconds: float,
-                timeout_s: float, *, mips: int | None, **opts) -> Result:
+                timeout_s: float, *, mips: int | None,
+                circuit=None, tick_us: float = 1000.0, wave=None,
+                cosim_log=None, until_exit: bool = False, **opts) -> Result:
     """run() in @host: the same commands, through its monitor."""
+    from . import cosim
     from .host import MONITOR_ERROR, HostDead
+    analog_host = None
+    twin: dict = {}
+    ran, host_s = seconds, 0.0
     with tempfile.TemporaryDirectory(prefix="pp-renode-",
                                      ignore_cleanup_errors=True) as tmp:
         out = Path(tmp)
@@ -147,7 +219,13 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
         if not plat.console:
             raise ValueError(f"{board}: no console SERCOM")
         uart, logf = out / "uart.txt", out / "renode.log"
+        flag = out / "exit.flag"
         extra = ""
+        if circuit is not None:
+            if not plat.port:
+                raise cosim.CosimError(f"{board}: no PORT model on Renode "
+                                       "to put a circuit on")
+            analog_host = _analog_host(circuit, tick_us, wave, cosim_log)
         host.begin(logf)
         try:
             for command in [
@@ -158,22 +236,47 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
                     *plat.load(elf),          # the core's loader (wave2)
                     *([f"cpu PerformanceInMips {mips}"] if mips else []),
                     f"{plat.console} CreateFileBackend "
-                    f"@{_monitor_path(out)}/uart.txt true"]:
+                    f"@{_monitor_path(out)}/uart.txt true",
+                    *([_exit_hook(plat.console, flag)] if until_exit
+                      else []),
+                    *(cosim.commands(plat, board, analog_host.port)
+                      if analog_host else [])]:
                 said = host.execute(command)
                 if MONITOR_ERROR in said:
                     # As a script stops at a failed command
                     extra = f"\n{command}: {said}\n"
                     break
             else:
-                host.execute(f'emulation RunFor "{seconds}"', timeout_s)
+                t0 = time.monotonic()
+                if until_exit:
+                    ran = _run_sliced(host, flag, seconds, timeout_s)
+                else:
+                    host.execute(f'emulation RunFor "{seconds}"', timeout_s)
+                host_s = time.monotonic() - t0
+                if analog_host:
+                    twin = cosim.stats(host.execute(
+                        f"{cosim.path(plat)} Stats"))
+                    host.execute(f"{cosim.path(plat)} Disconnect")
         except HostDead as exc:
             extra += f"\n[pp_renode] {exc}\n"
             host.close()
+        except BaseException:
+            if analog_host:
+                analog_host.kill()
+            raise
         finally:
             host.end()
+        analog = None
+        if analog_host:
+            if not twin:
+                analog_host.kill()      # no twin came, or Renode went
+            # Its twin has gone (Disconnect, or the cleared emulation)
+            analog = analog_host.finish(timeout=10)
+            analog["twin"] = twin
         text = uart.read_text(encoding="utf-8", errors="replace") \
             if uart.is_file() else ""
         log = (logf.read_text(encoding="utf-8", errors="replace")
                if logf.is_file() else "") + extra
     m = EXIT.search(text)
-    return Result(text, int(m.group(1)) if m else None, seconds, log)
+    return Result(text, int(m.group(1)) if m else None, ran, log, analog,
+                  host_s)

@@ -249,7 +249,10 @@ Renode runs alongside, since it does not depend on steps 3-8:
   Renode CPU, a console SERCOM and a PORT offers both engines; the side panel's **Engine**
   choice restarts its firmware on the other, and the workspace keeps it. Clicks, faults, the
   timeline, record and replay and the debugger stay QEMU's: the page says so, and a run that
-  needs them is refused with the reason. Pacing: Renode charges every instruction at
+  needs them is refused with the reason. (Since 2026-11-11 the workspace on Renode has the
+  Clicks with their panels, the parts bench, wired Clicks and the timeline's pads, the engine
+  comes from the board's `"engine"` or the workspace, and a run Renode cannot do goes to
+  pp-qemu with the reason shown: `docs/design/renode-workspace.md`.) Pacing: Renode charges every instruction at
   `PerformanceInMips` whatever the host manages, so polling firmware ran at 0.13 of real time
   at 100 MIPS; the session now sets it each second a little under what the host keeps up with
   (9-16 MIPS on this machine, the chip's 48 at most), and blinky blinks at 1.99 Hz for 2.
