@@ -434,20 +434,24 @@ async def _picture(r, color):
     def inside(f):
         return sum(1 for y in range(H) for x in range(W)
                    if f[y * W + x] and not _edge(x, y))
+    def edges(f):
+        return sum(1 for y in range(H) for x in range(W)
+                   if f[y * W + x] and _edge(x, y))
     await r.printed("bouncing ball")
     first = []
 
     async def whole():
         # A frame read while the demo sends its pages can show the ball's
-        # old rows beside its new ones, or no ball yet: one between frames
+        # old rows beside its new ones, no ball yet, or (the first picture)
+        # the pages sent so far: one between frames has the whole ball and
+        # the whole frame
         nonlocal first
         first = await _frame(r)
-        return inside(first) == 25
+        return inside(first) == 25 and edges(first) == 2 * W + 2 * (H - 2)
     await r.until(whole)
     assert len(first) == W * H
     assert {v for v in first if v} == {color}
     lit = [(x, y) for y in range(H) for x in range(W) if first[y * W + x]]
-    assert sum(1 for x, y in lit if _edge(x, y)) == 2 * W + 2 * (H - 2), lit
 
     async def moved():
         return await _frame(r) != first
