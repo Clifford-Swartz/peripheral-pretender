@@ -210,14 +210,18 @@ class ChipRun(Run):
 
 async def _steps(r, steps, prop=""):
     """The pp-qemu tests' _app_demo: (control or button id, value, a
-    pattern the UART prints after it); id None only waits. After each
-    step, INT's level and the Click's @prop."""
+    pattern the UART prints after it); id None only waits, for text after
+    what the step before found (from the start, for the first: the
+    firmware may have printed it before the session's start() returned).
+    After each step, INT's level and the Click's @prop."""
     samples = []
+    mark = 0
     for cid, value, pattern in steps:
-        mark = len(r.uart)
         if cid:
+            mark = len(r.uart)
             await r.control(cid, value)
         await r.printed(pattern, mark)
+        mark += re.search(pattern, r.uart[mark:]).end()
         await asyncio.sleep(0.3)
         samples.append((await r.int_level(), prop and await r.get(prop)))
     return samples
