@@ -18,6 +18,7 @@
 
 using System;
 using Antmicro.Renode.Core;
+using Antmicro.Renode.Exceptions;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
@@ -36,7 +37,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             get => position;
             set
             {
-                if(value > 1000) throw new ArgumentException("position is per mille: 0-1000");
+                if(value > 1000) throw new RecoverableException("position is per mille: 0-1000");
                 position = value;
                 Update();
             }

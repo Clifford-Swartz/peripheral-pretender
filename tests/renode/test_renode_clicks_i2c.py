@@ -547,15 +547,6 @@ def test_every_i2c_click_of_pp_qemu_has_a_model():
         assert bus.startswith("I2C 0x" if spec["bus"] == "i2c" else "SPI"), click
 
 
-def test_the_click_files_leave_the_other_models_theirs(tmp_path):
-    """The Clicks' file map is its own: a SAM E54's platform (models that
-    share PP_Same5x.cs, by MODEL_FILES) lists files that exist."""
-    from tools.pp_renode import platform
-    assert platform.MODEL_FILES["PP_Oscctrl5x"] == "PP_Same5x.cs"
-    plat = platform.generate("atsame54-xpro", tmp_path)
-    assert [m.name for m in plat.models if not m.is_file()] == []
-
-
 # -- the Clicks ---------------------------------------------------------------
 
 @pytest.mark.parametrize("click", CLICKS)

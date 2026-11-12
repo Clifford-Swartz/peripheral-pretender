@@ -320,7 +320,7 @@ def test_a_uart_clicks_model_files(tmp_path):
 
 def test_text_goes_to_the_monitor_on_one_line():
     """RenodeSession.set_click() quotes text and escapes CR, LF, the quote
-    and the backslash, which PP_UartDevice.Unescape() undoes."""
+    and the backslash, which PP_PadDevice.Unescape() undoes."""
     from tools.pp_renode.session import RenodeSession
 
     class Said:

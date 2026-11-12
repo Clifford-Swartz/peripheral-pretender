@@ -2,9 +2,10 @@
 // Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //
 // LCD mini Click: a 16x2 character LCD behind an MCP23S17, for Renode: a
-// port of pp-qemu's hw/display/click_lcdmini.c and of the MCP23S17 it
-// stands on (hw/gpio/mchp_mcp23x17.c: the register file, pins and
-// interrupt logic the MCP23017 shares).
+// port of pp-qemu's hw/display/click_lcdmini.c. The MCP23S17 it stands on
+// is PP_Mcp23x17 (PP_Mcp23x17.cs: the register file, pins and interrupt
+// logic the MCP23017 of the Expand 2 Click shares, with what the data
+// sheet says of them); this file has its SPI side.
 //
 // LCD mini Click (MikroElektronika, schematic v101) with its LCD mini
 // display (Topway LMB162XFW, an ST7066U controller):
@@ -41,29 +42,6 @@
 //    off. The window's size is estimated from the photograph.
 // Not checked against a physical Click.
 //
-// The MCP23S17 (MCP23017/MCP23S17 data sheet DS20001952D, section 3):
-//  - Registers in two layouts: IOCON.BANK = 0 pairs each port A register
-//    with its port B twin (00h IODIRA, 01h IODIRB ... 15h OLATB), BANK = 1
-//    puts port A at 00h-0Ah and port B at 10h-1Ah. IOCON appears at both of
-//    its addresses. Power-on: IODIR FFh, everything else 0.
-//  - The address pointer advances after each byte (IOCON.SEQOP = 0),
-//    rolling over to 00h after the last register; in byte mode (SEQOP = 1)
-//    it stays, except that with BANK = 0 it toggles within an A/B pair.
-//  - Pads: an output (IODIR 0) drives OLAT; an input reads an external
-//    driver, else its 100 kOhm pull-up (GPPU), else it floats (read as 0
-//    here). GPIO reads the pads, inputs inverted by IPOL; writing GPIO
-//    writes OLAT.
-//  - Interrupt on change, for inputs with GPINTEN set: against the previous
-//    value (INTCON 0) or against DEFVAL (INTCON 1). The first event
-//    captures GPIO into INTCAP and sets INTF; the port's interrupt stays
-//    active until GPIO or INTCAP of that port is read, which also takes the
-//    pads as the new previous value. A pin that still differs from DEFVAL
-//    raises it again at once.
-//  - INTA follows port A, INTB port B, or either with IOCON.MIRROR;
-//    active-low push-pull, active-high with INTPOL, open-drain (active low,
-//    released otherwise) with ODR. RESET# low holds the power-on state.
-// Not modelled: the slew-rate control (DISSLW).
-//
 // Pads (PP_PadDevice): @csPin (the MCP23S17's CS#), @cs2Pin (the MCP4161's
 // CS#), @resetPin (RESET#), @backlightPin in; @intPin (INTB) out. RESET#
 // has no resistor on the Click: as on pp-qemu it reads high while nothing
@@ -92,7 +70,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             this.resetPin = resetPin;
             this.backlightPin = backlightPin;
             this.intPin = intPin;
-            io = new Mcp23x17(this);
+            io = new PP_Mcp23x17(IntPin, Pins);
             blink = new PadTimer(this, "lcdmini-blink", Blink);
             PowerOn();
         }
@@ -183,7 +161,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             wiper = PotWiperMax / 2;
             portb = 0;
             io.Reset();
-            io.InReset = false;
+            io.SetReset(false);
             // ST7066U power-on: 8-bit, one line, display off, increment
             for(var i = 0; i < ddram.Length; i++) ddram[i] = (byte)' ';
             Array.Clear(cgram, 0, cgram.Length);
@@ -467,7 +445,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case 0:
                     ioRead = (val & 1) != 0;
                     ioIgnore = (val & 0xF0) != 0x40 ||
-                               ((io.Iocon & Mcp23x17.IoconHaen) != 0 && (val & 0x0E) != 0);
+                               ((io.Iocon & PP_Mcp23x17.IoconHaen) != 0 && (val & 0x0E) != 0);
                     ioPhase = 1;
                     break;
                 case 1:
@@ -522,194 +500,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        // The MCP23S17's register file, pins and interrupts: pp-qemu's
-        // Mcp23x17 core (hw/gpio/mchp_mcp23x17.c)
-        private sealed class Mcp23x17
-        {
-            public Mcp23x17(PP_ClickLcdmini owner)
-            {
-                this.owner = owner;
-            }
-
-            public const int Iodir = 0, Ipol = 1, Gpinten = 2, Defval = 3, Intcon = 4,
-                IoconReg = 5, Gppu = 6, Intf = 7, Intcap = 8, Gpio = 9, Olat = 10, Nregs = 11;
-            public const byte IoconBank = 0x80, IoconMirror = 0x40, IoconSeqop = 0x20,
-                IoconHaen = 0x08, IoconOdr = 0x04, IoconIntpol = 0x02;
-
-            public byte Iocon => reg[0, IoconReg];      // shared: port A's
-
-            public byte Ptr { get; set; }               // address pointer
-
-            public bool InReset { get; set; }
-
-            // Register and port of address @addr; false for an unused address
-            private bool Decode(byte addr, out int r, out int p)
-            {
-                if((Iocon & IoconBank) != 0)
-                {
-                    p = (addr >> 4) & 1;
-                    r = addr & 0x0F;
-                    return addr < 0x20 && r < Nregs;
-                }
-                p = addr & 1;
-                r = addr >> 1;
-                return addr < 2 * Nregs;
-            }
-
-            private void Advance()
-            {
-                var bank = (Iocon & IoconBank) != 0;
-                if((Iocon & IoconSeqop) != 0)
-                {
-                    if(!bank) Ptr ^= 1;             // toggle within the A/B pair
-                    return;
-                }
-                if(!bank) Ptr = (byte)((Ptr + 1) % (2 * Nregs));
-                else if((Ptr & 0x0F) + 1 < Nregs) Ptr++;
-                else Ptr = (byte)((Ptr & 0x10) != 0 ? 0x00 : 0x10);
-            }
-
-            public byte Pads(int p)
-            {
-                var dirIn = reg[p, Iodir];
-                var ext = (byte)(extMask[p] & dirIn);
-                var pull = (byte)(reg[p, Gppu] & dirIn & ~ext);
-                return (byte)((reg[p, Olat] & ~dirIn) | (extLevel[p] & ext) | pull);
-            }
-
-            private byte GpioOf(int p) => (byte)(Pads(p) ^ (reg[p, Ipol] & reg[p, Iodir]));
-
-            private void DriveInt(int pin, bool active)
-            {
-                int level;
-                if((Iocon & IoconOdr) != 0) level = active ? 0 : -1;
-                else if((Iocon & IoconIntpol) != 0) level = active ? 1 : 0;
-                else level = active ? 0 : 1;
-                owner.IntPin(pin, level);
-            }
-
-            public void Update()
-            {
-                var mirror = (Iocon & IoconMirror) != 0;
-                for(var p = 0; p < 2; p++)
-                {
-                    var pads = Pads(p);
-                    var armed = (byte)(reg[p, Gpinten] & reg[p, Iodir]);
-                    var against = (byte)((reg[p, Defval] & reg[p, Intcon]) |
-                                         (refv[p] & ~reg[p, Intcon]));
-                    var hit = (byte)((pads ^ against) & armed);
-                    if(!pending[p] && hit != 0 && !InReset)
-                    {
-                        pending[p] = true;
-                        reg[p, Intf] = hit;
-                        reg[p, Intcap] = GpioOf(p);
-                    }
-                    if(pads != levels[p])
-                    {
-                        levels[p] = pads;
-                        owner.Pins(p, pads);
-                    }
-                }
-                DriveInt(0, pending[0] || (mirror && pending[1]));
-                DriveInt(1, pending[1] || (mirror && pending[0]));
-            }
-
-            private void ClearInt(int p)
-            {
-                pending[p] = false;
-                reg[p, Intf] = 0;
-                refv[p] = Pads(p);
-            }
-
-            public void Reset()
-            {
-                Array.Clear(reg, 0, reg.Length);
-                reg[0, Iodir] = 0xFF;
-                reg[1, Iodir] = 0xFF;
-                Ptr = 0;
-                for(var p = 0; p < 2; p++)
-                {
-                    pending[p] = false;
-                    refv[p] = Pads(p);
-                }
-                Update();
-            }
-
-            public byte Read()                      // at the pointer, advances
-            {
-                byte val = 0;
-                if(!Decode(Ptr, out var r, out var p))
-                {
-                    // an unused address reads 0
-                }
-                else if(r == Gpio)
-                {
-                    val = GpioOf(p);
-                    ClearInt(p);
-                    Update();
-                }
-                else if(r == Intcap)
-                {
-                    val = reg[p, r];
-                    ClearInt(p);
-                    Update();
-                }
-                else if(r == IoconReg)
-                {
-                    val = Iocon;
-                }
-                else
-                {
-                    val = reg[p, r];
-                }
-                Advance();
-                return val;
-            }
-
-            public void Write(byte val)
-            {
-                if(InReset) return;
-                if(Decode(Ptr, out var r, out var p))
-                {
-                    switch(r)
-                    {
-                        case Intf:
-                        case Intcap:
-                            break;                  // read-only
-                        case IoconReg:
-                            reg[0, IoconReg] = (byte)(val & 0xFE);
-                            break;
-                        case Gpio:
-                            reg[p, Olat] = val;
-                            break;
-                        default:
-                            reg[p, r] = val;
-                            break;
-                    }
-                    Update();
-                }
-                Advance();
-            }
-
-            public void SetReset(bool low)
-            {
-                if(low)
-                {
-                    InReset = false;
-                    Reset();
-                }
-                InReset = low;
-            }
-
-            private readonly PP_ClickLcdmini owner;
-            private readonly byte[,] reg = new byte[2, Nregs];
-            private readonly byte[] extMask = new byte[2];      // external drivers on the pads
-            private readonly byte[] extLevel = new byte[2];
-            private readonly byte[] refv = new byte[2];         // pin-change reference
-            private readonly byte[] levels = new byte[2];       // pads as last reported
-            private readonly bool[] pending = new bool[2];      // a port's interrupt
-        }
-
         // INTA (0) is not connected on the Click; INTB (1) is on INT
         private void IntPin(int pin, int level)
         {
@@ -758,7 +548,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         };
 
         private readonly int csPin, cs2Pin, resetPin, backlightPin, intPin;
-        private readonly Mcp23x17 io;
+        private readonly PP_Mcp23x17 io;
         private readonly PadTimer blink;
         private bool cs = true, cs2 = true;         // CS# levels: pulled up
         private int ioPhase;                        // 0 opcode, 1 address, 2 data

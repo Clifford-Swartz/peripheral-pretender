@@ -35,6 +35,7 @@
 
 using System;
 using Antmicro.Renode.Core;
+using Antmicro.Renode.Exceptions;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
@@ -179,7 +180,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             if(value < -1000 || value > 1000)
             {
-                throw new ArgumentException($"{name} must be -1000 to 1000");
+                throw new RecoverableException($"{name} must be -1000 to 1000");
             }
             axis = value;
             Update();

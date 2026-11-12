@@ -408,11 +408,13 @@ def available(board: dict) -> bool:
             bool(console_sercom(board)) and store.board(board["id"]) is not None)
 
 
-async def _monitor(board_id: str, commands: list[str]) -> list[str]:
+async def _monitor(board_id: str, commands: list[str],
+                   clicks: dict | None = None) -> list[str]:
     renode = find_renode()
-    with tempfile.TemporaryDirectory(prefix="pp-renode-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="pp-renode-",
+                                     ignore_cleanup_errors=True) as tmp:
         out = Path(tmp)
-        plat = generate(board_id, out)
+        plat = generate(board_id, out, clicks=clicks)
         mport = _free_port()
         resc = out / "monitor.resc"
         models, _ = prelude(plat.models, out)
@@ -444,22 +446,25 @@ async def _monitor(board_id: str, commands: list[str]) -> list[str]:
     return outputs
 
 
-def monitor(board_id: str, commands: list[str]) -> list[str]:
+def monitor(board_id: str, commands: list[str],
+            clicks: dict | None = None) -> list[str]:
     """Each of @commands' output on @board_id's platform, loaded and not
-    started: register-level checks ("sysbus WriteByte 0x... 1"). In the
-    shared Renode while one is active (host.shared())."""
+    started: register-level checks ("sysbus WriteByte 0x... 1"). @clicks:
+    the Clicks on it, as generate() takes them. In the shared Renode while
+    one is active (host.shared())."""
     from .host import current
     if current() is not None:
-        return _monitor_shared(current(), board_id, commands)
-    return asyncio.run(_monitor(board_id, commands))
+        return _monitor_shared(current(), board_id, commands, clicks)
+    return asyncio.run(_monitor(board_id, commands, clicks))
 
 
-def _monitor_shared(host, board_id: str, commands: list[str]) -> list[str]:
+def _monitor_shared(host, board_id: str, commands: list[str],
+                    clicks: dict | None = None) -> list[str]:
     from .host import HostDead
     with tempfile.TemporaryDirectory(prefix="pp-renode-",
                                      ignore_cleanup_errors=True) as tmp:
         out = Path(tmp)
-        plat = generate(board_id, out)
+        plat = generate(board_id, out, clicks=clicks)
         host.begin(out / "renode.log")
         try:
             for command in [f'mach create "{board_id}"',

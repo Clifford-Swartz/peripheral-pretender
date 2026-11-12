@@ -20,9 +20,8 @@
 // The module's other pins (RESET, status lines) are pads, as any
 // PP_PadDevice's: Input() and Drive().
 //
-// The bench sets text through the monitor, which takes one line: CR, LF
-// and the backslash come as \r, \n and \\ (RenodeSession.set_click);
-// Unescape() undoes it.
+// The bench sets text through the monitor, which takes one line: a text
+// property's setter calls PP_PadDevice.Unescape().
 //
 
 using System;
@@ -91,26 +90,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     host.UartSend(output.Dequeue());
                 }
             }
-        }
-
-        public static string Unescape(string text)
-        {
-            if(text == null) return "";
-            var sb = new StringBuilder();
-            for(var i = 0; i < text.Length; i++)
-            {
-                var c = text[i];
-                if(c == '\\' && i + 1 < text.Length)
-                {
-                    var n = text[++i];
-                    sb.Append(n == 'r' ? '\r' : n == 'n' ? '\n' : n);
-                }
-                else
-                {
-                    sb.Append(c);
-                }
-            }
-            return sb.ToString();
         }
 
         // C's strtoul on the start of @text: the digits it begins with

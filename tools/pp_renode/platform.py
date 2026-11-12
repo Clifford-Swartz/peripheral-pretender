@@ -567,8 +567,11 @@ CLICK_FILES = {"PP_Hc595": "PP_ClickRotary", "PP_Rn4871": "PP_Rnbd451",
                "PP_Ssd1306I2c": "PP_Ssd1306"}
 # The files a Click's model file needs before it, beyond those its entry
 # says (PP_PadDevice for "pads", PP_UartDevice on a UART, PP_I2CAlias for
-# "also"): PP_Ssd1306.cs holds the I2C front end too
-CLICK_DEPS = {"PP_Ssd1306": ["PP_I2CAlias"]}
+# "also"): PP_Ssd1306.cs holds the I2C front end too, and the MCP23017 and
+# the LCD mini's MCP23S17 are one core
+CLICK_DEPS = {"PP_Ssd1306": ["PP_I2CAlias"],
+              "PP_Mcp23017": ["PP_Mcp23x17"],
+              "PP_ClickLcdmini": ["PP_Mcp23x17"]}
 
 
 @dataclass

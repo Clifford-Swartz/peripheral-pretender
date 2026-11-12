@@ -26,6 +26,7 @@
 //
 
 using System;
+using System.Text;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.CPU;
 using Antmicro.Renode.Time;
@@ -88,6 +89,29 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(pad < 0 || port == null) return -1;
             if(port.PadDriven(pad, out var level)) return level ? vddMv : 0;
             return (port as IPP_AnalogPads)?.PadMv(pad) ?? -1;
+        }
+
+        // Text the bench set through the monitor, which takes one line: CR,
+        // LF and the backslash come as \r, \n and \\ (session.py
+        // monitor_value()); a property that takes free text undoes it
+        public static string Unescape(string text)
+        {
+            if(text == null) return "";
+            var sb = new StringBuilder();
+            for(var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if(c == '\\' && i + 1 < text.Length)
+                {
+                    var n = text[++i];
+                    sb.Append(n == 'r' ? '\r' : n == 'n' ? '\n' : n);
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            return sb.ToString();
         }
 
         // Virtual time now, in nanoseconds
