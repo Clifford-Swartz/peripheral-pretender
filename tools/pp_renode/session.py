@@ -335,6 +335,11 @@ class RenodeSession:
             name = "".join(w[:1].upper() + w[1:] for w in prop.split("-"))
             if isinstance(value, bool):
                 value = str(value).lower()
+            elif isinstance(value, str):
+                # Text on the monitor's one line: the model undoes the
+                # escapes (PP_UartDevice.Unescape)
+                value = '"' + value.replace("\\", "\\\\").replace(
+                    '"', '\\"').replace("\r", "\\r").replace("\n", "\\n") + '"'
             await self.monitor.execute(f"{path} {name} {value}")
 
     async def set_prop(self, path: str, prop: str, value) -> None:

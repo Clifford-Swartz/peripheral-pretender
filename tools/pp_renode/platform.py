@@ -405,7 +405,8 @@ def bz_params(inst: dict, dev: dict, board: dict) -> list[str]:
 
 # Clicks with a model on Renode (models/), by catalog id, as pp-qemu's
 # mikrobus_clicks[] (hw/misc/mikrobus.c) has them: the C# model, the bus it
-# sits on ("i2c": at the catalog's address; "spi": on the socket's SPI host),
+# sits on ("i2c": at the catalog's address; "spi": on the socket's SPI host;
+# "uart": a module on the socket's UART, a PP_UartDevice),
 # its constructor parameters that are socket pins ("alertPin": the INT pad),
 # the resistors on the Click that pull a socket pin up (1) or down (0) while
 # nothing drives it, and other constructor parameters. A model that derives
@@ -438,9 +439,21 @@ CLICK_MODELS = {
                  "params": {"length": "4"}},
     # No device: the relay drivers' base resistors pull PWM and CS down
     "relay": {"model": None, "bus": "gpio", "pulls": {"pwm": 0, "cs": 0}},
+    # Quectel L86 on the UART, RESET on RST (the module's own pull-up);
+    # FORCE_ON on CS is not modelled, only its R4 10k. The date and time of
+    # a fix are the machine's clock: the host's UTC, as pp-qemu's -rtc
+    "gnss": {"model": "PP_QuectelL86", "bus": "uart", "pads": True,
+             "pins": {"resetPin": "rst"}, "pulls": {"cs": 1, "rst": 1},
+             "setup": ["machine RealTimeClockMode HostTimeUTC"]},
+    # RN4871 on the UART, RST_N on RST; R1 10k on RST
+    "rn4871": {"model": "PP_Rn4871", "bus": "uart", "pads": True,
+               "pins": {"resetPin": "rst"}, "pulls": {"rst": 1}},
+    # RN2903 on the UART, RESET on RST; R3 10k on RST, UART_CTS (INT) low
+    "lr2": {"model": "PP_Rn2903", "bus": "uart", "pads": True,
+            "pins": {"resetPin": "rst"}, "pulls": {"rst": 1, "int": 0}},
 }
 # The file a Click's model class is in, where it is not its own
-CLICK_FILES = {"PP_Hc595": "PP_ClickRotary"}
+CLICK_FILES = {"PP_Hc595": "PP_ClickRotary", "PP_Rn4871": "PP_Rnbd451"}
 
 
 @dataclass
@@ -845,6 +858,7 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
     buses = board.get("mikrobus_buses", {})
     lines, paths, setup = [], {}, []
     selects: dict[str, int] = {}
+    uarts: dict[str, str] = {}
     for slot, plugged in sorted(clicks.items()):
         wired = plugged if isinstance(plugged, dict) else {}
         cid = wired.get("id", plugged)
@@ -876,6 +890,13 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
             addr = int(m.group(1), 16)
             lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus} {_hex(addr)}",
                       f"    address: {addr}"]
+        elif kind == "uart":
+            # One module on a UART's lines (pp-qemu's machines say the same)
+            if bus in uarts:
+                raise ValueError(f"{uarts[bus]} and {slot} share one UART "
+                                 f"({bus.upper()}): plug one UART Click")
+            uarts[bus] = slot
+            lines += [f"{name}: Miscellaneous.{spec['model']} @ {bus}"]
         else:
             # A chip select number of its own on that host: the devices
             # watch their own CS pads
@@ -889,7 +910,7 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
             params["port"] = f'"{port}"'
         lines += [f"    {k}: {v}" for k, v in params.items()] + [""]
         path = paths[slot] = f"sysbus.{bus}.{name}"
-        setup += pulls
+        setup += pulls + spec.get("setup", [])
         if spec.get("pads"):
             setup.append(f"{path} Connect")
     return lines, paths, setup
@@ -1682,6 +1703,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         spec = CLICK_MODELS[cid]
         # the base class before the models that derive from it
         for name in (["PP_PadDevice"] if spec.get("pads") else []) + \
+                (["PP_UartDevice"] if spec.get("bus") == "uart" else []) + \
                 [m for m in [spec["model"]] if m]:
             model = MODELS / f"{CLICK_FILES.get(name, name)}.cs"
             if model not in models:
