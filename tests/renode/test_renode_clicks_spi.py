@@ -225,9 +225,11 @@ def buzz_check(o: dict) -> None:
     heard = {f for f, _ in o["tune"] if f}
     for note in NOTES:
         assert any(abs(f - note) <= 1 for f in heard), (note, heard)
-    assert all(abs(d - 500) <= 5 for f, d in o["tune"] if f), o["tune"]
+    # CC = (PER + 1) / 2 in NPWM: 50 % exactly, on both engines (a pad
+    # device times a timer's edge at the timer's instant)
+    assert all(d == 500 for f, d in o["tune"] if f), o["tune"]
     assert (0, 0) in o["tune"]                  # rests are silent
-    assert o["held"][0] == 440 and abs(o["held"][1] - 500) <= 5, o["held"]
+    assert o["held"] == (440, 500), o["held"]
     assert o["after"][0] != 440, o["after"]
     assert o["periods"] > 100
 

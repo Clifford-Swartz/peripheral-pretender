@@ -366,6 +366,8 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         // next At(-1)
         public void At(long ns) => stampNs = ns;
 
+        public long StampNs => stampNs;
+
         // How exactly an edge made by the CPU is timed: one instruction
         public double EdgeResolutionNs()
         {

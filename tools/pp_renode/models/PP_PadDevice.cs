@@ -114,9 +114,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return sb.ToString();
         }
 
-        // Virtual time now, in nanoseconds
+        // Virtual time now, in nanoseconds. While a timer's handler changes
+        // pads it is the timer's instant (IPP_PadStamp: the edge a PWM
+        // makes is timed where the timer was set, as on pp-qemu); the CPU's
+        // own time is a few instructions past it
         protected long NowNs()
         {
+            var stamp = (port as IPP_PadStamp)?.StampNs ?? -1;
+            if(stamp >= 0) return stamp;
             if(machine.SystemBus.TryGetCurrentCPU(out var cpu) && cpu is TranslationCPU tcpu)
             {
                 tcpu.SyncTime();

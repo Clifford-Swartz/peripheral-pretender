@@ -180,10 +180,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
     // renode/cosim: a PORT that stamps its pads' changes (probes, the pad
     // observer) takes the instant of the ones that follow: a timer's, while
-    // its handler runs (PP_RegBlock.VTimer); -1 ends it (the CPU's time)
+    // its handler runs (PP_RegBlock.VTimer); -1 ends it (the CPU's time).
+    // StampNs: the instant in force (-1: none), for a part on a pad that
+    // times the edge it is told of (PP_PadDevice.NowNs())
     public interface IPP_PadStamp : IPeripheral
     {
         void At(long ns);
+
+        long StampNs { get; }
     }
 
     // renode/cosim: a circuit on the PORT's pads, simulated outside Renode

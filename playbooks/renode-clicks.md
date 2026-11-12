@@ -254,14 +254,17 @@ would send the twin to pp-qemu, with the reason on the page; none is.
   DS60001632 30.6.2.3), as on the wire. The L86 is paced on both, by its own
   baud rate on pp-qemu and by the UART's on Renode: the same while the two
   agree.
-- The Buzz Click's duty reads 500 per mille in every period on pp-qemu
-  and 499 to 501 on Renode (23 of 296 readings of a sounding note were off
-  by one: an edge seen up to a microsecond off in periods of 1 to 2 ms);
-  its frequency reads the same on both, to the hertz.
-  TCC0 is in NPWM with CC = (PER + 1) / 2, which the data sheet makes 50 %
-  exactly: pp-qemu's reading is the right one. The pad device takes the
-  time of an edge when it is told of it (PP_PadDevice.NowNs()), not the
-  instant the timer that made the edge was set for.
+- The Buzz Click's duty read 500 per mille in every period on pp-qemu
+  and 499 to 501 on Renode (26 of 300 readings of a sounding note off by
+  one). TCC0 is in NPWM with CC = (PER + 1) / 2, which the data sheet makes
+  50 % exactly: pp-qemu's reading was the right one. The pad device took
+  the time of an edge when it was told of it, the CPU's time, a few
+  instructions past the instant the timer was set for. The co-simulation's
+  fix of the timers (a timer served at its instant, its pad changes
+  stamped with it: `IPP_PadStamp`) did not change the reading by itself
+  (40 of 300 off by one after it); `PP_PadDevice.NowNs()` now takes that
+  stamp while a timer's handler runs, and 300 of 300 read 500, which the
+  buzzer's test requires on both engines.
 - The LCD mini's picture is the same on both engines dot for dot, second
   by second (296 x 82 pixels); the DC motor settles at the same speeds
   (2999 rpm forward at full drive, -1499 backward at half).
