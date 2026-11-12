@@ -118,6 +118,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 return level ? vddMv : 0;
             }
+            // a source off the chip on the pad (IPP_AnalogPads: a Click's AN)
+            var pad = ainPad[ain] >= 0 ? (port as IPP_AnalogPads)?.PadMv(ainPad[ain]) ?? -1 : -1;
+            if(pad >= 0) return pad;
             return ainMv[ain] >= 0 ? ainMv[ain] : ainDefaultMv;
         }
 
@@ -275,6 +278,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             for(var i = 0; port != null && i < Nain; i++)
             {
                 if(ainPad[i] >= 0) port.Watch(ainPad[i], Update);
+                if(ainPad[i] >= 0) (port as IPP_AnalogPads)?.WatchMv(ainPad[i], Update);
             }
             for(var n = 0; n < MaxCmp; n++) cmpSig[n] = -1;
             for(var n = 0; n < ncmp; n++) Outputs(n);

@@ -106,6 +106,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 return level ? vddMv : 0;
             }
+            // a source off the chip on the pad (IPP_AnalogPads: a Click's AN)
+            var pad = ainPad[mux] >= 0 ? (Port as IPP_AnalogPads)?.PadMv(ainPad[mux]) ?? -1 : -1;
+            if(pad >= 0) return pad;
             return ainMv[mux] >= 0 ? ainMv[mux] : AinDefault;
         }
 

@@ -25,7 +25,9 @@
 //
 // The bench drives pads with Drive(pin, level) (level 0, 1, or -1 to let
 // go) and reads them with State(): "DRIVEN PADS PULLS" per group, hex.
-// Models watch pads they read as analog inputs (Watch: the AC).
+// Models watch pads they read as analog inputs (Watch: the AC). An analog
+// source off the chip puts millivolts on a pad with DriveMv(pin, mv) (-1
+// lets go): the ADCs and ACs read them on that pad's AIN (IPP_AnalogPads).
 // renode/mips: the bench probes pads (Probe, pp-qemu's pp-trace.probe):
 // each change of a probed pad is recorded at its virtual time, and Edges()
 // hands the record over. A serial model draws its frames bit by bit while
@@ -48,7 +50,7 @@ using Antmicro.Renode.Peripherals.Miscellaneous;
 namespace Antmicro.Renode.Peripherals.GPIOPort
 {
     public class PP_Port : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser
+        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_AnalogPads
     {
         public PP_Port(IMachine machine, int groups = 2, string extint = "",
             string signals = "", string resetValues = "", string inputs = "")
@@ -132,6 +134,34 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             }
             UpdateFunc();
         }
+
+        // -- analog levels on pads (IPP_AnalogPads) -------------------------------
+
+        // An analog source off the chip on a pad, in millivolts (-1: none):
+        // "sysbus.port DriveMv 40 1650" is 1.65 V on PB08. It stays across a
+        // reset, as an external driver does
+        public void DriveMv(int pin, int mv)
+        {
+            if(pin < 0 || pin / 32 >= groups || PadMv(pin) == (mv < 0 ? -1 : mv)) return;
+            if(mv < 0) padMv.Remove(pin);
+            else padMv[pin] = mv;
+            for(var i = 0; i < mvPins.Count; i++)
+            {
+                if(mvPins[i] == pin) mvActions[i]();
+            }
+        }
+
+        public int PadMv(int pin) => padMv.TryGetValue(pin, out var mv) ? mv : -1;
+
+        public void WatchMv(int pin, Action changed)
+        {
+            mvPins.Add(pin);
+            mvActions.Add(changed);
+        }
+
+        private readonly Dictionary<int, int> padMv = new Dictionary<int, int>();
+        private readonly List<int> mvPins = new List<int>();
+        private readonly List<Action> mvActions = new List<Action>();
 
         // -- [e5x] pp-qemu's "p<g>-in" and "p<g>-in-mask": a group's external
         // levels (setting them drives every pad of the group) and which pads

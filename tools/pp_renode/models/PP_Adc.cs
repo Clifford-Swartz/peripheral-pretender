@@ -12,8 +12,10 @@
 // INTFLAG.WINMON) and sets INTFLAG.RESRDY (cleared by reading RESULT;
 // OVERRUN when a result replaces an unread one). Inputs:
 //   - AIN0..AIN11: VDDANA or 0 while the MCU drives the pad (a GPIO
-//     output; silicon), else Ain ("channel=millivolts,...", the board's
-//     voltages), else 0 mV; @ainPads names each AIN's PORT pin. AIN0 of
+//     output; silicon), else what a source off the chip puts on the pad
+//     (IPP_AnalogPads: a Click's AN output, pp-qemu's MIKROBUS_AN), else Ain
+//     ("channel=millivolts,...", the board's voltages), else 0 mV;
+//     @ainPads names each AIN's PORT pin. AIN0 of
 //     ADC0 reads the DAC's VOUT while the DAC drives it (silicon: APP=dac);
 //   - INTREF: the SUPC's VREF (VREF.SEL: 1.024, 2.048 or 4.096 V); only
 //     with VREF.VREFOE, and without it a conversion of INTREF never
@@ -148,6 +150,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 {
                     return level ? vddMv : 0;
                 }
+                // a source off the chip on the pad (a Click's AN output)
+                var pad = ainPad[mux] >= 0 ? (port as IPP_AnalogPads)?.PadMv(ainPad[mux]) ?? -1 : -1;
+                if(pad >= 0) return pad;
                 return ainMv[mux] >= 0 ? ainMv[mux] : 0;
             }
             return 0;                       // GND, unused codes

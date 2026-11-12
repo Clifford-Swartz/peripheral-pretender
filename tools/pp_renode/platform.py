@@ -843,6 +843,62 @@ def socket_pads(board: dict, header: dict) -> dict[str, str]:
     return pads
 
 
+# -- renode/clicks-spi: the SPI and GPIO Clicks (playbooks/renode-clicks.md) --
+# A "gpio" Click is on no bus: its model is registered on the system bus
+# with no address. A pin the model drives through a resistor on the Click
+# (a button to VCC with a pull-down) has no "pulls" entry: a pad has one
+# driver from off the chip, so the model drives the resistor's level while
+# it lets go ("releasedLevel", "pull"). Pins past the mikroBUS ones ("ch0",
+# "vout": the Click's terminals) are given only where a circuit wires them
+# to pads.
+_BUTTON = {"model": "PP_ClickButton", "bus": "gpio", "pads": True,
+           "pins": {"outPin": "int"},
+           # R2/R3 10k pull INT down
+           "params": {"releasedLevel": "0"}}
+# A MAX7219 and its 8x8 matrix, LOAD on CS, no pull resistors
+_MATRIX = {"model": "PP_Max7219", "bus": "spi", "pads": True,
+           "pins": {"loadPin": "cs"}, "params": {"length": "1"}}
+CLICK_MODELS.update({
+    "buttong": _BUTTON, "buttonr": _BUTTON, "buttony": _BUTTON,
+    "8x8g": _MATRIX, "8x8r": _MATRIX, "8x8y": _MATRIX, "8x8b": _MATRIX,
+    # The piezo's transistor on PWM, R1 10k pulling it down
+    "buzz": {"model": "PP_ClickBuzzer", "bus": "gpio", "pads": True,
+             "pins": {"inPin": "pwm"}, "pulls": {"pwm": 0}},
+    # The wiper, buffered onto AN: an analog level on the pad, 0-2.048 V
+    "pot": {"model": "PP_ClickPot", "bus": "gpio", "pads": True,
+            "pins": {"anPin": "an"}},
+    # DRV8833: PWM, SELECT1 on RST, SELECT2 on CS, nSLEEP on AN (R3 47k
+    # up), nFAULT on INT (R4 2k2 up, the model's "pull")
+    "dcmotor": {"model": "PP_ClickDcmotor", "bus": "gpio", "pads": True,
+                "pins": {"pwmPin": "pwm", "sel1Pin": "rst", "sel2Pin": "cs",
+                         "nsleepPin": "an", "nfaultPin": "int"},
+                "pulls": {"an": 1}, "params": {"pull": "1"}},
+    # MCP3204 with the joystick on CH0/CH1, its switch on INT (R3 10k up,
+    # the model's "pull"); R2 100k on CS
+    "thumbstick": {"model": "PP_ClickThumbstick", "bus": "spi", "pads": True,
+                   "pins": {"csPin": "cs", "buttonPin": "int"},
+                   "pulls": {"cs": 1}, "params": {"pull": "1"}},
+    # MCP3204, CH0-CH3 on its terminals; R7 100k on CS
+    "adc": {"model": "PP_Mcp3204", "bus": "spi", "pads": True,
+            "pins": {"csPin": "cs", "in0Pin": "ch0", "in1Pin": "ch1",
+                     "in2Pin": "ch2", "in3Pin": "ch3"},
+            "pulls": {"cs": 1}},
+    # MCP4921, LDAC tied low, VOUT on its terminals; R4 100k on CS
+    "dac": {"model": "PP_Mcp4921", "bus": "spi", "pads": True,
+            "pins": {"csPin": "cs", "voutPin": "vout"},
+            "pulls": {"cs": 1}},
+    # MCP23S17 (CS, RESET# on RST, INTB on INT) with the LCD on its port B,
+    # MCP4161 contrast (CS2 on AN), backlight on PWM; R4 10k on CS, R5 10k
+    # on AN, R1 1k on PWM
+    "lcdmini": {"model": "PP_ClickLcdmini", "bus": "spi", "pads": True,
+                "pins": {"csPin": "cs", "cs2Pin": "an", "resetPin": "rst",
+                         "backlightPin": "pwm", "intPin": "int"},
+                "pulls": {"cs": 1, "an": 1, "pwm": 1}},
+})
+CLICK_FILES.update({"PP_ClickThumbstick": "PP_Mcp3204"})
+# -- end renode/clicks-spi ----------------------------------------------------
+
+
 def click_entries(board: dict, clicks: dict, port: str = "port"
                   ) -> tuple[list[str], dict, list[str]]:
     """The platform lines of the Clicks in @clicks that have a Renode model,
@@ -880,10 +936,14 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
         if not spec.get("model"):
             setup += pulls              # resistors only: nothing to model
             continue
-        if not bus:
-            continue                    # a device off a bus: not on Renode yet
+        if not bus and kind != "gpio":
+            continue                    # the socket has no such bus
         name = f"{slot}_{cid}"
-        if kind == "i2c":
+        if kind == "gpio":
+            # On no bus: on the system bus with no address (a monitor path,
+            # and reset with the machine)
+            lines += [f"{name}: Miscellaneous.{spec['model']} @ sysbus"]
+        elif kind == "i2c":
             m = re.match(r"I2C (0x[0-9A-Fa-f]+)", info.get("bus", ""))
             if not m:
                 continue
@@ -909,7 +969,8 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
         if spec.get("pads") and port != "port":
             params["port"] = f'"{port}"'
         lines += [f"    {k}: {v}" for k, v in params.items()] + [""]
-        path = paths[slot] = f"sysbus.{bus}.{name}"
+        path = paths[slot] = f"sysbus.{name}" if kind == "gpio" else \
+            f"sysbus.{bus}.{name}"
         setup += pulls + spec.get("setup", [])
         if spec.get("pads"):
             setup.append(f"{path} Connect")

@@ -38,7 +38,41 @@ list of what is left.
   `"pads": True`.
 - **Pull resistors** on the Click are `"pulls"`: the platform drives the pad
   from outside (`sysbus.port Drive <pad> <level>`), which the MCU's own
-  drive overrides. Leave out a pull on a pin the model drives itself.
+  drive overrides. Leave out a pull on a pin the model drives itself: a pad
+  has one driver from off the chip, so the model drives the resistor's
+  level while its device lets go, given as a parameter (`releasedLevel` of
+  PP_ClickButton, `pull` of PP_ClickDcmotor and PP_ClickThumbstick, where
+  pp-qemu's device sends -1 and the resistor sets the pin).
+- **Off any bus.** A Click whose device is on neither I2C nor SPI
+  (`"bus": "gpio"`: a button, a buzzer, a potentiometer, the DC Motor
+  Click) is registered on the system bus with no address:
+  `ext1_buzz: Miscellaneous.PP_ClickBuzzer @ sysbus`. Renode's system bus
+  takes any peripheral that way; it gives the model a monitor path
+  (`sysbus.ext1_buzz`) and the machine's reset, and nothing else: it has no
+  address and no access reaches it. Nothing had to be added to the PORT or
+  to PP_PadDevice for it. Its pins are pads, as an SPI Click's.
+- **Analog pins.** A pad carries millivolts from off the chip beside its
+  level: `IPP_AnalogPads` (PP_RegBlock.cs), which PP_Port implements with
+  `DriveMv(pad, mv)` (-1 lets go), `PadMv(pad)` and `WatchMv`. An ADC or AC
+  that knows its inputs' pads (`ainPads`: PP_Adc, PP_AdcU2204, PP_Ac,
+  PP_AcU2205) reads an AIN as VDDANA or 0 while the MCU drives the pad
+  (silicon), else the millivolts on the pad, else the bench's `Ain`. That
+  is pp-qemu's `MIKROBUS_AN` line, which sets the `ain` of the ADCs behind
+  the socket's AN pad; here the pad carries it, so no list of channels per
+  socket is needed, and the AC's inputs on that pad are read the same way
+  (by the code: no firmware here compares a Click's voltage). A model's
+  analog output is `PP_PadDevice.DriveMv(pad, mv)` (the POT Click's AN),
+  its analog input `AnalogMv(pad)`; the bench does the same from the
+  monitor (`sysbus.port DriveMv 40 1650`: 1.65 V on PB08). The pad's level
+  as a digital input is not changed by it, and it stays across a reset.
+  A Click's terminals are pins too, past the mikroBUS ones: the ADC
+  Click's `ch0`..`ch3` and the DAC Click's `vout` are given to the model
+  only where a circuit wires them to pads (`"pads": {"vout": "PA03"}`);
+  in a socket they are the bench's (`In0`..`In3`, `Vout`).
+- **An input no resistor holds** (a RESET# with nothing on the Click)
+  reads high on pp-qemu while nothing drives it, where an undriven pad
+  reads 0 here: `InputDrivenLow(pad, changed)` is low only while the MCU
+  drives the pad low (PP_ClickLcdmini's RESET#).
 - **Reset.** Renode resets a registered device with the machine. Keep the
   pins' levels across `Reset()` (the pads tell the device again), and keep
   what the bench set (a knob's position, a temperature).
@@ -63,6 +97,19 @@ list of what is left.
    controls at the same steps, on the dev board with the Click in a socket
    and on the bare chip with the Click wired to pads. Where the two engines
    differ, find out which one the data sheet agrees with.
+   `tests/renode/test_renode_clicks_spi.py` has the pattern: a scenario is
+   the Click's pp-qemu test (`tests/web/test_pp_web.py`) written once
+   against `Twin`, which runs it on either engine (`set`, `get`, `pad`,
+   `press`, `said`), with the expectations both must meet and the readings
+   that must be equal. Wait for what the firmware prints, not for a time;
+   read two properties that change together twice (a note that ends
+   between the buzzer's frequency and its duty is not a wrong duty).
+   What the demo leaves out of the data sheet (the MCP4921's gain and
+   shutdown, the MCP3204's differential pairs, the MAX7219's decoding) is
+   checked with no firmware: the machine paused, the chip select driven
+   on its pad (`sysbus.port Drive <pad> 0`) and characters clocked into
+   the model (`<path> SpiTransfer <byte>`), against the data sheet's
+   numbers (`test_what_the_data_sheets_say_and_no_demo_uses`).
 5. `py -m tools.pp_renode.assembly` compiles every model into the DLL; a
    compile error shows there.
 
@@ -136,6 +183,20 @@ them over QMP only. Sliders (the GNSS's position) do work.
   load in a Renode of its own (the tests' shared Renode has the whole
   assembly and did not show it). The Clicks' map is `CLICK_FILES` now.
 
+- The Buzz Click's duty reads 500 per mille in every period on pp-qemu
+  and 499 to 501 on Renode (23 of 296 readings of a sounding note were off
+  by one: an edge seen up to a microsecond off in periods of 1 to 2 ms);
+  its frequency reads the same on both, to the hertz.
+  TCC0 is in NPWM with CC = (PER + 1) / 2, which the data sheet makes 50 %
+  exactly: pp-qemu's reading is the right one. The pad device takes the
+  time of an edge when it is told of it (PP_PadDevice.NowNs()), not the
+  instant the timer that made the edge was set for.
+- pp-qemu's 8x8 tests run on the AVR64EA48 Nano, which has no SPI on
+  Renode: the MAX7219 got an MC00 demo instead (see Status).
+- The LCD mini's picture is the same on both engines dot for dot, second
+  by second (296 x 82 pixels); the DC motor settles at the same speeds
+  (2999 rpm forward at full drive, -1499 backward at half).
+
 ## Status
 
 Done: `thermo8`, `oledc`, `rotaryg/r/b/y`, `7seg`, `ledringr` (PP_Hc595),
@@ -143,20 +204,19 @@ Done: `thermo8`, `oledc`, `rotaryg/r/b/y`, `7seg`, `ledringr` (PP_Hc595),
 
 Done on a UART: `gnss` (PP_QuectelL86), `rn4871` (PP_Rn4871, in
 PP_Rnbd451.cs with the RNBD451), `lr2` (PP_Rn2903).
+Done, SPI and GPIO (`tests/renode/test_renode_clicks_spi.py`, each against
+pp-qemu on the MC00 with the Click on EXT1): `buttong/r/y`
+(PP_ClickButton), `buzz` (PP_ClickBuzzer), `pot` (PP_ClickPot), `dcmotor`
+(PP_ClickDcmotor), `8x8g/r/y/b` (PP_Max7219), `adc` (PP_Mcp3204),
+`thumbstick` (PP_ClickThumbstick, in PP_Mcp3204.cs), `dac` (PP_Mcp4921),
+`lcdmini` (PP_ClickLcdmini: the MCP23S17, the MCP4161 and the ST7066U; its
+MCP23x17 core is a class inside it, to share with the MCP23017 of
+`expand2`).
 
 | Click | QEMU device | Bus | Needs |
 |---|---|---|---|
-| `buttong/r/y` | click-button | gpio | a model off any bus (see below) |
-| `buzz` | click-buzzer | gpio | the same; the tone is the bench's audio |
-| `pot` | click-pot | gpio | an analog output on AN (the ADC's input) |
-| `dcmotor` | click-dcmotor | gpio | the bench's motor model |
-| `8x8g/r/y/b` | MAX7219 | spi | PP_Max7219, its 8x8 picture |
-| `thumbstick` | click-thumbstick (MCP3204) | spi | PP_Mcp3204 first |
-| `adc` | MCP3204 | spi | PP_Mcp3204, its four inputs |
-| `dac` | MCP4921 | spi | PP_Mcp4921, VOUT to the bench |
 | `oledw` | SSD1306 | spi | PP_Ssd1306 (PP_Ssd1351 is the pattern) |
 | `oledb` | SSD1306 | i2c | the same model on I2C |
-| `lcdmini` | click-lcdmini (MCP23S17 + HD44780) | spi | both |
 | `accel` | ADXL345 | i2c | |
 | `rtc6` | MCP79411 | i2c | virtual time for the clock |
 | `servo` | click-servo (PCA9685) | i2c | |
@@ -168,13 +228,24 @@ PP_Rnbd451.cs with the RNBD451), `lr2` (PP_Rn2903).
 | `ambient2` | OPT3001 | i2c | |
 | `thermok` | MCP9600 | i2c | |
 
+Left of the SPI and GPIO part:
+
+- **The 8x8 Clicks on the AVR64EA48 Nano** (`firmware/avr-hello`'s
+  `matrix.elf` and `scroll.elf`, the image pp-qemu's 8x8 tests run): the
+  AVR on Renode (PP_Avr8x.cs) has no SPI0 and its port is not an
+  `IPP_Port`, so no Click sits on it yet. The MAX7219 is tested on the
+  MC00 with `firmware/hello`'s `matrix` (APP=matrix, the same demo).
+- **Analog pins past the four models above**: PP_Adc5x (SAM D5x/E5x) and
+  the SDADC take the bench's `Ain` only (no `ainPads`); PP_SamPio (the
+  SAM E70/V71's pads) is not an `IPP_AnalogPads`; the chip's own DAC
+  does not put VOUT on its pad as an analog level (the U2247 ADC reads it
+  on AIN0 by a rule of its own); the analog co-simulation is not on this
+  path.
+- **The bench's side of these Clicks** (the buzzer's sound, the motor, the
+  8x8 and LCD pictures, the knobs) is the web workspace on Renode, below.
+
 Not designed yet:
 
-- **A device on no bus** (a button, a buzzer, a potentiometer): a
-  `PP_PadDevice` has to be registered somewhere to have a monitor path.
-- **Analog pins** (AN as a voltage: `pot`, `adc`'s inputs, `dac`'s output):
-  pp-qemu passes millivolts on the AN line; the Renode ADC and AC models
-  need the same input.
 - **The web workspace on Renode**: the bench's wires and loose parts, the
   Click panels (the OLED's picture, the LED ring), and the analog
   co-simulation all drive a pp-qemu session today.
