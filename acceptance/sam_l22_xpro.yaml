@@ -83,10 +83,11 @@ examples:
   sercom__spi__master__spi_ping_pong_with_dma:
     should: DMA ping-pong on SPI (needs MOSI wired to MISO)
     qemu_args: [-global, mchp-sercom.spi-loopback=on, -global, mchp-sercom.pace-tx=on]
+    icount: 4
     steps: wait 1.5
     expect: {led_on: {LED0: true}, backlog_max: 0}
     verdict: pass
-    note: "needs SPI to take time: pace-tx. By default the DMA laps the buffers before the CPU can verify them"
+    note: "needs SPI to take time: pace-tx. By default the DMA laps the buffers before the CPU can verify them. A fixed CPU rate (icount: shift 4), as on the L21: under shift=auto the row depended on the host, failing 6 runs in 6 on a quiet machine after passing in fleet runs on a loaded one"
   sercom__spi__master__spi_eeprom_write_read:
     should: SPI EEPROM on an extension board
     steps: wait 2
