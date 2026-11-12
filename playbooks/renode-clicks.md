@@ -205,9 +205,11 @@ A pad carries millivolts from off the chip beside its level:
 `DriveMv(pad, mv)` (-1 lets go), `PadMv(pad)` and `WatchMv`.
 
 - **Into the chip.** An ADC or AC that knows its inputs' pads (`ainPads`:
-  PP_Adc, PP_AdcU2204, PP_Ac, PP_AcU2205) reads an AIN as VDDANA or 0 while
-  the MCU drives the pad (silicon), else the millivolts on the pad, else
-  the bench's `Ain`. That is pp-qemu's `MIKROBUS_AN` line, which sets the
+  PP_Adc, PP_AdcU2204, PP_Ac, PP_AcU2205) reads an AIN, in this order: from
+  the circuit simulated alongside when one is on the pad (the two ADCs:
+  `IPP_CircuitPads`, `docs/design/analog.md` section 7), else as VDDANA or
+  0 while the MCU drives the pad (silicon), else the millivolts on the pad,
+  else the bench's `Ain`. The millivolts are pp-qemu's `MIKROBUS_AN` line, which sets the
   `ain` of the ADCs behind the socket's AN pad; here the pad carries it, so
   no list of channels per socket is needed, and the AC's inputs on that pad
   are read the same way (by the code: no firmware here compares a Click's
@@ -341,5 +343,8 @@ the bare chip, and on pp-qemu, and what they show is compared.
 - **A UART Click wired to pads**: `click_entries()` takes one given its
   UART, but the web workspace wires SPI and I2C Clicks only ("a UART Click
   goes on a mikroBUS header"), on both engines.
-- **The analog co-simulation** drives a pp-qemu session only
-  (`renode/cosim` ports it).
+- **A Click's analog pin in a circuit simulated alongside.** A circuit
+  runs beside a Renode twin from the command line (`py -m tools.pp run
+  --engine renode --circuit`); a Click's `DriveMv` is not a node of it, and
+  the web workspace's bench still goes to pp-qemu for a circuit that
+  changes in time (`docs/design/renode-workspace.md`).

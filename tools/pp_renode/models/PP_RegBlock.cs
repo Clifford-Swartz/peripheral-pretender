@@ -164,6 +164,39 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         void WatchMv(int pin, Action changed);
     }
 
+    // renode/cosim: pads as nodes of a circuit simulated alongside (PP_Cosim;
+    // pp-qemu's pp_cosim_sample()). What an analog input on pad @pin (group *
+    // 32 + n) reads at virtual time @whenNs (not after now), in microvolts.
+    // False: no circuit is on that pad, and the model reads its other
+    // inputs. The circuit holds the MCU's own drive of the pad (behind the
+    // pad's resistance), so it is asked first, before "the MCU drives the
+    // pad", a level a part puts on the pad (a Click's AN) and the model's
+    // Ain: pp-qemu's order. The PORT implements it (PP_Port); a model asks
+    // with (port as IPP_CircuitPads)?.PadVoltage(...)
+    public interface IPP_CircuitPads : IPeripheral
+    {
+        bool PadVoltage(int pin, long whenNs, out long microvolts);
+    }
+
+    // renode/cosim: a PORT that stamps its pads' changes (probes, the pad
+    // observer) takes the instant of the ones that follow: a timer's, while
+    // its handler runs (PP_RegBlock.VTimer); -1 ends it (the CPU's time)
+    public interface IPP_PadStamp : IPeripheral
+    {
+        void At(long ns);
+    }
+
+    // renode/cosim: a circuit on the PORT's pads, simulated outside Renode
+    // (PP_Cosim, registered on the PORT: "cosim: Miscellaneous.PP_Cosim @
+    // port"). The PORT hands itself over when the circuit registers, and
+    // asks it for the voltage of a pad an analog input samples
+    public interface IPP_PadCircuit : IPeripheral
+    {
+        void Attach(IPP_Port port);
+
+        bool Sample(int pin, long whenNs, out long microvolts);
+    }
+
     // An analog output other models read (PP_Dac: VOUT and the internal
     // input of the ADC and AC), in mV; VOUT -1 while it does not drive it
     public interface IPP_DacOutput : IPeripheral
@@ -681,6 +714,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var entry = new ClockEntry(delay, 1000000000, handler, owner, name, true,
                                            Direction.Ascending, WorkMode.OneShot, 1);
                 owner.machine.ClockSource.ExchangeClockEntryWith(handler, _ => entry, () => entry);
+                // renode/cosim: the CPU runs on to the nearest clock entry
+                // it knew of when it began; set from a register access for
+                // an earlier instant, the timer would be served only then
+                // (a TCC's first edge after its enable up to a quantum,
+                // 100 us, late). Back to its loop, the CPU counts again
+                if(owner.machine.SystemBus.TryGetCurrentCPU(out var cpu) && cpu is TranslationCPU tcpu)
+                {
+                    tcpu.RequestReturn();
+                }
             }
 
             public void Del()
@@ -694,7 +736,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(!Armed) return;
                 Armed = false;
-                fire(at);
+                // renode/cosim: what the handler does to the pads happens at
+                // the timer's instant (QEMU's clock in a timer callback);
+                // the CPU's own time is a few instructions past it
+                var stamp = owner.PortPeer as IPP_PadStamp;
+                stamp?.At(at);
+                try
+                {
+                    fire(at);
+                }
+                finally
+                {
+                    stamp?.At(-1);
+                }
             }
 
             private readonly PP_RegBlock owner;

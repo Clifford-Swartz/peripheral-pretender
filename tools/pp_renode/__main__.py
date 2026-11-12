@@ -7,6 +7,9 @@ import argparse
 import sys
 from pathlib import Path
 
+from tools.pp_analog.launch import HostError
+
+from .cosim import CosimError
 from .platform import generate
 from .run import RenodeNotFound, run
 
@@ -27,6 +30,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--click", action="append", default=[], metavar="SLOT=ID",
                    help="a Click plugged in a socket (ext1=thermo8): those "
                         "with a Renode model")
+    r.add_argument("--circuit", metavar="NETLIST",
+                   help="simulate this SPICE netlist alongside, in lockstep "
+                        "(as tools.pp run --circuit; needs ngspice); the "
+                        "run ends at PP:EXIT")
+    r.add_argument("--tick-us", type=float, default=1000.0, metavar="US",
+                   help="with --circuit: how often input pads read the "
+                        "circuit, in virtual microseconds (0: never)")
+    r.add_argument("--wave", metavar="FILE",
+                   help="with --circuit: every time point of the circuit's "
+                        "nodes to FILE")
     c = sub.add_parser("check", help="run the silicon-captured applications "
                        "and compare (tools/pp_renode/check.py)")
     c.add_argument("--board", default="ev15n46a")
@@ -61,16 +74,29 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         clicks = dict(c.split("=", 1) for c in args.click)
-        res = run(args.elf, args.board, args.seconds, clicks=clicks)
+        res = run(args.elf, args.board, args.seconds, clicks=clicks,
+                  circuit=args.circuit, tick_us=args.tick_us, wave=args.wave)
     except RenodeNotFound as exc:
         print(f"pp_renode: {exc}", file=sys.stderr)
         return 127
+    except (CosimError, HostError) as exc:
+        print(f"pp_renode: {exc}", file=sys.stderr)
+        return 1
     sys.stdout.write(res.uart)
     if args.log:
         sys.stderr.write(res.log)
-    print(f"[pp_renode] {args.seconds:g} s on {args.board}: "
+    print(f"[pp_renode] {res.seconds:g} s on {args.board}: "
           + (f"PP:EXIT {res.firmware_exit}" if res.firmware_exit is not None
              else "no PP:EXIT"), file=sys.stderr)
+    if res.analog is not None:
+        a = res.analog
+        for e in a.get("errors", []):
+            print(f"[pp_renode] warning: circuit: {e}", file=sys.stderr)
+        print(f"[pp_renode] circuit: {a.get('samples', 0)} ADC samples, "
+              f"{a.get('ticks', 0)} ticks, {a.get('events', 0)} pad changes, "
+              f"{a.get('steps', 0)} ngspice steps", file=sys.stderr)
+        if a.get("errors") and not res.firmware_exit:
+            return 126                  # as tools.pp run: EXIT_ANALOG
     return 0 if res.firmware_exit is None else res.firmware_exit
 
 

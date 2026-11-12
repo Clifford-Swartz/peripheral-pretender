@@ -47,7 +47,8 @@ falls short.
   server: the runner and the live bench), `harness/` (silicon comparison via pyOCD/EDBG),
   `tests/`. Timeline, faults, exact replay: `docs/design/timeline.md`.
 - `tools/pp_analog` — analog co-simulation: SPICE circuits in ngspice, in lockstep with the twin
-  over pp-qemu's `pp-cosim` port (`docs/design/analog.md`).
+  over pp-qemu's `pp-cosim` port, and over the same protocol with a Renode twin (`PP_Cosim` on its
+  PORT; `--engine renode`) (`docs/design/analog.md`, §7 for Renode).
 - `tools/bench` — the bench layer: test instruments (SCPI model files, Saleae, sigrok) and the
   twin behind one interface that names board nets; safety layer, twin-vs-bench sessions, the
   `lab_*` MCP tools, `py -m tools.bench` (`docs/design/bench.md`; add an instrument:
@@ -87,5 +88,6 @@ python -m tools.pp run firmware/hello/build/pic32cm_jh01_cpro/hello.elf
 python -m tools.pp run firmware/hello/build/pic32cm_mc00_cpro/hello.elf --machine pic32cm-mc00-cpro
 python -m tools.pp run firmware/hello/build/pic32cm_mc00_cpro/rcstep.elf --machine pic32cm-mc00-cpro \
     --circuit firmware/hello/circuits/rcstep.cir   # an RC in ngspice, in lockstep (needs ngspice)
+                                                   # add --engine renode: the same on Renode
 ```
 On Windows use `py` for Python and run the build steps in an MSYS2 UCRT64 shell.

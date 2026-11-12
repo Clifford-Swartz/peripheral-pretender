@@ -33,7 +33,7 @@ do, and the page shows all of it under the engine choice. The reasons
 |---|---|
 | a Click with no Renode model (`CLICK_MODELS`) | the model is not ported yet (none now: all 38 Clicks of the catalog have one) |
 | a Click or the parts bench on a chip whose pads are not `PP_Port`'s (AVR, PIC, classic SAM) | their port models have no bench layer |
-| a bench with a capacitor or inductor a pad can see | ngspice runs in lockstep with pp-qemu (`renode/cosim` ports it) |
+| a bench with a capacitor or inductor a pad can see | ngspice runs in lockstep with pp-qemu. Renode has the link now (`PP_Cosim`, `py -m tools.pp run --engine renode --circuit`, `docs/design/analog.md` section 7); the workspace's session does not use it yet |
 | a recording, a replay | they need pp-qemu's event recorder |
 | a debugger | it attaches to pp-qemu's gdb stub |
 | an injected fault | shorts, NACKs and stuck MISO are pp-qemu's |
@@ -89,8 +89,15 @@ drives it the way the page does and compares what the views got:
 
 ## What is left
 
-- The co-simulation: it stops being a reason to go to pp-qemu once ported;
-  nothing here changes for it. No Click is a reason any more: every Click
+- The co-simulation in the workspace, the next step: the link is there
+  (`tools/pp_renode/cosim.py`), and `RenodeSession` has to put
+  `cosim.commands()` (the `PP_Cosim` on the PORT, connected to the analog
+  host the server starts) among its commands before the start, once its
+  platform is generated; the parts bench's DC levels and the circuit's use
+  the same layer of the PORT (`PP_Port.Bench()`), one at a time; a circuit
+  run sets the CPU's rate (`cosim.MIPS`). Then the fallback above goes for
+  the kits the link has, with a both-engines case of `mc00-rc` in
+  `tests/web/test_engines.py`. No Click is a reason any more: every Click
   of the catalog has a Renode model (`playbooks/renode-clicks.md`), in a
   socket or wired to pads, a Click on no bus (a button, a buzzer) too.
 - The bench solver's voltages as millivolts on pads (`PP_Port.DriveMv()`,

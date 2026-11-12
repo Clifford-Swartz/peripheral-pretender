@@ -11,8 +11,10 @@
 // CTRLC.LEFTADJ, then compares it with the window (CTRLC.WINMODE:
 // INTFLAG.WINMON) and sets INTFLAG.RESRDY (cleared by reading RESULT;
 // OVERRUN when a result replaces an unread one). Inputs:
-//   - AIN0..AIN11: VDDANA or 0 while the MCU drives the pad (a GPIO
-//     output; silicon), else what a source off the chip puts on the pad
+//   - AIN0..AIN11: the circuit simulated alongside when one is on the pad
+//     (IPP_CircuitPads, below), else VDDANA or 0 while the MCU drives the
+//     pad (a GPIO output; silicon), else what a source off the chip puts
+//     on the pad
 //     (IPP_AnalogPads: a Click's AN output, pp-qemu's MIKROBUS_AN), else Ain
 //     ("channel=millivolts,...", the board's voltages), else 0 mV;
 //     @ainPads names each AIN's PORT pin. AIN0 of
@@ -36,7 +38,9 @@
 // their events. ADC1 with CTRLA.SLAVEEN is ADC0's client: ADC0's enable,
 // starts and prescaler drive it, both converting at once (CTRLC.DUALSEL
 // BOTH) or in turn (INTERLEAVE). Not modelled: the analog clock limits,
-// sleep; on Renode not yet a circuit simulated alongside.
+// sleep. A circuit simulated alongside (renode/cosim: PP_Cosim on the PORT)
+// answers for the AIN pads it is on, at the end of the sampling phase, as
+// pp-qemu's pp_cosim_sample() does; it comes before every other input.
 //
 
 using System;
@@ -158,6 +162,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return 0;                       // GND, unused codes
         }
 
+        // Input @mux in microvolts, sampled the resolution's CLK_ADC cycles
+        // before now: from the circuit on the board when one is simulated
+        // alongside (renode/cosim)
+        private long InputUv(uint mux)
+        {
+            if(mux < Nain && ainPad[mux] >= 0 && Peer<IPP_Port>("port") is IPP_CircuitPads pads &&
+               pads.PadVoltage(ainPad[mux], NowNs() - TicksToNs((ulong)Bits() * Div()), out var uv))
+            {
+                return uv;
+            }
+            return InputMv(mux) * 1000L;
+        }
+
         // The reference in microvolts (INTVCC0 is a non-integer ratio)
         private long RefUv()
         {
@@ -210,11 +227,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var adj = (int)Field("AVGCTRL", "ADJRES");
             var diff = Field("CTRLC", "DIFFMODE") != 0;
             long full = (1L << bits) - 1, vref = RefUv();
-            long uv = InputMv(mux) * 1000L, code;
+            long uv = InputUv(mux), code;
             if(diff)
             {
                 var neg = Field("INPUTCTRL", "MUXNEG");
-                uv -= neg == EnumOf("INPUTCTRL", "MUXNEG", "GND") ? 0 : InputMv(neg) * 1000L;
+                uv -= neg == EnumOf("INPUTCTRL", "MUXNEG", "GND") ? 0 : InputUv(neg);
                 code = vref != 0 ? uv * (full / 2) / vref : 0;
                 code = Math.Min(Math.Max(code, -full / 2 - 1), full / 2);
             }

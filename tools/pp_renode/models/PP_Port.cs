@@ -38,11 +38,19 @@
 // (SWCLK's pin muxed at reset). Loaded with "include @PP_Port.cs", after
 // PP_RegBlock.cs.
 //
+// renode/cosim: a circuit simulated outside Renode registers on the PORT
+// ("cosim: Miscellaneous.PP_Cosim @ port"). The PORT tells it of every
+// pad's state at its virtual time (Observe: pp-qemu's mchp_port_observe()),
+// takes the levels the circuit puts on the pads the MCU does not drive
+// (Bench: pp-qemu's "pX-bench", over the other external drivers) and
+// answers the analog inputs from it (IPP_CircuitPads.PadVoltage).
+//
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Antmicro.Renode.Core;
+using Antmicro.Renode.Core.Structure;
 using Antmicro.Renode.Peripherals.Bus;
 using Antmicro.Renode.Peripherals.CPU;
 using Antmicro.Renode.Peripherals.Miscellaneous;
@@ -50,7 +58,9 @@ using Antmicro.Renode.Peripherals.Miscellaneous;
 namespace Antmicro.Renode.Peripherals.GPIOPort
 {
     public class PP_Port : IBytePeripheral, IWordPeripheral, IDoubleWordPeripheral,
-        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_AnalogPads
+        IKnownSize, INumberedGPIOOutput, IPP_Port, IPP_EventUser, IPP_AnalogPads,
+        IPP_CircuitPads, IPP_PadStamp,
+        IPeripheralContainer<IPP_PadCircuit, NullRegistrationPoint>
     {
         public PP_Port(IMachine machine, int groups = 2, string extint = "",
             string signals = "", string resetValues = "", string inputs = "")
@@ -210,8 +220,9 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         // -- renode/web: the web workspace's parts bench, as pp-qemu's PORT
         // has it (hw/gpio/mchp_port.c: "pX-bench", "pX-pull", "pX-stats") ------
 
-        // The parts bench's levels on group @g (renode/cosim has the same
-        // for its circuit; one of the two at a merge): the pads in @mask at
+        // The levels on group @g of what is solved off the chip, the web
+        // workspace's parts bench or the circuit simulated alongside
+        // (PP_Cosim), one of the two at a time: the pads in @mask at
         // @level, over the other external drivers (Drive); the others let go
         public void Bench(int g, uint mask, uint level)
         {
@@ -419,6 +430,100 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private readonly Dictionary<int, bool> probed = new Dictionary<int, bool>();
         private readonly List<Tuple<long, int, int>> edges = new List<Tuple<long, int, int>>();
         private long stampNs = -1;
+
+        // -- renode/cosim: a circuit simulated alongside ------------------------
+
+        public void Register(IPP_PadCircuit peripheral, NullRegistrationPoint registrationPoint)
+        {
+            if(circuit != null) throw new ArgumentException("one circuit on the PORT's pads");
+            circuit = peripheral;
+            machine.RegisterAsAChildOf(this, peripheral, registrationPoint);
+            peripheral.Attach(this);
+        }
+
+        public void Unregister(IPP_PadCircuit peripheral)
+        {
+            if(circuit == peripheral)
+            {
+                circuit = null;
+                observer = null;
+            }
+            machine.UnregisterAsAChildOf(this, peripheral);
+        }
+
+        public IEnumerable<NullRegistrationPoint> GetRegistrationPoints(IPP_PadCircuit peripheral) =>
+            circuit == peripheral ? new[] { NullRegistrationPoint.Instance } : new NullRegistrationPoint[0];
+
+        public IEnumerable<IRegistered<IPP_PadCircuit, NullRegistrationPoint>> Children
+        {
+            get
+            {
+                if(circuit != null)
+                {
+                    yield return new Registered<IPP_PadCircuit, NullRegistrationPoint>(circuit, NullRegistrationPoint.Instance);
+                }
+            }
+        }
+
+        // What an analog input on pad @pin reads from the circuit
+        public bool PadVoltage(int pin, long whenNs, out long microvolts)
+        {
+            microvolts = 0;
+            return circuit != null && circuit.Sample(pin, whenNs, out microvolts);
+        }
+
+        public int Groups => groups;
+
+        // Pad @pin's state as pp-qemu's pad observer names it
+        // (mchp_port_state()): 'h' or 'l' driven by the MCU, 'u' or 'd' not
+        // driven and pulled up or down, 'z' floating
+        public char PadChar(int pin)
+        {
+            int g = pin / 32, n = pin % 32;
+            if(g >= groups) return 'z';
+            return StateChar(Pads(g), Driven(g), Pulls(g), outv[g], n);
+        }
+
+        private static char StateChar(uint pads, uint driven, uint pulls, uint outs, int n)
+        {
+            if(((driven >> n) & 1) != 0) return ((pads >> n) & 1) != 0 ? 'h' : 'l';
+            if(((pulls >> n) & 1) != 0) return ((outs >> n) & 1) != 0 ? 'u' : 'd';
+            return 'z';
+        }
+
+        // Tell @changed (pin, state, virtual ns) of every pad whose state
+        // changes from now on; one observer (null: none)
+        public void Observe(Action<int, char, long> changed)
+        {
+            observed = new char[groups * 32];
+            for(var pin = 0; pin < observed.Length; pin++) observed[pin] = PadChar(pin);
+            observer = changed;
+        }
+
+        private void NotifyObserver()
+        {
+            if(observer == null) return;
+            long t = -1;
+            for(var g = 0; g < groups; g++)
+            {
+                uint pads = Pads(g), driven = Driven(g), pulls = Pulls(g);
+                for(var n = 0; n < 32; n++)
+                {
+                    var st = StateChar(pads, driven, pulls, outv[g], n);
+                    if(st == observed[g * 32 + n]) continue;
+                    observed[g * 32 + n] = st;
+                    if(t < 0) t = stampNs >= 0 ? stampNs : NowNs();
+                    observer(g * 32 + n, st, t);
+                }
+            }
+        }
+
+        // The circuit's levels on the pads are Bench(), above: the layer
+        // the web workspace's parts bench uses
+
+        private IPP_PadCircuit circuit;
+        private Action<int, char, long> observer;
+        private char[] observed;
 
         // -- peripherals (IPP_Port) --------------------------------------------
 
@@ -700,6 +805,7 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             }
             CheckWatches();
             RecordProbes();
+            NotifyObserver();
             if(funcA.Count != 0)
             {
                 var level = new bool[FuncInputs];
