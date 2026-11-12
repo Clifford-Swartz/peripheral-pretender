@@ -96,6 +96,12 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
             evctrl = new uint[groups];
             extMask = new uint[groups];
             extLevel = new uint[groups];
+            benchMask = new uint[groups];
+            benchLevel = new uint[groups];
+            statDriven = new uint[groups];          // renode/web
+            statPads = new uint[groups];
+            highNs = new long[groups, 32];
+            lowNs = new long[groups, 32];
             fnMask = new uint[groups, Funcs];
             fnLevel = new uint[groups, Funcs];
             fnHiz = new uint[groups, Funcs];
@@ -201,13 +207,134 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
                 $"{Driven(g):X8} {Pads(g):X8} {Pulls(g):X8}"));
         }
 
+        // -- renode/web: the web workspace's parts bench, as pp-qemu's PORT
+        // has it (hw/gpio/mchp_port.c: "pX-bench", "pX-pull", "pX-stats") ------
+
+        // The parts bench's levels on group @g (renode/cosim has the same
+        // for its circuit; one of the two at a merge): the pads in @mask at
+        // @level, over the other external drivers (Drive); the others let go
+        public void Bench(int g, uint mask, uint level)
+        {
+            if(g < 0 || g >= groups) return;
+            level &= mask;
+            if(benchMask[g] == mask && benchLevel[g] == level) return;
+            benchMask[g] = mask;
+            benchLevel[g] = level;
+            UpdateFunc();
+        }
+
+        // A long value into @file instead of through the monitor's terminal
+        // (24 KiB of a panel's picture take it 150 ms): property or method
+        // @member of the peripheral @path ("sysbus.sercom1.ext1_oledc",
+        // "Frame"), as the monitor would print it
+        public void Save(string path, string member, string file)
+        {
+            if(!machine.TryGetByName<IPeripheral>(path, out var p))
+            {
+                throw new Antmicro.Renode.Exceptions.RecoverableException($"no peripheral {path}");
+            }
+            var type = p.GetType();
+            var property = type.GetProperty(member);
+            var method = property == null ? type.GetMethod(member, Type.EmptyTypes) : null;
+            if(property == null && method == null)
+            {
+                throw new Antmicro.Renode.Exceptions.RecoverableException($"{path} has no {member}");
+            }
+            var value = property != null ? property.GetValue(p) : method.Invoke(p, null);
+            System.IO.File.WriteAllText(file, Convert.ToString(value));
+        }
+
+        // "<mask> <up>" in hex: the pads of group @g with a pull resistor on,
+        // and those of them it pulls up
+        public string Pull(int g)
+        {
+            if(g < 0 || g >= groups) return "0 0";
+            var pull = Pulls(g);
+            return $"{pull:X} {pull & outv[g]:X}";
+        }
+
+        // "<ns> <high0> <low0> ... <high31> <low31>": virtual time and each
+        // pad's total time driven high and driven low by the MCU, in ns; the
+        // duty cycle between two reads is the difference of the totals. Kept
+        // from the first call on (a run nobody watches pays nothing)
+        public string Stats(int g)
+        {
+            if(g < 0 || g >= groups) return "";
+            lock(statLock)                      // the CPU accounts too
+            {
+                if(!statsOn)
+                {
+                    statNs = NowNs();
+                    StatSnapshot();
+                    statsOn = true;
+                }
+                Account();
+                var parts = new List<string> { statNs.ToString() };
+                for(var n = 0; n < 32; n++)
+                {
+                    parts.Add(highNs[g, n].ToString());
+                    parts.Add(lowNs[g, n].ToString());
+                }
+                return string.Join(" ", parts);
+            }
+        }
+
+        private readonly object statLock = new object();
+
+        // Add the time since the last change to the driven pads' totals
+        private void Account()
+        {
+            var now = NowNs();
+            var dt = now - statNs;
+            statNs = Math.Max(now, statNs);
+            if(dt <= 0) return;
+            for(var g = 0; g < groups; g++)
+            {
+                var driven = statDriven[g];
+                for(var n = 0; driven != 0 && n < 32; n++)
+                {
+                    if(((driven >> n) & 1) == 0) continue;
+                    if(((statPads[g] >> n) & 1) != 0) highNs[g, n] += dt;
+                    else lowNs[g, n] += dt;
+                }
+            }
+        }
+
+        private void StatSnapshot()
+        {
+            for(var g = 0; g < groups; g++)
+            {
+                statDriven[g] = Driven(g);
+                statPads[g] = Pads(g);
+            }
+        }
+
+        private bool statsOn;
+        private long statNs;
+        // -- end renode/web ----------------------------------------------------
+
         // -- renode/mips: probed pads -------------------------------------------
 
         // Record pad @pin's changes from now on
         public void Probe(int pin)
         {
-            if(pin < 0 || pin / 32 >= groups || probed.ContainsKey(pin)) return;
-            probed[pin] = PadLevel(pin);
+            // renode/web: the monitor probes and reads while the CPU runs
+            lock(probeLock)
+            {
+                if(pin < 0 || pin / 32 >= groups || probed.ContainsKey(pin)) return;
+                var level = PadLevel(pin);
+                probed[pin] = level;
+                var bit = 1u << (pin % 32);
+                probeMask[pin / 32] |= bit;
+                if(level) probeLevel[pin / 32] |= bit;
+            }
+        }
+
+        // renode/web: every pad of every group (the timeline's recorder, as
+        // pp-qemu's keeps them all)
+        public void ProbeAll()
+        {
+            for(var pin = 0; pin < groups * 32; pin++) Probe(pin);
         }
 
         public bool Probed(int pin) => probed.ContainsKey(pin);
@@ -216,9 +343,12 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         // "t_ns pin level" each
         public string Edges()
         {
-            var text = string.Join("\n", edges.Select(e => $"{e.Item1} {e.Item2} {e.Item3}"));
-            edges.Clear();
-            return text;
+            lock(probeLock)
+            {
+                var text = string.Join("\n", edges.Select(e => $"{e.Item1} {e.Item2} {e.Item3}"));
+                edges.Clear();
+                return text;
+            }
         }
 
         // The edges that follow happen at @ns (a timer's instant), until the
@@ -248,15 +378,43 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         {
             if(probed.Count == 0) return;
             long t = -1;
-            foreach(var pin in probed.Keys.ToList())
+            lock(probeLock)
             {
-                var level = PadLevel(pin);
-                if(level == probed[pin]) continue;
-                probed[pin] = level;
-                if(t < 0) t = stampNs >= 0 ? stampNs : NowNs();
-                edges.Add(Tuple.Create(t, pin, level ? 1 : 0));
+                // renode/web: a group's pads once, whatever number of them
+                // is probed (all of them, for the timeline)
+                for(var g = 0; g < groups; g++)
+                {
+                    if(probeMask[g] == 0) continue;
+                    var pads = Pads(g);
+                    var changed = (pads ^ probeLevel[g]) & probeMask[g];
+                    if(changed == 0) continue;
+                    probeLevel[g] ^= changed;
+                    for(var n = 0; n < 32; n++)
+                    {
+                        if(((changed >> n) & 1) == 0) continue;
+                        var level = ((pads >> n) & 1) != 0;
+                        probed[g * 32 + n] = level;
+                        if(EdgeLimit > 0 && edges.Count >= EdgeLimit)
+                        {
+                            LostEdges++;        // nobody reads
+                            continue;
+                        }
+                        if(t < 0) t = stampNs >= 0 ? stampNs : NowNs();
+                        edges.Add(Tuple.Create(t, g * 32 + n, level ? 1 : 0));
+                    }
+                }
             }
         }
+
+        private readonly object probeLock = new object();
+        private readonly uint[] probeMask = new uint[MaxGroups];
+        private readonly uint[] probeLevel = new uint[MaxGroups];
+        private const int MaxGroups = 16;
+
+        // renode/web: at most this many edges wait for Edges() (0: no limit;
+        // a pad toggling faster than its reader fetches); the rest are counted
+        public int EdgeLimit { get; set; }
+        public long LostEdges { get; private set; }
 
         private readonly Dictionary<int, bool> probed = new Dictionary<int, bool>();
         private readonly List<Tuple<long, int, int>> edges = new List<Tuple<long, int, int>>();
@@ -507,9 +665,11 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         {
             var drive = DriveMask(g);
             var periph = Periph(g, out var plevel, out _) & ~drive;
-            var ext = extMask[g] & ~drive & ~periph;
+            var bench = benchMask[g];
+            var ext = (extMask[g] | bench) & ~drive & ~periph;
+            var elevel = (extLevel[g] & ~bench) | (benchLevel[g] & bench);
             var pull = Pulls(g) & ~ext;
-            return (outv[g] & drive) | (plevel & periph) | (extLevel[g] & ext) | (outv[g] & pull);
+            return (outv[g] & drive) | (plevel & periph) | (elevel & ext) | (outv[g] & pull);
         }
 
         // Pads held at a level by the MCU: its outputs and its peripherals'
@@ -530,6 +690,14 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         // pads changed function
         private void UpdateFunc()
         {
+            if(statsOn)                         // renode/web
+            {
+                lock(statLock)
+                {
+                    Account();
+                    StatSnapshot();
+                }
+            }
             CheckWatches();
             RecordProbes();
             if(funcA.Count != 0)
@@ -764,6 +932,9 @@ namespace Antmicro.Renode.Peripherals.GPIOPort
         private readonly List<Action> watchActions = new List<Action>();
         private bool watching;
         private readonly uint[] dir, outv, ctrl, evctrl, extMask, extLevel;
+        private readonly uint[] benchMask, benchLevel;   // renode/cosim
+        private readonly uint[] statDriven, statPads;    // renode/web
+        private readonly long[,] highNs, lowNs;
         private readonly uint[,] fnMask, fnLevel, fnHiz;
         private readonly byte[,] pmux, pincfg;
     }

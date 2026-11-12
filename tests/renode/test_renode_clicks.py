@@ -298,15 +298,16 @@ def test_a_bad_bench_value_is_said_and_the_monitor_goes_on():
 
 
 def test_values_go_to_the_monitor_one_way():
-    """set_click() writes every kind of value through monitor_value(): a
+    """set_click() writes every kind of value through monitor_text(): a
     boolean as true or false, a number as it is, text quoted with the
     quote, the backslash, CR and LF escaped (PP_PadDevice.Unescape() undoes
-    the last three; the monitor the quote's)."""
-    from tools.pp_renode.session import RenodeSession, monitor_value
-    assert [monitor_value(v) for v in (True, False, 3, -40000, 2.5)] == \
+    the last three; the monitor the quote's). A Click with no model there
+    is reported, and nothing is sent."""
+    from tools.pp_renode.session import RenodeSession, monitor_text
+    assert [monitor_text(v) for v in (True, False, 3, -40000, 2.5)] == \
         ["true", "false", "3", "-40000", "2.5"]
-    assert monitor_value("12 -3 1000") == '"12 -3 1000"'
-    assert monitor_value('a "b" \\ c\r\n') == r'"a \"b\" \\ c\r\n"'
+    assert monitor_text("12 -3 1000") == '"12 -3 1000"'
+    assert monitor_text('a "b" \\ c\r\n') == r'"a \"b\" \\ c\r\n"'
 
     class Said:
         def __init__(self):
@@ -316,11 +317,13 @@ def test_values_go_to_the_monitor_one_way():
             self.commands.append(command)
             return ""
 
-    s = RenodeSession({"id": "x"}, Path("x.elf"), lambda m: None)
+    told = []
+    s = RenodeSession({"id": "x"}, Path("x.elf"), told.append)
     s.monitor, s._click_paths = Said(), {"ext1": "sysbus.sercom2.ext1_accel"}
     for prop, value in (("xyz", "0 0 256"), ("pressed", True), ("frame-gen", 7)):
         asyncio.run(s.set_click("ext1", prop, value))
     asyncio.run(s.set_click("ext2", "pressed", True))       # no model there
+    assert [m["type"] for m in told] == ["unsupported"], told
     assert s.monitor.commands == [
         'sysbus.sercom2.ext1_accel Xyz "0 0 256"',
         "sysbus.sercom2.ext1_accel Pressed true",

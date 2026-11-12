@@ -173,6 +173,13 @@ class TwinView {
     this.engine = t.engine || "qemu";
     this.engines = t.engines || ["qemu"];
     this.renodeClicks = t.renode_clicks || [];
+    // What it runs on now and, when that is not the engine chosen, why;
+    // what the running engine said it cannot do
+    this.engineChoice = t.engine_choice || "auto";
+    this.engineDefault = t.engine_default || "qemu";
+    this.engineRunning = t.engine_running || null;
+    this.engineReason = t.engine_reason || "";
+    this.unsupported = t.unsupported || [];
     this.at = t.at;
     this.chipSetup = t.chip_setup || {};
     this.el.style.left = `${this.at[0] * Workspace.PX}px`;
@@ -1207,7 +1214,8 @@ function showFiles(msg) {
 function showStatus(tv) {
   const s = tv.status, name = Object.keys(twins).length > 1 ? `${tv.key}: ` : "";
   if (s.state === "running") {
-    setStatus("running", `${name}running ${s.elf}${s.engine === "renode" ? " on Renode" : ""}`);
+    setStatus("running", `${name}running ${s.elf}${s.engine === "renode" ? " on Renode"
+      : s.engine_reason ? " on pp-qemu" : ""}`);
   }
   else if (s.state === "stopped") setStatus("stopped", `${name}${s.text || `stopped (exit ${s.code})`}`);
   else if (s.state === "error") setStatus("error", `${name}${s.error}`);
@@ -1218,12 +1226,23 @@ function showStatus(tv) {
 function showEngine(tv) {
   $("engine-row").hidden = !tv || tv.engines.length < 2;
   if (!tv) return;
-  for (const o of $("engine").options) o.disabled = !tv.engines.includes(o.value);
-  $("engine").value = tv.engine;
-  const ported = tv.renodeClicks.map((id) => (catalog[id] || {}).name || id);
-  $("engine-note").textContent = tv.engine === "renode"
-    ? `console, LEDs and buttons${ported.length ? `, and the ${ported.join(", ")}` : ""}; ` +
-      "other Clicks, faults, the timeline and replay need QEMU" : "";
+  for (const o of $("engine").options) {
+    o.disabled = o.value !== "auto" && !tv.engines.includes(o.value);
+    if (o.value === "auto") {
+      o.textContent = `Default (${tv.engineDefault === "renode" ? "Renode" : "pp-qemu"})`;
+    }
+  }
+  $("engine").value = tv.engineChoice;
+  // What runs it now; why not the one chosen; what the engine said it
+  // cannot do (never shown as if it could)
+  const notes = [];
+  if (tv.engine === "renode" && tv.engineRunning === "qemu" && tv.engineReason) {
+    notes.push(`running on pp-qemu: ${tv.engineReason}`);
+  } else if (tv.engineRunning === "renode") {
+    notes.push("running on Renode");
+  }
+  if (tv.unsupported.length) notes.push(`not on Renode: ${tv.unsupported.join("; ")}`);
+  $("engine-note").textContent = notes.join(". ");
 }
 
 $("engine").addEventListener("change", () => {
@@ -1371,6 +1390,15 @@ function handle(msg) {
     tv.faultError = msg.error || "";
     tv.label();
     if (sel) renderFaults(tv);
+    break;
+  case "engine":
+    tv.engine = msg.engine;
+    tv.engineChoice = msg.choice || "auto";
+    tv.engineDefault = msg.default || "qemu";
+    tv.engineRunning = msg.running || null;
+    tv.engineReason = msg.reason || "";
+    tv.unsupported = msg.unsupported || [];
+    if (sel) showEngine(tv);
     break;
   case "levels": showSignals(tv, msg.levels); break;
   case "clickstate": tv.clickState = msg.state; updateClickParts(tv); break;

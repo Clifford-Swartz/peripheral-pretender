@@ -1,0 +1,106 @@
+# The web workspace on Renode
+
+Renode is becoming the main engine; pp-qemu stays as the reference to test
+against. The web workspace (`tools/pp_web`: what the VS Code extension shows)
+ran every twin on a pp-qemu session. This is what it needs from a session,
+what Renode's has, how the engine is chosen, and what is left.
+
+## The choice
+
+A board's twin runs on the engine wanted, when that engine can run the board
+as the workspace has it:
+
+1. the workspace's choice for that board (`{"type": "engine", "twin": "b1",
+   "engine": "qemu" | "renode" | "auto"}`; saved as the board's `"engine"` in
+   the workspace file),
+2. else the workspace's choice for all its boards (the same message without
+   `"twin"`; saved as the workspace file's `"engine"`),
+3. else `$PP_TWIN_ENGINE`,
+4. else the board's own: `"engine"` in its `board.json` (a kit only Renode
+   has says so in its `"kit"` block, and is never offered pp-qemu),
+5. else pp-qemu.
+
+The bench layer picks the same way (`tools/bench/drivers/twin_engines.py`).
+
+`Twin.pick_engine()` decides at every start. A twin wanted on Renode runs on
+pp-qemu while Renode cannot run it, and says why: the `"status"` message has
+`"engine"` and `"engine_reason"`, an `"engine"` message has the engine
+wanted, the one running, the reason and what the running one said it cannot
+do, and the page shows all of it under the engine choice. The reasons
+(`Twin.renode_gaps()`):
+
+| What is there | Why it goes to pp-qemu |
+|---|---|
+| a Click with no Renode model (`CLICK_MODELS`) | the model is not ported yet (none now: all 38 Clicks of the catalog have one) |
+| a Click or the parts bench on a chip whose pads are not `PP_Port`'s (AVR, PIC, classic SAM) | their port models have no bench layer |
+| a bench with a capacitor or inductor a pad can see | ngspice runs in lockstep with pp-qemu (`renode/cosim` ports it) |
+| a recording, a replay | they need pp-qemu's event recorder |
+| a debugger | it attaches to pp-qemu's gdb stub |
+| an injected fault | shorts, NACKs and stuck MISO are pp-qemu's |
+| DGI streams switched on | the data gateway is pp-qemu's |
+| a CIRCUITPY drive, a board's own parts (the PyKit's TFT, NeoPixels, speaker, IMU) | no Renode models |
+| a chip setup other than the package's defaults | the platform takes no supply or crystal settings |
+
+When what is there changes under a twin running on Renode (a fault, a part
+on a pad of a chip without the bench layer), the firmware starts again on
+pp-qemu (`Twin.recheck_engine()`). It goes back to Renode at the next start.
+A board only Renode has shows the reason as an error instead.
+
+Renode never fakes: something a running session cannot do (a property a
+model lacks) is left out and reported (`{"type": "unsupported"}` from the
+session, shown as "not on Renode: ..."), and `features()` in
+`tools/pp_renode/session.py` says before a start what a board's platform has.
+
+## What the views need, and what Renode has
+
+| The page gets or sends | pp-qemu `Session` | `RenodeSession` before | now |
+|---|---|---|---|
+| `status` (running, stopped with the engine's last words) | QEMU's process | yes | yes, with `engine` |
+| `uart`, typed characters | VCOM socket | yes (control sequences kept) | yes, control sequences dropped as on pp-qemu |
+| `levels` (every pad, whoever drives it) | `pX-levels` | `PP_Port.State()` | the same |
+| `pins` (each pad's time driven high and low: a dimmed LED) | `pX-stats` | the level at the frame (PIC16: its recorder's statistics) | `PP_Port.Stats()`: the same totals in virtual time |
+| board buttons, reset | machine properties, `system_reset` | pads driven by pin, `machine Reset` | the same |
+| Clicks in sockets | `-M ...,ext1=<click>` | models for some Clicks, controls set after the start | controls in place before the first instruction (`hold`, `release()`) |
+| `clickstate` (`ext1.frame`, `ext2.outputs`, a toggle's state, a monitor's text: panels, LED rings, sound) | `watch`, QOM properties, a picture only when its generation moves | none | `watch`: the models' C# properties, through a file (`PP_Port.Save`): the monitor's terminal takes 150 ms for a 24 KiB picture and drops a text's CR LF |
+| Click controls, buttons, toggles, text inputs, sticks | `set_click` | controls only | all of them, for the properties the model has (text quoted and escaped on the monitor's one line); the others reported |
+| the bench solver's input: pads' drive, pulls, analog outputs | `pX-stats`, `pX-pull`, `analog_out` properties | none | `Stats()`, `Pull()`, the DAC's `Vout` |
+| the bench solver's output: levels on pads, voltages on ADC inputs | `pX-bench`, the ADC's `ain` | none | `PP_Port.Bench()` (over the other external drivers, under the MCU's, as pp-qemu orders them), `PP_Adc.Ain` (by channel; a Click's analog pin puts millivolts on its pad instead, `PP_Port.DriveMv()`, which the ADC reads before `Ain`) |
+| Clicks wired to pads (a bench part, a product design's circuit) | `wired=` | `click_entries()` took one SERCOM | on every SERCOM whose pads fit, as pp-qemu taps each |
+| the timeline's pad rows | the event recorder's stream | none | `PP_Port.ProbeAll()`, `Edges()` into the same trace store: every pad's edges at their virtual times |
+| the timeline's bus rows and exceptions | the recorder | none | **none**: said in the reply (`"unsupported"`), rows come back empty |
+| record and replay, faults, the debugger, DGI, the co-simulation, the CIRCUITPY drive, board parts, chip setup | yes | none | **none**: pp-qemu runs the twin, the reason shown |
+
+## How it is tested
+
+`tests/web/test_engines.py` sets each workspace up twice, once per engine,
+drives it the way the page does and compares what the views got:
+
+- a dev board: the console's text (the same), LED0's pad toggling every
+  250 ms and every 62 ms with SW0 held (the timeline's edges, in each
+  twin's time), SW0's pad level, a PWM-dimmed LED at its brightness, the
+  console typed into;
+- `mc00-rotary-oled`: the OLED C's picture frame for frame, the Rotary R's
+  LED ring, its knob and push;
+- loose parts: a bench button and LED on SW0's and LED0's pads, a
+  potentiometer into the ADC (the firmware prints the same millivolts);
+- `mc00-rotary-oled-board`: the same pictures from the Clicks' circuits on
+  the bare chip's pads, with the 80-part bench solved;
+- the timeline: the same pad rows, and Renode saying what it lacks.
+
+## What is left
+
+- The co-simulation: it stops being a reason to go to pp-qemu once ported;
+  nothing here changes for it. No Click is a reason any more: every Click
+  of the catalog has a Renode model (`playbooks/renode-clicks.md`), in a
+  socket or wired to pads, a Click on no bus (a button, a buzzer) too.
+- The bench solver's voltages as millivolts on pads (`PP_Port.DriveMv()`,
+  `IPP_AnalogPads`) instead of the ADC's `Ain` by channel: the comparators
+  would read them too. PP_Adc5x and the SDADC take `Ain` only so far.
+- The bench layer on the other port models (AVR, PIC, classic SAM PIO):
+  `Bench`, `Pull`, `Stats`, `ProbeAll`/`Edges` as `PP_Port` has them.
+- Bus traffic and exceptions on the timeline: the SERCOM models and the
+  NVIC would have to record as pp-qemu's do.
+- Faults, record and replay, the debugger (Renode has a GDB server; it
+  must listen on loopback only), DGI, board parts, chip setup.
+- One Renode per twin, started in about 3 s (pp-qemu: under 1 s). A shared,
+  already running Renode (`tools/pp_renode/host.py`) would take most of it.

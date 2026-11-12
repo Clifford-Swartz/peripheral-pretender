@@ -1013,7 +1013,17 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
             continue
         if not bus and kind != "gpio":
             continue                    # the socket has no such bus
-        name = f"{slot}_{cid}"
+        name = re.sub(r"\W", "_", f"{slot}_{cid}")    # a wired part's id
+        # A wired Click's pads can be those of several SERCOMs ("sercom1
+        # sercom3"); it is on each of them, as pp-qemu taps every SERCOM
+        # that fits (pic32cm_soc_wire_click), and the firmware's PMUX says
+        # which one talks
+        hosts = bus.split()
+        bus = hosts[0] if hosts else ""
+
+        def at(points: list[str]) -> str:
+            return points[0] if len(points) == 1 else \
+                "{ " + "; ".join(points) + " }"
         head, also = f"{name}: Miscellaneous.{spec['model']} @ ", []
         if kind == "gpio":
             # On no bus: on the system bus with no address (a monitor path,
@@ -1024,24 +1034,28 @@ def click_entries(board: dict, clicks: dict, port: str = "port"
             if not m:
                 continue
             addr = int(m.group(1), 16)
-            lines += [head + f"{bus} {_hex(addr)}", f"    address: {addr}"]
+            lines += [head + at([f"{h} {_hex(addr)}" for h in hosts]),
+                      f"    address: {addr}"]
             # The device's other addresses: a PP_I2CAlias at each passes
             # the transfer on to it
             for a in spec.get("also", []):
-                also += [f"{name}_{a:02x}: Miscellaneous.PP_I2CAlias @ {bus} {_hex(a)}",
+                also += [f"{name}_{a:02x}: Miscellaneous.PP_I2CAlias @ "
+                         + at([f"{h} {_hex(a)}" for h in hosts]),
                          f"    device: {name}", f"    address: {a}", ""]
         elif kind == "uart":
-            # One module on a UART's lines (pp-qemu's machines say the same)
+            # One module on a UART's lines (pp-qemu's machines say the
+            # same), and a module on one UART: the first that fits
             if bus in uarts:
                 raise ValueError(f"{uarts[bus]} and {slot} share one UART "
                                  f"({bus.upper()}): plug one UART Click")
             uarts[bus] = slot
             lines += [head + bus]
         else:
-            # A chip select number of its own on that host: the devices
+            # A chip select number of its own on each host: the devices
             # watch their own CS pads
-            n = selects[bus] = selects.get(bus, -1) + 1
-            lines += [head + f"{bus} {n}"]
+            for h in hosts:
+                selects[h] = selects.get(h, -1) + 1
+            lines += [head + at([f"{h} {selects[h]}" for h in hosts])]
         for param, role in spec.get("pins", {}).items():
             if pads.get(role):
                 lines += [f"    {param}: {_pin(pads[role])}"]

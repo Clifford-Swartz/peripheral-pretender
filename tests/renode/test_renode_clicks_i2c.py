@@ -128,9 +128,14 @@ class AppRun(Run):
             self._seen(msg)
             emit(msg)
         self.app.emit = tap
-        self.app.primary.engine = self.engine
+        twin = self.app.primary
+        twin.engine_choice = self.engine
         await self.app.plug(SLOT, self.click)
         assert not self.errors, self.errors
+        # on the engine asked for, not on pp-qemu with a reason
+        assert twin.running_engine == self.engine, twin.engine_reason
+        if self.engine == "renode":     # the board's DGI and nothing else
+            assert twin.unsupported == ["the data visualizer (DGI)"]
         self.session = self.app.session
         return self
 

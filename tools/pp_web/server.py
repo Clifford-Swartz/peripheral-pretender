@@ -36,6 +36,17 @@ workspace keeps a copy to run next time; POST /api/board {"board": id|null}
 switches boards and GET /api/state says which board and firmware run (the
 VS Code extension's sidebar).
 
+Engines: a board's twin runs on pp-qemu or on Renode (tools/pp_renode).
+Which: the workspace's choice for that board ({"type": "engine", "twin":
+key, "engine": "qemu"|"renode"|"auto"}), else the workspace's for all its
+boards (the same message without "twin"), else $PP_TWIN_ENGINE, else the
+board's own (board.json "engine"), else pp-qemu. A board chosen for Renode
+runs on pp-qemu when Renode cannot run it as the workspace has it (a Click
+with no Renode model, a recording, a fault): {"type": "engine", "engine":
+the one wanted, "running": the one running, "reason": why not the one
+wanted, "unsupported": what the running one said it cannot do} says so,
+and "status" carries "engine" (docs/design/renode-workspace.md).
+
 The parts bench (bench.py): the page sends {"type": "bench", "bench":
 {...}} (the whole bench, replaced) and {"type": "bench-prop", "id": "sw1",
 "prop": "pressed", "value": true} (one property, live); it gets "bench"
@@ -135,6 +146,28 @@ def renode_available(board: dict) -> bool:
 def renode_clicks() -> list[str]:
     from tools.pp_renode.platform import CLICK_MODELS
     return sorted(CLICK_MODELS)
+
+
+ENGINES = ("qemu", "renode")
+
+
+def board_engine(board: dict) -> str:
+    """The engine @board runs on unless the workspace says otherwise:
+    $PP_TWIN_ENGINE, else board.json "engine" (a kit Renode alone runs says
+    so in its "kit" block), else pp-qemu; as the bench layer picks it
+    (tools/bench/drivers/twin_engines.choose())."""
+    pick = str(os.environ.get("PP_TWIN_ENGINE") or board.get("engine") or
+               (board.get("kit") or {}).get("engine") or "qemu").lower()
+    return pick if pick in ENGINES else "qemu"
+
+
+def board_engines(board: dict) -> list[str]:
+    """The engines that have @board at all: pp-qemu unless it is a kit of
+    Renode's alone, Renode where it has the CPU and a console and is
+    installed."""
+    from tools.pp import kits
+    return ([] if kits.renode_only(board) else ["qemu"]) + \
+        (["renode"] if renode_available(board) else [])
 
 
 def bench_dir() -> Path:
@@ -433,12 +466,15 @@ class Twin:
             self.pads = sorted(bonded)
             self.ain = {p: a for p, a in self.ain.items() if p in bonded}
         self.session: Session | None = None
-        # The engine it runs on: QEMU, or Renode where the board can
-        # (docs/design/packs.md section 5; Clicks, the timeline, faults and
-        # replay stay QEMU's)
-        self.engine = "qemu"
-        self.engines = ["qemu"] + (["renode"] if renode_available(self.board)
-                                   else [])
+        # The engine it runs on (docs/design/renode-workspace.md): the
+        # workspace's choice for it (None: the workspace's for all, else
+        # the board's own), the one running now, why that is not the one
+        # wanted, and what the running one said it cannot do
+        self.engine_choice: str | None = None
+        self.engines = board_engines(self.board) or ["qemu"]
+        self.running_engine: str | None = None
+        self.engine_reason: str | None = None
+        self.unsupported: list[str] = []
         self.elf: Path | None = None
         self.kept_elf: Path | None = None   # an upload, run again next time
         self.uart_log = ""
@@ -502,25 +538,138 @@ class Twin:
         return {"key": self.key, "board": self.board, "at": self.at,
                 "chip_setup": self.chip_setup, "name": self.board["name"], "spi_hosts": self.hosts["spi"],
                 "engine": self.engine, "engines": self.engines,
+                "engine_choice": self.engine_choice or "auto",
+                "engine_default": self.engine_default,
+                "engine_running": self.running_engine,
+                "engine_reason": self.engine_reason,
+                "unsupported": self.unsupported,
                 # The Clicks a Renode run has a model of
                 "renode_clicks": renode_clicks() if "renode" in self.engines
                 else []}
 
+    # -- the engine --------------------------------------------------------
+
+    @property
+    def engine(self) -> str:
+        """The engine wanted: this board's choice, else the workspace's,
+        else the board's own; one that has the board."""
+        want = self.engine_choice or self.app.engine_choice or \
+            board_engine(self.board)
+        return want if want in self.engines else self.engines[0]
+
+    @property
+    def engine_default(self) -> str:
+        """What it runs on with no choice of its own ("auto")"""
+        want = self.app.engine_choice or board_engine(self.board)
+        return want if want in self.engines else self.engines[0]
+
+    def engine_message(self) -> dict:
+        return {"type": "engine", "twin": self.key, "engine": self.engine,
+                "choice": self.engine_choice or "auto",
+                "default": self.engine_default,
+                "engines": self.engines, "running": self.running_engine,
+                "reason": self.engine_reason,
+                "unsupported": self.unsupported}
+
     async def set_engine(self, engine: str) -> None:
-        """Run on @engine ("qemu", "renode") from now on: the firmware
-        starts again on it."""
-        if engine not in self.engines or engine == self.engine:
+        """Run on @engine ("qemu", "renode"; "auto": the workspace's, else
+        the board's own) from now on: the firmware starts again on it."""
+        choice = engine if engine in ENGINES else None
+        if (choice and choice not in self.engines) or \
+                choice == self.engine_choice:
             return
-        await self.stop()
-        self.engine = engine
+        before = self.running_engine
+        self.engine_choice = choice
         self.app.save_workspace()
         self.app.emit(self.app.workspace_message())
-        await self.start(self.elf)
+        if self.engine != before:
+            await self.stop()
+            await self.start(self.elf)
+
+    def renode_gaps(self, *, record: bool = False,
+                    debug: bool = False) -> list[str]:
+        """Why Renode cannot run this board as the workspace has it now
+        (@record: a run to record or replay; @debug: under a debugger);
+        empty when it can. What Renode has is tools/pp_renode's to say
+        (session.features(), click_gap())."""
+        rs = renode_session()
+        if not rs or "renode" not in self.engines:
+            return ["Renode is not installed, or has no CPU or console for "
+                    f"the {self.board['name']}"]
+        feats = rs.features(self.board)
+        gaps = []
+        if record:
+            gaps.append("record and replay need pp-qemu's event recorder")
+        if debug:
+            gaps.append("the debugger attaches to pp-qemu's gdb stub")
+        plugged = [c["id"] for c in self.clicks.values() if c] + \
+            [w["id"] for w in self.wired().values() if w["plugged"]]
+        for cid in plugged:
+            why = rs.click_gap(cid) or (None if feats["clicks"] else
+                                        rs.PORT_GAP.format(what="A Click"))
+            if why and why not in gaps:
+                gaps.append(why)
+        if self.bench_groups() and not feats["bench"]:
+            gaps.append(rs.PORT_GAP.format(what="The parts bench"))
+        if self.app.analog_for(self):
+            gaps.append("the bench's circuit changes in time (a capacitor "
+                        "or an inductor a pad can see): it runs in ngspice "
+                        "in lockstep with pp-qemu")
+        if self.faults:
+            gaps.append("injected faults are pp-qemu's")
+        if self.dgi_wanted:
+            gaps.append("the data visualizer's streams (DGI) come from "
+                        "pp-qemu")
+        if self.drive:
+            gaps.append("the CIRCUITPY drive is on pp-qemu's flash")
+        parts = [p["id"] for p in self.board.get("parts", [])]
+        if parts:
+            gaps.append(f"the board's own parts ({', '.join(parts)}) have "
+                        "no Renode model yet")
+        if self.chip_setup != self.board.get("chip_setup", {}):
+            gaps.append("a chip setup other than the package's defaults "
+                        "(supply, crystals)")
+        return gaps
+
+    def pick_engine(self, *, record: bool = False, debug: bool = False
+                    ) -> tuple[str | None, str | None]:
+        """(the engine a run starts on, why it is not the one wanted):
+        Renode when it is wanted and can; pp-qemu when Renode cannot,
+        saying why; (None, why) when the board is Renode's alone and
+        Renode cannot."""
+        if self.engine != "renode":
+            return "qemu", None
+        gaps = self.renode_gaps(record=record, debug=debug)
+        if not gaps:
+            return "renode", None
+        return ("qemu" if "qemu" in self.engines else None), "; ".join(gaps)
+
+    async def recheck_engine(self) -> None:
+        """The workspace changed under a twin running on Renode: when
+        Renode can no longer run it (a part on its pads it has no model
+        for, a fault), the firmware starts again, on pp-qemu, saying why."""
+        if self.session and self.running_engine == "renode" and self.elf \
+                and self.renode_gaps():
+            await self.run(self.elf)
+
+    @property
+    def live(self) -> bool:
+        """Whether its session takes controls now"""
+        s = self.session
+        return bool(s and (s.qmp or (s.engine == "renode" and s.monitor)))
 
     def emit(self, msg: dict) -> None:
         if msg["type"] == "uart":
             self.uart_log = (self.uart_log + msg["data"])[-20000:]
             self.uart_total += len(msg["data"])
+        elif msg["type"] == "unsupported":
+            # What the running engine said it cannot do: shown, not faked
+            self.unsupported = list(msg.get("what") or [])
+            msg = self.engine_message()
+        elif msg["type"] == "status" and msg.get("state") == "running":
+            msg = {**msg, "engine": self.running_engine or "qemu",
+                   **({"engine_reason": self.engine_reason}
+                      if self.engine_reason else {})}
         self.app.emit({**msg, "twin": self.key})
 
     # -- Click boards -----------------------------------------------------
@@ -611,8 +760,7 @@ class Twin:
         btn = c and next((x for x in CLICKS[c["id"]].get("buttons", []) +
                           CLICKS[c["id"]].get("toggles", [])
                           if x["id"] == cid), None)
-        if btn and self.session and (self.session.qmp or
-                                     self.engine == "renode"):
+        if btn and self.live:
             try:                        # a button on the Click: held or not
                 await self.session.set_click(slot, btn["property"], bool(value))
             except (RuntimeError, ConnectionError):
@@ -623,8 +771,7 @@ class Twin:
         value = min(max(float(value), ctl["min"]), ctl["max"])
         c["values"][cid] = value
         self.emit(self.clicks_message())
-        # QEMU, or Renode for the Clicks it has a model of
-        if self.session and (self.session.qmp or self.engine == "renode"):
+        if self.live:
             try:
                 await self.session.set_click(slot, ctl["property"],
                                              round(value * ctl["scale"]))
@@ -637,8 +784,7 @@ class Twin:
         c = self.click_at(slot)
         inp = c and next((x for x in CLICKS[c["id"]].get("inputs", [])
                           if x["id"] == iid), None)
-        if inp and self.session and (self.session.qmp or
-                                     self.engine == "renode"):
+        if inp and self.live:
             try:
                 await self.session.set_click(slot, inp["property"], text)
             except (RuntimeError, ConnectionError):
@@ -652,7 +798,7 @@ class Twin:
                      if p["id"] == pid), None)
         st = part and next((k for k in part.get("sticks", [])
                             if k["id"] == sid), None)
-        if not st or not (self.session and self.session.qmp):
+        if not st or not self.live:
             return
         r = math.hypot(x, y)
         if r > 1:
@@ -672,8 +818,7 @@ class Twin:
         c = self.click_at(slot)
         st = c and next((k for k in CLICKS[c["id"]].get("sticks", [])
                          if k["id"] == sid), None)
-        if not st or not (self.session and (self.session.qmp or
-                                            self.engine == "renode")):
+        if not st or not self.live:
             return
         r = math.hypot(x, y)
         if r > 1:
@@ -766,7 +911,10 @@ class Twin:
     def status_message(self) -> dict:
         if self.session:
             return {"type": "status", "state": "running",
-                    "elf": self.session.elf.name, "twin": self.key}
+                    "elf": self.session.elf.name, "twin": self.key,
+                    "engine": self.running_engine or "qemu",
+                    **({"engine_reason": self.engine_reason}
+                       if self.engine_reason else {})}
         if self.elf:
             return {"type":"status", "state":"stopped", "text":"Stopped",
                     "elf":self.elf.name, "code":0, "twin":self.key}
@@ -794,7 +942,7 @@ class Twin:
     async def bench_apply(self, res: benchlib.Result) -> None:
         """Its input pads read the level the bench settles them at; its
         ADC channels read their pad's voltage."""
-        if not (self.session and self.session.qmp):
+        if not self.live:
             return
         inputs = {b: lvl for p, lvl in res.inputs.items()
                   for k, b in [_bare(p)] if k == self.key}
@@ -879,6 +1027,7 @@ class Twin:
     async def set_faults(self, faults: list) -> None:
         """Replace its faults (ValueError: one is not a fault; none change)"""
         self.faults = [self.check_fault(f) for f in faults]
+        await self.recheck_engine()     # faults are pp-qemu's
         await self.apply_faults()
         self.emit(self.faults_message())
 
@@ -1035,6 +1184,9 @@ class Twin:
                 self.session = None
             if self.app.analog_twin is self:
                 self.app._stop_analog()
+            if self.running_engine:
+                self.running_engine = None
+                self.emit(self.engine_message())
 
     async def run(self, elf: Path, debug_port: int | None = None, *,
                   deterministic: bool = False, replay: dict | None = None,
@@ -1045,11 +1197,22 @@ class Twin:
         and inputs), paced to real time or not."""
         if not replay:
             self.replaying = None
-        if self.engine == "renode":
-            need = ("record and replay need QEMU" if deterministic or replay
-                    else "the debugger needs QEMU" if debug_port is not None
-                    else None)
-            return await self._run_renode(elf, need)
+        engine, why = self.pick_engine(
+            record=deterministic or bool(replay), debug=debug_port is not None)
+        if engine is None:
+            self.emit({"type": "status", "state": "error",
+                       "error": f"Renode alone runs this board, and {why}"})
+            return False
+        if engine == "renode":
+            started = await self._run_renode(elf)
+            if started is not None:
+                return started
+            # Renode found at the start that it cannot: pp-qemu, saying why
+            why = self.engine_reason
+            if "qemu" not in self.engines:
+                self.emit({"type": "status", "state": "error",
+                           "error": f"Renode alone runs this board, and {why}"})
+                return False
         async with self.lock:
             await self._stop_dgi()
             if self.session:
@@ -1061,6 +1224,9 @@ class Twin:
             self.elf = elf
             self.bench_applied, self.ain_applied = {}, {}
             self.frame = {}
+            self.running_engine, self.engine_reason = "qemu", why
+            self.unsupported = []
+            self.emit(self.engine_message())
             groups = self.bench_groups()
             analog_args = self.app._start_analog(self)
             self.wired_running = self.wired_option()
@@ -1119,37 +1285,82 @@ class Twin:
                            "elf": f"{elf.name} (debugger on {debug_port})"})
             return True
 
-    async def _run_renode(self, elf: Path, need: str | None) -> bool:
-        """Run @elf on Renode: the console, pads and buttons. @need: why
-        not, when the run asked for what only QEMU has (it does not start)."""
-        if need:
-            self.emit({"type": "status", "state": "error",
-                       "error": f"{need}: switch the engine"})
-            return False
+    def renode_clicks(self) -> dict[str, str | dict]:
+        """Its Clicks as tools/pp_renode takes them: the one in each
+        socket by its id; a wired one (a bench part, a product design's
+        circuit) with its pads and every SERCOM that fits them, as pp-qemu
+        taps each (pic32cm_soc_wire_click)."""
+        out: dict[str, str | dict] = {s: c["id"]
+                                      for s, c in self.clicks.items() if c}
+        for pid, w in self.wired().items():
+            if not w["plugged"]:
+                continue
+            bus = (CLICKS[w["id"]].get("bus") or "").split()
+            fits = wiring_fits(bus[0], w["pins"], self.sercoms) \
+                if bus and bus[0] in ("SPI", "I2C") else []
+            out[pid] = {"id": w["id"], "pads": dict(w["pins"]),
+                        "bus": " ".join(f.lower() for f in fits)}
+        return out
+
+    async def _run_renode(self, elf: Path) -> bool | None:
+        """Run @elf on Renode, as run() does on pp-qemu: the console, the
+        pads, the buttons, the Clicks in sockets and wired to pads with
+        what they show, the parts bench, the timeline's pads. None: Renode
+        found at the start that it cannot (engine_reason says why), and
+        nothing runs."""
+        rs = renode_session()
         async with self.lock:
             await self._stop_dgi()
             if self.session:
                 await self.session.stop()
+                self.session = None
             if self.app.analog_twin is self:
                 self.app._stop_analog()
             self.recording_since = None
             self.uart_log = ""
             self.emit({"type": "reset"})
             self.elf = elf
+            self.bench_applied, self.ain_applied = {}, {}
             self.frame = {}
-            self.session = renode_session().RenodeSession(
-                self.board, elf, self.emit, groups=tuple(pin_groups(self.board)),
-                clicks={s: c["id"] for s, c in self.clicks.items() if c})
+            self.short_groups = set()
+            groups = self.bench_groups()
+            self.wired_running = self.wired_option()
+            self.running_engine, self.engine_reason = "renode", None
+            self.unsupported = []
+            if self.board.get("dgi"):
+                # Said at once: nothing on the page pretends otherwise
+                self.unsupported.append("the data visualizer (DGI)")
+            self.emit(self.engine_message())
+            session = rs.RenodeSession(
+                self.board, elf, self.emit,
+                groups=tuple(sorted(set(pin_groups(self.board)) |
+                                    set(groups))),
+                clicks=self.renode_clicks(), watch=self.click_watch(),
+                bench=lambda frame: self.app.bench_frame(frame, self),
+                bench_active=bool(groups), bench_groups=groups,
+                bench_analog=tuple((a["pad"], a["path"], a["property"])
+                                   for a in self.board.get("analog_out", [])),
+                duty=True, trace=True, hold=True, frame_s=1 / 30)
+            session.unsupported = list(self.unsupported)
+            self.session = session
             try:
-                await self.session.start()
-                for slot, c in self.clicks.items():
+                await session.start()
+                for slot in [*self.clicks, *self.wired()]:
+                    c = self.click_at(slot)
                     for ctl in CLICKS[c["id"]]["controls"] if c else ():
-                        await self.session.set_click(
+                        await session.set_click(
                             slot, ctl["property"],
                             round(c["values"][ctl["id"]] * ctl["scale"]))
-            except Exception as e:      # report to the page, keep serving
-                self.emit({"type": "status", "state": "error", "error": str(e)})
-                return False
+                await session.release()
+            except Exception as e:
+                # What Renode says it cannot do, or a Renode that did not
+                # start: pp-qemu runs it, and the page gets the reason
+                await session.stop()
+                self.session = None
+                self.running_engine = None
+                self.engine_reason = str(e) if isinstance(e, rs.Unsupported) \
+                    else f"Renode did not start it ({e})"
+                return None
             return True
 
     async def start(self, elf: Path | None = None) -> None:
@@ -1181,6 +1392,9 @@ class Twin:
             "key": self.key, "board": self.board["id"],
             "name": self.board["name"], "machine": self.board["machine"],
             "running": bool(s), "firmware": str(self.elf) if self.elf else None,
+            "engine": self.running_engine or self.engine,
+            "engine_reason": self.engine_reason,
+            "unsupported": self.unsupported,
             "clicks": {slot: c["id"] for slot, c in self.clicks.items() if c},
             "click_slots": list(self.clicks),
             "click_values": {slot: c["values"]
@@ -1202,7 +1416,7 @@ class Twin:
         """What a page that just connected needs about it"""
         msgs = [self.clicks_message(), self.files_message(),
                 self.status_message(), self.faults_message(),
-                self.recorder_message()]
+                self.recorder_message(), self.engine_message()]
         if self.dgi and self.dgi.info:
             msgs.append({**self.dgi.info, "twin": self.key})
         if self.session:
@@ -1226,6 +1440,10 @@ class App:
         self.workspace_file = workspace or bench_dir() / "workspace.json"
         self.first_run = not self.workspace_file.is_file()
         saved = self._read_workspace()
+        # The engine of every board that has no choice of its own (None:
+        # each board's own)
+        self.engine_choice: str | None = saved.get("engine") \
+            if saved.get("engine") in ENGINES else None
         self.project = Project(saved.get("project"))
         self.circuit_past: list[dict] = []
         self.circuit_future: list[dict] = []
@@ -1268,7 +1486,7 @@ class App:
             kept = e.get("firmware")
             t.kept_elf = Path(kept) if kept and Path(kept).is_file() else None
             if e.get("engine") in t.engines:
-                t.engine = e["engine"]
+                t.engine_choice = e["engine"]
             self.twins.append(t)
         if elf and not self.twins:
             # --elf on an empty workspace: a board for its architecture
@@ -1449,7 +1667,7 @@ class App:
                    "chip_setup": t.chip_setup,
                    "clicks": {s: c for s, c in t.clicks.items() if c},
                    "firmware": str(t.kept_elf) if t.kept_elf else None,
-                   **({"engine": t.engine} if t.engine != "qemu" else {})}
+                   **({"engine": t.engine_choice} if t.engine_choice else {})}
                   for t in self.twins]
         try:
             self.workspace_file.parent.mkdir(parents=True, exist_ok=True)
@@ -1461,6 +1679,8 @@ class App:
             pending = self.workspace_file.with_suffix(self.workspace_file.suffix+".tmp")
             pending.write_text(json.dumps(
                 {"version": 3, "boards": boards, "bench": bench,
+                 **({"engine": self.engine_choice} if self.engine_choice
+                    else {}),
                  "project": {k:v for k,v in self.project_document().items()
                              if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "pcb_states", "design_api")},
                  "selected": self.selected, "watched": self.watch_seen},
@@ -1683,6 +1903,8 @@ class App:
             if t.session and t.elf and \
                     (analog or t.wired_option() != t.wired_running):
                 await t.run(t.elf)
+            else:
+                await t.recheck_engine()
         if self.analog and want and key == self.analog_key:
             for name, value in want[1].items():
                 if self.analog_controls.get(name) != value:
@@ -1861,6 +2083,11 @@ class App:
         return "\n".join(ln for ln in netlist.splitlines()
                          if not ln.startswith("*pp control"))
 
+    def analog_for(self, twin: Twin) -> bool:
+        """Whether a run of @twin takes the bench into ngspice"""
+        return bool(self.twins) and twin is self.twins[0] and \
+            self._analog_wanted() is not None
+
     def _start_analog(self, twin: Twin) -> list[str]:
         """Start the analog host for a dynamic bench, for @twin: QEMU's
         arguments to reach it (none, and the DC bench, without one)."""
@@ -1942,8 +2169,7 @@ class App:
         reload_packs()
         self.offers = store.offers()
         for t in self.twins:
-            t.engines = ["qemu"] + (["renode"] if renode_available(t.board)
-                                    else [])
+            t.engines = board_engines(t.board) or ["qemu"]
         self.emit(self.workspace_message())
 
     async def install_pack(self, pack_id: str, add: bool = False,
@@ -2245,6 +2471,8 @@ class App:
                 "elf": t.session.elf.name if t and t.session else None,
                 "twins": [{"key": o.key, "board": o.board["id"],
                            "name": o.board["name"],
+                           "engine": o.running_engine or o.engine,
+                           "engine_reason": o.engine_reason,
                            "elf": o.session.elf.name if o.session else None}
                           for o in self.twins]}
 
@@ -2400,6 +2628,19 @@ class App:
         elif kind == "engine":
             if t:
                 await t.set_engine(str(req.get("engine")))
+            elif req.get("twin") is None:
+                # Every board without a choice of its own
+                choice = req.get("engine") if req.get("engine") in ENGINES \
+                    else None
+                if choice != self.engine_choice:
+                    before = {o.key: o.engine for o in self.twins}
+                    self.engine_choice = choice
+                    self.save_workspace()
+                    self.emit(self.workspace_message())
+                    for o in self.twins:
+                        if o.engine != before[o.key]:
+                            await o.stop()
+                            await o.start(o.elf)
         elif kind == "template":
             await self.apply_template(str(req.get("id")))
         elif kind == "make-board":
@@ -2454,6 +2695,7 @@ class App:
                                   str(req.get("text", "")))
             elif kind == "dgi":
                 t.dgi_wanted = [int(i) for i in req.get("enable", [])]
+                await t.recheck_engine()    # DGI streams are pp-qemu's
                 if t.dgi:
                     t.dgi.set_wanted(t.dgi_wanted)
             elif kind == "button" and t.session:
@@ -2497,6 +2739,11 @@ class App:
             return {**base, "available": False, "rows": []}
         store = t.session.trace_store if t.session else None
         suggested = tl.suggest(t.board, t.clicks, t.wired(), store)
+        # What the running engine's recorder does not see is said, so an
+        # empty bus row is not read as a silent bus (Renode: pads only)
+        base["engine"] = t.running_engine or t.engine
+        if t.running_engine == "renode":
+            base["unsupported"] = ["uart", "spi", "i2c", "irq"]
         if not store:
             return {**base, "available": False, "rows": [],
                     "suggested": suggested}

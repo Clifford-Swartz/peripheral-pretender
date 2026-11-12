@@ -338,7 +338,8 @@ def test_two_boards_wired_together(qemu_path, qemu_machines):
 
 def test_bench_switches_engine():
     """The bench runs a board on Renode when the page asks, says so and
-    saves it; a run that needs QEMU (a recording) is refused, saying why."""
+    saves it; a run that needs pp-qemu (a recording) goes there, saying
+    why (tests/web/test_engines.py runs one)."""
     from tools.pp_renode.run import RenodeNotFound, find_renode
     try:
         find_renode()
@@ -362,19 +363,18 @@ def test_bench_switches_engine():
                     break
             running = [m for m in msgs if m.get("type") == "status" and
                        m.get("state") == "running"]
-            ok = await t.run(BLINKY, deterministic=True)
-            errors = [m["error"] for m in msgs if m.get("type") == "status"
-                      and m.get("state") == "error"]
+            picked = (t.running_engine, t.pick_engine(),
+                      t.pick_engine(record=True))
         finally:
             await t.stop()
         saved = json.loads((bench_dir() / "workspace.json")
                            .read_text(encoding="utf-8"))
-        return t, running, ok, errors, saved
+        return t, running, picked, saved
 
-    t, running, ok, errors, saved = asyncio.run(scenario())
+    t, running, picked, saved = asyncio.run(scenario())
     assert running and running[-1]["engine"] == "renode"
     assert "PP blinky" in t.uart_log, t.uart_log
-    assert not ok and errors[-1] == \
-        "record and replay need QEMU: switch the engine"
+    assert picked == ("renode", ("renode", None), (
+        "qemu", "record and replay need pp-qemu's event recorder"))
     assert saved["boards"][0]["engine"] == "renode"
     assert App(None, None).twin("b1").engine == "renode"

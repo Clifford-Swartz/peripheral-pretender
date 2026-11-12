@@ -44,7 +44,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             I2CAddress = address;
             intPin = new[] { intaPin, intbPin };
             this.resetPin = resetPin;
-            portName = port;
             core = new PP_Mcp23x17(DriveInt);
             Reset();
         }
@@ -104,14 +103,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             // pp-qemu's pad line into "reset": the level the MCU drives, -1
             // (read as high: the Click has no resistor on RST) while it does
-            // not. IPP_Port.Watch() is that line; Input() would read a
-            // floating pad as low
-            if(resetPin >= 0 && machine.TryGetByName<IPeripheral>("sysbus." + portName, out var p))
-            {
-                mcu = p as IPP_Port;
-                if(mcu != null) mcu.Watch(resetPin, ResetPad);
-            }
-            ResetPad();
+            // not. Input() would read a floating pad as low
+            InputDrivenLow(resetPin, low => core.SetReset(low));
             for(var pin = 0; pin < 2; pin++)
             {
                 if(intLevel[pin] != int.MinValue) base.Drive(intPin[pin], intLevel[pin]);
@@ -153,11 +146,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public void I2CStop() { }
 
         // -- pins ----------------------------------------------------------------
-
-        private void ResetPad()
-        {
-            core.SetReset(mcu != null && mcu.PadDriven(resetPin, out var level) && !level);
-        }
 
         // INTA (0) or INTB (1): 0, 1, or -1 released
         private void DriveInt(int pin, int level)
@@ -215,8 +203,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly int[] intPin;
         private readonly int[] intLevel = { int.MinValue, int.MinValue };
         private readonly int resetPin;
-        private readonly string portName;
-        private IPP_Port mcu;
         private bool wantPtr;                   // next byte written: the pointer
         private ushort grounded;                // "pa0".."pb7" held down
         private ushort driveMask, driveLevel;   // "drive"

@@ -93,7 +93,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // Text the bench set through the monitor, which takes one line: CR,
         // LF and the backslash come as \r, \n and \\ (session.py
-        // monitor_value()); a property that takes free text undoes it
+        // monitor_text()); a property that takes free text undoes it
         public static string Unescape(string text)
         {
             if(text == null) return "";
