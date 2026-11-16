@@ -1347,3 +1347,32 @@ The checker verifies local software prerequisites without probe operations or
 provider-credential access. It passed on the existing Windows checkout; a clean
 clone, GitHub checkpoint publication and portable historical-evidence export
 remain separate incomplete work. API credentials are configured per machine.
+
+### Windows source checkpoint (2026-11-16)
+
+The clean-clone software check is now complete for code commit
+`de41fb2f556d921caee1a6e4942f6aa67a209c55`, on the local
+`checkpoint/windows-renode-qualification-20261116` branch. A source-only snapshot
+was committed and cloned through Git. Fresh virtual-environment and npm
+installs, TypeScript compilation, web/MCP imports, the embedded supervisor
+bootstrap and 61 setup/factory tests pass. The setup checker reports all software
+prerequisites available, with hardware/provider verification explicitly false.
+
+The clone generated a new fake-probe goal and isolated 48-case recipe suite.
+Its saved `tcrst` and `corealign` build tasks pass with only basic Windows paths
+inherited: both MSYS2 tool directories are saved in the task environment.
+The same newly built images pass Renode's 64 timer-reset and 216 alignment
+checks, with no reported unimplemented/unmapped accesses. Vendor headers were
+downloaded into an isolated pack root, models compiled into a new cache, and
+the native contract rebuilt from its pinned upstream sources beside a fresh
+upstream Renode runtime. No existing staged PP application was borrowed. These
+checks exercise the process on this Windows host; they do not establish a
+bit-for-bit native build or qualify the work computer's physical probe.
+
+The earlier source export's nine Windows job-lifecycle checks also pass, with
+the protected demo/backend identities retained. The tested model/job sources
+are unchanged in this code checkpoint. Raw software receipts are local
+`windows-checkpoint-*` / `windows-clone-*` artifacts; their workstation paths
+are not dependencies for generating new board recipes. GitHub publication and
+a full portable historical-evidence export remain separate work. No additional
+physical cases, modes or completed board-goal tasks are claimed here.

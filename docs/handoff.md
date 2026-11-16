@@ -1,5 +1,28 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 Windows qualification handoff:** Start with
+[the Renode source setup](../SETUP.md#windows-qualify-another-board-from-a-source-checkpoint).
+The code checkpoint `de41fb2f556d921caee1a6e4942f6aa67a209c55` on
+`checkpoint/windows-renode-qualification-20261116` was checked from an actual
+local Git clone with fresh Python and npm installs. All 61 setup/factory tests
+passed; the saved tasks built `tcrst` and `corealign` with only the basic Windows
+PATH inherited, then both passed on Renode (64 timer-reset and 216 alignment
+cases). Missing web-runtime dependencies, Windows HTTPS certificate handling,
+embedded supervisor setup and saved-task MSYS2 utility paths were addressed.
+The source export also passed nine Windows job-lifecycle checks. A fresh
+upstream Renode download and a rebuild of the pinned ARM native contract were
+used; an existing staged PP application was not copied into the clone.
+
+This is a local source checkpoint, not a published GitHub branch or extension
+release. Install the documented external tools, fetch the selected vendor packs
+and configure local paths/probe/provider settings on the work computer. The
+Windows check performed no physical programming and does not qualify another
+board. Historical receipts with workstation paths remain archived evidence;
+exporting that entire history is separate from generating a new board's goal
+and recipes. Current C0 silicon status is recorded in
+`models/evidence/jh01-tc-software-reset-2026-11-16.json`: 41 of 43 dated cases pass,
+with two retained NVM timing divergences. Older entries below are historical.
+
 **2026-11-14 broader JH01 peripheral coverage:** Added a reviewed eleven-case
 manifest at `acceptance/selftests/ev29g58a.json` and reusable per-case recipes via
 `scripts/prepare_firmware_peripheral_fixture.py`. The native harness
