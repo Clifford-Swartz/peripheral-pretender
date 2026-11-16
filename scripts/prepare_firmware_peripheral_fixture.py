@@ -237,7 +237,7 @@ def main():
             ap.error("Self-test expected_lines must be unique bounded complete lines")
         command = ["APP=" + app if arg == "APP=hello" else arg for arg in fixture["build_command"]]
         tasks.append({"label": label, "type": "process", "command": command[0], "args": command[1:],
-                      "options": {"cwd": "${workspaceFolder}", "env": {"PATH": "C:\\msys64\\ucrt64\\bin;${env:PATH}"}}, "problemMatcher": ["$gcc"]})
+                      "options": {"cwd": "${workspaceFolder}", "env": fixture['build_environment']}, "problemMatcher": ["$gcc"]})
         recipe = {"version": 1, "build_task": label, "program": f"build/{fixture['target']}/{app}.elf",
                   "target": {"device": fixture["device"], "tool": "PKOB nano", "serial": args.serial, "interface": "SWD"},
                   "serial": {"usb_serial": args.serial, "baud": 115200, "timeout_ms": spec["timeout_ms"],

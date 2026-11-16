@@ -236,6 +236,13 @@ by the Windows qualification checks. The extension dependencies are pinned by
 `vscode/package-lock.json`. Downloads still need network access; this is a
 source workflow rather than an offline installer.
 
+The saved native build tasks include both MSYS2's `ucrt64/bin` compiler tools
+and `usr/bin` shell utilities. They use `C:\msys64` by default; set `MSYS2_ROOT`
+before generating a fixture if MSYS2 lives elsewhere. Keep that toolchain path
+free of spaces, as the firmware Makefile executes its compiler prefix through
+the shell. Renode's native-core build also needs CMake, GCC and make on PATH
+(or explicit tool paths as described in the pinned build procedure).
+
 Download the vendor headers needed by the selected board. For EV29G58A:
 
 ```powershell

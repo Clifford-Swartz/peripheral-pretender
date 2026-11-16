@@ -50,6 +50,10 @@ def check(board,revision=None,code=None,*,root=ROOT,home=None,packs_dir=None):
     compiler=executable('arm-none-eabi-gcc',[msys/'ucrt64/bin/arm-none-eabi-gcc.exe'])
     add('build','make',make,'Install MSYS2 UCRT64 make and use its toolchain paths.')
     add('build','Arm GCC',compiler,'Install the Arm GNU embedded toolchain used by the reviewed board recipe.')
+    if os.name=='nt':
+        for name in ('sh','mkdir','grep'):
+            path=msys/'usr/bin'/(name+'.exe')
+            add('build','MSYS2 '+name,path if path.is_file() else None,'Install MSYS2 base-devel; the build needs usr/bin as well as ucrt64/bin.')
     add('tools','Git',executable('git'),'Install Git for Windows.')
     add('tools','Node.js',executable('node'),'Install Node.js 22 and reopen the terminal.')
     for name in ('vscode/out/extension.js','vscode/out/agent/firmware.js'):

@@ -19,6 +19,10 @@ def test_explicit_vendor_pack_root_is_saved_in_all_build_tasks(tmp_path):
     assert fixture['build_command'].count(expected)==1
     tasks=json.loads((workspace/'.vscode/tasks.json').read_text())['tasks']
     assert len(tasks)==30 and all(t['args'].count(expected)==1 for t in tasks)
+    assert all(t['options']['env']==fixture['build_environment'] for t in tasks)
+    import os
+    msys=Path(os.environ.get('MSYS2_ROOT','C:/msys64')).resolve()
+    assert fixture['build_environment']['PATH'].split(';')[:2]==[str(msys/'ucrt64/bin'),str(msys/'usr/bin')]
 
 
 @pytest.mark.parametrize('field,value',[('serial_max_bytes',None),('serial_max_bytes',True),('serial_max_bytes',1023),('serial_max_bytes',262145),('uart_comparison',None),('uart_comparison','exact')])

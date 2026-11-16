@@ -19,6 +19,9 @@ def environment(tmp_path,monkeypatch):
     for name in ('vscode/out/extension.js','vscode/out/agent/firmware.js','vscode/hardware-worker/firmware_simulation.py'):file(name)
     file('vscode/engine/python/python.exe')
     code=file('Code.exe')
+    msys=tmp_path/'msys2';monkeypatch.setenv('MSYS2_ROOT',str(msys))
+    for name in ('sh','mkdir','grep'):
+        p=msys/'usr/bin'/(name+'.exe');p.parent.mkdir(parents=True,exist_ok=True);p.write_text('')
     monkeypatch.setattr(setup,'executable',lambda name,extra=():str(root/'bin'/name))
     monkeypatch.setattr(setup.importlib.util,'find_spec',lambda name:object())
     from tools.pp_renode import run,assembly,native_contract
@@ -61,6 +64,14 @@ def test_missing_native_c0_contract_is_a_real_gap(tmp_path,monkeypatch):
 def test_missing_python_dependencies_do_not_pass_setup(tmp_path,monkeypatch):
     root,home,code=environment(tmp_path,monkeypatch);monkeypatch.setattr(setup.importlib.util,'find_spec',lambda _:None)
     assert not setup.check('ev29g58a',2,code,root=root,home=home)['groups']['python']
+
+@pytest.mark.parametrize('name',['sh','mkdir','grep'])
+def test_missing_msys_shell_utilities_do_not_pass_setup(tmp_path,monkeypatch,name):
+    root,home,code=environment(tmp_path,monkeypatch)
+    (tmp_path/'msys2/usr/bin'/(name+'.exe')).unlink()
+    r=setup.check('ev29g58a',2,code,root=root,home=home)
+    assert not r['groups']['build']
+    assert [c['name'] for c in r['checks'] if not c['ok']]==['MSYS2 '+name]
 
 def test_explicit_vendor_pack_root_cannot_borrow_home_headers(tmp_path,monkeypatch):
     root,home,code=environment(tmp_path,monkeypatch);empty=tmp_path/'isolated-packs'
