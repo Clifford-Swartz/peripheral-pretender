@@ -70,7 +70,16 @@ def test_the_two_click_records_pass_the_check():
         for name, doc in record["documents"].items():
             assert doc["url"].startswith("https://") and doc["revision"]
             if doc["kind"] != "cad":
-                assert re.fullmatch(r"[0-9a-f]{64}", doc["sha256"]), name
+                if "sha256" in doc:
+                    assert re.fullmatch(r"[0-9a-f]{64}", doc["sha256"]), name
+                else:
+                    # Explicitly reviewed web documents need not pretend
+                    # to have a hash for PDF bytes never archived locally.
+                    review = doc["verification"]
+                    assert review["method"] == "recorded-datasheet-review"
+                    assert review["sha256_status"]
+                    evidence = json.loads((ROOT / review["evidence"]).read_text(encoding="utf8"))
+                    assert doc["url"] in {evidence["diode"]["source"], evidence["bead"]["source"]}
         sheets = [d for d, doc in record["documents"].items()
                   if doc["kind"] == "datasheet"]
         for part in record["parts"]:
@@ -110,9 +119,12 @@ def test_what_each_record_holds():
     vout = 1.233 * (1 + upper / by["r3"]["value"]["ohms"])
     low, high = oled["nets"]["vcc_15v"]["limits_v"]
     assert low <= vout <= high and round(vout, 2) == 15.07
-    # What is not known is said, not filled in
-    assert "value is not known" in by["fp1"]["gap"] and "value" not in by["fp1"]
-    assert "not fetched" in by["d1"]["gap"]
+    # Prototype selections and reviewed ratings preserve their provenance;
+    # an RF impedance is not silently substituted for DC resistance.
+    assert by["fp1"]["mpn"] == "BLM21PG221SN1D"
+    assert "value" not in by["fp1"] and by["fp1"]["spec"]["dcr_ohms_max"] == 0.045
+    assert by["fp1"]["difference"] and "hardware" in by["fp1"]["difference"]
+    assert by["d1"]["mpn"] == "PMEG3010ER,115" and "hardware" in by["d1"]["note"]
     by = {p["id"]: p for p in rotary["parts"]}
     assert by["u1"]["mpn"] == "EC12D1564402"
     assert by["u1"]["pins"] == {"A": "enc_a_t", "B": "enc_b_t", "C": "gnd",
@@ -173,9 +185,10 @@ def test_the_template_becomes_a_board_that_starts_from_the_chip():
     assert "5v (the socket's +5V) is on the MCU's 3.3 V rail" in said
     assert "works from 1.65 V to 5 V" in said
     assert info["problems"] == []
-    # What is not known is listed: the bead's value, the diode's data sheet
-    assert len(info["gaps"]) == 2
-    assert any("FP1" in g and "value is not known" in g for g in info["gaps"])
+    # The earlier unknown bead/diode entries have been reviewed. Their
+    # hardware-validation caveats remain attached to the actual parts.
+    assert not any("FP1" in g and "value is not known" in g for g in info["gaps"])
+    assert any("hardware" in part.get("note", "") for part in info["parts"].values())
     # The dev board's own parts are offered, not placed
     assert {p["id"]: p["pad"] for p in info["board_parts"]}["LED0"] == "PA24"
     assert not any(p["kept"] for p in info["board_parts"])
@@ -450,7 +463,12 @@ def test_the_product_template_is_the_conversion_of_the_prototype(tmp_path,
     for c in doc["components"]:
         if c["kind"] == "part":
             assert c["design"]["role"] and c["design"]["source"]
-    assert by_ref["FB2"]["design"]["gap"]
+    # The bead now has an explicit prototype selection. Conversion must
+    # retain its selected specification and distinction from the OEM BOM.
+    bead = next(p for p in product.click_records()["oledc"]["parts"]
+                if p["id"] == "fp1")
+    for key in ("mpn", "manufacturer", "spec", "difference"):
+        assert by_ref["FB2"]["design"][key] == bead[key]
     assert by_ref["SW2"]["design"]["mpn"] == "EC12D1564402"
     # PCB: a footprint for what the view's library has, a state for all
     states = Counter(s["state"] for s in doc["pcb_states"].values())

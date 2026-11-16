@@ -1,0 +1,34 @@
+{
+  "schema": "pp-mi-build-pins/1",
+  "contract_version": 1,
+  "upstream_url": "https://github.com/microsoft/MIEngine.git",
+  "upstream_commit": "d8bfd1135fad5ad36d4f2a472b46b57613cc5f54",
+  "sdk": {
+    "version": "8.0.428",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.428/dotnet-sdk-8.0.428-win-x64.zip",
+    "sha512": "cce1dc5cfb2c5b73ddd9d3658f6009deb85be3a58dbec44a6dfe3910bb32b044ad2fc6bb28c77aded70c73270a204d207fe790dcb82ffca6c7b42c1335b51c21"
+  },
+  "ilasm": {
+    "version": "8.0.0",
+    "url": "https://api.nuget.org/v3-flatcontainer/runtime.win-x64.microsoft.netcore.ilasm/8.0.0/runtime.win-x64.microsoft.netcore.ilasm.8.0.0.nupkg",
+    "sha512": "78b08b3dba9348986f495ad45fd300265ac283f3fb468fcdee47c6b4c564ab377aed7f797e15bbb65ae001f2fe8fcbc069df2a91fcdfaa652b22f06e28d370ff"
+  },
+  "patches": {
+    "windows-build.patch": "e76d1e41d6ea639fc58b79f4f66fa6b827eb6d82c923d3a68dd980e13c809190",
+    "access-v1.patch": "dcdf702382654455df5cb9eaabdaceaf3419ca83f99788ef66ebcce986092e15"
+  },
+  "patched_sources": {
+    "src/DebugEngineHost.Stub/Shared/PpDataBreakpointAccess.cs": "1894a3a97b875a03d405493e6a56212bb7e21433535cbade01da73121cee621f",
+    "src/MICore/CommandFactories/MICommandFactory.cs": "619835e557e5560ad97c4c2aecd4bc8d014125033f3bea204eeddda1ac01e0fd",
+    "src/MICore/CommandFactories/gdb.cs": "7967302e6ce8b97ceba92ff4e21ae752f99d228991bb255781007d4fc0c3edc9",
+    "src/MIDebugEngine/AD7.Impl/AD7PendingBreakpoint.cs": "90b3b1fa5d724a470418488108557e539aa1c399b9477f0c953cad37f2fc155f",
+    "src/MIDebugEngine/Engine.Impl/Breakpoints.cs": "5654b0a5dbc8d23e29ea538e824faf6b350b6fc806fa8284d7c6b6af5db77905",
+    "src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs": "a75634431fb5e8315d6bebf7c6d96da8c4099fe1ee171a8e275f71d626f51d97",
+    "src/MakePIAPortable/MakePIAPortable.csproj": "3de16868d3a1225f24840978bf9c787ba83b67601b77b9a2c19c2c18f7225f88",
+    "src/OpenDebugAD7/AD7DebugSession.cs": "1569562d63a57bbe64c8ff329693f190eb62c33048593d06cf649a3293d85d89",
+    "src/OpenDebugAD7/AD7Impl/AD7BreakPointRequest.cs": "c253f1a19adcaed3aff9c31a9868ff9025579083d46224394255178bb5e73b08",
+    "src/OpenDebugAD7/OpenDebug/CustomProtocolObjects.cs": "ac88d5f5bab6fef33c65054550cb2d3efe3681495b8d32dc7dc09448c73d61bc"
+  },
+  "scope": "Private Windows x64 PP Renode GDB/MI adapter; data access watches, replacement and registered hit IDs. Data/function conditions and hit counts remain unsupported where the upstream handlers do not implement them.",
+  "source_normalization": "utf8-without-bom-lf"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "circuits": {
+    "rotaryr": {
+      "routed_required_roles": ["sck","mosi","cs","rst","pwm","an","int","miso"],
+      "source": "tools/pp_renode/models/PP_ClickRotary.cs: Outputs; tools/pp_web/clicks/rotaryr/circuit.json",
+      "signals": [
+        {"part":"u2","pins":["15","1","2","3","4","5","6","7"],"kind":"model_bit","property":"outputs","bits":[0,1,2,3,4,5,6,7]},
+        {"part":"u3","pins":["15","1","2","3","4","5","6","7"],"kind":"model_bit","property":"outputs","bits":[8,9,10,11,12,13,14,15]},
+        {"part":"led1","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[0]},
+        {"part":"led2","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[1]},
+        {"part":"led3","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[2]},
+        {"part":"led4","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[3]},
+        {"part":"led5","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[4]},
+        {"part":"led6","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[5]},
+        {"part":"led7","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[6]},
+        {"part":"led8","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[7]},
+        {"part":"led9","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[8]},
+        {"part":"led10","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[9]},
+        {"part":"led11","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[10]},
+        {"part":"led12","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[11]},
+        {"part":"led13","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[12]},
+        {"part":"led14","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[13]},
+        {"part":"led15","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[14]},
+        {"part":"led16","pins":["2"],"kind":"indicator_bit","property":"outputs","bits":[15]}
+      ],
+      "unavailable":[{"part":"u2","pins":["9"],"reason":"Intermediate shift-register serial state is not exposed by the simulator."}]
+    },
+    "oledc": {
+      "routed_required_roles": ["sck","mosi","cs","rst","pwm"],
+      "source":"tools/pp_web/clicks/oledc/circuit.json; functional display model does not stamp the analog circuit",
+      "unavailable": [
+        {"part":"oled1","pins":["3","5","6","30","32","33"],"reason":"OLED internal analog rail is not electrically modelled."},
+        {"part":"u1","pins":["1","3"],"reason":"TPS61041 switching/feedback waveforms are not electrically modelled."}
+      ],
+      "internal_unavailable":[{"parts":["oled1","u1","d1","d2","l1","r1","r2","r3"],"reason":"OLED supply/internal analog circuit is not electrically modelled."}]
+    }
+  },
+  "components":[{"kind":"mcu","pin_names":["VDDCORE"],"reason":"MCU internal regulator voltage is not electrically modelled."}]
+}

@@ -55,7 +55,8 @@ const WireBundles = (() => {
     return api.getData().wires.filter(pair=>{
       if(api.plugWire(pair))return false;
       const pa=api.endPos(pair[0]),pb=api.endPos(pair[1]);if(!pa||!pb)return false;
-      let points=route(pa,pb,pair,ties(),api.unit());
+      let points=api.routeWire?api.routeWire(pa,pb,pair):route(pa,pb,pair,ties(),api.unit());
+      if(!points)return false;
       if(points.length===2) {
         const u=api.partUnit(),len=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);
         const mid=[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2+Math.min(len*.25,60*u)];
@@ -72,7 +73,11 @@ const WireBundles = (() => {
       const members=t.members.filter(w=>valid.has(key(w)));if(members.length<2)continue;
       const u=api.unit(),g=el("g",{class:`wire-tie${selected===t.id?" selected":""}`,transform:`translate(${t.x} ${t.y}) rotate(${t.angle})`,"data-tie":t.id});
       const width=t.collapsed?12:Math.max(18,members.length*6+8);
-      if(t.collapsed)g.appendChild(el("path",{d:`M${-t.length/2} 0H${t.length/2}`,class:"bundle-cable"}));
+      if(t.collapsed){
+        const rad=t.angle*Math.PI/180,ends=[-1,1].map(sign=>[t.x+sign*t.length/2*Math.cos(rad),t.y+sign*t.length/2*Math.sin(rad)]);
+        if(api.routeCable){const cable=api.routeCable(...ends);if(cable)layer.appendChild(el('path',{d:WireRouter.svg(cable),class:'bundle-cable'}));}
+        else g.appendChild(el("path",{d:`M${-t.length/2} 0H${t.length/2}`,class:"bundle-cable"}));
+      }
       if(t.collapsed)for(const sign of [-1,1]) {
         const end=el("circle",{cx:sign*t.length/2,cy:0,r:5*u,class:"bundle-end"});
         end.appendChild(el("title"));end.firstChild.textContent="Drag to change cable length";

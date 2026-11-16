@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -45,15 +46,33 @@ def build_python(jobs):
     run([sys.executable, '-m', 'maturin', 'build', '--release', '--jobs', str(jobs),
          '--manifest-path', str(EDA / 'crates' / 'py' / 'Cargo.toml'), '--out', str(wheels)])
     wheel = next(wheels.glob('pp_eda_native-*.whl'))
-    for old in list(OUT.glob('pp_eda_native*.pyd')) + list(OUT.glob('pp_eda_native*.so')):
-        old.unlink()
     with zipfile.ZipFile(wheel) as z:
         members = [n for n in z.namelist() if re.fullmatch(r'pp_eda_native[^/]*\.(pyd|so)', n) or
                    re.fullmatch(r'pp_eda_native/pp_eda_native[^/]*\.(pyd|so)', n)]
         if len(members) != 1:
             raise SystemExit(f'expected one native module in {wheel.name}, found {members}')
         target = OUT / Path(members[0]).name
-        target.write_bytes(z.read(members[0]))
+        # Windows cannot overwrite a DLL an engine has loaded, but permits
+        # renaming it. Existing engines keep that image; new ones load this
+        # build. Keep a locked retired image until those engines exit.
+        staged = target.with_name(target.name + '.new')
+        staged.write_bytes(z.read(members[0]))
+        retired_dir = OUT / '__pycache__'
+        retired_dir.mkdir(exist_ok=True)
+        retired = retired_dir / (target.name + '.' + uuid.uuid4().hex + '.retired')
+        if target.exists():
+            target.rename(retired)
+        try:
+            staged.replace(target)
+        except OSError:
+            if retired.exists():
+                retired.rename(target)
+            raise
+        if retired.exists():
+            try:
+                retired.unlink()
+            except PermissionError:
+                print(f'Running engine retains {retired.name}; removable after it exits.')
     print(f'{wheel.name} -> {target.relative_to(ROOT)}')
 
 

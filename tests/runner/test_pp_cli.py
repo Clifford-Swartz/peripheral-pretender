@@ -38,6 +38,25 @@ def test_run_defaults():
     assert options.gdb_port is None and options.input_text is None
 
 
+def test_execution_cli_controls_are_explicit_and_renode_only():
+    options=cli.options_from_args(parse('--engine','renode','--mips','48','--max-block-size','1'))
+    assert (options.mips,options.max_block_size)==(48,1)
+    runner._check_options(options)
+    with pytest.raises(runner.RunnerError,match='require the Renode'):
+        runner._check_options(RunOptions('fw.elf',mips=48))
+
+
+def test_nvm_timing_cli_selection_is_explicit_and_renode_only():
+    assert cli.options_from_args(parse()).nvm_timing_profile is None
+    options=cli.options_from_args(parse('--engine','renode','--nvm-timing-profile','published-max','--revision','2'))
+    assert options.nvm_timing_profile=='published-max' and options.revision==2
+    runner._check_options(options)
+    with pytest.raises(runner.RunnerError,match='require the Renode'):
+        runner._check_options(RunOptions('fw.elf',nvm_timing_profile='published-max'))
+    with pytest.raises(runner.RunnerError,match='Unknown'):
+        runner._check_options(RunOptions('fw.elf',engine='renode',nvm_timing_profile='custom'))
+
+
 def test_gdb_disables_the_default_timeout():
     assert cli.options_from_args(parse("--gdb")).timeout_s is None
     assert cli.options_from_args(parse("--gdb")).gdb_port == 1234
@@ -322,7 +341,7 @@ def test_engine_renode_takes_what_renode_can_do(tmp_path, monkeypatch):
                                 circuit_wave="rc.wave", tick_us=250,
                                 on_uart=echoed.append))
     assert seen == {"board": "ev15n46a", "timeout_s": 7, "circuit": "rc.cir",
-                    "tick_us": 250, "wave": "rc.wave", "until_exit": True}
+                    "tick_us": 250, "wave": "rc.wave", "until_exit": True, "diagnostics": True}
     assert (res.exit_code, res.status, res.firmware_exit) == (3, "exit", 3)
     assert res.uart == "hi\nPP:EXIT 3\n" and b"".join(echoed) == \
         b"hi\r\nPP:EXIT 3\r\n"

@@ -75,7 +75,15 @@
     }
     if(e.type==='tool_result'){
       const card=Array.from(list.querySelectorAll('details')).reverse().find(c=>c.dataset.call===e.tool_use_id);
-      if(card){card.querySelector('summary').textContent=e.tool_name.replace(/^mcp__pretender__/,'')+(e.is_error?' · failed':' · done');text('pre',e.content,card);card.classList.toggle('error',!!e.is_error);}scroll();return;
+      if(card){card.querySelector('summary').textContent=e.tool_name.replace(/^mcp__pretender__/,'')+(e.is_error?' · failed':' · done');text('pre',e.content,card);card.classList.toggle('error',!!e.is_error);
+        if(e.tool_name==='mcp__mplab__mplab_build_project'){
+          try{const result=JSON.parse(e.content);for(const d of (result.diagnostics||[]).slice(0,100)){
+            if(typeof d.path!=='string'||!Number.isInteger(d.line)||d.line<1)continue;
+            const button=text('button',d.path.split(/[\\/]/).pop()+':'+d.line+' '+String(d.message||''),card);
+            button.type='button';button.title=d.path;button.onclick=()=>vscode.postMessage({type:'open-diagnostic',path:d.path,line:d.line});
+          }}catch{/* Other provider results stay plain text. */}
+        }
+      }scroll();return;
     }
     if(e.type==='permission'){
       assistant=undefined;const box=document.createElement('section');box.className='permission';text('strong','Allow '+e.name+'?',box);text('pre',JSON.stringify(e.args,null,2),box);

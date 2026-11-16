@@ -2,11 +2,124 @@
   "id": "ev29g58a",
   "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
   "machine": "pic32cm-jh01-cnano",
-  "kit": {"qemu": "mchp-kit", "vcom": 1},
+  "kit": {
+    "qemu": "mchp-kit",
+    "vcom": 1
+  },
   "device": "pic32cm5164jh01048",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Not run on this kit yet. Its chip is the 48-pin PIC32CM5164JH01100; it shares IP models with the MC00, checked there where the IP versions match."
+    "checked": "Independent C0 all-eight-timer holdout passes64 disabled-reset cases on silicon before repair and exposes32 old-model DBGCTRL mismatches. Model31 opts this measured revision into retention on disabled SWRST while full/system reset and generic defaults remain unchanged. Three fresh physical/Renode pairs pass; frozen main/DF ECC traces replay unchanged. Both historical NVM timing failures remain open; no full mode is promoted.",
+    "comparisons": {
+      "hardware_compared": true,
+      "scope": [
+        "TC",
+        "RTC",
+        "DMAC",
+        "ADC",
+        "DAC",
+        "EIC",
+        "EVSYS",
+        "CCL",
+        "AC",
+        "TCC",
+        "NVMCTRL",
+        "DIVAS",
+        "PORT",
+        "RSTC",
+        "CAN",
+        "SERCOM",
+        "WDT",
+        "FREQM",
+        "GCLK",
+        "OSCCTRL",
+        "DSU",
+        "PAC",
+        "MCRAMC",
+        "ICM",
+        "NVIC"
+      ],
+      "evidence": "models/evidence/jh01-tc-software-reset-2026-11-16.json",
+      "limitations": [
+        "ICM: implement independent custom IV, automatic monitoring/region commands, RBE/RWC/RSU/URAD operations, undefined/enabled-state/width access and AHB/APBC/PAC checks, source/descriptor/hash bus/ECC errors and partial writes, active-reset/sleep/debug/timing. Unused writeback digest tails, long/cyclic list boundaries and all other untested cases remain unqualified.",
+        "Exact PIC32CM5164JH01048 C0/revision2 only. All53 descriptor instances now have source-reviewed plans/832 prospective entries, retaining all717 prior scopes and adding115 across ten families. No mode is promoted by review; broader mode/board/electrical qualification remains unfinished.",
+        "CCL: prior TC/TCC/free-pin logic and768 internal DAC/AC/CCL observations retain their scopes. Generated cclevent now checks1536 TC/ALTTC vectors,384 ASYNCEVENT levels,192 bounded EVENT pulses and48 disabled controls on PA04 and PA10 source variants. Exact C0 ASYNCEVENT honors INVEI independent of LUTEI; EVENT has a finite one-GCLK pulse. The opt-in model is exact-part/revision/IP scoped. ALT2TC remains an unresolved source/experiment discrepancy: documented TC4..7 routes stay low despite WO0/1 one-hot/one-cold, fast-clock and slow six-cycle holds, accepted selector readback and TC4 ALTTC positive control. cclx remains a failing diagnostic. The later TC4 dynamic control gives30 transitions on ALTTC and on free PA14 WO0, while ALT2 stays flat with its pad mux off/on across three input selectors/two truths. All12 dynamic ALT2 rows fail on hardware and Renode; activity and cleanup controls pass. Investigate exact C0 integration/source prerequisites and independent upper-timer controls; do not invent a passing route or an external blocker. Full truth/sequencer/filter/edge/clock-loss/pressure/sleep/debug/PAC, loaded PA08/09 and forbidden-RS diagnostic boundaries remain open.",
+        "NVMCTRL: independent 64-sample same-ELF main-empty holdout repairs the exact-C0 nominal fast path (v2). Historical nonempty main-program/erase READY tails and nvmctrl/nvmprofile nominal-window failures remain unresolved, including earlier pass/fail repeats. A fresh passing run is a new observation, not closure. Nonempty/data constants and historical windows are unchanged. Wider command/width/automatic-write/error/ECC/power/reset and electrical/PVT coverage remains open.",
+        "TC/TCC: exact paired/shared-clock/shared-IRQ roles and instance reductions are planned, not fully qualified. Advanced fault/capture/waveform extensions, optional units, widths, clocks/sleep/debug and full IRQ/DMA/event/timing interactions remain open.",
+        "DIVAS: arithmetic/access/protection subset passes. Two fixed-DLZ BUSY traces differ; operation timing, clock/gating/sleep, pending reset and invalid IOBUS triggers remain engineering work. Observation collection is not timing conformance.",
+        "Execution: CPU-rate/block-size settings are attested; instruction pipeline, memory/bus cycles and exact peripheral synchronization latency are not guaranteed. Passing bounded timing windows is not cycle accuracy or PVT equivalence.",
+        "Inventory/fixtures: TSENS is absent on this exact device. Internal FREQM/OSC48M/72MHz PLL and measured-rate-step subsets now pass. The original external-source test still needs a12MHz crystal absent on this Nano; external serial/analog/bus peers need reviewed fixtures. Missing model/test software remains engineering work.",
+        "RSTC: software-reset startup/cause and six WDT reset-cause paths have scoped evidence. External/POR resets, RTC/OSC32KCTRL/GCLK/WRTLOCK and other domain retention, sleep/debug reset behavior remain open.",
+        "PORT: PA19 DIR/OUT/IN and selected unloaded digital pull routes pass subsets. Full mux/alias/IOBUS/event/sleep/electrical coverage remains open. Optical LED polarity, touch rework references, CDC direction labels and fitted LIN identity remain source conflicts requiring inspection.",
+        "Debug: native C0 word watch cause/ID/lifecycle and private Windows PP MI Renode read/write/read-write frontend subsets now pass, including mode replacement, actual hit IDs, manual preservation and negative pause. Source settings and core/mutation/four simulator-loss checks pass. Unchanged cppdbg fallback remains write-only; data/function conditions/hit counts, release integration, wider accesses and full board/UI/PP-chat coverage remain work.",
+        "CAN0/1: four internal classic/FD/BRS frames per controller pass, without PORT/transceiver changes. Full DLC/ID/RTR/filtering, RX FIFOs/dedicated buffers, TX queue/cancel/events, errors/bus-off, bit scheduling/rates/TDC/timestamps/timeouts, external buses/pads, clocks/reset/sleep/debug/PAC and DMAC-debug remain unqualified.",
+        "SERCOM0..5: checked SPI same-pad patterns/configurations, enable protection, IBON/overflow/RX-disable recovery and masked-NVIC pending subsets pass. SERCOM1 logs in RAM/restores UART with SCK unmuxed. External peer phase/order/edge/baud/electrical interoperability, other mux/DOPO/DIPO/SS/client/address/preload/wake modes, actual ISR/error/SSL dispatch, DMA/races/interleaved pressure/abort, clocks/sleep/debug and broader USART/I2C/LIN remain open.",
+        "EIC/EVSYS: source inventories now exist, with scoped PA04/EXTINT4 and PA10/EXTINT10 digital clock/IRQ/event tests. NMI, temporal majority-filter/debounce, broad pin/path/channel/user/generator, backpressure/overrun/IRQ, wake/sleep/debug and timing/error races remain work. Sparse EVSYS count/ID source discrepancies remain explicit.",
+        "ADC0/1: internal reference/supply, ADC0 timing/scan/overrun/event/flush/result-DMA and dual-ready flag subsets pass. Independent ADC1 paths, all formats/averaging/oversampling, calibration, window/correction/buffering, full interrupt/DMA pressure, differential/external/reference/accuracy/source-impedance/PVT and sleep/debug remain open.",
+        "WDT: thirteen checked mask/sync/protection/EW/restart/IRQ/window/reset cases pass without widening windows. All periods/phases, busy-key races, clocks/APB gating, sleep/debug, broader reset retention and oscillator/PVT accuracy remain work. Physical tests never set ALWAYSON or program UserRow/fuses; ALWAYSON-setting work is offline/simulator-only.",
+        "RTC: the original GP survey and36-check original-model failure are retained; the exact-C0 corrected subset now passes three views,48 GP patterns, immediate busy/bounded completion, reset and six live compare gates. Nominal two-clock GP completion is not a measured latency contract. Exact sync phase/latency, partial accesses, busy/enable/write races, shared-buffer behavior beyond the tested sequences, retention, 12-hour/calendar/alarm/correction/event/IRQ/sleep/debug modes remain open. DFP timestamp62/tamper parameters still conflict with the documented no-DMA register/pin surface.",
+        "DMAC: memory/descriptor/CRC/event/IRQ and ADC0 result-DMA subsets pass. All12-channel/address/count/trigger/arbitration/preemption/live-list/suspend/abort/error/writeback/CRC/QoS/clock/sleep/debug modes remain incompletely tested. Do not invent timestamp62 data or CHEVCTRLx registers from conflicting generic metadata/prose. DMA0 initialized scratch SEC/DED source/destination/metadata responses now pass; no inference to all channels or broader error combinations.",
+        "Fresh28-case selected matrix: all28 current standard cases passed as same-ELF Renode/silicon pairs in one fresh run, using the separate stable native contract. Its overall status remains coverage_gap with four declared inventory/fixture gaps. A separate fresh boardboot workflow pair gives29 fresh case rows across two matrices; this is not one uniform29-case suite. Final hello restoration is separate. Full modes, broader frontend/UI/PP-chat and electrical qualification remain incomplete.",
+        "PCB/board graph: reviewed J5 contacts and identity migration have scoped graph/view evidence, not physical signal, transceiver, full UI or manufacturing qualification. The96 anchors/80 connectable endpoints and image-derived0.2mm position uncertainty are planning data, not manufacturing coordinates. Fitted population/options and electrical fixtures need inspection.",
+        "Persistent configuration/security: read-only source/default/identity and offline checks do not qualify programming fuses, security or persistent locks. Those physical writes remain excluded from this goal.",
+        "Clock/FREQM: source plans now cover GCLK/MCLK/OSC32KCTRL/OSCCTRL/SUPC/PM/FREQM. Internal ratios, divider masks, windows, abort/overflow/channel loss, masked pending,72MHz PLL and two measured-rate transitions pass checked subsets; the shared U2257 rate-integration defect is fixed and the unchanged original ELF passes. Reference-rate changes, stopped/very-slow signal erratum2.6.3, complete generator/channel/IRQ/source/sync/clock-request, external/calibrated/PVT, core division, power/sleep/debug/reset-retention modes remain open. REFNUM0 is reserved observation. MCLK/OSC32KCTRL/SUPC/PM source reviews are not new mode passes; PM IRQ/domain and GCLK source-count conflicts remain explicit. Physical WRTLOCK/ALWAYSON/fuse/security writes remain excluded.",
+        "DSU/PAC: exact-C0 internal CRC known answer/144 SRAM vectors/flash chaining, advancing setup fields, HPE initial state,128 CPU mailbox vectors across internal/external windows, reversible DSU PAC rejection/mailbox exemption and owned restoration pass. Original366-check model failure and first fixture failure are retained. CRC is still instantaneous; aligned initialized-SRAM SEC/DED CRC progress now passes; other bus-error/busy/retrigger/reset-abort, full-array external restrictions/reserved AMOD, narrow mailbox access, real debugger peer/master bypass, lifecycle/retention/clock/sleep and all PAC consumers/IRQ/events remain open. Initial mailbox data/debug-probe presence may differ; no byte-equal UART or full DSU/PAC claim.",
+        "Memory source review: NVMCTRL now has18 prospective entries retaining its five manual IDs/scopes; existing ECC/command/nominal timing limits remain. MCRAMC has14 prospective entries with a checked CPU scratch SEC/DED subset; broader modes remain open: initialize scratch with32-bit writes, obey injection dummy-read/writeback rules, and retain INTSTA PAC-protection erratum2.7.1. NVM debugger-read correction/CPU DBGCTRL-write restrictions4.3.1/4.3.2 remain explicit. Other master/ECC/fetch/cache/PVT/reset modes and physical fixture boundaries remain work; persistent configuration/security writes stay excluded.",
+        "MCRAMC/SRAM CPU: previous234 SEC/parity/scrub,24 recovered DED/parity, six narrow reads, protected writes/PAC erratum, SERR ISR, retained captures, interface SWRST and cleanup evidence remains. New narrow/full-word RMW cases and explicit DSU/DMA error responses are scoped below. Other words/all DED pairs, partial control access, re-injection/races/capture priority, DERR ISR/mask combinations, debugger/other masters, instruction fetch, uninitialized/reset SRAM, gating/retention/sleep/debug/timing/PVT remain open. Untracked mapped data is assumed valid; no whole SRAM/controller qualification.",
+        "SRAM masters: DSU SEC correction and DED prefix CRC/fault address/remaining count pass without CPU abort; DMA0 source/descriptor DED stops with TERR and retained/untouched writeback, source DED retains ABUSY; aligned word overwrite replaces ECC. Narrow DED writes commit and poison ECC (later CPU read faults with syndrome0x60), confirmed by two data patterns and mixed/parity-only holdouts. No all-channel/arbitration/IRQ/error combination, chained/malformed metadata, unaligned/boundary, post-DMA ECC readback, debugger/other/flash-master or timing qualification. CPU-hook bus errors now use the runtime bus-access error contract; earlier direct-request delivery failure is retained.",
+        "AC/DAC source/fixture review: four comparators/two windows, one10-bit/14-bit-dither DAC and four-LUT/two-sequencer CCL have prospective21/20/19-mode plans, retaining four original CCL IDs/scopes. DFP PTC_STCONV user37 is misattributed to DAC; only named DAC_START36 is generated. AC AIN6/7 and CCL LUT3 IO are unbonded; no OPAMP is invented from the parameter. Exact C0 AC now uses generated free PA12 CMP0/PA10 event observation and PA04/05 stimulus with DID guard; unknown/B0 Nano AC shows an explicit review/fixture gap, while MC00 legacy AC is separately regressed. AC filter/upper-channel IRQ/both-window/timing/PAC/INTREF/errata/SleepWalking/debug, DAC FIFO/DMA45/dither/busy errors/reference/output/pump/PAC/sleep/debug and calibrated analog/PVT remain incomplete. AC DBGCTRL-reset erratum4.1.1/PTC sharing2.1.1 and DAC write-only-data/DBGCTRL-retention constraints are explicit. Clock restore waits are bounded; measured immediate CHEN readback differs and exact sync latency remains modeling work.",
+        "CCL timing/source boundary: EVENT uses the unchanged977\u00b1100us width window and a five-cycle latency bound. RC rate, exact synchronization phase/latency, event overlap/pressure and clock-stop behavior are not qualified. Finite model pulse deadlines use scheduled activation, not late CPU read time. ASYNCEVENT LUTEI behavior is measured C0 behavior that differs from blanket initialization prose. ALT2 remains deliberately excluded from passing cclevent acceptance and retained with documented failing expectations in optional cclx; this is no whole-mode or electrical pass.",
+        "Environment continuity: logs show the regular VS Code renderer terminated extension host18196, which exited code0, then started host45380 at18:30 on2026-11-15; current MPLAB backend50752 belongs to that host. This is consistent with host restart; its initiator and direct historical5852 lifetime remain unproven. New native matrices verify selected current demo/backend PID/name/birth before launch and after outer cleanup, including failure paths; they pass for4112/12132/50752. This does not retroactively attest5852 or cover unselected processes/full UI behavior.",
+        "Core: both bounded core probes pass on C0 silicon and stable Renode with the separate pp-armv6m native contract. Privileged background denial, SCS privilege and recovered HardFault context/cache controls now have scoped evidence. Strict instruction gating, NMI/vector-fetch exemption, SCS execution, negative HFNMIENA=1/nested lockup, all reset/debug/sleep/access variants remain work. The nightly was not adopted; stock arm-m stays unchanged. Other core/MTB/PTC/ICM/PDEC/SMBIST/FUSES modes remain unfinished.",
+        "Runtime identity/loading: selected native-library bytes are part of an approved plan; missing/changed native contracts cannot silently fall back. Source-only bootstrap compiles its dependency set together and rejects bootstrap errors. Exact process observations use canonical kernel start times; stale CIM snapshots are rejected before transferring parent metadata. These checks do not replace full UI/session reliability acceptance.",
+        "Saved suites support up to128 cases with the existing64KiB file bound;33/128/129 planning boundaries and resume/cancellation unit regressions pass. The full selected matrix retains all four declared inventory/fixture gaps. A growing recipe catalog or a clean log does not establish every reviewed mode.",
+        "Hardware process ownership: private Windows Code/MPLAB startup and cleanup use an unnamed kernel job;32 paired workflows, scoped cancellation/backend/worker/controller loss and bounded benign startup-crash tests pass. Controller-loss verification waits for exact identities and never treats access denial as death. Outer test/diagnostic CIM paths, exhaustive schedules, other vendor versions/physical targets and broad reliability remain unqualified.",
+        "NVM READY timing control: two unchanged-image sessions retain 29 nominal outliers in 256 hardware observations, including 17 READY-IRQ outliers. All IRQ waits make SRAM progress with zero repeated NVM status reads and exactly one IRQ at IPSR22. Both timers agree within read brackets. This locates observable variability at NVM READY completion; internal flash/cell/PVT mechanisms and other debug/electrical effects are unresolved. Renode is nominal only; historical acceptance failures remain open.",
+        "NVM timing scenarios: exact PIC32CM5164JH01048 C0/revision2 only. v2 observed-nominal includes the independently checked main-empty override; published-max also overrides that path and always retains a simulation-scenario gap. One unchanged robustness ELF verifies all configured main/data/empty durations and controls in both profiles. Historical v1 analysis is retained; old approvals cannot execute a current v2 plan. Neither profile establishes cell/PVT timing equivalence.",
+        "NVM robustness: guarded main/data scratch-row payload/ones/clear readback, 32 short-deadline busy returns with drain and four error/recovery controls retain their scope. Independent main-empty RAM READY-IRQ holdout and frozen matrix now verify the scoped fix. Broader command/error races, nonempty timing variability and full modes remain open.",
+        "Renode diagnostics: explicit end-marker drain repairs the measured asynchronous level/teardown race. Controlled queued diagnostics, eight fresh helper runs, both scenario replays and two fresh same-ELF physical pairs pass. Begin-marker flush is deliberately absent after its platform-load regression. Earlier missing logs/failures remain immutable; broader logging/version/schedule coverage and Windows startup reliability remain unqualified.",
+        "Windows identity inspection: a confirmed process-exit metadata race is repaired with a bounded wait on the already-open handle. Access denial/timeouts/failed waits are never death proof. API/PID and bootstrap command context survive errors. Native churn,9 job cases,18 early-crash schedules and4 fresh paired cases pass. The original generic startup Access-denied error is still unattributed; no full Windows/vendor/scheduler reliability claim.",
+        "NVM width/alignment: v1s2432 unaligned halfword/word buffer divergences are retained and repaired by exact-C0 native v2 pre-access alignment checks. Independent216-case SRAM/register and6016-vector NVM frozen images now agree in fresh hardware pairs. CCR trap-bit semantics and simulator instruction/write stops pass. Full core/NVM modes and timing variability remain open.",
+        "NVM busy-command subset:64 manual main/data overlap cases and1920 fields agree, including busy PBC/missing-key/reserved rejection, early error clear, original data and recovery. This adds no automatic-write, IRQ-mask/race, other-command, permanent-stall, timing/PVT or complete-mode qualification. Historical nominal failures remain open.",
+        "NVM READY/ERROR IRQ:32 manual main/data operation sequences and52 handler entries agree, including source clear/mask versus latched CPU pending state and READY controls. Full expectations execute in firmware. ECC-counter/capture combinations, other masks/races and timing/full-mode qualification remain open.",
+        "ECC IRQ/counter: independent main/DF holdouts verify pre-read counter/SERR/kind coupling. Both optional constructor policies default false and only exact C0 selects both. The reviewed IRQ/counter data-access scope has paired mask/W1C/counter/capture evidence on both arrays; complete NVM/ECC decoding, other locations/error pairs/masters/debug/PAC/cache/clock/reset/power/timing/PVT/electrical acceptance remain unqualified. Historical timing failures stay open.",
+        "Read-side timing control:two unchanged-ELF runs retain98/384 original nominal outliers (96erase/2write), with erase tails in all12 READMODE/main-cache/RWS configurations and both RAM IRQ/poll paths; both counters agree. Settings do not eliminate the measured tails. Diagnostic completion does not establish timing parity; historical timing failures and electrical/PVT work stay open.",
+        "TC reset: model31 preserves DBGCTRL across disabled SWRST on exact C0, independently verified on all8 timers/COUNT8/COUNT16 plus held-out COUNT32 reference controls on TC0/TC2. Defaults and full/system reset remain unchanged. Only this reset subset is qualified; full timer modes, low-clock sync timing and historical NVM READY timing failures remain open."
+      ],
+      "additional_evidence": [
+        "models/evidence/jh01-sram-ecc-2026-11-15.json",
+        "models/evidence/jh01-dsu-pac-memory-2026-11-15.json",
+        "models/evidence/jh01-clocks-freqm-2026-11-15.json",
+        "models/evidence/jh01-rtc-gp-verification-2026-11-15.json",
+        "models/evidence/jh01-rtc-gp-2026-11-15.json",
+        "models/evidence/jh01-wdt-rtc-2026-11-15.json",
+        "models/evidence/jh01-adcseq-2026-11-15.json",
+        "models/evidence/jh01-eic-fixture-2026-11-15.json",
+        "models/evidence/jh01-spi-buffer-2026-11-15.json",
+        "models/evidence/jh01-spiloop-2026-11-15.json",
+        "models/evidence/jh01-canloop-2026-11-15.json",
+        "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+        "models/evidence/jh01-c0-execution-2026-11-14.json",
+        "models/evidence/jh01-nvm-ecc-2026-11-14.json",
+        "models/evidence/jh01-nvm-timing-2026-11-14.json",
+        "models/evidence/jh01-divas-2026-11-14.json",
+        "models/evidence/jh01-debug-core-2026-11-15.json",
+        "models/evidence/jh01-debug-launch-recovery-2026-11-15.json",
+        "models/evidence/jh01-debug-physical-recovery-2026-11-15.json",
+        "models/evidence/jh01-debug-simulator-recovery-2026-11-15.json",
+        "models/evidence/jh01-debug-edits-2026-11-15.json",
+        "models/evidence/jh01-debug-target-breakpoints-2026-11-15.json",
+        "models/evidence/jh01-debug-data-access-2026-11-15.json",
+        "models/evidence/jh01-debug-worker-lifecycle-2026-11-15.json",
+        "models/evidence/jh01-debug-read-state-2026-11-15.json",
+        "models/evidence/jh01-debug-status-path-2026-11-15.json",
+        "models/evidence/jh01-debug-watchpoint-cause-2026-11-15.json",
+        "models/evidence/jh01-debug-renode-watch-backend-2026-11-15.json",
+        "models/evidence/jh01-board-wiring-2026-11-15.json",
+        "models/evidence/jh01-header-identity-2026-11-15.json",
+        "models/evidence/jh01-debug-private-mi-2026-11-16.json"
+      ]
+    }
   },
   "demo_elf": "firmware/hello/build/pic32cm_jh01_cnano/blinky.elf",
   "crystals": {},
@@ -109,5 +222,1173 @@
       "DS70005552C does not say whether VTG fed with the USB cable removed back-powers the level shifters or the debugger (only that they are powered down when USB is removed).",
       "The debugger limits VTG to 3.6 V although the MCU runs to 5.5 V; a 5 V external VTG is within the MCU and level-shifter ratings but outside what the guide allows for the kit, so max_v stays 3.6."
     ]
-  }
+  },
+  "pullups": [
+    {
+      "pin": "PA08",
+      "ohms": 2200,
+      "source": "DS70005552 schematic page 19, R25"
+    },
+    {
+      "pin": "PA09",
+      "ohms": 2200,
+      "source": "DS70005552 schematic page 19, R26"
+    }
+  ],
+  "pin_headers": [
+    {
+      "id": "J5.1",
+      "name": "Edge pin 1",
+      "first_mm": [
+        8.866,
+        2.271
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "NC"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.271
+        ]
+      ]
+    },
+    {
+      "id": "J5.2",
+      "name": "Edge pin 2",
+      "first_mm": [
+        11.415,
+        2.654
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "ID"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.654
+        ]
+      ]
+    },
+    {
+      "id": "J5.3",
+      "name": "Edge pin 3",
+      "first_mm": [
+        13.923,
+        2.262
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA00",
+          "PA00 (target UART TX)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.262
+        ]
+      ]
+    },
+    {
+      "id": "J5.4",
+      "name": "Edge pin 4",
+      "first_mm": [
+        16.518,
+        2.653
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA01",
+          "PA01 (target UART RX)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.653
+        ]
+      ]
+    },
+    {
+      "id": "J5.5",
+      "name": "Edge pin 5",
+      "first_mm": [
+        19.032,
+        2.273
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA30",
+          "PA30 (SWCLK; debugger shared)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.273
+        ]
+      ]
+    },
+    {
+      "id": "J5.6",
+      "name": "Edge pin 6",
+      "first_mm": [
+        21.591,
+        2.662
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA27",
+          "PA27 (button/debug GPIO)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.662
+        ]
+      ]
+    },
+    {
+      "id": "J5.7",
+      "name": "Edge pin 7",
+      "first_mm": [
+        24.143,
+        2.274
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PB10",
+          "PB10"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.274
+        ]
+      ]
+    },
+    {
+      "id": "J5.8",
+      "name": "Edge pin 8",
+      "first_mm": [
+        26.685,
+        2.651
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PB11",
+          "PB11"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.651
+        ]
+      ]
+    },
+    {
+      "id": "J5.9",
+      "name": "Edge pin 9",
+      "first_mm": [
+        29.228,
+        2.253
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA08",
+          "PA08 (I2C SDA; 2.2k pull-up)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.253
+        ]
+      ]
+    },
+    {
+      "id": "J5.10",
+      "name": "Edge pin 10",
+      "first_mm": [
+        31.741,
+        2.669
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA09",
+          "PA09 (I2C SCL; 2.2k pull-up)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.669
+        ]
+      ]
+    },
+    {
+      "id": "J5.11",
+      "name": "Edge pin 11",
+      "first_mm": [
+        34.292,
+        2.27
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA12",
+          "PA12"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.27
+        ]
+      ]
+    },
+    {
+      "id": "J5.12",
+      "name": "Edge pin 12",
+      "first_mm": [
+        36.833,
+        2.661
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA15",
+          "PA15"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.661
+        ]
+      ]
+    },
+    {
+      "id": "J5.13",
+      "name": "Edge pin 13",
+      "first_mm": [
+        39.393,
+        2.245
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA13",
+          "PA13"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.245
+        ]
+      ]
+    },
+    {
+      "id": "J5.14",
+      "name": "Edge pin 14",
+      "first_mm": [
+        41.948,
+        2.661
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA14",
+          "PA14"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.661
+        ]
+      ]
+    },
+    {
+      "id": "J5.15",
+      "name": "Edge pin 15",
+      "first_mm": [
+        44.474,
+        2.267
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.267
+        ]
+      ]
+    },
+    {
+      "id": "J5.16",
+      "name": "Edge pin 16",
+      "first_mm": [
+        47.037,
+        2.638
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA22",
+          "PA22"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.638
+        ]
+      ]
+    },
+    {
+      "id": "J5.17",
+      "name": "Edge pin 17",
+      "first_mm": [
+        49.551,
+        2.269
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA23",
+          "PA23"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.269
+        ]
+      ]
+    },
+    {
+      "id": "J5.18",
+      "name": "Edge pin 18",
+      "first_mm": [
+        52.07,
+        2.66
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA24",
+          "PA24"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.66
+        ]
+      ]
+    },
+    {
+      "id": "J5.19",
+      "name": "Edge pin 19",
+      "first_mm": [
+        54.63,
+        2.272
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA21",
+          "PA21"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.272
+        ]
+      ]
+    },
+    {
+      "id": "J5.20",
+      "name": "Edge pin 20",
+      "first_mm": [
+        57.115,
+        2.663
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA19",
+          "PA19 (user LED)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.663
+        ]
+      ]
+    },
+    {
+      "id": "J5.21",
+      "name": "Edge pin 21",
+      "first_mm": [
+        59.702,
+        2.278
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PB02",
+          "PB02 (touch; population-dependent)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.278
+        ]
+      ]
+    },
+    {
+      "id": "J5.22",
+      "name": "Edge pin 22",
+      "first_mm": [
+        62.245,
+        2.649
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "NC"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.649
+        ]
+      ]
+    },
+    {
+      "id": "J5.23",
+      "name": "Edge pin 23",
+      "first_mm": [
+        64.733,
+        2.245
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "NC"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.245
+        ]
+      ]
+    },
+    {
+      "id": "J5.24",
+      "name": "Edge pin 24",
+      "first_mm": [
+        67.315,
+        2.651
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          -2.651
+        ]
+      ]
+    },
+    {
+      "id": "J5.25",
+      "name": "Edge pin 25",
+      "first_mm": [
+        67.305,
+        17.422
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.718
+        ]
+      ]
+    },
+    {
+      "id": "J5.26",
+      "name": "Edge pin 26",
+      "first_mm": [
+        64.738,
+        17.805
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "NC"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.335
+        ]
+      ]
+    },
+    {
+      "id": "J5.27",
+      "name": "Edge pin 27",
+      "first_mm": [
+        62.207,
+        17.406
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA28",
+          "PA28"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.734
+        ]
+      ]
+    },
+    {
+      "id": "J5.28",
+      "name": "Edge pin 28",
+      "first_mm": [
+        59.687,
+        17.854
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PB03",
+          "PB03 (touch shield; population-dependent)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.286
+        ]
+      ]
+    },
+    {
+      "id": "J5.29",
+      "name": "Edge pin 29",
+      "first_mm": [
+        57.134,
+        17.434
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA27",
+          "PA27 (button/debug GPIO)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.706
+        ]
+      ]
+    },
+    {
+      "id": "J5.30",
+      "name": "Edge pin 30",
+      "first_mm": [
+        54.618,
+        17.833
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA10",
+          "PA10"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.307
+        ]
+      ]
+    },
+    {
+      "id": "J5.31",
+      "name": "Edge pin 31",
+      "first_mm": [
+        52.067,
+        17.47
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA20",
+          "PA20"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.67
+        ]
+      ]
+    },
+    {
+      "id": "J5.32",
+      "name": "Edge pin 32",
+      "first_mm": [
+        49.543,
+        17.895
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA25",
+          "PA25"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.245
+        ]
+      ]
+    },
+    {
+      "id": "J5.33",
+      "name": "Edge pin 33",
+      "first_mm": [
+        47.02,
+        17.438
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA11",
+          "PA11"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.702
+        ]
+      ]
+    },
+    {
+      "id": "J5.34",
+      "name": "Edge pin 34",
+      "first_mm": [
+        44.447,
+        17.838
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.302
+        ]
+      ]
+    },
+    {
+      "id": "J5.35",
+      "name": "Edge pin 35",
+      "first_mm": [
+        41.919,
+        17.42
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA02",
+          "PA02"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.72
+        ]
+      ]
+    },
+    {
+      "id": "J5.36",
+      "name": "Edge pin 36",
+      "first_mm": [
+        39.376,
+        17.842
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA03",
+          "PA03"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.298
+        ]
+      ]
+    },
+    {
+      "id": "J5.37",
+      "name": "Edge pin 37",
+      "first_mm": [
+        36.852,
+        17.435
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PB08",
+          "PB08"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.705
+        ]
+      ]
+    },
+    {
+      "id": "J5.38",
+      "name": "Edge pin 38",
+      "first_mm": [
+        34.295,
+        17.863
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA04",
+          "PA04"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.277
+        ]
+      ]
+    },
+    {
+      "id": "J5.39",
+      "name": "Edge pin 39",
+      "first_mm": [
+        31.775,
+        17.417
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA05",
+          "PA05"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.723
+        ]
+      ]
+    },
+    {
+      "id": "J5.40",
+      "name": "Edge pin 40",
+      "first_mm": [
+        29.225,
+        17.861
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA06",
+          "PA06"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.279
+        ]
+      ]
+    },
+    {
+      "id": "J5.41",
+      "name": "Edge pin 41",
+      "first_mm": [
+        26.678,
+        17.465
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PB09",
+          "PB09"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.675
+        ]
+      ]
+    },
+    {
+      "id": "J5.42",
+      "name": "Edge pin 42",
+      "first_mm": [
+        24.117,
+        17.87
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA07",
+          "PA07"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.27
+        ]
+      ]
+    },
+    {
+      "id": "J5.43",
+      "name": "Edge pin 43",
+      "first_mm": [
+        21.578,
+        17.417
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "3V3",
+          "VTG"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.723
+        ]
+      ]
+    },
+    {
+      "id": "J5.44",
+      "name": "Edge pin 44",
+      "first_mm": [
+        19.032,
+        17.875
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "GND",
+          "GND"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.265
+        ]
+      ]
+    },
+    {
+      "id": "J5.45",
+      "name": "Edge pin 45",
+      "first_mm": [
+        16.515,
+        17.472
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          "PA31",
+          "PA31 (SWDIO; debugger shared)"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.668
+        ]
+      ]
+    },
+    {
+      "id": "J5.46",
+      "name": "Edge pin 46",
+      "first_mm": [
+        14.019,
+        17.851
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "RESET"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.289
+        ]
+      ]
+    },
+    {
+      "id": "J5.47",
+      "name": "Edge pin 47",
+      "first_mm": [
+        11.438,
+        17.41
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "VOFF"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.73
+        ]
+      ]
+    },
+    {
+      "id": "J5.48",
+      "name": "Edge pin 48",
+      "first_mm": [
+        8.873,
+        17.885
+      ],
+      "step_mm": [
+        0,
+        0
+      ],
+      "pins": [
+        [
+          null,
+          "VBUS"
+        ]
+      ],
+      "also_mm": [
+        [
+          0,
+          2.255
+        ]
+      ]
+    }
+  ],
+  "qualification_facts": "qualification.json",
+  "qualification_mode_plan": "mode-plan.json"
 }

@@ -384,6 +384,29 @@ warnings matter to JLCPCB (they trim legend themselves).
 
 ### A second board, not finished: the rotary angle on an OLED
 
+**2026-11-12:** the grid-router result below remains the reference. The
+same 81-component placement now also has a local external-router path:
+`make_board.py --router-command <command.json> --out <review-directory>`.
+The command file is a JSON array of arguments with `{dsn}` and `{ses}`
+placeholders; it runs without a shell. For Freerouting use a local Java
+runtime, the JAR, `-da`, `-de`, `{dsn}`, `-do`, `{ses}`, and
+`--gui.enabled=false`. The router's DSN, SES and log accompany the board.
+The external result is imported and checked by the core before any output
+is considered complete. A real external-process smoke test can be enabled
+with `PP_EDA_ROUTER_COMMAND=<command.json>` in `tests/eda`.
+
+The local Freerouting 2.5.0 review run routed **189/189** connections with
+the original net classes: our core reports zero DRC errors and KiCad
+reports zero unconnected items and no copper violations. This does not
+finish the design: the EC12D encoder is still omitted, so the runner now
+withholds fabrication packets even if all placed parts are routed. Its
+mechanical source review is `docs/research/ec12d-footprint.json`.
+
+The DSN writer previously quoted `reference-pin` as a single identifier;
+Freerouting read those pads as netless. It now quotes reference and pin
+separately around the separating hyphen. An external router's exit code
+or its own success message alone cannot pass the fabrication gate.
+
 `eda/examples/mc00_rotary_oled` is the first board that comes from a
 prototype instead of a description written for the core: the product design
 `tools/pp_web/product.py` makes of the PIC32CM MC00 Curiosity Pro with an
@@ -493,3 +516,362 @@ Next, in order:
 | 6. Schematic | `.kicad_sym` reading, a generated schematic drawing, `.kicad_sch` out | review by humans who read schematics |
 | 7. Parts | verified fabricator part numbers and rotation offsets, from a parts source with a clear licence | assembly orders, not only bare boards |
 | 8. More layers | four-layer stack-ups, blind vias in the model, impedance rules | boards the two-layer class cannot do |
+
+
+### KiCad-backed workspace review
+
+The PCB tab accepts a `.kicad_pcb` and optional `.kicad_pro` through Import
+KiCad. The Rust reader provides the footprint, placement, pad, track, via
+and outline geometry; the original source texts remain in
+`views.pcb.native` and survive workspace saves. Review export returns those
+source texts with their SHA-256 and a review report, without generating CAM.
+This snapshot is read only: update the design in KiCad and reimport it.
+Legacy PCB placement/routing actions cannot modify an imported snapshot.
+
+This does not establish electrical equivalence to the circuit. A circuit
+signature detects changes after import; absent component references are
+listed, and manufacturing export is blocked until circuit-to-board net and
+footprint comparison is qualified. The rotary/OLED review is missing SW2
+(the unqualified EC12D land pattern). Its extra supply connector belongs to
+the board only. The renderer currently accepts front-side footprints with
+rectangular, rounded rectangular, circular or oval pads and line, rectangle,
+circle, polygon and text graphics; unsupported pad shapes, bottom footprints
+and arc graphics are rejected. Source content is retained even when it is
+not a displayed layer. This is a copper/placement review, not a complete
+KiCad editor or automatic bidirectional synchronization.
+
+
+### Repeatable PCB review (MC00 rotary/OLED)
+
+Run `py scripts/review_pcb.py` from the repository root. This reads the
+versioned routed source in `eda/examples/mc00_rotary_oled/layout/`, rebuilds
+only the expected circuit description in memory, compares every reference,
+value, footprint, pad number and pin-to-net assignment (including unused
+pins), and checks library pad/courtyard/cutout geometry. It then runs native
+DRC and independent KiCad DRC. It leaves board placement, tracks, vias and
+the simulator workspace untouched. There is no need to autoroute again for
+a review.
+
+`workflow.json` beside the layout is the reusable recipe: generator,
+layout path, rule profile, footprint library roots and explicit qualification
+gates. The generator and circuit/part records remain the source of truth
+for electrical intent; the KiCad files hold the physical layout. Files and
+semantic inputs are hashed into `build/pcb-review/review.json`; a concise
+`review.txt` sits beside it. Exit code 0 means the implemented gates pass,
+2 means release is blocked, and 1 means a tool/input failed. A new run marks
+the report not ready before starting, so an interrupted run cannot leave an
+old successful report looking current. This review never produces fabrication
+files or silently clears a qualification gate.
+
+For a layout edited in KiCad, rerun the same command. For an alternate
+candidate use `--board path/to/candidate.kicad_pcb --out build/candidate-review`.
+Keep the matching `.kicad_pro` beside the board. If electrical intent changes,
+the comparison reports exactly which pads, nets or values drifted. Update the
+layout deliberately and review again. Regenerating a first placement with
+`make_board.py --out ... --router-command ...` is a separate action; do not
+use it to overwrite a manually improved layout.
+
+The EC12D candidate is deliberately outside production libraries. Reproduce
+its footprint and isolated mechanical coupon with:
+
+```
+py scripts/build_ec12d_candidate.py --coupon build/ec12d-candidate
+```
+
+Add `--router-command path/to/local-command.json` to rerun the external
+router and independent checks. The nominal drawing pattern has five 1.05 mm
+signal drills and two 2.05 x 2.15 mm rectangular openings centred at
+(+/-5.625, 0) mm. Rectangular/polygon footprint Edge.Cuts now follow placement
+through native DRC, grid routing, conservative DSN keepouts and CAM output.
+CAM read-back checks 12 edges on the coupon. No circular/obround substitution
+is made. Open line chains and curved footprint edges are not supported by
+this helper. Mounting-face handedness, real tab fit, milling corner radius,
+and OLED tail/mechanical fit still need qualification; changing JSON status
+alone is not evidence of a physical check. The review also carries forward
+the circuit records' unresolved diode-rating and ferrite-selection gaps.
+The board simulator remains the Curiosity Pro with OLED/Rotary Clicks.
+
+
+To reproduce the full experimental board (including SW2 and the 16 LEDs
+placed around its shaft), use:
+
+```
+py scripts/build_ec12d_candidate.py --product-board build/rotary-oled-encoder-draft --router-command path/to/local-command.json
+```
+
+This branch of the recipe supplies the draft footprint explicitly to a
+fresh product conversion, preserving the circuit-record pin mappings. It
+writes a separate 92 x 72 mm candidate; it does not promote the draft to
+`parts.json` or replace the saved main layout. `review.json` distinguishes
+`software_checks_passed` from `qualified`. The latter stays false until
+physical and component-selection gates have evidence. The candidate command
+writes KiCad source and review evidence only, never fabrication packets.
+
+
+For the experimental branch, `--reuse-session build/rotary-oled-encoder-draft`
+can replace `--router-command ...` on a repeat run. The saved DSN must match
+the newly generated geometry and netlist exactly (apart from line endings).
+A mismatch is rejected before importing copper. Matching sessions are still
+checked again with native DRC, KiCad DRC and circuit comparison. Use this
+only for generated drafts; the ordinary saved-layout review is the process
+for a layout edited by hand in KiCad.
+
+
+The saved experimental layout uses its own reusable review recipe:
+`py scripts/review_pcb.py --config eda/examples/mc00_rotary_oled/workflow-experimental.json --out build/encoder-layout-review`.
+The two VS Code tasks are `PCB: Review saved KiCad layout` and
+`PCB: Review experimental encoder layout`. Keep experimental source separate
+until the physical qualification gates have been resolved. Neither task
+changes what the simulator runs.
+
+The short form for the encoder draft review is `py scripts/review_pcb.py --experimental`; it selects the experimental recipe and `build/encoder-layout-review` automatically.
+
+
+### 2026-11-13 hardware screening and Rust contour work
+
+The OLED circuit record now retains PMEG3010ER after datasheet rating
+screening and records BLM21PG221SN1D as a PP prototype ferrite selection,
+explicitly distinct from the unspecified original Click BOM. Source ratings,
+assumptions and remaining bench checks are in
+`docs/research/oled-power-selection.json`. The 100 ns switch-delay value is
+typical; the 354 mA screening estimate is not a guaranteed peak-current
+limit. The bead's 220 ohm impedance is at 100 MHz, not its DC resistance.
+Physical qualification remains blocked in the workflow recipes.
+
+`py scripts/sync_pcb_metadata.py --experimental` applies reviewed BOM fields,
+reference-text positions and a project-local `fp-lib-table` to the saved
+experimental source. Without the flag it applies them to the baseline.
+Connectivity or footprint changes are refused, and copper/placement are
+checked before and after serialization. These edits do not reroute the
+board. Generator paths use the same label configuration and libraries.
+
+The calibrated two-page mechanical check is reproduced with
+`py scripts/build_fit_check.py`. It needs ReportLab; an isolated install is
+`py -m pip install --target build/pdf-deps reportlab==5.1.0`.
+Output: `output/pdf/encoder-oled-fit-check.pdf`. Print Actual size / 100%,
+measure both calibration axes, and record fit/orientation against actual
+parts. The OLED body envelope is deliberately not invented from its tail
+footprint. This sheet is not manufacturing approval.
+
+The next Rust slice shares contour assembly between the KiCad board reader
+and footprint milling geometry. Shuffled/reversed closed line chains now
+work alongside rectangular and polygon cutouts. Open, branched, degenerate
+and self-intersecting footprint edges cause DRC errors and block routing,
+DSN export and CAM export. Arc/circle footprint edges still require future
+support and are rejected explicitly. Unknown KiCad data remains available
+for round-trip source preservation. This is an incremental compatible EDA
+core, not a complete rewrite of KiCad's application suite.
+
+### Rust physical editor command path
+
+Imported KiCad boards now support footprint movement/rotation and track
+deletion in the PCB tab. Rust `core::edit` applies atomic commands and returns
+exact inverse commands, including original track ordering and unknown KiCad
+fields. Python persists bounded undo/redo history with a board-session ID and
+revision check, so stale clients cannot edit a replacement import. Circuit
+and simulation views are unchanged by physical edits. Moving a footprint
+does not reroute its copper; Rust DRC reports the resulting connectivity.
+
+`core::scene` exposes the same transformed copper, drills, cutouts and
+silkscreen geometry used by DRC/CAM. The web renderer consumes this scene
+instead of independently approximating footprint geometry. Review ZIPs
+contain the current edited KiCad source. Manufacturing qualification gates
+remain in force. Native routing tools, zones and broader KiCad application
+coverage remain future work.
+
+Architecture inspected: [PCBCraft command engine](https://github.com/tangency-labs/pcbcraft/blob/main/crates/engine/src/lib.rs)
+and [native project storage](https://github.com/tangency-labs/pcbcraft/blob/main/docs/native-project-storage.md)
+informed the common command path, revision checks and bounded history;
+[CopperForge](https://github.com/Atlantix-EDA/CopperForge) reinforced sharing
+geometry between consumers. This implementation introduces no external
+source code or dependency from those projects.
+
+Validation includes Rust atomicity/inverse/scene tests, Python persistence
+and stale-client tests, and browser move/rotate/delete/undo/redo checks on
+the 82-footprint experimental board. Browser undo restored 1367 tracks,
+84 vias, zero Rust errors and zero unrouted connections. Rust's profile
+reports 83 warnings on that board; this is distinct from the independent
+KiCad check and is not represented as a warning-free fabrication release.
+
+### PCB pad signal probe
+
+Click a copper pad in PCB to select a read-only signal probe. Both the
+legacy editor and imported Rust boards use `pcb_probe_bindings` derived
+from component/pad identities and circuit endpoints, never net-name guesses.
+A unique exact MCU device match can bridge product U1 pads to the same
+device inside a development board. GPIO names must exist on that simulator
+target; native MCU number/name pairs are checked against chip circuit pins.
+Bindings propagate across native PCB nets. Conflicting circuit identities,
+changed circuit signatures and missing mappings produce explicit unavailable
+states. Derived bindings are recomputed rather than persisted.
+
+The probe consumes existing per-target GPIO level and frame-drive messages
+and DC/ngspice solved net voltages when available. Stop, reset and reconnect
+invalidate samples. This is sampled simulator telemetry, not an oscilloscope
+or a hardware measurement; a switching signal may be missed between frames.
+The selected probe stays across PCB edits but clears on replacement import.
+Pad clicks do not move footprints or change simulated wiring. Routing mode
+retains its existing pad gestures, and footprint bodies remain draggable.
+
+Browser verification with rotary/OLED firmware on Renode: SW2.D (PA28)
+changed LOW to HIGH on simulated push and returned LOW on release; DS1.15
+resolved to the same PA18 endpoint as U1.27. Stopping firmware replaced the
+reading with a stopped message, and Run restored fresh telemetry. That
+prototype bridges 68 pads of the 82-part experimental PCB; remaining pads
+need additional circuit/model mappings and are not presented as measured.
+
+Pad probes now highlight every visible pad, track and via on their PCB net,
+with other copper dimmed. Layer switches still control visibility; counts
+describe only visible primitives. Native highlighting follows the Rust
+scene's physical net identity, including unmapped nets. Legacy highlighting
+uses circuit pin UUIDs and net IDs rather than matching displayed names.
+
+The collapsible digital history retains at most 256 arrival-time changes
+over a rolling 10-second window. Repeated levels do not create extra edges;
+stop/reset/disconnect leave gaps. Changing pad or binding starts a fresh
+history. This browser-local trace is not a bus capture or simulator-time
+waveform. Navigation buttons use verified endpoints to select the circuit
+net or simulator target, with a GPIO banner and a return-to-PCB button in
+the browser Simulation view. Ambiguous/missing circuit nets disable that
+shortcut. Native VS Code surfaces retain their existing separate-view
+navigation and shared circuit selection; the probe history itself is local
+to its PCB view.
+
+### Complete product pad bindings
+
+`pcb.pin_map` now supports numbered packaged devices, alphabetic EC12D
+terminals, and the KiCad diode convention (pad 1 cathode, pad 2 anode).
+Using the complete product circuit yields 280 mapped electrical terminal
+identities / 282 physical pad shapes (two switch terminals have duplicate
+physical pads), six explicit no-connects, and two unplated mechanical holes.
+These categories are displayed separately in the PCB coverage line.
+The full-board regression regenerates the product circuit from the existing
+records and compares all pads to the saved experimental KiCad model.
+
+74HC595 QA-QH pads consume the Rotary Click model's latched Outputs bits;
+the first register uses bits 0-7, the second bits 8-15. LED anodes show the
+corresponding functional LED state without claiming a measured pad voltage.
+The intermediate serial cascade, OLED internal analog/boost nodes and MCU
+core regulator voltage explicitly report unavailable electrical models.
+Ordinary connected passive/power nets use existing DC/ngspice telemetry.
+Binding completeness does not imply complete electrical model fidelity.
+
+`py scripts/prepare_pcb_probe.py --source PRODUCT_WORKSPACE --output NEW_WORKSPACE`
+prepares an isolated full-circuit workspace using the current experimental
+board. It retains the source workspace and refuses to overwrite an output.
+Then run `py -m tools.pp_web --workspace NEW_WORKSPACE --port PORT`.
+This keeps a separate prototype board/OLED workspace available while the
+full product circuit supplies the PCB's remaining pin identities.
+
+### Automatic signal binding pipeline
+
+Signal binding is now a compilation step in every `project_document()`:
+physical pad identities + circuit graph + reusable model capabilities ->
+bindings and a coverage/model-limit report. Import, physical edits and
+circuit snapshots all run this path. Stale or contradictory circuit matches
+remain explicit gaps. Derived bindings/reports are not saved as hand-edited
+project data. A single catalog snapshot and its SHA-256 identify both the
+bindings and report; definition file changes are picked up on the next
+project snapshot without restarting the process.
+
+`tools/pp_web/probe_models.json` owns the reusable peripheral signal rules,
+missing analog capabilities and component pin-name limits. Rules refer to
+the circuit record's part identities, not a board's U3/U4/D11 references.
+The compiler resolves actual references, target, slot and nets. Adding a
+model definition requires no model-specific branch in `pcb_probe.py`.
+`probe_catalog.py` validates schemas, pin/bit lengths and bit ranges.
+Unknown packaged models are reported as unqualified; their isolated
+internal nodes are not presented as measured solver voltages.
+
+`pcb_probe_report` exposes physical-pad counts, unique terminal count,
+unresolved/stale matches, missing profiles, unqualified components,
+explicit electrical model limits and catalog revision. Binding completeness
+and electrical-model completeness are distinct. This remains separate from
+manufacturing qualification.
+
+A saved demo workspace is no longer required:
+
+```
+py scripts/prepare_pcb_probe.py --template mc00-rotary-oled-board --output build/pcb-probe/workspace.json
+py -m tools.pp_web --workspace build/pcb-probe/workspace.json --port 53371
+```
+
+Use `--board PATH` for another KiCad input and a corresponding product
+template, or `--source PATH` to retain a customized circuit workspace.
+Known components reuse pin definitions; genuinely new devices need their
+pinout/model capabilities defined once. The regression suite registers a
+new data-only model against renamed parts and another slot, observes a
+definition update without restart, and regenerates the complete 282-pad
+example from the product template without any saved demo file.
+
+### Routed digital simulation
+
+`Simulate routed digital connections` is an opt-in PCB workspace setting.
+Rust `board_connectivity` exports actual pad islands from the same copper
+geometry/layer rules used by DRC. `pcb_routed` compares model-defined
+`routed_required_roles` to MCU package pads through those islands. The
+coverage report lists split native nets and per-circuit/per-role results
+even while intended-circuit simulation is selected.
+
+When enabled, a broken required path detaches the affected circuit's
+functional peripheral model. Existing simulator synchronization rebuilds
+the changed attachment and restarts firmware. Undo recomputes copper
+connectivity and restores the attachment. Circuit nets, connections and
+Circuit geometry remain unchanged. The setting persists across reloads;
+derived reports do not. Disabling the mode restores intended-circuit
+attachments even if the PCB still has an open.
+
+This is deliberately circuit-model-level digital connectivity, not full
+electrical PCB co-simulation: required connection loss disconnects the
+whole peripheral model, analog/passive solving still follows Circuit,
+and routed supply isolation, analog shorts and individual floating bus
+line behavior are not simulated. Cross-net clearance/short or edge errors,
+stale/incomplete bindings and missing routed-role definitions block this
+mode. A blocker introduced while enabled suppresses peripheral attachments
+and probe readings instead of reporting unsupported measurements.
+
+The track selector supports buried copper that cannot be clicked through a
+footprint body. Regression coverage cuts an OLED clock segment, verifies
+OLED disconnected/rotary connected, checks an isolated-pad probe, reloads
+the saved mode, undoes/redoes the cut, switches back to intended-circuit
+simulation, and compares the restored Rust design exactly. Live Renode
+verification confirmed loss of `ext1.frame` with `ext2.outputs` continuing,
+followed by restoration of both streams after Undo. The demo is left with
+the board intact and routed digital mode enabled.
+
+### Built-in chat integration
+
+The existing AgentChat -> MCP -> editor HTTP API path now exposes imported
+Rust PCB state. `project_status` reports real native footprint/track/via
+counts. `project_component` resolves native placements and pad coordinates;
+`pcb_footprints` reads imported pad geometry and `pcb_routes` lists actual
+track UUIDs and vias, optionally by exact physical net name. Native DRC
+issue locations returned by `pcb_checks` are converted from nm to mm.
+
+New bounded tools: `pcb_board`, `pcb_connectivity`, `pcb_signal_map`,
+`pcb_pad_probe`, `pcb_history`, `pcb_routed_simulation`, and
+`pcb_import_kicad`. Native placement, segment deletion and undo/redo use
+the same Rust commands and persistent history as editor controls. Mutations
+require expected session/revision tokens from board inspection; the backend
+also checks tokens on routed-mode changes. Imports are restricted to open
+workspace paths by the built-in chat host. Read-only tools retain automatic
+read permission; changes retain the existing chat approval behavior.
+
+`GET /api/pcb/probe?component=DS1&pad=14` returns a bounded simulator
+snapshot with binding identity and explicit stopped/unconnected/unmodelled
+states. It never includes OLED frames or the complete PCB scene. Peripheral
+bits are labeled model output; GPIO and solver values are separately labeled.
+This is not a waveform capture. Design API 2 identifies the updated engine;
+older engines receive an actionable restart error. New native copper creation,
+footprint reassignment and outline editing remain unsupported rather than
+silently operating on legacy PCB views. Existing legacy workflows remain.
+
+Regression validation runs real MCP stdio calls against an isolated editor
+engine, including import, native inspection/placement, stale-token rejection,
+clock-route deletion, island/probe diagnosis, routed mode and undo recovery.
+`vscode/test/native-pcb-agent.js` additionally runs the actual built-in agent
+loop and MCP manager against that engine with a deterministic streamed
+provider: inspect -> move -> undo -> copper islands -> pad sample. This
+validates tool execution and feedback without external LLM credentials or
+claiming to measure model reasoning quality. Reload the VS Code extension
+and its engine to load the new chat host and API version.

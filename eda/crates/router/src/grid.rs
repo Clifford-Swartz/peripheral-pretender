@@ -127,6 +127,9 @@ struct Pin {
     shape: Shape,
     front: bool,
     back: bool,
+    // Other pads already joined to this one. Any of them is a valid
+    // landing, even when the first pad has been surrounded by copper.
+    alternatives: Vec<Pin>,
 }
 
 struct NetPlan {
@@ -165,42 +168,45 @@ fn route_pass(design: &Design, rules: &RouteRules, order: &[usize], plans: &[Net
         let plan = &plans[pi];
         // Access states of each pin: grid nodes inside the pad from which
         // a stub to the pad centre is legal.
-        let access = |world: &World, pin: &Pin| -> Vec<State> {
-            let mut out = Vec::new();
-            let pb = pin.shape.bbox();
-            for (layer, on) in [(0u8, pin.front), (1u8, pin.back)] {
-                if !on {
-                    continue;
-                }
-                for grow in [0.0, grid] {
-                    let g = pb.grow(grow);
-                    for i in (g.min.x / grid).ceil() as i32..=(g.max.x / grid).floor() as i32 {
-                        for j in (g.min.y / grid).ceil() as i32..=(g.max.y / grid).floor() as i32 {
-                            let s = State { i, j, layer };
-                            let p = node(s, grid);
-                            if (grow == 0.0 && !pin.shape.contains(p)) || !world.inside_board(p) {
-                                continue;
-                            }
-                            if world.copper_ok(&Shape::capsule(pin.center, p, plan.width / 2.0), plan.id, layer as usize, rules, plan.clearance) {
-                                out.push(s);
+        let access = |world: &World, island: &Pin| -> BTreeMap<State, V> {
+            let mut out = BTreeMap::new();
+            for pin in std::iter::once(island).chain(island.alternatives.iter()) {
+                let pb = pin.shape.bbox();
+                for (layer, on) in [(0u8, pin.front), (1u8, pin.back)] {
+                    if !on {
+                        continue;
+                    }
+                    let before = out.len();
+                    for grow in [0.0, grid] {
+                        let g = pb.grow(grow);
+                        for i in (g.min.x / grid).ceil() as i32..=(g.max.x / grid).floor() as i32 {
+                            for j in (g.min.y / grid).ceil() as i32..=(g.max.y / grid).floor() as i32 {
+                                let s = State { i, j, layer };
+                                let p = node(s, grid);
+                                if (grow == 0.0 && !pin.shape.contains(p)) || !world.inside_board(p) {
+                                    continue;
+                                }
+                                if world.copper_ok(&Shape::capsule(pin.center, p, plan.width / 2.0), plan.id, layer as usize, rules, plan.clearance) {
+                                    out.entry(s).or_insert(pin.center);
+                                }
                             }
                         }
-                    }
-                    if !out.iter().all(|s| s.layer != layer) {
-                        break;
+                        if out.len() > before {
+                            break;
+                        }
                     }
                 }
             }
             out
         };
-        let mut pin_access: Vec<Vec<State>> = plan.pins.iter().map(|p| access(&world, p)).collect();
+        let pin_access: Vec<BTreeMap<State, V>> = plan.pins.iter().map(|p| access(&world, p)).collect();
         // Tree: states already on this net's copper, each with the pin
         // centre it stubs to (or none for a point on a track).
-        let mut tree: BTreeMap<State, Option<usize>> = BTreeMap::new();
+        let mut tree: BTreeMap<State, Option<V>> = BTreeMap::new();
         let mut joined = vec![false; plan.pins.len()];
         joined[0] = true;
-        for s in &pin_access[0] {
-            tree.insert(*s, Some(0));
+        for (s, center) in &pin_access[0] {
+            tree.insert(*s, Some(*center));
         }
         let mut edge_cache: HashMap<(State, u8), bool> = HashMap::new();
         let mut via_cache: HashMap<(i32, i32), bool> = HashMap::new();
@@ -211,7 +217,7 @@ fn route_pass(design: &Design, rules: &RouteRules, order: &[usize], plans: &[Net
             }
             let mut goal: HashMap<State, usize> = HashMap::new();
             for &k in &remaining {
-                for s in &pin_access[k] {
+                for s in pin_access[k].keys() {
                     goal.entry(*s).or_insert(k);
                 }
             }
@@ -297,13 +303,13 @@ fn route_pass(design: &Design, rules: &RouteRules, order: &[usize], plans: &[Net
             chain.reverse();
             let target = goal[&end];
             let mut points: Vec<(V, u8)> = Vec::new();
-            if let Some(Some(k)) = tree.get(&chain[0]) {
-                points.push((plan.pins[*k].center, chain[0].layer));
+            if let Some(Some(center)) = tree.get(&chain[0]) {
+                points.push((*center, chain[0].layer));
             }
             for s in &chain {
                 points.push((node(*s, grid), s.layer));
             }
-            points.push((plan.pins[target].center, end.layer));
+            points.push((pin_access[target][&end], end.layer));
             // Emit: a via where the layer changes, a segment elsewhere,
             // straight runs merged.
             let mut new_tracks: Vec<(V, V, u8)> = Vec::new();
@@ -333,8 +339,8 @@ fn route_pass(design: &Design, rules: &RouteRules, order: &[usize], plans: &[Net
                 tree.entry(*s).or_insert(None);
             }
             joined[target] = true;
-            for s in std::mem::take(&mut pin_access[target]) {
-                tree.insert(s, Some(target));
+            for (s, center) in &pin_access[target] {
+                tree.insert(*s, Some(*center));
             }
             // New copper of this net does not change what is legal for it.
         }
@@ -349,6 +355,7 @@ impl Router for GridRouter {
     }
 
     fn route(&self, design: &Design, rules: &RouteRules) -> Result<RouteOutcome, String> {
+        bg::validate_footprint_cutouts(design)?;
         if design.board.outline.len() < 3 {
             return Err("the board has no outline to route inside".into());
         }
@@ -361,7 +368,7 @@ impl Router for GridRouter {
             cells: HashMap::new(),
             edges: bg::edge_segments(design),
             outline: design.board.outline.iter().map(|p| p.v()).collect(),
-            cutouts: design.board.cutouts.iter().map(|c| c.iter().map(|p| p.v()).collect()).collect(),
+            cutouts: bg::cutout_polygons(design).iter().map(|c| c.iter().map(|p| p.v()).collect()).collect(),
             cell: 1_000_000.0,
         };
         let items = bg::copper_items(design);
@@ -384,10 +391,13 @@ impl Router for GridRouter {
             let class = design.net_class(&net.name);
             let mut pins = Vec::new();
             for group in groups {
-                // One pin stands for each already-connected island: its first pad.
-                let item = &group[0];
-                let copper = items.iter().find(|i| &i.item == item).expect("pad is copper");
-                pins.push(Pin { item: item.clone(), center: copper.shape.center().pt().v(), shape: copper.shape.clone(), front: copper.front, back: copper.back });
+                let mut landings = group.iter().map(|item| {
+                    let copper = items.iter().find(|i| &i.item == item).expect("pad is copper");
+                    Pin { item: item.clone(), center: copper.shape.center().pt().v(), shape: copper.shape.clone(), front: copper.front, back: copper.back, alternatives: Vec::new() }
+                });
+                let mut first = landings.next().expect("connected island has a pad");
+                first.alternatives.extend(landings);
+                pins.push(first);
             }
             let cs: Vec<V> = pins.iter().map(|p| p.center).collect();
             let bb = BBox::of(&cs);

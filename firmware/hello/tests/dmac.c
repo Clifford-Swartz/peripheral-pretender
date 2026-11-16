@@ -52,7 +52,7 @@
 #define ST_PEND         0x01U
 #define ST_BUSY         0x02U
 #define ST_FERR         0x04U
-#define TRIG_TC0_OVF    0x15U
+#define TRIG_TC0_OVF    TC0_DMAC_ID_OVF
 #define BYTE            (VALID | BEATSIZE(0) | SRCINC | DSTINC)
 
 typedef struct {
@@ -221,9 +221,9 @@ static void check_registers(void)
     DM->DMAC_CRCCTRL = 0xFFFFU;
     put_checked("crcctrl", DM->DMAC_CRCCTRL, 0x3F0F, 4);
     DM->DMAC_CRCCTRL = 0U;
-    DM->DMAC_PRICTRL = 0xFFFFFFFFU;
-    put_checked("prictrl", DM->DMAC_PRICTRL, 0x8F8F8F8F, 8);
-    DM->DMAC_PRICTRL = 0U;
+    PP_DMAC_PRICTRL(DM) = 0xFFFFFFFFU;
+    put_checked("prictrl", PP_DMAC_PRICTRL(DM), 0x8F8F8F8F, 8);
+    PP_DMAC_PRICTRL(DM) = 0U;
     DM->DMAC_CHID = 0xFFU;
     put_checked("chid", DM->DMAC_CHID, 0x0F, 2);
     DM->DMAC_CHID = 0U;
@@ -582,7 +582,7 @@ static void check_arbitration(void)
 
         restart();
         if (c == 1U) {
-            DM->DMAC_PRICTRL = 0x80U;
+            PP_DMAC_PRICTRL(DM) = 0x80U;
         }
         if (c == 3U) {
             DM->DMAC_CTRL = DMAENABLE | 0x0100U;
@@ -610,7 +610,7 @@ static void check_arbitration(void)
         console_puts(nm[c]);
         put_checked("", ok, 32, 2);
         if (c == 1U) {
-            put_checked("lvlpri", DM->DMAC_PRICTRL, 0x80, 8);
+            put_checked("lvlpri", PP_DMAC_PRICTRL(DM), 0x80, 8);
         }
         if (c == 3U) {
             put_checked("b_pending", DM->DMAC_PENDCH, 2, 3);
@@ -717,12 +717,12 @@ static void check_rules(void)
     console_puts("swrst");
     DM->DMAC_CTRL = 0U;
     wait_ctrl_off();
-    DM->DMAC_PRICTRL = 0x0101U;
+    PP_DMAC_PRICTRL(DM) = 0x0101U;
     DM->DMAC_DBGCTRL = 1U;
     DM->DMAC_CHID = 3U;
     DM->DMAC_CHCTRLB = TRIGSRC(7);
     DM->DMAC_CTRL = SWRST;
-    put_checked("pri", DM->DMAC_PRICTRL, 0, 8);
+    put_checked("pri", PP_DMAC_PRICTRL(DM), 0, 8);
     put_checked("dbg_kept", DM->DMAC_DBGCTRL, 1, 2);
     put_checked("qos", DM->DMAC_QOSCTRL, 0x2A, 2);
     DM->DMAC_CHID = 3U;

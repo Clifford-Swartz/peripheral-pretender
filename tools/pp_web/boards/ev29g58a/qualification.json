@@ -1,0 +1,1007 @@
+{
+  "schema": "pp-board-facts/1",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "review": "Source review; physical hardware revision and fitted options have not been independently inspected.",
+  "package": {
+    "name": "QFN48",
+    "pinout": "CMJH48",
+    "pin_count": 48,
+    "pins": [
+      {
+        "number": 1,
+        "pad": "PA00"
+      },
+      {
+        "number": 2,
+        "pad": "PA01"
+      },
+      {
+        "number": 3,
+        "pad": "PA02"
+      },
+      {
+        "number": 4,
+        "pad": "PA03"
+      },
+      {
+        "number": 5,
+        "pad": "AVSS"
+      },
+      {
+        "number": 6,
+        "pad": "AVDD"
+      },
+      {
+        "number": 7,
+        "pad": "PB08"
+      },
+      {
+        "number": 8,
+        "pad": "PB09"
+      },
+      {
+        "number": 9,
+        "pad": "PA04"
+      },
+      {
+        "number": 10,
+        "pad": "PA05"
+      },
+      {
+        "number": 11,
+        "pad": "PA06"
+      },
+      {
+        "number": 12,
+        "pad": "PA07"
+      },
+      {
+        "number": 13,
+        "pad": "PA08"
+      },
+      {
+        "number": 14,
+        "pad": "PA09"
+      },
+      {
+        "number": 15,
+        "pad": "PA10"
+      },
+      {
+        "number": 16,
+        "pad": "PA11"
+      },
+      {
+        "number": 17,
+        "pad": "VDDIO"
+      },
+      {
+        "number": 18,
+        "pad": "GND"
+      },
+      {
+        "number": 19,
+        "pad": "PB10"
+      },
+      {
+        "number": 20,
+        "pad": "PB11"
+      },
+      {
+        "number": 21,
+        "pad": "PA12"
+      },
+      {
+        "number": 22,
+        "pad": "PA13"
+      },
+      {
+        "number": 23,
+        "pad": "PA14"
+      },
+      {
+        "number": 24,
+        "pad": "PA15"
+      },
+      {
+        "number": 25,
+        "pad": "PA16"
+      },
+      {
+        "number": 26,
+        "pad": "PA17"
+      },
+      {
+        "number": 27,
+        "pad": "PA18"
+      },
+      {
+        "number": 28,
+        "pad": "PA19"
+      },
+      {
+        "number": 29,
+        "pad": "PA20"
+      },
+      {
+        "number": 30,
+        "pad": "PA21"
+      },
+      {
+        "number": 31,
+        "pad": "PA22"
+      },
+      {
+        "number": 32,
+        "pad": "PA23"
+      },
+      {
+        "number": 33,
+        "pad": "PA24"
+      },
+      {
+        "number": 34,
+        "pad": "PA25"
+      },
+      {
+        "number": 35,
+        "pad": "GND"
+      },
+      {
+        "number": 36,
+        "pad": "VDDIO"
+      },
+      {
+        "number": 37,
+        "pad": "PB22"
+      },
+      {
+        "number": 38,
+        "pad": "PB23"
+      },
+      {
+        "number": 39,
+        "pad": "PA27"
+      },
+      {
+        "number": 40,
+        "pad": "RESET_N"
+      },
+      {
+        "number": 41,
+        "pad": "PA28"
+      },
+      {
+        "number": 42,
+        "pad": "GND"
+      },
+      {
+        "number": 43,
+        "pad": "VDDCORE"
+      },
+      {
+        "number": 44,
+        "pad": "VDDIN"
+      },
+      {
+        "number": 45,
+        "pad": "PA30"
+      },
+      {
+        "number": 46,
+        "pad": "PA31"
+      },
+      {
+        "number": 47,
+        "pad": "PB02"
+      },
+      {
+        "number": 48,
+        "pad": "PB03"
+      }
+    ],
+    "source": "dfp",
+    "extra_terminal": {
+      "number": 49,
+      "pad": "GND",
+      "source": "guide-c",
+      "note": "U4 exposed pad shown on schematic; not a GPIO or an additional CMJH48 numbered signal pin."
+    }
+  },
+  "sources": [
+    {
+      "id": "guide-c",
+      "document": "DS70005552C",
+      "revision": "C (2026-09)",
+      "sha256": "d19a43dc7e7e2c0c37b8b5587c58e238e71c0af4b4c96b1b8f5bc5d2c7a41e24",
+      "sections": [
+        "3.1.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "4.1.1",
+        "4.2",
+        "4.3",
+        "6 (sheets 18-21)"
+      ]
+    },
+    {
+      "id": "datasheet-h",
+      "document": "DS60001632H",
+      "revision": "H (2026)",
+      "sha256": "b5b81c05ee290f2cf3ee553109eb8aba81fe4ca3fd6ba20644a540f20f00427b",
+      "sections": [
+        "package/pinout",
+        "I/O multiplexing",
+        "operating conditions"
+      ]
+    },
+    {
+      "id": "dfp",
+      "document": "PIC32CM-JH_DFP 1.3.221 / PIC32CM5164JH01048.atdf",
+      "revision": "ATDF timestamp 2024-08-19",
+      "sha256": "9358ad0b1c296aa0a53533790b1f6a108dac90db8df42f31a3d96e7aac456a57",
+      "sections": [
+        "CMJH48 pinout",
+        "device variants",
+        "PORT and mux signals"
+      ]
+    }
+  ],
+  "edge_connector": {
+    "id": "J5",
+    "pin_count": 48,
+    "pins": [
+      {
+        "number": 1,
+        "pad": null,
+        "label": "NC",
+        "source": "guide-c",
+        "role": "nc",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.1",
+          "number": 1
+        }
+      },
+      {
+        "number": 2,
+        "pad": null,
+        "label": "ID",
+        "source": "guide-c",
+        "role": "unmodeled-control",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.2",
+          "number": 1
+        }
+      },
+      {
+        "number": 3,
+        "pad": "PA00",
+        "label": "PA00 (target UART TX)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA00",
+        "catalog_pin": {
+          "header": "J5.3",
+          "number": 1
+        }
+      },
+      {
+        "number": 4,
+        "pad": "PA01",
+        "label": "PA01 (target UART RX)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA01",
+        "catalog_pin": {
+          "header": "J5.4",
+          "number": 1
+        }
+      },
+      {
+        "number": 5,
+        "pad": "PA30",
+        "label": "PA30 (SWCLK; debugger shared)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA30",
+        "catalog_pin": {
+          "header": "J5.5",
+          "number": 1
+        }
+      },
+      {
+        "number": 6,
+        "pad": "PA27",
+        "label": "PA27 (button/debug GPIO)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA27",
+        "catalog_pin": {
+          "header": "J5.6",
+          "number": 1
+        }
+      },
+      {
+        "number": 7,
+        "pad": "PB10",
+        "label": "PB10",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PB10",
+        "catalog_pin": {
+          "header": "J5.7",
+          "number": 1
+        }
+      },
+      {
+        "number": 8,
+        "pad": "PB11",
+        "label": "PB11",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PB11",
+        "catalog_pin": {
+          "header": "J5.8",
+          "number": 1
+        }
+      },
+      {
+        "number": 9,
+        "pad": "PA08",
+        "label": "PA08 (I2C SDA; 2.2k pull-up)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA08",
+        "catalog_pin": {
+          "header": "J5.9",
+          "number": 1
+        }
+      },
+      {
+        "number": 10,
+        "pad": "PA09",
+        "label": "PA09 (I2C SCL; 2.2k pull-up)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA09",
+        "catalog_pin": {
+          "header": "J5.10",
+          "number": 1
+        }
+      },
+      {
+        "number": 11,
+        "pad": "PA12",
+        "label": "PA12",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA12",
+        "catalog_pin": {
+          "header": "J5.11",
+          "number": 1
+        }
+      },
+      {
+        "number": 12,
+        "pad": "PA15",
+        "label": "PA15",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA15",
+        "catalog_pin": {
+          "header": "J5.12",
+          "number": 1
+        }
+      },
+      {
+        "number": 13,
+        "pad": "PA13",
+        "label": "PA13",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA13",
+        "catalog_pin": {
+          "header": "J5.13",
+          "number": 1
+        }
+      },
+      {
+        "number": 14,
+        "pad": "PA14",
+        "label": "PA14",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA14",
+        "catalog_pin": {
+          "header": "J5.14",
+          "number": 1
+        }
+      },
+      {
+        "number": 15,
+        "pad": null,
+        "label": "GND",
+        "source": "guide-c",
+        "role": "ground",
+        "bench_net": "GND",
+        "catalog_pin": {
+          "header": "J5.15",
+          "number": 1
+        }
+      },
+      {
+        "number": 16,
+        "pad": "PA22",
+        "label": "PA22",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA22",
+        "catalog_pin": {
+          "header": "J5.16",
+          "number": 1
+        }
+      },
+      {
+        "number": 17,
+        "pad": "PA23",
+        "label": "PA23",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA23",
+        "catalog_pin": {
+          "header": "J5.17",
+          "number": 1
+        }
+      },
+      {
+        "number": 18,
+        "pad": "PA24",
+        "label": "PA24",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA24",
+        "catalog_pin": {
+          "header": "J5.18",
+          "number": 1
+        }
+      },
+      {
+        "number": 19,
+        "pad": "PA21",
+        "label": "PA21",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA21",
+        "catalog_pin": {
+          "header": "J5.19",
+          "number": 1
+        }
+      },
+      {
+        "number": 20,
+        "pad": "PA19",
+        "label": "PA19 (user LED)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA19",
+        "catalog_pin": {
+          "header": "J5.20",
+          "number": 1
+        }
+      },
+      {
+        "number": 21,
+        "pad": "PB02",
+        "label": "PB02 (touch; population-dependent)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PB02",
+        "catalog_pin": {
+          "header": "J5.21",
+          "number": 1
+        }
+      },
+      {
+        "number": 22,
+        "pad": null,
+        "label": "NC",
+        "source": "guide-c",
+        "role": "nc",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.22",
+          "number": 1
+        }
+      },
+      {
+        "number": 23,
+        "pad": null,
+        "label": "NC",
+        "source": "guide-c",
+        "role": "nc",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.23",
+          "number": 1
+        }
+      },
+      {
+        "number": 24,
+        "pad": null,
+        "label": "GND",
+        "source": "guide-c",
+        "role": "ground",
+        "bench_net": "GND",
+        "catalog_pin": {
+          "header": "J5.24",
+          "number": 1
+        }
+      },
+      {
+        "number": 25,
+        "pad": null,
+        "label": "GND",
+        "source": "guide-c",
+        "role": "ground",
+        "bench_net": "GND",
+        "catalog_pin": {
+          "header": "J5.25",
+          "number": 1
+        }
+      },
+      {
+        "number": 26,
+        "pad": null,
+        "label": "NC",
+        "source": "guide-c",
+        "role": "nc",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.26",
+          "number": 1
+        }
+      },
+      {
+        "number": 27,
+        "pad": "PA28",
+        "label": "PA28",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA28",
+        "catalog_pin": {
+          "header": "J5.27",
+          "number": 1
+        }
+      },
+      {
+        "number": 28,
+        "pad": "PB03",
+        "label": "PB03 (touch shield; population-dependent)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PB03",
+        "catalog_pin": {
+          "header": "J5.28",
+          "number": 1
+        }
+      },
+      {
+        "number": 29,
+        "pad": "PA27",
+        "label": "PA27 (button/debug GPIO)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA27",
+        "catalog_pin": {
+          "header": "J5.29",
+          "number": 1
+        }
+      },
+      {
+        "number": 30,
+        "pad": "PA10",
+        "label": "PA10",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA10",
+        "catalog_pin": {
+          "header": "J5.30",
+          "number": 1
+        }
+      },
+      {
+        "number": 31,
+        "pad": "PA20",
+        "label": "PA20",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA20",
+        "catalog_pin": {
+          "header": "J5.31",
+          "number": 1
+        }
+      },
+      {
+        "number": 32,
+        "pad": "PA25",
+        "label": "PA25",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA25",
+        "catalog_pin": {
+          "header": "J5.32",
+          "number": 1
+        }
+      },
+      {
+        "number": 33,
+        "pad": "PA11",
+        "label": "PA11",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA11",
+        "catalog_pin": {
+          "header": "J5.33",
+          "number": 1
+        }
+      },
+      {
+        "number": 34,
+        "pad": null,
+        "label": "GND",
+        "source": "guide-c",
+        "role": "ground",
+        "bench_net": "GND",
+        "catalog_pin": {
+          "header": "J5.34",
+          "number": 1
+        }
+      },
+      {
+        "number": 35,
+        "pad": "PA02",
+        "label": "PA02",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA02",
+        "catalog_pin": {
+          "header": "J5.35",
+          "number": 1
+        }
+      },
+      {
+        "number": 36,
+        "pad": "PA03",
+        "label": "PA03",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA03",
+        "catalog_pin": {
+          "header": "J5.36",
+          "number": 1
+        }
+      },
+      {
+        "number": 37,
+        "pad": "PB08",
+        "label": "PB08",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PB08",
+        "catalog_pin": {
+          "header": "J5.37",
+          "number": 1
+        }
+      },
+      {
+        "number": 38,
+        "pad": "PA04",
+        "label": "PA04",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA04",
+        "catalog_pin": {
+          "header": "J5.38",
+          "number": 1
+        }
+      },
+      {
+        "number": 39,
+        "pad": "PA05",
+        "label": "PA05",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA05",
+        "catalog_pin": {
+          "header": "J5.39",
+          "number": 1
+        }
+      },
+      {
+        "number": 40,
+        "pad": "PA06",
+        "label": "PA06",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA06",
+        "catalog_pin": {
+          "header": "J5.40",
+          "number": 1
+        }
+      },
+      {
+        "number": 41,
+        "pad": "PB09",
+        "label": "PB09",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PB09",
+        "catalog_pin": {
+          "header": "J5.41",
+          "number": 1
+        }
+      },
+      {
+        "number": 42,
+        "pad": "PA07",
+        "label": "PA07",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA07",
+        "catalog_pin": {
+          "header": "J5.42",
+          "number": 1
+        }
+      },
+      {
+        "number": 43,
+        "pad": null,
+        "label": "VTG",
+        "source": "guide-c",
+        "role": "target-rail",
+        "bench_net": "3V3",
+        "catalog_pin": {
+          "header": "J5.43",
+          "number": 1
+        }
+      },
+      {
+        "number": 44,
+        "pad": null,
+        "label": "GND",
+        "source": "guide-c",
+        "role": "ground",
+        "bench_net": "GND",
+        "catalog_pin": {
+          "header": "J5.44",
+          "number": 1
+        }
+      },
+      {
+        "number": 45,
+        "pad": "PA31",
+        "label": "PA31 (SWDIO; debugger shared)",
+        "source": "guide-c",
+        "role": "gpio",
+        "bench_net": "PA31",
+        "catalog_pin": {
+          "header": "J5.45",
+          "number": 1
+        }
+      },
+      {
+        "number": 46,
+        "pad": null,
+        "label": "RESET",
+        "source": "guide-c",
+        "role": "unmodeled-control",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.46",
+          "number": 1
+        }
+      },
+      {
+        "number": 47,
+        "pad": null,
+        "label": "VOFF",
+        "source": "guide-c",
+        "role": "unmodeled-control",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.47",
+          "number": 1
+        }
+      },
+      {
+        "number": 48,
+        "pad": null,
+        "label": "VBUS",
+        "source": "guide-c",
+        "role": "unmodeled-power",
+        "bench_net": null,
+        "catalog_pin": {
+          "header": "J5.48",
+          "number": 1
+        }
+      }
+    ],
+    "geometry": {
+      "basis": "Catalog top image at 20 px/mm; guide 2.54 mm contact pitch",
+      "image_sha256": "d3a9dd97a9cd21f1f7b3962daa1cb8f634302b69eaba0bf04966ceb99dae9587",
+      "estimated_position_uncertainty_mm": 0.2,
+      "manufacturing_coordinates": false
+    }
+  },
+  "connections": [
+    {
+      "id": "vcom",
+      "pads": [
+        "PA00",
+        "PA01"
+      ],
+      "kind": "debugger",
+      "constraint": "SERCOM1 PAD0 target TX and PAD1 target RX are shared with the debugger UART. Preserve the capture path during qualification; a different mux needs a separate UART/observation plan.",
+      "source": "guide-c"
+    },
+    {
+      "id": "swd",
+      "pads": [
+        "PA30",
+        "PA31"
+      ],
+      "kind": "debugger",
+      "constraint": "SWCLK/SWDIO are shared with the on-board debugger through cut straps. Do not repurpose them during attached-debug qualification. Edge connectivity depends on strap continuity.",
+      "source": "guide-c"
+    },
+    {
+      "id": "button",
+      "pads": [
+        "PA27"
+      ],
+      "kind": "loaded",
+      "constraint": "PA27 is duplicated on J5 pins 6 and 29 and shared with SW1/debug GPIO. The schematic has a 33k pull-up, a 300-ohm switch path and 0.1uF filtering; it is not an unloaded stimulus pad.",
+      "source": "guide-c"
+    },
+    {
+      "id": "led",
+      "pads": [
+        "PA19"
+      ],
+      "kind": "loaded",
+      "constraint": "User LED loading is present. Guide text and schematic disagree on active polarity; retain catalog active_low=true pending direct observation and do not use this pad as an unloaded analog/digital reference.",
+      "source": "guide-c"
+    },
+    {
+      "id": "i2c-pullups",
+      "pads": [
+        "PA08",
+        "PA09"
+      ],
+      "kind": "loaded",
+      "constraint": "R25/R26 provide 2.2k pull-ups to the target rail. Account for them in open-drain, pull and analog tests; do not treat these as unloaded pads.",
+      "source": "guide-c"
+    },
+    {
+      "id": "touch",
+      "pads": [
+        "PB02",
+        "PB03"
+      ],
+      "kind": "population-dependent",
+      "constraint": "Touch electrode/shield and edge connections share these pads through populated resistor options. Rework references in guide prose conflict with the schematic; inspect population/continuity before an unloaded external fixture. Do not automate the stated resistor rework.",
+      "source": "guide-c"
+    },
+    {
+      "id": "can",
+      "pads": [
+        "PB22",
+        "PB23"
+      ],
+      "kind": "transceiver",
+      "constraint": "CAN1 TX/RX connect to the onboard ATA6561, not J5. CAN0 is exposed on PA24/PA25 and alternate CAN1 pins on PB10/PB11. Bus-level tests need reviewed standby jumper, termination, supply and a second node; internal loopback is separate coverage.",
+      "source": "guide-c"
+    },
+    {
+      "id": "lin",
+      "pads": [
+        "PA16",
+        "PA17",
+        "PA18"
+      ],
+      "kind": "transceiver",
+      "constraint": "SERCOM1 LIN TX/RX/enable connect to U12. The schematic names ATA663211 while prose names ATA6661. J12 can tie USB 5V to VS_LIN; external VS requires reviewed isolation, limits, jumper population and a bus fixture.",
+      "source": "guide-c"
+    }
+  ],
+  "unloaded_edge_gpio_candidates": [
+    "PA02",
+    "PA03",
+    "PA04",
+    "PA05",
+    "PA06",
+    "PA07",
+    "PA10",
+    "PA11",
+    "PA12",
+    "PA13",
+    "PA14",
+    "PA15",
+    "PA20",
+    "PA21",
+    "PA22",
+    "PA23",
+    "PA24",
+    "PA25",
+    "PA28",
+    "PB08",
+    "PB09",
+    "PB10",
+    "PB11"
+  ],
+  "reset": {
+    "pad": "RESET_N",
+    "edge_contact": 46,
+    "constraint": "Debugger shared with a 100k target pull-up; not a GPIO."
+  },
+  "supplies": {
+    "target_rail": "VTG",
+    "nominal_v": 3.3,
+    "source": "guide-c",
+    "constraint": "Kit regulator/debugger limits narrow the MCU operating range. Power and absolute-maximum facts remain in board.json; no voltage-range qualification is claimed.",
+    "allowed_operating_range_v": [
+      2.7,
+      3.6
+    ]
+  },
+  "clocks": {
+    "fitted_external_crystals": [],
+    "source": "guide-c",
+    "constraint": "PA00/PA01 oscillator alternatives are occupied by VCOM; crystal tests require a separate reviewed fixture."
+  },
+  "documentation_conflicts": [
+    {
+      "id": "uart-directions",
+      "sources": [
+        "guide-c",
+        "dfp"
+      ],
+      "status": "unresolved",
+      "resolution": "Use exact SERCOM1 PAD0 target-TX / PAD1 target-RX selection corroborated by the schematic and existing UART execution. Figure 4-1 and Table 4-6 use inconsistent CDC direction labels; retain the discrepancy."
+    },
+    {
+      "id": "touch-rework-references",
+      "sources": [
+        "guide-c"
+      ],
+      "status": "unresolved",
+      "resolution": "Do not perform automatic resistor rework. Section 4.2.3 names R20/R40 and R41/R42, while the target schematic shows R20/R19 edge links, R21/R22 touch series resistors and the LIN sheet uses R40/R41. Verify physical population/continuity before isolating touch pads."
+    },
+    {
+      "id": "led-polarity",
+      "sources": [
+        "guide-c"
+      ],
+      "status": "unresolved",
+      "resolution": "Keep the existing catalog polarity until direct observation: section 4.2.1 says drive low, but the target schematic draws the LED/resistor path toward GND. GPIO readback is not proof of optical polarity."
+    },
+    {
+      "id": "lin-transceiver",
+      "sources": [
+        "guide-c"
+      ],
+      "status": "unresolved",
+      "resolution": "Verify the fitted part before electrical LIN assumptions: section 4.2.5 names ATA6661, but the LIN schematic labels U12 ATA663211."
+    }
+  ],
+  "physical_qualification_complete": false,
+  "remaining": [
+    "Independently inspect hardware revision, strap continuity and populated touch/CAN/LIN options.",
+    "Resolve optical LED polarity on the exact board.",
+    "Review a per-mode plan for every peripheral instance; validate each selected fixture against these shared/reserved pads."
+  ]
+}

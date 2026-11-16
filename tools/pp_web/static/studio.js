@@ -485,7 +485,12 @@ const Studio = (() => {
     $("circuit-fit").onclick=()=>{box=JSON.parse(svg.dataset.bounds||"[0,0,900,520]");svg.setAttribute("viewBox",box.join(" "));};
     setView(view,false);
   }
-  return {init, selectComponent, project(data) {
+  return {init, selectComponent, showView:setView, revealProbe(net,gpio,next){
+    const key=gpio?.match(/^pin:([^/]+)\//)?.[1];
+    if(next==='simulation'&&key&&twins[key])select(key);
+    if(net)selectNet(net);
+    setView(next);
+  }, project(data) {
     if(!data)return;
     if(workspaceMsg)workspaceMsg.project=data;
     project=data; chosen=data.ui.selected;

@@ -46,8 +46,205 @@ the integration suite uses a deterministic local provider with real MCP calls.
 
 This first harness adapts JAC Workbench's MIT-licensed agent loop and stdio MCP
 client. It does not yet import desktop voice, session management, or additional
-MCP servers. It operates on the simulated bench; physical programming is not
-exposed. Existing model-coverage and manufacturing-validation limits still apply.
+MCP servers. Physical programming/debugging is available through the installed
+official MPLAB Debug Adapter, with a separate approval for the exact device,
+probe serial and ELF. Existing model-coverage and manufacturing-validation limits
+still apply.
+
+PP starts MPLAB in a private VS Code helper profile for each hardware session.
+Firmware, source breakpoints, stepping and inspection remain in the main window;
+PP connects directly to the official backend's DAP server. A blocked or crashed
+vendor helper is supervised independently, and stopped-generation tokens prevent
+inspection of an earlier session. Reconnect waits for verified process cleanup;
+failed cleanup keeps the probe reserved. A crash does not automatically reflash
+the board: the next authorized launch creates a fresh helper. The helper uses
+the installed MPLAB extensions and device packs; it can open a separate VS Code
+window. Windows recovery is physically tested on the AVR64EA48 Curiosity Nano.
+
+For repeatable hardware acceptance, prepare an isolated fixture with
+`scripts/prepare_hardware_chat_fixture.py`, then run
+`scripts/run_hardware_recovery_test.py --help`. Its default fault kills only
+the fixture helper's vendor backend; `--fault worker` kills the helper host
+itself and checks recovery of its orphaned backend. The runner requires the
+fixture marker, an exact probe serial and a fresh report path. Unit checks run
+with `node test/hardware-host-unit.js` and `node test/debugger-unit.js` here.
+
+PP's chat can now create the verification setup from an open project. It
+discovers saved `*.mplab.json` configurations (or declared hardware launch
+configurations), the official build tasks, ELF paths, connected MPLAB probes,
+kit target devices/interfaces and matching USB serial ports. Legacy MPLAB X
+`.X` projects should first be imported using the official MPLAB importer.
+
+Use `workspace_firmware_discover`, then `workspace_firmware_setup_preview` with
+the expected lines and completion marker from the user or an existing test
+specification. Only unique compatible choices are selected automatically;
+configuration/task/probe IDs resolve other cases. The preview shows the exact
+project, task, device, probe, UART and recipe. `workspace_firmware_setup_apply`
+creates an undoable unsaved editor change; save its `config_path` explicitly.
+Setup does not program the board. Changed metadata/tasks, manual recipe edits,
+incompatible known kit targets and disappeared/ambiguous UARTs are refused.
+
+The saved `build_task_id` distinguishes native tasks that share a display label.
+The same ID appears in `workspace_list_tasks` and can also be passed to
+`workspace_run_task`. Rediscover the setup when moving a project or changing its
+target/output/task. Correctness expectations are explicit; observed output is
+not automatically turned into a passing specification.
+Saved-recipe planning activates the official MPLAB task provider and waits for
+the exact task after reopening VS Code; probe discovery is not required again.
+Verification waits up to 30 seconds for another project task to finish, then
+rechecks the saved edits and approved plan before building.
+
+For the same test on the twin and silicon, add this optional field once to the
+saved recipe, or pass it to `workspace_firmware_setup_preview`:
+
+```json
+"simulation": {
+  "board": "ev66e56a",
+  "engine": "renode",
+  "timeout_ms": 20000,
+  "required_features": ["firmware"]
+}
+```
+
+Renode is the primary engine and the default when `simulation.engine` is omitted.
+Setup previews save that choice explicitly. Use `"engine": "qemu"` for a reference
+or compatibility test; existing explicit choices are preserved. Isolated paired
+tests report a missing runtime or capability without substituting another engine.
+The board ID must resolve to the exact physical target device. Planning records
+the board definition and runtime executable hashes. Verification builds once,
+runs the snapshot in an isolated simulator, and programs those same ELF bytes
+to the approved probe. The visible bench stays available. The run report adds
+`simulation`, `hardware_status`, and `comparison`: declared completion/expected/
+forbidden/exit checks appear side by side. Raw UART byte equality is informative;
+different VDD or temperature readings do not fail otherwise matching checks.
+
+`passed` verifies only the declared test on both targets. Matching failures stay
+`failed`; differing check outcomes produce `diverged` without assigning a cause.
+Missing runtimes, observed unimplemented accesses, guest-error accesses, and
+unsupported or unreviewed required catalog features appear as explicit coverage
+gaps. A passing physical test with these gaps returns `coverage_gap`, never a
+verified pair. Catalog limitations remain visible even when the checks pass.
+Timeouts, crashes, changed snapshots and unconfirmed cleanup stay `incomplete`.
+Simulator failures do not suppress the separately authorized physical test;
+cancellation or an altered ELF stops it. Old recipes without `simulation` retain
+hardware-only verification. This runner expects bounded UART self-tests; it does
+not reproduce externally driven buttons, fixtures or analog waveforms.
+The current simulator runner also needs a terminal `PP:EXIT <decimal>` line;
+seeing another completion marker followed by a simulator timeout is incomplete.
+
+Renode reports model warnings, unimplemented accesses and unmapped accesses from
+its file logger. Debug-level begin/end markers prove logging was active for the
+run; absent markers remain a diagnostics coverage gap. Generic register tables
+report exercised storage-only behavior and unmapped registers without changing
+firmware-visible values. Counts describe emitted messages, with generic accesses
+deduplicated per register/direction. These logs cover observed accesses and do
+not establish model completeness. The Windows path helper resolves existing
+ancestors so new log files also work under profile paths containing spaces.
+Renode model and runner source hashes join the executable hash in the plan.
+
+Physical paired acceptance covers the AVR64EA48 Nano with QEMU (`--suite paired`)
+and the JH01 Nano with Renode (`--suite board-paired`). The board fixture is made
+from the existing hello source and an exact catalog target using
+`scripts/prepare_firmware_board_fixture.py`. It checks an injected blink-count
+fault, its fix and a repeat with one ELF/build per pair. `--reuse-recipe` repeats
+the saved passing setup in a fresh host without rediscovery or source edits.
+ARM hardware sessions default to ordinary programming, avoiding vendor CRC
+applets that can time out before execution; an explicit manual launch `properties`
+setting still wins. The bundled Python includes PyYAML for Renode's platform generator.
+All native suites require a dedicated fixture marker, exact probe/device
+identity, and a fresh report destination. `paired-chat` exercises the earlier
+AVR saved-recipe case through the actual chat and configured model.
+
+For broader board coverage, `scripts/prepare_firmware_peripheral_fixture.py`
+creates one recipe/build task per case from `acceptance/selftests/<board>.json`.
+Run the native acceptance harness with `--suite peripherals`; `--cases adc,dmac`
+rechecks selected cases without recreating the setup. The full matrix checks all
+declared targets before flashing, saves each result, and continues across test
+failures while requiring the probe to return to idle. Its overall result remains
+failing when any case fails or is incomplete. Unavailable peripherals and fixtures
+stay explicit gaps in the manifest.
+
+The JH01 matrix currently has paired passes for TC, RTC, DMAC, ADC, DAC, EIC,
+EVSYS and AC. CCL and NVMCTRL disagree with hardware; TCC remains incomplete.
+These limits and dated captures live in the exact-device coverage catalog and
+`models/evidence/jh01-peripherals-2026-11-14.json`. They do not qualify sibling
+boards or every mode of the passing peripherals. Shared self-tests adapt DFP
+spellings, IRQ/trigger/pin selections and flash geometry from target facts;
+their behavioral checks and tolerances are preserved. TCC synchronization waits
+now terminate with a failed check instead of hanging indefinitely.
+
+For manual setup, define a project recipe once at
+`.pp/firmware-test.json` (or pass another project path to `firmware_plan`):
+
+```json
+{
+  "version": 1,
+  "build_task": "Build firmware",
+  "program": "build/firmware.elf",
+  "target": {
+    "device": "AVR64EA48",
+    "tool": "PKOB nano",
+    "serial": "YOUR_PROBE_SERIAL",
+    "interface": "UPDI"
+  },
+  "serial": {
+    "baud": 115200,
+    "timeout_ms": 15000,
+    "expected_lines": ["self-test PASS"],
+    "completion_line": "PP:EXIT 0"
+  }
+}
+```
+
+Use an existing unique VS Code build-task label and the board's actual USB
+serial. `serial.usb_serial` can select a separate USB-UART adapter; it defaults
+to the probe serial. PP requires exactly one matching physical port. Optional
+`debug_expressions` requests up to eight real debugger values after the run.
+Optional `serial.start_line` frames repeating output at an exact complete line;
+startup bytes remain in the report, and any nonzero `PP:EXIT` remains a failure.
+Expected and forbidden lines match whole lines. Serial timeouts, truncated
+output, unknown build completion and failed cleanup produce `incomplete`.
+
+The chat uses `workspace_firmware_plan` then `workspace_firmware_verify`.
+Approval shows the task, program, probe, serial settings and expectations; a
+changed recipe/task invalidates the plan. Save source edits before verification.
+PP preserves the previous ELF in the run directory and makes the build task
+produce its output again, allowing incremental builders to relink existing
+objects. It flashes a separate ELF snapshot and records its SHA-256. A failed
+build restores the previous ELF when no replacement exists and never flashes it.
+
+Each run writes `.pp/runs/<run-id>/report.json`, including build status, physical
+UART bytes/text, debugger evidence, phase timestamps and cleanup state. The chat
+gets a bounded summary. Add `.pp/runs/` to the project's ignore file when run
+artifacts should stay local. A firmware assertion failure returns `failed` with
+evidence; a full pass requires the declared serial checks and confirmed cleanup.
+The ordinary live-chat acceptance diagnosed and fixed the averaging fixture on
+the Nano in one user request and 12 tool calls, with zero failed tool calls.
+The standard Windows bundle includes pyserial; a configured development Python
+must have pyserial installed. Run acceptance with
+`scripts/run_hardware_recovery_test.py --suite firmware` or `--suite firmware-chat`
+(the latter also needs a configured acceptance model endpoint).
+
+AVR header constants can be inspected with `workspace_firmware_definitions`.
+It returns bounded macro/enum declarations from the installed device header,
+including source paths and line numbers, without evaluating target expressions.
+This covers constants such as `ADC_LEFTADJ_bm` that the runtime adapter cannot
+resolve. The current lookup supports AVR device-pack header layouts. Workspace
+source replacement also accepts normalized line endings while preserving the
+document's LF/CRLF format, version checks and unique-match protection.
+
+Native onboarding acceptance uses the existing ADC application in a native
+MPLAB project with the official CMake task provider and XC8. A retained LEFTADJ
+flag caused a real differential-conversion self-check failure; the same saved
+recipe verified its fix and a repeat run. Strict real-model chat setup/diagnosis/
+fix/verification passed in one user request, 31 tool calls and zero failed calls.
+The existing rotary project's PIC32CM target was also discovered and refused
+with the connected AVR Nano. Physical coverage remains Windows/AVR64EA48.
+Windows MPLAB builds require a Windows-native CMake; the acceptance profile used
+the installed UCRT64 CMake in its process PATH instead of MSYS `/usr/bin/cmake`.
+No global tool settings were changed. Run `--suite onboarding` for the native
+test or `--suite onboarding-chat` for the ordinary chat test, using the same
+acceptance runner and fixture guards described above.
 
 In the standalone browser, the workspace retains its original view tabs. Select a
 component once and keep that selection across views. Circuit uses schematic

@@ -34,7 +34,7 @@ MAX_UART_CHARS = 64 * 1024
 MAX_TRACE_LINES = 200
 
 INSTRUCTIONS = f"""\
-Peripheral Pretender runs Microchip MCU firmware on a QEMU digital twin.
+Peripheral Pretender runs Microchip MCU firmware on Renode or QEMU digital twins.
 twin_machines shows which machines the QEMU build offers; the default board
 is {DEFAULT_MACHINE} (PIC32CM5164JH01100 Curiosity Pro, UART = SERCOM4 VCOM)
 for Arm ELFs and {DEFAULT_AVR_MACHINE} (AVR64EA48 Curiosity Nano, UART =
@@ -56,6 +56,14 @@ pcb_checks after placement/routing and pcb_export to save a local ZIP (review by
 default; fabrication is blocked on implemented preflight failures). A ready check
 is not full electrical or fabricator validation. Mutations are visible in the UI;
 say what you change. Prefer scoped part edits to replacing the whole bench.
+For imported Rust boards, pcb_board identifies the actual physical footprints and
+provides session/revision tokens required by pcb_place, pcb_remove_route,
+pcb_history and pcb_routed_simulation. pcb_routes returns real track segments
+and vias; new native track creation is not yet supported. pcb_connectivity shows
+copper islands, pcb_signal_map shows generated mappings/model limits, and
+pcb_pad_probe reads a bounded live signal snapshot. Routed digital connection
+changes can restart firmware; analog PCB faults are not simulated. Never use
+legacy route counts or placements as a substitute for imported-board geometry.
 
 The bench_* tools drive the live bench instead: the workspace the user sees
 in VS Code (or a browser), with its boards, Click boards and firmware, each

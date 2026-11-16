@@ -191,6 +191,64 @@ run.
 
 ## What this does not prove
 
+### Saved simulator/silicon peripheral matrix in PP chat
+
+A workspace can save `.pp/peripheral-suite.json` (version 1) with exact `board`,
+`device`, probe `serial`, `engine` (Renode by default), `cases` and `gaps`.
+Each case contains a unique `id`, `peripheral`, `scope`, and workspace-relative
+`config_path` pointing to a normal firmware-test recipe. Every selected recipe
+must resolve to the same exact target, tool, interface, board and engine.
+For Renode, save `simulation.revision` as the observed numeric silicon revision
+when known. The plan resolves and reports the revision, checks it against the
+exact descriptor, binds it into approval/runtime identity, and requires it to
+agree across cases. It never infers the physical revision from a family name.
+Fixture preparation accepts `--revision` to write it into every case recipe.
+
+For repeatable Renode CPU conditions, a recipe can also save
+`simulation.execution: {"mips":48,"max_block_size":1}`. Both bounded integers
+are required and every case must agree. The runtime and plan identities
+bind them; the runner reads actual settings before and after execution and
+the worker rejects a missing/mismatched attestation. Omission retains legacy
+defaults. Fixture preparation accepts paired `--mips` and `--max-block-size`
+options. These controls do not establish cycle accuracy or change interactive
+demo pacing.
+
+Ask PP chat to run the peripheral matrix. `workspace_firmware_suite_plan`
+resolves all selected recipes/tasks/runtime hashes before the first build or
+connection. `workspace_firmware_suite_verify` takes that unchanged `plan_id`
+and executes the matrix as one approved action. Optional `cases` selects a
+subset; use the same selection for planning and verification. Physical approval
+shows the target and every selected build, ELF, serial check and simulator.
+
+The workflow owns the build/debugger across cases, builds once per case and
+tests an immutable ELF in both places. Completed failing checks remain evidence
+and the matrix continues. Cancellation, incomplete execution, changed future
+recipes or uncertain probe cleanup stop it. Each case keeps its usual report;
+the matrix saves `suite-report.json` under `.pp/runs/<id>`, including partial
+results, counts and declared gaps. All cases passing with fixture gaps produces
+`coverage_gap`, not a claim of complete peripheral coverage.
+Observed divergence or failing declared checks take precedence over coverage
+gaps; a gap cannot turn a known simulator or hardware failure into only a gap.
+
+To resume, pass a saved workspace `suite-report.json` as `resume_report` to
+both suite tools and approve the new plan. Every selected case is rebuilt.
+Unchanged ELF/target/task/recipe/runtime/scope plus verified raw transcripts
+allow a prior clean pair to be retained as `reused`; all other cases run
+fresh. The matrix exposes `counts.reused` and `uniform_fresh_run: false`.
+Source reports/snapshots are hash-bound and preserved; a running report's
+owner must be confirmed absent. Omit `resume_report` for fresh acceptance.
+`firmware-resume-unit.js` covers changed inputs, evidence corruption, repeated
+resumes and live-owner refusal. The isolated native fixture/harness also tests
+cancellation during a real owned Renode process after one completed case,
+probe/process cleanup and resumption in a separate VS Code host; see
+`docs/design/board-qualification.md`.
+
+`scripts/prepare_firmware_peripheral_fixture.py` creates this saved format from
+`acceptance/selftests/ev29g58a.json`. The native acceptance suite exercises the
+same production matrix tools rather than a private loop around individual tools.
+
+### Limits of existing evidence
+
 Nothing here is silicon except the last row. A table can be wrong and every layer
 pass: on the PIC32CM Lx the data sheet and ATDF both give `NVMCTRL.ADDR` a 16-bit
 offset, which cannot reach 512 KB of flash; the table now keeps 22 bits, by

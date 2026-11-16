@@ -1,5 +1,136 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-14 broader JH01 peripheral coverage:** Added a reviewed eleven-case
+manifest at `acceptance/selftests/ev29g58a.json` and reusable per-case recipes via
+`scripts/prepare_firmware_peripheral_fixture.py`. The native harness
+`--suite peripherals` runs the production plan/verify workflow and supports
+`--cases` for focused rechecks. One build/ELF per Renode/silicon pair, exact probe
+identity, persistent results, and idle-probe cleanup are checked throughout.
+
+Paired passes: TC, RTC, DMAC, ADC, DAC, EIC, EVSYS, AC. Two Renode naming bugs
+were fixed: ADC SCALEDAVDD and DMA PRICTRL0 arbitration. Four regression cases
+build and execute the ADC/DMA self-tests for both JH01 and MC00; all pass.
+Eight adapted MC00 self-tests also compile. SDK compatibility maps equivalent
+ADC/DAC/RTC/DMA names; stimulus uses the exact TC IRQ, DMA trigger, LED pin and
+flash geometry. Existing checks/tolerances are retained. TCC sync waits are now
+bounded, reporting the failing source line and SYNCBUSY before PP:EXIT failure.
+
+Open findings: the full CCL test passes Renode but physical JH01 reports 16
+failures (register protection and truth/pad/sequencer/timing paths). NVMCTRL
+passes Renode but physical timing differs and it reaches an unexpected HardFault.
+TCC does not finish in Renode; silicon fails synchronization at the LUPD/UPDATE
+buffer step. Do not change these tests to claim parity. TSENS is absent on the
+exact chip; the full FREQM test needs an unpopulated external crystal; the MC00
+I2C/SPI fixture conflicts with JH01 VCOM and expects Pro-board peripherals.
+
+Coverage is recorded for the exact JH01 Nano in `models/registry.json` and
+`models/evidence/jh01-peripherals-2026-11-14.json`, with scoped board comparisons
+and explicit limits. No sibling board inherits this evidence. Local native
+reports: `jh01-peripheral-matrix1.json` and `jh01-peripheral-recheck1.json`; the
+matrix remains failing because unresolved cases are retained. No release made.
+Final checks: 118 Python tests passed (one skipped, three unrelated release/source
+checks excluded), four firmware/hardware Node suites passed, and whitespace checks
+passed. A fresh saved-recipe hello run passed on Renode and silicon after the
+matrix, returning the probe to idle and leaving the board on known passing firmware.
+
+**2026-11-14 Renode/JH01 paired acceptance:** Renode's unified runner now
+returns verified Debug-level log spans and observed unimplemented, unmapped and
+other warning/error summaries. Missing begin/end markers stay a coverage gap.
+Generic PP_RegBlock accesses report storage-only behavior or missing registers,
+deduplicated per register/direction, without changing firmware-visible values.
+Fixed Windows short paths for new log files under a profile containing spaces;
+the old helper could silently lose the file. Paired runtime identity also hashes
+Renode model and runner sources. PyYAML is now staged for the platform generator.
+
+The exact JH01 Nano passed physical/Renode comparison: an injected two-blink
+implementation failed the existing three-blink expectation on both, the fix
+passed on both, and a repeat passed. Each pair built once and used the same ELF.
+Official ARM programming initially failed in the vendor CRC smart-programming
+applet; ARM launches now default to ordinary programming, with explicit manual
+launch properties taking precedence. AVR defaults are unchanged. All hardware
+operations use the isolated official MPLAB backend and return the probe to idle.
+Native evidence is in the local `jh01-paired-native3.json` report; earlier failed
+reports are retained. See `scripts/prepare_firmware_board_fixture.py`,
+`vscode/test/firmware-board-paired-suite.js`, `tests/renode/test_diagnostics.py`.
+
+**2026-11-14 engine direction:** Renode is the user's primary engine going
+forward. The bench already prefers Renode; saved paired-test planning now also
+defaults to Renode and setup previews persist the engine explicitly. Chat guidance
+uses Renode for new work and treats QEMU as a reference/compatibility choice.
+Explicit existing recipes are preserved; isolated verification never silently
+changes engines. Keep Renode diagnostics gaps visible. The connected board is
+the PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A), PIC32CM5164JH01048,
+probe MC020093005RYN000804, COM12. Its exact-board Renode hello test passed on
+2026-11-14; this initial check was simulation only. The local bundled JH01 board,
+device-family and Renode source packs have since been refreshed for paired use.
+
+**2026-11-14 paired firmware verification:** Saved recipes and setup previews
+accept an optional `simulation` block (exact board, engine, timeout, required
+catalog features). `firmware_verify` builds once and uses one hashed ELF snapshot
+for an isolated twin run and the approved physical probe. Reports compare the
+same declared UART checks; matching failures remain failures, raw analog value
+differences are informational, and model/runtime gaps remain explicit. The ADC
+LEFTADJ fault failed on both QEMU and the AVR64EA48 Nano; its fix and a repeat
+passed on both. Adding the unsupported analog-cosimulation requirement returned
+`coverage_gap` despite passing UART checks. Each pair observed exactly one native
+MPLAB build. Cancellation killed the owned Python/QEMU descendants and preserved
+existing runtimes. Old hardware-only recipes still work. See
+`vscode/src/agent/firmware-simulation.ts`,
+`vscode/hardware-worker/firmware_simulation.py`, `vscode/test/firmware-paired-*`,
+`tests/test_firmware_simulation.py`, and the recipe documentation in
+`vscode/README.md`. This is local development; no VSIX was published. Renode's
+initial missing-diagnostics gap was subsequently addressed in the entry above.
+Cold-start planning now activates the official MPLAB task provider and waits for
+the exact task, sharing discovery's readiness behavior without enumerating probes.
+Verification waits up to 30 seconds for existing project tasks, then rechecks
+the approved plan and saved edits. Strict fresh-window real-model chat acceptance
+passed with one request, two tool calls and zero failed calls; it preserved the
+source/recipe and reported the intentional coverage gap accurately. Final checks:
+28 Node unit suites, 33 Python checks, TypeScript compilation, and actual bundled
+QEMU cancellation passed. Three unrelated release-pack/source checks were excluded.
+
+**2026-11-14 hardware recovery:** PP hardware launches now use `pp-hardware`
+with the official MPLAB backend in a supervised, private VS Code helper.
+The main window owns the shared DAP session and manual controls. Process
+identities survive helper death so cleanup also catches orphaned backends;
+reconnect awaits verified release, and failed cleanup quarantines the probe.
+Backend crash, helper-host crash, rapid reconnect and ordinary manual launch
+passed on the dedicated AVR64EA48 Nano. The 21 Node unit suites and two recovery
+runner tests pass. See `vscode/src/hardware.ts`, `vscode/hardware-worker/`,
+`vscode/test/hardware-host-unit.js` and `scripts/run_hardware_recovery_test.py`.
+This is a local development change; no extension release was published.
+
+**2026-11-14 firmware workflow:** `workspace_firmware_plan` and
+`workspace_firmware_verify` use a reusable `.pp/firmware-test.json` recipe.
+They track build process exit, preserve/recreate the ELF for incremental builds,
+flash a hashed snapshot, capture physical UART before resume, inspect requested
+debug expressions and verify probe cleanup. Reports and ELF snapshots live in
+`.pp/runs/`. The Nano averaging fixture reproduced 952 instead of 3000, passed
+all four cases after a uint32_t accumulator fix, and passed a repeat without
+reconfiguration. Strict ordinary real-model chat acceptance passed in one user
+request, 12 tool calls and zero failed calls. See the recipe and runner usage in
+`vscode/README.md`; `--suite firmware` runs deterministic physical acceptance and
+`--suite firmware-chat` runs the ordinary live chat case. Only the dedicated
+Windows Nano/probe has been physically tested for this workflow.
+
+**2026-11-14 automatic setup:** `workspace_firmware_discover`,
+`workspace_firmware_setup_preview` and `workspace_firmware_setup_apply` resolve
+native MPLAB metadata, exact task IDs, ELF, kit/probe/interface and USB UART.
+Preview is read-only; apply is an undoable unsaved recipe edit. Expectations come
+from the user or an existing specification. The native ADC application was
+copied into an isolated native MPLAB/XC8 project, its retained LEFTADJ fault was
+reproduced and fixed on the Nano, and the saved recipe passed a repeat. Strict
+real-model setup/diagnosis/fix/verification passed in one request, 31 tool calls
+and zero failed calls. The existing rotary project's PIC32CM/AVR mismatch was
+also refused. Windows-native CMake was selected only in acceptance-process PATH;
+global tool settings were preserved. AVR installed-header lookups now expose
+compile-time mask/enum declarations with provenance, and source replacement
+handles LF/CRLF consistently. Native/header discovery uses the isolated helper;
+late callbacks from older worker generations cannot tear down a new session.
+See `vscode/README.md`, `vscode/src/agent/firmware-setup.ts`,
+`vscode/src/agent/firmware-discovery.ts`, `--suite onboarding` and
+`--suite onboarding-chat` in the acceptance runner.
+
 **2026-10-13:** set up on the personal PC and finished QEMU part B. The twin now runs `hello.elf`
 to `PP:EXIT 0` with an empty model backlog. See "Part B result" below.
 

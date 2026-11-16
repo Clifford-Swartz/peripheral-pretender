@@ -40,7 +40,7 @@ Engines: a board's twin runs on pp-qemu or on Renode (tools/pp_renode).
 Which: the workspace's choice for that board ({"type": "engine", "twin":
 key, "engine": "qemu"|"renode"|"auto"}), else the workspace's for all its
 boards (the same message without "twin"), else $PP_TWIN_ENGINE, else the
-board's own (board.json "engine"), else pp-qemu. A board chosen for Renode
+board's own (board.json "engine"), else Renode. A board chosen for Renode
 runs on pp-qemu when Renode cannot run it as the workspace has it (a Click
 with no Renode model, a recording, a fault): {"type": "engine", "engine":
 the one wanted, "running": the one running, "reason": why not the one
@@ -154,11 +154,11 @@ ENGINES = ("qemu", "renode")
 def board_engine(board: dict) -> str:
     """The engine @board runs on unless the workspace says otherwise:
     $PP_TWIN_ENGINE, else board.json "engine" (a kit Renode alone runs says
-    so in its "kit" block), else pp-qemu; as the bench layer picks it
+    so in its "kit" block), else Renode; as the bench layer picks it
     (tools/bench/drivers/twin_engines.choose())."""
     pick = str(os.environ.get("PP_TWIN_ENGINE") or board.get("engine") or
-               (board.get("kit") or {}).get("engine") or "qemu").lower()
-    return pick if pick in ENGINES else "qemu"
+               (board.get("kit") or {}).get("engine") or "renode").lower()
+    return pick if pick in ENGINES else "renode"
 
 
 def board_engines(board: dict) -> list[str]:
@@ -466,6 +466,9 @@ class Twin:
             self.pads = sorted(bonded)
             self.ain = {p: a for p, a in self.ain.items() if p in bonded}
         self.session: Session | None = None
+        self.debug_run: dict | None = None
+        self.debug_launch_token: str | None = None
+        self._session_cleanups: set[asyncio.Task] = set()
         # The engine it runs on (docs/design/renode-workspace.md): the
         # workspace's choice for it (None: the workspace's for all, else
         # the board's own), the one running now, why that is not the one
@@ -600,7 +603,7 @@ class Twin:
         gaps = []
         if record:
             gaps.append("record and replay need pp-qemu's event recorder")
-        if debug:
+        if debug and not feats["debug"]:
             gaps.append("the debugger attaches to pp-qemu's gdb stub")
         plugged = [c["id"] for c in self.clicks.values() if c] + \
             [w["id"] for w in self.wired().values() if w["plugged"]]
@@ -1175,9 +1178,13 @@ class Twin:
             await self.dgi.stop()
         self.dgi = None
 
-    async def stop(self) -> None:
+    async def stop(self, *, expected_debug_token: str | None = None) -> bool:
         """Stop its QEMU (and the circuit simulated with it)."""
         async with self.lock:
+            if expected_debug_token and expected_debug_token not in ((self.debug_run or {}).get('token'), self.debug_launch_token):
+                return False
+            self.debug_run = None
+            self.debug_launch_token = None
             await self._stop_dgi()
             if self.session:
                 await self.session.stop()
@@ -1187,24 +1194,29 @@ class Twin:
             if self.running_engine:
                 self.running_engine = None
                 self.emit(self.engine_message())
+            return True
 
     async def run(self, elf: Path, debug_port: int | None = None, *,
                   deterministic: bool = False, replay: dict | None = None,
-                  pace: bool = True) -> bool:
+                  pace: bool = True, revision: int | None = None,
+                  debug_token: str | None = None,
+                  expected_debug_token: str | None = None) -> bool:
         """Run @elf (False if it did not start). With @debug_port, QEMU
         starts paused with its gdbstub on that port. @deterministic: a run
         that can be recorded; @replay: a recording to repeat (its machine
         and inputs), paced to real time or not."""
-        if not replay:
-            self.replaying = None
         engine, why = self.pick_engine(
             record=deterministic or bool(replay), debug=debug_port is not None)
+        if revision is not None and engine != 'renode':
+            raise ValueError('An explicit silicon revision requires Renode')
         if engine is None:
             self.emit({"type": "status", "state": "error",
                        "error": f"Renode alone runs this board, and {why}"})
             return False
         if engine == "renode":
-            started = await self._run_renode(elf)
+            started = await self._run_renode(elf, debug_port, revision=revision,
+                                           debug_token=debug_token,
+                                           expected_debug_token=expected_debug_token)
             if started is not None:
                 return started
             # Renode found at the start that it cannot: pp-qemu, saying why
@@ -1214,6 +1226,14 @@ class Twin:
                            "error": f"Renode alone runs this board, and {why}"})
                 return False
         async with self.lock:
+            if expected_debug_token and (self.debug_run or {}).get('token') != expected_debug_token:
+                return False
+            if debug_port is not None and self not in self.app.twins:
+                return False
+            if not replay:
+                self.replaying = None
+            self.debug_run = None
+            self.debug_launch_token = debug_token if debug_port is not None else None
             await self._stop_dgi()
             if self.session:
                 await self.session.stop()
@@ -1281,6 +1301,7 @@ class Twin:
                 self.emit({"type": "status", "state": "error", "error": str(e)})
                 return False
             if debug_port is not None:
+                self.debug_run = self.debug_receipt(elf, debug_port, debug_token)
                 self.emit({"type": "status", "state": "running",
                            "elf": f"{elf.name} (debugger on {debug_port})"})
             return True
@@ -1302,7 +1323,18 @@ class Twin:
                         "bus": " ".join(f.lower() for f in fits)}
         return out
 
-    async def _run_renode(self, elf: Path) -> bool | None:
+    def debug_receipt(self, elf: Path, port: int, token: str | None,
+                      revision: int | None = None) -> dict:
+        import hashlib
+        import uuid
+        return dict(token=token or uuid.uuid4().hex, twin=self.key,
+                    board=self.board['id'], engine=self.running_engine,
+                    endpoint=f'127.0.0.1:{port}', revision=revision,
+                    elf=str(elf), elf_sha256=hashlib.sha256(elf.read_bytes()).hexdigest())
+
+    async def _run_renode(self, elf: Path, debug_port: int | None = None, *,
+                          revision: int | None = None, debug_token: str | None = None,
+                          expected_debug_token: str | None = None) -> bool | None:
         """Run @elf on Renode, as run() does on pp-qemu: the console, the
         pads, the buttons, the Clicks in sockets and wired to pads with
         what they show, the parts bench, the timeline's pads. None: Renode
@@ -1310,6 +1342,13 @@ class Twin:
         nothing runs."""
         rs = renode_session()
         async with self.lock:
+            if expected_debug_token and (self.debug_run or {}).get('token') != expected_debug_token:
+                return False
+            if debug_port is not None and self not in self.app.twins:
+                return False
+            self.replaying = None
+            self.debug_run = None
+            self.debug_launch_token = debug_token if debug_port is not None else None
             await self._stop_dgi()
             if self.session:
                 await self.session.stop()
@@ -1332,7 +1371,7 @@ class Twin:
                 self.unsupported.append("the data visualizer (DGI)")
             self.emit(self.engine_message())
             session = rs.RenodeSession(
-                self.board, elf, self.emit,
+                self.board, elf, lambda message: self._renode_message(session, message),
                 groups=tuple(sorted(set(pin_groups(self.board)) |
                                     set(groups))),
                 clicks=self.renode_clicks(), watch=self.click_watch(),
@@ -1340,7 +1379,8 @@ class Twin:
                 bench_active=bool(groups), bench_groups=groups,
                 bench_analog=tuple((a["pad"], a["path"], a["property"])
                                    for a in self.board.get("analog_out", [])),
-                duty=True, trace=True, hold=True, frame_s=1 / 30)
+                duty=True, trace=True, hold=True, frame_s=1 / 30,
+                revision=revision)
             session.unsupported = list(self.unsupported)
             self.session = session
             try:
@@ -1351,7 +1391,11 @@ class Twin:
                         await session.set_click(
                             slot, ctl["property"],
                             round(c["values"][ctl["id"]] * ctl["scale"]))
+                if debug_port is not None:
+                    await session.start_gdb(debug_port)
                 await session.release()
+                if getattr(session, 'proc', None) is not None and session.proc.returncode is not None:
+                    raise ConnectionError('Renode exited during launch')
             except Exception as e:
                 # What Renode says it cannot do, or a Renode that did not
                 # start: pp-qemu runs it, and the page gets the reason
@@ -1360,8 +1404,37 @@ class Twin:
                 self.running_engine = None
                 self.engine_reason = str(e) if isinstance(e, rs.Unsupported) \
                     else f"Renode did not start it ({e})"
+                if debug_port is not None:
+                    # A failed debug launch must not silently change engines.
+                    self.emit({'type':'status','state':'error','error':self.engine_reason})
+                    return False
                 return None
+            if debug_port is not None:
+                self.debug_run = self.debug_receipt(elf, debug_port, debug_token, revision)
             return True
+
+    def _renode_message(self, session, message: dict) -> None:
+        if self.session is not session:
+            return  # Late output from a replaced process has no current owner.
+        if message.get('type') == 'status' and message.get('state') == 'stopped':
+            token = (self.debug_run or {}).get('token') or self.debug_launch_token
+            self.debug_run = None
+            self.debug_launch_token = None
+            self.running_engine = None
+            if token:
+                self.app.debug_launches.finish(token)
+            async def cleanup():
+                async with self.lock:
+                    if self.session is session:
+                        try:
+                            await session.stop()
+                            self.session = None
+                        except Exception as error:
+                            self.emit(dict(type='status', state='error', error=f'Renode cleanup failed: {error}'))
+            task = asyncio.create_task(cleanup())
+            self._session_cleanups.add(task)
+            task.add_done_callback(self._session_cleanups.discard)
+        self.emit(message)
 
     async def start(self, elf: Path | None = None) -> None:
         """Run @elf, else what it ran last (an upload), else its default"""
@@ -1458,6 +1531,8 @@ class App:
         self.tmp = Path(tempfile.mkdtemp(prefix="pp_web_"))
         self.lock = asyncio.Lock()
         self.twins: list[Twin] = []
+        from .debug_launch import DebugLaunches
+        self.debug_launches = DebugLaunches()
         self.offers: list[dict] = store.offers()    # what can be downloaded
         self.installing: str | None = None
         self.pack_task: asyncio.Task | None = None
@@ -1639,13 +1714,23 @@ class App:
         return data if isinstance(data, dict) else {}
 
     def project_document(self) -> dict:
+        from . import pcb_probe, pcb_routed
         doc = self.project.reconcile(self.twins, self.bench, self.selected,
                                      CLICKS, ADAPTERS)
         # What "Make a board from this" still lacks, per board
         lacks = {t.key: product.missing(
             t.board, {s: c["id"] for s, c in t.clicks.items() if c})
             for t in self.twins}
-        return {**doc, "design_api": 1, "pcb_library": pcb.LIBRARY,
+        probe_bindings, probe_report = pcb_probe.compile_project(doc, pcb.pin_map)
+        native_report = pcb.native_report(doc)
+        routed_report = pcb_routed.inspect(doc, probe_bindings, native_report, pcb.pin_map)
+        if native_report:
+            pcb_routed.constrain_probes(probe_bindings, routed_report, native_report['connectivity'])
+        return {**doc, "design_api": 2, "pcb_library": pcb.LIBRARY,
+                "pcb_probe_bindings": probe_bindings,
+                "pcb_probe_report": probe_report,
+                "pcb_native_report": native_report,
+                "pcb_routed_report": routed_report,
                 "pcb_options": {c["id"]: pcb.options(c) for c in doc["components"]},
                 "pcb_states": pcb.states(doc, product.devices(), {
                     t["product"]["device"]: {"id": t["id"], "name": t["name"]}
@@ -1682,7 +1767,7 @@ class App:
                  **({"engine": self.engine_choice} if self.engine_choice
                     else {}),
                  "project": {k:v for k,v in self.project_document().items()
-                             if k not in ("pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "pcb_states", "design_api")},
+                             if k not in ("pcb_routed_report", "pcb_probe_report", "pcb_probe_bindings", "pcb_native_report", "pcb_library", "pcb_options", "pcb_pin_maps", "pcb_routing", "pcb_states", "design_api")},
                  "selected": self.selected, "watched": self.watch_seen},
                 indent=1), encoding="utf-8")
             pending.replace(self.workspace_file)
@@ -1962,6 +2047,7 @@ class App:
         (through jumpers, header holes and tags), with warnings for one
         no board can plug in. True if that changed."""
         b, old = self.bench, self.wired
+        routed = self.project_document()['pcb_routed_report'] if self.project.data['views']['pcb'].get('simulate_routed') else None
         wired, warn = {}, []
         roots: dict[str, set[str]] = {}
         for e in b.ends.up:
@@ -2051,6 +2137,9 @@ class App:
                                             for r in need))
             values = (old.get(cid) or {}).get("values") \
                 if (old.get(cid) or {}).get("id") == model else None
+            if routed and not routed['circuits'].get(cid, {}).get('connected', False):
+                ok = False
+                warn.append(f'{cid} ({name}): disconnected by routed PCB copper.')
             wired[cid] = {"id": model, "pins": pins, "plugged": ok,
                           "twin": owner.key, "circuit": name,
                           "drives": circuit.get("drives", []),
@@ -2466,7 +2555,9 @@ class App:
 
     def state(self) -> dict:
         t = self.primary
-        return {"board": t and t.board["id"], "name": t and t.board["name"],
+        from .process_guard import status as process_guard_status
+        return {"debug_protocol": 1, "debug_launch_protocol": 1, "process_guard": process_guard_status(), "debug": t.debug_run if t else None,
+                "board": t and t.board["id"], "name": t and t.board["name"],
                 "machine": t and t.board["machine"],
                 "elf": t.session.elf.name if t and t.session else None,
                 "twins": [{"key": o.key, "board": o.board["id"],
@@ -2479,6 +2570,27 @@ class App:
     async def api_state(self, request: web.Request) -> web.Response:
         return web.json_response(self.state())
 
+    async def debug_prepare(self, request: web.Request) -> web.Response:
+        data = await request.json()
+        if not isinstance(data, dict):
+            raise web.HTTPBadRequest(text='Supply a debug launch ticket')
+        token, port, sha = data.get('token'), data.get('port'), data.get('elf_sha256')
+        if not isinstance(token, str) or not re.fullmatch('[a-f0-9]{32}', token) or type(port) is not int or not 0 < port < 65536 or not isinstance(sha, str) or not re.fullmatch('[a-f0-9]{64}', sha):
+            raise web.HTTPBadRequest(text='Supply a ticket, loopback port and ELF digest')
+        twin = self.primary
+        if not twin or data.get('board') != twin.board['id']:
+            raise web.HTTPConflict(text='Debug board selection changed')
+        revision = data.get('revision')
+        if revision is not None and (type(revision) is not int or not 0 <= revision <= 15):
+            raise web.HTTPBadRequest(text='Choose silicon revision 0..15')
+        self.debug_launches.reserve(token, twin, (twin.board['id'], port, sha, revision))
+        return web.json_response({'ok': True, 'token': token, 'lease_seconds': 90})
+
+    async def debug_claim(self, request: web.Request) -> web.Response:
+        data = await request.json()
+        self.debug_launches.claim(data.get('token') if isinstance(data, dict) else None)
+        return web.json_response({'ok': True})
+
     async def firmware(self, request: web.Request) -> web.Response:
         data = await request.content.read(MAX_ELF + 1)
         if len(data) > MAX_ELF or data[:4] != b"\x7fELF":
@@ -2489,21 +2601,91 @@ class App:
         t = self.twin(request.query.get("twin")) or self.primary
         if not t:
             raise web.HTTPBadRequest(text="no board on the workspace")
-        name = Path(request.query.get("name") or "firmware.elf").name
-        elf = self.tmp / t.key / (name if name.endswith(".elf")
-                                  else "firmware.elf")
-        elf.parent.mkdir(exist_ok=True)
-        elf.write_bytes(data)
         debug = request.query.get("debug")
         if debug is not None and not (debug.isdigit() and
                                       0 < int(debug) < 65536):
             raise web.HTTPBadRequest(text="debug must be a TCP port")
+        if debug is not None and request.query.get('board') != t.board['id']:
+            raise web.HTTPConflict(text='Debug board selection changed; choose the exact board again')
+        revision = request.query.get('revision')
+        if revision is not None and (debug is None or not revision.isascii() or not revision.isdigit() or not 0 <= int(revision) <= 15):
+            raise web.HTTPBadRequest(text='revision requires a debug launch and integer 0..15')
+        if revision is not None:
+            desc = json.loads(store.path(f"devices/{t.board['device']}.json").read_text(encoding='utf8'))
+            if int(revision) not in (desc.get('core',{}).get('revisions') or {}).values():
+                raise web.HTTPBadRequest(text='Choose a declared exact-device silicon revision')
+            if t.pick_engine(debug=True)[0] != 'renode':
+                raise web.HTTPBadRequest(text='An explicit silicon revision requires Renode')
+        import uuid
+        import hashlib
+        supplied_token = request.query.get('debug_token')
+        lease = None
+        if supplied_token is not None:
+            if debug is None or not re.fullmatch('[a-f0-9]{32}', supplied_token):
+                raise web.HTTPBadRequest(text='Invalid debug launch ticket')
+            lease = self.debug_launches.upload(supplied_token, t,
+                (t.board['id'], int(debug), hashlib.sha256(data).hexdigest(),
+                 int(revision) if revision is not None else None))
+        token = supplied_token or (uuid.uuid4().hex if debug else None)
+        name = Path(request.query.get("name") or "firmware.elf").name
+        folder = self.tmp / t.key
+        if debug:
+            folder = folder / ('debug-' + token)
+        elf = folder / (name if name.endswith('.elf') else 'firmware.elf')
+        elf.parent.mkdir(parents=True, exist_ok=True)
+        elf.write_bytes(data)
         if debug is None:
             t.keep_firmware(elf)
-        ok = await t.run(elf, int(debug) if debug else None)
+        operation = t.run(elf, int(debug) if debug else None,
+                          revision=int(revision) if revision is not None else None,
+                          debug_token=token)
+        if lease is None:
+            ok = await operation
+        else:
+            lease['task'] = asyncio.create_task(operation)
+            try:
+                ok = await asyncio.shield(lease['task'])
+            except BaseException:
+                await self.debug_launches.cancel(token)
+                raise
+            if not ok or (t.debug_run or {}).get('token') != token or lease['state'] != 'uploading':
+                await self.debug_launches.cancel(token)
+                raise web.HTTPConflict(text='Debug launch was cancelled, replaced or failed')
+            lease['state'] = 'ready'
         if not ok:
             raise web.HTTPInternalServerError(text="the twin did not start")
-        return web.json_response({"ok": True})
+        return web.json_response({"ok": True, **({'debug': t.debug_run} if debug else {})})
+
+    async def debug_finish(self, request: web.Request) -> web.Response:
+        """Only the still-current debug run may be restarted after detach."""
+        import hashlib
+        data = await request.json()
+        token = data.get('token') if isinstance(data, dict) else None
+        if not isinstance(token, str) or not re.fullmatch('[a-f0-9]{32}', token):
+            raise web.HTTPBadRequest(text='Supply the owned debug token')
+        action = data.get('action', 'run')
+        if action not in ['run', 'stop']:
+            raise web.HTTPBadRequest(text='Choose run or stop after debugging')
+        if action == 'stop' and (token in self.debug_launches.entries or data.get('pending') is True):
+            await self.debug_launches.cancel(token)
+            return web.json_response({'ok': True, 'stopped': True})
+        twin = next((t for t in self.twins if (t.debug_run or {}).get('token') == token), None)
+        if not twin:
+            raise web.HTTPConflict(text='Debug run was replaced or stopped')
+        if action == 'stop':
+            stopped = await twin.stop(expected_debug_token=token)
+            if not stopped:
+                raise web.HTTPConflict(text='Debug run changed')
+            return web.json_response({'ok': True, 'stopped': True})
+        info = dict(twin.debug_run)
+        elf = Path(info['elf'])
+        if not elf.is_file() or hashlib.sha256(elf.read_bytes()).hexdigest() != info['elf_sha256']:
+            raise web.HTTPConflict(text='Debug ELF changed; refusing stale restart')
+        ok = await twin.run(elf, revision=info.get('revision'), expected_debug_token=token)
+        if not ok:
+            raise web.HTTPConflict(text='Debug run changed or could not restart')
+        self.debug_launches.finish(token)
+        return web.json_response({'ok': True, 'restarted': True, 'engine': twin.running_engine})
 
     async def ws(self, request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse(heartbeat=20)
@@ -2568,13 +2750,19 @@ class App:
             return await self.edit_circuit(req)
         elif kind == "pcb-edit":
             async with self.lock:
-                self.project_document()
+                before = self.project_document()
+                if req.get('action') == 'simulate-routed' and req.get('enabled') and before['pcb_routed_report']['blockers']:
+                    return ' '.join(before['pcb_routed_report']['blockers'])
                 try:
                     pcb.edit(self.project, req)
                 except ValueError as e:
                     return str(e)
                 self.save_workspace()
                 self.emit({"type": "project", "project": self.project_document()})
+                if self.update_wired():
+                    for twin in self.twins:
+                        twin.emit(twin.clicks_message())
+                await self._sync()
         elif kind == "project-view":
             self.project_document()
             try:
@@ -2808,6 +2996,25 @@ class App:
     async def api_project(self, request: web.Request) -> web.Response:
         return web.json_response(self.project_document())
 
+    async def api_pcb_probe(self, request: web.Request) -> web.Response:
+        from . import pcb_probe
+        doc = self.project_document()
+        component, pad = request.query.get('component'), request.query.get('pad')
+        native = doc['views']['pcb'].get('native')
+        candidates = ([c['reference'] for c in native['design']['components'] if component in (c['reference'], c.get('id'))]
+                      if native else [c['id'] for c in doc['components'] if component in (c['id'], c['ref'])])
+        if len(candidates) != 1 or pad not in doc['pcb_probe_bindings'].get(candidates[0], {}):
+            raise web.HTTPBadRequest(text='Unknown or ambiguous physical component/pad; inspect pcb_board and pcb_signal_map.')
+        binding = doc['pcb_probe_bindings'][candidates[0]][pad]
+        targets = {t.key: {'running': bool(t.session), 'levels': t.session.levels if t.session else {},
+                           'clicks': t.session.click_state if t.session else {}} for t in self.twins}
+        solved = json.loads(self.bench_view) if self.bench_view else {}
+        reading = pcb_probe.sample(binding, targets, solved, (doc.get('design') or {}).get('twin'))
+        return web.json_response({'project_id': doc['id'], 'reference': candidates[0], 'pad': pad,
+                                  'binding': {**binding, 'endpoints': binding['endpoints'][:12], 'endpoint_count': len(binding['endpoints'])},
+                                  'sample': reading, 'captured_at': time.time(),
+                                  'scope': 'Sampled simulator state; not a waveform capture or hardware measurement.'})
+
     async def api_models(self, request: web.Request) -> web.Response:
         try:
             return web.json_response(coverage(request.query.get('device'), request.query.get('board')))
@@ -2948,8 +3155,10 @@ class App:
             self.watcher.cancel()
         if self.pack_task:
             self.pack_task.cancel()
+        await self.debug_launches.close()
         for t in self.twins:
             await t.stop()
+            await asyncio.gather(*t._session_cleanups, return_exceptions=True)
         self._stop_analog()
 
 
@@ -2986,10 +3195,14 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.get("/", state.index),
         web.get("/board/{name}", state.board_file),
         web.post("/api/firmware", state.firmware),
+        web.post("/api/debug/finish", state.debug_finish),
+        web.post("/api/debug/prepare", state.debug_prepare),
+        web.post("/api/debug/claim", state.debug_claim),
         web.post("/api/board", state.api_board),
         web.get("/api/state", state.api_state),
         web.get("/api/bench", state.api_bench),
         web.get("/api/project", state.api_project),
+        web.get('/api/pcb/probe', state.api_pcb_probe),
         web.get("/api/models", state.api_models),
         web.get("/api/pcb/export", state.api_pcb_export),
         web.get("/api/pcb/export-report", state.api_pcb_export_report),
@@ -3023,6 +3236,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="workspace file (default: workspace.json in "
                          "PP_WEB_BENCH_DIR or ~/.pp_web)")
     args = ap.parse_args(argv)
+    from .process_guard import install as install_process_guard
+    install_process_guard()
     web.run_app(make_app(args.board, args.elf, args.watch, args.bench,
                          args.workspace, args.port),
                 host=args.host, port=args.port)

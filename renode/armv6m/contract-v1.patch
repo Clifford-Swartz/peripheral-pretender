@@ -1,0 +1,102 @@
+diff --git a/arch/arm/arch_exports.c b/arch/arm/arch_exports.c
+index b33985d6ab29f91d7073f88436432d5430fc9b44..d82c4be2ceaf9510cd44a672236c8320dfa55c2d 100644
+--- a/arch/arm/arch_exports.c
++++ b/arch/arm/arch_exports.c
+@@ -403,6 +403,30 @@ void tlib_set_secure_fault_status(uint32_t value)
+ 
+ EXC_VOID_1(tlib_set_secure_fault_status, uint32_t, value)
+ 
++/* PP's versioned Cortex-M0+ contract. Kept in a separately named library;
++ * the stock arm-m core and all other CPU types remain unchanged. */
++uint32_t tlib_pp_armv6m_contract()
++{
++    return 1;
++}
++EXC_INT_0(uint32_t, tlib_pp_armv6m_contract)
++
++uint32_t tlib_pp_get_mpu_control()
++{
++    return cpu->cp15.c1_sys & 7;
++}
++EXC_INT_0(uint32_t, tlib_pp_get_mpu_control)
++
++void tlib_pp_set_mpu_control(uint32_t value)
++{
++    uint32_t updated = (cpu->cp15.c1_sys & ~7u) | (value & 7);
++    if(updated != cpu->cp15.c1_sys) {
++        cpu->cp15.c1_sys = updated;
++        tlb_flush(cpu, 1, false);
++    }
++}
++EXC_VOID_1(tlib_pp_set_mpu_control, uint32_t, value)
++
+ uint32_t tlib_is_mpu_enabled()
+ {
+     return cpu->cp15.c1_sys & 0x1;
+diff --git a/arch/arm/cpu.h b/arch/arm/cpu.h
+index 6aeafb88bec1bf7e0f82ae8fbc7bcecb0438e731..9abce39d7b542ad7bdaaf5c4c6f4b10cd0d6dc25 100644
+--- a/arch/arm/cpu.h
++++ b/arch/arm/cpu.h
+@@ -906,6 +906,7 @@ static inline int arm_feature(const CPUState *env, int feature)
+ #define ARM_CPUID_CORTEXA9       0x410fc090
+ #define ARM_CPUID_CORTEXA15      0x412fc0f1
+ #define ARM_CPUID_CORTEXM0       0x410cc200
++#define ARM_CPUID_CORTEXM0PLUS   0x410CC601
+ #define ARM_CPUID_CORTEXM23      0x411cd200
+ #define ARM_CPUID_CORTEXM3       0x410fc231
+ #define ARM_CPUID_CORTEXM33      0x411fd210
+diff --git a/arch/arm/helper.c b/arch/arm/helper.c
+index a30d3842559939b0bf57f2b192e7831242a60385..e1e992e9f14a38a4845bd3e1ba8a9af110106a27 100644
+--- a/arch/arm/helper.c
++++ b/arch/arm/helper.c
+@@ -389,6 +389,7 @@ static void cpu_reset_model_id(CPUState *env, uint32_t id)
+             set_feature(env, ARM_FEATURE_THUMB_DIV);
+             set_feature(env, ARM_FEATURE_THUMB2);
+             break;
++        case ARM_CPUID_CORTEXM0PLUS:
+         case ARM_CPUID_CORTEXM0:
+             //  TODO: Those should not be present on M0 processors,
+             //        but some of our samples break without them.
+@@ -664,7 +665,7 @@ static const struct arm_cpu_t arm_cpu_names[] = {
+ 
+     //  TODO: M0+ shouldn't be the same as M3. It doesn't support hardware division.
+     { ARM_CPUID_CORTEXM0,       "cortex-m0"      },
+-    { ARM_CPUID_CORTEXM3,       "cortex-m0+"     },
++    { ARM_CPUID_CORTEXM0PLUS,       "cortex-m0+"     },
+     { ARM_CPUID_CORTEXM3,       "cortex-m1"      },
+     { ARM_CPUID_CORTEXM23,      "cortex-m23"     },
+     { ARM_CPUID_CORTEXM3,       "cortex-m3"      },
+@@ -2845,7 +2846,7 @@ static int get_phys_addr_mpu(CPUState *env, uint32_t address, int access_type, i
+             } else {
+                 background_result = pmsav7_check_default_mapping(address, prot, access_type);
+             }
+-        } else if(!is_user) {
++        } else if(!is_user && (env->cp15.c1_sys & 4)) {
+             background_result = cortexm_check_default_mapping(address, prot, access_type);
+         } else {
+             background_result = TRANSLATE_FAIL;
+@@ -3520,6 +3521,24 @@ inline int get_phys_addr(CPUState *env, uint32_t address, bool is_secure, int ac
+         }
+     }
+ 
++    /* Cortex-M0+ SCS ignores MPU regions/PRIVDEFENA (DUI0662B4.4.3),
++     * retaining privilege and execute-never rules even with MPU disabled.
++     * Check model identity: this tlib deliberately gives M0+ the V7 flag. */
++    if(env->cp15.c0_cpuid == ARM_CPUID_CORTEXM0PLUS && address >= 0xE000E000 && address <= 0xE000EFFF) {
++        *page_size = TARGET_PAGE_SIZE;
++        *phys_ptr = address;
++        *prot = !is_user ? PAGE_READ | PAGE_WRITE : 0;
++        ret = !is_user && access_type != ACCESS_INST_FETCH ? TRANSLATE_SUCCESS : TRANSLATE_FAIL;
++    } else if(env->cp15.c0_cpuid == ARM_CPUID_CORTEXM0PLUS &&
++              (env->v7m.exception == ARMV7M_EXCP_NMI || env->v7m.exception == ARMV7M_EXCP_HARD) &&
++              !(env->cp15.c1_sys & 2)) {
++        /* HFNMIENA=0: the fixed memory map applies inside these handlers.
++         * One-shot entries prevent permissions granted here leaking into
++         * privileged thread execution when the exception returns. */
++        *page_size = 0;
++        *phys_ptr = address;
++        ret = cortexm_check_default_mapping(address, prot, access_type);
++    } else
+     /* Handle v8M specific MPU */
+     if(arm_feature(env, ARM_FEATURE_V8)) {
+         *page_size = TARGET_PAGE_SIZE;

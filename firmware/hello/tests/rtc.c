@@ -128,7 +128,7 @@ static void test_matchclr(void)
 
     rtc_reset(DIV1 | RTC_MODE0_CTRLA_MATCHCLR_Msk |
               RTC_MODE0_CTRLA_COUNTSYNC_Msk);
-    M0.RTC_COMP = 20;
+    PP_RTC_COMP0(M0) = 20;
     sync();
     rtc_enable();
     M0.RTC_INTFLAG = 0xFFFF;
@@ -181,8 +181,8 @@ static void test_calendar(void)
     M2.RTC_CTRLA &= ~RTC_MODE0_CTRLA_ENABLE_Msk;
     sync();
     M2.RTC_CLOCK = clock_value(1, 2, 28, 23, 59, 58);
-    M2.RTC_ALARM = clock_value(0, 0, 0, 0, 0, 40);
-    M2.RTC_MASK = RTC_MODE2_MASK_SEL(3);   /* HHMMSS */
+    PP_RTC_ALARM0(M2) = clock_value(0, 0, 0, 0, 0, 40);
+    PP_RTC_MASK0(M2) = PP_RTC_MASK_SEL(3);   /* HHMMSS */
     sync();
     M2.RTC_INTFLAG = 0xFFFF;
     rtc_enable();
@@ -201,7 +201,7 @@ static void test_irq(void)
     uint32_t ms = 100;
 
     rtc_reset(DIV1 | RTC_MODE0_CTRLA_MATCHCLR_Msk);
-    M0.RTC_COMP = 9;
+    PP_RTC_COMP0(M0) = 9;
     sync();
     M0.RTC_INTENSET = RTC_MODE0_INTENSET_CMP0_Msk;
     cmp_irqs = 0;

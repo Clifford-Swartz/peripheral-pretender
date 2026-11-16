@@ -21,7 +21,7 @@
 
 static volatile unsigned int ovf_irqs;
 
-void TC0_Handler(void)
+void PP_TC0_HANDLER(void)
 {
     C8.TC_INTFLAG = TC_INTFLAG_OVF_Msk;
     ovf_irqs++;
@@ -36,6 +36,11 @@ static void sync(void)
 /* Software reset, then CTRLA (without ENABLE) */
 static void tc_reset(uint32_t ctrla)
 {
+    /* Reset requires a disabled timer (DS60001632H34.6.2.2). */
+    if (C8.TC_CTRLA & TC_CTRLA_ENABLE_Msk) {
+        C8.TC_CTRLA &= ~TC_CTRLA_ENABLE_Msk;
+        sync();
+    }
     C8.TC_CTRLA = TC_CTRLA_SWRST_Msk;
     sync();
     C8.TC_CTRLA = ctrla;

@@ -26,6 +26,30 @@ def test_nano_does_not_inherit_pro_silicon_validation():
     assert any('physical hardware' in s for s in data['board']['limitations'])
 
 
+def test_jh01_comparisons_remain_scoped_and_do_not_qualify_the_sibling_board():
+    data = coverage(board='ev29g58a')
+    assert data['board']['hardware_compared'] is True
+    assert set(data['board']['comparison_scope']) == {'TC','RTC','DMAC','ADC','DAC','EIC','EVSYS','AC','TCC','CCL','NVMCTRL','DIVAS','PORT','RSTC','CAN','SERCOM','WDT','FREQM','GCLK','OSCCTRL','DSU','PAC','MCRAMC','ICM','NVIC'}
+    model = data['models'][0]
+    assert model['device'] == 'pic32cm5164jh01048'
+    assert all(feature['status'] == 'partial' for feature in model['features'])
+    assert any('CCL:' in s for s in data['board']['limitations'])
+    assert any('NVMCTRL:' in s for s in data['board']['limitations'])
+    assert any('TCC:' in s for s in data['board']['limitations'])
+    assert any('RSTC:' in s and 'remain open' in s for s in data['board']['limitations'])
+    assert any(s.startswith('PORT:') and 'optical' in s.lower() for s in data['board']['limitations'])
+    assert coverage(board='ev81x90a')['board']['hardware_compared'] is False
+
+
+def test_current_rtc_summary_distinguishes_corrected_subset_from_historical_failure():
+    data=coverage(board='ev29g58a')
+    limits=data['board']['limitations']
+    assert not any(s.startswith('RTC: GP alias conformance is diverged') for s in limits)
+    rtc=next(s for s in limits if s.startswith('RTC:'))
+    assert 'corrected subset now passes' in rtc and 'latency' in rtc and 'remain open' in rtc
+    assert all(f['status']=='partial' for f in data['models'][0]['features'])
+
+
 @pytest.mark.parametrize('kwargs', [dict(device='pic32cm'), dict(board='../profiles'),
     dict(board='ev10n93a', device='pic32cm1216mc00048')])
 def test_unknown_or_mismatched_targets_fail(kwargs):

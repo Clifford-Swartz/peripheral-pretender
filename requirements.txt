@@ -5,6 +5,9 @@
 PyYAML>=6.0.2
 pytest>=9.0
 mcp>=1.28
+# Web/simulator runtime, matching the embedded-runtime package pins.
+aiohttp==3.13.5
+truststore==0.10.5; platform_system == "Windows"
 
 # silicon harness (EDBG/CMSIS-DAP via pyOCD, VCOM via pyserial)
 pyserial>=3.5

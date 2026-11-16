@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "name": "MC00 rotary OLED",
+  "generator": "eda/examples/mc00_rotary_oled/make_board.py",
+  "board": "eda/examples/mc00_rotary_oled/layout/MC00-rotary-OLED.kicad_pcb",
+  "profile": "jlcpcb-2layer-1oz",
+  "libraries": [
+    "eda/library/kicad-footprints",
+    "eda/library/pp-footprints"
+  ],
+  "qualification": [
+    {
+      "reference": "SW2",
+      "status": "blocked",
+      "reason": "EC12D draft has passed isolated software routing, DRC and CAM read-back; mounting-face orientation, physical tab fit and milling internal corner radius remain unqualified."
+    },
+    {
+      "reference": "DS1",
+      "status": "blocked",
+      "reason": "Confirm OLED tail pin-1 orientation and module mechanical clearance against a module (see pp-footprints/README.txt)."
+    },
+    {
+      "reference": "D2/FB2/L1",
+      "status": "blocked",
+      "reason": "Datasheet screening completed and prototype bead selected; inductor tolerance/saturation, SW overshoot, diode temperature, input-filter ringing and load-step response still need bench qualification."
+    }
+  ],
+  "evidence": [
+    "docs/research/ec12d-footprint.json",
+    "eda/library/experimental/PP_Encoder.pretty/EC12D1564402_DRAFT.kicad_mod",
+    "docs/research/oled-power-selection.json"
+  ],
+  "reference_labels": {
+    "U1": {
+      "at_mm": [
+        7,
+        2
+      ]
+    }
+  }
+}

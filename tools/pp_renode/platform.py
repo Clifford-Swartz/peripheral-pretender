@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Callable
 
 from tools import store
+from .native_contract import uses_armv6m
 
 ROOT = store.ROOT
 MODELS = Path(__file__).resolve().parent / "models"
@@ -598,6 +599,7 @@ class Platform:
     # renode/mips: the PORT records probed pads (Probe, Edges) and the
     # serial models draw their frames on them (pad_waveforms())
     probes: bool = False
+    nvm_timing: dict | None = None
 
     def load(self, elf: Path) -> list[str]:
         """Monitor commands that put @elf on the bus, after setup."""
@@ -845,7 +847,7 @@ def source_notice(dev: dict) -> list[str]:
 def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
                    hooks: list[str] | None = None,
                    stopgap: bool = False,
-                   notice: list[str] = ()) -> str:
+                   notice: list[str] = (), dsu_access_c0: bool = False) -> str:
     """The PP_RegBlock table of instance @inst (see PP_RegBlock.cs); its
     default view first. @nvm_word(addr): a word of the NVM rows; @hooks:
     flags every register gets ([bz] BZ_HOOKS). @stopgap: the instance has
@@ -878,6 +880,9 @@ def regblock_table(inst: dict, ip: dict, nvm_word, revision: int | None = None,
                 w1c, rdz = w1c & narrow, rdz & narrow
             if inst["name"] == "DSU" and r["name"] == "DID" and revision is not None:
                 reset = (reset & ~0xF00) | (revision << 8)
+            if dsu_access_c0 and inst['name'] == 'DSU' and r['name'] == 'STATUSB':
+                # DS60001632H13.12.3: HPE is set until SWCLK is repurposed.
+                reset |= next(f['mask'] for f in r['fields'] if f['name'] == 'HPE')
             ready = ready_stopgap(r) if stopgap else 0
             alias = index.get(r["alias_of"], -1) if r["alias_of"] else -1
             flags = sum(FLAGS.get(f, 0) for f in r["flags"])
@@ -1303,16 +1308,22 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
              clicks: dict[str, str] | None = None,
              elf: Path | None = None,                       # group tz: @elf
-             qspi_image: Path | None = None) -> Platform:   # [e5x]
+             qspi_image: Path | None = None,
+             nvm_timing_profile: str | None = None) -> Platform:   # [e5x]
     """The platform for @board_id in @out. As a particular part:
     @revision (DSU.DID.REVISION) and @serial (its four serial words); with
     the Clicks @clicks (slot -> catalog id) that have a Renode model;
     with @elf's words in the NVM rows (its fuses); [e5x] @qspi_image:
     the contents of the flash on the QSPI bus."""
+    if revision is not None and (type(revision) is not int or not 0 <= revision <= 15):
+        raise ValueError("Silicon revision must be an integer from 0 to 15")
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     dev = json.loads(store.path(f"devices/{board['device']}.json")
                      .read_text(encoding="utf-8"))
+    from .nvm_timing import profile as nvm_profile, NOMINAL_NS
+    selected_nvm_timing = (nvm_profile(nvm_timing_profile, board['device'], revision)
+                           if nvm_timing_profile is not None else None)
     # -- renode/pic18: a PIC18 device has its own generator, pic18.py --------
     from . import pic18
     if pic18.is_pic18(dev):
@@ -1408,6 +1419,17 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     # silicon: firmware/hello APP=mpu). One read hook gives both (a
     # peripheral keeps only its last hook)
     setup = []
+    # DS60001632H system-reset request/RSTC.RCAUSE; paired C0 boardboot.
+    # NVIC owns the reset. Record its origin only for a complete valid AIRCR
+    # key + SYSRESETREQ write, without scheduling another reset. Other devices
+    # and revisions retain their existing behavior until separately reviewed.
+    if board["device"].lower() == "pic32cm5164jh01048" and revision == 2:
+        setup += ['sysbus SetHookBeforePeripheralWrite nvic '
+                  '"if offset == 0xD0C and (value & 0xFFFF0004) == 0x05FA0004: '
+                  'machine[\'sysbus.rstc\'].RecordSystemResetRequest()" <0xD0C 0x4>',
+                  # Renode invokes this after architectural reset. Restore the
+                  # flash vector base without reloading or clearing RAM/flash.
+                  'macro reset "cpu VectorTableOffset 0"']
     bz = is_bz(dev)                                         # [bz]
     if bz:
         cpu_hz = BZ_FRC_HZ      # SysTick's: the CRU follows SYS_CLK from there
@@ -1448,10 +1470,13 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              f"({board['device']}). Regenerated, never edited.",
              *(f"// {line}" for line in source_notice(dev)),
              "",
-             "cpu: CPU.CortexM @ sysbus",
+             ("cpu: CPU.PP_ArmV6M @ sysbus" if uses_armv6m(board['device'],revision)
+              else "cpu: CPU.CortexM @ sysbus"),
              f'    cpuType: "{CPU_TYPES[arch]}"',
              "    nvic: nvic", "",
-             "nvic: IRQControllers.NVIC @ sysbus 0xE000E000",
+             ("nvic: IRQControllers.PP_Jh01C0Nvic @ sysbus 0xE000E000"
+              if board["device"].lower() == "pic32cm5164jh01048" and revision == 2
+              else "nvic: IRQControllers.NVIC @ sysbus 0xE000E000"),
              f"    systickFrequency: {cpu_hz}",
              # renode/gen: the priority bits the chip implements (ATDF
              # __NVIC_PRIO_BITS, pp-qemu's num-prio-bits); Renode's NVIC
@@ -1523,6 +1548,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         return words.get(addr - rows["base"], fill)
 
     models, tables, port = [MODELS / "PP_RegBlock.cs"], [], ""
+    if uses_armv6m(board['device'],revision):
+        models += [MODELS/'PP_ArmV6M.cs',MODELS/'PP_Jh01C0Nvic.cs']
     # The debugger's DGI target on a SERCOM's I2C bus
     dgi = board.get("dgi", {}).get("i2c")
     # Pads to the EIC: "pin:input", input 0-15 EXTINTn, 16 NMI
@@ -1539,6 +1566,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         own; else group tz's tz_model() (BEHAVIOUR by IP, then by module
         and IP id). The BZ and PIC32CZ parts keep BEHAVIOUR by IP only,
         as their groups validated them (integration)."""
+        if (dev['device']['name'].lower() == 'pic32cm5164jh01048' and revision == 2 and
+                i['ip'] == 'can_u2003'):
+            return 'PP_Can'
         if bz and i["module"] in BZ_MODELS:
             return BZ_MODELS[i["module"]]
         if pic32cz and i["ip"] in PIC32CZ_BEHAVIOUR:
@@ -1619,12 +1649,25 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             continue
         table = out / "regs" / f"{name}.txt"
         model = pick(inst)                       # [bz], sam7, group tz
+        mcramc_c0 = (inst['ip'] == 'mcramc_03727' and inst.get('ip_version') == '3a0'
+                     and dev['device']['name'].lower() == 'pic32cm5164jh01048' and revision == 2)
+        if mcramc_c0:
+            model = 'PP_Mcramc'
+        icm_c0 = (inst['ip'] == 'icm_u2010' and inst.get('ip_version') == '1.2.0'
+                  and dev['device']['name'].lower() == 'pic32cm5164jh01048' and revision == 2)
+        if icm_c0:
+            model = 'PP_Icm'
         bz_model = BZ_MODELS.get(inst["module"]) if bz else None     # [bz]
+        rtc_gp_c0 = (model == 'PP_Rtc' and inst['ip'] == 'rtc_03608' and inst['name'] == 'RTC'
+                     and dev['device']['name'].lower() == 'pic32cm5164jh01048' and revision == 2)
+        dsu_access_c0 = (model == 'PP_Dsu' and inst['ip'] == 'dsu_u2209' and inst.get('ip_version') == '3.0.0'
+                         and dev['device']['name'].lower() == 'pic32cm5164jh01048' and revision == 2)
         table.write_text(regblock_table(inst, ip, nvm_word, revision,
                                         BZ_HOOKS if bz_model not in (None, "PP_RegBlock", "PP_Dsu")
+                                        or rtc_gp_c0 or dsu_access_c0
                                         else None,
                                         stopgap=model == "PP_RegBlock",
-                                        notice=source_notice(dev)),
+                                        notice=source_notice(dev), dsu_access_c0=dsu_access_c0),
                          encoding="utf-8")
         tables.append(table)
         if model != "PP_RegBlock":
@@ -1637,11 +1680,27 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             if mfile not in models:
                 models.append(mfile)
         where = bz_registration(inst, dev) if bz else f"sysbus {_hex(inst['base'])}"
-        if not bz and not pic32cz and alias_registration(inst):    # renode/gen
+        divas_c0 = model == "PP_Divas" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2
+        if not bz and not pic32cz and alias_registration(inst) and not divas_c0:    # renode/gen
             where = f"{{ {where}; {alias_registration(inst)} }}"
         lines += [f"{name}: Miscellaneous.{model} @ {where}",
                   f'    table: "{table.as_posix()}"',
                   f"    size: {_hex(inst['slot_size'])}"]
+        if rtc_gp_c0:
+            lines += ['    observedGpSharing: true']
+        if dsu_access_c0:
+            lines += ['    observedC0Access: true']
+        if mcramc_c0:
+            ram = next(m for m in dev['memory'] if m['type'] == 'ram')
+            lines += [f'    memory: "{ram["name"].lower()}"', f'    memoryBase: {_hex(ram["base"])}',
+                      f'    memorySize: {_hex(ram["size"])}', f'    pacId: {inst["pac_id"]}']
+        if divas_c0:
+            lines += ["    observedC0: true"]
+        if model == 'PP_Can':
+            ram = next((m for m in dev['memory'] if m['type'] == 'ram' and m['base'] == 0x20000000 and m['size'] == 0x10000), None)
+            if ram is None:
+                raise ValueError('Reviewed C0 CAN message RAM requires the exact 64-KB SRAM mapping')
+            lines += [f"    messageRAM: {ram['name'].lower()}"]
         if bz_model:
             lines += bz_params(inst, dev, board)
         if bz and model == "PP_Sercom":
@@ -1664,6 +1723,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                     and re.fullmatch(r"P[A-Z][0-9]+", s["pad"])}
             lines += ['    ainPads: "' +
                       ",".join(str(pads.get(i, -1)) for i in range(12)) + '"']
+        if model == "PP_Tc" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2:
+            # DS60001632H34.6.2.2, independently held out on all eight C0 TCs.
+            lines += ['    preserveDebugOnSoftwareReset: true']
         if model == "PP_Tc" and inst["params"].get("MASTER_SLAVE_MODE") == "1":
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
@@ -1679,6 +1741,8 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    channels: {int(p.get('CC_NUM', 0))}",
                       f"    outputs: {int(p.get('OW_NUM', 0))}",
                       f'    features: "{",".join(feats)}"']
+            if model == "PP_Tcc" and inst["name"] == "TCC0" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2:
+                lines += ['    bufferCommandWait: true']
         if model in ("PP_Evsys", "PP_Evsys5x",           # [e5x] U2504 too
                      "PP_EvsysU2208"):                  # samdc: U2208
             events = ",".join(
@@ -1705,6 +1769,22 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                           f"{m['name'].lower()}:{_hex(m['base'])}:{_hex(m['size'])}"
                           for m in flash) + '"',
                       f"    bootprot: {nvm_word(user['base']) & 7 if user else 7}"]
+            if dev["device"]["name"].lower() == "pic32cm5164jh01048":
+                lines += ["    ecc: true"]
+                if revision == 2:
+                    # Measured on the exact C0 part: captures still update
+                    # during injection, but FLTCAP flags only capture-only mode.
+                    lines += ["    captureFlagOnInjection: false"]
+                    lines += ["    protectedWriteBusError: false", "    protectFaultMode: false"]
+                    # Independent DF and last-main-row counter/SERR/kind
+                    # holdouts. Other parts/revisions retain both defaults.
+                    lines += ["    dataCounterGatedSerr: true"]
+                    lines += ["    mainCounterGatedSerr: true"]
+                    # One observed C0 board at room temperature/USB power.
+                    # Nominals for DF row 0 and the last main row, not a
+                    # cell-by-cell program-pulse or PVT timing simulation.
+                    times = selected_nvm_timing['commands_ns'] if selected_nvm_timing else NOMINAL_NS
+                    lines += [f"    {key}: {value}" for key, value in times.items()]
         if model == "PP_Ccl":
             # What its taps read: the TCCs and their outputs, the comparators
             # (pp-qemu's pic32cm_ccl_counts())
@@ -1716,6 +1796,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f"    acCount: {int(ac['params'].get('NUM_CMP', 0)) if ac else 0}",
                       '    tccOutputs: "' + ",".join(i["params"].get("OW_NUM", "8")
                                                for i in tccs) + '"']
+            if dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2:
+                lines += ['    localEnableProtection: true']
+                if inst.get("ip") == "ccl_u2225" and inst.get("ip_version") == "2.0.0":
+                    lines += ['    observedEventInputs: true']
         if model == "PP_Gclk":
             # Standby's channel users, the family's GENCTRL.SRC numbering
             lines += [f'    standby: "{",".join(standby_users(dev))}"', *gclk_params(dev)]
@@ -1792,6 +1876,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         lines += pic32cm_params(model, inst, dev, board, channels)
         # -- end renode/pic32cm
         lines += [*wire, ""]
+        if divas_c0:
+            lines += [f"{name}IO: Miscellaneous.PP_DivasIOBus @ sysbus {_hex(inst['alias']['base'])}",
+                      f"    divas: {name}", ""]
     # samdc: the combiners of the shared interrupt lines
     for line, users in sorted(shared_lines.items()):
         # (renode/pic32cm's names: irq<line>)
@@ -1849,6 +1936,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                   for b in board.get("buttons", []) if b.get("pullup") and b.get("pin")]
         setup += [f"sysbus.{port} Drive {_pin(pad)} 1"            # [e5x]
                   for pad in MACHINE_PULLUPS.get(board.get("machine", ""), [])]
+        # Board-specified external bias, overridden by an active MCU output.
+        # This digital approximation does not model resistor current/voltage.
+        setup += [f"sysbus.{port} Drive {_pin(pull['pin'])} 1"
+                  for pull in board.get("pullups", [])]
     click_lines, click_paths, click_setup = click_entries(board, clicks or {},
                                                           port or "port")
     lines += click_lines
@@ -1862,4 +1953,4 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
     repl = out / f"{board_id}.repl"
     repl.write_text("\n".join(lines), encoding="utf-8")
     return Platform(repl, (console or "").lower(), pydev, models, port, tables,
-                    setup, click_paths)
+                    setup, click_paths, nvm_timing=selected_nvm_timing)

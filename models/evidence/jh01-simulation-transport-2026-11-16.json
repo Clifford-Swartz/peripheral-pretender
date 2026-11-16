@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-16T11:19:44.174483+00:00",
+  "scope": "Bounded newline-delimited UTF-8 simulator request transport and same-ELF hello restoration on exact JH01 C0.",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "original_failure": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-hwjob-restore1.json",
+    "sha256": "243f2133edbe9da1225274ef51f2b31e23919e424dccd2e3062f6079718e8cff"
+  },
+  "original_helper": {
+    "path": "E:\\pp-wt\\int-repo\\vscode\\hardware-worker\\firmware_simulation.py",
+    "sha256": "23c8a674ed48acceec7ecdfe64302f314f09b17cb1323bd8ab4db24ba19ad1ca",
+    "backup": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\firmware_simulation-before-large-frame1.py",
+    "native_failure": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-hwjob-restore1.json"
+  },
+  "defect": "A valid request grew beyond the old 32769-byte readline cap; truncation produced a JSON parser error at character 32767.",
+  "fix": "Serialize a UTF-8 newline frame before spawning; cap it at 1048576 bytes on both sides; preserve the open parent-death pipe and reject oversize, missing-newline or invalid JSON requests.",
+  "tests": {
+    "python": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-sim-frame-promotion-unit1.xml",
+      "sha256": "40913700a1e1ceb1edb88dc848cbf90cb83f2010c16d9121e96fcc963717aac9"
+    },
+    "passed": 60,
+    "skipped": 1,
+    "skip_reasons": [
+      {
+        "type": "pytest.skip",
+        "message": "no qemu-pic18 build here"
+      }
+    ],
+    "node": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-sim-frame-node-unit1.log",
+      "sha256": "385fc5592acefca8f9e9d90f4644921b14ddab44291a38c018aa1e4f2f55717d"
+    },
+    "boundaries": [
+      "Real Node-to-embedded-Python request larger than the old cap, with multibyte UTF-8.",
+      "Exact 1 MiB acceptance and over-limit, missing-newline, malformed/invalid UTF-8 rejection.",
+      "Later stdin remains unread for parent-death observation.",
+      "Oversize bytes rejected before child spawn.",
+      "Native UTF-8 evidence survives a cp1252 parent pipe."
+    ]
+  },
+  "native_restore": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-hwjob-restore2.json",
+    "sha256": "92a0bbeda49ca87ccf418c5c9f7ee393945141ded894aec20e2865bb2ee19700"
+  },
+  "native_restore_result": {
+    "run_id": "1f7ea1bf-fc7d-4fad-ba69-22c19d942a52",
+    "same_elf": true,
+    "firmware_sha256": "9e09051139789377c3f303dca44e7aee95a7ea1985fad0c63b2e7026e8f527ee",
+    "hardware_status": "passed",
+    "simulation_status": "passed",
+    "hardware_exit": 0,
+    "simulation_exit": 0,
+    "builds": 1,
+    "probe_state": "idle",
+    "cleanup": {
+      "kind": "windows-job",
+      "protocol": 1,
+      "active": false,
+      "supervisor_pid": 37224,
+      "supervisor_birth": "639304246192007939",
+      "root_pid": 36656,
+      "observed_processes": 0,
+      "stopped": true,
+      "cleanup_verified_by": "empty-kernel-job"
+    }
+  },
+  "implementation_sha256": {
+    "vscode/hardware-worker/firmware_simulation.py": "193cfe6ce5b4ae1df9cf6f4ab0a1ff1b7191f2580a617d60862f7635a979981a",
+    "vscode/src/agent/firmware-simulation.ts": "c2fe0bc792d2f39ea6852fecaaf3765f2363fdfc2399bc68f993a0e2e5a7f564",
+    "vscode/out/agent/firmware-simulation.js": "4917e41dc12bd397775e5c814472f31a8de097ae3cf6179a15072aef068f1aad",
+    "vscode/test/simulation-transport-unit.js": "81c347a9ca6989ff0f3629f5b8eb62e4bf4f1606132f84ea66b5b3f36bcddae1",
+    "tests/test_firmware_simulation.py": "820d5690a9747312d49c04a95f3dd860b6447d5a45e4142649e2852215ff41cc",
+    "tests/test_board_goal.py": "e6bc5db001f2dafd3311c6190bbb9b99ad74c23e792ab6aee6a3d81e2c8917e9"
+  },
+  "source_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-simulation-transport-source1.zip",
+    "sha256": "df8cdb3a1c6590c4d1aa9f1ecf890f278da58a700f5796a8cbfbe0b6729abf13"
+  },
+  "frozen_matrix": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-frozen-board-audit-2026-11-16.json",
+    "sha256": "9b17586217584e1d7b2d45a6cb4d64522f24fa063d347f4f755e12e1d51df512"
+  },
+  "frozen_matrix_still": {
+    "passed": 30,
+    "diverged": 2,
+    "total": 32
+  },
+  "model_version": "jh01-c0-peripheral-selftests-26",
+  "model_behavior_changed": false,
+  "full_32_case_matrix_rerun_with_this_transport": false,
+  "limitations": [
+    "The unchanged-image NVM timing failures remain open; passing hello is not evidence of their resolution.",
+    "The pre-fix 32-case audit is retained with its original fingerprints. Only the new helper transport checks and fresh hello use this transport fix.",
+    "Whole-board, electrical, release-packaging and complete debug/UI/chat qualification remain incomplete."
+  ],
+  "staged_runtime_files": [
+    {
+      "root": "E:\\pp-wt\\int-repo\\vscode\\engine\\app",
+      "files": 385
+    },
+    {
+      "root": "E:\\pp-wt\\int-repo\\vscode\\engine",
+      "files": 385
+    }
+  ],
+  "unchanged_binary_sha256": {
+    "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+    "C:\\pp\\renode\\renode_1.17.0-portable\\platform-lib\\win-x64\\translate-pp-armv6m-le.so": "a204d3a6d10cf9eee4372f65f90e6a10aed40b92dc82699cb18d98e16228880b",
+    "C:\\pp\\renode\\renode_1.17.0-portable\\platform-lib\\win-x64\\translate-arm-m-le.so": "563825f656946a50d523659ab68c0a64b00b9ad31302082a1fffb800df069789",
+    "C:\\Users\\Black Mamba\\.pp\\renode-models\\5ccdf33303cc867a226c1c92.dll": "af036ac1c51732d95741b0cb514607bab31eced15c05ea9f160b211fc53a2a5a",
+    "C:\\Users\\Black Mamba\\.vscode\\extensions\\ms-vscode.cpptools-1.35.6-win32-x64\\debugAdapters\\bin\\Microsoft.MICore.dll": "523914c58a067ffc8b0a33b4975a013ebf44365fd20a5fb08f16d8bbd400f9d4",
+    "C:\\Users\\Black Mamba\\.vscode\\extensions\\ms-vscode.cpptools-1.35.6-win32-x64\\debugAdapters\\bin\\Microsoft.MIDebugEngine.dll": "20d4e0a3313da68989052edd104b47a2f64d89ceec913da3c82640c9a72151af",
+    "C:\\Users\\Black Mamba\\.vscode\\extensions\\ms-vscode.cpptools-1.35.6-win32-x64\\debugAdapters\\bin\\OpenDebugAD7.dll": "375bbedf09f4c046f9950356bd78b1cf0350caac6ac67067445320ab18098148"
+  },
+  "protected_processes": [
+    {
+      "ProcessId": 50752,
+      "Name": "mplab_backend64.exe",
+      "birth": "2026-11-16T01:30:48.2862622Z"
+    },
+    {
+      "ProcessId": 4112,
+      "Name": "python.exe",
+      "birth": "2026-11-12T21:37:51.2979962Z"
+    },
+    {
+      "ProcessId": 12132,
+      "Name": "python.exe",
+      "birth": "2026-11-14T00:23:03.1663302Z"
+    }
+  ],
+  "demo_http": [
+    {
+      "port": 54906,
+      "board": "ev15n46a",
+      "ok": true
+    },
+    {
+      "port": 53372,
+      "board": "chip-pic32cm1216mc00048-tqfp48",
+      "ok": true
+    }
+  ],
+  "whole_board_qualified": false
+}

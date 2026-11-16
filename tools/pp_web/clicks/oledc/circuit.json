@@ -71,6 +71,32 @@
    "revision": "v102",
    "url": "https://download.mikroe.com/documents/2d-3d-files/OLED_C_click_2d_3d_files_NOID_v102.zip",
    "used": "the names of the bodies: SOD123W, DBV0005A, 0805 capacitors"
+  },
+  "PMEG3010ER-2023": {
+   "kind": "datasheet",
+   "title": "PMEG3010ER 30 V, 1 A low VF Schottky barrier rectifier",
+   "maker": "Nexperia",
+   "revision": "1 January 2023",
+   "url": "https://assets.nexperia.com/documents/data-sheet/PMEG3010ER.pdf",
+   "used": "Tables 1 and 5: 30 V reverse, 1 A average; Tables 6 and 7: thermal and leakage limits. Retrieved through web PDF reader; direct download returned HTTP 403.",
+   "verification": {
+    "method": "recorded-datasheet-review",
+    "evidence": "docs/research/oled-power-selection.json",
+    "sha256_status": "not available: direct PDF download returned HTTP 403"
+   }
+  },
+  "MURATA-ENFA0005": {
+   "kind": "datasheet",
+   "title": "BLM21 reference specification JENF243A_0005AE-01",
+   "maker": "Murata Manufacturing",
+   "url": "https://www.mouser.com/datasheet/3/76/1/ENFA0005.pdf",
+   "used": "Manufacturer-authored document, distributor-hosted copy; page 1 Table 3: BLM21PG221SN1D 220 ohm +/-25% at 100 MHz, 2 A at 85 C, 1.25 A at 125 C, DCR initial <=0.045 ohm and after testing <=0.09 ohm. Packaging D: paper-tape reel.",
+   "verification": {
+    "method": "recorded-datasheet-review",
+    "evidence": "docs/research/oled-power-selection.json",
+    "sha256_status": "PDF bytes not archived locally"
+   },
+   "revision": "JENF243A_0005AE-01"
   }
  },
  "note": "The designators are those of the schematic without ClickID (the version the catalog's picture and the twin's model are of). Values the module's specification and the converter's data sheet give are theirs; where they ask for a part and give no value (a pull, the feedback divider for 15 V, the feedforward capacitor) the value is the schematic's and the part says so.",
@@ -450,9 +476,9 @@
    },
    "role": "Boost rectifier, a Schottky diode",
    "footprint": "Diode_SMD:Nexperia_CFP3_SOD-123W",
-   "gap": "Nexperia's PMEG3010ER data sheet was not fetched (their server refuses automated clients): its ratings are not checked here against the converter's peak current. The body in OC-CAD-v102 is a SOD-123W.",
-   "source": "SLVS413L 7.2.2.6 (a Schottky diode must be used; its current rating must meet the converter's peak current); the part is OC-SCH-v102 D1",
-   "cross_check": "OC-SCH-v102 D1 (PMEG3010ER); OC-SCH-v102-ID D1 (PMEG3010ER,115)"
+   "source": "SLVS413L 7.2.2.6 (a Schottky diode must be used; its current rating must meet the converter's peak current); the part is OC-SCH-v102 D1; PMEG3010ER-2023 Tables 1, 5, 6, 7; SLVS413L Table 5.5 and 6.3.1 peak-current equation. See docs/research/oled-power-selection.json.",
+   "cross_check": "OC-SCH-v102 D1 (PMEG3010ER); OC-SCH-v102-ID D1 (PMEG3010ER,115)",
+   "note": "Datasheet rating screening: PMEG3010ER is a 30 V, 1 A Schottky. TPS61041 ILIM maximum is 285 mA (SLVS413L Table 5.5). At VIN=5.5 V, assumed Lmin=8 uH for the fitted nominal 10 uH, and the typical 100 ns delay, the TI peak estimate is 354 mA. This is an estimate, not a guaranteed maximum: delay is typical and the inductor tolerance is a design assumption. Retain diode; verify SW-node overshoot, inductor saturation and diode temperature on hardware. Nominal output is 15.07 V; 30 V rating does not itself bound switching overshoot."
   },
   {
    "id": "r1",
@@ -562,9 +588,21 @@
     "b": "vin_boost"
    },
    "role": "Ferrite bead between the 3.3 V supply and the boost converter's input",
-   "gap": "Both schematics draw a ferrite bead here and neither gives its part number or impedance; the converter's data sheet does not ask for one. The part is in the circuit; its value is not known.",
-   "source": "OC-SCH-v102 FP1 (FERRITE)",
-   "cross_check": "OC-SCH-v102 FP1; OC-SCH-v102-ID FB1"
+   "source": "OC-SCH-v102 FP1 (FERRITE); MURATA-ENFA0005 page 1 Table 3; PP selection 2026-11-13, docs/research/oled-power-selection.json.",
+   "cross_check": "OC-SCH-v102 FP1; OC-SCH-v102-ID FB1",
+   "part": "BLM21PG221SN1D",
+   "mpn": "BLM21PG221SN1D",
+   "manufacturer": "Murata",
+   "spec": {
+    "ohms_at_100_mhz": 220,
+    "tolerance_percent": 25,
+    "dcr_ohms_max": 0.045,
+    "dcr_after_testing_ohms_max": 0.09,
+    "rated_current_a_at_85c": 2.0,
+    "rated_current_a_at_125c": 1.25
+   },
+   "difference": "PP prototype selection, not a recovered MIKROE BOM item. The original schematic specifies only FERRITE. Keep the existing 0805 land pattern; validate assembly and filter response on hardware.",
+   "note": "Selected as a low-DCR power-line bead. At the 354 mA screening peak, maximum initial DC drop is about 16 mV (32 mV using post-test 0.09 ohm). The 220 ohm figure is at 100 MHz, not DC or the converter switching frequency. Input-filter damping, DC-bias impedance and startup/load-step behaviour require bench checks; no EMI-performance claim is made."
   },
   {
    "id": "r9",

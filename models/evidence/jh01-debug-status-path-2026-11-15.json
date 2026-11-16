@@ -1,0 +1,213 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T15:13:41.818348+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "The exact-class v4 read-state/lifecycle corrections remain in place; the current bundle passes diagnostics-off physical mixed-comparator stress with 24 visits and three restarts. An explicit qualification-only controller probe now verifies halted DHCSR, two DWT comparators, DFSR clear/readback, four fresh read/read-write/write DWTTRAP stops, read-to-clear comparator match flags and three negative manual pauses after watch removal. Adapter DFSR reads agree in these cases. The actual ArmV7DebuggerModule inherits a null halt-cause method, and hardware comparator addresses are removed before generic cause resolution. Native DAP reasons remain entry/pause without watchpoint IDs; the status-path audit does not implement production cause reporting. Historical missing-stop/value-mismatch attribution, complete reliability, remaining source/PC, widths, debugger modes, peripheral coverage and PP-chat acceptance remain open.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "native_status_path_qualified": true,
+  "dap_data_cause_reporting_complete": false,
+  "comparator_reliability_complete": false,
+  "parent_evidence": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-read-state-2026-11-15.json",
+    "sha256": "b50087b66ecb7aaae3b91daaa83d89b713bedf587748bf4e571e3b0ad4ca3020"
+  },
+  "controller_status_acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-access2.json",
+    "sha256": "8441063fab082ca059009bcf308e58d9ecbd4f6ba3fabb4d6a2601b3a210af1b"
+  },
+  "default_24_visit_capacity": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-capacity1.json",
+    "sha256": "cab85e850363a97900f5c7acbf3a09619d20391977b95b5e9fe8d08a23c3cfdc"
+  },
+  "scenarios": [
+    {
+      "access": "read",
+      "controlled_watch_stops": 1,
+      "negative_pause": true,
+      "raw_dap_cause_still_generic": true
+    },
+    {
+      "access": "readWrite",
+      "controlled_watch_stops": 2,
+      "negative_pause": true,
+      "raw_dap_cause_still_generic": true
+    },
+    {
+      "access": "write",
+      "controlled_watch_stops": 1,
+      "negative_pause": true,
+      "raw_dap_cause_still_generic": true
+    }
+  ],
+  "backend_correction": {
+    "id": "mplab-debugger-fixes-4",
+    "backend": "0.4.1065",
+    "java": 21,
+    "device": "PIC32CM5164JH01048",
+    "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+    "data_handler_sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab",
+    "dwarf_subprogram_sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b",
+    "dwarf_aranges_sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13",
+    "dwarf_line_machine_sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c",
+    "run_loop_sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740",
+    "debugger_state_sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72",
+    "source_sha256": "deff5f91003d88520a63b2731ecc0b07cfff84ad2f2ee530eef0ca1b78190801",
+    "jar_sha256": "13b8aca102debc0973d9dd4571ba3b2fc75fa81d78f5758d2e85ea75fbac7b6a"
+  },
+  "reviewed_native_path": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\debug-status-path-findings.json",
+    "sha256": "ea5257673b06e133c738f5da0330bc65a64e5fcb6b38114923432a610bfd20ad"
+  },
+  "validation": {
+    "java_controller_proxy_cases": 9,
+    "java_read_state_cases": 13,
+    "java_lifecycle_cases": 5,
+    "java_nonce_pid_cases": 8,
+    "java_hash_scope_guard_cases": 8,
+    "python_targeted_passed": 57,
+    "node_relevant_suites_passed": 2,
+    "node_syntax_checks": 1
+  },
+  "paired_debugprobe": {
+    "fresh_hardware_run": false,
+    "report": {
+      "path": "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\1d7a85a9-222a-48b3-9cbf-bee8d468d838\\report.json",
+      "sha256": "68b060269d901db22c1ceb821b2b962de96881aa5838ea50e0d93034371329ae"
+    },
+    "elf": {
+      "path": "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\1d7a85a9-222a-48b3-9cbf-bee8d468d838\\firmware.elf",
+      "sha256": "1317c9e1b7302289e4ed8fff28650cb3cd23a5f378891afccf88275760622358"
+    },
+    "note": "Historical unchanged-ELF pair reused; native debugger runs are fresh."
+  },
+  "final_board_state": {
+    "known_passing_hello": true,
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-final-hello.json",
+      "sha256": "9fd0e296cdca1b14cdbe59e97b100ebe7e2f1f0f767b17586b682ac39a4555bb"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\7c544c65-c059-4348-ac2b-b9de21d53914\\report.json",
+      "sha256": "b01406a66ec83f2f237e7e4e087f354be3fd0c5fa432e6a0e32a8f7ede1aaee9"
+    },
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804",
+      "backend_fix": {
+        "id": "mplab-debugger-fixes-4",
+        "pid": 52936,
+        "status": "applied",
+        "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+        "classes": {
+          "com/microchip/mplab/backend/mdbcore/debugger/Debugger": {
+            "status": "applied",
+            "sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+          },
+          "com/microchip/mplab/backend/mdbcore/handlers/SetDataBreakpointsRequestHandler": {
+            "status": "applied",
+            "sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab"
+          },
+          "com/microchip/mplab/mdbcore/debugger/MCDebugger": {
+            "status": "applied",
+            "sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72"
+          },
+          "com/microchip/mplab/mdbcore/objectfileparsing/section/DwarfArangesSection": {
+            "status": "applied",
+            "sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13"
+          },
+          "com/microchip/mplab/mdbcore/objectfileparsing/dwarf/DwarfStateMachine": {
+            "status": "applied",
+            "sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c"
+          },
+          "com/microchip/mplab/mdbcore/program/SubProgramInfo": {
+            "status": "applied",
+            "sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b"
+          },
+          "com/microchip/mplab/mdbcore/RI4Tool/RunLoopHandler": {
+            "status": "applied",
+            "sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740"
+          }
+        }
+      }
+    }
+  },
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-final-health.json",
+    "sha256": "57f347199e3256ac8dfc4e38d63c4b0180607df67542c280b3f23b12efe83044"
+  },
+  "protected_runtimes": [
+    {
+      "ProcessId": 5852,
+      "Name": "mplab_backend64.exe",
+      "birth": "2026-11-11T13:34:49.7874810Z"
+    },
+    {
+      "ProcessId": 4112,
+      "Name": "python.exe",
+      "birth": "2026-11-12T21:37:51.2979960Z"
+    },
+    {
+      "ProcessId": 12132,
+      "Name": "python.exe",
+      "birth": "2026-11-14T00:23:03.1663300Z"
+    }
+  ],
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-status-board.json",
+    "sha256": "2f9cce415485263815a4d5fbd2c6199b10ec5f1947858f446b62be80515540a9"
+  },
+  "implementation_sha256": {
+    "vscode/hardware-worker/java/InstructionBreakpointFix.java": "deff5f91003d88520a63b2731ecc0b07cfff84ad2f2ee530eef0ca1b78190801",
+    "vscode/hardware-worker/instruction-breakpoint-fix.jar": "13b8aca102debc0973d9dd4571ba3b2fc75fa81d78f5758d2e85ea75fbac7b6a",
+    "vscode/hardware-worker/instruction-breakpoint-fix.json": "abf6f3263476473f60f0f0c13e4038c1f563fcdda53094f16e52054b3e6acc9a",
+    "vscode/test/board-data-access.js": "04a1891c72e364605c376a2af016f6a3c493e574dde9fb60fdb8787f74e09917",
+    "scripts/run_hardware_recovery_test.py": "5ad4ede948e9fb97df8dc46a505bd4632d1aa39a25a7f6b492a7f2ba7b11c159",
+    "scripts/test_mplab_debug_status.py": "95351495d72ec944d20c0be24bbb98e021044533fd9639e21891061c03b44d8e",
+    "scripts/test_mplab_run_loop.py": "8dc77f68fc88e710b59c0370e545b73027af3ce1824a22dd969e10f5ff0e7dc6",
+    "scripts/test_mplab_debug_state.py": "27da5aada7e14e923dcb9b941f06b796e27664ebdc6bd4d159d68be04f2e0dd7",
+    "scripts/test_mplab_debug_agent.py": "c2d725bb1902bc971416ebc8e76b15c87d39950c077b4e422f25fd7976fe8cdf",
+    "scripts/build_mplab_debug_agent.py": "fdfc517e9afc6715d6fd0b40896555507a558ea828230c3b3bcf41c5372f3b5d",
+    "tests/test_hardware_recovery_runner.py": "f7953185aec52c34c4d4ba74e962c71a2a8ea5c08f7fc0109315b32a7d78108f",
+    "docs/design/target-breakpoints.md": "6557842c9790a37890ab3cb9080d5c961a741e3ae63d9a41bdaa2228017aa9e0",
+    "docs/design/board-qualification.md": "004f7eb09bac3154a9673c68316f87374d0155bb5ae5e66ab963adde3b5375b8"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-access2.json": "8441063fab082ca059009bcf308e58d9ecbd4f6ba3fabb4d6a2601b3a210af1b",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-access1.json": "567c32bf3e1f96d27fc5477a89bbe11e7b71250d27ca168a9afc9ab2fbadb595",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-capacity1.json": "cab85e850363a97900f5c7acbf3a09619d20391977b95b5e9fe8d08a23c3cfdc",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-python-gates1.log": "f928f29ec5317d35f4af7592de276f264693022b4c7ec4b721f3c6ef71733ac1",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-node-gates1.json": "8a2ae5b8dfa4e92f1015e0dda4732780e718567d1bc1b318a6c0c181b1a0ec8a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-final-hello.json": "9fd0e296cdca1b14cdbe59e97b100ebe7e2f1f0f767b17586b682ac39a4555bb",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-final-health.json": "57f347199e3256ac8dfc4e38d63c4b0180607df67542c280b3f23b12efe83044",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-read-state-2026-11-15.json": "b50087b66ecb7aaae3b91daaa83d89b713bedf587748bf4e571e3b0ad4ca3020",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-proxy1.json": "6388220912690a532defbae3f3806bacac243789ba4313139318e489bd1bfe4e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-read-state1.json": "6fa0507b035a2b45ede1ce4b17f2594f257c19324bab64a7d3d67f069f0e9daa",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-lifecycle2.json": "45eb6a968b031237445b578dc7c46e570b1ef01392e374202601e9346f5c8349",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-direct-status-guards1.json": "a3cafa53b8b50e6261781ab182980e86bdabf6cf3e6b88047ae4b3151699930f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\debug-status-path-findings.json": "ea5257673b06e133c738f5da0330bc65a64e5fcb6b38114923432a610bfd20ad",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\7c544c65-c059-4348-ac2b-b9de21d53914\\report.json": "b01406a66ec83f2f237e7e4e087f354be3fd0c5fa432e6a0e32a8f7ede1aaee9",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\agent-v4-read-state-final\\InstructionBreakpointFix.java": "329b8d7bf13e7a055c111b6bc7e2f034233745efc04b3ac10133fa82f49efd6f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\agent-v4-read-state-final\\instruction-breakpoint-fix.jar": "637739f558c64558d06949ca94652b2481b1e01a904829ca6c2fcc2de8c47438",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\agent-v4-read-state-final\\instruction-breakpoint-fix.json": "c15ff34357cd0ac4c74ef41f939ce750c22b51bdfae05657f7ab7842b81e60c2",
+    "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\1d7a85a9-222a-48b3-9cbf-bee8d468d838\\report.json": "68b060269d901db22c1ceb821b2b962de96881aa5838ea50e0d93034371329ae",
+    "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\d3b6ace0-13e9-4239-b5e8-552d2e21dfef\\suite-report.json": "dbf9d8d19b73c291464a6c86b4b19c5a2e0e32e5a6190bf418724b9b991c27d0",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-status-board.json": "2f9cce415485263815a4d5fbd2c6199b10ec5f1947858f446b62be80515540a9"
+  },
+  "observations": [
+    "Controller I/O occurs only for an explicit fixed-command request in a traced owned profile, guarded by HALTED/READY and the existing read/state monitors.",
+    "No arbitrary memory address/write value is accepted; the only target write is transient DFSR low-five-bit W1C. No security, UserRow or lock bits are changed.",
+    "FUNCTION reads consume MATCHED; current probe sampling is diagnostic and cannot be used as a second production cause consumer.",
+    "A missing DAP watchpoint identity remains a failure of the broader feature; no generic stopped event is relabeled from an installed watch or a post-hoc sample.",
+    "The earlier v4 source/JAR/manifest bundle is archived separately; its native default/recovery evidence remains immutable.",
+    "Default-mode stress passes with the current diagnostic-capable bundle and without any controller-probe requests."
+  ],
+  "remaining": [
+    "Implement an exact-device/class correction that captures fresh DWT/DFSR status once at the native run/halt boundary and preserves the actual programmed comparator/control-point mapping before removal. Carry the actual watchpoint identity into DAP data-breakpoint events; qualify two-watch/mixed-code identities and retain the negative manual-pause controls. Keep historical missing-stop/value-incoherence reproducers and extend source/PC, instruction and access-width modes afterward.",
+    "Complete all remaining reviewed board/peripheral instance/mode, integration/UI and real-model PP-chat acceptance."
+  ]
+}

@@ -39,24 +39,78 @@
 
 #define DF              0x00400000U
 #define DF_ROW(n)       (DF + 0x100U * (n))
-#define TEST_ROW        0x0001FF00U
+#define TEST_ROW        (FLASH_ADDR + FLASH_SIZE - 0x100U)
 #define WORD(a)         (*(volatile uint32_t *)(a))
 #define FF              0xFFFFFFFFU
 
 /* Cycles at 48 MHz: microseconds * 48 */
 #define US(n)           ((n) * 48U)
+#ifdef PP_NVM_C0_TIMING
+/* Independent row/payload/cache scans: DF row 0, automatic row 2 and the
+ * last main row. These are narrow location-specific observed windows,
+ * not vendor limits or a claim about every cell/voltage/temperature. */
+#define DF_ER_MIN US(470)
+#define DF_ER_MAX US(485)
+#define DF_WP_MIN US(210)
+#define DF_WP_MAX US(225)
+#define DF_AUTO_MIN US(210)
+#define DF_AUTO_MAX US(230)
+#define MAIN_ER_MIN US(490)
+#define MAIN_ER_MAX US(510)
+#define MAIN_WP_MIN US(215)
+#define MAIN_WP_MAX US(230)
+#else
+#define DF_ER_MIN US(700)
+#define DF_ER_MAX US(850)
+#define DF_WP_MIN US(110)
+#define DF_WP_MAX US(150)
+#define DF_AUTO_MIN US(110)
+#define DF_AUTO_MAX US(190)
+#define MAIN_ER_MIN US(700)
+#define MAIN_ER_MAX US(850)
+#define MAIN_WP_MIN US(150)
+#define MAIN_WP_MAX US(190)
+#endif
 
 static volatile uint32_t expect_fault, faults;
+#ifdef NVMCTRL_ECCCTRL_ECCDFDIS_Msk
+extern const char ecc_read_insn[], ecc_read_resume[];
+/* Explicit recovery label: never guess an instruction's width or its result. */
+__attribute__((naked, noinline)) static uint32_t ecc_read(uint32_t address __attribute__((unused)))
+{
+    __asm volatile(".global ecc_read_insn\n"
+                   "ecc_read_insn: ldr r0, [r0]\n"
+                   ".global ecc_read_resume\n"
+                   "ecc_read_resume: bx lr\n");
+}
+#endif
 
 void hardfault_c(uint32_t *frame);
 void hardfault_c(uint32_t *frame)
 {
     if (!expect_fault) {
-        console_puts("\r\nunexpected HardFault FAIL\r\nPP:EXIT 1\r\n");
+        console_puts("\r\nunexpected HardFault");
+        put_field("pc", frame[6], 8);
+        put_field("lr", frame[5], 8);
+        put_field("r0", frame[0], 8);
+        put_field("r1", frame[1], 8);
+        put_field("intflag", N->NVMCTRL_INTFLAG, 8);
+#ifdef NVMCTRL_ECCCTRL_ECCDFDIS_Msk
+        put_field("eccctrl", N->NVMCTRL_ECCCTRL, 4);
+        put_field("faultaddr", N->NVMCTRL_FFLTADR, 8);
+#endif
+        console_puts(" FAIL\r\nPP:EXIT 1\r\n");
         for (;;) {
         }
     }
     faults++;
+#ifdef NVMCTRL_ECCCTRL_ECCDFDIS_Msk
+    if (frame[6] == (uint32_t)ecc_read_insn) {
+        frame[0] = FF;
+        frame[6] = (uint32_t)ecc_read_resume;
+        return;
+    }
+#endif
     frame[6] += 2;                      /* skip the 16-bit store */
 }
 
@@ -161,7 +215,9 @@ static void check_keys(void)
     wait_ready();
     ca3 = N->NVMCTRL_CTRLA;
     console_puts("keys");
-    put_checked("param", N->NVMCTRL_PARAM, 0x04030800, 8);
+    put_checked("param", N->NVMCTRL_PARAM,
+                NVMCTRL_PARAM_NVMP(FLASH_NB_OF_PAGES) |
+                NVMCTRL_PARAM_PSZ_64 | NVMCTRL_PARAM_DFP(DATAFLASH_NB_OF_PAGES), 8);
     put_checked("nokey_status", st1, PROGE, 4);
     put_checked("nokey_intflag", if1, READY | ERROR, 2);
     put_checked("nokey_ctrla", ca1, 0x0000, 4);
@@ -195,7 +251,7 @@ static void check_loads(void)
     wp = nvm_timed(CMD_DFWP);
     st = N->NVMCTRL_STATUS;
     console_puts("loads");
-    put_dec_range("dfer_cyc", er, US(700), US(850));
+    put_dec_range("dfer_cyc", er, DF_ER_MIN, DF_ER_MAX);
     put_checked("addr1", a1, 0, 8);
     put_checked("status1", st1, ST_LOAD, 4);
     put_checked("pbl_a1", p[0], FF, 8);
@@ -206,7 +262,7 @@ static void check_loads(void)
     put_checked("pbl_c0", p[5], 0x33333333, 8);
     put_checked("addr3", a3, 4, 8);
     put_checked("rd_before", rd, FF, 8);
-    put_dec_range("dfwp_cyc", wp, US(110), US(150));
+    put_dec_range("dfwp_cyc", wp, DF_WP_MIN, DF_WP_MAX);
     put_checked("status", st, 0, 4);
     check_words("row0", DF_ROW(0), row0, 4);
     end_line();
@@ -240,6 +296,23 @@ static void check_buffer(void)
     (void)nvm_timed(CMD_DFWP);
     console_puts("buffer");
     check_words("random", DF_ROW(1), row1, 4);
+#ifdef NVMCTRL_ECCCTRL_ECCDFDIS_Msk
+    /* Programming the same 64-bit ECC word twice also ANDs its ECC bits.
+     * On this pattern JH01 detects a double error at the subsequent read.
+     * Check that behavior explicitly, then disable data-flash ECC only for
+     * the remaining raw NOR semantics checks. Reset restores ECC. */
+    expect_fault = 1;
+    faults = 0;
+    (void)ecc_read(DF_ROW(0));
+    expect_fault = 0;
+    put_checked("ecc-read-fault", faults, 1, 1);
+    put_checked("ecc-flags", N->NVMCTRL_INTFLAG &
+        (NVMCTRL_INTFLAG_DERR_Msk | NVMCTRL_INTFLAG_SERR_Msk),
+        NVMCTRL_INTFLAG_DERR_Msk | NVMCTRL_INTFLAG_SERR_Msk, 4);
+    N->NVMCTRL_ECCCTRL |= NVMCTRL_ECCCTRL_ECCDFDIS_Msk;
+    N->NVMCTRL_INTFLAG = NVMCTRL_INTFLAG_DERR_Msk | NVMCTRL_INTFLAG_SERR_Msk;
+    console_puts(" data-ECC-disabled-until-reset");
+#endif
     check_words("and", DF_ROW(0), row0, 4);
     put_checked("loaded", l1, ST_LOAD, 4);
     put_checked("pbc", l2, 0, 4);
@@ -275,7 +348,7 @@ static void check_auto(void)
     put_checked("intflag15", if15, READY, 2);
     put_checked("status15", st15, ST_LOAD, 4);
     put_checked("intflag16", if16, 0, 2);
-    put_dec_range("auto_cyc", aw, US(110), US(190));
+    put_dec_range("auto_cyc", aw, DF_AUTO_MIN, DF_AUTO_MAX);
     put_checked("status16", st16, 0, 4);
     put_checked("w0", WORD(DF_ROW(2)), 0xA0000000, 8);
     put_checked("w15", WORD(DF_ROW(2) + 60U), 0xA000000F, 8);
@@ -332,13 +405,13 @@ static void check_main(void)
     WORD(TEST_ROW) = 0xC0DE0000U;
     wp = nvm_timed(CMD_WP);
     console_puts("main");
-    put_dec_range("er_cyc", er, US(700), US(850));
+    put_dec_range("er_cyc", er, MAIN_ER_MIN, MAIN_ER_MAX);
     put_checked("addr_load", a, (TEST_ROW + 4U) / 2U, 8);
-    put_dec_range("wp_cyc", wp, US(150), US(190));
+    put_dec_range("wp_cyc", wp, MAIN_WP_MIN, MAIN_WP_MAX);
     put_checked("status", N->NVMCTRL_STATUS, 0, 4);
     check_words("test", TEST_ROW, test, 3);
     er2 = nvm_at(CMD_ER, TEST_ROW);
-    put_dec_range("er2_cyc", er2, US(700), US(850));
+    put_dec_range("er2_cyc", er2, MAIN_ER_MIN, MAIN_ER_MAX);
     put_checked("erased", WORD(TEST_ROW), FF, 8);
     end_line();
 }
@@ -430,9 +503,9 @@ static void check_misc(void)
     N->NVMCTRL_ADDR = 0xFFFFFFFFU;
     console_puts("misc");
     put_checked("written", written, 0x5A5A5A5A, 8);
-    put_checked("addr", a, (DF_ROW(4) / 2U) & 0xFFFFU, 8);
+    put_checked("addr", a, (DF_ROW(4) / 2U) & (FLASH_SIZE / 2U - 1U), 8);
     put_checked("row4", WORD(DF_ROW(4)), FF, 8);
-    put_checked("addr_ff", N->NVMCTRL_ADDR, 0xFFFF, 8);
+    put_checked("addr_ff", N->NVMCTRL_ADDR, FLASH_SIZE / 2U - 1U, 8);
     nvm_cmd(CMD_PBC);
     wait_ready();
     end_line();
@@ -466,6 +539,11 @@ int main(void)
 {
     sys_initialize();
     console_puts("PP nvmctrl: " BOARD_BANNER "\r\n");
+#ifdef PP_NVM_C0_TIMING
+    put_checked("did", DSU_REGS->DSU_DID, 0x11060202U, 8);
+    end_line();
+    if(DSU_REGS->DSU_DID != 0x11060202U) test_exit();
+#endif
     cyc_start();
     check_keys();
     check_loads();

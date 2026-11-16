@@ -1,0 +1,2585 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T09:35:27.623780+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "Core PP debugging passes on Renode and exact C0 silicon. Simulator and physical launch cancellation, lost responses, physical backend/worker loss and Windows owned Renode/HTTP loss during upload and pending DAP reads pass with fresh recovery. Broader adapter capability checks and all remaining board/peripheral/PP-chat acceptance remain pending; other OS process-loss contracts are unqualified.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-recovery2.json",
+    "sha256": "ee7bff8611aa157d48157fbb445d1afffb17b47854d54101ff06c5d9d56815e7"
+  },
+  "simulator_recovery": {
+    "checks": {
+      "renode-launch": true,
+      "renode-debug": true,
+      "http-launch": true,
+      "http-debug": true
+    },
+    "cases": [
+      {
+        "fault": "renode",
+        "phase": "launch",
+        "http_owner": {
+          "Name": "python.exe",
+          "ProcessId": 20812,
+          "ParentProcessId": 49560,
+          "birth": "2026-11-15T09:27:41.2043000Z"
+        },
+        "owned_children": [
+          {
+            "Name": "renode.exe",
+            "ProcessId": 26408,
+            "ParentProcessId": 20812,
+            "birth": "2026-11-15T09:29:36.0160980Z"
+          }
+        ],
+        "fault_receipt": {
+          "fault_epoch_ms": 1794734977046,
+          "pid": 26408,
+          "birth": "2026-11-15T09:29:36.0160980Z"
+        },
+        "parent_event_loop_ticks": 239,
+        "recovery": {
+          "session_id": "6ae21ada-42cf-4648-b000-e5c8dd16c5a3",
+          "port": 61171,
+          "did": {
+            "stop_id": 1,
+            "address": "0x41002018",
+            "data_base64": "AgIGEQ==",
+            "returned_bytes": 4,
+            "unreadable_bytes": 0
+          }
+        },
+        "launch_pending_at_injection": true,
+        "launch_result": {
+          "text": "{\"started\":false,\"hardware_host\":{\"state\":\"idle\",\"generation\":2,\"serial\":\"MC020093005RYN000804\"},\"sessions\":[{\"session_id\":\"9b69df8a-9c7b-4f69-acca-162d10a84162\",\"name\":\"AI Assistant: debug on twin\",\"state\":\"ended\",\"stop_id\":7,\"thread_id\":1,\"reason\":\"breakpoint\",\"capabilities\":{\"supportsConfigurationDoneRequest\":true,\"supportsFunctionBreakpoints\":true,\"supportsConditionalBreakpoints\":true,\"supportsHitConditionalBreakpoints\":true,\"supportsEvaluateForHovers\":true,\"exceptionBreakpointFilters\":[{\"filter\":\"all\",\"label\":\"All C++ Exceptions\",\"default\":false,\"supportsCondition\":true,\"conditionDescription\":\"std::out_of_range,std::invalid_argument\"}],\"supportsSetVariable\":true,\"supportsGotoTargetsRequest\":true,\"supportsCompletionsRequest\":true,\"completionTriggerCharacters\":[],\"supportsModulesRequest\":true,\"supportedChecksumAlgorithms\":[],\"supportsValueFormattingOptions\":true,\"supportsLogPoints\":true,\"supportsSetExpression\":true,\"supportsDataBreakpoints\":true,\"supportsReadMemoryRequest\":true,\"supportsDisassembleRequest\":true,\"supportsClipboardContext\":true,\"supportsSteppingGranularity\":true,\"supportsInstructionBreakpoints\":true,\"supportsExceptionFilterOptions\":true,\"breakpointModes\":[]},\"target\":\"simulator\",\"engine\":\"renode\",\"board\":\"ev29g58a\",\"revision\":2,\"restart_supported\":true},{\"session_id\":\"8f43e478-cb87-4754-bedb-78dae4fd34bd\",\"name\":\"AI Assistant: debug on twin\",\"state\":\"ended\",\"stop_id\":1,\"thread_id\":1,\"reason\":\"exception\",\"capabilities\":{\"supportsConfigurationDoneRequest\":true,\"supportsFunctionBreakpoints\":true,\"supportsConditionalBreakpoints\":true,\"supportsHitConditionalBreakpoints\":true,\"supportsEvaluateForHovers\":true,\"exceptionBreakpointFilters\":[{\"filter\":\"all\",\"label\":\"All C++ Exceptions\",\"default\":false,\"supportsCondition\":true,\"conditionDescription\":\"std::out_of_range,std::invalid_argument\"}],\"supportsSetVariable\":true,\"supportsGotoTargetsRequest\":true,\"supportsCompletionsRequest\":true,\"completionTriggerCharacters\":[],\"supportsModulesRequest\":true,\"supportedChecksumAlgorithms\":[],\"supportsValueFormattingOptions\":true,\"supportsLogPoints\":true,\"supportsSetExpression\":true,\"supportsDataBreakpoints\":true,\"supportsReadMemoryRequest\":true,\"supportsDisassembleRequest\":true,\"supportsClipboardContext\":true,\"supportsSteppingGranularity\":true,\"supportsInstructionBreakpoints\":true,\"supportsExceptionFilterOptions\":true,\"breakpointModes\":[]},\"target\":\"simulator\",\"engine\":\"renode\",\"board\":\"ev29g58a\",\"revision\":2,\"restart_supported\":true},{\"session_id\":\"1f050581-1b6f-4793-8bb3-068832c445c2\",\"name\":\"PP: hardware PIC32CM5164JH01048\",\"state\":\"ended\",\"stop_id\":7,\"thread_id\":0,\"reason\":\"breakpoint\",\"capabilities\":{\"supportsConfigurationDoneRequest\":true,\"supportsFunctionBreakpoints\":true,\"supportsConditionalBreakpoints\":false,\"supportsHitConditionalBreakpoints\":true,\"supportsEvaluateForHovers\":true,\"supportsStepBack\":false,\"supportsSetVariable\":true,\"supportsRestartFrame\":false,\"supportsGotoTargetsRequest\":true,\"supportsStepInTargetsRequest\":false,\"supportsCompletionsRequest\":false,\"supportsModulesRequest\":true,\"supportedChecksumAlgorithms\":[\"MD5\",\"SHA1\",\"SHA256\",\"timestamp\"],\"supportsRestartRequest\":true,\"supportsExceptionOptions\":false,\"supportsValueFormattingOptions\":true,\"supportsExceptionInfoRequest\":true,\"supportTerminateDebuggee\":true,\"supportSuspendDebuggee\":false,\"supportsDelayedStackTraceLoading\":false,\"supportsLoadedSourcesRequest\":true,\"supportsLogPoints\":true,\"supportsTerminateThreadsRequest\":false,\"supportsSetExpression\":true,\"supportsTerminateRequest\":false,\"supportsDataBreakpoints\":true,\"supportsReadMemoryRequest\":true,\"supportsWriteMemoryRequest\":true,\"supportsDisassembleRequest\":true,\"supportsCancelRequest\":true,\"supportsBreakpointLocationsRequest\":true,\"supportsClipboardContext\":false,\"supportsSteppingGranularity\":true,\"supportsInstructionBreakpoints\":true,\"supportsExceptionFilterOptions\":false,\"supportsSingleThreadExecutionRequests\":false,\"breakpointModes\":[{\"mode\":\"hwbp\",\"label\":\"Hardware\",\"description\":\"A breakpoint using the on chip debug system\",\"appliesTo\":[\"instruction\",\"source\",\"data\"]},{\"mode\":\"swbp\",\"label\":\"Software\",\"description\":\"A breakpoint that replaces the original instruction with a break instruction\",\"appliesTo\":[\"instruction\",\"source\"]}],\"supportsANSIStyling\":true,\"supportsMchpReset\":true,\"supportsMchpResetControl\":true},\"target\":\"physical\",\"device\":\"PIC32CM5164JH01048\",\"restart_supported\":true},{\"session_id\":\"5153dedc-27f9-43d9-8d69-b5f40d150d43\",\"name\":\"PP: hardware PIC32CM5164JH01048\",\"state\":\"ended\",\"stop_id\":1,\"thread_id\":0,\"reason\":\"breakpoint\",\"capabilities\":{\"supportsConfigurationDoneRequest\":true,\"supportsFunctionBreakpoints\":true,\"supportsConditionalBreakpoints\":false,\"supportsHitConditionalBreakpoints\":true,\"supportsEvaluateForHovers\":true,\"supportsStepBack\":false,\"supportsSetVariable\":true,\"supportsRestartFrame\":false,\"supportsGotoTargetsRequest\":true,\"supportsStepInTargetsRequest\":false,\"supportsCompletionsRequest\":false,\"supportsModulesRequest\":true,\"supportedChecksumAlgorithms\":[\"MD5\",\"SHA1\",\"SHA256\",\"timestamp\"],\"supportsRestartRequest\":true,\"supportsExceptionOptions\":false,\"supportsValueFormattingOptions\":true,\"supportsExceptionInfoRequest\":true,\"supportTerminateDebuggee\":true,\"supportSuspendDebuggee\":false,\"supportsDelayedStackTraceLoading\":false,\"supportsLoadedSourcesRequest\":true,\"supportsLogPoints\":true,\"supportsTerminateThreadsRequest\":false,\"supportsSetExpression\":true,\"supportsTerminateRequest\":false,\"supportsDataBreakpoints\":true,\"supportsReadMemoryRequest\":true,\"supportsWriteMemoryRequest\":true,\"supportsDisassembleRequest\":true,\"supportsCancelRequest\":true,\"supportsBreakpointLocationsRequest\":true,\"supportsClipboardContext\":false,\"supportsSteppingGranularity\":true,\"supportsInstructionBreakpoints\":true,\"supportsExceptionFilterOptions\":false,\"supportsSingleThreadExecutionRequests\":false,\"breakpointModes\":[{\"mode\":\"hwbp\",\"label\":\"Hardware\",\"description\":\"A breakpoint using the on chip debug system\",\"appliesTo\":[\"instruction\",\"source\",\"data\"]},{\"mode\":\"swbp\",\"label\":\"Software\",\"description\":\"A breakpoint that replaces the original instruction with a break instruction\",\"appliesTo\":[\"instruction\",\"source\"]}],\"supportsANSIStyling\":true,\"supportsMchpReset\":true,\"supportsMchpResetControl\":true},\"target\":\"physical\",\"device\":\"PIC32CM5164JH01048\",\"restart_supported\":true}],\"active_controllable\":false,\"adapters\":[{\"type\":\"*\",\"extension\":\"vscode.debug-server-ready\"},{\"type\":\"pwa-node\",\"label\":\"Node.js\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"node\",\"label\":\"Node.js\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"node-terminal\",\"label\":\"JavaScript Debug Terminal\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-extensionHost\",\"label\":\"VS Code Extension Development\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"extensionHost\",\"label\":\"VS Code Extension Development\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-chrome\",\"label\":\"Web App (Chrome)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"chrome\",\"label\":\"Web App (Chrome)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-msedge\",\"label\":\"Web App (Edge)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"msedge\",\"label\":\"Web App (Edge)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-editor-browser\",\"label\":\"Web App (Integrated Browser)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"editor-browser\",\"label\":\"Web App (Integrated Browser)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"mplab-core-da\",\"label\":\"MPLAB Debugger\",\"extension\":\"microchip.mplab-core-da\"},{\"type\":\"debugpy\",\"label\":\"Python Debugger\",\"extension\":\"ms-python.debugpy\"},{\"type\":\"python\",\"label\":\"Python\",\"extension\":\"ms-python.python\"},{\"type\":\"cppdbg\",\"label\":\"C++ (GDB/LLDB)\",\"extension\":\"ms-vscode.cpptools\"},{\"type\":\"cppvsdbg\",\"label\":\"C++ (Windows)\",\"extension\":\"ms-vscode.cpptools\"},{\"type\":\"platformio-debug\",\"label\":\"PlatformIO Debugger\",\"extension\":\"platformio.platformio-ide\"},{\"type\":\"pp-hardware\",\"label\":\"PP Hardware (MPLAB)\",\"extension\":\"cliffordswartz.peripheral-pretender\"},{\"type\":\"twin\",\"label\":\"Peripheral Pretender Twin\",\"extension\":\"cliffordswartz.peripheral-pretender\"}],\"scope\":\"Shared PP simulator sessions and explicitly launched MPLAB hardware sessions. Other sessions remain manual.\",\"error\":\"The twin did not start: Debug launch was cancelled, replaced or failed\",\"note\":\"Launch result only. Inspect stopped state before stack/variables; unsupported target features are not simulated.\"}",
+          "isError": false
+        }
+      },
+      {
+        "fault": "renode",
+        "phase": "debug",
+        "http_owner": {
+          "Name": "python.exe",
+          "ProcessId": 20812,
+          "ParentProcessId": 49560,
+          "birth": "2026-11-15T09:27:41.2043000Z"
+        },
+        "owned_children": [
+          {
+            "Name": "renode.exe",
+            "ProcessId": 18892,
+            "ParentProcessId": 20812,
+            "birth": "2026-11-15T09:29:49.2453530Z"
+          }
+        ],
+        "fault_receipt": {
+          "fault_epoch_ms": 1794734999400,
+          "pid": 18892,
+          "birth": "2026-11-15T09:29:49.2453530Z"
+        },
+        "parent_event_loop_ticks": 1001,
+        "recovery": {
+          "session_id": "a628ac76-d126-4996-b467-1cccdf4e29f2",
+          "port": 61171,
+          "did": {
+            "stop_id": 1,
+            "address": "0x41002018",
+            "data_base64": "AgIGEQ==",
+            "returned_bytes": 4,
+            "unreadable_bytes": 0
+          }
+        },
+        "requests": [
+          {
+            "seq": 14,
+            "start_ms": 1794734998445,
+            "end_ms": 1794734998539,
+            "success": true
+          },
+          {
+            "seq": 15,
+            "start_ms": 1794734998446,
+            "end_ms": 1794734998629,
+            "success": true
+          },
+          {
+            "seq": 16,
+            "start_ms": 1794734998446,
+            "end_ms": 1794734998739,
+            "success": true
+          },
+          {
+            "seq": 17,
+            "start_ms": 1794734998446,
+            "end_ms": 1794734998838,
+            "success": true
+          },
+          {
+            "seq": 18,
+            "start_ms": 1794734998446,
+            "end_ms": 1794734998924,
+            "success": true
+          },
+          {
+            "seq": 19,
+            "start_ms": 1794734998446,
+            "end_ms": 1794734999025,
+            "success": true
+          },
+          {
+            "seq": 20,
+            "start_ms": 1794734998447,
+            "end_ms": 1794734999125,
+            "success": true
+          },
+          {
+            "seq": 21,
+            "start_ms": 1794734998447,
+            "end_ms": 1794734999206,
+            "success": true
+          },
+          {
+            "seq": 22,
+            "start_ms": 1794734998447,
+            "end_ms": 1794734999291,
+            "success": true
+          },
+          {
+            "seq": 23,
+            "start_ms": 1794734998447,
+            "end_ms": 1794734999376,
+            "success": true
+          },
+          {
+            "seq": 24,
+            "start_ms": 1794734998447,
+            "end_ms": 1794734999466,
+            "success": true
+          },
+          {
+            "seq": 25,
+            "start_ms": 1794734998448
+          },
+          {
+            "seq": 26,
+            "start_ms": 1794734998448
+          },
+          {
+            "seq": 27,
+            "start_ms": 1794734998448
+          },
+          {
+            "seq": 28,
+            "start_ms": 1794734998448
+          },
+          {
+            "seq": 29,
+            "start_ms": 1794734998448
+          },
+          {
+            "seq": 30,
+            "start_ms": 1794734998449
+          },
+          {
+            "seq": 31,
+            "start_ms": 1794734998449
+          },
+          {
+            "seq": 32,
+            "start_ms": 1794734998449
+          },
+          {
+            "seq": 33,
+            "start_ms": 1794734998449
+          },
+          {
+            "seq": 34,
+            "start_ms": 1794734998449
+          },
+          {
+            "seq": 35,
+            "start_ms": 1794734998450
+          },
+          {
+            "seq": 36,
+            "start_ms": 1794734998450
+          },
+          {
+            "seq": 37,
+            "start_ms": 1794734998450
+          },
+          {
+            "seq": 38,
+            "start_ms": 1794734998450
+          },
+          {
+            "seq": 39,
+            "start_ms": 1794734998450
+          },
+          {
+            "seq": 40,
+            "start_ms": 1794734998451
+          },
+          {
+            "seq": 41,
+            "start_ms": 1794734998451
+          },
+          {
+            "seq": 42,
+            "start_ms": 1794734998451
+          },
+          {
+            "seq": 43,
+            "start_ms": 1794734998451
+          },
+          {
+            "seq": 44,
+            "start_ms": 1794734998451
+          },
+          {
+            "seq": 45,
+            "start_ms": 1794734998452
+          },
+          {
+            "seq": 46,
+            "start_ms": 1794734998452
+          },
+          {
+            "seq": 47,
+            "start_ms": 1794734998452
+          },
+          {
+            "seq": 48,
+            "start_ms": 1794734998452
+          },
+          {
+            "seq": 49,
+            "start_ms": 1794734998452
+          },
+          {
+            "seq": 50,
+            "start_ms": 1794734998453
+          },
+          {
+            "seq": 51,
+            "start_ms": 1794734998453
+          },
+          {
+            "seq": 52,
+            "start_ms": 1794734998453
+          },
+          {
+            "seq": 53,
+            "start_ms": 1794734998453
+          },
+          {
+            "seq": 54,
+            "start_ms": 1794734998453
+          },
+          {
+            "seq": 55,
+            "start_ms": 1794734998454
+          },
+          {
+            "seq": 56,
+            "start_ms": 1794734998454
+          },
+          {
+            "seq": 57,
+            "start_ms": 1794734998454
+          },
+          {
+            "seq": 58,
+            "start_ms": 1794734998455
+          },
+          {
+            "seq": 59,
+            "start_ms": 1794734998455
+          },
+          {
+            "seq": 60,
+            "start_ms": 1794734998455
+          },
+          {
+            "seq": 61,
+            "start_ms": 1794734998455
+          },
+          {
+            "seq": 62,
+            "start_ms": 1794734998455
+          },
+          {
+            "seq": 63,
+            "start_ms": 1794734998456
+          },
+          {
+            "seq": 64,
+            "start_ms": 1794734998456
+          },
+          {
+            "seq": 65,
+            "start_ms": 1794734998456
+          },
+          {
+            "seq": 66,
+            "start_ms": 1794734998456
+          },
+          {
+            "seq": 67,
+            "start_ms": 1794734998457
+          },
+          {
+            "seq": 68,
+            "start_ms": 1794734998457
+          },
+          {
+            "seq": 69,
+            "start_ms": 1794734998457
+          },
+          {
+            "seq": 70,
+            "start_ms": 1794734998458
+          },
+          {
+            "seq": 71,
+            "start_ms": 1794734998458
+          },
+          {
+            "seq": 72,
+            "start_ms": 1794734998458
+          },
+          {
+            "seq": 73,
+            "start_ms": 1794734998458
+          },
+          {
+            "seq": 74,
+            "start_ms": 1794734998458
+          },
+          {
+            "seq": 75,
+            "start_ms": 1794734998459
+          },
+          {
+            "seq": 76,
+            "start_ms": 1794734998459
+          },
+          {
+            "seq": 77,
+            "start_ms": 1794734998459
+          },
+          {
+            "seq": 78,
+            "start_ms": 1794734998459
+          },
+          {
+            "seq": 79,
+            "start_ms": 1794734998459
+          },
+          {
+            "seq": 80,
+            "start_ms": 1794734998460
+          },
+          {
+            "seq": 81,
+            "start_ms": 1794734998460
+          },
+          {
+            "seq": 82,
+            "start_ms": 1794734998460
+          },
+          {
+            "seq": 83,
+            "start_ms": 1794734998460
+          },
+          {
+            "seq": 84,
+            "start_ms": 1794734998460
+          },
+          {
+            "seq": 85,
+            "start_ms": 1794734998461
+          },
+          {
+            "seq": 86,
+            "start_ms": 1794734998461
+          },
+          {
+            "seq": 87,
+            "start_ms": 1794734998461
+          },
+          {
+            "seq": 88,
+            "start_ms": 1794734998461
+          },
+          {
+            "seq": 89,
+            "start_ms": 1794734998463
+          },
+          {
+            "seq": 90,
+            "start_ms": 1794734998463
+          },
+          {
+            "seq": 91,
+            "start_ms": 1794734998463
+          },
+          {
+            "seq": 92,
+            "start_ms": 1794734998463
+          },
+          {
+            "seq": 93,
+            "start_ms": 1794734998463
+          },
+          {
+            "seq": 94,
+            "start_ms": 1794734998463
+          },
+          {
+            "seq": 95,
+            "start_ms": 1794734998464
+          },
+          {
+            "seq": 96,
+            "start_ms": 1794734998464
+          },
+          {
+            "seq": 97,
+            "start_ms": 1794734998464
+          },
+          {
+            "seq": 98,
+            "start_ms": 1794734998464
+          },
+          {
+            "seq": 99,
+            "start_ms": 1794734998465
+          },
+          {
+            "seq": 100,
+            "start_ms": 1794734998465
+          },
+          {
+            "seq": 101,
+            "start_ms": 1794734998465
+          },
+          {
+            "seq": 102,
+            "start_ms": 1794734998465
+          },
+          {
+            "seq": 103,
+            "start_ms": 1794734998465
+          },
+          {
+            "seq": 104,
+            "start_ms": 1794734998466
+          },
+          {
+            "seq": 105,
+            "start_ms": 1794734998466
+          },
+          {
+            "seq": 106,
+            "start_ms": 1794734998466
+          },
+          {
+            "seq": 107,
+            "start_ms": 1794734998466
+          },
+          {
+            "seq": 108,
+            "start_ms": 1794734998467
+          },
+          {
+            "seq": 109,
+            "start_ms": 1794734998467
+          },
+          {
+            "seq": 110,
+            "start_ms": 1794734998467
+          },
+          {
+            "seq": 111,
+            "start_ms": 1794734998467
+          },
+          {
+            "seq": 112,
+            "start_ms": 1794734998467
+          },
+          {
+            "seq": 113,
+            "start_ms": 1794734998467
+          },
+          {
+            "seq": 114,
+            "start_ms": 1794734998468
+          },
+          {
+            "seq": 115,
+            "start_ms": 1794734998468
+          },
+          {
+            "seq": 116,
+            "start_ms": 1794734998468
+          },
+          {
+            "seq": 117,
+            "start_ms": 1794734998468
+          },
+          {
+            "seq": 118,
+            "start_ms": 1794734998468
+          },
+          {
+            "seq": 119,
+            "start_ms": 1794734998469
+          },
+          {
+            "seq": 120,
+            "start_ms": 1794734998469
+          },
+          {
+            "seq": 121,
+            "start_ms": 1794734998469
+          },
+          {
+            "seq": 122,
+            "start_ms": 1794734998469
+          },
+          {
+            "seq": 123,
+            "start_ms": 1794734998469
+          },
+          {
+            "seq": 124,
+            "start_ms": 1794734998469
+          },
+          {
+            "seq": 125,
+            "start_ms": 1794734998470
+          },
+          {
+            "seq": 126,
+            "start_ms": 1794734998470
+          },
+          {
+            "seq": 127,
+            "start_ms": 1794734998470
+          },
+          {
+            "seq": 128,
+            "start_ms": 1794734998470
+          },
+          {
+            "seq": 129,
+            "start_ms": 1794734998471
+          },
+          {
+            "seq": 130,
+            "start_ms": 1794734998471
+          },
+          {
+            "seq": 131,
+            "start_ms": 1794734998471
+          },
+          {
+            "seq": 132,
+            "start_ms": 1794734998471
+          },
+          {
+            "seq": 133,
+            "start_ms": 1794734998471
+          },
+          {
+            "seq": 134,
+            "start_ms": 1794734998472
+          },
+          {
+            "seq": 135,
+            "start_ms": 1794734998472
+          },
+          {
+            "seq": 136,
+            "start_ms": 1794734998472
+          },
+          {
+            "seq": 137,
+            "start_ms": 1794734998472
+          },
+          {
+            "seq": 138,
+            "start_ms": 1794734998472
+          },
+          {
+            "seq": 139,
+            "start_ms": 1794734998472
+          },
+          {
+            "seq": 140,
+            "start_ms": 1794734998473
+          },
+          {
+            "seq": 141,
+            "start_ms": 1794734998473
+          },
+          {
+            "seq": 142,
+            "start_ms": 1794734998473
+          },
+          {
+            "seq": 143,
+            "start_ms": 1794734998473
+          },
+          {
+            "seq": 144,
+            "start_ms": 1794734998474
+          },
+          {
+            "seq": 145,
+            "start_ms": 1794734998474
+          },
+          {
+            "seq": 146,
+            "start_ms": 1794734998474
+          },
+          {
+            "seq": 147,
+            "start_ms": 1794734998474
+          },
+          {
+            "seq": 148,
+            "start_ms": 1794734998474
+          },
+          {
+            "seq": 149,
+            "start_ms": 1794734998475
+          },
+          {
+            "seq": 150,
+            "start_ms": 1794734998475
+          },
+          {
+            "seq": 151,
+            "start_ms": 1794734998475
+          },
+          {
+            "seq": 152,
+            "start_ms": 1794734998475
+          },
+          {
+            "seq": 153,
+            "start_ms": 1794734998475
+          },
+          {
+            "seq": 154,
+            "start_ms": 1794734998476
+          },
+          {
+            "seq": 155,
+            "start_ms": 1794734998476
+          },
+          {
+            "seq": 156,
+            "start_ms": 1794734998476
+          },
+          {
+            "seq": 157,
+            "start_ms": 1794734998476
+          },
+          {
+            "seq": 158,
+            "start_ms": 1794734998477
+          },
+          {
+            "seq": 159,
+            "start_ms": 1794734998477
+          },
+          {
+            "seq": 160,
+            "start_ms": 1794734998477
+          },
+          {
+            "seq": 161,
+            "start_ms": 1794734998477
+          },
+          {
+            "seq": 162,
+            "start_ms": 1794734998478
+          },
+          {
+            "seq": 163,
+            "start_ms": 1794734998478
+          },
+          {
+            "seq": 164,
+            "start_ms": 1794734998478
+          },
+          {
+            "seq": 165,
+            "start_ms": 1794734998479
+          },
+          {
+            "seq": 166,
+            "start_ms": 1794734998479
+          },
+          {
+            "seq": 167,
+            "start_ms": 1794734998479
+          },
+          {
+            "seq": 168,
+            "start_ms": 1794734998479
+          },
+          {
+            "seq": 169,
+            "start_ms": 1794734998480
+          },
+          {
+            "seq": 170,
+            "start_ms": 1794734998480
+          },
+          {
+            "seq": 171,
+            "start_ms": 1794734998480
+          },
+          {
+            "seq": 172,
+            "start_ms": 1794734998481
+          },
+          {
+            "seq": 173,
+            "start_ms": 1794734998481
+          },
+          {
+            "seq": 174,
+            "start_ms": 1794734998481
+          },
+          {
+            "seq": 175,
+            "start_ms": 1794734998481
+          },
+          {
+            "seq": 176,
+            "start_ms": 1794734998482
+          },
+          {
+            "seq": 177,
+            "start_ms": 1794734998482
+          },
+          {
+            "seq": 178,
+            "start_ms": 1794734998482
+          },
+          {
+            "seq": 179,
+            "start_ms": 1794734998482
+          },
+          {
+            "seq": 180,
+            "start_ms": 1794734998483
+          },
+          {
+            "seq": 181,
+            "start_ms": 1794734998483
+          },
+          {
+            "seq": 182,
+            "start_ms": 1794734998483
+          },
+          {
+            "seq": 183,
+            "start_ms": 1794734998483
+          },
+          {
+            "seq": 184,
+            "start_ms": 1794734998483
+          },
+          {
+            "seq": 185,
+            "start_ms": 1794734998484
+          },
+          {
+            "seq": 186,
+            "start_ms": 1794734998484
+          },
+          {
+            "seq": 187,
+            "start_ms": 1794734998484
+          },
+          {
+            "seq": 188,
+            "start_ms": 1794734998484
+          },
+          {
+            "seq": 189,
+            "start_ms": 1794734998485
+          },
+          {
+            "seq": 190,
+            "start_ms": 1794734998485
+          },
+          {
+            "seq": 191,
+            "start_ms": 1794734998485
+          },
+          {
+            "seq": 192,
+            "start_ms": 1794734998485
+          },
+          {
+            "seq": 193,
+            "start_ms": 1794734998486
+          },
+          {
+            "seq": 194,
+            "start_ms": 1794734998486
+          },
+          {
+            "seq": 195,
+            "start_ms": 1794734998486
+          },
+          {
+            "seq": 196,
+            "start_ms": 1794734998486
+          },
+          {
+            "seq": 197,
+            "start_ms": 1794734998487
+          },
+          {
+            "seq": 198,
+            "start_ms": 1794734998487
+          },
+          {
+            "seq": 199,
+            "start_ms": 1794734998487
+          },
+          {
+            "seq": 200,
+            "start_ms": 1794734998488
+          },
+          {
+            "seq": 201,
+            "start_ms": 1794734998488
+          },
+          {
+            "seq": 202,
+            "start_ms": 1794734998488
+          },
+          {
+            "seq": 203,
+            "start_ms": 1794734998488
+          },
+          {
+            "seq": 204,
+            "start_ms": 1794734998488
+          },
+          {
+            "seq": 205,
+            "start_ms": 1794734998489
+          },
+          {
+            "seq": 206,
+            "start_ms": 1794734998489
+          },
+          {
+            "seq": 207,
+            "start_ms": 1794734998489
+          },
+          {
+            "seq": 208,
+            "start_ms": 1794734998489
+          },
+          {
+            "seq": 209,
+            "start_ms": 1794734998489
+          },
+          {
+            "seq": 210,
+            "start_ms": 1794734998490
+          },
+          {
+            "seq": 211,
+            "start_ms": 1794734998490
+          },
+          {
+            "seq": 212,
+            "start_ms": 1794734998490
+          },
+          {
+            "seq": 213,
+            "start_ms": 1794734998490
+          },
+          {
+            "seq": 214,
+            "start_ms": 1794734998491
+          },
+          {
+            "seq": 215,
+            "start_ms": 1794734998491
+          },
+          {
+            "seq": 216,
+            "start_ms": 1794734998491
+          },
+          {
+            "seq": 217,
+            "start_ms": 1794734998491
+          },
+          {
+            "seq": 218,
+            "start_ms": 1794734998492
+          },
+          {
+            "seq": 219,
+            "start_ms": 1794734998492
+          },
+          {
+            "seq": 220,
+            "start_ms": 1794734998492
+          },
+          {
+            "seq": 221,
+            "start_ms": 1794734998492
+          },
+          {
+            "seq": 222,
+            "start_ms": 1794734998494
+          },
+          {
+            "seq": 223,
+            "start_ms": 1794734998494
+          },
+          {
+            "seq": 224,
+            "start_ms": 1794734998494
+          },
+          {
+            "seq": 225,
+            "start_ms": 1794734998494
+          },
+          {
+            "seq": 226,
+            "start_ms": 1794734998495
+          },
+          {
+            "seq": 227,
+            "start_ms": 1794734998495
+          },
+          {
+            "seq": 228,
+            "start_ms": 1794734998495
+          },
+          {
+            "seq": 229,
+            "start_ms": 1794734998495
+          },
+          {
+            "seq": 230,
+            "start_ms": 1794734998495
+          },
+          {
+            "seq": 231,
+            "start_ms": 1794734998496
+          },
+          {
+            "seq": 232,
+            "start_ms": 1794734998496
+          },
+          {
+            "seq": 233,
+            "start_ms": 1794734998496
+          },
+          {
+            "seq": 234,
+            "start_ms": 1794734998496
+          },
+          {
+            "seq": 235,
+            "start_ms": 1794734998497
+          },
+          {
+            "seq": 236,
+            "start_ms": 1794734998497
+          },
+          {
+            "seq": 237,
+            "start_ms": 1794734998497
+          },
+          {
+            "seq": 238,
+            "start_ms": 1794734998497
+          },
+          {
+            "seq": 239,
+            "start_ms": 1794734998497
+          },
+          {
+            "seq": 240,
+            "start_ms": 1794734998498
+          },
+          {
+            "seq": 241,
+            "start_ms": 1794734998498
+          },
+          {
+            "seq": 242,
+            "start_ms": 1794734998498
+          },
+          {
+            "seq": 243,
+            "start_ms": 1794734998498
+          },
+          {
+            "seq": 244,
+            "start_ms": 1794734998498
+          },
+          {
+            "seq": 245,
+            "start_ms": 1794734998499
+          },
+          {
+            "seq": 246,
+            "start_ms": 1794734998499
+          },
+          {
+            "seq": 247,
+            "start_ms": 1794734998499
+          },
+          {
+            "seq": 248,
+            "start_ms": 1794734998499
+          },
+          {
+            "seq": 249,
+            "start_ms": 1794734998500
+          },
+          {
+            "seq": 250,
+            "start_ms": 1794734998500
+          },
+          {
+            "seq": 251,
+            "start_ms": 1794734998500
+          },
+          {
+            "seq": 252,
+            "start_ms": 1794734998500
+          },
+          {
+            "seq": 253,
+            "start_ms": 1794734998501
+          },
+          {
+            "seq": 254,
+            "start_ms": 1794734998501
+          },
+          {
+            "seq": 255,
+            "start_ms": 1794734998501
+          },
+          {
+            "seq": 256,
+            "start_ms": 1794734998501
+          },
+          {
+            "seq": 257,
+            "start_ms": 1794734998501
+          },
+          {
+            "seq": 258,
+            "start_ms": 1794734998502
+          },
+          {
+            "seq": 259,
+            "start_ms": 1794734998502
+          },
+          {
+            "seq": 260,
+            "start_ms": 1794734998502
+          },
+          {
+            "seq": 261,
+            "start_ms": 1794734998502
+          },
+          {
+            "seq": 262,
+            "start_ms": 1794734998502
+          },
+          {
+            "seq": 263,
+            "start_ms": 1794734998503
+          },
+          {
+            "seq": 264,
+            "start_ms": 1794734998503
+          },
+          {
+            "seq": 265,
+            "start_ms": 1794734998503
+          },
+          {
+            "seq": 266,
+            "start_ms": 1794734998503
+          },
+          {
+            "seq": 267,
+            "start_ms": 1794734998503
+          },
+          {
+            "seq": 268,
+            "start_ms": 1794734998504
+          },
+          {
+            "seq": 269,
+            "start_ms": 1794734998504
+          }
+        ],
+        "pending_at_fault": 246,
+        "request_error_count": 245,
+        "old_stop": {
+          "session_id": "43aa4dd4-3e81-4d2c-bd5a-a83cff0582c7",
+          "stop_id": 1,
+          "thread_id": 1,
+          "reason": "exception"
+        }
+      },
+      {
+        "fault": "http",
+        "phase": "launch",
+        "http_owner": {
+          "Name": "python.exe",
+          "ProcessId": 20812,
+          "ParentProcessId": 49560,
+          "birth": "2026-11-15T09:27:41.2043000Z"
+        },
+        "owned_children": [
+          {
+            "Name": "renode.exe",
+            "ProcessId": 53492,
+            "ParentProcessId": 20812,
+            "birth": "2026-11-15T09:30:15.4320440Z"
+          }
+        ],
+        "fault_receipt": {
+          "fault_epoch_ms": 1794735016984,
+          "pid": 20812,
+          "birth": "2026-11-15T09:27:41.2043000Z"
+        },
+        "parent_event_loop_ticks": 317,
+        "recovery": {
+          "session_id": "24c9b815-307b-40fd-9320-4aaeab97090b",
+          "port": 55840,
+          "did": {
+            "stop_id": 1,
+            "address": "0x41002018",
+            "data_base64": "AgIGEQ==",
+            "returned_bytes": 4,
+            "unreadable_bytes": 0
+          }
+        },
+        "launch_pending_at_injection": true,
+        "launch_result": {
+          "text": "fetch failed",
+          "isError": true
+        }
+      },
+      {
+        "fault": "http",
+        "phase": "debug",
+        "http_owner": {
+          "Name": "python.exe",
+          "ProcessId": 44972,
+          "ParentProcessId": 49560,
+          "birth": "2026-11-15T09:30:18.6291130Z"
+        },
+        "owned_children": [
+          {
+            "Name": "renode.exe",
+            "ProcessId": 57372,
+            "ParentProcessId": 44972,
+            "birth": "2026-11-15T09:30:34.0083700Z"
+          }
+        ],
+        "fault_receipt": {
+          "fault_epoch_ms": 1794735043648,
+          "pid": 44972,
+          "birth": "2026-11-15T09:30:18.6291130Z"
+        },
+        "parent_event_loop_ticks": 1102,
+        "recovery": {
+          "session_id": "27460edd-851b-4aa7-b246-ddcfbdacdc91",
+          "port": 60940,
+          "did": {
+            "stop_id": 1,
+            "address": "0x41002018",
+            "data_base64": "AgIGEQ==",
+            "returned_bytes": 4,
+            "unreadable_bytes": 0
+          }
+        },
+        "requests": [
+          {
+            "seq": 14,
+            "start_ms": 1794735042738,
+            "end_ms": 1794735042828,
+            "success": true
+          },
+          {
+            "seq": 15,
+            "start_ms": 1794735042739,
+            "end_ms": 1794735042928,
+            "success": true
+          },
+          {
+            "seq": 16,
+            "start_ms": 1794735042739,
+            "end_ms": 1794735043030,
+            "success": true
+          },
+          {
+            "seq": 17,
+            "start_ms": 1794735042739,
+            "end_ms": 1794735043111,
+            "success": true
+          },
+          {
+            "seq": 18,
+            "start_ms": 1794735042739,
+            "end_ms": 1794735043214,
+            "success": true
+          },
+          {
+            "seq": 19,
+            "start_ms": 1794735042740,
+            "end_ms": 1794735043305,
+            "success": true
+          },
+          {
+            "seq": 20,
+            "start_ms": 1794735042740,
+            "end_ms": 1794735043393,
+            "success": true
+          },
+          {
+            "seq": 21,
+            "start_ms": 1794735042740,
+            "end_ms": 1794735043471,
+            "success": true
+          },
+          {
+            "seq": 22,
+            "start_ms": 1794735042740,
+            "end_ms": 1794735043580,
+            "success": true
+          },
+          {
+            "seq": 23,
+            "start_ms": 1794735042740,
+            "end_ms": 1794735043683,
+            "success": true
+          },
+          {
+            "seq": 24,
+            "start_ms": 1794735042741,
+            "end_ms": 1794735043705,
+            "success": true
+          },
+          {
+            "seq": 25,
+            "start_ms": 1794735042741
+          },
+          {
+            "seq": 26,
+            "start_ms": 1794735042741
+          },
+          {
+            "seq": 27,
+            "start_ms": 1794735042741
+          },
+          {
+            "seq": 28,
+            "start_ms": 1794735042741
+          },
+          {
+            "seq": 29,
+            "start_ms": 1794735042742
+          },
+          {
+            "seq": 30,
+            "start_ms": 1794735042742
+          },
+          {
+            "seq": 31,
+            "start_ms": 1794735042742
+          },
+          {
+            "seq": 32,
+            "start_ms": 1794735042742
+          },
+          {
+            "seq": 33,
+            "start_ms": 1794735042742
+          },
+          {
+            "seq": 34,
+            "start_ms": 1794735042743
+          },
+          {
+            "seq": 35,
+            "start_ms": 1794735042743
+          },
+          {
+            "seq": 36,
+            "start_ms": 1794735042743
+          },
+          {
+            "seq": 37,
+            "start_ms": 1794735042743
+          },
+          {
+            "seq": 38,
+            "start_ms": 1794735042743
+          },
+          {
+            "seq": 39,
+            "start_ms": 1794735042744
+          },
+          {
+            "seq": 40,
+            "start_ms": 1794735042744
+          },
+          {
+            "seq": 41,
+            "start_ms": 1794735042744
+          },
+          {
+            "seq": 42,
+            "start_ms": 1794735042744
+          },
+          {
+            "seq": 43,
+            "start_ms": 1794735042744
+          },
+          {
+            "seq": 44,
+            "start_ms": 1794735042745
+          },
+          {
+            "seq": 45,
+            "start_ms": 1794735042745
+          },
+          {
+            "seq": 46,
+            "start_ms": 1794735042745
+          },
+          {
+            "seq": 47,
+            "start_ms": 1794735042745
+          },
+          {
+            "seq": 48,
+            "start_ms": 1794735042746
+          },
+          {
+            "seq": 49,
+            "start_ms": 1794735042746
+          },
+          {
+            "seq": 50,
+            "start_ms": 1794735042746
+          },
+          {
+            "seq": 51,
+            "start_ms": 1794735042746
+          },
+          {
+            "seq": 52,
+            "start_ms": 1794735042746
+          },
+          {
+            "seq": 53,
+            "start_ms": 1794735042747
+          },
+          {
+            "seq": 54,
+            "start_ms": 1794735042747
+          },
+          {
+            "seq": 55,
+            "start_ms": 1794735042747
+          },
+          {
+            "seq": 56,
+            "start_ms": 1794735042747
+          },
+          {
+            "seq": 57,
+            "start_ms": 1794735042747
+          },
+          {
+            "seq": 58,
+            "start_ms": 1794735042748
+          },
+          {
+            "seq": 59,
+            "start_ms": 1794735042748
+          },
+          {
+            "seq": 60,
+            "start_ms": 1794735042748
+          },
+          {
+            "seq": 61,
+            "start_ms": 1794735042748
+          },
+          {
+            "seq": 62,
+            "start_ms": 1794735042748
+          },
+          {
+            "seq": 63,
+            "start_ms": 1794735042749
+          },
+          {
+            "seq": 64,
+            "start_ms": 1794735042749
+          },
+          {
+            "seq": 65,
+            "start_ms": 1794735042749
+          },
+          {
+            "seq": 66,
+            "start_ms": 1794735042750
+          },
+          {
+            "seq": 67,
+            "start_ms": 1794735042750
+          },
+          {
+            "seq": 68,
+            "start_ms": 1794735042750
+          },
+          {
+            "seq": 69,
+            "start_ms": 1794735042750
+          },
+          {
+            "seq": 70,
+            "start_ms": 1794735042751
+          },
+          {
+            "seq": 71,
+            "start_ms": 1794735042751
+          },
+          {
+            "seq": 72,
+            "start_ms": 1794735042751
+          },
+          {
+            "seq": 73,
+            "start_ms": 1794735042751
+          },
+          {
+            "seq": 74,
+            "start_ms": 1794735042751
+          },
+          {
+            "seq": 75,
+            "start_ms": 1794735042752
+          },
+          {
+            "seq": 76,
+            "start_ms": 1794735042752
+          },
+          {
+            "seq": 77,
+            "start_ms": 1794735042752
+          },
+          {
+            "seq": 78,
+            "start_ms": 1794735042752
+          },
+          {
+            "seq": 79,
+            "start_ms": 1794735042752
+          },
+          {
+            "seq": 80,
+            "start_ms": 1794735042753
+          },
+          {
+            "seq": 81,
+            "start_ms": 1794735042753
+          },
+          {
+            "seq": 82,
+            "start_ms": 1794735042753
+          },
+          {
+            "seq": 83,
+            "start_ms": 1794735042753
+          },
+          {
+            "seq": 84,
+            "start_ms": 1794735042753
+          },
+          {
+            "seq": 85,
+            "start_ms": 1794735042754
+          },
+          {
+            "seq": 86,
+            "start_ms": 1794735042754
+          },
+          {
+            "seq": 87,
+            "start_ms": 1794735042754
+          },
+          {
+            "seq": 88,
+            "start_ms": 1794735042754
+          },
+          {
+            "seq": 89,
+            "start_ms": 1794735042754
+          },
+          {
+            "seq": 90,
+            "start_ms": 1794735042754
+          },
+          {
+            "seq": 91,
+            "start_ms": 1794735042755
+          },
+          {
+            "seq": 92,
+            "start_ms": 1794735042755
+          },
+          {
+            "seq": 93,
+            "start_ms": 1794735042755
+          },
+          {
+            "seq": 94,
+            "start_ms": 1794735042755
+          },
+          {
+            "seq": 95,
+            "start_ms": 1794735042756
+          },
+          {
+            "seq": 96,
+            "start_ms": 1794735042756
+          },
+          {
+            "seq": 97,
+            "start_ms": 1794735042756
+          },
+          {
+            "seq": 98,
+            "start_ms": 1794735042756
+          },
+          {
+            "seq": 99,
+            "start_ms": 1794735042757
+          },
+          {
+            "seq": 100,
+            "start_ms": 1794735042757
+          },
+          {
+            "seq": 101,
+            "start_ms": 1794735042757
+          },
+          {
+            "seq": 102,
+            "start_ms": 1794735042757
+          },
+          {
+            "seq": 103,
+            "start_ms": 1794735042757
+          },
+          {
+            "seq": 104,
+            "start_ms": 1794735042758
+          },
+          {
+            "seq": 105,
+            "start_ms": 1794735042758
+          },
+          {
+            "seq": 106,
+            "start_ms": 1794735042758
+          },
+          {
+            "seq": 107,
+            "start_ms": 1794735042758
+          },
+          {
+            "seq": 108,
+            "start_ms": 1794735042759
+          },
+          {
+            "seq": 109,
+            "start_ms": 1794735042759
+          },
+          {
+            "seq": 110,
+            "start_ms": 1794735042759
+          },
+          {
+            "seq": 111,
+            "start_ms": 1794735042759
+          },
+          {
+            "seq": 112,
+            "start_ms": 1794735042759
+          },
+          {
+            "seq": 113,
+            "start_ms": 1794735042760
+          },
+          {
+            "seq": 114,
+            "start_ms": 1794735042760
+          },
+          {
+            "seq": 115,
+            "start_ms": 1794735042760
+          },
+          {
+            "seq": 116,
+            "start_ms": 1794735042761
+          },
+          {
+            "seq": 117,
+            "start_ms": 1794735042761
+          },
+          {
+            "seq": 118,
+            "start_ms": 1794735042761
+          },
+          {
+            "seq": 119,
+            "start_ms": 1794735042761
+          },
+          {
+            "seq": 120,
+            "start_ms": 1794735042761
+          },
+          {
+            "seq": 121,
+            "start_ms": 1794735042762
+          },
+          {
+            "seq": 122,
+            "start_ms": 1794735042762
+          },
+          {
+            "seq": 123,
+            "start_ms": 1794735042762
+          },
+          {
+            "seq": 124,
+            "start_ms": 1794735042762
+          },
+          {
+            "seq": 125,
+            "start_ms": 1794735042762
+          },
+          {
+            "seq": 126,
+            "start_ms": 1794735042763
+          },
+          {
+            "seq": 127,
+            "start_ms": 1794735042763
+          },
+          {
+            "seq": 128,
+            "start_ms": 1794735042763
+          },
+          {
+            "seq": 129,
+            "start_ms": 1794735042763
+          },
+          {
+            "seq": 130,
+            "start_ms": 1794735042764
+          },
+          {
+            "seq": 131,
+            "start_ms": 1794735042764
+          },
+          {
+            "seq": 132,
+            "start_ms": 1794735042764
+          },
+          {
+            "seq": 133,
+            "start_ms": 1794735042764
+          },
+          {
+            "seq": 134,
+            "start_ms": 1794735042765
+          },
+          {
+            "seq": 135,
+            "start_ms": 1794735042765
+          },
+          {
+            "seq": 136,
+            "start_ms": 1794735042765
+          },
+          {
+            "seq": 137,
+            "start_ms": 1794735042765
+          },
+          {
+            "seq": 138,
+            "start_ms": 1794735042765
+          },
+          {
+            "seq": 139,
+            "start_ms": 1794735042766
+          },
+          {
+            "seq": 140,
+            "start_ms": 1794735042766
+          },
+          {
+            "seq": 141,
+            "start_ms": 1794735042766
+          },
+          {
+            "seq": 142,
+            "start_ms": 1794735042766
+          },
+          {
+            "seq": 143,
+            "start_ms": 1794735042766
+          },
+          {
+            "seq": 144,
+            "start_ms": 1794735042767
+          },
+          {
+            "seq": 145,
+            "start_ms": 1794735042767
+          },
+          {
+            "seq": 146,
+            "start_ms": 1794735042767
+          },
+          {
+            "seq": 147,
+            "start_ms": 1794735042767
+          },
+          {
+            "seq": 148,
+            "start_ms": 1794735042768
+          },
+          {
+            "seq": 149,
+            "start_ms": 1794735042768
+          },
+          {
+            "seq": 150,
+            "start_ms": 1794735042768
+          },
+          {
+            "seq": 151,
+            "start_ms": 1794735042768
+          },
+          {
+            "seq": 152,
+            "start_ms": 1794735042768
+          },
+          {
+            "seq": 153,
+            "start_ms": 1794735042769
+          },
+          {
+            "seq": 154,
+            "start_ms": 1794735042769
+          },
+          {
+            "seq": 155,
+            "start_ms": 1794735042769
+          },
+          {
+            "seq": 156,
+            "start_ms": 1794735042769
+          },
+          {
+            "seq": 157,
+            "start_ms": 1794735042769
+          },
+          {
+            "seq": 158,
+            "start_ms": 1794735042770
+          },
+          {
+            "seq": 159,
+            "start_ms": 1794735042770
+          },
+          {
+            "seq": 160,
+            "start_ms": 1794735042770
+          },
+          {
+            "seq": 161,
+            "start_ms": 1794735042770
+          },
+          {
+            "seq": 162,
+            "start_ms": 1794735042770
+          },
+          {
+            "seq": 163,
+            "start_ms": 1794735042771
+          },
+          {
+            "seq": 164,
+            "start_ms": 1794735042771
+          },
+          {
+            "seq": 165,
+            "start_ms": 1794735042771
+          },
+          {
+            "seq": 166,
+            "start_ms": 1794735042772
+          },
+          {
+            "seq": 167,
+            "start_ms": 1794735042772
+          },
+          {
+            "seq": 168,
+            "start_ms": 1794735042772
+          },
+          {
+            "seq": 169,
+            "start_ms": 1794735042772
+          },
+          {
+            "seq": 170,
+            "start_ms": 1794735042773
+          },
+          {
+            "seq": 171,
+            "start_ms": 1794735042773
+          },
+          {
+            "seq": 172,
+            "start_ms": 1794735042773
+          },
+          {
+            "seq": 173,
+            "start_ms": 1794735042773
+          },
+          {
+            "seq": 174,
+            "start_ms": 1794735042774
+          },
+          {
+            "seq": 175,
+            "start_ms": 1794735042774
+          },
+          {
+            "seq": 176,
+            "start_ms": 1794735042774
+          },
+          {
+            "seq": 177,
+            "start_ms": 1794735042774
+          },
+          {
+            "seq": 178,
+            "start_ms": 1794735042774
+          },
+          {
+            "seq": 179,
+            "start_ms": 1794735042774
+          },
+          {
+            "seq": 180,
+            "start_ms": 1794735042775
+          },
+          {
+            "seq": 181,
+            "start_ms": 1794735042775
+          },
+          {
+            "seq": 182,
+            "start_ms": 1794735042775
+          },
+          {
+            "seq": 183,
+            "start_ms": 1794735042775
+          },
+          {
+            "seq": 184,
+            "start_ms": 1794735042775
+          },
+          {
+            "seq": 185,
+            "start_ms": 1794735042776
+          },
+          {
+            "seq": 186,
+            "start_ms": 1794735042776
+          },
+          {
+            "seq": 187,
+            "start_ms": 1794735042776
+          },
+          {
+            "seq": 188,
+            "start_ms": 1794735042776
+          },
+          {
+            "seq": 189,
+            "start_ms": 1794735042777
+          },
+          {
+            "seq": 190,
+            "start_ms": 1794735042777
+          },
+          {
+            "seq": 191,
+            "start_ms": 1794735042777
+          },
+          {
+            "seq": 192,
+            "start_ms": 1794735042777
+          },
+          {
+            "seq": 193,
+            "start_ms": 1794735042777
+          },
+          {
+            "seq": 194,
+            "start_ms": 1794735042778
+          },
+          {
+            "seq": 195,
+            "start_ms": 1794735042778
+          },
+          {
+            "seq": 196,
+            "start_ms": 1794735042778
+          },
+          {
+            "seq": 197,
+            "start_ms": 1794735042778
+          },
+          {
+            "seq": 198,
+            "start_ms": 1794735042778
+          },
+          {
+            "seq": 199,
+            "start_ms": 1794735042779
+          },
+          {
+            "seq": 200,
+            "start_ms": 1794735042779
+          },
+          {
+            "seq": 201,
+            "start_ms": 1794735042779
+          },
+          {
+            "seq": 202,
+            "start_ms": 1794735042779
+          },
+          {
+            "seq": 203,
+            "start_ms": 1794735042779
+          },
+          {
+            "seq": 204,
+            "start_ms": 1794735042780
+          },
+          {
+            "seq": 205,
+            "start_ms": 1794735042780
+          },
+          {
+            "seq": 206,
+            "start_ms": 1794735042780
+          },
+          {
+            "seq": 207,
+            "start_ms": 1794735042780
+          },
+          {
+            "seq": 208,
+            "start_ms": 1794735042780
+          },
+          {
+            "seq": 209,
+            "start_ms": 1794735042781
+          },
+          {
+            "seq": 210,
+            "start_ms": 1794735042781
+          },
+          {
+            "seq": 211,
+            "start_ms": 1794735042781
+          },
+          {
+            "seq": 212,
+            "start_ms": 1794735042781
+          },
+          {
+            "seq": 213,
+            "start_ms": 1794735042782
+          },
+          {
+            "seq": 214,
+            "start_ms": 1794735042782
+          },
+          {
+            "seq": 215,
+            "start_ms": 1794735042782
+          },
+          {
+            "seq": 216,
+            "start_ms": 1794735042782
+          },
+          {
+            "seq": 217,
+            "start_ms": 1794735042782
+          },
+          {
+            "seq": 218,
+            "start_ms": 1794735042783
+          },
+          {
+            "seq": 219,
+            "start_ms": 1794735042783
+          },
+          {
+            "seq": 220,
+            "start_ms": 1794735042783
+          },
+          {
+            "seq": 221,
+            "start_ms": 1794735042783
+          },
+          {
+            "seq": 222,
+            "start_ms": 1794735042783
+          },
+          {
+            "seq": 223,
+            "start_ms": 1794735042784
+          },
+          {
+            "seq": 224,
+            "start_ms": 1794735042784
+          },
+          {
+            "seq": 225,
+            "start_ms": 1794735042784
+          },
+          {
+            "seq": 226,
+            "start_ms": 1794735042785
+          },
+          {
+            "seq": 227,
+            "start_ms": 1794735042785
+          },
+          {
+            "seq": 228,
+            "start_ms": 1794735042785
+          },
+          {
+            "seq": 229,
+            "start_ms": 1794735042785
+          },
+          {
+            "seq": 230,
+            "start_ms": 1794735042786
+          },
+          {
+            "seq": 231,
+            "start_ms": 1794735042786
+          },
+          {
+            "seq": 232,
+            "start_ms": 1794735042786
+          },
+          {
+            "seq": 233,
+            "start_ms": 1794735042786
+          },
+          {
+            "seq": 234,
+            "start_ms": 1794735042786
+          },
+          {
+            "seq": 235,
+            "start_ms": 1794735042787
+          },
+          {
+            "seq": 236,
+            "start_ms": 1794735042787
+          },
+          {
+            "seq": 237,
+            "start_ms": 1794735042787
+          },
+          {
+            "seq": 238,
+            "start_ms": 1794735042787
+          },
+          {
+            "seq": 239,
+            "start_ms": 1794735042788
+          },
+          {
+            "seq": 240,
+            "start_ms": 1794735042788
+          },
+          {
+            "seq": 241,
+            "start_ms": 1794735042788
+          },
+          {
+            "seq": 242,
+            "start_ms": 1794735042788
+          },
+          {
+            "seq": 243,
+            "start_ms": 1794735042788
+          },
+          {
+            "seq": 244,
+            "start_ms": 1794735042789
+          },
+          {
+            "seq": 245,
+            "start_ms": 1794735042789
+          },
+          {
+            "seq": 246,
+            "start_ms": 1794735042789
+          },
+          {
+            "seq": 247,
+            "start_ms": 1794735042789
+          },
+          {
+            "seq": 248,
+            "start_ms": 1794735042789
+          },
+          {
+            "seq": 249,
+            "start_ms": 1794735042790
+          },
+          {
+            "seq": 250,
+            "start_ms": 1794735042790
+          },
+          {
+            "seq": 251,
+            "start_ms": 1794735042790
+          },
+          {
+            "seq": 252,
+            "start_ms": 1794735042790
+          },
+          {
+            "seq": 253,
+            "start_ms": 1794735042791
+          },
+          {
+            "seq": 254,
+            "start_ms": 1794735042791
+          },
+          {
+            "seq": 255,
+            "start_ms": 1794735042791
+          },
+          {
+            "seq": 256,
+            "start_ms": 1794735042791
+          },
+          {
+            "seq": 257,
+            "start_ms": 1794735042791
+          },
+          {
+            "seq": 258,
+            "start_ms": 1794735042792
+          },
+          {
+            "seq": 259,
+            "start_ms": 1794735042792
+          },
+          {
+            "seq": 260,
+            "start_ms": 1794735042792
+          },
+          {
+            "seq": 261,
+            "start_ms": 1794735042792
+          },
+          {
+            "seq": 262,
+            "start_ms": 1794735042793
+          },
+          {
+            "seq": 263,
+            "start_ms": 1794735042793
+          },
+          {
+            "seq": 264,
+            "start_ms": 1794735042793
+          },
+          {
+            "seq": 265,
+            "start_ms": 1794735042793
+          },
+          {
+            "seq": 266,
+            "start_ms": 1794735042793
+          },
+          {
+            "seq": 267,
+            "start_ms": 1794735042794
+          },
+          {
+            "seq": 268,
+            "start_ms": 1794735042794
+          },
+          {
+            "seq": 269,
+            "start_ms": 1794735042794
+          }
+        ],
+        "pending_at_fault": 247,
+        "request_error_count": 245,
+        "old_stop": {
+          "session_id": "4560bca8-0be0-42cd-ba5c-501d93ee3ae3",
+          "stop_id": 1,
+          "thread_id": 1,
+          "reason": "exception"
+        }
+      }
+    ]
+  },
+  "targets": [
+    {
+      "target": "simulator",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "owned_cleanup": true,
+        "reconnect_session_identity": true
+      }
+    },
+    {
+      "target": "physical",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "reconnect_session_identity": true
+      }
+    }
+  ],
+  "adapter_capabilities": {
+    "simulator": {
+      "supportsConfigurationDoneRequest": true,
+      "supportsFunctionBreakpoints": true,
+      "supportsConditionalBreakpoints": true,
+      "supportsHitConditionalBreakpoints": true,
+      "supportsEvaluateForHovers": true,
+      "exceptionBreakpointFilters": [
+        {
+          "filter": "all",
+          "label": "All C++ Exceptions",
+          "default": false,
+          "supportsCondition": true,
+          "conditionDescription": "std::out_of_range,std::invalid_argument"
+        }
+      ],
+      "supportsSetVariable": true,
+      "supportsGotoTargetsRequest": true,
+      "supportsCompletionsRequest": true,
+      "completionTriggerCharacters": [],
+      "supportsModulesRequest": true,
+      "supportedChecksumAlgorithms": [],
+      "supportsValueFormattingOptions": true,
+      "supportsLogPoints": true,
+      "supportsSetExpression": true,
+      "supportsDataBreakpoints": true,
+      "supportsReadMemoryRequest": true,
+      "supportsDisassembleRequest": true,
+      "supportsClipboardContext": true,
+      "supportsSteppingGranularity": true,
+      "supportsInstructionBreakpoints": true,
+      "supportsExceptionFilterOptions": true,
+      "breakpointModes": []
+    },
+    "physical": {
+      "supportsConfigurationDoneRequest": true,
+      "supportsFunctionBreakpoints": true,
+      "supportsConditionalBreakpoints": false,
+      "supportsHitConditionalBreakpoints": true,
+      "supportsEvaluateForHovers": true,
+      "supportsStepBack": false,
+      "supportsSetVariable": true,
+      "supportsRestartFrame": false,
+      "supportsGotoTargetsRequest": true,
+      "supportsStepInTargetsRequest": false,
+      "supportsCompletionsRequest": false,
+      "supportsModulesRequest": true,
+      "supportedChecksumAlgorithms": [
+        "MD5",
+        "SHA1",
+        "SHA256",
+        "timestamp"
+      ],
+      "supportsRestartRequest": true,
+      "supportsExceptionOptions": false,
+      "supportsValueFormattingOptions": true,
+      "supportsExceptionInfoRequest": true,
+      "supportTerminateDebuggee": true,
+      "supportSuspendDebuggee": false,
+      "supportsDelayedStackTraceLoading": false,
+      "supportsLoadedSourcesRequest": true,
+      "supportsLogPoints": true,
+      "supportsTerminateThreadsRequest": false,
+      "supportsSetExpression": true,
+      "supportsTerminateRequest": false,
+      "supportsDataBreakpoints": true,
+      "supportsReadMemoryRequest": true,
+      "supportsWriteMemoryRequest": true,
+      "supportsDisassembleRequest": true,
+      "supportsCancelRequest": true,
+      "supportsBreakpointLocationsRequest": true,
+      "supportsClipboardContext": false,
+      "supportsSteppingGranularity": true,
+      "supportsInstructionBreakpoints": true,
+      "supportsExceptionFilterOptions": false,
+      "supportsSingleThreadExecutionRequests": false,
+      "breakpointModes": [
+        {
+          "mode": "hwbp",
+          "label": "Hardware",
+          "description": "A breakpoint using the on chip debug system",
+          "appliesTo": [
+            "instruction",
+            "source",
+            "data"
+          ]
+        },
+        {
+          "mode": "swbp",
+          "label": "Software",
+          "description": "A breakpoint that replaces the original instruction with a break instruction",
+          "appliesTo": [
+            "instruction",
+            "source"
+          ]
+        }
+      ],
+      "supportsANSIStyling": true,
+      "supportsMchpReset": true,
+      "supportsMchpResetControl": true
+    }
+  },
+  "capability_note": "Advertisements are retained for planning; they do not prove that every feature works on this target.",
+  "remaining_capability_plan": [
+    {
+      "id": "mutable-state",
+      "status": "todo",
+      "next_action": "Test controlled setVariable/setExpression write, readback and restore on Renode and exact C0 before execution resumes; preserve session/stop identity."
+    },
+    {
+      "id": "function-breakpoints",
+      "status": "todo",
+      "next_action": "Expose shared VS Code FunctionBreakpoint operations and adapter binding verification without replacing human breakpoints, then prove a hit on Renode and silicon."
+    },
+    {
+      "id": "conditions-hit-count",
+      "status": "todo",
+      "next_action": "Test supported conditional/hit-count behavior; retain the physical adapter conditional=false as an explicit unsupported result instead of inferring support from Renode."
+    },
+    {
+      "id": "instruction-data-breakpoints",
+      "status": "todo",
+      "next_action": "Inspect official adapter/DAP integration and preserve shared manual UI state; probe actual target comparator support and exercise supported instruction/data breakpoints. Generic capability=true is not target qualification."
+    }
+  ],
+  "fixes": [
+    "Windows CLI engine owns a non-inheritable kill-on-close job before any emulator launch; imports/embedded servers leave their host untouched.",
+    "Owned engine exit clears polling; readiness/state/adoption requests are bounded and late state cannot change a newer engine.",
+    "Renode death invalidates its debug ticket immediately; guarded cleanup releases background tasks/streams and stale detach cannot restart failed firmware.",
+    "Debugger ownership watch preserves a live owner on observation timeouts and ends only a definitively invalid/lost owned session."
+  ],
+  "paired_boot": {
+    "status": "reused",
+    "fresh_hardware_run": false,
+    "matrix": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\50c97a56-b4a9-412a-9fee-8a2e550cd747\\suite-report.json",
+      "sha256": "692600802149d53a4ed3b9ac301a20e53af39e0aed09c5e898b0d47e0251726e"
+    },
+    "rebuilt_elf": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\d9cef19e-c5ba-4d7a-b9bc-946aef015588\\firmware.elf",
+      "sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a"
+    },
+    "canonical_pair": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5b921d40-683d-45ff-a8f0-9274d48e3558\\report.json",
+      "sha256": "815f47701b019166ad62e50e06f18e72611e0c92e4cd5a68fab73a66a9bf3393"
+    },
+    "note": "Boot evidence may be explicitly reused after a matching rebuild; both core debugger targets and all fault cases execute fresh."
+  },
+  "validation": {
+    "python_passed": 135,
+    "python_skipped": 1,
+    "unrelated_release_checks_deselected": 3,
+    "python_log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-python-gates2.log",
+      "sha256": "89239a87880b0fe1bd3e421865be3d5a19247ddf5dce580eab265a03fc04134e"
+    },
+    "node_suites_passed": 33,
+    "node_report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-node-gates2.json",
+      "sha256": "7adf932c4215e2d77fc707175c4430b63295ab3644505d030f890f81dd850b42"
+    },
+    "typescript": "compiled",
+    "process_job_lifetime": "Actual Windows child and grandchild exit after normal and abrupt owner termination",
+    "job_log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-engine-job-descendants1.log",
+      "sha256": "3e6705d9b482122c846b6953a52e1b922c210e610c0b10a149bce6dad46ffa7e"
+    },
+    "corrected_test": "The prior accelerated lease test used a fixed sleep and raced its cleanup task under load. It now waits for the observed release event; the original failed log is retained."
+  },
+  "final_board_state": {
+    "known_passing_hello": true,
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-final-hello.json",
+      "sha256": "70693de869bbd27281feb0e23331b8effc6bef53766c5435da6d761833cc3f45"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\999c3abf-e13d-48e7-922b-043fc3fe66e7\\report.json",
+      "sha256": "ba3f0449d743e8480c1777a53a039087e6e6c590d6f9949214d5be7c52337492"
+    },
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804"
+    }
+  },
+  "protected_runtimes": [
+    {
+      "Name": "mplab_backend64.exe",
+      "ProcessId": 5852,
+      "ParentProcessId": 18196,
+      "birth": "2026-11-11T13:34:49.7874810Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 4112,
+      "ParentProcessId": 20736,
+      "birth": "2026-11-12T21:37:51.2979960Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 12132,
+      "ParentProcessId": 50356,
+      "birth": "2026-11-14T00:23:03.1663300Z"
+    }
+  ],
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-demo-health.json",
+    "sha256": "dc9af422ffc3656234a5518da4f6738803fe62d8885acfd65c2c175957e17a1c"
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-board.json",
+    "sha256": "8eee4202a427be0ceb709384265a701023448a5d5704ed3ef2c3309f6025638b"
+  },
+  "implementation_sha256": {
+    "tools/pp_web/process_guard.py": "17436b752da35d8a65cbde9c136ed3754838af79a1401335843e50973c02834b",
+    "tools/pp_web/server.py": "bcf0ad2a3f31a711f8d2035963e66f3dc4cd890bfbb9c0823e74fd46eeeab1f5",
+    "tools/pp_web/debug_launch.py": "96153ce64926484f6ef5b1341376d08bd610a8932ce911ba98057de1fc4979b5",
+    "tools/pp_renode/session.py": "619c4493a17b4b3c98574e56aa5edbc6ad8dd0eb60a3900efeb28d5e860ff3d7",
+    "vscode/src/extension.ts": "acc9d302aa8a679a25193187c4c72239d6994dd204f2d44caf80736c73e34d63",
+    "vscode/out/extension.js": "312814ae72808287a0fd760ecc6e187a2e90f57f78c9fa3696e7fbd62cbd6afa",
+    "vscode/src/engine-lifecycle.ts": "6d7b9648eabe48affa3300907c8653a4d4e756a8d44f1a8406b962e5c0b28c02",
+    "vscode/out/engine-lifecycle.js": "ba4408ac9550e5c989aa60ee3c1d36255aa56f42dddbfe0665ae4594e63c99ef",
+    "vscode/src/debug.ts": "ec9a4af49f9f4e8c68a9d31de8e9c405c9e47b0e0b66cfa0691e416711dcc191",
+    "vscode/out/debug.js": "a6f990cce7e446b652fe934bd9a937fd4b5ae7d7eb176a94d33868cc1a04a845",
+    "vscode/src/agent/debugger.ts": "308bfd347f8296b24c26e7ad99933e3f5823d7c979268231c7ba38346529cd27",
+    "vscode/out/agent/debugger.js": "ba90818c97852d5d29cfae87168ced83ab95f3c8306d6ea2674662a8f96080ce",
+    "vscode/test/board-debug-suite.js": "8283e88eba8b05e896cc288600b24a03ee8cb0dc8dda183c4e3ccaf8facff18c",
+    "vscode/test/board-simulator-recovery.js": "d0c94f6269ee1b01fc5adefa0ab93f4993c7334a8e54f84425c234b212740bf1",
+    "vscode/test/process-observation.js": "735e7df576727cc5617130492575b96a53df895e69cf55ba07f71479c765c19c",
+    "vscode/test/engine-lifecycle-unit.js": "f66b3066961c0e0f127a6f1937e579aba3168a3248d87e3d91665d551003a9b2",
+    "vscode/test/twin-debug-unit.js": "2145b726ae59f4371524844887610964797387f4958736cb42baa052d8f20acb",
+    "vscode/test/twin-debug-lifecycle-unit.js": "54f9b61d5af7c792cc15f4a13e08c4cb76ac4b788cac21582f18b42e534c6404",
+    "tests/test_renode_debug_api.py": "42538db184537441d4a36d82207f9491088a7d8a61d1b065174f69e5e6dd616d",
+    "tests/test_engine_process_guard.py": "fee634cb16084dbb4b9dc1968195da4e0a1ee9ba0f1ad040887389579437644d",
+    "scripts/run_hardware_recovery_test.py": "7b278775f8d9c0e6d325821894d90391cc869d11da58d3fb9c4d36dc6d8792ff",
+    "tests/test_hardware_recovery_runner.py": "049d073cf61c7d1f4505bd5f4ab6284ec24e322a06b87d534738ea968fbf4ccd",
+    "docs/design/simulator-debug-recovery.md": "6ad4831d811f5c87265d2f70002b5105a7a547f6db210c31fea2f8e537ccdc0e",
+    "docs/design/renode-debugger.md": "f341cf1a518d27e30ac73331a998f165370efa0d9ccfb64e76d9966ae9f516f3",
+    "docs/design/hardware-debug-recovery.md": "e2b939c9d89be3350c074fb8dcf1fcaa084cda5aecdd8eeaf31cf3a7e337bacf",
+    "docs/design/board-qualification.md": "e7f4ef1e56dbc76acee1eeb2c708e44dc4d65ae010af6a16625ce7623b8c9ce2",
+    "docs/research/peripherals/jh01-boot-reset-port.md": "72c0dba15e68234d53aafc17e6618447e7e99f3bac3ae19d008f745f6e65ffbc"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-recovery2.json": "ee7bff8611aa157d48157fbb445d1afffb17b47854d54101ff06c5d9d56815e7",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-recovery1.json": "7ccc98a498627532782549b81147a8e520e955f2e546449f61a91c7caaf49505",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-final-hello.json": "70693de869bbd27281feb0e23331b8effc6bef53766c5435da6d761833cc3f45",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\999c3abf-e13d-48e7-922b-043fc3fe66e7\\report.json": "ba3f0449d743e8480c1777a53a039087e6e6c590d6f9949214d5be7c52337492",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\999c3abf-e13d-48e7-922b-043fc3fe66e7\\firmware.elf": "9e09051139789377c3f303dca44e7aee95a7ea1985fad0c63b2e7026e8f527ee",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\50c97a56-b4a9-412a-9fee-8a2e550cd747\\suite-report.json": "692600802149d53a4ed3b9ac301a20e53af39e0aed09c5e898b0d47e0251726e",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\d9cef19e-c5ba-4d7a-b9bc-946aef015588\\report.json": "730ac87b7622dfecb8ea05da8915b1b0a633694723959c28ebbdc56edbdd9904",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5b921d40-683d-45ff-a8f0-9274d48e3558\\report.json": "815f47701b019166ad62e50e06f18e72611e0c92e4cd5a68fab73a66a9bf3393",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\d9cef19e-c5ba-4d7a-b9bc-946aef015588\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5b921d40-683d-45ff-a8f0-9274d48e3558\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-node-gates2.json": "7adf932c4215e2d77fc707175c4430b63295ab3644505d030f890f81dd850b42",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-python-gates2.log": "89239a87880b0fe1bd3e421865be3d5a19247ddf5dce580eab265a03fc04134e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-engine-job-descendants1.log": "3e6705d9b482122c846b6953a52e1b922c210e610c0b10a149bce6dad46ffa7e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-demo-health.json": "dc9af422ffc3656234a5518da4f6738803fe62d8885acfd65c2c175957e17a1c",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-board.json": "8eee4202a427be0ceb709384265a701023448a5d5704ed3ef2c3309f6025638b",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-simulator-python-gates1.log": "555d0308723f8a4a4a6bac9082e22516f866e3a542f586bba3da17970bbcd1cd",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-core-2026-11-15.json": "9579dd49f2b82d2d96c6db74e37943d5ce0ca865f235085b92518e9823e9ea56",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-physical-recovery-2026-11-15.json": "b68e0a08ba98420373b2c215e7786abdd8752f8d3647bc36f33f9931e81b3ea4"
+  },
+  "references": [
+    "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information",
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject"
+  ]
+}

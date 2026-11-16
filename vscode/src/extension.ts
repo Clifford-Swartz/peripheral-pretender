@@ -23,11 +23,14 @@ import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import { AgentChat } from "./chat";
+import { hardwareHost } from "./hardware";
+import {registerTargetBreakpointView} from './agent/debugger';
 import { registerLauncher } from "./launcher";
 import { boardArch, elfArch, registerDebug } from "./debug";
 import { DockViews, Surface, DesignView } from "./docks";
+import {EngineProcess,observeEngineExit,stopEngineProcess} from './engine-lifecycle';
 
-interface Engine {
+interface Engine extends EngineProcess {
     proc?: cp.ChildProcess;     /* none: an engine already running, adopted */
     port: number;
     board?: string;             /* as the engine last said (/api/state) */
@@ -285,11 +288,11 @@ async function waitReady(e: Engine, timeoutMs: number): Promise<void> {
     const deadline = Date.now() + timeoutMs;
 
     while (Date.now() < deadline) {
-        if (e.proc && e.proc.exitCode !== null) {
-            throw new Error(`engine exited (${e.proc.exitCode})`);
+        if (e.closed || e.proc && (e.proc.exitCode !== null || e.proc.signalCode !== null)) {
+            throw new Error(`engine exited (${e.proc?.exitCode ?? e.proc?.signalCode ?? 'closed'})`);
         }
         try {
-            const r = await fetch(`http://127.0.0.1:${e.port}/`);
+            const r = await fetch(`http://127.0.0.1:${e.port}/`,{signal:AbortSignal.timeout(2000)});
             if (r.ok) {
                 return;
             }
@@ -330,18 +333,7 @@ function stopEngine(): void {
     if (engine) {
         const e = engine;
         engine = undefined;
-        clearInterval(e.poll);
-        if (!e.proc) {
-            /* Adopted: whoever started it stops it */
-        } else if (process.platform === "win32" && e.proc.pid) {
-            /* The whole tree: the engine's QEMU would outlive it */
-            e.proc.removeAllListeners("exit");
-            cp.spawnSync("taskkill", ["/T", "/F", "/PID", String(e.proc.pid)],
-                         { windowsHide: true });
-        } else {
-            e.proc.removeAllListeners("exit");
-            e.proc.kill();
-        }
+        stopEngineProcess(e); // Adopted engines have no owned process handle.
     }
     refresh();
 }
@@ -362,7 +354,7 @@ async function runningEngine(lay: Layout): Promise<Engine | undefined> {
             if (path.resolve(info.workspace).toLowerCase() !== mine) {
                 continue;
             }
-            const r = await fetch(`http://127.0.0.1:${info.port}/api/state`);
+            const r = await fetch(`http://127.0.0.1:${info.port}/api/state`,{signal:AbortSignal.timeout(3000)});
             if (r.ok) {
                 const page = await fetch(`http://127.0.0.1:${info.port}/`, {signal:AbortSignal.timeout(3000)});
                 if (page.ok && supportsWindows(await page.text())) return { port: info.port };
@@ -397,8 +389,10 @@ function refresh(): void {
 /* Which board the engine has, for the status bar and docked views */
 async function poll(e: Engine): Promise<void> {
     try {
-        const r = await fetch(`http://127.0.0.1:${e.port}/api/state`);
-        const s = await r.json() as { board: string | null; name: string | null };
+        const r = await fetch(`http://127.0.0.1:${e.port}/api/state`,{signal:AbortSignal.timeout(3000)});
+        const s = await r.json() as { board: string | null; name: string | null;process_guard?:{active:boolean;owner_pid:number} };
+        if(e.closed)return;
+        e.guarded=!!s.process_guard?.active&&s.process_guard.owner_pid===e.proc?.pid;
         if (s.board !== (e.board ?? null) || s.name !== (e.name ?? null)) {
             e.board = s.board ?? undefined;
             e.name = s.name ?? undefined;
@@ -443,17 +437,20 @@ async function startEngine(ctx: vscode.ExtensionContext,
     proc.stderr?.on("data", (d) => log.append(d.toString()));
     proc.on("error", (err) => log.appendLine(`[twin] ${err.message}`));
     const e: Engine = { proc, port };
-    proc.on("exit", (code) => {
+    observeEngineExit(e, (code) => {
         log.appendLine(`[twin] engine exited (${code})`);
         if (engine === e) {
             engine = undefined;
             refresh();
         }
     });
-    await waitReady(e, 30000);
-    await poll(e);
-    e.poll = setInterval(() => poll(e), 2000);
-    return e;
+    try{
+        await waitReady(e, 30000);
+        await poll(e);
+        if(e.closed)throw Error('Engine exited during startup');
+        e.poll = setInterval(() => poll(e), 2000);
+        return e;
+    }catch(error){stopEngineProcess(e);throw error;}
 }
 
 /* Switch the running engine to @board */
@@ -636,6 +633,8 @@ export interface Api {
 }
 
 export function activate(ctx: vscode.ExtensionContext): Api {
+    registerTargetBreakpointView(ctx);
+    ctx.subscriptions.push(hardwareHost());
     log = vscode.window.createOutputChannel("Peripheral Pretender",
                                             { log: true });
     status = vscode.window.createStatusBarItem(
@@ -770,6 +769,7 @@ function registerMcp(ctx: vscode.ExtensionContext): void {
         }));
 }
 
-export function deactivate(): void {
+export async function deactivate(): Promise<void> {
     stopEngine();
+    await hardwareHost().stop();
 }

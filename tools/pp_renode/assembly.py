@@ -231,6 +231,19 @@ def use_source() -> bool:
     return os.environ.get("PP_RENODE_MODELS", "").lower() == "source"
 
 
+_SOURCE_PY = """\
+# Compile a source set together: alphabetic per-file includes lose base classes
+# and cross-file dependencies in a fresh shared host.
+from System import Array, String
+from System.Reflection import Assembly
+from Antmicro.Renode.Utilities import AdHocCompiler, TypeManager
+_pp_source_dll = AdHocCompiler().Compile(Array[String]({sources!r}))
+Assembly.LoadFrom(_pp_source_dll)
+if not TypeManager.Instance.ScanFile(_pp_source_dll):
+    raise Exception('Renode did not take source models')
+"""
+
+
 def prelude(models: list[Path], folder: Path,
             renode: Path | None = None) -> tuple[list[str], Path | None]:
     """The monitor lines that bring @models into a Renode before its
@@ -248,7 +261,9 @@ def prelude(models: list[Path], folder: Path,
             loader.write_text(_LOAD_PY.format(dll=dll.resolve().as_posix()),
                               encoding="utf-8")
             return [f"include @{_monitor_path(loader)}"], dll
-    return [f"include @{_monitor_path(m)}" for m in models], None
+    loader = Path(folder) / "pp_models_source.py"
+    loader.write_text(_SOURCE_PY.format(sources=[m.resolve().as_posix() for m in models]), encoding="utf8")
+    return [f"include @{_monitor_path(loader)}"], None
 
 
 def main(argv=None) -> int:

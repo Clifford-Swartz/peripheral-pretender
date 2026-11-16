@@ -33,6 +33,12 @@
 #define CNT             TCC_INTFLAG_CNT_Msk
 #define MC(n)           (TCC_INTFLAG_MC0_Msk << (n))
 #define FLAGS           (OVF | TRG | CNT | MC(0) | MC(1) | MC(2) | MC(3))
+#ifndef PP_TCC_OFF_PA24_LEVEL
+#define PP_TCC_OFF_PA24_LEVEL 1U
+#endif
+#ifndef PP_TCC_IDLE_PA08_LEVEL
+#define PP_TCC_IDLE_PA08_LEVEL 0U
+#endif
 
 static const uint32_t cc_default[4] = { 3, 0, 9, 10 };
 
@@ -41,11 +47,21 @@ static void eol(void)
     console_puts("\r\n");
 }
 
-static void sync(void)
+static void sync_at(unsigned int line)
 {
+    uint32_t left_ms = 1000U;
     while (T->TCC_SYNCBUSY != 0U) {
+        if (systick_ms_elapsed() && --left_ms == 0U) {
+            console_puts("\r\nTCC sync timeout line=");
+            console_put_dec(line);
+            put_field("SYNCBUSY", T->TCC_SYNCBUSY, 8);
+            console_puts(" FAIL\r\n");
+            failures++;
+            test_exit();
+        }
     }
 }
+#define sync() sync_at(__LINE__)
 
 static void command(uint8_t cmd)
 {
@@ -109,6 +125,8 @@ static uint32_t next_at(uint32_t c, int down)
         if (systick_ms_elapsed()) {
             ms--;
         }
+        /* Poll far faster than a 5.33 ms tick without flooding READSYNC. */
+        delay_us(100);
     }
     return at(c, down);
 }
@@ -130,6 +148,7 @@ static uint32_t at(uint32_t c, int down)
         if (systick_ms_elapsed()) {
             ms--;
         }
+        delay_us(100);
     }
     return 0;
 }
@@ -285,7 +304,9 @@ static void test_commands(void)
     flags();
     command(TCC_CTRLBSET_CMD_RETRIGGER);    /* resumes from COUNT */
     delay_ms(TICK_MS + TICK_MS / 2U);
-    put_checked("resume", count(), 1, 8);
+    /* RETRIGGER uses the next GCLK edge; the DIV1024 phase is retained. */
+    a = count();
+    put_checked("resume-progress", a >= 1U && a <= 2U, 1, 1);
     put_checked("resume-flags", flags(), CNT, 8);
     at(4, -1);
     command(TCC_CTRLBSET_CMD_RETRIGGER);    /* running: back to ZERO */
@@ -328,6 +349,12 @@ static void test_buffers(void)
     put_checked("lupd-busy", sb, TCC_SYNCBUSY_CC0_Msk, 4);
     put_checked("lupd-valid", (T->TCC_STATUS & TCC_STATUS_CCBUFV0_Msk) ?
                 1U : 0U, 1, 1);
+#ifdef PP_TCC_BUFFER_COMMAND_WAIT
+    /* JH01: release the lock and finish the buffered write before issuing
+     * another command. tccsync separately checks the locked UPDATE case. */
+    T->TCC_CTRLBCLR = TCC_CTRLBCLR_LUPD_Msk;
+    sync();
+#endif
     T->TCC_CTRLBSET = TCC_CTRLBSET_CMD_UPDATE;
     sync();
     while ((T->TCC_CTRLBSET & TCC_CTRLBSET_CMD_Msk) != 0U) {
@@ -530,6 +557,26 @@ static void test_pins(void)
         { 3, 0, 0, 0 }, { 3, 4, 98, 100 } };
     tcc_registers_t *t1 = TCC1_REGS;
     uint32_t d;
+#if defined(PP_TCC_OFF_PA24_PULLDOWN) && PP_TCC_OFF_PA24_PULLDOWN
+    /* The Nano's PA24 has no Pro-board EDBG bias. Check both GPIO pull
+     * directions, then deliberately bias the disabled peripheral pad low.
+     * A floating digital input is not a valid fixed-level assertion. */
+    uint32_t saved_dir24 = PORT_REGS->GROUP[0].PORT_DIR & (1U << 24);
+    uint32_t saved_out24 = PORT_REGS->GROUP[0].PORT_OUT & (1U << 24);
+    uint8_t saved_cfg24 = PORT_REGS->GROUP[0].PORT_PINCFG[24];
+    uint8_t saved_mux24 = PORT_REGS->GROUP[0].PORT_PMUX[12];
+    PORT_REGS->GROUP[0].PORT_DIRCLR = 1U << 24;
+    PORT_REGS->GROUP[0].PORT_OUTCLR = 1U << 24;
+    PORT_REGS->GROUP[0].PORT_PINCFG[24] = PORT_PINCFG_INEN_Msk | PORT_PINCFG_PULLEN_Msk;
+    delay_ms(2);
+    console_puts("pin-bias:");
+    put_checked("pa24-down", (PORT_REGS->GROUP[0].PORT_IN >> 24) & 1U, 0, 1);
+    PORT_REGS->GROUP[0].PORT_OUTSET = 1U << 24;
+    delay_ms(2);
+    put_checked("pa24-up", (PORT_REGS->GROUP[0].PORT_IN >> 24) & 1U, 1, 1);
+    PORT_REGS->GROUP[0].PORT_OUTCLR = 1U << 24;
+    eol();
+#endif
 
     PORT_REGS->GROUP[0].PORT_DIRCLR = 1U << 8;
     PORT_REGS->GROUP[0].PORT_OUTSET = 1U << 8;              /* pull-up */
@@ -539,7 +586,11 @@ static void test_pins(void)
     PORT_REGS->GROUP[0].PORT_PMUX[4] =
         (PORT_REGS->GROUP[0].PORT_PMUX[4] & 0xF0U) | 0x5U;
     PORT_REGS->GROUP[0].PORT_PINCFG[24] = PORT_PINCFG_PMUXEN_Msk |
-                                          PORT_PINCFG_INEN_Msk;
+                                          PORT_PINCFG_INEN_Msk
+#if defined(PP_TCC_OFF_PA24_PULLDOWN) && PP_TCC_OFF_PA24_PULLDOWN
+                                          | PORT_PINCFG_PULLEN_Msk
+#endif
+                                          ;
     PORT_REGS->GROUP[0].PORT_PMUX[12] =
         (PORT_REGS->GROUP[0].PORT_PMUX[12] & 0xF0U) | 0x5U;
     t1->TCC_CTRLA = TCC_CTRLA_SWRST_Msk;
@@ -547,8 +598,8 @@ static void test_pins(void)
     }
     delay_ms(1);
     console_puts("pins:");
-    put_checked("off-pa08", (PORT_REGS->GROUP[0].PORT_IN >> 8) & 1U, 0, 1);
-    put_checked("off-pa24", (PORT_REGS->GROUP[0].PORT_IN >> 24) & 1U, 1, 1);
+    put_checked("off-pa08", (PORT_REGS->GROUP[0].PORT_IN >> 8) & 1U, PP_TCC_IDLE_PA08_LEVEL, 1);
+    put_checked("off-pa24", (PORT_REGS->GROUP[0].PORT_IN >> 24) & 1U, PP_TCC_OFF_PA24_LEVEL, 1);
     for (unsigned int i = 0; i < 5U; i++) {
         t1->TCC_CTRLA = TCC_CTRLA_SWRST_Msk;
         while (t1->TCC_SYNCBUSY != 0U) {
@@ -569,14 +620,22 @@ static void test_pins(void)
     }
     t1->TCC_CTRLBSET = TCC_CTRLBSET_CMD_STOP;
     delay_ms(2);
-    put_checked("stopped", (PORT_REGS->GROUP[0].PORT_IN >> 8) & 1U, 0, 1);
+    put_checked("stopped", (PORT_REGS->GROUP[0].PORT_IN >> 8) & 1U, PP_TCC_IDLE_PA08_LEVEL, 1);
     t1->TCC_CTRLA = 0;
     while (t1->TCC_SYNCBUSY != 0U) {
     }
     delay_ms(1);
-    put_checked("disabled", (PORT_REGS->GROUP[0].PORT_IN >> 8) & 1U, 0, 1);
+    put_checked("disabled", (PORT_REGS->GROUP[0].PORT_IN >> 8) & 1U, PP_TCC_IDLE_PA08_LEVEL, 1);
     PORT_REGS->GROUP[0].PORT_PINCFG[8] = 0;
     PORT_REGS->GROUP[0].PORT_PINCFG[24] = 0;
+#if defined(PP_TCC_OFF_PA24_PULLDOWN) && PP_TCC_OFF_PA24_PULLDOWN
+    if (saved_out24) PORT_REGS->GROUP[0].PORT_OUTSET = 1U << 24;
+    else PORT_REGS->GROUP[0].PORT_OUTCLR = 1U << 24;
+    if (saved_dir24) PORT_REGS->GROUP[0].PORT_DIRSET = 1U << 24;
+    else PORT_REGS->GROUP[0].PORT_DIRCLR = 1U << 24;
+    PORT_REGS->GROUP[0].PORT_PMUX[12] = saved_mux24;
+    PORT_REGS->GROUP[0].PORT_PINCFG[24] = saved_cfg24;
+#endif
     eol();
 }
 

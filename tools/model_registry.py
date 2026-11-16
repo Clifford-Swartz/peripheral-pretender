@@ -71,12 +71,16 @@ def coverage(device=None, board=None):
         if manifest:
             support = json.loads(content_path(manifest).read_text(encoding='utf-8')).get('support', {})
         fidelity = definition.get('fidelity', {})
-        compared = support.get('hardware_compared', fidelity.get('level') == 'silicon')
+        scoped = fidelity.get('comparisons', {})
+        compared = support.get('hardware_compared', fidelity.get('level') == 'silicon' or scoped.get('hardware_compared') is True)
         data['board'] = {'id': board, 'device': actual,
                          'hardware_compared': compared, 'fidelity': fidelity,
-                         'limitations': support.get('not_validated', [] if compared else
-                             ['Not validated against physical hardware on this kit.', fidelity.get('checked', 'No board-specific evidence recorded.')]),
+                         'limitations': support.get('not_validated', scoped.get('limitations', [] if compared else
+                             ['Not validated against physical hardware on this kit.', fidelity.get('checked', 'No board-specific evidence recorded.')])),
                          'note': 'Consult board-specific captures; chip or sibling-board evidence is not board validation.'}
+        if scoped:
+            data['board']['comparison_scope'] = scoped.get('scope', [])
+            data['board']['additional_evidence'] = scoped.get('additional_evidence', [])
     if device:
         data['models'] = [m for m in data['models'] if m['device'] == device.lower()]
         if not data['models']:

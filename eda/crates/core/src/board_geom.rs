@@ -420,6 +420,53 @@ pub fn courtyards(design: &Design) -> Vec<Courtyard> {
     out
 }
 
+/// Closed footprint Edge.Cuts, in footprint-local coordinates.
+/// Invalid or unsupported contours must never silently disappear from CAM.
+pub fn footprint_cutouts(fp: &Footprint) -> Result<Vec<Vec<crate::geom::Pt>>, String> {
+    use crate::geom::{chain_loops, simple_polygon, Pt};
+    let mut out = Vec::new();
+    let mut lines = Vec::new();
+    for g in fp.graphics.iter().filter(|g| g.layer == EDGE_CUTS) {
+        let mut pts = match &g.kind {
+            GraphicKind::Line { start, end } => { lines.push((*start, *end)); continue; },
+            GraphicKind::Rect { start, end } => vec![*start, Pt::new(end.x, start.y), *end, Pt::new(start.x, end.y)],
+            GraphicKind::Poly { pts } => pts.clone(),
+            _ => return Err("curved or unsupported footprint Edge.Cuts".into()),
+        };
+        if pts.len() > 1 && pts.first() == pts.last() { pts.pop(); }
+        if !simple_polygon(&pts) { return Err("degenerate or self-intersecting footprint Edge.Cuts".into()); }
+        out.push(pts);
+    }
+    out.extend(chain_loops(&lines).ok_or("open, branched or self-intersecting footprint Edge.Cuts")?);
+    Ok(out)
+}
+
+pub fn validate_footprint_cutouts(design: &Design) -> Result<(), String> {
+    for c in &design.components {
+        if let (Some(fp), Some(_)) = (&c.footprint, &c.placement) {
+            footprint_cutouts(fp).map_err(|why| format!("{}: {why}", c.reference))?;
+        }
+    }
+    Ok(())
+}
+
+/// One component's footprint contours in world coordinates.
+pub fn component_cutouts(c: &Component) -> Vec<Vec<crate::geom::Pt>> {
+    let (Some(fp), Some(at)) = (&c.footprint, &c.placement) else { return Vec::new() };
+    footprint_cutouts(fp).unwrap_or_default().iter().map(|pts| pts.iter().map(|p| {
+        let mut local = p.v();
+        if at.side == Side::Back { local.x = -local.x; }
+        place(local, at.at, at.rotation).pt()
+    }).collect()).collect()
+}
+
+/// Board cut-outs plus closed footprint contours, following placement.
+pub fn cutout_polygons(design: &Design) -> Vec<Vec<crate::geom::Pt>> {
+    let mut out = design.board.cutouts.clone();
+    for c in &design.components { out.extend(component_cutouts(c)); }
+    out
+}
+
 /// The board edge and the cut-outs as segments.
 pub fn edge_segments(design: &Design) -> Vec<(V, V)> {
     let mut out = Vec::new();
@@ -433,7 +480,7 @@ pub fn edge_segments(design: &Design) -> Vec<(V, V)> {
         }
     };
     ring(&design.board.outline);
-    for c in &design.board.cutouts {
+    for c in &cutout_polygons(design) {
         ring(c);
     }
     out
@@ -442,6 +489,7 @@ pub fn edge_segments(design: &Design) -> Vec<(V, V)> {
 /// Electrical connectivity of the copper: which pads the tracks and vias
 /// join. Returns, per net, the groups of pad items that are connected
 /// (`ItemRef::Pad` only), and the copper that touches no pad of its net.
+#[derive(Serialize)]
 pub struct Connectivity {
     /// net -> groups of connected pads (each group sorted; groups sorted).
     pub groups: BTreeMap<String, Vec<Vec<ItemRef>>>,
@@ -539,6 +587,25 @@ pub fn connectivity(design: &Design, items: &[CopperItem]) -> Connectivity {
 mod tests {
     use super::*;
     use crate::geom::Pt;
+
+    #[test]
+    fn footprint_cutouts_follow_placement_and_join_board_edges() {
+        let mut d = Design::new("milling");
+        d.board.outline = vec![Pt::new(0, 0), Pt::new(40_000_000, 0), Pt::new(40_000_000, 40_000_000), Pt::new(0, 40_000_000)];
+        d.components.push(Component {
+            reference: "SW1".into(),
+            footprint: Some(Footprint { graphics: vec![Graphic {
+                kind: GraphicKind::Rect { start: Pt::new(-1_000_000, -2_000_000), end: Pt::new(1_000_000, 2_000_000) },
+                layer: EDGE_CUTS.into(), ..Default::default()
+            }], ..Default::default() }),
+            placement: Some(Placement { at: Pt::new(20_000_000, 20_000_000), rotation: 90_000, side: Side::Front }),
+            ..Default::default()
+        });
+        assert_eq!(cutout_polygons(&d), vec![vec![Pt::new(18_000_000, 21_000_000), Pt::new(18_000_000, 19_000_000), Pt::new(22_000_000, 19_000_000), Pt::new(22_000_000, 21_000_000)]]);
+        assert_eq!(edge_segments(&d).len(), 8);
+        d.components[0].placement.as_mut().unwrap().at.x += 1_000_000;
+        assert_eq!(cutout_polygons(&d)[0][0].x, 19_000_000);
+    }
 
     fn pad(number: &str, x: Nm, y: Nm, w: Nm, h: Nm) -> Pad {
         Pad { number: number.into(), at: Pt::new(x, y), size: (w, h), layers: vec![F_CU.into(), F_MASK.into(), F_PASTE.into()], ..Default::default() }

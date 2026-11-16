@@ -4,6 +4,8 @@
 //! Headless, no I/O, builds for wasm32. See docs/design/eda-core.md.
 
 pub mod board_geom;
+pub mod edit;
+pub mod scene;
 pub mod geom;
 pub mod ids;
 pub mod model;

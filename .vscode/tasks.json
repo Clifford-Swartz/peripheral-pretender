@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PCB: Review saved KiCad layout",
+      "type": "process",
+      "command": "python",
+      "windows": {
+        "command": "py"
+      },
+      "args": [
+        "scripts/review_pcb.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "PCB: Review experimental encoder layout",
+      "type": "process",
+      "command": "python",
+      "windows": {
+        "command": "py"
+      },
+      "args": [
+        "scripts/review_pcb.py",
+        "--experimental"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": "test"
+    }
+  ]
+}

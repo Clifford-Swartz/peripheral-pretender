@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
 //
 // TC (U2249) for Renode: a port of pp-qemu's hw/timer/mchp_tc.c, which
-// follows DS60001638E chapter 33 (PIC32CM MC00) and DS60001632H chapter 41
+// follows DS60001638E chapter 33 (PIC32CM MC00) and DS60001632H chapter 34
 // (PIC32CM JH01) and PIC32CM MC00 silicon (firmware/hello/tests/tcprobe*.c):
 // 8, 16 and 32-bit counting from GCLK_TC through the prescaler, up or down,
 // TOP from PER (COUNT8), MAX or CC0 by WAVE.WAVEGEN, overflow/underflow and
@@ -35,10 +35,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Tc : PP_RegBlock
     {
         public PP_Tc(IMachine machine, string table, long size = 0x400,
-            int gclkChannel = -1, string client = "")
+            int gclkChannel = -1, string client = "", bool preserveDebugOnSoftwareReset = false)
             : base(machine, table, size, gclkChannel)
         {
             this.clientName = client;
+            this.preserveDebugOnSoftwareReset = preserveDebugOnSoftwareReset;
             timer = new VTimer(this, "tc", at => { Advance(Math.Max(at, NowNs())); UpdateIrq(); });
             refillTimer = new VTimer(this, "tc-refill", OnRefill);
             for(var ch = 0; ch < Channels; ch++) padLevel[ch] = -1;
@@ -774,7 +775,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             switch(r.Name)
             {
                 case "CTRLA":
-                    if((written & we & M("CTRLA", "SWRST")) != 0) return;   // reset next
+                    if((written & we & M("CTRLA", "SWRST")) != 0)
+                    {
+                        // DS60001632H34.6.2.2 excludes DBGCTRL from a disabled
+                        // software reset. Measured independently on all eight
+                        // C0 instances; generic/system reset defaults stay intact.
+                        softwareResetDebug = preserveDebugOnSoftwareReset &&
+                            ((oldValue | (written & we)) & M("CTRLA", "ENABLE")) == 0
+                            ? (uint?)R("DBGCTRL", 1) : null;
+                        return; // the base register block performs the reset next
+                    }
                     var enable = M("CTRLA", "ENABLE");
                     if((val & ~oldValue & enable) != 0)
                     {
@@ -828,6 +838,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         protected override void ResetHold()
         {
+            if(softwareResetDebug.HasValue)
+            {
+                W("DBGCTRL", 1, softwareResetDebug.Value);
+                softwareResetDebug = null;
+            }
             timer?.Del();
             refillTimer?.Del();
             running = false;
@@ -846,6 +861,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private readonly string clientName;
+        private readonly bool preserveDebugOnSoftwareReset;
+        private uint? softwareResetDebug;
         private readonly VTimer timer, refillTimer;
         private readonly int[] padLevel = new int[Channels];
         private readonly uint[] capBuf = new uint[Channels];

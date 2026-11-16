@@ -10,7 +10,7 @@
 #pcb-unassigned { display:flex; gap:5px; flex-wrap:wrap; padding:6px 14px; }
 #pcb-unassigned:empty { display:none; }
 #pcb-unassigned button { font-size:11px; padding:4px 7px; }
-#pcb-canvas { position:relative; flex:1; min-height:300px; background:#101b20; overflow:hidden; }
+#pcb-canvas { position:relative; flex:1; min-height:180px; background:#101b20; overflow:hidden; }
 #pcb-svg { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; }
 #pcb-svg:active { cursor:grabbing; }
 .pcb-placement-hit { fill:transparent; stroke:transparent; stroke-width:.12; }
@@ -70,3 +70,26 @@
 .pcb-track.net-selected { stroke:#fff3a6; }
 .pcb-airwires line.net-selected { stroke:#fff3a6; stroke-width:.2; }
 .pcb-airwires line.pcb-airwire-hit { stroke:transparent; stroke-width:.9; stroke-dasharray:none; pointer-events:stroke; cursor:pointer; }
+
+#pcb-native-controls { display:flex; gap:7px; flex-wrap:wrap; align-items:center; padding:8px 14px; font-size:12px; background:var(--panel); }
+#pcb-native-controls[hidden] { display:none; }
+#pcb-native-controls input { width:65px; }
+#pcb-native-part { max-width:230px; }
+#pcb-native-track { max-width:225px; }
+#pcb-probe { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:9px 16px; background:#142932; border-bottom:1px solid #395461; font-size:12px; }
+#pcb-probe-value { color:#b9e2d4; }
+.pcb-probed { filter:drop-shadow(0 0 .3px #fff); stroke:#fff!important; stroke-width:.13; cursor:crosshair; }
+#pcb-probe-history { flex-basis:100%; }
+#pcb-probe-history[hidden], #simulation-probe[hidden] { display:none; }
+#pcb-probe-history summary { cursor:pointer; }
+#pcb-probe-trace { display:block; width:min(100%,520px); height:60px; background:#0e1b21; margin-top:5px; }
+#pcb-probe-history small { color:#91a8b5; }
+#pcb-probe-path { color:#70e9cf; }
+#simulation-probe { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px; background:#142932; border-bottom:1px solid #395461; font-size:12px; }
+.pcb-net-dim { opacity:.22; }
+.pcb-pad.pcb-probe-net { fill:#65ffe0!important; stroke:#65ffe0; }
+.pcb-track.pcb-probe-net { stroke:#65ffe0!important; }
+.pcb-via.pcb-probe-net { fill:#65ffe0!important; }
+#pcb-probe-coverage { padding:4px 16px; color:#91a8b5; font-size:11px; }
+#pcb-native-controls #pcb-routed-mode { width:auto; }
+#pcb-routed-status { padding:4px 16px; font-size:11px; color:#9de4da; }

@@ -39,6 +39,7 @@ using Antmicro.Renode.Peripherals.Bus;
 using Antmicro.Renode.Peripherals.CPU;
 using Antmicro.Renode.Peripherals.IRQControllers;
 using Antmicro.Renode.Time;
+using Antmicro.Renode.Logging;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
@@ -79,6 +80,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public interface IPP_ClockUser : IPeripheral
     {
         void OnClocksChanged();
+    }
+
+    // An autonomous bus master must receive a memory error itself, rather
+    // than inherit the CPU context of the register access that started it.
+    public interface IPP_MasterMemory : IPeripheral
+    {
+        bool Contains(ulong address, int size);
+        bool ReadForMaster(ulong address, int size, out uint value);
+        bool WriteForMaster(ulong address, int size, uint value);
+    }
+
+    public class PP_MasterMemoryFault : Exception
+    {
+        public PP_MasterMemoryFault(ulong address) : base("Peripheral master memory error at 0x" + address.ToString("X")) { }
     }
 
     // Clock arithmetic in QEMU's Clock units (2^-32 ns), as pp-qemu computes
@@ -1033,6 +1048,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // -- accesses ----------------------------------------------------------
 
+        // A register table alone implements storage, not peripheral behavior.
+        // Surface exercised gaps without changing the values seen by firmware.
+        private readonly HashSet<string> diagnosticAccesses = new HashSet<string>();
+        private void ReportAccess(long addr, int size, bool write)
+        {
+            var r = Lookup((int)addr, out var idx);
+            if(GetType() != typeof(PP_RegBlock) && r != null) return;
+            var key = (write ? "write " : "read ") + (r == null ? "offset_" + addr.ToString("X") : r.Name + "[" + idx + "]");
+            if(diagnosticAccesses.Count >= 512 || !diagnosticAccesses.Add(key)) return;
+            this.Log(LogLevel.Warning, "{0}.{1}: unimplemented {2}, offset 0x{3:X}, size {4}; {5}",
+                Name.ToLowerInvariant(), r == null ? "UNMAPPED" : r.Name,
+                write ? "write" : "read", addr, size,
+                r == null ? "no register model at this offset" : "generic register storage has no behavior model");
+        }
+
         private uint ReadElem(Reg r, int idx, bool sideEffects)
         {
             if((r.Flags & FlagWriteOnly) != 0) return 0;
@@ -1048,6 +1078,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong Read(long addr, int size)
         {
             if(!busReady) FirstAccess();        // [e5x]
+            addr = AccessOffset(addr);
+            ReportAccess(addr, size, false);
             // A model with timers brings time up to this access first, so
             // that a timer due by now has fired (as QEMU's icount does at
             // an I/O instruction); otherwise it waits for the CPU's block
@@ -1116,6 +1148,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Write(long addr, int size, uint val)
         {
             if(!busReady) FirstAccess();        // [e5x]
+            addr = AccessOffset(addr);
+            if(!AllowBusWrite(addr, size, val)) return;
+            ReportAccess(addr, size, true);
             if(timed) NowNs();
             long pos = addr, end = addr + size;
             while(pos < end)
@@ -1151,6 +1186,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // After every register write of the instance
         protected virtual void AfterWrite() { }
+
+        // Opt-in views/protection before register storage or SWRST effects.
+        // Default behavior is unchanged for every other peripheral.
+        protected virtual long AccessOffset(long offset) => offset;
+        protected virtual bool AllowBusWrite(long offset, int size, uint value) => true;
 
         protected readonly IMachine machine;
         private readonly bool clockSource;

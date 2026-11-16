@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include "board.h"
+#include "device_compat.h"
 
 /*
  * LED0 and SW0 on a PORT. A board with other I/O (a classic SAM's PIO) gives

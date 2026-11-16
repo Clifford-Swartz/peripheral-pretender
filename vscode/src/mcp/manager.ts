@@ -2,7 +2,8 @@
 // See media/jac-LICENSE.txt.
 // Minimal MCP client — JSON-RPC 2.0 over newline-delimited stdio.
 // Hand-rolled (no @modelcontextprotocol/sdk) to avoid ESM-in-CJS webpack friction.
-// Supports the stdio transport + initialize / tools/list / tools/call. SSE (url) is P4.
+// Supports stdio and local Streamable HTTP (JSON or SSE responses).
+import { LocalMcpHttp } from './http';
 import { spawn, ChildProcess } from 'child_process';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
@@ -11,7 +12,7 @@ export interface McpServerConfig {
     command?: string;               // stdio: executable (e.g. "npx")
     args?: string[];
     env?: Record<string, string>;
-    url?: string;                   // sse/http transport — not yet implemented
+    url?: string;                   // local Streamable HTTP endpoint
     disabled?: boolean;
 }
 
@@ -47,6 +48,7 @@ function currentRoots(): Array<{ uri: string; name: string }> {
 
 class McpConnection {
     private child: ChildProcess | null = null;
+    private http?: LocalMcpHttp;
     private nextId = 1;
     private pending = new Map<number, Pending>();
     private buf = '';
@@ -61,9 +63,17 @@ class McpConnection {
     ) {}
 
     async start(): Promise<void> {
+        if(this.cfg.url){
+            if(this.cfg.command)throw new Error('Choose command or url, not both.');
+            this.http=new LocalMcpHttp(this.cfg.url);
+            await this.http.initialize();
+            await this.refreshTools();
+            if(this.status==='connecting')this.status='ready';
+            return;
+        }
         if (!this.cfg.command) {
             this.status = 'error';
-            this.error = 'only stdio (command) transport is supported for now';
+            this.error = 'MCP requires command or a local HTTP url';
             throw new Error(this.error);
         }
         this.child = spawn(this.cfg.command, this.cfg.args ?? [], {
@@ -128,6 +138,7 @@ class McpConnection {
     }
 
     private request(method: string, params: unknown, timeoutMs: number = REQUEST_TIMEOUT_MS): Promise<unknown> {
+        if(this.http)return this.http.request(method,params,timeoutMs);
         const id = this.nextId++;
         return new Promise<unknown>((resolve, reject) => {
             const timer = setTimeout(() => {
@@ -140,6 +151,7 @@ class McpConnection {
     }
 
     private notify(method: string, params: unknown): void {
+        if(this.http)return; // HTTP provider is stateless; roots are not advertised.
         this.write({ jsonrpc: '2.0', method, params });
     }
 
@@ -176,6 +188,7 @@ class McpConnection {
 
     stop(): void {
         this.status = 'stopped';
+        this.http?.stop();
         try { this.child?.kill(); } catch { /* */ }
         this.child = null;
         for (const p of this.pending.values()) p.reject(new Error('MCP connection stopped'));

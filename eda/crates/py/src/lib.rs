@@ -67,6 +67,20 @@ fn fab_options(text: Option<&str>) -> PyResult<FabOptions> {
     Ok(options)
 }
 
+/// Apply a validated atomic physical edit and return its inverse.
+#[pyfunction]
+fn edit_board(design: &str, command: &str) -> PyResult<String> {
+    let design = design_of(design)?;
+    let command: pp_eda_core::edit::Edit = serde_json::from_str(command).map_err(|e| err(e.to_string()))?;
+    serde_json::to_string(&pp_eda_core::edit::apply(&design, &command).map_err(err)?).map_err(|e| err(e.to_string()))
+}
+
+/// World geometry for rendering, from the DRC/CAM kernel.
+#[pyfunction]
+fn board_scene(design: &str) -> PyResult<String> {
+    serde_json::to_string(&pp_eda_core::scene::build(&design_of(design)?).map_err(err)?).map_err(|e| err(e.to_string()))
+}
+
 /// The core's version.
 #[pyfunction]
 fn version() -> &'static str {
@@ -160,7 +174,7 @@ fn route(py: Python<'_>, design: &str, profile: &str) -> PyResult<String> {
 /// Specctra DSN of a design, for an external router.
 #[pyfunction]
 fn save_dsn(design: &str) -> PyResult<String> {
-    Ok(pp_eda_router::specctra::write_dsn(&design_of(design)?))
+    pp_eda_router::specctra::write_dsn(&design_of(design)?).map_err(err)
 }
 
 /// Add a Specctra session's wires and vias to a design: the design as JSON.
@@ -216,7 +230,10 @@ fn build_board<'py>(py: Python<'py>, description: &str, library_dir: &str, profi
 
 #[pymodule]
 fn pp_eda_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(board_connectivity, m)?)?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
+    m.add_function(wrap_pyfunction!(edit_board, m)?)?;
+    m.add_function(wrap_pyfunction!(board_scene, m)?)?;
     m.add_function(wrap_pyfunction!(kicad_dialect, m)?)?;
     m.add_function(wrap_pyfunction!(load_footprint, m)?)?;
     m.add_function(wrap_pyfunction!(save_footprint, m)?)?;
@@ -234,4 +251,15 @@ fn pp_eda_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(export, m)?)?;
     m.add_function(wrap_pyfunction!(build_board, m)?)?;
     Ok(())
+}
+
+/// Physical pad islands using the DRC/CAM copper geometry and layer rules.
+#[pyfunction]
+fn board_connectivity(py: Python<'_>, design: &str) -> PyResult<String> {
+    let design = design_of(design)?;
+    let result = py.allow_threads(|| {
+        let items = pp_eda_core::board_geom::copper_items(&design);
+        pp_eda_core::board_geom::connectivity(&design, &items)
+    });
+    text(json!(result))
 }

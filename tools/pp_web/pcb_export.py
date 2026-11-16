@@ -26,6 +26,9 @@ set_generation_software('Peripheral Pretender','PCB export',VERSION)
 
 
 def preflight(data):
+    if data['views']['pcb'].get('native'):
+        from . import pcb_native
+        return pcb_native.report(data)
     layout=data['views']['pcb'];checks=pcb_routing.inspect(data,pcb.LIBRARY,pcb.pin_map)
     blockers=[];warnings=[]
     outline=layout.get('outline',[])
@@ -216,6 +219,9 @@ def _python_cam(data,report,layout,width,height):
 
 
 def build(data,mode='fabrication'):
+    if data['views']['pcb'].get('native'):
+        from . import pcb_native
+        return pcb_native.export(data, mode)
     if mode not in ('fabrication','review'):raise ValueError('unknown export mode')
     data=deepcopy(data);report=preflight(data)
     if not report['outline_valid']:raise ValueError(report['blockers'][0])

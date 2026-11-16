@@ -616,7 +616,7 @@ def convert(board: dict, clicks: dict[str, str], adapters: dict | None = None,
                     "role": part["role"], "source": part["source"],
                     **{k: part[k] for k in (
                         "cross_check", "part", "mpn", "manufacturer",
-                        "rating", "gap", "note", "difference", "footprint")
+                        "rating", "gap", "note", "difference", "footprint", "spec")
                        if k in part}}
             if "gap" in part:
                 gaps.append(f"{name} {part.get('ref', part['id'])} ({rid}): "

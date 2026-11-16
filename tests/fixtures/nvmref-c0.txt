@@ -1,0 +1,143 @@
+PP nvmref: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)
+ did=0x11060202
+device-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2
+ main-row-unlocked=0x1 cpu-div1=0x01 osc-div1=0x00 gclk0=0x00010106 initial-ctrlb=0x00000084
+ ref-gen=0x00010103 ref-route=0x00000041 ref-dbgrun=0x01 tc3-slave=0x1
+ref-cal id=0 ticks=1623 inner=2400013 outer=2425780 ok=1
+ ram-vtor=0x20000600 ram-handler=0x1
+ control-sys=48016 control-tc=48084 timer-rate-ok=0x1
+ ready-irq-control=0x1
+ ctrlb=0x00040084 row=0x0007FF00
+ref-observe op=erase method=poll rep=0 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=12948 ref-post=13022 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=0 sys=10706 tc=10774 bracket=141 ref=16 ref-pre=13181 ref-post=12958 busy=1 progress=333 poll-reads=334 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=0 sys=23998 tc=24084 bracket=163 ref=25 ref-pre=12852 ref-post=13094 busy=1 progress=1041 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=0 sys=10620 tc=10706 bracket=163 ref=16 ref-pre=13165 ref-post=13094 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=1 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=12877 ref-post=13045 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=1 sys=10642 tc=10710 bracket=141 ref=16 ref-pre=13165 ref-post=13061 busy=1 progress=331 poll-reads=332 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=1 sys=40402 tc=40488 bracket=163 ref=36 ref-pre=13133 ref-post=12998 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=1 sys=10668 tc=10754 bracket=163 ref=16 ref-pre=13117 ref-post=13085 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=2 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=12765 ref-post=12997 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=2 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13188 ref-post=13141 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=2 sys=40383 tc=40469 bracket=163 ref=36 ref-pre=13092 ref-post=13085 busy=1 progress=1753 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=2 sys=10662 tc=10748 bracket=163 ref=16 ref-pre=13181 ref-post=13046 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=3 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=13028 ref-post=13022 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=3 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13181 ref-post=13086 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=3 sys=40393 tc=40479 bracket=163 ref=36 ref-pre=13492 ref-post=13030 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=3 sys=10673 tc=10759 bracket=163 ref=16 ref-pre=13181 ref-post=13021 busy=1 progress=462 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=4 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=12829 ref-post=13029 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=4 sys=10674 tc=10742 bracket=141 ref=16 ref-pre=13188 ref-post=12990 busy=1 progress=332 poll-reads=333 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=4 sys=40377 tc=40463 bracket=163 ref=36 ref-pre=13069 ref-post=13069 busy=1 progress=1753 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=4 sys=10630 tc=10716 bracket=163 ref=16 ref-pre=13165 ref-post=13094 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=5 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=13037 ref-post=13054 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=5 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13181 ref-post=13102 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=5 sys=40451 tc=40537 bracket=163 ref=36 ref-pre=12333 ref-post=12966 busy=1 progress=1756 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=5 sys=10621 tc=10707 bracket=163 ref=16 ref-pre=13165 ref-post=13094 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=6 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=13188 ref-post=13070 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=6 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13181 ref-post=13141 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=6 sys=40450 tc=40536 bracket=163 ref=36 ref-pre=13453 ref-post=13037 busy=1 progress=1756 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=6 sys=10632 tc=10718 bracket=163 ref=16 ref-pre=13181 ref-post=13053 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=7 sys=40444 tc=40512 bracket=141 ref=36 ref-pre=12868 ref-post=12949 busy=1 progress=1224 poll-reads=1225 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=7 sys=10674 tc=10742 bracket=141 ref=16 ref-pre=13172 ref-post=13029 busy=1 progress=332 poll-reads=333 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=7 sys=40395 tc=40481 bracket=163 ref=36 ref-pre=13469 ref-post=13030 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=7 sys=10681 tc=10767 bracket=163 ref=16 ref-pre=13165 ref-post=13021 busy=1 progress=462 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=8 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=12838 ref-post=12974 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=8 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13109 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=8 sys=40368 tc=40454 bracket=163 ref=36 ref-pre=12420 ref-post=13078 busy=1 progress=1753 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=8 sys=10624 tc=10710 bracket=163 ref=16 ref-pre=13165 ref-post=13117 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=9 sys=40345 tc=40413 bracket=141 ref=36 ref-pre=13341 ref-post=13102 busy=1 progress=1221 poll-reads=1222 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=9 sys=10674 tc=10742 bracket=141 ref=16 ref-pre=13149 ref-post=13061 busy=1 progress=332 poll-reads=333 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=9 sys=40381 tc=40467 bracket=163 ref=36 ref-pre=13069 ref-post=12998 busy=1 progress=1753 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=9 sys=10618 tc=10704 bracket=163 ref=16 ref-pre=13181 ref-post=13094 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=10 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=13220 ref-post=12997 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=10 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13181 ref-post=13038 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=10 sys=40418 tc=40504 bracket=163 ref=36 ref-pre=12653 ref-post=13030 busy=1 progress=1755 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=10 sys=10675 tc=10761 bracket=163 ref=16 ref-pre=13165 ref-post=13053 busy=1 progress=462 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=11 sys=23977 tc=24045 bracket=141 ref=25 ref-pre=12084 ref-post=13125 busy=1 progress=725 poll-reads=726 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=write method=poll rep=11 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13204 ref-post=13109 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=11 sys=40393 tc=40479 bracket=163 ref=36 ref-pre=12189 ref-post=13055 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=11 sys=10626 tc=10712 bracket=163 ref=16 ref-pre=13117 ref-post=13014 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=12 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=12580 ref-post=12974 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=12 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13188 ref-post=13125 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=12 sys=40418 tc=40504 bracket=163 ref=36 ref-pre=13348 ref-post=12966 busy=1 progress=1755 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=12 sys=10664 tc=10750 bracket=163 ref=16 ref-pre=13188 ref-post=13053 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=13 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=13485 ref-post=13054 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=13 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13047 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=13 sys=40438 tc=40524 bracket=163 ref=36 ref-pre=13188 ref-post=12982 busy=1 progress=1756 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=13 sys=10613 tc=10699 bracket=163 ref=16 ref-pre=13188 ref-post=13103 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=14 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=13428 ref-post=12997 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=14 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13149 ref-post=13086 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=14 sys=24035 tc=24121 bracket=163 ref=25 ref-pre=12045 ref-post=12998 busy=1 progress=1043 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=14 sys=10622 tc=10708 bracket=163 ref=16 ref-pre=13181 ref-post=13101 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=15 sys=40444 tc=40512 bracket=141 ref=36 ref-pre=13021 ref-post=12942 busy=1 progress=1224 poll-reads=1225 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=15 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13158 ref-post=13031 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=15 sys=40386 tc=40472 bracket=163 ref=36 ref-pre=12116 ref-post=13005 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=15 sys=10610 tc=10696 bracket=163 ref=16 ref-pre=13110 ref-post=13046 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=16 sys=24010 tc=24078 bracket=141 ref=25 ref-pre=13380 ref-post=13093 busy=1 progress=726 poll-reads=727 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=write method=poll rep=16 sys=10642 tc=10710 bracket=141 ref=16 ref-pre=13172 ref-post=13038 busy=1 progress=331 poll-reads=332 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=16 sys=40398 tc=40484 bracket=163 ref=36 ref-pre=13485 ref-post=13014 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=16 sys=10622 tc=10708 bracket=163 ref=16 ref-pre=13188 ref-post=13030 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=17 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=12205 ref-post=13045 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=17 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13149 ref-post=13086 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=17 sys=40454 tc=40540 bracket=163 ref=36 ref-pre=12372 ref-post=12973 busy=1 progress=1756 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=17 sys=10628 tc=10714 bracket=163 ref=16 ref-pre=13165 ref-post=13085 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=18 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=13165 ref-post=13038 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=18 sys=10642 tc=10710 bracket=141 ref=16 ref-pre=13165 ref-post=13109 busy=1 progress=331 poll-reads=332 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=18 sys=40425 tc=40511 bracket=163 ref=36 ref-pre=13364 ref-post=12895 busy=1 progress=1755 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=18 sys=10619 tc=10705 bracket=163 ref=16 ref-pre=13188 ref-post=13037 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=19 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=13101 ref-post=13102 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=19 sys=10642 tc=10710 bracket=141 ref=16 ref-pre=13103 ref-post=13093 busy=1 progress=331 poll-reads=332 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=19 sys=40393 tc=40479 bracket=163 ref=36 ref-pre=13508 ref-post=13069 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=19 sys=10667 tc=10753 bracket=163 ref=16 ref-pre=13181 ref-post=12982 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=20 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=13373 ref-post=13029 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=20 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13093 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=20 sys=40422 tc=40508 bracket=163 ref=36 ref-pre=13181 ref-post=12957 busy=1 progress=1755 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=20 sys=10633 tc=10719 bracket=163 ref=16 ref-pre=13165 ref-post=13078 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=21 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=13437 ref-post=12974 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=21 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13063 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=21 sys=24029 tc=24115 bracket=163 ref=25 ref-pre=12941 ref-post=13053 busy=1 progress=1042 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=21 sys=10662 tc=10748 bracket=163 ref=16 ref-pre=13149 ref-post=13062 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=22 sys=24010 tc=24078 bracket=141 ref=25 ref-pre=13309 ref-post=13022 busy=1 progress=726 poll-reads=727 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=write method=poll rep=22 sys=10642 tc=10710 bracket=141 ref=16 ref-pre=13188 ref-post=13015 busy=1 progress=331 poll-reads=332 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=22 sys=24062 tc=24148 bracket=163 ref=25 ref-pre=12132 ref-post=12950 busy=1 progress=1044 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=22 sys=10613 tc=10699 bracket=163 ref=16 ref-pre=13181 ref-post=13133 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=23 sys=24043 tc=24111 bracket=141 ref=25 ref-pre=12189 ref-post=12999 busy=1 progress=727 poll-reads=728 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=write method=poll rep=23 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13149 ref-post=13031 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=23 sys=24010 tc=24096 bracket=163 ref=25 ref-pre=13453 ref-post=13094 busy=1 progress=1042 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=23 sys=10617 tc=10703 bracket=163 ref=16 ref-pre=13142 ref-post=13133 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=24 sys=24010 tc=24078 bracket=141 ref=25 ref-pre=12916 ref-post=13150 busy=1 progress=726 poll-reads=727 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=write method=poll rep=24 sys=10706 tc=10774 bracket=141 ref=16 ref-pre=13197 ref-post=12990 busy=1 progress=333 poll-reads=334 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=24 sys=40394 tc=40480 bracket=163 ref=36 ref-pre=13460 ref-post=13014 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=24 sys=10653 tc=10739 bracket=163 ref=16 ref-pre=13188 ref-post=13085 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=25 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=12973 ref-post=13029 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=25 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13102 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=25 sys=40407 tc=40493 bracket=163 ref=36 ref-pre=13309 ref-post=12966 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=25 sys=10618 tc=10704 bracket=163 ref=16 ref-pre=13142 ref-post=12975 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=26 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=12253 ref-post=13054 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=26 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13102 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=26 sys=40405 tc=40491 bracket=163 ref=36 ref-pre=12006 ref-post=12998 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=26 sys=10613 tc=10699 bracket=163 ref=16 ref-pre=13188 ref-post=13094 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=27 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=13236 ref-post=12997 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=27 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13204 ref-post=13109 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=27 sys=24041 tc=24127 bracket=163 ref=25 ref-pre=12068 ref-post=13094 busy=1 progress=1043 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=27 sys=10612 tc=10698 bracket=163 ref=16 ref-pre=13149 ref-post=13069 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=28 sys=40378 tc=40446 bracket=141 ref=36 ref-pre=12285 ref-post=13134 busy=1 progress=1222 poll-reads=1223 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=28 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13181 ref-post=13141 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=28 sys=24004 tc=24090 bracket=163 ref=25 ref-pre=13524 ref-post=13069 busy=1 progress=1041 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=write method=irq rep=28 sys=10618 tc=10704 bracket=163 ref=16 ref-pre=13172 ref-post=13062 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=29 sys=24010 tc=24078 bracket=141 ref=25 ref-pre=12180 ref-post=13102 busy=1 progress=726 poll-reads=727 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=write method=poll rep=29 sys=10642 tc=10710 bracket=141 ref=16 ref-pre=13181 ref-post=13054 busy=1 progress=331 poll-reads=332 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=29 sys=40400 tc=40486 bracket=163 ref=36 ref-pre=13133 ref-post=12975 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=29 sys=10615 tc=10701 bracket=163 ref=16 ref-pre=13204 ref-post=13133 busy=1 progress=459 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=30 sys=40411 tc=40479 bracket=141 ref=36 ref-pre=13236 ref-post=13022 busy=1 progress=1223 poll-reads=1224 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=30 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13133 ref-post=13070 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=30 sys=40393 tc=40479 bracket=163 ref=36 ref-pre=12685 ref-post=13046 busy=1 progress=1754 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=30 sys=10626 tc=10712 bracket=163 ref=16 ref-pre=13165 ref-post=13078 busy=1 progress=460 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-observe op=erase method=poll rep=31 sys=40345 tc=40413 bracket=141 ref=36 ref-pre=13405 ref-post=13141 busy=1 progress=1221 poll-reads=1222 irq-hits=0 active=0 outside-nominal=1
+ref-observe op=write method=poll rep=31 sys=10610 tc=10678 bracket=141 ref=16 ref-pre=13165 ref-post=13157 busy=1 progress=330 poll-reads=331 irq-hits=0 active=0 outside-nominal=0
+ref-observe op=erase method=irq rep=31 sys=40457 tc=40543 bracket=163 ref=36 ref-pre=13446 ref-post=12966 busy=1 progress=1757 poll-reads=0 irq-hits=1 active=22 outside-nominal=1
+ref-observe op=write method=irq rep=31 sys=10646 tc=10732 bracket=163 ref=16 ref-pre=13188 ref-post=13053 busy=1 progress=461 poll-reads=0 irq-hits=1 active=22 outside-nominal=0
+ref-cal id=1 ticks=1623 inner=2400025 outer=2425407 ok=1
+ref-reset fast-disabled=1 ref-disabled=1 fast-debug=1 ref-debug=1
+ data-status-control-errors=0x0000 commands-not-busy=0x0000 observations=0x0080
+nvmref: 128 separate-clock observations complete; nominal agreement not checked
+PP:EXIT 0

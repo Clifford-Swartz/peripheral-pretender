@@ -183,7 +183,8 @@ static void eic_sense(uint32_t sense)
     EIC_REGS->EIC_CTRLA = EIC_CTRLA_SWRST_Msk;
     while (EIC_REGS->EIC_SYNCBUSY != 0U) {
     }
-    EIC_REGS->EIC_CONFIG0 = sense << (4U * TEST_EXTINT);
+    if (TEST_EXTINT < 8U) EIC_REGS->EIC_CONFIG0 = sense << (4U * TEST_EXTINT);
+    else EIC_REGS->EIC_CONFIG1 = sense << (4U * (TEST_EXTINT % 8U));
     EIC_REGS->EIC_EVCTRL = 1U << TEST_EXTINT;
     EIC_REGS->EIC_CTRLA = EIC_CTRLA_ENABLE_Msk;
     while (EIC_REGS->EIC_SYNCBUSY != 0U) {
@@ -197,7 +198,7 @@ static uint32_t led(void)
 
 static void port_action(uint32_t act)
 {
-    LED0_GROUP->PORT_EVCTRL = PORT_EVCTRL_PID0(24) | PORT_EVCTRL_EVACT0(act) |
+    LED0_GROUP->PORT_EVCTRL = PORT_EVCTRL_PID0(__builtin_ctz(LED0_MASK)) | PORT_EVCTRL_EVACT0(act) |
                               PORT_EVCTRL_PORTEI0_Msk;
 }
 
@@ -509,6 +510,11 @@ int main(void)
     sys_initialize();
     systick_start();
     console_puts("PP evsys: " BOARD_BANNER "\r\n");
+#if defined(PP_GPIO_TEST_ROUTE_REPORT) && PP_GPIO_TEST_ROUTE_REPORT
+    console_puts("fixture-eic:");
+    put_field("group",((uintptr_t)TEST_PIN_GROUP-(uintptr_t)&PORT_REGS->GROUP[0])/sizeof(port_group_registers_t),1);
+    put_field("pin",TEST_PIN,2);put_field("extint",TEST_EXTINT,1);console_puts("\r\n");
+#endif
     MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_EVSYS_Msk |
                                 MCLK_APBCMASK_TC0_Msk | MCLK_APBCMASK_TC1_Msk;
     MCLK_REGS->MCLK_APBAMASK |= MCLK_APBAMASK_EIC_Msk | MCLK_APBAMASK_RTC_Msk;

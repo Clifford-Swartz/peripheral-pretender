@@ -110,7 +110,7 @@ components:
   - pack: "qemu-src"
     files: [qemu/setup.sh, qemu/README.md, BUILD.txt]
   - pack: vsix
-    files: ["extension/out/**", "extension/media/twin.svg", "extension/media/chat.css",
+    files: ["extension/out/**", "extension/hardware-worker/**", "extension/media/twin.svg", "extension/media/chat.css",
             extension/package.json, extension/readme.md, extension/README.md,
             extension/LICENSE.txt,
             "extension.vsixmanifest", "[Content_Types].xml"]

@@ -9,7 +9,7 @@ type SendFn = (msg: Record<string, unknown>) => void;
 type CallToolFn = (qualifiedName: string, args: Record<string, unknown>) => Promise<{ text: string; isError: boolean }>;
 type PermitFn = (qualifiedName: string, args: Record<string, unknown>) => Promise<'allow' | 'deny'> | 'allow' | 'deny';
 
-const MAX_ITERS = 50;   // tool-call rounds before the loop bails — agentic debugging needs many steps
+const DEFAULT_MAX_ITERS = 80; // bounded, configurable: hardware diagnosis/build/reflash can exceed 50 rounds
 const MAX_NUDGES = 2;   // consecutive "you said you would, now do it" pokes before we accept the answer
 
 interface OAToolCall { id: string; type: 'function'; function: { name: string; arguments: string }; }
@@ -231,6 +231,7 @@ export interface AgenticOpts {
      *  it (400 exceed_context_size_error), so the loop must compact before that happens.
      *  Omit for providers that slide their own window. */
     contextTokens?: number;
+    maxToolRounds?: number;
     onHistory?: (messages: Array<Record<string, unknown>>) => void;
 }
 
@@ -368,13 +369,15 @@ export async function runAgenticQuery(opts: AgenticOpts): Promise<void> {
     // (observed: Ornith retrying read_text_file with head AND tail after being told it can't
     // use both). Second time round we refuse it and say so, which is cheaper than 50 rounds.
     const failed = new Set<string>();
+    const inspectionFailures=new Map<string,{name:string;args:Record<string,unknown>;error:string}>();
+    const maxIters=Number.isInteger(opts.maxToolRounds)?Math.max(1,Math.min(200,opts.maxToolRounds!)):DEFAULT_MAX_ITERS;
     try {
         let hitCap = true;
         let nudges = 0;
         // Leave a quarter of the window for the reply and the tool schemas; the request must
         // fit the whole thing, not just the prompt.
         const budget = opts.contextTokens ? Math.floor(opts.contextTokens * 0.72) : 0;
-        for (let iter = 0; iter < MAX_ITERS; iter++) {
+        for (let iter = 0; iter < maxIters; iter++) {
             if (budget) await compactHistory(convo, budget, opts);
             const { toolCalls, text, finishReason } = await streamChat(opts.url, opts.headers, opts.model, convo, oaTools, opts.send, opts.signal);
             if (opts.signal?.aborted) { return; }
@@ -428,7 +431,44 @@ export async function runAgenticQuery(opts: AgenticOpts): Promise<void> {
                     const r = await opts.callTool(name, args);
                     content = r.text || (r.isError ? 'Tool returned an error.' : '(no output)');
                     isError = r.isError;
-                    if (isError) failed.add(name + ' ' + tc.function.arguments);
+                    if (isError) {
+                        const signature=name+' '+tc.function.arguments;failed.add(signature);
+                        if(name.startsWith('workspace_debug_')&&/Read stack at this stop|Read scopes or parent variables at this stop|Inspect this named variable before (?:changing|asking)|Evaluate this expression in this frame before (?:changing|asking)|Disassemble this instruction at the current stop|Read data_breakpoint_info at this stop/.test(content))inspectionFailures.set(signature,{name,args:{...args},error:content});
+                    }
+                    // A write invalidates inspection handles without fabricating
+                    // a new CPU stop. Permit a precondition retry only after the
+                    // matching session/stop actually re-exposes that handle/name.
+                    if(!isError&&['workspace_debug_stack','workspace_debug_scopes','workspace_debug_variables','workspace_debug_evaluate','workspace_debug_disassemble','workspace_debug_data_breakpoint_info'].includes(name)){
+                        try{
+                            const refreshed=JSON.parse(content);
+                            for(const [signature,previous] of inspectionFailures){
+                                const old=previous.args;if(old.session_id!==args.session_id||old.stop_id!==args.stop_id)continue;
+                                const restored=/Read stack at this stop/.test(previous.error)&&name==='workspace_debug_stack'&&refreshed.frames?.some((f:any)=>f.id===old.frame_id)||
+                                    /Read scopes or parent variables/.test(previous.error)&&((name==='workspace_debug_scopes'&&refreshed.scopes?.some((s:any)=>s.variablesReference===old.variables_reference))||(name==='workspace_debug_variables'&&refreshed.variables?.some((v:any)=>v.variablesReference===old.variables_reference)))||
+                                    /Inspect this named variable/.test(previous.error)&&name==='workspace_debug_variables'&&args.variables_reference===old.variables_reference&&refreshed.variables?.some((v:any)=>v.name===old.name)||
+                                    /Evaluate this expression/.test(previous.error)&&name==='workspace_debug_evaluate'&&args.frame_id===old.frame_id&&args.expression===old.expression||
+                                    /Disassemble this instruction/.test(previous.error)&&name==='workspace_debug_disassemble'&&refreshed.instructions?.some((i:any)=>i.address===old.instruction_reference&&i.presentationHint!=='invalid')||
+                                    /Read data_breakpoint_info/.test(previous.error)&&name==='workspace_debug_data_breakpoint_info'&&refreshed.supported===true&&refreshed.data_id===old.data_id;
+                                if(restored){failed.delete(signature);inspectionFailures.delete(signature);}
+                            }
+                        }catch{/* A non-JSON readback does not restore a handle. */}
+                    }
+                    // A saved firmware change makes an identical build request a new attempt.
+                    // Keep the retry guard for unchanged state and unrelated failed tools.
+                    if(!isError&&name==='workspace_save_file'){
+                        try{
+                            const saved=JSON.parse(content);
+                            if(saved.saved===true&&saved.changed===true){
+                                for(const signature of failed)if(signature.startsWith('mcp__mplab__mplab_build_project ')||signature.startsWith('workspace_run_task '))failed.delete(signature);
+                            }
+                        }catch{/* Non-JSON tool results do not invalidate failures. */}
+                    }
+                    // Physical entry/source stepping can exhaust the probe's
+                    // breakpoint slots. Changing breakpoints makes the same
+                    // launch/control request a meaningful retry.
+                    if(!isError&&['workspace_debug_add_breakpoint','workspace_debug_add_function_breakpoint','workspace_debug_add_instruction_breakpoint','workspace_debug_add_data_breakpoint','workspace_debug_set_target_breakpoint','workspace_debug_sync_target_breakpoints','workspace_debug_remove_breakpoint'].includes(name)){
+                        for(const signature of failed)if(signature.startsWith('workspace_debug_start_hardware ')||signature.startsWith('workspace_debug_control ')||signature.startsWith('workspace_debug_resume '))failed.delete(signature);
+                    }
                     // Backstop: one tool result must never bloat the DOM/context to megabytes (a 15M-char
                     // conversation makes typing lag from GC/memory pressure). Cap it; slice a file for more.
                     if (content.length > 24000) {
@@ -442,7 +482,7 @@ export async function runAgenticQuery(opts: AgenticOpts): Promise<void> {
         }
         opts.onHistory?.(convo);
         // Don't stop silently mid-task at the cap — tell the user so they can continue.
-        if (hitCap) opts.send({ type: 'assistant_text_delta', text: `\n\n_[Paused at the ${MAX_ITERS}-step tool limit — reply "continue" to keep going.]_` });
+        if (hitCap){opts.send({type:'tool_budget_exhausted',round_limit:maxIters});opts.send({ type: 'assistant_text_delta', text: `\n\n_[Paused at the ${maxIters}-step tool limit — reply "continue" to keep going.]_` });}
     } catch (err: unknown) {
         if ((err as Error)?.name !== 'AbortError') opts.send({ type: 'error', message: `agent loop: ${String((err as Error).message ?? err)}` });
     }

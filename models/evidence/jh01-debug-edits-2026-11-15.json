@@ -1,0 +1,680 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T10:10:49.108037+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "Shared function breakpoints and controlled R12/RAM write-read-restore pass on Renode and exact C0 silicon, with fresh binding/hit evidence and manual UI breakpoint preservation. cppdbg register writes use the explicit setExpression register bridge; ordinary RAM setVariable and RAM setExpression are independently exercised. These scalar/innermost-frame checks do not qualify every expression/type/register class; conditional/hit-count and instruction/data breakpoint work remains pending, as do full board/peripheral/PP-chat modes.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities5.json",
+    "sha256": "0eea0e02e7c9f88481adb525b14cb604d6871f93e4bf51bf48973f9980884149"
+  },
+  "targets": [
+    {
+      "target": "simulator",
+      "checks": {
+        "set_variable_roundtrip": true,
+        "set_expression_roundtrip": true,
+        "set_variable_ram_roundtrip": true,
+        "function_breakpoint_hit": true,
+        "manual_breakpoints_preserved": true
+      },
+      "session_id": "abed7190-de98-4b9c-9ee1-a98111e4d47a",
+      "register_write": {
+        "name": "r12",
+        "original": "0x0",
+        "request": {
+          "stop_id": 1,
+          "value": "2781027847",
+          "type": "uint32_t",
+          "variablesReference": 0,
+          "backend_request": "setExpression",
+          "register_expression": "$r12",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh stack/scopes and read back the value; earlier inspection handles were invalidated."
+        },
+        "old_frame_rejected": true,
+        "readback": {
+          "reference": 1006,
+          "name": "r12",
+          "value": "0xa5c31e07",
+          "presentationHint": {
+            "attributes": [
+              "readOnly"
+            ],
+            "customUIVisualizers": []
+          },
+          "variablesReference": 0,
+          "frame": 1002
+        },
+        "restore": {
+          "stop_id": 1,
+          "value": "0",
+          "type": "uint32_t",
+          "variablesReference": 0,
+          "backend_request": "setExpression",
+          "register_expression": "$r12",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh stack/scopes and read back the value; earlier inspection handles were invalidated."
+        },
+        "restored": {
+          "reference": 1014,
+          "name": "r12",
+          "value": "0x0",
+          "presentationHint": {
+            "attributes": [
+              "readOnly"
+            ],
+            "customUIVisualizers": []
+          },
+          "variablesReference": 0,
+          "frame": 1004
+        }
+      },
+      "expression_write": {
+        "expression": "boot_data",
+        "address": "0x20000000",
+        "address_source": "address expression",
+        "original": "305419896",
+        "before": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "eFY0Eg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        },
+        "request": {
+          "stop_id": 1,
+          "value": "1513939448",
+          "type": "volatile uint32_t",
+          "variablesReference": 0,
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh the stack and evaluate/read memory to verify; earlier inspection handles were invalidated."
+        },
+        "readback": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "+OE8Wg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        },
+        "evaluation": {
+          "stop_id": 1,
+          "result": "1513939448",
+          "type": "volatile uint32_t",
+          "variablesReference": 0
+        },
+        "restore": {
+          "stop_id": 1,
+          "value": "305419896",
+          "type": "volatile uint32_t",
+          "variablesReference": 0,
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh the stack and evaluate/read memory to verify; earlier inspection handles were invalidated."
+        },
+        "restored": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "eFY0Eg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        }
+      },
+      "ram_variable_write": {
+        "expression": "*(unsigned int (*)[1])&boot_data",
+        "name": "[0]",
+        "original": "305419896",
+        "request": {
+          "stop_id": 1,
+          "value": "2781027847",
+          "backend_request": "setVariable",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh stack/scopes and read back the value; earlier inspection handles were invalidated."
+        },
+        "readback": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "Bx7DpQ==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        },
+        "restore": {
+          "stop_id": 1,
+          "value": "305419896",
+          "type": "volatile uint32_t",
+          "variablesReference": 0,
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh the stack and evaluate/read memory to verify; earlier inspection handles were invalidated."
+        },
+        "restored": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "eFY0Eg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        }
+      },
+      "preserved_manual_ids": [
+        "46448c59-00c9-4f99-89c8-7d5fd35374fe",
+        "d542be25-b0b3-40f8-a579-8880d0d6d039"
+      ],
+      "pending_binding": {
+        "id": "282ed4fe-5a3c-42b2-b945-d3b8128d78bf",
+        "enabled": true,
+        "kind": "function",
+        "function_name": "boardboot_checkpoint",
+        "bindings": [
+          {
+            "session_id": "abed7190-de98-4b9c-9ee1-a98111e4d47a",
+            "group": "function",
+            "kind": "function",
+            "function_name": "boardboot_checkpoint",
+            "ui_ids": [
+              "282ed4fe-5a3c-42b2-b945-d3b8128d78bf"
+            ],
+            "pending": false,
+            "verified": true,
+            "adapter_id": 1,
+            "line": 19
+          }
+        ]
+      },
+      "function_binding": {
+        "session_id": "abed7190-de98-4b9c-9ee1-a98111e4d47a",
+        "group": "function",
+        "kind": "function",
+        "function_name": "boardboot_checkpoint",
+        "ui_ids": [
+          "282ed4fe-5a3c-42b2-b945-d3b8128d78bf"
+        ],
+        "pending": false,
+        "verified": true,
+        "adapter_id": 1,
+        "line": 19
+      },
+      "function_stop_reason": "breakpoint",
+      "function_stop": {
+        "session_id": "abed7190-de98-4b9c-9ee1-a98111e4d47a",
+        "stop_id": 2,
+        "frames": [
+          {
+            "id": 1000,
+            "name": "boardboot_checkpoint(uint32_t phase, uint32_t phase@entry)",
+            "source": {
+              "name": "boardboot.c",
+              "path": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+              "sources": [],
+              "checksums": []
+            },
+            "line": 19,
+            "column": 1,
+            "instructionPointerReference": "0x000000ec"
+          },
+          {
+            "id": 1001,
+            "name": "main()",
+            "source": {
+              "name": "boardboot.c",
+              "path": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+              "sources": [],
+              "checksums": []
+            },
+            "line": 62,
+            "column": 1,
+            "instructionPointerReference": "0x00000214"
+          }
+        ],
+        "total_frames": 2
+      },
+      "ok": true
+    },
+    {
+      "target": "physical",
+      "checks": {
+        "set_variable_roundtrip": true,
+        "set_expression_roundtrip": true,
+        "function_breakpoint_hit": true,
+        "manual_breakpoints_preserved": true
+      },
+      "session_id": "96273a23-d575-4c18-99c0-2be2de079367",
+      "register_write": {
+        "name": "R12",
+        "original": "0x0000003C",
+        "request": {
+          "stop_id": 1,
+          "value": "0x0000003C",
+          "backend_request": "setVariable",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh stack/scopes and read back the value; earlier inspection handles were invalidated."
+        },
+        "old_frame_rejected": true,
+        "readback": {
+          "reference": 13,
+          "name": "R12",
+          "value": "0xA5C31E07",
+          "type": "0x30 : CPU",
+          "presentationHint": {
+            "kind": "data"
+          },
+          "evaluateName": "R12",
+          "variablesReference": 0,
+          "frame": 4
+        },
+        "restore": {
+          "stop_id": 1,
+          "value": "0xA5C31E07",
+          "backend_request": "setVariable",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh stack/scopes and read back the value; earlier inspection handles were invalidated."
+        },
+        "restored": {
+          "reference": 19,
+          "name": "R12",
+          "value": "0x0000003C",
+          "type": "0x30 : CPU",
+          "presentationHint": {
+            "kind": "data"
+          },
+          "evaluateName": "R12",
+          "variablesReference": 0,
+          "frame": 4
+        }
+      },
+      "expression_write": {
+        "expression": "boot_data",
+        "address": "0x20000000",
+        "address_source": "adapter memoryReference",
+        "original": "0x12345678",
+        "before": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "eFY0Eg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        },
+        "request": {
+          "stop_id": 1,
+          "value": "0x12345678",
+          "type": "__uint32_t",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh the stack and evaluate/read memory to verify; earlier inspection handles were invalidated."
+        },
+        "readback": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "+OE8Wg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        },
+        "evaluation": {
+          "stop_id": 1,
+          "result": "0x5A3CE1F8",
+          "type": "0x20000000 : __uint32_t",
+          "variablesReference": 0,
+          "memoryReference": "ram:0x20000000"
+        },
+        "restore": {
+          "stop_id": 1,
+          "value": "0x5A3CE1F8",
+          "type": "__uint32_t",
+          "inspection_invalidated": true,
+          "note": "Adapter response. Refresh the stack and evaluate/read memory to verify; earlier inspection handles were invalidated."
+        },
+        "restored": {
+          "stop_id": 1,
+          "address": "0x20000000",
+          "data_base64": "eFY0Eg==",
+          "returned_bytes": 4,
+          "unreadable_bytes": 0
+        }
+      },
+      "preserved_manual_ids": [
+        "2a67b5c6-82ad-4b2f-a8da-0aa65dac4eb1",
+        "99cc9e93-6484-4f68-b0ca-b4fcfdaaa0c1"
+      ],
+      "pending_binding": {
+        "id": "4d7aba3c-7ebd-4783-87ce-db5549dceef2",
+        "enabled": true,
+        "kind": "function",
+        "function_name": "boardboot_checkpoint",
+        "bindings": [
+          {
+            "session_id": "96273a23-d575-4c18-99c0-2be2de079367",
+            "group": "function",
+            "kind": "function",
+            "function_name": "boardboot_checkpoint",
+            "ui_ids": [
+              "4d7aba3c-7ebd-4783-87ce-db5549dceef2"
+            ],
+            "pending": false,
+            "verified": true,
+            "adapter_id": 0,
+            "line": 18,
+            "message": "e:/pp-jh01-boot2/p/tests/boardboot.c\nAddress: 0xec\nType: hwbp\nThis address has (2) source line views at lines: 18, 19.\nDebugger will halt and highlight line (18)."
+          }
+        ]
+      },
+      "function_binding": {
+        "session_id": "96273a23-d575-4c18-99c0-2be2de079367",
+        "group": "function",
+        "kind": "function",
+        "function_name": "boardboot_checkpoint",
+        "ui_ids": [
+          "4d7aba3c-7ebd-4783-87ce-db5549dceef2"
+        ],
+        "pending": false,
+        "verified": true,
+        "adapter_id": 0,
+        "line": 18,
+        "message": "e:/pp-jh01-boot2/p/tests/boardboot.c\nAddress: 0xec\nType: hwbp\nThis address has (2) source line views at lines: 18, 19.\nDebugger will halt and highlight line (18)."
+      },
+      "function_stop_reason": "function breakpoint",
+      "function_stop": {
+        "session_id": "96273a23-d575-4c18-99c0-2be2de079367",
+        "stop_id": 2,
+        "frames": [
+          {
+            "id": 26,
+            "name": "boardboot_checkpoint",
+            "source": {
+              "name": "boardboot.c",
+              "path": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "b5ea32e7eb14c5974b471341c1735a1a"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "81fb71592de7a7ec3c3e73a9e3604152d38206fb"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "26ba3bc9bbd4c7a35f2ee4fd4144cb7ee05d9f41ec2b2a2c841a255f22c9db14"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794725329075"
+                }
+              ]
+            },
+            "line": 18,
+            "column": 0,
+            "instructionPointerReference": "0xec",
+            "presentationHint": "normal"
+          },
+          {
+            "id": 27,
+            "name": "main",
+            "source": {
+              "name": "boardboot.c",
+              "path": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "b5ea32e7eb14c5974b471341c1735a1a"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "81fb71592de7a7ec3c3e73a9e3604152d38206fb"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "26ba3bc9bbd4c7a35f2ee4fd4144cb7ee05d9f41ec2b2a2c841a255f22c9db14"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794725329075"
+                }
+              ]
+            },
+            "line": 63,
+            "column": 0,
+            "instructionPointerReference": "0x210",
+            "presentationHint": "normal"
+          },
+          {
+            "id": 5,
+            "name": "Reset_Handler",
+            "source": {
+              "name": "startup_pic32cm5164jh01048.c",
+              "path": "e:\\pp-jh01-boot2\\p\\dfp\\startup_pic32cm5164jh01048.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "0c3d2e12fee90187301ec42851dff0b6"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "7fa3377f919a90d733f9ccbaaa01a4380d7354d9"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "81570914f71303bf7e337bdc70dccee90502224ee9236806c86cd10fddca1279"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794305810257"
+                }
+              ]
+            },
+            "line": 190,
+            "column": 0,
+            "instructionPointerReference": "0x794",
+            "presentationHint": "normal"
+          },
+          {
+            "id": 6,
+            "name": "<Signal Handler Called>: 0xfffffff9",
+            "line": 0,
+            "column": 0,
+            "instructionPointerReference": "0x0",
+            "presentationHint": "subtle"
+          },
+          {
+            "id": 7,
+            "name": "console_irq_write",
+            "source": {
+              "name": "console.c",
+              "path": "e:\\pp-jh01-boot2\\p\\src\\console.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "1946766a21653e01d0e0b7fbd8812242"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "a470a145004be8c0ace64741421962d70a13f2a5"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "0868c681bf000e8e8feb704fcdc91fdac94206dba2cc062c89f7cbf0eefe0daf"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794305810266"
+                }
+              ]
+            },
+            "line": 74,
+            "column": 0,
+            "instructionPointerReference": "0x0",
+            "presentationHint": "normal"
+          }
+        ],
+        "total_frames": 5
+      },
+      "ok": true
+    }
+  ],
+  "core_debugger_targets": [
+    {
+      "target": "simulator",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "owned_cleanup": true,
+        "reconnect_session_identity": true
+      }
+    },
+    {
+      "target": "physical",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "reconnect_session_identity": true
+      }
+    }
+  ],
+  "fixes": [
+    "Shared VS Code FunctionBreakpoint API, independent source/function binding groups and request-version checks; stale responses cannot verify a newer request.",
+    "Inspected-variable and evaluated-expression writes invalidate inspection state without fabricating CPU stops. Concurrent manual writes/invalidated events discard stale reads.",
+    "cppdbg register-scope writes use an inspected literal $register expression with the known frame and advertised support; responses disclose the actual backend operation.",
+    "Chat retry guards unblock handle preconditions only after matching readback, and successful function breakpoint changes permit meaningful launch/control retries."
+  ],
+  "observations": [
+    "The original cppdbg setVariable register attempt was refused. The register bridge is accepted only after actual readback/restoration.",
+    "The physical adapter returns a memoryReference for boot_data; the native fixture prefers that reference and validates exact RAM bounds.",
+    "Valid function stops use breakpoint or function breakpoint depending on the adapter; binding identity and fresh matching stack are both required.",
+    "Native manual fixture breakpoints are disabled to preserve target breakpoint slots. Unit fixtures also verify active manual breakpoint preservation.",
+    "Some physical mutation acknowledgements retain the old displayed value; only subsequent register/memory readback establishes mutation and restoration."
+  ],
+  "paired_boot": {
+    "status": "reused",
+    "fresh_hardware_run": false,
+    "matrix": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\956ca54d-56d6-40f1-b9a5-958b50ff1925\\suite-report.json",
+      "sha256": "255614db4e4db1dee140b956ddffa4b5e4dcda9f793f74cc4d7d32ec2ee9cb4e"
+    },
+    "rebuilt_elf": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\33951753-78ad-4b01-9a47-a9c286fb93eb\\firmware.elf",
+      "sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a"
+    },
+    "canonical_pair": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\822442a6-4a09-41ef-a601-4eed5c825301\\report.json",
+      "sha256": "2b09c8a309d6b99dc82330fc21be8aca516a90b9de9e924525955077cc861e4f"
+    },
+    "note": "Boot reuse is historical after a matching rebuild; core debugger and edit/function cases execute fresh."
+  },
+  "validation": {
+    "node_suites_passed": 34,
+    "node_report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities-node-gates1.json",
+      "sha256": "9b02e027d538ae5fee42ba9dc5d5f28b99f7a900a3bf7b54806e648218c09137"
+    },
+    "python_targeted_passed": 30,
+    "python_log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities-python-gates1.log",
+      "sha256": "fadb25cb242aa96887d31b3e335a250bc13fc16689accceee38b91f4bacf9bdf"
+    },
+    "typescript": "compiled",
+    "prior_broad_regressions": "Previous simulator recovery record retains 135 Python checks; those are historical, not a fresh full run here."
+  },
+  "final_board_state": {
+    "known_passing_hello": true,
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-edits-final-hello.json",
+      "sha256": "1aabbacbc02c06174408d4a90a5ce9df667923462149648f07f77367d564f2d1"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\2e0f2189-fe1c-4532-86e2-88d7d4f0973c\\report.json",
+      "sha256": "188d4a497a925b61f3cd69e3205d6d69f705a27e1c314d766d1251538e62f352"
+    },
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804"
+    }
+  },
+  "protected_runtimes": [
+    {
+      "Name": "mplab_backend64.exe",
+      "ProcessId": 5852,
+      "ParentProcessId": 18196,
+      "birth": "2026-11-11T13:34:49.7874810Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 4112,
+      "ParentProcessId": 20736,
+      "birth": "2026-11-12T21:37:51.2979960Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 12132,
+      "ParentProcessId": 50356,
+      "birth": "2026-11-14T00:23:03.1663300Z"
+    }
+  ],
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-edits-demo-health.json",
+    "sha256": "c8d6c020fca15828683e7a5d13ff502ee14b28c766db997df690a234c35e808e"
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-edits-board.json",
+    "sha256": "ac7f3af467e7b0a2e6801bb6312a193027beb01e68cb59cf56fe0ef55653f5f9"
+  },
+  "implementation_sha256": {
+    "vscode/src/agent/debugger.ts": "3dae5a1e80e957d8f7521e9b36fc7b7e7d908b190644f367b9dec83846b56911",
+    "vscode/out/agent/debugger.js": "852108278fdf9db953a3afc1d0e8b3243b3124c33094df0d083c7117486b90fe",
+    "vscode/src/agent/loop.ts": "7aa4891f86bc7882ae0c388bc7ea4718a257b7008c2e7989f325a877d7499ef4",
+    "vscode/out/agent/loop.js": "d9b9d6e302529249a040a21d3f622122666365bda99f50cd964d458397829e70",
+    "vscode/src/chat.ts": "db36917fe78e42d5492c112d63efd3990b109265b726ad9e7b64779134de8674",
+    "vscode/out/chat.js": "de48e75cd7fb25e84eac78ad5c0f3c57c2f9d4e502004af150ab9fb8eb796275",
+    "vscode/test/board-debug-suite.js": "707741fab7be64b0cc7f0564026dde2fa997e2285347022035442c0de0380f48",
+    "vscode/test/board-debug-capabilities.js": "a6c6ef7834baaa398c210d9cf3e958560b277e1f5d6fcca5191664e48df9d448",
+    "vscode/test/debugger-unit.js": "4a6267bc1fd47eb2c2e0a8bd859ca6f3c7a54f7122600fba2ec4b8b082c5a89c",
+    "vscode/test/debug-retry-unit.js": "da32dcf3c94e7d55097fbbcb12b93d004f8cf86f5eae2e1f65a2a130f1ce3478",
+    "vscode/test/debug-inspection-retry-unit.js": "54b652ae4d26eddcb84249788001d3ed5feca768fda8defeec42a3ef38980068",
+    "scripts/run_hardware_recovery_test.py": "e5060517f4920821c5903531bdc4220dc982aac679cb4e78d64ab7358206fbbd",
+    "tests/test_hardware_recovery_runner.py": "f57c586eb8d651dd2e477fb8a45bd9a0d0e6a50e6f89a69622cd8ed217a391bc",
+    "docs/design/shared-debugger-edits.md": "459fd37b8971459cfb9b13ff96a5c9a530711fb4b6569a831ccf52f7e86fb2fe",
+    "docs/design/renode-debugger.md": "739a87a0b796e02ac8c91223fba5afe95f0d72c4e1fd5f74bdf50d05baee0615",
+    "docs/design/board-qualification.md": "afb4d532334b8768d453bedfcb5a97f66fe384a7c2848b6cd889fbd40b006d68"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities5.json": "0eea0e02e7c9f88481adb525b14cb604d6871f93e4bf51bf48973f9980884149",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-edits-final-hello.json": "1aabbacbc02c06174408d4a90a5ce9df667923462149648f07f77367d564f2d1",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\2e0f2189-fe1c-4532-86e2-88d7d4f0973c\\report.json": "188d4a497a925b61f3cd69e3205d6d69f705a27e1c314d766d1251538e62f352",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\2e0f2189-fe1c-4532-86e2-88d7d4f0973c\\firmware.elf": "9e09051139789377c3f303dca44e7aee95a7ea1985fad0c63b2e7026e8f527ee",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\956ca54d-56d6-40f1-b9a5-958b50ff1925\\suite-report.json": "255614db4e4db1dee140b956ddffa4b5e4dcda9f793f74cc4d7d32ec2ee9cb4e",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\33951753-78ad-4b01-9a47-a9c286fb93eb\\report.json": "9575dfccda4999396226b1f3ffaae6cdf9c6eedc05f7868dacca56d908beaa4a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\822442a6-4a09-41ef-a601-4eed5c825301\\report.json": "2b09c8a309d6b99dc82330fc21be8aca516a90b9de9e924525955077cc861e4f",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\33951753-78ad-4b01-9a47-a9c286fb93eb\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\822442a6-4a09-41ef-a601-4eed5c825301\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities-node-gates1.json": "9b02e027d538ae5fee42ba9dc5d5f28b99f7a900a3bf7b54806e648218c09137",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities-python-gates1.log": "fadb25cb242aa96887d31b3e335a250bc13fc16689accceee38b91f4bacf9bdf",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-edits-demo-health.json": "c8d6c020fca15828683e7a5d13ff502ee14b28c766db997df690a234c35e808e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-edits-board.json": "ac7f3af467e7b0a2e6801bb6312a193027beb01e68cb59cf56fe0ef55653f5f9",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities1.json": "9b00c9c985118c0a8154a65e7df0cb704bef2457e96fa633ff59c90744f78674",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities2.json": "8de283cf51e979cc2d98297e7ffc250d93948b151173f45869753a31c592e28e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities3.json": "553eb07c88b809feb91feb961444afed9fa27eb12adc11ffea8ed3b8a64762c7",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-capabilities4.json": "82dd4d2e74ebd39ee05322d44b848fcea6bf91a96f3bf61f18080639e51772cf",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-simulator-recovery-2026-11-15.json": "11ef0a29d64beb6dfeb66c87d0411dec4ba5513c52c192a04a1a01d127b12470"
+  },
+  "references": [
+    "https://code.visualstudio.com/api/references/vscode-api#FunctionBreakpoint",
+    "https://sourceware.org/gdb/current/onlinedocs/gdb.html/Registers.html",
+    "https://github.com/microsoft/MIEngine/blob/main/src/OpenDebugAD7/AD7DebugSession.cs"
+  ],
+  "remaining": [
+    "Conditional/hit-count breakpoint acceptance using advertised support and explicit unsupported physical conditions.",
+    "Instruction/data breakpoint integration preserving shared UI state and actual target comparator acceptance.",
+    "Every remaining reviewed board/peripheral mode and real-model PP-chat acceptance."
+  ]
+}

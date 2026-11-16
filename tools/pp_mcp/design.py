@@ -50,6 +50,17 @@ def _pin(data,reference):
 
 
 def _pad(data,pin):
+    if data['views']['pcb'].get('native'):
+        for c in data['components']:
+            numbers=[number for number,pid in data['pcb_pin_maps'][c['id']].items() if pid==pin]
+            if not numbers:continue
+            physical=_physical(data,c['id'])
+            shapes=[item['shape'] for item in data['pcb_native_report']['scene']['copper']
+                    if item['item']['type']=='pad' and item['item']['reference']==physical['reference'] and item['item']['number'] in numbers]
+            if len(shapes)!=1:raise ToolError('Pin has multiple or missing physical lands; inspect pcb_footprints.')
+            points=shapes[0]['points']
+            return [sum(p[i] for p in points)/len(points)/1e6 for i in (0,1)]
+        raise ToolError('No physical pad for this circuit pin.')
     for c in data['components']:
         number=next((number for number,pid in data['pcb_pin_maps'][c['id']].items() if pid==pin),None)
         fid=data['views']['pcb']['assignments'].get(c['id']);fp=data['pcb_library'].get(fid)
@@ -63,14 +74,44 @@ def _pad(data,pin):
 
 def _summary(data):
     checks=data.get('pcb_routing',{})
+    native=data['views']['pcb'].get('native')
+    physical = ({'backend':'rust','session':native['session'],'revision':native.get('revision',0),
+                 'footprints':len(native['design']['components']),
+                 'outline_mm':[[v/1e6 for v in p] for p in native['design']['board']['outline']],
+                 'routes':len(native['design']['board']['tracks']),'vias':len(native['design']['board']['vias']),
+                 'copper_issues':len(data.get('pcb_native_report',{}).get('drc',{}).get('violations',[]))}
+                if native else {'backend':'legacy','footprints':len(data['views']['pcb']['assignments']),
+                   'outline_mm':data['views']['pcb']['outline'],'routes':len(data['views']['pcb']['routes']),
+                   'copper_issues':len(checks.get('violations',[]))})
     return {'project_id':data['id'],'name':data['name'],'engine':BENCH.url,
             'selected':data['ui']['selected'],'view':data['ui']['view'],
             'component_count':len(data['components']),'net_count':len(data['nets']),
             'connection_count':len(data['connections']),
-            'pcb':{'footprints':len(data['views']['pcb']['assignments']),
-                   'outline_mm':data['views']['pcb']['outline'],
-                   'routes':len(data['views']['pcb']['routes']),
-                   'copper_issues':len(checks.get('violations',[]))}}
+            'pcb':physical}
+
+
+def _native(data):
+    if data.get('design_api',0)<2:
+        raise ToolError('Restart the updated extension/engine to enable Rust PCB chat tools (design API 2 required).')
+    native=data['views']['pcb'].get('native')
+    if not native:raise ToolError('Import a KiCad board first; this tool requires the Rust PCB backend.')
+    return native
+
+
+def _guard(native,session,revision):
+    if session!=native['session'] or type(revision) is not int or revision!=native.get('revision',0):
+        raise ToolError('PCB session/revision changed or is missing; inspect pcb_board and retry with expected_session and expected_revision.')
+
+
+def _physical(data,reference):
+    native=_native(data)
+    matches=[c for c in native['design']['components'] if reference in (c['reference'],c.get('id'))]
+    if not matches:
+        logical=_component(data,reference)
+        matches=[c for c in native['design']['components'] if c['reference']==logical['ref'] or
+                 logical['kind']=='mcu' and c['kind']=='mcu' and c['value'].lower()==logical['properties'].get('device','').lower()]
+    if len(matches)!=1:raise ToolError('Unknown or ambiguous physical footprint; inspect pcb_board.')
+    return matches[0]
 
 
 async def _edit(request):
@@ -96,7 +137,14 @@ async def project_status(offset:int=0,limit:int=50)->dict[str,Any]:
 
 async def project_component(component:str,pin_query:str='',offset:int=0,limit:int=50)->dict[str,Any]:
     """Inspect one component by UUID, ref (R1/b2) or source (part:R1). Return pin UUIDs, net membership, pad positions, properties, placements and matching footprints. Search pins by name/number; duplicate pin names require UUID/number."""
-    data=await _document();c=_component(data,component);pins=[]
+    data=await _document()
+    try:c=_component(data,component)
+    except ToolError:
+        physical=_physical(data,component)
+        matches=[c for c in data['components'] if c['ref']==physical['reference'] or c['kind']=='mcu' and c['properties'].get('device','').lower()==physical['value'].lower()]
+        if len(matches)!=1:raise ToolError('Physical footprint has no unique circuit component; use pcb_board.')
+        c=matches[0]
+    pins=[]
     for p in c['pins']:
         if pin_query.lower() not in (p['number']+' '+p['name']).lower():continue
         net=next((n for n in data['nets'] if p['id'] in n['pins']),None)
@@ -104,11 +152,17 @@ async def project_component(component:str,pin_query:str='',offset:int=0,limit:in
         except ToolError:at=None
         pins.append({'id':p['id'],'number':p['number'],'name':p['name'],'connectable':p['connectable'],
                      'net_id':net['id'] if net else None,'net':net['name'] if net else None,'pad_mm':at})
+    physical=None
+    if data['views']['pcb'].get('native'):
+        try:physical=_physical(data,c['id'])
+        except ToolError:pass
+    placement=physical.get('placement') if physical else None
     return {'project_id':data['id'],**{k:c[k] for k in ('id','ref','name','source','kind','package','footprint','properties')},
             'pins':_page(pins,offset,limit),'footprint_options':data['pcb_options'][c['id']],
             'circuit_at':data['views']['circuit']['placements'].get(c['id']),
-            'pcb_at_mm':data['views']['pcb']['placements'].get(c['id']),
-            'pcb_rotation':data['views']['pcb']['rotations'].get(c['id'],0)}
+            'pcb_at_mm':[v/1e6 for v in placement['at']] if placement else None if data['views']['pcb'].get('native') else data['views']['pcb']['placements'].get(c['id']),
+            'pcb_rotation':placement.get('rotation',0)/1000 if placement else data['views']['pcb']['rotations'].get(c['id'],0),
+            'pcb_backend':'rust' if data['views']['pcb'].get('native') else 'legacy'}
 
 
 async def project_net(net:str|None=None,offset:int=0,limit:int=50)->dict[str,Any]:
@@ -192,6 +246,15 @@ async def circuit_history(action:Literal['undo','redo'])->dict[str,Any]:
 async def pcb_footprints(component:str|None=None,footprint:str|None=None,offset:int=0,limit:int=50)->dict[str,Any]:
     """List bundled footprints, matching options for a component, or paginated pad geometry for one footprint. Pad numbers map through project_component; LED pad 1=cathode, 2=anode. Empty options means unsupported, not guessed geometry."""
     data=await _document();library=data['pcb_library']
+    if data['views']['pcb'].get('native') and footprint is None:
+        native=_native(data)
+        if component is not None:
+            c=_physical(data,component);fp=c.get('footprint') or {}
+            pads=[{'number':p['number'],'at_mm':[v/1e6 for v in p['at']],'size_mm':[v/1e6 for v in p['size']],
+                   'shape':p['shape'],'kind':p['kind'],'layers':p['layers']} for p in fp.get('pads',[])]
+            return {**_summary(data),'reference':c['reference'],'units':'mm','coordinate_space':'footprint-local','pads':_page(pads,offset,limit)}
+        return {**_summary(data),'footprints':_page([{'reference':c['reference'],'value':c['value'],
+                    'pad_count':len((c.get('footprint') or {}).get('pads',[]))} for c in native['design']['components']],offset,limit)}
     if footprint is not None:
         if footprint not in library:raise ToolError('Unknown bundled footprint')
         fp=library[footprint]
@@ -213,9 +276,18 @@ async def pcb_outline(width_mm:float,height_mm:float)->dict[str,Any]:
     return _summary(await _edit({'type':'pcb-edit','action':'outline','width':width_mm,'height':height_mm}))
 
 
-async def pcb_place(component:str,x_mm:float,y_mm:float,rotation:Literal[0,90,180,270]|None=None)->dict[str,Any]:
-    """Place an assigned footprint in PCB millimetres; optional rotation is clockwise in the editor. Route endpoints follow, intermediate bends stay fixed; inspect pcb_checks after changes."""
-    data=await _document();c=_component(data,component)
+async def pcb_place(component:str,x_mm:float,y_mm:float,rotation:Literal[0,90,180,270]|None=None,expected_session:str|None=None,expected_revision:int|None=None)->dict[str,Any]:
+    """Move/rotate a physical footprint in mm. Rust boards require latest expected_session/expected_revision from pcb_board; copper stays fixed and DRC finds opens. Native rotation matches the PCB UI in degrees. Legacy route endpoints follow the pad. Inspect pcb_checks after changes."""
+    data=await _document()
+    if data['views']['pcb'].get('native'):
+        native=_native(data);_guard(native,expected_session,expected_revision);c=_physical(data,component)
+        if not all(type(v) in (int,float) and math.isfinite(v) and abs(v)<=1000 for v in (x_mm,y_mm)):
+            raise ToolError('Coordinates must be finite millimetres within +/-1000.')
+        command={'type':'place_footprint','reference':c['reference'],'at':[round(x_mm*1e6),round(y_mm*1e6)],
+                 'rotation':rotation*1000 if rotation is not None else c['placement'].get('rotation',0)}
+        after=await _edit({'type':'pcb-edit','action':'native-edit','session':expected_session,'revision':expected_revision,'command':command})
+        return {**_summary(after),'reference':c['reference'],'at_mm':[x_mm,y_mm]}
+    c=_component(data,component)
     req={'type':'pcb-edit','action':'place','component':c['id'],'at':[x_mm,y_mm]}
     if rotation is not None:req['rotation']=rotation
     after=await _edit(req)
@@ -225,7 +297,9 @@ async def pcb_place(component:str,x_mm:float,y_mm:float,rotation:Literal[0,90,18
 
 async def pcb_route(a:str,b:str,waypoints:list[list[float]]|None=None,layers:list[Literal['F.Cu','B.Cu']]|None=None,width_mm:float=.25)->dict[str,Any]:
     """Draw a manual pad-to-pad route on one circuit net. a/b are pin UUIDs or unique ref.pin labels. Waypoints exclude endpoint centers, which are resolved automatically in mm. layers has len(waypoints)+1 entries (default all F.Cu). Changing adjacent segment layers creates a 0.6/0.3 mm via at their shared waypoint. Bundled SMD pads must start/end on F.Cu. Backend rejects shorts/clearance violations; no autorouting or mid-track branching."""
-    data=await _document();a,b=_pin(data,a),_pin(data,b);points=[_pad(data,a),*(waypoints or []),_pad(data,b)]
+    data=await _document()
+    if data['views']['pcb'].get('native'):raise ToolError('New track creation is not supported for imported Rust boards yet. Use pcb_routes, pcb_remove_route, pcb_place and pcb_history; do not substitute legacy routes.')
+    a,b=_pin(data,a),_pin(data,b);points=[_pad(data,a),*(waypoints or []),_pad(data,b)]
     before={r['id'] for r in data['views']['pcb']['routes']}
     after=await _edit({'type':'pcb-edit','action':'route','a':a,'b':b,'points':points,
                        'layers':layers if layers is not None else ['F.Cu']*(len(points)-1),'width':width_mm})
@@ -233,25 +307,38 @@ async def pcb_route(a:str,b:str,waypoints:list[list[float]]|None=None,layers:lis
     return {**_summary(after),'routes_added':added[:5]}
 
 
-async def pcb_routes(offset:int=0,limit:int=50)->dict[str,Any]:
-    """Read saved routes with resolved endpoint positions, layer per segment, width, fixed via dimensions and stale-net status. Paginated. Use the route UUID to remove an entire route."""
+async def pcb_routes(offset:int=0,limit:int=50,net:str|None=None)->dict[str,Any]:
+    """Read the active backend's real copper in mm. Rust: track-segment UUIDs, start/end, widths, layers and paginated vias; optional exact net filter. Legacy: pad-to-pad routes. Native deletion removes ONE segment, not an entire net. Includes session/revision for guarded edits."""
     data=await _document()
+    native=data['views']['pcb'].get('native')
+    if native:
+        tracks=[{'id':t['uuid'],'net':t['net'],'layer':t['layer'],'start_mm':[v/1e6 for v in t['start']],
+                 'end_mm':[v/1e6 for v in t['end']],'width_mm':t['width']/1e6} for t in native['design']['board']['tracks'] if net is None or t['net']==net]
+        vias=[{'id':v['uuid'],'net':v['net'],'at_mm':[p/1e6 for p in v['at']]} for v in native['design']['board']['vias'] if net is None or v['net']==net]
+        return {**_summary(data),'units':'mm','routes':_page(tracks,offset,limit),'vias':_page(vias,offset,limit)}
     return {'project_id':data['id'],'units':'mm','routes':_page(data['pcb_routing']['routes'],offset,limit)}
 
 
-async def pcb_remove_route(route:str)->dict[str,Any]:
-    """Remove one entire pad-to-pad route and its vias using its UUID. Logical circuit connections stay unchanged; airwires return."""
-    await _document()
+async def pcb_remove_route(route:str,expected_session:str|None=None,expected_revision:int|None=None)->dict[str,Any]:
+    """Rust: delete ONE track segment UUID with latest expected_session/revision from pcb_board; copper opens may detach peripheral models. Legacy: remove an entire pad-to-pad route and its vias. Logical circuit wiring is unchanged. Use pcb_history to undo native deletion."""
+    data=await _document()
+    if data['views']['pcb'].get('native'):
+        _guard(_native(data),expected_session,expected_revision)
+        return _summary(await _edit({'type':'pcb-edit','action':'native-edit','session':expected_session,'revision':expected_revision,
+                                    'command':{'type':'delete_tracks','uuids':[route]}}))
     return _summary(await _edit({'type':'pcb-edit','action':'delete-route','route':route}))
 
 
 async def pcb_checks(offset:int=0,limit:int=50)->dict[str,Any]:
     """Read copper issues and manufacturing preflight: missing footprints/pads, unrouted endpoint groups, stale routes, copper shorts/clearances and board edges. A ready result covers implemented checks only, not full electrical/fabricator validation. Issues are paginated; coordinates are mm."""
     data=await _document();report=await _call(BENCH.call,'GET','/api/pcb/export-report')
+    issues=report['copper_issues']
+    if data['views']['pcb'].get('native'):
+        issues=[{**v,'at':[x/1e6 for x in v['at']]} for v in issues]
     return {'project_id':data['id'],'ready':report['ready'],'blockers':report['blockers'][:30],
             'warnings':report['warnings'][:20],'unassigned':_page(report['unassigned'],offset,limit),
             'unrouted':report['unrouted'],'unmapped_pins':report['unmapped_pins'],'rules':report['rules'],
-            'issues':_page(report['copper_issues'],offset,limit)}
+            'units':'mm','issues':_page(issues,offset,limit)}
 
 
 async def pcb_export(output_path:str,mode:Literal['review','fabrication']='review',overwrite:bool=False)->dict[str,Any]:
@@ -260,14 +347,93 @@ async def pcb_export(output_path:str,mode:Literal['review','fabrication']='revie
     return await _call(BENCH.export,output_path,mode,overwrite)
 
 
-TOOLS=[model_coverage,project_status,project_component,project_net,circuit_catalog,circuit_add_part,circuit_update_part,
+async def pcb_board(component:str|None=None,offset:int=0,limit:int=25)->dict[str,Any]:
+    """Inspect the actual imported Rust PCB and obtain session/revision tokens for native edits. Optional physical reference/UUID selects one footprint and its paginated pins. Geometry is in mm; native rotation is degrees. Does not substitute legacy placements."""
+    data=await _document();native=_native(data)
+    def brief(c):
+        at=c.get('placement')
+        return {'reference':c['reference'],'id':c.get('id'),'value':c['value'],'kind':c['kind'],
+                'at_mm':[p/1e6 for p in at['at']] if at else None,'rotation':at.get('rotation',0)/1000 if at else None,
+                'pin_count':len(c['pins'])}
+    if component is not None:
+        c=_physical(data,component)
+        return {**_summary(data),'component':brief(c),'pins':_page(c['pins'],offset,limit)}
+    return {**_summary(data),'components':_page([brief(c) for c in native['design']['components']],offset,limit),
+            'undo_available':data['pcb_native_report']['undo_available'],'redo_available':data['pcb_native_report']['redo_available']}
+
+
+async def pcb_connectivity(net:str|None=None,offset:int=0,limit:int=25)->dict[str,Any]:
+    """Inspect Rust copper islands, not intended net membership. Filter by exact physical net name. Each island includes at most 100 pads; isolated islands explain opens even when the schematic is connected."""
+    data=await _document();_native(data)
+    groups=data['pcb_native_report']['connectivity']['groups']
+    if net is not None and net not in groups:raise ToolError('Unknown copper net; inspect pcb_routes or pcb_board.')
+    items=[{'net':name,'island':index,'net_island_count':len(islands),'pad_count':len(pads),'pads':pads[:100],'pads_truncated':len(pads)>100}
+           for name,islands in groups.items() if net is None or name==net for index,pads in enumerate(islands)]
+    routed=data['pcb_routed_report']
+    return {**_summary(data),'islands':_page(items,offset,limit),
+            'routed_simulation':{k:routed[k] for k in ('enabled','blockers','circuits','scope')}}
+
+
+async def pcb_signal_map(component:str|None=None,offset:int=0,limit:int=25)->dict[str,Any]:
+    """Read generated pad-to-simulator bindings and coverage/model limits. Filter by physical reference. A mapped pad does not imply its analog voltage is modelled. Endpoint lists are capped at 12."""
+    data=await _document();records=data.get('pcb_probe_bindings',{})
+    if data.get('design_api',0)<2:raise ToolError('Restart the updated extension/engine to enable generated signal mappings.')
+    if component is not None:
+        owner=_physical(data,component)['reference'] if data['views']['pcb'].get('native') else _component(data,component)['id']
+        records={owner:records.get(owner,{})}
+    items=[{**p,'endpoints':p['endpoints'][:12],'endpoint_count':len(p['endpoints'])} for pads in records.values() for p in pads.values()]
+    report=data['pcb_probe_report']
+    return {**_summary(data),'bindings':_page(items,offset,limit),
+            'coverage':{k:report[k] for k in ('counts','binding_complete','unique_mapped_terminals','electrical_model_complete','missing_model_profiles','catalog_sha256')}}
+
+
+async def pcb_pad_probe(component:str,pad:str)->dict[str,Any]:
+    """Read one physical pad's live simulator snapshot: GPIO level, solver voltage or peripheral bit. Explicit no-connect, isolated and unmodelled states return no invented values. Does not change UI selection or wiring."""
+    from urllib.parse import urlencode
+    data=await _document()
+    if data.get('design_api',0)<2:raise ToolError('Restart the updated extension/engine to enable live pad probes.')
+    owner=_physical(data,component)['reference'] if data['views']['pcb'].get('native') else _component(data,component)['id']
+    return await _call(BENCH.call,'GET','/api/pcb/probe?'+urlencode({'component':owner,'pad':pad}))
+
+
+async def pcb_history(action:Literal['undo','redo'],expected_session:str,expected_revision:int)->dict[str,Any]:
+    """Undo/redo a native Rust PCB edit through the same persistent history as the UI. Requires the latest pcb_board session/revision. Routed attachment changes may restart firmware."""
+    data=await _document();_guard(_native(data),expected_session,expected_revision)
+    return _summary(await _edit({'type':'pcb-edit','action':'native-'+action,'session':expected_session,'revision':expected_revision}))
+
+
+async def pcb_routed_simulation(enabled:bool,expected_session:str,expected_revision:int)->dict[str,Any]:
+    """Enable/disable copper-based digital circuit-model connections. Enabling checks coverage and unsupported copper errors. Attachment changes restart firmware; analog wiring still follows Circuit. Same toggle as PCB UI."""
+    data=await _document();_guard(_native(data),expected_session,expected_revision)
+    after=await _edit({'type':'pcb-edit','action':'simulate-routed','enabled':enabled,'session':expected_session,'revision':expected_revision})
+    report=after['pcb_routed_report']
+    return {**_summary(after),'routed_simulation':{k:report[k] for k in ('enabled','blockers','circuits','scope')}}
+
+
+async def pcb_import_kicad(board_path:str,project_path:str|None=None)->dict[str,Any]:
+    """Import a local .kicad_pcb and optional .kicad_pro into the active project. Replaces the physical board and resets native undo history; retains circuit/simulation graph. Use paths inside the open project. No upload or fabrication order."""
+    from pathlib import Path
+    board=Path(board_path)
+    if board.suffix!='.kicad_pcb' or not board.is_file() or board.stat().st_size>20_000_000:
+        raise ToolError('Choose an existing .kicad_pcb smaller than 20 MB.')
+    project=Path(project_path) if project_path else None
+    if project and (project.suffix!='.kicad_pro' or not project.is_file() or project.stat().st_size>5_000_000):
+        raise ToolError('Choose an existing .kicad_pro smaller than 5 MB.')
+    data=await _document()
+    if data.get('design_api',0)<2:raise ToolError('Restart the updated extension/engine before importing native PCBs through chat.')
+    return _summary(await _edit({'type':'pcb-edit','action':'import-kicad','board':board.read_text(encoding='utf8'),
+                                'project':project.read_text(encoding='utf8') if project else None}))
+
+
+TOOLS=[pcb_board,pcb_connectivity,pcb_signal_map,pcb_pad_probe,pcb_history,pcb_routed_simulation,pcb_import_kicad,
+       model_coverage,project_status,project_component,project_net,circuit_catalog,circuit_add_part,circuit_update_part,
        circuit_remove_part,circuit_connect,circuit_disconnect,circuit_move,circuit_history,
        pcb_footprints,pcb_assign_footprint,pcb_outline,pcb_place,pcb_route,pcb_routes,pcb_remove_route,pcb_checks,pcb_export]
-READ_ONLY={'model_coverage','project_status','project_component','project_net','circuit_catalog','pcb_footprints','pcb_routes','pcb_checks'}
+READ_ONLY={'pcb_board','pcb_connectivity','pcb_signal_map','pcb_pad_probe','model_coverage','project_status','project_component','project_net','circuit_catalog','pcb_footprints','pcb_routes','pcb_checks'}
 
 
 def register(mcp):
     for tool in TOOLS:
         mcp.tool(annotations=ToolAnnotations(readOnlyHint=tool.__name__ in READ_ONLY,
-                 destructiveHint=tool.__name__ in {'circuit_remove_part','circuit_disconnect','pcb_remove_route','pcb_export'},
+                 destructiveHint=tool.__name__ in {'circuit_remove_part','circuit_disconnect','pcb_remove_route','pcb_export','pcb_import_kicad'},
                  openWorldHint=False))(tool)

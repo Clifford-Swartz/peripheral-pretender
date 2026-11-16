@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-15T18:48:54.074322+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "scope": "Exact C0 same-pad SPI host loopback passes on all six SERCOMs: 32 configurations and 256 returned values per instance, enable-protected BAUD/CPOL writes, RX-disable and register/pin restoration. SERCOM1 logs in RAM, leaves probe-driven RX unmuxed/input and restores UART before diagnostics. Generated routes use reviewed board loads and exact device/revision identity. Fresh TCC/CAN/SPI pairs pass; this is not one fresh 16-case matrix or complete SPI/serial/board qualification.",
+  "whole_board_qualified": false,
+  "all_spi_modes_qualified": false,
+  "physical_spi_timing_qualified": false,
+  "model_behavior_changed": false,
+  "results": [
+    {
+      "case": "tcc",
+      "peripheral": "TCC",
+      "scope": "waveforms, commands, buffers, events, pins, widths and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "b07640d0a99a109215d06779022e7a3aa510ed471540cb4013261e870b287c11",
+      "report_path": "E:\\pp-jh01-spi1\\p\\.pp\\runs\\5c911ff9-526d-4f30-bb6a-0e67e6245b5f\\report.json",
+      "report_sha256": "6c664810b9761b77a1c3bfdd1e78eebcd3ee2d8bccb061344d3a084b9902bf20",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP tcc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: STATUS=0x00000001 PER=0x00FFFFFF TCC2-PER=0x0000FFFF WAVE=0x00000000 COUNT=0x00000000\nnpwm: cmp@2=0xD cmp@5=0xC flags=0x00050005 down-cmp@5=0x4 down-cmp@2=0x5 pol-cmp@2=0x8\nnfrq: cmp@2=0x2 cmp@5=0x3 cmp@2-next=0x5\ndsbottom: dir-down=0x1 cmp-up@5=0x3 cmp-down@2=0x2 flags-first=0x00010000 flags-down=0x00000000 flags-zero=0x00010005 dstop-top=0x00000001 dstop-zero=0x00000000 dsboth-top=0x00000001 dsboth-zero=0x00000001\ncommands: oneshot-stop=0x1 oneshot-cmp=0x0 oneshot-count=0x00000000 oneshot-flags=0x00010001 restart=0x0 stop-clears=0x1 stop-status=0x1 stop-cmp=0xC resume-progress=0x1 resume-flags=0x00000004 retrigger=0x1 trg=0x00000002\nbuffers: busy=0x0100 synced-at-wrap=0x1 cc0=0x06 cmp0@5-new=0x1 valid-after=0x0 lupd-busy=0x0100 lupd-valid=0x1 updated=0x0\ncntsel: start =0x4 end =0x1 between =0x0 boundary =0x5\nevents: ovf-out=0x0003 mc0-out=0x0002 countev-idle=0x00000000 countev=0x00000003 start-wait=0x00000000 start-run=0x1 retrigger=0x1 retrigger-trg=0x00000002 inc-idle=0x00000000 inc=0x00000002 inc-down@0=0x00000009 dec=0x00000005 paused=0x1 paused-stop=0x1\npin-bias: pa24-down=0x0 pa24-up=0x1\npins: off-pa08=0x1 off-pa24=0x0 1/4 -ok=0x1 2/4 -ok=0x1 3/A -ok=0x1 0/4 -ok=0x1 4/4 -ok=0x1 stopped=0x1 disabled=0x1\nwidth: ovf@1=0x0 ovf@2=0x1\nirq: before-ovf=0x0 after-ovf=0x1\nno clock: enable-busy=0x2 after-clock=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP tcc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: STATUS=0x00000001 PER=0x00FFFFFF TCC2-PER=0x0000FFFF WAVE=0x00000000 COUNT=0x00000000\nnpwm: cmp@2=0xD cmp@5=0xC flags=0x00050005 down-cmp@5=0x4 down-cmp@2=0x5 pol-cmp@2=0x8\nnfrq: cmp@2=0x2 cmp@5=0x3 cmp@2-next=0x5\ndsbottom: dir-down=0x1 cmp-up@5=0x3 cmp-down@2=0x2 flags-first=0x00010000 flags-down=0x00000000 flags-zero=0x00010005 dstop-top=0x00000001 dstop-zero=0x00000000 dsboth-top=0x00000001 dsboth-zero=0x00000001\ncommands: oneshot-stop=0x1 oneshot-cmp=0x0 oneshot-count=0x00000000 oneshot-flags=0x00010001 restart=0x0 stop-clears=0x1 stop-status=0x1 stop-cmp=0xC resume-progress=0x1 resume-flags=0x00000004 retrigger=0x1 trg=0x00000002\nbuffers: busy=0x0100 synced-at-wrap=0x1 cc0=0x06 cmp0@5-new=0x1 valid-after=0x0 lupd-busy=0x0100 lupd-valid=0x1 updated=0x0\ncntsel: start =0x4 end =0x1 between =0x0 boundary =0x5\nevents: ovf-out=0x0003 mc0-out=0x0002 countev-idle=0x00000000 countev=0x00000003 start-wait=0x00000000 start-run=0x1 retrigger=0x1 retrigger-trg=0x00000002 inc-idle=0x00000000 inc=0x00000002 inc-down@0=0x00000009 dec=0x00000005 paused=0x1 paused-stop=0x1\npin-bias: pa24-down=0x0 pa24-up=0x1\npins: off-pa08=0x1 off-pa24=0x0 1/4 -ok=0x1 2/4 -ok=0x1 3/A -ok=0x1 0/4 -ok=0x1 4/4 -ok=0x1 stopped=0x1 disabled=0x1\nwidth: ovf@1=0x0 ovf@2=0x1\nirq: before-ovf=0x0 after-ovf=0x1\nno clock: enable-busy=0x2 after-clock=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "de55dcf59f56861baf9cf35e817eb44dc94fb5cd2bbd95750013378f33abfbe6",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "canloop",
+      "peripheral": "CAN0/CAN1 internal loopback",
+      "scope": "C0 bounded internal classic/FD/BRS standard/extended frames, SRAM payloads, FIFO0 and event acknowledgments and receive/transmit IRQs on both controllers; no PORT mux or transceiver changes, external bus/electrical/error/timing qualification remains open",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "36fbd466f46133d2d2302cb7c86928954f602b2a184793c2fbd497f7827a9980",
+      "report_path": "E:\\pp-jh01-spi1\\p\\.pp\\runs\\d13ab86b-da01-410f-8f4f-90eadafe7bfa\\report.json",
+      "report_sha256": "c52b33b27126cae2def6f149cdb606a6a8e1c16fa266db538c86f419d099b1c9",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP canloop: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ncanloop: exact C0 internal CAN0/CAN1 classic and FD frames\n did=0x11060202 ok\nCAN0 configuration: clock=0x1 crel=0x32300000 endn=0x87654321 init=0x1 nominal_config=0x06020A03 data_config=0x00000722 rx_address=0x0020 tx_address=0x0220 event_address=0x0320 running=0x1 internal=0x3A0 nominal_protected=0x06020A03 data_protected=0x00000722 ok\nCAN0 frame: case=0x0 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04800240 id=0x00000120 extended=0x0 remote=0x0 format=0x00000000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04800000 marker=0x00 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN0 frame: case=0x1 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234001 id=0x01234001 extended=0x1 remote=0x0 format=0x00080000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234001 marker=0x01 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN0 frame: case=0x2 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04880244 id=0x00000122 extended=0x0 remote=0x0 format=0x00290000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04880000 marker=0x02 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN0 frame: case=0x3 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234003 id=0x01234003 extended=0x1 remote=0x0 format=0x003F0000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234003 marker=0x03 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN1 configuration: clock=0x1 crel=0x32300000 endn=0x87654321 init=0x1 nominal_config=0x06020A03 data_config=0x00000722 rx_address=0x0420 tx_address=0x0620 event_address=0x0720 running=0x1 internal=0x3A0 nominal_protected=0x06020A03 data_protected=0x00000722 ok\nCAN1 frame: case=0x0 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04C00260 id=0x00000130 extended=0x0 remote=0x0 format=0x00000000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04C00000 marker=0x10 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN1 frame: case=0x1 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234101 id=0x01234101 extended=0x1 remote=0x0 format=0x00080000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234101 marker=0x11 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN1 frame: case=0x2 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04C80264 id=0x00000132 extended=0x0 remote=0x0 format=0x00290000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04C80000 marker=0x12 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\nCAN1 frame: case=0x3 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234103 id=0x01234103 extended=0x1 remote=0x0 format=0x003F0000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234103 marker=0x13 event_acked=0x0 irq_flags=0x201 irq_count=0x2 ok\ncanloop: completed_frames=0x8 ok\ncanloop: all eight message paths checked\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP canloop: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ncanloop: exact C0 internal CAN0/CAN1 classic and FD frames\n did=0x11060202 ok\nCAN0 configuration: clock=0x1 crel=0x32300000 endn=0x87654321 init=0x1 nominal_config=0x06020A03 data_config=0x00000722 rx_address=0x0020 tx_address=0x0220 event_address=0x0320 running=0x1 internal=0x3A0 nominal_protected=0x06020A03 data_protected=0x00000722 ok\nCAN0 frame: case=0x0 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04800000 id=0x00000120 extended=0x0 remote=0x0 format=0x00000000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04800000 marker=0x00 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN0 frame: case=0x1 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234001 id=0x01234001 extended=0x1 remote=0x0 format=0x00080000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234001 marker=0x01 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN0 frame: case=0x2 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04880000 id=0x00000122 extended=0x0 remote=0x0 format=0x00290000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04880000 marker=0x02 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN0 frame: case=0x3 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234003 id=0x01234003 extended=0x1 remote=0x0 format=0x003F0000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234003 marker=0x03 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN1 configuration: clock=0x1 crel=0x32300000 endn=0x87654321 init=0x1 nominal_config=0x06020A03 data_config=0x00000722 rx_address=0x0420 tx_address=0x0620 event_address=0x0720 running=0x1 internal=0x3A0 nominal_protected=0x06020A03 data_protected=0x00000722 ok\nCAN1 frame: case=0x0 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04C00000 id=0x00000130 extended=0x0 remote=0x0 format=0x00000000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04C00000 marker=0x10 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN1 frame: case=0x1 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234101 id=0x01234101 extended=0x1 remote=0x0 format=0x00080000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234101 marker=0x11 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN1 frame: case=0x2 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x04C80000 id=0x00000132 extended=0x0 remote=0x0 format=0x00290000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x04C80000 marker=0x12 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\nCAN1 frame: case=0x3 sent=0x1 received=0x1 pending=0x00000000 raw_r0=0x41234103 id=0x01234103 extended=0x1 remote=0x0 format=0x003F0000 unmatched=0x1 payload_errors=0x00 acked=0x0 events=0x1 event_id=0x41234103 marker=0x13 event_acked=0x0 irq_flags=0x201 irq_count=0x1 ok\ncanloop: completed_frames=0x8 ok\ncanloop: all eight message paths checked\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "de55dcf59f56861baf9cf35e817eb44dc94fb5cd2bbd95750013378f33abfbe6",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "spiloop",
+      "peripheral": "SERCOM0..5 SPI same-pad loopback",
+      "scope": "C0 six instances, four CPOL/CPHA configurations, MSB/LSB and 8/9-bit data, two configured rates, enabled-write rejection and RX-disable. SERCOM1 SCK unmuxed; UART buffered/restored. No measured edge, external peer, full IRQ/DMA or electrical qualification.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "de23fcb9deeafe3ee5825c47a0b284af16fff6319769e85462047359b07c787b",
+      "report_path": "E:\\pp-jh01-spi1\\p\\.pp\\runs\\edf12004-c5d1-4872-9826-2ee5d8d4892d\\report.json",
+      "report_sha256": "cad23303d3eb22e17c28c4d2aaee846f8f4f535a778c73d8fb50f13917966b6c",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP spiloop: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n\ufffd\ufffd\ufffd\ufffdR\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdJ\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdJ\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdR\ufffd\ufffd\ufffdiy}W\ufffd\ufffd;}}\ufffd_\ufffd_\ufffd\ufffd;}W\ufffd\nspiloop: buffered SPI probes; diagnostic UART restored\n did=0x11060202 ok\nSERCOM0: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM1: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM2: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM3: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM4: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM5: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP spiloop: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n\nspiloop: buffered SPI probes; diagnostic UART restored\n did=0x11060202 ok\nSERCOM0: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM1: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM2: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM3: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM4: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nSERCOM5: configurations=0x20 vectors=0x100 mismatches=0x000 timeouts=0x00 flags=0x000 protection=0x00 rx_disabled=0x1 restored=0x1 pin_restore=0x1 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "de55dcf59f56861baf9cf35e817eb44dc94fb5cd2bbd95750013378f33abfbe6",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "fresh_matrix": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-matrix3.json",
+    "sha256": "377fd87f677de2a94ec8e4952d7df05de015c107920518df0aa93f6e7a2482d0"
+  },
+  "fresh_matrix_child": {
+    "path": "E:\\pp-jh01-spi1\\p\\.pp\\runs\\5b7f4f0f-e115-424b-86c1-92afb1a2aef8\\suite-report.json",
+    "sha256": "2517011796677bd1cd9fb439a83657aa061d690e70b9da10c99889b68b2c5a9e"
+  },
+  "uniform_fresh_run": true,
+  "previous_full_15_case_matrix": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-canloop-full-matrix2.json",
+    "sha256": "0bcbeb852ad08e3632a4d9f9a4c9585a4210f485abd13b831398491e7c1d5342"
+  },
+  "generated_plan": {
+    "path": "E:\\pp-jh01-spi1\\p\\.pp\\spi-loopback-plan.json",
+    "sha256": "da19db9216c2363994aedd1bf7822ec7d5ac29a65e96037c1059f5d874da5b03",
+    "contents": {
+      "schema": "pp-spi-loopback-plan/1",
+      "board": "ev29g58a",
+      "device": "pic32cm5164jh01048",
+      "revision": 2,
+      "did_expected": 285606402,
+      "did_mask": 4294967295,
+      "mode_plan": {
+        "path": "tools/pp_web/boards/ev29g58a/SERCOM0",
+        "sha256": "fdc5cd587e2266e8102a3721562d87799a8fb09b1c644c026eaf6d1f8d422208"
+      },
+      "routes": [
+        {
+          "instance": "SERCOM0",
+          "number": 0,
+          "base": 1107297280,
+          "gclk": 18,
+          "irq": 9,
+          "data": {
+            "group": 0,
+            "pin": 4,
+            "pmux": 3,
+            "pad": "PA04"
+          },
+          "clock": {
+            "group": 0,
+            "pin": 5,
+            "pmux": 3,
+            "pad": "PA05"
+          },
+          "clock_muxed": true,
+          "vcom_repurpose": false,
+          "dopo": 0,
+          "dipo": 0
+        },
+        {
+          "instance": "SERCOM1",
+          "number": 1,
+          "base": 1107298304,
+          "gclk": 19,
+          "irq": 10,
+          "data": {
+            "group": 0,
+            "pin": 0,
+            "pmux": 3,
+            "pad": "PA00"
+          },
+          "clock": {
+            "group": 0,
+            "pin": 1,
+            "pmux": 3,
+            "pad": "PA01"
+          },
+          "clock_muxed": false,
+          "vcom_repurpose": true,
+          "dopo": 0,
+          "dipo": 0
+        },
+        {
+          "instance": "SERCOM2",
+          "number": 2,
+          "base": 1107299328,
+          "gclk": 20,
+          "irq": 11,
+          "data": {
+            "group": 0,
+            "pin": 12,
+            "pmux": 2,
+            "pad": "PA12"
+          },
+          "clock": {
+            "group": 0,
+            "pin": 13,
+            "pmux": 2,
+            "pad": "PA13"
+          },
+          "clock_muxed": true,
+          "vcom_repurpose": false,
+          "dopo": 0,
+          "dipo": 0
+        },
+        {
+          "instance": "SERCOM3",
+          "number": 3,
+          "base": 1107300352,
+          "gclk": 21,
+          "irq": 12,
+          "data": {
+            "group": 0,
+            "pin": 22,
+            "pmux": 2,
+            "pad": "PA22"
+          },
+          "clock": {
+            "group": 0,
+            "pin": 23,
+            "pmux": 2,
+            "pad": "PA23"
+          },
+          "clock_muxed": true,
+          "vcom_repurpose": false,
+          "dopo": 0,
+          "dipo": 0
+        },
+        {
+          "instance": "SERCOM4",
+          "number": 4,
+          "base": 1107301376,
+          "gclk": 22,
+          "irq": 13,
+          "data": {
+            "group": 0,
+            "pin": 12,
+            "pmux": 3,
+            "pad": "PA12"
+          },
+          "clock": {
+            "group": 0,
+            "pin": 13,
+            "pmux": 3,
+            "pad": "PA13"
+          },
+          "clock_muxed": true,
+          "vcom_repurpose": false,
+          "dopo": 0,
+          "dipo": 0
+        },
+        {
+          "instance": "SERCOM5",
+          "number": 5,
+          "base": 1107302400,
+          "gclk": 23,
+          "irq": 14,
+          "data": {
+            "group": 0,
+            "pin": 22,
+            "pmux": 3,
+            "pad": "PA22"
+          },
+          "clock": {
+            "group": 0,
+            "pin": 23,
+            "pmux": 3,
+            "pad": "PA23"
+          },
+          "clock_muxed": true,
+          "vcom_repurpose": false,
+          "dopo": 0,
+          "dipo": 0
+        }
+      ],
+      "scope": "Same-pad SPI host data loopback. SCK is deliberately unmuxed for VCOM; no external peer, timing or electrical qualification."
+    },
+    "header": {
+      "path": "E:\\pp-jh01-spi1\\p\\src\\pp_spi_plan.h",
+      "sha256": "baf1a96297a598d0e2fc9efecdb43af650c8a94e78a5492d258959332d930460"
+    }
+  },
+  "retained_failure": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-pair1.json",
+      "sha256": "a7b456515eee49b87d340bb634a367fa622545f7d074fc41cf0a7caec6ce8d2a"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-spi1\\p\\.pp\\runs\\800e5d8a-9927-4b30-9ee0-52cceccff6b0\\report.json",
+      "sha256": "ada8b134d865f64d8745a69bdffe645551e5f1a52b803f3b32aaa62df422db83"
+    },
+    "firmware_sha256": "cd999b601512e684b489ed9044b082fbc01d32ea82529be257b9d74f51c50db5",
+    "finding": "Firmware self-checks exit zero on both targets, but SPI noise shares the first restored-UART line and correctly fails exact-line acceptance. Added CRLF boundary; no transcript filtering or diagnostic suppression."
+  },
+  "inputs": {
+    "tools/pp/serial_fixture.py": "57339379755a804b8796355c53da430346a04df81077b86870ef1f7bcf551293",
+    "scripts/prepare_firmware_peripheral_fixture.py": "5e11ea16cfa74c1f37fb1cd8e278890d1864fe3db0ffd4a8c0a729b0bc2b053a",
+    "firmware/hello/tests/spiloop.c": "d56c70ba0f428ab7e3d35fdcb1f09b663ee763bbfa320ed4915e47bdf04c1419",
+    "tools/pp_web/boards/ev29g58a/mode-plan.json": "fdc5cd587e2266e8102a3721562d87799a8fb09b1c644c026eaf6d1f8d422208",
+    "acceptance/selftests/ev29g58a.json": "8321e587044f14f76c51b3c3660643958572682f9bc6fcb12b7dab40d6902852",
+    "tests/test_serial_fixture.py": "9076138d3957f918f1070adce78512d7cdf9bec62ff6097d902badcc645d6eab",
+    "tests/test_peripheral_fixture.py": "8fc1475f8e0a88e425586edaf6de3388b9e48c659666896065ac13b7006d4b65",
+    "docs/design/board-qualification.md": "c241aa83089cd31a60f05ac20b8bcac8d376f97a8e083a40abdaf5e4280b713a",
+    "tools/pp_renode/models/PP_Sercom.cs": "f881dcec4d2a200704212835d67486a2ce2b2eb01d7e21f33f2d91bf848d8caf",
+    "tools/pp_renode/models/PP_Port.cs": "1458ffc9375377b5d0845d53c6d082508941d1baadc5532ded04a5d2c76abe68"
+  },
+  "proof_files": [
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-pair1.json",
+      "sha256": "a7b456515eee49b87d340bb634a367fa622545f7d074fc41cf0a7caec6ce8d2a"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-pair2.json",
+      "sha256": "ce1d6df6f85ef6f05b7f4d2891b2409a5acd5bf92ca2eee23c652aa4610ec227"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-matrix3.json",
+      "sha256": "377fd87f677de2a94ec8e4952d7df05de015c107920518df0aa93f6e7a2482d0"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spi-planner-tests1.xml",
+      "sha256": "9f41cdb1072edc69e936a6e673d16f721538cb8483efee7ac0bac54ca5b5968c"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spi-planner-tests2.xml",
+      "sha256": "375c36e6b0b1f7ad2053297fa0016566276df19d31e787069850a96c2c468ca5"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spi-planner-tests3.xml",
+      "sha256": "550801e517d641ea9119d4ec5db41ed74a0656123a68594a57dd12c86a16795e"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-restore1.json",
+      "sha256": "73fa057b0ec37b8a1ac098b8616022782dcfb4e12be2ad4178db4265359720a9"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spiloop-demo-health1.json",
+      "sha256": "df121f9c24cc76dc0d2c8c223b25451fdbd17a50a3098eb401c9eb07549aa2af"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\spiloop-framing-failed.c",
+      "sha256": "77d1d504db2a5f6b797f90222225929fc14793133cc8ea590dcfc1f51f5d32e7"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\spiloop-framing-failed-plan.h",
+      "sha256": "8b3f220a2de2c9748bdc8472cb7f4bc58f2c13e89e77570b86c4cba9ab6ad1bc"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\spiloop-framing-failed-plan.json",
+      "sha256": "6d1ebdcf5df0c72952fece709f07562b38467096b1e57fd4af95e8364b7554cb"
+    }
+  ],
+  "remaining": [
+    "Same-pad loopback does not discriminate external peer phase/order interoperability or measure baud/edge/sample timing. SERCOM1 SCK is deliberately unmuxed.",
+    "Other DOPO/DIPO/mux alternatives, SS/multi-client, SPI client/address/preload/wake, buffering/overflow/error, DMA/IRQ, clocks/sleep/debug and broader serial modes remain pending.",
+    "USART and I2C application modes on all six instances, the remaining 42 unreviewed instance plans, broader NVMCTRL/CCL/debug/UI/integration/PP-chat and electrical/fixture work remain open.",
+    "Raw VCOM noise during SPI remains in the immutable capture. The earlier expected-line framing failure and both successful post-fix runs remain separate evidence.",
+    "The generator currently requires source-reviewed SERCOM U2201 v3.1.1, DSU revision bits 11:8 and the verified APBC mask layout; other layouts require explicit software adaptation, not copied routes."
+  ]
+}

@@ -146,7 +146,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(vout >= 0) return vout;
             if(mux == EnumOf("INPUTCTRL", "MUXPOS", "INTREF")) return IntrefMv();
             if(mux == EnumOf("INPUTCTRL", "MUXPOS", "SCALEDVDDCORE")) return CoreMv / 4;
-            if(mux == EnumOf("INPUTCTRL", "MUXPOS", "SCALEDVDDANA")) return vddMv / 4;
+            if(mux == EnumOf("INPUTCTRL", "MUXPOS", "SCALEDVDDANA") ||
+               mux == EnumOf("INPUTCTRL", "MUXPOS", "SCALEDAVDD")) return vddMv / 4;
             if(mux < Nain)
             {
                 var port = Peer<IPP_Port>("port");

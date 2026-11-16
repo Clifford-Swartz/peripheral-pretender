@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "board": "ev29g58a",
+  "engine": "renode",
+  "completion_line": "PP:EXIT 0",
+  "timeout_ms": 60000,
+  "cases": [
+    {
+      "id": "tc",
+      "peripheral": "TC",
+      "scope": "counting, sync, commands, buffering, compare, rate, 32-bit pairing and IRQ"
+    },
+    {
+      "id": "rtc",
+      "peripheral": "RTC",
+      "scope": "counting, periodic flags, compare, calendar, alarm, IRQ and clock gating"
+    },
+    {
+      "id": "dmac",
+      "peripheral": "DMAC",
+      "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ"
+    },
+    {
+      "id": "adc",
+      "peripheral": "ADC",
+      "scope": "internal supply/reference conversions and reference gating; external A0 is informational"
+    },
+    {
+      "id": "dac",
+      "peripheral": "DAC",
+      "scope": "DAC-to-ADC internal readback, reference selections and transfer points"
+    },
+    {
+      "id": "eic",
+      "peripheral": "EIC",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules"
+    },
+    {
+      "id": "evsys",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ"
+    },
+    {
+      "id": "ccl",
+      "peripheral": "CCL",
+      "scope": "register rules, TC/TCC-driven truth/link/sequencer/filter/edge logic, events, free LUT0 IO mux/pull path; biased LUT1 pad paths remain a fixture gap",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "ac",
+      "peripheral": "AC",
+      "scope": "register masks, thresholds, hysteresis, window states, events and IRQ C0 generated exact identity and reviewed unloaded AIN0/1, CMP0/event pad routes; PA18 LIN load is excluded.",
+      "fixture_generator": "ac-pins",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "nvmctrl",
+      "peripheral": "NVMCTRL",
+      "scope": "guarded flash/data-flash programming, erase, volatile locks, geometry and execution",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "tcc",
+      "peripheral": "TCC",
+      "scope": "waveforms, commands, buffers, events, pins, widths and IRQ",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "nvmecc",
+      "peripheral": "NVMCTRL data-flash ECC",
+      "scope": "C0: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "nvmprofile",
+      "peripheral": "NVMCTRL C0 nominal timing",
+      "scope": "RAM-timed repeated DF row 0/main last-row nominal commands, empty/load-all-ones data writes, READY, data and status; excludes per-cell/PVT variability",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "divas",
+      "peripheral": "DIVAS arithmetic and access subset",
+      "scope": "C0: 768 signed/unsigned division and 384 square-root vectors across AHB/IOBUS, shared input latch, narrow lanes, flags/RO/masks, BUSY views and AHB protected-write faults; timing/clock/sleep/reset/invalid IOBUS SQRNUM side effects remain open",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "canloop",
+      "peripheral": "CAN0/CAN1 internal loopback",
+      "scope": "C0 bounded internal classic/FD/BRS standard/extended frames, SRAM payloads, FIFO0 and event acknowledgments and receive/transmit IRQs on both controllers; no PORT mux or transceiver changes, external bus/electrical/error/timing qualification remains open",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "canloop: exact C0 internal CAN0/CAN1 classic and FD frames",
+        "canloop: all eight message paths checked"
+      ]
+    },
+    {
+      "id": "spiloop",
+      "peripheral": "SERCOM0..5 SPI same-pad loopback",
+      "scope": "C0 six instances, four CPOL/CPHA configurations, MSB/LSB and 8/9-bit data, two configured rates, enabled-write rejection and RX-disable. SERCOM1 SCK unmuxed; UART buffered/restored. No measured edge, external peer, full IRQ/DMA or electrical qualification. Four 8/9-bit immediate/delayed overflow cases per instance, pending-data RX-disable/recovery and nine masked-NVIC pending checks; no ISR, DMA or external timing qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "sercom-spi-loopback",
+      "expected_lines": [
+        "spiloop: buffered SPI probes; diagnostic UART restored"
+      ]
+    },
+    {
+      "id": "adcseq",
+      "peripheral": "ADC0 sequence/events/DMA and ADC0/ADC1 dual flags",
+      "scope": "C0 generated unloaded EIC stimulus, exact named event/user/result-DMA IDs; internal timing deltas, free-run/scan/overrun order, START/STARTINV/SYNC flush, RESRDY event, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. No external analog accuracy, full ADC1, all IRQ/DMA, PVT, cycle accuracy or complete mode qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "adc-sequence"
+    },
+    {
+      "id": "wdt",
+      "peripheral": "WDT normal/window/early-warning and six reset paths",
+      "scope": "C0 generated exact DSU guard, bounded U2251 masks/synchronization/enable-protection, normal EW/restart/IRQ, legal window clears and six retained-SRAM reset paths with unchanged strict timing windows. No ALWAYSON or UserRow/fuse writes, all-period/PVT/sleep/debug or complete WDT qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "wdt: 13 checks complete; ALWAYSON not set"
+      ]
+    },
+    {
+      "id": "rtcgpcheck",
+      "peripheral": "RTC GP/compare sharing checked subset",
+      "scope": "C0 three views, valid calendar baselines, GP disabled/read/write rules, GP0-to-GP1 staging, GP1 independence, immediate GP busy flags/bounded completion, 48 patterns, SWRST and six live compare-gating controls; exact synchronization latency, partial accesses, races/retention and full RTC remain open.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "rtcgpcheck: three views, 48 GP patterns and six compare gates checked"
+      ]
+    },
+    {
+      "id": "freqmint",
+      "peripheral": "Internal FREQM/GCLK/OSCCTRL subset",
+      "scope": "C0 reviewed spare internal OSC48M/FDPLL routes, ratios/divider masks, nonzero windows, bounded abort/clock-loss/overflow and masked-NVIC pending; REFNUM0 remains reserved characterization. No external XOSC/IO, ISR dispatch, absolute clock accuracy/PVT or full clock/power qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "internal-frequency",
+      "expected_lines": [
+        "freqmint: internal ratios, bounded clock controls and restore complete"
+      ]
+    },
+    {
+      "id": "freqmstep",
+      "peripheral": "FREQM measured-clock step integration",
+      "scope": "C0 internal same-source baseline and two active-window divider steps, monotonic live count and final integral bounds, restored clock state.  No reference-clock rate-change, stopped-signal erratum resolution, external accuracy/PVT or full clock/FREQM qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "internal-frequency",
+      "expected_lines": [
+        "freqmstep: two in-window divider steps and restore checked"
+      ]
+    },
+    {
+      "id": "dsucheck",
+      "peripheral": "DSU internal CRC and CPU mailbox subset",
+      "scope": "C0 reflected CRC known answer, 144 initialized SRAM seed/offset/length vectors, immutable flash/chained CRC and 128 internal/external-window CPU mailbox patterns with state restoration. no external debugger peer protocol, full-array restricted CRC, bus-error/busy/reset/clock/sleep/debug, CE/security or electrical qualification. CRC progress, HPE default, reversible DSU PAC rejection and mailbox exemption are checked; general PAC/DSU modes remain open.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "dsucheck: CRC known answer, 144 SRAM vectors, flash chain and 128 mailbox vectors checked"
+      ]
+    },
+    {
+      "id": "ramecc",
+      "peripheral": "MCRAMC scratch ECC initial checked experiment",
+      "scope": "C0 234 initialized scratch SEC/parity/scrub vectors, 24 recovered DED/parity cases across two new data holdouts, six narrow corrected reads, ignored protected writes/PAC errors, one SERR IRQ, PAC INTSTA erratum, retained W1C captures and SWRST/cleanup. no whole SRAM/master/reset/sleep/debug/timing/PVT qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "sram-ecc",
+      "expected_lines": [
+        "ramecc: 234 SEC, 24 DED, six narrow reads, protection, IRQ, capture and cleanup checked"
+      ]
+    },
+    {
+      "id": "rammasters",
+      "peripheral": "SRAM ECC DSU/DMA master integration",
+      "scope": "C0 owned initialized scratch: 18 DSU CRC/error-progress, 28 DMA data/error/recovery, 16 descriptor/writeback and 26 CPU RMW cases, including error-position/data-pattern and mixed/parity DED holdouts. Checks controller responses, retained writeback/ABUSY, destination-RMW completion without master-induced CPU abort and later CPU read faults after narrow DED writes. No full-master/unaligned/IRQ/timing/sleep/debug qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "sram-masters",
+      "expected_lines": [
+        "rammasters: 18 DSU, 28 DMA data, 16 metadata and 26 CPU RMW cases checked"
+      ]
+    },
+    {
+      "id": "aclogic",
+      "peripheral": "Internal DAC/AC/CCL integration",
+      "scope": "C0 generated exact identity and unloaded CCL observation routes; four independent comparators, all12 AC-to-LUT input routes, pass/invert,16 state patterns and two DAC-code controls (768 observations) with restoration. Clock/controller/pin restoration is bounded and checked; no analog accuracy/PVT or complete AC/DAC/CCL qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "analog-logic",
+      "expected_lines": [
+        "aclogic: 768 internal DAC/AC/CCL observations and restoration checked"
+      ]
+    },
+    {
+      "id": "cclevent",
+      "peripheral": "CCL timer/event subset",
+      "scope": "Exact C0 generated mixed-bridge timer clocks, reviewed EIC pull source and independent PORT monitor. All LUT/input/truth TC/ALTTC routes; ASYNCEVENT levels/INVEI with both LUTEI states; bounded one-clock EVENT pulse/polarity and disabled controls. ALT2 remains a separate failing documented-route diagnostic; no full CCL/event/timer/electrical qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "ccl-extended",
+      "expected_lines": [
+        "cclevent: 1536 timer observations, 384 async levels, 192 event pulses and 48 disabled controls checked"
+      ]
+    },
+    {
+      "id": "core",
+      "peripheral": "Cortex-M0+ core/MPU",
+      "scope": "Initial checked exact C0 core experiment: descriptor-derived full FLASH/DRAM MPU mapping, controlled expected-PC data/XN/unprivileged faults, all32 NVIC register bits/four priorities, software-pended inactive ICM/PTC vectors, nesting/order, relocated VTOR, SVC/PendSV and SysTick controls. Under review; no peripheral PTC/ICM functional, full architecture/debug/sleep/PVT or electrical qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "core-mpu",
+      "expected_lines": [
+        "core: full-memory MPU, 32-line NVIC and SysTick controls checked"
+      ]
+    },
+    {
+      "id": "corectx",
+      "peripheral": "Cortex-M0+ MPU exception context",
+      "scope": "Checked exact C0 SCS privileged access despite a denying region, unprivileged SCS read faults with MPU off/on, recovered HardFault writes with HFNMIENA=0, post-return protection without cached permission leakage, HFNMIENA=1 control readback and cleanup. Does not prove nested lockup, NMI, vector-fetch exemption, full architecture/debug/sleep or electrical behavior.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "core-mpu",
+      "expected_lines": [
+        "corectx: SCS privilege and bounded HardFault context controls checked"
+      ]
+    },
+    {
+      "id": "icmhash",
+      "peripheral": "ICM padded SHA/list subset",
+      "scope": "Exact C0: nine independently padded message vectors, SHA1/224/256 from flash/RAM (54 cases), three mixed four-region main lists and three secondary gather lists with owned digest-area guards and reset. Same-ELF hardware/Renode evidence passes. No continuous monitoring, custom IV, compare, unused digest-tail, IRQ/clear semantics, bus errors, timing, sleep or complete ICM qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "icm-hash",
+      "expected_lines": [
+        "icmhash: 54 SHA vectors, three four-region lists and three gather lists checked"
+      ]
+    },
+    {
+      "id": "icmctrl",
+      "peripheral": "ICM finite compare/IRQ subset",
+      "scope": "Exact C0 finite 45 CDWBN/WBDIS matching/mismatch reference/output policies, 12 mixed four-region lists, 48 RHIEN/DMIEN/ECIEN controls, six IRQ31 mask/coalescing controls, word ISR consumption and observed idle SWRST retention. Same-ELF hardware/Renode evidence passes. No full RBE/RWC/RSU/URAD IRQ, undefined-access, custom-IV, monitoring/region-command, bus/ECC-error, width, timing, sleep, active-reset or complete ICM qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "icm-hash",
+      "expected_lines": [
+        "icmctrl: 45 digest policies, 12 mixed lists, 48 flag and six IRQ controls checked"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "peripheral": "TSENS",
+      "kind": "not_present",
+      "detail": "The exact JH01 descriptor has no TSENS peripheral."
+    },
+    {
+      "peripheral": "FREQM",
+      "kind": "fixture_requirement",
+      "detail": "Internal OSC48M/72MHz PLL and measured-rate-step checked subsets are available as standard cases. The original external-source test needs a 12MHz XOSC absent on this Nano; external accuracy/PVT and unresolved stopped-signal erratum cases remain unqualified."
+    },
+    {
+      "peripheral": "SERCOM I2C/SPI",
+      "kind": "fixture_and_unverified_modes",
+      "detail": "Six-instance SPI same-pad/RAM-logging/restored-VCOM subsets are available. External SPI peers/edge timing and I2C peer, clock-stretch/arbitration and other serial modes remain separate fixture and implementation work."
+    },
+    {
+      "peripheral": "CCL IO fixture",
+      "kind": "fixture_requirement",
+      "detail": "The logic test uses internal TC/TCC sources and a free LUT0 IO path. PA08/PA09 have 2.2 kohm I2C pull-ups; direct low-level stimulus of those LUT1 pins still requires an external fixture."
+    }
+  ],
+  "characterization_cases": [
+    {
+      "id": "nvmmainirq",
+      "uart_comparison": "normalized-bytes",
+      "serial_max_bytes": 262144,
+      "peripheral": "NVMCTRL main-array ECC counter, capture and common IRQ6",
+      "scope": "Exact C0 independently verified last-main-row counterpart of the shared ECC/IRQ probe:all32 five-source masks/ten stimuli, all256 counter starts, selective W1C, capture priority/retention and precise recovered faults. Same frozen image exposed the old main model and passes model30. SRAM busy paths/handlers and disjoint loaded image; only ER/WP/PBC, full row erased/read back. No DF/UserRow/security/lock/fuse/ECC-disable writes; no timing/PVT/full-NVM qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmmainirq: 320 flag/mask cases and 256 counter/capture sequences complete"
+      ]
+    },
+    {
+      "id": "nvmeccirq",
+      "uart_comparison": "normalized-bytes",
+      "serial_max_bytes": 262144,
+      "peripheral": "NVMCTRL ECC counter, capture and common IRQ6",
+      "scope": "Exact C0:all32 READY/ERROR/SERR/DERR/FLTCAP masks across ten flag stimuli and selective W1C sequences; all256 SEC counter starts, saturation/reload, DED non-decrement, capture priority/retention and precise recovered faults. Includes independent C0 pre-read-counter/SERR-kind observations and nonzero capture-only holdouts. One owned DF row at+0xC00, erased afterward. Only DFER/DFWP/PBC; no main/UserRow/security/lock/fuse or ECC-disable writes. No timing/PVT or complete NVM qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmeccirq: 320 flag/mask cases and 256 counter/capture sequences complete"
+      ]
+    },
+    {
+      "id": "nvmirq",
+      "uart_comparison": "normalized-bytes",
+      "peripheral": "NVMCTRL READY/ERROR interrupt and NVIC pending state",
+      "scope": "Exact C0:32 SRAM-executed main-last-row/DF-row0 erase/nonempty-write cases with eight ERROR mask/clear/pending sequences and a READY positive control each. Seven register/IRQ snapshots and two handler slots, full original-row data and recovery/restore checks. Only ER/WP/DFER/DFWP/PBC; no security/locks/UserRow. No timing/PVT or permanent-stall qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmirq: 32 READY/ERROR and pending-interrupt sequences complete"
+      ]
+    },
+    {
+      "id": "nvmbusy",
+      "uart_comparison": "normalized-bytes",
+      "peripheral": "NVMCTRL busy command and error boundaries",
+      "scope": "Exact C0:64 SRAM-executed main-last-row/DF-row0 nonempty program/erase overlap observations. Secondary attempts are none, PBC, missing-key PBC or reserved03, with error W1C/no-op controls and0/192-cycle offsets. Five full register/buffer snapshots per case plus complete original-data and recovery/restore controls. No locks/security/fuses; no nominal timing or permanently stalled-bus qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmbusy: 64 overlap observations complete; original data and recovery checked"
+      ]
+    },
+    {
+      "id": "corealign",
+      "uart_comparison": "normalized-bytes",
+      "peripheral": "ARMv6-M alignment and pre-bus side effects",
+      "scope": "Exact C0:216 guarded1/2/4-byte load/store cases in owned SRAM before/after decoder access, a1KiB boundary and PORT OUT/OUTTGL. Unaligned operations require one precise HardFault and unchanged canaries. PA04/PA10/PA20/PA28 remain inputs; only unloaded output latches are used/restored. No NVM commands or persistent configuration.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "corealign: 216 load/store cases checked; no NVM commands"
+      ]
+    },
+    {
+      "id": "nvmwidth",
+      "serial_max_bytes": 262144,
+      "uart_comparison": "normalized-bytes",
+      "peripheral": "NVMCTRL page-buffer lane and fault observation",
+      "scope": "Exact C0: ECC enabled, main last row and DF row0, four pages/all four cache values, every within-page 8/16/32-bit start offset. 6016 independent fault/STATUS/ADDR/PBL snapshots with unchanged erased data and restore controls. ER/DFER/PBC only; no page program. Observation completion is not model or datasheet conformance.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmwidth: 6016 lane snapshots complete; observed behavior only"
+      ]
+    },
+    {
+      "id": "nvmempty",
+      "peripheral": "NVMCTRL independent main-empty timing holdout",
+      "scope": "Exact C0: last main row only, four pages/cache 1 and 3/ones versus cleared buffer/four repeats. RAM READY-IRQ dual timing, preregistered 22..30us empirical interval including instrumentation, buffer LOAD/data/status/restore checks; not electrical/PVT qualification.",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "nvmempty: 64 page/cache/empty-form holdout samples checked"
+      ]
+    },
+    {
+      "id": "nvmrobust",
+      "peripheral": "NVMCTRL main/data/empty-write deadline and error controls",
+      "scope": "Exact C0: guarded DF row 0 and last main row, full-page/all-ones/cleared-buffer writes, short-deadline busy return followed by bounded drain, idle zero-budget success and missing-key/reserved-command recovery. Dual timer/data/status checks and 48 observations; no nominal timing parity or electrical qualification.",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "nvmrobust: observations complete; nominal agreement not checked"
+      ]
+    },
+    {
+      "id": "nvmready",
+      "peripheral": "NVMCTRL READY IRQ versus status-poll timing control",
+      "scope": "Exact C0: RAM vectors/READY ISR and RAM progress loop compared with status polling, using dual timers and only the last main row. 128 observations report nominal outliers; data/status/IRQ/vector-restoration checks only, not nominal timing agreement or electrical qualification.",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "nvmready: observations complete; nominal agreement not checked"
+      ]
+    },
+    {
+      "id": "nvmmain",
+      "peripheral": "NVMCTRL main-flash timing measurement control",
+      "scope": "Exact C0: last main row only, RAM SysTick/TC0+TC1 COUNT32 timing with DBGRUN and interleaved normal/masked IRQ controls. 128 erase/program observations with nominal outliers reported; data/status/control checks only, not nominal timing agreement or electrical qualification.",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "nvmmain: observations complete; nominal agreement not checked"
+      ]
+    },
+    {
+      "id": "rtcgp",
+      "peripheral": "RTC GP/compare source-conflict observation",
+      "scope": "C0 three-view GP0/GP1/compare values, immediate busy masks and reset observations with bounded synchronization; no alias-model conformance claim, DMA62/tamper/pins or persistent writes.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "rtcgp: observations complete; alias conformance not checked"
+      ]
+    },
+    {
+      "id": "nvmtiming",
+      "peripheral": "NVMCTRL timing control experiment",
+      "scope": "C0: RAM timing for first/last data row, 1/3/16 words, four patterns and cache 0/1; data/status/spec-max checks only, not model timing agreement",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "nvmscan",
+      "peripheral": "NVMCTRL data-flash page scan",
+      "scope": "C0: erase/program all 128 data-flash pages with normal/all-ones payloads; modifies all data flash; data/status/spec-max checks only, not model timing agreement",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "divasprobe",
+      "peripheral": "DIVAS observation",
+      "scope": "C0 AHB/IOBUS widths, BUSY traces, protected writes and divide-by-zero; observations only, not complete conformance",
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "cclx",
+      "peripheral": "CCL extended timer/event inputs",
+      "scope": "Documented ALT2TC TC4..7 routing remains a failing C0 diagnostic: all LUT/input/truth one-hot/one-cold WO0/1 vectors at fast CCL clock and all-low/all-high slow six-cycle holds. Includes passing TC/ALTTC/event positive controls and cleanup. Do not treat a known failure as a passing capability. Independent TC4 NPWM dynamic ALTTC/ALT2 controls compare CCL activity and free PA14 WO0 activity with the pad mux disabled/enabled; no calibrated frequency claim.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "ccl-extended",
+      "expected_lines": [
+        "cclx: 2304 timer observations, 24 TC4 dynamic routes, 48 slow ALT2 holds, 384 async levels, 192 event pulses and 48 disabled controls checked"
+      ]
+    },
+    {
+      "id": "nvmread",
+      "peripheral": "NVMCTRL read-side timing control",
+      "scope": "Exact C0: last main row, READMODE0/1/2, main cache enabled/disabled with CACHEDIS0/1, RWS2/3 at unchanged48MHz, RAM IRQ/poll and two counters, four permuted repeats; 192 observations retain original nominal outliers. ER/WP/PBC only, no security/lock/UserRow writes. Completion does not establish timing agreement or electrical/PVT qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmread: 192 read-mode/cache/wait-state observations complete; nominal agreement not checked"
+      ]
+    },
+    {
+      "id": "nvmref",
+      "peripheral": "NVMCTRL separate-clock READY measurement",
+      "scope": "Exact C0 last-main-row ER/WP/PBC only, RAM IRQ/poll128 observations. TC0/1+SysTick use unchangedOSC48M; TC2/3 COUNT32 uses GCLK1 from OSCULP32K with before/after rate and sample-latency intervals. No oscillator/lock/security/UserRow writes. Original nominal windows retained; uncalibrated reference is not absolute/PVT qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "expected_lines": [
+        "nvmref: 128 separate-clock observations complete; nominal agreement not checked"
+      ]
+    },
+    {
+      "id": "tcrst",
+      "peripheral": "TC software-reset DBGCTRL retention",
+      "scope": "Exact C0 all8 timers: COUNT8/COUNT16, DBGRUN0/1, two repeats, enable/disable/synchronize then SWRST. All64 cases require preserved DBGCTRL and reset touched control/count/compare/IRQ state, with clock/debug restoration. No NVM commands or pin routing changes; no full timer mode/timing/electrical qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "uart_comparison": "normalized-bytes",
+      "expected_lines": [
+        "tcrst: 64 eight-instance disabled-reset cases checked; no NVM commands"
+      ]
+    }
+  ],
+  "workflow_cases": [
+    {
+      "id": "debugprobe",
+      "peripheral": "Debugger workflow fixture",
+      "scope": "Six deterministic noinline function visits and volatile RAM writes for conditional, hit-count, instruction and data breakpoint acceptance; no NVM/fuse writes or full comparator qualification",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "debugprobe: six deterministic visits",
+        "debugprobe: visits and writes complete"
+      ]
+    },
+    {
+      "id": "boardboot",
+      "peripheral": "Board boot workflow",
+      "scope": "Exact Nano startup register/device checks, PA19 active-low LED output/input readback, SYSRESETREQ cause, retained RAM cookie and data/BSS startup after reset; no optical/electrical-corner qualification",
+      "revisions": [
+        2
+      ],
+      "expected_lines": [
+        "boardboot: initial boot",
+        "boardboot: after system reset",
+        "boardboot: reset and LED readback complete"
+      ]
+    }
+  ]
+}

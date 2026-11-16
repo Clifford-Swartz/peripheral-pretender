@@ -1,6 +1,7 @@
 # Peripheral Pretender
 
-QEMU-based digital twin of Microchip MCU peripherals, growing toward board-level simulation that
+Renode-first digital twin of Microchip MCU peripherals, with pp-qemu as a reference and
+compatibility fallback, growing toward board-level simulation that
 customers can scale to their own boards. Targets: PIC32CM5164JH01100 on the PIC32CM JH01
 Curiosity Pro (EV81X90A, machine `pic32cm-jh01-cpro`) and PIC32CM1216MC00048 on the PIC32CM MC00
 Curiosity Pro (EV15N46A, `pic32cm-mc00-cpro`); AVR64EA48 on the AVR64EA48 Curiosity Nano (EV66E56A,

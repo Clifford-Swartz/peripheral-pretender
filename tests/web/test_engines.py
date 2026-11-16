@@ -167,9 +167,12 @@ def test_the_engine_is_the_boards_then_the_workspaces_then_the_twins(
     monkeypatch.delenv("PP_TWIN_ENGINE", raising=False)
     mc00 = json.loads((store.board("ev15n46a") / "board.json")
                       .read_text(encoding="utf-8"))
-    assert server.board_engine(mc00) == "qemu"
+    assert server.board_engine(mc00) == "renode"
+    assert server.board_engine({**mc00, "engine": "qemu"}) == "qemu"
     assert server.board_engine({**mc00, "engine": "renode"}) == "renode"
-    assert server.board_engine({**mc00, "engine": "bochs"}) == "qemu"
+    assert server.board_engine({**mc00, "engine": "bochs"}) == "renode"
+    monkeypatch.setenv("PP_TWIN_ENGINE", "qemu")
+    assert server.board_engine(mc00) == "qemu"
     monkeypatch.setenv("PP_TWIN_ENGINE", "renode")
     assert server.board_engine(mc00) == "renode"
     monkeypatch.delenv("PP_TWIN_ENGINE")
@@ -184,8 +187,8 @@ def test_the_engine_is_the_boards_then_the_workspaces_then_the_twins(
     app.emit = lambda m: None
     t = app.twin("b1")
     assert (t.engine, t.engine_choice, t.engines) == \
-        ("qemu", None, ["qemu", "renode"])
-    assert t.describe()["engine_default"] == "qemu"
+        ("renode", None, ["qemu", "renode"])
+    assert t.describe()["engine_default"] == "renode"
     # The board's own field
     t.board["engine"] = "renode"
     assert t.engine == "renode" and t.describe()["engine_default"] == "renode"
@@ -237,8 +240,10 @@ def test_what_renode_cannot_run_is_said_and_goes_to_pp_qemu(tmp_path,
     # What only pp-qemu does
     assert t.pick_engine(record=True) == \
         ("qemu", "record and replay need pp-qemu's event recorder")
-    assert t.pick_engine(debug=True) == \
-        ("qemu", "the debugger attaches to pp-qemu's gdb stub")
+    assert t.pick_engine(debug=True) == ("renode", None)
+    t.engine_choice='qemu'
+    assert t.pick_engine(debug=True) == ('qemu', None)
+    t.engine_choice=None
     t.faults = [{"kind": "short", "pad": "PA24", "level": 0}]
     assert t.pick_engine() == ("qemu", "injected faults are pp-qemu's")
     t.faults = []
@@ -270,7 +275,7 @@ def test_what_renode_cannot_run_is_said_and_goes_to_pp_qemu(tmp_path,
     assert rs.features(t.board) == {
         "bench": True, "clicks": True, "duty": True, "timeline": True,
         "timeline_rows": ["pad"], "record": False, "faults": False,
-        "debug": False, "dgi": False, "cosim": False}
+        "debug": True, "dgi": False, "cosim": False}
 
 
 def test_toggles_text_and_monitors_reach_a_click_on_renode(tmp_path,
@@ -555,6 +560,35 @@ def lit(frame):
     import base64
     raw = base64.b64decode(frame or "")
     return sum(1 for i in range(0, len(raw), 2) if raw[i] | raw[i + 1])
+
+
+@pytest.mark.parametrize("tid", ["mc00-rotary-oled", "mc00-rotary-oled-board"])
+def test_rotary_templates_run_on_renode_by_default(tid, tmp_path, monkeypatch):
+    """A fresh workspace needs no engine override to run either design."""
+    need(ROTARY)
+    monkeypatch.delenv("PP_TWIN_ENGINE", raising=False)
+
+    async def scenario():
+        app = App(None, None, workspace=tmp_path / "fresh.json")
+        views = Views()
+        app.emit = views
+        try:
+            await app.apply_template(tid)
+            twin = app.twins[0]
+            assert app.engine_choice is None and twin.engine_choice is None
+            assert twin.running_engine == "renode", twin.engine_reason
+            seen = await turn_the_knob(app, views)
+            assert lit(seen["rest"][0]) > 100
+            assert seen["turned"][0] != seen["rest"][0]
+            assert seen["turned"][1] != seen["rest"][1]
+            assert seen["pushed"] == seen["rest"]
+            assert "angle 36\r\n" in seen["uart"]
+        finally:
+            for twin in list(app.twins):
+                await twin.stop()
+            app._stop_analog()
+
+    asyncio.run(scenario())
 
 
 def same_pictures(q, r):

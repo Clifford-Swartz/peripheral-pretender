@@ -1,0 +1,1083 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-15T20:27:53.124395+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "scope": "Generated exact-C0 ADCSEQ fixtures pass internal timing/scan/overrun, START/STARTINV/SYNC flush, RESRDY output, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. PA04/EXTINT4 and PA10/EXTINT10 are independently paired; a fresh six-case ADC/DAC/DMAC/EIC/EVSYS/ADCSEQ regression passes. EIC/EVSYS/ADC0/ADC1 now inherit 79 additional prospective entries, bringing cold queues to 26 reviews/455 entries. A source-plan path substitution defect is fixed, so each reference resolves to the hashed mode-plan.json.",
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "all_adc_eic_evsys_modes_qualified": false,
+  "model_behavior_changed": false,
+  "results": [
+    {
+      "case": "dmac",
+      "peripheral": "DMAC",
+      "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "1f52f3feb8fd7f72547744b180832458b76cf3a39e56d6caab17d479255778fc",
+      "report_path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\71789b84-395c-4b06-84fd-2b95e5ad0a1d\\report.json",
+      "report_sha256": "654da41faf8dd213af8cc790a235338759e02f61bc2100043bc4542c4e0464e6",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0019 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0018 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "adc",
+      "peripheral": "ADC",
+      "scope": "internal supply/reference conversions and reference gating; external A0 is informational",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "5caea4aed8bdd9601876b002ca1f86a649696c8b587726c0712b30886bd5366c",
+      "report_path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\31ff3fd8-3bb8-4673-baf0-4ac9c6a662b0\\report.json",
+      "report_sha256": "9fda3942781dcbcad7e60c4d902d15442588a0179fa07b58cee47076233cce90",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nintref without vrefoe: stalls ok\nvddana mv=0x0D51\nvddana4/vddana code=0x03F8 expect=0x0400 ok\nvddcore4/vddana code=0x015E expect=0x0168 ok\nvddana4/intref code=0x0D1C expect=0x0D4F ok\nintref/intvcc0 code=0x07AC expect=0x07B0 ok\nPP:EXIT 0\na0 code=0x0AA6 mv=0x0894\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP adc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nintref without vrefoe: stalls ok\nvddana mv=0x0CE3\nvddana4/vddana code=0x0400 expect=0x0400 ok\nvddcore4/vddana code=0x0174 expect=0x0174 ok\nvddana4/intref code=0x0CE3 expect=0x0CDF ok\nintref/intvcc0 code=0x07F1 expect=0x07F1 ok\nPP:EXIT 0\na0 code=0x0000 mv=0x0000\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "dac",
+      "peripheral": "DAC",
+      "scope": "DAC-to-ADC internal readback, reference selections and transfer points",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "d3dfac323d3e74fb97172a8842c90ac3f813101b227be8b5f406e1e768301e2c",
+      "report_path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\2d70c48d-6081-42e1-aeed-a44c47b28cf1\\report.json",
+      "report_sha256": "a8e9ff7d91aa95f9b57a5292dda9645620f4012e9b596b74f1af3796899d49b8",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nvddana mv=0x0D51\nready loops=0x00000000 ok\ndac set=0x0000 vddana code=0x0000 expect=0x0000 ok\ndac set=0x0100 vddana code=0x03FE expect=0x0400 ok\ndac set=0x0200 vddana code=0x07F8 expect=0x0801 ok\ndac set=0x0300 vddana code=0x0BFA expect=0x0C02 ok\ndac set=0x03FF vddana code=0x0FF6 expect=0x0FFF ok\ndac=1023 intref code=0x04D0 expect=0x04CE ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP dac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nvddana mv=0x0CE3\nready loops=0x00000000 ok\ndac set=0x0000 vddana code=0x0000 expect=0x0000 ok\ndac set=0x0100 vddana code=0x0400 expect=0x0400 ok\ndac set=0x0200 vddana code=0x0801 expect=0x0801 ok\ndac set=0x0300 vddana code=0x0C02 expect=0x0C02 ok\ndac set=0x03FF vddana code=0x0FFF expect=0x0FFF ok\ndac=1023 intref code=0x04F7 expect=0x04F7 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "eic",
+      "peripheral": "EIC",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "2be8cfe5a79d1941a8e009976fbba9dee06780825e8f3deafff9ebf0d73df028",
+      "report_path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\051ea0de-aefd-4f10-88f4-8ffed9e597b9\\report.json",
+      "report_sha256": "282bca2eec2a1684a2a7d7a4d962c5662ffbcc10d27ee02dffbdb51626507c0f",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "evsys",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "e9d11ffae9248409ddc17caadcc5160ce7a7748cf1aba5f67df97220c1a7b6dd",
+      "report_path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\de67a90c-2c5e-45ae-b580-fd15548ad2b4\\report.json",
+      "report_sha256": "650cbb779ffc9ce923ac1eb67acc57f5bc944d15f2ac19f1f3895909808bb3f4",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "adcseq",
+      "peripheral": "ADC0 sequence/events/DMA and ADC0/ADC1 dual flags",
+      "scope": "C0 generated unloaded EIC stimulus, exact named event/user/result-DMA IDs; internal timing deltas, free-run/scan/overrun order, START/STARTINV/SYNC flush, RESRDY event, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. No external analog accuracy, full ADC1, all IRQ/DMA, PVT, cycle accuracy or complete mode qualification.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "1a7a39345ba27961dd164ea72ac9ff68e688608e7d0916a8a1f6690509cfe8ab",
+      "report_path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\f01007dd-7d2c-459d-8d5a-c01f61859fc7\\report.json",
+      "report_sha256": "12a29ec80f199485ec0a11ed53068cc945895f7ebeeee00acba529e78f0f40f6",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=474 startup=500 less_8b=96 more_s15=480 more_offcomp=96 more_avg16=6256 ok\nfreerun period=414 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=415 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=494 start_inv=492 flush_gap=499 after_flush=413 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=486 startup=432 less_8b=120 more_s15=486 more_offcomp=96 more_avg16=6246 ok\nfreerun period=418 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=414 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=498 start_inv=492 flush_gap=498 after_flush=414 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "initial_default_route_results": [
+    {
+      "case": "adcseq",
+      "peripheral": "ADC0 sequence/events/DMA and ADC0/ADC1 dual observation",
+      "scope": "C0 generated unloaded EIC route, exact event/user/result-DMA IDs; existing U2247 internal timing/scan/flush/result-DMA and dual flag expectations under review. No external analog accuracy, full ADC1, all IRQ/DMA, PVT or complete mode qualification.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "80960f75486c407092df93cfeedd5142f7eef4196e6bf3cde66d53bbf5187133",
+      "report_path": "E:\\pp-jh01-adcseq1\\p\\.pp\\runs\\1cfc9b17-c3a6-4e98-b806-4250d6f5faa0\\report.json",
+      "report_sha256": "a1b300ef9f7d9b237122f263f6fc1e9e4adad95c9c87419b9b71f9d3d32e84e8",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=474 startup=500 less_8b=96 more_s15=480 more_offcomp=96 more_avg16=6256 ok\nfreerun period=414 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=415 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=494 start_inv=492 flush_gap=499 after_flush=413 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=486 startup=432 less_8b=120 more_s15=486 more_offcomp=96 more_avg16=6246 ok\nfreerun period=418 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=414 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=498 start_inv=492 flush_gap=498 after_flush=414 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "alternate_route_results": [
+    {
+      "case": "adcseq",
+      "peripheral": "ADC0 sequence/events/DMA and ADC0/ADC1 dual flags",
+      "scope": "C0 generated unloaded EIC stimulus, exact named event/user/result-DMA IDs; internal timing deltas, free-run/scan/overrun order, START/STARTINV/SYNC flush, RESRDY event, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. No external analog accuracy, full ADC1, all IRQ/DMA, PVT, cycle accuracy or complete mode qualification.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "758bce82fc8220ae766523f88adbeb4d1cf209fb87c825d19f109d5a003e233f",
+      "report_path": "E:\\pp-jh01-adcseq2\\p\\.pp\\runs\\e3104419-3209-4398-9f9f-a1da34c54021\\report.json",
+      "report_sha256": "613be25df42cb46a4cff8c97e0074d6ba8a8220904d36aa609d6372cf5d4f543",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA10 EXTINT10 EIC26 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=474 startup=500 less_8b=96 more_s15=480 more_offcomp=96 more_avg16=6256 ok\nfreerun period=415 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=407 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=494 start_inv=492 flush_gap=501 after_flush=410 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA10 EXTINT10 EIC26 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=486 startup=432 less_8b=120 more_s15=486 more_offcomp=96 more_avg16=6246 ok\nfreerun period=418 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=414 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=492 start_inv=498 flush_gap=492 after_flush=414 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "affected_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-matrix1.json",
+      "sha256": "6c317a6301f70781b9a44fcdbebe15c60240fc32e10bbcb10bdb972cffca751d"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-adcseq3\\p\\.pp\\runs\\4c8407c6-5bcc-4ba0-b732-786f46ea70e0\\suite-report.json",
+      "sha256": "4551daf2089dcbdb6f23307a6ccab61b8be361c8ef53e47d35ee10d8cca30c2e"
+    },
+    "fresh_cases": 6
+  },
+  "first_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-pair1.json",
+      "sha256": "4e72d033d4a286ee499915ef672f3e1925336ed7007a3c392674075816fb73e8"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-adcseq1\\p\\.pp\\runs\\b9005960-e575-41a4-a121-f82a2b9daaf2\\suite-report.json",
+      "sha256": "866d193e1f94ac975c1aa538f2e8f9276fd197809af3bd8a722faa089e12b295"
+    },
+    "fresh_cases": 1
+  },
+  "upper_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-pair2.json",
+      "sha256": "d348695e47133a67a2aff4e8df003a96d9be94dbc1926b14317f024344dc2597"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-adcseq2\\p\\.pp\\runs\\29921933-0bf1-4c14-85ff-71a83c785b91\\suite-report.json",
+      "sha256": "275ff9233462b8990dd5e25a1f923777f45dcc1d55a0400dac50a295be59a5b7"
+    },
+    "fresh_cases": 1
+  },
+  "route_plans": [
+    {
+      "path": "E:\\pp-jh01-adcseq1\\p\\.pp\\adcseq-plan.json",
+      "sha256": "727be82450aedc0aa3ca1b7f82b062165c6e4ebf07a818d5551755cf1ce407b6",
+      "contents": {
+        "schema": "pp-adc-sequence-plan/1",
+        "board": "ev29g58a",
+        "device": "pic32cm5164jh01048",
+        "revision": 2,
+        "did_expected": 285606402,
+        "did_mask": 4294967295,
+        "cpu_clock_hz": 48000000,
+        "gpio": {
+          "schema": "pp-eic-pull-plan/1",
+          "board": "ev29g58a",
+          "device": "pic32cm5164jh01048",
+          "pad": "PA04",
+          "group": 0,
+          "pin": 4,
+          "extint": 4,
+          "pmux": 0,
+          "board_connections": [],
+          "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+          "qualification_facts_sha256": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
+          "header_sha256": "9b493301ff1bc14371ebedda41306cc712ee74495ebe34ec68e269ac574cfad4",
+          "eic_event_generators": [
+            {
+              "index": 16,
+              "name": "EIC_EXTINT_0",
+              "instance": "EIC"
+            },
+            {
+              "index": 17,
+              "name": "EIC_EXTINT_1",
+              "instance": "EIC"
+            },
+            {
+              "index": 18,
+              "name": "EIC_EXTINT_2",
+              "instance": "EIC"
+            },
+            {
+              "index": 19,
+              "name": "EIC_EXTINT_3",
+              "instance": "EIC"
+            },
+            {
+              "index": 20,
+              "name": "EIC_EXTINT_4",
+              "instance": "EIC"
+            },
+            {
+              "index": 21,
+              "name": "EIC_EXTINT_5",
+              "instance": "EIC"
+            },
+            {
+              "index": 22,
+              "name": "EIC_EXTINT_6",
+              "instance": "EIC"
+            },
+            {
+              "index": 23,
+              "name": "EIC_EXTINT_7",
+              "instance": "EIC"
+            },
+            {
+              "index": 24,
+              "name": "EIC_EXTINT_8",
+              "instance": "EIC"
+            },
+            {
+              "index": 25,
+              "name": "EIC_EXTINT_9",
+              "instance": "EIC"
+            },
+            {
+              "index": 26,
+              "name": "EIC_EXTINT_10",
+              "instance": "EIC"
+            },
+            {
+              "index": 27,
+              "name": "EIC_EXTINT_11",
+              "instance": "EIC"
+            },
+            {
+              "index": 28,
+              "name": "EIC_EXTINT_12",
+              "instance": "EIC"
+            },
+            {
+              "index": 29,
+              "name": "EIC_EXTINT_13",
+              "instance": "EIC"
+            },
+            {
+              "index": 30,
+              "name": "EIC_EXTINT_14",
+              "instance": "EIC"
+            },
+            {
+              "index": 31,
+              "name": "EIC_EXTINT_15",
+              "instance": "EIC"
+            }
+          ],
+          "expected_line": "fixture-eic: group=0x0 pin=0x04 extint=0x4",
+          "scope": "Reviewed unloaded pin for pull-only digital EIC/EVSYS stimulus; not electrical, full EIC or full EVSYS qualification."
+        },
+        "events": {
+          "eic_input": 20,
+          "adc0_resrdy": 68,
+          "adc0_start": 28,
+          "adc0_sync": 29
+        },
+        "dma_triggers": {
+          "ADC0": 42,
+          "ADC1": 43
+        },
+        "clocks": {
+          "ADC0": 36,
+          "ADC1": 37,
+          "EIC": 2,
+          "EVSYS1": 6
+        },
+        "mode_plan": {
+          "path": "tools/pp_web/boards/ev29g58a/mode-plan.json",
+          "sha256": "1c4ba4d34540fccb807313f28462ad94b922ff795a42a7d0936d757049fe3d16"
+        },
+        "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+        "header_sha256": "9b493301ff1bc14371ebedda41306cc712ee74495ebe34ec68e269ac574cfad4",
+        "expected_line": "adcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42",
+        "scope": "Bounded internal ADC0 timing/scan/event/result-DMA and ADC0/1 dual flags. No external analog accuracy, PVT, full ADC1, all IRQ/DMA or complete mode qualification."
+      }
+    },
+    {
+      "path": "E:\\pp-jh01-adcseq2\\p\\.pp\\adcseq-plan.json",
+      "sha256": "12d38fa1536d84dd8a630edc786dcfbc04ae06eeb80f82b4a2a97b728f8f29c1",
+      "contents": {
+        "schema": "pp-adc-sequence-plan/1",
+        "board": "ev29g58a",
+        "device": "pic32cm5164jh01048",
+        "revision": 2,
+        "did_expected": 285606402,
+        "did_mask": 4294967295,
+        "cpu_clock_hz": 48000000,
+        "gpio": {
+          "schema": "pp-eic-pull-plan/1",
+          "board": "ev29g58a",
+          "device": "pic32cm5164jh01048",
+          "pad": "PA10",
+          "group": 0,
+          "pin": 10,
+          "extint": 10,
+          "pmux": 0,
+          "board_connections": [],
+          "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+          "qualification_facts_sha256": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
+          "header_sha256": "1b1038f8b382dbb407751f04e0b797aff556484197ec409570c72d64e3b982f3",
+          "eic_event_generators": [
+            {
+              "index": 16,
+              "name": "EIC_EXTINT_0",
+              "instance": "EIC"
+            },
+            {
+              "index": 17,
+              "name": "EIC_EXTINT_1",
+              "instance": "EIC"
+            },
+            {
+              "index": 18,
+              "name": "EIC_EXTINT_2",
+              "instance": "EIC"
+            },
+            {
+              "index": 19,
+              "name": "EIC_EXTINT_3",
+              "instance": "EIC"
+            },
+            {
+              "index": 20,
+              "name": "EIC_EXTINT_4",
+              "instance": "EIC"
+            },
+            {
+              "index": 21,
+              "name": "EIC_EXTINT_5",
+              "instance": "EIC"
+            },
+            {
+              "index": 22,
+              "name": "EIC_EXTINT_6",
+              "instance": "EIC"
+            },
+            {
+              "index": 23,
+              "name": "EIC_EXTINT_7",
+              "instance": "EIC"
+            },
+            {
+              "index": 24,
+              "name": "EIC_EXTINT_8",
+              "instance": "EIC"
+            },
+            {
+              "index": 25,
+              "name": "EIC_EXTINT_9",
+              "instance": "EIC"
+            },
+            {
+              "index": 26,
+              "name": "EIC_EXTINT_10",
+              "instance": "EIC"
+            },
+            {
+              "index": 27,
+              "name": "EIC_EXTINT_11",
+              "instance": "EIC"
+            },
+            {
+              "index": 28,
+              "name": "EIC_EXTINT_12",
+              "instance": "EIC"
+            },
+            {
+              "index": 29,
+              "name": "EIC_EXTINT_13",
+              "instance": "EIC"
+            },
+            {
+              "index": 30,
+              "name": "EIC_EXTINT_14",
+              "instance": "EIC"
+            },
+            {
+              "index": 31,
+              "name": "EIC_EXTINT_15",
+              "instance": "EIC"
+            }
+          ],
+          "expected_line": "fixture-eic: group=0x0 pin=0x0A extint=0xA",
+          "scope": "Reviewed unloaded pin for pull-only digital EIC/EVSYS stimulus; not electrical, full EIC or full EVSYS qualification."
+        },
+        "events": {
+          "eic_input": 26,
+          "adc0_resrdy": 68,
+          "adc0_start": 28,
+          "adc0_sync": 29
+        },
+        "dma_triggers": {
+          "ADC0": 42,
+          "ADC1": 43
+        },
+        "clocks": {
+          "ADC0": 36,
+          "ADC1": 37,
+          "EIC": 2,
+          "EVSYS1": 6
+        },
+        "mode_plan": {
+          "path": "tools/pp_web/boards/ev29g58a/mode-plan.json",
+          "sha256": "1c4ba4d34540fccb807313f28462ad94b922ff795a42a7d0936d757049fe3d16"
+        },
+        "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+        "header_sha256": "1b1038f8b382dbb407751f04e0b797aff556484197ec409570c72d64e3b982f3",
+        "expected_line": "adcseq-fixture: PA10 EXTINT10 EIC26 RESRDY68 START28 SYNC29 DMA42",
+        "scope": "Bounded internal ADC0 timing/scan/event/result-DMA and ADC0/1 dual flags. No external analog accuracy, PVT, full ADC1, all IRQ/DMA or complete mode qualification."
+      }
+    },
+    {
+      "path": "E:\\pp-jh01-adcseq3\\p\\.pp\\adcseq-plan.json",
+      "sha256": "858a75c9721fa42f10a840c2fb6d82ae8a2ea0df8545996f9956338fd3ddf519",
+      "contents": {
+        "schema": "pp-adc-sequence-plan/1",
+        "board": "ev29g58a",
+        "device": "pic32cm5164jh01048",
+        "revision": 2,
+        "did_expected": 285606402,
+        "did_mask": 4294967295,
+        "cpu_clock_hz": 48000000,
+        "gpio": {
+          "schema": "pp-eic-pull-plan/1",
+          "board": "ev29g58a",
+          "device": "pic32cm5164jh01048",
+          "pad": "PA04",
+          "group": 0,
+          "pin": 4,
+          "extint": 4,
+          "pmux": 0,
+          "board_connections": [],
+          "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+          "qualification_facts_sha256": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
+          "header_sha256": "9b493301ff1bc14371ebedda41306cc712ee74495ebe34ec68e269ac574cfad4",
+          "eic_event_generators": [
+            {
+              "index": 16,
+              "name": "EIC_EXTINT_0",
+              "instance": "EIC"
+            },
+            {
+              "index": 17,
+              "name": "EIC_EXTINT_1",
+              "instance": "EIC"
+            },
+            {
+              "index": 18,
+              "name": "EIC_EXTINT_2",
+              "instance": "EIC"
+            },
+            {
+              "index": 19,
+              "name": "EIC_EXTINT_3",
+              "instance": "EIC"
+            },
+            {
+              "index": 20,
+              "name": "EIC_EXTINT_4",
+              "instance": "EIC"
+            },
+            {
+              "index": 21,
+              "name": "EIC_EXTINT_5",
+              "instance": "EIC"
+            },
+            {
+              "index": 22,
+              "name": "EIC_EXTINT_6",
+              "instance": "EIC"
+            },
+            {
+              "index": 23,
+              "name": "EIC_EXTINT_7",
+              "instance": "EIC"
+            },
+            {
+              "index": 24,
+              "name": "EIC_EXTINT_8",
+              "instance": "EIC"
+            },
+            {
+              "index": 25,
+              "name": "EIC_EXTINT_9",
+              "instance": "EIC"
+            },
+            {
+              "index": 26,
+              "name": "EIC_EXTINT_10",
+              "instance": "EIC"
+            },
+            {
+              "index": 27,
+              "name": "EIC_EXTINT_11",
+              "instance": "EIC"
+            },
+            {
+              "index": 28,
+              "name": "EIC_EXTINT_12",
+              "instance": "EIC"
+            },
+            {
+              "index": 29,
+              "name": "EIC_EXTINT_13",
+              "instance": "EIC"
+            },
+            {
+              "index": 30,
+              "name": "EIC_EXTINT_14",
+              "instance": "EIC"
+            },
+            {
+              "index": 31,
+              "name": "EIC_EXTINT_15",
+              "instance": "EIC"
+            }
+          ],
+          "expected_line": "fixture-eic: group=0x0 pin=0x04 extint=0x4",
+          "scope": "Reviewed unloaded pin for pull-only digital EIC/EVSYS stimulus; not electrical, full EIC or full EVSYS qualification."
+        },
+        "events": {
+          "eic_input": 20,
+          "adc0_resrdy": 68,
+          "adc0_start": 28,
+          "adc0_sync": 29
+        },
+        "dma_triggers": {
+          "ADC0": 42,
+          "ADC1": 43
+        },
+        "clocks": {
+          "ADC0": 36,
+          "ADC1": 37,
+          "EIC": 2,
+          "EVSYS1": 6
+        },
+        "mode_plan": {
+          "path": "tools/pp_web/boards/ev29g58a/mode-plan.json",
+          "sha256": "b7392d807f905bbb76600f3afaf8cdd23f0b79b3bd7b15d3d4a0a970342858af"
+        },
+        "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+        "header_sha256": "9b493301ff1bc14371ebedda41306cc712ee74495ebe34ec68e269ac574cfad4",
+        "expected_line": "adcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42",
+        "scope": "Bounded internal ADC0 timing/scan/event/result-DMA and ADC0/1 dual flags. No external analog accuracy, PVT, full ADC1, all IRQ/DMA or complete mode qualification."
+      }
+    }
+  ],
+  "prospective_inventory": {
+    "reviewed_instances": 26,
+    "mode_entries": 455,
+    "unreviewed_instances": 27,
+    "passing_statuses_inherited": false
+  },
+  "previous_full_16_case_matrix": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spibuf-full-matrix1.json",
+    "sha256": "ecf11f7d9c9bf316343135ff53e28f6fa6373c1a8801ae24e1480443a4e719fe"
+  },
+  "inputs": {
+    "tools/pp/adc_fixture.py": "e228013a9e00db26d092ffde5ab6b3726f0ba6435539600d57e6961c5dca8c06",
+    "tools/pp/board_modes.py": "4f462d54ed9d01bc431f2a40cfd4839c03f172527e67dee725c58cef6091e994",
+    "tools/pp/gpio_fixture.py": "7322d5c0621cdb699b2a43bf37dd807349fb82d0c115ec8918fc0cf4c1e756c7",
+    "scripts/prepare_firmware_peripheral_fixture.py": "20a370b9c765e25153dbf99cf08eaae43ce50c3a310e59bcd1925eef04b3fc05",
+    "firmware/hello/tests/adcseq.c": "0834ac8638c1323476e95415523b2699cc16b957160d38bfa9b07e2f38e98675",
+    "firmware/hello/boards/pic32cm_jh01_cnano/board.h": "9b493301ff1bc14371ebedda41306cc712ee74495ebe34ec68e269ac574cfad4",
+    "tools/pp_web/boards/ev29g58a/mode-plan.json": "b7392d807f905bbb76600f3afaf8cdd23f0b79b3bd7b15d3d4a0a970342858af",
+    "acceptance/selftests/ev29g58a.json": "aca6198351b3379a231bbedf6a26336df03a0e9a58b21e59a52348c221696b20",
+    "tests/test_adc_fixture.py": "f33ee6683a5a6b0cf0c641e6dfb0d780121281d06ed4446e45d25f7f6c9995e1",
+    "tests/test_board_modes.py": "dc48560149a7816152dca9a8206d000fad78fec388ca5df2a8b621da9842cfe4",
+    "tests/test_peripheral_fixture.py": "ba69e4815bf610a2b3ec180f11d77d367d1b7e5734c537d86bd9ab2955eae4ce",
+    "docs/design/board-qualification.md": "69e9d62ddcedde7c58ba84ff8e21f3ed82dd4f6fbc8a1a2811a2647c9c6ad9bc",
+    "docs/research/peripherals/adc-u2247-jh01-c0.md": "1077d5a7f050a24e1685550b8426e6bd2a5817bcaa0c8c026514b6ce6aefe674",
+    "tools/pp_renode/models/PP_Adc.cs": "69a1eeb245f59b4d2867c47427551e7d48ea946eff8cea5f3423104bd91eb8bf"
+  },
+  "proof_files": [
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-queue-before1.json",
+      "sha256": "5b0bc10e9c49f36303caa01a42ea80f292f5dce3f9e8818ffca2c6556d1b32ee"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-pair1.json",
+      "sha256": "4e72d033d4a286ee499915ef672f3e1925336ed7007a3c392674075816fb73e8"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-pair2.json",
+      "sha256": "d348695e47133a67a2aff4e8df003a96d9be94dbc1926b14317f024344dc2597"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-matrix1.json",
+      "sha256": "6c317a6301f70781b9a44fcdbebe15c60240fc32e10bbcb10bdb972cffca751d"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-mc00-regression1.json",
+      "sha256": "6b11ee93ffb7d60935f26b158c32c6ed58f4851879643d4b0003b9d7adc8a849"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-mc00-build1.log",
+      "sha256": "c8ed813e1e99c59018bc6d2fb9e3554214324708fb5246e770f2acfbcbff1f78"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-identity-guard1.json",
+      "sha256": "4a97e2f0d6ceb0b84d5f19f25cfc101faa71cc5b6bac3a1dcdb01512cf18059a"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-unprepared-guard1.json",
+      "sha256": "53c318023d63532b5ff805e410c37627ae1cfbc02f13495470653c9aba435133"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-unprepared-build1.log",
+      "sha256": "31fba0cc88d72ca0ec19eecadfb1f88bdc75eb43ce37d255d348f9733da5e03c"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-tests1.xml",
+      "sha256": "882e925085e5ec5a12635df26bf67df54301f4da06c0a7a484d603d743e5fcdc"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-tests2.xml",
+      "sha256": "a12aee81db7e213ca164d47eb7b99e2d2e1423c699ec1f5d6ac0344ef76e2ac3"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-restore1.json",
+      "sha256": "76b8137b470250fcc437d7ee3c28d00666bc36a3a8a94f976394915ad13837b7"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-adcseq-demo-health1.json",
+      "sha256": "04215f8228f97b695e7872df46373f13d791a65342dc8eccfa2c2748d9734d3e"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\jh01-adc-event-review-before-dma-wording1.json",
+      "sha256": "1c4ba4d34540fccb807313f28462ad94b922ff795a42a7d0936d757049fe3d16"
+    }
+  ],
+  "remaining": [
+    "All 455 catalog mode entries remain incomplete/prospective. The scoped ADC vectors do not qualify full ADC0/1, EIC/EVSYS, board or electrical behavior.",
+    "Review the remaining 27 descriptor-instance inventories, starting with DMAC, RTC and WDT; then continue bounded feasible mode probes and source/fixture work.",
+    "ADC: independent ADC1 paths, full native formats/averaging/oversampling, calibration, differential/external/reference/accuracy/PVT, window/correction/buffering, interrupts, DMA pressure/errors and sleep/debug remain open.",
+    "EIC: temporal majority filtering/debounce, NMI, broad pin/IRQ/event/clock/wake/debug and race coverage remain work; instantaneous model logic is not temporal evidence.",
+    "EVSYS: reconcile datasheet counts100/50, DFP parameters101/51 and named rows99/49 with generator holes2/86 and user holes0/42. Do not invent unnamed routes.",
+    "The earlier fresh 16-case matrix remains separately dated; this checkpoint has eight affected peripheral pairs, not a fresh full 17-case standard matrix.",
+    "MC00 uses a fresh Renode ADCSEQ build compared to recorded silicon self-check structure, not new physical MC00 or AVR verification. CPU timing differences remain explicit; no Renode ADC behavior change was required.",
+    "Full debugger/UI/integration/PP-chat acceptance, tested next-board procedure and other feasible board work remain open. Security, persistent lock and fuse writes remain prohibited."
+  ]
+}

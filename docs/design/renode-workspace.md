@@ -1,11 +1,28 @@
 # The web workspace on Renode
 
-Renode is becoming the main engine; pp-qemu stays as the reference to test
-against. The web workspace (`tools/pp_web`: what the VS Code extension shows)
+Renode is the default engine for a fresh workspace and the bench's automatic
+engine choice. pp-qemu stays as the reference and compatibility fallback.
+Renode is the primary engine for new development and saved paired firmware
+tests. A paired recipe defaults to Renode; setup previews save the choice
+explicitly. Existing explicit engine choices remain valid. Paired verification
+reports unavailable capabilities without automatically switching engines, and
+QEMU evidence never stands in for Renode acceptance. The bench's compatibility
+fallbacks below still report their actual engine and reason.
+Existing saved engine choices and explicit overrides still apply. The web
+workspace (`tools/pp_web`: what the VS Code extension shows) previously
 ran every twin on a pp-qemu session. This is what it needs from a session,
 what Renode's has, how the engine is chosen, and what is left.
 
 ## The choice
+
+Saved paired firmware tests run Renode in a separate process from the live bench.
+The runner captures a file-log span bracketed by Debug-level markers; both must
+be observed before reporting diagnostic availability. Model warnings, unsupported
+accesses, unmapped accesses and unclassified errors remain explicit evidence or
+coverage gaps. Generic register tables report exercised storage-only behavior,
+with duplicate messages bounded per register/direction. A clean log means no
+diagnostics were observed in that run, not complete silicon/model equivalence.
+Renode model and runner source hashes are bound to the approved paired-test plan.
 
 A board's twin runs on the engine wanted, when that engine can run the board
 as the workspace has it:
@@ -18,7 +35,7 @@ as the workspace has it:
 3. else `$PP_TWIN_ENGINE`,
 4. else the board's own: `"engine"` in its `board.json` (a kit only Renode
    has says so in its `"kit"` block, and is never offered pp-qemu),
-5. else pp-qemu.
+5. else Renode.
 
 The bench layer picks the same way (`tools/bench/drivers/twin_engines.py`).
 

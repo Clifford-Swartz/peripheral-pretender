@@ -445,6 +445,873 @@
           "evidence": []
         }
       ]
+    },
+    {
+      "device": "pic32cm5164jh01048",
+      "model_version": "jh01-c0-peripheral-selftests-31",
+      "silicon_revision": "One dedicated revision-2 board; other revisions unqualified",
+      "package_scope": "Exact 48-pin Nano target; no sibling-device or package inheritance.",
+      "features": [
+        {
+          "id": "firmware",
+          "status": "partial",
+          "scope": "Independent C0 main holdout verifies the counter/SERR-kind rule before model repair. Model30 opts main/data in separately and both fresh unchanged-ELF pairs agree on64512 fields; five fresh hardware pairs and224 Python checks pass. The reviewed NVM IRQ/counter scope is accepted with an explicit criterion audit; other modes and two historical timing failures remain open.",
+          "limitations": [
+            "ICM: implement independent custom IV, automatic monitoring/region commands, RBE/RWC/RSU/URAD operations, undefined/enabled-state/width access and AHB/APBC/PAC checks, source/descriptor/hash bus/ECC errors and partial writes, active-reset/sleep/debug/timing. Unused writeback digest tails, long/cyclic list boundaries and all other untested cases remain unqualified.",
+            "Exact PIC32CM5164JH01048 C0/revision2 only. All53 descriptor instances now have source-reviewed plans/832 prospective entries, retaining all717 prior scopes and adding115 across ten families. No mode is promoted by review; broader mode/board/electrical qualification remains unfinished.",
+            "CCL: prior TC/TCC/free-pin logic and768 internal DAC/AC/CCL observations retain their scopes. Generated cclevent now checks1536 TC/ALTTC vectors,384 ASYNCEVENT levels,192 bounded EVENT pulses and48 disabled controls on PA04 and PA10 source variants. Exact C0 ASYNCEVENT honors INVEI independent of LUTEI; EVENT has a finite one-GCLK pulse. The opt-in model is exact-part/revision/IP scoped. ALT2TC remains an unresolved source/experiment discrepancy: documented TC4..7 routes stay low despite WO0/1 one-hot/one-cold, fast-clock and slow six-cycle holds, accepted selector readback and TC4 ALTTC positive control. cclx remains a failing diagnostic. The later TC4 dynamic control gives30 transitions on ALTTC and on free PA14 WO0, while ALT2 stays flat with its pad mux off/on across three input selectors/two truths. All12 dynamic ALT2 rows fail on hardware and Renode; activity and cleanup controls pass. Investigate exact C0 integration/source prerequisites and independent upper-timer controls; do not invent a passing route or an external blocker. Full truth/sequencer/filter/edge/clock-loss/pressure/sleep/debug/PAC, loaded PA08/09 and forbidden-RS diagnostic boundaries remain open.",
+            "NVMCTRL: independent 64-sample same-ELF main-empty holdout repairs the exact-C0 nominal fast path (v2). Historical nonempty main-program/erase READY tails and nvmctrl/nvmprofile nominal-window failures remain unresolved, including earlier pass/fail repeats. A fresh passing run is a new observation, not closure. Nonempty/data constants and historical windows are unchanged. Wider command/width/automatic-write/error/ECC/power/reset and electrical/PVT coverage remains open.",
+            "TC/TCC: exact paired/shared-clock/shared-IRQ roles and instance reductions are planned, not fully qualified. Advanced fault/capture/waveform extensions, optional units, widths, clocks/sleep/debug and full IRQ/DMA/event/timing interactions remain open.",
+            "DIVAS: arithmetic/access/protection subset passes. Two fixed-DLZ BUSY traces differ; operation timing, clock/gating/sleep, pending reset and invalid IOBUS triggers remain engineering work. Observation collection is not timing conformance.",
+            "Execution: CPU-rate/block-size settings are attested; instruction pipeline, memory/bus cycles and exact peripheral synchronization latency are not guaranteed. Passing bounded timing windows is not cycle accuracy or PVT equivalence.",
+            "Inventory/fixtures: TSENS is absent on this exact device. Internal FREQM/OSC48M/72MHz PLL and measured-rate-step subsets now pass. The original external-source test still needs a12MHz crystal absent on this Nano; external serial/analog/bus peers need reviewed fixtures. Missing model/test software remains engineering work.",
+            "RSTC: software-reset startup/cause and six WDT reset-cause paths have scoped evidence. External/POR resets, RTC/OSC32KCTRL/GCLK/WRTLOCK and other domain retention, sleep/debug reset behavior remain open.",
+            "PORT: PA19 DIR/OUT/IN and selected unloaded digital pull routes pass subsets. Full mux/alias/IOBUS/event/sleep/electrical coverage remains open. Optical LED polarity, touch rework references, CDC direction labels and fitted LIN identity remain source conflicts requiring inspection.",
+            "Debug: native C0 word watch cause/ID/lifecycle and private Windows PP MI Renode read/write/read-write frontend subsets now pass, including mode replacement, actual hit IDs, manual preservation and negative pause. Source settings and core/mutation/four simulator-loss checks pass. Unchanged cppdbg fallback remains write-only; data/function conditions/hit counts, release integration, wider accesses and full board/UI/PP-chat coverage remain work.",
+            "CAN0/1: four internal classic/FD/BRS frames per controller pass, without PORT/transceiver changes. Full DLC/ID/RTR/filtering, RX FIFOs/dedicated buffers, TX queue/cancel/events, errors/bus-off, bit scheduling/rates/TDC/timestamps/timeouts, external buses/pads, clocks/reset/sleep/debug/PAC and DMAC-debug remain unqualified.",
+            "SERCOM0..5: checked SPI same-pad patterns/configurations, enable protection, IBON/overflow/RX-disable recovery and masked-NVIC pending subsets pass. SERCOM1 logs in RAM/restores UART with SCK unmuxed. External peer phase/order/edge/baud/electrical interoperability, other mux/DOPO/DIPO/SS/client/address/preload/wake modes, actual ISR/error/SSL dispatch, DMA/races/interleaved pressure/abort, clocks/sleep/debug and broader USART/I2C/LIN remain open.",
+            "EIC/EVSYS: source inventories now exist, with scoped PA04/EXTINT4 and PA10/EXTINT10 digital clock/IRQ/event tests. NMI, temporal majority-filter/debounce, broad pin/path/channel/user/generator, backpressure/overrun/IRQ, wake/sleep/debug and timing/error races remain work. Sparse EVSYS count/ID source discrepancies remain explicit.",
+            "ADC0/1: internal reference/supply, ADC0 timing/scan/overrun/event/flush/result-DMA and dual-ready flag subsets pass. Independent ADC1 paths, all formats/averaging/oversampling, calibration, window/correction/buffering, full interrupt/DMA pressure, differential/external/reference/accuracy/source-impedance/PVT and sleep/debug remain open.",
+            "WDT: thirteen checked mask/sync/protection/EW/restart/IRQ/window/reset cases pass without widening windows. All periods/phases, busy-key races, clocks/APB gating, sleep/debug, broader reset retention and oscillator/PVT accuracy remain work. Physical tests never set ALWAYSON or program UserRow/fuses; ALWAYSON-setting work is offline/simulator-only.",
+            "RTC: the original GP survey and36-check original-model failure are retained; the exact-C0 corrected subset now passes three views,48 GP patterns, immediate busy/bounded completion, reset and six live compare gates. Nominal two-clock GP completion is not a measured latency contract. Exact sync phase/latency, partial accesses, busy/enable/write races, shared-buffer behavior beyond the tested sequences, retention, 12-hour/calendar/alarm/correction/event/IRQ/sleep/debug modes remain open. DFP timestamp62/tamper parameters still conflict with the documented no-DMA register/pin surface.",
+            "DMAC: memory/descriptor/CRC/event/IRQ and ADC0 result-DMA subsets pass. All12-channel/address/count/trigger/arbitration/preemption/live-list/suspend/abort/error/writeback/CRC/QoS/clock/sleep/debug modes remain incompletely tested. Do not invent timestamp62 data or CHEVCTRLx registers from conflicting generic metadata/prose. DMA0 initialized scratch SEC/DED source/destination/metadata responses now pass; no inference to all channels or broader error combinations.",
+            "Fresh28-case selected matrix: all28 current standard cases passed as same-ELF Renode/silicon pairs in one fresh run, using the separate stable native contract. Its overall status remains coverage_gap with four declared inventory/fixture gaps. A separate fresh boardboot workflow pair gives29 fresh case rows across two matrices; this is not one uniform29-case suite. Final hello restoration is separate. Full modes, broader frontend/UI/PP-chat and electrical qualification remain incomplete.",
+            "PCB/board graph: reviewed J5 contacts and identity migration have scoped graph/view evidence, not physical signal, transceiver, full UI or manufacturing qualification. The96 anchors/80 connectable endpoints and image-derived0.2mm position uncertainty are planning data, not manufacturing coordinates. Fitted population/options and electrical fixtures need inspection.",
+            "Persistent configuration/security: read-only source/default/identity and offline checks do not qualify programming fuses, security or persistent locks. Those physical writes remain excluded from this goal.",
+            "Clock/FREQM: source plans now cover GCLK/MCLK/OSC32KCTRL/OSCCTRL/SUPC/PM/FREQM. Internal ratios, divider masks, windows, abort/overflow/channel loss, masked pending,72MHz PLL and two measured-rate transitions pass checked subsets; the shared U2257 rate-integration defect is fixed and the unchanged original ELF passes. Reference-rate changes, stopped/very-slow signal erratum2.6.3, complete generator/channel/IRQ/source/sync/clock-request, external/calibrated/PVT, core division, power/sleep/debug/reset-retention modes remain open. REFNUM0 is reserved observation. MCLK/OSC32KCTRL/SUPC/PM source reviews are not new mode passes; PM IRQ/domain and GCLK source-count conflicts remain explicit. Physical WRTLOCK/ALWAYSON/fuse/security writes remain excluded.",
+            "DSU/PAC: exact-C0 internal CRC known answer/144 SRAM vectors/flash chaining, advancing setup fields, HPE initial state,128 CPU mailbox vectors across internal/external windows, reversible DSU PAC rejection/mailbox exemption and owned restoration pass. Original366-check model failure and first fixture failure are retained. CRC is still instantaneous; aligned initialized-SRAM SEC/DED CRC progress now passes; other bus-error/busy/retrigger/reset-abort, full-array external restrictions/reserved AMOD, narrow mailbox access, real debugger peer/master bypass, lifecycle/retention/clock/sleep and all PAC consumers/IRQ/events remain open. Initial mailbox data/debug-probe presence may differ; no byte-equal UART or full DSU/PAC claim.",
+            "Memory source review: NVMCTRL now has18 prospective entries retaining its five manual IDs/scopes; existing ECC/command/nominal timing limits remain. MCRAMC has14 prospective entries with a checked CPU scratch SEC/DED subset; broader modes remain open: initialize scratch with32-bit writes, obey injection dummy-read/writeback rules, and retain INTSTA PAC-protection erratum2.7.1. NVM debugger-read correction/CPU DBGCTRL-write restrictions4.3.1/4.3.2 remain explicit. Other master/ECC/fetch/cache/PVT/reset modes and physical fixture boundaries remain work; persistent configuration/security writes stay excluded.",
+            "MCRAMC/SRAM CPU: previous234 SEC/parity/scrub,24 recovered DED/parity, six narrow reads, protected writes/PAC erratum, SERR ISR, retained captures, interface SWRST and cleanup evidence remains. New narrow/full-word RMW cases and explicit DSU/DMA error responses are scoped below. Other words/all DED pairs, partial control access, re-injection/races/capture priority, DERR ISR/mask combinations, debugger/other masters, instruction fetch, uninitialized/reset SRAM, gating/retention/sleep/debug/timing/PVT remain open. Untracked mapped data is assumed valid; no whole SRAM/controller qualification.",
+            "SRAM masters: DSU SEC correction and DED prefix CRC/fault address/remaining count pass without CPU abort; DMA0 source/descriptor DED stops with TERR and retained/untouched writeback, source DED retains ABUSY; aligned word overwrite replaces ECC. Narrow DED writes commit and poison ECC (later CPU read faults with syndrome0x60), confirmed by two data patterns and mixed/parity-only holdouts. No all-channel/arbitration/IRQ/error combination, chained/malformed metadata, unaligned/boundary, post-DMA ECC readback, debugger/other/flash-master or timing qualification. CPU-hook bus errors now use the runtime bus-access error contract; earlier direct-request delivery failure is retained.",
+            "AC/DAC source/fixture review: four comparators/two windows, one10-bit/14-bit-dither DAC and four-LUT/two-sequencer CCL have prospective21/20/19-mode plans, retaining four original CCL IDs/scopes. DFP PTC_STCONV user37 is misattributed to DAC; only named DAC_START36 is generated. AC AIN6/7 and CCL LUT3 IO are unbonded; no OPAMP is invented from the parameter. Exact C0 AC now uses generated free PA12 CMP0/PA10 event observation and PA04/05 stimulus with DID guard; unknown/B0 Nano AC shows an explicit review/fixture gap, while MC00 legacy AC is separately regressed. AC filter/upper-channel IRQ/both-window/timing/PAC/INTREF/errata/SleepWalking/debug, DAC FIFO/DMA45/dither/busy errors/reference/output/pump/PAC/sleep/debug and calibrated analog/PVT remain incomplete. AC DBGCTRL-reset erratum4.1.1/PTC sharing2.1.1 and DAC write-only-data/DBGCTRL-retention constraints are explicit. Clock restore waits are bounded; measured immediate CHEN readback differs and exact sync latency remains modeling work.",
+            "CCL timing/source boundary: EVENT uses the unchanged977\u00b1100us width window and a five-cycle latency bound. RC rate, exact synchronization phase/latency, event overlap/pressure and clock-stop behavior are not qualified. Finite model pulse deadlines use scheduled activation, not late CPU read time. ASYNCEVENT LUTEI behavior is measured C0 behavior that differs from blanket initialization prose. ALT2 remains deliberately excluded from passing cclevent acceptance and retained with documented failing expectations in optional cclx; this is no whole-mode or electrical pass.",
+            "Environment continuity: logs show the regular VS Code renderer terminated extension host18196, which exited code0, then started host45380 at18:30 on2026-11-15; current MPLAB backend50752 belongs to that host. This is consistent with host restart; its initiator and direct historical5852 lifetime remain unproven. New native matrices verify selected current demo/backend PID/name/birth before launch and after outer cleanup, including failure paths; they pass for4112/12132/50752. This does not retroactively attest5852 or cover unselected processes/full UI behavior.",
+            "Core: both bounded core probes pass on C0 silicon and stable Renode with the separate pp-armv6m native contract. Privileged background denial, SCS privilege and recovered HardFault context/cache controls now have scoped evidence. Strict instruction gating, NMI/vector-fetch exemption, SCS execution, negative HFNMIENA=1/nested lockup, all reset/debug/sleep/access variants remain work. The nightly was not adopted; stock arm-m stays unchanged. Other core/MTB/PTC/ICM/PDEC/SMBIST/FUSES modes remain unfinished.",
+            "Runtime identity/loading: selected native-library bytes are part of an approved plan; missing/changed native contracts cannot silently fall back. Source-only bootstrap compiles its dependency set together and rejects bootstrap errors. Exact process observations use canonical kernel start times; stale CIM snapshots are rejected before transferring parent metadata. These checks do not replace full UI/session reliability acceptance.",
+            "Saved suites support up to128 cases with the existing64KiB file bound;33/128/129 planning boundaries and resume/cancellation unit regressions pass. The full selected matrix retains all four declared inventory/fixture gaps. A growing recipe catalog or a clean log does not establish every reviewed mode.",
+            "Hardware process ownership: private Windows Code/MPLAB startup and cleanup use an unnamed kernel job;32 paired workflows, scoped cancellation/backend/worker/controller loss and bounded benign startup-crash tests pass. Controller-loss verification waits for exact identities and never treats access denial as death. Outer test/diagnostic CIM paths, exhaustive schedules, other vendor versions/physical targets and broad reliability remain unqualified.",
+            "NVM READY timing control: two unchanged-image sessions retain 29 nominal outliers in 256 hardware observations, including 17 READY-IRQ outliers. All IRQ waits make SRAM progress with zero repeated NVM status reads and exactly one IRQ at IPSR22. Both timers agree within read brackets. This locates observable variability at NVM READY completion; internal flash/cell/PVT mechanisms and other debug/electrical effects are unresolved. Renode is nominal only; historical acceptance failures remain open.",
+            "NVM timing scenarios: exact PIC32CM5164JH01048 C0/revision2 only. v2 observed-nominal includes the independently checked main-empty override; published-max also overrides that path and always retains a simulation-scenario gap. One unchanged robustness ELF verifies all configured main/data/empty durations and controls in both profiles. Historical v1 analysis is retained; old approvals cannot execute a current v2 plan. Neither profile establishes cell/PVT timing equivalence.",
+            "NVM robustness: guarded main/data scratch-row payload/ones/clear readback, 32 short-deadline busy returns with drain and four error/recovery controls retain their scope. Independent main-empty RAM READY-IRQ holdout and frozen matrix now verify the scoped fix. Broader command/error races, nonempty timing variability and full modes remain open.",
+            "Renode diagnostics: explicit end-marker drain repairs the measured asynchronous level/teardown race. Controlled queued diagnostics, eight fresh helper runs, both scenario replays and two fresh same-ELF physical pairs pass. Begin-marker flush is deliberately absent after its platform-load regression. Earlier missing logs/failures remain immutable; broader logging/version/schedule coverage and Windows startup reliability remain unqualified.",
+            "Windows identity inspection: a confirmed process-exit metadata race is repaired with a bounded wait on the already-open handle. Access denial/timeouts/failed waits are never death proof. API/PID and bootstrap command context survive errors. Native churn,9 job cases,18 early-crash schedules and4 fresh paired cases pass. The original generic startup Access-denied error is still unattributed; no full Windows/vendor/scheduler reliability claim.",
+            "NVM width/alignment: v1s2432 unaligned halfword/word buffer divergences are retained and repaired by exact-C0 native v2 pre-access alignment checks. Independent216-case SRAM/register and6016-vector NVM frozen images now agree in fresh hardware pairs. CCR trap-bit semantics and simulator instruction/write stops pass. Full core/NVM modes and timing variability remain open.",
+            "NVM busy-command subset:64 manual main/data overlap cases and1920 fields agree, including busy PBC/missing-key/reserved rejection, early error clear, original data and recovery. This adds no automatic-write, IRQ-mask/race, other-command, permanent-stall, timing/PVT or complete-mode qualification. Historical nominal failures remain open.",
+            "NVM READY/ERROR IRQ:32 manual main/data operation sequences and52 handler entries agree, including source clear/mask versus latched CPU pending state and READY controls. Full expectations execute in firmware. ECC-counter/capture combinations, other masks/races and timing/full-mode qualification remain open.",
+            "ECC IRQ/counter: independent main/DF holdouts verify pre-read counter/SERR/kind coupling. Both optional constructor policies default false and only exact C0 selects both. The reviewed IRQ/counter data-access scope has paired mask/W1C/counter/capture evidence on both arrays; complete NVM/ECC decoding, other locations/error pairs/masters/debug/PAC/cache/clock/reset/power/timing/PVT/electrical acceptance remain unqualified. Historical timing failures stay open.",
+            "Read-side timing control:two unchanged-ELF runs retain98/384 original nominal outliers (96erase/2write), with erase tails in all12 READMODE/main-cache/RWS configurations and both RAM IRQ/poll paths; both counters agree. Settings do not eliminate the measured tails. Diagnostic completion does not establish timing parity; historical timing failures and electrical/PVT work stay open.",
+            "TC reset: model31 preserves DBGCTRL across disabled SWRST on exact C0, independently verified on all8 timers/COUNT8/COUNT16 plus held-out COUNT32 reference controls on TC0/TC2. Defaults and full/system reset remain unchanged. Only this reset subset is qualified; full timer modes, low-clock sync timing and historical NVM READY timing failures remain open."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-ecc-2026-11-14.json",
+              "scope": "C0 CPU data-flash ECC: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable; timing and advanced ECC paths remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Dated board-specific captures and hashes; not a fresh or whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-divas-2026-11-14.json",
+              "scope": "C0: 768 signed/unsigned division and 384 square-root vectors across AHB/IOBUS, shared input latch, narrow lanes, flags/RO/masks, BUSY views and AHB protected-write faults; timing/clock/sleep/reset/invalid IOBUS SQRNUM side effects remain open"
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-core-2026-11-15.json",
+              "scope": "Core production PP DAP acceptance passed on exact-C0 Renode and silicon: main/source breakpoints, inspection, stepping, pause/resume, restart and reconnect/session identity. Mid-launch cancellation, lost responses and backend-loss recovery stress remain pending; full board coverage is partial."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-launch-recovery-2026-11-15.json",
+              "scope": "Simulator launch cancellation before receipt and lost-response recovery passed through the production PP resolver with real owned Renode processes; core debugger checks repeated fresh on Renode and exact C0 silicon. Physical mid-launch cancellation, backend/worker loss and broader debugger capabilities remain pending."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-physical-recovery-2026-11-15.json",
+              "scope": "Core PP debugger checks pass on Renode and exact C0 silicon; simulator launch cancellation/lost-response cleanup, physical worker-preparation/DAP launch cancellation and owned MPLAB backend/worker crashes during pending reads pass with fresh DID recovery. Owned Renode/HTTP process-loss recovery, broader adapter features and full board/peripheral/PP-chat acceptance remain pending."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-simulator-recovery-2026-11-15.json",
+              "scope": "Core PP debugging passes on Renode and exact C0 silicon. Simulator and physical launch cancellation, lost responses, physical backend/worker loss and Windows owned Renode/HTTP loss during upload and pending DAP reads pass with fresh recovery. Broader adapter capability checks and all remaining board/peripheral/PP-chat acceptance remain pending; other OS process-loss contracts are unqualified."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-edits-2026-11-15.json",
+              "scope": "Shared function breakpoints and controlled R12/RAM write-read-restore pass on Renode and exact C0 silicon, with fresh binding/hit evidence and manual UI breakpoint preservation. cppdbg register writes use the explicit setExpression register bridge; ordinary RAM setVariable and RAM setExpression are independently exercised. These scalar/innermost-frame checks do not qualify every expression/type/register class; conditional/hit-count and instruction/data breakpoint work remains pending, as do full board/peripheral/PP-chat modes."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-target-breakpoints-2026-11-15.json",
+              "scope": "Shared session-scoped instruction breakpoints and a 32-bit RAM write watchpoint pass on Renode and exact C0 silicon, with six instruction removal/re-add cycles, native DAP list preservation and PP manual toggle/remove commands. The isolated, exact-class MPLAB correction releases instruction comparator slots; native source/function core debugging and backend-crash recovery pass afterward. Renode source conditions/counts stop on visits 4/3. cppdbg function conditions/counts are refused after reproducing silent condition loss. Physical conditions are unsupported and count 3 is rejected by the current tool/backend; physical data stops retain incorrect entry/pause reasons, so the write-watch result additionally requires a disabled interval and a second known RAM write/readback. Read watches, broader breakpoint modes and full board/PP-chat qualification remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-data-access-2026-11-15.json",
+              "scope": "Exact-C0 physical 32-bit read/readWrite watches distinguish the fixture store and later load, and a SRAM-base write watch passes. A five-class, exact-hash MPLAB worker correction retains instruction removal, gives data IDs a separate DAP range, and excludes discarded zero-address DWARF entries; the unchanged ELF now reports main/debugprobe.c:29 at the read halt, matching independent addr2line. A mixed four-code/two-data run passes overflow recovery and independent removal, but immediate continue reproduced a missing stopped event; its diagnostic has visits=1 with a stale previous PC, so event/cache versus actual comparator behavior remains unresolved. Renode source condition and first/third hit checks pass with >=N syntax. Physical first-hit checks pass, skipped-hit counts are rejected by the reviewed maxpasscount=0 profile even with software breakpoints, and physical conditions/cppdbg function settings remain explicitly unsupported. Ordinary physical core debugging and backend-loss recovery pass with v2. Raw physical data-stop reasons still incorrectly say entry/pause, and one return-line mapping differs; full debug/board/PP-chat qualification remains open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-worker-lifecycle-2026-11-15.json",
+              "scope": "PP-owned MPLAB workers now isolate vendor user/cache directories and expose opt-in event/thread diagnostics. The exact-class v3 agent adds bounded stop/join before run-loop helper reuse; the actual original class reproduces an unjoined-helper assertion, and five lifecycle plus four nonce/PID diagnostic checks pass with the correction. Six class hash guards and the unrelated-class path pass. The current traced physical mixed4+2 probe passes immediate removal and all six watch visits, and ordinary physical core/backend-crash recovery passes afterward. This does not resolve comparator reliability: a no-trace holdout after the lifecycle correction still missed a stopped event; another traced run reported the prior debug_value alongside visit/iteration 3. Pre-pause PC/RAM and an early empty thread snapshot narrow investigation but do not prove a fresh halt cause. Native halt processing, expression/cache coherence, physical data-stop provenance and broader debugger/board/PP-chat modes remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-read-state-2026-11-15.json",
+              "scope": "The exact-class v4 MPLAB correction preserves newer run/halt states across memory-read exits and accepts native HALT processing during READING. The installed original class reproduces the lost transitions; thirteen deterministic checks pass after correction without controller I/O. A fresh physical capacity run with diagnostics off passes 24 firmware visits across the initial run and three same-session restarts, with four code/two data comparators, overflow recovery and independent removal. Fresh physical read/read-write/base-write checks and Renode write checks pass; Renode read/read-write remain explicitly unsupported by its adapter. Ordinary physical debugging and backend-loss recovery during pending reads pass afterward. Historical missing-stop/value-mismatch failures are retained; their complete causal attribution is not proven. Full reliability, fresh physical data-stop provenance, remaining source/PC cases, access widths and broader debugger/board/PP-chat qualification remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-status-path-2026-11-15.json",
+              "scope": "The exact-class v4 read-state/lifecycle corrections remain in place; the current bundle passes diagnostics-off physical mixed-comparator stress with 24 visits and three restarts. An explicit qualification-only controller probe now verifies halted DHCSR, two DWT comparators, DFSR clear/readback, four fresh read/read-write/write DWTTRAP stops, read-to-clear comparator match flags and three negative manual pauses after watch removal. Adapter DFSR reads agree in these cases. The actual ArmV7DebuggerModule inherits a null halt-cause method, and hardware comparator addresses are removed before generic cause resolution. Native DAP reasons remain entry/pause without watchpoint IDs; the status-path audit does not implement production cause reporting. Historical missing-stop/value-mismatch attribution, complete reliability, remaining source/PC, widths, debugger modes, peripheral coverage and PP-chat acceptance remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-watchpoint-cause-2026-11-15.json",
+              "scope": "The exact-class v5 MPLAB correction captures fresh DWT/DFSR cause before native cleanup, preserves programmed comparator/control-point UUID correspondence, and emits actual registered DAP data-breakpoint IDs as protocol integers. Four controlled physical word-access stops and three post-removal negative pauses pass with attested captures. A diagnostics-off mixed four-code/two-data stress passes 24 firmware visits and 25 data stops, each checked against its current watch binding, through independent removal and three restarts with fresh watches after each reset. A pause with a watch still installed carries no hit IDs. Pending entry state is consumed by a real control-point stop, preventing a later pause from being mislabeled entry. Fresh Renode/physical core debugging and physical backend-loss recovery pass. PP exposes copied signed-int32 hit IDs on the current stop and invalidates them on movement. The initial Long-ID serialization, stale-entry negative-control and retired-comparator arming failures are retained with exact bundles. The reviewed retired COMP=0xFFFFFFFF/zero-mask slot can retain FUNCTION without representing a live control point. This qualifies tested word-access cause/identity paths, not all instruction/data modes, widths, ranges, expression/unwind cases, complete reliability, broader board modes or PP-chat acceptance."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-renode-watch-backend-2026-11-15.json",
+              "scope": "Direct GDB acceptance on installed Renode 1.17.0 with GDB 18.1 passes word write, read and read/write watches using the unchanged debugprobe ELF. Three independent owned sessions verify exact C0 DID, actual registered GDB types/IDs, firmware access order, distinct access-watch write/read PCs, removal and the second-visit negative control. Generated platform/loader inputs, loaded model DLL, runtime/source fingerprints, unchanged inputs and terminal process cleanup are retained. The previous native PP acceptance still advertises write only. Installed MIEngine metadata names a commit whose source advertises only write and does not propagate access mode to its plain GDB watch command. This establishes a frontend software gap, not a Renode or physical-board read-watch limitation. PP read/read-write, widths/ranges, the full debugger workflow and broader board/PP-chat acceptance remain pending."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-board-wiring-2026-11-15.json",
+              "scope": "A source-reviewed board-facts file and reusable validator now account for all 48 J5 contacts, the QFN48 numbered pinout/38 GPIOs and exposed ground terminal, eight onboard load/reservation groups, 23 candidate unloaded edge GPIOs and four unresolved documentation conflicts. New goal queues fingerprint and inherit these constraints without promoting tasks to passed. Catalog header nets are cross-checked against the reviewed contact roles. J5 now contributes 96 drill/castellation anchors to the shared project, 80 connectable; both PA27 contacts share one signal. An isolated Renode demo preview was visually checked for overlay alignment; its API snapshot proves graph connectivity and unmodeled-terminal refusal. The unchanged exact-C0 debugprobe ELF still passes all three Renode/GDB word-watch modes and removal controls. This is wiring/source/graph planning evidence, not physical pin, full UI, transceiver, electrical or peripheral-mode qualification. LED polarity, touch rework references, CDC labels and LIN part naming remain explicit source conflicts; fitted hardware options/revision require inspection."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-header-identity-2026-11-15.json",
+              "scope": "The J5 pin-map upgrade exposed a shared-project migration defect: an existing bare-pad wire lost its named-net identity and selection when header contacts replaced the old GPIO pin objects. The retained reproducer fails before the correction and passes afterward. Reconciliation transfers a surviving bare-pad identity to one physical contact, keeps aliases distinct, and retains migrated contact identities on later reconciles/reloads. Existing wire references are retained only when they still belong to the actual endpoint aliases or power port. Saved connections supply these preferences on reload; unrelated saved references cannot select another signal. Six focused cases cover direct GPIO and duplicated PA27 migrations, names/selection/wires/placement/reload, stable existing headers, model isolation and malformed identities/references. All 64 graph, view, bench, package and QEMU checks pass with the actual bundled Arm/AVR binaries; the first failed run and its two graph assertions plus four missing-QEMU-path failures are retained. This is a general project-identity correction tested with the reviewed JH01 header upgrade, not additional physical pin, peripheral, debugger or full UI qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-canloop-2026-11-15.json",
+              "scope": "Exact C0 CAN0/CAN1 internal classic/FD/BRS loopback passes eight scoped message paths. A fresh 15-case Renode/silicon regression passes after replacing a floating PA24 TCC assertion with explicit pull controls. Six SERCOMs and both CAN controllers now inherit 142 prospective mode entries; complete serial/peripheral/board qualification remains pending."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-spiloop-2026-11-15.json",
+              "scope": "Exact C0 same-pad SPI host loopback passes on all six SERCOMs: 32 configurations and 256 returned values per instance, enable-protected BAUD/CPOL writes, RX-disable and register/pin restoration. SERCOM1 logs in RAM, leaves probe-driven RX unmuxed/input and restores UART before diagnostics. Generated routes use reviewed board loads and exact device/revision identity. Fresh TCC/CAN/SPI pairs pass; this is not one fresh 16-case matrix or complete SPI/serial/board qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-spi-buffer-2026-11-15.json",
+              "scope": "Exact C0 six-SERCOM SPI buffer correction: 24 immediate/delayed 8/9-bit overflow/flush/recovery cases and 54 masked-NVIC pending checks pass. The original model failed 16 buffer checks per instance while silicon passed; the unchanged ELF passes after implementing IBON and RX-disable flushing. A fresh 16-case Renode/silicon matrix passes. Eight TC and three TCC prospective plans add 210 entries with exact parameters/events and optional-unit absence checks; these plans supply no passing timer evidence."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-eic-fixture-2026-11-15.json",
+              "scope": "The Nano EIC/EVSYS pull fixture now uses reviewed unloaded PA04/EXTINT4 instead of LIN-connected PA16. Fact-based preflight rejects loaded/reserved/unbonded choices before creating a workspace; optional --gpio-test-pad selects a validated isolated route. Default PA04 EIC/EVSYS plus TC and alternate PA10/EXTINT10 EIC/EVSYS pass five fresh Renode/silicon pairs, covering both CONFIG banks. RSTC/PORT/DIVAS manual reviews are migrated to source-hashed catalog data: fresh C0 queues now seed 22 reviews/376 prospective entries, without passing statuses."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-adcseq-2026-11-15.json",
+              "scope": "Generated exact-C0 ADCSEQ fixtures pass internal timing/scan/overrun, START/STARTINV/SYNC flush, RESRDY output, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. PA04/EXTINT4 and PA10/EXTINT10 are independently paired; a fresh six-case ADC/DAC/DMAC/EIC/EVSYS/ADCSEQ regression passes. EIC/EVSYS/ADC0/ADC1 now inherit 79 additional prospective entries, bringing cold queues to 26 reviews/455 entries. A source-plan path substitution defect is fixed, so each reference resolves to the hashed mode-plan.json."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-wdt-rtc-2026-11-15.json",
+              "scope": "Exact C0 WDT passes13 checked register/synchronization/protection/EW/IRQ/window/reset cases, including six RCAUSE.WDT resets, without widening timing windows or setting ALWAYSON/UserRow/fuses. A fresh RTC/DMAC/ADCSEQ/WDT peripheral subset and board-boot workflow pass. A separate21-phase RTC GP survey reveals15 model/silicon differences; collection success is not alias conformance. WDT/RTC/DMAC source plans add55 prospective entries, bringing cold queues to29 reviews/510 entries. The shared generated DSU identity guard is reusable; the family-count limit now accommodates a full-board review."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-rtc-gp-2026-11-15.json",
+              "scope": "Exact-C0 RTC GP correction closes the exercised36-check original-model failure using the unchanged hardware-passing ELF. Three register views,48 GP patterns, busy onset/bounded completion, reset cleanup and six live compare gates pass with exactly equal UART. A fresh RTC/DMAC/ADCSEQ/WDT/RTC-GP subset and board boot pass; a separate EVSYS RTC-PER0 consumer pair passes. Unknown/B0/other parts retain old behavior;32 portability checks and a fresh MC00 RTC exact golden pass. Current limitations are reconciled with every prior paragraph mapped and all historical/negative evidence preserved."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-rtc-gp-verification-2026-11-15.json",
+              "scope": "Exact-C0 RTC GP correction closes the exercised36-check original-model failure using the unchanged hardware-passing ELF. Three register views,48 GP patterns, busy onset/bounded completion, reset cleanup and six live compare gates pass with exactly equal UART. A fresh RTC/DMAC/ADCSEQ/WDT/RTC-GP subset and board boot pass; a separate EVSYS RTC-PER0 consumer pair passes. Unknown/B0/other parts retain old behavior;32 portability checks and a fresh MC00 RTC exact golden pass. Current limitations are reconciled with every prior paragraph mapped and all historical/negative evidence preserved."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-clocks-freqm-2026-11-15.json",
+              "scope": "Exact-C0 internal FREQM/GCLK/OSCCTRL tests use generated reviewed routes and restore core/VCOM/spare-clock state. Static ratios/masks/windows/abort/clock-loss/overflow/masked-pending/72MHz PLL and two active-window measured-rate steps pass bounded checks. The original model failed three step checks while hardware passed; corrected shared U2257 integration passes the unchanged ELF and a fresh physical pair. Five fresh affected peripheral pairs plus board boot pass, and a fresh MC00 FREQM build passes recorded silicon self-check structure. Seven prospective source reviews bring the inventory to36 reviewed instances/596 mode entries; no full mode or board qualification is claimed."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-dsu-pac-memory-2026-11-15.json",
+              "scope": "Exact-C0 DSU checked internal CRC,144 initialized SRAM seed/offset/length vectors, immutable flash/chaining, advancing setup fields, HPE initial state, 128 CPU mailbox vectors across both windows, reversible PAC rejection/mailbox exemption and owned state restoration pass. The original model failed366 checks while hardware passed; the unchanged ELF passes the corrected model and a fresh physical pair. Four fresh affected peripheral pairs and board boot pass;72 legacy simulator CRC vectors and the wrong-revision guard pass. Four source reviews bring the inventory to40 instances/657 prospective entries; NVMCTRL five manual IDs/scopes and CCL four manual entries remain preserved. No complete mode/board/electrical qualification is claimed."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-sram-ecc-2026-11-15.json",
+              "scope": "Exact-C0 SRAM ECC uses a generated exact-identity/64KiB geometry/IRQ5/PAC12 plan and an owned initialized scratch word with guards. 234 SEC/parity/scrub cases,24 recovered DED/parity cases, six narrow reads, quiet protected writes/PAC errors, one SERR ISR, erratum2.7.1, W1C capture retention, SWRST and cleanup pass. The generic model reported146 failures while hardware passed; the unchanged ELF now passes the new exact-C0 model and fresh hardware with exactly equal UART. Four affected peripheral pairs plus board boot pass;33 portability checks pass.40 reviews/657 catalog entries plus four manual CCL entries remain incomplete; no full controller/board/electrical qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-sram-masters-2026-11-15.json",
+              "scope": "Exact-C0 initialized scratch88-case SRAM-master subset:18 DSU CRC/error-progress,28 DMA0 data,16 descriptor/writeback,26 CPU RMW/readback cases; physical holdouts, original-model failure and immutable-ELF fix, CPU ECC regression and cleanup. Broader masters/modes and whole-board/electrical qualification remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-sram-masters-2026-11-15-r2.json",
+              "scope": "Exact-C0 initialized scratch88-case SRAM-master subset:18 DSU CRC/error-progress,28 DMA0 data,16 descriptor/writeback,26 CPU RMW/readback cases; physical holdouts, original-model failure and immutable-ELF fix, CPU ECC regression and cleanup. Broader masters/modes and whole-board/electrical qualification remain open. Corrected test-only SDK address assertion; first checkpoint retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-ac-dac-ccl-2026-11-15.json",
+              "scope": "Exact-C0 AC/DAC/CCL source plans43/53 instances/717 prospective modes, generated safe AC observation routes and768 internal DAC/AC/CCL observations with bounded restoration. All original CCL scopes and dated prior evidence retained; no full mode/board/electrical qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-ccl-events-2026-11-15.json",
+              "scope": "Exact-C0 generated TC/ALTTC and asynchronous/synchronous event-input subset, finite EVENT model pulse and independent PA04/PA10 source controls. Documented ALT2 failure retained; six fresh peripheral pairs plus boot restoration, no full CCL/board/electrical qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-ccl-dynamic-runtime-2026-11-15.json",
+              "scope": "Native UTF-8 request decoding and post-cleanup unrelated-process attestation, with three passing peripheral pairs and a retained60-failure documented-ALT2 dynamic diagnostic. C# model unchanged; no full CCL/board/electrical qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-core-inventory-2026-11-15.json",
+              "scope": "All53 exact-C0 instances inventoried into832 prospective checks; generated complete-memory core fixture passes silicon. Scoped SysTick correction and fresh RTC/WDT pairs pass; MPU background denial remains a retained failed diagnostic. No full core/board/electrical qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-stable-mpu-matrix-2026-11-15.json",
+              "scope": "Fresh28-case checked Renode/silicon matrix with all selected cases passing and four explicit inventory/fixture gaps. Exact-C0 stable native MPU/SCS/HardFault contract, source bootstrap and native plan identity fixes. All53 reviewed instances/832 prospective modes remain partially qualified; no full core/board/electrical claim."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-icm-hash-2026-11-15.json",
+              "scope": "Exact C0 ICM padded SHA/list subset: 54 flash/RAM KAT cases, three mixed four-region lists and three secondary gathers, reset/guards. Fresh same-ELF PP ICM/TC/RTC/core/corectx matrix passes; 25 dated cases retained. Three SHA known-answer modes have scoped evidence; whole ICM and board qualification remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-icm-control-2026-11-16.json",
+              "scope": "Exact C0 finite ICM control subset: 45 CDWBN/WBDIS memory policies, 12 mixed lists, 48 descriptor flag controls, six IRQ31 controls, word ISR consumption and observed idle SWRST retention. Fresh same-ELF PP ICM hash/control, SRAM-master, core/corectx matrix passes; 26 dated cases retained. Four calculation/compare mode scopes have evidence; whole ICM/board qualification remains open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-debug-private-mi-2026-11-16.json",
+              "scope": "Private Windows x64 MI adapter passes native PP Renode C0 word read/write/read-write watches with actual registered hit IDs, access replacement, failed-edit resynchronization, manual-breakpoint preservation, removal and negative pause controls. Source settings, inspection/mutation, step/restart/reconnect and four owned Renode/HTTP process-loss paths pass. Installed Microsoft adapters remain unchanged."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-frozen-board-audit-2026-11-16.json",
+              "scope": "Frozen32-case exact-C0 Renode/silicon audit:30 paired passes and2 retained NVM nominal-timing divergences; all32 identical ELFs and kernel-job/probe cleanups verified. Byte-identical targeted repeats establish intermittent timing failures. Windows hardware ownership/cancellation/crash subsets pass; whole-board qualification remains incomplete."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-main-control-2026-11-16-r2.json",
+              "scope": "Retains frozen 30-pass/2-divergence matrix and adds two main-flash measurement-control observations; not nominal timing agreement."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-ready-control-2026-11-16.json",
+              "scope": "RAM READY-IRQ/polling completion controls; retains nominal timing failures and the prior frozen 32-case audit."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-timing-scenarios-2026-11-16.json",
+              "scope": "Opt-in timing scenarios: main scratch-row firmware/control checks only; published-max remains a comparison gap."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-robustness-2026-11-16.json",
+              "scope": "Main/data scratch-row robustness and two scenario checks; no nominal timing parity."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json",
+              "scope": "Preregistered same-ELF main-empty timing fix, fresh 34-case matrix and both v2 scenario controls; historical repeatability failures retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-diagnostic-drain-2026-11-16.json",
+              "scope": "End-marker queued-log loss repaired; controlled and fresh helper/physical evidence with historical failures retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-process-identity-exit-race-2026-11-16.json",
+              "scope": "Windows identity exit-race repair, live-denial controls, native ownership/crash tests and four fresh same-ELF board pairs; historical startup error remains unattributed."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-width-divergence-2026-11-16.json",
+              "scope": "Two same-ELF6016-vector observation pairs, strict comparison/reporting and retained2432 unaligned-store divergences; no full-mode promotion."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-armv6m-alignment-2026-11-16.json",
+              "scope": "Exact-C0 ordinary-access alignment repair, unchanged-ELF216/6016 controls, fresh paired/debug and ICM regression evidence; historical timing failures retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-busy-boundaries-2026-11-16.json",
+              "scope": "Exact-C0 nvmbusy:64 guarded overlaps match silicon/Renode on1920 register fields, with48 rejected secondary attempts,24 early error clears, full original-row data and positive recovery. Explicit nominal/max simulation state traces also pass. No model/timing-window change or complete-mode promotion; two historical timing divergences remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-irq-boundaries-2026-11-16.json",
+              "scope": "Exact-C0 NVM IRQ subset:32 manual main/data erase/nonempty-write sequences agree on1536 register/handler fields, including52 IRQ6 entries, retained pending after source W1C/masking, explicit pending-clear suppression and32 READY controls. Full state expectations now run inside firmware. No model/timing-window changes; ECC combinations and historical timing failures remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-ecc-counter-2026-11-16.json",
+              "scope": "C0 DF ECC counter/SERR-kind repair: independent reduction and frozen320-mask/256-counter firmware pass silicon while model28 fails. Exact-device/revision2 opt-in model29 matches all32256 fields and five fresh physical pairs. Main-array/default behavior is preserved,207 Python checks pass, and historical timing divergences remain open. No complete mode promoted."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-main-ecc-counter-2026-11-16.json",
+              "scope": "Independent C0 main holdout verifies the counter/SERR-kind rule before model repair. Model30 opts main/data in separately and both fresh unchanged-ELF pairs agree on64512 fields; five fresh hardware pairs and224 Python checks pass. The reviewed NVM IRQ/counter scope is accepted with an explicit criterion audit; other modes and two historical timing failures remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-read-control-2026-11-16.json",
+              "scope": "Two unchanged-ELF C0 read-side controls collect384 physical samples across READMODE0/1/2, CACHEDIS0/1 and RWS2/3, with permuted IRQ/poll paths. All data/control/restore checks pass, but98 original-window outliers remain:96 erases across all12 configurations and2 writes. Both counters agree throughout. No model/timing rule, window or mode status changes."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-reference-clock-2026-11-16.json",
+              "scope": "Two accepted unchanged-ELF separate-clock C0 runs collect256 samples. OSCULP32K-derived lower bounds independently resolve all96 long erase intervals beyond the original maximum; both fast counters and reference bounds agree. TC0/TC2 retain DBGCTRL after disabled SWRST on silicon but model30 clears it. Explicit probe cleanup is corrected; prior failed/preliminary runs remain retained. No model rule, timing window or passed mode changes."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-tc-software-reset-2026-11-16.json",
+              "scope": "Independent C0 all-eight-timer holdout passes64 disabled-reset cases on silicon before repair and exposes32 old-model DBGCTRL mismatches. Model31 opts this measured revision into retention on disabled SWRST while full/system reset and generic defaults remain unchanged. Three fresh physical/Renode pairs pass; frozen main/DF ECC traces replay unchanged. Both historical NVM timing failures remain open; no full mode is promoted."
+            }
+          ]
+        },
+        {
+          "id": "tc",
+          "status": "partial",
+          "scope": "counting, sync, commands, buffering, compare, rate, 32-bit pairing and IRQ",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit.",
+            "TC reset: model31 preserves DBGCTRL across disabled SWRST on exact C0, independently verified on all8 timers/COUNT8/COUNT16 plus held-out COUNT32 reference controls on TC0/TC2. Defaults and full/system reset remain unchanged. Only this reset subset is qualified; full timer modes, low-clock sync timing and historical NVM READY timing failures remain open."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row tc, with same ELF hash and separate simulation/physical checks."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-reference-clock-2026-11-16.json",
+              "scope": "Two accepted unchanged-ELF separate-clock C0 runs collect256 samples. OSCULP32K-derived lower bounds independently resolve all96 long erase intervals beyond the original maximum; both fast counters and reference bounds agree. TC0/TC2 retain DBGCTRL after disabled SWRST on silicon but model30 clears it. Explicit probe cleanup is corrected; prior failed/preliminary runs remain retained. No model rule, timing window or passed mode changes."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-tc-software-reset-2026-11-16.json",
+              "scope": "Independent C0 all-eight-timer holdout passes64 disabled-reset cases on silicon before repair and exposes32 old-model DBGCTRL mismatches. Model31 opts this measured revision into retention on disabled SWRST while full/system reset and generic defaults remain unchanged. Three fresh physical/Renode pairs pass; frozen main/DF ECC traces replay unchanged. Both historical NVM timing failures remain open; no full mode is promoted."
+            }
+          ]
+        },
+        {
+          "id": "rtc",
+          "status": "partial",
+          "scope": "counting, periodic flags, compare, calendar, alarm, IRQ and clock gating",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row rtc, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "dmac",
+          "status": "partial",
+          "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row dmac, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "adc",
+          "status": "partial",
+          "scope": "internal supply/reference conversions and reference gating; external A0 is informational",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row adc, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "dac",
+          "status": "partial",
+          "scope": "DAC-to-ADC internal readback, reference selections and transfer points",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row dac, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "eic",
+          "status": "partial",
+          "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row eic, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "evsys",
+          "status": "partial",
+          "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row evsys, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "ccl",
+          "status": "partial",
+          "scope": "C0 defined truth/link/pair0-sequencer/filter/edge/event logic with internal stimulus and a free LUT0 IO mux/pull check; loaded LUT1 pad paths remain a fixture gap.",
+          "limitations": [
+            "CCL: defined truth/link/sequencer/filter/edge logic now passes using internal TC/TCC stimulus. A free LUT0 IO mux/pull path also passes. Biased PA08/PA09 LUT1 pin paths still need external stimulus. The forbidden RS input is diagnostic only and differs between model and silicon, as permitted by the datasheet.",
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row ccl, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "ac",
+          "status": "partial",
+          "scope": "register masks, thresholds, hysteresis, window states, events and IRQ",
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row ac, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "nvmctrl",
+          "status": "partial",
+          "scope": "Guarded exact-C0 NVM/ECC/width/main-empty/busy subsets plus a reviewed both-array IRQ/counter data-access scope. Other NVM/ECC paths, timing and full modes remain open.",
+          "limitations": [
+            "ICM: implement independent custom IV, automatic monitoring/region commands, RBE/RWC/RSU/URAD operations, undefined/enabled-state/width access and AHB/APBC/PAC checks, source/descriptor/hash bus/ECC errors and partial writes, active-reset/sleep/debug/timing. Unused writeback digest tails, long/cyclic list boundaries and all other untested cases remain unqualified.",
+            "Exact PIC32CM5164JH01048 C0/revision2 only. All53 descriptor instances now have source-reviewed plans/832 prospective entries, retaining all717 prior scopes and adding115 across ten families. No mode is promoted by review; broader mode/board/electrical qualification remains unfinished.",
+            "CCL: prior TC/TCC/free-pin logic and768 internal DAC/AC/CCL observations retain their scopes. Generated cclevent now checks1536 TC/ALTTC vectors,384 ASYNCEVENT levels,192 bounded EVENT pulses and48 disabled controls on PA04 and PA10 source variants. Exact C0 ASYNCEVENT honors INVEI independent of LUTEI; EVENT has a finite one-GCLK pulse. The opt-in model is exact-part/revision/IP scoped. ALT2TC remains an unresolved source/experiment discrepancy: documented TC4..7 routes stay low despite WO0/1 one-hot/one-cold, fast-clock and slow six-cycle holds, accepted selector readback and TC4 ALTTC positive control. cclx remains a failing diagnostic. The later TC4 dynamic control gives30 transitions on ALTTC and on free PA14 WO0, while ALT2 stays flat with its pad mux off/on across three input selectors/two truths. All12 dynamic ALT2 rows fail on hardware and Renode; activity and cleanup controls pass. Investigate exact C0 integration/source prerequisites and independent upper-timer controls; do not invent a passing route or an external blocker. Full truth/sequencer/filter/edge/clock-loss/pressure/sleep/debug/PAC, loaded PA08/09 and forbidden-RS diagnostic boundaries remain open.",
+            "NVMCTRL: independent 64-sample same-ELF main-empty holdout repairs the exact-C0 nominal fast path (v2). Historical nonempty main-program/erase READY tails and nvmctrl/nvmprofile nominal-window failures remain unresolved, including earlier pass/fail repeats. A fresh passing run is a new observation, not closure. Nonempty/data constants and historical windows are unchanged. Wider command/width/automatic-write/error/ECC/power/reset and electrical/PVT coverage remains open.",
+            "TC/TCC: exact paired/shared-clock/shared-IRQ roles and instance reductions are planned, not fully qualified. Advanced fault/capture/waveform extensions, optional units, widths, clocks/sleep/debug and full IRQ/DMA/event/timing interactions remain open.",
+            "DIVAS: arithmetic/access/protection subset passes. Two fixed-DLZ BUSY traces differ; operation timing, clock/gating/sleep, pending reset and invalid IOBUS triggers remain engineering work. Observation collection is not timing conformance.",
+            "Execution: CPU-rate/block-size settings are attested; instruction pipeline, memory/bus cycles and exact peripheral synchronization latency are not guaranteed. Passing bounded timing windows is not cycle accuracy or PVT equivalence.",
+            "Inventory/fixtures: TSENS is absent on this exact device. Internal FREQM/OSC48M/72MHz PLL and measured-rate-step subsets now pass. The original external-source test still needs a12MHz crystal absent on this Nano; external serial/analog/bus peers need reviewed fixtures. Missing model/test software remains engineering work.",
+            "RSTC: software-reset startup/cause and six WDT reset-cause paths have scoped evidence. External/POR resets, RTC/OSC32KCTRL/GCLK/WRTLOCK and other domain retention, sleep/debug reset behavior remain open.",
+            "PORT: PA19 DIR/OUT/IN and selected unloaded digital pull routes pass subsets. Full mux/alias/IOBUS/event/sleep/electrical coverage remains open. Optical LED polarity, touch rework references, CDC direction labels and fitted LIN identity remain source conflicts requiring inspection.",
+            "Debug: native C0 word watch cause/ID/lifecycle and private Windows PP MI Renode read/write/read-write frontend subsets now pass, including mode replacement, actual hit IDs, manual preservation and negative pause. Source settings and core/mutation/four simulator-loss checks pass. Unchanged cppdbg fallback remains write-only; data/function conditions/hit counts, release integration, wider accesses and full board/UI/PP-chat coverage remain work.",
+            "CAN0/1: four internal classic/FD/BRS frames per controller pass, without PORT/transceiver changes. Full DLC/ID/RTR/filtering, RX FIFOs/dedicated buffers, TX queue/cancel/events, errors/bus-off, bit scheduling/rates/TDC/timestamps/timeouts, external buses/pads, clocks/reset/sleep/debug/PAC and DMAC-debug remain unqualified.",
+            "SERCOM0..5: checked SPI same-pad patterns/configurations, enable protection, IBON/overflow/RX-disable recovery and masked-NVIC pending subsets pass. SERCOM1 logs in RAM/restores UART with SCK unmuxed. External peer phase/order/edge/baud/electrical interoperability, other mux/DOPO/DIPO/SS/client/address/preload/wake modes, actual ISR/error/SSL dispatch, DMA/races/interleaved pressure/abort, clocks/sleep/debug and broader USART/I2C/LIN remain open.",
+            "EIC/EVSYS: source inventories now exist, with scoped PA04/EXTINT4 and PA10/EXTINT10 digital clock/IRQ/event tests. NMI, temporal majority-filter/debounce, broad pin/path/channel/user/generator, backpressure/overrun/IRQ, wake/sleep/debug and timing/error races remain work. Sparse EVSYS count/ID source discrepancies remain explicit.",
+            "ADC0/1: internal reference/supply, ADC0 timing/scan/overrun/event/flush/result-DMA and dual-ready flag subsets pass. Independent ADC1 paths, all formats/averaging/oversampling, calibration, window/correction/buffering, full interrupt/DMA pressure, differential/external/reference/accuracy/source-impedance/PVT and sleep/debug remain open.",
+            "WDT: thirteen checked mask/sync/protection/EW/restart/IRQ/window/reset cases pass without widening windows. All periods/phases, busy-key races, clocks/APB gating, sleep/debug, broader reset retention and oscillator/PVT accuracy remain work. Physical tests never set ALWAYSON or program UserRow/fuses; ALWAYSON-setting work is offline/simulator-only.",
+            "RTC: the original GP survey and36-check original-model failure are retained; the exact-C0 corrected subset now passes three views,48 GP patterns, immediate busy/bounded completion, reset and six live compare gates. Nominal two-clock GP completion is not a measured latency contract. Exact sync phase/latency, partial accesses, busy/enable/write races, shared-buffer behavior beyond the tested sequences, retention, 12-hour/calendar/alarm/correction/event/IRQ/sleep/debug modes remain open. DFP timestamp62/tamper parameters still conflict with the documented no-DMA register/pin surface.",
+            "DMAC: memory/descriptor/CRC/event/IRQ and ADC0 result-DMA subsets pass. All12-channel/address/count/trigger/arbitration/preemption/live-list/suspend/abort/error/writeback/CRC/QoS/clock/sleep/debug modes remain incompletely tested. Do not invent timestamp62 data or CHEVCTRLx registers from conflicting generic metadata/prose. DMA0 initialized scratch SEC/DED source/destination/metadata responses now pass; no inference to all channels or broader error combinations.",
+            "Fresh28-case selected matrix: all28 current standard cases passed as same-ELF Renode/silicon pairs in one fresh run, using the separate stable native contract. Its overall status remains coverage_gap with four declared inventory/fixture gaps. A separate fresh boardboot workflow pair gives29 fresh case rows across two matrices; this is not one uniform29-case suite. Final hello restoration is separate. Full modes, broader frontend/UI/PP-chat and electrical qualification remain incomplete.",
+            "PCB/board graph: reviewed J5 contacts and identity migration have scoped graph/view evidence, not physical signal, transceiver, full UI or manufacturing qualification. The96 anchors/80 connectable endpoints and image-derived0.2mm position uncertainty are planning data, not manufacturing coordinates. Fitted population/options and electrical fixtures need inspection.",
+            "Persistent configuration/security: read-only source/default/identity and offline checks do not qualify programming fuses, security or persistent locks. Those physical writes remain excluded from this goal.",
+            "Clock/FREQM: source plans now cover GCLK/MCLK/OSC32KCTRL/OSCCTRL/SUPC/PM/FREQM. Internal ratios, divider masks, windows, abort/overflow/channel loss, masked pending,72MHz PLL and two measured-rate transitions pass checked subsets; the shared U2257 rate-integration defect is fixed and the unchanged original ELF passes. Reference-rate changes, stopped/very-slow signal erratum2.6.3, complete generator/channel/IRQ/source/sync/clock-request, external/calibrated/PVT, core division, power/sleep/debug/reset-retention modes remain open. REFNUM0 is reserved observation. MCLK/OSC32KCTRL/SUPC/PM source reviews are not new mode passes; PM IRQ/domain and GCLK source-count conflicts remain explicit. Physical WRTLOCK/ALWAYSON/fuse/security writes remain excluded.",
+            "DSU/PAC: exact-C0 internal CRC known answer/144 SRAM vectors/flash chaining, advancing setup fields, HPE initial state,128 CPU mailbox vectors across internal/external windows, reversible DSU PAC rejection/mailbox exemption and owned restoration pass. Original366-check model failure and first fixture failure are retained. CRC is still instantaneous; aligned initialized-SRAM SEC/DED CRC progress now passes; other bus-error/busy/retrigger/reset-abort, full-array external restrictions/reserved AMOD, narrow mailbox access, real debugger peer/master bypass, lifecycle/retention/clock/sleep and all PAC consumers/IRQ/events remain open. Initial mailbox data/debug-probe presence may differ; no byte-equal UART or full DSU/PAC claim.",
+            "Memory source review: NVMCTRL now has18 prospective entries retaining its five manual IDs/scopes; existing ECC/command/nominal timing limits remain. MCRAMC has14 prospective entries with a checked CPU scratch SEC/DED subset; broader modes remain open: initialize scratch with32-bit writes, obey injection dummy-read/writeback rules, and retain INTSTA PAC-protection erratum2.7.1. NVM debugger-read correction/CPU DBGCTRL-write restrictions4.3.1/4.3.2 remain explicit. Other master/ECC/fetch/cache/PVT/reset modes and physical fixture boundaries remain work; persistent configuration/security writes stay excluded.",
+            "MCRAMC/SRAM CPU: previous234 SEC/parity/scrub,24 recovered DED/parity, six narrow reads, protected writes/PAC erratum, SERR ISR, retained captures, interface SWRST and cleanup evidence remains. New narrow/full-word RMW cases and explicit DSU/DMA error responses are scoped below. Other words/all DED pairs, partial control access, re-injection/races/capture priority, DERR ISR/mask combinations, debugger/other masters, instruction fetch, uninitialized/reset SRAM, gating/retention/sleep/debug/timing/PVT remain open. Untracked mapped data is assumed valid; no whole SRAM/controller qualification.",
+            "SRAM masters: DSU SEC correction and DED prefix CRC/fault address/remaining count pass without CPU abort; DMA0 source/descriptor DED stops with TERR and retained/untouched writeback, source DED retains ABUSY; aligned word overwrite replaces ECC. Narrow DED writes commit and poison ECC (later CPU read faults with syndrome0x60), confirmed by two data patterns and mixed/parity-only holdouts. No all-channel/arbitration/IRQ/error combination, chained/malformed metadata, unaligned/boundary, post-DMA ECC readback, debugger/other/flash-master or timing qualification. CPU-hook bus errors now use the runtime bus-access error contract; earlier direct-request delivery failure is retained.",
+            "AC/DAC source/fixture review: four comparators/two windows, one10-bit/14-bit-dither DAC and four-LUT/two-sequencer CCL have prospective21/20/19-mode plans, retaining four original CCL IDs/scopes. DFP PTC_STCONV user37 is misattributed to DAC; only named DAC_START36 is generated. AC AIN6/7 and CCL LUT3 IO are unbonded; no OPAMP is invented from the parameter. Exact C0 AC now uses generated free PA12 CMP0/PA10 event observation and PA04/05 stimulus with DID guard; unknown/B0 Nano AC shows an explicit review/fixture gap, while MC00 legacy AC is separately regressed. AC filter/upper-channel IRQ/both-window/timing/PAC/INTREF/errata/SleepWalking/debug, DAC FIFO/DMA45/dither/busy errors/reference/output/pump/PAC/sleep/debug and calibrated analog/PVT remain incomplete. AC DBGCTRL-reset erratum4.1.1/PTC sharing2.1.1 and DAC write-only-data/DBGCTRL-retention constraints are explicit. Clock restore waits are bounded; measured immediate CHEN readback differs and exact sync latency remains modeling work.",
+            "CCL timing/source boundary: EVENT uses the unchanged977\u00b1100us width window and a five-cycle latency bound. RC rate, exact synchronization phase/latency, event overlap/pressure and clock-stop behavior are not qualified. Finite model pulse deadlines use scheduled activation, not late CPU read time. ASYNCEVENT LUTEI behavior is measured C0 behavior that differs from blanket initialization prose. ALT2 remains deliberately excluded from passing cclevent acceptance and retained with documented failing expectations in optional cclx; this is no whole-mode or electrical pass.",
+            "Environment continuity: logs show the regular VS Code renderer terminated extension host18196, which exited code0, then started host45380 at18:30 on2026-11-15; current MPLAB backend50752 belongs to that host. This is consistent with host restart; its initiator and direct historical5852 lifetime remain unproven. New native matrices verify selected current demo/backend PID/name/birth before launch and after outer cleanup, including failure paths; they pass for4112/12132/50752. This does not retroactively attest5852 or cover unselected processes/full UI behavior.",
+            "Core: both bounded core probes pass on C0 silicon and stable Renode with the separate pp-armv6m native contract. Privileged background denial, SCS privilege and recovered HardFault context/cache controls now have scoped evidence. Strict instruction gating, NMI/vector-fetch exemption, SCS execution, negative HFNMIENA=1/nested lockup, all reset/debug/sleep/access variants remain work. The nightly was not adopted; stock arm-m stays unchanged. Other core/MTB/PTC/ICM/PDEC/SMBIST/FUSES modes remain unfinished.",
+            "Runtime identity/loading: selected native-library bytes are part of an approved plan; missing/changed native contracts cannot silently fall back. Source-only bootstrap compiles its dependency set together and rejects bootstrap errors. Exact process observations use canonical kernel start times; stale CIM snapshots are rejected before transferring parent metadata. These checks do not replace full UI/session reliability acceptance.",
+            "Saved suites support up to128 cases with the existing64KiB file bound;33/128/129 planning boundaries and resume/cancellation unit regressions pass. The full selected matrix retains all four declared inventory/fixture gaps. A growing recipe catalog or a clean log does not establish every reviewed mode.",
+            "Hardware process ownership: private Windows Code/MPLAB startup and cleanup use an unnamed kernel job;32 paired workflows, scoped cancellation/backend/worker/controller loss and bounded benign startup-crash tests pass. Controller-loss verification waits for exact identities and never treats access denial as death. Outer test/diagnostic CIM paths, exhaustive schedules, other vendor versions/physical targets and broad reliability remain unqualified.",
+            "NVM READY timing control: two unchanged-image sessions retain 29 nominal outliers in 256 hardware observations, including 17 READY-IRQ outliers. All IRQ waits make SRAM progress with zero repeated NVM status reads and exactly one IRQ at IPSR22. Both timers agree within read brackets. This locates observable variability at NVM READY completion; internal flash/cell/PVT mechanisms and other debug/electrical effects are unresolved. Renode is nominal only; historical acceptance failures remain open.",
+            "NVM timing scenarios: exact PIC32CM5164JH01048 C0/revision2 only. v2 observed-nominal includes the independently checked main-empty override; published-max also overrides that path and always retains a simulation-scenario gap. One unchanged robustness ELF verifies all configured main/data/empty durations and controls in both profiles. Historical v1 analysis is retained; old approvals cannot execute a current v2 plan. Neither profile establishes cell/PVT timing equivalence.",
+            "NVM robustness: guarded main/data scratch-row payload/ones/clear readback, 32 short-deadline busy returns with drain and four error/recovery controls retain their scope. Independent main-empty RAM READY-IRQ holdout and frozen matrix now verify the scoped fix. Broader command/error races, nonempty timing variability and full modes remain open.",
+            "Renode diagnostics: explicit end-marker drain repairs the measured asynchronous level/teardown race. Controlled queued diagnostics, eight fresh helper runs, both scenario replays and two fresh same-ELF physical pairs pass. Begin-marker flush is deliberately absent after its platform-load regression. Earlier missing logs/failures remain immutable; broader logging/version/schedule coverage and Windows startup reliability remain unqualified.",
+            "Windows identity inspection: a confirmed process-exit metadata race is repaired with a bounded wait on the already-open handle. Access denial/timeouts/failed waits are never death proof. API/PID and bootstrap command context survive errors. Native churn,9 job cases,18 early-crash schedules and4 fresh paired cases pass. The original generic startup Access-denied error is still unattributed; no full Windows/vendor/scheduler reliability claim.",
+            "NVM width/alignment: v1s2432 unaligned halfword/word buffer divergences are retained and repaired by exact-C0 native v2 pre-access alignment checks. Independent216-case SRAM/register and6016-vector NVM frozen images now agree in fresh hardware pairs. CCR trap-bit semantics and simulator instruction/write stops pass. Full core/NVM modes and timing variability remain open.",
+            "NVM busy-command subset:64 manual main/data overlap cases and1920 fields agree, including busy PBC/missing-key/reserved rejection, early error clear, original data and recovery. This adds no automatic-write, IRQ-mask/race, other-command, permanent-stall, timing/PVT or complete-mode qualification. Historical nominal failures remain open.",
+            "NVM READY/ERROR IRQ:32 manual main/data operation sequences and52 handler entries agree, including source clear/mask versus latched CPU pending state and READY controls. Full expectations execute in firmware. ECC-counter/capture combinations, other masks/races and timing/full-mode qualification remain open.",
+            "ECC IRQ/counter: independent main/DF holdouts verify pre-read counter/SERR/kind coupling. Both optional constructor policies default false and only exact C0 selects both. The reviewed IRQ/counter data-access scope has paired mask/W1C/counter/capture evidence on both arrays; complete NVM/ECC decoding, other locations/error pairs/masters/debug/PAC/cache/clock/reset/power/timing/PVT/electrical acceptance remain unqualified. Historical timing failures stay open.",
+            "Read-side timing control:two unchanged-ELF runs retain98/384 original nominal outliers (96erase/2write), with erase tails in all12 READMODE/main-cache/RWS configurations and both RAM IRQ/poll paths; both counters agree. Settings do not eliminate the measured tails. Diagnostic completion does not establish timing parity; historical timing failures and electrical/PVT work stay open.",
+            "TC reset: model31 preserves DBGCTRL across disabled SWRST on exact C0, independently verified on all8 timers/COUNT8/COUNT16 plus held-out COUNT32 reference controls on TC0/TC2. Defaults and full/system reset remain unchanged. Only this reset subset is qualified; full timer modes, low-clock sync timing and historical NVM READY timing failures remain open."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-ecc-2026-11-14.json",
+              "scope": "C0 CPU data-flash ECC: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable; timing and advanced ECC paths remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row nvmctrl, with same ELF hash and separate simulation/physical checks."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-timing-2026-11-14.json",
+              "scope": "Controlled/page-scan training and independent holdout; raw UART, sample statistics, exact hashes and explicit timing-model limits."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-frozen-board-audit-2026-11-16.json",
+              "scope": "Current nominal timing divergences and byte-identical repeats; no whole NVM qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-main-control-2026-11-16-r2.json",
+              "scope": "Retains frozen 30-pass/2-divergence matrix and adds two main-flash measurement-control observations; not nominal timing agreement."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-ready-control-2026-11-16.json",
+              "scope": "RAM READY-IRQ/polling completion controls; retains nominal timing failures and the prior frozen 32-case audit."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-timing-scenarios-2026-11-16.json",
+              "scope": "Opt-in timing scenarios: main scratch-row firmware/control checks only; published-max remains a comparison gap."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-robustness-2026-11-16.json",
+              "scope": "Main/data scratch-row robustness and two scenario checks; no nominal timing parity."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json",
+              "scope": "Preregistered same-ELF main-empty timing fix, fresh 34-case matrix and both v2 scenario controls; historical repeatability failures retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-diagnostic-drain-2026-11-16.json",
+              "scope": "End-marker queued-log loss repaired; controlled and fresh helper/physical evidence with historical failures retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-width-divergence-2026-11-16.json",
+              "scope": "Two same-ELF6016-vector observation pairs, strict comparison/reporting and retained2432 unaligned-store divergences; no full-mode promotion."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-armv6m-alignment-2026-11-16.json",
+              "scope": "Exact-C0 ordinary-access alignment repair, unchanged-ELF216/6016 controls, fresh paired/debug and ICM regression evidence; historical timing failures retained."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-busy-boundaries-2026-11-16.json",
+              "scope": "Exact-C0 nvmbusy:64 guarded overlaps match silicon/Renode on1920 register fields, with48 rejected secondary attempts,24 early error clears, full original-row data and positive recovery. Explicit nominal/max simulation state traces also pass. No model/timing-window change or complete-mode promotion; two historical timing divergences remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-irq-boundaries-2026-11-16.json",
+              "scope": "Exact-C0 NVM IRQ subset:32 manual main/data erase/nonempty-write sequences agree on1536 register/handler fields, including52 IRQ6 entries, retained pending after source W1C/masking, explicit pending-clear suppression and32 READY controls. Full state expectations now run inside firmware. No model/timing-window changes; ECC combinations and historical timing failures remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-ecc-counter-2026-11-16.json",
+              "scope": "C0 DF ECC counter/SERR-kind repair: independent reduction and frozen320-mask/256-counter firmware pass silicon while model28 fails. Exact-device/revision2 opt-in model29 matches all32256 fields and five fresh physical pairs. Main-array/default behavior is preserved,207 Python checks pass, and historical timing divergences remain open. No complete mode promoted."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-main-ecc-counter-2026-11-16.json",
+              "scope": "Independent C0 main holdout verifies the counter/SERR-kind rule before model repair. Model30 opts main/data in separately and both fresh unchanged-ELF pairs agree on64512 fields; five fresh hardware pairs and224 Python checks pass. The reviewed NVM IRQ/counter scope is accepted with an explicit criterion audit; other modes and two historical timing failures remain open."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-read-control-2026-11-16.json",
+              "scope": "Two unchanged-ELF C0 read-side controls collect384 physical samples across READMODE0/1/2, CACHEDIS0/1 and RWS2/3, with permuted IRQ/poll paths. All data/control/restore checks pass, but98 original-window outliers remain:96 erases across all12 configurations and2 writes. Both counters agree throughout. No model/timing rule, window or mode status changes."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-nvm-reference-clock-2026-11-16.json",
+              "scope": "Two accepted unchanged-ELF separate-clock C0 runs collect256 samples. OSCULP32K-derived lower bounds independently resolve all96 long erase intervals beyond the original maximum; both fast counters and reference bounds agree. TC0/TC2 retain DBGCTRL after disabled SWRST on silicon but model30 clears it. Explicit probe cleanup is corrected; prior failed/preliminary runs remain retained. No model rule, timing window or passed mode changes."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-tc-software-reset-2026-11-16.json",
+              "scope": "Independent C0 all-eight-timer holdout passes64 disabled-reset cases on silicon before repair and exposes32 old-model DBGCTRL mismatches. Model31 opts this measured revision into retention on disabled SWRST while full/system reset and generic defaults remain unchanged. Three fresh physical/Renode pairs pass; frozen main/DF ECC traces replay unchanged. Both historical NVM timing failures remain open; no full mode is promoted."
+            }
+          ]
+        },
+        {
+          "id": "tcc",
+          "status": "partial",
+          "scope": "waveforms, commands, buffers, events, pins, widths and IRQ",
+          "limitations": [
+            "TCC: the basic waveforms, commands, buffers, events, pins, widths and IRQ test now passes both places. Locked UPDATE synchronization is covered by a reduced reproduction. Advanced fault/capture/waveform-extension modes and other revisions are not qualified by these runs.",
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "One C0 14-case matrix under attested execution conditions; consult exact modes and remaining limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-followup-2026-11-14.json",
+              "scope": "Latest dated per-case captures, exact ELF/runtime digests and explicit gaps; not whole-device qualification."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-peripherals-2026-11-14.json",
+              "scope": "Result row tcc, with same ELF hash and separate simulation/physical checks."
+            }
+          ]
+        },
+        {
+          "id": "divas",
+          "status": "partial",
+          "scope": "C0: 768 signed/unsigned division and 384 square-root vectors across AHB/IOBUS, shared input latch, narrow lanes, flags/RO/masks, BUSY views and AHB protected-write faults; timing/clock/sleep/reset/invalid IOBUS SQRNUM side effects remain open",
+          "limitations": [
+            "DIVAS: arithmetic/access checks cover one C0 board and do not qualify complete instance timing, clock/sleep/reset behavior or all invalid requests.",
+            "DIVAS: legal DIVISOR/SQRNUM accesses share an input latch on this observed part. The opt-in rule and distinct IOBUS wrapper do not apply to MC00, the JH sibling or default B0.",
+            "DIVAS: short-operation BUSY traces differ between Renode and silicon. Renode CPU execution/time quantization and instruction costs do not establish cycle-accurate 2-16-cycle latency; DLZ timing, CPU/bus clocks and clock-divider behavior remain engineering work.",
+            "DIVAS: invalid IOBUS SQRNUM-while-busy has observed side effects that are not modeled; the model emits an explicit diagnostic. IOBUS trigger restart behavior also needs characterization.",
+            "DIVAS: MCLK gating, sleep/wakeup and reset during a pending operation remain pending internal tests/model work, not external-fixture blockers.",
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+          ],
+          "evidence": [
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-boot-workflow-2026-11-15.json",
+              "scope": "Fresh 14 peripheral cases plus board boot workflow; exact source/ELF/runtime hashes, reset-cause repair and independent repeated boot. Consult row scopes and limitations."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-c0-execution-2026-11-14.json",
+              "scope": "Paired arithmetic/access subset under explicit execution; characterization retains unresolved timing/invalid-operation gaps."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-divas-2026-11-14.json",
+              "scope": "C0 paired arithmetic/access subset and earlier raw bus observations; timing/clock/sleep/reset/invalid requests remain open."
+            }
+          ]
+        }
+      ]
     }
   ],
   "examples": [

@@ -2,6 +2,7 @@ const assert=require('assert'),Module=require('module');
 const values=new Map(),keys=new Map(),posted=[];let inputs=0,fetches=0,action,fail=false,choices=0,nextKey;
 const config={get:(k,d)=>values.get(k)??d,update:async(k,v)=>values.set(k,v)};
 const vscode={ConfigurationTarget:{Global:1},workspace:{getConfiguration:()=>config},tasks:{onDidEndTask:()=>({dispose(){}}),onDidEndTaskProcess:()=>({dispose(){}})},window:{showQuickPick:async(items)=>{choices++;assert.equal(typeof items[0],'string','model selection must stay inside chat');return items.includes('OpenRouter')?'OpenRouter':action||'Choose model';},showInputBox:async opts=>{inputs++;assert(opts.password,'no endpoint or exact model input on OpenRouter');return nextKey==='cancel'?undefined:nextKey|| (inputs===1?'test-key':'');}}};
+vscode.debug={registerDebugAdapterTrackerFactory:()=>({dispose(){}}),onDidStartDebugSession:()=>({dispose(){}}),onDidTerminateDebugSession:()=>({dispose(){}})};
 const original=Module._load;Module._load=function(id,...rest){return id==='vscode'?vscode:original.call(this,id,...rest);};
 global.fetch=async(url,opts)=>{fetches++;assert.equal(String(url),'https://openrouter.ai/api/v1/models');assert.equal(opts.headers.Authorization,'Bearer test-key');return {ok:!fail,status:401,json:async()=>({data:[{id:'vendor/model',name:'Model',supported_parameters:['tools']}]})};};
 (async()=>{

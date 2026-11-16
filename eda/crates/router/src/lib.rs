@@ -102,7 +102,7 @@ impl Router for ExternalRouter {
         let ses = self.work_dir.join("board.ses");
         std::fs::create_dir_all(&self.work_dir).map_err(|e| format!("{}: {e}", self.work_dir.display()))?;
         let _ = std::fs::remove_file(&ses);
-        std::fs::write(&dsn, specctra::write_dsn(design)).map_err(|e| format!("{}: {e}", dsn.display()))?;
+        std::fs::write(&dsn, specctra::write_dsn(design)?).map_err(|e| format!("{}: {e}", dsn.display()))?;
         let fill = |a: &String| a.replace("{dsn}", &dsn.to_string_lossy()).replace("{ses}", &ses.to_string_lossy());
         let status = std::process::Command::new(&self.command[0]).args(self.command[1..].iter().map(fill)).status().map_err(|e| format!("could not run {}: {e}", self.command[0]))?;
         if !status.success() {
@@ -174,6 +174,42 @@ mod tests {
     }
 
     #[test]
+    fn a_connected_island_can_be_reached_at_another_pad() {
+        let mut d = board();
+        d.components = vec![two_pin("R1", 3_000_000, 8_000_000, 0),
+                            two_pin("R2", 15_000_000, 8_000_000, 0),
+                            two_pin("R3", 15_000_000, 12_000_000, 0)];
+        for component in &mut d.components {
+            component.pins.retain(|p| p.number == "2");
+            component.footprint.as_mut().unwrap().pads.retain(|p| p.number == "2");
+        }
+        let node = |r: &str| Node { reference: r.into(), pin: "2".into() };
+        d.nets = vec![Net { name: "A".into(), class: "Wide".into(),
+                           nodes: vec![node("R1"), node("R2"), node("R3")] },
+                      Net { name: "WALL".into(), ..Default::default() }];
+        // Existing thin copper joins R1 and R2 through a gap too narrow
+        // for a new Wide track. R3 must join the island at R2, not R1.
+        d.board.tracks.push(Track { start: Pt::new(4_000_000, 8_000_000),
+            end: Pt::new(16_000_000, 8_000_000), width: 100_000,
+            layer: F_CU.into(), net: "A".into(), ..Default::default() });
+        for layer in [F_CU, B_CU] {
+            for (a, b) in [(600_000, 7_600_000), (8_400_000, 15_400_000)] {
+                d.board.tracks.push(Track { start: Pt::new(10_000_000, a),
+                    end: Pt::new(10_000_000, b), width: 300_000,
+                    layer: layer.into(), net: "WALL".into(), ..Default::default() });
+            }
+        }
+        d.normalize();
+        assert_eq!(unconnected(&d), 1);
+        let out = GridRouter.route(&d, &RouteRules::default()).unwrap();
+        assert!(out.failed.is_empty(), "{:?}", out.failed);
+        assert_eq!(unconnected(&out.design), 0);
+        assert_eq!(&out.design.board.tracks[..d.board.tracks.len()], &d.board.tracks[..]);
+        assert!(!drc(&out.design, &jlcpcb()).violations.iter().any(|v|
+            matches!(v.rule.as_str(), "clearance" | "short")));
+    }
+
+    #[test]
     fn grid_router_connects_everything_and_the_result_is_clean() {
         let d = board();
         assert_eq!(unconnected(&d), 4);
@@ -216,8 +252,8 @@ mod tests {
     #[test]
     fn specctra_out_and_back() {
         let d = board();
-        let dsn = specctra::write_dsn(&d);
-        for needle in ["(pcb \"route\"", "(string_quote \")", "(boundary", "(path pcb 0 0 0 20000 0 20000 -16000 0 -16000 0 0)", "(place \"R4\" 16000 -12000 front 90", "(pin \"Rect[T]Pad_1000x1200_um\" \"1\" -1000 0)", "(net \"C\"", "(pins \"R1-1\" \"R2-1\" \"R4-2\")", "(class \"Wide\" \"\" \"C\"", "(use_via \"Via[0-1]_800:400_um\")", "(width 400)"] {
+        let dsn = specctra::write_dsn(&d).unwrap();
+        for needle in ["(pcb \"route\"", "(string_quote \")", "(boundary", "(path pcb 0 0 0 20000 0 20000 -16000 0 -16000 0 0)", "(place \"R4\" 16000 -12000 front 90", "(pin \"Rect[T]Pad_1000x1200_um\" \"1\" -1000 0)", "(net \"C\"", "(pins \"R1\"-\"1\" \"R2\"-\"1\" \"R4\"-\"2\")", "(class \"Wide\" \"\" \"C\"", "(use_via \"Via[0-1]_800:400_um\")", "(width 400)"] {
             assert!(dsn.replace(['\n', '\t'], " ").split_whitespace().collect::<Vec<_>>().join(" ").contains(needle), "{needle}\n{dsn}");
         }
         // Route with our own router, hand the result over as a session,

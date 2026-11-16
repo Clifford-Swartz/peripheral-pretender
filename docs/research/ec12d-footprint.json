@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "part": "EC12D1564402",
+  "reviewed": "2026-11-12",
+  "status": "drawing-based candidate generated; orientation, physical fit and milling process not qualified",
+  "source": {
+    "maker": "Alps Alpine",
+    "document": "EC12D Series, update 2510, drawing No. 1",
+    "url": "https://tech.alpsalpine.com/cms.media/product_catalog_ec_02_ec12d_en_10e24ee8c4.pdf",
+    "sha256": "b78edc8ae5b7ddc26f86430ec3593500606eff215f55432397b032c9a9c0abcc",
+    "page": 1
+  },
+  "units": "mm",
+  "coordinate_frame": "shaft centre; component/mounting face; x right, y down",
+  "signal_holes": {
+    "diameter": 1.05,
+    "diameter_tolerance": 0.05,
+    "positions": {
+      "A": [
+        -5.55,
+        -4.15
+      ],
+      "B": [
+        5.55,
+        -4.15
+      ],
+      "C": [
+        -5.55,
+        4.15
+      ],
+      "D": [
+        5.95,
+        3.45
+      ],
+      "E": [
+        0,
+        -6.85
+      ]
+    },
+    "cross_check": "The five signal pad centres in MIKROE's ROTARY R Click v100 DXF mask agree, within its export rounding. A and B share a row; E is 2.7 mm above that row."
+  },
+  "mounting_holes": {
+    "drawing_shape": "rectangular",
+    "size": [
+      2.05,
+      2.15
+    ],
+    "size_tolerance": 0.05,
+    "qualification": "Nominal rectangular cutouts, not drilled obround slots. Check mounting-face handedness against the actual part and confirm tab fit with the fabricator including internal tool radius. Footprint-level rectangular and polygon cutouts must survive native checks, routing and CAM read-back.",
+    "centres": [
+      [
+        -5.625,
+        0
+      ],
+      [
+        5.625,
+        0
+      ]
+    ],
+    "derivation": "Drawing No.1: outer opening edges span 13.3 mm symmetrically about x=0; each opening is 2.05 mm wide, so centres are +/-(13.3/2 - 2.05/2) = +/-5.625 mm. Opening centres lie on the horizontal datum."
+  },
+  "release_gate": "Keep parts.json footprint unset, SW2 in description.missing, whole_design false, and fabrication output blocked until mounting-face orientation, physical fit and milling process are qualified. Candidate is excluded from production libraries.",
+  "candidate": "eda/library/experimental/PP_Encoder.pretty/EC12D1564402_DRAFT.kicad_mod",
+  "software_checks": {
+    "status": "passed for isolated 30 x 30 mm coupon, encoder rotated 90 degrees",
+    "signal_drills": 5,
+    "rectangular_cutouts": 2,
+    "edge_segments_in_cam": 12,
+    "cam_readback": "positions and pixels agree; five plated holes",
+    "external_router": "Freerouting 2.5.0: A-to-C connection routed around left frame opening, 6 segments, no vias",
+    "native_drc": "0 errors, 0 unrouted",
+    "kicad_drc": "KiCad 10.0.8: 0 errors, 0 unconnected, 1 library configuration warning",
+    "reproduce": "py scripts/build_ec12d_candidate.py --coupon build/ec12d-candidate --router-command <local-command.json>",
+    "regression_test": "tests/eda/test_pcb_review.py"
+  }
+}

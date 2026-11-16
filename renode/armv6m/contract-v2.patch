@@ -1,0 +1,208 @@
+diff --git a/arch/arm/arch_exports.c b/arch/arm/arch_exports.c
+index b33985d6ab29f91d7073f88436432d5430fc9b44..63189530799b1e36ff47b02bb611cea3269b45ab 100644
+--- a/arch/arm/arch_exports.c
++++ b/arch/arm/arch_exports.c
+@@ -403,6 +403,30 @@ void tlib_set_secure_fault_status(uint32_t value)
+ 
+ EXC_VOID_1(tlib_set_secure_fault_status, uint32_t, value)
+ 
++/* PP's versioned Cortex-M0+ contract. Kept in a separately named library;
++ * the stock arm-m core and all other CPU types remain unchanged. */
++uint32_t tlib_pp_armv6m_contract()
++{
++    return 2;
++}
++EXC_INT_0(uint32_t, tlib_pp_armv6m_contract)
++
++uint32_t tlib_pp_get_mpu_control()
++{
++    return cpu->cp15.c1_sys & 7;
++}
++EXC_INT_0(uint32_t, tlib_pp_get_mpu_control)
++
++void tlib_pp_set_mpu_control(uint32_t value)
++{
++    uint32_t updated = (cpu->cp15.c1_sys & ~7u) | (value & 7);
++    if(updated != cpu->cp15.c1_sys) {
++        cpu->cp15.c1_sys = updated;
++        tlb_flush(cpu, 1, false);
++    }
++}
++EXC_VOID_1(tlib_pp_set_mpu_control, uint32_t, value)
++
+ uint32_t tlib_is_mpu_enabled()
+ {
+     return cpu->cp15.c1_sys & 0x1;
+diff --git a/arch/arm/common.h b/arch/arm/common.h
+index 089431989c976d828273b376fda5107c6bff5f2e..dbd90e07ccaa522a748d7daa9b3de7a6253542ea 100644
+--- a/arch/arm/common.h
++++ b/arch/arm/common.h
+@@ -37,8 +37,26 @@ static inline void store_cpu_offset(TCGv var, int offset)
+ 
+ #define store_cpu_field(var, name) store_cpu_offset(var, offsetof(CPUState, name))
+ 
++#ifdef PP_ARMV6M_TRANSLATION
++/* The separately selected M0+ contract retains the old decoder flags,
++ * so use its exact identity rather than the permissive V7 feature bit.
++ * Check in generated code: this precedes both direct-RAM and slow IO paths. */
++static inline void gen_armv6m_alignment_check(TCGv addr, unsigned int bytes)
++{
++    if(cpu->cp15.c0_cpuid == ARM_CPUID_CORTEXM0PLUS) {
++        TCGv size = tcg_const_i32(bytes);
++        gen_helper_pp_armv6m_alignment(addr, size);
++        tcg_temp_free_i32(size);
++    }
++}
++
++#endif
++
+ static inline TCGv gen_ld32(TCGv addr, int index)
+ {
++#ifdef PP_ARMV6M_TRANSLATION
++    gen_armv6m_alignment_check(addr, 4);
++#endif
+     TCGv tmp = tcg_temp_local_new_i32();
+     tcg_gen_qemu_ld32u(tmp, addr, index);
+     return tmp;
+diff --git a/arch/arm/cpu.h b/arch/arm/cpu.h
+index 6aeafb88bec1bf7e0f82ae8fbc7bcecb0438e731..9abce39d7b542ad7bdaaf5c4c6f4b10cd0d6dc25 100644
+--- a/arch/arm/cpu.h
++++ b/arch/arm/cpu.h
+@@ -906,6 +906,7 @@ static inline int arm_feature(const CPUState *env, int feature)
+ #define ARM_CPUID_CORTEXA9       0x410fc090
+ #define ARM_CPUID_CORTEXA15      0x412fc0f1
+ #define ARM_CPUID_CORTEXM0       0x410cc200
++#define ARM_CPUID_CORTEXM0PLUS   0x410CC601
+ #define ARM_CPUID_CORTEXM23      0x411cd200
+ #define ARM_CPUID_CORTEXM3       0x410fc231
+ #define ARM_CPUID_CORTEXM33      0x411fd210
+diff --git a/arch/arm/helper.c b/arch/arm/helper.c
+index a30d3842559939b0bf57f2b192e7831242a60385..e1e992e9f14a38a4845bd3e1ba8a9af110106a27 100644
+--- a/arch/arm/helper.c
++++ b/arch/arm/helper.c
+@@ -389,6 +389,7 @@ static void cpu_reset_model_id(CPUState *env, uint32_t id)
+             set_feature(env, ARM_FEATURE_THUMB_DIV);
+             set_feature(env, ARM_FEATURE_THUMB2);
+             break;
++        case ARM_CPUID_CORTEXM0PLUS:
+         case ARM_CPUID_CORTEXM0:
+             //  TODO: Those should not be present on M0 processors,
+             //        but some of our samples break without them.
+@@ -664,7 +665,7 @@ static const struct arm_cpu_t arm_cpu_names[] = {
+ 
+     //  TODO: M0+ shouldn't be the same as M3. It doesn't support hardware division.
+     { ARM_CPUID_CORTEXM0,       "cortex-m0"      },
+-    { ARM_CPUID_CORTEXM3,       "cortex-m0+"     },
++    { ARM_CPUID_CORTEXM0PLUS,       "cortex-m0+"     },
+     { ARM_CPUID_CORTEXM3,       "cortex-m1"      },
+     { ARM_CPUID_CORTEXM23,      "cortex-m23"     },
+     { ARM_CPUID_CORTEXM3,       "cortex-m3"      },
+@@ -2845,7 +2846,7 @@ static int get_phys_addr_mpu(CPUState *env, uint32_t address, int access_type, i
+             } else {
+                 background_result = pmsav7_check_default_mapping(address, prot, access_type);
+             }
+-        } else if(!is_user) {
++        } else if(!is_user && (env->cp15.c1_sys & 4)) {
+             background_result = cortexm_check_default_mapping(address, prot, access_type);
+         } else {
+             background_result = TRANSLATE_FAIL;
+@@ -3520,6 +3521,24 @@ inline int get_phys_addr(CPUState *env, uint32_t address, bool is_secure, int ac
+         }
+     }
+ 
++    /* Cortex-M0+ SCS ignores MPU regions/PRIVDEFENA (DUI0662B4.4.3),
++     * retaining privilege and execute-never rules even with MPU disabled.
++     * Check model identity: this tlib deliberately gives M0+ the V7 flag. */
++    if(env->cp15.c0_cpuid == ARM_CPUID_CORTEXM0PLUS && address >= 0xE000E000 && address <= 0xE000EFFF) {
++        *page_size = TARGET_PAGE_SIZE;
++        *phys_ptr = address;
++        *prot = !is_user ? PAGE_READ | PAGE_WRITE : 0;
++        ret = !is_user && access_type != ACCESS_INST_FETCH ? TRANSLATE_SUCCESS : TRANSLATE_FAIL;
++    } else if(env->cp15.c0_cpuid == ARM_CPUID_CORTEXM0PLUS &&
++              (env->v7m.exception == ARMV7M_EXCP_NMI || env->v7m.exception == ARMV7M_EXCP_HARD) &&
++              !(env->cp15.c1_sys & 2)) {
++        /* HFNMIENA=0: the fixed memory map applies inside these handlers.
++         * One-shot entries prevent permissions granted here leaking into
++         * privileged thread execution when the exception returns. */
++        *page_size = 0;
++        *phys_ptr = address;
++        ret = cortexm_check_default_mapping(address, prot, access_type);
++    } else
+     /* Handle v8M specific MPU */
+     if(arm_feature(env, ARM_FEATURE_V8)) {
+         *page_size = TARGET_PAGE_SIZE;
+diff --git a/arch/arm/helper.h b/arch/arm/helper.h
+index ea94192b477fb342a8e6965032e6d85b82f9566e..5620c901f94212d0ce2ef0a34cb0a1bfd0bb8c8a 100644
+--- a/arch/arm/helper.h
++++ b/arch/arm/helper.h
+@@ -11,6 +11,7 @@ int arm_rmode_to_sf(enum arm_fpdecoderm rmode);
+ 
+ #include "def-helper.h"
+ 
++DEF_HELPER_2(pp_armv6m_alignment, void, i32, i32)
+ DEF_HELPER_1(clz, i32, i32)
+ DEF_HELPER_1(sxtb16, i32, i32)
+ DEF_HELPER_1(uxtb16, i32, i32)
+diff --git a/arch/arm/op_helper.c b/arch/arm/op_helper.c
+index 4d68a651de16dc1e3b62249ebaf956e59f69c2d6..32f8410790037de309d6f93ef3ae7c68b0045026 100644
+--- a/arch/arm/op_helper.c
++++ b/arch/arm/op_helper.c
+@@ -217,6 +217,17 @@ void HELPER(wfe)(void)
+     env->wfe = 1;
+ }
+ 
++/* An ARMv6-M unaligned access must fault before any memory transaction.
++ * Restore the faulting instruction, not its next PC; the shared soft-MMU
++ * slow path may otherwise split stores and cause partial peripheral effects. */
++void HELPER(pp_armv6m_alignment)(uint32_t address, uint32_t bytes)
++{
++    if(env->cp15.c0_cpuid == ARM_CPUID_CORTEXM0PLUS && (address & (bytes - 1))) {
++        env->exception_index = EXCP_DATA_ABORT;
++        cpu_loop_exit_restore(env, (uintptr_t)GETPC(), true);
++    }
++}
++
+ void HELPER(exception)(uint32_t excp)
+ {
+     env->exception_index = excp;
+diff --git a/arch/arm/translate.c b/arch/arm/translate.c
+index ce47a64d9a46325f3aeb47358998184d634005b1..bdf7f6cfcc07773eebc9818fa198b3ba022524db 100644
+--- a/arch/arm/translate.c
++++ b/arch/arm/translate.c
+@@ -35,6 +35,7 @@
+ 
+ #include "debug.h"
+ 
++#define PP_ARMV6M_TRANSLATION
+ #include "common.h"
+ #include "translate_vfp.h"
+ 
+@@ -899,12 +900,14 @@ static inline TCGv gen_ld8u(TCGv addr, int index)
+ }
+ static inline TCGv gen_ld16s(TCGv addr, int index)
+ {
++    gen_armv6m_alignment_check(addr, 2);
+     TCGv tmp = tcg_temp_local_new_i32();
+     tcg_gen_qemu_ld16s(tmp, addr, index);
+     return tmp;
+ }
+ static inline TCGv gen_ld16u(TCGv addr, int index)
+ {
++    gen_armv6m_alignment_check(addr, 2);
+     TCGv tmp = tcg_temp_local_new_i32();
+     tcg_gen_qemu_ld16u(tmp, addr, index);
+     return tmp;
+@@ -922,11 +925,13 @@ static inline void gen_st8(TCGv val, TCGv addr, int index)
+ }
+ static inline void gen_st16(TCGv val, TCGv addr, int index)
+ {
++    gen_armv6m_alignment_check(addr, 2);
+     tcg_gen_qemu_st16(val, addr, index);
+     tcg_temp_free_i32(val);
+ }
+ static inline void gen_st32(TCGv val, TCGv addr, int index)
+ {
++    gen_armv6m_alignment_check(addr, 4);
+     tcg_gen_qemu_st32(val, addr, index);
+     tcg_temp_free_i32(val);
+ }

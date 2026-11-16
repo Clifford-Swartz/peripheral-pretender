@@ -21,9 +21,15 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("platform", help="write the board's Renode platform")
     p.add_argument("board", help="board id (tools/pp_web/boards/<id>)")
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--revision", type=int)
+    p.add_argument('--nvm-timing-profile', choices=['observed-nominal', 'published-max'])
     r = sub.add_parser("run", help="run an ELF on the board's platform")
     r.add_argument("elf", type=Path)
     r.add_argument("--board", default="ev15n46a")
+    r.add_argument("--revision", type=int)
+    r.add_argument('--nvm-timing-profile', choices=['observed-nominal', 'published-max'])
+    r.add_argument("--mips", type=int)
+    r.add_argument("--max-block-size", type=int)
     r.add_argument("--seconds", type=float, default=3.0,
                    help="virtual seconds to run (default 3)")
     r.add_argument("--log", action="store_true", help="print Renode's log")
@@ -58,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         return lockstep.main(argv[1:])
     args = ap.parse_args(argv)
     if args.command == "platform":
-        plat = generate(args.board, args.out)
+        plat = generate(args.board, args.out, revision=args.revision, nvm_timing_profile=args.nvm_timing_profile)
         print(f"{plat.repl} ({len(plat.pydev)} register blocks, console "
               f"{plat.console or 'none'})")
         return 0
@@ -75,16 +81,19 @@ def main(argv: list[str] | None = None) -> int:
     try:
         clicks = dict(c.split("=", 1) for c in args.click)
         res = run(args.elf, args.board, args.seconds, clicks=clicks,
-                  circuit=args.circuit, tick_us=args.tick_us, wave=args.wave)
+                  circuit=args.circuit, tick_us=args.tick_us, wave=args.wave, revision=args.revision,
+                  mips=args.mips, max_block_size=args.max_block_size, nvm_timing_profile=args.nvm_timing_profile)
     except RenodeNotFound as exc:
         print(f"pp_renode: {exc}", file=sys.stderr)
         return 127
-    except (CosimError, HostError) as exc:
+    except (CosimError, HostError, ValueError) as exc:
         print(f"pp_renode: {exc}", file=sys.stderr)
         return 1
     sys.stdout.write(res.uart)
     if args.log:
         sys.stderr.write(res.log)
+    if res.nvm_timing is not None:
+        print('[pp_renode] NVM timing scenario: ' + res.nvm_timing['profile']['id'] + '; not hardware timing equivalence', file=sys.stderr)
     print(f"[pp_renode] {res.seconds:g} s on {args.board}: "
           + (f"PP:EXIT {res.firmware_exit}" if res.firmware_exit is not None
              else "no PP:EXIT"), file=sys.stderr)

@@ -1,0 +1,761 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-15T21:21:14.964225+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "scope": "Exact-C0 RTC GP correction closes the exercised36-check original-model failure using the unchanged hardware-passing ELF. Three register views,48 GP patterns, busy onset/bounded completion, reset cleanup and six live compare gates pass with exactly equal UART. A fresh RTC/DMAC/ADCSEQ/WDT/RTC-GP subset and board boot pass; a separate EVSYS RTC-PER0 consumer pair passes. Unknown/B0/other parts retain old behavior;32 portability checks and a fresh MC00 RTC exact golden pass. Current limitations are reconciled with every prior paragraph mapped and all historical/negative evidence preserved.",
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "all_rtc_modes_qualified": false,
+  "full_gp_mode_qualified": false,
+  "model_behavior_changed": true,
+  "rtc_gp_checked_subset": "passed",
+  "results": [
+    {
+      "case": "rtc",
+      "peripheral": "RTC",
+      "scope": "counting, periodic flags, compare, calendar, alarm, IRQ and clock gating",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "cc2bed086792135224f70beb0cf9e4b45413b476abd17298ce1185cd193037e0",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\5b9f9cc3-23e8-4115-90dd-7500085aa269\\report.json",
+      "report_sha256": "3cb00bf5b1a59718b3d8cdda0ac0704f9ec30878ebe73e19e758db89ccae232e",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP rtc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nafter swrst: CTRLA=0x0000 SYNCBUSY=0x00 RTCSEL=0x00\nmode0: rate-100ms-ok=0x1\nperiodic: per0-2=0x07 per7=0x0\nmatchclr: cmp0=0x1 cmp0+ovf=0x8100 restarted=0x1\nmode1: ovf=0x1 cmp0=0x1 cmp1=0x0\ncalendar: leap=0x00BA0000 plain=0x04C20000 alarm=0x1\nirq: three-cmp0=0x1\nno clock: enable-busy=0x1 after-clock=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP rtc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nafter swrst: CTRLA=0x0000 SYNCBUSY=0x00 RTCSEL=0x00\nmode0: rate-100ms-ok=0x1\nperiodic: per0-2=0x07 per7=0x0\nmatchclr: cmp0=0x1 cmp0+ovf=0x8100 restarted=0x1\nmode1: ovf=0x1 cmp0=0x1 cmp1=0x0\ncalendar: leap=0x00BA0000 plain=0x04C20000 alarm=0x1\nirq: three-cmp0=0x1\nno clock: enable-busy=0x1 after-clock=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "dmac",
+      "peripheral": "DMAC",
+      "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "e095a812a82d8dec97b93f49e25075279b0aa0a891964f1d4b272b6484cf3d8b",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\f134e58b-2c82-4f7e-94be-06cc9ca635b1\\report.json",
+      "report_sha256": "6d2b8241435d2f46585660cbc3690859fc70f1adbd57bb569ba5775ae34aa189",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0019 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0018 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "adcseq",
+      "peripheral": "ADC0 sequence/events/DMA and ADC0/ADC1 dual flags",
+      "scope": "C0 generated unloaded EIC stimulus, exact named event/user/result-DMA IDs; internal timing deltas, free-run/scan/overrun order, START/STARTINV/SYNC flush, RESRDY event, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. No external analog accuracy, full ADC1, all IRQ/DMA, PVT, cycle accuracy or complete mode qualification.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "d80ac9b08fd061f966ec59a6824ce4b82ea50a56ed87239903fb8b50050545cc",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\061ee761-e219-4a96-851e-d05caa77e200\\report.json",
+      "report_sha256": "b17532fc46af76a8f884ce2b8144a2f7186fb6a3114ec5cee6c6e7c3e441b8b0",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=474 startup=500 less_8b=96 more_s15=480 more_offcomp=96 more_avg16=6256 ok\nfreerun period=414 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=415 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=494 start_inv=492 flush_gap=499 after_flush=413 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP adcseq: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nadcseq-fixture: PA04 EXTINT4 EIC20 RESRDY68 START28 SYNC29 DMA42\ntiming conv12=486 startup=432 less_8b=120 more_s15=486 more_offcomp=96 more_avg16=6246 ok\nfreerun period=418 ok\nsequence seqstatus1=0x9A seqstatus2=0x1B core_below_ana=0x01 apart=414 ended=0x00 unread_flags=0x03 unread_seqstatus=0x1B last_is_ana=0x01 repeat_busy=0x01 repeat_turns=0x01 ok\nevents start=498 start_inv=492 flush_gap=498 after_flush=414 resrdy_event=0x01 ok\ndma tcmpl=0x02 turns=0x01 steady=0x01 ok\ndual both=0x03 interleave=0x99 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "wdt",
+      "peripheral": "WDT normal/window/early-warning and six reset paths",
+      "scope": "C0 generated exact DSU guard, bounded U2251 masks/synchronization/enable-protection, normal EW/restart/IRQ, legal window clears and six retained-SRAM reset paths with unchanged strict timing windows. No ALWAYSON or UserRow/fuse writes, all-period/PVT/sleep/debug or complete WDT qualification.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "46b4a5b130cce66fed829a3307b9364a2527801a4d2307ff3f0f39ee87dd43ed",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\52278478-6f2c-4e68-a9d7-020ebc6ac25f\\report.json",
+      "report_sha256": "c148b04b7873a5d51275998d683b14b6141fe44859037a8229979ceaa428f301",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nmasks config_ff=0xFF config_00=0x00 ewctrl_ff=0x0F sb_wen=0x04 wen_us=3106 ctrla_wen=0x04 intenset_ff=0x01 intenclr_ff=0x00 intflag_ff=0x00 clear_rd=0x00 ok\nsync sb_en=0x02 ctrla_now=0x02 en_us=3280 sb_clr=0x10 clr_us=2964 clr2_write_us=4 clr2_us=2965 off_us=2970 sb_dclr=0x10 dclr_us=2966 ok\nprotect config=0x0B ewctrl=0x0A ctrla_en_wen=0x02 ctrla_off_wen=0x00 ctrla_both=0x06 ctrla_off=0x04 ok\new_normal en_us=3008 ew_us=65415 flag_after_clear=0x01 ew2_us=66356 ok\nrestarts reenable_ew_us=33675 clear_ew_us=34448 ok\nirq irqs=0x1 irq_us=34275 irqs2=0x2 irq2_us=34316 ok\nwindow ew_us=65803 ew2_us=65954 ok\ntimeout armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\ntimeout reset rcause=0x20 after_us=34373 seen=0x01 ctrla=0x00 ok\new_late armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\new_late reset rcause=0x20 after_us=18617 seen=0x00 ctrla=0x00 ok\nbadkey_off armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nbadkey_off reset rcause=0x20 after_us=3510 seen=0x00 ctrla=0x00 ok\nbadkey_on armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nbadkey_on reset rcause=0x20 after_us=2510 seen=0x00 ctrla=0x00 ok\nwindow_early armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nwindow_early reset rcause=0x20 after_us=2215 seen=0x00 ctrla=0x00 ok\nwindow_timeout armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nwindow_timeout reset rcause=0x20 after_us=66205 seen=0x01 ctrla=0x00 ok\nwdt: 13 checks complete; ALWAYSON not set\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nmasks config_ff=0xFF config_00=0x00 ewctrl_ff=0x0F sb_wen=0x04 wen_us=3860 ctrla_wen=0x04 intenset_ff=0x01 intenclr_ff=0x00 intflag_ff=0x00 clear_rd=0x00 ok\nsync sb_en=0x02 ctrla_now=0x02 en_us=3828 sb_clr=0x10 clr_us=2928 clr2_write_us=3 clr2_us=2925 off_us=2930 sb_dclr=0x10 dclr_us=2927 ok\nprotect config=0x0B ewctrl=0x0A ctrla_en_wen=0x02 ctrla_off_wen=0x00 ctrla_both=0x06 ctrla_off=0x04 ok\new_normal en_us=3863 ew_us=65387 flag_after_clear=0x01 ew2_us=65430 ok\nrestarts reenable_ew_us=33202 clear_ew_us=33701 ok\nirq irqs=0x1 irq_us=34115 irqs2=0x2 irq2_us=33722 ok\nwindow ew_us=65366 ew2_us=65210 ok\ntimeout armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\ntimeout reset rcause=0x20 after_us=33263 seen=0x01 ctrla=0x00 ok\new_late armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\new_late reset rcause=0x20 after_us=18402 seen=0x00 ctrla=0x00 ok\nbadkey_off armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nbadkey_off reset rcause=0x20 after_us=3802 seen=0x00 ctrla=0x00 ok\nbadkey_on armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nbadkey_on reset rcause=0x20 after_us=2990 seen=0x00 ctrla=0x00 ok\nwindow_early armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nwindow_early reset rcause=0x20 after_us=2302 seen=0x00 ctrla=0x00 ok\nwindow_timeout armed\nPP wdt: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nwindow_timeout reset rcause=0x20 after_us=65406 seen=0x01 ctrla=0x00 ok\nwdt: 13 checks complete; ALWAYSON not set\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "rtcgpcheck",
+      "peripheral": "RTC GP/compare sharing checked subset",
+      "scope": "C0 three views, valid calendar baselines, GP disabled/read/write rules, GP0-to-GP1 staging, GP1 independence, immediate GP busy flags/bounded completion, 48 patterns, SWRST and six live compare-gating controls; exact synchronization latency, partial accesses, races/retention and full RTC remain open.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "9d61f0ff5c5a68751827b96c4f9ee6bfa32b4a076ca319e30465fb411fc742fe",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\eb1e6a00-ea5f-453c-9990-33bdc22b122c\\report.json",
+      "report_sha256": "e64ce00e22a7e21b79259055592a25bc80ce4c0d2733de4a71d6aab76d3ee402",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP rtcgpcheck: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrtcgpcheck mode=0x0 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x0 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x0 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x0 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck mode=0x1 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x1 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x1 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x1 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x0 compare_flags=0x0300 ok\nrtcgpcheck mode=0x2 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x2 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x2 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x099EC7AD ok\nrtcgpcheck mode=0x2 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck: three views, 48 GP patterns and six compare gates checked\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP rtcgpcheck: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrtcgpcheck mode=0x0 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x0 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x0 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x0 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck mode=0x1 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x1 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x1 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x1 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x0 compare_flags=0x0300 ok\nrtcgpcheck mode=0x2 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x2 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x2 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x099EC7AD ok\nrtcgpcheck mode=0x2 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck: three views, 48 GP patterns and six compare gates checked\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "evsys",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "74db30142a788347103629b8a78b0e9394658fdff4d9faa09ac9c662df0afe3b",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\48c7b4f0-f405-417c-a2b3-2f529cca7f81\\report.json",
+      "report_sha256": "6d240cd563921763b374e6bd17d11c7573b62efb65450f93e4763c69722cd267",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "unchanged_elf_pair_results": [
+    {
+      "case": "rtcgpcheck",
+      "peripheral": "RTC GP/compare sharing checked subset",
+      "scope": "C0 three views, valid calendar baselines, GP disabled/read/write rules, GP0-to-GP1 staging, GP1 independence, immediate GP busy flags/bounded completion, 48 patterns, SWRST and six live compare-gating controls; exact synchronization latency, partial accesses, races/retention and full RTC remain open.",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "146f56cfdc66724b96b66492b166fd0c46350d7ed5f83aa2e270d2ae810106b7",
+      "report_path": "E:\\pp-jh01-rtcgpcheck1\\p\\.pp\\runs\\fa6d6c6c-4761-4159-9e45-a1164ca84493\\report.json",
+      "report_sha256": "391493501bc40fd34b68e3b4bbe353693d0671acccdc342c03e82dd22ba64e5b",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP rtcgpcheck: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrtcgpcheck mode=0x0 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x0 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x0 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x0 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck mode=0x1 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x1 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x1 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x1 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x0 compare_flags=0x0300 ok\nrtcgpcheck mode=0x2 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x2 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x2 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x099EC7AD ok\nrtcgpcheck mode=0x2 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck: three views, 48 GP patterns and six compare gates checked\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP rtcgpcheck: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrtcgpcheck mode=0x0 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x0 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x0 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x0 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck mode=0x1 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x1 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x1 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x1 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x0 compare_flags=0x0300 ok\nrtcgpcheck mode=0x2 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x2 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x2 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x099EC7AD ok\nrtcgpcheck mode=0x2 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck: three views, 48 GP patterns and six compare gates checked\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "workflow_results": [
+    {
+      "case": "boardboot",
+      "peripheral": "Board boot workflow",
+      "scope": "Exact Nano startup register/device checks, PA19 active-low LED output/input readback, SYSRESETREQ cause, retained RAM cookie and data/BSS startup after reset; no optical/electrical-corner qualification",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "43dd4f8da663d44ec5393883043c5b70c86bd57263ea8373d909273e23b84fe1",
+      "report_path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\0a27ba6f-96f7-4d36-8c3f-d90c22e45220\\report.json",
+      "report_sha256": "622242ff5b7b4a4a460629103ed0d49227b41a11325a3b65feca5ba9c1f79d15",
+      "simulation_revision": 2,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: initial boot\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200323 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: request system reset\nPP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: after system reset\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 rcause=0x40 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200323 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: reset and LED readback complete\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: initial boot\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200220 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: request system reset\nPP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: after system reset\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 rcause=0x40 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200220 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: reset and LED readback complete\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "02d2d7f74f9eacc7c8738024139d16bc3adeca800b767757f51db42086e362e2",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "affected_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-matrix1.json",
+      "sha256": "a5c1ccf95b92e285bab79683ca8be94833cd4e93955907c37213305da553a586"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\4e671669-0d2e-4cfa-bff9-0235f74293e6\\suite-report.json",
+      "sha256": "67ff87f1b694d2354bd86551ba161d384db028a6ba4c3c28b21db72c44000e1b"
+    },
+    "fresh_cases": 6
+  },
+  "unchanged_elf_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-after-pair1.json",
+      "sha256": "b98e5016258f8f1551229900aa332536704002cc1fa4dfa90793b2e6bda7ae90"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-rtcgpcheck1\\p\\.pp\\runs\\aff9fafa-7c2e-42d7-ae1a-e59da20220df\\suite-report.json",
+      "sha256": "91a94493085badc822469bba283b1c04dc1e91b154f5215285421e984b89359c"
+    },
+    "fresh_cases": 1
+  },
+  "rtc_event_consumer_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-evsys-pair1.json",
+      "sha256": "0b33220fc02cffc72e2a7d1e651683cbb03b59d049600e57f808e8970c0ef0b6"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-rtcgpcheck2\\p\\.pp\\runs\\58de02bf-0604-4277-b5e9-f835a0978999\\suite-report.json",
+      "sha256": "8e588957752f253a25db7a75277b8321ff18bb948e9df437c37aab2b094378e3"
+    },
+    "fresh_cases": 1
+  },
+  "original_failure": {
+    "matrix": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-before-pair1.json",
+      "sha256": "43b8f2a03f9e1e2259e2e8a115778c5b1dc900abdb761fa548f002e939c98d65"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-rtcgpcheck1\\p\\.pp\\runs\\1ced5abc-29d3-4d88-b4bb-66e21e8e5072\\report.json",
+      "sha256": "c0326b2ca0d14de679d779cd81da2ae9a5e4e8928766019bc532e6f53289c547"
+    },
+    "status": "diverged",
+    "hardware_status": "passed",
+    "simulation_status": "failed",
+    "firmware_exit_before": 36,
+    "firmware_exit_after": 0,
+    "firmware_sha256": "146f56cfdc66724b96b66492b166fd0c46350d7ed5f83aa2e270d2ae810106b7",
+    "same_elf_before_after": true,
+    "hardware_uart": "PP rtcgpcheck: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrtcgpcheck mode=0x0 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x0 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x0 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x0 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x0 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck mode=0x1 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x1 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x1 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x1 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x24681357 ok\nrtcgpcheck mode=0x1 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x0 compare_flags=0x0300 ok\nrtcgpcheck mode=0x2 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp0_enabled busy=0x00030000 gp0=0x1234ABCD gp1=0x1234ABCD compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x00000000 ok\nrtcgpcheck mode=0x2 gp0_rewrite busy=0x00030000 gp0=0xFEDC4567 gp1=0xFEDC4567 compare=0x00000000 ok\nrtcgpcheck-vectors mode=0x2 patterns=0x10 errors=0x0000 ok\nrtcgpcheck mode=0x2 compare_restored busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x099EC7AD ok\nrtcgpcheck mode=0x2 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x1 compare_flags=0x0000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck: three views, 48 GP patterns and six compare gates checked\nPP:EXIT 0\n",
+    "simulation_uart": "PP rtcgpcheck: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrtcgpcheck mode=0x0 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x0 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0xA1B2C3D4(expected 0x00000000) compare=0x13572468 FAIL\nrtcgpcheck mode=0x0 gp0_enabled busy=0x00000000(expected 0x00030000) gp0=0x1234ABCD gp1=0xA1B2C3D4(expected 0x1234ABCD) compare=0x13572468(expected 0x00000000) FAIL\nrtcgpcheck mode=0x0 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x13572468(expected 0x00000000) FAIL\nrtcgpcheck mode=0x0 gp0_rewrite busy=0x00000000(expected 0x00030000) gp0=0xFEDC4567 gp1=0x89ABCDEF(expected 0xFEDC4567) compare=0x13572468(expected 0x00000000) FAIL\nrtcgpcheck-vectors mode=0x0 patterns=0x10 errors=0x0040(expected 0x0000) FAIL\nrtcgpcheck mode=0x0 compare_restored busy=0x00000000 gp0=0xC001D00D(expected 0x00000000) gp1=0x65A48A57(expected 0x00000000) compare=0x24681357 FAIL\nrtcgpcheck mode=0x0 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x0 gp_enabled=0x1 compare_flags=0x0100(expected 0x0000) FAIL\nrtcgpcheck-gate mode=0x0 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck mode=0x1 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x13572468 ok\nrtcgpcheck mode=0x1 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0xA1B2C3D4(expected 0x00000000) compare=0x13572468 FAIL\nrtcgpcheck mode=0x1 gp0_enabled busy=0x00000000(expected 0x00030000) gp0=0x1234ABCD gp1=0xA1B2C3D4(expected 0x1234ABCD) compare=0x13572468(expected 0x00000000) FAIL\nrtcgpcheck mode=0x1 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x13572468(expected 0x00000000) FAIL\nrtcgpcheck mode=0x1 gp0_rewrite busy=0x00000000(expected 0x00030000) gp0=0xFEDC4567 gp1=0x89ABCDEF(expected 0xFEDC4567) compare=0x13572468(expected 0x00000000) FAIL\nrtcgpcheck-vectors mode=0x1 patterns=0x10 errors=0x0040(expected 0x0000) FAIL\nrtcgpcheck mode=0x1 compare_restored busy=0x00000000 gp0=0xC001D00D(expected 0x00000000) gp1=0x65A48A57(expected 0x00000000) compare=0x24681357 FAIL\nrtcgpcheck mode=0x1 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x1 gp_enabled=0x1 compare_flags=0x0300(expected 0x0000) FAIL\nrtcgpcheck-gate mode=0x1 gp_enabled=0x0 compare_flags=0x0300 ok\nrtcgpcheck mode=0x2 compare_written busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x04864146 ok\nrtcgpcheck mode=0x2 gp1_no_enable busy=0x00000000 gp0=0x00000000 gp1=0xA1B2C3D4(expected 0x00000000) compare=0x04864146 FAIL\nrtcgpcheck mode=0x2 gp0_enabled busy=0x00000000(expected 0x00030000) gp0=0x1234ABCD gp1=0xA1B2C3D4(expected 0x1234ABCD) compare=0x04864146(expected 0x00000000) FAIL\nrtcgpcheck mode=0x2 gp1_independent busy=0x00000000 gp0=0x1234ABCD gp1=0x89ABCDEF compare=0x04864146(expected 0x00000000) FAIL\nrtcgpcheck mode=0x2 gp0_rewrite busy=0x00000000(expected 0x00030000) gp0=0xFEDC4567 gp1=0x89ABCDEF(expected 0xFEDC4567) compare=0x04864146(expected 0x00000000) FAIL\nrtcgpcheck-vectors mode=0x2 patterns=0x10 errors=0x0040(expected 0x0000) FAIL\nrtcgpcheck mode=0x2 compare_restored busy=0x00000000 gp0=0xC001D00D(expected 0x00000000) gp1=0x65A48A57(expected 0x00000000) compare=0x099EC7AD FAIL\nrtcgpcheck mode=0x2 after_reset busy=0x00000000 gp0=0x00000000 gp1=0x00000000 compare=0x00000000 ok\nrtcgpcheck-gate mode=0x2 gp_enabled=0x1 compare_flags=0x0100(expected 0x0000) FAIL\nrtcgpcheck-gate mode=0x2 gp_enabled=0x0 compare_flags=0x0100 ok\nrtcgpcheck: three views, 48 GP patterns and six compare gates checked\nPP:EXIT 36\n"
+  },
+  "model": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\a9e8b7123d010ede42ca7d70.dll",
+    "sha256": "f5d5f7f5ba964d27b49bd7c81e43ab8f63527954f2f7dade02145c2a99e55b4c"
+  },
+  "latency_contract": "Nominal two-source-clock GP synchronization; exact latency/phase not qualified",
+  "current_limitations": [
+    "Evidence is scoped to one PIC32CM5164JH01048 C0/revision2 board. The53-instance queue has29 source-reviewed instances and510 prospective mode entries; no complete instance/board/electrical qualification is implied, and24 instance reviews remain pending.",
+    "CCL: tested internal TC/TCC logic and unloaded LUT0 IO pass. Biased PA08/PA09 LUT1 pins need reviewed external stimulus; forbidden RS remains diagnostic only. Wider truth/sequencer/filter/event/pin/sleep/debug limits remain open.",
+    "NVMCTRL: checked commands/data/ECC and nominal-location timings pass. Per-cell/payload pulse variation and PVT are not modeled; direct-fetch/NVM-row/debugger ECC, cache/power/AHB and advanced paths remain engineering work.",
+    "TC/TCC: exact paired/shared-clock/shared-IRQ roles and instance reductions are planned, not fully qualified. Advanced fault/capture/waveform extensions, optional units, widths, clocks/sleep/debug and full IRQ/DMA/event/timing interactions remain open.",
+    "DIVAS: arithmetic/access/protection subset passes. Two fixed-DLZ BUSY traces differ; operation timing, clock/gating/sleep, pending reset and invalid IOBUS triggers remain engineering work. Observation collection is not timing conformance.",
+    "Execution: CPU-rate/block-size settings are attested; instruction pipeline, memory/bus cycles and exact peripheral synchronization latency are not guaranteed. Passing bounded timing windows is not cycle accuracy or PVT equivalence.",
+    "Inventory/fixtures: TSENS is absent on this exact device. The existing FREQM full test requires an unpopulated12MHz crystal; feasible internal-clock/source coverage still needs software work. External serial/analog/bus peers need reviewed fixtures, and missing model/test software remains engineering work.",
+    "RSTC: software-reset startup/cause and six WDT reset-cause paths have scoped evidence. External/POR resets, RTC/OSC32KCTRL/GCLK/WRTLOCK and other domain retention, sleep/debug reset behavior remain open.",
+    "PORT: PA19 DIR/OUT/IN and selected unloaded digital pull routes pass subsets. Full mux/alias/IOBUS/event/sleep/electrical coverage remains open. Optical LED polarity, touch rework references, CDC direction labels and fitted LIN identity remain source conflicts requiring inspection.",
+    "Debug: tested native word-access cause/ID/lifecycle and direct Renode GDB write/read/read-write watches pass. PP cppdbg/MIEngine frontend still advertises write only; read/read-write frontend support is a software gap. All modes/widths/ranges, capacity/expressions/unwind, reliability and full UI/PP-chat workflows remain open.",
+    "CAN0/1: four internal classic/FD/BRS frames per controller pass, without PORT/transceiver changes. Full DLC/ID/RTR/filtering, RX FIFOs/dedicated buffers, TX queue/cancel/events, errors/bus-off, bit scheduling/rates/TDC/timestamps/timeouts, external buses/pads, clocks/reset/sleep/debug/PAC and DMAC-debug remain unqualified.",
+    "SERCOM0..5: checked SPI same-pad patterns/configurations, enable protection, IBON/overflow/RX-disable recovery and masked-NVIC pending subsets pass. SERCOM1 logs in RAM/restores UART with SCK unmuxed. External peer phase/order/edge/baud/electrical interoperability, other mux/DOPO/DIPO/SS/client/address/preload/wake modes, actual ISR/error/SSL dispatch, DMA/races/interleaved pressure/abort, clocks/sleep/debug and broader USART/I2C/LIN remain open.",
+    "EIC/EVSYS: source inventories now exist, with scoped PA04/EXTINT4 and PA10/EXTINT10 digital clock/IRQ/event tests. NMI, temporal majority-filter/debounce, broad pin/path/channel/user/generator, backpressure/overrun/IRQ, wake/sleep/debug and timing/error races remain work. Sparse EVSYS count/ID source discrepancies remain explicit.",
+    "ADC0/1: internal reference/supply, ADC0 timing/scan/overrun/event/flush/result-DMA and dual-ready flag subsets pass. Independent ADC1 paths, all formats/averaging/oversampling, calibration, window/correction/buffering, full interrupt/DMA pressure, differential/external/reference/accuracy/source-impedance/PVT and sleep/debug remain open.",
+    "WDT: thirteen checked mask/sync/protection/EW/restart/IRQ/window/reset cases pass without widening windows. All periods/phases, busy-key races, clocks/APB gating, sleep/debug, broader reset retention and oscillator/PVT accuracy remain work. Physical tests never set ALWAYSON or program UserRow/fuses; ALWAYSON-setting work is offline/simulator-only.",
+    "RTC: the original GP survey and36-check original-model failure are retained; the exact-C0 corrected subset now passes three views,48 GP patterns, immediate busy/bounded completion, reset and six live compare gates. Nominal two-clock GP completion is not a measured latency contract. Exact sync phase/latency, partial accesses, busy/enable/write races, shared-buffer behavior beyond the tested sequences, retention, 12-hour/calendar/alarm/correction/event/IRQ/sleep/debug modes remain open. DFP timestamp62/tamper parameters still conflict with the documented no-DMA register/pin surface.",
+    "DMAC: memory/descriptor/CRC/event/IRQ and ADC0 result-DMA subsets pass. All12-channel/address/count/trigger/arbitration/preemption/live-list/suspend/abort/error/writeback/CRC/QoS/clock/sleep/debug modes remain incompletely tested. Do not invent timestamp62 data or CHEVCTRLx registers from conflicting generic metadata/prose.",
+    "Dated evidence: the earlier uniformly fresh full16-case matrix, later affected subsets and workflow pairs retain their own scopes and hashes. The current standard manifest has19 cases; no fresh full19-case/whole-board result is claimed. Full integration/debug/UI/real PP-chat acceptance and validation of the next-board procedure remain pending.",
+    "PCB/board graph: reviewed J5 contacts and identity migration have scoped graph/view evidence, not physical signal, transceiver, full UI or manufacturing qualification. The96 anchors/80 connectable endpoints and image-derived0.2mm position uncertainty are planning data, not manufacturing coordinates. Fitted population/options and electrical fixtures need inspection.",
+    "Persistent configuration/security: read-only source/default/identity and offline checks do not qualify programming fuses, security or persistent locks. Those physical writes remain excluded from this goal."
+  ],
+  "limitation_reconciliation": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-limitations-reconciliation1.json",
+    "sha256": "b9af4752f0308db9023272fe9c06ce295a20a16eaaf7869619650b60a14858b6"
+  },
+  "previous_wdt_and_rtc_observation_record": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-wdt-rtc-2026-11-15.json",
+    "sha256": "9c5a5c7581b3c201de02de5448b1711ca9ea6981759851ce6a7d39948b642950"
+  },
+  "previous_full16_case_matrix": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spibuf-full-matrix1.json",
+    "sha256": "ecf11f7d9c9bf316343135ff53e28f6fa6373c1a8801ae24e1480443a4e719fe"
+  },
+  "inputs": {
+    "tools/pp_renode/models/PP_Rtc.cs": "48047915b23e12640000400d073ffe1c5156d04a35dab734b42ef30608d8f1b1",
+    "tools/pp_renode/models/PP_RegBlock.cs": "cd1387716c8c06421f0d5930f302a6def5efc309f544f09592842ab0df3a6a23",
+    "tools/pp_renode/platform.py": "260a014a07c2851dbb41ad59cead22506675cf3ff9c9b5359dde5e9403645abd",
+    "firmware/hello/tests/rtcgpcheck.c": "3b61ffc8ea1f63664b1e9ae5330204221fc1db6ad8d98631d40b6bde4926f318",
+    "firmware/hello/tests/rtcgp.c": "a4478c1cce7a05e3ec38e361b1d0ec8f12302f168a6e94db6457027414bd8849",
+    "firmware/hello/src/check.h": "dcea70b8085c0a687126531bf71dd96665cff2b54fc0ad72710b4e8bad58ed9d",
+    "tools/pp/identity_fixture.py": "966e3a5c6442dc89d98b4c78741545f4f37b1bc33eb20d97f468535fbed839e9",
+    "acceptance/selftests/ev29g58a.json": "7586da52b33671b553a47c6ce650189e7b69612d697527087eba2b354a059c74",
+    "tests/test_peripheral_fixture.py": "8b818a46c0430cc0928ab42835ba3f09d2d7f0d8a06a224fae6726070bbd0de8",
+    "tests/test_model_registry.py": "8d53cd901bcb2ed31ea98b4beceea1c7ef5e6384cdfd54c2f23fd0cf10d870b8",
+    "tests/renode/test_peripheral_portability.py": "7bc28796c2a278a742494ba556ba0bbed5fa7d6c434d6345fa097068321eafeb",
+    "tools/pp_web/boards/ev29g58a/mode-plan.json": "b6e50c277c789f3a7222acdc2cb922d92fa4b27382f17e7567123b1a1d955215",
+    "docs/design/board-qualification.md": "25b330d1a2ec706642e2ca482a6445f0b61c7d0241c8099f8cf2d64b18e07924",
+    "docs/research/peripherals/wdt-rtc-jh01-c0.md": "9d4a7cfabc7cd020a69b7ba31a89fe3f3438051230a590dc400a3195c4ce5239"
+  },
+  "proof_files": [
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-before-pair1.json",
+      "sha256": "43b8f2a03f9e1e2259e2e8a115778c5b1dc900abdb761fa548f002e939c98d65"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-after-pair1.json",
+      "sha256": "b98e5016258f8f1551229900aa332536704002cc1fa4dfa90793b2e6bda7ae90"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-matrix1.json",
+      "sha256": "a5c1ccf95b92e285bab79683ca8be94833cd4e93955907c37213305da553a586"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-evsys-pair1.json",
+      "sha256": "0b33220fc02cffc72e2a7d1e651683cbb03b59d049600e57f808e8970c0ef0b6"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-fixed-simulation1.json",
+      "sha256": "03ce1a590e756b3c909d24c90d755aac55b0719746f9a14fc77cb295949133b2"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-original-survey-fixed1.json",
+      "sha256": "b01d75943620f5e2d8e1d1509cfa339b3011c28fc362751368812dc65f854b48"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-mc00-regression1.json",
+      "sha256": "ea817a7fdd1f63d224e71452c4f2439d69ef6fa57bee2982b027708c440070ca"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-mc00-build1.log",
+      "sha256": "b06a615b52390be2a0d933a7568b6e0edbc2eeae46404f9bcd03dbc066ca31e7"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-portability1.xml",
+      "sha256": "b31f92f3c5cc54f7d92f7b0a7bd9b2b40abf127f03813013833971a09f38207c"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-limitations-reconciliation1.json",
+      "sha256": "b9af4752f0308db9023272fe9c06ce295a20a16eaaf7869619650b60a14858b6"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\ev29g58a-before-rtcgpcheck.json",
+      "sha256": "e0b521391af642593266edb838268e781bc579a388b4d2d2cc09ab506629afb8"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\PP_Rtc-gp-before.cs",
+      "sha256": "f8683752fc61f03595793a98e89978db9d265a46b384dfbcd14d0cc4452f49d6"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\rtc-gp-platform-before.py",
+      "sha256": "80dbb14cf5ac979d316ae7470d401de684f668398f599bced8920a1cb1129de4"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-queue-before1.json",
+      "sha256": "d8b760f94add13ea37864f544559b148b1c8086178973c971355700ad826b0e8"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-runtime-stage-before-pair1.json",
+      "sha256": "015cb9f7e6cc7d1b63bd78af8a78ec0bc4af705e1f58a57c908b0d3d77d851d3"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-restore1.json",
+      "sha256": "2dfa67da0355e1fdb83f466263dd0b72628ec9062658a5fc103edb82b2042fa3"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-restore2.json",
+      "sha256": "5bc280c83dcba43e4267d50942e7fc4366a1da60cecee145498d83783d040865"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgp-demo-health1.json",
+      "sha256": "68cbda95fea220461920ad75092441a4d6d8bb8f778771e3a12da1d44343ca57"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-postmetadata1.xml",
+      "sha256": "5f80ddfd6b126a90a4724c7f5bfae24f34667ebf5510431fb8bd9dd7915494c6"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\test_model_registry-before-optical-casefold.py",
+      "sha256": "eb7ae99146c7388931f9e84bac632c67e6f67dd1fbafb848836f35bab1e66b24"
+    }
+  ],
+  "remaining": [
+    "RTC GP: nominal two-source-clock synchronization is not a measured latency/phase contract. Measure timing and exercise partial accesses, busy/enable/write races, untested buffer/compare sequences, retention and sleep/debug; this checked subset does not complete the GP mode or RTC.",
+    "RTC: twelve-hour/calendar/alarm/correction/event/IRQ and other untested mode acceptance remains open; DFP timestamp62/tamper parameters still conflict with the documented register/pin/no-DMA surface.",
+    "All510 catalog entries remain incomplete/prospective across29 reviewed instances. Continue the24 remaining descriptor-instance reviews, starting with MCLK, OSCCTRL, OSC32KCTRL and SUPC, and implement feasible bounded probes.",
+    "The standard manifest has19 cases. These are seven fresh peripheral passing pairs and one board-boot pair, not a uniformly fresh full19-case matrix. The original failed model run is retained separately.",
+    "The original21-phase raw ALARM survey now matches stored C0 hardware output under the fixed model but remains observation-only; valid calendar baselines and live gates belong to the checked follow-up.",
+    "Legacy MC00 RTC is a fresh Renode build with an exact stored-silicon transcript match. Portability checks are simulation evidence, not new physical sibling/MC00/AVR qualification.",
+    "Current limits preserve CCL biased-pin fixtures, NVM/PVT/advanced paths, DIVAS busy traces, timer/serial/CAN/ADC/DMAC/WDT modes, source conflicts, debugger frontend read/read-write gaps, UI/integration/PP-chat and next-board procedure work. Physical persistent security/lock/fuse and ALWAYSON writes stay excluded."
+  ],
+  "verification_followup": {
+    "parent": {
+      "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-rtc-gp-2026-11-15.json",
+      "sha256": "1e0f4451f1680d8f2c7121619ece4447e39a784ce1e34856a57d6407c908009c"
+    },
+    "behavior_changed_since_parent": false,
+    "reason": "Make the optical-polarity gap assertion case-insensitive; the gap remains present. Preserve the initial failed check receipt and prior assertion source.",
+    "initial_failed_tests": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-rtcgpcheck-postmetadata1.xml",
+      "sha256": "5f80ddfd6b126a90a4724c7f5bfae24f34667ebf5510431fb8bd9dd7915494c6"
+    }
+  }
+}

@@ -15,6 +15,25 @@
  */
 
 #include "adc0.h"
+#if defined(__has_include)
+#if __has_include("pp_ac_pin_plan.h")
+#include "pp_ac_pin_plan.h"
+#include "pp_device_plan.h"
+#endif
+#endif
+#if defined(PP_AC_REVIEWED_PLAN_REQUIRED) && !defined(PP_AC_PIN_PLAN_PRESENT)
+#error "Prepare exact-board AC fixture to select reviewed unloaded CMP/event pins"
+#endif
+#ifndef PP_AC_PIN_PLAN_PRESENT
+#define PP_AC_CMP0_PIN 18U
+#define PP_AC_CMP0_PMUX 7U
+#define PP_AC_EVENT_PIN 24U
+#define PP_AC_EVENT_HIGH_LABEL "st1_pa24"
+#define PP_AC_EVENT_LOW_LABEL "st0_pa24"
+#else
+#define PP_AC_EVENT_HIGH_LABEL "st1_routed"
+#define PP_AC_EVENT_LOW_LABEL "st0_routed"
+#endif
 
 #define AC              AC_REGS
 #define PA              (&PORT_REGS->GROUP[0])
@@ -186,13 +205,13 @@ static void check_reset(void)
     end();
     console_puts("masks");
     AC->AC_EVCTRL = 0xFFFFU;
-    put_checked("evctrl", AC->AC_EVCTRL, 0x3313, 4);
+    put_checked("evctrl", AC->AC_EVCTRL, AC_EVCTRL_Msk, 4);
     AC->AC_INTENSET = 0xFFU;
-    put_checked("inten", AC->AC_INTENSET, 0x13, 2);
+    put_checked("inten", AC->AC_INTENSET, AC_INTENSET_Msk, 2);
     AC->AC_INTENCLR = 0xFFU;
     AC->AC_WINCTRL = 0xFFU;
     ac_sync();
-    put_checked("winctrl", AC->AC_WINCTRL, 0x07, 2);
+    put_checked("winctrl", AC->AC_WINCTRL, AC_WINCTRL_Msk, 2);
     AC->AC_SCALER[0] = 0xFFU;
     put_checked("scaler0", AC->AC_SCALER[0], 0x3F, 2);
     AC->AC_COMPCTRL[0] = 0xFFFFFFFDU;       /* everything but ENABLE */
@@ -487,28 +506,37 @@ static void check_pads(void)
     PA->PORT_PINCFG[4] = 0U;
     PA->PORT_PINCFG[5] = 0U;
     end();
-    /* CMP0 on PA18 (function H): follows STATE, 0 with OUT off */
+    /* CMP0 on the generated unloaded pad, or the legacy MC00 PA18. */
+#ifdef PP_AC_PIN_PLAN_PRESENT
+    console_puts("cmp0_routed");
+#else
     console_puts("cmp0_pa18");
-    PA->PORT_PINCFG[18] = PORT_PINCFG_PMUXEN_Msk | PORT_PINCFG_INEN_Msk;
-    PA->PORT_PMUX[9] = (uint8_t)((PA->PORT_PMUX[9] & 0xF0U) |
-                                 PORT_PMUX_PMUXE_H);
+#endif
+    const unsigned int pin=PP_AC_CMP0_PIN,shift=(pin&1U)*4U;
+    uint8_t old_cfg=PA->PORT_PINCFG[pin],old_mux=PA->PORT_PMUX[pin/2];
+    uint32_t old_out=PA->PORT_OUT&(1U<<pin),old_dir=PA->PORT_DIR&(1U<<pin);
+    PA->PORT_DIRCLR=1U<<pin;
+    PA->PORT_PINCFG[pin] = PORT_PINCFG_PMUXEN_Msk | PORT_PINCFG_INEN_Msk;
+    PA->PORT_PMUX[pin/2] = (uint8_t)((old_mux&~(15U<<shift))|(PP_AC_CMP0_PMUX<<shift));
     for (unsigned int o = 1; o < 3U; o++) {
         ac_cfg(0, VS_DAC | HIGH | AC_COMPCTRL_OUT(o));
         AC->AC_SCALER[0] = 31U;
         dac_set(400);
-        put_checked(o == 1U ? "async1" : "sync1", (PA->PORT_IN >> 18) & 1U,
+        put_checked(o == 1U ? "async1" : "sync1", (PA->PORT_IN >> pin) & 1U,
                     1, 1);
         dac_set(620);
-        put_checked(o == 1U ? "async0" : "sync0", (PA->PORT_IN >> 18) & 1U,
+        put_checked(o == 1U ? "async0" : "sync0", (PA->PORT_IN >> pin) & 1U,
                     0, 1);
     }
     ac_cfg(0, VS_DAC | HIGH);
     dac_set(400);
-    PA->PORT_PINCFG[18] |= PORT_PINCFG_PULLEN_Msk;
-    PA->PORT_OUTSET = 1U << 18;
-    put_checked("off_pullup", (PA->PORT_IN >> 18) & 1U, 0, 1);
-    PA->PORT_PINCFG[18] = 0U;
-    PA->PORT_OUTCLR = 1U << 18;
+    PA->PORT_PINCFG[pin] |= PORT_PINCFG_PULLEN_Msk;
+    PA->PORT_OUTSET = 1U << pin;
+    put_checked("off_pullup", (PA->PORT_IN >> pin) & 1U, 0, 1);
+    PA->PORT_PINCFG[pin] = 0U;PA->PORT_PMUX[pin/2]=old_mux;
+    if(old_out) PA->PORT_OUTSET=1U<<pin;else PA->PORT_OUTCLR=1U<<pin;
+    if(old_dir) PA->PORT_DIRSET=1U<<pin;else PA->PORT_DIRCLR=1U<<pin;
+    PA->PORT_PINCFG[pin]=old_cfg;
     end();
 }
 
@@ -519,22 +547,22 @@ static void check_events(void)
     EVSYS_REGS->EVSYS_CHANNEL[0] = EVSYS_CHANNEL_EVGEN(EVENT_ID_GEN_AC_COMP_0) |
                                    EVSYS_CHANNEL_PATH_ASYNCHRONOUS;
     EVSYS_REGS->EVSYS_USER[EVENT_ID_USER_PORT_EV_0] = 1U;
-    PA->PORT_EVCTRL = PORT_EVCTRL_PID0(24) |
+    PA->PORT_EVCTRL = PORT_EVCTRL_PID0(PP_AC_EVENT_PIN) |
                       PORT_EVCTRL_EVACT0(PORT_EVCTRL_EVACT0_OUT_Val) |
                       PORT_EVCTRL_PORTEI0_Msk;
-    PA->PORT_DIRSET = 1U << 24;
-    PA->PORT_PINCFG[24] = PORT_PINCFG_INEN_Msk;
+    PA->PORT_DIRSET = 1U << PP_AC_EVENT_PIN;
+    PA->PORT_PINCFG[PP_AC_EVENT_PIN] = PORT_PINCFG_INEN_Msk;
     ctrla(0);
     AC->AC_EVCTRL = AC_EVCTRL_COMPEO0_Msk;
     ctrla(AC_CTRLA_ENABLE_Msk);
     ac_cfg(0, VS_DAC | HIGH);
     AC->AC_SCALER[0] = 31U;
     dac_set(400);
-    put_checked("st1_pa24", (PA->PORT_IN >> 24) & 1U, 1, 1);
+    put_checked(PP_AC_EVENT_HIGH_LABEL, (PA->PORT_IN >> PP_AC_EVENT_PIN) & 1U, 1, 1);
     dac_set(620);
-    put_checked("st0_pa24", (PA->PORT_IN >> 24) & 1U, 0, 1);
+    put_checked(PP_AC_EVENT_LOW_LABEL, (PA->PORT_IN >> PP_AC_EVENT_PIN) & 1U, 0, 1);
     PA->PORT_EVCTRL = 0U;
-    PA->PORT_OUTSET = 1U << 24;                     /* LED0 off */
+    PA->PORT_OUTSET = 1U << PP_AC_EVENT_PIN;         /* legacy LED0 off */
     EVSYS_REGS->EVSYS_USER[EVENT_ID_USER_PORT_EV_0] = 0U;
     end();
 
@@ -616,6 +644,12 @@ int main(void)
     sys_initialize();
     systick_start();
     console_puts("PP ac: " BOARD_BANNER "\r\n");
+#ifdef PP_AC_PIN_PLAN_PRESENT
+    if((DSU_REGS->DSU_DID&PP_DEVICE_PLAN_DID_MASK)!=PP_DEVICE_PLAN_DID) {
+        console_puts("ac: exact device/revision mismatch FAIL\r\n");failures++;test_exit();return 0;
+    }
+    console_puts(PP_DEVICE_PLAN_LINE "\r\n" PP_AC_PIN_LINE "\r\n");
+#endif
     MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_AC_Msk |
                                 MCLK_APBCMASK_DAC_Msk |
                                 MCLK_APBCMASK_EVSYS_Msk;

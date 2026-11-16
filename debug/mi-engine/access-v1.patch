@@ -1,0 +1,411 @@
+diff --git a/src/DebugEngineHost.Stub/Shared/PpDataBreakpointAccess.cs b/src/DebugEngineHost.Stub/Shared/PpDataBreakpointAccess.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a531a20c696a5af831b6c4de3ed3b6b3118d8dcd
+--- /dev/null
++++ b/src/DebugEngineHost.Stub/Shared/PpDataBreakpointAccess.cs
+@@ -0,0 +1,10 @@
++// PP's private, in-process access-watch contract. MIT license.
++namespace Microsoft.DebugEngineHost
++{
++    public enum PpDataBreakpointAccess { Write, Read, ReadWrite }
++
++    public interface IPpDataBreakpointRequest
++    {
++        PpDataBreakpointAccess DataAccess { get; }
++    }
++}
+diff --git a/src/MICore/CommandFactories/MICommandFactory.cs b/src/MICore/CommandFactories/MICommandFactory.cs
+index 54923e82049e2939cd3c9eaef2c00856396a9199..5f2caf2ca92b21a5f4ff2ef153ab9ccac6ffc34c 100644
+--- a/src/MICore/CommandFactories/MICommandFactory.cs
++++ b/src/MICore/CommandFactories/MICommandFactory.cs
+@@ -1,4 +1,5 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++using Microsoft.DebugEngineHost;
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
+@@ -525,7 +526,7 @@ namespace MICore
+             return await _debugger.CmdAsync(cmd.ToString(), resultClass);
+         }
+ 
+-        public virtual Task<Results> BreakWatch(string address, uint size, ResultClass resultClass = ResultClass.done)
++        public virtual Task<Results> BreakWatch(string address, uint size, ResultClass resultClass = ResultClass.done, PpDataBreakpointAccess access = PpDataBreakpointAccess.Write)
+         {
+             throw new NotImplementedException();
+         }
+diff --git a/src/MICore/CommandFactories/gdb.cs b/src/MICore/CommandFactories/gdb.cs
+index a268df1c2892b3d72c184a1def5bd002d3d09383..7eee6ee6ef9840229fece5a3d44df40c3d6d0b34 100644
+--- a/src/MICore/CommandFactories/gdb.cs
++++ b/src/MICore/CommandFactories/gdb.cs
+@@ -1,4 +1,4 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
+@@ -261,9 +261,17 @@ namespace MICore
+             }
+         }
+ 
+-        public override async Task<Results> BreakWatch(string address, uint size, ResultClass resultClass = ResultClass.done)
++        public override async Task<Results> BreakWatch(string address, uint size, ResultClass resultClass = ResultClass.done, PpDataBreakpointAccess access = PpDataBreakpointAccess.Write)
+         {
+-            string cmd = string.Format(CultureInfo.InvariantCulture, "-break-watch *({0}*)({1})", TypeBySize(size), address);
++            string option;
++            switch(access)
++            {
++                case PpDataBreakpointAccess.Write: option = ""; break;
++                case PpDataBreakpointAccess.Read: option = "-r "; break;
++                case PpDataBreakpointAccess.ReadWrite: option = "-a "; break;
++                default: throw new ArgumentOutOfRangeException(nameof(access));
++            }
++            string cmd = string.Format(CultureInfo.InvariantCulture, "-break-watch {0}*({1}*)({2})", option, TypeBySize(size), address);
+             return await _debugger.CmdAsync(cmd.ToString(), resultClass);
+         }
+ 
+diff --git a/src/MIDebugEngine/AD7.Impl/AD7PendingBreakpoint.cs b/src/MIDebugEngine/AD7.Impl/AD7PendingBreakpoint.cs
+index 59025d4f3b5242a749ae1926f4d0c80694fc73d9..5594739fe49815f0350db5556502f0909a2792f5 100644
+--- a/src/MIDebugEngine/AD7.Impl/AD7PendingBreakpoint.cs
++++ b/src/MIDebugEngine/AD7.Impl/AD7PendingBreakpoint.cs
+@@ -1,4 +1,4 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using MICore;
+@@ -39,6 +39,7 @@ namespace Microsoft.MIDebugEngine
+         private string _address = null;
+         private ulong _codeAddress = 0;
+         private uint _size = 0;
++        private PpDataBreakpointAccess _dataAccess = PpDataBreakpointAccess.Write;
+         private IEnumerable<Checksum> _checksums = null;
+ 
+         public DebuggedProcess DebuggedProcess { get { return _engine.DebuggedProcess; } }
+@@ -240,6 +241,7 @@ namespace Microsoft.MIDebugEngine
+ 
+                                     break;
+                                 case enum_BP_LOCATION_TYPE.BPLT_DATA_STRING:
++                                    _dataAccess = (_pBPRequest as IPpDataBreakpointRequest)?.DataAccess ?? PpDataBreakpointAccess.Write;
+                                     string address = HostMarshal.GetDataBreakpointStringForIntPtr(_bpRequestInfo.bpLocation.unionmember3);
+                                     if (address.Contains(","))
+                                     {
+@@ -350,7 +352,7 @@ namespace Microsoft.MIDebugEngine
+                 {
+                     try
+                     {
+-                        bindResult = await PendingBreakpoint.Bind(_address, _size, _engine.DebuggedProcess, _condition, this);
++                        bindResult = await PendingBreakpoint.Bind(_address, _size, _engine.DebuggedProcess, _condition, this, _dataAccess);
+ 
+                         lock (_engine.DebuggedProcess.DataBreakpointVariables)
+                         {
+diff --git a/src/MIDebugEngine/Engine.Impl/Breakpoints.cs b/src/MIDebugEngine/Engine.Impl/Breakpoints.cs
+index 7d370cdf0db1bf2199e00ebd81a1b063c4b3f0cb..279091d03e513c78f210cef8b4f3fe2aa3c2fe1c 100644
+--- a/src/MIDebugEngine/Engine.Impl/Breakpoints.cs
++++ b/src/MIDebugEngine/Engine.Impl/Breakpoints.cs
+@@ -1,4 +1,5 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++using Microsoft.DebugEngineHost;
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
+@@ -100,11 +101,11 @@ namespace Microsoft.MIDebugEngine
+             return await EvalBindResult(await process.MICommandFactory.BreakInsert(codeAddress, condition, enabled, ResultClass.None), pbreak);
+         }
+ 
+-        internal static async Task<BindResult> Bind(string address, uint size, DebuggedProcess process, string condition, AD7PendingBreakpoint pbreak)
++        internal static async Task<BindResult> Bind(string address, uint size, DebuggedProcess process, string condition, AD7PendingBreakpoint pbreak, PpDataBreakpointAccess access = PpDataBreakpointAccess.Write)
+         {
+             process.VerifyNotDebuggingCoreDump();
+ 
+-            return EvalBindWatchResult(await process.MICommandFactory.BreakWatch(address, size, ResultClass.None), pbreak, address, size);
++            return EvalBindWatchResult(await process.MICommandFactory.BreakWatch(address, size, ResultClass.None, access), pbreak, address, size, access);
+         }
+ 
+         internal static async Task<BindResult> Bind(string documentName, uint line, uint column, DebuggedProcess process, string condition, bool enabled, IEnumerable<Checksum> checksums, AD7PendingBreakpoint pbreak)
+@@ -197,7 +198,7 @@ namespace Microsoft.MIDebugEngine
+             }
+         }
+ 
+-        private static BindResult EvalBindWatchResult(Results bindResult, AD7PendingBreakpoint pbreak, string address, uint size)
++        private static BindResult EvalBindWatchResult(Results bindResult, AD7PendingBreakpoint pbreak, string address, uint size, PpDataBreakpointAccess access)
+         {
+             string errormsg = "Unknown error";
+             if (bindResult.ResultClass == ResultClass.error)
+@@ -217,9 +218,10 @@ namespace Microsoft.MIDebugEngine
+                 return new BindResult(errormsg);
+             }
+             TupleValue bkpt = null;
+-            if (bindResult.Contains("wpt"))
++            string field = access == PpDataBreakpointAccess.Read ? "hw-rwpt" : access == PpDataBreakpointAccess.ReadWrite ? "hw-awpt" : "wpt";
++            if (bindResult.Contains(field))
+             {
+-                ResultValue b = bindResult.Find("wpt");
++                ResultValue b = bindResult.Find(field);
+                 if (b is TupleValue)
+                 {
+                     bkpt = b as TupleValue;
+diff --git a/src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs b/src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs
+index 27edfad98118053e63f18aa5d15bf9c4bf65c3c6..a033414f8b9764da3c4fc0a08d1fb3f2a3bb1171 100755
+--- a/src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs
++++ b/src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs
+@@ -1,4 +1,4 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using MICore;
+@@ -1294,9 +1294,10 @@ namespace Microsoft.MIDebugEngine
+                     }
+                 }
+             }
+-            else if (reason == "watchpoint-trigger")
++            else if (reason == "watchpoint-trigger" || reason == "read-watchpoint-trigger" || reason == "access-watchpoint-trigger")
+             {
+-                var wpt = results.Results.Find("wpt");
++                string field = reason == "read-watchpoint-trigger" ? "hw-rwpt" : reason == "access-watchpoint-trigger" ? "hw-awpt" : "wpt";
++                var wpt = results.Results.Find(field);
+                 string bkptno = wpt.FindString("number");
+                 ulong addr = cxt.pc ?? 0;
+ 
+diff --git a/src/OpenDebugAD7/AD7DebugSession.cs b/src/OpenDebugAD7/AD7DebugSession.cs
+index 19b03af8db36119b8c08f39baa78af051d947737..c2bdfdc1ee910131f828638b07b1ed27e83a9026 100644
+--- a/src/OpenDebugAD7/AD7DebugSession.cs
++++ b/src/OpenDebugAD7/AD7DebugSession.cs
+@@ -1,4 +1,4 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
+@@ -401,47 +401,28 @@ namespace OpenDebugAD7
+             return tracepoints;
+         }
+ 
+-        public StoppedEvent.ReasonValue GetStoppedEventReason(IDebugBreakpointEvent2 breakpointEvent)
++        private static List<AD7BreakPointRequest> GetHitRequests(IDebugBreakpointEvent2 breakpointEvent)
+         {
+-            StoppedEvent.ReasonValue reason = StoppedEvent.ReasonValue.Breakpoint;
+-
+-            if (breakpointEvent != null)
++            var requests = new List<AD7BreakPointRequest>();
++            if(breakpointEvent != null && breakpointEvent.EnumBreakpoints(out IEnumDebugBoundBreakpoints2 items) == HRConstants.S_OK)
+             {
+-                if (breakpointEvent.EnumBreakpoints(out IEnumDebugBoundBreakpoints2 enumBreakpoints) == HRConstants.S_OK &&
+-                    enumBreakpoints.GetCount(out uint bpCount) == HRConstants.S_OK &&
+-                    bpCount > 0)
++                var bound = new IDebugBoundBreakpoint2[1]; uint fetched = 0;
++                while(items.Next(1, bound, ref fetched) == HRConstants.S_OK && fetched == 1)
+                 {
+-
+-                    bool allInstructionBreakpoints = true;
+-
+-                    IDebugBoundBreakpoint2[] boundBp = new IDebugBoundBreakpoint2[1];
+-                    uint fetched = 0;
+-                    while (enumBreakpoints.Next(1, boundBp, ref fetched) == HRConstants.S_OK)
+-                    {
+-
+-                        if (boundBp[0].GetPendingBreakpoint(out IDebugPendingBreakpoint2 pendingBreakpoint) == HRConstants.S_OK)
+-                        {
+-                            if (pendingBreakpoint.GetBreakpointRequest(out IDebugBreakpointRequest2 breakpointRequest) == HRConstants.S_OK)
+-                            {
+-                                AD7BreakPointRequest request = breakpointRequest as AD7BreakPointRequest;
+-
+-                                if (breakpointRequest != null && request.MemoryContext == null)
+-                                {
+-                                    allInstructionBreakpoints = false;
+-                                    break;
+-                                }
+-                            }
+-                        }
+-                    }
+-
+-                    if (allInstructionBreakpoints)
+-                    {
+-                        reason = StoppedEvent.ReasonValue.InstructionBreakpoint;
+-                    }
++                    if(bound[0].GetPendingBreakpoint(out IDebugPendingBreakpoint2 pending) == HRConstants.S_OK &&
++                        pending.GetBreakpointRequest(out IDebugBreakpointRequest2 request) == HRConstants.S_OK && request is AD7BreakPointRequest ours)
++                        requests.Add(ours);
+                 }
+             }
++            return requests;
++        }
+ 
+-            return reason;
++        public StoppedEvent.ReasonValue GetStoppedEventReason(IDebugBreakpointEvent2 breakpointEvent)
++        {
++            var requests = GetHitRequests(breakpointEvent);
++            if(requests.Count > 0 && requests.All(r => r.DataAddress != null)) return StoppedEvent.ReasonValue.DataBreakpoint;
++            if(requests.Count > 0 && requests.All(r => r.MemoryContext != null)) return StoppedEvent.ReasonValue.InstructionBreakpoint;
++            return StoppedEvent.ReasonValue.Breakpoint;
+         }
+ 
+         private static long FileTimeToPosix(FILETIME ft)
+@@ -600,7 +581,7 @@ namespace OpenDebugAD7
+             m_isStopped = true;
+         }
+ 
+-        internal void FireStoppedEvent(IDebugThread2 thread, StoppedEvent.ReasonValue reason, string text = null)
++        internal void FireStoppedEvent(IDebugThread2 thread, StoppedEvent.ReasonValue reason, string text = null, List<int> hitBreakpointIds = null)
+         {
+             Stopped(thread);
+ 
+@@ -640,6 +621,7 @@ namespace OpenDebugAD7
+                 Protocol.SendEvent(new OpenDebugStoppedEvent()
+                 {
+                     Reason = reason,
++                    HitBreakpointIds = hitBreakpointIds,
+                     Text = text,
+                     ThreadId = thread.Id(),
+                     // Additional Breakpoint Information for Testing/Logging
+@@ -2676,7 +2658,7 @@ namespace OpenDebugAD7
+                         string sSize = size.ToString(CultureInfo.InvariantCulture);
+                         response.DataId = $"{address},{sSize}";
+                         response.Description = string.Format(CultureInfo.CurrentCulture, AD7Resources.DataBreakpointDisplayString, displayName, sSize);
+-                        response.AccessTypes = new List<DataBreakpointAccessType>() { DataBreakpointAccessType.Write };
++                        response.AccessTypes = new List<DataBreakpointAccessType>() { DataBreakpointAccessType.Read, DataBreakpointAccessType.Write, DataBreakpointAccessType.ReadWrite };
+                     }
+                 }
+                 else
+@@ -2697,6 +2679,17 @@ namespace OpenDebugAD7
+             }
+         }
+ 
++        private static PpDataBreakpointAccess DataAccess(DataBreakpoint b)
++        {
++            switch(b.AccessType ?? DataBreakpointAccessType.Write)
++            {
++                case DataBreakpointAccessType.Write: return PpDataBreakpointAccess.Write;
++                case DataBreakpointAccessType.Read: return PpDataBreakpointAccess.Read;
++                case DataBreakpointAccessType.ReadWrite: return PpDataBreakpointAccess.ReadWrite;
++                default: throw new ProtocolException("Unsupported data breakpoint access type");
++            }
++        }
++
+         protected override void HandleSetDataBreakpointsRequestAsync(IRequestResponder<SetDataBreakpointsArguments, SetDataBreakpointsResponse> responder)
+         {
+             if (responder.Arguments.Breakpoints == null)
+@@ -2706,6 +2699,13 @@ namespace OpenDebugAD7
+             }
+ 
+             List<DataBreakpoint> breakpoints = responder.Arguments.Breakpoints;
++            // Reject unsupported settings before changing native bindings.
++            if(breakpoints.Any(b => !string.IsNullOrEmpty(b.Condition) || !string.IsNullOrEmpty(b.HitCondition)))
++            {
++                responder.SetError(new ProtocolException("Data breakpoint conditions and hit counts are not implemented by this adapter."));
++                return;
++            }
++
+             SetDataBreakpointsResponse response = new SetDataBreakpointsResponse();
+             Dictionary<string, IDebugPendingBreakpoint2> newBreakpoints = new Dictionary<string, IDebugPendingBreakpoint2>();
+             ErrorBuilder eb = new ErrorBuilder(() => AD7Resources.Error_DataBreakpointInfoFail);
+@@ -2733,12 +2733,13 @@ namespace OpenDebugAD7
+                                     breakpointRequest is AD7BreakPointRequest ad7BPRequest)
+                         {
+                             // Check to see if this breakpoint has a condition that has changed.
+-                            if (!StringComparer.Ordinal.Equals(ad7BPRequest.Condition, b.Condition))
++                            if (!StringComparer.Ordinal.Equals(ad7BPRequest.Condition, b.Condition) || ad7BPRequest.DataAccess != DataAccess(b))
+                             {
+                                 // Condition has been modified. Delete breakpoint so it will be recreated with the updated condition.
+                                 var toRemove = m_dataBreakpoints[b.DataId];
+                                 toRemove.Delete();
+                                 m_dataBreakpoints.Remove(b.DataId);
++                                newBreakpoints.Remove(b.DataId);
+                             }
+                             else
+                             {
+@@ -2777,7 +2778,7 @@ namespace OpenDebugAD7
+                         string address = b.DataId.Substring(0, lastCommaIdx);
+                         uint size = uint.Parse(strSize, CultureInfo.InvariantCulture);
+ 
+-                        AD7BreakPointRequest pBPRequest = new AD7BreakPointRequest(address, size);
++                        AD7BreakPointRequest pBPRequest = new AD7BreakPointRequest(address, size, DataAccess(b));
+                         hr = m_engine.CreatePendingBreakpoint(pBPRequest, out IDebugPendingBreakpoint2 pendingBp);
+                         eb.CheckHR(hr);
+ 
+@@ -3525,6 +3526,7 @@ namespace OpenDebugAD7
+         {
+             IDebugBreakpointEvent2 breakpointEvent = pEvent as IDebugBreakpointEvent2;
+             StoppedEvent.ReasonValue reason = GetStoppedEventReason(breakpointEvent);
++            List<int> hitBreakpointIds = GetHitRequests(breakpointEvent).Select(r => unchecked((int)r.Id)).Distinct().ToList();
+             IList <Tracepoint> tracepoints = GetTracepoints(breakpointEvent);
+             if (tracepoints.Any())
+             {
+@@ -3556,13 +3558,13 @@ namespace OpenDebugAD7
+                     }
+                     else
+                     {
+-                        FireStoppedEvent(pThread, reason);
++                        FireStoppedEvent(pThread, reason, hitBreakpointIds: hitBreakpointIds);
+                     }
+                 });
+             }
+             else
+             {
+-                FireStoppedEvent(pThread, reason);
++                FireStoppedEvent(pThread, reason, hitBreakpointIds: hitBreakpointIds);
+             }
+         }
+ 
+diff --git a/src/OpenDebugAD7/AD7Impl/AD7BreakPointRequest.cs b/src/OpenDebugAD7/AD7Impl/AD7BreakPointRequest.cs
+index 46f1028ef6e0d41febc43a16017533ad5e1102a8..c2e6e8680ce107e76f9fa79e8196e5e72e7d5129 100644
+--- a/src/OpenDebugAD7/AD7Impl/AD7BreakPointRequest.cs
++++ b/src/OpenDebugAD7/AD7Impl/AD7BreakPointRequest.cs
+@@ -1,4 +1,4 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
+@@ -8,7 +8,7 @@ using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+ 
+ namespace OpenDebugAD7.AD7Impl
+ {
+-    internal sealed class AD7BreakPointRequest : IDebugBreakpointRequest2, IDebugBreakpointChecksumRequest2
++    internal sealed class AD7BreakPointRequest : IDebugBreakpointRequest2, IDebugBreakpointChecksumRequest2, IPpDataBreakpointRequest
+     {
+         private static uint s_nextBreakpointId = 0;
+ 
+@@ -29,6 +29,7 @@ namespace OpenDebugAD7.AD7Impl
+ 
+         public string DataAddress { get; private set; }
+         public uint DataSize { get; private set; }
++        public PpDataBreakpointAccess DataAccess { get; private set; }
+ 
+         // Used for Releasing the MemoryContext.
+         // Caller of AD7BreakPointRequest(MemoryContext) is required to
+@@ -54,10 +55,11 @@ namespace OpenDebugAD7.AD7Impl
+         }
+ 
+         // Data breakpoint constructor
+-        public AD7BreakPointRequest(string address, uint size)
++        public AD7BreakPointRequest(string address, uint size, PpDataBreakpointAccess access = PpDataBreakpointAccess.Write)
+         {
+             DataAddress = address;
+             DataSize = size;
++            DataAccess = access;
+         }
+ 
+         public AD7BreakPointRequest(IDebugMemoryContext2 memoryContext)
+diff --git a/src/OpenDebugAD7/OpenDebug/CustomProtocolObjects.cs b/src/OpenDebugAD7/OpenDebug/CustomProtocolObjects.cs
+index 9fc599ae3d04be1d521ca21d195ff8d954c9da30..b135812538dcfd14e7267b81cef819f172c3b863 100644
+--- a/src/OpenDebugAD7/OpenDebug/CustomProtocolObjects.cs
++++ b/src/OpenDebugAD7/OpenDebug/CustomProtocolObjects.cs
+@@ -1,4 +1,4 @@
+-﻿// Copyright (c) Microsoft. All rights reserved.
++// Copyright (c) Microsoft. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System.Globalization;
+@@ -27,6 +27,9 @@ namespace OpenDebug.CustomProtocolObjects
+         //     the UI if the 'description' attribute is missing (but it must not be translated).
+         [JsonProperty("reason")]
+         public StoppedEvent.ReasonValue Reason { get; set; }
++
++        [JsonProperty("hitBreakpointIds", DefaultValueHandling = DefaultValueHandling.Ignore)]
++        public System.Collections.Generic.List<int> HitBreakpointIds { get; set; }
+         
+         // Summary:
+         //     The full reason for the event, e.g. 'Paused on exception'. This string is shown

@@ -1,0 +1,307 @@
+{
+  "inspected": "2026-11-13",
+  "evidence": "Locally installed extension package.json and README.md; MPLAB UI inspected in VS Code. No hardware programming/debugging performed.",
+  "extensions": [
+    {
+      "id": "microchip.mplab-ai-coding-assistant",
+      "version": "2.0.18",
+      "debugger_types": [],
+      "commands": [
+        "kilo-code.new.plusButtonClicked",
+        "kilo-code.new.agentManagerOpen",
+        "kilo-code.new.marketplaceButtonClicked",
+        "kilo-code.new.historyButtonClicked",
+        "kilo-code.new.settingsButtonClicked",
+        "kilo-code.new.sidebarTitle.plusButtonClicked",
+        "kilo-code.new.sidebarTitle.agentManagerOpen",
+        "kilo-code.new.sidebarTitle.marketplaceButtonClicked",
+        "kilo-code.new.sidebarTitle.historyButtonClicked",
+        "kilo-code.new.sidebarTitle.settingsButtonClicked",
+        "kilo-code.new.openInTab",
+        "kilo-code.new.showChanges",
+        "kilo-code.new.openMigrationWizard",
+        "kilo-code.new.autocomplete.generateSuggestions",
+        "kilo-code.new.autocomplete.cancelSuggestions",
+        "kilo-code.new.autocomplete.nextEdit.acceptOrJump",
+        "kilo-code.new.autocomplete.nextEdit.dismiss",
+        "kilo-code.new.agentManager.previousSession",
+        "kilo-code.new.agentManager.nextSession",
+        "kilo-code.new.agentManager.previousTab",
+        "kilo-code.new.agentManager.nextTab",
+        "kilo-code.new.agentManager.showTerminal",
+        "kilo-code.new.agentManager.runScript",
+        "kilo-code.new.agentManager.toggleDiff",
+        "kilo-code.new.agentManager.showShortcuts",
+        "kilo-code.new.agentManager.newTab",
+        "kilo-code.new.agentManager.newTerminal",
+        "kilo-code.new.agentManager.closeTab",
+        "kilo-code.new.agentManager.newWorktree",
+        "kilo-code.new.agentManager.openWorktree",
+        "kilo-code.new.agentManager.closeWorktree",
+        "kilo-code.new.agentManager.advancedWorktree",
+        "kilo-code.new.agentManager.jumpTo1",
+        "kilo-code.new.agentManager.jumpTo2",
+        "kilo-code.new.agentManager.jumpTo3",
+        "kilo-code.new.agentManager.jumpTo4",
+        "kilo-code.new.agentManager.jumpTo5",
+        "kilo-code.new.agentManager.jumpTo6",
+        "kilo-code.new.agentManager.jumpTo7",
+        "kilo-code.new.agentManager.jumpTo8",
+        "kilo-code.new.agentManager.jumpTo9",
+        "kilo-code.new.generateCommitMessage",
+        "kilo-code.new.explainCode",
+        "kilo-code.new.fixCode",
+        "kilo-code.new.improveCode",
+        "kilo-code.new.addToContext",
+        "kilo-code.new.terminalAddToContext",
+        "kilo-code.new.terminalFixCommand",
+        "kilo-code.new.terminalExplainCommand",
+        "kilo-code.new.focusChatInput",
+        "kilo-code.new.cycleAgentMode",
+        "kilo-code.new.cyclePreviousAgentMode",
+        "kilo-code.new.toggleAutoApprove",
+        "kilo-code.new.generateTerminalCommand",
+        "kilo-code.new.takeHeapSnapshot",
+        "kilo-code.new.refreshMicrochipConnectivity"
+      ]
+    },
+    {
+      "id": "microchip.mplab-clangd",
+      "version": "2.1.0",
+      "debugger_types": [],
+      "commands": [
+        "mplab.clangd.switchheadersource",
+        "mplab.clangd.activate",
+        "mplab.clangd.restart",
+        "mplab.clangd.typeHierarchy",
+        "mplab.clangd.typeHierarchy.viewParents",
+        "mplab.clangd.typeHierarchy.viewChildren",
+        "mplab.clangd.typeHierarchy.close",
+        "mplab.clangd.memoryUsage",
+        "mplab.clangd.memoryUsage.close",
+        "mplab.clangd.ast",
+        "mplab.clangd.ast.close",
+        "mplab.clangd.projectConfig",
+        "mplab.clangd.userConfig",
+        "mplab.clangd.inlayHints.toggle",
+        "mplab.clangd.changeCompileCommandsDirectory",
+        "mplab.clangd.changeLSPServerExecutablePath",
+        "mplab.clangd.showLSPConfigOptions",
+        "mplab.clangd.asm.selectDialect",
+        "mplab.clangd.asm.openSourceForAsm",
+        "mplab.clangd.asm.openInLss",
+        "mplab.clangd.shutdown"
+      ]
+    },
+    {
+      "id": "microchip.mplab-code-configurator",
+      "version": "1.0.7",
+      "debugger_types": [],
+      "commands": [
+        "mccDiffMergeView.markAsReviewed",
+        "mccDiffMergeView.declineAll",
+        "mccDiffMergeView.acceptAll",
+        "mplab-code-configurator.configureAssociatedProject",
+        "mplab-code-configurator.launchMCC",
+        "mplab-code-configurator.openCM"
+      ]
+    },
+    {
+      "id": "microchip.mplab-core-da",
+      "version": "2.2.0",
+      "debugger_types": [
+        "mplab-core-da"
+      ],
+      "commands": [
+        "mplab-core-da.listConnectedTools",
+        "mplab-core-da.listConnectedKits",
+        "mplab-core-da.launchDebugOnFile",
+        "mplab-core-da.launchDebugNoPrompt",
+        "mplab-core-da.launchProductionOnFile",
+        "mplab-core-da.callstack.showTypes",
+        "mplab-core-da.callstack.hideTypes",
+        "mplab-core-da.callstack.showNames",
+        "mplab-core-da.callstack.hideNames",
+        "mplab-core-da.callstack.showValues",
+        "mplab-core-da.callstack.hideValues",
+        "mplab-core-da.callstack.showLine",
+        "mplab-core-da.callstack.hideLine",
+        "mplab-core-da.callstack.showModule",
+        "mplab-core-da.callstack.hideModule",
+        "mplab-core-da.programDevice",
+        "mplab-core-da.eraseDevice",
+        "mplab-core-da.holdInReset",
+        "mplab-core-da.releaseFromReset",
+        "extension.showWatchFormatControlPanel",
+        "mplab-core-da.stepInstruction",
+        "mplab-core-da.resetDevice",
+        "mplab-core-da.resetDevice.run",
+        "mplab-core-da.resetDevice.stopAtMain",
+        "mplab-core-da.resetDevice.stopAtEntry"
+      ]
+    },
+    {
+      "id": "microchip.mplab-data-visualizer",
+      "version": "0.1.5",
+      "debugger_types": [],
+      "commands": [
+        "extension.startMplabDv",
+        "extension.startDvrtSession",
+        "extension.startX2CscopeSession",
+        "extension.startPowerMonitoring"
+      ]
+    },
+    {
+      "id": "microchip.mplab-extension-pack",
+      "version": "1.2.9",
+      "debugger_types": [],
+      "commands": []
+    },
+    {
+      "id": "microchip.mplab-extensions-core",
+      "version": "2.4.2",
+      "debugger_types": [],
+      "commands": [
+        "mplab.diagnostics.create.bundle",
+        "mplab.createNewProject",
+        "mplab.scanForProjects",
+        "mplab.editProjectPropertiesJSON",
+        "mplab.includeFileInFileset",
+        "mplab.excludeFileFromFileset",
+        "mplab.copyPackStartupFiles",
+        "mplab.createScmIgnore",
+        "mplab.logger.resetSettings",
+        "mplab.logger.showCurrentLogSetup",
+        "mplab.install.local.pack",
+        "mplab.inspectProvider",
+        "mplab.addLaunchTemplate",
+        "mplab.listTools"
+      ]
+    },
+    {
+      "id": "microchip.mplab-extensions-platforms",
+      "version": "2.1.1",
+      "debugger_types": [],
+      "commands": [
+        "mplab-platform.testStartRcp",
+        "mplab-platform.triggerUsbDriverInstallation"
+      ]
+    },
+    {
+      "id": "microchip.mplab-kconfig",
+      "version": "1.6.0",
+      "debugger_types": [],
+      "commands": [
+        "mplab.runcmake.kconfig.build",
+        "mplab.runcmake.kconfig.clean",
+        "mplab.konfig.open"
+      ]
+    },
+    {
+      "id": "microchip.mplab-mcp-tools",
+      "version": "0.0.3-pre.30",
+      "debugger_types": [],
+      "commands": [
+        "mplab_mcp_tools.start",
+        "mplab_mcp_tools.stop",
+        "mplab_mcp_tools.changePort",
+        "mplab_mcp_tools.setATDFfilePath",
+        "mplab_mcp_tools.addConfigFiles",
+        "mplab_mcp_tools.refreshPanel"
+      ]
+    },
+    {
+      "id": "microchip.mplab-ui",
+      "version": "2.2.3",
+      "debugger_types": [],
+      "commands": [
+        "mplab.welcome",
+        "mplab.editProjectPropertiesUI",
+        "mplab.editCurrentProjectPropertiesJSON",
+        "mplab.listIncludedFiles",
+        "mplab.displayKitInfoOutputView",
+        "mplab.displayKitInfoUIView",
+        "mplab.displayToolInfoOutputView",
+        "mplab.displayKitPinoutsOutputView",
+        "mplab.displayKitPinoutsUIView",
+        "mplab.supportChat",
+        "mplab.displayToolsTreeExplorerView",
+        "mplab.displayToolsTreeExplorerView.refresh",
+        "mplab.ioview",
+        "mplab.ioview.refresh",
+        "mplab.ioview.save",
+        "mplab.toolsView.configureTools",
+        "mplab.toolsView.displayKitInfo",
+        "mplab.toolsView.displayToolEnvironment",
+        "mplab.toolsView.jumpToToolPowerSettings",
+        "mplab.toolsView.copyToolInfoToClipboard",
+        "mplab.toolsView.displayKitPinouts",
+        "mplab.toolsView.program",
+        "mplab.toolsView.erase",
+        "mplab.listToolOptions",
+        "mplab.semihost.start",
+        "mplab.semihost.stop"
+      ]
+    },
+    {
+      "id": "microchip.mplabx-importer",
+      "version": "2.2.0",
+      "debugger_types": [],
+      "commands": [
+        "mplab.scanForMplabXProjects",
+        "mplab.scanForStudioProjects"
+      ]
+    },
+    {
+      "id": "microchip.runcmake",
+      "version": "1.11.0",
+      "debugger_types": [],
+      "commands": [
+        "runcmake.fullBuild",
+        "runcmake.fullBuildAll",
+        "runcmake.fullBuildAllProduction",
+        "runcmake.fullBuildProduction",
+        "runcmake.build",
+        "runcmake.generate",
+        "runcmake.emitCMakeFiles",
+        "runcmake.clean",
+        "runcmake.cleanBuild",
+        "runcmake.cleanBuildProduction",
+        "runcmake.removeBuildFiles",
+        "runcmake.removeAllGeneratedFiles",
+        "runcmake.cppcheck"
+      ]
+    },
+    {
+      "id": "microchip.toolchains",
+      "version": "1.11.3",
+      "debugger_types": [],
+      "commands": [
+        "mplab.addToolchains",
+        "mplab.listToolchains",
+        "mplab.reInitializeToochainRegistration",
+        "mplab.toolchain.longPathPatch",
+        "mplab.toolchain.showLongPathScript"
+      ]
+    }
+  ],
+  "mcp_scope": {
+    "version": "0.0.3-pre.30",
+    "transport": "HTTP MCP",
+    "capabilities": [
+      "project_info",
+      "build_project",
+      "detect_connected_tools",
+      "program_device",
+      "MCC components/symbols",
+      "MCC code generation"
+    ],
+    "documented_limitations": [
+      "Harmony only",
+      "Cortex 32-bit MCU devices only",
+      "peripheral configuration only",
+      "TrustZone not supported"
+    ]
+  },
+  "integration_decision": "PP chat connects to installed MPLAB MCP Tools over local Streamable HTTP alongside stdio bench tools. Nine tools discovered and project inspection verified against the official extension; builds, MCC generation and hardware programming not yet qualified. Shared DAP chat debugger remains simulator-only."
+}

@@ -27,14 +27,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
     public class PP_Rtc : PP_RegBlock
     {
-        public PP_Rtc(IMachine machine, string table, long size = 0x400)
+        public PP_Rtc(IMachine machine, string table, long size = 0x400, bool observedGpSharing = false)
             : base(machine, table, size)
         {
+            this.observedGpSharing = observedGpSharing;
             timer = new VTimer(this, "rtc", at => Advance(Math.Max(at, NowNs())));
+            gpTimer = new VTimer(this, "rtc-gp", at => FinishGp(Math.Max(at, NowNs())));
         }
 
         // Offsets and the shared fields are the same in the three modes
-        private const int ACtrla = 0x00, AEvctrl = 0x04, AIntflag = 0x0C, ASyncbusy = 0x10,
+        private const int ACtrla = 0x00, ACtrlb = 0x02, AEvctrl = 0x04, AIntflag = 0x0C, ASyncbusy = 0x10,
             AFreqcorr = 0x14, ACount = 0x18, APer = 0x1C, AComp = 0x20, AMask = 0x24;
         private const uint Mode0 = 0, Mode1 = 1, Mode2 = 2;
         private const uint FlagCmp0 = 0x100, FlagOvf = 0x8000;
@@ -58,7 +60,44 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         // CLK_RTC_OSC may have changed: reschedule at the new rate
-        protected override void OnClockChange() => Advance(NowNs());
+        protected override void OnClockChange()
+        {
+            Advance(NowNs());
+            if(observedGpSharing) FinishGp(NowNs());
+        }
+
+        // Exact JH01 C0 observations: GP0EN gates both GP accesses and
+        // disables the compare/alarm feature. A GP0 write stages through
+        // GP1; GP1 can then be changed independently. No inference is made
+        // here about other RTC IP versions/revisions.
+        private bool GpEnabled => observedGpSharing && (Peek(ACtrlb, 2) & 1) != 0;
+        private const uint GpBusy = 0x30000;
+
+        private void FinishGp(long now)
+        {
+            if(!gpPending) return;
+            if(ClkPeriod() == 0)
+            {
+                gpTimer?.Del();
+                gpDone = long.MaxValue;
+                return;
+            }
+            if(gpDone == long.MaxValue)
+            {
+                // Nominal asynchronous synchronization, not a measured
+                // latency contract. Tests check busy onset and bounded
+                // completion; exact phase/latency remains unqualified.
+                gpDone = now + TicksToNs(2);
+            }
+            if(now < gpDone)
+            {
+                gpTimer.Mod(gpDone);
+                return;
+            }
+            Poke(AGp, 4, gpValue);
+            gpPending = false;
+            gpTimer.Del();
+        }
 
         // QEMU's clock_ns_to_ticks() and clock_ticks_to_ns()
         private ulong NsToTicks(ulong ns)
@@ -172,6 +211,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ulong top = Top(), v = value, best = top - v + 1;
             var mode = Mode();
             flags = FlagOvf;
+            if(GpEnabled) return best;
             if(mode == Mode2)
             {
                 var d = AlarmDistance(v);
@@ -244,7 +284,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var top = Top();
             // Quiet jumps may wrap: the counter is periodic over 0..TOP, or
             // over 0..COMP0 when MODE0 clears on match
-            if(Mode() == Mode0 && (Peek(ACtrla, 2) & CtrlaMatchclr) != 0 && value <= Peek(AComp, 4))
+            if(!GpEnabled && Mode() == Mode0 && (Peek(ACtrla, 2) & CtrlaMatchclr) != 0 && value <= Peek(AComp, 4))
             {
                 top = Peek(AComp, 4);
             }
@@ -413,7 +453,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
         {
             var now = NowNs();
-            if(sideEffects) Advance(now);
+            if(sideEffects)
+            {
+                if(observedGpSharing) FinishGp(now);
+                Advance(now);
+            }
+            if(observedGpSharing)
+            {
+                if(r.Offset == AGp) return GpEnabled ? Peek(AGp + idx * 4, 4) : 0;
+                if(r.Offset == AComp && GpEnabled) return 0;
+            }
             switch(r.Offset)
             {
                 case ACount:
@@ -422,7 +471,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     return Peek(ACount, r.Size);
                 case ASyncbusy:
                     if(ClkPeriod() != 0) syncPending = 0;
-                    return syncPending;
+                    return syncPending | (gpPending ? GpBusy : 0);
                 default:
                     return stored;
             }
@@ -432,6 +481,24 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             var now = NowNs();
             var val = Get(r, idx);
+            if(observedGpSharing && r.Offset == AGp)
+            {
+                if(!GpEnabled)
+                {
+                    Set(r, idx, oldValue); // disabled GP writes are ignored
+                }
+                else if(idx == 0)
+                {
+                    Set(r, idx, oldValue); // read buffer updates after sync
+                    Poke(AGp + 4, 4, val);
+                    gpValue = val;
+                    gpPending = true;
+                    gpDone = long.MaxValue;
+                    FinishGp(now);
+                }
+                // GP1 is the unsynchronized independent staging buffer.
+                return;
+            }
             if(r.Syncbusy != 0 && ClkPeriod() == 0)
             {
                 syncPending |= r.Offset == ACtrla ? written & we & r.Syncbusy :
@@ -464,13 +531,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void ResetHold()
         {
             timer?.Del();
+            gpTimer?.Del();
             running = false;
             value = 0;
             osc = 0;
             syncPending = 0;
+            gpPending = false;
+            gpValue = 0;
+            gpDone = long.MaxValue;
         }
 
         private readonly VTimer timer;
+        private readonly VTimer gpTimer;
+        private readonly bool observedGpSharing;
+        private bool gpPending;
+        private uint gpValue;
+        private long gpDone = long.MaxValue;
         private bool running;
         private ulong value, osc;
         private long tBase;

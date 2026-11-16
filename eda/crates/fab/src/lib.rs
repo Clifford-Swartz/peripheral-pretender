@@ -75,6 +75,7 @@ pub fn slug(name: &str) -> String {
 
 /// The Gerber text of every layer.
 pub fn gerbers(design: &Design, options: &FabOptions) -> Result<Vec<(Layer, String)>, String> {
+    bg::validate_footprint_cutouts(design)?;
     let frame = Frame::of(design)?;
     let info = gerber::FileInfo { software: (SOFTWARE.0, SOFTWARE.1, pp_eda_core::VERSION), creation_date: options.creation_date.as_deref(), project: (&design.name, &design.id) };
     LAYERS.iter().map(|layer| Ok((*layer, gerber::write_layer(&gerber::layer_items(design, *layer, &options.layers), *layer, &frame, &info)?))).collect()
@@ -82,6 +83,7 @@ pub fn gerbers(design: &Design, options: &FabOptions) -> Result<Vec<(Layer, Stri
 
 /// The plated and the non-plated drill file.
 pub fn drills(design: &Design) -> Result<(String, String), String> {
+    bg::validate_footprint_cutouts(design)?;
     let frame = Frame::of(design)?;
     let holes = bg::holes(design);
     Ok((excellon::write(&excellon::hits(&holes, true, &frame), true), excellon::write(&excellon::hits(&holes, false, &frame), false)))
@@ -127,6 +129,7 @@ fn to_fab_shape(shape: &Shape, frame: &Frame) -> Shape {
 /// same objects at the same places, and the same image, layer by layer.
 /// The files may be ours or another tool's plot of the same board.
 pub fn verify(design: &Design, layers: &[(Layer, String)], pth: &str, npth: &str, options: &FabOptions) -> Result<Verification, String> {
+    bg::validate_footprint_cutouts(design)?;
     let frame = Frame::of(design)?;
     let bounds = board_bounds(design, &frame);
     let mut problems = Vec::new();
@@ -209,6 +212,7 @@ pub fn verify(design: &Design, layers: &[(Layer, String)], pth: &str, npth: &str
 /// two files may use different apertures and drawing order for the same
 /// copper. Returns (our dark pixels, their dark pixels, differing pixels).
 pub fn compare_images(design: &Design, ours: &str, theirs: &str, their_offset: V) -> Result<(usize, usize, usize), String> {
+    bg::validate_footprint_cutouts(design)?;
     let frame = Frame::of(design)?;
     let bounds = board_bounds(design, &frame);
     let a = gerber_read::raster_of_image(&gerber_read::parse(ours)?, bounds, PIXEL);
@@ -241,6 +245,7 @@ pub struct Package {
 /// Write one fabricator's packet and verify it by reading it back. An
 /// output that does not read back as the model is an error, not a packet.
 pub fn package(design: &Design, fab: Fab, options: &FabOptions) -> Result<Package, String> {
+    bg::validate_footprint_cutouts(design)?;
     let frame = Frame::of(design)?;
     let stem = slug(&design.name);
     let layers = gerbers(design, options)?;

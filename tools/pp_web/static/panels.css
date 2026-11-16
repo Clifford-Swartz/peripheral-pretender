@@ -96,3 +96,6 @@ body:is([data-surface="circuit"],[data-surface="pcb"]) .design-caption {
   flex:none; max-height:20%; overflow:auto;
 }
 body[data-surface="simulation"] #bench-pane { max-height:30%; overflow:auto; }
+
+/* Keep the live module controls above component metadata in the Inspector. */
+#inspector-pane > #module-tools { margin:0 12px; }

@@ -29,6 +29,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             machine.RequestReset();
         }
 
+        // An architectural AIRCR reset is already requested by Renode's NVIC.
+        // The exact-device platform hook records its cause before that reset.
+        public void RecordSystemResetRequest()
+        {
+            cause = Mask("RCAUSE", "SYST");
+        }
+
         // -- [e5x] the sleeps past standby ---------------------------------------
 
         public void ArmSleepExit(string reason, uint bkupexit)

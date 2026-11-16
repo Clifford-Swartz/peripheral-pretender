@@ -40,8 +40,8 @@ with each character's own time, and features["pad_waveforms"] is true.
 
 choose() picks the engine for a kit: the "engine" option ("qemu",
 "renode", "auto"); with "auto" ($PP_TWIN_ENGINE, else board.json
-"engine", else qemu): Renode where a kit has moved to it, QEMU for the
-cores Renode lacks (AVR, PIC, MIPS) and as the fallback.
+"engine", else renode): Renode first, with QEMU as the fallback when
+Renode is unavailable for a board.
 """
 
 from __future__ import annotations
@@ -344,12 +344,13 @@ def choose(tw) -> tuple[object, str]:
             raise InstrumentError(f"the twin cannot run on {wanted}: {why}")
         return eng, f"{wanted} (asked for)"
     pick = (os.environ.get("PP_TWIN_ENGINE") or
-            (tw.board or {}).get("engine") or "qemu").lower()
+            (tw.board or {}).get("engine") or
+            ((tw.board or {}).get("kit") or {}).get("engine") or "renode").lower()
     if pick == "renode":
         eng = RenodeEngine(tw)
         ok, why = eng.available()
         if ok:
-            return eng, "renode (the kit runs on Renode)"
+            return eng, "renode (preferred engine)"
         q = QemuEngine(tw)
         if q.available()[0]:
             return q, f"qemu (fallback: {why})"

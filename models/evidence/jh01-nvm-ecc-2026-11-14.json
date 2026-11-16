@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-15T03:46:02.025555+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "limitations": [
+    "Paired scope is one PIC32CM5164JH01048 revision C0 (2) on EV29G58A; not all parts, revisions, voltages, temperatures or ECC access paths.",
+    "Direct instruction-fetch ECC, NVM-row ECC, cache behavior, debugger ECC modes/errata and power-reduction/AHB-stall behavior remain unqualified or unimplemented.",
+    "NVMCTRL timing remains open: RAM measurements disagree with MC00 nominal timings, and data-flash page-program time differs across the existing test and the last-row benchmark. No timing tolerance was changed to pass the model.",
+    "Observed C0 capture/protection rules differ from the manual: injection updates capture registers without FLTCAP; capture-only mode raises FLTCAP; pointer/address writes while enabled are ignored without a CPU fault, and FLTMD remains writable.",
+    "These are dated reports and explicit scopes, not a fresh whole-board or electrical qualification."
+  ],
+  "results": [
+    {
+      "case": "nvmecc",
+      "peripheral": "NVMCTRL data-flash ECC",
+      "scope": "C0 CPU data-flash ECC: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable",
+      "status": "passed",
+      "firmware_sha256": "3a676141ea1ac1dc972e66fdfe4c2f16396f96d0e58384f16492762b4af0e86e",
+      "same_elf": true,
+      "plan": {
+        "board": "ev29g58a",
+        "engine": "renode",
+        "device": "pic32cm5164jh01048",
+        "required_features": [
+          "firmware"
+        ],
+        "revision": 2,
+        "timeout_ms": 60000,
+        "machine": "pic32cm-jh01-cnano",
+        "board_sha256": "a49f231ed9bf1260027ae1a9db8774710df643b854a73e9b1c6a551876e677a7",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "7c52b3afc2aa95bf6b660b3120660feb12dcaecd979408a56871b9f066b4f12f",
+          "model_and_runner_files": 126
+        },
+        "coverage": {
+          "model_version": "jh01-peripheral-selftests-2",
+          "required_features": [
+            {
+              "id": "firmware",
+              "status": "partial",
+              "limitations": [
+                "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+                "CCL: register protection and SERCOM idle checks now agree. Both simulator and hardware fail the same pull-only IO fixture: PA08/PA09 have 2.2 kohm I2C pull-ups. External stimulus or an internal-source test variant is still required.",
+                "NVMCTRL: the unexpected fault was an ECC double-error read after reprogramming the same word. It is now checked explicitly, then data-flash ECC is disabled until reset for raw NOR tests. Renode still lacks this ECC behavior, and the MC00 timing windows differ on JH01; neither was relaxed.",
+                "TCC: the basic waveforms, commands, buffers, events, pins, widths and IRQ test now passes both places. Locked UPDATE synchronization is covered by a reduced reproduction. Advanced fault/capture/waveform-extension modes and other revisions are not qualified by these runs.",
+                "TSENS is absent; FREQM requires an unpopulated external crystal; existing I2C/SPI tests conflict with Nano VCOM and assume Pro-board peripherals.",
+                "These are dated per-case records across the full matrix and targeted recheck, with their own ELF/runtime digests. They are not a single uniform-runtime whole-board qualification or a fresh acceptance badge."
+              ]
+            }
+          ],
+          "limitations": [
+            "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
+            "CCL: register protection and SERCOM idle checks now agree. Both simulator and hardware fail the same pull-only IO fixture: PA08/PA09 have 2.2 kohm I2C pull-ups. External stimulus or an internal-source test variant is still required.",
+            "NVMCTRL: the unexpected fault was an ECC double-error read after reprogramming the same word. It is now checked explicitly, then data-flash ECC is disabled until reset for raw NOR tests. Renode still lacks this ECC behavior, and the MC00 timing windows differ on JH01; neither was relaxed.",
+            "TCC: the basic waveforms, commands, buffers, events, pins, widths and IRQ test now passes both places. Locked UPDATE synchronization is covered by a reduced reproduction. Advanced fault/capture/waveform-extension modes and other revisions are not qualified by these runs.",
+            "TSENS is absent; FREQM requires an unpopulated external crystal; existing I2C/SPI tests conflict with Nano VCOM and assume Pro-board peripherals.",
+            "These are dated per-case records across the full matrix and targeted recheck, with their own ELF/runtime digests. They are not a single uniform-runtime whole-board qualification or a fresh acceptance badge."
+          ],
+          "note": "Catalog coverage is not a passing test result. Simulation, analytic checks and physical measurements are separate evidence.",
+          "gaps": [],
+          "runtime_diagnostics": "Renode logger with verified Debug-level begin/end markers"
+        }
+      },
+      "report_path": "E:\\pp-jh01-ecc1\\p\\.pp\\runs\\ccae77d6-f611-42a8-80c7-57758940ebe2\\report.json",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmecc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n silicon-revision=0x2\n reset-ecc=0x0000\n interrupt-mask=0x01000303\n parity-example=0x008C0000\n single-bit-cases=0x00\n counter=0x01 serr=0x0000 counter=0x00 serr=0x0000 counter=0x00 serr=0x0100\n narrow8=0xA5 irq=0x1 irq-serr=0x0100 narrow16=0xA5A5\n protected-faults=0x0 protected-ptr=0x00000003 protected-addr=0x00400C00 enabled-mode-write=0x6002\n double-fault=0x1 double-flags=0x00000300 double-syn=0x60 double-kind=0x2\n write-parity=0x008C0000 write-corrected=0xA5A5A5A5 write-syn=0x00010023 write-par=0x00AF008C\n capture-only-flags=0x01000100 capture-only-syn=0x00010023\n disable-sticky=0x2 uncorrected=0xA5A5A5A4 disabled-flags=0x0000\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 1,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP nvmecc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n silicon-revision=0x2\n reset-ecc=0x0000\n interrupt-mask=0x01000303\n parity-example=0x008C0000\n single-bit-cases=0x00\n counter=0x01 serr=0x0000 counter=0x00 serr=0x0000 counter=0x00 serr=0x0100\n narrow8=0xA5 irq=0x1 irq-serr=0x0100 narrow16=0xA5A5\n protected-faults=0x0 protected-ptr=0x00000003 protected-addr=0x00400C00 enabled-mode-write=0x6002\n double-fault=0x1 double-flags=0x00000300 double-syn=0x60 double-kind=0x2\n write-parity=0x008C0000 write-corrected=0xA5A5A5A5 write-syn=0x00010023 write-par=0x00AF008C\n capture-only-flags=0x01000100 capture-only-syn=0x00010023\n disable-sticky=0x2 uncorrected=0xA5A5A5A4 disabled-flags=0x0000\nPP:EXIT 0\n",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "7c52b3afc2aa95bf6b660b3120660feb12dcaecd979408a56871b9f066b4f12f",
+          "model_and_runner_files": 126
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "timing_measurement": {
+    "scope": "RAM execution, caches disabled, two guarded scratch rows, one warm-up and 16 retained samples; raw data/max-time checks only, no fitted timing qualification",
+    "firmware_sha256": "7d48579493be364e904f0b8b3b7eb46e5f8ca1d144a3b5a942d50a16d967032c",
+    "report_path": "E:\\pp-jh01-ecc1\\p\\.pp\\runs\\bc29a10f-ac3f-46f5-822a-1af365851cfb\\report.json",
+    "hardware": {
+      "df-er-cyc": {
+        "samples": [
+          22928,
+          22973,
+          22928,
+          22928,
+          22928,
+          22943,
+          22928,
+          22943,
+          22928,
+          22943,
+          22943,
+          22928,
+          22928,
+          22943,
+          22928,
+          22928
+        ],
+        "min": 22928,
+        "median": 22928.0,
+        "max": 22973
+      },
+      "df-wp-cyc": {
+        "samples": [
+          12203,
+          12203,
+          12203,
+          12203,
+          12203,
+          12218,
+          12188,
+          12203,
+          12203,
+          12218,
+          12203,
+          12188,
+          12203,
+          12218,
+          12203,
+          12203
+        ],
+        "min": 12188,
+        "median": 12203.0,
+        "max": 12218
+      },
+      "main-er-cyc": {
+        "samples": [
+          23963,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948,
+          23948
+        ],
+        "min": 23948,
+        "median": 23948.0,
+        "max": 23963
+      },
+      "main-wp-cyc": {
+        "samples": [
+          10583,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10568,
+          10583
+        ],
+        "min": 10568,
+        "median": 10568.0,
+        "max": 10583
+      }
+    },
+    "simulation": {
+      "df-er-cyc": {
+        "samples": [
+          36865,
+          36866,
+          36866,
+          36865,
+          36866,
+          36866,
+          36865,
+          36866,
+          36866,
+          36865,
+          36866,
+          36866,
+          36866,
+          36866,
+          36866,
+          36866
+        ],
+        "min": 36865,
+        "median": 36866.0,
+        "max": 36866
+      },
+      "df-wp-cyc": {
+        "samples": [
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6242,
+          6241,
+          6241,
+          6241,
+          6241,
+          6241
+        ],
+        "min": 6241,
+        "median": 6242.0,
+        "max": 6242
+      },
+      "main-er-cyc": {
+        "samples": [
+          37298,
+          37298,
+          37298,
+          37298,
+          37298,
+          37298,
+          37298,
+          37298,
+          37298,
+          37298,
+          37300,
+          37298,
+          37297,
+          37298,
+          37298,
+          37297
+        ],
+        "min": 37297,
+        "median": 37298.0,
+        "max": 37300
+      },
+      "main-wp-cyc": {
+        "samples": [
+          8116,
+          8116,
+          8116,
+          8116,
+          8116,
+          8116,
+          8116,
+          8116,
+          8116,
+          8116,
+          8117,
+          8117,
+          8117,
+          8117,
+          8117,
+          8117
+        ],
+        "min": 8116,
+        "median": 8116.0,
+        "max": 8117
+      }
+    },
+    "hardware_uart": "PP nvmbench: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ctrlb=0x00040084 main-row=0x0007FF00 data-row=0x00401F00\nsample n=0x01 df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23963 main-wp-cyc=10583\nsample n=0x02 df-er-cyc=22973 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x03 df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x04 df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x05 df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x06 df-er-cyc=22943 df-wp-cyc=12218 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x07 df-er-cyc=22928 df-wp-cyc=12188 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x08 df-er-cyc=22943 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x09 df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x0A df-er-cyc=22943 df-wp-cyc=12218 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x0B df-er-cyc=22943 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x0C df-er-cyc=22928 df-wp-cyc=12188 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x0D df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x0E df-er-cyc=22943 df-wp-cyc=12218 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x0F df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10568\nsample n=0x10 df-er-cyc=22928 df-wp-cyc=12203 main-er-cyc=23948 main-wp-cyc=10583\n data-and-max-time-errors=0x0000 commands-not-busy=0x0000\nPP:EXIT 0\n",
+    "simulation_uart": "PP nvmbench: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ctrlb=0x00040084 main-row=0x0007FF00 data-row=0x00401F00\nsample n=0x01 df-er-cyc=36865 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x02 df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x03 df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x04 df-er-cyc=36865 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x05 df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x06 df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x07 df-er-cyc=36865 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x08 df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x09 df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x0A df-er-cyc=36865 df-wp-cyc=6242 main-er-cyc=37298 main-wp-cyc=8116\nsample n=0x0B df-er-cyc=36866 df-wp-cyc=6242 main-er-cyc=37300 main-wp-cyc=8117\nsample n=0x0C df-er-cyc=36866 df-wp-cyc=6241 main-er-cyc=37298 main-wp-cyc=8117\nsample n=0x0D df-er-cyc=36866 df-wp-cyc=6241 main-er-cyc=37297 main-wp-cyc=8117\nsample n=0x0E df-er-cyc=36866 df-wp-cyc=6241 main-er-cyc=37298 main-wp-cyc=8117\nsample n=0x0F df-er-cyc=36866 df-wp-cyc=6241 main-er-cyc=37298 main-wp-cyc=8117\nsample n=0x10 df-er-cyc=36866 df-wp-cyc=6241 main-er-cyc=37297 main-wp-cyc=8117\n data-and-max-time-errors=0x0000 commands-not-busy=0x0000\nPP:EXIT 0\n"
+  },
+  "primary_sources": [
+    {
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CM-JH00-JH01-Family-Data-Sheet-DS60001632.pdf",
+      "sha256": "b5b81c05ee290f2cf3ee553109eb8aba81fe4ca3fd6ba20644a540f20f00427b"
+    },
+    {
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/Errata/PIC32CM-JH00-JH01-Family-Silicon-Errata-and-Data-Sheet-Clarifications-DS80001000.pdf",
+      "sha256": "ba8186da6a4febbae72206f0fdc83485b1ce59c7cc778954fabea510912266aa"
+    }
+  ],
+  "input_scope": "Current source fingerprints for review. The report binds the exact immutable ELF, actual runtime/model digest and explicit simulator revision used; source comments/metadata may have changed after the recorded run.",
+  "current_inputs_sha256": {
+    "firmware/hello/tests/nvmecc.c": "a5f94ffa7a51b66afc7f74e5954aa9529b8f1c3bb335a85e8f60476f4674b6de",
+    "firmware/hello/tests/nvmbench.c": "0e5987bea66cf266a2fe8f8d10b0b007a079376ae4b31e234b412b29046fcbe2",
+    "tools/pp_renode/models/PP_Nvmctrl.cs": "5f98e6df11faf54d7b2763041014fb868661bff4b249726f5b74a6c5a082646b",
+    "tools/pp_renode/platform.py": "0a8118856534451c8012c0f0c210f950815bf46ff3b905b88e064c0545087fd4",
+    "tools/pp/runner.py": "82810c3598fb05b8fd3b3987f6f5bc5f60a11d97aee87c058a51b3c21553a909",
+    "vscode/hardware-worker/firmware_simulation.py": "afb1d8f99820b62cd51e2d39ba3eccc0fb5b0b24b97d7c94cc27855ca9c5cbfb",
+    "vscode/src/agent/firmware.ts": "beec78ef1e4a885e2c4b1ccf7d71395e6e94f1a33ae364da02fe300a26ebb5a9",
+    "scripts/prepare_firmware_peripheral_fixture.py": "b32a6dfd771105f15118137357a3b1e193dcb2ec9196a9c7bee45c3445ab3bac"
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T06:43:28.058314+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "execution": {
+    "mips": 48,
+    "max_block_size": 1
+  },
+  "scope": "Production saved-matrix cancellation, persistent partial evidence and fresh-host resumption. Workflow validation only; the control case is not device coverage and retained pairs are not fresh qualification.",
+  "criteria": [
+    {
+      "requirement": "Generate saved exact-board recipes and retain fixture gaps",
+      "result": "Standard reviewed factory wrapped by a two-case isolated workflow fixture; declared gaps unchanged by resume."
+    },
+    {
+      "requirement": "Run one approved matrix with immutable ELF, exact probe and persistent reports",
+      "result": "Prior uniform fresh 14-case production matrix plus the real two-case controlled acceptance; all completed pairs use identical simulator/hardware ELF snapshots.",
+      "fresh_matrix_evidence": "models/evidence/jh01-c0-execution-2026-11-14.json"
+    },
+    {
+      "requirement": "Retain partial results on cancellation and confirm cleanup",
+      "result": {
+        "owned_processes_gone": true,
+        "probe": {
+          "state": "idle",
+          "generation": 1,
+          "serial": "MC020093005RYN000804"
+        },
+        "earlier_evidence_unchanged": true,
+        "cancelled_before_hardware": true
+      }
+    },
+    {
+      "requirement": "Resume safely in a fresh host",
+      "result": {
+        "cancel_host": 36476,
+        "resume_host": 11128,
+        "builds": 2,
+        "hardware_programs": 1,
+        "case_statuses": [
+          "reused",
+          "passed"
+        ],
+        "source_report_unchanged": true,
+        "uniform_fresh_run": false
+      }
+    }
+  ],
+  "cancellation": {
+    "report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-cancel1.json",
+      "sha256": "5ace3a6953d989592cbb177df5277cb6e407d6d437432cda48352179b78b451d"
+    },
+    "matrix": {
+      "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\276987f0-e8e3-4939-973d-6a6fc0595b1c\\suite-report.json",
+      "sha256": "34d4727fbcd7deda2e99ea10ce8c03b7dedb5a0f06256b1d9fa73ba1950d6a1e"
+    },
+    "observed": {
+      "suite_report_path": "e:\\pp-jh01-resume1\\p\\.pp\\runs\\276987f0-e8e3-4939-973d-6a6fc0595b1c\\suite-report.json",
+      "completed_case": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\8f24ba37-a7b0-498f-bd50-94db4c1cc6d9\\report.json",
+      "completed_case_sha256": "7514b65fcda9238c1e628c6ee7a5c95481c5b9a5bbf4e46818ccec09f60fda92",
+      "cancelled_case": "e:\\pp-jh01-resume1\\p\\.pp\\runs\\e3dd6a81-bf1b-445e-a351-ce135762f3ad\\report.json",
+      "phase": "simulation",
+      "helper": {
+        "Name": "python.exe",
+        "ProcessId": 58252,
+        "ParentProcessId": 36476,
+        "birth": "2026-11-15T06:39:15.6091200Z"
+      },
+      "simulator": {
+        "Name": "renode.exe",
+        "ProcessId": 17428,
+        "ParentProcessId": 58252,
+        "birth": "2026-11-15T06:39:15.9217860Z"
+      }
+    },
+    "preserved_runtimes": [
+      {
+        "Name": "mplab_backend64.exe",
+        "ProcessId": 5852,
+        "ParentProcessId": 18196,
+        "birth": "2026-11-11T13:34:49.7874810Z"
+      },
+      {
+        "Name": "python.exe",
+        "ProcessId": 4112,
+        "ParentProcessId": 20736,
+        "birth": "2026-11-12T21:37:51.2979960Z"
+      },
+      {
+        "Name": "python.exe",
+        "ProcessId": 12132,
+        "ParentProcessId": 50356,
+        "birth": "2026-11-14T00:23:03.1663300Z"
+      }
+    ]
+  },
+  "resume": {
+    "report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-resume1.json",
+      "sha256": "27825c3e09ddc4d2fd11512b79d5920193a3598cb7ee75ba035ae13d24648bfd"
+    },
+    "matrix": {
+      "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\49c3f599-908a-4e63-8709-09665ae8ce81\\suite-report.json",
+      "sha256": "360ceed9d583f08220d3b8e90e03eaf8593c73a17608768a48152ffb59d43dad"
+    },
+    "source_report": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\276987f0-e8e3-4939-973d-6a6fc0595b1c\\suite-report.json",
+    "source_sha256": "34d4727fbcd7deda2e99ea10ce8c03b7dedb5a0f06256b1d9fa73ba1950d6a1e",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "diverged": 0,
+      "coverage_gap": 0,
+      "incomplete": 0,
+      "cancelled": 0,
+      "reused": 1
+    },
+    "status": "coverage_gap"
+  },
+  "cases": [
+    {
+      "id": "tc",
+      "status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\8f24ba37-a7b0-498f-bd50-94db4c1cc6d9\\report.json",
+        "sha256": "7514b65fcda9238c1e628c6ee7a5c95481c5b9a5bbf4e46818ccec09f60fda92"
+      },
+      "elf": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\8f24ba37-a7b0-498f-bd50-94db4c1cc6d9\\firmware.elf",
+        "sha256": "9c788cd3ffa5090b64c3b2d9b0683ef78cd3c9d65dd4979769870bbf5ffb4ac1"
+      },
+      "fresh_hardware_run": true,
+      "reused_from": null
+    },
+    {
+      "id": "matrixwait",
+      "status": "cancelled",
+      "report": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\e3dd6a81-bf1b-445e-a351-ce135762f3ad\\report.json",
+        "sha256": "a42b74e2a0ba893395b97b5b3a2b18eab5c769a892e9da9e45d194bbb9d0d78d"
+      },
+      "elf": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\e3dd6a81-bf1b-445e-a351-ce135762f3ad\\firmware.elf",
+        "sha256": "085477f6e0b1da3ef405e827250bcf884780adfe70cb82bf6a54d6a1a3f341aa"
+      },
+      "fresh_hardware_run": false,
+      "reused_from": null
+    },
+    {
+      "id": "tc",
+      "status": "reused",
+      "report": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\aff5ba2c-5b35-4522-a549-b7dbc0552f4b\\report.json",
+        "sha256": "9012e41f75f284704df5f093d9be4b5d27ffe2ae98c911fe0c135a84f15e5514"
+      },
+      "elf": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\aff5ba2c-5b35-4522-a549-b7dbc0552f4b\\firmware.elf",
+        "sha256": "9c788cd3ffa5090b64c3b2d9b0683ef78cd3c9d65dd4979769870bbf5ffb4ac1"
+      },
+      "fresh_hardware_run": false,
+      "reused_from": {
+        "report_path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\8f24ba37-a7b0-498f-bd50-94db4c1cc6d9\\report.json",
+        "report_sha256": "7514b65fcda9238c1e628c6ee7a5c95481c5b9a5bbf4e46818ccec09f60fda92",
+        "firmware_sha256": "9c788cd3ffa5090b64c3b2d9b0683ef78cd3c9d65dd4979769870bbf5ffb4ac1",
+        "original_finished_at": "2026-11-15T06:39:13.798Z"
+      }
+    },
+    {
+      "id": "matrixwait",
+      "status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\5d299050-08a2-46ad-94cb-f0b935d84a35\\report.json",
+        "sha256": "65565a3a8e37adc5f802ee8f2794cd55022d702773d7078eb895e968a2db4bc6"
+      },
+      "elf": {
+        "path": "E:\\pp-jh01-resume1\\p\\.pp\\runs\\5d299050-08a2-46ad-94cb-f0b935d84a35\\firmware.elf",
+        "sha256": "11dd710bc0768dd81a3877d16ceb067b6106b5d61f73e7a86e152f794b0226d0"
+      },
+      "fresh_hardware_run": true,
+      "reused_from": null
+    }
+  ],
+  "validation": {
+    "python_passed": 179,
+    "python_skipped": 1,
+    "unrelated_release_checks_deselected": 3,
+    "node_unit_suites_passed": 30,
+    "typescript": "compiled",
+    "unit_scope": "Changed ELF/runtime, repeated resumes, modified source report/ELF/raw transcript, different exact target, live-owner refusal and confirmed-absent owner."
+  },
+  "final_board_state": {
+    "report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-resume-final-hello.json",
+      "sha256": "3d24d632bb1302726bec828e07462b8bfb30416857df47230ef3a86de7ead98f"
+    },
+    "status": "passed",
+    "known_passing_hello": true,
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804"
+    }
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-cancel1.json": "5ace3a6953d989592cbb177df5277cb6e407d6d437432cda48352179b78b451d",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-resume1.json": "27825c3e09ddc4d2fd11512b79d5920193a3598cb7ee75ba035ae13d24648bfd",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-resume-final-hello.json": "3d24d632bb1302726bec828e07462b8bfb30416857df47230ef3a86de7ead98f",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\276987f0-e8e3-4939-973d-6a6fc0595b1c\\suite-report.json": "34d4727fbcd7deda2e99ea10ce8c03b7dedb5a0f06256b1d9fa73ba1950d6a1e",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\49c3f599-908a-4e63-8709-09665ae8ce81\\suite-report.json": "360ceed9d583f08220d3b8e90e03eaf8593c73a17608768a48152ffb59d43dad",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\8f24ba37-a7b0-498f-bd50-94db4c1cc6d9\\report.json": "7514b65fcda9238c1e628c6ee7a5c95481c5b9a5bbf4e46818ccec09f60fda92",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\8f24ba37-a7b0-498f-bd50-94db4c1cc6d9\\firmware.elf": "9c788cd3ffa5090b64c3b2d9b0683ef78cd3c9d65dd4979769870bbf5ffb4ac1",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\e3dd6a81-bf1b-445e-a351-ce135762f3ad\\report.json": "a42b74e2a0ba893395b97b5b3a2b18eab5c769a892e9da9e45d194bbb9d0d78d",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\e3dd6a81-bf1b-445e-a351-ce135762f3ad\\firmware.elf": "085477f6e0b1da3ef405e827250bcf884780adfe70cb82bf6a54d6a1a3f341aa",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\aff5ba2c-5b35-4522-a549-b7dbc0552f4b\\report.json": "9012e41f75f284704df5f093d9be4b5d27ffe2ae98c911fe0c135a84f15e5514",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\aff5ba2c-5b35-4522-a549-b7dbc0552f4b\\firmware.elf": "9c788cd3ffa5090b64c3b2d9b0683ef78cd3c9d65dd4979769870bbf5ffb4ac1",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\5d299050-08a2-46ad-94cb-f0b935d84a35\\report.json": "65565a3a8e37adc5f802ee8f2794cd55022d702773d7078eb895e968a2db4bc6",
+    "E:\\pp-jh01-resume1\\p\\.pp\\runs\\5d299050-08a2-46ad-94cb-f0b935d84a35\\firmware.elf": "11dd710bc0768dd81a3877d16ceb067b6106b5d61f73e7a86e152f794b0226d0",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\54c5e6c2-e8ab-45f9-b5f6-404a65c3686b\\report.json": "91397876c82a604824df1cc553b4bf8c37e52b5c4746e8aaf136113f0b355673",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-resume-python-gates1.log": "50b38941de51a07ed6f5110cf68f239eef0293686024183f2ba2cc78f1b9e83f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-matrix-resume-node-gates1.json": "182a8da46bffc7f2c37d0d240493df517fc1b9004249af54fce2158071fb6368"
+  },
+  "implementation_sha256": {
+    "vscode/src/agent/firmware.ts": "72bb765872590de37f0338edecaa72542a847de56840c23f4d03abb65dc48a64",
+    "vscode/src/agent/workspace.ts": "79a6988c2a6627001ad1e4d1ed1d3e1d5e53fb30d1b307a213f6cbfbaea9e8e3",
+    "vscode/src/chat.ts": "6bf7597c1191899eda911b24acd6dbe9aba52e1e403fdb208ba63f8478770687",
+    "vscode/test/firmware-resume-unit.js": "f20c0eceb250bcd60dd86488f1942347387626351eb4fb759634587bf4aec989",
+    "vscode/test/firmware-peripheral-suite.js": "3527430ad19ca0e81b570472c25399f9f859d55249287f62c4679f78d35845d6",
+    "vscode/test/process-observation.js": "6ecc43aa0b27ccb7eb808c4e31f96062b26981f80e5fbc86911c2412092243be",
+    "scripts/prepare_firmware_resume_fixture.py": "8d34b78ff099e0d7e5f4280446751f16db7e00003d18ab0ceb56b3990f4fc857",
+    "scripts/run_hardware_recovery_test.py": "d6fbaee05c464c48bf24d0c792d8d447c3bf72b0bdb89b435db5e26a81e1f69b",
+    "tests/test_peripheral_fixture.py": "8f68c83f1a24ecbfb80947dc1726e742859efc7d0ca70abd6b68fa89bfed59d2",
+    "tests/test_hardware_recovery_runner.py": "e8dad04a652694f89865826b9542860f9f854c235d3ec8bd0afde2dca118bf7a",
+    "docs/design/board-qualification.md": "7dfb9a3d6e8fb651fb6b22c13caf6d805674e5e08a97b3a89de1de215578700c",
+    "docs/design/testing.md": "a8f3d4dd0b68e9093d91233759223da3f0b4ae3410221d1d4f41db080181820d"
+  },
+  "limits": [
+    "The two-case workflow control is excluded from reviewed device coverage.",
+    "Retained TC evidence remains historical; the resumed matrix is explicitly not a uniform fresh run.",
+    "Full PP real-model chat acceptance, debugger/board UI and remaining instance/mode qualification remain pending.",
+    "Fixture gaps remain coverage_gap rather than passing or complete-board qualification."
+  ]
+}

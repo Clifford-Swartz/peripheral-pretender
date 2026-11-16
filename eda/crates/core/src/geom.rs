@@ -420,6 +420,67 @@ pub fn flatten_circle(c: V, r: f64, tolerance: f64) -> Vec<V> {
     }).collect()
 }
 
+/// A non-degenerate polygon with no self intersection or repeated vertex.
+pub fn simple_polygon(pts: &[Pt]) -> bool {
+    let n = pts.len();
+    if n < 3 || pts.iter().collect::<std::collections::BTreeSet<_>>().len() != n { return false; }
+    fn turn(a: Pt, b: Pt, c: Pt) -> i128 {
+        (b.x as i128 - a.x as i128) * (c.y as i128 - a.y as i128)
+            - (b.y as i128 - a.y as i128) * (c.x as i128 - a.x as i128)
+    }
+    fn between(a: Pt, b: Pt, p: Pt) -> bool {
+        p.x >= a.x.min(b.x) && p.x <= a.x.max(b.x) && p.y >= a.y.min(b.y) && p.y <= a.y.max(b.y)
+    }
+    let area: i128 = (0..n).map(|i| pts[i].x as i128 * pts[(i + 1) % n].y as i128 - pts[(i + 1) % n].x as i128 * pts[i].y as i128).sum();
+    if area == 0 { return false; }
+    for i in 0..n {
+        for j in i + 1..n {
+            if j == i + 1 || (i == 0 && j == n - 1) { continue; }
+            let (a, b, c, d) = (pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n]);
+            let (ac, ad, ca, cb) = (turn(a, b, c), turn(a, b, d), turn(c, d, a), turn(c, d, b));
+            if (ac.signum() != ad.signum() && ca.signum() != cb.signum() && ac != 0 && ad != 0 && ca != 0 && cb != 0)
+                || (ac == 0 && between(a, b, c)) || (ad == 0 && between(a, b, d))
+                || (ca == 0 && between(c, d, a)) || (cb == 0 && between(c, d, b)) { return false; }
+        }
+    }
+    true
+}
+
+/// Join edge segments into closed loops. `None` if any segment is left
+/// over or a loop does not close.
+pub fn chain_loops(segments: &[(Pt, Pt)]) -> Option<Vec<Vec<Pt>>> {
+    let mut degree = std::collections::BTreeMap::new();
+    for (a, b) in segments {
+        if a == b { return None; }
+        *degree.entry(*a).or_insert(0usize) += 1;
+        *degree.entry(*b).or_insert(0usize) += 1;
+    }
+    if degree.values().any(|n| *n != 2) { return None; }
+    let mut used = vec![false; segments.len()];
+    let mut loops = Vec::new();
+    for first in 0..segments.len() {
+        if used[first] {
+            continue;
+        }
+        used[first] = true;
+        let origin = segments[first].0;
+        let mut ring = vec![origin];
+        let mut here = segments[first].1;
+        while here != origin {
+            ring.push(here);
+            let next = (0..segments.len()).find(|&i| !used[i] && (segments[i].0 == here || segments[i].1 == here))?;
+            used[next] = true;
+            here = if segments[next].0 == here { segments[next].1 } else { segments[next].0 };
+        }
+        if !simple_polygon(&ring) {
+            return None;
+        }
+        loops.push(ring);
+    }
+    Some(loops)
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -548,6 +609,19 @@ mod tests {
         assert!(point_in_polygon(V::new(5.0, 5.0), &square));
         assert!(point_in_polygon(V::new(10.0, 5.0), &square));
         assert!(!point_in_polygon(V::new(10.1, 5.0), &square));
+    }
+
+    #[test]
+    fn contours_join_shuffled_lines_and_reject_ambiguous_geometry() {
+        let (a, b, c, d) = (Pt::new(0, 0), Pt::new(10, 0), Pt::new(10, 10), Pt::new(0, 10));
+        assert_eq!(chain_loops(&[(c, b), (a, d), (a, b), (d, c)]).unwrap().len(), 1);
+        assert!(chain_loops(&[(a, b), (b, c), (c, d)]).is_none());
+        assert!(chain_loops(&[(a, b), (b, c), (c, d), (d, a), (a, c)]).is_none());
+        assert!(chain_loops(&[(a, c), (c, b), (b, d), (d, a)]).is_none());
+        assert!(chain_loops(&[(a, a)]).is_none());
+        assert!(chain_loops(&[(a, b), (b, a)]).is_none());
+        let far = |p: Pt| Pt::new(p.x + 100, p.y);
+        assert_eq!(chain_loops(&[(a, b), (b, c), (c, d), (d, a), (far(a), far(b)), (far(b), far(c)), (far(c), far(d)), (far(d), far(a))]).unwrap().len(), 2);
     }
 
     #[test]

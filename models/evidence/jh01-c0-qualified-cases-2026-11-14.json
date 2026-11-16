@@ -1,0 +1,1345 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-15T04:38:55.236478+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "engine": "renode",
+  "probe_serial": "MC020093005RYN000804",
+  "summary": {
+    "paired_passes": [
+      "tc",
+      "rtc",
+      "dmac",
+      "adc",
+      "dac",
+      "eic",
+      "evsys",
+      "ccl",
+      "ac",
+      "nvmctrl",
+      "tcc",
+      "nvmecc",
+      "nvmprofile"
+    ],
+    "unresolved": [],
+    "matrix_is_fully_passing": true,
+    "whole_board_qualified": false
+  },
+  "limitations": [
+    "Evidence covers listed self-test modes on one PIC32CM5164JH01048 C0 (revision 2) board, not every instance, mode, revision, package, voltage, temperature or signal.",
+    "CCL: defined internal TC/TCC logic and the free LUT0 IO path pass. Biased PA08/PA09 LUT1 pads still need external stimulus. The forbidden RS input is diagnostic only.",
+    "NVMCTRL: command nominals and narrow location-specific C0 windows were characterized with controlled/page-scan training and a fresh independent holdout. Per-cell/payload programming-pulse variation and PVT behavior are not modeled; see the timing record.",
+    "NVMCTRL: direct-fetch/NVM-row/debugger ECC, cache/power/AHB behavior and advanced paths remain pending engineering work. Data-flash ECC and nominal timing passes are subsets.",
+    "TCC: advanced fault, capture and waveform-extension modes and other revisions remain unqualified.",
+    "TSENS is absent; the existing FREQM full test needs a crystal; legacy I2C/SPI tests require adaptation to the Nano VCOM and fixtures.",
+    "This complete 13-case matrix used one explicit-C0 runtime snapshot and separate immutable ELFs per case. It is a dated scoped record, not whole-board qualification."
+  ],
+  "fixture_gaps": [
+    {
+      "peripheral": "TSENS",
+      "kind": "not_present",
+      "detail": "The exact JH01 descriptor has no TSENS peripheral."
+    },
+    {
+      "peripheral": "FREQM",
+      "kind": "fixture_requirement",
+      "detail": "The existing full self-test requires a 12 MHz XOSC; this Nano has no external crystal populated."
+    },
+    {
+      "peripheral": "SERCOM I2C/SPI",
+      "kind": "fixture_requirement",
+      "detail": "Existing MC00 test uses SERCOM1 for SPI, which would replace this Nano's VCOM; it also expects the Pro board's EDBG I2C target."
+    },
+    {
+      "peripheral": "CCL IO fixture",
+      "kind": "fixture_requirement",
+      "detail": "The logic test uses internal TC/TCC sources and a free LUT0 IO path. PA08/PA09 have 2.2 kohm I2C pull-ups; direct low-level stimulus of those LUT1 pins still requires an external fixture."
+    }
+  ],
+  "results": [
+    {
+      "case": "tc",
+      "peripheral": "TC",
+      "scope": "counting, sync, commands, buffering, compare, rate, 32-bit pairing and IRQ",
+      "status": "passed",
+      "firmware_sha256": "1ad4f4e95fe8802197124bdf93ae7754bdf3ee1a7465a53873efefaaa3194e89",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\5b3089c1-8b79-4acc-af5d-6441588f2674\\report.json",
+      "report_sha256": "075ea36c83ebc8d222c6b95dfeeaee45e9a1c8443f9f75ca86973798d36ce02f",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP tc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CTRLA=0x00000000 STATUS=0x01 SYNCBUSY=0x00\ncount8: ovf=0x1 stop=0x0\nreadsync: unsynced-stale=0x1 synced-moves=0x1\nstop/retrigger: stopped=0x1 count=0x00 running=0x0\noneshot: ovf=0x1 stopped=0x1 count=0x00 ovf-again=0x0\ndown: start=0x00 underflow@100us=0x1 near-top=0x1\nperbuf: valid=0x1 PER-read=0x31 valid@ovf=0x0 PER@ovf=0x31\nperbuf locked: top-kept=0x1 valid=0x1 PER-read=0x13 valid@update=0x0 PER@update=0x13\nccbuf: valid=0x1 CC0-read=0x14\nmatch: mc0=0x1 mc1-above-top=0x0\nmfrq: nfrq-ok=0x1 ratio-5=0x1\nrate: ticks-20ms-ok=0x1\ncount32: tc1-slave=0x1 after-reset=0x0\nirq: five-ovf=0x1\nno gclk: enable-busy=0x1 after-gclk=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 1,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP tc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CTRLA=0x00000000 STATUS=0x01 SYNCBUSY=0x00\ncount8: ovf=0x1 stop=0x0\nreadsync: unsynced-stale=0x1 synced-moves=0x1\nstop/retrigger: stopped=0x1 count=0x00 running=0x0\noneshot: ovf=0x1 stopped=0x1 count=0x00 ovf-again=0x0\ndown: start=0x00 underflow@100us=0x1 near-top=0x1\nperbuf: valid=0x1 PER-read=0x31 valid@ovf=0x0 PER@ovf=0x31\nperbuf locked: top-kept=0x1 valid=0x1 PER-read=0x13 valid@update=0x0 PER@update=0x13\nccbuf: valid=0x1 CC0-read=0x14\nmatch: mc0=0x1 mc1-above-top=0x0\nmfrq: nfrq-ok=0x1 ratio-5=0x1\nrate: ticks-20ms-ok=0x1\ncount32: tc1-slave=0x1 after-reset=0x0\nirq: five-ovf=0x1\nno gclk: enable-busy=0x1 after-gclk=0x00\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.734,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\5b3089c1-8b79-4acc-af5d-6441588f2674\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\5b3089c1-8b79-4acc-af5d-6441588f2674\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "rtc",
+      "peripheral": "RTC",
+      "scope": "counting, periodic flags, compare, calendar, alarm, IRQ and clock gating",
+      "status": "passed",
+      "firmware_sha256": "49ac68fb7f3d4ae65f894e8fb20ac56626bc52ce433ca4a5a6688612e2bd96e9",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\1be5fe85-237d-42cd-a49d-eda709f3bef2\\report.json",
+      "report_sha256": "90485149d7b5e77bb93a200e44c30e232b024f8e09200b66629efaf694ff3e1e",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP rtc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nafter swrst: CTRLA=0x0000 SYNCBUSY=0x00 RTCSEL=0x00\nmode0: rate-100ms-ok=0x1\nperiodic: per0-2=0x07 per7=0x0\nmatchclr: cmp0=0x1 cmp0+ovf=0x8100 restarted=0x1\nmode1: ovf=0x1 cmp0=0x1 cmp1=0x0\ncalendar: leap=0x00BA0000 plain=0x04C20000 alarm=0x1\nirq: three-cmp0=0x1\nno clock: enable-busy=0x1 after-clock=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 2,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP rtc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nafter swrst: CTRLA=0x0000 SYNCBUSY=0x00 RTCSEL=0x00\nmode0: rate-100ms-ok=0x1\nperiodic: per0-2=0x07 per7=0x0\nmatchclr: cmp0=0x1 cmp0+ovf=0x8100 restarted=0x1\nmode1: ovf=0x1 cmp0=0x1 cmp1=0x0\ncalendar: leap=0x00BA0000 plain=0x04C20000 alarm=0x1\nirq: three-cmp0=0x1\nno clock: enable-busy=0x1 after-clock=0x00\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 7.734,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\1be5fe85-237d-42cd-a49d-eda709f3bef2\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\1be5fe85-237d-42cd-a49d-eda709f3bef2\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "dmac",
+      "peripheral": "DMAC",
+      "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ",
+      "status": "passed",
+      "firmware_sha256": "f86751e2a6e7a65cb3966d1ae2956e82fd604a220a50829e5cfe82d8aa5340c6",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\70472cd6-cf9a-47b0-bb94-ffeb16f7785e\\report.json",
+      "report_sha256": "1a75b8a34c3ea34d63a0eeb91435cf5545454443105dd3425f0669c00ec2ae8e",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0019 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 3,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0018 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.328,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\70472cd6-cf9a-47b0-bb94-ffeb16f7785e\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\70472cd6-cf9a-47b0-bb94-ffeb16f7785e\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "adc",
+      "peripheral": "ADC",
+      "scope": "internal supply/reference conversions and reference gating; external A0 is informational",
+      "status": "passed",
+      "firmware_sha256": "531a58d139aa64794f12cea501f5f8746967c1b393736a3eff512f41b4772295",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\ad2bd5ae-124f-4a56-9456-d5bab5ad0b52\\report.json",
+      "report_sha256": "22dd94e34865bd4f29dd572312384f7a5a45af2959d598e79fda75028846e41c",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nintref without vrefoe: stalls ok\nvddana mv=0x0D4B\nvddana4/vddana code=0x03F8 expect=0x0400 ok\nvddcore4/vddana code=0x015E expect=0x0169 ok\nvddana4/intref code=0x0D18 expect=0x0D47 ok\nintref/intvcc0 code=0x07AA expect=0x07B3 ok\nPP:EXIT 0\na0 code=0x0A5A mv=0x0857\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 4,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP adc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nintref without vrefoe: stalls ok\nvddana mv=0x0CE3\nvddana4/vddana code=0x0400 expect=0x0400 ok\nvddcore4/vddana code=0x0174 expect=0x0174 ok\nvddana4/intref code=0x0CE3 expect=0x0CDF ok\nintref/intvcc0 code=0x07F1 expect=0x07F1 ok\nPP:EXIT 0\na0 code=0x0000 mv=0x0000\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.813,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\ad2bd5ae-124f-4a56-9456-d5bab5ad0b52\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\ad2bd5ae-124f-4a56-9456-d5bab5ad0b52\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "dac",
+      "peripheral": "DAC",
+      "scope": "DAC-to-ADC internal readback, reference selections and transfer points",
+      "status": "passed",
+      "firmware_sha256": "e88a36efeac92bffd31833f2c61a612283a0f1675e01629636c17affb3999050",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\8e93d029-bcaa-43c4-9782-48bc4f24ac2a\\report.json",
+      "report_sha256": "7c4e2e9e51c6e1fe44a17897cd1c8523eb81cc7a661b32f97e96a55df71872e8",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nvddana mv=0x0D4B\nready loops=0x00000000 ok\ndac set=0x0000 vddana code=0x0000 expect=0x0000 ok\ndac set=0x0100 vddana code=0x03FC expect=0x0400 ok\ndac set=0x0200 vddana code=0x07F8 expect=0x0801 ok\ndac set=0x0300 vddana code=0x0BFA expect=0x0C02 ok\ndac set=0x03FF vddana code=0x0FF6 expect=0x0FFF ok\ndac=1023 intref code=0x04D0 expect=0x04D0 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 5,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP dac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nvddana mv=0x0CE3\nready loops=0x00000000 ok\ndac set=0x0000 vddana code=0x0000 expect=0x0000 ok\ndac set=0x0100 vddana code=0x0400 expect=0x0400 ok\ndac set=0x0200 vddana code=0x0801 expect=0x0801 ok\ndac set=0x0300 vddana code=0x0C02 expect=0x0C02 ok\ndac set=0x03FF vddana code=0x0FFF expect=0x0FFF ok\ndac=1023 intref code=0x04F7 expect=0x04F7 ok\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.234,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\8e93d029-bcaa-43c4-9782-48bc4f24ac2a\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\8e93d029-bcaa-43c4-9782-48bc4f24ac2a\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "eic",
+      "peripheral": "EIC",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+      "status": "passed",
+      "firmware_sha256": "b95c43cb7e0449d922b855754a019dd5bc38ac4abfbb72afc4e11d87f4319018",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\2352e67a-1963-40f6-b2ce-c66426694c90\\report.json",
+      "report_sha256": "2a2526b54988af65bf46581b5bea746ddb0cf3f26053323ef51cc7b48d9c7824",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 6,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 3.859,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\2352e67a-1963-40f6-b2ce-c66426694c90\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\2352e67a-1963-40f6-b2ce-c66426694c90\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "evsys",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "status": "passed",
+      "firmware_sha256": "39dfa27542f015b8bbd3ad662d5dc99c4cd0401bac22266c25de33181c5ca0be",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\a0877e55-cb2a-4297-912d-03a1c1f2711b\\report.json",
+      "report_sha256": "e0a1586cfbe71ebaa106f7838f7e727d7c1670b391ddb3ff77648a0149529170",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 7,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 7.578,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\a0877e55-cb2a-4297-912d-03a1c1f2711b\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\a0877e55-cb2a-4297-912d-03a1c1f2711b\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "ccl",
+      "peripheral": "CCL",
+      "scope": "register rules, TC/TCC-driven truth/link/sequencer/filter/edge logic, events, free LUT0 IO mux/pull path; biased LUT1 pad paths remain a fixture gap",
+      "status": "passed",
+      "firmware_sha256": "ecde259a7001d63030482a4023d5cce71773e782f9ae4d3fd4559c2b436063a2",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\eb9279de-3977-47f6-afec-e942f520b55d\\report.json",
+      "report_sha256": "a9da0cc71865d29530b13cdb72c039250ae6319710c9989fbcd43d9cd5550285",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP ccl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nregisters ctrl=0x00 seq_mask=0x0F lut_mask=0xFF7FFFB2 swrst=0x00 ccl_on=0x33000002 seq_on=0x02 runstdby_on=0x02 lut_was_on=0x33000000 off_to_on=0x44000002 seq_off=0x02 ok\nmasked truth0=0x0A lut_off=0x00 ccl_off=0x00 ok\ntruth one_hot_bad=0x00 gpio_pad=0x00 io-low=0x00 io-high=0x01 ok\nlink lut0_1=0x01 lut0_0=0x00 lut3_1=0x01 lut3_0=0x00 feedback=0x00 ok\nsequencer dff=0xCE latch=0xCE jk=0x26 rs-defined=0x26 rs-forbidden=0x0 out1_raw=0x01 even_off_clears=0x00 ok\nevent_out lutout_1=0x01 lutout_0=0x00 no_luteo=0x00 ok\ntcc_taps lut0=0x00 lut1=0x00 lut2=0x00 lut3=0x00 ok\ntc_taps bad=0x00 ok\ntiming none_us=0 synch_min=1205 synch_max=1900 filter_min=3184 filter_max=3877 pulse_us=991 on_fall=0x00 ok\ncounted jk_2ms=1001 event_strobes=10 sercom_idle=0x01 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 8,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP ccl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nregisters ctrl=0x00 seq_mask=0x0F lut_mask=0xFF7FFFB2 swrst=0x00 ccl_on=0x33000002 seq_on=0x02 runstdby_on=0x02 lut_was_on=0x33000000 off_to_on=0x44000002 seq_off=0x02 ok\nmasked truth0=0x0A lut_off=0x00 ccl_off=0x00 ok\ntruth one_hot_bad=0x00 gpio_pad=0x00 io-low=0x00 io-high=0x01 ok\nlink lut0_1=0x01 lut0_0=0x00 lut3_1=0x01 lut3_0=0x00 feedback=0x00 ok\nsequencer dff=0xCE latch=0xCE jk=0x26 rs-defined=0x26 rs-forbidden=0x1 out1_raw=0x01 even_off_clears=0x00 ok\nevent_out lutout_1=0x01 lutout_0=0x00 no_luteo=0x00 ok\ntcc_taps lut0=0x00 lut1=0x00 lut2=0x00 lut3=0x00 ok\ntc_taps bad=0x00 ok\ntiming none_us=0 synch_min=1076 synch_max=1927 filter_min=3029 filter_max=3715 pulse_us=976 on_fall=0x00 ok\ncounted jk_2ms=1001 event_strobes=10 sercom_idle=0x01 ok\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 8.5,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\eb9279de-3977-47f6-afec-e942f520b55d\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\eb9279de-3977-47f6-afec-e942f520b55d\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "ac",
+      "peripheral": "AC",
+      "scope": "register masks, thresholds, hysteresis, window states, events and IRQ",
+      "status": "passed",
+      "firmware_sha256": "dee33c40f4475df381b0b29162c1858d98695a62037de9a7ab2aa15c88088f73",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\fd3437a0-eead-4a34-b275-bd7907516b5e\\report.json",
+      "report_sha256": "7c26a9fa986838568c8656dcf4747d2a723045c379633c628cc148f1f0941747",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP ac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrla=0x00 evctrl=0x0000 inten=0x00 intflag=0x00 statusa=0x00 statusb=0x00 winctrl=0x00 compctrl0=0x00000000 ok\nmasks evctrl=0xFF3F inten=0x3F winctrl=0x77 scaler0=0x3F compctrl0=0x373BF75C ctrlb=0x00 ok\nvddana mv=0x0D4B ok\nwrites while_on=0x00034702 disable_keeps=0x00034700 enable_takes=0x00034102 evctrl_on=0x0000 scaler_on=0x32 bits21_20=0x00300000 ok\ntiming low_ready=0x013A high_ready=0x007A shot=0x007E ready_at_start=0x0 ok\ntrip v=0x07 dac=0x0081 ok\ntrip v=0x1F dac=0x0202 ok\ntrip v=0x2F dac=0x0302 ok\ndac_no_ioen trip=0x0000 ok\nhyst_off codes=0x0001 ok\nhyst_low mv_each_side=0x0038 ok\nhyst_high mv_each_side=0x0038 ok\nintref first=0x13 ok\ntoggle first=0x00 fall=0x01 rise=0x01 ok\nrising first=0x00 fall=0x00 rise=0x01 ok\nfalling first=0x00 fall=0x01 rise=0x00 ok\neoc first=0x01 fall=0x00 rise=0x00 ok\nsingle eoc=0x01 tog_same=0x00 tog_diff=0x01 state=0x00 ok\nwindow statusa=0x03 statusa=0x11 statusa=0x12 statusa=0x20 ok\nwintsel w=0x0 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x1 f=0x11 st=0x11 f=0x02 st=0x03 f=0x12 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x11 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x2 f=0x01 st=0x11 f=0x02 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x3 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nain0_gpio high=0x1 low=0x0 ok\nain0_ain1 hi_lo=0x1 swap=0x1 lo_hi=0x0 ok\ncmp0_pa18 async1=0x1 async0=0x0 sync1=0x1 sync0=0x0 off_pullup=0x0 ok\ncomp_event st1_pa24=0x1 st0_pa24=0x0 ok\nsoc_event eoc=0x01 state=0x01 inv_eoc=0x01 continuous=0x00 ok\nirq toggles=0x02 ok\nswrst ctrla=0x00 compctrl0=0x00000000 scaler0=0x00 statusb=0x00 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 9,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP ac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrla=0x00 evctrl=0x0000 inten=0x00 intflag=0x00 statusa=0x00 statusb=0x00 winctrl=0x00 compctrl0=0x00000000 ok\nmasks evctrl=0xFF3F inten=0x3F winctrl=0x77 scaler0=0x3F compctrl0=0x373BF75C ctrlb=0x00 ok\nvddana mv=0x0CE3 ok\nwrites while_on=0x00034702 disable_keeps=0x00034700 enable_takes=0x00034102 evctrl_on=0x0000 scaler_on=0x32 bits21_20=0x00300000 ok\ntiming low_ready=0x016A high_ready=0x0089 shot=0x007E ready_at_start=0x0 ok\ntrip v=0x07 dac=0x0080 ok\ntrip v=0x1F dac=0x0200 ok\ntrip v=0x2F dac=0x0300 ok\ndac_no_ioen trip=0x0000 ok\nhyst_off codes=0x0001 ok\nhyst_low mv_each_side=0x003E ok\nhyst_high mv_each_side=0x003E ok\nintref first=0x13 ok\ntoggle first=0x00 fall=0x01 rise=0x01 ok\nrising first=0x00 fall=0x00 rise=0x01 ok\nfalling first=0x00 fall=0x01 rise=0x00 ok\neoc first=0x01 fall=0x00 rise=0x00 ok\nsingle eoc=0x01 tog_same=0x00 tog_diff=0x01 state=0x00 ok\nwindow statusa=0x03 statusa=0x11 statusa=0x12 statusa=0x20 ok\nwintsel w=0x0 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x1 f=0x11 st=0x11 f=0x02 st=0x03 f=0x12 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x11 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x2 f=0x01 st=0x11 f=0x02 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x3 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nain0_gpio high=0x1 low=0x0 ok\nain0_ain1 hi_lo=0x1 swap=0x1 lo_hi=0x0 ok\ncmp0_pa18 async1=0x1 async0=0x0 sync1=0x1 sync0=0x0 off_pullup=0x0 ok\ncomp_event st1_pa24=0x1 st0_pa24=0x0 ok\nsoc_event eoc=0x01 state=0x01 inv_eoc=0x01 continuous=0x00 ok\nirq toggles=0x02 ok\nswrst ctrla=0x00 compctrl0=0x00000000 scaler0=0x00 statusb=0x00 ok\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.25,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\fd3437a0-eead-4a34-b275-bd7907516b5e\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\fd3437a0-eead-4a34-b275-bd7907516b5e\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "nvmctrl",
+      "peripheral": "NVMCTRL",
+      "scope": "guarded flash/data-flash programming, erase, volatile locks, geometry and execution",
+      "status": "passed",
+      "firmware_sha256": "85e6fbc0b307223853c13b9e0aeeb88d1c8202e3de2ee77fe2e858c7631fb6c7",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\7990f5da-bf3b-4ce4-9c56-f195c9ac2f02\\report.json",
+      "report_sha256": "30f3b42ff52e43e989a360fa6487de0d341e32b443a04430e36c62db65a4cc57",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmctrl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nkeys param=0x08032000 nokey_status=0x0004 nokey_intflag=0x03 nokey_ctrla=0x0000 rsvd_status=0x0004 rsvd_ctrla=0x0000 pbc_ctrla=0x0044 ok\nloads dfer_cyc=22987 addr1=0x00000000 status1=0x0002 pbl_a1=0xFFFFFFFF pbl_a0=0x11111111 pbl_b1=0x22222222 pbl_b0=0x11111111 pbl_c1=0xFFFFFFFF pbl_c0=0x33333333 addr3=0x00000004 rd_before=0xFFFFFFFF dfwp_cyc=10389 status=0x0000 row0=0x11111111 row0=0x22222222 row0=0x33333333 row0=0xFFFFFFFF ok\nbuffer random=0xFFFFFFFF random=0x00000002 random=0xFFFFFFFF random=0x00000003 ecc-read-fault=0x1 ecc-flags=0x0300 data-ECC-disabled-until-reset and=0x01010101 and=0x22222222 and=0x33333333 and=0xF0F0F0F0 loaded=0x0002 pbc=0x0000 pbl0_pbc=0xFFFFFFFF after_pbc=0xFFFFFFFF ok\nauto intflag15=0x01 status15=0x0002 intflag16=0x00 auto_cyc=10296 status16=0x0000 w0=0xA0000000 w15=0xA000000F partial_status=0x0002 partial=0xFFFFFFFF ok\nbusy intflag_after_cmd=0x00 status_busy_cmd=0x0006 intflag=0x03 pbc_ignored=0x0006 ok\nmain er_cyc=24012 addr_load=0x0003FF82 wp_cyc=10637 status=0x0000 test=0xC0DE0000 test=0xC0DE0001 test=0xFFFFFFFF er2_cyc=24026 erased=0xFFFFFFFF ok\nlock lock0=0xFFFF lock_lr=0x7FFF er_status=0x0008 er_intflag=0x03 wp_status=0x000A kept=0x12345678 kept1=0xFFFFFFFF lock_ur=0xFFFF unlocked_erase=0xFFFFFFFF ok\nnarrow faults8=0x1 status8=0x0002 pbl8=0xFFFF5A5A faults16=0x0 pbl16=0x1234FFFF row8=0xFFFF5A5A row8=0xFFFFFFFF row8=0x1234FFFF row8=0xFFFFFFFF ok\nmisc written=0x5A5A5A5A addr=0x00000200 row4=0xFFFFFFFF addr_ff=0x0003FFFF ok\nexec first=0x1 reprogrammed=0x2 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 10,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP nvmctrl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nkeys param=0x08032000 nokey_status=0x0004 nokey_intflag=0x03 nokey_ctrla=0x0000 rsvd_status=0x0004 rsvd_ctrla=0x0000 pbc_ctrla=0x0044 ok\nloads dfer_cyc=22953 addr1=0x00000000 status1=0x0002 pbl_a1=0xFFFFFFFF pbl_a0=0x11111111 pbl_b1=0x22222222 pbl_b0=0x11111111 pbl_c1=0xFFFFFFFF pbl_c0=0x33333333 addr3=0x00000004 rd_before=0xFFFFFFFF dfwp_cyc=10328 status=0x0000 row0=0x11111111 row0=0x22222222 row0=0x33333333 row0=0xFFFFFFFF ok\nbuffer random=0xFFFFFFFF random=0x00000002 random=0xFFFFFFFF random=0x00000003 ecc-read-fault=0x1 ecc-flags=0x0300 data-ECC-disabled-until-reset and=0x01010101 and=0x22222222 and=0x33333333 and=0xF0F0F0F0 loaded=0x0002 pbc=0x0000 pbl0_pbc=0xFFFFFFFF after_pbc=0xFFFFFFFF ok\nauto intflag15=0x01 status15=0x0002 intflag16=0x00 auto_cyc=10321 status16=0x0000 w0=0xA0000000 w15=0xA000000F partial_status=0x0002 partial=0xFFFFFFFF ok\nbusy intflag_after_cmd=0x00 status_busy_cmd=0x0006 intflag=0x03 pbc_ignored=0x0006 ok\nmain er_cyc=23967 addr_load=0x0003FF82 wp_cyc=10573 status=0x0000 test=0xC0DE0000 test=0xC0DE0001 test=0xFFFFFFFF er2_cyc=23967 erased=0xFFFFFFFF ok\nlock lock0=0xFFFF lock_lr=0x7FFF er_status=0x0008 er_intflag=0x03 wp_status=0x000A kept=0x12345678 kept1=0xFFFFFFFF lock_ur=0xFFFF unlocked_erase=0xFFFFFFFF ok\nnarrow faults8=0x1 status8=0x0002 pbl8=0xFFFF5A5A faults16=0x0 pbl16=0x1234FFFF row8=0xFFFF5A5A row8=0xFFFFFFFF row8=0x1234FFFF row8=0xFFFFFFFF ok\nmisc written=0x5A5A5A5A addr=0x00000200 row4=0xFFFFFFFF addr_ff=0x0003FFFF ok\nexec first=0x1 reprogrammed=0x2 ok\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.453,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\7990f5da-bf3b-4ce4-9c56-f195c9ac2f02\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\7990f5da-bf3b-4ce4-9c56-f195c9ac2f02\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "tcc",
+      "peripheral": "TCC",
+      "scope": "waveforms, commands, buffers, events, pins, widths and IRQ",
+      "status": "passed",
+      "firmware_sha256": "49507f7dad54c576afa3d61f5a37fc0f664aab0afaaf62676e875664cbd35ba7",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\53538768-07af-420a-ad00-e4f2cc14f7f7\\report.json",
+      "report_sha256": "a475fc76ffaa20b17986c6bd59661360651d39590b4a8edd14b13ef97dbf6bdb",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP tcc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: STATUS=0x00000001 PER=0x00FFFFFF TCC2-PER=0x0000FFFF WAVE=0x00000000 COUNT=0x00000000\nnpwm: cmp@2=0xD cmp@5=0xC flags=0x00050005 down-cmp@5=0x4 down-cmp@2=0x5 pol-cmp@2=0x8\nnfrq: cmp@2=0x2 cmp@5=0x3 cmp@2-next=0x5\ndsbottom: dir-down=0x1 cmp-up@5=0x3 cmp-down@2=0x2 flags-first=0x00010000 flags-down=0x00000000 flags-zero=0x00010005 dstop-top=0x00000001 dstop-zero=0x00000000 dsboth-top=0x00000001 dsboth-zero=0x00000001\ncommands: oneshot-stop=0x1 oneshot-cmp=0x0 oneshot-count=0x00000000 oneshot-flags=0x00010001 restart=0x0 stop-clears=0x1 stop-status=0x1 stop-cmp=0xC resume-progress=0x1 resume-flags=0x00000004 retrigger=0x1 trg=0x00000002\nbuffers: busy=0x0100 synced-at-wrap=0x1 cc0=0x06 cmp0@5-new=0x1 valid-after=0x0 lupd-busy=0x0100 lupd-valid=0x1 updated=0x0\ncntsel: start =0x4 end =0x1 between =0x0 boundary =0x5\nevents: ovf-out=0x0003 mc0-out=0x0002 countev-idle=0x00000000 countev=0x00000003 start-wait=0x00000000 start-run=0x1 retrigger=0x1 retrigger-trg=0x00000002 inc-idle=0x00000000 inc=0x00000002 inc-down@0=0x00000009 dec=0x00000005 paused=0x1 paused-stop=0x1\npins: off-pa08=0x1 off-pa24=0x0 1/4 -ok=0x1 2/4 -ok=0x1 3/A -ok=0x1 0/4 -ok=0x1 4/4 -ok=0x1 stopped=0x1 disabled=0x1\nwidth: ovf@1=0x0 ovf@2=0x1\nirq: before-ovf=0x0 after-ovf=0x1\nno clock: enable-busy=0x2 after-clock=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 11,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP tcc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: STATUS=0x00000001 PER=0x00FFFFFF TCC2-PER=0x0000FFFF WAVE=0x00000000 COUNT=0x00000000\nnpwm: cmp@2=0xD cmp@5=0xC flags=0x00050005 down-cmp@5=0x4 down-cmp@2=0x5 pol-cmp@2=0x8\nnfrq: cmp@2=0x2 cmp@5=0x3 cmp@2-next=0x5\ndsbottom: dir-down=0x1 cmp-up@5=0x3 cmp-down@2=0x2 flags-first=0x00010000 flags-down=0x00000000 flags-zero=0x00010005 dstop-top=0x00000001 dstop-zero=0x00000000 dsboth-top=0x00000001 dsboth-zero=0x00000001\ncommands: oneshot-stop=0x1 oneshot-cmp=0x0 oneshot-count=0x00000000 oneshot-flags=0x00010001 restart=0x0 stop-clears=0x1 stop-status=0x1 stop-cmp=0xC resume-progress=0x1 resume-flags=0x00000004 retrigger=0x1 trg=0x00000002\nbuffers: busy=0x0100 synced-at-wrap=0x1 cc0=0x06 cmp0@5-new=0x1 valid-after=0x0 lupd-busy=0x0100 lupd-valid=0x1 updated=0x0\ncntsel: start =0x4 end =0x1 between =0x0 boundary =0x5\nevents: ovf-out=0x0003 mc0-out=0x0002 countev-idle=0x00000000 countev=0x00000003 start-wait=0x00000000 start-run=0x1 retrigger=0x1 retrigger-trg=0x00000002 inc-idle=0x00000000 inc=0x00000002 inc-down@0=0x00000009 dec=0x00000005 paused=0x1 paused-stop=0x1\npins: off-pa08=0x1 off-pa24=0x0 1/4 -ok=0x1 2/4 -ok=0x1 3/A -ok=0x1 0/4 -ok=0x1 4/4 -ok=0x1 stopped=0x1 disabled=0x1\nwidth: ovf@1=0x0 ovf@2=0x1\nirq: before-ovf=0x0 after-ovf=0x1\nno clock: enable-busy=0x2 after-clock=0x00\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 15.515,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\53538768-07af-420a-ad00-e4f2cc14f7f7\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\53538768-07af-420a-ad00-e4f2cc14f7f7\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "nvmecc",
+      "peripheral": "NVMCTRL data-flash ECC",
+      "scope": "C0: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable",
+      "status": "passed",
+      "firmware_sha256": "4d290ec5232428deaf3e4ee246dc64b1cd86df13aee6d04c36963fa7547fb9ee",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\6f598a94-0e6d-4695-bc1e-e302b6ee46e2\\report.json",
+      "report_sha256": "8e9ce09d9cd55470061f87ee8328f3c47917ad9c98992651b05a1c0e192e399b",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmecc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n silicon-revision=0x2\n reset-ecc=0x0000\n interrupt-mask=0x01000303\n parity-example=0x008C0000\n single-bit-cases=0x00\n counter=0x01 serr=0x0000 counter=0x00 serr=0x0000 counter=0x00 serr=0x0100\n narrow8=0xA5 irq=0x1 irq-serr=0x0100 narrow16=0xA5A5\n protected-faults=0x0 protected-ptr=0x00000003 protected-addr=0x00400C00 enabled-mode-write=0x6002\n double-fault=0x1 double-flags=0x00000300 double-syn=0x60 double-kind=0x2\n write-parity=0x008C0000 write-corrected=0xA5A5A5A5 write-syn=0x00010023 write-par=0x00AF008C\n capture-only-flags=0x01000100 capture-only-syn=0x00010023\n disable-sticky=0x2 uncorrected=0xA5A5A5A4 disabled-flags=0x0000\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 12,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP nvmecc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n silicon-revision=0x2\n reset-ecc=0x0000\n interrupt-mask=0x01000303\n parity-example=0x008C0000\n single-bit-cases=0x00\n counter=0x01 serr=0x0000 counter=0x00 serr=0x0000 counter=0x00 serr=0x0100\n narrow8=0xA5 irq=0x1 irq-serr=0x0100 narrow16=0xA5A5\n protected-faults=0x0 protected-ptr=0x00000003 protected-addr=0x00400C00 enabled-mode-write=0x6002\n double-fault=0x1 double-flags=0x00000300 double-syn=0x60 double-kind=0x2\n write-parity=0x008C0000 write-corrected=0xA5A5A5A5 write-syn=0x00010023 write-par=0x00AF008C\n capture-only-flags=0x01000100 capture-only-syn=0x00010023\n disable-sticky=0x2 uncorrected=0xA5A5A5A4 disabled-flags=0x0000\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.141,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\6f598a94-0e6d-4695-bc1e-e302b6ee46e2\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\6f598a94-0e6d-4695-bc1e-e302b6ee46e2\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    },
+    {
+      "case": "nvmprofile",
+      "peripheral": "NVMCTRL C0 nominal timing",
+      "scope": "RAM-timed repeated DF row 0/main last-row nominal commands, empty/load-all-ones data writes, READY, data and status; excludes per-cell/PVT variability",
+      "status": "passed",
+      "firmware_sha256": "17ce3ecd7e10ad02c3e6aff2264038ffd02e1e6985db7b28b8ff05cecb700c16",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\db9197c3-c49e-41d0-9885-6f2b19fc1266\\report.json",
+      "report_sha256": "75dd7c028c8d92f509bc279f33ea8e6055c102b9ab1bb46a8b5ccd1bd479cbdf",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmprofile: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\nholdout main=0x0 mode=0x0 rep=0x0 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x1 er-cyc=22988 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x2 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x3 er-cyc=22958 wp-cyc=10328 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x4 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x5 er-cyc=23003 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x6 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x7 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x0 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x1 er-cyc=22973 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x2 er-cyc=22988 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x3 er-cyc=22973 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x4 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x5 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x6 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x7 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x0 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x1 er-cyc=22973 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x2 er-cyc=23003 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x3 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x4 er-cyc=22973 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x5 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x6 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x7 er-cyc=23003 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x0 er-cyc=23978 wp-cyc=10568 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x1 er-cyc=23978 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x2 er-cyc=23963 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x3 er-cyc=23963 wp-cyc=10598 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x4 er-cyc=23978 wp-cyc=10568 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x5 er-cyc=23963 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x6 er-cyc=24023 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x7 er-cyc=23963 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 13,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "9b1f23f73a290de98b5523bd605f7e476a0959a67426f822065ea870f3187c6d",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP nvmprofile: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\nholdout main=0x0 mode=0x0 rep=0x0 er-cyc=22946 wp-cyc=10324 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x1 er-cyc=22947 wp-cyc=10324 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x2 er-cyc=22947 wp-cyc=10324 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x3 er-cyc=22947 wp-cyc=10323 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x4 er-cyc=22947 wp-cyc=10324 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x5 er-cyc=22947 wp-cyc=10324 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x6 er-cyc=22947 wp-cyc=10324 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x7 er-cyc=22947 wp-cyc=10323 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x0 er-cyc=22946 wp-cyc=901 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x1 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x2 er-cyc=22946 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x3 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x4 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x5 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x6 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x7 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x0 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x1 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x2 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x3 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x4 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x5 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x6 er-cyc=22946 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x7 er-cyc=22947 wp-cyc=902 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x0 er-cyc=23953 wp-cyc=10561 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x1 er-cyc=23953 wp-cyc=10561 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x2 er-cyc=23954 wp-cyc=10561 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x3 er-cyc=23954 wp-cyc=10562 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x4 er-cyc=23953 wp-cyc=10562 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x5 er-cyc=23953 wp-cyc=10561 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x6 er-cyc=23953 wp-cyc=10561 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x7 er-cyc=23954 wp-cyc=10561 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.953,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\db9197c3-c49e-41d0-9885-6f2b19fc1266\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-nvm-final1\\p\\.pp\\runs\\db9197c3-c49e-41d0-9885-6f2b19fc1266\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    }
+  ],
+  "runs": [
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-c0-matrix2.json"
+  ],
+  "run_sha256": "f33b8155c871513fbd16f1e72127241e2071cfde809a9a519edf0cde121ef29e",
+  "previous_evidence": [
+    "models/evidence/jh01-c0-peripherals-2026-11-14.json",
+    "models/evidence/jh01-nvm-ecc-2026-11-14.json",
+    "models/evidence/jh01-nvm-timing-2026-11-14.json"
+  ]
+}

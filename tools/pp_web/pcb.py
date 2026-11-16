@@ -149,7 +149,12 @@ def states(data, product_devices=(), examples=None, lacks=None,
 
 def pin_map(component):
     if component['kind'] == 'mcu': return {p['number']:p['id'] for p in component['pins']}
-    mapping = {'a':'2','k':'1'} if component['model'].startswith('led:') else {'a':'1','b':'2'}
+    from .bench import PACKAGED
+    kind = component['model'].split(':')[0]
+    if kind in PACKAGED:
+        numbers = {str(number) for number, _ in PACKAGED[kind]['pins']}
+        return {p['number']: p['id'] for p in component['pins'] if p['number'] in numbers}
+    mapping = {'a':'2','k':'1'} if kind in ('led', 'diode') else {'a':'1','b':'2'}
     return {mapping[p['number']]:p['id'] for p in component['pins'] if p['number'] in mapping}
 
 
@@ -157,7 +162,23 @@ def edit(project, request):
     data = project.data
     pcb = deepcopy(data['views']['pcb'])
     action = request.get('action')
-    if action == 'route':
+    if action == 'simulate-routed':
+        if 'session' in request or 'revision' in request:
+            native = pcb.get('native') or {}
+            if request.get('session') != native.get('session') or type(request.get('revision')) is not int or request['revision'] != native.get('revision', 0):
+                raise ValueError('PCB session/revision changed; refresh before changing simulation mode.')
+        if type(request.get('enabled')) is not bool:
+            raise ValueError('Choose whether routed digital simulation is enabled.')
+        pcb['simulate_routed'] = request['enabled']
+    elif action == 'import-kicad':
+        from . import pcb_native
+        pcb['native'] = pcb_native.load(data, request)
+    elif pcb.get('native') and action in ('native-edit', 'native-undo', 'native-redo'):
+        from . import pcb_native
+        pcb['native'] = pcb_native.edit(pcb['native'], request)
+    elif pcb.get('native'):
+        raise ValueError('This operation is unsupported on an imported Rust PCB. Native placement, track deletion and PCB undo/redo are available; legacy outline/assignment/routing edits cannot modify it.')
+    elif action == 'route':
         pcb['routes'].append(pcb_routing.add(data,request,LIBRARY,pin_map))
     elif action == 'delete-route':
         rid=request.get('route')
@@ -194,3 +215,10 @@ def edit(project, request):
             pcb['placements'][cid]=at;pcb['rotations'][cid]=angle
         else: raise ValueError('unknown PCB edit')
     data['views']['pcb'] = pcb
+
+
+def native_report(data):
+    if data["views"]["pcb"].get("native"):
+        from . import pcb_native
+        return pcb_native.report(data)
+    return None

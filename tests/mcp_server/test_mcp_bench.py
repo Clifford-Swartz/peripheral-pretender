@@ -65,7 +65,7 @@ def test_bench_tools_drive_a_live_engine(qemu_path, qemu_machines, tmp_path):
                              "values": {"temperature": 25}}},
          "firmware": str(THERMO)}]}), encoding="utf-8")
     env = {**os.environ, "PP_WEB_ENGINES": str(engines),
-           "PP_QEMU": str(qemu_path)}
+           "PP_QEMU": str(qemu_path), "PP_TWIN_ENGINE": "qemu"}
     port = _port()
     engine = subprocess.Popen([sys.executable, "-m", "tools.pp_web", "--port",
                                str(port), "--workspace", str(ws)],
@@ -78,11 +78,16 @@ def test_bench_tools_drive_a_live_engine(qemu_path, qemu_machines, tmp_path):
             assert time.monotonic() < deadline and engine.poll() is None
             time.sleep(0.2)
         while True:
-            with urllib.request.urlopen(
-                    f"http://127.0.0.1:{port}/api/bench") as f:
-                if json.loads(f.read())["boards"][0]["timeline"]:
-                    break
-            assert time.monotonic() < deadline
+            try:
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{port}/api/bench", timeout=2) as f:
+                    if json.loads(f.read())["boards"][0]["timeline"]:
+                        break
+            except urllib.error.URLError:
+                # The discovery file can be published before the HTTP listener.
+                # Readiness requires a responding endpoint, not just that file.
+                pass
+            assert time.monotonic() < deadline and engine.poll() is None
             time.sleep(0.3)
         time.sleep(1.0)
         results = anyio.run(_session, env)

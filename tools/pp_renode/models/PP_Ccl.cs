@@ -25,9 +25,13 @@
 //   - SEQCTRLx and CTRL.RUNSTDBY take writes only while CTRL.ENABLE is 0
 //     (the table); LUTCTRLn's bits but ENABLE only while CTRL.ENABLE is 0
 //     and the LUT was disabled before the write.
-// Not modelled (nor in pp-qemu): the SERCOM TX bit stream, ALT2TC and
-// ASYNCEVENT, standby, SYNCH passing a pulse shorter than two edges, the
-// width of an EVENT strobe (here zero).
+// Exact JH01 C0 opt-in observedEventInputs adds checked ASYNCEVENT raw
+// levels/INVEI (independent of LUTEI) and a one-GCLK EVENT pulse. Other
+// targets keep their legacy event behavior. The pulse deadline is based on
+// the scheduled activation, never extended by a late CPU observation.
+// Not modelled: SERCOM TX stream, standby, short SYNCH pulses and exact
+// event phase/clock-loss/pressure behavior. ALT2TC remains unresolved: the
+// documented TC4..7 routes stayed low in the C0 fast/slow-clock experiment.
 //
 
 using System;
@@ -38,11 +42,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Ccl : PP_RegBlock
     {
         public PP_Ccl(IMachine machine, string table, long size = 0x400, int gclkChannel = -1,
-            int tccCount = 0, int acCount = 0, string tccOutputs = "")
+            int tccCount = 0, int acCount = 0, string tccOutputs = "", bool localEnableProtection = false, bool observedEventInputs = false)
             : base(machine, table, size, gclkChannel)
         {
             this.tccCount = tccCount;
             this.acCount = acCount;
+            this.localEnableProtection = localEnableProtection;
+            this.observedEventInputs = observedEventInputs;
             var outs = tccOutputs.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             tccOuts = new int[outs.Length];
             for(var i = 0; i < outs.Length; i++) tccOuts[i] = int.Parse(outs[i]);
@@ -53,7 +59,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const int Luts = 4, TapTc = 5, TapTcc = 9, TapAc = 4;
         private const int Passes = 8, SynchEdges = 2, FilterEdges = 4, EventEdges = 3;
         private const int InselMask = 0, InselFeedback = 1, InselLink = 2, InselEvent = 3,
-            InselIo = 4, InselAc = 5, InselTc = 6, InselAltTc = 7, InselTcc = 8, InselSercom = 9;
+            InselIo = 4, InselAc = 5, InselTc = 6, InselAltTc = 7, InselTcc = 8, InselSercom = 9, InselAsyncEvent = 11;
         private const int SeqDff = 1, SeqJk = 2, SeqLatch = 3, SeqRs = 4;
         private const long Never = long.MaxValue;
 
@@ -103,6 +109,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     return Bit(outv, (n + 1) % Math.Max(NLuts, 1)) != 0;    // [bz]
                 case InselEvent:
                     return LutField(ctrl, "LUTEI") != 0 && Bit(strobe, n) != 0;
+                case InselAsyncEvent:
+                    // Exact C0 capture: raw event level, INVEI applies even
+                    // with LUTEI clear (the edge detector is bypassed).
+                    return observedEventInputs && ((Bit(ev, n) != 0) != (LutField(ctrl, "INVEI") != 0));
                 case InselIo:
                     return Bit(io, 3 * n + x) != 0;
                 case InselAc:
@@ -338,8 +348,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 {
                     if(evAt[n] <= now)
                     {
+                        if(observedEventInputs) evEnd[n] = Edge(evAt[n], 1);
                         evAt[n] = Never;
                         strobe |= 1 << n;
+                    }
+                    if(observedEventInputs && (!LutOn(n) || evEnd[n] <= now))
+                    {
+                        strobe &= ~(1 << n);
+                        evEnd[n] = Never;
                     }
                 }
                 int pass;
@@ -353,7 +369,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     outv = o;
                 }
                 Signal();
-                if(strobe != 0)
+                if(!observedEventInputs && strobe != 0)
                 {
                     strobe = 0;                     // the strobe lasts an instant
                     dirty = true;
@@ -364,7 +380,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             for(var n = 0; n < Luts; n++)
             {
                 next = Math.Min(next, Math.Min(filtAt[n], pulseEnd[n]));
-                next = Math.Min(next, evAt[n]);
+                next = Math.Min(next, Math.Min(evAt[n], evEnd[n]));
             }
             next = Math.Min(next, Math.Min(seqAt[0], seqAt[1]));
             if(next == Never) timer.Del();
@@ -395,15 +411,26 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 evAt[index] = Math.Min(evAt[index], Edge(now, EventEdges));
                 Eval(now);
             }
+            else if(observedEventInputs && old != level) Eval(NowNs());
         }
 
         protected override void OnClockChange() => Eval(NowNs());
+
+        // MC00 keeps its measured global protection. The tested JH01 part
+        // protects LUTn by its own ENABLE and SEQn by the even LUT's ENABLE.
+        protected override bool IsEnabled() => !localEnableProtection && base.IsEnabled();
 
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
             if(r.Name == "CTRL" && (written & we & Mask("CTRL", "SWRST")) != 0) return;   // reset next
             var en = Mask("LUTCTRL", "ENABLE");
-            if(r.Name == "LUTCTRL" && (On() || (oldValue & en) != 0))
+            if(localEnableProtection &&
+                ((r.Name == "CTRL" && (oldValue & Mask("CTRL", "ENABLE")) != 0) ||
+                 (r.Name == "SEQCTRL" && (Lut(2 * idx) & en) != 0)))
+            {
+                Set(r, idx, (Get(r, idx) & ~r.Enprot) | (oldValue & r.Enprot));
+            }
+            if(r.Name == "LUTCTRL" && ((!localEnableProtection && On()) || (oldValue & en) != 0))
             {
                 // Only ENABLE takes (silicon)
                 Set(r, idx, (oldValue & ~en) | (Get(r, idx) & en));
@@ -413,7 +440,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void ResetTimes()
         {
-            for(var n = 0; n < Luts; n++) evAt[n] = filtAt[n] = pulseEnd[n] = Never;
+            for(var n = 0; n < Luts; n++) evAt[n] = evEnd[n] = filtAt[n] = pulseEnd[n] = Never;
             seqAt[0] = seqAt[1] = Never;
         }
 
@@ -426,11 +453,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private readonly int tccCount, acCount;
+        private readonly bool localEnableProtection, observedEventInputs;
         private readonly int[] tccOuts;
         private readonly VTimer timer;
         private bool busy, dirty, hooked;
         private int io, ev, tc, tcc, ac, strobe;
-        private readonly long[] evAt = new long[Luts], filtAt = new long[Luts], pulseEnd = new long[Luts];
+        private readonly long[] evAt = new long[Luts], evEnd = new long[Luts], filtAt = new long[Luts], pulseEnd = new long[Luts];
         private int comb, filt, pulse, seq, outv;
         private readonly long[] seqAt = new long[2];
         private int outSig = -1, evoSig, tcSig, tccSig;

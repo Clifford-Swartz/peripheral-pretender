@@ -14,9 +14,10 @@
 //     VALUE read 0, no DONE. Without a reference clock the measurement
 //     waits for it and then takes the whole window; without a measured
 //     clock VALUE is 0.
-// Not modelled: the synchronizer's error of a count or two, SYNCBUSY,
-// clock changes during a window. A reference clock that starts or stops is
-// seen at the FREQM's next access.
+// Measured-clock divider changes integrate each rate over its active part
+// of the window (checked on JH01 C0 by APP=freqmstep). Not modelled: the
+// synchronizer's error of a count or two, SYNCBUSY, or reference-rate
+// changes during a window. A stopped reference restarts a whole window.
 //
 
 using System;
@@ -50,7 +51,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return gclk == null || refChannel < 0 ? 0 : gclk.ChannelPeriod(refChannel);
         }
 
-        protected override void OnClockChange() => CheckRef();
+        protected override void OnClockChange()
+        {
+            // The tree already contains the new rate. Account for time at
+            // the cached old rate before accepting it, including a gate-off.
+            SampleCount((UInt128)(ulong)NowNs() << 32);
+            measuredPeriod = GclkPeriod();
+            CheckRef();
+        }
 
         private static long TicksToNs(ulong period, ulong ticks)
         {
@@ -65,13 +73,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             SetReg32("STATUS", on ? Reg32("STATUS") | m : Reg32("STATUS") & ~m);
         }
 
-        // Periods of the measured clock in @len of the reference clock's
-        // periods, to nearest (whole ratios on silicon stay whole)
-        private ulong Count(ulong len)
+        // Q32 cycles retain sub-cycle contributions across clock changes.
+        // The conceptual end keeps fractional ns so static integer ratios
+        // remain exact even though the completion timer uses whole ns.
+        private void SampleCount(UInt128 now)
         {
-            var msr = GclkPeriod();
-            if(msr == 0) return 0;
-            return (ulong)(((UInt128)len * RefPeriod() + msr / 2) / msr);
+            if(!busy || waiting) return;
+            if(now > endQ32) now = endQ32;
+            if(now <= sampleQ32) return;
+            if(measuredPeriod != 0)
+            {
+                cyclesQ32 += ((now - sampleQ32) << 32) / measuredPeriod;
+            }
+            sampleQ32 = now;
         }
 
         // The window from now: counting after 2.5 reference periods, REFNUM long
@@ -81,12 +95,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             waiting = r == 0;
             if(waiting) return;
             windowNs = NowNs() + TicksToNs(r, 5) / 2;
+            sampleQ32 = (UInt128)(ulong)windowNs << 32;
+            endQ32 = sampleQ32 + (UInt128)r * RefNum();
+            cyclesQ32 = 0;
+            measuredPeriod = GclkPeriod();
             timer.Mod(windowNs + TicksToNs(r, RefNum()));
         }
 
         private void Done()
         {
-            var count = Count(RefNum());
+            SampleCount(endQ32);
+            var count = (ulong)((cyclesQ32 + ((UInt128)1 << 31)) >> 32);
             if(count > ValueMask) SetReg32("STATUS", Reg32("STATUS") | Mask("STATUS", "OVF"));
             SetReg32("VALUE", (uint)(count & ValueMask));
             SetBusy(false);
@@ -121,10 +140,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             CheckRef();
             // VALUE: the count so far while measuring
             if(!busy) return stored;
-            var now = NowNs();
-            var msr = GclkPeriod();
-            if(waiting || now < windowNs || msr == 0) return 0;
-            return (uint)((((UInt128)(ulong)(now - windowNs) << 32) / msr) & ValueMask);
+            if(waiting) return 0;
+            SampleCount((UInt128)(ulong)NowNs() << 32);
+            return (uint)((cyclesQ32 >> 32) & ValueMask);
         }
 
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
@@ -156,11 +174,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             timer?.Del();
             busy = false;
             waiting = false;
+            cyclesQ32 = sampleQ32 = endQ32 = 0;
+            measuredPeriod = 0;
         }
 
         private readonly int refChannel;
         private readonly VTimer timer;
         private bool busy, waiting;
         private long windowNs;
+        private ulong measuredPeriod;
+        private UInt128 cyclesQ32, sampleQ32, endQ32;
     }
 }

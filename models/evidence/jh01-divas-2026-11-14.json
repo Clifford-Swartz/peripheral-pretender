@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-15T05:09:04.428376+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "engine": "renode",
+  "probe_serial": "MC020093005RYN000804",
+  "summary": {
+    "paired_passes": [
+      "divas"
+    ],
+    "arithmetic_vectors_per_stream": 1152,
+    "whole_instance_qualified": false
+  },
+  "limitations": [
+    "DIVAS: arithmetic/access checks cover one C0 board and do not qualify complete instance timing, clock/sleep/reset behavior or all invalid requests.",
+    "DIVAS: legal DIVISOR/SQRNUM accesses share an input latch on this observed part. The opt-in rule and distinct IOBUS wrapper do not apply to MC00, the JH sibling or default B0.",
+    "DIVAS: short-operation BUSY traces differ between Renode and silicon. Renode CPU execution/time quantization and instruction costs do not establish cycle-accurate 2-16-cycle latency; DLZ timing, CPU/bus clocks and clock-divider behavior remain engineering work.",
+    "DIVAS: invalid IOBUS SQRNUM-while-busy has observed side effects that are not modeled; the model emits an explicit diagnostic. IOBUS trigger restart behavior also needs characterization.",
+    "DIVAS: MCLK gating, sleep/wakeup and reset during a pending operation remain pending internal tests/model work, not external-fixture blockers.",
+    "The existing 13-case complete matrix and this targeted DIVAS pair are separate dated runtime snapshots. There is no single fresh 14-case runtime claim."
+  ],
+  "results": [
+    {
+      "case": "divas",
+      "peripheral": "DIVAS arithmetic and access subset",
+      "scope": "C0: 768 signed/unsigned division and 384 square-root vectors across AHB/IOBUS, shared input latch, narrow lanes, flags/RO/masks, BUSY views and AHB protected-write faults; timing/clock/sleep/reset/invalid IOBUS SQRNUM side effects remain open",
+      "status": "passed",
+      "firmware_sha256": "2c99cff08cf76d6ab1a0ed22e8058ce732e9298ce9dbe5e0de074363dc1e9b25",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "report_path": "E:\\pp-jh01-divas-final1\\p\\.pp\\runs\\0100d684-292e-4809-99a4-a772f442d382\\report.json",
+      "report_sha256": "3c130d2d3574379e67cdd5751e6a2aea5e404cbeceab70725da96094ba4e37d5",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP divas: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000 ok\ndivide io=0x0 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x0 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x0 ctrl-mask=0x03 ok\nlanes io=0x0 errors=0x00 ok\ndbz io=0x0 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x0 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x0 first-busy=0x0 result=0x55555555 ok\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\ndivide io=0x1 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x1 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x1 ctrl-mask=0x03 ok\nlanes io=0x1 errors=0x00 ok\ndbz io=0x1 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x1 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x1 first-busy=0x1 result=0x55555555 ok\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 1,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "model_and_runner_sha256": "334e2559fcc9e6fc5cfb80885e6864aba4c020daa9631a4143c3f1a3ac57d0de",
+          "model_and_runner_files": 126
+        },
+        "uart": "PP divas: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000 ok\ndivide io=0x0 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x0 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x0 ctrl-mask=0x03 ok\nlanes io=0x0 errors=0x00 ok\ndbz io=0x0 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x0 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x0 first-busy=0x0 result=0x55555555 ok\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\ndivide io=0x1 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x1 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x1 ctrl-mask=0x03 ok\nlanes io=0x1 errors=0x00 ok\ndbz io=0x1 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x1 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x1 first-busy=0x1 result=0x55555555 ok\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nPP:EXIT 0\n",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 3.953,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-divas-final1\\p\\.pp\\runs\\0100d684-292e-4809-99a4-a772f442d382\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-divas-final1\\p\\.pp\\runs\\0100d684-292e-4809-99a4-a772f442d382\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          }
+        }
+      }
+    }
+  ],
+  "runs": [
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-divas-paired1.json"
+  ],
+  "run_sha256": "1b170030e66e0e3c774c9c91016b034f3aaeb34e70f0ebd7e3b51fe495783bc9",
+  "observations": [
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-divas-observation2.json",
+      "sha256": "9fd99c90d00ab2d0d43c99ae53705c30d50006fdf23cc048631a66cd368e0522",
+      "firmware_sha256": "4a0706846664877c8080cda101b0b430da01d1ec9c2be1a9e8bb4b4b654e8946",
+      "purpose": "Measurement only; successful exit does not assert equivalence",
+      "hardware_uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000000\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+      "simulation_uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x0 ctrl=0x02 dividend=0x00000007 divisor=0x00000003 result=0x55555555\nprotected io=0x0 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000007 result=0x24924924\nprotected io=0x0 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000002\nprotected io=0x0 which=0x3 faults=0x0 ctrl=0x00 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0x00000007 divisor=0x00000003 result=0x55555555\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000007 result=0x24924924\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000002\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x00 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-divas-observation3.json",
+      "sha256": "c36bdd63cb44fd436959456fc8886957ca5cbd16de3c14d9653831b56266c054",
+      "firmware_sha256": "7f3377ed1751af3ff789e47b4611f8f6aaf3a127e3493295e391ea428080d527",
+      "purpose": "Measurement only; successful exit does not assert equivalence",
+      "hardware_uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x0 seed=0x0 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x1 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x2 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000000 sqr=0x00000003\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000003 result=0x00000000 rem=0x00000003\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000003 result=0x00000000 rem=0x00000003\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000003 result=0x00000000 rem=0x00000003\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+      "simulation_uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x0 ctrl=0x02 dividend=0x00000007 divisor=0x00000003 result=0x55555555 sqr=0x00000000\nprotected io=0x0 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000007 result=0x24924924 sqr=0x00000000\nprotected io=0x0 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000002 sqr=0x00000007\nprotected io=0x0 which=0x3 faults=0x0 ctrl=0x00 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nrestart io=0x0 seed=0x0 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x0 seed=0x1 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x0 seed=0x2 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0x00000007 divisor=0x00000003 result=0x55555555 sqr=0x00000007\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000007 result=0x24924924 sqr=0x00000007\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000002 sqr=0x00000007\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x00 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-divas-observation4.json",
+      "sha256": "6305927298b8134a36f1ecfed379e26622e694b2a43362fc457121d69b72198c",
+      "firmware_sha256": "5670f1712be5e8ae589cbd1354d26e5bb7142bda66bcfbefdfbfc6272c570702",
+      "purpose": "Measurement only; successful exit does not assert equivalence",
+      "hardware_uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\nalias-div io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x0 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x0 seed=0x0 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x1 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x2 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nalias-div io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x1 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000000 sqr=0x00000003\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000003 result=0x00000000 rem=0x00000003\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000003 result=0x00000000 rem=0x00000003\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000003 result=0x00000000 rem=0x00000003\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+      "simulation_uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\nalias-div io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000000 result=0x0000000E\nalias-sqrt io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x0 ctrl=0x02 dividend=0x00000007 divisor=0x00000003 result=0x55555555 sqr=0x00000051\nprotected io=0x0 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000007 result=0x24924924 sqr=0x00000051\nprotected io=0x0 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000002 sqr=0x00000007\nprotected io=0x0 which=0x3 faults=0x0 ctrl=0x00 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nrestart io=0x0 seed=0x0 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x0 seed=0x1 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x0 seed=0x2 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nalias-div io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0x00000007 divisor=0x00000003 result=0x55555555 sqr=0x00000051\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000007 result=0x24924924 sqr=0x00000051\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x00000002 sqr=0x00000007\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x00 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000007\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000007 result=0x00000002 rem=0x00000003\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n"
+    }
+  ],
+  "inputs": {
+    "tools/pp_renode/models/PP_Divas.cs": "a5a79f5a9372abfba1589fb3193662c8e9b636de075b20025b092d56c479c782",
+    "tools/pp_renode/platform.py": "f0d1847f68fac9d1f83289dbae1978fe6300d17847319292f9189f41bcf30bed",
+    "firmware/hello/tests/divas.c": "e9473d1fcebf480333501c7bc4bc9bff32a85aafe514b14dcba08ca0ef268c35",
+    "firmware/hello/tests/divas_helpers.h": "50e970c58614a08f7b2f2c8a30a3fe7498a8dd659b324f070f1cfbbb8f47df9e",
+    "firmware/hello/tests/divasprobe.c": "523007f4b6cbabf47cccd1d185e3af2baef217c5e15a6a6639c047388918e29a"
+  },
+  "runtime_time_probe": {
+    "created_utc": "2026-11-15T05:15:31.250986+00:00",
+    "runtime": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+    "runtime_sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+    "infrastructure_sha256": "d292e87a787fc6047037ce9b667cd1d345181b6182d71b5b431653aea1b8b52e",
+    "probe_source": "from Antmicro.Renode.Time import TimeInterval\nfrom System import UInt64, UInt32\nfrom System.IO import File\nimport json\nrows=[]\nfor mips in [48,100]:\n for cycles in [1,4,16,24,25,26,33,48,100]:\n  interval,residue=TimeInterval.FromCPUCycles(UInt64(cycles),UInt32(mips))\n  rows.append({\"mips\":mips,\"cycles\":cycles,\"reported_ns\":int(interval.TotalNanoseconds),\"remaining_cycles\":int(residue)})\nFile.WriteAllText(\"E:/pp-divas-inspect/time.json\",json.dumps(rows))\n",
+    "measurements": [
+      {
+        "remaining_cycles": 1,
+        "cycles": 1,
+        "reported_ns": 0,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 4,
+        "cycles": 4,
+        "reported_ns": 0,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 4,
+        "cycles": 16,
+        "reported_ns": 250,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 24,
+        "reported_ns": 500,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 1,
+        "cycles": 25,
+        "reported_ns": 500,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 2,
+        "cycles": 26,
+        "reported_ns": 500,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 3,
+        "cycles": 33,
+        "reported_ns": 625,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 48,
+        "reported_ns": 1000,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 4,
+        "cycles": 100,
+        "reported_ns": 2000,
+        "mips": 48
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 1,
+        "reported_ns": 10,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 4,
+        "reported_ns": 40,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 16,
+        "reported_ns": 160,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 24,
+        "reported_ns": 240,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 25,
+        "reported_ns": 250,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 26,
+        "reported_ns": 260,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 33,
+        "reported_ns": 330,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 48,
+        "reported_ns": 480,
+        "mips": 100
+      },
+      {
+        "remaining_cycles": 0,
+        "cycles": 100,
+        "reported_ns": 1000,
+        "mips": 100
+      }
+    ],
+    "note": "Actual installed Renode conversion API, read-only. CPU progress retains a sub-tick cycle remainder. This is not a hardware timing test."
+  },
+  "inputs_scope": "Current checked-test/model source snapshot. Observation reports retain earlier ELF hashes and precede extraction of the shared helper header.",
+  "timing_controls": {
+    "created_utc": "2026-11-15T05:21:08.540988+00:00",
+    "purpose": "Same ELF and restored qualified model; isolated CPU block-size and MIPS experiments. Not a firmware/model expectation change.",
+    "experiments": [
+      {
+        "maximum_block_size": null,
+        "mips": 100,
+        "firmware_exit": 0,
+        "uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\nalias-div io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x0 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x0 seed=0x0 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x1 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x2 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nalias-div io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x1 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000009 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x55555555 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 2,
+          "error_count": 0,
+          "summary": {
+            "total": 2,
+            "counts": {
+              "unimp": 2,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {
+              "divas": 2
+            },
+            "groups": [
+              {
+                "kind": "unimp",
+                "instance": "divas",
+                "register": "IOBUS",
+                "count": 2,
+                "reads": 0,
+                "writes": 2,
+                "samples": [
+                  "[22:20:55.3063]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+                  "[22:20:55.3063]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+                ],
+                "truncated": false
+              }
+            ]
+          },
+          "tail": [
+            "[22:20:55.3063]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+            "[22:20:55.3063]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+          ],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      },
+      {
+        "maximum_block_size": null,
+        "mips": 48,
+        "firmware_exit": 0,
+        "uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\nalias-div io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x0 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x0 seed=0x0 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x1 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x2 faults=0x1 sqr=0x00000003 result=0x55555555 rem=0x00000000\nalias-div io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x1 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000009 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x55555555 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 2,
+          "error_count": 0,
+          "summary": {
+            "total": 2,
+            "counts": {
+              "unimp": 2,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {
+              "divas": 2
+            },
+            "groups": [
+              {
+                "kind": "unimp",
+                "instance": "divas",
+                "register": "IOBUS",
+                "count": 2,
+                "reads": 0,
+                "writes": 2,
+                "samples": [
+                  "[22:20:59.6172]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+                  "[22:20:59.6172]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+                ],
+                "truncated": false
+              }
+            ]
+          },
+          "tail": [
+            "[22:20:59.6172]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+            "[22:20:59.6172]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+          ],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      },
+      {
+        "maximum_block_size": 1,
+        "mips": 100,
+        "firmware_exit": 0,
+        "uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\nalias-div io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x0 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x0 seed=0x0 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x1 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x2 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nalias-div io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x1 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x55555555 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 2,
+          "error_count": 0,
+          "summary": {
+            "total": 2,
+            "counts": {
+              "unimp": 2,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {
+              "divas": 2
+            },
+            "groups": [
+              {
+                "kind": "unimp",
+                "instance": "divas",
+                "register": "IOBUS",
+                "count": 2,
+                "reads": 0,
+                "writes": 2,
+                "samples": [
+                  "[22:21:04.0591]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+                  "[22:21:04.0591]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+                ],
+                "truncated": false
+              }
+            ]
+          },
+          "tail": [
+            "[22:21:04.0591]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+            "[22:21:04.0591]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+          ],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      },
+      {
+        "maximum_block_size": 1,
+        "mips": 48,
+        "firmware_exit": 0,
+        "uart": "PP divasprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000\nalias-div io=0x0 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x0 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x0 dlz=0x0 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x0 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x0 dlz=0x1 wide=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x0 dlz=0x1 wide=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x0 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x0 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x0 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x0 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x0 seed=0x0 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x1 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x0 seed=0x2 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nalias-div io=0x1 dividend=0x00000064 divisor=0x00000007 sqr=0x00000007 result=0x0000000E\nalias-sqrt io=0x1 dividend=0x00000064 divisor=0x00000051 sqr=0x00000051 result=0x00000009 rem=0x00000000\ntrace io=0x1 dlz=0x0 wide=0x0 status=0x1 status=0x1 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 status=0x0 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x0 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 status=0x0 result=0x55555555 final=0x55555555\ntrace io=0x1 dlz=0x1 wide=0x0 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 result=0x00000021 final=0x00000021\ntrace io=0x1 dlz=0x1 wide=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x1 status=0x0 result=0x55555555 final=0x55555555\nwidth io=0x1 sign=0x0 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x0 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x0 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0x55552AAB rem=0x00000000\nwidth io=0x1 sign=0x1 bytes=0x1 dividend=0x12345681 divisor=0x00001003 result=0x0001230E rem=0x00000D57\nwidth io=0x1 sign=0x1 bytes=0x2 dividend=0x12348001 divisor=0x00000003 result=0x06118000 rem=0x00000001\nwidth io=0x1 sign=0x1 bytes=0x4 dividend=0xFFFF8001 divisor=0x00000003 result=0xFFFFD556 rem=0xFFFFFFFF\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x2 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 sqr=0x00000003\nrestart io=0x1 seed=0x0 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x1 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\nrestart io=0x1 seed=0x2 faults=0x0 sqr=0x00000003 result=0x55555555 rem=0x00000000\ndbz flag=0x02 result=0x00000000 rem=0x0000A5A5 write0=0x02 write1=0x00\nPP:EXIT 0\n",
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 2,
+          "error_count": 0,
+          "summary": {
+            "total": 2,
+            "counts": {
+              "unimp": 2,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {
+              "divas": 2
+            },
+            "groups": [
+              {
+                "kind": "unimp",
+                "instance": "divas",
+                "register": "IOBUS",
+                "count": 2,
+                "reads": 0,
+                "writes": 2,
+                "samples": [
+                  "[22:21:08.3527]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+                  "[22:21:08.3527]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+                ],
+                "truncated": false
+              }
+            ]
+          },
+          "tail": [
+            "[22:21:08.3527]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result",
+            "[22:21:08.3527]  [WARNING] divas: IOBUS SQRNUM write while BUSY: unimplemented invalid-operation side effects; do not rely on its result (3)"
+          ],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    ],
+    "firmware_sha256": "5670f1712be5e8ae589cbd1354d26e5bb7142bda66bcfbefdfbfc6272c570702",
+    "model_source_sha256": "a5a79f5a9372abfba1589fb3193662c8e9b636de075b20025b092d56c479c782"
+  },
+  "timing_control_finding": "MaximumBlockSize=1 changes short IOBUS traces; with 48 MIPS the optimized small/wide cases match the sampled hardware trace, but fixed-DLZ cases still differ. No current production verification profile or full timing qualification is claimed."
+}

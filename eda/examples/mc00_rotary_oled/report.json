@@ -59,21 +59,18 @@
    "step": "drc",
    "profile": "jlcpcb-2layer-1oz",
    "errors": 10,
-   "warnings": 83,
+   "warnings": 82,
    "unrouted": 12,
    "skipped": [],
    "by_rule": {
     "error unconnected": 10,
-    "warning silk-pad-clearance": 3,
+    "warning silk-pad-clearance": 2,
     "warning silk-width": 80
    }
   }
  ],
  "whole_design": false,
- "gaps": [
-  "OLED C Click D1 (D2): Nexperia's PMEG3010ER data sheet was not fetched (their server refuses automated clients): its ratings are not checked here against the converter's peak current. The body in OC-CAD-v102 is a SOD-123W.",
-  "OLED C Click FP1 (FB2): Both schematics draw a ferrite bead here and neither gives its part number or impedance; the converter's data sheet does not ask for one. The part is in the circuit; its value is not known."
- ],
+ "gaps": [],
  "decisions": [
   "The MCU rail is 3.3 V, one rail for the board.",
   "The package is TQFP48: the first the chip's record lists (the kit's page does not say which is fitted; the packages of this chip share one numbered pinout).",

@@ -132,7 +132,9 @@ const Panels = (() => {
     section(side,"simulation-settings","Simulation settings","chip-setup");
     const model=section(side,"model-details","Model details");
     const note=document.createElement("p");note.id="model-details-text";model.lastChild.append(note);
-    section(side,"module-tools","Attached modules","hint","clicks-head","clicks");
+    const modules=section(side,"module-tools","Attached modules","hint","clicks-head","clicks");
+    modules.open=true;
+    inspector.insertBefore(modules,$("project-inspector"));
     section(side,"python-tools","CircuitPython files","files-head","files");
     $("python-tools").open=true;
     const faultHeading=$("faults").previousElementSibling;faultHeading.hidden=true;

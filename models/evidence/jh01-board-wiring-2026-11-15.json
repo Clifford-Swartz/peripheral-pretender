@@ -1,0 +1,143 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T17:16:19.362468+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "A source-reviewed board-facts file and reusable validator now account for all 48 J5 contacts, the QFN48 numbered pinout/38 GPIOs and exposed ground terminal, eight onboard load/reservation groups, 23 candidate unloaded edge GPIOs and four unresolved documentation conflicts. New goal queues fingerprint and inherit these constraints without promoting tasks to passed. Catalog header nets are cross-checked against the reviewed contact roles. J5 now contributes 96 drill/castellation anchors to the shared project, 80 connectable; both PA27 contacts share one signal. An isolated Renode demo preview was visually checked for overlay alignment; its API snapshot proves graph connectivity and unmodeled-terminal refusal. The unchanged exact-C0 debugprobe ELF still passes all three Renode/GDB word-watch modes and removal controls. This is wiring/source/graph planning evidence, not physical pin, full UI, transceiver, electrical or peripheral-mode qualification. LED polarity, touch rework references, CDC labels and LIN part naming remain explicit source conflicts; fitted hardware options/revision require inspection.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "physical_wiring_qualified": false,
+  "full_ui_acceptance_complete": false,
+  "fresh_physical_run": false,
+  "parent_evidence": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-renode-watch-backend-2026-11-15.json",
+    "sha256": "f3d579c4789f6c21c652aa5d6f37738fc8c38d687e953cdb1a0a05e1520357ce"
+  },
+  "reviewed_facts": {
+    "path": "E:\\pp-wt\\int-repo\\tools\\pp_web\\boards\\ev29g58a\\qualification.json",
+    "sha256": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c"
+  },
+  "authoritative_sources": {
+    "guide-c": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nano-guide.pdf",
+      "sha256": "d19a43dc7e7e2c0c37b8b5587c58e238e71c0af4b4c96b1b8f5bc5d2c7a41e24"
+    },
+    "datasheet-h": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-datasheet.pdf",
+      "sha256": "b5b81c05ee290f2cf3ee553109eb8aba81fe4ca3fd6ba20644a540f20f00427b"
+    },
+    "dfp": {
+      "path": "C:\\Users\\Black Mamba\\.mchp_packs\\Microchip\\PIC32CM-JH_DFP\\1.3.221\\PIC32CM-JH01\\atdf\\PIC32CM5164JH01048.atdf",
+      "sha256": "9358ad0b1c296aa0a53533790b1f6a108dac90db8df42f31a3d96e7aac456a57"
+    }
+  },
+  "validation": {
+    "package_numbered_pins": 48,
+    "bonded_gpio": 38,
+    "exposed_ground_terminal": 49,
+    "edge_contacts": 48,
+    "graph_anchors": 96,
+    "connectable_anchors": 80,
+    "project_nets": 35,
+    "unloaded_candidates": 23,
+    "documentation_conflicts": 4,
+    "initial_python_passed": 68,
+    "initial_python_skipped": 4,
+    "final_facts_goal_registry_passed": 31,
+    "board_facts_tests": 16,
+    "fresh_renode_access_modes": 3,
+    "physical_tests": 0
+  },
+  "source_conflicts": [
+    {
+      "id": "uart-directions",
+      "sources": [
+        "guide-c",
+        "dfp"
+      ],
+      "status": "unresolved",
+      "resolution": "Use exact SERCOM1 PAD0 target-TX / PAD1 target-RX selection corroborated by the schematic and existing UART execution. Figure 4-1 and Table 4-6 use inconsistent CDC direction labels; retain the discrepancy."
+    },
+    {
+      "id": "touch-rework-references",
+      "sources": [
+        "guide-c"
+      ],
+      "status": "unresolved",
+      "resolution": "Do not perform automatic resistor rework. Section 4.2.3 names R20/R40 and R41/R42, while the target schematic shows R20/R19 edge links, R21/R22 touch series resistors and the LIN sheet uses R40/R41. Verify physical population/continuity before isolating touch pads."
+    },
+    {
+      "id": "led-polarity",
+      "sources": [
+        "guide-c"
+      ],
+      "status": "unresolved",
+      "resolution": "Keep the existing catalog polarity until direct observation: section 4.2.1 says drive low, but the target schematic draws the LED/resistor path toward GND. GPIO readback is not proof of optical polarity."
+    },
+    {
+      "id": "lin-transceiver",
+      "sources": [
+        "guide-c"
+      ],
+      "status": "unresolved",
+      "resolution": "Verify the fitted part before electrical LIN assumptions: section 4.2.5 names ATA6661, but the LIN schematic labels U12 ATA663211."
+    }
+  ],
+  "ui_api": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-ui-api1.json",
+    "sha256": "a59eb19043924c96304710a9726344f3edd44bdabe6da551cf1d272dfc2d4702"
+  },
+  "visual_review": {
+    "observed": true,
+    "tool": "Computer Use browser preview",
+    "url": "http://127.0.0.1:55229/",
+    "scope": "Header/drill overlay alignment and visible pin labels in the isolated Simulation view",
+    "screenshot_file_retained": false,
+    "note": "Visual observation is supplementary; the hashed API snapshot independently retains graph/engine data. Preview ran the catalog demo, not a physical C0 acceptance."
+  },
+  "preview_cleanup": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-ui-cleanup1.json",
+    "sha256": "5170f6ae3c2efb63e2a25842040db66ea81941cb63f7033838224cb741ddd500"
+  },
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-final-health1.json",
+    "sha256": "bf131243e6b6468375e379a9c5dd8e0b321c6669dc8cf534cb750fa521bc472e"
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-run-board.json",
+    "sha256": "da5433b4b426666f20b487e79285ea8fe56811270bdde67d6cf1b95d0d7a8126"
+  },
+  "renode_debug_regression": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-watch-regression1.json",
+    "sha256": "1030ddf80525aa43adb2a93a13326729f8772d6f18c879eec6fe4290cb5c4b75"
+  },
+  "physical_note": "No physical programming in this turn; prior known-passing hello remains the last agent-programmed image.",
+  "implementation_sha256": {
+    "tools/pp/board_facts.py": "e64604b2c006afafb2c780f602760100b38bd873a8bc0ddd6845155e75e7ae32",
+    "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
+    "scripts/prepare_board_goal.py": "14d767baef3cc0e32b085d6730858bfa456d6a1e0f43d4590831a14f2e882608",
+    "tests/test_board_facts.py": "ee5a14eb36da20d9a05a2b7637a997d18ec662574f5bd9d474e83c83af65a836",
+    "docs/design/board-qualification.md": "82df1d70012266a5accec695d05602fab4a6dacfe23237cb869bdcb597df753b"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-ui-api1.json": "a59eb19043924c96304710a9726344f3edd44bdabe6da551cf1d272dfc2d4702",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-ui-cleanup1.json": "5170f6ae3c2efb63e2a25842040db66ea81941cb63f7033838224cb741ddd500",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-final-health1.json": "bf131243e6b6468375e379a9c5dd8e0b321c6669dc8cf534cb750fa521bc472e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-kit-info1.txt": "872f70ce7792fd0b5e4adf3858180439dd462e5cc3e4c0eabf0c580139aa3fb3",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-watch-regression1.json": "1030ddf80525aa43adb2a93a13326729f8772d6f18c879eec6fe4290cb5c4b75",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-run-board.json": "da5433b4b426666f20b487e79285ea8fe56811270bdde67d6cf1b95d0d7a8126",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-before-board.json": "f35d7be0d324a152130b90bac6a5a60084370b9530c949380c97c0eca75bb07f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-digitization1.json": "3f3d29ff2dcfe63d404efec69240bb0167007cd898541e5856f11607d3120c20",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-python1.log": "407961f5939143490fc93468b168f15a6985c692ccfe939e5ff26cec43c97c2e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-python2.log": "bbbffa7018eeedae74dfde7058054949020eba84f7647489c2b04017783410c0",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-renode-watch-backend-2026-11-15.json": "f3d579c4789f6c21c652aa5d6f37738fc8c38d687e953cdb1a0a05e1520357ce",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nano-guide.pdf": "d19a43dc7e7e2c0c37b8b5587c58e238e71c0af4b4c96b1b8f5bc5d2c7a41e24",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-datasheet.pdf": "b5b81c05ee290f2cf3ee553109eb8aba81fe4ca3fd6ba20644a540f20f00427b",
+    "C:\\Users\\Black Mamba\\.mchp_packs\\Microchip\\PIC32CM-JH_DFP\\1.3.221\\PIC32CM-JH01\\atdf\\PIC32CM5164JH01048.atdf": "9358ad0b1c296aa0a53533790b1f6a108dac90db8df42f31a3d96e7aac456a57"
+  },
+  "remaining": [
+    "Review the remaining unreviewed per-instance mode plans, starting with SERCOM USART/SPI/I2C/LIN and CAN mux/clock/interrupt/DMA/error paths; bind fixtures to the saved shared/reserved-pad constraints. Inspect physical revision/options and resolve the source conflicts when an appropriate observation is available. Keep Renode frontend read/readWrite support, wider debugger modes, all remaining peripheral/integration/UI and real-model PP-chat acceptance on the active queue."
+  ]
+}

@@ -98,13 +98,15 @@ class Host:
                 time.sleep(0.2)
         # The prompt shows before and after the script: read up to an
         # answer of our own so the next one is the next command's
-        self._read(START_S)
-        self._send("echo PP_SYNC")
-        text = ""
+        text = self._read(START_S)
+        self._send('echo "PP_SYNC"')
         while text.count("PP_SYNC") < 2:
             text += self._read(START_S)
-        said = self.execute("echo PP_LOADED")
-        if "PP_LOADED" not in said:
+        if MONITOR_ERROR in text or "error CS" in text:
+            self.close()
+            raise HostDead("Renode model bootstrap failed: " + text[-2500:])
+        said = self.execute('echo "PP_LOADED"')
+        if MONITOR_ERROR in said or "PP_LOADED" not in said:
             raise HostDead(f"Renode did not load the models: {said[-500:]}")
 
     def alive(self) -> bool:
@@ -183,13 +185,15 @@ class Host:
         self.uses += 1
         try:
             self.execute(CLEAR)
-            self.execute(f"logFile @{_monitor_path(log or self.home / 'idle.log')}"
-                         " true")
+            said = self.execute(f"logFile @{_monitor_path(log or self.home / 'idle.log')} true")
+            if MONITOR_ERROR in said:
+                raise HostDead("Renode log file could not be opened: " + said)
         except HostDead:
             self.close()
             self.start()
-            self.execute(f"logFile @{_monitor_path(log or self.home / 'idle.log')}"
-                         " true")
+            said = self.execute(f"logFile @{_monitor_path(log or self.home / 'idle.log')} true")
+            if MONITOR_ERROR in said:
+                raise HostDead("Renode log file could not be opened: " + said)
 
     def end(self) -> None:
         """Let go of the use's files: its machines, terminals and log."""

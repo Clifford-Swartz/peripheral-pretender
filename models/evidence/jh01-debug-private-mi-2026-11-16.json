@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-16T09:14:33.979142+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "scope": "Private Windows x64 MI adapter passes native PP Renode C0 word read/write/read-write watches with actual registered hit IDs, access replacement, failed-edit resynchronization, manual-breakpoint preservation, removal and negative pause controls. Source settings, inspection/mutation, step/restart/reconnect and four owned Renode/HTTP process-loss paths pass. Installed Microsoft adapters remain unchanged.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "model_behavior_changed": false,
+  "model_version": "jh01-c0-peripheral-selftests-26",
+  "adapter_selection": {
+    "key": "b0b8ffc48f7a908887b8d94c312765aaec35bc06d4fb74b9660002c5b341ff04",
+    "manifest_sha256": "48555db3a28b49e8e40ac934b70c4a2ae9290cd74b1562f4d67e862057fd0a69",
+    "schema": "pp-mi-selection/1"
+  },
+  "adapter_manifest": {
+    "path": "E:\\pp-wt\\int-repo\\vscode\\debugAdapters\\pp-mi\\b0b8ffc48f7a908887b8d94c312765aaec35bc06d4fb74b9660002c5b341ff04\\manifest.json",
+    "sha256": "48555db3a28b49e8e40ac934b70c4a2ae9290cd74b1562f4d67e862057fd0a69"
+  },
+  "build_receipts": [
+    {
+      "path": "E:\\pp-miengine1\\run-e58b232ea5f343439231ba140a1e60ba\\receipt.json",
+      "sha256": "8fe34191df4516eee5385977cb5a33d219e4efc9c70735ab6f091ccfcbc3c8c6"
+    },
+    {
+      "path": "E:\\pp-mi-rebuild1\\run-9ee27a22de9e442b80b45ebf18d5b5e0\\receipt.json",
+      "sha256": "04e4b4c85b02c39c99b303f73304e67c25d26dd9b7a8a21c0188472854efea05"
+    }
+  ],
+  "native_acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-regression-native2.json",
+    "sha256": "2b8a7d48d5bd7fea8af00061a713859c67e3fad42897f979502e2db9e6012e78"
+  },
+  "native_lifecycle_and_mutation": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-lifecycle-native2.json",
+    "sha256": "edd737d3daba1c69a77d27418c86a7fabb98eb6b8633f9ef5958d5ce16dab397"
+  },
+  "qualified": {
+    "accesses": [
+      "32-bit write",
+      "32-bit read (ignores writes)",
+      "32-bit readWrite (distinct store/load stops)"
+    ],
+    "same_address_mode_replacement": true,
+    "actual_registered_hit_ids": true,
+    "manual_breakpoint_preservation": true,
+    "source_settings_passed": 3,
+    "function_settings_unsupported": 3,
+    "core_debug_checks": {
+      "entry_main": true,
+      "inspection": true,
+      "source_breakpoint": true,
+      "instruction_step_stale_token": true,
+      "manual_step": true,
+      "source_step": true,
+      "pause_resume": true,
+      "restart": true,
+      "owned_cleanup": true,
+      "reconnect_session_identity": true
+    },
+    "recovery_checks": {
+      "renode-launch": true,
+      "renode-debug": true,
+      "http-launch": true,
+      "http-debug": true
+    },
+    "focused_node_suites_passed": 9,
+    "windows_process_observation_integration_passed": true
+  },
+  "validation": {
+    "focused_units": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-unit2.json",
+      "sha256": "8db674a29594c62fc36a3b3f7093c60183fbc0b80b0fae49e98ea84110c6d088"
+    },
+    "process_observation": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\mi-process-observation-unit1.log",
+      "sha256": "9ca0269b8e6abb184c665580e389ced09700292e038141cc928046a3ad20bccb"
+    },
+    "access_regression_precedes_additive_status_and_failed_handoff_cleanup": true,
+    "final_extension_tested_by_lifecycle_mutation_and_unit_suites": true
+  },
+  "implementation_sha256": {
+    "scripts/build_mi_adapter.py": "8c03e32b88a61c0ebb3d25de20d029301924d8de4458786d340c7d206db0a2ee",
+    "debug/mi-engine/pins.json": "f7bb79fae5ee332e61267051deb4444c36f825c251acc9887ac779d40bbd3658",
+    "debug/mi-engine/access-v1.patch": "dcdf702382654455df5cb9eaabdaceaf3419ca83f99788ef66ebcce986092e15",
+    "debug/mi-engine/windows-build.patch": "e76d1e41d6ea639fc58b79f4f66fa6b827eb6d82c923d3a68dd980e13c809190",
+    "debug/mi-engine/README.md": "e26b6aa9e82194f5d9d36db8a401914c90d7a4c8a861e545eb9e65e0a93b14a0",
+    "docs/design/target-breakpoints.md": "b5fb273b9d676072f820508a95c96638d71561814d0ed7622be36c23bf8e97bc",
+    "vscode/src/mi-adapter.ts": "988326cd3a651372e614e19fe6c0bd9721a5a2017cc4c50628338eb22ee02ca7",
+    "vscode/src/debug.ts": "1b6f03a01908794b79801e0b3cc45afa930e6480530678e470909f038c3f6c4b",
+    "vscode/src/agent/debugger.ts": "81d28f19065e9cee6acc3ed88828ef80cace0026c4f1d3b675f77631ae945555",
+    "vscode/package.json": "70db5775f2c9ddc69727f786dd94f9aeb893a941f0fbeb92d7f516eea11fe4a8",
+    "vscode/test/mi-adapter-unit.js": "7ec31dd75a0f8f12684244a44717f013101c01bb9b04b7034d53e362425f32e5",
+    "vscode/test/private-mi-launch-unit.js": "a3eddc9b3cc075c557d41cb369fdf75f55aa57fc53d9b55fa49aa8c3be757cac",
+    "vscode/test/board-data-access.js": "032df092c470e2b28dcd46118901a5123d612f5f13bcc7e8e9de66d9a850b3ff",
+    "vscode/test/board-breakpoints-suite.js": "1bb7617d979fe625db677082628c3f413d9391e17f68b1b4baac94ccc1be53ee",
+    "vscode/test/board-debug-suite.js": "92b19a5a4b4eb8caa5bb500c72443ab88e47dc5ca7cdb4d7794c073433c600e2",
+    "vscode/test/board-simulator-recovery.js": "2507c5f5162b56afd4ca85e25f34e91dbd7371c308171283d19a1349d6a4188d",
+    "vscode/test/process-observation.js": "6fbd1de59883af81f0a044f526fb580734c8a18a97da601111f23d7a62b32519",
+    "vscode/test/process-observation-unit.js": "9624f91a81ca39096f6555bcd3488d25c060974b11ab98ab9670ebca077b8cd2"
+  },
+  "proof_files": [
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-access-native1.json",
+      "sha256": "88066fffdb90513a545b06506a379abac46b1ce0937717539eb0b202feaaa294"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-regression-native1.json",
+      "sha256": "475e57163b0f87bc5c536e1e0f69a132b795b06cd135913f5107caefbb55777a"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-regression-native2.json",
+      "sha256": "2b8a7d48d5bd7fea8af00061a713859c67e3fad42897f979502e2db9e6012e78"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-lifecycle-native1.json",
+      "sha256": "360556e797bac0d31b31e16a6148b38111f005805a34fa84427723a5f32ba077"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-lifecycle-native2.json",
+      "sha256": "edd737d3daba1c69a77d27418c86a7fabb98eb6b8633f9ef5958d5ce16dab397"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-unit1.json",
+      "sha256": "83f04913422f14b2509ad14e6500ab93775eeac4d7ab3e853304449a3ff3967e"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-unit2.json",
+      "sha256": "8db674a29594c62fc36a3b3f7093c60183fbc0b80b0fae49e98ea84110c6d088"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\mi-process-observation-unit1.log",
+      "sha256": "9ca0269b8e6abb184c665580e389ced09700292e038141cc928046a3ad20bccb"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-mi-isolation1.json",
+      "sha256": "75c8e547e5944f9487d72240d0769096fd64359aff5e126409e02081b4d41499"
+    }
+  ],
+  "retained_failures": {
+    "jh01-mi-regression-native1.json": "Extended test tried to resume after a rejected manual watch edit. PP correctly requires resynchronization; corrected test verifies refusal, restores the valid list and checks unchanged registration ID.",
+    "jh01-mi-lifecycle-native1.json": "Fault test expected parent metadata from kernel-only PID observations; no fault injected. Added separate CIM-to-kernel-validated parent lookup, exact kernel birth/name guarded termination and private-adapter request tracing."
+  },
+  "remaining": [
+    "Wire private builder, complete dependency licence inventory and selected-payload packaging into release pipeline; this is a local-build checkpoint.",
+    "Data conditions/hit counts and function conditions/hit counts remain unsupported. Direct global data info may require the tested bounded RAM child fallback.",
+    "Byte/halfword/range/adjacent/multiple-location/capacity and all architecture/debug modes remain unqualified.",
+    "Full board UI, real-model PP chat, integration/electrical and whole-board qualification remain open."
+  ],
+  "final_board_restoration": "Recorded separately after metadata staging; not claimed by this receipt."
+}

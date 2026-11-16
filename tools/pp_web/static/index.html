@@ -70,20 +70,33 @@
     </section>
     <section id="pcb-view" class="design-view" role="tabpanel" aria-labelledby="tab-pcb" hidden>
       <div id="pcb-toolbox">
-      <div class="design-view-head"><b>PCB</b><span>Placement · millimetres</span><button id="pcb-fit">Fit board</button><button id="pcb-export">Export fabrication ZIP</button><button id="pcb-export-review">Export review ZIP</button></div>
+      <div class="design-view-head"><b>PCB</b><span>Placement · millimetres</span><label>Import KiCad <input id="pcb-import" type="file" accept=".kicad_pcb,.kicad_pro" multiple></label><button id="pcb-fit">Fit board</button><button id="pcb-export">Export fabrication ZIP</button><button id="pcb-export-review">Export review ZIP</button></div>
+      <div id="pcb-native-controls" hidden>
+        <button id="pcb-native-undo">Undo PCB</button><button id="pcb-native-redo">Redo PCB</button>
+        <select id="pcb-native-part" aria-label="KiCad footprint"></select>
+        <label>X <input id="pcb-native-x" aria-label="Footprint X mm" type="number" step="0.25"></label>
+        <label>Y <input id="pcb-native-y" aria-label="Footprint Y mm" type="number" step="0.25"></label>
+        <button id="pcb-native-place">Move footprint</button><button id="pcb-native-rotate">Rotate footprint 90°</button>
+        <select id="pcb-native-track" aria-label="PCB track" title="Select a track, including copper hidden beneath a footprint body"></select><button id="pcb-native-delete">Delete selected track</button>
+        <label><input id="pcb-routed-mode" type="checkbox">Simulate routed digital connections</label>
+      </div>
       <details id="pcb-setup"><summary>Board &amp; footprint setup</summary><div id="pcb-controls"><b id="pcb-selected">Choose a component</b><select id="pcb-footprint" aria-label="Footprint"></select><button id="pcb-assign">Assign footprint</button><button id="pcb-rotate">Rotate 90° (R)</button><span id="pcb-assignment-note"></span><form id="pcb-size"><label>Width <input id="pcb-width" type="number" min="10" max="500" value="50" step="0.5"> mm</label><label>Height <input id="pcb-height" type="number" min="10" max="500" value="40" step="0.5"> mm</label><button>Apply board size</button></form></div></details>
       <div id="pcb-routing-controls"><button id="pcb-route-mode" aria-pressed="false">Route tracks</button><label>Width <input id="pcb-track-width" type="number" value="0.25" min="0.15" max="3" step="0.05"> mm</label><span id="pcb-active-layer">F.Cu</span><button id="pcb-route-via">Via (V)</button><button id="pcb-route-cancel" hidden>Cancel route</button><button id="pcb-route-delete" disabled>Delete route</button><span id="pcb-route-hint"></span></div>
       <div id="pcb-layer-controls"><label><input id="pcb-layer-copper" type="checkbox" checked>F.Cu</label><label><input id="pcb-layer-bottom" type="checkbox" checked>B.Cu</label><label><input id="pcb-layer-silk" type="checkbox" checked>F.SilkS</label><label><input id="pcb-layer-edge" type="checkbox" checked>Edge.Cuts</label><label><input id="pcb-layer-air" type="checkbox" checked>Airwires</label><label>Snap <select id="pcb-grid"><option value="0.25">0.25 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></label></div>
       <details id="pcb-checks"><summary id="pcb-issues-title">Copper checks</summary><div id="pcb-issues"></div></details>
       <div id="pcb-unassigned" aria-label="Components awaiting footprints"></div>
+      <div id="pcb-probe-coverage" role="status"></div>
+      <div id="pcb-routed-status" role="status"></div>
       </div>
+      <div id="pcb-probe" aria-label="PCB pad signal"><strong id="pcb-probe-pad">Pad signal</strong><span id="pcb-probe-value" role="status">Click a copper pad to inspect its simulator signal.</span><span id="pcb-probe-path"></span><button id="pcb-probe-circuit" hidden>Show net in Circuit</button><button id="pcb-probe-simulation" hidden>Show GPIO in Simulation</button><button id="pcb-probe-clear" hidden>Clear probe</button><details id="pcb-probe-history" hidden open><summary id="pcb-probe-history-title">Sampled digital history · last 10 s</summary><svg id="pcb-probe-trace" viewBox="0 0 400 52" role="img" aria-label="Sampled digital signal history"></svg><small>Host arrival times; short pulses may be missed. Gaps mean unavailable telemetry.</small></details></div>
       <div id="pcb-canvas"><svg id="pcb-svg" role="group" aria-label="PCB layout in millimetres"></svg><div id="pcb-states" aria-label="What each component is on a PCB" hidden></div></div>
-      <div class="design-caption"><span id="pcb-summary"></span><span id="pcb-export-status" role="status"></span><span> · Drag to place; wheel to zoom. Checks cover copper clearance and board edges.</span><span id="pcb-error" role="alert"></span></div>
+      <div class="design-caption"><span id="pcb-summary"></span><span id="pcb-export-status" role="status"></span><span id="pcb-caption-help"> · Drag to place; wheel to zoom. Checks cover copper clearance and board edges.</span><span id="pcb-error" role="alert"></span></div>
     </section>
     <aside id="project-inspector" aria-label="Component inspector" hidden>
       <h2>Selection</h2><div id="component-details"></div>
     </aside>
     <div id="left" role="tabpanel" aria-labelledby="tab-simulation">
+      <div id="simulation-probe" hidden><strong id="simulation-probe-pin"></strong><span id="simulation-probe-value"></span><button id="simulation-probe-back">Back to PCB probe</button></div>
       <section id="canvas">
         <div id="world">
           <div id="wired-layer"></div>
@@ -186,11 +199,13 @@
   <script src="/static/coverage.js?v=1"></script>
   <script src="/static/app.js?v=0.17.0"></script>
   <script src="/static/workspace.js?v=0.17.0"></script>
+  <script src="/static/wire-router.js?v=1"></script>
   <script src="/static/wire-bundles.js?v=0.17.0"></script>
   <script src="/static/bench.js?v=0.17.0"></script>
   <script src="/static/dv.js?v=0.17.0"></script>
   <script src="/static/timeline.js?v=0.17.0"></script>
   <script src="/static/schematic.js?v=0.17.0"></script>
+  <script src="/static/pcb-probe.js?v=1"></script>
   <script src="/static/pcb.js?v=0.17.0"></script>
   <script src="/static/panels.js?v=0.17.0"></script>
   <script src="/static/studio.js?v=0.17.0"></script>

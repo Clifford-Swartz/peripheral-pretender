@@ -1,0 +1,952 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "diagnostic_drain_verified": true,
+  "created_utc": "2026-11-16T14:09:19.089189+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-27",
+  "model_behavior_changed": false,
+  "scope": "Seal queued Renode diagnostics before level/backend teardown; preserve missing-log failures and independently verify fresh physical pairs.",
+  "previous_evidence": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-main-empty-fastpath-2026-11-16.json",
+    "sha256": "91ff73a463adc30281baf3574535ad96d879e34b105fef5a72a6296a7c54851a"
+  },
+  "results": [
+    {
+      "case": "tc",
+      "status": "passed",
+      "scope": "counting, sync, commands, buffering, compare, rate, 32-bit pairing and IRQ",
+      "firmware_sha256": "6097967d0aacf5823bab40a5acd0b016e6db656f42b11cef813d88b14c11e0d3",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\74432b53-c0f7-49bc-a3d8-87e11ab7d803\\report.json",
+        "sha256": "fcdc865c784bf2964eb6d9fb7a906330855f20d1a8a813aabc90c620dc2f0664"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "rtc",
+      "status": "passed",
+      "scope": "counting, periodic flags, compare, calendar, alarm, IRQ and clock gating",
+      "firmware_sha256": "7cbb39d75bc1894ceebf67a4c63362769bb880bbdc65d4ac2f491ddde1cbff3d",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\e06f988f-b2b0-4cb9-a233-9cec84ab1d35\\report.json",
+        "sha256": "7c041db52c902e2ef69d2eccbe9879864ce88e10851cd957f5c680f0276d43c8"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "dmac",
+      "status": "passed",
+      "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ",
+      "firmware_sha256": "d44354c12b07e55d5c99f6b10de291fc027b97eb39fd1295eee0003c48579634",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\5fe9ae93-54f2-4286-8583-898d1ef12166\\report.json",
+        "sha256": "2492cc8be8d8d09968004c16ae97786295c738bb5fb4b9cfaafb112c89e6f3e7"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "adc",
+      "status": "passed",
+      "scope": "internal supply/reference conversions and reference gating; external A0 is informational",
+      "firmware_sha256": "d20e1156ee755fe640a69614ae476c26dbf01e23d8484889d4c80b2a2db52af9",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\46956a68-9592-4753-add8-a67f66562ec1\\report.json",
+        "sha256": "29cd9605f5477a60a2feb119574468666869a8c04fb695552351f6ace0069e8e"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "dac",
+      "status": "passed",
+      "scope": "DAC-to-ADC internal readback, reference selections and transfer points",
+      "firmware_sha256": "675aa0b6ddc760d82e088422fa636767960b97c93c1c0ec0a8f0a9f35c661a62",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\9633146f-e6d3-4553-a4f5-f63edfd4db35\\report.json",
+        "sha256": "ed3993bd4e93c23468da81ef66b99d2b01bfaeb40c0a7ad20b1c7da7746431ee"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "eic",
+      "status": "passed",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+      "firmware_sha256": "d845c25cc92be767906946bce5db0918331926c9d1b4c7447d37af4e7ae0ca38",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\c99fa10f-15e3-42ce-af6c-2089bd093afb\\report.json",
+        "sha256": "5e4c2ca906c97155ead69003055dad02a4a760878b5bebbeb8ead86b6d513992"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "evsys",
+      "status": "passed",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "firmware_sha256": "93b167fcb897cbc71ff0c811dc5f0861638fb10138f9933a0c21209fd7ef1714",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\ecff7f5d-5434-4de2-8a67-a9a4d8b89a9f\\report.json",
+        "sha256": "30b280601f83f5f8e7865129d40bdbb595cbf388211df5d4eb6f3fdc605bb9e6"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "ccl",
+      "status": "passed",
+      "scope": "register rules, TC/TCC-driven truth/link/sequencer/filter/edge logic, events, free LUT0 IO mux/pull path; biased LUT1 pad paths remain a fixture gap",
+      "firmware_sha256": "a33301d7ab98a425f8ef52c6aac2652bb14b9cec3a3aa84daba382c2c52b5a62",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\bfb7acd7-41a5-4903-81b9-5669966e8181\\report.json",
+        "sha256": "3597a4d31aaf5492841ce1dd7230551c6fcb21c925126a9ba667a0845b32209d"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "ac",
+      "status": "passed",
+      "scope": "register masks, thresholds, hysteresis, window states, events and IRQ C0 generated exact identity and reviewed unloaded AIN0/1, CMP0/event pad routes; PA18 LIN load is excluded.",
+      "firmware_sha256": "04dd7455c1b3ccf4fff783aa2d7e4fdc290fd406576b5068e0bc6f6834bc92b7",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\c3842e87-6cb0-4fb7-88d7-91c8178a830d\\report.json",
+        "sha256": "920921a0f975188f945bee85118256a90f087c06165cd84431293591ee1f52fd"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "nvmctrl",
+      "status": "diverged",
+      "scope": "guarded flash/data-flash programming, erase, volatile locks, geometry and execution",
+      "firmware_sha256": "8a30b588de2471949e493e448d48802eced49f3690a3c67730c38d2c19a59e4f",
+      "hardware_status": "failed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-hwjob-audit1\\p\\.pp\\runs\\89d98517-7adf-4ee1-b1ea-4cfe503c4fcd\\report.json",
+        "sha256": "a1d227d8b9f00ee7f6afd6ca81ed47b1248cce83d1d31584d29a1c03819b98e4"
+      },
+      "hardware_exit": 1,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "status_basis": "Retained unresolved nominal-timing repeatability failure; latest execution is a separate observation.",
+      "latest_observation": {
+        "case": "nvmctrl",
+        "status": "passed",
+        "scope": "guarded flash/data-flash programming, erase, volatile locks, geometry and execution",
+        "firmware_sha256": "c014a8a9ff7fbd95b74215f5e9f995cefcc97c1056d982af862211d3779f5a69",
+        "hardware_status": "passed",
+        "simulation_status": "passed",
+        "report": {
+          "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\c3702a97-2f19-4f08-9be0-cf3dcf84bdce\\report.json",
+          "sha256": "2c9dc92c3fa121eb85f02bc4c280f1dfe9fcc5e448b82eb92224fffeab85f8bb"
+        },
+        "hardware_exit": 0,
+        "simulation_exit": 0,
+        "same_elf": true,
+        "kernel_job_empty": true,
+        "coverage_gaps": []
+      },
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "tcc",
+      "status": "passed",
+      "scope": "waveforms, commands, buffers, events, pins, widths and IRQ",
+      "firmware_sha256": "2cc99e07fad9f59702fed5aae56f3ad2de2d7c77765c775e3cf71868c6199181",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\5591ddb6-d3e8-477a-8763-1348d37e4ea8\\report.json",
+        "sha256": "23e6761919a5b45a896597fd5260037af0962f568e92d6606924cba84a2bd337"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "nvmecc",
+      "status": "passed",
+      "scope": "C0: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable",
+      "firmware_sha256": "f4f1bde24586b7e740431830731c26196c520c125d4611da9dab3cc275a2e30f",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\653baa6f-e344-4a37-896d-8bac00370eed\\report.json",
+        "sha256": "e26722bc910167a3ee43ec3eb2fa24434280b820f9fd1db4fc6bb670140036f7"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "nvmprofile",
+      "status": "diverged",
+      "scope": "RAM-timed repeated DF row 0/main last-row nominal commands, empty/load-all-ones data writes, READY, data and status; excludes per-cell/PVT variability",
+      "firmware_sha256": "6b39e7533de585de96fa5aaf22ee55a500abdbe282043502dad9a8827422e7be",
+      "hardware_status": "failed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-hwjob-audit1\\p\\.pp\\runs\\053eb99f-6fa5-41f7-8e0c-e7d0681a1db0\\report.json",
+        "sha256": "15c11cf57f557d0c73ff9d4225f733b21ebc4d715ad14f18786e896f1f147ef2"
+      },
+      "hardware_exit": 2,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "status_basis": "Retained unresolved nominal-timing repeatability failure; latest execution is a separate observation.",
+      "latest_observation": {
+        "case": "nvmprofile",
+        "status": "passed",
+        "scope": "RAM-timed repeated DF row 0/main last-row nominal commands, empty/load-all-ones data writes, READY, data and status; excludes per-cell/PVT variability",
+        "firmware_sha256": "de9a5a79c33e5cfb02eec722fcdbdabe5d51cafe1c4b4bf576f8e0f5445dc42b",
+        "hardware_status": "passed",
+        "simulation_status": "passed",
+        "report": {
+          "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\e46168b0-c97c-4680-8f83-fcc3f7f9fafc\\report.json",
+          "sha256": "5e4d165be9759bb56e4518af46c30fc8e0ad009af69af96d3c3fa3e7506dad5c"
+        },
+        "hardware_exit": 0,
+        "simulation_exit": 0,
+        "same_elf": true,
+        "kernel_job_empty": true,
+        "coverage_gaps": []
+      },
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "divas",
+      "status": "passed",
+      "scope": "C0: 768 signed/unsigned division and 384 square-root vectors across AHB/IOBUS, shared input latch, narrow lanes, flags/RO/masks, BUSY views and AHB protected-write faults; timing/clock/sleep/reset/invalid IOBUS SQRNUM side effects remain open",
+      "firmware_sha256": "5a341f564e786a0747cea0c0b4b0942fd79e0677bee813da0ee8fe1cf5adf065",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\7fb73660-2ece-4843-b2ed-0e1afca401a8\\report.json",
+        "sha256": "d795cd68d322c136aae47f3aa080f6b5d5cffc750328457c2ae975833483d070"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "canloop",
+      "status": "passed",
+      "scope": "C0 bounded internal classic/FD/BRS standard/extended frames, SRAM payloads, FIFO0 and event acknowledgments and receive/transmit IRQs on both controllers; no PORT mux or transceiver changes, external bus/electrical/error/timing qualification remains open",
+      "firmware_sha256": "54b98da993e026e5ff0671c79935f210745ad0360dabb7d7162151de470f335b",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\a9d6a340-d3aa-4291-8ea5-4aee89029b9a\\report.json",
+        "sha256": "b0519dc7dbb5822a68f3e968fc1088a61299046b24e64b8c55810a87e981ac7b"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "spiloop",
+      "status": "passed",
+      "scope": "C0 six instances, four CPOL/CPHA configurations, MSB/LSB and 8/9-bit data, two configured rates, enabled-write rejection and RX-disable. SERCOM1 SCK unmuxed; UART buffered/restored. No measured edge, external peer, full IRQ/DMA or electrical qualification. Four 8/9-bit immediate/delayed overflow cases per instance, pending-data RX-disable/recovery and nine masked-NVIC pending checks; no ISR, DMA or external timing qualification.",
+      "firmware_sha256": "20a1c7b4b4dfbf3cf2ea014ab523066b23a9eb5521e486041daf3216f6399a4f",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\3e560b79-484c-4659-85ad-32d2bed55e47\\report.json",
+        "sha256": "fcba38189d2ef0219f3d88e435856b98e3c3d852351a8b04a0265186fcf3421b"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "adcseq",
+      "status": "passed",
+      "scope": "C0 generated unloaded EIC stimulus, exact named event/user/result-DMA IDs; internal timing deltas, free-run/scan/overrun order, START/STARTINV/SYNC flush, RESRDY event, six-result ADC0 DMA and ADC0/1 BOTH/INTERLEAVE flags. No external analog accuracy, full ADC1, all IRQ/DMA, PVT, cycle accuracy or complete mode qualification.",
+      "firmware_sha256": "2afc0570b9923e7a3d23ce3d67e41873ac420b636331e57e88b9799ce03c3ead",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\02ffef29-ecce-42c2-a668-ca844e881c80\\report.json",
+        "sha256": "4070b1eb5d60ac2987ee3942ebd00e33e5b7114c67e06742c7c372c28b44a88d"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "wdt",
+      "status": "passed",
+      "scope": "C0 generated exact DSU guard, bounded U2251 masks/synchronization/enable-protection, normal EW/restart/IRQ, legal window clears and six retained-SRAM reset paths with unchanged strict timing windows. No ALWAYSON or UserRow/fuse writes, all-period/PVT/sleep/debug or complete WDT qualification.",
+      "firmware_sha256": "b008dde78f9bfe2d051385728aa34d12d0c2debea1c41f170639c24b738d310d",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\470ff7d0-46d9-4388-87a2-f591c59780eb\\report.json",
+        "sha256": "5f3b470f6e03c105f40d56a9f0cb1ca878241a80798b9308cf726690f4b4e06f"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "rtcgpcheck",
+      "status": "passed",
+      "scope": "C0 three views, valid calendar baselines, GP disabled/read/write rules, GP0-to-GP1 staging, GP1 independence, immediate GP busy flags/bounded completion, 48 patterns, SWRST and six live compare-gating controls; exact synchronization latency, partial accesses, races/retention and full RTC remain open.",
+      "firmware_sha256": "814755e0553fb0dfa0ccead9c7050da173cf11f44a500f77459088882206e00b",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\63eed33e-6294-4d12-be09-7c88f14f254a\\report.json",
+        "sha256": "c89c74050bd18efb3c9245bd6a19b4224df7efd925675b26456c1579ff2d2a8c"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "freqmint",
+      "status": "passed",
+      "scope": "C0 reviewed spare internal OSC48M/FDPLL routes, ratios/divider masks, nonzero windows, bounded abort/clock-loss/overflow and masked-NVIC pending; REFNUM0 remains reserved characterization. No external XOSC/IO, ISR dispatch, absolute clock accuracy/PVT or full clock/power qualification.",
+      "firmware_sha256": "b170a1e82dfdd78c221bafae1246a75edce877fde7667ac70a69e45b168a04ff",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\58f0bab8-7781-4d42-8370-91e95307b863\\report.json",
+        "sha256": "29ba5ea6d052ea509938739724325624c39cfce372c077474e0e2eec9b841689"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "freqmstep",
+      "status": "passed",
+      "scope": "C0 internal same-source baseline and two active-window divider steps, monotonic live count and final integral bounds, restored clock state.  No reference-clock rate-change, stopped-signal erratum resolution, external accuracy/PVT or full clock/FREQM qualification.",
+      "firmware_sha256": "2b281a92958369ae7afdb129a573df99978b01591e4b12789b07aaf860193340",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\b9f0e8d2-1d82-4f16-981a-4635ebd57922\\report.json",
+        "sha256": "95cd959890ff99773b05d6f67d7c870f6d0c7eea1f4e9e23e88866f79920e636"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "dsucheck",
+      "status": "passed",
+      "scope": "C0 reflected CRC known answer, 144 initialized SRAM seed/offset/length vectors, immutable flash/chained CRC and 128 internal/external-window CPU mailbox patterns with state restoration. no external debugger peer protocol, full-array restricted CRC, bus-error/busy/reset/clock/sleep/debug, CE/security or electrical qualification. CRC progress, HPE default, reversible DSU PAC rejection and mailbox exemption are checked; general PAC/DSU modes remain open.",
+      "firmware_sha256": "8f2ab4e0d476ac0c3ec4164cc22639a16b051da64bb77edee889781a4da32bdd",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\7e255cd0-913a-4a51-a843-69d601475466\\report.json",
+        "sha256": "6585c83c091a4b4c8daf578ee53d1664ebbb9474752aa33fcfecc0bd28cac46e"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "ramecc",
+      "status": "passed",
+      "scope": "C0 234 initialized scratch SEC/parity/scrub vectors, 24 recovered DED/parity cases across two new data holdouts, six narrow corrected reads, ignored protected writes/PAC errors, one SERR IRQ, PAC INTSTA erratum, retained W1C captures and SWRST/cleanup. no whole SRAM/master/reset/sleep/debug/timing/PVT qualification.",
+      "firmware_sha256": "6caf4a536da4dfbe265dffe25ee8c86bed0355b6fa919fe3132466d7c186b3c4",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\ffb9e72e-75e2-4bda-8a55-1a301bddb162\\report.json",
+        "sha256": "e9bccd03a2d88b7cb3711dfc4760bf77683f10d9d3866660f5862921a4a05191"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "rammasters",
+      "status": "passed",
+      "scope": "C0 owned initialized scratch: 18 DSU CRC/error-progress, 28 DMA data/error/recovery, 16 descriptor/writeback and 26 CPU RMW cases, including error-position/data-pattern and mixed/parity DED holdouts. Checks controller responses, retained writeback/ABUSY, destination-RMW completion without master-induced CPU abort and later CPU read faults after narrow DED writes. No full-master/unaligned/IRQ/timing/sleep/debug qualification.",
+      "firmware_sha256": "8f605b86fc6ce6300f66664d20590a143817c85e63751e12cd71becf33df03d8",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\656549ee-5ebb-4207-9d95-bf25ea601a6e\\report.json",
+        "sha256": "24c43e2026a393fad4118db685d619b70a9132c1fa1934dbf124429484b0d103"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "diagnostics_available": true,
+      "fresh_hardware_run": true
+    },
+    {
+      "case": "aclogic",
+      "status": "passed",
+      "scope": "C0 generated exact identity and unloaded CCL observation routes; four independent comparators, all12 AC-to-LUT input routes, pass/invert,16 state patterns and two DAC-code controls (768 observations) with restoration. Clock/controller/pin restoration is bounded and checked; no analog accuracy/PVT or complete AC/DAC/CCL qualification.",
+      "firmware_sha256": "70d09c9d5fb1d0a479da20f506624b7ce3bbedbcce83c005d2b1d6a89ff3e5ef",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\0c43500a-2cc1-412d-a890-d5fa6a4067b8\\report.json",
+        "sha256": "2bda0e0f793ceab7b56f9d7c7d3576289faa7f5f39d35c17610d6b19e3dd0983"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "cclevent",
+      "status": "passed",
+      "scope": "Exact C0 generated mixed-bridge timer clocks, reviewed EIC pull source and independent PORT monitor. All LUT/input/truth TC/ALTTC routes; ASYNCEVENT levels/INVEI with both LUTEI states; bounded one-clock EVENT pulse/polarity and disabled controls. ALT2 remains a separate failing documented-route diagnostic; no full CCL/event/timer/electrical qualification.",
+      "firmware_sha256": "e21d7b8190f1b8d3d0155a7ba63a1bb95c9110930b76209a41aaafcd9bb9eeda",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\a9cd06bf-3e25-495e-952d-a1acc867919a\\report.json",
+        "sha256": "a24255d499d1f6e7b72a1ca273dde91e96d6ac601c39f6fe2cb7b72911d29af2"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "core",
+      "status": "passed",
+      "scope": "Initial checked exact C0 core experiment: descriptor-derived full FLASH/DRAM MPU mapping, controlled expected-PC data/XN/unprivileged faults, all32 NVIC register bits/four priorities, software-pended inactive ICM/PTC vectors, nesting/order, relocated VTOR, SVC/PendSV and SysTick controls. Under review; no peripheral PTC/ICM functional, full architecture/debug/sleep/PVT or electrical qualification.",
+      "firmware_sha256": "fb558004417ccd859722574d7061c96be0db880043eaf860b6598482174856c8",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\242e3f39-1caa-4ff9-888e-2877f7293109\\report.json",
+        "sha256": "52c2cb00d43de13a211d20f2da4994f7c2e4d9fd6da4525f3638ec88fc33d532"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "corectx",
+      "status": "passed",
+      "scope": "Checked exact C0 SCS privileged access despite a denying region, unprivileged SCS read faults with MPU off/on, recovered HardFault writes with HFNMIENA=0, post-return protection without cached permission leakage, HFNMIENA=1 control readback and cleanup. Does not prove nested lockup, NMI, vector-fetch exemption, full architecture/debug/sleep or electrical behavior.",
+      "firmware_sha256": "13747ca2d866712838d06e41e583d6b6670b62e16ec7b538d6a4d4cce01a93f1",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\08321bd4-a5e0-44c2-b95a-45e61082c5ea\\report.json",
+        "sha256": "543f835c67de94d8724c9530c1fd88ae4dcbe3ebcf49d4a0abeb5c5596f780bc"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "icmhash",
+      "status": "passed",
+      "scope": "Exact C0: nine independently padded message vectors, SHA1/224/256 from flash/RAM (54 cases), three mixed four-region main lists and three secondary gather lists with owned digest-area guards and reset. Same-ELF hardware/Renode evidence passes. No continuous monitoring, custom IV, compare, unused digest-tail, IRQ/clear semantics, bus errors, timing, sleep or complete ICM qualification.",
+      "firmware_sha256": "8b4ca06e13470c68d66efe991c7c82246aa4a1a2da47883bed36b5b75e10481f",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\4f216386-c134-4b0e-b4af-1c5338bf617e\\report.json",
+        "sha256": "3b672102f9dfd3bfbc0b2ff4ef858da74bb5cb0f69f24b95ae408e70991f02a0"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "icmctrl",
+      "status": "passed",
+      "scope": "Exact C0 finite 45 CDWBN/WBDIS matching/mismatch reference/output policies, 12 mixed four-region lists, 48 RHIEN/DMIEN/ECIEN controls, six IRQ31 mask/coalescing controls, word ISR consumption and observed idle SWRST retention. Same-ELF hardware/Renode evidence passes. No full RBE/RWC/RSU/URAD IRQ, undefined-access, custom-IV, monitoring/region-command, bus/ECC-error, width, timing, sleep, active-reset or complete ICM qualification.",
+      "firmware_sha256": "e538d1a811de082fb294025fb7a005b847aba53bc39d07d2d1cfdcac16c24d29",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\b50b67bc-3a01-4831-8882-2a8e6c6552e7\\report.json",
+        "sha256": "f5fb15da50bdc76cee039e426b45fac1d18ce5999be14e345ffe7e30f66207e0"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "nvmempty",
+      "status": "passed",
+      "scope": "Exact C0: last main row only, four pages/cache 1 and 3/ones versus cleared buffer/four repeats. RAM READY-IRQ dual timing, preregistered 22..30us empirical interval including instrumentation, buffer LOAD/data/status/restore checks; not electrical/PVT qualification.",
+      "firmware_sha256": "0af6396c7c6c268cdbb0d508d1138d8bf5765c2f17a27a719008d9c45238549d",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\8939e640-7b0f-40c8-9039-a7ee2257c577\\report.json",
+        "sha256": "4c58a7babd44cf4ae642d2cb6f020f198b6e5c3202e199e41f9ed46f10cc13b5"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "nvmrobust",
+      "status": "passed",
+      "scope": "Exact C0: guarded DF row 0 and last main row, full-page/all-ones/cleared-buffer writes, short-deadline busy return followed by bounded drain, idle zero-budget success and missing-key/reserved-command recovery. Dual timer/data/status checks and 48 observations; no nominal timing parity or electrical qualification.",
+      "firmware_sha256": "8b0452577165d0e8a94e87d1c6fcba1322ec022e39356ca456d9e1f06510b62d",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\49d53a20-cddf-40c4-b0e4-6fb97a0ee888\\report.json",
+        "sha256": "a11e301339a903ba32449d4ec76dc30c8edc0d47b811d66740b49ab6b15c65a2"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "diagnostics_available": true,
+      "fresh_hardware_run": true
+    },
+    {
+      "case": "debugprobe",
+      "status": "passed",
+      "scope": "Six deterministic noinline function visits and volatile RAM writes for conditional, hit-count, instruction and data breakpoint acceptance; no NVM/fuse writes or full comparator qualification",
+      "firmware_sha256": "df980a2978a2b3bb0c1195e69ead179aaad4c8268d3c84c0413259f8d2a426e5",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\e27bd1f2-fce7-4b20-a933-efe9d6c3f515\\report.json",
+        "sha256": "92bd75d515d56e0fd88f9a84d26b8667c545b26f5e836e94cb7c59d705eed7bb"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    },
+    {
+      "case": "boardboot",
+      "status": "passed",
+      "scope": "Exact Nano startup register/device checks, PA19 active-low LED output/input readback, SYSRESETREQ cause, retained RAM cookie and data/BSS startup after reset; no optical/electrical-corner qualification",
+      "firmware_sha256": "a94672dd62a8f34ac6fb539f36aa6c5b17f502ab743499c2ec832eb0cb0cab5d",
+      "hardware_status": "passed",
+      "simulation_status": "passed",
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\c8d4487e-c451-42cb-bbbd-986ebbc0d949\\report.json",
+        "sha256": "f00e4854f5e4c198b3ad2da5da0803868d1be415b6b68c8c0bdbf87ac050c1ab"
+      },
+      "hardware_exit": 0,
+      "simulation_exit": 0,
+      "same_elf": true,
+      "kernel_job_empty": true,
+      "coverage_gaps": [],
+      "retained_from": "models/evidence/jh01-main-empty-fastpath-2026-11-16.json"
+    }
+  ],
+  "results_semantics": "Per-case qualification baseline. Only rammasters/nvmrobust are fresh under the drained logger; other rows retain their dated sources. Historical NVM timing divergences remain authoritative.",
+  "fresh_pair": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-paired1.json",
+      "sha256": "8910eaac868d09c2ea055b1bce6ac2a2ea6ec90f4b9c4e988e0d9f8f642c91eb"
+    },
+    "counts": {
+      "passed": 2,
+      "failed": 0,
+      "diverged": 0,
+      "coverage_gap": 0,
+      "incomplete": 0,
+      "cancelled": 0,
+      "reused": 0
+    },
+    "uniform_fresh_run": true,
+    "identical_elf_pairs": 2,
+    "kernel_jobs_empty": 2
+  },
+  "firmware_unchanged_from": [
+    {
+      "case": "rammasters",
+      "previous": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\39dd3c5e-4a1e-49a7-92af-cfcfbcce2557\\report.json",
+        "sha256": "ab4e43720589b1bb557162fa9fb7252378d94adf6767c1995a0b2108b4cfbf3a"
+      },
+      "current": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\656549ee-5ebb-4207-9d95-bf25ea601a6e\\report.json",
+        "sha256": "24c43e2026a393fad4118db685d619b70a9132c1fa1934dbf124429484b0d103"
+      }
+    },
+    {
+      "case": "nvmrobust",
+      "previous": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\6a337284-f8f6-42a3-be33-6465b19fa1d9\\report.json",
+        "sha256": "8c6da13a11461de2c5652b7e23c4c7e0dc821eca40585699b107c7a44083af21"
+      },
+      "current": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\49d53a20-cddf-40c4-b0e4-6fb97a0ee888\\report.json",
+        "sha256": "a11e301339a903ba32449d4ec76dc30c8edc0d47b811d66740b49ab6b15c65a2"
+      }
+    }
+  ],
+  "retained_34_case_selection": {
+    "source": {
+      "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-main-empty-fastpath-2026-11-16.json",
+      "sha256": "91ff73a463adc30281baf3574535ad96d879e34b105fef5a72a6296a7c54851a"
+    },
+    "selection": {
+      "receipt": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-main-empty-resume1.json",
+        "sha256": "8dd92aa45fc631ebd3ac83f72ca98fcc52a961d63b267f99a10ab2ab9f9531f6"
+      },
+      "report": {
+        "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\0d99774b-192a-4447-a950-0d028f37c912\\suite-report.json",
+        "sha256": "db13a86f527fcdc77a02a22406359d23ffb06f973d8268448a3b04985d65aa12"
+      },
+      "status": "coverage_gap",
+      "completed": true,
+      "uniform_fresh_run": false,
+      "all_selected_cases_passed": true,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "diverged": 0,
+        "coverage_gap": 0,
+        "incomplete": 0,
+        "cancelled": 0,
+        "reused": 30
+      },
+      "normalized_source_outcomes": {
+        "passed": 34
+      },
+      "declared_gaps": [
+        {
+          "peripheral": "TSENS",
+          "kind": "not_present",
+          "detail": "The exact JH01 descriptor has no TSENS peripheral."
+        },
+        {
+          "peripheral": "FREQM",
+          "kind": "fixture_requirement",
+          "detail": "Internal OSC48M/72MHz PLL and measured-rate-step checked subsets are available as standard cases. The original external-source test needs a 12MHz XOSC absent on this Nano; external accuracy/PVT and unresolved stopped-signal erratum cases remain unqualified."
+        },
+        {
+          "peripheral": "SERCOM I2C/SPI",
+          "kind": "fixture_and_unverified_modes",
+          "detail": "Six-instance SPI same-pad/RAM-logging/restored-VCOM subsets are available. External SPI peers/edge timing and I2C peer, clock-stretch/arbitration and other serial modes remain separate fixture and implementation work."
+        },
+        {
+          "peripheral": "CCL IO fixture",
+          "kind": "fixture_requirement",
+          "detail": "The logic test uses internal TC/TCC sources and a free LUT0 IO path. PA08/PA09 have 2.2 kohm I2C pull-ups; direct low-level stimulus of those LUT1 pins still requires an external fixture."
+        }
+      ],
+      "identical_elf_pairs": 34,
+      "clean_kernel_jobs": 34,
+      "interrupted_attempt": {
+        "receipt": {
+          "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-main-empty-full-matrix1.json",
+          "sha256": "bc2b88565772306a6970a2f8fc522e26a9c0847d3dc3419cc0b5e634509031b9"
+        },
+        "report": {
+          "path": "E:\\pp-jh01-main-empty-audit1\\p\\.pp\\runs\\5904ffd6-41f8-46a7-9fb7-4f0752bde3b6\\suite-report.json",
+          "sha256": "6b21db58d4788414b9535f9dbb1de5a2e8c3d6fd0246ca7a64eb179aa8ade7ad"
+        },
+        "counts": {
+          "passed": 30,
+          "failed": 0,
+          "diverged": 0,
+          "coverage_gap": 1,
+          "incomplete": 1,
+          "cancelled": 0,
+          "reused": 0
+        },
+        "completed": false,
+        "failure": "nvmrobust program startup: [WinError 5] Access is denied.",
+        "frozen_input_verification": {
+          "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-main-empty-interrupted1.json",
+          "sha256": "e52303836d79ae1e95912500c514d9061475051393b68dcd540985301b17fde6"
+        }
+      }
+    },
+    "rerun_after_logging_change": false
+  },
+  "controlled_queue": {
+    "before": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-before-analysis1.json",
+      "sha256": "8f76130fb10ec893f61a350f19755d8e9bbed6621ed202c273e712b107392acd"
+    },
+    "after": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-after-analysis1.json",
+      "sha256": "fab557e15e33d0fe68eb2a3e2dcb822fcb44ac136fb559112d2411b2c7882f53"
+    },
+    "before_counts": {
+      "unimp": 0,
+      "guest_error": 1,
+      "other": 2
+    },
+    "after_counts": {
+      "unimp": 1,
+      "guest_error": 1,
+      "other": 1
+    },
+    "before_end_marker_observed": false,
+    "after_end_marker_observed": true,
+    "post_marker_warning_excluded": true,
+    "stimulus": "Pause only this owned test host asynchronous logger consumer using reviewed 1.17 internals. Production uses public Logger.Flush only at the final marker."
+  },
+  "rejected_candidate": {
+    "reason": "Flushing the begin marker also caused platform-load timeouts. Final code preserves begin behavior and drains only at the end.",
+    "first_gate": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-after1.xml",
+      "sha256": "59d2ffbc2aca88c40a99eac7655a5e6a2b79aa6b5749f778876f01378503f51e"
+    },
+    "traced_retry": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-retry1.xml",
+      "sha256": "3625fff7116022f20e6c9e4b4b3ac898fa5865d51486372a229223c0d4a87410"
+    },
+    "trace": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-trace1.log",
+      "sha256": "4df3f1fd1df1ad8ef2c4ba4cb877f054c5902718c6ef9ac7edacd373a8a96962"
+    },
+    "legacy_control": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-legacy-load1.xml",
+      "sha256": "fde24a0f1518b2ecd580537b105646e41276b0caad93e935669d7d2fa38880ab"
+    },
+    "mechanism_of_begin_flush_timeout_unqualified": true
+  },
+  "fresh_helper_replays": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-runtime1.json",
+      "sha256": "73a0a1ca1cd928fc60255a335e568a14b4418c61564c08d97e74d2d5cd39d8fd"
+    },
+    "runs": 8,
+    "new_physical_runs": 0,
+    "unchanged_elf": true,
+    "all_diagnostics_available": true
+  },
+  "timing_profiles": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-scenarios1.json",
+      "sha256": "8220a94dd687cc46b153b86e8c0a5063b11c89886dc427e46ed21c688c2d7823"
+    },
+    "runs": 2,
+    "new_physical_runs": 0,
+    "all_diagnostics_available": true,
+    "stress_physical_timing_equivalence": false
+  },
+  "regression": {
+    "diagnostics_passed": 5,
+    "runner_portability_passed": 89,
+    "diagnostic_report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-after2.xml",
+      "sha256": "f389638b85babc97a86befc7cda839566bdc913495cde4318de88779f5b308b0"
+    },
+    "runner_report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-regressions1.xml",
+      "sha256": "7f710bcd29337d87afbbca1544e126627c1ec0362d4f1e300593550dc8fb719e"
+    }
+  },
+  "findings": [
+    "Renode diagnostic end markers now drain queued evidence before restoring the log level. A controlled slow-consumer reproduction, eight fresh helper replays, both timing profiles and fresh unchanged-ELF RAM-master/robustness board pairs pass. The earlier 34-case interrupted/resumed selection is retained, not rerun under this runner change. Historical NVM nominal variability and Windows helper-startup reliability remain open; no full mode is promoted.",
+    "The queued Debug diagnostic itself was lost, not just an annotation. The end-marker drain preserves all three diagnostic classes and excludes messages after the boundary.",
+    "The real timing-profile acceptance helper now rejects unavailable diagnostics and unexpected coverage gaps. The maximum scenario retains its intentional simulation-scenario gap."
+  ],
+  "limitations": [
+    "The scoped defect is repaired; this does not prove every logger/backend/version/schedule reliable. Begin-marker flush was rejected, and its internal deadlock mechanism remains unqualified.",
+    "Diagnostic counts describe logged messages, including model deduplication; clean diagnostics do not establish model completeness.",
+    "Only the two affected physical pairs were rerun. The 34-case matrix and other scopes retain their earlier source/runtime evidence.",
+    "Original intermittent NVM nominal-window failures, internal READY variability, Windows Access-denied startup and all other mode/fixture/electrical gaps remain open."
+  ],
+  "next_action": "Continue guarded NVM command/width/error boundary coverage and investigate Windows helper startup without weakening ownership checks; keep nonempty timing variability explicit.",
+  "preflight": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-preflight1.json",
+    "sha256": "46b09a35d696d71e582ef4d567fdef94432ba934075f081d7dc4ba0894e83050"
+  },
+  "source_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-candidate-source1.zip",
+    "sha256": "091f3695775d7cdb8397eb0826c0e8456ea03ede928622210780b6ab2bb26271"
+  },
+  "source_sha256": {
+    "tools/pp_renode/diagnostics.py": "58a7a2d84aa9177057119e2fdca65932e7c125f1a47a333480cf20d5aacaf9e4",
+    "tools/pp_renode/run.py": "3ef4990de96c9e70c299edfec32c8c55f71c4602f8e25fa6158f4c06f64b51e5",
+    "tools/pp_renode/host.py": "a0ab7603c8b507f5da2c9db291186ef5385683daf0d4eb64274fddc584833d67",
+    "tests/renode/test_diagnostics.py": "a8ec274225eb9e82a03f756eaf8596da0a3bbf6306c3c2b0af4d794775dcfe20",
+    "vscode/test/diagnostics-runtime.js": "59fc43ffa13c0fdb8e11200d922a103c28661ad8907fb227001bab87b6ddf166",
+    "vscode/test/nvm-timing-runtime.js": "b01342ae9097ae011e090fe1c399a6392a65ad6498e03057aec1fc1adf0b573e"
+  },
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\ec4096db39c4a97fb77ef933.dll",
+    "sha256": "7d2efcfde06ab0a35a499ff9c8440b9da03d85fdcf004baab70d1b1cc7eb5dae"
+  },
+  "protected_process_guard": {
+    "scope": "Explicit unrelated processes before launch and after owned-profile cleanup",
+    "requested_pids": [
+      4112,
+      12132,
+      50752
+    ],
+    "before": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      }
+    ],
+    "native_completed": true,
+    "native_ok_before_guard": true,
+    "owned_cleanup_completed": true,
+    "after": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      }
+    ],
+    "missing_or_changed": [],
+    "passed": true
+  },
+  "whole_board_qualified": false,
+  "full_electrical_qualified": false,
+  "final_board_restoration": {
+    "state": "pending-separate-receipt",
+    "expected_report": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-diag-drain-restore1.json"
+  }
+}

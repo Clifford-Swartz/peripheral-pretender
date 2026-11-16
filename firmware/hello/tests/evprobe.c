@@ -159,7 +159,8 @@ static void eic_setup(uint32_t sense)
     EIC_REGS->EIC_CTRLA = EIC_CTRLA_SWRST_Msk;
     while (EIC_REGS->EIC_SYNCBUSY != 0U) {
     }
-    EIC_REGS->EIC_CONFIG0 = sense << (4U * TEST_EXTINT);
+    if (TEST_EXTINT < 8U) EIC_REGS->EIC_CONFIG0 = sense << (4U * TEST_EXTINT);
+    else EIC_REGS->EIC_CONFIG1 = sense << (4U * (TEST_EXTINT % 8U));
     EIC_REGS->EIC_EVCTRL = 1U << TEST_EXTINT;
     EIC_REGS->EIC_ASYNCH = 0;
     EIC_REGS->EIC_CTRLA = EIC_CTRLA_ENABLE_Msk;

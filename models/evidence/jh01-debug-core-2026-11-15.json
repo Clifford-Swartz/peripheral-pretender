@@ -1,0 +1,392 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T08:27:42.786141+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "Core production PP DAP acceptance on Renode and the exact physical C0 board. Does not close mid-launch cancellation/backend-loss stress, all debugger features, peripheral modes or whole-board qualification.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-combined2.json",
+    "sha256": "46363d8cb411954b90a610a629bd5efe7d819fdf3d0c9611aab11f0c83a70ce8"
+  },
+  "targets": [
+    {
+      "target": "simulator",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "owned_cleanup": true,
+        "reconnect_session_identity": true
+      },
+      "session_id": "bfa954da-c642-45d8-b955-5ac11d3a15f5",
+      "reconnected_session_id": "579b75f0-90ff-452d-b831-1f4f43b12943",
+      "did": "0x11060202",
+      "breakpoint_binding": {
+        "session_id": "bfa954da-c642-45d8-b955-5ac11d3a15f5",
+        "source": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+        "line": 19,
+        "ui_ids": [
+          "7c093fa7-5cf3-4df9-aa97-72f2c1f04b66"
+        ],
+        "pending": false,
+        "verified": true,
+        "adapter_id": 1
+      },
+      "restart": {
+        "session_id": "bfa954da-c642-45d8-b955-5ac11d3a15f5",
+        "stop_id": 7,
+        "frames": [
+          {
+            "id": 1001,
+            "name": "main()",
+            "source": {
+              "name": "boardboot.c",
+              "path": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+              "sources": [],
+              "checksums": []
+            },
+            "line": 45,
+            "column": 1,
+            "instructionPointerReference": "0x000000f8"
+          }
+        ],
+        "total_frames": 1
+      },
+      "restart_receipt": {
+        "before": "0x32e\r\r\n",
+        "after_reset": "0x760\r\r\n",
+        "gdb_pc": "$1 = 0x760\n"
+      },
+      "listener": [
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 61523,
+          "OwningProcess": 15004
+        }
+      ],
+      "listener_owner": [
+        {
+          "Name": "renode.exe",
+          "ProcessId": 15004,
+          "ParentProcessId": 47100,
+          "birth": "2026-11-15T08:13:10.9677020Z"
+        }
+      ],
+      "adapter_capabilities_false": []
+    },
+    {
+      "target": "physical",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "reconnect_session_identity": true
+      },
+      "session_id": "7b0d3c86-e495-4dbf-b3fb-72b0984973d3",
+      "reconnected_session_id": "b3d9b61e-4b55-4264-a9d4-444fd3cc1d36",
+      "did": "0x11060202",
+      "breakpoint_binding": {
+        "session_id": "7b0d3c86-e495-4dbf-b3fb-72b0984973d3",
+        "source": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+        "line": 19,
+        "ui_ids": [
+          "d7b9dde1-8b7a-406a-924f-4eccdc6ac3cd"
+        ],
+        "pending": false,
+        "verified": true,
+        "adapter_id": 0,
+        "message": "e:/pp-jh01-boot2/p/tests/boardboot.c\nAddress: 0xec\nType: hwbp\nThis address has (2) source line views at lines: 18, 19.\nDebugger will halt and highlight line (18)."
+      },
+      "restart": {
+        "session_id": "7b0d3c86-e495-4dbf-b3fb-72b0984973d3",
+        "stop_id": 7,
+        "frames": [
+          {
+            "id": 4,
+            "name": "main",
+            "source": {
+              "name": "boardboot.c",
+              "path": "e:\\pp-jh01-boot2\\p\\tests\\boardboot.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "b5ea32e7eb14c5974b471341c1735a1a"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "81fb71592de7a7ec3c3e73a9e3604152d38206fb"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "26ba3bc9bbd4c7a35f2ee4fd4144cb7ee05d9f41ec2b2a2c841a255f22c9db14"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794725329075"
+                }
+              ]
+            },
+            "line": 44,
+            "column": 0,
+            "instructionPointerReference": "0xf8",
+            "presentationHint": "normal"
+          },
+          {
+            "id": 5,
+            "name": "Reset_Handler",
+            "source": {
+              "name": "startup_pic32cm5164jh01048.c",
+              "path": "e:\\pp-jh01-boot2\\p\\dfp\\startup_pic32cm5164jh01048.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "0c3d2e12fee90187301ec42851dff0b6"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "7fa3377f919a90d733f9ccbaaa01a4380d7354d9"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "81570914f71303bf7e337bdc70dccee90502224ee9236806c86cd10fddca1279"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794305810257"
+                }
+              ]
+            },
+            "line": 190,
+            "column": 0,
+            "instructionPointerReference": "0x794",
+            "presentationHint": "normal"
+          },
+          {
+            "id": 6,
+            "name": "<Signal Handler Called>: 0xfffffff9",
+            "line": 0,
+            "column": 0,
+            "instructionPointerReference": "0x0",
+            "presentationHint": "subtle"
+          },
+          {
+            "id": 27,
+            "name": "console_irq_write",
+            "source": {
+              "name": "util.c",
+              "path": "e:\\pp-jh01-boot2\\p\\src\\util.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "732f71fab4631d784f974a1aac61b652"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "a8f89ad726439684d7bc4ca0ee28df96c7a9f2cf"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "9f46f0995d0b6bb3437bedbf616c339b1df3c8695ee12e69a7a3783597166df1"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794305904053"
+                }
+              ]
+            },
+            "line": 41,
+            "column": 0,
+            "instructionPointerReference": "0x0",
+            "presentationHint": "normal"
+          }
+        ],
+        "total_frames": 4
+      },
+      "restart_receipt": null,
+      "listener": null,
+      "listener_owner": null,
+      "adapter_capabilities_false": [
+        "supportsConditionalBreakpoints",
+        "supportsStepBack",
+        "supportsRestartFrame",
+        "supportsStepInTargetsRequest",
+        "supportsCompletionsRequest",
+        "supportsExceptionOptions",
+        "supportSuspendDebuggee",
+        "supportsDelayedStackTraceLoading",
+        "supportsTerminateThreadsRequest",
+        "supportsTerminateRequest",
+        "supportsClipboardContext",
+        "supportsExceptionFilterOptions",
+        "supportsSingleThreadExecutionRequests"
+      ]
+    }
+  ],
+  "paired_boot": {
+    "matrix": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\76530006-1e14-4f4b-93e2-12f38db75a41\\suite-report.json",
+      "sha256": "b8fd6b2b7e799cd3db30d7231b5a3c5e0edb14462f7ca4c1b43da51444ee5fd1"
+    },
+    "status": "reused",
+    "fresh_hardware_run": false,
+    "rebuilt_elf": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\70dc2c2e-b632-4654-b3b0-addc32844695\\firmware.elf",
+      "sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a"
+    },
+    "canonical_pair": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\76006ff2-5cb8-4397-8d33-ddf52a2255a3\\report.json",
+      "sha256": "0bed82663977e93fa84f93b846f8b687f968fec8a56ea26915263b5b87046f88"
+    },
+    "note": "Retained boot evidence is explicitly reused; both debugger targets executed fresh."
+  },
+  "fixes": [
+    "Owned loopback GDB provider and deferred single connection subscription; no firmware runs before the client connects.",
+    "Idempotent twin resolver preserves the exact revision across initial/dynamic provider registrations.",
+    "Explicit board/revision/ELF/endpoint/token binding, protocol preflight and guarded finish; stale callbacks cannot replace a newer run.",
+    "Pause-reset-single-step-start sequence prevents running past main; cache/frame refresh and a temporary entry breakpoint produce a new observed stop.",
+    "Per-session adapter breakpoint verification and an automatic continue guard prevent racing an unbound assistant-created source breakpoint.",
+    "Native acceptance waits for cleanup, probe idle and owned profile cleanup with process creation identity checks."
+  ],
+  "boundaries": {
+    "ok": true,
+    "scope": "Actual loopback GDB compatibility/refusal and cancellation before client attach",
+    "board": "ev29g58a",
+    "revision": 2,
+    "incompatible_refused": true,
+    "occupied_port_refused": true,
+    "endpoint": "127.0.0.1:51244",
+    "waiting_before_client": true,
+    "owned_pid": 50148,
+    "owned_process_exit_code": 0,
+    "endpoint_closed_without_client": true
+  },
+  "protected_runtimes": [
+    {
+      "Name": "mplab_backend64.exe",
+      "ProcessId": 5852,
+      "ParentProcessId": 18196,
+      "birth": "2026-11-11T13:34:49.7874810Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 4112,
+      "ParentProcessId": 20736,
+      "birth": "2026-11-12T21:37:51.2979960Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 12132,
+      "ParentProcessId": 50356,
+      "birth": "2026-11-14T00:23:03.1663300Z"
+    }
+  ],
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-demo-health1.json",
+    "sha256": "d0a88f8fbfd7e87070eddd776a4164a975d2a20741905448a92a2cfc9bbe40ab"
+  },
+  "validation": {
+    "python_passed": 193,
+    "python_skipped": 1,
+    "unrelated_release_checks_deselected": 3,
+    "node_unit_suites_passed": 31,
+    "typescript": "compiled",
+    "additional_web_and_monitor_subset": "22 passed, 13 deselected"
+  },
+  "final_board_state": {
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-final-hello.json",
+      "sha256": "11c26775e6e171b7b69d2d87468ccb6285938ab1e6cbf2d14790d5d3e18ed3a5"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\0956a8be-3973-481c-b839-9f815a2d904c\\report.json",
+      "sha256": "230efdaa5d01603fcbe55b73d0f738680b398505d259db4558ec38461d05d44c"
+    },
+    "known_passing_hello": true,
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804"
+    }
+  },
+  "installed_debug_tools": {
+    "gdb": "GNU gdb 18.1",
+    "gdb_sha256": "f867205234b5c61ad53bbb70db25462566b1742b409eb345f7f0178fd388f236",
+    "cpptools": "1.35.6-win32-x64",
+    "mplab_core_da": "2.2.0",
+    "renode": {
+      "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+      "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "model_and_runner_sha256": "4595a752d987b30b75d2bbea07fcf5c8d33f36b1319e1f0b99144fbacc4a6cab",
+      "model_and_runner_files": 130
+    }
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-run-board.json",
+    "sha256": "e7b1365c285630c89e3fa202dc9736dbcb8a18672bbbc862af38f8a83d4dbdb7"
+  },
+  "implementation_sha256": {
+    "tools/pp_renode/gdb.py": "b0b40922b410c01be81d259d5f6dc0676da2af792867f95bfdfb382e4a73b1fe",
+    "tools/pp_renode/session.py": "ac07c0ff84a2c3038cac44351efd8b24c19620ced84a40cd57dc4bfab2382450",
+    "tools/pp_web/server.py": "0227a2d4eb64ce10ea39a778e4726363d2b673e5cca3b9789bc5b6602dded8e5",
+    "vscode/src/debug.ts": "8271a025a98fbe3f1ade2e8f6a3538f9f27dcd8fa12a4a2961b2b1a44650aa63",
+    "vscode/src/agent/debugger.ts": "4e0d2dd633b79bc7b2b4363c3520f227124cff1f3976c2ab529d86e32d16294c",
+    "vscode/src/chat.ts": "7f2076c65eb3569c5346fe43f8f3f3a9c571656b9fbb7eb53be722dc981ff67b",
+    "vscode/package.json": "ca76f41567d4b14da99073f8c0102a565a87adadb5ed0b06f38abf586639e188",
+    "vscode/out/debug.js": "72795303057249d5d24a0327a3e665a5f4da85168dd09f79f33edb193718698c",
+    "vscode/out/agent/debugger.js": "8c28d63feb86d644667bbb02b565961b1cb399d75f4056c9ca4364f9b87b8304",
+    "vscode/out/agent/workspace.js": "90a5dab2d17f0504e84371bf6b02cedb6dbdefb1afd50215a6cec2c96c930c73",
+    "vscode/test/board-debug-suite.js": "4fe4c5d35e32f5bbf71b1a2f90a244df5782061846c03d496411fe8f53e1b301",
+    "vscode/test/process-observation.js": "2effab50d00f21c3210f8a067b2c9a724ed00a79d5817be86f3b75a352276604",
+    "vscode/test/debugger-unit.js": "b2af1478cf46e388aad759138f9e61d2c9831a1fe74ea4ca8d4b38aaa7472694",
+    "vscode/test/twin-debug-unit.js": "6dd00dbc052f1385eee8948771d4f17bc3eb463dc3109c4482be659ef6b90068",
+    "scripts/run_hardware_recovery_test.py": "0bbff93b83947e599321f3e699fd2ed78fce30b7c2d186571cf351252b93f5b2",
+    "tests/test_renode_debug_api.py": "cdd329ffd0391e99cd406565f0455f11e3a81866d5bfe83ac29af50d1088f061",
+    "tests/web/test_engines.py": "1a0abcfc203375a0cec1f6413b3819c917bf3660e771a14744e971f4811c59c0",
+    "docs/design/renode-debugger.md": "a71e6953cdbb138aa2abd11a666207e08041830e74bb69541eab31ed46a9ca15"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-combined2.json": "46363d8cb411954b90a610a629bd5efe7d819fdf3d0c9611aab11f0c83a70ce8",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-final-hello.json": "11c26775e6e171b7b69d2d87468ccb6285938ab1e6cbf2d14790d5d3e18ed3a5",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-gdb-boundary1.json": "1ad33a88da529ae4d930134ba94592b379854c8834afafaf702c39e2a1b3508c",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-demo-health1.json": "d0a88f8fbfd7e87070eddd776a4164a975d2a20741905448a92a2cfc9bbe40ab",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-renode7.json": "6a742161e85149f1a6c8ce951785715cff7f59cd7ab17d55d16095f647f33233",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-physical2.json": "1f17826b6844f15eade884bc385756ccf9c181183aa14bdfe261d1696b037082",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-combined1.json": "e1bdac7338684012ad005e8dac132ba7aa343ec5fb41019c743374e2a3d6aa5e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-renode1.json": "dd0670fa34f9f5aec30984e04ab1fef5acbb8ac958dfbd0438ee697f346c23a9",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-renode3.json": "8d302fcb0d85f82a789c6f40d4e38bdc358ae91d469f2507d6f336d7a025a4e5",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-physical1.json": "3a1e72f3f64834c4b8737eccbde15e2f0eb0c7db4de48a7f31ac19d9cc03d7af",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-python-gates2.log": "91a7ea65edcc0633ba5e4681d25c1921dd931546aac8ca0658b2ef5c5407a8d3",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-node-gates2.json": "9ef45f6272f3311bae958eb0de3289fc606fb45c58ddd9f61c02717e577cae65",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\76530006-1e14-4f4b-93e2-12f38db75a41\\suite-report.json": "b8fd6b2b7e799cd3db30d7231b5a3c5e0edb14462f7ca4c1b43da51444ee5fd1",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\70dc2c2e-b632-4654-b3b0-addc32844695\\report.json": "218fc7f08b67079ba00b89f05e0d8279410f58cc31aba280d181a6e1443520d9",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\70dc2c2e-b632-4654-b3b0-addc32844695\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\76006ff2-5cb8-4397-8d33-ddf52a2255a3\\report.json": "0bed82663977e93fa84f93b846f8b687f968fec8a56ea26915263b5b87046f88",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\76006ff2-5cb8-4397-8d33-ddf52a2255a3\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\0956a8be-3973-481c-b839-9f815a2d904c\\report.json": "230efdaa5d01603fcbe55b73d0f738680b398505d259db4558ec38461d05d44c",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-run-board.json": "e7b1365c285630c89e3fa202dc9736dbcb8a18672bbbc862af38f8a83d4dbdb7"
+  },
+  "remaining": [
+    "Cancel while launching before a valid receipt, including lost-response recovery, on exact-board debug paths.",
+    "Inject owned Renode/HTTP, MPLAB backend and worker loss while requests are pending; confirm main host responsiveness, probe/process release and fresh launch.",
+    "Extend the remaining adapter feature/parity coverage using advertised capabilities and explicit unsupported results; do not infer whole-debugger qualification from these core checks.",
+    "Continue every remaining peripheral/board mode plan and real-model PP-chat acceptance."
+  ]
+}

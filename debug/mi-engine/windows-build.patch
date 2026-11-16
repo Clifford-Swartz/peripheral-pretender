@@ -1,0 +1,19 @@
+diff --git a/src/MakePIAPortable/MakePIAPortable.csproj b/src/MakePIAPortable/MakePIAPortable.csproj
+index 74b1841432d1e1dbe1e7a765a98d7bae62368ab7..96b44bab16f8d3f2ea99c6c769015ddbd43e43ec 100644
+--- a/src/MakePIAPortable/MakePIAPortable.csproj
++++ b/src/MakePIAPortable/MakePIAPortable.csproj
+@@ -1,4 +1,4 @@
+-﻿<Project Sdk="Microsoft.NET.Sdk">
++<Project Sdk="Microsoft.NET.Sdk">
+   <Import Project="..\..\build\miengine.settings.targets" />
+   <PropertyGroup>
+     <ProjectGuid>{114039A0-87B5-425B-90C9-6AFC1960A247}</ProjectGuid>
+@@ -97,7 +97,7 @@
+     <Exec Command="dotnet $(MakePIAPortableExe) ./drop/%(MakePIAPortableFiles.Filename).il ./drop/%(MakePIAPortableFiles.Filename)-portable.il" WorkingDirectory="$(OutputPath)" />
+ 
+     <!-- Run ilasm -->
+-    <Exec Condition="$([MSBuild]::IsOSPlatform('windows'))" Command="$(ILAsmFileLocation) /nologo /quiet /dll ./drop/%(MakePIAPortableFiles.Filename)-portable.il /output=$(PIAOutput)%(MakePIAPortableFiles.Filename).dll /RESOURCE=./drop/%(MakePIAPortableFiles.Filename).res" WorkingDirectory="$(OutputPath)" />
++    <Exec Condition="$([MSBuild]::IsOSPlatform('windows'))" Command="$(ILAsmFileLocation) /nologo /quiet /dll ./drop/%(MakePIAPortableFiles.Filename)-portable.il /output=$(PIAOutput)%(MakePIAPortableFiles.Filename).dll" WorkingDirectory="$(OutputPath)" />
+     <Exec Condition="!$([MSBuild]::IsOSPlatform('windows'))" Command="$(ILAsmFileLocation) -nologo -quiet -dll ./drop/%(MakePIAPortableFiles.Filename)-portable.il -output=$(PIAOutput)%(MakePIAPortableFiles.Filename).dll" WorkingDirectory="$(OutputPath)" />
+   </Target>
+ 

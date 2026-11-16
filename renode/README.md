@@ -36,6 +36,49 @@ the `renode` engine pack. A first build takes about ten minutes (`JOBS`, default
 Moving to a newer Renode: take its tag's Infrastructure and tlib commits, replay the series on
 them, fix what no longer applies, rebuild, run every core's test file.
 
+## Exact C0 Cortex-M0+ native contract
+
+The EV29G58A C0 core fixture additionally uses `CPU.PP_ArmV6M` and
+`translate-pp-armv6m-v2-le.so`. This is a separately named library built from the
+same stable pins above plus `armv6m/contract-v2.patch`. It does not replace
+`translate-arm-m-le.so`, and other boards/revisions retain their stock CPU.
+
+```
+python scripts/build_armv6m_core.py E:/pp-armv6m-v2 --contract 2 --install C:/pp/renode/renode_1.17.0-portable
+```
+
+Run with the native CMake, GCC and make on PATH (MSYS2 UCRT64 on Windows),
+or pass `--cmake`, `--compiler` and `--make` explicitly. Re-enter the same
+destination to rebuild without cloning: exact source pins and the complete
+reviewed patch must still match. Every invocation saves a new receipt and
+command logs. Installation adds only the separately named library; a
+different existing PP library is refused. Use a fresh runtime copy when
+qualifying a changed contract. The output is under `DEST/cores/`, compatible
+with `build_vsix.py --renode-cores`; include all required custom libraries in
+that staging folder when packaging other CPU ports too.
+
+The contract forwards all three MPU_CTRL bits, honors privileged background
+denial, preserves privileged/XN System Control Space rules independently of
+MPU regions, and uses one-shot translations while MPU protection is bypassed
+inside HardFault/NMI with HFNMIENA=0. The source's M0+ identity is distinct
+from its old M3 alias; its existing permissive instruction-decoder flags are
+retained. This is not full ARMv6-M instruction or exception qualification.
+The exact board selector and saved-plan native-library hash live in
+`tools/pp_renode/native_contract.py`; changing the selected library requires
+a new firmware plan. The C# constructor requires native contract version2.
+Version2 checks legal ARMv6-M halfword/word data accesses in generated code,
+before either direct RAM access or slow IO decomposition. Fault context is
+restored before entering HardFault; NVM byte-store side effects remain the
+peripheral model's responsibility. The C0 NVIC makes CCR.UNALIGN_TRP
+read-as-one/write-ignored. The independent216-case SRAM/register probe and
+6016-vector NVM page-buffer probe are the scoped qualification controls;
+unsupported instruction families and full exception qualification remain work.
+
+The original `contract-v1.patch` and `translate-pp-armv6m-le.so` remain intact.
+Use a fresh destination with `--contract 1` to reproduce that older source/API
+contract. Missing v2 never falls back to the retained v1 or stock library.
+See [core experiment notes](../docs/research/peripherals/core-remaining-jh01-c0.md).
+
 ## The series
 
 The source branches are `pp/main` (tlib: the merge of the cores' `pp/avr`, `pp/pic16`,

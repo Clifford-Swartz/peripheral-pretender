@@ -230,6 +230,11 @@ int main(void)
     sys_initialize();
     systick_start();
     console_puts("PP eic: " BOARD_BANNER "\r\n");
+#if defined(PP_GPIO_TEST_ROUTE_REPORT) && PP_GPIO_TEST_ROUTE_REPORT
+    console_puts("fixture-eic:");
+    put_field("group",((uintptr_t)TEST_PIN_GROUP-(uintptr_t)&PORT_REGS->GROUP[0])/sizeof(port_group_registers_t),1);
+    put_field("pin",TEST_PIN,2);put_field("extint",TEST_EXTINT,1);console_puts("\r\n");
+#endif
 
     /* GCLK_EIC from GCLK0; the EIC's APB clock is on at reset */
     gclk_eic(true);

@@ -10,6 +10,8 @@ Pick a path:
   need no compilers or builds. About 5 minutes.
 - **B. Develop it.** Build the QEMU fork, firmware and tools, and run the test suites. About
   an hour, most of it installing tools; the QEMU build itself takes minutes.
+- **Qualify a board with Renode.** Follow [the Windows source workflow](#windows-qualify-another-board-from-a-source-checkpoint).
+  This path uses Renode and does not require building QEMU.
 
 Before touching hardware, read the rules in `CLAUDE.md`. A physical board is read-only unless
 its owner approves programming, erasing, resetting or halting it.
@@ -52,7 +54,7 @@ In the **MSYS2 UCRT64** shell (Start menu: "MSYS2 UCRT64"):
 pacman -Syu          # updates the core and closes the shell: open it again and repeat
 pacman -Syu
 pacman -S --needed base-devel git \
-  mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-meson mingw-w64-ucrt-x86_64-ninja \
+  mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-meson mingw-w64-ucrt-x86_64-ninja \
   mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-glib2 mingw-w64-ucrt-x86_64-pixman \
   mingw-w64-ucrt-x86_64-dtc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-gdb-multiarch \
   mingw-w64-ucrt-x86_64-arm-none-eabi-gcc mingw-w64-ucrt-x86_64-arm-none-eabi-newlib
@@ -76,8 +78,8 @@ paths up to 171 characters inside the repository: clone into a short folder (suc
 
 ```
 git config --global core.longpaths true
-git clone https://github.com/Clifford-Swartz/peripheral-pretender.git
-cd peripheral-pretender
+git clone https://github.com/Clifford-Swartz/peripheral-pretender-platform.git
+cd peripheral-pretender-platform
 py -m pip install --user -r requirements.txt
 py scripts/fetch_packs.py
 ```
@@ -208,3 +210,107 @@ For the browser build add `--wasm` (once: `rustup target add wasm32-unknown-unkn
 2. `docs/handoff.md`: where everything stands, and the open items.
 3. `playbooks/README.md`: adding a board or a Click board, step by step.
 4. `docs/design/v0-vertical-slice.md` and `docs/walkthrough.md`: how the twin is built.
+
+## Windows: qualify another board from a source checkpoint
+
+Use the reviewed checkpoint branch/commit that contains the qualification
+scripts. The default GitHub branch must not be assumed to contain local work.
+Publishing a checkpoint and checking it from a clean clone are separate from
+passing tests in an existing development checkout.
+
+Start with the Windows prerequisites in Part B, including native VS Code with
+the Microchip MPLAB and Microsoft C/C++ extensions. Check out the reviewed
+checkpoint commit and create an isolated Python 3.12 x64 virtual environment.
+From the repository root:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements-windows-qualification.txt
+.\.venv\Scripts\python.exe scripts/bootstrap_qualification_windows.py
+npm --prefix vscode ci
+npm --prefix vscode run compile
+```
+
+`requirements-windows-qualification.txt` pins the resolved Python packages used
+by the Windows qualification checks. The extension dependencies are pinned by
+`vscode/package-lock.json`. Downloads still need network access; this is a
+source workflow rather than an offline installer.
+
+Download the vendor headers needed by the selected board. For EV29G58A:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/fetch_packs.py --packs-dir 'C:\PP\device-packs' --pack PIC32CM-JH_DFP --pack CMSIS
+```
+
+`--pack` can be repeated to select pinned pack names; omit it to fetch all
+registered packs. Keep vendor headers separate from PP's installed runtime
+packs. Pass this same `--packs-dir` to the setup checker and fixture factory.
+
+Install Renode 1.17.0 and set `PP_RENODE` to its executable in the environment
+used to launch the PP development window. Build the source models against that
+runtime:
+
+```powershell
+$env:PP_RENODE = 'C:\Tools\Renode\renode.exe'
+.\.venv\Scripts\python.exe -m tools.pp_renode.assembly
+```
+
+Exact EV29G58A C0 additionally needs the separately named ARMv6-M native
+contract v2. Follow [the pinned native build procedure](renode/README.md#exact-c0-cortex-m0-native-contract),
+using a fresh build directory and the local Renode installation. Other
+parts/revisions keep their selected stock or existing core. The DLL cache is
+specific to the model sources and installed Renode assemblies; it is rebuilt
+locally when needed.
+
+Check the software prerequisites, replacing `Code.exe` with the actual native
+VS Code executable on that computer:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_qualification_setup.py --board ev29g58a --revision 2 --packs-dir 'C:\PP\device-packs' --code 'C:\Path\To\Code.exe' --output setup-check.json
+```
+
+The checker reports missing source files, board facts/mode plans, Python
+packages, firmware headers/toolchain, compiled extension entry points, Renode
+models/native contract and VS Code debug extensions. It reports paths discovered
+on the local machine and the `peripheralPretender.engineRoot` and
+`peripheralPretender.python` settings to use for a source development profile.
+Apply those settings to the PP development window, which loads this checkout's
+`vscode` extension. Installed extension packs use their own runtime setup.
+The checker performs no probe operations and reads no provider credentials;
+software availability alone does not qualify a board or verify its connection.
+The bootstrap installs the checksum-pinned Python.org embedded runtime used by
+the Windows process supervisor, using the VSIX builder's core-wheel recipe.
+It creates a new runtime or verifies its receipt; it refuses to overwrite a
+different existing runtime. It performs no probe operations. The source Python
+environment also installs `aiohttp`, which the web/simulator runtime imports.
+
+Choose the actual local probe, exact board/device and observed silicon revision.
+Generate new, isolated artifacts using the reusable factory:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_board_goal.py --board ev29g58a --serial 'REPLACE_WITH_LOCAL_PROBE' --revision 2 --output new-board.goal.json
+.\.venv\Scripts\python.exe scripts/prepare_firmware_peripheral_fixture.py 'C:\PP-Qualification\fresh' --board ev29g58a --serial 'REPLACE_WITH_LOCAL_PROBE' --revision 2 --packs-dir 'C:\PP\device-packs' --include-characterization
+```
+
+For a reviewed selection, the native harness uses those saved recipes, builds
+once and compares the identical ELF on Renode and the selected physical board:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_hardware_recovery_test.py --code 'C:\Path\To\Code.exe' --workspace 'C:\PP-Qualification\fresh' --serial 'REPLACE_WITH_LOCAL_PROBE' --device PIC32CM5164JH01048 --suite peripherals --cases tcrst,tc --report fresh-comparison.json --timeout 600
+```
+
+These example cases are reviewed for the exact C0 board; select the manifest's
+supported cases for a different board. Supply actual local `--preserve-pid`
+values for any existing demo sessions that should be checked across the run.
+The harness owns its isolated VS Code profile/job and retains terminal reports
+and cleanup evidence. PP chat can invoke the same saved recipe/matrix workflow;
+configure its model provider locally when using chat. Direct CLI execution does
+not require a model API key.
+
+A board absent from the catalog, reviewed facts/mode plan or self-test manifest
+needs that source review first. Follow [the qualification procedure](docs/design/board-qualification.md)
+and retain explicit unsupported/fixture gaps. A new probe receives a new goal
+and physical evidence; another probe's dated results do not qualify it.
+Historical experiment receipts may reference absolute workstation paths. They
+remain archived evidence rather than dependencies for starting a new board;
+a full portable historical-evidence export is separate work.

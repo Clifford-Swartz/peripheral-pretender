@@ -155,3 +155,18 @@ def build_board(description, rules, library_dir=None) -> dict:
     """The whole pipeline from a board description: {file name: bytes};
     'report.json' among them has each step's numbers and every hash"""
     return dict(_call('build_board', _text(description), str(library_dir or LIBRARY), _text(rules)))
+
+
+def edit_board(design, command) -> dict:
+    """Atomic physical edit -> design, inverse command, changed flag."""
+    return json.loads(_call("edit_board", _text(design), _text(command)))
+
+
+def board_scene(design) -> dict:
+    """World-space copper, drills, silk and cutouts from the DRC/CAM geometry kernel."""
+    return json.loads(_call("board_scene", _text(design)))
+
+
+def board_connectivity(design) -> dict:
+    """Actual copper-connected pad islands, separated by net and copper layer."""
+    return json.loads(_call('board_connectivity', _text(design)))

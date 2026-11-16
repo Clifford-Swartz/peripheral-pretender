@@ -16,6 +16,15 @@
 
 #include "check.h"
 
+#if defined(__has_include)
+#if __has_include("pp_device_plan.h")
+#include "pp_device_plan.h"
+#endif
+#endif
+#if defined(PP_WDT_REVIEWED_PLAN_REQUIRED) && !defined(PP_DEVICE_PLAN_PRESENT)
+#error "Prepare the exact-board peripheral fixture to generate the reviewed DSU identity guard"
+#endif
+
 #define W               WDT_REGS
 #define ENABLE          WDT_CTRLA_ENABLE_Msk
 #define WEN             WDT_CTRLA_WEN_Msk
@@ -479,6 +488,21 @@ int main(void)
     sys_initialize();
     systick_start();
     console_puts("PP wdt: " BOARD_BANNER "\r\n");
+#ifdef PP_DEVICE_PLAN_PRESENT
+    if ((DSU_REGS->DSU_DID & PP_DEVICE_PLAN_DID_MASK) != PP_DEVICE_PLAN_DID) {
+        console_puts("wdt: exact device/revision mismatch FAIL\r\n");
+        failures++;
+        test_exit();
+        return 0;
+    }
+    if (W->WDT_CTRLA & WDT_CTRLA_ALWAYSON_Msk) {
+        console_puts("wdt: ALWAYSON already set; reset experiment refused FAIL\r\n");
+        failures++;
+        test_exit();
+        return 0;
+    }
+    console_puts(PP_DEVICE_PLAN_LINE "\r\n");
+#endif
     k = keep_area();
     if (k->magic == MAGIC && k->armed != 0U) {
         check_restore(k->failures);
@@ -493,5 +517,9 @@ int main(void)
         steps[k->step++]();
     }
     k->magic = 0;
+#ifdef PP_DEVICE_PLAN_PRESENT
+    _Static_assert(sizeof(steps) / sizeof(steps[0]) == 13U, "Update the reviewed WDT completion scope");
+    console_puts("wdt: 13 checks complete; ALWAYSON not set\r\n");
+#endif
     test_exit();
 }

@@ -4,17 +4,20 @@
 The packs land in the layout the MPLAB VS Code extensions use,
 <root>/<Vendor>/<Name>/<version>/, so the generator, firmware Makefile and
 harness find them without extra configuration.  Root: --packs-dir, else
-$PP_PACKS, else ~/.mchp_packs.  Stdlib only; runs on Windows, Linux, macOS.
+$PP_PACKS, else ~/.mchp_packs. Windows HTTPS uses the operating-system
+certificate verifier supplied by the project requirements; other hosts use
+the standard-library verifier.
 """
 from __future__ import annotations
 
 import argparse
 import io
 import os
+import ssl
 import sys
 import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # Pinned to the versions the generator and firmware were verified with.
 PACKS = [
@@ -423,19 +426,40 @@ def default_root() -> Path:
     return Path(os.environ.get("PP_PACKS", Path.home() / ".mchp_packs"))
 
 
+def download_context():
+    if os.name == "nt":
+        try:
+            import truststore
+        except ImportError as exc:
+            raise SystemExit('Install requirements.txt before downloading packs on Windows') from exc
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    return ssl.create_default_context()
+
+
+def validate_members(archive: zipfile.ZipFile, destination: Path) -> None:
+    destination = destination.resolve()
+    for member in archive.infolist():
+        name = member.filename.replace('\\', '/')
+        parts = PurePosixPath(name)
+        target = (destination / Path(*parts.parts)).resolve()
+        if parts.is_absolute() or '..' in parts.parts or ':' in name or destination not in target.parents:
+            raise ValueError('Pack member escapes its destination')
+
+
 def fetch(pack: dict, root: Path, force: bool) -> Path:
     dest = root.joinpath(*pack["path"])
     if (dest / pack["check"]).is_file() and not force:
         print(f"ok       {dest}")
         return dest
     print(f"download {pack['url']}")
-    with urllib.request.urlopen(pack["url"], timeout=120) as resp:
+    with urllib.request.urlopen(pack["url"], timeout=120, context=download_context()) as resp:
         data = resp.read()
     dest.mkdir(parents=True, exist_ok=True)
     # Windows: the IAR/Keil folders nest deep enough to pass MAX_PATH, so
     # extract through an extended-length path.
     target = Path("\\\\?\\" + str(dest.resolve())) if os.name == "nt" else dest
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        validate_members(zf, dest)
         zf.extractall(target)
     if not (dest / pack["check"]).is_file():
         raise SystemExit(f"unpacked {dest} but {pack['check']} is missing")
@@ -449,9 +473,12 @@ def main(argv: list[str] | None = None) -> int:
                     help="pack root (default: $PP_PACKS or ~/.mchp_packs)")
     ap.add_argument("--force", action="store_true",
                     help="download again even if the pack is present")
+    ap.add_argument('--pack', action='append', choices=sorted({p['path'][1] for p in PACKS}),
+                    help='Download only this pinned pack name; repeat for multiple names')
     args = ap.parse_args(argv)
     for pack in PACKS:
-        fetch(pack, args.packs_dir, args.force)
+        if not args.pack or pack['path'][1] in args.pack:
+            fetch(pack, args.packs_dir, args.force)
     return 0
 
 

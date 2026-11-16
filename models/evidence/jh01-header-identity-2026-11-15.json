@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T17:27:05.713138+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "The J5 pin-map upgrade exposed a shared-project migration defect: an existing bare-pad wire lost its named-net identity and selection when header contacts replaced the old GPIO pin objects. The retained reproducer fails before the correction and passes afterward. Reconciliation transfers a surviving bare-pad identity to one physical contact, keeps aliases distinct, and retains migrated contact identities on later reconciles/reloads. Existing wire references are retained only when they still belong to the actual endpoint aliases or power port. Saved connections supply these preferences on reload; unrelated saved references cannot select another signal. Six focused cases cover direct GPIO and duplicated PA27 migrations, names/selection/wires/placement/reload, stable existing headers, model isolation and malformed identities/references. All 64 graph, view, bench, package and QEMU checks pass with the actual bundled Arm/AVR binaries; the first failed run and its two graph assertions plus four missing-QEMU-path failures are retained. This is a general project-identity correction tested with the reviewed JH01 header upgrade, not additional physical pin, peripheral, debugger or full UI qualification.",
+  "whole_board_qualified": false,
+  "physical_wiring_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "fresh_physical_run": false,
+  "parent_evidence": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-board-wiring-2026-11-15.json",
+    "sha256": "901b93c6449260beb989d893cf3dcd6a22128a3f7cc9eae83a0142048acbb5f1"
+  },
+  "retained_failure": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-before1.json",
+    "sha256": "845d553e1896595c59db3296df60efd18cb9a855ae9753492448ce0bae9d524d"
+  },
+  "corrected_reproducer": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-after2.json",
+    "sha256": "6a378aebff38d2167469ad8d2dcf406de06dfaebea88856634da1939f1dc8e32"
+  },
+  "validation": {
+    "graph_view_bench_package_checks": 64,
+    "focused_migration_cases": 6,
+    "final_graph_skips": 0,
+    "physical_avr_tests": 0
+  },
+  "test_runtime": {
+    "qemu_binaries": [
+      {
+        "path": "E:\\pp-wt\\int-repo\\vscode\\engine\\app\\packs\\qemu-arm\\0.21.5\\qemu\\qemu-system-arm.exe",
+        "sha256": "4573e045d0d837a248b828f96c9fc4e55dd2d2cd447c22257816a33b80aedf1f"
+      },
+      {
+        "path": "E:\\pp-wt\\int-repo\\vscode\\engine\\app\\packs\\qemu-avr\\0.21.5\\qemu\\qemu-system-avr.exe",
+        "sha256": "4544c18ec8def4626f1cf2dfe83ffa023550a53c46ce7499c39cde8f4149ff43"
+      }
+    ],
+    "selection": "Explicit process-local PP_QEMU / PP_QEMU_AVR for regression tests only; Renode remains the primary product engine."
+  },
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-health1.json",
+    "sha256": "c9c17809cf2542c4d0b69320cb991d8f36bc00e84f0eda609f7bab2cb880596e"
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-header-identity-run-board.json",
+    "sha256": "2ca0171b9cafa6bc026470e3b9c3dff6b2ab29cb6a29e919475378e2cf8d149f"
+  },
+  "implementation_sha256": {
+    "tools/pp_web/project.py": "cea3ba5216b98e6a0715f264b5dcd8ebd21411dddb60dd08889d54f25b606d24",
+    "tests/web/test_header_migration.py": "7feafb6ff349ca03dd383d7c70b8d90978b7aee838679dfec710bd75d66682ed"
+  },
+  "proof_files": {
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-board-wiring-2026-11-15.json": "901b93c6449260beb989d893cf3dcd6a22128a3f7cc9eae83a0142048acbb5f1",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-before1.json": "845d553e1896595c59db3296df60efd18cb9a855ae9753492448ce0bae9d524d",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-after2.json": "6a378aebff38d2167469ad8d2dcf406de06dfaebea88856634da1939f1dc8e32",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-after1.json": "10663e47031122c203aa4f162f537cdeba9382e6dc94d4e832ffab848446d0e6",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\probe_jh01_header_identity.py": "ab5d790f6331c4363b4d8b95bdd7d3c69c95868cfbbb5b8ed7277ac15405c710",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-python1.log": "20ace5a56247d9c1693bcd3fe1df86cbb0f8abdedc725bba7cf6ac67f13d7f49",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-python2.log": "207b24eedd7e0e02f126062d28726b72bcc756f84a70a30e82368ec3bad8318a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-python3.log": "ad30abc6152222d87c3d21ab9d11d827a4b7a82b43cff4a5959dcea73332814f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-unit1.log": "166cf6d41774e4836267f96e9af1c706b296695291233ba36b6f1fe7a7cd17d5",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-metadata1.log": "c214187627bea3416c46f0bcc9c300d80247b8f7db81b9e5c8e3b0c46900284b",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-wiring-identity-health1.json": "c9c17809cf2542c4d0b69320cb991d8f36bc00e84f0eda609f7bab2cb880596e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-header-identity-run-board.json": "2ca0171b9cafa6bc026470e3b9c3dff6b2ab29cb6a29e919475378e2cf8d149f"
+  },
+  "remaining": [
+    "The first-board source/graph facts are planning inputs. Per-instance mode plans, physical fixtures and remaining peripheral/integration/UI/PP-chat work remain open."
+  ]
+}

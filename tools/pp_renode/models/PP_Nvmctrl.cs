@@ -28,8 +28,17 @@
 // slows reads of constants in flash, so it starts at the first command
 // (a CTRLA or ADDR write), not when firmware only sets the wait states;
 // before it, a write lands in the array directly.
-// Not on Renode: programming the NVM rows (EAR and WAP only take their
-// time), the cache, ECC, SLEEPPRM, the AHB stalls.
+// The tested JH01 part opts into 64+8-bit data-access ECC, read/write fault
+// injection, counters, capture and one-way disable. Capture/protection quirks
+// are selected explicitly for the observed C0 revision (APP=nvmecc).
+// Optional command-time parameters retain MC00 defaults. The observed JH C0
+// profile has separately measured nominals and an empty data-page fast path;
+// it does not simulate cell/payload-dependent programming pulses or PVT.
+// The explicit C0 profile also supplies a main-empty nominal from a separate
+// page/cache/READY-IRQ holdout. Both empty overrides default to zero, retaining
+// the prior full-page duration on other parts/revisions.
+// Not on Renode: programming NVM rows (EAR/WAP only take their time), the
+// cache, ECC checks on direct instruction fetches/NVM rows, SLEEPPRM, AHB stalls.
 //
 
 using System;
@@ -44,7 +53,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         public PP_Nvmctrl(IMachine machine, string table, long size = 0x400,
             string arrays = "", int bootprot = 7,
-            int gclkChannel = -1)   // samdc: the SAM C21's instance names one
+            int gclkChannel = -1, bool ecc = false, bool captureFlagOnInjection = true,
+            bool protectedWriteBusError = true, bool protectFaultMode = true,
+            long eraseTimeNs = 777000, long writeTimeNs = 169000,
+            long dataEraseTimeNs = 768000, long dataWriteTimeNs = 130000,
+            long dataEmptyWriteTimeNs = 0, long mainEmptyWriteTimeNs = 0,
+            bool dataCounterGatedSerr = false, bool mainCounterGatedSerr = false)
             : base(machine, table, size, gclkChannel)
         {
             foreach(var item in arrays.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
@@ -56,13 +70,30 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 mems.Add(null);
             }
             bootSize = bootprot == 7 ? 0 : 512u << (6 - bootprot);
+            supportsEcc = ecc && Find("ECCCTRL") != null;
+            this.captureFlagOnInjection = captureFlagOnInjection;
+            this.protectedWriteBusError = protectedWriteBusError;
+            this.protectFaultMode = protectFaultMode;
+            if(eraseTimeNs <= 0 || writeTimeNs <= 0 || dataEraseTimeNs <= 0 ||
+               dataWriteTimeNs <= 0 || dataEmptyWriteTimeNs < 0 || mainEmptyWriteTimeNs < 0)
+                throw new ArgumentOutOfRangeException("NVM command times must be positive (empty-write override may be zero)");
+            ErNs = eraseTimeNs; WpNs = writeTimeNs;
+            DferNs = dataEraseTimeNs; DfwpNs = dataWriteTimeNs;
+            this.dataEmptyWriteTimeNs = dataEmptyWriteTimeNs;
+            this.mainEmptyWriteTimeNs = mainEmptyWriteTimeNs;
+            this.dataCounterGatedSerr = dataCounterGatedSerr;
+            this.mainCounterGatedSerr = mainCounterGatedSerr;
+            if(supportsEcc)
+                foreach(var name in new[] { "ECCCTRL", "FLTCTRL", "FFLTPTR", "FFLTADR" })
+                    Find(name).Flags |= FlagHookPostWrite;
             timer = new VTimer(this, "nvm", _ => Done());
             ResetHold();
         }
 
         private const int Page = 64, Row = 256, Main = 0;
         private const uint DataAbort = 4;              // tlib's EXCP_DATA_ABORT
-        private const long ErNs = 777000, WpNs = 169000, DferNs = 768000, DfwpNs = 130000;
+        private readonly long ErNs, WpNs, DferNs, DfwpNs, dataEmptyWriteTimeNs, mainEmptyWriteTimeNs;
+        private readonly bool dataCounterGatedSerr, mainCounterGatedSerr;
 
         private uint St(string field) => Mask("STATUS", field);
 
@@ -164,6 +195,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     BusError(cpu);
                     return mem.ReadByte(off);
                 }, null);
+                if(supportsEcc)
+                {
+                    machine.SystemBus.SetHookAfterPeripheralRead<uint>(mem, (v, off) => (uint)EccRead(k, off, 4), null);
+                    machine.SystemBus.SetHookAfterPeripheralRead<ushort>(mem, (v, off) => (ushort)EccRead(k, off, 2), null);
+                    machine.SystemBus.SetHookAfterPeripheralRead<byte>(mem, (v, off) => (byte)EccRead(k, off, 1), null);
+                }
             }
         }
 
@@ -180,7 +217,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 {
                     if(n != DataAbort || !faultPending) return;
                     faultPending = false;
-                    cpu.PC = faultPc;
+                    cpu.PC = faultPc | 1UL; // Cortex-M PC setter expects the Thumb state bit
                 });
             }
             faultPc = cpu.PC;
@@ -205,6 +242,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void Erase(int a, long off, long ns)
         {
+            if(supportsEcc)
+                for(var p = off & ~(long)(Row - 1); p < (off & ~(long)(Row - 1)) + Row; p += 8)
+                    parity.Remove(bases[a] + p);
             var ones = new byte[Row];
             for(var i = 0; i < Row; i++) ones[i] = 0xFF;
             Store(a, off & ~(long)(Row - 1), ones);
@@ -217,14 +257,33 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             off &= ~(long)(Page - 1);
             var page = new byte[Page];
             var mem = mems[a];
+            var emptyBuffer = true;
             for(var i = 0; i < Page / 4; i++)
             {
+                emptyBuffer &= pb[i] == uint.MaxValue;
                 var w = (mem?.ReadDoubleWord(off + 4 * i) ?? uint.MaxValue) & pb[i];
                 BitConverter.GetBytes(w).CopyTo(page, 4 * i);
             }
+            if(supportsEcc)
+            {
+                for(var i = 0; i < Page; i += 8)
+                {
+                    var address = bases[a] + off + i;
+                    var prior = (ulong)(mem?.ReadDoubleWord(off + i) ?? uint.MaxValue) |
+                        (ulong)(mem?.ReadDoubleWord(off + i + 4) ?? uint.MaxValue) << 32;
+                    var data = (ulong)pb[i / 4] | (ulong)pb[i / 4 + 1] << 32;
+                    var code = Encode(data);
+                    Inject(address, true, ref data, ref code);
+                    emptyBuffer &= data == ulong.MaxValue && code == byte.MaxValue;
+                    var oldCode = parity.TryGetValue(address, out var saved) ? saved : Encode(prior);
+                    parity[address] = (byte)(oldCode & code);
+                    BitConverter.GetBytes(prior & data).CopyTo(page, i);
+                }
+            }
             Store(a, off, page);
             PbClear();
-            Busy(ns);
+            var emptyNs = a == Main ? mainEmptyWriteTimeNs : dataEmptyWriteTimeNs;
+            Busy(emptyBuffer && emptyNs > 0 ? emptyNs : ns);
         }
 
         // A page write to @a at @off: WP, DFWP, or a MANW = 0 load
@@ -275,6 +334,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             pb[2 * sec] = pbl[0];
             pb[2 * sec + 1] = pbl[1];
+            if(supportsEcc && Field("FLTCTRL", "FLTEN") != 0 &&
+               (Reg32("FFLTADR") & ~7u) == (uint)(bases[a] + (off & ~7L)))
+                SetReg32("FFLTPAR", (uint)Encode((ulong)pbl[0] | (ulong)pbl[1] << 32) << 16);
             SetReg32("ADDR", (uint)(off >> 1) & AddrMask());
             SetReg32("STATUS", Reg32("STATUS") | St("LOAD"));
             if(Field("CTRLB", "MANW") == 0 && off % Page + size == Page)
@@ -298,6 +360,104 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // -- hooks -----------------------------------------------------------------
 
+        // DS60001632H 26.5.10, Table 26-5. Each column is the syndrome of
+        // one data-bit error. Stored parity is inverted (the manual's
+        // 0x12345678A5A5A5A5 example produces 0x8C); erased all-ones is valid.
+        private static byte Encode(ulong data)
+        {
+            byte result = 0xFF;
+            for(var i = 0; i < 64; i++) if((data & (1UL << i)) != 0) result ^= Syndromes[i];
+            return result;
+        }
+
+        private static void Flip(int pointer, ref ulong data, ref byte code)
+        {
+            if(pointer >= 72) return;
+            if(pointer == 0) { code ^= 1; return; }
+            if((pointer & (pointer - 1)) == 0)
+            {
+                var bit = 1;
+                for(var p = pointer; p > 1; p >>= 1) bit++;
+                code ^= (byte)(1 << bit);
+                return;
+            }
+            var index = 0;
+            for(var p = 1; p < pointer; p++) if((p & (p - 1)) != 0) index++;
+            data ^= 1UL << index;
+        }
+
+        private void Inject(long address, bool write, ref ulong data, ref byte code)
+        {
+            if(Field("FLTCTRL", "FLTEN") == 0 || (Reg32("FFLTADR") & ~7u) != (uint)address) return;
+            var mode = Field("FLTCTRL", "FLTMD");
+            if(mode != (write ? 6u : 4u) && mode != (write ? 7u : 5u)) return;
+            Flip((int)Field("FFLTPTR", "FLT1PTR"), ref data, ref code);
+            if((mode & 1) != 0) Flip((int)Field("FFLTPTR", "FLT2PTR"), ref data, ref code);
+        }
+
+        private ulong EccRead(int array, long offset, int size)
+        {
+            var aligned = offset & ~7L;
+            var mem = mems[array];
+            var data = (ulong)mem.ReadDoubleWord(aligned) | (ulong)mem.ReadDoubleWord(aligned + 4) << 32;
+            var address = bases[array] + aligned;
+            var code = parity.TryGetValue(address, out var saved) ? saved : Encode(data);
+            var cpuAccess = machine.SystemBus.TryGetCurrentCPU(out var current);
+            var debuggerMode = cpuAccess ? 0u : Field("DBGCTRL", "DBGECC");
+            if(!cpuAccess && (debuggerMode & 1) != 0) return Slice(data, offset, size);
+            Inject(address, false, ref data, ref code);
+            if((Reg32("ECCCTRL") & (array == Main ? 1u : 2u)) != 0) return Slice(data, offset, size);
+            var computed = Encode(data);
+            var syndrome = (byte)(computed ^ code);
+            if(syndrome == 0) return Slice(data, offset, size);
+            var bit = Array.IndexOf(Syndromes, syndrome);
+            var single = bit >= 0 || (syndrome & (syndrome - 1)) == 0;
+            var oldFlags = Reg32("INTFLAG");
+            var count = Field("ECCCTRL", "SECCNT");
+            var notify = cpuAccess || debuggerMode == 2;
+            if(single && count != 0) SetReg32("ECCCTRL", Reg32("ECCCTRL") - (1u << 8));
+            if(notify)
+            {
+                var serr = Mask("INTFLAG", "SERR");
+                var derr = Mask("INTFLAG", "DERR");
+                var captured = Mask("INTFLAG", "FLTCAP");
+                var flags = single ? (count == 0 ? serr : 0) : serr | derr;
+                // Exact JH01 C0 observations, independently enabled per
+                // array: even DED only generates SERR at pre-read count zero.
+                // Existing sticky flags remain set; both defaults stay off.
+                var gatedSerr = array == Main ? mainCounterGatedSerr : dataCounterGatedSerr;
+                if(gatedSerr && count != 0) flags &= ~serr;
+                if(Field("FLTCTRL", "FLTEN") != 0 && Field("FLTCTRL", "FLTMD") != 0)
+                {
+                    // A DED replaces an SEC capture; a DED capture remains
+                    // locked until all of its associated flags are cleared.
+                    var locked = (oldFlags & derr) != 0 ||
+                        (single && (oldFlags & (serr | captured)) != 0);
+                    if(!locked)
+                    {
+                        SetReg32("FFLTCAP", (uint)address);
+                        SetReg32("FFLTPAR", code | (uint)computed << 16);
+                        // C0's two kind bits describe newly generated SERR
+                        // and DERR, not merely the decoded SEC/DED class.
+                        var kind = gatedSerr ? ((count == 0 ? 1u : 0u) | (single ? 0u : 2u)) : (single ? 1u : 2u);
+                        SetReg32("FFLTSYN", kind << 16 | syndrome);
+                    }
+                    if(captureFlagOnInjection || Field("FLTCTRL", "FLTMD") == 2) flags |= captured;
+                }
+                SetReg32("INTFLAG", oldFlags | flags);
+                UpdateIrq();
+            }
+            if(single)
+            {
+                if(bit >= 0) data ^= 1UL << bit;
+            }
+            else if(cpuAccess && current is TranslationCPU cpu) BusError(cpu);
+            return Slice(data, offset, size);
+        }
+
+        private static ulong Slice(ulong value, long offset, int size) =>
+            (value >> (int)((offset & 7) * 8)) & (size == 4 ? uint.MaxValue : (1UL << (size * 8)) - 1);
+
         protected override uint PreRead(Reg r, int idx, uint stored, bool sideEffects)
         {
             if(r.Name != "STATUS" || !sideEffects || (stored & St("PRM")) == 0 || !CpuInArray())
@@ -317,6 +477,32 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
             Hook();
+            if(supportsEcc)
+            {
+                if(r.Name == "ECCCTRL")
+                {
+                    // Disable bits can only return to zero at reset.
+                    Set(r, idx, Get(r, idx) | (oldValue & 3));
+                    return;
+                }
+                var oldFaultEnable = Field("FLTCTRL", "FLTEN") != 0;
+                if(r.Name == "FLTCTRL")
+                {
+                    if((written & we & Mask("FLTCTRL", "FLTRST")) != 0)
+                    {
+                        foreach(var name in new[] { "FLTCTRL", "FFLTPTR", "FFLTADR", "FFLTCAP", "FFLTPAR", "FFLTSYN" }) SetReg32(name, 0);
+                        return;
+                    }
+                    oldFaultEnable = (oldValue & Mask("FLTCTRL", "FLTEN")) != 0;
+                }
+                if(oldFaultEnable && (r.Name == "FFLTPTR" || r.Name == "FFLTADR" ||
+                    (protectFaultMode && r.Name == "FLTCTRL" && ((Get(r, idx) ^ oldValue) & Mask("FLTCTRL", "FLTMD")) != 0)))
+                {
+                    Set(r, idx, oldValue);
+                    if(protectedWriteBusError && machine.SystemBus.TryGetCurrentCPU(out var current) && current is TranslationCPU cpu) BusError(cpu);
+                    return;
+                }
+            }
             if(r.Name == "ADDR")
             {
                 Set(r, idx, Get(r, idx) & AddrMask());
@@ -413,6 +599,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly uint[] pb = new uint[Page / 4];
         private readonly uint bootSize;
         private readonly VTimer timer;
+        private readonly bool supportsEcc;
+        private readonly bool captureFlagOnInjection;
+        private readonly bool protectedWriteBusError, protectFaultMode;
+        private readonly Dictionary<long, byte> parity = new Dictionary<long, byte>();
+        private static readonly byte[] Syndromes = {
+            0x23,0x43,0x83,0x3D,0x45,0x85,0x89,0x49,0x46,0x86,0x07,0x7A,0x8A,0x0B,0x13,0x92,
+            0x8C,0x0D,0x0E,0xF4,0x15,0x16,0x26,0x25,0x19,0x1A,0x1C,0xE9,0x2A,0x2C,0x4C,0x4A,
+            0x32,0x34,0x38,0xD3,0x54,0x58,0x98,0x94,0x64,0x68,0x70,0xA7,0xA8,0xB0,0x31,0x29,
+            0xC8,0xD0,0xE0,0x4F,0x51,0x61,0x62,0x52,0x91,0xA1,0xC1,0x9E,0xA2,0xC2,0xC4,0xA4
+        };
         private int pblArray;
         private long pblSection;
         private bool security, prmSeen, hooked, faultHooked, faultPending;

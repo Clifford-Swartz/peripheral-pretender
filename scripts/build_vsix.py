@@ -39,10 +39,13 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -60,7 +63,7 @@ PACKS = ROOT / "build" / "packs"
 CACHE = Path.home() / ".cache" / "pp-vsix"
 PYTHON = "3.12.10"
 PY_TAG = "312"
-WHEELS = ["aiohttp==3.13.5"]        # as the test suite runs with
+WHEELS = ["aiohttp==3.13.5", "pyserial==3.5", "PyYAML==6.0.3"]
 ASSISTANT_WHEELS = ["mcp==2.3.0"]
 MSYS2 = Path(os.environ.get("PP_MSYS2_ROOT", "C:/msys64"))
 # Not needed at run time: art and catalog tools, notes
@@ -459,6 +462,57 @@ def check_vsix(vsix: Path, index: dict) -> None:
                          f"missing {absent}")
 
 
+def smoke_shared_spi(binary: Path, env: dict) -> None:
+    """A bare-chip product must support two Clicks sharing one SPI host."""
+    machine = ("pic32cm1216mc00048-chip,wired="
+               "ext1=oledc:cs.PA17:int.PB02:mosi.PA18:pwm.PB10:rst.PA20:sck.PA19/"
+               "ext2=rotaryr:an.PA08:cs.PA15:int.PA28:miso.PA16:mosi.PA18:pwm.PB22:rst.PA10:sck.PA19")
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    instance = "pp-shared-spi-smoke-" + uuid.uuid4().hex
+    proc = subprocess.Popen([str(binary), "-name", instance, "-M", machine, "-S", "-display", "none",
+                             "-serial", "null", "-monitor", "none", "-qmp",
+                             f"tcp:127.0.0.1:{port},server=on,wait=off"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env)
+    try:
+        deadline = time.monotonic() + 15
+        while True:
+            if proc.poll() is not None:
+                raise SystemExit("shared-SPI product smoke test: " + proc.stderr.read().decode(errors="replace"))
+            try:
+                connection = socket.create_connection(("127.0.0.1", port), 1)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise SystemExit("shared-SPI product smoke test: QMP did not open")
+                time.sleep(0.05)
+        with connection:
+            connection.settimeout(5)
+            with connection.makefile("rwb") as stream:
+                assert "QMP" in json.loads(stream.readline())
+                def command(name: str, ident: int, **arguments):
+                    stream.write(json.dumps({"execute": name, "id": ident, "arguments": arguments}).encode() + b"\n")
+                    stream.flush()
+                    while True:
+                        response = json.loads(stream.readline())
+                        if response.get("id") == ident:
+                            if "error" in response:
+                                raise SystemExit("shared-SPI product smoke test: " + str(response["error"]))
+                            return response.get("return")
+                command("qmp_capabilities", 1)
+                assert command("query-name", 2).get("name") == instance, "QMP belongs to another process"
+                children = command("qom-list", 3, path="/machine")
+                assert {"ext1-click", "ext2-click"} <= {c["name"] for c in children}
+                stream.write(b'{"execute":"quit"}\n')
+                stream.flush()
+                assert proc.wait(timeout=5) == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
+
+
 def smoke(full: bool) -> None:
     """The staged engine imports, and its QEMU starts, with no MSYS2 or
     system Python in sight; then what a user does, from the packs just built:
@@ -474,6 +528,8 @@ def smoke(full: bool) -> None:
                PP_PACK_INDEX=str(PACKS / "packs.json"),
                PP_MSYS2_BIN=str(home / "no-msys2"))
     python = str(STAGE / "python" / "python.exe")
+    smoke_shared_spi(STAGE / "app/packs/qemu-arm" / packs.release_version()
+                     / "qemu/qemu-system-arm.exe", env)
 
     def run(*args: str) -> str:
         r = subprocess.run([python, *args], cwd=STAGE / "app", env=env,

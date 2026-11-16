@@ -18,7 +18,7 @@
 //! files KiCad wrote, never from KiCad's source code.
 
 use crate::sexpr::{list, q, sym, Sx};
-use pp_eda_core::geom::{polygon_area, Pt, V};
+use pp_eda_core::geom::{chain_loops, polygon_area, Pt, V};
 use pp_eda_core::model::*;
 use pp_eda_core::units::{fmt_deg, fmt_mm, norm_deg, parse_deg, parse_mm, Mdeg, Nm};
 use serde::Serialize;
@@ -840,33 +840,6 @@ fn read_zone(sx: &Sx, codes: &BTreeMap<i64, String>) -> Result<Zone, String> {
         }
     }
     Ok(z)
-}
-
-/// Join edge segments into closed loops. `None` if any segment is left
-/// over or a loop does not close.
-fn chain_loops(segments: &[(Pt, Pt)]) -> Option<Vec<Vec<Pt>>> {
-    let mut used = vec![false; segments.len()];
-    let mut loops = Vec::new();
-    for first in 0..segments.len() {
-        if used[first] {
-            continue;
-        }
-        used[first] = true;
-        let origin = segments[first].0;
-        let mut ring = vec![origin];
-        let mut here = segments[first].1;
-        while here != origin {
-            ring.push(here);
-            let next = (0..segments.len()).find(|&i| !used[i] && (segments[i].0 == here || segments[i].1 == here))?;
-            used[next] = true;
-            here = if segments[next].0 == here { segments[next].1 } else { segments[next].0 };
-        }
-        if ring.len() < 3 {
-            return None;
-        }
-        loops.push(ring);
-    }
-    Some(loops)
 }
 
 /// Read a `.kicad_pcb` file into a design. Net classes live in the

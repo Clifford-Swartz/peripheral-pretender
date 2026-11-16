@@ -1,0 +1,110 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T16:52:52.316240+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "Direct GDB acceptance on installed Renode 1.17.0 with GDB 18.1 passes word write, read and read/write watches using the unchanged debugprobe ELF. Three independent owned sessions verify exact C0 DID, actual registered GDB types/IDs, firmware access order, distinct access-watch write/read PCs, removal and the second-visit negative control. Generated platform/loader inputs, loaded model DLL, runtime/source fingerprints, unchanged inputs and terminal process cleanup are retained. The previous native PP acceptance still advertises write only. Installed MIEngine metadata names a commit whose source advertises only write and does not propagate access mode to its plain GDB watch command. This establishes a frontend software gap, not a Renode or physical-board read-watch limitation. PP read/read-write, widths/ranges, the full debugger workflow and broader board/PP-chat acceptance remain pending.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "pp_read_access_complete": false,
+  "fresh_physical_run": false,
+  "parent_evidence": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-watchpoint-cause-2026-11-15.json",
+    "sha256": "9df20637f7226fea8d4a2ad71a6186fb267204b75fca839a1435b88d7f6b8d67"
+  },
+  "backend_acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend4.json",
+    "sha256": "cc0b732f7fbe0326cbc605b3fb96a8bd84f41be9004092079e35e65d4ef60afa"
+  },
+  "prior_pp_native_acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-watch-cause-access5.json",
+    "sha256": "71f22897011007622a8eb103bfe28e651e803af718e6dbb1c1395db383c2ee21"
+  },
+  "shared_elf": {
+    "path": "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\85cd05a9-39a9-4131-8712-f747d869438f\\firmware.elf",
+    "sha256": "1317c9e1b7302289e4ed8fff28650cb3cd23a5f378891afccf88275760622358"
+  },
+  "backend_modes": {
+    "write": {
+      "outcome": "passed",
+      "watch_stops": 1,
+      "removal_negative_control": true,
+      "exact_did": 285606402
+    },
+    "read": {
+      "outcome": "passed",
+      "watch_stops": 1,
+      "removal_negative_control": true,
+      "exact_did": 285606402
+    },
+    "readWrite": {
+      "outcome": "passed",
+      "watch_stops": 2,
+      "removal_negative_control": true,
+      "exact_did": 285606402
+    }
+  },
+  "pp_frontend_modes": {
+    "write": "previous native acceptance passed",
+    "read": "pending software implementation",
+    "readWrite": "pending software implementation"
+  },
+  "adapter_source_audit": {
+    "runtime": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-cppdbg-watch-runtime1.json",
+      "sha256": "5c1759cb251ee764eafa962ccb77152ab6bc1c7768d94b7dc80368b313307ca5"
+    },
+    "installed_metadata_commit": "d8bfd1135fad5ad36d4f2a472b46b57613cc5f54",
+    "handler": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\installed-commit-AD7DebugSession.cs",
+      "sha256": "25c0d83697d78e217b774bbe47ff7f1acca3037d5e72f21558849d6a7510970c"
+    },
+    "command_factory": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\installed-commit-gdb.cs",
+      "sha256": "d6d1bbfa5ba446be0f1a6843c76773ae1383b25e7cc2d283f92530573f492b91"
+    },
+    "reproducible_binary_rebuild": false,
+    "source_urls": [
+      "https://github.com/microsoft/MIEngine/blob/d8bfd1135fad5ad36d4f2a472b46b57613cc5f54/src/OpenDebugAD7/AD7DebugSession.cs",
+      "https://github.com/microsoft/MIEngine/blob/d8bfd1135fad5ad36d4f2a472b46b57613cc5f54/src/MICore/CommandFactories/gdb.cs"
+    ]
+  },
+  "validation": {
+    "backend_access_modes": 3,
+    "actual_watch_stops": 4,
+    "removal_controls": 3,
+    "validator_tests": 18,
+    "targeted_python_passed": 75
+  },
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend-health2.json",
+    "sha256": "9870a5874860756e879e5ae4ad8d520579d3ba643c5e4b33a5be0746d786e40a"
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend-board.json",
+    "sha256": "f30265c19b286c43e0908bc5d70d90b689723edab0464b16066cd1e1eb5f06d6"
+  },
+  "physical_board_note": "No physical programming in this checkpoint; prior known-passing hello remains the last programmed image.",
+  "implementation_sha256": {
+    "scripts/probe_renode_watchpoints.py": "a3ccbc165bcda1c1e645eb40601df675e8007ddec204724177f8e116e9699509",
+    "tests/test_renode_watchpoint_probe.py": "80b6ccf1f18d60c838276391f77600c9df8fcdef9908c18499a2ce827b3fcd44",
+    "docs/design/target-breakpoints.md": "271f7d4edd8fe7f035d3f57cad886716960381d62d37ad79c9ac5c713e80c815",
+    "docs/design/board-qualification.md": "354877bdfea896f9e7416998b1b012a13f5add030fd61392f0bf4a4c4df9d999"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend4.json": "cc0b732f7fbe0326cbc605b3fb96a8bd84f41be9004092079e35e65d4ef60afa",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-watch-cause-access5.json": "71f22897011007622a8eb103bfe28e651e803af718e6dbb1c1395db383c2ee21",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-cppdbg-watch-runtime1.json": "5c1759cb251ee764eafa962ccb77152ab6bc1c7768d94b7dc80368b313307ca5",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\installed-commit-AD7DebugSession.cs": "25c0d83697d78e217b774bbe47ff7f1acca3037d5e72f21558849d6a7510970c",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\installed-commit-gdb.cs": "d6d1bbfa5ba446be0f1a6843c76773ae1383b25e7cc2d283f92530573f492b91",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend-python1.log": "141e839f917f8d68323f4f73af74800f529c9b04531dcab2ac27bae5d6f33166",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend-health2.json": "9870a5874860756e879e5ae4ad8d520579d3ba643c5e4b33a5be0746d786e40a",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-watchpoint-cause-2026-11-15.json": "9df20637f7226fea8d4a2ad71a6186fb267204b75fca839a1435b88d7f6b8d67",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-watch-backend-board.json": "f30265c19b286c43e0908bc5d70d90b689723edab0464b16066cd1e1eb5f06d6"
+  },
+  "remaining": [
+    "Implement Renode frontend read/readWrite data watches with the correct GDB operation, actual DAP/GDB breakpoint identity, access-mode replacement/removal and manual-breakpoint preservation, then run the shared PP tool/UI acceptance. Extend same-ELF physical/simulator acceptance to byte/halfword/word ranges and adjacent-address exclusions, instruction offsets/alignment/rebinding, and expression/unwind cases. Retain prior missing-stop/value-coherence reproducers and continue the remaining peripheral, integration/UI and real-model PP-chat work."
+  ]
+}

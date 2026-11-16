@@ -27,3 +27,6 @@ eda/target/
 tools/pp_eda/*.pyd
 tools/pp_eda/*.so
 tools/pp_eda/_wasm/
+
+# Immutable, generated private MI adapter payloads
+vscode/debugAdapters/pp-mi/

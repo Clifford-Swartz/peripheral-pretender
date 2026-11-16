@@ -49,10 +49,46 @@
 #define MIN(a, b)       ((a) < (b) ? (a) : (b))
 #define MAX(a, b)       ((a) > (b) ? (a) : (b))
 
+#ifndef PP_CCL_OUT0_GROUP
+#define PP_CCL_OUT0_GROUP GB
+#define PP_CCL_OUT0_PIN 23U
+#define PP_CCL_OUT1_GROUP GB
+#define PP_CCL_OUT1_PIN 11U
+#define PP_CCL_IN5_GROUP GB
+#define PP_CCL_IN5_PIN 10U
+#endif
+#ifndef PP_CCL_LOCAL_ENABLE_PROTECTION
+#define PP_CCL_LOCAL_ENABLE_PROTECTION 0
+#endif
+
 static tcc_registers_t *const tccs[3] = { TCC0_REGS, TCC1_REGS, TCC2_REGS };
 static tc_registers_t *const tcs[5] = {
     TC0_REGS, TC1_REGS, TC2_REGS, TC3_REGS, TC4_REGS
 };
+static int tc_levels[5] = {-1,-1,-1,-1,-1};
+static void tc_static(unsigned int m, int high);
+static void tcc_static(unsigned int n, unsigned int v);
+#ifdef PP_CCL_INTERNAL_STIMULUS
+/* Independent LUT1 inputs: TC1 WO0, TC2 WO0 and TCC1 WO2 (= CC0).
+ * The truth/sequencer/filter expectations stay identical. Actual pin-path
+ * checks use the free LUT0 IO pad separately. */
+#define LUT1_IN0 TC
+#define LUT1_IN1 ALTTC
+#define LUT1_IN2 TCCIN
+#else
+#define LUT1_IN0 IO
+#define LUT1_IN1 IO
+#define LUT1_IN2 IO
+#endif
+
+static void lut1_first(unsigned int high)
+{
+#ifdef PP_CCL_INTERNAL_STIMULUS
+    if(tc_levels[1] != (int)high) tc_static(1,high);
+#else
+    scope_pull(GA,8,high);
+#endif
+}
 
 static void put_exact(const char *name, uint32_t value, uint32_t expect)
 {
@@ -85,17 +121,24 @@ static void ccl_setup(uint8_t seq0, uint32_t l0, uint32_t l1, uint32_t l2,
 
 static unsigned int out(unsigned int n)
 {
-    static const uint8_t pins[4] = { 23, 11, 9, 2 };
+    static const uint8_t groups[4] = { PP_CCL_OUT0_GROUP, PP_CCL_OUT1_GROUP, GB, GB };
+    static const uint8_t pins[4] = { PP_CCL_OUT0_PIN, PP_CCL_OUT1_PIN, 9, 2 };
 
-    return (PORT_REGS->GROUP[GB].PORT_IN >> pins[n]) & 1U;
+    return (PORT_REGS->GROUP[groups[n]].PORT_IN >> pins[n]) & 1U;
 }
 
 /* LUT1's inputs PA08, PA09, PB10 pulled to bits 0-2 of @v */
 static void in_lut1(unsigned int v)
 {
+#ifdef PP_CCL_INTERNAL_STIMULUS
+    lut1_first(v&1U);
+    if(tc_levels[2] != (int)((v>>1)&1U))tc_static(2,(v>>1)&1U);
+    tcc_static(1,(v>>2)&1U);
+#else
     scope_pull(GA, 8, v & 1U);
     scope_pull(GA, 9, (v >> 1) & 1U);
-    scope_pull(GB, 10, (v >> 2) & 1U);
+    scope_pull(PP_CCL_IN5_GROUP, PP_CCL_IN5_PIN, (v >> 2) & 1U);
+#endif
     pins_settle();
 }
 
@@ -114,15 +157,19 @@ static void check_registers(void)
     CC->CCL_LUTCTRL[1] = lut(MASK, MASK, MASK, 0x11, 0);
     CC->CCL_CTRL = C_ENABLE;
     CC->CCL_LUTCTRL[1] = lut(MASK, MASK, MASK, 0x33, L_ENABLE);
-    put_range("ccl_on", CC->CCL_LUTCTRL[1], 0x11000002U, 0x11000002U, 8);
+    put_range("ccl_on", CC->CCL_LUTCTRL[1],
+        PP_CCL_LOCAL_ENABLE_PROTECTION ? 0x33000002U : 0x11000002U,
+        PP_CCL_LOCAL_ENABLE_PROTECTION ? 0x33000002U : 0x11000002U, 8);
     CC->CCL_SEQCTRL[0] = 2;
-    put_exact("seq_on", CC->CCL_SEQCTRL[0], 0);
+    put_exact("seq_on", CC->CCL_SEQCTRL[0], PP_CCL_LOCAL_ENABLE_PROTECTION ? 2 : 0);
     CC->CCL_CTRL = C_ENABLE | 0x40U;
     put_exact("runstdby_on", CC->CCL_CTRL, C_ENABLE);
     /* CCL off: a LUT that was on takes ENABLE only; off to on takes all */
     CC->CCL_CTRL = 0;
     CC->CCL_LUTCTRL[1] = lut(MASK, MASK, MASK, 0x22, 0);
-    put_range("lut_was_on", CC->CCL_LUTCTRL[1], 0x11000000U, 0x11000000U, 8);
+    put_range("lut_was_on", CC->CCL_LUTCTRL[1],
+        PP_CCL_LOCAL_ENABLE_PROTECTION ? 0x33000000U : 0x11000000U,
+        PP_CCL_LOCAL_ENABLE_PROTECTION ? 0x33000000U : 0x11000000U, 8);
     CC->CCL_LUTCTRL[1] = lut(MASK, MASK, MASK, 0x44, L_ENABLE);
     put_range("off_to_on", CC->CCL_LUTCTRL[1], 0x44000002U, 0x44000002U, 8);
     CC->CCL_SEQCTRL[0] = 2;
@@ -142,16 +189,16 @@ static void check_masked(void)
     }
     put_exact("truth0", got, 0xA);              /* OUT = TRUTH[0] */
     /* off drives the pad to 0: the pull-up does not show */
-    PORT_REGS->GROUP[GB].PORT_PINCFG[11] |= PORT_PINCFG_PULLEN_Msk;
-    scope_pull(GB, 11, 1);
+    PORT_REGS->GROUP[PP_CCL_OUT1_GROUP].PORT_PINCFG[PP_CCL_OUT1_PIN] |= PORT_PINCFG_PULLEN_Msk;
+    scope_pull(PP_CCL_OUT1_GROUP, PP_CCL_OUT1_PIN, 1);
     CC->CCL_LUTCTRL[1] = lut(MASK, MASK, MASK, 0xFF, 0);
     pins_settle();
     put_exact("lut_off", out(1), 0);
     CC->CCL_CTRL = 0;
     pins_settle();
     put_exact("ccl_off", out(1), 0);
-    scope_pull(GB, 11, 0);
-    PORT_REGS->GROUP[GB].PORT_PINCFG[11] &= ~PORT_PINCFG_PULLEN_Msk;
+    scope_pull(PP_CCL_OUT1_GROUP, PP_CCL_OUT1_PIN, 0);
+    PORT_REGS->GROUP[PP_CCL_OUT1_GROUP].PORT_PINCFG[PP_CCL_OUT1_PIN] &= ~PORT_PINCFG_PULLEN_Msk;
     end_line();
 }
 
@@ -163,7 +210,7 @@ static void check_truth(void)
     for (unsigned int b = 0; b < 8; b++) {
         unsigned int seen = 0;
 
-        ccl_setup(0, 0, lut(IO, IO, IO, 1U << b, L_ENABLE), 0, 0);
+        ccl_setup(0, 0, lut(LUT1_IN0, LUT1_IN1, LUT1_IN2, 1U << b, L_ENABLE), 0, 0);
         for (unsigned int v = 0; v < 8; v++) {
             in_lut1(v);
             seen |= out(1) << v;
@@ -173,6 +220,17 @@ static void check_truth(void)
     /* each one-hot TRUTH lights only its input combination, IN0 = IN3 */
     put_exact("one_hot_bad", bad, 0);
     /* an IO input needs the pad muxed: a GPIO-driven pad reads 0 */
+#ifdef PP_CCL_INTERNAL_STIMULUS
+    ccl_setup(0,lut(IO,MASK,MASK,0xAA,L_ENABLE),0,0,0);
+    PORT_REGS->GROUP[GA].PORT_PINCFG[4]=PORT_PINCFG_INEN_Msk;
+    PORT_REGS->GROUP[GA].PORT_DIRSET=1U<<4;
+    PORT_REGS->GROUP[GA].PORT_OUTSET=1U<<4;
+    pins_settle();put_exact("gpio_pad",out(0),0);
+    PORT_REGS->GROUP[GA].PORT_DIRCLR=1U<<4;
+    scope_pmux(GA,4,FUNC_I,PORT_PINCFG_PULLEN_Msk);
+    scope_pull(GA,4,0);pins_settle();put_exact("io-low",out(0),0);
+    scope_pull(GA,4,1);pins_settle();put_exact("io-high",out(0),1);
+#else
     ccl_setup(0, 0, lut(IO, MASK, MASK, 0xAA, L_ENABLE), 0, 0);
     PORT_REGS->GROUP[GA].PORT_PINCFG[8] = PORT_PINCFG_INEN_Msk;
     PORT_REGS->GROUP[GA].PORT_DIRSET = 1U << 8;
@@ -181,6 +239,7 @@ static void check_truth(void)
     put_exact("gpio_pad", out(1), 0);
     PORT_REGS->GROUP[GA].PORT_DIRCLR = 1U << 8;
     scope_pmux(GA, 8, FUNC_I, PORT_PINCFG_PULLEN_Msk);
+#endif
     end_line();
 }
 
@@ -188,7 +247,7 @@ static void check_link(void)
 {
     console_puts("link");
     ccl_setup(0, lut(LINK, MASK, MASK, 0xAA, L_ENABLE),
-              lut(IO, MASK, MASK, 0xAA, L_ENABLE), 0, 0);
+              lut(LUT1_IN0, MASK, MASK, 0xAA, L_ENABLE), 0, 0);
     in_lut1(1);
     put_exact("lut0_1", out(0), 1);
     in_lut1(0);
@@ -213,17 +272,17 @@ static uint32_t seq_run(uint8_t mode, const uint8_t *steps, unsigned int n)
     uint32_t got = 0;
 
     scope_pull(GA, 4, 0);
-    scope_pull(GA, 8, 0);
+    lut1_first(0);
     pins_settle();
     CC->CCL_CTRL = C_SWRST;
     CC->CCL_SEQCTRL[0] = mode;
-    CC->CCL_LUTCTRL[1] = lut(IO, MASK, MASK, 0xAA, L_ENABLE);
+    CC->CCL_LUTCTRL[1] = lut(LUT1_IN0, MASK, MASK, 0xAA, L_ENABLE);
     CC->CCL_LUTCTRL[0] = lut(IO, MASK, MASK, 0xAA, L_ENABLE);
     CC->CCL_CTRL = C_ENABLE;
     CC->CCL_CTRL = C_ENABLE;
     for (unsigned int i = 0; i < n; i++) {
         scope_pull(GA, 4, steps[i] & 1U);
-        scope_pull(GA, 8, (steps[i] >> 1) & 1U);
+        lut1_first((steps[i] >> 1) & 1U);
         pins_settle();
         got |= out(0) << i;
     }
@@ -241,7 +300,15 @@ static void check_sequencer(void)
     put_exact("latch", seq_run(LATCH, gated, sizeof(gated)), 0xCE);
     /* hold, set, hold, clear, hold, set (JK; RS also with S = R = 1) */
     put_exact("jk", seq_run(JK, jk, 6), 0x26);
-    put_exact("rs", seq_run(RS, jk, sizeof(jk)), 0x66);
+#ifdef PP_CCL_INTERNAL_STIMULUS
+    uint32_t rs=seq_run(RS,jk,sizeof(jk));
+    /* DS60001632H Table 36-5: S=R=1 is forbidden, so it is an
+     * observation rather than a portable pass/fail expectation. */
+    put_exact("rs-defined",rs&0x3FU,0x26);
+    put_field("rs-forbidden",rs>>6,1);
+#else
+    put_exact("rs", seq_run(RS, jk, sizeof(jk)), 0x66); /* measured MC00 behavior */
+#endif
     /* OUT1 stays the odd LUT's own output */
     put_exact("out1_raw", out(1), 1);
     CC->CCL_LUTCTRL[0] = lut(IO, MASK, MASK, 0xAA, 0);
@@ -327,6 +394,7 @@ static void tc_static(unsigned int m, int high)
     t->TC_CTRLA = TC_CTRLA_SWRST_Msk;
     for (uint32_t i = 0; t->TC_SYNCBUSY && i < 200000U; i++) {
     }
+    tc_levels[m]=high;
     t->TC_CTRLA = TC_CTRLA_MODE_COUNT8;
     t->TC_WAVE = TC_WAVE_WAVEGEN_NPWM;
     t->TC_PER = 0x7F;
@@ -361,6 +429,7 @@ static void check_tc(void)
     put_exact("bad", bad, 0);
     for (unsigned int k = 0; k < 5; k++) {
         tcs[k]->COUNT8.TC_CTRLA = TC_CTRLA_SWRST_Msk;
+        tc_levels[k]=-1;
     }
     end_line();
 }
@@ -383,7 +452,7 @@ static uint32_t latency(unsigned int level)
 {
     uint32_t t0;
 
-    scope_pull(GA, 8, level);
+    lut1_first(level);
     t0 = scope_now();
     while (out(1) != level && scope_since(t0) < SCOPE_CYC(20000)) {
     }
@@ -395,8 +464,8 @@ static void latency_range(uint32_t filt, uint32_t *lo, uint32_t *hi)
 {
     *lo = 0xFFFFFFFFU;
     *hi = 0;
-    ccl_setup(0, 0, lut(IO, MASK, MASK, 0xAA, L_ENABLE | filt), 0, 0);
-    scope_pull(GA, 8, 0);
+    ccl_setup(0, 0, lut(LUT1_IN0, MASK, MASK, 0xAA, L_ENABLE | filt), 0, 0);
+    lut1_first(0);
     delay_us(10000);
     for (unsigned int k = 0; k < 6; k++) {
         uint32_t a, b;
@@ -427,11 +496,11 @@ static void check_timing(void)
     put_dec_range("filter_min", lo, 3 * CYCLE_US, 4 * CYCLE_US + 150);
     put_dec_range("filter_max", hi, 3 * CYCLE_US, 4 * CYCLE_US + 150);
     /* EDGESEL: a one-cycle pulse on a rising edge, none on a falling one */
-    ccl_setup(0, 0, lut(IO, MASK, MASK, 0xAA,
+    ccl_setup(0, 0, lut(LUT1_IN0, MASK, MASK, 0xAA,
                         L_ENABLE | L_SYNCH | L_EDGESEL), 0, 0);
-    scope_pull(GA, 8, 0);
+    lut1_first(0);
     delay_us(10000);
-    scope_pull(GA, 8, 1);
+    lut1_first(1);
     t0 = scope_now();
     while (!out(1) && scope_since(t0) < SCOPE_CYC(20000)) {
     }
@@ -440,7 +509,7 @@ static void check_timing(void)
     }
     w = scope_since(t0) / (CPU_CLOCK_HZ / 1000000U);
     put_dec_range("pulse_us", w, CYCLE_US - 100, CYCLE_US + 100);
-    scope_pull(GA, 8, 0);
+    lut1_first(0);
     t0 = scope_now();
     w = 0;
     while (scope_since(t0) < SCOPE_CYC(10000)) {
@@ -499,6 +568,7 @@ static void check_counted(void)
     EVSYS_REGS->EVSYS_USER[EVENT_ID_USER_CCL_LUTIN_0] = 0U;
     EVSYS_REGS->EVSYS_CHANNEL[2] = 0;
     /* SERCOM: the TX input reads 1, the SERCOM off or idle */
+    console_flush();             /* Nano VCOM is SERCOM1, also this LUT's tap */
     ccl_setup(0, 0, lut(SERCOM, MASK, MASK, 0xAA, L_ENABLE), 0, 0);
     put_exact("sercom_idle", out(1), 1);
     end_line();
@@ -539,9 +609,9 @@ int main(void)
     scope_pmux(GA, 4, FUNC_I, PORT_PINCFG_PULLEN_Msk);
     scope_pmux(GA, 8, FUNC_I, PORT_PINCFG_PULLEN_Msk);
     scope_pmux(GA, 9, FUNC_I, PORT_PINCFG_PULLEN_Msk);
-    scope_pmux(GB, 10, FUNC_I, PORT_PINCFG_PULLEN_Msk);
-    scope_pmux(GB, 23, FUNC_I, 0);
-    scope_pmux(GB, 11, FUNC_I, 0);
+    scope_pmux(PP_CCL_IN5_GROUP, PP_CCL_IN5_PIN, FUNC_I, PORT_PINCFG_PULLEN_Msk);
+    scope_pmux(PP_CCL_OUT0_GROUP, PP_CCL_OUT0_PIN, FUNC_I, 0);
+    scope_pmux(PP_CCL_OUT1_GROUP, PP_CCL_OUT1_PIN, FUNC_I, 0);
     scope_pmux(GB, 9, FUNC_I, 0);
     PORT_REGS->GROUP[GB].PORT_DIRSET = 1U << 2;
     PORT_REGS->GROUP[GB].PORT_PINCFG[2] = PORT_PINCFG_INEN_Msk;
@@ -577,9 +647,9 @@ int main(void)
     scope_release(GA, 4);
     scope_release(GA, 8);
     scope_release(GA, 9);
-    scope_release(GB, 10);
-    scope_release(GB, 23);
-    scope_release(GB, 11);
+    scope_release(PP_CCL_IN5_GROUP, PP_CCL_IN5_PIN);
+    scope_release(PP_CCL_OUT0_GROUP, PP_CCL_OUT0_PIN);
+    scope_release(PP_CCL_OUT1_GROUP, PP_CCL_OUT1_PIN);
     scope_release(GB, 9);
     test_exit();
 }

@@ -31,6 +31,7 @@ const Bench = (() => {
   let twinList = [];                     // the boards: key, board, at
   const U = 0.2;                         // mm per drawing unit
   const spin = {};                       // motor id -> angle
+  let routeStamp = "", wireRouter = null;
 
   // Terminal offsets and the drawing of each part type, at (0, 0), in
   // drawing units (U mm each: see unit())
@@ -648,10 +649,56 @@ const Bench = (() => {
     }
   }
 
-  // Jumper wires: a sagging curve between the ends, coloured per wire,
-  // with a thin core showing the voltage
+  function routingGeometry() {
+    const viewport=svg.getBoundingClientRect();
+    if(!viewport.width||!viewport.height){routeStamp='';wireRouter=null;return false;}
+    const stamp=JSON.stringify([data.parts.map(p=>[p.id,p.type,p.click,p.x,p.y,p.rot]),
+      data.anchors,twinList.map(t=>[t.key,t.at,t.board.id])]);
+    if(stamp===routeStamp&&wireRouter)return true;
+    const bodies=[];
+    for(const g of layerParts.querySelectorAll('.part')) {
+      const p=data.parts.find(p=>p.id===g.dataset.id), points=[];
+      if(!p)continue;
+      const rad=(p.rot||0)*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+      for(const node of g.querySelectorAll('.body,.plate,.coil,.hitbox,.click-hit,.hit')) {
+        const b=node.getBBox();
+        for(const [x,y] of [[b.x,b.y],[b.x+b.width,b.y],[b.x+b.width,b.y+b.height],[b.x,b.y+b.height]])
+          points.push([p.x+U*(x*c-y*s),p.y+U*(x*s+y*c)]);
+      }
+      if(points.length)bodies.push({id:'part:'+p.id,x1:Math.min(...points.map(p=>p[0])),y1:Math.min(...points.map(p=>p[1])),
+        x2:Math.max(...points.map(p=>p[0])),y2:Math.max(...points.map(p=>p[1]))});
+    }
+    for(const [end,at] of Object.entries(data.anchors))
+      bodies.push({id:'tag:'+end,x1:at[0]-36*U,y1:at[1]-15*U,x2:at[0]+34*U,y2:at[1]+15*U});
+    for(const t of twinList) {
+      const v=t.board.view_mm||{size:t.board.size_mm};
+      if(v.size)bodies.push({id:'board:'+t.key,x1:t.at[0],y1:t.at[1],x2:t.at[0]+v.size[0],y2:t.at[1]+v.size[1]});
+    }
+    wireRouter=WireRouter.create(bodies);routeStamp=stamp;
+    return true;
+  }
+  function wirePort(end) {
+    if(end.startsWith('hole:'))return {owner:'board:'+end.slice(5).split('/')[0]};
+    if(end.startsWith('rail:')||end.startsWith('pin:'))return {owner:'tag:'+end,direction:[1,0]};
+    const [id,term]=end.split('.'),p=data.parts.find(p=>p.id===id),off=p&&legOffset(p,term);
+    if(!p||!off)return null;
+    const body=wireRouter.rects.find(r=>r.id==='part:'+id),at=endPos(end);
+    let direction;
+    // Terminals lie beyond the body: leave on that side before bending.
+    if(body) {
+      const clear=1.2;
+      if(at[0]<body.x1+clear)direction=[-1,0];
+      else if(at[0]>body.x2-clear)direction=[1,0];
+      else if(at[1]<body.y1+clear)direction=[0,-1];
+      else if(at[1]>body.y2-clear)direction=[0,1];
+    }
+    return {owner:'part:'+id,...(direction?{direction}:{})};
+  }
+  // Orthogonal jumper paths, with pin escapes and component clearance.
   function renderWires() {
     const u = unit();
+    if(!routingGeometry())return;
+    let blocked=0;
     // While a part is dragged: where its legs would go in
     if (drag && drag.part) {
       for (const [leg, hole] of Object.entries(drag.snap)) {
@@ -691,10 +738,13 @@ const Bench = (() => {
         layerWires.appendChild(g);
         return;
       }
-      const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
-      const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2 + Math.min(len * 0.25, 60 * u);
-      const d = WireBundles.wirePath(pa, pb, [a,b], `M${pa[0]} ${pa[1]}Q${mx} ${my} ${pb[0]} ${pb[1]}`);
+      const waypoints=WireBundles.route(pa,pb,[a,b],data.ties||[],screenUnit());
+      const routed=wireRouter.connect(waypoints,wirePort(a),wirePort(b));
+      // A blocked placement gets visible end stubs, never a line through a body.
+      const d=routed?WireRouter.svg(routed):`M${pa[0]} ${pa[1]}h0M${pb[0]} ${pb[1]}h0`;
+      if(!routed)blocked++;
       const g = el("g", { class: "wire" });
+      g.dataset.routing=routed?'clear':'blocked';
       g.appendChild(el("path", { d, class: "wire-hit" }));
       g.appendChild(el("path", { d, class: "wire-line", stroke: WIRE_COLORS[i % WIRE_COLORS.length] }));
       const core = el("path", { d, class: "wire-core" });
@@ -710,6 +760,7 @@ const Bench = (() => {
       if (selected && selected.wire === i) g.classList.add("selected");
       const title = el("title");
       title.dataset.ends = `${endName(a)} — ${endName(b)}`;
+      if(!routed)title.dataset.ends+=' · no clear route: move a component or wire tie';
       title.dataset.end = a;
       g.appendChild(title);
       g.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -722,6 +773,10 @@ const Bench = (() => {
       });
       layerWires.appendChild(g);
     });
+    let status=document.getElementById('wire-routing-status');
+    if(!status){status=document.createElement('span');status.id='wire-routing-status';status.setAttribute('role','status');
+      status.style.color='#ffb86b';document.getElementById('bench-pane').appendChild(status);}
+    status.textContent=blocked?`${blocked} wires need space: move an overlapping component or tie`:'';
   }
 
   function voltColor(v) {
@@ -810,9 +865,9 @@ const Bench = (() => {
     svg.classList.toggle("wiring", !!wiring);
     for (const l of [layerHoles, layerWires, layerParts]) l.textContent = "";
     renderHoles();
-    renderWires();
     renderAnchors();
     renderParts();
+    renderWires();
     WireBundles.render(layerParts);
     paint();
     showProps();
@@ -957,6 +1012,8 @@ const Bench = (() => {
       }
     });
     WireBundles.init({canvas: document.getElementById("canvas"), getData: () => data, endPos, plugWire,
+      routeWire:(a,b,pair)=>wireRouter&&wireRouter.connect(WireBundles.route(a,b,pair,data.ties||[],screenUnit()),wirePort(pair[0]),wirePort(pair[1])),
+      routeCable:(a,b)=>wireRouter&&wireRouter.segment(a,b),
       render, commit, unit: screenUnit, partUnit: unit});
     Workspace.onView(() => render());
     new ResizeObserver(() => render()).observe(svg);

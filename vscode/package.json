@@ -35,7 +35,8 @@
     "onWebviewPanel:peripheralPretender.circuit",
     "onWebviewPanel:peripheralPretender.pcb",
     "onWebviewPanel:peripheralPretender.simulation",
-    "onWebviewPanel:peripheralPretender.chat"
+    "onWebviewPanel:peripheralPretender.chat",
+    "onDebugResolve:pp-twin-mi"
   ],
   "contributes": {
     "mcpServerDefinitionProviders": [
@@ -150,6 +151,24 @@
         "command": "peripheralPretender.configureAgent",
         "title": "Configure AI Assistant",
         "category": "Twin"
+      },
+      {
+        "command": "peripheralPretender.toggleTargetBreakpoint",
+        "title": "Enable/Disable Target Breakpoint",
+        "category": "Twin",
+        "icon": "$(debug-breakpoint)"
+      },
+      {
+        "command": "peripheralPretender.removeTargetBreakpoint",
+        "title": "Remove Target Breakpoint",
+        "category": "Twin",
+        "icon": "$(close)"
+      },
+      {
+        "command": "peripheralPretender.syncTargetBreakpoints",
+        "title": "Synchronize Target Breakpoints",
+        "category": "Twin",
+        "icon": "$(refresh)"
       }
     ],
     "menus": {
@@ -162,9 +181,26 @@
       ],
       "view/title": [
         {
+          "command": "peripheralPretender.syncTargetBreakpoints",
+          "when": "view == peripheralPretender.targetBreakpoints",
+          "group": "navigation@1"
+        },
+        {
           "command": "peripheralPretender.closeTools",
           "when": "view == peripheralPretender.inspector || view == peripheralPretender.console || view == peripheralPretender.timeline",
           "group": "navigation@99"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "peripheralPretender.toggleTargetBreakpoint",
+          "when": "view == peripheralPretender.targetBreakpoints && viewItem == ppTargetBreakpoint",
+          "group": "inline@1"
+        },
+        {
+          "command": "peripheralPretender.removeTargetBreakpoint",
+          "when": "view == peripheralPretender.targetBreakpoints && viewItem == ppTargetBreakpoint",
+          "group": "inline@2"
         }
       ],
       "editor/title": [
@@ -187,12 +223,12 @@
           "default": true,
           "description": "Run each new build of the workspace (out/**/*.elf from MPLAB for VS Code, dist/**/*.elf from MPLAB X) on the twin."
         },
-          "peripheralPretender.packIndex": {
-            "type": "string",
-            "default": "",
-            "description": "Pack catalog URL or local packs.json path. Leave empty to use the default catalog."
-          },
-          "peripheralPretender.engineRoot": {
+        "peripheralPretender.packIndex": {
+          "type": "string",
+          "default": "",
+          "description": "Pack catalog URL or local packs.json path. Leave empty to use the default catalog."
+        },
+        "peripheralPretender.engineRoot": {
           "type": "string",
           "default": "",
           "description": "Development: a Peripheral Pretender checkout to run instead of the bundled engine."
@@ -206,6 +242,18 @@
           "type": "string",
           "default": "",
           "description": "The gdb to debug with (default: the bundled gdb-multiarch)."
+        },
+        "peripheralPretender.agent.mplab.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Connect AI Assistant to the installed official MPLAB MCP Tools extension."
+        },
+        "peripheralPretender.agent.mplab.url": {
+          "type": "string",
+          "default": "http://127.0.0.1:7777/mcp",
+          "scope": "application",
+          "description": "Local Streamable HTTP endpoint configured in MPLAB MCP Tools."
         },
         "peripheralPretender.agent.endpoint": {
           "type": "string",
@@ -225,10 +273,56 @@
           "description": "Model context budget used by AI Assistant transcript compaction.",
           "scope": "application",
           "minimum": 4096
+        },
+        "peripheralPretender.agent.maxToolRounds": {
+          "type": "integer",
+          "default": 80,
+          "minimum": 10,
+          "maximum": 200,
+          "scope": "application",
+          "description": "Maximum AI tool rounds per request. More rounds allow longer firmware diagnosis/build/verification workflows and may increase model usage. Stop cancels the request."
         }
       }
     },
     "debuggers": [
+      {
+        "type": "pp-hardware",
+        "label": "PP Hardware (MPLAB)",
+        "languages": [
+          "c",
+          "cpp",
+          "asm"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program",
+              "device",
+              "tool",
+              "serial",
+              "interface"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Firmware ELF."
+              },
+              "device": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "serial": {
+                "type": "string"
+              },
+              "interface": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       {
         "type": "twin",
         "label": "Peripheral Pretender Twin",
@@ -255,6 +349,12 @@
               "gdbPath": {
                 "type": "string",
                 "description": "A gdb for the ELF's architecture. Default: the bundled gdb-multiarch."
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "Optional declared exact-device silicon revision; requires Renode."
               }
             }
           }
@@ -279,6 +379,32 @@
             }
           }
         ]
+      },
+      {
+        "type": "pp-twin-mi",
+        "label": "PP Twin MI (internal)",
+        "languages": [
+          "c",
+          "cpp",
+          "asm"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program",
+              "ppTwin"
+            ],
+            "properties": {
+              "program": {
+                "type": "string"
+              },
+              "ppTwin": {
+                "type": "object",
+                "description": "Prepared by Debug on the Twin."
+              }
+            }
+          }
+        }
       }
     ],
     "viewsContainers": {
@@ -308,6 +434,12 @@
       ]
     },
     "views": {
+      "debug": [
+        {
+          "id": "peripheralPretender.targetBreakpoints",
+          "name": "PP Target Breakpoints"
+        }
+      ],
       "peripheralPretender": [
         {
           "id": "peripheralPretender.launcher",
@@ -360,7 +492,7 @@
       "restrictedConfigurations": [
         "peripheralPretender.gdbPath",
         "peripheralPretender.engineRoot",
-          "peripheralPretender.packIndex",
+        "peripheralPretender.packIndex",
         "peripheralPretender.python"
       ]
     },

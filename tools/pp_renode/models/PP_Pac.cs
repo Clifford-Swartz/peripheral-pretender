@@ -6,8 +6,9 @@
 // reset) the write protection in STATUSA..D by PERID; a byte or halfword
 // write, an unknown PERID, a locked or double clear, an already protected
 // set or an invalid key sets INTFLAGA.PAC (DS 12.5.2.6). The interrupt is
-// any error flag with INTENSET.ERR. Not on Renode: the protection itself
-// (protected registers still take writes).
+// any error flag with INTENSET.ERR. Protected-write rejection is opt-in at
+// the consumer (currently the observed JH01 C0 DSU); other consumers still
+// need their own access/protection acceptance.
 //
 
 using Antmicro.Renode.Core;
@@ -26,6 +27,22 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private static readonly string[] FlagRegs = { "INTFLAGAHB", "INTFLAGA", "INTFLAGB", "INTFLAGC", "INTFLAGD" };
 
         private void Error() => SetReg32("INTFLAGA", Reg32("INTFLAGA") | 1);
+
+        public bool IsWriteProtected(int perid)
+        {
+            var bridge = perid / PeridsPerBridge;
+            return perid >= 0 && bridge < Bridges &&
+                (Reg32(StatusRegs[bridge]) & (1u << (perid % PeridsPerBridge))) != 0;
+        }
+
+        public void PeripheralError(int perid)
+        {
+            var bridge = perid / PeridsPerBridge;
+            if(perid < 0 || bridge >= Bridges) return;
+            var reg = FlagRegs[bridge + 1];
+            SetReg32(reg, Reg32(reg) | (1u << (perid % PeridsPerBridge)));
+            UpdateIrq();
+        }
 
         protected override bool IrqPending()
         {

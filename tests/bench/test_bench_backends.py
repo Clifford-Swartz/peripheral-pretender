@@ -26,6 +26,27 @@ BIT_S = 16 * 116 / (64 * 20e6 / 6)
 TEXT = b"\r\nPP avr-hello: AVR64EA48 on AVR64EA48 Curiosity Nano\r\n"
 
 
+def test_auto_prefers_renode_and_reports_an_unavailable_engine(monkeypatch):
+    from types import SimpleNamespace
+    from tools.bench.drivers import twin_engines as engines
+    from tools.bench.capabilities import InstrumentError
+    monkeypatch.delenv("PP_TWIN_ENGINE", raising=False)
+    monkeypatch.setattr(engines.RenodeEngine, "available", lambda self: (True, ""))
+    twin = SimpleNamespace(options={}, board={})
+    assert engines.choose(twin)[0].name == "renode"
+    twin.board = {"engine": "qemu"}
+    assert engines.choose(twin)[0].name == "qemu"
+    monkeypatch.setenv("PP_TWIN_ENGINE", "renode")
+    assert engines.choose(twin)[0].name == "renode"
+    monkeypatch.setattr(engines.RenodeEngine, "available", lambda self: (False, "not installed"))
+    monkeypatch.setattr(engines.QemuEngine, "available", lambda self: (True, ""))
+    engine, reason = engines.choose(twin)
+    assert engine.name == "qemu" and reason == "qemu (fallback: not installed)"
+    twin.options = {"engine": "renode"}
+    with pytest.raises(InstrumentError, match="the twin cannot run on renode: not installed"):
+        engines.choose(twin)
+
+
 @pytest.fixture(scope="module")
 def console(twin):
     """The twin's console text, as the board would send it."""
@@ -41,7 +62,9 @@ def twin(kit_qemu):
     _, machines = kit_qemu(MACHINE)
     if MACHINE not in machines:
         pytest.skip(f"QEMU has no {MACHINE}")
-    return Bench.twin("ev66e56a")
+    # These assertions measure QEMU's icount resolution and event recorder,
+    # rather than the separately tested default-engine selection.
+    return Bench.twin("ev66e56a", engine="qemu")
 
 
 def plan(**kw):
@@ -153,7 +176,7 @@ def test_dry_run_touches_nothing_on_the_bench(twin, console):
 def test_cli_session_on_the_twin(twin, tmp_path, capsys):
     p = tmp_path / "plan.json"
     p.write_text(json.dumps(plan().to_json()))
-    assert cli(["--json", "session", "twin:ev66e56a", str(p)]) == 0
+    assert cli(["--json", "session", "twin:ev66e56a@qemu", str(p)]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["ok"] and out["twin"]["frames"][0]["protocol"] == "uart"
 
@@ -258,7 +281,7 @@ def test_twin_analog_from_the_cosimulation(kit_qemu):
     _, machines = kit_qemu("pic32cm-mc00-cpro")
     if "pic32cm-mc00-cpro" not in machines:
         pytest.skip("QEMU has no pic32cm-mc00-cpro")
-    t = Bench.twin("ev15n46a", icount_shift=5,
+    t = Bench.twin("ev15n46a", engine="qemu", icount_shift=5,
                    circuit=str(ROOT / "firmware/hello/circuits/rcstep.cir"))
     with t:
         t.arm("target")

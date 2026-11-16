@@ -14,6 +14,16 @@
 #include "console.h"
 #include "sys_init.h"
 #include "util.h"
+#ifdef PP_CORE_REVIEWED_PLAN_REQUIRED
+#include "pp_device_plan.h"
+#include "pp_core_plan.h"
+#define MPU_FLASH_LOG2 PP_CORE_FLASH_LOG2
+#define MPU_RAM_LOG2 PP_CORE_DRAM_LOG2
+#else
+/* Original MC00 fixture extents; reviewed Nano builds require a plan. */
+#define MPU_FLASH_LOG2 18U
+#define MPU_RAM_LOG2 14U
+#endif
 
 #define AP_NONE         0U
 #define AP_PRIV_RW      1U      /* unprivileged: no access */
@@ -32,15 +42,26 @@ static volatile uint32_t fault_action;
 
 /* 256-byte aligned test area in SRAM, and a "bx lr" to execute from it */
 static volatile uint32_t area[128] __attribute__((aligned(512)));
+extern const char mpu_load_insn[],mpu_load_resume[],mpu_store_insn[],mpu_store_resume[];
 
 void hard_fault_c(uint32_t *frame)
 {
     faults++;
     fault_pc = frame[6];
+#ifdef PP_CORE_REVIEWED_PLAN_REQUIRED
+    if ((uint32_t)frame < PP_CORE_DRAM_BASE || (uint32_t)frame > PP_CORE_DRAM_BASE+PP_CORE_DRAM_SIZE-32U ||
+        (fault_action==RETURN_LR ? frame[6]!=(uint32_t)&area[64] :
+         frame[6]!=(uint32_t)mpu_load_insn && frame[6]!=(uint32_t)mpu_store_insn)) {
+        MPU->CTRL=0;__DSB();__ISB();console_puts("core: unexpected MPU fault FAIL\r\nPP:EXIT 1\r\n");for(;;){}
+    }
+#endif
+#ifdef PP_MPU_FAULT_HOOK
+    PP_MPU_FAULT_HOOK;
+#endif
     if (fault_action == RETURN_LR) {
         frame[6] = frame[5] & ~1U;
     } else {
-        frame[6] += 2;          /* the 16-bit ldr/str */
+        frame[6] = frame[6]==(uint32_t)mpu_load_insn ? (uint32_t)mpu_load_resume : (uint32_t)mpu_store_resume;
     }
 }
 
@@ -62,20 +83,20 @@ void HardFault_Handler(void)
 /* SVC from unprivileged code: back to privileged */
 void SVCall_Handler(void)
 {
+#ifdef PP_CORE_SVC_HOOK
+    PP_CORE_SVC_HOOK;
+#endif
     __set_CONTROL(__get_CONTROL() & ~CONTROL_nPRIV_Msk);
 }
 
-static uint32_t load(volatile uint32_t *p)
+__attribute__((naked,noinline)) static uint32_t load(volatile uint32_t *p __attribute__((unused)))
 {
-    uint32_t v;
-
-    __asm volatile("ldr %0, [%1]" : "=l"(v) : "l"(p) : "memory");
-    return v;
+    __asm volatile(".global mpu_load_insn\nmpu_load_insn: ldr r0, [r0]\n.global mpu_load_resume\nmpu_load_resume: bx lr\n");
 }
 
-static void store(volatile uint32_t *p, uint32_t v)
+__attribute__((naked,noinline)) static void store(volatile uint32_t *p __attribute__((unused)), uint32_t v __attribute__((unused)))
 {
-    __asm volatile("str %0, [%1]" : : "l"(v), "l"(p) : "memory");
+    __asm volatile(".global mpu_store_insn\nmpu_store_insn: str r1, [r0]\n.global mpu_store_resume\nmpu_store_resume: bx lr\n");
 }
 
 static void eol(void)
@@ -201,8 +222,8 @@ static void test_faults(void)
     fault_action = SKIP_INSN;
 
     /* No background: flash and SRAM regions only, PORT faults */
-    region(0, 0x00000000, RASR(AP_FULL, 0, 0, 18));         /* 256 KiB */
-    region(1, 0x20000000, RASR(AP_FULL, 0, 0, 14));         /* 16 KiB */
+    region(0, 0x00000000, RASR(AP_FULL, 0, 0, MPU_FLASH_LOG2));
+    region(1, 0x20000000, RASR(AP_FULL, 0, 0, MPU_RAM_LOG2));
     mpu_on(0);
     r[9] = faults_of(do_load);
     r[10] = faults_of(do_load_port);
@@ -233,8 +254,8 @@ static void test_unprivileged(void)
      * The background map is for privileged accesses only: unprivileged
      * code needs regions for its code and stack (higher regions win)
      */
-    region(0, 0x00000000, RASR(AP_FULL, 0, 0, 18));         /* flash */
-    region(1, 0x20000000, RASR(AP_FULL, 0, 0, 14));         /* SRAM */
+    region(0, 0x00000000, RASR(AP_FULL, 0, 0, MPU_FLASH_LOG2));
+    region(1, 0x20000000, RASR(AP_FULL, 0, 0, MPU_RAM_LOG2));
     region(2, base, RASR(AP_PRIV_RW, 0, 0, 8));
     mpu_on(MPU_CTRL_PRIVDEFENA_Msk);
     priv = faults_of(do_load);
@@ -252,11 +273,17 @@ static void test_unprivileged(void)
     eol();
 }
 
+#ifndef PP_MPU_TEST_EMBEDDED
 int main(void)
 {
     sys_initialize();
     systick_start();
     console_puts("PP mpu: " BOARD_BANNER "\r\n");
+#ifdef PP_CORE_REVIEWED_PLAN_REQUIRED
+    if ((DSU_REGS->DSU_DID&PP_DEVICE_PLAN_DID_MASK)!=PP_DEVICE_PLAN_DID) {
+        console_puts("mpu: device/revision mismatch FAIL\r\n");failures++;test_exit();
+    }
+#endif
 
     test_regs();
     test_faults();
@@ -266,3 +293,4 @@ int main(void)
     eol();
     test_exit();
 }
+#endif

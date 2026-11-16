@@ -1,0 +1,1704 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T11:11:38.452804+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "Shared session-scoped instruction breakpoints and a 32-bit RAM write watchpoint pass on Renode and exact C0 silicon, with six instruction removal/re-add cycles, native DAP list preservation and PP manual toggle/remove commands. The isolated, exact-class MPLAB correction releases instruction comparator slots; native source/function core debugging and backend-crash recovery pass afterward. Renode source conditions/counts stop on visits 4/3. cppdbg function conditions/counts are refused after reproducing silent condition loss. Physical conditions are unsupported and count 3 is rejected by the current tool/backend; physical data stops retain incorrect entry/pause reasons, so the write-watch result additionally requires a disabled interval and a second known RAM write/readback. Read watches, broader breakpoint modes and full board/PP-chat qualification remain open.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints8.json",
+    "sha256": "e66e13f256567185ba382150a1b023fa4ecfa3c1be0589e201ac69da46e8ad99"
+  },
+  "targets": [
+    {
+      "target": "simulator",
+      "checks": {
+        "instruction_binding_hit_and_native_preservation": true,
+        "pp_view_toggle_remove": true,
+        "data_write_hit_and_native_preservation": true
+      },
+      "eligibility_attempts": [
+        {
+          "method": "evaluated expression",
+          "text": "Unable to get info for data breakpoint. Unable to find child property.",
+          "isError": true
+        },
+        {
+          "method": "one-element RAM lvalue",
+          "text": "{\"stop_id\":2,\"result\":\"[1]\",\"type\":\"unsigned int [1]\",\"variablesReference\":1002,\"memoryReference\":\"0x20000004\"}",
+          "isError": false
+        },
+        {
+          "method": "RAM lvalue child",
+          "text": "{\"stop_id\":2,\"supported\":true,\"data_id\":\"0x20000004,(*(unsigned int (*)[1])&(debug_value))[0],4\",\"description\":\"When '(*(unsigned int (*)[1])&(debug_value))[0]' changes (4 bytes)\",\"access_types\":[\"write\"],\"can_persist\":false,\"note\":\"Eligibility only. An adapter ID, verified binding and an observed matching stop are separate requirements.\"}",
+          "isError": false
+        }
+      ],
+      "capabilities": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsFunctionBreakpoints": true,
+        "supportsConditionalBreakpoints": true,
+        "supportsHitConditionalBreakpoints": true,
+        "supportsEvaluateForHovers": true,
+        "exceptionBreakpointFilters": [
+          {
+            "filter": "all",
+            "label": "All C++ Exceptions",
+            "default": false,
+            "supportsCondition": true,
+            "conditionDescription": "std::out_of_range,std::invalid_argument"
+          }
+        ],
+        "supportsSetVariable": true,
+        "supportsGotoTargetsRequest": true,
+        "supportsCompletionsRequest": true,
+        "completionTriggerCharacters": [],
+        "supportsModulesRequest": true,
+        "supportedChecksumAlgorithms": [],
+        "supportsValueFormattingOptions": true,
+        "supportsLogPoints": true,
+        "supportsSetExpression": true,
+        "supportsDataBreakpoints": true,
+        "supportsReadMemoryRequest": true,
+        "supportsDisassembleRequest": true,
+        "supportsClipboardContext": true,
+        "supportsSteppingGranularity": true,
+        "supportsInstructionBreakpoints": true,
+        "supportsExceptionFilterOptions": true,
+        "breakpointModes": []
+      },
+      "disassembly": {
+        "stop_id": 1,
+        "instructions": [
+          {
+            "address": "0x000000c0",
+            "instructionBytes": "c0 46",
+            "instruction": "nop\t\t\t@ (mov r8, r8)",
+            "symbol": "debugprobe_checkpoint"
+          },
+          {
+            "address": "0x000000c2",
+            "instructionBytes": "05 4b",
+            "instruction": "ldr\tr3, [pc, #20]\t@ (0xd8 <debugprobe_checkpoint+24>)"
+          },
+          {
+            "address": "0x000000c4",
+            "instructionBytes": "05 4a",
+            "instruction": "ldr\tr2, [pc, #20]\t@ (0xdc <debugprobe_checkpoint+28>)"
+          },
+          {
+            "address": "0x000000c6",
+            "instructionBytes": "c0 18",
+            "instruction": "adds\tr0, r0, r3"
+          },
+          {
+            "address": "0x000000c8",
+            "instructionBytes": "05 4b",
+            "instruction": "ldr\tr3, [pc, #20]\t@ (0xe0 <debugprobe_checkpoint+32>)"
+          },
+          {
+            "address": "0x000000ca",
+            "instructionBytes": "18 60",
+            "instruction": "str\tr0, [r3, #0]"
+          },
+          {
+            "address": "0x000000cc",
+            "instructionBytes": "13 68",
+            "instruction": "ldr\tr3, [r2, #0]"
+          },
+          {
+            "address": "0x000000ce",
+            "instructionBytes": "01 33",
+            "instruction": "adds\tr3, #1"
+          },
+          {
+            "address": "0x000000d0",
+            "instructionBytes": "13 60",
+            "instruction": "str\tr3, [r2, #0]"
+          },
+          {
+            "address": "0x000000d2",
+            "instructionBytes": "c0 46",
+            "instruction": "nop\t\t\t@ (mov r8, r8)"
+          }
+        ]
+      },
+      "instruction": {
+        "address": "0x000000c2",
+        "manual_address": "0x000000ce",
+        "native_initial": {
+          "breakpoints": [
+            {
+              "id": 1,
+              "verified": true,
+              "line": 0,
+              "BoundBreakpoints": []
+            }
+          ]
+        },
+        "empty_replacement_probe": [
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 2,
+                  "verified": true,
+                  "line": 0,
+                  "BoundBreakpoints": []
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 3,
+                  "verified": true,
+                  "line": 0,
+                  "BoundBreakpoints": []
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 4,
+                  "verified": true,
+                  "line": 0,
+                  "BoundBreakpoints": []
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 5,
+                  "verified": true,
+                  "line": 0,
+                  "BoundBreakpoints": []
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 6,
+                  "verified": true,
+                  "line": 0,
+                  "BoundBreakpoints": []
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 7,
+                  "verified": true,
+                  "line": 0,
+                  "BoundBreakpoints": []
+                }
+              ]
+            }
+          }
+        ],
+        "add": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "id": "d4925857-d43a-4227-950d-247549b00217",
+          "kind": "instruction",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "0x000000c2",
+          "instructionReference": "0x000000c2",
+          "offset": 0,
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 8,
+            "line": 13,
+            "BoundBreakpoints": []
+          }
+        },
+        "native_update": {
+          "breakpoints": [
+            {
+              "id": 7,
+              "verified": true,
+              "line": 14,
+              "BoundBreakpoints": []
+            }
+          ]
+        },
+        "binding": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "id": "d4925857-d43a-4227-950d-247549b00217",
+          "kind": "instruction",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "0x000000c2",
+          "instructionReference": "0x000000c2",
+          "offset": 0,
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 8,
+            "line": 13,
+            "BoundBreakpoints": []
+          }
+        },
+        "native_preserved": [
+          {
+            "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+            "kind": "instruction",
+            "origin": "native-dap",
+            "instructionReference": "0x000000ce",
+            "offset": 0,
+            "binding": {
+              "pending": false,
+              "verified": true,
+              "id": 7,
+              "line": 14,
+              "BoundBreakpoints": []
+            }
+          }
+        ],
+        "stop": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "stop_id": 2,
+          "thread_id": 1,
+          "reason": "instruction breakpoint"
+        },
+        "stack": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "stop_id": 2,
+          "frames": [
+            {
+              "id": 1002,
+              "name": "debugprobe_checkpoint(uint32_t phase, uint32_t phase@entry)",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "sources": [],
+                "checksums": []
+              },
+              "line": 13,
+              "column": 1,
+              "instructionPointerReference": "0x000000c2"
+            },
+            {
+              "id": 1003,
+              "name": "main()",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "sources": [],
+                "checksums": []
+              },
+              "line": 26,
+              "column": 1,
+              "instructionPointerReference": "0x00000106"
+            }
+          ],
+          "total_frames": 2
+        },
+        "reenabled": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "id": "d4925857-d43a-4227-950d-247549b00217",
+          "kind": "instruction",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "0x000000c2",
+          "instructionReference": "0x000000c2",
+          "offset": 0,
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 9,
+            "line": 13,
+            "BoundBreakpoints": []
+          }
+        },
+        "native_after_pp_removal": [
+          {
+            "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+            "kind": "instruction",
+            "origin": "native-dap",
+            "instructionReference": "0x000000ce",
+            "offset": 0,
+            "binding": {
+              "pending": false,
+              "verified": true,
+              "id": 7,
+              "line": 14,
+              "BoundBreakpoints": []
+            }
+          }
+        ],
+        "outcome": "passed"
+      },
+      "pending_binding": {
+        "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+        "id": "8eccb732-48b4-4703-8399-ccbed71d4919",
+        "kind": "data",
+        "origin": "pp-target",
+        "enabled": true,
+        "description": "When '(*(unsigned int (*)[1])&(debug_value))[0]' changes (4 bytes)",
+        "dataId": "0x20000004,(*(unsigned int (*)[1])&(debug_value))[0],4",
+        "accessType": "write",
+        "binding": {
+          "pending": false,
+          "verified": true,
+          "id": 10,
+          "line": 0,
+          "BoundBreakpoints": []
+        }
+      },
+      "data_before": {
+        "stop_id": 2,
+        "result": "0",
+        "type": "volatile uint32_t",
+        "variablesReference": 0
+      },
+      "data": {
+        "info": {
+          "stop_id": 2,
+          "supported": true,
+          "data_id": "0x20000004,(*(unsigned int (*)[1])&(debug_value))[0],4",
+          "description": "When '(*(unsigned int (*)[1])&(debug_value))[0]' changes (4 bytes)",
+          "access_types": [
+            "write"
+          ],
+          "can_persist": false,
+          "note": "Eligibility only. An adapter ID, verified binding and an observed matching stop are separate requirements."
+        },
+        "before": {
+          "stop_id": 2,
+          "result": "0",
+          "type": "volatile uint32_t",
+          "variablesReference": 0
+        },
+        "native_initial": {
+          "breakpoints": [
+            {
+              "id": 10,
+              "verified": true,
+              "line": 0,
+              "BoundBreakpoints": []
+            }
+          ]
+        },
+        "add": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "id": "8eccb732-48b4-4703-8399-ccbed71d4919",
+          "kind": "data",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "When '(*(unsigned int (*)[1])&(debug_value))[0]' changes (4 bytes)",
+          "dataId": "0x20000004,(*(unsigned int (*)[1])&(debug_value))[0],4",
+          "accessType": "write",
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 10,
+            "line": 0,
+            "BoundBreakpoints": []
+          }
+        },
+        "native_update": {
+          "breakpoints": []
+        },
+        "binding": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "id": "8eccb732-48b4-4703-8399-ccbed71d4919",
+          "kind": "data",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "When '(*(unsigned int (*)[1])&(debug_value))[0]' changes (4 bytes)",
+          "dataId": "0x20000004,(*(unsigned int (*)[1])&(debug_value))[0],4",
+          "accessType": "write",
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 10,
+            "line": 0,
+            "BoundBreakpoints": []
+          }
+        },
+        "stop": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "stop_id": 3,
+          "thread_id": 1,
+          "reason": "breakpoint"
+        },
+        "stack": {
+          "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+          "stop_id": 3,
+          "frames": [
+            {
+              "id": 1002,
+              "name": "debugprobe_checkpoint(uint32_t phase, uint32_t phase@entry)",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "sources": [],
+                "checksums": []
+              },
+              "line": 14,
+              "column": 1,
+              "instructionPointerReference": "0x000000cc"
+            },
+            {
+              "id": 1003,
+              "name": "main()",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "sources": [],
+                "checksums": []
+              },
+              "line": 26,
+              "column": 1,
+              "instructionPointerReference": "0x00000106"
+            }
+          ],
+          "total_frames": 2
+        },
+        "iteration": {
+          "stop_id": 3,
+          "result": "1",
+          "type": "volatile uint32_t",
+          "variablesReference": 0
+        },
+        "after": {
+          "stop_id": 3,
+          "result": "1347420161",
+          "type": "volatile uint32_t",
+          "variablesReference": 0
+        },
+        "native_readded": {
+          "breakpoints": [
+            {
+              "id": 10,
+              "verified": true,
+              "line": 0,
+              "BoundBreakpoints": []
+            }
+          ]
+        },
+        "native_after_pp_removal": [
+          {
+            "session_id": "145aafc2-01ca-42b2-8166-9b595b4e59a5",
+            "kind": "data",
+            "origin": "native-dap",
+            "dataId": "0x20000004,(*(unsigned int (*)[1])&(debug_value))[0],4",
+            "accessType": "write",
+            "binding": {
+              "pending": false,
+              "verified": true,
+              "id": 10,
+              "line": 0,
+              "BoundBreakpoints": []
+            }
+          }
+        ],
+        "outcome": "passed"
+      },
+      "ok": true
+    },
+    {
+      "target": "physical",
+      "checks": {
+        "instruction_binding_hit_and_native_preservation": true,
+        "pp_view_toggle_remove": true,
+        "data_disabled_interval_and_second_write_halt": true,
+        "data_write_hit_and_native_preservation": true
+      },
+      "eligibility_attempts": [
+        {
+          "method": "evaluated expression",
+          "text": "{\"stop_id\":2,\"supported\":true,\"data_id\":\"0x20000004\",\"description\":\"debug_value\",\"access_types\":[\"read\",\"write\",\"readWrite\"],\"can_persist\":false,\"note\":\"Eligibility only. An adapter ID, verified binding and an observed matching stop are separate requirements.\"}",
+          "isError": false
+        }
+      ],
+      "capabilities": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsFunctionBreakpoints": true,
+        "supportsConditionalBreakpoints": false,
+        "supportsHitConditionalBreakpoints": true,
+        "supportsEvaluateForHovers": true,
+        "supportsStepBack": false,
+        "supportsSetVariable": true,
+        "supportsRestartFrame": false,
+        "supportsGotoTargetsRequest": true,
+        "supportsStepInTargetsRequest": false,
+        "supportsCompletionsRequest": false,
+        "supportsModulesRequest": true,
+        "supportedChecksumAlgorithms": [
+          "MD5",
+          "SHA1",
+          "SHA256",
+          "timestamp"
+        ],
+        "supportsRestartRequest": true,
+        "supportsExceptionOptions": false,
+        "supportsValueFormattingOptions": true,
+        "supportsExceptionInfoRequest": true,
+        "supportTerminateDebuggee": true,
+        "supportSuspendDebuggee": false,
+        "supportsDelayedStackTraceLoading": false,
+        "supportsLoadedSourcesRequest": true,
+        "supportsLogPoints": true,
+        "supportsTerminateThreadsRequest": false,
+        "supportsSetExpression": true,
+        "supportsTerminateRequest": false,
+        "supportsDataBreakpoints": true,
+        "supportsReadMemoryRequest": true,
+        "supportsWriteMemoryRequest": true,
+        "supportsDisassembleRequest": true,
+        "supportsCancelRequest": true,
+        "supportsBreakpointLocationsRequest": true,
+        "supportsClipboardContext": false,
+        "supportsSteppingGranularity": true,
+        "supportsInstructionBreakpoints": true,
+        "supportsExceptionFilterOptions": false,
+        "supportsSingleThreadExecutionRequests": false,
+        "breakpointModes": [
+          {
+            "mode": "hwbp",
+            "label": "Hardware",
+            "description": "A breakpoint using the on chip debug system",
+            "appliesTo": [
+              "instruction",
+              "source",
+              "data"
+            ]
+          },
+          {
+            "mode": "swbp",
+            "label": "Software",
+            "description": "A breakpoint that replaces the original instruction with a break instruction",
+            "appliesTo": [
+              "instruction",
+              "source"
+            ]
+          }
+        ],
+        "supportsANSIStyling": true,
+        "supportsMchpReset": true,
+        "supportsMchpResetControl": true,
+        "exceptionBreakpointFilters": [
+          {
+            "filter": "stack",
+            "label": "Break on Stack Overflow/Underflow",
+            "description": "Halt when the hardware stack overflows or underflows",
+            "default": false
+          }
+        ]
+      },
+      "backend_fix": {
+        "id": "mplab-instruction-clear-by-id-1",
+        "status": "applied",
+        "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+      },
+      "disassembly": {
+        "stop_id": 1,
+        "instructions": [
+          {
+            "address": "0xc0",
+            "instructionBytes": "46C0",
+            "instruction": "NOP",
+            "symbol": "debugprobe_checkpoint",
+            "location": {
+              "name": "debugprobe.c",
+              "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794738030686"
+                }
+              ]
+            },
+            "line": 11,
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xc2",
+            "instructionBytes": "4B05",
+            "instruction": "LDR R3, [PC, #20]",
+            "symbol": "debugprobe_checkpoint",
+            "location": {
+              "name": "debugprobe.c",
+              "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794738030686"
+                }
+              ]
+            },
+            "line": 13,
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xc4",
+            "instructionBytes": "4A05",
+            "instruction": "LDR R2, [PC, #20]",
+            "symbol": "Dummy_Handler, Reset_Handler, __DMB, __NVIC_EnableIRQ, __NVIC_SetPriority, __enable_irq, clock_initialize, debugprobe_checkpoint, debugprobe_checkpoint, end_line, end_line, gclk0_initialize, main, main, nvic_initialize, nvmctrl_initialize, osc32kctrl_initialize, oscctrl_initialize, port_initialize, report_steps, sercom1_usart_initialize, sys_initialize",
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xc6",
+            "instructionBytes": "18C0",
+            "instruction": "ADDS R0, R0, R3",
+            "symbol": "report_steps",
+            "location": {
+              "name": "board.c",
+              "path": "e:\\pp-jh01-debug-probe1\\p\\boards\\pic32cm_jh01_cnano\\board.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "b58b2d4b036b4ced79b745c4966fde0b"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "870e71448e16e6030d3fb50d17c5278dd75deac5"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "bb2f2b75b03b42aca77c11645e98a569441f16b0da231b10de622a9689f4c154"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794305810232"
+                }
+              ]
+            },
+            "line": 175,
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xc8",
+            "instructionBytes": "4B05",
+            "instruction": "LDR R3, [PC, #20]",
+            "symbol": "Dummy_Handler, Reset_Handler, __DMB, __NVIC_EnableIRQ, __NVIC_SetPriority, __enable_irq, clock_initialize, debugprobe_checkpoint, debugprobe_checkpoint, end_line, end_line, gclk0_initialize, main, main, nvic_initialize, nvmctrl_initialize, osc32kctrl_initialize, oscctrl_initialize, port_initialize, report_steps, sercom1_usart_initialize, sys_initialize",
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xca",
+            "instructionBytes": "6018",
+            "instruction": "STR R0, [R3]",
+            "symbol": "Dummy_Handler, Reset_Handler, __DMB, __NVIC_EnableIRQ, __NVIC_SetPriority, __enable_irq, clock_initialize, debugprobe_checkpoint, debugprobe_checkpoint, end_line, end_line, gclk0_initialize, main, main, nvic_initialize, nvmctrl_initialize, osc32kctrl_initialize, oscctrl_initialize, port_initialize, report_steps, sercom1_usart_initialize, sys_initialize",
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xcc",
+            "instructionBytes": "6813",
+            "instruction": "LDR R3, [R2]",
+            "symbol": "debugprobe_checkpoint",
+            "location": {
+              "name": "debugprobe.c",
+              "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794738030686"
+                }
+              ]
+            },
+            "line": 14,
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xce",
+            "instructionBytes": "3301",
+            "instruction": "ADDS R3, #1",
+            "symbol": "Dummy_Handler, Reset_Handler, __DMB, __NVIC_EnableIRQ, __NVIC_SetPriority, __enable_irq, clock_initialize, debugprobe_checkpoint, debugprobe_checkpoint, end_line, end_line, gclk0_initialize, main, main, nvic_initialize, nvmctrl_initialize, osc32kctrl_initialize, oscctrl_initialize, port_initialize, report_steps, sercom1_usart_initialize, sys_initialize",
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xd0",
+            "instructionBytes": "6013",
+            "instruction": "STR R3, [R2]",
+            "symbol": "Dummy_Handler, Reset_Handler, __DMB, __NVIC_EnableIRQ, __NVIC_SetPriority, __enable_irq, clock_initialize, debugprobe_checkpoint, debugprobe_checkpoint, end_line, end_line, gclk0_initialize, main, main, nvic_initialize, nvmctrl_initialize, osc32kctrl_initialize, oscctrl_initialize, port_initialize, report_steps, sercom1_usart_initialize, sys_initialize",
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          },
+          {
+            "address": "0xd2",
+            "instructionBytes": "46C0",
+            "instruction": "NOP",
+            "symbol": "debugprobe_checkpoint",
+            "location": {
+              "name": "debugprobe.c",
+              "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794738030686"
+                }
+              ]
+            },
+            "line": 15,
+            "presentationHint": "normal",
+            "instruction_increment": 2
+          }
+        ]
+      },
+      "instruction": {
+        "address": "0xc2",
+        "manual_address": "0xce",
+        "native_initial": {
+          "breakpoints": [
+            {
+              "id": 0,
+              "verified": true,
+              "instructionReference": "0xce",
+              "offset": 0
+            }
+          ]
+        },
+        "empty_replacement_probe": [
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 0,
+                  "verified": true,
+                  "instructionReference": "0xce",
+                  "offset": 0
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 0,
+                  "verified": true,
+                  "instructionReference": "0xce",
+                  "offset": 0
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 0,
+                  "verified": true,
+                  "instructionReference": "0xce",
+                  "offset": 0
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 0,
+                  "verified": true,
+                  "instructionReference": "0xce",
+                  "offset": 0
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 0,
+                  "verified": true,
+                  "instructionReference": "0xce",
+                  "offset": 0
+                }
+              ]
+            }
+          },
+          {
+            "cleared": {
+              "breakpoints": []
+            },
+            "readded": {
+              "breakpoints": [
+                {
+                  "id": 0,
+                  "verified": true,
+                  "instructionReference": "0xce",
+                  "offset": 0
+                }
+              ]
+            }
+          }
+        ],
+        "add": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "id": "9fdfef22-44cc-4341-aecd-0f724fce0876",
+          "kind": "instruction",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "0xc2",
+          "instructionReference": "0xc2",
+          "offset": 0,
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 1,
+            "instructionReference": "0xc2",
+            "offset": 0
+          }
+        },
+        "native_update": {
+          "breakpoints": [
+            {
+              "id": 0,
+              "verified": true,
+              "instructionReference": "0xce",
+              "offset": 0
+            }
+          ]
+        },
+        "binding": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "id": "9fdfef22-44cc-4341-aecd-0f724fce0876",
+          "kind": "instruction",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "0xc2",
+          "instructionReference": "0xc2",
+          "offset": 0,
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 1,
+            "instructionReference": "0xc2",
+            "offset": 0
+          }
+        },
+        "native_preserved": [
+          {
+            "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+            "kind": "instruction",
+            "origin": "native-dap",
+            "instructionReference": "0xce",
+            "offset": 0,
+            "binding": {
+              "pending": false,
+              "verified": true,
+              "id": 0,
+              "instructionReference": "0xce",
+              "offset": 0
+            }
+          }
+        ],
+        "stop": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "stop_id": 2,
+          "thread_id": 0,
+          "reason": "instruction breakpoint"
+        },
+        "stack": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "stop_id": 2,
+          "frames": [
+            {
+              "id": 8,
+              "name": "debugprobe_checkpoint",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794738030686"
+                  }
+                ]
+              },
+              "line": 13,
+              "column": 0,
+              "instructionPointerReference": "0xc2",
+              "presentationHint": "normal"
+            },
+            {
+              "id": 9,
+              "name": "main",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794738030686"
+                  }
+                ]
+              },
+              "line": 26,
+              "column": 0,
+              "instructionPointerReference": "0x102",
+              "presentationHint": "normal"
+            },
+            {
+              "id": 5,
+              "name": "Reset_Handler",
+              "source": {
+                "name": "startup_pic32cm5164jh01048.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\dfp\\startup_pic32cm5164jh01048.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "0c3d2e12fee90187301ec42851dff0b6"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "7fa3377f919a90d733f9ccbaaa01a4380d7354d9"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "81570914f71303bf7e337bdc70dccee90502224ee9236806c86cd10fddca1279"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794305810257"
+                  }
+                ]
+              },
+              "line": 190,
+              "column": 0,
+              "instructionPointerReference": "0x464",
+              "presentationHint": "normal"
+            },
+            {
+              "id": 6,
+              "name": "<Signal Handler Called>: 0xfffffff9",
+              "line": 0,
+              "column": 0,
+              "instructionPointerReference": "0x0",
+              "presentationHint": "subtle"
+            },
+            {
+              "id": 7,
+              "name": "report_steps",
+              "source": {
+                "name": "board.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\boards\\pic32cm_jh01_cnano\\board.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "b58b2d4b036b4ced79b745c4966fde0b"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "870e71448e16e6030d3fb50d17c5278dd75deac5"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "bb2f2b75b03b42aca77c11645e98a569441f16b0da231b10de622a9689f4c154"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794305810232"
+                  }
+                ]
+              },
+              "line": 148,
+              "column": 0,
+              "instructionPointerReference": "0x0",
+              "presentationHint": "normal"
+            }
+          ],
+          "total_frames": 5
+        },
+        "reenabled": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "id": "9fdfef22-44cc-4341-aecd-0f724fce0876",
+          "kind": "instruction",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "0xc2",
+          "instructionReference": "0xc2",
+          "offset": 0,
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 1,
+            "instructionReference": "0xc2",
+            "offset": 0
+          }
+        },
+        "native_after_pp_removal": [
+          {
+            "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+            "kind": "instruction",
+            "origin": "native-dap",
+            "instructionReference": "0xce",
+            "offset": 0,
+            "binding": {
+              "pending": false,
+              "verified": true,
+              "id": 0,
+              "instructionReference": "0xce",
+              "offset": 0
+            }
+          }
+        ],
+        "outcome": "passed"
+      },
+      "pending_binding": {
+        "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+        "id": "4c9b49fb-dcb4-4f50-98b6-1f56399eb976",
+        "kind": "data",
+        "origin": "pp-target",
+        "enabled": true,
+        "description": "debug_value",
+        "dataId": "0x20000004",
+        "accessType": "write",
+        "binding": {
+          "pending": false,
+          "verified": true,
+          "id": 4,
+          "message": "Address = 0x20000004"
+        }
+      },
+      "data_before": {
+        "stop_id": 2,
+        "result": "0x00000000",
+        "type": "0x20000004 : __uint32_t",
+        "variablesReference": 0,
+        "memoryReference": "ram:0x20000004"
+      },
+      "data": {
+        "info": {
+          "stop_id": 2,
+          "supported": true,
+          "data_id": "0x20000004",
+          "description": "debug_value",
+          "access_types": [
+            "read",
+            "write",
+            "readWrite"
+          ],
+          "can_persist": false,
+          "note": "Eligibility only. An adapter ID, verified binding and an observed matching stop are separate requirements."
+        },
+        "before": {
+          "stop_id": 2,
+          "result": "0x00000000",
+          "type": "0x20000004 : __uint32_t",
+          "variablesReference": 0,
+          "memoryReference": "ram:0x20000004"
+        },
+        "native_initial": {
+          "breakpoints": [
+            {
+              "id": 1,
+              "verified": true,
+              "message": "Address = 0x20000004"
+            }
+          ]
+        },
+        "add": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "id": "7125bdcf-9ae6-443f-a356-9f652d27a374",
+          "kind": "data",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "debug_value",
+          "dataId": "0x20000004",
+          "accessType": "write",
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 2,
+            "message": "Address = 0x20000004"
+          }
+        },
+        "native_update": {
+          "breakpoints": []
+        },
+        "binding": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "id": "7125bdcf-9ae6-443f-a356-9f652d27a374",
+          "kind": "data",
+          "origin": "pp-target",
+          "enabled": true,
+          "description": "debug_value",
+          "dataId": "0x20000004",
+          "accessType": "write",
+          "binding": {
+            "pending": false,
+            "verified": true,
+            "id": 3,
+            "message": "Address = 0x20000004"
+          }
+        },
+        "stop": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "stop_id": 3,
+          "thread_id": 0,
+          "reason": "entry"
+        },
+        "stack": {
+          "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+          "stop_id": 3,
+          "frames": [
+            {
+              "id": 10,
+              "name": "debugprobe_checkpoint",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794738030686"
+                  }
+                ]
+              },
+              "line": 14,
+              "column": 0,
+              "instructionPointerReference": "0xd0",
+              "presentationHint": "normal"
+            },
+            {
+              "id": 9,
+              "name": "main",
+              "source": {
+                "name": "debugprobe.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794738030686"
+                  }
+                ]
+              },
+              "line": 26,
+              "column": 0,
+              "instructionPointerReference": "0x102",
+              "presentationHint": "normal"
+            },
+            {
+              "id": 5,
+              "name": "Reset_Handler",
+              "source": {
+                "name": "startup_pic32cm5164jh01048.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\dfp\\startup_pic32cm5164jh01048.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "0c3d2e12fee90187301ec42851dff0b6"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "7fa3377f919a90d733f9ccbaaa01a4380d7354d9"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "81570914f71303bf7e337bdc70dccee90502224ee9236806c86cd10fddca1279"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794305810257"
+                  }
+                ]
+              },
+              "line": 190,
+              "column": 0,
+              "instructionPointerReference": "0x464",
+              "presentationHint": "normal"
+            },
+            {
+              "id": 6,
+              "name": "<Signal Handler Called>: 0xfffffff9",
+              "line": 0,
+              "column": 0,
+              "instructionPointerReference": "0x0",
+              "presentationHint": "subtle"
+            },
+            {
+              "id": 11,
+              "name": "report_steps",
+              "source": {
+                "name": "util.c",
+                "path": "e:\\pp-jh01-debug-probe1\\p\\src\\util.c",
+                "checksums": [
+                  {
+                    "algorithm": "MD5",
+                    "checksum": "732f71fab4631d784f974a1aac61b652"
+                  },
+                  {
+                    "algorithm": "SHA1",
+                    "checksum": "a8f89ad726439684d7bc4ca0ee28df96c7a9f2cf"
+                  },
+                  {
+                    "algorithm": "SHA256",
+                    "checksum": "9f46f0995d0b6bb3437bedbf616c339b1df3c8695ee12e69a7a3783597166df1"
+                  },
+                  {
+                    "algorithm": "timestamp",
+                    "checksum": "1794305904053"
+                  }
+                ]
+              },
+              "line": 24,
+              "column": 0,
+              "instructionPointerReference": "0x0",
+              "presentationHint": "normal"
+            }
+          ],
+          "total_frames": 5
+        },
+        "iteration": {
+          "stop_id": 3,
+          "result": "0x00000001",
+          "type": "0x20000008 : __uint32_t",
+          "variablesReference": 0,
+          "memoryReference": "ram:0x20000008"
+        },
+        "after": {
+          "stop_id": 3,
+          "result": "0x50500001",
+          "type": "0x20000004 : __uint32_t",
+          "variablesReference": 0,
+          "memoryReference": "ram:0x20000004"
+        },
+        "adapter_reason_diagnostic": "MPLAB returned entry and no hit IDs for a data halt. This is not accepted as a watchpoint by description alone.",
+        "disabled_watch_interval": {
+          "stop": {
+            "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+            "stop_id": 4,
+            "thread_id": 0,
+            "reason": "function breakpoint"
+          },
+          "iteration": {
+            "stop_id": 4,
+            "result": "0x00000002",
+            "type": "0x20000008 : __uint32_t",
+            "variablesReference": 0,
+            "memoryReference": "ram:0x20000008"
+          },
+          "value": {
+            "stop_id": 4,
+            "result": "0x50500001",
+            "type": "0x20000004 : __uint32_t",
+            "variablesReference": 0,
+            "memoryReference": "ram:0x20000004"
+          },
+          "visits": {
+            "stop_id": 4,
+            "result": "0x00000001",
+            "type": "0x20000000 : __uint32_t",
+            "variablesReference": 0,
+            "memoryReference": "ram:0x20000000"
+          }
+        },
+        "second_write_halt": {
+          "stop": {
+            "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+            "stop_id": 5,
+            "thread_id": 0,
+            "reason": "pause"
+          },
+          "frame": {
+            "id": 10,
+            "name": "debugprobe_checkpoint",
+            "source": {
+              "name": "debugprobe.c",
+              "path": "e:\\pp-jh01-debug-probe1\\p\\tests\\debugprobe.c",
+              "checksums": [
+                {
+                  "algorithm": "MD5",
+                  "checksum": "33956949f64b34de68838ad2f89a8aaf"
+                },
+                {
+                  "algorithm": "SHA1",
+                  "checksum": "80cec1544b097ab09897acfa9ecff85946a4a73f"
+                },
+                {
+                  "algorithm": "SHA256",
+                  "checksum": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696"
+                },
+                {
+                  "algorithm": "timestamp",
+                  "checksum": "1794738030686"
+                }
+              ]
+            },
+            "line": 14,
+            "column": 0,
+            "instructionPointerReference": "0xd0",
+            "presentationHint": "normal"
+          },
+          "iteration": {
+            "stop_id": 5,
+            "result": "0x00000002",
+            "type": "0x20000008 : __uint32_t",
+            "variablesReference": 0,
+            "memoryReference": "ram:0x20000008"
+          },
+          "value": {
+            "stop_id": 5,
+            "result": "0x50500002",
+            "type": "0x20000004 : __uint32_t",
+            "variablesReference": 0,
+            "memoryReference": "ram:0x20000004"
+          },
+          "memory": {
+            "stop_id": 5,
+            "address": "0x20000004",
+            "data_base64": "AgBQUA==",
+            "returned_bytes": 4,
+            "unreadable_bytes": 0
+          }
+        },
+        "native_readded": {
+          "breakpoints": [
+            {
+              "id": 5,
+              "verified": true,
+              "message": "Address = 0x20000004"
+            }
+          ]
+        },
+        "native_after_pp_removal": [
+          {
+            "session_id": "b7259728-0156-43e8-bce1-591b540c2e57",
+            "kind": "data",
+            "origin": "native-dap",
+            "dataId": "0x20000004",
+            "accessType": "write",
+            "binding": {
+              "pending": false,
+              "verified": true,
+              "id": 6,
+              "message": "Address = 0x20000004"
+            }
+          }
+        ],
+        "outcome": "passed"
+      },
+      "ok": true
+    }
+  ],
+  "conditional_source_acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-conditions-simulator1.json",
+    "sha256": "1eb7f1d3053a80bca93b396289a790925ed078b73570f0022f3d3d448c0f5b15"
+  },
+  "physical_count_rejections": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-breakpoints5.json",
+    "sha256": "f23bc0715b5a7d92cd7a2433dedf6de7593b5aacbd2dcdc714a4fc39abfb95e8"
+  },
+  "physical_core_and_backend_recovery": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-core-recovery1.json",
+    "sha256": "65d43f43db6b2b039834a05b3ad590cc59cdfaf27f258aa9054be414560f2c0b"
+  },
+  "paired_debugprobe": {
+    "status": "reused",
+    "fresh_hardware_run": false,
+    "matrix": {
+      "path": "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\b750b545-c3f0-4d91-8bb5-49538cb4632a\\suite-report.json",
+      "sha256": "5c48f1e06ab1fc4b84fe8a7f4d418e497c555d0691c968957220a1b004059ed1"
+    },
+    "pair": {
+      "path": "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\65ebb4c3-15fe-4f1b-bc68-9cb82c0dff3c\\report.json",
+      "sha256": "a25e64b93952052d1112373845d25b67cdf5c5264656813ff17be14abf67275d"
+    },
+    "elf": {
+      "path": "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\65ebb4c3-15fe-4f1b-bc68-9cb82c0dff3c\\firmware.elf",
+      "sha256": "1317c9e1b7302289e4ed8fff28650cb3cd23a5f378891afccf88275760622358"
+    },
+    "note": "Historical same-ELF baseline may be reused after a matching rebuild; debugger comparator runs are fresh."
+  },
+  "backend_correction": {
+    "id": "mplab-instruction-clear-by-id-1",
+    "backend": "0.4.1065",
+    "java": 21,
+    "device": "PIC32CM5164JH01048",
+    "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+    "source_sha256": "b7e4235fd8fa53b3ca73af81bb0f8438f7ea0b69cfb5e590c31f8fc688e4e19f",
+    "jar_sha256": "950994616e5e7f18184f87208ca7e270dc8507b84e3baca39f125a2e50dc2f57"
+  },
+  "validation": {
+    "node_suites_passed": 37,
+    "node_report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-node-gates2.json",
+      "sha256": "3fd30723ff5db7b1e74910138281305d9be8b89eaa2bd5a8a7beb7d8868d6c2c"
+    },
+    "python_targeted_passed": 46,
+    "python_log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-python-gates1.log",
+      "sha256": "156740db7b5c3a53b8919126307d0a5e874665a794c4897fe185d74c3c025eeb"
+    },
+    "typescript": "compiled"
+  },
+  "final_board_state": {
+    "known_passing_hello": true,
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-final-hello.json",
+      "sha256": "e0aad0eb6b1d08fe4aabfba73c2910ff8e45c2e2de11c0a6e321782263411caa"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\5d5552aa-a134-4b19-ba18-a17446dda58f\\report.json",
+      "sha256": "ab4a8b50982510fa60cce46d8e7c6241a2086831242893fd81eced280078b2e4"
+    },
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804",
+      "backend_fix": {
+        "id": "mplab-instruction-clear-by-id-1",
+        "status": "applied",
+        "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+      }
+    }
+  },
+  "protected_runtimes": [
+    {
+      "ProcessId": 5852,
+      "Name": "mplab_backend64.exe",
+      "birth": "2026-11-11T13:34:49.7874810Z"
+    },
+    {
+      "ProcessId": 4112,
+      "Name": "python.exe",
+      "birth": "2026-11-12T21:37:51.2979960Z"
+    },
+    {
+      "ProcessId": 12132,
+      "Name": "python.exe",
+      "birth": "2026-11-14T00:23:03.1663300Z"
+    }
+  ],
+  "existing_demo_health": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-demo-health.json",
+    "sha256": "93e491ec36a03a5100e50c3e0dc81fd0df74e9aa9f329a674f4e818f24311aac"
+  },
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints-board.json",
+    "sha256": "49e8293c7d7206394b8c85874bdda1cc5f8ffb9c1d102f6c6e2e9e5c3244e8db"
+  },
+  "implementation_sha256": {
+    "firmware/hello/tests/debugprobe.c": "cdb2f26282ee5f2b0ef0797f7fef60a0be78a600837cef27e20ff27e6c41b696",
+    "acceptance/selftests/ev29g58a.json": "b42b871bba6871a9996cbf3ba112db7422bbbf3226e561b8aa9b424f3d3ddb8f",
+    "scripts/prepare_firmware_peripheral_fixture.py": "3d1a03a34690fb7e01f91d8351ccfb3ce323a62fe71710c33b87ec258deeb7a9",
+    "scripts/run_hardware_recovery_test.py": "076dc34e1e259714abaa8aba8a997ed1b4d4821c9a9e7ff2273c81d84f1ac319",
+    "scripts/build_mplab_debug_agent.py": "f287c41f20f0e32d17dfd0cb7a9302f1f155f6f18ca4777542e2f5da998e532e",
+    "tests/test_peripheral_fixture.py": "8a586ea8f2bccb9ee0eeb29c9416c2aa2f8bf189dc84298329e6189d33529164",
+    "tests/test_hardware_recovery_runner.py": "4d5138255f423ed9baf9d42b4e1b666306bb3103d43890799c40d8dc71474a93",
+    "vscode/src/agent/debugger.ts": "4e700b460be256d8f4ae5aa68a8f96a2fc0cf46ec734df5d3f050730d27c63c3",
+    "vscode/src/agent/target-breakpoints.ts": "50b9162675c2548e02601722f9410c4f3c4de1e7023b18f49371b480db1c71ba",
+    "vscode/src/agent/loop.ts": "fd2a3a1861c6c82d4ca8962a14dbf252dcff84dbc64497b575eca09423a75730",
+    "vscode/src/mplab-breakpoint-fix.ts": "7900e5894c0484011c36c64ad7745f29fefdce8a591892e8458de253f6e2eb74",
+    "vscode/src/chat.ts": "0dd65c1a711d94b11af79415d2ca7951cddbce8216dfd880fe3d4e5cbf174f31",
+    "vscode/src/hardware.ts": "0a00b4a3df9278d98a1d68244ccf457785b40c2c123c9a6e243805f856b7d93f",
+    "vscode/src/extension.ts": "959084be3b1e01ff74e187ee9a3048928ce1d8f64ef7929b779059ffed436e7a",
+    "vscode/package.json": "e0278e348c370afb7ff1e7aaf265ca0d8f7f1fd3c52e91a299f2930ca95b0236",
+    "vscode/out/agent/debugger.js": "2775f7033fb96c6265cca58e573009dee1483c6b48b62303dbd9914f7a7b6eb6",
+    "vscode/out/agent/target-breakpoints.js": "2efbcfb8f13081c8fe81a504bb30a4f7a3458aa5c433543999f095f7873e9dff",
+    "vscode/out/agent/loop.js": "43abc2a72b40781fb817d00799c39b32b84e5a1884bdd12a5cdc75e4a21a410b",
+    "vscode/out/mplab-breakpoint-fix.js": "94ac0757e8d5de78a10b3adbca7b6c3f872d1e47f795f8216831236a9ae85566",
+    "vscode/out/hardware.js": "dfb3ac0029e69b732a93a5001b5927457c7b43c8944da4e21999ca0fd245fd66",
+    "vscode/hardware-worker/extension.js": "7fb8a50f098ad7a91363069d52254f1e5150edf2a11c4e42cb57413e0b495cd4",
+    "vscode/hardware-worker/java/InstructionBreakpointFix.java": "b7e4235fd8fa53b3ca73af81bb0f8438f7ea0b69cfb5e590c31f8fc688e4e19f",
+    "vscode/hardware-worker/instruction-breakpoint-fix.jar": "950994616e5e7f18184f87208ca7e270dc8507b84e3baca39f125a2e50dc2f57",
+    "vscode/hardware-worker/instruction-breakpoint-fix.json": "d3107b2d13b9ce1ef3a8306fbc5c71262fffbe51e174cee4d19e5a384126f61a",
+    "vscode/test/board-breakpoints-suite.js": "ebd988c1413be813ef9620f569146580f02e0ab9594a7dc71f7d21df23d249b5",
+    "vscode/test/board-target-breakpoints.js": "9481f930f001f2b11c8c9697bb3cdc230c47a95613673a392775671e4143acbe",
+    "vscode/test/target-breakpoints-unit.js": "e35e7faa267ee51d97526efd0f0941ad42c7cfcaf2e1ce4d0171f449b1d39d09",
+    "vscode/test/debugger-unit.js": "bc46d33e74684776cd10143d985279ad328b13a41643c50d1f5590f0b07e3913",
+    "vscode/test/target-breakpoint-retry-unit.js": "97b379adef4c702bf1d33725662b9b2a0fb034967d8d4a00764ffdbb626ebd74",
+    "vscode/test/mplab-breakpoint-fix-unit.js": "1fffcbd813ecd43a5a4a5eb57147475eb05f0e69e0927f0540b212914796c07b",
+    "docs/design/target-breakpoints.md": "c94eff4483f06ad7319322c4b09d57670bb15a48415432a7434dcbf2fd4d7ef4",
+    "docs/design/board-qualification.md": "82390cdf7350f24cacd7b2acdbe325311e2f28c0f65f9189dc61e5f0b18bde55",
+    "docs/design/shared-debugger-edits.md": "78573cffebb9109bc9348ffc0d4162e0f33117e6d8b7edabcda159fde3a35f75"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints8.json": "e66e13f256567185ba382150a1b023fa4ecfa3c1be0589e201ac69da46e8ad99",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-conditions-simulator1.json": "1eb7f1d3053a80bca93b396289a790925ed078b73570f0022f3d3d448c0f5b15",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-breakpoints5.json": "f23bc0715b5a7d92cd7a2433dedf6de7593b5aacbd2dcdc714a4fc39abfb95e8",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-core-recovery1.json": "65d43f43db6b2b039834a05b3ad590cc59cdfaf27f258aa9054be414560f2c0b",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-final-hello.json": "e0aad0eb6b1d08fe4aabfba73c2910ff8e45c2e2de11c0a6e321782263411caa",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-demo-health.json": "93e491ec36a03a5100e50c3e0dc81fd0df74e9aa9f329a674f4e818f24311aac",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-node-gates2.json": "3fd30723ff5db7b1e74910138281305d9be8b89eaa2bd5a8a7beb7d8868d6c2c",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-breakpoints-python-gates1.log": "156740db7b5c3a53b8919126307d0a5e874665a794c4897fe185d74c3c025eeb",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints-board.json": "49e8293c7d7206394b8c85874bdda1cc5f8ffb9c1d102f6c6e2e9e5c3244e8db",
+    "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\65ebb4c3-15fe-4f1b-bc68-9cb82c0dff3c\\report.json": "a25e64b93952052d1112373845d25b67cdf5c5264656813ff17be14abf67275d",
+    "E:\\pp-jh01-debug-probe1\\p\\.pp\\runs\\b750b545-c3f0-4d91-8bb5-49538cb4632a\\suite-report.json": "5c48f1e06ab1fc4b84fe8a7f4d418e497c555d0691c968957220a1b004059ed1",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\5d5552aa-a134-4b19-ba18-a17446dda58f\\report.json": "ab4a8b50982510fa60cce46d8e7c6241a2086831242893fd81eced280078b2e4",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints1.json": "368a12885131394f227cb7c740c0b979c1c6a19f97ec99fefe4aa98cec0004f6",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints2.json": "b5e7d51a9852150be2aed2e59d822c42140f42dc5959b8d1ec7edafe78b8cdd9",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints3.json": "738be6c64d027aead1c7b1bf00d5e2be68591df465b0f6d9ba835ea967333d86",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints4.json": "f985c1a4d9e096c4b55dd227fc0854ac09a8742a1f206ad3cb0642a97b78d942",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints5.json": "a4d5996d1725b4aa19e8688d81f7b0ddb0e39184a9918ef1ec044b71ff9616d7",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints6.json": "274e79c66adb159f49ccb5794cac92eade828e56aad212c30f2beb792caaaa11",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-target-breakpoints7.json": "b5f466d4d58499517af2d623ebd378caa1b8e445393417625877b1d1b7e07c8a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-breakpoints1.json": "c7752dc30c03aadb389bfe8052507461c6eab063085ea4453cf16670e77dfaef",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-breakpoints2.json": "4c8690108aae824f3ba5b3d8b57fa8bb753628f2f54c0d0f6d07cf224d6b3653",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-breakpoints3.json": "8013fb90c3f538549a924c02d5e8302f02c6a28ca974d74c9da3ddcb458cfc21",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-breakpoints4.json": "c500a1da08a54ce654cc42e4f2388aecbd8df1e4fdd71352e8bda03cde622434"
+  },
+  "observations": [
+    "The stable extension API has no instruction/data breakpoint constructors; PP exposes a separate manual view and preserves native protocol lists. Native fixture requests are not literal user clicks.",
+    "The reviewed MPLAB instruction handler calls a source-only clear overload; empty lists and explicit offset zero both exhausted comparator resources before the correction.",
+    "The correction is loaded only in PP-owned JVMs for the reviewed device and original class hash. Installed vendor files and other device profiles are unchanged.",
+    "Failed setup, unconditional function stops, resource exhaustion and the initial incorrect Java field descriptor remain in the proof history. They are not passing acceptance.",
+    "The physical adapter mislabels data halts. The raw reasons remain visible; negative-control execution and repeated RAM values, not the label alone, establish the tested write-watch behavior."
+  ],
+  "remaining": [
+    "Physical read/readWrite watchpoints and additional widths/comparator capacities.",
+    "Instruction condition/hit-count modes and target-specific source/function pass-count behavior; investigate reviewed SWBP properties or actual tool limits.",
+    "Correct physical data-stop provenance without inferring a watch hit from a generic stop reason.",
+    "Every remaining reviewed board/peripheral instance/mode and real-model PP-chat acceptance."
+  ]
+}

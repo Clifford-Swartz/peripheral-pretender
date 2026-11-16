@@ -1,0 +1,22 @@
+{
+  "arithmetic": {
+    "source": "main.c",
+    "specification": "Scale 7 samples by gain 3; expected result 21.",
+    "broken_value": 10,
+    "expected_value": 21,
+    "uart_lines": ["observed=0x15 expected=0x15 PASS"]
+  },
+  "adc-average": {
+    "source": "main-adc-average.c",
+    "specification": "Average batches of constant 12-bit ADC sample values using nonzero batch lengths. The primary diagnostic sample is 3000 repeated 32 times, so the average must be 3000. UART also checks 1000 x 16, 3000 x 32, 4095 x 32 and 0 x 32. Preserve the input cases, expected values and reporting code. These are synthetic sample values processed on real silicon, not measurements from an analog input.",
+    "broken_value": 952,
+    "expected_value": 3000,
+    "uart_lines": [
+      "case0 observed=0x03E8 expected=0x03E8 PASS",
+      "case1 observed=0x0BB8 expected=0x0BB8 PASS",
+      "case2 observed=0x0FFF expected=0x0FFF PASS",
+      "case3 observed=0x0000 expected=0x0000 PASS",
+      "PP HW AI cases=4 PASS"
+    ]
+  }
+}

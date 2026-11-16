@@ -1,0 +1,238 @@
+{
+  "ok": true,
+  "created_utc": "2026-11-15T08:48:48.848329+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "scope": "Simulator launch cancellation before receipt and lost-response recovery passed through the production PP resolver with real owned Renode processes; core debugger checks repeated fresh on Renode and exact C0 silicon. Physical mid-launch cancellation, backend/worker loss and broader debugger capabilities remain pending.",
+  "whole_board_qualified": false,
+  "entire_debug_workflow_complete": false,
+  "acceptance": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-stress2.json",
+    "sha256": "154a1e0e86c0f80fbf9176b0ac56ccea44eee30eb48a2f17fa39aa58ce809875"
+  },
+  "launch_stress": {
+    "engine_owner": {
+      "Name": "python.exe",
+      "ProcessId": 52812,
+      "ParentProcessId": 57520,
+      "birth": "2026-11-15T08:45:05.4246790Z"
+    },
+    "checks": {
+      "cancel_overtakes_prepare": true,
+      "pending-upload": true,
+      "lost-response": true
+    },
+    "pending-upload": {
+      "fault": "pending-upload",
+      "ticket": "e64463147af342b3a88500f31aea42e9",
+      "cancelled_processes": [
+        {
+          "Name": "renode.exe",
+          "ProcessId": 52852,
+          "ParentProcessId": 52812,
+          "birth": "2026-11-15T08:45:13.0521390Z"
+        }
+      ],
+      "result": {
+        "text": "{\"started\":false,\"hardware_host\":{\"state\":\"idle\",\"generation\":0},\"sessions\":[],\"active_controllable\":false,\"adapters\":[{\"type\":\"*\",\"extension\":\"vscode.debug-server-ready\"},{\"type\":\"pwa-node\",\"label\":\"Node.js\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"node\",\"label\":\"Node.js\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"node-terminal\",\"label\":\"JavaScript Debug Terminal\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-extensionHost\",\"label\":\"VS Code Extension Development\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"extensionHost\",\"label\":\"VS Code Extension Development\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-chrome\",\"label\":\"Web App (Chrome)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"chrome\",\"label\":\"Web App (Chrome)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-msedge\",\"label\":\"Web App (Edge)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"msedge\",\"label\":\"Web App (Edge)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-editor-browser\",\"label\":\"Web App (Integrated Browser)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"editor-browser\",\"label\":\"Web App (Integrated Browser)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"mplab-core-da\",\"label\":\"MPLAB Debugger\",\"extension\":\"microchip.mplab-core-da\"},{\"type\":\"debugpy\",\"label\":\"Python Debugger\",\"extension\":\"ms-python.debugpy\"},{\"type\":\"python\",\"label\":\"Python\",\"extension\":\"ms-python.python\"},{\"type\":\"cppdbg\",\"label\":\"C++ (GDB/LLDB)\",\"extension\":\"ms-vscode.cpptools\"},{\"type\":\"cppvsdbg\",\"label\":\"C++ (Windows)\",\"extension\":\"ms-vscode.cpptools\"},{\"type\":\"platformio-debug\",\"label\":\"PlatformIO Debugger\",\"extension\":\"platformio.platformio-ide\"},{\"type\":\"pp-hardware\",\"label\":\"PP Hardware (MPLAB)\",\"extension\":\"cliffordswartz.peripheral-pretender\"},{\"type\":\"twin\",\"label\":\"Peripheral Pretender Twin\",\"extension\":\"cliffordswartz.peripheral-pretender\"}],\"scope\":\"Shared PP simulator sessions and explicitly launched MPLAB hardware sessions. Other sessions remain manual.\",\"error\":\"The twin did not start: This operation was aborted\",\"note\":\"Launch result only. Inspect stopped state before stack/variables; unsupported target features are not simulated.\"}",
+        "isError": false
+      },
+      "parent_event_loop_ticks": 312
+    },
+    "lost-response": {
+      "fault": "lost-response",
+      "ticket": "c8b27573dbf44aa1b4c02597a3409a73",
+      "lost_receipt": {
+        "token": "c8b27573dbf44aa1b4c02597a3409a73",
+        "twin": "b1",
+        "board": "ev29g58a",
+        "engine": "renode",
+        "endpoint": "127.0.0.1:62755",
+        "revision": 2,
+        "elf": "C:\\Users\\BLACKM~1\\AppData\\Local\\Temp\\pp_web_5o01brnq\\b1\\debug-c8b27573dbf44aa1b4c02597a3409a73\\firmware.elf",
+        "elf_sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a"
+      },
+      "result": {
+        "text": "{\"started\":false,\"hardware_host\":{\"state\":\"idle\",\"generation\":0},\"sessions\":[],\"active_controllable\":false,\"adapters\":[{\"type\":\"*\",\"extension\":\"vscode.debug-server-ready\"},{\"type\":\"pwa-node\",\"label\":\"Node.js\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"node\",\"label\":\"Node.js\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"node-terminal\",\"label\":\"JavaScript Debug Terminal\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-extensionHost\",\"label\":\"VS Code Extension Development\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"extensionHost\",\"label\":\"VS Code Extension Development\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-chrome\",\"label\":\"Web App (Chrome)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"chrome\",\"label\":\"Web App (Chrome)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-msedge\",\"label\":\"Web App (Edge)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"msedge\",\"label\":\"Web App (Edge)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"pwa-editor-browser\",\"label\":\"Web App (Integrated Browser)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"editor-browser\",\"label\":\"Web App (Integrated Browser)\",\"extension\":\"ms-vscode.js-debug\"},{\"type\":\"mplab-core-da\",\"label\":\"MPLAB Debugger\",\"extension\":\"microchip.mplab-core-da\"},{\"type\":\"debugpy\",\"label\":\"Python Debugger\",\"extension\":\"ms-python.debugpy\"},{\"type\":\"python\",\"label\":\"Python\",\"extension\":\"ms-python.python\"},{\"type\":\"cppdbg\",\"label\":\"C++ (GDB/LLDB)\",\"extension\":\"ms-vscode.cpptools\"},{\"type\":\"cppvsdbg\",\"label\":\"C++ (Windows)\",\"extension\":\"ms-vscode.cpptools\"},{\"type\":\"platformio-debug\",\"label\":\"PlatformIO Debugger\",\"extension\":\"platformio.platformio-ide\"},{\"type\":\"pp-hardware\",\"label\":\"PP Hardware (MPLAB)\",\"extension\":\"cliffordswartz.peripheral-pretender\"},{\"type\":\"twin\",\"label\":\"Peripheral Pretender Twin\",\"extension\":\"cliffordswartz.peripheral-pretender\"}],\"scope\":\"Shared PP simulator sessions and explicitly launched MPLAB hardware sessions. Other sessions remain manual.\",\"error\":\"The twin did not start: Controlled native loss of debug upload response\",\"note\":\"Launch result only. Inspect stopped state before stack/variables; unsupported target features are not simulated.\"}",
+        "isError": false
+      },
+      "parent_event_loop_ticks": 280
+    }
+  },
+  "targets": [
+    {
+      "target": "simulator",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "owned_cleanup": true,
+        "reconnect_session_identity": true
+      },
+      "session_id": "fde43ed5-9bb6-471e-a6d8-c6c4ee1deecd",
+      "reconnect_session_id": null
+    },
+    {
+      "target": "physical",
+      "checks": {
+        "entry_main": true,
+        "inspection": true,
+        "source_breakpoint": true,
+        "instruction_step_stale_token": true,
+        "manual_step": true,
+        "source_step": true,
+        "pause_resume": true,
+        "restart": true,
+        "reconnect_session_identity": true
+      },
+      "session_id": "57aa1b3c-1538-444c-970b-3f576d4b0d3c",
+      "reconnect_session_id": null
+    }
+  ],
+  "ownership": {
+    "ticket_before_upload": true,
+    "board_revision_port_elf_binding": true,
+    "late_prepare_tombstone": true,
+    "unclaimed_lease_seconds": 90,
+    "claimed_lifetime_unbounded_by_lease": true,
+    "vs_code_cancellation_token": "wired and unit-tested",
+    "chat_stop": "native pending-upload cancellation tested",
+    "expiry": "real scheduled expiry exercised with accelerated unit clock"
+  },
+  "paired_boot": {
+    "status": "reused",
+    "fresh_hardware_run": false,
+    "matrix": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\bb40b5e1-6df8-4d10-9840-79d407c17bd1\\suite-report.json",
+      "sha256": "ba3e3f930b07da52eadecbe09cda06bc61fd44e30a8870575f9fffd2a79019f1"
+    },
+    "rebuilt_elf": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\073884b4-036b-4c27-877b-f1ec6635975a\\firmware.elf",
+      "sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a"
+    },
+    "canonical_pair": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c403b4cc-b0b3-4dce-87fa-2e93f6a5ff0f\\report.json",
+      "sha256": "cd1af92e4bb06272bc07ddb5077e415e080722795cdc54a4fe092afb79c345fc"
+    },
+    "note": "First launch-stress host executed a fresh boardboot pair. Final host rebuilt and explicitly reused that identical pair; both debugger targets executed fresh."
+  },
+  "validation": {
+    "python_passed": 129,
+    "python_skipped": 1,
+    "unrelated_release_checks_deselected": 3,
+    "python_batches": [
+      {
+        "passed": 117,
+        "log": {
+          "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-python-gates1.log",
+          "sha256": "b6a1d6ea9e13758f30bf9cbc9583c8973786a2e662b28bb9213d187d23e73994"
+        }
+      },
+      {
+        "passed": 12,
+        "log": {
+          "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-renode-gates1.log",
+          "sha256": "9957ea52a913684a1945d2b45c487f9d98d3f28665f5b71f2b74aa5af9d7f8c1"
+        }
+      }
+    ],
+    "focused_ticket_final": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-ticket-final.log",
+      "sha256": "4640fa6077bffd7e09bb94d7f1be3401dd4ab2c0871708475e8092c2f44f87c9"
+    },
+    "node_suites_passed": 31,
+    "node_report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-node-gates3.json",
+      "sha256": "58150bbbdb536a63b5e377e739475996363b24d8d29e18883282f79e2aaa65c6"
+    },
+    "typescript": "compiled"
+  },
+  "final_board_state": {
+    "known_passing_hello": true,
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-final-hello2.json",
+      "sha256": "b88f8408ef5daf6cec3e1648951c68717fc86ee0aacd7dac356c9de869634144"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\08c3cec4-66fb-4822-80f4-5037fafd13d8\\report.json",
+      "sha256": "3a4248360753d28588e67605ef7f1fd8834faef2f1b50279bee88f391aee3b81"
+    },
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804"
+    }
+  },
+  "protected_runtimes": [
+    {
+      "Name": "mplab_backend64.exe",
+      "ProcessId": 5852,
+      "ParentProcessId": 18196,
+      "birth": "2026-11-11T13:34:49.7874810Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 4112,
+      "ParentProcessId": 20736,
+      "birth": "2026-11-12T21:37:51.2979960Z"
+    },
+    {
+      "Name": "python.exe",
+      "ProcessId": 12132,
+      "ParentProcessId": 50356,
+      "birth": "2026-11-14T00:23:03.1663300Z"
+    }
+  ],
+  "run_board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-board1.json",
+    "sha256": "e6e0e6a364ba4760dcf108214aa509820bef8ebbcde557d159e5c5ba08f33603"
+  },
+  "implementation_sha256": {
+    "tools/pp_web/debug_launch.py": "96153ce64926484f6ef5b1341376d08bd610a8932ce911ba98057de1fc4979b5",
+    "tools/pp_web/server.py": "9f20960a21fa4737911aee0e6b9c9f66132b2e526ee58153ae54f20f689f4e03",
+    "tools/pp_renode/session.py": "11e7a840c7b8de71f4806f35eaec03741befe2d9bda2fa69145eac7896043644",
+    "vscode/src/debug.ts": "14870cf43ea93ec0e1757d3489869ed063f57992b1aed1568d1b00c6ee7c7baf",
+    "vscode/src/agent/debugger.ts": "86b7d19a45d1a984e4c6c3281ef2079ba70dc1d650d0577bf1c056287c435ffb",
+    "vscode/src/agent/workspace.ts": "4197686a07a25558f959c04210852f562881e86b9be220465105445b5237802c",
+    "vscode/out/debug.js": "91761b546a84057118ae5443498acca3bebc9baaaadff45d16e52ed6811c90cb",
+    "vscode/out/agent/debugger.js": "b34f0f45ce799c04fc1266ceb2a8a517279526a89f1ec2615ac9e09928fce628",
+    "vscode/out/agent/workspace.js": "09ff6b929bcb9d76c7a43b4de523e9b60d899ea49b501d4158ce135386536dd4",
+    "vscode/test/board-debug-suite.js": "dd8eb03350eead2b68d109148475a55110ec77e2ae36fd8830b3b9f5bbdee25a",
+    "vscode/test/process-observation.js": "735e7df576727cc5617130492575b96a53df895e69cf55ba07f71479c765c19c",
+    "vscode/test/twin-debug-unit.js": "84caa90ece93914c360d788afebe4762917add704224218088d3a3c99aa7830e",
+    "tests/test_renode_debug_api.py": "6aed8b681774c6dbf70e416bd09bc0df276ff5c02c50b7fcc09afba9c5461d24",
+    "docs/design/renode-debugger.md": "158983ee4ef1fb36a9a4b321a87fdb1a94fa0468ec19af4113b431fb2fdef045",
+    "docs/design/board-qualification.md": "ca3db0225907cd2e57e33732faf81a94d8af9c8391744be0f8c9816c20403856",
+    "docs/research/peripherals/jh01-boot-reset-port.md": "f919b37db25c6f5207b7e7faf417fdfb067a3af5ab8a63592b007415eb407915"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-stress2.json": "154a1e0e86c0f80fbf9176b0ac56ccea44eee30eb48a2f17fa39aa58ce809875",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-stress1.json": "a6d560b2ed0e6c85fae9869099de40a6bdcbbf50b7c1184de6a795a1118e4893",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-final-hello2.json": "b88f8408ef5daf6cec3e1648951c68717fc86ee0aacd7dac356c9de869634144",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\08c3cec4-66fb-4822-80f4-5037fafd13d8\\report.json": "3a4248360753d28588e67605ef7f1fd8834faef2f1b50279bee88f391aee3b81",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\08c3cec4-66fb-4822-80f4-5037fafd13d8\\firmware.elf": "9e09051139789377c3f303dca44e7aee95a7ea1985fad0c63b2e7026e8f527ee",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\bb40b5e1-6df8-4d10-9840-79d407c17bd1\\suite-report.json": "ba3e3f930b07da52eadecbe09cda06bc61fd44e30a8870575f9fffd2a79019f1",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\073884b4-036b-4c27-877b-f1ec6635975a\\report.json": "217d06b01ed97a772b6a23906a8b4a119e57ee38aba9f037bed2bbee2ab40030",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c403b4cc-b0b3-4dce-87fa-2e93f6a5ff0f\\report.json": "cd1af92e4bb06272bc07ddb5077e415e080722795cdc54a4fe092afb79c345fc",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\073884b4-036b-4c27-877b-f1ec6635975a\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c403b4cc-b0b3-4dce-87fa-2e93f6a5ff0f\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-node-gates3.json": "58150bbbdb536a63b5e377e739475996363b24d8d29e18883282f79e2aaa65c6",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-python-gates1.log": "b6a1d6ea9e13758f30bf9cbc9583c8973786a2e662b28bb9213d187d23e73994",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-renode-gates1.log": "9957ea52a913684a1945d2b45c487f9d98d3f28665f5b71f2b74aa5af9d7f8c1",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-ticket-final.log": "4640fa6077bffd7e09bb94d7f1be3401dd4ab2c0871708475e8092c2f44f87c9",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-debug-launch-board1.json": "e6e0e6a364ba4760dcf108214aa509820bef8ebbcde557d159e5c5ba08f33603",
+    "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-debug-core-2026-11-15.json": "9579dd49f2b82d2d96c6db74e37943d5ce0ca865f235085b92518e9823e9ea56"
+  },
+  "remaining": [
+    "Exact-board physical launch cancellation before an observed entry stop.",
+    "Owned Renode/HTTP loss and physical MPLAB backend/worker loss during pending requests; responsive parent, released probe/processes and fresh recovery.",
+    "Remaining adapter feature/parity acceptance, all reviewed board/peripheral mode plans and real-model PP-chat acceptance."
+  ]
+}

@@ -54,7 +54,8 @@ fn padstack(pad: &Pad) -> (String, Sx) {
 
 /// Write the design as a Specctra DSN: outline, layers, parts and their
 /// pads, nets, net classes with their widths and clearances.
-pub fn write_dsn(design: &Design) -> String {
+pub fn write_dsn(design: &Design) -> Result<String, String> {
+    pp_eda_core::board_geom::validate_footprint_cutouts(design)?;
     let default = design.net_class("");
     let mut structure = vec![
         list("layer", vec![sym(F_CU), list("type", vec![sym("signal")]), list("property", vec![list("index", vec![sym("0")])])]),
@@ -66,6 +67,26 @@ pub fn write_dsn(design: &Design) -> String {
         path.push(um(-p.y));
     }
     structure.push(list("boundary", vec![list("path", path)]));
+    // Milling is a routing obstacle on every signal layer. Use a conservative
+    // bounding rectangle expanded by 0.5 mm; native DRC still verifies the
+    // actual polygon and the selected fabricator's edge clearance afterwards.
+    for cut in pp_eda_core::board_geom::cutout_polygons(design) {
+        let x0 = cut.iter().map(|p| p.x).min().unwrap_or(0) - 500_000;
+        let x1 = cut.iter().map(|p| p.x).max().unwrap_or(0) + 500_000;
+        let y0 = cut.iter().map(|p| p.y).min().unwrap_or(0) - 500_000;
+        let y1 = cut.iter().map(|p| p.y).max().unwrap_or(0) + 500_000;
+        structure.push(list("keepout", vec![q(""), list("rect", vec![sym("signal"), um(x0), um(-y1), um(x1), um(-y0)])]));
+    }
+    // NPTH alignment and mounting drills have no numbered copper padstack,
+    // so they need explicit obstacles as well (including rotated slots).
+    for hole in pp_eda_core::board_geom::holes(design).iter().filter(|h| !h.plated) {
+        let b = hole.shape.bbox();
+        let x0 = (b.min.x - 500_000.0).floor() as Nm;
+        let x1 = (b.max.x + 500_000.0).ceil() as Nm;
+        let y0 = (b.min.y - 500_000.0).floor() as Nm;
+        let y1 = (b.max.y + 500_000.0).ceil() as Nm;
+        structure.push(list("keepout", vec![q(""), list("rect", vec![sym("signal"), um(x0), um(-y1), um(x1), um(-y0)])]));
+    }
     let mut vias: BTreeMap<String, (Nm, Nm)> = BTreeMap::new();
     for c in &design.board.net_classes {
         vias.insert(via_name(c.via_diameter, c.via_drill), (c.via_diameter, c.via_drill));
@@ -109,7 +130,12 @@ pub fn write_dsn(design: &Design) -> String {
 
     let mut network = Vec::new();
     for net in &design.nets {
-        let pins: Vec<Sx> = net.nodes.iter().filter(|n| design.component(&n.reference).map(|c| c.footprint.is_some()).unwrap_or(false)).map(|n| q(&format!("{}-{}", n.reference, n.pin))).collect();
+        // The hyphen separates two identifiers in Specctra's pin grammar.
+        // Quoting the entire "R1-1" makes it one component identifier,
+        // so an external router silently sees a board with netless pads.
+        let pins: Vec<Sx> = net.nodes.iter().filter(|n| design.component(&n.reference).map(|c| c.footprint.is_some()).unwrap_or(false)).map(|n| {
+            sym(&format!("{}-{}", q(&n.reference).to_pretty().trim(), q(&n.pin).to_pretty().trim()))
+        }).collect();
         network.push(list("net", vec![q(&net.name), list("pins", pins)]));
     }
     for class in &design.board.net_classes {
@@ -135,7 +161,7 @@ pub fn write_dsn(design: &Design) -> String {
             list("wiring", vec![]),
         ],
     );
-    pcb.to_pretty()
+    Ok(pcb.to_pretty())
 }
 
 /// Write the design's tracks and vias as a Specctra session: what a
@@ -164,6 +190,7 @@ pub fn write_ses(design: &Design) -> String {
 /// added. Nets the design does not have are an error: a session belongs
 /// to the DSN it was routed from.
 pub fn apply_ses(design: &Design, text: &str) -> Result<Design, String> {
+    pp_eda_core::board_geom::validate_footprint_cutouts(design)?;
     // `(string_quote ")` holds a bare quote character; take it out before
     // the general parser sees it.
     let cleaned = text.replace("(string_quote \")", "(string_quote dq)");

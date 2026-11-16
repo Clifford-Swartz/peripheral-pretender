@@ -286,7 +286,7 @@ fn edge_checks(ctx: &mut Ctx, design: &Design, items: &[CopperItem], holes: &[bg
             ctx.push("board-size", Severity::Error, format!("the board is {} x {} mm; the largest is {} x {} mm", mm(w), mm(h), x, y), vec![ItemRef::Outline], b.center(), None, None);
         }
     }
-    let cutouts: Vec<Vec<V>> = design.board.cutouts.iter().map(|c| c.iter().map(|p| p.v()).collect()).collect();
+    let cutouts: Vec<Vec<V>> = bg::cutout_polygons(design).iter().map(|c| c.iter().map(|p| p.v()).collect()).collect();
     let segments = bg::edge_segments(design);
     let required = ctx.rule("min_copper_to_edge", ctx.rules.min_copper_to_edge);
     let one = |ctx: &mut Ctx, item: &ItemRef, shape: &Shape, what: &str| {
@@ -509,6 +509,9 @@ pub fn drc(design: &Design, profile: &Profile) -> Report {
 
 pub fn drc_with(design: &Design, profile: &Profile, options: &DrcOptions) -> Report {
     let mut ctx = Ctx { out: Vec::new(), skipped: Vec::new(), rules: &profile.rules, recommended: &profile.recommended };
+    if let Err(why) = bg::validate_footprint_cutouts(design) {
+        ctx.push("footprint-edge", Severity::Error, why, vec![ItemRef::Outline], V::default(), None, None);
+    }
     let items = bg::copper_items(design);
     let holes = bg::holes(design);
     copper_clearance(&mut ctx, design, &items);

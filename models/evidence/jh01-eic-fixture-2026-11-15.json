@@ -1,0 +1,679 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-15T19:47:27.897512+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "scope": "The Nano EIC/EVSYS pull fixture now uses reviewed unloaded PA04/EXTINT4 instead of LIN-connected PA16. Fact-based preflight rejects loaded/reserved/unbonded choices before creating a workspace; optional --gpio-test-pad selects a validated isolated route. Default PA04 EIC/EVSYS plus TC and alternate PA10/EXTINT10 EIC/EVSYS pass five fresh Renode/silicon pairs, covering both CONFIG banks. RSTC/PORT/DIVAS manual reviews are migrated to source-hashed catalog data: fresh C0 queues now seed 22 reviews/376 prospective entries, without passing statuses.",
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "all_eic_evsys_modes_qualified": false,
+  "model_behavior_changed": false,
+  "results": [
+    {
+      "case": "tc",
+      "peripheral": "TC",
+      "scope": "counting, sync, commands, buffering, compare, rate, 32-bit pairing and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "cdea4eaa061fe5a6fc9107eae78a02563dc6445c40b5ed39107b3eeb7aa8f1b7",
+      "report_path": "E:\\pp-jh01-eic-route1\\p\\.pp\\runs\\13531864-5995-453d-9eec-55d0ca7d95e6\\report.json",
+      "report_sha256": "e9c8555b0ebedac664db75fa620949a760709af48aff557f0226ca6dea63f948",
+      "simulation_revision": 2,
+      "gpio_route": null,
+      "hardware": {
+        "status": "passed",
+        "uart": "PP tc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CTRLA=0x00000000 STATUS=0x01 SYNCBUSY=0x00\ncount8: ovf=0x1 stop=0x0\nreadsync: unsynced-stale=0x1 synced-moves=0x1\nstop/retrigger: stopped=0x1 count=0x00 running=0x0\noneshot: ovf=0x1 stopped=0x1 count=0x00 ovf-again=0x0\ndown: start=0x00 underflow@100us=0x1 near-top=0x1\nperbuf: valid=0x1 PER-read=0x31 valid@ovf=0x0 PER@ovf=0x31\nperbuf locked: top-kept=0x1 valid=0x1 PER-read=0x13 valid@update=0x0 PER@update=0x13\nccbuf: valid=0x1 CC0-read=0x14\nmatch: mc0=0x1 mc1-above-top=0x0\nmfrq: nfrq-ok=0x1 ratio-5=0x1\nrate: ticks-20ms-ok=0x1\ncount32: tc1-slave=0x1 after-reset=0x0\nirq: five-ovf=0x1\nno gclk: enable-busy=0x1 after-gclk=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP tc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CTRLA=0x00000000 STATUS=0x01 SYNCBUSY=0x00\ncount8: ovf=0x1 stop=0x0\nreadsync: unsynced-stale=0x1 synced-moves=0x1\nstop/retrigger: stopped=0x1 count=0x00 running=0x0\noneshot: ovf=0x1 stopped=0x1 count=0x00 ovf-again=0x0\ndown: start=0x00 underflow@100us=0x1 near-top=0x1\nperbuf: valid=0x1 PER-read=0x31 valid@ovf=0x0 PER@ovf=0x31\nperbuf locked: top-kept=0x1 valid=0x1 PER-read=0x13 valid@update=0x0 PER@update=0x13\nccbuf: valid=0x1 CC0-read=0x14\nmatch: mc0=0x1 mc1-above-top=0x0\nmfrq: nfrq-ok=0x1 ratio-5=0x1\nrate: ticks-20ms-ok=0x1\ncount32: tc1-slave=0x1 after-reset=0x0\nirq: five-ovf=0x1\nno gclk: enable-busy=0x1 after-gclk=0x00\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "eic",
+      "peripheral": "EIC",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "7b0904ef41f8340a3c494afe23ec923d04641c0cff4ef66bc490eb8b15cfcdde",
+      "report_path": "E:\\pp-jh01-eic-route1\\p\\.pp\\runs\\e85ad77f-cac1-4e86-88b0-6ea3306cc374\\report.json",
+      "report_sha256": "029e4cb54161464764ca9cd7bd266a7a21d98b473750e26a1b89378d0efd6e13",
+      "simulation_revision": 2,
+      "gpio_route": {
+        "pad": "PA04",
+        "extint": 4
+      },
+      "hardware": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "evsys",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "1eedef8f1af7a5e639f08d90f7fa080a3feaad22157ca597051abcd0994178bf",
+      "report_path": "E:\\pp-jh01-eic-route1\\p\\.pp\\runs\\ae42e5fb-8abd-4c41-998f-9678a6b16083\\report.json",
+      "report_sha256": "31f77fb3887adebfcd5bb5c822262729b9bf2641f1c3bf175c8d0d8afa97e120",
+      "simulation_revision": 2,
+      "gpio_route": {
+        "pad": "PA04",
+        "extint": 4
+      },
+      "hardware": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x04 extint=0x4\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "alternate_route_results": [
+    {
+      "case": "eic",
+      "peripheral": "EIC",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "a147a99ce03529be14741d7f21c8cedd59699fd47138eea403fdcfa99909124d",
+      "report_path": "E:\\pp-jh01-eic-route2\\p\\.pp\\runs\\67f319d0-1993-4e3c-a52a-8cb1ead5a6ce\\report.json",
+      "report_sha256": "d88902c27f95827a06220f99c4cfe69ea7200034d282f5ec72326ae954c0783f",
+      "simulation_revision": 2,
+      "gpio_route": {
+        "pad": "PA10",
+        "extint": 10
+      },
+      "hardware": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x0A extint=0xA\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x0A extint=0xA\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    },
+    {
+      "case": "evsys",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "status": "passed",
+      "same_elf": true,
+      "firmware_sha256": "4435a8c8b05deb267772344f7c89316e26ed63a061963135cc6b10f83a245d63",
+      "report_path": "E:\\pp-jh01-eic-route2\\p\\.pp\\runs\\780dd8fb-28b1-4d73-843f-1677ab7c56a0\\report.json",
+      "report_sha256": "2fadddc7714e2ea3ab2ace7eadd3c831323d78f63e9af211977a66195a9ea4c5",
+      "simulation_revision": 2,
+      "gpio_route": {
+        "pad": "PA10",
+        "extint": 10
+      },
+      "hardware": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x0A extint=0xA\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": "idle"
+      },
+      "simulation": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nfixture-eic: group=0x0 pin=0x0A extint=0xA\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "62231c2c7098a25513dc67d47a54af4ebf105c363c707dd222f7d49c80a42264",
+          "model_and_runner_files": 131
+        },
+        "diagnostics": {
+          "available": true,
+          "source": "Renode logger at Noisy/Debug and above",
+          "begin_observed": true,
+          "end_observed": true,
+          "warning_count": 0,
+          "error_count": 0,
+          "summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "tail": [],
+          "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+        }
+      }
+    }
+  ],
+  "default_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-matrix1.json",
+      "sha256": "5987362bd808962430a7838cf44564654a215b90a97d9f9214048aafdb22fc37"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-eic-route1\\p\\.pp\\runs\\aaabe84e-d76d-4512-a7f9-28390217d0e0\\suite-report.json",
+      "sha256": "85fcb0ca68bcb5cd9117b42b2704c68c83e42c38d1d5175f2136de858642f9c6"
+    },
+    "fresh_cases": 3
+  },
+  "upper_matrix": {
+    "receipt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-matrix2.json",
+      "sha256": "5bb1314c922ff604647b508115ddceecf096027df01fd8f16d83715791bd2150"
+    },
+    "child": {
+      "path": "E:\\pp-jh01-eic-route2\\p\\.pp\\runs\\35e062db-43a8-4fdf-8f69-70319ce89ccc\\suite-report.json",
+      "sha256": "3f2b3072a3fc8a265a78813ee876af5d4dae546ef98f21cef8a6abbe1362fb0a"
+    },
+    "fresh_cases": 2
+  },
+  "route_plans": [
+    {
+      "path": "E:\\pp-jh01-eic-route1\\p\\.pp\\gpio-test-route.json",
+      "sha256": "664b32b4af1a4bc668629b112bc79e84f8d7edfc59a6e0d87001ca9ff6898d76",
+      "contents": {
+        "schema": "pp-eic-pull-plan/1",
+        "board": "ev29g58a",
+        "device": "pic32cm5164jh01048",
+        "pad": "PA04",
+        "group": 0,
+        "pin": 4,
+        "extint": 4,
+        "pmux": 0,
+        "board_connections": [],
+        "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+        "qualification_facts_sha256": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
+        "header_sha256": "162ab77ab0f772fb53d9689027db669c8ade9ee502924280a2dfabd08a842422",
+        "eic_event_generators": [
+          {
+            "index": 16,
+            "name": "EIC_EXTINT_0",
+            "instance": "EIC"
+          },
+          {
+            "index": 17,
+            "name": "EIC_EXTINT_1",
+            "instance": "EIC"
+          },
+          {
+            "index": 18,
+            "name": "EIC_EXTINT_2",
+            "instance": "EIC"
+          },
+          {
+            "index": 19,
+            "name": "EIC_EXTINT_3",
+            "instance": "EIC"
+          },
+          {
+            "index": 20,
+            "name": "EIC_EXTINT_4",
+            "instance": "EIC"
+          },
+          {
+            "index": 21,
+            "name": "EIC_EXTINT_5",
+            "instance": "EIC"
+          },
+          {
+            "index": 22,
+            "name": "EIC_EXTINT_6",
+            "instance": "EIC"
+          },
+          {
+            "index": 23,
+            "name": "EIC_EXTINT_7",
+            "instance": "EIC"
+          },
+          {
+            "index": 24,
+            "name": "EIC_EXTINT_8",
+            "instance": "EIC"
+          },
+          {
+            "index": 25,
+            "name": "EIC_EXTINT_9",
+            "instance": "EIC"
+          },
+          {
+            "index": 26,
+            "name": "EIC_EXTINT_10",
+            "instance": "EIC"
+          },
+          {
+            "index": 27,
+            "name": "EIC_EXTINT_11",
+            "instance": "EIC"
+          },
+          {
+            "index": 28,
+            "name": "EIC_EXTINT_12",
+            "instance": "EIC"
+          },
+          {
+            "index": 29,
+            "name": "EIC_EXTINT_13",
+            "instance": "EIC"
+          },
+          {
+            "index": 30,
+            "name": "EIC_EXTINT_14",
+            "instance": "EIC"
+          },
+          {
+            "index": 31,
+            "name": "EIC_EXTINT_15",
+            "instance": "EIC"
+          }
+        ],
+        "expected_line": "fixture-eic: group=0x0 pin=0x04 extint=0x4",
+        "scope": "Reviewed unloaded pin for pull-only digital EIC/EVSYS stimulus; not electrical, full EIC or full EVSYS qualification."
+      }
+    },
+    {
+      "path": "E:\\pp-jh01-eic-route2\\p\\.pp\\gpio-test-route.json",
+      "sha256": "e667ac3d863a36ef0b6dde90e7aa6760e6544234dcea0260132b31e1231e0d50",
+      "contents": {
+        "schema": "pp-eic-pull-plan/1",
+        "board": "ev29g58a",
+        "device": "pic32cm5164jh01048",
+        "pad": "PA10",
+        "group": 0,
+        "pin": 10,
+        "extint": 10,
+        "pmux": 0,
+        "board_connections": [],
+        "descriptor_sha256": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
+        "qualification_facts_sha256": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
+        "header_sha256": "63ad8a6673e1e03817d1a586851d74db4ee8d146d8641169857e3b4da0b07f3a",
+        "eic_event_generators": [
+          {
+            "index": 16,
+            "name": "EIC_EXTINT_0",
+            "instance": "EIC"
+          },
+          {
+            "index": 17,
+            "name": "EIC_EXTINT_1",
+            "instance": "EIC"
+          },
+          {
+            "index": 18,
+            "name": "EIC_EXTINT_2",
+            "instance": "EIC"
+          },
+          {
+            "index": 19,
+            "name": "EIC_EXTINT_3",
+            "instance": "EIC"
+          },
+          {
+            "index": 20,
+            "name": "EIC_EXTINT_4",
+            "instance": "EIC"
+          },
+          {
+            "index": 21,
+            "name": "EIC_EXTINT_5",
+            "instance": "EIC"
+          },
+          {
+            "index": 22,
+            "name": "EIC_EXTINT_6",
+            "instance": "EIC"
+          },
+          {
+            "index": 23,
+            "name": "EIC_EXTINT_7",
+            "instance": "EIC"
+          },
+          {
+            "index": 24,
+            "name": "EIC_EXTINT_8",
+            "instance": "EIC"
+          },
+          {
+            "index": 25,
+            "name": "EIC_EXTINT_9",
+            "instance": "EIC"
+          },
+          {
+            "index": 26,
+            "name": "EIC_EXTINT_10",
+            "instance": "EIC"
+          },
+          {
+            "index": 27,
+            "name": "EIC_EXTINT_11",
+            "instance": "EIC"
+          },
+          {
+            "index": 28,
+            "name": "EIC_EXTINT_12",
+            "instance": "EIC"
+          },
+          {
+            "index": 29,
+            "name": "EIC_EXTINT_13",
+            "instance": "EIC"
+          },
+          {
+            "index": 30,
+            "name": "EIC_EXTINT_14",
+            "instance": "EIC"
+          },
+          {
+            "index": 31,
+            "name": "EIC_EXTINT_15",
+            "instance": "EIC"
+          }
+        ],
+        "expected_line": "fixture-eic: group=0x0 pin=0x0A extint=0xA",
+        "scope": "Reviewed unloaded pin for pull-only digital EIC/EVSYS stimulus; not electrical, full EIC or full EVSYS qualification.",
+        "prepared_header": "/*\n * PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A) wiring for the hello image.\n *\n * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).\n */\n\n#ifndef BOARD_H\n#define BOARD_H\n\n#include \"pic32cm5164jh01048.h\"\n\n#define BOARD_BANNER     \"PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\"\n#define BOARD_DID_EXPECTED  \"(expected 0x11060x02)\"\n\n/* EV29G58A wiring (DS70005552): nEDBG VCOM on SERCOM1, LED0 on PA19. */\n#define VCOM_USART          (&SERCOM1_REGS->USART_INT)\n#define VCOM_IRQn           SERCOM1_IRQn\n#define VCOM_Handler        SERCOM1_Handler\n#define VCOM_HANDLER_NAME   \"SERCOM1_Handler\"\n#define VCOM_IRQ_LABEL      \"irq10\"\n#define LED0_GROUP          (&PORT_REGS->GROUP[0])  /* group 0 = port A */\n#define LED0_MASK           PORT_PA19               /* active low */\n#define PP_BOARD_BOOT_LED_PIN 19U /* DS70005552: LED1 on PA19; INEN readback */\n/* SW0: PA27 to ground (board user guide) */\n#define SW0_GROUP           (&PORT_REGS->GROUP[0])\n#define SW0_PIN             27U\n\n/* GCLK0 runs from OSC48M divided by 1 once sys_initialize() returns. */\n#define CPU_CLOCK_HZ        48000000U\n\n/* Pull-only stimulus: reviewed unloaded PA04/EXTINT4. PA16 is LIN TX. */\n#define TEST_PIN_GROUP (&PORT_REGS->GROUP[0])\n#define TEST_PIN 10U\n#define TEST_EXTINT 10U\n#define PP_GPIO_TEST_ROUTE_REPORT 1\n#define PP_TC0_HANDLER     TC0_5_Handler /* TC0 and TC5 share IRQ20 */\n#define PP_CCL_LOCAL_ENABLE_PROTECTION 1\n#define PP_CCL_INTERNAL_STIMULUS 1 /* PA08/PA09 I2C bias prevents pull-only LUT1 inputs */\n/* Free, bonded alternatives, away from the Nano touch electrodes. */\n#define PP_CCL_OUT0_GROUP 0U\n#define PP_CCL_OUT0_PIN   7U\n#define PP_CCL_OUT1_GROUP 0U\n#define PP_CCL_OUT1_PIN   11U\n#define PP_CCL_IN5_GROUP  0U\n#define PP_CCL_IN5_PIN    10U\n#define PP_TCC_BUFFER_COMMAND_WAIT 1\n#define PP_TCC_OFF_PA24_LEVEL 0U /* explicitly biased by the TCC fixture */\n#define PP_TCC_OFF_PA24_PULLDOWN 1 /* unloaded Nano pad must not be assumed low */\n#define PP_TCC_IDLE_PA08_LEVEL 1U /* Nano I2C pull-up R25 holds a released pad high */\n#define PP_NVM_C0_TIMING 1 /* observed C0 timings; nvmctrl verifies the exact DID */\n\n#endif /* BOARD_H */\n",
+        "source_header_sha256": "162ab77ab0f772fb53d9689027db669c8ade9ee502924280a2dfabd08a842422"
+      }
+    }
+  ],
+  "previous_full_16_case_matrix": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-spibuf-full-matrix1.json",
+    "sha256": "ecf11f7d9c9bf316343135ff53e28f6fa6373c1a8801ae24e1480443a4e719fe"
+  },
+  "migrated_reviews": {
+    "snapshot": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-manual-mode-plans-before1.json",
+      "sha256": "551a291feabd2bc333f0380cf2c3f4782c1a142681f14ef09c268afb7de5a1a2"
+    },
+    "instances": 3,
+    "modes": 24,
+    "mode_ids_preserved": true,
+    "port_led_scope_clarified_as_digital": true,
+    "passing_statuses_inherited": false
+  },
+  "inputs": {
+    "tools/pp/gpio_fixture.py": "7322d5c0621cdb699b2a43bf37dd807349fb82d0c115ec8918fc0cf4c1e756c7",
+    "tools/pp/board_modes.py": "5ba3ffd63217382cc4eafed5e72a65741249d59d4c806be27f06f010c69379c4",
+    "scripts/prepare_firmware_peripheral_fixture.py": "fd4446c1d3136aea10283a59d44164b25c685bc85d7691535e0e26a2c0460fc4",
+    "firmware/hello/boards/pic32cm_jh01_cnano/board.h": "162ab77ab0f772fb53d9689027db669c8ade9ee502924280a2dfabd08a842422",
+    "firmware/hello/tests/eic.c": "198d2f1d1ecaa5c68e7b0c58d7a28070d1d208aa9ed85e4cbf29a2bd2f00733d",
+    "firmware/hello/tests/evsys.c": "b4565b6d8c49d3fe587196d9dca09f88f37fac72f9fe5d6d138ceb665cd6cd33",
+    "firmware/hello/tests/evprobe.c": "6bcd204c086db0573a9c2b2512a0359d507d8b65dd4f2a1fa6a68299b6488888",
+    "tools/pp_web/boards/ev29g58a/mode-plan.json": "d1d881bc7706881905384e28f27a9f4cb2ff2b48af04bf26b74f9e60a49dd7fd",
+    "tests/test_gpio_fixture.py": "288651167b2c7def81e0a9a4bd118149dc745614483372fa25b80ba2ea3298f4",
+    "tests/test_board_modes.py": "bc69f68ee788bfa35e913c12c2218fbb4e0d39bb988908511cf3963dba23c340",
+    "tests/test_peripheral_fixture.py": "1a40ea620cb393dedae35fca8cf4f99cad8e90e874500da1428555d6ff1c48f7",
+    "docs/design/board-qualification.md": "88b9cd03ce139f017f1c4ccd73007790a818edcafcd73e7923933f3063e167cf"
+  },
+  "proof_files": [
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-loaded-pin-before1.json",
+      "sha256": "7ecc347f04a35c36f86871511701cf07fed949eadea6fb87f8259f3a04829282"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-manual-mode-plans-before1.json",
+      "sha256": "551a291feabd2bc333f0380cf2c3f4782c1a142681f14ef09c268afb7de5a1a2"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\research-debug\\jh01-pa16-legacy-board.h",
+      "sha256": "77920d567b8b7eb0843f1bb39a93d162b64de936f2e4ac2bef11f2d93dad8f98"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-matrix1.json",
+      "sha256": "5987362bd808962430a7838cf44564654a215b90a97d9f9214048aafdb22fc37"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-matrix2.json",
+      "sha256": "5bb1314c922ff604647b508115ddceecf096027df01fd8f16d83715791bd2150"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-tests1.xml",
+      "sha256": "edef54944eee03c0a823ea98fa8b6508181eb90d19cf13e6dbaab8567cb745ae"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-tests2.xml",
+      "sha256": "a9f1f1bc3403be61761dd86c517cf76aea65a78d5bc534818a4b39336376d00c"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-mc00-regression1.json",
+      "sha256": "1a53cc9ebbad899b18b51e7cc9bef5ff9560fec0cf4ffda96dc4ce008cf241d6"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-upper-evprobe-build1.log",
+      "sha256": "cd7da9e77beb5cb073f65a80ea883034708b1fd6e856560fccd909d06e6fed4d"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-restore1.json",
+      "sha256": "03f40476dab4dd53246d3b9a5d264ff6a4f8effe5a80f27114f5c58f4fec058f"
+    },
+    {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-eic-route-demo-health1.json",
+      "sha256": "0c1b225eb14308252227a4f3a00a4cf67457687cb272ebf45098e7ddc07e4075"
+    }
+  ],
+  "remaining": [
+    "EIC and EVSYS still lack complete reviewed mode inventories. The tested digital pull/IRQ/clock/event subset and two routes do not qualify all pins, NMI/filter/debounce/wake/clock/error modes or electrical limits.",
+    "Review the remaining 31 descriptor-instance inventories, starting with EIC/EVSYS and ADC0/ADC1; bind exact clocks, events, aliases, interrupts, loads and fixtures.",
+    "All 376 catalog modes remain prospective/incomplete. Timer, RSTC/PORT/DIVAS, NVMCTRL/CCL, serial, debug/UI/integration/PP-chat work remains open.",
+    "PA19 optical polarity remains a guide/schematic conflict. Migrated PORT scope explicitly describes digital levels, not optical validation.",
+    "Legacy MC00 EIC/EVSYS builds match recorded physical goldens on Renode; this is no new physical MC00 or AVR claim. The previous fresh 16-case matrix remains its own dated record; these are five affected-case pairs.",
+    "The optional evprobe high-bank source compiles but was not run as a new characterization/qualification case. Existing legacy boards without facts keep their defaults and cannot use the override."
+  ]
+}

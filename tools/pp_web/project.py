@@ -100,6 +100,7 @@ class Project:
                      "ui": {"view": "simulation", "selected": None}}
         self.data["components"] = deepcopy(saved.get("components") or [])
         self.data["nets"] = deepcopy(saved.get("nets") or [])
+        self.data["connections"] = deepcopy(saved.get("connections") or [])
         for view in VIEWS:
             placements = (saved.get("views", {}).get(view, {})
                           .get("placements", {}))
@@ -113,6 +114,9 @@ class Project:
             self.data["views"]["circuit"]["hide_unused"] = sorted(
                 {h for h in hidden if isinstance(h, str)})
         saved_pcb = saved.get("views", {}).get("pcb", {})
+        self.data['views']['pcb']['simulate_routed'] = saved_pcb.get('simulate_routed') is True
+        if isinstance(saved_pcb.get("native"), dict):
+            self.data["views"]["pcb"]["native"] = deepcopy(saved_pcb["native"])
         for key in ("outline", "layers", "routes"):
             if isinstance(saved_pcb.get(key), list):
                 self.data["views"]["pcb"][key] = deepcopy(saved_pcb[key])
@@ -158,9 +162,30 @@ class Project:
             components.append(item)
             return item
 
-        def pin(c, number, name, ends, group=None):
+        def pin(c, number, name, ends, group=None, legacy_end=None):
             ends = [e for e in ends if isinstance(e, str) and e]
             pid = str(uuid5(UUID(c["id"]), str(number)))
+            previous = old.get(c["source"], {})
+            if previous.get("id") == c["id"]:
+                # A catalog can gain physical header contacts after a design
+                # was wired through bare MCU pads. Carry one old pad identity
+                # onto its first contact, then retain it by contact number on
+                # later reconciles and reloads. Other aliases remain distinct.
+                prior = previous.get("pins", [])
+                candidates = [p for p in prior if p.get("number") == str(number)]
+                if legacy_end and legacy_end.startswith("pin:") and "/" in legacy_end:
+                    pad = legacy_end.rsplit("/", 1)[1]
+                    candidates += [p for p in prior if p.get("number") == pad and
+                                   p.get("endpoints") == [legacy_end]]
+                claimed = {p["id"] for p in c["pins"]}
+                for candidate in candidates:
+                    try:
+                        identity = str(UUID(str(candidate["id"])))
+                    except (ValueError, KeyError, TypeError):
+                        continue
+                    if identity not in claimed:
+                        pid = identity
+                        break
             p = {"id": pid, "number": str(number), "name": name,
                  "endpoints": ends, "connectable": bool(ends)}
             if group:
@@ -239,7 +264,7 @@ class Project:
                 for end, h in sorted(t.holes().items()):
                     number = end.split("/", 1)[1]
                     pin(c, number, h.get("label") or number, [end, h["net"]],
-                        number.rsplit(".", 1)[0])
+                        number.rsplit(".", 1)[0], legacy_end=h["net"])
                     exposed.add(h["net"])
                 for pad in t.pads:
                     end = f"pin:{t.key}/{pad}"
@@ -342,14 +367,22 @@ class Project:
         primary = {p["endpoints"][0]: p["id"] for c in components
                    for p in c["pins"] if p["endpoints"]}
 
-        def reference(end):
+        def reference(end, preferred=None):
+            if preferred is not None and (preferred == ports.get(end) or
+                                          preferred in aliases.get(end, ())):
+                return preferred
             return ports.get(end) or primary.get(end) or \
                 next(iter(sorted(aliases.get(end, ()))), None)
 
-        self.data["connections"] = [
-            {"id": str(uuid5(UUID(self.data["id"]), "wire:"+json_wire(a, b))),
-             "a": reference(a), "b": reference(b), "kind": "wire"}
-            for a, b in bench.data["wires"]]
+        previous_wires = {c.get("id"):c for c in self.data.get("connections", [])
+                          if isinstance(c, dict) and c.get("kind") == "wire"}
+        connections = []
+        for a, b in bench.data["wires"]:
+            wid = str(uuid5(UUID(self.data["id"]), "wire:"+json_wire(a, b)))
+            previous = previous_wires.get(wid, {})
+            connections.append({"id": wid, "a": reference(a, previous.get("a")),
+                                "b": reference(b, previous.get("b")), "kind": "wire"})
+        self.data["connections"] = connections
         for c, p, end in plugs:
             own = {q["id"] for q in c["pins"]}
             other = ports.get(end) or primary.get(end) or next(

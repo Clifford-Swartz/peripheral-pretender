@@ -4,7 +4,9 @@
  * (docs/research/peripherals/adc-u2247.md).
  * Run: py -m tools.periph check mc00 adcseq
  *
- * Bare EV15N46A. ADC0 (and ADC1) on GCLK0 (48 MHz), REFCTRL INTVCC2,
+ * Legacy defaults: bare EV15N46A. Reviewed other boards use a generated
+ * pp_adcseq_plan.h for exact identity, GPIO, events, clocks and DMA IDs.
+ * ADC0 (and ADC1) on GCLK0 (48 MHz), REFCTRL INTVCC2,
  * inputs SCALEDVDDCORE (0x1A) and SCALEDVDDANA (0x1B), no pins. Times in
  * CPU cycles (48 MHz); DIV32 makes a CLK_ADC 32 of them. Times are
  * compared as differences between settings, and values as orders: the
@@ -21,14 +23,25 @@
 #define A0              ADC0_REGS
 #define A1              ADC1_REGS
 #define DM              DMAC_REGS
+#if defined(__has_include)
+#if __has_include("pp_adcseq_plan.h")
+#include "pp_adcseq_plan.h"
+#endif
+#endif
+#if defined(PP_ADCSEQ_REVIEWED_PLAN_REQUIRED) && !defined(PP_ADCSEQ_PLAN_PRESENT)
+#error "Prepare the exact-board peripheral fixture to generate reviewed ADC sequence bindings"
+#endif
+#ifndef PP_ADCSEQ_PLAN_PRESENT
 #define GA              0U
 #define FUNC_A          0U
 #define PIN_IN          2U                      /* PA02, EXTINT2 */
-#define GEN_EIC2        16U
+#define EXTINT_IN       2U
+#define GEN_EIC_INPUT   16U
 #define GEN_ADC0_RESRDY 67U
 #define USER_ADC0_START 28U
 #define USER_ADC0_SYNC  29U
 #define TRIG_ADC0       36U     /* the ATDF's DMAC_ID_RESRDY; dmac.h's is wrong */
+#endif
 #define CORE            0x1AU
 #define ANA             0x1BU
 #define TMO             SCOPE_CYC(20000)
@@ -50,6 +63,7 @@ static void sync_adc(adc_registers_t *a)
 {
     for (uint32_t i = 0; a->ADC_SYNCBUSY != 0U && i < 200000U; i++) {
     }
+    if (a->ADC_SYNCBUSY != 0U) { failures++; }
 }
 
 static void put_exact(const char *name, uint32_t value, uint32_t expect)
@@ -80,6 +94,7 @@ static uint32_t wait_resrdy(adc_registers_t *a, uint32_t t0)
 {
     while (!(a->ADC_INTFLAG & ADC_INTFLAG_RESRDY_Msk)) {
         if (scope_since(t0) > TMO) {
+            failures++;
             return 0xFFFFFF;
         }
     }
@@ -344,6 +359,15 @@ int main(void)
 {
     sys_initialize();
     console_puts("PP adcseq: " BOARD_BANNER "\r\n");
+#ifdef PP_ADCSEQ_PLAN_PRESENT
+    if ((DSU_REGS->DSU_DID & PP_ADCSEQ_DID_MASK) != PP_ADCSEQ_DID) {
+        console_puts("adcseq: exact device/revision mismatch\r\n");
+        failures++;
+        test_exit();
+        return 0;
+    }
+    console_puts(PP_ADCSEQ_ROUTE_LINE "\r\n");
+#endif
     MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_ADC0_Msk |
                                 MCLK_APBCMASK_ADC1_Msk |
                                 MCLK_APBCMASK_EVSYS_Msk;
@@ -364,13 +388,19 @@ int main(void)
     EIC_REGS->EIC_CTRLA = EIC_CTRLA_SWRST_Msk;
     for (uint32_t i = 0; EIC_REGS->EIC_SYNCBUSY != 0U && i < 200000U; i++) {
     }
-    EIC_REGS->EIC_CONFIG0 = 0x4U << (4U * PIN_IN);          /* HIGH */
-    EIC_REGS->EIC_ASYNCH = 1U << PIN_IN;
-    EIC_REGS->EIC_EVCTRL = 1U << PIN_IN;
+    if (EIC_REGS->EIC_SYNCBUSY != 0U) { failures++; }
+#if EXTINT_IN < 8U
+    EIC_REGS->EIC_CONFIG0 = 0x4U << (4U * EXTINT_IN);      /* HIGH */
+#else
+    EIC_REGS->EIC_CONFIG1 = 0x4U << (4U * (EXTINT_IN % 8U));
+#endif
+    EIC_REGS->EIC_ASYNCH = 1U << EXTINT_IN;
+    EIC_REGS->EIC_EVCTRL = 1U << EXTINT_IN;
     EIC_REGS->EIC_CTRLA = EIC_CTRLA_ENABLE_Msk;
     for (uint32_t i = 0; EIC_REGS->EIC_SYNCBUSY != 0U && i < 200000U; i++) {
     }
-    EVSYS_REGS->EVSYS_CHANNEL[0] = EVSYS_CHANNEL_EVGEN(GEN_EIC2) |
+    if (EIC_REGS->EIC_SYNCBUSY != 0U) { failures++; }
+    EVSYS_REGS->EVSYS_CHANNEL[0] = EVSYS_CHANNEL_EVGEN(GEN_EIC_INPUT) |
                                    EVSYS_CHANNEL_PATH_ASYNCHRONOUS;
     scope_start();
 

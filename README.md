@@ -9,7 +9,8 @@ with an empty layout state. See [the shared project model](docs/design/electroni
 
 **Microchip dev boards that run your firmware, without the board.**
 
-A QEMU digital twin of PIC32CM, SAM E51 and AVR boards and 38 MikroE Click boards, checked
+A digital twin with Renode as the preferred engine and QEMU as a reference and
+compatibility fallback, covering PIC32CM, SAM E51 and AVR boards and 38 MikroE Click boards, checked
 against silicon. A live board view, a logic-analyzer timeline, fault injection and exact replay,
 in VS Code, in CI, or driven by an AI assistant over MCP.
 

@@ -113,8 +113,12 @@ class RunOptions:
     # "qemu" (pp-qemu), or "renode": the board of @machine on Renode
     # (tools.pp_renode), until PP:EXIT or the timeout, with the circuit in
     # the same lockstep; what only pp-qemu has (gdb, trace events, input,
-    # extra arguments, the model backlog) is refused or empty there
+    # extra arguments) is refused there; model diagnostics use Renode's logger
     engine: str = "qemu"
+    revision: int | None = None  # explicit Renode silicon revision
+    mips: int | None = None
+    max_block_size: int | None = None
+    nvm_timing_profile: str | None = None
 
 
 @dataclass
@@ -136,9 +140,15 @@ class RunResult:
     warnings: list[str] = field(default_factory=list)
     analog: dict | None = None      # the analog host's report (--circuit)
     engine: str = "qemu"
+    diagnostics: dict | None = None
+    execution: dict | None = None
+    nvm_timing: dict | None = None
 
     def to_dict(self) -> dict:
-        return dataclasses.asdict(self)
+        result = dataclasses.asdict(self)
+        if result['nvm_timing'] is None:
+            result.pop('nvm_timing')
+        return result
 
 
 def run(options: RunOptions) -> RunResult:
@@ -265,7 +275,11 @@ def _run_renode(options: RunOptions, elf: Path) -> RunResult:
     try:
         res = renode_run(elf, board, RENODE_MAX_S, timeout,
                          circuit=options.circuit, tick_us=options.tick_us,
-                         wave=options.circuit_wave, until_exit=True)
+                         wave=options.circuit_wave, until_exit=True, diagnostics=True,
+                         **({"revision": options.revision} if options.revision is not None else {}),
+                         **({"mips": options.mips} if options.mips is not None else {}),
+                         **({"max_block_size": options.max_block_size} if options.max_block_size is not None else {}),
+                         **({"nvm_timing_profile": options.nvm_timing_profile} if options.nvm_timing_profile is not None else {}))
     except (RenodeNotFound, HostError, cosim.CosimError, ValueError) as e:
         raise RunnerError(str(e)) from e
     duration = time.monotonic() - t0
@@ -285,7 +299,7 @@ def _run_renode(options: RunOptions, elf: Path) -> RunResult:
         status=status,
         firmware_exit=res.firmware_exit,
         uart=res.uart.replace("\r\n", "\n"),
-        unimplemented_summary=LogSummary().as_dict(),
+        unimplemented_summary=(res.diagnostics or {}).get('summary', LogSummary().as_dict()),
         trace=None,
         qemu_stderr_tail="",
         qemu_returncode=None,
@@ -294,6 +308,10 @@ def _run_renode(options: RunOptions, elf: Path) -> RunResult:
         elf=str(elf),
         command=[sys.executable, "-m", "tools.pp_renode", "run", str(elf),
                  "--board", board,
+                 *(["--revision", str(options.revision)] if options.revision is not None else []),
+                 *(["--mips", str(options.mips)] if options.mips is not None else []),
+                 *(["--max-block-size", str(options.max_block_size)] if options.max_block_size is not None else []),
+                 *(["--nvm-timing-profile", options.nvm_timing_profile] if options.nvm_timing_profile is not None else []),
                  *(["--circuit", str(options.circuit)]
                    if options.circuit is not None else [])],
         detail=None if status == STATUS_EXIT else
@@ -301,6 +319,9 @@ def _run_renode(options: RunOptions, elf: Path) -> RunResult:
         warnings=warnings,
         analog=res.analog,
         engine="renode",
+        diagnostics=res.diagnostics,
+        execution=getattr(res, "execution", None),
+        nvm_timing=getattr(res, "nvm_timing", None),
     )
 
 
@@ -403,6 +424,25 @@ def build_command(qemu: Path, elf: Path, options: RunOptions,
 
 
 def _check_options(options: RunOptions) -> None:
+    if options.nvm_timing_profile is not None:
+        if options.engine != 'renode':
+            raise RunnerError('NVM timing profiles require the Renode engine')
+        from tools.pp_renode.nvm_timing import PROFILE_IDS
+        if type(options.nvm_timing_profile) is not str or options.nvm_timing_profile not in PROFILE_IDS:
+            raise RunnerError('Unknown NVM timing profile')
+    if options.mips is not None or options.max_block_size is not None:
+        if options.engine != "renode":
+            raise RunnerError("Explicit CPU execution settings require the Renode engine")
+        from tools.pp_renode.execution import settings
+        try:
+            settings(options.mips, options.max_block_size)
+        except ValueError as exc:
+            raise RunnerError(str(exc)) from exc
+    if options.revision is not None:
+        if options.engine != "renode":
+            raise RunnerError("An explicit revision currently requires the Renode engine")
+        if type(options.revision) is not int or not 0 <= options.revision <= 15:
+            raise RunnerError("revision must be an integer from 0 to 15")
     if options.timeout_s is not None and options.timeout_s <= 0:
         raise RunnerError("timeout must be positive")
     shift = options.icount_shift

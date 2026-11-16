@@ -16,6 +16,7 @@ console UART writes to a file there, read back when the run ends.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -23,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -48,6 +50,9 @@ class Result:
     # counted (cosim.stats())
     analog: dict | None = None
     host_s: float = 0.0         # host seconds the virtual time took
+    diagnostics: dict | None = None
+    execution: dict | None = None
+    nvm_timing: dict | None = None
 
 
 def find_renode() -> Path:
@@ -82,20 +87,28 @@ def _monitor_path(p: Path) -> str:
     p = p.resolve()
     if sys.platform == "win32" and " " in str(p):
         import ctypes
+        # Log files do not exist yet. Resolve the existing ancestor's short
+        # name, then append the new components; querying the new file fails.
+        ancestor, missing = p, []
+        while not ancestor.exists() and ancestor.parent != ancestor:
+            missing.insert(0, ancestor.name)
+            ancestor = ancestor.parent
         buf = ctypes.create_unicode_buffer(1024)
-        if ctypes.windll.kernel32.GetShortPathNameW(str(p), buf, 1024):
-            p = Path(buf.value)
+        if ctypes.windll.kernel32.GetShortPathNameW(str(ancestor), buf, 1024):
+            p = Path(buf.value).joinpath(*missing)
     return p.as_posix()
 
 
 def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
         timeout_s: float = 120.0, *, mips: int | None = None,
+        max_block_size: int | None = None,
+        nvm_timing_profile: str | None = None,
         revision: int | None = None, serial: list[int] | None = None,
         clicks: dict[str, str] | None = None,
         circuit: str | os.PathLike[str] | None = None,
         tick_us: float = 1000.0, wave: str | os.PathLike[str] | None = None,
         cosim_log: str | os.PathLike[str] | None = None,
-        until_exit: bool = False) -> Result:
+        until_exit: bool = False, diagnostics: bool = False) -> Result:
     """Run @elf for @seconds of virtual time; @mips: the CPU's rate
     (Renode's default otherwise; with a circuit, cosim.MIPS, pp-qemu's
     rate in its circuit runs); @revision, @serial, @clicks (slot ->
@@ -108,19 +121,32 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
     @until_exit, the run ends at the firmware's PP:EXIT if that comes
     before @seconds."""
     from .host import Host, current
+    from .execution import settings
+    requested_execution = settings(mips, max_block_size)
+    nvm_options = {}
+    if nvm_timing_profile is not None:
+        from .nvm_timing import profile
+        folder = store.board(board)
+        if folder is None:
+            raise ValueError('Unknown simulation board: ' + board)
+        selected_board = json.loads((folder / 'board.json').read_text(encoding='utf8'))
+        profile(nvm_timing_profile, selected_board['device'], revision)
+        nvm_options['nvm_timing_profile'] = nvm_timing_profile
     until_exit = until_exit or circuit is not None
     if circuit is not None and mips is None:
         from .cosim import MIPS as mips
-    if current() is not None or until_exit:
+    if current() is not None or until_exit or diagnostics or requested_execution or nvm_options:
         # A run that ends at PP:EXIT is driven through the monitor: a
         # Renode of its own when none is shared
         host = current() or Host()
         try:
             return _run_shared(host, elf, board, seconds, timeout_s,
-                               mips=mips, revision=revision, serial=serial,
+                               mips=mips, max_block_size=max_block_size,
+                               requested_execution=requested_execution, revision=revision, serial=serial,
                                clicks=clicks, circuit=circuit,
                                tick_us=tick_us, wave=wave,
-                               cosim_log=cosim_log, until_exit=until_exit)
+                               cosim_log=cosim_log, until_exit=until_exit,
+                               diagnostics=diagnostics, **nvm_options)
         finally:
             if current() is None:
                 host.close()
@@ -204,23 +230,30 @@ def _run_sliced(host, flag: Path, seconds: float, timeout_s: float) -> float:
 
 def _run_shared(host, elf: Path, board: str, seconds: float,
                 timeout_s: float, *, mips: int | None,
+                max_block_size: int | None = None, requested_execution: dict | None = None,
                 circuit=None, tick_us: float = 1000.0, wave=None,
-                cosim_log=None, until_exit: bool = False, **opts) -> Result:
+                cosim_log=None, until_exit: bool = False,
+                diagnostics: bool = False, **opts) -> Result:
     """run() in @host: the same commands, through its monitor."""
     from . import cosim
     from .host import MONITOR_ERROR, HostDead
     analog_host = None
     twin: dict = {}
     ran, host_s = seconds, 0.0
+    token = uuid.uuid4().hex
     with tempfile.TemporaryDirectory(prefix="pp-renode-",
                                      ignore_cleanup_errors=True) as tmp:
         out = Path(tmp)
         plat = generate(board, out, elf=elf, **opts)
+        from .nvm_timing import receipt as nvm_receipt
+        timing_expected = nvm_receipt(getattr(plat, 'nvm_timing', None), plat.repl)
+        timing_result = None
         if not plat.console:
             raise ValueError(f"{board}: no console SERCOM")
         uart, logf = out / "uart.txt", out / "renode.log"
         flag = out / "exit.flag"
         extra = ""
+        execution = None
         if circuit is not None:
             if not plat.port:
                 raise cosim.CosimError(f"{board}: no PORT model on Renode "
@@ -228,13 +261,20 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
             analog_host = _analog_host(circuit, tick_us, wave, cosim_log)
         host.begin(logf)
         try:
+            if diagnostics:
+                from .diagnostics import marker_command, markers
+                for command in ["logLevel -1 file", marker_command(markers(token)[0])]:
+                    said = host.execute(command)
+                    if MONITOR_ERROR in said:
+                        raise ValueError("Renode diagnostic logging could not be enabled: " + said)
+            from .execution import commands as execution_commands, observe
             for command in [
                     f'mach create "{board}"',
                     f"machine LoadPlatformDescription "
                     f"@{_monitor_path(plat.repl)}",
                     *plat.setup,
                     *plat.load(elf),          # the core's loader (wave2)
-                    *([f"cpu PerformanceInMips {mips}"] if mips else []),
+                    *execution_commands(mips, max_block_size),
                     f"{plat.console} CreateFileBackend "
                     f"@{_monitor_path(out)}/uart.txt true",
                     *([_exit_hook(plat.console, flag)] if until_exit
@@ -247,6 +287,9 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
                     extra = f"\n{command}: {said}\n"
                     break
             else:
+                if requested_execution:
+                    execution = {"requested": requested_execution,
+                                 "before": observe(host, requested_execution), "verified": False}
                 t0 = time.monotonic()
                 if until_exit:
                     ran = _run_sliced(host, flag, seconds, timeout_s)
@@ -257,6 +300,15 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
                     twin = cosim.stats(host.execute(
                         f"{cosim.path(plat)} Stats"))
                     host.execute(f"{cosim.path(plat)} Disconnect")
+                if execution is not None:
+                    execution["after"] = observe(host, requested_execution)
+                    if execution["after"] != execution["before"]:
+                        raise ValueError("Renode execution settings changed during simulation")
+                    execution["verified"] = True
+                if timing_expected is not None:
+                    if nvm_receipt(getattr(plat, 'nvm_timing', None), plat.repl) != timing_expected:
+                        raise ValueError('NVM timing platform configuration changed during simulation')
+                    timing_result = timing_expected
         except HostDead as exc:
             extra += f"\n[pp_renode] {exc}\n"
             host.close()
@@ -265,7 +317,15 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
                 analog_host.kill()
             raise
         finally:
-            host.end()
+            try:
+                if diagnostics and host.alive():
+                    try:
+                        host.execute(marker_command(markers(token)[1], drain=True))
+                    finally:
+                        # Restore the shared host's normal level for its next use.
+                        host.execute("logLevel 1 file")
+            finally:
+                host.end()
         analog = None
         if analog_host:
             if not twin:
@@ -277,6 +337,9 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
             if uart.is_file() else ""
         log = (logf.read_text(encoding="utf-8", errors="replace")
                if logf.is_file() else "") + extra
+        if timing_expected is not None and timing_result is None:
+            raise ValueError('NVM timing configuration was not loaded and verified')
     m = EXIT.search(text)
+    from .diagnostics import summarize
     return Result(text, int(m.group(1)) if m else None, ran, log, analog,
-                  host_s)
+                  host_s, summarize(log, token) if diagnostics else None, execution, timing_result)

@@ -1,0 +1,2210 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-15T07:07:28.527046+00:00",
+  "board": "ev29g58a",
+  "device": "pic32cm5164jh01048",
+  "silicon_revision": 2,
+  "engine": "renode",
+  "probe_serial": "MC020093005RYN000804",
+  "execution": {
+    "mips": 48,
+    "max_block_size": 1
+  },
+  "summary": {
+    "paired_passes": [
+      "tc",
+      "rtc",
+      "dmac",
+      "adc",
+      "dac",
+      "eic",
+      "evsys",
+      "ccl",
+      "ac",
+      "nvmctrl",
+      "tcc",
+      "nvmecc",
+      "nvmprofile",
+      "divas"
+    ],
+    "workflow_passes": [
+      "boardboot"
+    ],
+    "selected_cases": 15,
+    "all_selected_cases_passed": true,
+    "matrix_status": "coverage_gap",
+    "matrix_completed": true,
+    "uniform_fresh_run": true,
+    "whole_board_qualified": false,
+    "execution_attested_in_all_cases": true,
+    "unresolved_standard_cases": []
+  },
+  "matrix": {
+    "report": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\a77d12be-a478-4d61-9730-048fa9f9847d\\suite-report.json",
+      "sha256": "495956eea1d4cacd8c30547a62885be28c5d54ecd0ae341006480e7bdb8c1797"
+    },
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-matrix1.json",
+      "sha256": "904a8532f08e191daf09187342143327c28bdcfc4413f6826bed266589869e9c"
+    },
+    "host_pid": 55228,
+    "builds": 15,
+    "hardware_programs": 15,
+    "runtime": {
+      "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+      "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+      "model_and_runner_files": 129
+    }
+  },
+  "results": [
+    {
+      "case": "tc",
+      "kind": "peripheral",
+      "peripheral": "TC",
+      "scope": "counting, sync, commands, buffering, compare, rate, 32-bit pairing and IRQ",
+      "status": "passed",
+      "firmware_sha256": "e7aa69d8774ea377aa97a5ae51ec0658d2407b3307357ac521eb4c3846b00de1",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5a7b37e0-1745-45aa-80d5-144decd9e318\\report.json",
+      "report_sha256": "266c11e900658910ad6b60feb6f318266806a46793713fc0f9ee23def05b9cc0",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP tc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CTRLA=0x00000000 STATUS=0x01 SYNCBUSY=0x00\ncount8: ovf=0x1 stop=0x0\nreadsync: unsynced-stale=0x1 synced-moves=0x1\nstop/retrigger: stopped=0x1 count=0x00 running=0x0\noneshot: ovf=0x1 stopped=0x1 count=0x00 ovf-again=0x0\ndown: start=0x00 underflow@100us=0x1 near-top=0x1\nperbuf: valid=0x1 PER-read=0x31 valid@ovf=0x0 PER@ovf=0x31\nperbuf locked: top-kept=0x1 valid=0x1 PER-read=0x13 valid@update=0x0 PER@update=0x13\nccbuf: valid=0x1 CC0-read=0x14\nmatch: mc0=0x1 mc1-above-top=0x0\nmfrq: nfrq-ok=0x1 ratio-5=0x1\nrate: ticks-20ms-ok=0x1\ncount32: tc1-slave=0x1 after-reset=0x0\nirq: five-ovf=0x1\nno gclk: enable-busy=0x1 after-gclk=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgdGM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkNCnJlc2V0OiBDVFJMQT0weDAwMDAwMDAwIFNUQVRVUz0weDAxIFNZTkNCVVNZPTB4MDANCmNvdW50ODogb3ZmPTB4MSBzdG9wPTB4MA0KcmVhZHN5bmM6IHVuc3luY2VkLXN0YWxlPTB4MSBzeW5jZWQtbW92ZXM9MHgxDQpzdG9wL3JldHJpZ2dlcjogc3RvcHBlZD0weDEgY291bnQ9MHgwMCBydW5uaW5nPTB4MA0Kb25lc2hvdDogb3ZmPTB4MSBzdG9wcGVkPTB4MSBjb3VudD0weDAwIG92Zi1hZ2Fpbj0weDANCmRvd246IHN0YXJ0PTB4MDAgdW5kZXJmbG93QDEwMHVzPTB4MSBuZWFyLXRvcD0weDENCnBlcmJ1ZjogdmFsaWQ9MHgxIFBFUi1yZWFkPTB4MzEgdmFsaWRAb3ZmPTB4MCBQRVJAb3ZmPTB4MzENCnBlcmJ1ZiBsb2NrZWQ6IHRvcC1rZXB0PTB4MSB2YWxpZD0weDEgUEVSLXJlYWQ9MHgxMyB2YWxpZEB1cGRhdGU9MHgwIFBFUkB1cGRhdGU9MHgxMw0KY2NidWY6IHZhbGlkPTB4MSBDQzAtcmVhZD0weDE0DQptYXRjaDogbWMwPTB4MSBtYzEtYWJvdmUtdG9wPTB4MA0KbWZycTogbmZycS1vaz0weDEgcmF0aW8tNT0weDENCnJhdGU6IHRpY2tzLTIwbXMtb2s9MHgxDQpjb3VudDMyOiB0YzEtc2xhdmU9MHgxIGFmdGVyLXJlc2V0PTB4MA0KaXJxOiBmaXZlLW92Zj0weDENCm5vIGdjbGs6IGVuYWJsZS1idXN5PTB4MSBhZnRlci1nY2xrPTB4MDANClBQOkVYSVQgMA0K",
+        "raw_sha256": "97c668e28f7ca511daa44e1e1f9a17b950bf563d5bf7ef0dadf8f983e16e80ef",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 1,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP tc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CTRLA=0x00000000 STATUS=0x01 SYNCBUSY=0x00\ncount8: ovf=0x1 stop=0x0\nreadsync: unsynced-stale=0x1 synced-moves=0x1\nstop/retrigger: stopped=0x1 count=0x00 running=0x0\noneshot: ovf=0x1 stopped=0x1 count=0x00 ovf-again=0x0\ndown: start=0x00 underflow@100us=0x1 near-top=0x1\nperbuf: valid=0x1 PER-read=0x31 valid@ovf=0x0 PER@ovf=0x31\nperbuf locked: top-kept=0x1 valid=0x1 PER-read=0x13 valid@update=0x0 PER@update=0x13\nccbuf: valid=0x1 CC0-read=0x14\nmatch: mc0=0x1 mc1-above-top=0x0\nmfrq: nfrq-ok=0x1 ratio-5=0x1\nrate: ticks-20ms-ok=0x1\ncount32: tc1-slave=0x1 after-reset=0x0\nirq: five-ovf=0x1\nno gclk: enable-busy=0x1 after-gclk=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgdGM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkKcmVzZXQ6IENUUkxBPTB4MDAwMDAwMDAgU1RBVFVTPTB4MDEgU1lOQ0JVU1k9MHgwMApjb3VudDg6IG92Zj0weDEgc3RvcD0weDAKcmVhZHN5bmM6IHVuc3luY2VkLXN0YWxlPTB4MSBzeW5jZWQtbW92ZXM9MHgxCnN0b3AvcmV0cmlnZ2VyOiBzdG9wcGVkPTB4MSBjb3VudD0weDAwIHJ1bm5pbmc9MHgwCm9uZXNob3Q6IG92Zj0weDEgc3RvcHBlZD0weDEgY291bnQ9MHgwMCBvdmYtYWdhaW49MHgwCmRvd246IHN0YXJ0PTB4MDAgdW5kZXJmbG93QDEwMHVzPTB4MSBuZWFyLXRvcD0weDEKcGVyYnVmOiB2YWxpZD0weDEgUEVSLXJlYWQ9MHgzMSB2YWxpZEBvdmY9MHgwIFBFUkBvdmY9MHgzMQpwZXJidWYgbG9ja2VkOiB0b3Ata2VwdD0weDEgdmFsaWQ9MHgxIFBFUi1yZWFkPTB4MTMgdmFsaWRAdXBkYXRlPTB4MCBQRVJAdXBkYXRlPTB4MTMKY2NidWY6IHZhbGlkPTB4MSBDQzAtcmVhZD0weDE0Cm1hdGNoOiBtYzA9MHgxIG1jMS1hYm92ZS10b3A9MHgwCm1mcnE6IG5mcnEtb2s9MHgxIHJhdGlvLTU9MHgxCnJhdGU6IHRpY2tzLTIwbXMtb2s9MHgxCmNvdW50MzI6IHRjMS1zbGF2ZT0weDEgYWZ0ZXItcmVzZXQ9MHgwCmlycTogZml2ZS1vdmY9MHgxCm5vIGdjbGs6IGVuYWJsZS1idXN5PTB4MSBhZnRlci1nY2xrPTB4MDAKUFA6RVhJVCAwCg==",
+        "raw_sha256": "c9eb7044c1717212b755feda60a60061a92dbabc2c2df3153bd8adc703e29ff9",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.656,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5a7b37e0-1745-45aa-80d5-144decd9e318\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5a7b37e0-1745-45aa-80d5-144decd9e318\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "rtc",
+      "kind": "peripheral",
+      "peripheral": "RTC",
+      "scope": "counting, periodic flags, compare, calendar, alarm, IRQ and clock gating",
+      "status": "passed",
+      "firmware_sha256": "f4d1f227f0c7d5391b025924e00075fdc00b6067dcd908c5eafbd61f47b1098d",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\61a10c1e-6f68-4d75-ae39-b2cc94fe491d\\report.json",
+      "report_sha256": "51c8bc0c5515443603a34c82bffec6433f09cd17f9cbbe2d23d6e32c38a6f3f5",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP rtc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nafter swrst: CTRLA=0x0000 SYNCBUSY=0x00 RTCSEL=0x00\nmode0: rate-100ms-ok=0x1\nperiodic: per0-2=0x07 per7=0x0\nmatchclr: cmp0=0x1 cmp0+ovf=0x8100 restarted=0x1\nmode1: ovf=0x1 cmp0=0x1 cmp1=0x0\ncalendar: leap=0x00BA0000 plain=0x04C20000 alarm=0x1\nirq: three-cmp0=0x1\nno clock: enable-busy=0x1 after-clock=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgcnRjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQphZnRlciBzd3JzdDogQ1RSTEE9MHgwMDAwIFNZTkNCVVNZPTB4MDAgUlRDU0VMPTB4MDANCm1vZGUwOiByYXRlLTEwMG1zLW9rPTB4MQ0KcGVyaW9kaWM6IHBlcjAtMj0weDA3IHBlcjc9MHgwDQptYXRjaGNscjogY21wMD0weDEgY21wMCtvdmY9MHg4MTAwIHJlc3RhcnRlZD0weDENCm1vZGUxOiBvdmY9MHgxIGNtcDA9MHgxIGNtcDE9MHgwDQpjYWxlbmRhcjogbGVhcD0weDAwQkEwMDAwIHBsYWluPTB4MDRDMjAwMDAgYWxhcm09MHgxDQppcnE6IHRocmVlLWNtcDA9MHgxDQpubyBjbG9jazogZW5hYmxlLWJ1c3k9MHgxIGFmdGVyLWNsb2NrPTB4MDANClBQOkVYSVQgMA0K",
+        "raw_sha256": "396cc67f22a5c34775a364032d8d45c4dbcfd655cae0d0631281c4bba3e9cd68",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 2,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP rtc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nafter swrst: CTRLA=0x0000 SYNCBUSY=0x00 RTCSEL=0x00\nmode0: rate-100ms-ok=0x1\nperiodic: per0-2=0x07 per7=0x0\nmatchclr: cmp0=0x1 cmp0+ovf=0x8100 restarted=0x1\nmode1: ovf=0x1 cmp0=0x1 cmp1=0x0\ncalendar: leap=0x00BA0000 plain=0x04C20000 alarm=0x1\nirq: three-cmp0=0x1\nno clock: enable-busy=0x1 after-clock=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgcnRjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCmFmdGVyIHN3cnN0OiBDVFJMQT0weDAwMDAgU1lOQ0JVU1k9MHgwMCBSVENTRUw9MHgwMAptb2RlMDogcmF0ZS0xMDBtcy1vaz0weDEKcGVyaW9kaWM6IHBlcjAtMj0weDA3IHBlcjc9MHgwCm1hdGNoY2xyOiBjbXAwPTB4MSBjbXAwK292Zj0weDgxMDAgcmVzdGFydGVkPTB4MQptb2RlMTogb3ZmPTB4MSBjbXAwPTB4MSBjbXAxPTB4MApjYWxlbmRhcjogbGVhcD0weDAwQkEwMDAwIHBsYWluPTB4MDRDMjAwMDAgYWxhcm09MHgxCmlycTogdGhyZWUtY21wMD0weDEKbm8gY2xvY2s6IGVuYWJsZS1idXN5PTB4MSBhZnRlci1jbG9jaz0weDAwClBQOkVYSVQgMAo=",
+        "raw_sha256": "38699643629604a793ecf9c0cdd7552f2a176c2ce0f8d60be929bfe0f7972268",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 7.078,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\61a10c1e-6f68-4d75-ae39-b2cc94fe491d\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\61a10c1e-6f68-4d75-ae39-b2cc94fe491d\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "dmac",
+      "kind": "peripheral",
+      "peripheral": "DMAC",
+      "scope": "memory transfers, descriptors, triggers, arbitration, CRC, events and IRQ",
+      "status": "passed",
+      "firmware_sha256": "db403c1d36f43befc110df0de6a16b23afb6147a9b2d00979962598089417335",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5e8fbeb4-e201-4127-b7e5-48881dd15430\\report.json",
+      "report_sha256": "430e21ef65b1a93b967e4fb4252e6fd56ec6165220dd51a1bf141403af6f94e3",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0019 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZG1hYzogUElDMzJDTTUxNjRKSDAxMDQ4IG9uIFBJQzMyQ00gSkgwMSBDdXJpb3NpdHkgTmFubysgVG91Y2ggKEVWMjlHNThBKQ0KcmVzZXQgY3RybD0weDAwMDAgcW9zPTB4MkEgY2hzdGF0dXM9MHgwMCBvaw0KbWFza3MgY3JjY3RybD0weDNGMEYgcHJpY3RybD0weDhGOEY4RjhGIGNoaWQ9MHgwRiBjaGN0cmxiPTB4MDBDMDNGN0YgY2hjdHJsYT0weDQwIG9rDQpjaGlkMTJfMTUgcmVhZHNfY2g5PTB4MDAwMDA5MDAgd3JpdGVfaWdub3JlZD0weDAwMDAwOTAwIG9rDQpjb3B5IGVuYWJsZV93Yj0weDBDMDEgc3d0cmlnPTB4MDAwIG9rPTB4NDAgZ3VhcmQ9MHgxIGNoYW49MHgyMDAgd2I9MHgwQzAwIHdiY250PTB4MDAwMCBlbmFibGVfd2I9MHgwRDAxIHN3dHJpZz0weDAwMCBvaz0weDQwIGd1YXJkPTB4MSBjaGFuPTB4MjAwIHdiPTB4MEQwMCB3YmNudD0weDAwMDAgZW5hYmxlX3diPTB4MEUwMSBzd3RyaWc9MHgwMDAgb2s9MHg0MCBndWFyZD0weDEgY2hhbj0weDIwMCB3Yj0weDBFMDAgd2JjbnQ9MHgwMDAwIG9rDQpzdGVwcyBzcmNfeDRfbGFzdD0weDBDIGRzdF94ND0weDAwMDEwMjAzIGdhcHM9MHhBNSBvaw0KYnRjbnQwIGNoYW49MHgyMDAgb2sNCndyaXRlYmFjayB3Yl9zdGFsZT0weDAwMDggYWN0aXZlPTB4MDAwNTgyMDAgd2JfYWZ0ZXJfbG9zcz0weDAwMDUgb2sNCnN3dHJpZyBkaXNhYmxlZD0weDAwMSBwZW5kPTB4MDAwIGZpcmVkX2F0X2VuYWJsZT0weDAwMDcgdGhyZWVfd3JpdGVzPTB4MDIgb2sNCmFjdGlvbnMgd2JuZXh0PTB4MjAwMDAyQzAgdHJpZ2dlcnM9MHgwQyBvaz0weDBDIHdibmV4dD0weDIwMDAwMkMwIHRyaWdnZXJzPTB4MDMgb2s9MHgwQyB0cmlnZ2Vycz0weDAxIG9rPTB4MEMgb2sNCnRjbXBsIG5vYWN0X21pZGRsZT0weDAwMiBub2FjdF9sYXN0PTB4MjAwIGludF9taWRkbGU9MHgyMDIgaW50X2xhc3Q9MHgyMDAgb2sNCmJsb2NrYWN0X3N1c3BlbmQgbWlkZGxlPTB4NDIyIG9rPTB4NCBjbWRfcmVhZHM9MHgwIGxhc3Q9MHg0MjIgb2s9MHg4IHJlc3VtZV9sYXN0PTB4NTYyIG9rDQpyZXN1bWVfZmlyc3QgY2hhbj0weDIwMCBvaw0KaW52YWxpZCBhdF9lbmFibGU9MHg1NDIgd2JfdW50b3VjaGVkPTB4Q0NDQyBwZW5kaW5nPTB4NTUyIHNlY29uZD0weDU0MiBmaXhlZD0weDcwMCBvaw0KYnVzX2Vycm9yIGNoYW49MHgxMDAgd2JjbnQ9MHgwMDA0IG9rDQpkaXNhYmxlX21pZCBtb3ZlZD0weDA3IHdiY250PTB4MDAxOSBmbGFncz0weDAgb2sNCmRtYWVuYWJsZV9vZmYgY3RybD0weDBGMDAgZW5hYmxlPTB4MDIgb2sNCnN1c3BlbmRfY21kIGNoYW49MHg0MTIgd2JjbnQ9MHgwMDE5IHBlbmRjaD0weDAwMiBva19hZnRlcj0weDIwIGRvbmU9MHgyMDAgb2sNCnRjX3RyaWdnZXIgMTBtcz0weDBCIG9rXzMwbXM9MHgxNCBvaw0KYXJiaXRyYXRpb24gc3RhdGljID0weDIwIHJvdW5kX3JvYmluID0weDIwIGx2bHByaT0weDAwMDAwMDgwIGFfaGlnaGVyID0weDIwIGJfbGV2ZWxfb2ZmID0weDIwIGJfcGVuZGluZz0weDAwMiBvaw0KY3JjX2lvIGNyYzE2PTB4MDAwMDMxQzMgY3JjMTZfZmZmZj0weDAwMDAyOUIxIGNyYzMyPTB4Q0JGNDM5MjYgcmF3MT0weDEyMDhDNDNFIGhhbGY9MHhDRUNFRTI4OCB3b3JkPTB4Q0VDRUUyODggZW5hYmxlX2tlcHQ9MHgwMDA0IG9rDQpjcmNfY2hhbm5lbCBpZGxlPTB4MCBidXN5PTB4MSBkb25lPTB4MCBzdW09MHhDRUNFRTI4OCBvaw0KcHJvdGVjdCBiYXNlPTB4MSBjcmNjdHJsPTB4MDAwMCBjaGN0cmxiPTB4MDA4MDFCNDAgc3dyc3RfaWdub3JlZD0weDAyIG9rDQpzd3JzdCBwcmk9MHgwMDAwMDAwMCBkYmdfa2VwdD0weDAxIHFvcz0weDJBIGNoM2I9MHgwMDAwMDAwMCBvaw0KaW50cGVuZCBpcD0weDAyMDUgaXM9MHgwMjAgY2xlYXJlZD0weDAwMDAgY2g1PTB4MCBvaw0KZXZlbnRfb3V0IGJsb2NrPTB4MDAwMyBiZWF0PTB4MDAwQyBvaw0KZXZlbnRfaW4gdHJpZz0weDUgc3VzcGVuZGVkPTB4NDEyIG5vdF9yZXN1bWVkPTB4NDEyIG9rDQppcnEgbj0weDIgZmlyc3Q9MHgwMjAwIHNlY29uZD0weDAyMEIgb2sNClBQOkVYSVQgMA0K",
+        "raw_sha256": "5fce00685f807639c6bec6049fc28ab0e42af4000115ffab613e5823c06ad91e",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 3,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP dmac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrl=0x0000 qos=0x2A chstatus=0x00 ok\nmasks crcctrl=0x3F0F prictrl=0x8F8F8F8F chid=0x0F chctrlb=0x00C03F7F chctrla=0x40 ok\nchid12_15 reads_ch9=0x00000900 write_ignored=0x00000900 ok\ncopy enable_wb=0x0C01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0C00 wbcnt=0x0000 enable_wb=0x0D01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0D00 wbcnt=0x0000 enable_wb=0x0E01 swtrig=0x000 ok=0x40 guard=0x1 chan=0x200 wb=0x0E00 wbcnt=0x0000 ok\nsteps src_x4_last=0x0C dst_x4=0x00010203 gaps=0xA5 ok\nbtcnt0 chan=0x200 ok\nwriteback wb_stale=0x0008 active=0x00058200 wb_after_loss=0x0005 ok\nswtrig disabled=0x001 pend=0x000 fired_at_enable=0x0007 three_writes=0x02 ok\nactions wbnext=0x200002C0 triggers=0x0C ok=0x0C wbnext=0x200002C0 triggers=0x03 ok=0x0C triggers=0x01 ok=0x0C ok\ntcmpl noact_middle=0x002 noact_last=0x200 int_middle=0x202 int_last=0x200 ok\nblockact_suspend middle=0x422 ok=0x4 cmd_reads=0x0 last=0x422 ok=0x8 resume_last=0x562 ok\nresume_first chan=0x200 ok\ninvalid at_enable=0x542 wb_untouched=0xCCCC pending=0x552 second=0x542 fixed=0x700 ok\nbus_error chan=0x100 wbcnt=0x0004 ok\ndisable_mid moved=0x07 wbcnt=0x0019 flags=0x0 ok\ndmaenable_off ctrl=0x0F00 enable=0x02 ok\nsuspend_cmd chan=0x412 wbcnt=0x0018 pendch=0x002 ok_after=0x20 done=0x200 ok\ntc_trigger 10ms=0x0B ok_30ms=0x14 ok\narbitration static =0x20 round_robin =0x20 lvlpri=0x00000080 a_higher =0x20 b_level_off =0x20 b_pending=0x002 ok\ncrc_io crc16=0x000031C3 crc16_ffff=0x000029B1 crc32=0xCBF43926 raw1=0x1208C43E half=0xCECEE288 word=0xCECEE288 enable_kept=0x0004 ok\ncrc_channel idle=0x0 busy=0x1 done=0x0 sum=0xCECEE288 ok\nprotect base=0x1 crcctrl=0x0000 chctrlb=0x00801B40 swrst_ignored=0x02 ok\nswrst pri=0x00000000 dbg_kept=0x01 qos=0x2A ch3b=0x00000000 ok\nintpend ip=0x0205 is=0x020 cleared=0x0000 ch5=0x0 ok\nevent_out block=0x0003 beat=0x000C ok\nevent_in trig=0x5 suspended=0x412 not_resumed=0x412 ok\nirq n=0x2 first=0x0200 second=0x020B ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZG1hYzogUElDMzJDTTUxNjRKSDAxMDQ4IG9uIFBJQzMyQ00gSkgwMSBDdXJpb3NpdHkgTmFubysgVG91Y2ggKEVWMjlHNThBKQpyZXNldCBjdHJsPTB4MDAwMCBxb3M9MHgyQSBjaHN0YXR1cz0weDAwIG9rCm1hc2tzIGNyY2N0cmw9MHgzRjBGIHByaWN0cmw9MHg4RjhGOEY4RiBjaGlkPTB4MEYgY2hjdHJsYj0weDAwQzAzRjdGIGNoY3RybGE9MHg0MCBvawpjaGlkMTJfMTUgcmVhZHNfY2g5PTB4MDAwMDA5MDAgd3JpdGVfaWdub3JlZD0weDAwMDAwOTAwIG9rCmNvcHkgZW5hYmxlX3diPTB4MEMwMSBzd3RyaWc9MHgwMDAgb2s9MHg0MCBndWFyZD0weDEgY2hhbj0weDIwMCB3Yj0weDBDMDAgd2JjbnQ9MHgwMDAwIGVuYWJsZV93Yj0weDBEMDEgc3d0cmlnPTB4MDAwIG9rPTB4NDAgZ3VhcmQ9MHgxIGNoYW49MHgyMDAgd2I9MHgwRDAwIHdiY250PTB4MDAwMCBlbmFibGVfd2I9MHgwRTAxIHN3dHJpZz0weDAwMCBvaz0weDQwIGd1YXJkPTB4MSBjaGFuPTB4MjAwIHdiPTB4MEUwMCB3YmNudD0weDAwMDAgb2sKc3RlcHMgc3JjX3g0X2xhc3Q9MHgwQyBkc3RfeDQ9MHgwMDAxMDIwMyBnYXBzPTB4QTUgb2sKYnRjbnQwIGNoYW49MHgyMDAgb2sKd3JpdGViYWNrIHdiX3N0YWxlPTB4MDAwOCBhY3RpdmU9MHgwMDA1ODIwMCB3Yl9hZnRlcl9sb3NzPTB4MDAwNSBvawpzd3RyaWcgZGlzYWJsZWQ9MHgwMDEgcGVuZD0weDAwMCBmaXJlZF9hdF9lbmFibGU9MHgwMDA3IHRocmVlX3dyaXRlcz0weDAyIG9rCmFjdGlvbnMgd2JuZXh0PTB4MjAwMDAyQzAgdHJpZ2dlcnM9MHgwQyBvaz0weDBDIHdibmV4dD0weDIwMDAwMkMwIHRyaWdnZXJzPTB4MDMgb2s9MHgwQyB0cmlnZ2Vycz0weDAxIG9rPTB4MEMgb2sKdGNtcGwgbm9hY3RfbWlkZGxlPTB4MDAyIG5vYWN0X2xhc3Q9MHgyMDAgaW50X21pZGRsZT0weDIwMiBpbnRfbGFzdD0weDIwMCBvawpibG9ja2FjdF9zdXNwZW5kIG1pZGRsZT0weDQyMiBvaz0weDQgY21kX3JlYWRzPTB4MCBsYXN0PTB4NDIyIG9rPTB4OCByZXN1bWVfbGFzdD0weDU2MiBvawpyZXN1bWVfZmlyc3QgY2hhbj0weDIwMCBvawppbnZhbGlkIGF0X2VuYWJsZT0weDU0MiB3Yl91bnRvdWNoZWQ9MHhDQ0NDIHBlbmRpbmc9MHg1NTIgc2Vjb25kPTB4NTQyIGZpeGVkPTB4NzAwIG9rCmJ1c19lcnJvciBjaGFuPTB4MTAwIHdiY250PTB4MDAwNCBvawpkaXNhYmxlX21pZCBtb3ZlZD0weDA3IHdiY250PTB4MDAxOSBmbGFncz0weDAgb2sKZG1hZW5hYmxlX29mZiBjdHJsPTB4MEYwMCBlbmFibGU9MHgwMiBvawpzdXNwZW5kX2NtZCBjaGFuPTB4NDEyIHdiY250PTB4MDAxOCBwZW5kY2g9MHgwMDIgb2tfYWZ0ZXI9MHgyMCBkb25lPTB4MjAwIG9rCnRjX3RyaWdnZXIgMTBtcz0weDBCIG9rXzMwbXM9MHgxNCBvawphcmJpdHJhdGlvbiBzdGF0aWMgPTB4MjAgcm91bmRfcm9iaW4gPTB4MjAgbHZscHJpPTB4MDAwMDAwODAgYV9oaWdoZXIgPTB4MjAgYl9sZXZlbF9vZmYgPTB4MjAgYl9wZW5kaW5nPTB4MDAyIG9rCmNyY19pbyBjcmMxNj0weDAwMDAzMUMzIGNyYzE2X2ZmZmY9MHgwMDAwMjlCMSBjcmMzMj0weENCRjQzOTI2IHJhdzE9MHgxMjA4QzQzRSBoYWxmPTB4Q0VDRUUyODggd29yZD0weENFQ0VFMjg4IGVuYWJsZV9rZXB0PTB4MDAwNCBvawpjcmNfY2hhbm5lbCBpZGxlPTB4MCBidXN5PTB4MSBkb25lPTB4MCBzdW09MHhDRUNFRTI4OCBvawpwcm90ZWN0IGJhc2U9MHgxIGNyY2N0cmw9MHgwMDAwIGNoY3RybGI9MHgwMDgwMUI0MCBzd3JzdF9pZ25vcmVkPTB4MDIgb2sKc3dyc3QgcHJpPTB4MDAwMDAwMDAgZGJnX2tlcHQ9MHgwMSBxb3M9MHgyQSBjaDNiPTB4MDAwMDAwMDAgb2sKaW50cGVuZCBpcD0weDAyMDUgaXM9MHgwMjAgY2xlYXJlZD0weDAwMDAgY2g1PTB4MCBvawpldmVudF9vdXQgYmxvY2s9MHgwMDAzIGJlYXQ9MHgwMDBDIG9rCmV2ZW50X2luIHRyaWc9MHg1IHN1c3BlbmRlZD0weDQxMiBub3RfcmVzdW1lZD0weDQxMiBvawppcnEgbj0weDIgZmlyc3Q9MHgwMjAwIHNlY29uZD0weDAyMEIgb2sKUFA6RVhJVCAwCg==",
+        "raw_sha256": "dddca9992a4400ae7e2cbb25fe2c8154cd89a99fe94e1f56353710414e8b6edf",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.25,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5e8fbeb4-e201-4127-b7e5-48881dd15430\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5e8fbeb4-e201-4127-b7e5-48881dd15430\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "adc",
+      "kind": "peripheral",
+      "peripheral": "ADC",
+      "scope": "internal supply/reference conversions and reference gating; external A0 is informational",
+      "status": "passed",
+      "firmware_sha256": "ac75b9bae29591be3b43c2f0bdad26b53cb370eef14f4802a127aa21fc136bed",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\725753b0-81fd-4d32-991e-61c6e73a306e\\report.json",
+      "report_sha256": "173ffaf3699ba61b405b8741fd658cd77cc539b786a177d78d11f5bae2fa3df2",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP adc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nintref without vrefoe: stalls ok\nvddana mv=0x0D4B\nvddana4/vddana code=0x03F8 expect=0x0400 ok\nvddcore4/vddana code=0x015C expect=0x0169 ok\nvddana4/intref code=0x0D1C expect=0x0D47 ok\nintref/intvcc0 code=0x07AE expect=0x07B3 ok\nPP:EXIT 0\na0 code=0x0952 mv=0x0782\n",
+        "raw_base64": "UFAgYWRjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQppbnRyZWYgd2l0aG91dCB2cmVmb2U6IHN0YWxscyBvaw0KdmRkYW5hIG12PTB4MEQ0Qg0KdmRkYW5hNC92ZGRhbmEgY29kZT0weDAzRjggZXhwZWN0PTB4MDQwMCBvaw0KdmRkY29yZTQvdmRkYW5hIGNvZGU9MHgwMTVDIGV4cGVjdD0weDAxNjkgb2sNCnZkZGFuYTQvaW50cmVmIGNvZGU9MHgwRDFDIGV4cGVjdD0weDBENDcgb2sNCmludHJlZi9pbnR2Y2MwIGNvZGU9MHgwN0FFIGV4cGVjdD0weDA3QjMgb2sNClBQOkVYSVQgMA0KYTAgY29kZT0weDA5NTIgbXY9MHgwNzgyDQo=",
+        "raw_sha256": "0ba78ca9c54b3a0cd2932a01a2774401cdb56bd22abcf6905aedb302fb1cf4e8",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 4,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP adc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nintref without vrefoe: stalls ok\nvddana mv=0x0CE3\nvddana4/vddana code=0x0400 expect=0x0400 ok\nvddcore4/vddana code=0x0174 expect=0x0174 ok\nvddana4/intref code=0x0CE3 expect=0x0CDF ok\nintref/intvcc0 code=0x07F1 expect=0x07F1 ok\nPP:EXIT 0\na0 code=0x0000 mv=0x0000\n",
+        "raw_base64": "UFAgYWRjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCmludHJlZiB3aXRob3V0IHZyZWZvZTogc3RhbGxzIG9rCnZkZGFuYSBtdj0weDBDRTMKdmRkYW5hNC92ZGRhbmEgY29kZT0weDA0MDAgZXhwZWN0PTB4MDQwMCBvawp2ZGRjb3JlNC92ZGRhbmEgY29kZT0weDAxNzQgZXhwZWN0PTB4MDE3NCBvawp2ZGRhbmE0L2ludHJlZiBjb2RlPTB4MENFMyBleHBlY3Q9MHgwQ0RGIG9rCmludHJlZi9pbnR2Y2MwIGNvZGU9MHgwN0YxIGV4cGVjdD0weDA3RjEgb2sKUFA6RVhJVCAwCmEwIGNvZGU9MHgwMDAwIG12PTB4MDAwMAo=",
+        "raw_sha256": "3290eba47ca51ad1155e5f7d18dfb0092a5824308c59980b7c729710eefb2df5",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.938,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\725753b0-81fd-4d32-991e-61c6e73a306e\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\725753b0-81fd-4d32-991e-61c6e73a306e\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "dac",
+      "kind": "peripheral",
+      "peripheral": "DAC",
+      "scope": "DAC-to-ADC internal readback, reference selections and transfer points",
+      "status": "passed",
+      "firmware_sha256": "89e1db3c7a4143b8ed11efd7afae584dbd997a5c122b6f3d6d76d334945adcdb",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c6f9f852-a8ae-4e15-bdff-07a96ddd2e97\\report.json",
+      "report_sha256": "bfb3e340b8dbd6351b383a7f8a838c222255a63571ac8f73d4e5a2b384be21ec",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP dac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nvddana mv=0x0D4B\nready loops=0x00000000 ok\ndac set=0x0000 vddana code=0x0000 expect=0x0000 ok\ndac set=0x0100 vddana code=0x03FC expect=0x0400 ok\ndac set=0x0200 vddana code=0x07F8 expect=0x0801 ok\ndac set=0x0300 vddana code=0x0BFA expect=0x0C02 ok\ndac set=0x03FF vddana code=0x0FF6 expect=0x0FFF ok\ndac=1023 intref code=0x04D0 expect=0x04D0 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZGFjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQp2ZGRhbmEgbXY9MHgwRDRCDQpyZWFkeSBsb29wcz0weDAwMDAwMDAwIG9rDQpkYWMgc2V0PTB4MDAwMCB2ZGRhbmEgY29kZT0weDAwMDAgZXhwZWN0PTB4MDAwMCBvaw0KZGFjIHNldD0weDAxMDAgdmRkYW5hIGNvZGU9MHgwM0ZDIGV4cGVjdD0weDA0MDAgb2sNCmRhYyBzZXQ9MHgwMjAwIHZkZGFuYSBjb2RlPTB4MDdGOCBleHBlY3Q9MHgwODAxIG9rDQpkYWMgc2V0PTB4MDMwMCB2ZGRhbmEgY29kZT0weDBCRkEgZXhwZWN0PTB4MEMwMiBvaw0KZGFjIHNldD0weDAzRkYgdmRkYW5hIGNvZGU9MHgwRkY2IGV4cGVjdD0weDBGRkYgb2sNCmRhYz0xMDIzIGludHJlZiBjb2RlPTB4MDREMCBleHBlY3Q9MHgwNEQwIG9rDQpQUDpFWElUIDANCg==",
+        "raw_sha256": "a2cfc66b01b8771f5abaf203b171e97eb704808bd5fe5a591a7bcab69bb704af",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 5,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP dac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nvddana mv=0x0CE3\nready loops=0x00000000 ok\ndac set=0x0000 vddana code=0x0000 expect=0x0000 ok\ndac set=0x0100 vddana code=0x0400 expect=0x0400 ok\ndac set=0x0200 vddana code=0x0801 expect=0x0801 ok\ndac set=0x0300 vddana code=0x0C02 expect=0x0C02 ok\ndac set=0x03FF vddana code=0x0FFF expect=0x0FFF ok\ndac=1023 intref code=0x04F7 expect=0x04F7 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZGFjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCnZkZGFuYSBtdj0weDBDRTMKcmVhZHkgbG9vcHM9MHgwMDAwMDAwMCBvawpkYWMgc2V0PTB4MDAwMCB2ZGRhbmEgY29kZT0weDAwMDAgZXhwZWN0PTB4MDAwMCBvawpkYWMgc2V0PTB4MDEwMCB2ZGRhbmEgY29kZT0weDA0MDAgZXhwZWN0PTB4MDQwMCBvawpkYWMgc2V0PTB4MDIwMCB2ZGRhbmEgY29kZT0weDA4MDEgZXhwZWN0PTB4MDgwMSBvawpkYWMgc2V0PTB4MDMwMCB2ZGRhbmEgY29kZT0weDBDMDIgZXhwZWN0PTB4MEMwMiBvawpkYWMgc2V0PTB4MDNGRiB2ZGRhbmEgY29kZT0weDBGRkYgZXhwZWN0PTB4MEZGRiBvawpkYWM9MTAyMyBpbnRyZWYgY29kZT0weDA0RjcgZXhwZWN0PTB4MDRGNyBvawpQUDpFWElUIDAK",
+        "raw_sha256": "7d514f03ba0ecd49e5d9f879ddb523f46e6709be390838ee38bbc6a6593d588e",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.469,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c6f9f852-a8ae-4e15-bdff-07a96ddd2e97\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c6f9f852-a8ae-4e15-bdff-07a96ddd2e97\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "eic",
+      "kind": "peripheral",
+      "peripheral": "EIC",
+      "scope": "edge/level detection, W1C flags, IRQ and synchronous/asynchronous clock rules",
+      "status": "passed",
+      "firmware_sha256": "481505c512589fd3061456f087a914eee25cfa8896988ac3560a147e7420019e",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\de433a6b-69ec-45b3-b59c-9b4171d58892\\report.json",
+      "report_sha256": "fa5ec03e4383102d8e89c28840a2536e798e874681547770ecea711ce31642a6",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZWljOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQplZGdlIHJpc2U6IGZhbGw9MHgwIHJpc2U9MHgxDQplZGdlIGZhbGw6IGZhbGw9MHgxIHJpc2U9MHgwDQplZGdlIGJvdGg6IGZhbGw9MHgxIHJpc2U9MHgxDQplZGdlIG5vbmU6IGZhbGw9MHgwIHJpc2U9MHgwDQpsZXZlbCBoaWdoOiBzZXQ9MHgxIGFmdGVyLWNsZWFyPTB4MSBsb3c9MHgwDQpsZXZlbCBsb3c6IHNldD0weDEgaGlnaD0weDANCmlycSBib3RoOiBjb3VudD0weDA2DQpubyBnY2xrOiBzeW5jPTB4MCBhc3luYz0weDENCm5vIGdjbGsgc3luY2J1c3k6IHN5bmMtZGlzYWJsZT0weDEgc3luYy1lbmFibGU9MHgxIGFzeW5jLWRpc2FibGU9MHgwIGFzeW5jLWVuYWJsZT0weDANClBQOkVYSVQgMA0K",
+        "raw_sha256": "c6d021d1d243464bc565043416b2686991bb81f63267be320abb59990de3a1bc",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 6,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP eic: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nedge rise: fall=0x0 rise=0x1\nedge fall: fall=0x1 rise=0x0\nedge both: fall=0x1 rise=0x1\nedge none: fall=0x0 rise=0x0\nlevel high: set=0x1 after-clear=0x1 low=0x0\nlevel low: set=0x1 high=0x0\nirq both: count=0x06\nno gclk: sync=0x0 async=0x1\nno gclk syncbusy: sync-disable=0x1 sync-enable=0x1 async-disable=0x0 async-enable=0x0\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZWljOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCmVkZ2UgcmlzZTogZmFsbD0weDAgcmlzZT0weDEKZWRnZSBmYWxsOiBmYWxsPTB4MSByaXNlPTB4MAplZGdlIGJvdGg6IGZhbGw9MHgxIHJpc2U9MHgxCmVkZ2Ugbm9uZTogZmFsbD0weDAgcmlzZT0weDAKbGV2ZWwgaGlnaDogc2V0PTB4MSBhZnRlci1jbGVhcj0weDEgbG93PTB4MApsZXZlbCBsb3c6IHNldD0weDEgaGlnaD0weDAKaXJxIGJvdGg6IGNvdW50PTB4MDYKbm8gZ2Nsazogc3luYz0weDAgYXN5bmM9MHgxCm5vIGdjbGsgc3luY2J1c3k6IHN5bmMtZGlzYWJsZT0weDEgc3luYy1lbmFibGU9MHgxIGFzeW5jLWRpc2FibGU9MHgwIGFzeW5jLWVuYWJsZT0weDAKUFA6RVhJVCAwCg==",
+        "raw_sha256": "cff9ec69830330e8435df2260dc8ec7773466d18a1feea184db3560690514abd",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.25,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\de433a6b-69ec-45b3-b59c-9b4171d58892\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\de433a6b-69ec-45b3-b59c-9b4171d58892\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "evsys",
+      "kind": "peripheral",
+      "peripheral": "EVSYS",
+      "scope": "paths, generators/users, edge selection, flags, port actions and IRQ",
+      "status": "passed",
+      "firmware_sha256": "b8e942993d08af679f9848e55c7587374507b55ae69c3f7568747cc09d9df53f",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\aa8e6463-765f-41ce-97b9-b5f407b1bcc9\\report.json",
+      "report_sha256": "52806741476f7df71fb80714fe94bbb0a55d6cad29b5e8c5b893d989b176c2d4",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZXZzeXM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkNCnJlc2V0OiBDSEFOTkVMMD0weDgwMDAgVVNFUjA9MHgwMCBDSFNUQVRVUz0weDAwMDAwRkZGIElOVEZMQUc9MHgwMDAwMDAwMA0Kc3cgc3luYzogVVNSUkRZPTB4MSBUQzE9MHgwMDA1IElOVEZMQUc9MHgwMDAxMDAwMA0Kc3cgcmVzeW5jOiBVU1JSRFk9MHgxIFRDMT0weDAwMDUgSU5URkxBRz0weDAwMDEwMDAwDQpzdyBhc3luYzogVVNSUkRZPTB4MCBUQzE9MHgwMDA1IElOVEZMQUc9MHgwMDAwMDAwMA0Kc3cgbm9ldnQ6IFRDMT0weDAwMDAgSU5URkxBRz0weDAwMDAwMDAwDQp0YzAgb3ZmOiByaXNpbmc9MHgwMDBBIGY9MHgwMDAxMDAwMCBib3RoPTB4MDAwQSBmPTB4MDAwMTAwMDEgYXN5bmM9MHgwMDBBIGY9MHgwMDAwMDAwMA0Kbm8gY2xvY2s6IFVTUlJEWT0weDEgc3c9MHgwMDAwIHRjMD0weDAwMDAgZj0weDAwMDAwMDAwIG9uZGVtYW5kPTB4MDAwMCBhc3luYz0weDAwMDMgY2gxMC1zeW5jPTB4MDAwMCBjaDEwLWFzeW5jPTB4MDAwMw0KdXNlcnM6IGlkbGU9MHgwMDAxMDAwMSBub25lLWY9MHgwMDAxMDAwMSBub25lLXN0PTB4MDAwMTAwMDEgZ2VuLXN0PTB4MDAwMTAwMDAgb2ZmLXN0PTB4MDAwMDAwMDAgb2ZmLWY9MHgwMDAxMDAwMSBub3RjZWktc3Q9MHgwMDAwMDAwMSBub3RjZWktZj0weDAwMDEwMDAwDQplaWM6IHJpc2U9MHgwMDAzIGJvdGgtc2Vuc2U9MHgwMDA2IGhpZ2gtYm90aD0weDAwMDYgZj0weDAwMDEwMDAwIGludi1oaWdoPTB4MDAwMCBpbnYtbG93PTB4MDAwMQ0KcnRjIHBlcjA6IDEwMG1zLW9rPTB4MQ0KdGMgYWN0aW9uczogbWMwQDI9MHgxMCBvdmZAND0weDAxIGNvdW50QDQ9MHgwMCByZXRyaWctcmFuPTB4MSByZXRyaWctcmVzdGFydD0weDEgc3RhcnQtd2FpdD0weDAwMDAgc3RhcnQtcnVuPTB4MQ0KcG9ydDogVVNSUkRZPTB4MSB0Z2w9MHgxIGNscj0weDAgc2V0PTB4MSBvdXQ9MHgxDQppcnE6IGJlZm9yZT0weDAgYWZ0ZXI9MHgxIGNsZWFyZWQ9MHgwIFVTRVIwPTB4MEYgQ0hBTk5FTDE9MHhDRjdGIFVTUlJEWTE9MHgwDQpQUDpFWElUIDANCg==",
+        "raw_sha256": "1485953afb78dd64472168148328296c27b4a5465677910e98a863dcdbf69d2f",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 7,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP evsys: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: CHANNEL0=0x8000 USER0=0x00 CHSTATUS=0x00000FFF INTFLAG=0x00000000\nsw sync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw resync: USRRDY=0x1 TC1=0x0005 INTFLAG=0x00010000\nsw async: USRRDY=0x0 TC1=0x0005 INTFLAG=0x00000000\nsw noevt: TC1=0x0000 INTFLAG=0x00000000\ntc0 ovf: rising=0x000A f=0x00010000 both=0x000A f=0x00010001 async=0x000A f=0x00000000\nno clock: USRRDY=0x1 sw=0x0000 tc0=0x0000 f=0x00000000 ondemand=0x0000 async=0x0003 ch10-sync=0x0000 ch10-async=0x0003\nusers: idle=0x00010001 none-f=0x00010001 none-st=0x00010001 gen-st=0x00010000 off-st=0x00000000 off-f=0x00010001 notcei-st=0x00000001 notcei-f=0x00010000\neic: rise=0x0003 both-sense=0x0006 high-both=0x0006 f=0x00010000 inv-high=0x0000 inv-low=0x0001\nrtc per0: 100ms-ok=0x1\ntc actions: mc0@2=0x10 ovf@4=0x01 count@4=0x00 retrig-ran=0x1 retrig-restart=0x1 start-wait=0x0000 start-run=0x1\nport: USRRDY=0x1 tgl=0x1 clr=0x0 set=0x1 out=0x1\nirq: before=0x0 after=0x1 cleared=0x0 USER0=0x0F CHANNEL1=0xCF7F USRRDY1=0x0\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZXZzeXM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkKcmVzZXQ6IENIQU5ORUwwPTB4ODAwMCBVU0VSMD0weDAwIENIU1RBVFVTPTB4MDAwMDBGRkYgSU5URkxBRz0weDAwMDAwMDAwCnN3IHN5bmM6IFVTUlJEWT0weDEgVEMxPTB4MDAwNSBJTlRGTEFHPTB4MDAwMTAwMDAKc3cgcmVzeW5jOiBVU1JSRFk9MHgxIFRDMT0weDAwMDUgSU5URkxBRz0weDAwMDEwMDAwCnN3IGFzeW5jOiBVU1JSRFk9MHgwIFRDMT0weDAwMDUgSU5URkxBRz0weDAwMDAwMDAwCnN3IG5vZXZ0OiBUQzE9MHgwMDAwIElOVEZMQUc9MHgwMDAwMDAwMAp0YzAgb3ZmOiByaXNpbmc9MHgwMDBBIGY9MHgwMDAxMDAwMCBib3RoPTB4MDAwQSBmPTB4MDAwMTAwMDEgYXN5bmM9MHgwMDBBIGY9MHgwMDAwMDAwMApubyBjbG9jazogVVNSUkRZPTB4MSBzdz0weDAwMDAgdGMwPTB4MDAwMCBmPTB4MDAwMDAwMDAgb25kZW1hbmQ9MHgwMDAwIGFzeW5jPTB4MDAwMyBjaDEwLXN5bmM9MHgwMDAwIGNoMTAtYXN5bmM9MHgwMDAzCnVzZXJzOiBpZGxlPTB4MDAwMTAwMDEgbm9uZS1mPTB4MDAwMTAwMDEgbm9uZS1zdD0weDAwMDEwMDAxIGdlbi1zdD0weDAwMDEwMDAwIG9mZi1zdD0weDAwMDAwMDAwIG9mZi1mPTB4MDAwMTAwMDEgbm90Y2VpLXN0PTB4MDAwMDAwMDEgbm90Y2VpLWY9MHgwMDAxMDAwMAplaWM6IHJpc2U9MHgwMDAzIGJvdGgtc2Vuc2U9MHgwMDA2IGhpZ2gtYm90aD0weDAwMDYgZj0weDAwMDEwMDAwIGludi1oaWdoPTB4MDAwMCBpbnYtbG93PTB4MDAwMQpydGMgcGVyMDogMTAwbXMtb2s9MHgxCnRjIGFjdGlvbnM6IG1jMEAyPTB4MTAgb3ZmQDQ9MHgwMSBjb3VudEA0PTB4MDAgcmV0cmlnLXJhbj0weDEgcmV0cmlnLXJlc3RhcnQ9MHgxIHN0YXJ0LXdhaXQ9MHgwMDAwIHN0YXJ0LXJ1bj0weDEKcG9ydDogVVNSUkRZPTB4MSB0Z2w9MHgxIGNscj0weDAgc2V0PTB4MSBvdXQ9MHgxCmlycTogYmVmb3JlPTB4MCBhZnRlcj0weDEgY2xlYXJlZD0weDAgVVNFUjA9MHgwRiBDSEFOTkVMMT0weENGN0YgVVNSUkRZMT0weDAKUFA6RVhJVCAwCg==",
+        "raw_sha256": "d3c6c8ab9fdf6e9fb1c715266711c54f155d6d6401ae976182e9e1c26768be58",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 6.734,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\aa8e6463-765f-41ce-97b9-b5f407b1bcc9\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\aa8e6463-765f-41ce-97b9-b5f407b1bcc9\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "ccl",
+      "kind": "peripheral",
+      "peripheral": "CCL",
+      "scope": "register rules, TC/TCC-driven truth/link/sequencer/filter/edge logic, events, free LUT0 IO mux/pull path; biased LUT1 pad paths remain a fixture gap",
+      "status": "passed",
+      "firmware_sha256": "57660230b8019c9440e8b0d03ee88bdc6dfb87205470cd59bbcdb41d30d20312",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\3d76d9ee-9cdd-49c4-8120-d5cdb156d2fb\\report.json",
+      "report_sha256": "881fb61b4a088e3787726cd7574dad67e67b4789696f6be3c96e3265586400e7",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP ccl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nregisters ctrl=0x00 seq_mask=0x0F lut_mask=0xFF7FFFB2 swrst=0x00 ccl_on=0x33000002 seq_on=0x02 runstdby_on=0x02 lut_was_on=0x33000000 off_to_on=0x44000002 seq_off=0x02 ok\nmasked truth0=0x0A lut_off=0x00 ccl_off=0x00 ok\ntruth one_hot_bad=0x00 gpio_pad=0x00 io-low=0x00 io-high=0x01 ok\nlink lut0_1=0x01 lut0_0=0x00 lut3_1=0x01 lut3_0=0x00 feedback=0x00 ok\nsequencer dff=0xCE latch=0xCE jk=0x26 rs-defined=0x26 rs-forbidden=0x0 out1_raw=0x01 even_off_clears=0x00 ok\nevent_out lutout_1=0x01 lutout_0=0x00 no_luteo=0x00 ok\ntcc_taps lut0=0x00 lut1=0x00 lut2=0x00 lut3=0x00 ok\ntc_taps bad=0x00 ok\ntiming none_us=0 synch_min=1206 synch_max=1898 filter_min=3195 filter_max=3887 pulse_us=989 on_fall=0x00 ok\ncounted jk_2ms=1001 event_strobes=10 sercom_idle=0x01 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgY2NsOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQpyZWdpc3RlcnMgY3RybD0weDAwIHNlcV9tYXNrPTB4MEYgbHV0X21hc2s9MHhGRjdGRkZCMiBzd3JzdD0weDAwIGNjbF9vbj0weDMzMDAwMDAyIHNlcV9vbj0weDAyIHJ1bnN0ZGJ5X29uPTB4MDIgbHV0X3dhc19vbj0weDMzMDAwMDAwIG9mZl90b19vbj0weDQ0MDAwMDAyIHNlcV9vZmY9MHgwMiBvaw0KbWFza2VkIHRydXRoMD0weDBBIGx1dF9vZmY9MHgwMCBjY2xfb2ZmPTB4MDAgb2sNCnRydXRoIG9uZV9ob3RfYmFkPTB4MDAgZ3Bpb19wYWQ9MHgwMCBpby1sb3c9MHgwMCBpby1oaWdoPTB4MDEgb2sNCmxpbmsgbHV0MF8xPTB4MDEgbHV0MF8wPTB4MDAgbHV0M18xPTB4MDEgbHV0M18wPTB4MDAgZmVlZGJhY2s9MHgwMCBvaw0Kc2VxdWVuY2VyIGRmZj0weENFIGxhdGNoPTB4Q0Ugams9MHgyNiBycy1kZWZpbmVkPTB4MjYgcnMtZm9yYmlkZGVuPTB4MCBvdXQxX3Jhdz0weDAxIGV2ZW5fb2ZmX2NsZWFycz0weDAwIG9rDQpldmVudF9vdXQgbHV0b3V0XzE9MHgwMSBsdXRvdXRfMD0weDAwIG5vX2x1dGVvPTB4MDAgb2sNCnRjY190YXBzIGx1dDA9MHgwMCBsdXQxPTB4MDAgbHV0Mj0weDAwIGx1dDM9MHgwMCBvaw0KdGNfdGFwcyBiYWQ9MHgwMCBvaw0KdGltaW5nIG5vbmVfdXM9MCBzeW5jaF9taW49MTIwNiBzeW5jaF9tYXg9MTg5OCBmaWx0ZXJfbWluPTMxOTUgZmlsdGVyX21heD0zODg3IHB1bHNlX3VzPTk4OSBvbl9mYWxsPTB4MDAgb2sNCmNvdW50ZWQgamtfMm1zPTEwMDEgZXZlbnRfc3Ryb2Jlcz0xMCBzZXJjb21faWRsZT0weDAxIG9rDQpQUDpFWElUIDAN",
+        "raw_sha256": "832a13fc68496480b29109ec1228c0a4108fb6cf9638b3c43961febc68e09ac2",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 8,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP ccl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nregisters ctrl=0x00 seq_mask=0x0F lut_mask=0xFF7FFFB2 swrst=0x00 ccl_on=0x33000002 seq_on=0x02 runstdby_on=0x02 lut_was_on=0x33000000 off_to_on=0x44000002 seq_off=0x02 ok\nmasked truth0=0x0A lut_off=0x00 ccl_off=0x00 ok\ntruth one_hot_bad=0x00 gpio_pad=0x00 io-low=0x00 io-high=0x01 ok\nlink lut0_1=0x01 lut0_0=0x00 lut3_1=0x01 lut3_0=0x00 feedback=0x00 ok\nsequencer dff=0xCE latch=0xCE jk=0x26 rs-defined=0x26 rs-forbidden=0x1 out1_raw=0x01 even_off_clears=0x00 ok\nevent_out lutout_1=0x01 lutout_0=0x00 no_luteo=0x00 ok\ntcc_taps lut0=0x00 lut1=0x00 lut2=0x00 lut3=0x00 ok\ntc_taps bad=0x00 ok\ntiming none_us=0 synch_min=1072 synch_max=1858 filter_min=3024 filter_max=3713 pulse_us=976 on_fall=0x00 ok\ncounted jk_2ms=1001 event_strobes=10 sercom_idle=0x01 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgY2NsOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCnJlZ2lzdGVycyBjdHJsPTB4MDAgc2VxX21hc2s9MHgwRiBsdXRfbWFzaz0weEZGN0ZGRkIyIHN3cnN0PTB4MDAgY2NsX29uPTB4MzMwMDAwMDIgc2VxX29uPTB4MDIgcnVuc3RkYnlfb249MHgwMiBsdXRfd2FzX29uPTB4MzMwMDAwMDAgb2ZmX3RvX29uPTB4NDQwMDAwMDIgc2VxX29mZj0weDAyIG9rCm1hc2tlZCB0cnV0aDA9MHgwQSBsdXRfb2ZmPTB4MDAgY2NsX29mZj0weDAwIG9rCnRydXRoIG9uZV9ob3RfYmFkPTB4MDAgZ3Bpb19wYWQ9MHgwMCBpby1sb3c9MHgwMCBpby1oaWdoPTB4MDEgb2sKbGluayBsdXQwXzE9MHgwMSBsdXQwXzA9MHgwMCBsdXQzXzE9MHgwMSBsdXQzXzA9MHgwMCBmZWVkYmFjaz0weDAwIG9rCnNlcXVlbmNlciBkZmY9MHhDRSBsYXRjaD0weENFIGprPTB4MjYgcnMtZGVmaW5lZD0weDI2IHJzLWZvcmJpZGRlbj0weDEgb3V0MV9yYXc9MHgwMSBldmVuX29mZl9jbGVhcnM9MHgwMCBvawpldmVudF9vdXQgbHV0b3V0XzE9MHgwMSBsdXRvdXRfMD0weDAwIG5vX2x1dGVvPTB4MDAgb2sKdGNjX3RhcHMgbHV0MD0weDAwIGx1dDE9MHgwMCBsdXQyPTB4MDAgbHV0Mz0weDAwIG9rCnRjX3RhcHMgYmFkPTB4MDAgb2sKdGltaW5nIG5vbmVfdXM9MCBzeW5jaF9taW49MTA3MiBzeW5jaF9tYXg9MTg1OCBmaWx0ZXJfbWluPTMwMjQgZmlsdGVyX21heD0zNzEzIHB1bHNlX3VzPTk3NiBvbl9mYWxsPTB4MDAgb2sKY291bnRlZCBqa18ybXM9MTAwMSBldmVudF9zdHJvYmVzPTEwIHNlcmNvbV9pZGxlPTB4MDEgb2sKUFA6RVhJVCAwCg==",
+        "raw_sha256": "a8d662803bcbb5b5cd102bfa35505fcfad520d46e1a26fe25c4ecb7799fc23ba",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 7.89,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\3d76d9ee-9cdd-49c4-8120-d5cdb156d2fb\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\3d76d9ee-9cdd-49c4-8120-d5cdb156d2fb\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "ac",
+      "kind": "peripheral",
+      "peripheral": "AC",
+      "scope": "register masks, thresholds, hysteresis, window states, events and IRQ",
+      "status": "passed",
+      "firmware_sha256": "ba683fc6f860571989458fa96a2b0d43d913edd07976133d8ea41d0659d35095",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ffc18040-45d7-4b38-a91f-b76ed5228370\\report.json",
+      "report_sha256": "1565a60a551d1a6ac5b5b7741f8862c66398edc605340d6c82648eda70c077a8",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP ac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrla=0x00 evctrl=0x0000 inten=0x00 intflag=0x00 statusa=0x00 statusb=0x00 winctrl=0x00 compctrl0=0x00000000 ok\nmasks evctrl=0xFF3F inten=0x3F winctrl=0x77 scaler0=0x3F compctrl0=0x373BF75C ctrlb=0x00 ok\nvddana mv=0x0D4B ok\nwrites while_on=0x00034702 disable_keeps=0x00034700 enable_takes=0x00034102 evctrl_on=0x0000 scaler_on=0x32 bits21_20=0x00300000 ok\ntiming low_ready=0x013A high_ready=0x007A shot=0x007E ready_at_start=0x0 ok\ntrip v=0x07 dac=0x0081 ok\ntrip v=0x1F dac=0x0202 ok\ntrip v=0x2F dac=0x0302 ok\ndac_no_ioen trip=0x0000 ok\nhyst_off codes=0x0001 ok\nhyst_low mv_each_side=0x0038 ok\nhyst_high mv_each_side=0x0038 ok\nintref first=0x13 ok\ntoggle first=0x00 fall=0x01 rise=0x01 ok\nrising first=0x00 fall=0x00 rise=0x01 ok\nfalling first=0x00 fall=0x01 rise=0x00 ok\neoc first=0x01 fall=0x00 rise=0x00 ok\nsingle eoc=0x01 tog_same=0x00 tog_diff=0x01 state=0x00 ok\nwindow statusa=0x03 statusa=0x11 statusa=0x12 statusa=0x20 ok\nwintsel w=0x0 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x1 f=0x11 st=0x11 f=0x02 st=0x03 f=0x12 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x11 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x2 f=0x01 st=0x11 f=0x02 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x3 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nain0_gpio high=0x1 low=0x0 ok\nain0_ain1 hi_lo=0x1 swap=0x1 lo_hi=0x0 ok\ncmp0_pa18 async1=0x1 async0=0x0 sync1=0x1 sync0=0x0 off_pullup=0x0 ok\ncomp_event st1_pa24=0x1 st0_pa24=0x0 ok\nsoc_event eoc=0x01 state=0x01 inv_eoc=0x01 continuous=0x00 ok\nirq toggles=0x02 ok\nswrst ctrla=0x00 compctrl0=0x00000000 scaler0=0x00 statusb=0x00 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgYWM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkNCnJlc2V0IGN0cmxhPTB4MDAgZXZjdHJsPTB4MDAwMCBpbnRlbj0weDAwIGludGZsYWc9MHgwMCBzdGF0dXNhPTB4MDAgc3RhdHVzYj0weDAwIHdpbmN0cmw9MHgwMCBjb21wY3RybDA9MHgwMDAwMDAwMCBvaw0KbWFza3MgZXZjdHJsPTB4RkYzRiBpbnRlbj0weDNGIHdpbmN0cmw9MHg3NyBzY2FsZXIwPTB4M0YgY29tcGN0cmwwPTB4MzczQkY3NUMgY3RybGI9MHgwMCBvaw0KdmRkYW5hIG12PTB4MEQ0QiBvaw0Kd3JpdGVzIHdoaWxlX29uPTB4MDAwMzQ3MDIgZGlzYWJsZV9rZWVwcz0weDAwMDM0NzAwIGVuYWJsZV90YWtlcz0weDAwMDM0MTAyIGV2Y3RybF9vbj0weDAwMDAgc2NhbGVyX29uPTB4MzIgYml0czIxXzIwPTB4MDAzMDAwMDAgb2sNCnRpbWluZyBsb3dfcmVhZHk9MHgwMTNBIGhpZ2hfcmVhZHk9MHgwMDdBIHNob3Q9MHgwMDdFIHJlYWR5X2F0X3N0YXJ0PTB4MCBvaw0KdHJpcCB2PTB4MDcgZGFjPTB4MDA4MSBvaw0KdHJpcCB2PTB4MUYgZGFjPTB4MDIwMiBvaw0KdHJpcCB2PTB4MkYgZGFjPTB4MDMwMiBvaw0KZGFjX25vX2lvZW4gdHJpcD0weDAwMDAgb2sNCmh5c3Rfb2ZmIGNvZGVzPTB4MDAwMSBvaw0KaHlzdF9sb3cgbXZfZWFjaF9zaWRlPTB4MDAzOCBvaw0KaHlzdF9oaWdoIG12X2VhY2hfc2lkZT0weDAwMzggb2sNCmludHJlZiBmaXJzdD0weDEzIG9rDQp0b2dnbGUgZmlyc3Q9MHgwMCBmYWxsPTB4MDEgcmlzZT0weDAxIG9rDQpyaXNpbmcgZmlyc3Q9MHgwMCBmYWxsPTB4MDAgcmlzZT0weDAxIG9rDQpmYWxsaW5nIGZpcnN0PTB4MDAgZmFsbD0weDAxIHJpc2U9MHgwMCBvaw0KZW9jIGZpcnN0PTB4MDEgZmFsbD0weDAwIHJpc2U9MHgwMCBvaw0Kc2luZ2xlIGVvYz0weDAxIHRvZ19zYW1lPTB4MDAgdG9nX2RpZmY9MHgwMSBzdGF0ZT0weDAwIG9rDQp3aW5kb3cgc3RhdHVzYT0weDAzIHN0YXR1c2E9MHgxMSBzdGF0dXNhPTB4MTIgc3RhdHVzYT0weDIwIG9rDQp3aW50c2VsIHc9MHgwIGY9MHgwMSBzdD0weDExIGY9MHgxMiBzdD0weDAzIGY9MHgwMiBzdD0weDExIGY9MHgwMSBzdD0weDIwIGY9MHgwMCBzdD0weDIwIGY9MHgwMSBzdD0weDExIGY9MHgwMCBzdD0weDExIG9rDQp3aW50c2VsIHc9MHgxIGY9MHgxMSBzdD0weDExIGY9MHgwMiBzdD0weDAzIGY9MHgxMiBzdD0weDExIGY9MHgwMSBzdD0weDIwIGY9MHgwMCBzdD0weDIwIGY9MHgxMSBzdD0weDExIGY9MHgwMCBzdD0weDExIG9rDQp3aW50c2VsIHc9MHgyIGY9MHgwMSBzdD0weDExIGY9MHgwMiBzdD0weDAzIGY9MHgwMiBzdD0weDExIGY9MHgxMSBzdD0weDIwIGY9MHgwMCBzdD0weDIwIGY9MHgwMSBzdD0weDExIGY9MHgwMCBzdD0weDExIG9rDQp3aW50c2VsIHc9MHgzIGY9MHgwMSBzdD0weDExIGY9MHgxMiBzdD0weDAzIGY9MHgwMiBzdD0weDExIGY9MHgxMSBzdD0weDIwIGY9MHgwMCBzdD0weDIwIGY9MHgwMSBzdD0weDExIGY9MHgwMCBzdD0weDExIG9rDQphaW4wX2dwaW8gaGlnaD0weDEgbG93PTB4MCBvaw0KYWluMF9haW4xIGhpX2xvPTB4MSBzd2FwPTB4MSBsb19oaT0weDAgb2sNCmNtcDBfcGExOCBhc3luYzE9MHgxIGFzeW5jMD0weDAgc3luYzE9MHgxIHN5bmMwPTB4MCBvZmZfcHVsbHVwPTB4MCBvaw0KY29tcF9ldmVudCBzdDFfcGEyND0weDEgc3QwX3BhMjQ9MHgwIG9rDQpzb2NfZXZlbnQgZW9jPTB4MDEgc3RhdGU9MHgwMSBpbnZfZW9jPTB4MDEgY29udGludW91cz0weDAwIG9rDQppcnEgdG9nZ2xlcz0weDAyIG9rDQpzd3JzdCBjdHJsYT0weDAwIGNvbXBjdHJsMD0weDAwMDAwMDAwIHNjYWxlcjA9MHgwMCBzdGF0dXNiPTB4MDAgb2sNClBQOkVYSVQgMA0K",
+        "raw_sha256": "075528cc82c629e5ecfe204d1dc57862bb487ac8a14dec8c17a62f7bda5b5897",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 9,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP ac: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset ctrla=0x00 evctrl=0x0000 inten=0x00 intflag=0x00 statusa=0x00 statusb=0x00 winctrl=0x00 compctrl0=0x00000000 ok\nmasks evctrl=0xFF3F inten=0x3F winctrl=0x77 scaler0=0x3F compctrl0=0x373BF75C ctrlb=0x00 ok\nvddana mv=0x0CE3 ok\nwrites while_on=0x00034702 disable_keeps=0x00034700 enable_takes=0x00034102 evctrl_on=0x0000 scaler_on=0x32 bits21_20=0x00300000 ok\ntiming low_ready=0x0168 high_ready=0x008A shot=0x007E ready_at_start=0x0 ok\ntrip v=0x07 dac=0x0080 ok\ntrip v=0x1F dac=0x0200 ok\ntrip v=0x2F dac=0x0300 ok\ndac_no_ioen trip=0x0000 ok\nhyst_off codes=0x0001 ok\nhyst_low mv_each_side=0x003E ok\nhyst_high mv_each_side=0x003E ok\nintref first=0x13 ok\ntoggle first=0x00 fall=0x01 rise=0x01 ok\nrising first=0x00 fall=0x00 rise=0x01 ok\nfalling first=0x00 fall=0x01 rise=0x00 ok\neoc first=0x01 fall=0x00 rise=0x00 ok\nsingle eoc=0x01 tog_same=0x00 tog_diff=0x01 state=0x00 ok\nwindow statusa=0x03 statusa=0x11 statusa=0x12 statusa=0x20 ok\nwintsel w=0x0 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x1 f=0x11 st=0x11 f=0x02 st=0x03 f=0x12 st=0x11 f=0x01 st=0x20 f=0x00 st=0x20 f=0x11 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x2 f=0x01 st=0x11 f=0x02 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nwintsel w=0x3 f=0x01 st=0x11 f=0x12 st=0x03 f=0x02 st=0x11 f=0x11 st=0x20 f=0x00 st=0x20 f=0x01 st=0x11 f=0x00 st=0x11 ok\nain0_gpio high=0x1 low=0x0 ok\nain0_ain1 hi_lo=0x1 swap=0x1 lo_hi=0x0 ok\ncmp0_pa18 async1=0x1 async0=0x0 sync1=0x1 sync0=0x0 off_pullup=0x0 ok\ncomp_event st1_pa24=0x1 st0_pa24=0x0 ok\nsoc_event eoc=0x01 state=0x01 inv_eoc=0x01 continuous=0x00 ok\nirq toggles=0x02 ok\nswrst ctrla=0x00 compctrl0=0x00000000 scaler0=0x00 statusb=0x00 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgYWM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkKcmVzZXQgY3RybGE9MHgwMCBldmN0cmw9MHgwMDAwIGludGVuPTB4MDAgaW50ZmxhZz0weDAwIHN0YXR1c2E9MHgwMCBzdGF0dXNiPTB4MDAgd2luY3RybD0weDAwIGNvbXBjdHJsMD0weDAwMDAwMDAwIG9rCm1hc2tzIGV2Y3RybD0weEZGM0YgaW50ZW49MHgzRiB3aW5jdHJsPTB4Nzcgc2NhbGVyMD0weDNGIGNvbXBjdHJsMD0weDM3M0JGNzVDIGN0cmxiPTB4MDAgb2sKdmRkYW5hIG12PTB4MENFMyBvawp3cml0ZXMgd2hpbGVfb249MHgwMDAzNDcwMiBkaXNhYmxlX2tlZXBzPTB4MDAwMzQ3MDAgZW5hYmxlX3Rha2VzPTB4MDAwMzQxMDIgZXZjdHJsX29uPTB4MDAwMCBzY2FsZXJfb249MHgzMiBiaXRzMjFfMjA9MHgwMDMwMDAwMCBvawp0aW1pbmcgbG93X3JlYWR5PTB4MDE2OCBoaWdoX3JlYWR5PTB4MDA4QSBzaG90PTB4MDA3RSByZWFkeV9hdF9zdGFydD0weDAgb2sKdHJpcCB2PTB4MDcgZGFjPTB4MDA4MCBvawp0cmlwIHY9MHgxRiBkYWM9MHgwMjAwIG9rCnRyaXAgdj0weDJGIGRhYz0weDAzMDAgb2sKZGFjX25vX2lvZW4gdHJpcD0weDAwMDAgb2sKaHlzdF9vZmYgY29kZXM9MHgwMDAxIG9rCmh5c3RfbG93IG12X2VhY2hfc2lkZT0weDAwM0Ugb2sKaHlzdF9oaWdoIG12X2VhY2hfc2lkZT0weDAwM0Ugb2sKaW50cmVmIGZpcnN0PTB4MTMgb2sKdG9nZ2xlIGZpcnN0PTB4MDAgZmFsbD0weDAxIHJpc2U9MHgwMSBvawpyaXNpbmcgZmlyc3Q9MHgwMCBmYWxsPTB4MDAgcmlzZT0weDAxIG9rCmZhbGxpbmcgZmlyc3Q9MHgwMCBmYWxsPTB4MDEgcmlzZT0weDAwIG9rCmVvYyBmaXJzdD0weDAxIGZhbGw9MHgwMCByaXNlPTB4MDAgb2sKc2luZ2xlIGVvYz0weDAxIHRvZ19zYW1lPTB4MDAgdG9nX2RpZmY9MHgwMSBzdGF0ZT0weDAwIG9rCndpbmRvdyBzdGF0dXNhPTB4MDMgc3RhdHVzYT0weDExIHN0YXR1c2E9MHgxMiBzdGF0dXNhPTB4MjAgb2sKd2ludHNlbCB3PTB4MCBmPTB4MDEgc3Q9MHgxMSBmPTB4MTIgc3Q9MHgwMyBmPTB4MDIgc3Q9MHgxMSBmPTB4MDEgc3Q9MHgyMCBmPTB4MDAgc3Q9MHgyMCBmPTB4MDEgc3Q9MHgxMSBmPTB4MDAgc3Q9MHgxMSBvawp3aW50c2VsIHc9MHgxIGY9MHgxMSBzdD0weDExIGY9MHgwMiBzdD0weDAzIGY9MHgxMiBzdD0weDExIGY9MHgwMSBzdD0weDIwIGY9MHgwMCBzdD0weDIwIGY9MHgxMSBzdD0weDExIGY9MHgwMCBzdD0weDExIG9rCndpbnRzZWwgdz0weDIgZj0weDAxIHN0PTB4MTEgZj0weDAyIHN0PTB4MDMgZj0weDAyIHN0PTB4MTEgZj0weDExIHN0PTB4MjAgZj0weDAwIHN0PTB4MjAgZj0weDAxIHN0PTB4MTEgZj0weDAwIHN0PTB4MTEgb2sKd2ludHNlbCB3PTB4MyBmPTB4MDEgc3Q9MHgxMSBmPTB4MTIgc3Q9MHgwMyBmPTB4MDIgc3Q9MHgxMSBmPTB4MTEgc3Q9MHgyMCBmPTB4MDAgc3Q9MHgyMCBmPTB4MDEgc3Q9MHgxMSBmPTB4MDAgc3Q9MHgxMSBvawphaW4wX2dwaW8gaGlnaD0weDEgbG93PTB4MCBvawphaW4wX2FpbjEgaGlfbG89MHgxIHN3YXA9MHgxIGxvX2hpPTB4MCBvawpjbXAwX3BhMTggYXN5bmMxPTB4MSBhc3luYzA9MHgwIHN5bmMxPTB4MSBzeW5jMD0weDAgb2ZmX3B1bGx1cD0weDAgb2sKY29tcF9ldmVudCBzdDFfcGEyND0weDEgc3QwX3BhMjQ9MHgwIG9rCnNvY19ldmVudCBlb2M9MHgwMSBzdGF0ZT0weDAxIGludl9lb2M9MHgwMSBjb250aW51b3VzPTB4MDAgb2sKaXJxIHRvZ2dsZXM9MHgwMiBvawpzd3JzdCBjdHJsYT0weDAwIGNvbXBjdHJsMD0weDAwMDAwMDAwIHNjYWxlcjA9MHgwMCBzdGF0dXNiPTB4MDAgb2sKUFA6RVhJVCAwCg==",
+        "raw_sha256": "d1df8b0f0d4751de7442813b9962a53d4f27622e99a8d805aa07f067cc6ead46",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.5,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ffc18040-45d7-4b38-a91f-b76ed5228370\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ffc18040-45d7-4b38-a91f-b76ed5228370\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "nvmctrl",
+      "kind": "peripheral",
+      "peripheral": "NVMCTRL",
+      "scope": "guarded flash/data-flash programming, erase, volatile locks, geometry and execution",
+      "status": "passed",
+      "firmware_sha256": "d187b970b3247a96abe7fbb8a8eff152901f4262ef62a15a10c17ea522f278f1",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\848c9fe1-74e1-478d-9d58-7103bb286622\\report.json",
+      "report_sha256": "4f96a1ebfa32338a2e3fe212e095188c297ce82387bd153d0a90c41179fe3bd5",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmctrl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nkeys param=0x08032000 nokey_status=0x0004 nokey_intflag=0x03 nokey_ctrla=0x0000 rsvd_status=0x0004 rsvd_ctrla=0x0000 pbc_ctrla=0x0044 ok\nloads dfer_cyc=22972 addr1=0x00000000 status1=0x0002 pbl_a1=0xFFFFFFFF pbl_a0=0x11111111 pbl_b1=0x22222222 pbl_b0=0x11111111 pbl_c1=0xFFFFFFFF pbl_c0=0x33333333 addr3=0x00000004 rd_before=0xFFFFFFFF dfwp_cyc=10389 status=0x0000 row0=0x11111111 row0=0x22222222 row0=0x33333333 row0=0xFFFFFFFF ok\nbuffer random=0xFFFFFFFF random=0x00000002 random=0xFFFFFFFF random=0x00000003 ecc-read-fault=0x1 ecc-flags=0x0300 data-ECC-disabled-until-reset and=0x01010101 and=0x22222222 and=0x33333333 and=0xF0F0F0F0 loaded=0x0002 pbc=0x0000 pbl0_pbc=0xFFFFFFFF after_pbc=0xFFFFFFFF ok\nauto intflag15=0x01 status15=0x0002 intflag16=0x00 auto_cyc=10296 status16=0x0000 w0=0xA0000000 w15=0xA000000F partial_status=0x0002 partial=0xFFFFFFFF ok\nbusy intflag_after_cmd=0x00 status_busy_cmd=0x0006 intflag=0x03 pbc_ignored=0x0006 ok\nmain er_cyc=24014 addr_load=0x0003FF82 wp_cyc=10661 status=0x0000 test=0xC0DE0000 test=0xC0DE0001 test=0xFFFFFFFF er2_cyc=24073 erased=0xFFFFFFFF ok\nlock lock0=0xFFFF lock_lr=0x7FFF er_status=0x0008 er_intflag=0x03 wp_status=0x000A kept=0x12345678 kept1=0xFFFFFFFF lock_ur=0xFFFF unlocked_erase=0xFFFFFFFF ok\nnarrow faults8=0x1 status8=0x0002 pbl8=0xFFFF5A5A faults16=0x0 pbl16=0x1234FFFF row8=0xFFFF5A5A row8=0xFFFFFFFF row8=0x1234FFFF row8=0xFFFFFFFF ok\nmisc written=0x5A5A5A5A addr=0x00000200 row4=0xFFFFFFFF addr_ff=0x0003FFFF ok\nexec first=0x1 reprogrammed=0x2 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgbnZtY3RybDogUElDMzJDTTUxNjRKSDAxMDQ4IG9uIFBJQzMyQ00gSkgwMSBDdXJpb3NpdHkgTmFubysgVG91Y2ggKEVWMjlHNThBKQ0KIGRpZD0weDExMDYwMjAyIG9rDQprZXlzIHBhcmFtPTB4MDgwMzIwMDAgbm9rZXlfc3RhdHVzPTB4MDAwNCBub2tleV9pbnRmbGFnPTB4MDMgbm9rZXlfY3RybGE9MHgwMDAwIHJzdmRfc3RhdHVzPTB4MDAwNCByc3ZkX2N0cmxhPTB4MDAwMCBwYmNfY3RybGE9MHgwMDQ0IG9rDQpsb2FkcyBkZmVyX2N5Yz0yMjk3MiBhZGRyMT0weDAwMDAwMDAwIHN0YXR1czE9MHgwMDAyIHBibF9hMT0weEZGRkZGRkZGIHBibF9hMD0weDExMTExMTExIHBibF9iMT0weDIyMjIyMjIyIHBibF9iMD0weDExMTExMTExIHBibF9jMT0weEZGRkZGRkZGIHBibF9jMD0weDMzMzMzMzMzIGFkZHIzPTB4MDAwMDAwMDQgcmRfYmVmb3JlPTB4RkZGRkZGRkYgZGZ3cF9jeWM9MTAzODkgc3RhdHVzPTB4MDAwMCByb3cwPTB4MTExMTExMTEgcm93MD0weDIyMjIyMjIyIHJvdzA9MHgzMzMzMzMzMyByb3cwPTB4RkZGRkZGRkYgb2sNCmJ1ZmZlciByYW5kb209MHhGRkZGRkZGRiByYW5kb209MHgwMDAwMDAwMiByYW5kb209MHhGRkZGRkZGRiByYW5kb209MHgwMDAwMDAwMyBlY2MtcmVhZC1mYXVsdD0weDEgZWNjLWZsYWdzPTB4MDMwMCBkYXRhLUVDQy1kaXNhYmxlZC11bnRpbC1yZXNldCBhbmQ9MHgwMTAxMDEwMSBhbmQ9MHgyMjIyMjIyMiBhbmQ9MHgzMzMzMzMzMyBhbmQ9MHhGMEYwRjBGMCBsb2FkZWQ9MHgwMDAyIHBiYz0weDAwMDAgcGJsMF9wYmM9MHhGRkZGRkZGRiBhZnRlcl9wYmM9MHhGRkZGRkZGRiBvaw0KYXV0byBpbnRmbGFnMTU9MHgwMSBzdGF0dXMxNT0weDAwMDIgaW50ZmxhZzE2PTB4MDAgYXV0b19jeWM9MTAyOTYgc3RhdHVzMTY9MHgwMDAwIHcwPTB4QTAwMDAwMDAgdzE1PTB4QTAwMDAwMEYgcGFydGlhbF9zdGF0dXM9MHgwMDAyIHBhcnRpYWw9MHhGRkZGRkZGRiBvaw0KYnVzeSBpbnRmbGFnX2FmdGVyX2NtZD0weDAwIHN0YXR1c19idXN5X2NtZD0weDAwMDYgaW50ZmxhZz0weDAzIHBiY19pZ25vcmVkPTB4MDAwNiBvaw0KbWFpbiBlcl9jeWM9MjQwMTQgYWRkcl9sb2FkPTB4MDAwM0ZGODIgd3BfY3ljPTEwNjYxIHN0YXR1cz0weDAwMDAgdGVzdD0weEMwREUwMDAwIHRlc3Q9MHhDMERFMDAwMSB0ZXN0PTB4RkZGRkZGRkYgZXIyX2N5Yz0yNDA3MyBlcmFzZWQ9MHhGRkZGRkZGRiBvaw0KbG9jayBsb2NrMD0weEZGRkYgbG9ja19scj0weDdGRkYgZXJfc3RhdHVzPTB4MDAwOCBlcl9pbnRmbGFnPTB4MDMgd3Bfc3RhdHVzPTB4MDAwQSBrZXB0PTB4MTIzNDU2Nzgga2VwdDE9MHhGRkZGRkZGRiBsb2NrX3VyPTB4RkZGRiB1bmxvY2tlZF9lcmFzZT0weEZGRkZGRkZGIG9rDQpuYXJyb3cgZmF1bHRzOD0weDEgc3RhdHVzOD0weDAwMDIgcGJsOD0weEZGRkY1QTVBIGZhdWx0czE2PTB4MCBwYmwxNj0weDEyMzRGRkZGIHJvdzg9MHhGRkZGNUE1QSByb3c4PTB4RkZGRkZGRkYgcm93OD0weDEyMzRGRkZGIHJvdzg9MHhGRkZGRkZGRiBvaw0KbWlzYyB3cml0dGVuPTB4NUE1QTVBNUEgYWRkcj0weDAwMDAwMjAwIHJvdzQ9MHhGRkZGRkZGRiBhZGRyX2ZmPTB4MDAwM0ZGRkYgb2sNCmV4ZWMgZmlyc3Q9MHgxIHJlcHJvZ3JhbW1lZD0weDIgb2sNClBQOkVYSVQgMA0K",
+        "raw_sha256": "8b1b61663f35dad397656e82ef436b182cfb77e1aed13c35821696ead314df0c",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 10,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP nvmctrl: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nkeys param=0x08032000 nokey_status=0x0004 nokey_intflag=0x03 nokey_ctrla=0x0000 rsvd_status=0x0004 rsvd_ctrla=0x0000 pbc_ctrla=0x0044 ok\nloads dfer_cyc=22956 addr1=0x00000000 status1=0x0002 pbl_a1=0xFFFFFFFF pbl_a0=0x11111111 pbl_b1=0x22222222 pbl_b0=0x11111111 pbl_c1=0xFFFFFFFF pbl_c0=0x33333333 addr3=0x00000004 rd_before=0xFFFFFFFF dfwp_cyc=10338 status=0x0000 row0=0x11111111 row0=0x22222222 row0=0x33333333 row0=0xFFFFFFFF ok\nbuffer random=0xFFFFFFFF random=0x00000002 random=0xFFFFFFFF random=0x00000003 ecc-read-fault=0x1 ecc-flags=0x0300 data-ECC-disabled-until-reset and=0x01010101 and=0x22222222 and=0x33333333 and=0xF0F0F0F0 loaded=0x0002 pbc=0x0000 pbl0_pbc=0xFFFFFFFF after_pbc=0xFFFFFFFF ok\nauto intflag15=0x01 status15=0x0002 intflag16=0x00 auto_cyc=10326 status16=0x0000 w0=0xA0000000 w15=0xA000000F partial_status=0x0002 partial=0xFFFFFFFF ok\nbusy intflag_after_cmd=0x00 status_busy_cmd=0x0006 intflag=0x03 pbc_ignored=0x0006 ok\nmain er_cyc=23976 addr_load=0x0003FF82 wp_cyc=10590 status=0x0000 test=0xC0DE0000 test=0xC0DE0001 test=0xFFFFFFFF er2_cyc=23976 erased=0xFFFFFFFF ok\nlock lock0=0xFFFF lock_lr=0x7FFF er_status=0x0008 er_intflag=0x03 wp_status=0x000A kept=0x12345678 kept1=0xFFFFFFFF lock_ur=0xFFFF unlocked_erase=0xFFFFFFFF ok\nnarrow faults8=0x1 status8=0x0002 pbl8=0xFFFF5A5A faults16=0x0 pbl16=0x1234FFFF row8=0xFFFF5A5A row8=0xFFFFFFFF row8=0x1234FFFF row8=0xFFFFFFFF ok\nmisc written=0x5A5A5A5A addr=0x00000200 row4=0xFFFFFFFF addr_ff=0x0003FFFF ok\nexec first=0x1 reprogrammed=0x2 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgbnZtY3RybDogUElDMzJDTTUxNjRKSDAxMDQ4IG9uIFBJQzMyQ00gSkgwMSBDdXJpb3NpdHkgTmFubysgVG91Y2ggKEVWMjlHNThBKQogZGlkPTB4MTEwNjAyMDIgb2sKa2V5cyBwYXJhbT0weDA4MDMyMDAwIG5va2V5X3N0YXR1cz0weDAwMDQgbm9rZXlfaW50ZmxhZz0weDAzIG5va2V5X2N0cmxhPTB4MDAwMCByc3ZkX3N0YXR1cz0weDAwMDQgcnN2ZF9jdHJsYT0weDAwMDAgcGJjX2N0cmxhPTB4MDA0NCBvawpsb2FkcyBkZmVyX2N5Yz0yMjk1NiBhZGRyMT0weDAwMDAwMDAwIHN0YXR1czE9MHgwMDAyIHBibF9hMT0weEZGRkZGRkZGIHBibF9hMD0weDExMTExMTExIHBibF9iMT0weDIyMjIyMjIyIHBibF9iMD0weDExMTExMTExIHBibF9jMT0weEZGRkZGRkZGIHBibF9jMD0weDMzMzMzMzMzIGFkZHIzPTB4MDAwMDAwMDQgcmRfYmVmb3JlPTB4RkZGRkZGRkYgZGZ3cF9jeWM9MTAzMzggc3RhdHVzPTB4MDAwMCByb3cwPTB4MTExMTExMTEgcm93MD0weDIyMjIyMjIyIHJvdzA9MHgzMzMzMzMzMyByb3cwPTB4RkZGRkZGRkYgb2sKYnVmZmVyIHJhbmRvbT0weEZGRkZGRkZGIHJhbmRvbT0weDAwMDAwMDAyIHJhbmRvbT0weEZGRkZGRkZGIHJhbmRvbT0weDAwMDAwMDAzIGVjYy1yZWFkLWZhdWx0PTB4MSBlY2MtZmxhZ3M9MHgwMzAwIGRhdGEtRUNDLWRpc2FibGVkLXVudGlsLXJlc2V0IGFuZD0weDAxMDEwMTAxIGFuZD0weDIyMjIyMjIyIGFuZD0weDMzMzMzMzMzIGFuZD0weEYwRjBGMEYwIGxvYWRlZD0weDAwMDIgcGJjPTB4MDAwMCBwYmwwX3BiYz0weEZGRkZGRkZGIGFmdGVyX3BiYz0weEZGRkZGRkZGIG9rCmF1dG8gaW50ZmxhZzE1PTB4MDEgc3RhdHVzMTU9MHgwMDAyIGludGZsYWcxNj0weDAwIGF1dG9fY3ljPTEwMzI2IHN0YXR1czE2PTB4MDAwMCB3MD0weEEwMDAwMDAwIHcxNT0weEEwMDAwMDBGIHBhcnRpYWxfc3RhdHVzPTB4MDAwMiBwYXJ0aWFsPTB4RkZGRkZGRkYgb2sKYnVzeSBpbnRmbGFnX2FmdGVyX2NtZD0weDAwIHN0YXR1c19idXN5X2NtZD0weDAwMDYgaW50ZmxhZz0weDAzIHBiY19pZ25vcmVkPTB4MDAwNiBvawptYWluIGVyX2N5Yz0yMzk3NiBhZGRyX2xvYWQ9MHgwMDAzRkY4MiB3cF9jeWM9MTA1OTAgc3RhdHVzPTB4MDAwMCB0ZXN0PTB4QzBERTAwMDAgdGVzdD0weEMwREUwMDAxIHRlc3Q9MHhGRkZGRkZGRiBlcjJfY3ljPTIzOTc2IGVyYXNlZD0weEZGRkZGRkZGIG9rCmxvY2sgbG9jazA9MHhGRkZGIGxvY2tfbHI9MHg3RkZGIGVyX3N0YXR1cz0weDAwMDggZXJfaW50ZmxhZz0weDAzIHdwX3N0YXR1cz0weDAwMEEga2VwdD0weDEyMzQ1Njc4IGtlcHQxPTB4RkZGRkZGRkYgbG9ja191cj0weEZGRkYgdW5sb2NrZWRfZXJhc2U9MHhGRkZGRkZGRiBvawpuYXJyb3cgZmF1bHRzOD0weDEgc3RhdHVzOD0weDAwMDIgcGJsOD0weEZGRkY1QTVBIGZhdWx0czE2PTB4MCBwYmwxNj0weDEyMzRGRkZGIHJvdzg9MHhGRkZGNUE1QSByb3c4PTB4RkZGRkZGRkYgcm93OD0weDEyMzRGRkZGIHJvdzg9MHhGRkZGRkZGRiBvawptaXNjIHdyaXR0ZW49MHg1QTVBNUE1QSBhZGRyPTB4MDAwMDAyMDAgcm93ND0weEZGRkZGRkZGIGFkZHJfZmY9MHgwMDAzRkZGRiBvawpleGVjIGZpcnN0PTB4MSByZXByb2dyYW1tZWQ9MHgyIG9rClBQOkVYSVQgMAo=",
+        "raw_sha256": "9bdc4f2788f099688e07386a2e1e42675d2010242a47ecbe3eefd9346689b4bb",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.453,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\848c9fe1-74e1-478d-9d58-7103bb286622\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\848c9fe1-74e1-478d-9d58-7103bb286622\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "tcc",
+      "kind": "peripheral",
+      "peripheral": "TCC",
+      "scope": "waveforms, commands, buffers, events, pins, widths and IRQ",
+      "status": "passed",
+      "firmware_sha256": "41ff8e66cb0123153858916e35a9a3eb68a9bf58276947892b9f00de82af7648",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ddb17e38-8302-4d89-9c8d-f453bdf46c6b\\report.json",
+      "report_sha256": "9b769a18304b8e37e9d7159a5b120569f9477cc7207fdd04aefdde650294c06a",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP tcc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: STATUS=0x00000001 PER=0x00FFFFFF TCC2-PER=0x0000FFFF WAVE=0x00000000 COUNT=0x00000000\nnpwm: cmp@2=0xD cmp@5=0xC flags=0x00050005 down-cmp@5=0x4 down-cmp@2=0x5 pol-cmp@2=0x8\nnfrq: cmp@2=0x2 cmp@5=0x3 cmp@2-next=0x5\ndsbottom: dir-down=0x1 cmp-up@5=0x3 cmp-down@2=0x2 flags-first=0x00010000 flags-down=0x00000000 flags-zero=0x00010005 dstop-top=0x00000001 dstop-zero=0x00000000 dsboth-top=0x00000001 dsboth-zero=0x00000001\ncommands: oneshot-stop=0x1 oneshot-cmp=0x0 oneshot-count=0x00000000 oneshot-flags=0x00010001 restart=0x0 stop-clears=0x1 stop-status=0x1 stop-cmp=0xC resume-progress=0x1 resume-flags=0x00000004 retrigger=0x1 trg=0x00000002\nbuffers: busy=0x0100 synced-at-wrap=0x1 cc0=0x06 cmp0@5-new=0x1 valid-after=0x0 lupd-busy=0x0100 lupd-valid=0x1 updated=0x0\ncntsel: start =0x4 end =0x1 between =0x0 boundary =0x5\nevents: ovf-out=0x0003 mc0-out=0x0002 countev-idle=0x00000000 countev=0x00000003 start-wait=0x00000000 start-run=0x1 retrigger=0x1 retrigger-trg=0x00000002 inc-idle=0x00000000 inc=0x00000002 inc-down@0=0x00000009 dec=0x00000005 paused=0x1 paused-stop=0x1\npins: off-pa08=0x1 off-pa24=0x0 1/4 -ok=0x1 2/4 -ok=0x1 3/A -ok=0x1 0/4 -ok=0x1 4/4 -ok=0x1 stopped=0x1 disabled=0x1\nwidth: ovf@1=0x0 ovf@2=0x1\nirq: before-ovf=0x0 after-ovf=0x1\nno clock: enable-busy=0x2 after-clock=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgdGNjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQpyZXNldDogU1RBVFVTPTB4MDAwMDAwMDEgUEVSPTB4MDBGRkZGRkYgVENDMi1QRVI9MHgwMDAwRkZGRiBXQVZFPTB4MDAwMDAwMDAgQ09VTlQ9MHgwMDAwMDAwMA0KbnB3bTogY21wQDI9MHhEIGNtcEA1PTB4QyBmbGFncz0weDAwMDUwMDA1IGRvd24tY21wQDU9MHg0IGRvd24tY21wQDI9MHg1IHBvbC1jbXBAMj0weDgNCm5mcnE6IGNtcEAyPTB4MiBjbXBANT0weDMgY21wQDItbmV4dD0weDUNCmRzYm90dG9tOiBkaXItZG93bj0weDEgY21wLXVwQDU9MHgzIGNtcC1kb3duQDI9MHgyIGZsYWdzLWZpcnN0PTB4MDAwMTAwMDAgZmxhZ3MtZG93bj0weDAwMDAwMDAwIGZsYWdzLXplcm89MHgwMDAxMDAwNSBkc3RvcC10b3A9MHgwMDAwMDAwMSBkc3RvcC16ZXJvPTB4MDAwMDAwMDAgZHNib3RoLXRvcD0weDAwMDAwMDAxIGRzYm90aC16ZXJvPTB4MDAwMDAwMDENCmNvbW1hbmRzOiBvbmVzaG90LXN0b3A9MHgxIG9uZXNob3QtY21wPTB4MCBvbmVzaG90LWNvdW50PTB4MDAwMDAwMDAgb25lc2hvdC1mbGFncz0weDAwMDEwMDAxIHJlc3RhcnQ9MHgwIHN0b3AtY2xlYXJzPTB4MSBzdG9wLXN0YXR1cz0weDEgc3RvcC1jbXA9MHhDIHJlc3VtZS1wcm9ncmVzcz0weDEgcmVzdW1lLWZsYWdzPTB4MDAwMDAwMDQgcmV0cmlnZ2VyPTB4MSB0cmc9MHgwMDAwMDAwMg0KYnVmZmVyczogYnVzeT0weDAxMDAgc3luY2VkLWF0LXdyYXA9MHgxIGNjMD0weDA2IGNtcDBANS1uZXc9MHgxIHZhbGlkLWFmdGVyPTB4MCBsdXBkLWJ1c3k9MHgwMTAwIGx1cGQtdmFsaWQ9MHgxIHVwZGF0ZWQ9MHgwDQpjbnRzZWw6IHN0YXJ0ID0weDQgZW5kID0weDEgYmV0d2VlbiA9MHgwIGJvdW5kYXJ5ID0weDUNCmV2ZW50czogb3ZmLW91dD0weDAwMDMgbWMwLW91dD0weDAwMDIgY291bnRldi1pZGxlPTB4MDAwMDAwMDAgY291bnRldj0weDAwMDAwMDAzIHN0YXJ0LXdhaXQ9MHgwMDAwMDAwMCBzdGFydC1ydW49MHgxIHJldHJpZ2dlcj0weDEgcmV0cmlnZ2VyLXRyZz0weDAwMDAwMDAyIGluYy1pZGxlPTB4MDAwMDAwMDAgaW5jPTB4MDAwMDAwMDIgaW5jLWRvd25AMD0weDAwMDAwMDA5IGRlYz0weDAwMDAwMDA1IHBhdXNlZD0weDEgcGF1c2VkLXN0b3A9MHgxDQpwaW5zOiBvZmYtcGEwOD0weDEgb2ZmLXBhMjQ9MHgwIDEvNCAtb2s9MHgxIDIvNCAtb2s9MHgxIDMvQSAtb2s9MHgxIDAvNCAtb2s9MHgxIDQvNCAtb2s9MHgxIHN0b3BwZWQ9MHgxIGRpc2FibGVkPTB4MQ0Kd2lkdGg6IG92ZkAxPTB4MCBvdmZAMj0weDENCmlycTogYmVmb3JlLW92Zj0weDAgYWZ0ZXItb3ZmPTB4MQ0Kbm8gY2xvY2s6IGVuYWJsZS1idXN5PTB4MiBhZnRlci1jbG9jaz0weDAwDQpQUDpFWElUIDANCg==",
+        "raw_sha256": "044979afca9e96f3b6805d3f2b4b856de94034c750b42bcdec7197c2c19aa05c",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 11,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP tcc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nreset: STATUS=0x00000001 PER=0x00FFFFFF TCC2-PER=0x0000FFFF WAVE=0x00000000 COUNT=0x00000000\nnpwm: cmp@2=0xD cmp@5=0xC flags=0x00050005 down-cmp@5=0x4 down-cmp@2=0x5 pol-cmp@2=0x8\nnfrq: cmp@2=0x2 cmp@5=0x3 cmp@2-next=0x5\ndsbottom: dir-down=0x1 cmp-up@5=0x3 cmp-down@2=0x2 flags-first=0x00010000 flags-down=0x00000000 flags-zero=0x00010005 dstop-top=0x00000001 dstop-zero=0x00000000 dsboth-top=0x00000001 dsboth-zero=0x00000001\ncommands: oneshot-stop=0x1 oneshot-cmp=0x0 oneshot-count=0x00000000 oneshot-flags=0x00010001 restart=0x0 stop-clears=0x1 stop-status=0x1 stop-cmp=0xC resume-progress=0x1 resume-flags=0x00000004 retrigger=0x1 trg=0x00000002\nbuffers: busy=0x0100 synced-at-wrap=0x1 cc0=0x06 cmp0@5-new=0x1 valid-after=0x0 lupd-busy=0x0100 lupd-valid=0x1 updated=0x0\ncntsel: start =0x4 end =0x1 between =0x0 boundary =0x5\nevents: ovf-out=0x0003 mc0-out=0x0002 countev-idle=0x00000000 countev=0x00000003 start-wait=0x00000000 start-run=0x1 retrigger=0x1 retrigger-trg=0x00000002 inc-idle=0x00000000 inc=0x00000002 inc-down@0=0x00000009 dec=0x00000005 paused=0x1 paused-stop=0x1\npins: off-pa08=0x1 off-pa24=0x0 1/4 -ok=0x1 2/4 -ok=0x1 3/A -ok=0x1 0/4 -ok=0x1 4/4 -ok=0x1 stopped=0x1 disabled=0x1\nwidth: ovf@1=0x0 ovf@2=0x1\nirq: before-ovf=0x0 after-ovf=0x1\nno clock: enable-busy=0x2 after-clock=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgdGNjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCnJlc2V0OiBTVEFUVVM9MHgwMDAwMDAwMSBQRVI9MHgwMEZGRkZGRiBUQ0MyLVBFUj0weDAwMDBGRkZGIFdBVkU9MHgwMDAwMDAwMCBDT1VOVD0weDAwMDAwMDAwCm5wd206IGNtcEAyPTB4RCBjbXBANT0weEMgZmxhZ3M9MHgwMDA1MDAwNSBkb3duLWNtcEA1PTB4NCBkb3duLWNtcEAyPTB4NSBwb2wtY21wQDI9MHg4Cm5mcnE6IGNtcEAyPTB4MiBjbXBANT0weDMgY21wQDItbmV4dD0weDUKZHNib3R0b206IGRpci1kb3duPTB4MSBjbXAtdXBANT0weDMgY21wLWRvd25AMj0weDIgZmxhZ3MtZmlyc3Q9MHgwMDAxMDAwMCBmbGFncy1kb3duPTB4MDAwMDAwMDAgZmxhZ3MtemVybz0weDAwMDEwMDA1IGRzdG9wLXRvcD0weDAwMDAwMDAxIGRzdG9wLXplcm89MHgwMDAwMDAwMCBkc2JvdGgtdG9wPTB4MDAwMDAwMDEgZHNib3RoLXplcm89MHgwMDAwMDAwMQpjb21tYW5kczogb25lc2hvdC1zdG9wPTB4MSBvbmVzaG90LWNtcD0weDAgb25lc2hvdC1jb3VudD0weDAwMDAwMDAwIG9uZXNob3QtZmxhZ3M9MHgwMDAxMDAwMSByZXN0YXJ0PTB4MCBzdG9wLWNsZWFycz0weDEgc3RvcC1zdGF0dXM9MHgxIHN0b3AtY21wPTB4QyByZXN1bWUtcHJvZ3Jlc3M9MHgxIHJlc3VtZS1mbGFncz0weDAwMDAwMDA0IHJldHJpZ2dlcj0weDEgdHJnPTB4MDAwMDAwMDIKYnVmZmVyczogYnVzeT0weDAxMDAgc3luY2VkLWF0LXdyYXA9MHgxIGNjMD0weDA2IGNtcDBANS1uZXc9MHgxIHZhbGlkLWFmdGVyPTB4MCBsdXBkLWJ1c3k9MHgwMTAwIGx1cGQtdmFsaWQ9MHgxIHVwZGF0ZWQ9MHgwCmNudHNlbDogc3RhcnQgPTB4NCBlbmQgPTB4MSBiZXR3ZWVuID0weDAgYm91bmRhcnkgPTB4NQpldmVudHM6IG92Zi1vdXQ9MHgwMDAzIG1jMC1vdXQ9MHgwMDAyIGNvdW50ZXYtaWRsZT0weDAwMDAwMDAwIGNvdW50ZXY9MHgwMDAwMDAwMyBzdGFydC13YWl0PTB4MDAwMDAwMDAgc3RhcnQtcnVuPTB4MSByZXRyaWdnZXI9MHgxIHJldHJpZ2dlci10cmc9MHgwMDAwMDAwMiBpbmMtaWRsZT0weDAwMDAwMDAwIGluYz0weDAwMDAwMDAyIGluYy1kb3duQDA9MHgwMDAwMDAwOSBkZWM9MHgwMDAwMDAwNSBwYXVzZWQ9MHgxIHBhdXNlZC1zdG9wPTB4MQpwaW5zOiBvZmYtcGEwOD0weDEgb2ZmLXBhMjQ9MHgwIDEvNCAtb2s9MHgxIDIvNCAtb2s9MHgxIDMvQSAtb2s9MHgxIDAvNCAtb2s9MHgxIDQvNCAtb2s9MHgxIHN0b3BwZWQ9MHgxIGRpc2FibGVkPTB4MQp3aWR0aDogb3ZmQDE9MHgwIG92ZkAyPTB4MQppcnE6IGJlZm9yZS1vdmY9MHgwIGFmdGVyLW92Zj0weDEKbm8gY2xvY2s6IGVuYWJsZS1idXN5PTB4MiBhZnRlci1jbG9jaz0weDAwClBQOkVYSVQgMAo=",
+        "raw_sha256": "927b1ce07c868f38da08449ba6c0b445836e6f4e82de02aa5b8dfa6863602e9f",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 12.078,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ddb17e38-8302-4d89-9c8d-f453bdf46c6b\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ddb17e38-8302-4d89-9c8d-f453bdf46c6b\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "nvmecc",
+      "kind": "peripheral",
+      "peripheral": "NVMCTRL data-flash ECC",
+      "scope": "C0: 72 SEC positions, parity/capture, DED fault, narrow reads, counter/IRQ, write injection, protected stores and volatile disable",
+      "status": "passed",
+      "firmware_sha256": "0a6dc574d9a0aaeff20ee5220e9b0d1e062291f079629561bda406bcd2376958",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\e42c808f-fbfd-47d4-9903-c4cc19005768\\report.json",
+      "report_sha256": "b01b87cfc8c921b59cef1fb6a71b60c8882e5576d49729d4c4c8ca92f1391993",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmecc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n silicon-revision=0x2\n reset-ecc=0x0000\n interrupt-mask=0x01000303\n parity-example=0x008C0000\n single-bit-cases=0x00\n counter=0x01 serr=0x0000 counter=0x00 serr=0x0000 counter=0x00 serr=0x0100\n narrow8=0xA5 irq=0x1 irq-serr=0x0100 narrow16=0xA5A5\n protected-faults=0x0 protected-ptr=0x00000003 protected-addr=0x00400C00 enabled-mode-write=0x6002\n double-fault=0x1 double-flags=0x00000300 double-syn=0x60 double-kind=0x2\n write-parity=0x008C0000 write-corrected=0xA5A5A5A5 write-syn=0x00010023 write-par=0x00AF008C\n capture-only-flags=0x01000100 capture-only-syn=0x00010023\n disable-sticky=0x2 uncorrected=0xA5A5A5A4 disabled-flags=0x0000\nPP:EXIT 0\n",
+        "raw_base64": "UFAgbnZtZWNjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQogc2lsaWNvbi1yZXZpc2lvbj0weDINCiByZXNldC1lY2M9MHgwMDAwDQogaW50ZXJydXB0LW1hc2s9MHgwMTAwMDMwMw0KIHBhcml0eS1leGFtcGxlPTB4MDA4QzAwMDANCiBzaW5nbGUtYml0LWNhc2VzPTB4MDANCiBjb3VudGVyPTB4MDEgc2Vycj0weDAwMDAgY291bnRlcj0weDAwIHNlcnI9MHgwMDAwIGNvdW50ZXI9MHgwMCBzZXJyPTB4MDEwMA0KIG5hcnJvdzg9MHhBNSBpcnE9MHgxIGlycS1zZXJyPTB4MDEwMCBuYXJyb3cxNj0weEE1QTUNCiBwcm90ZWN0ZWQtZmF1bHRzPTB4MCBwcm90ZWN0ZWQtcHRyPTB4MDAwMDAwMDMgcHJvdGVjdGVkLWFkZHI9MHgwMDQwMEMwMCBlbmFibGVkLW1vZGUtd3JpdGU9MHg2MDAyDQogZG91YmxlLWZhdWx0PTB4MSBkb3VibGUtZmxhZ3M9MHgwMDAwMDMwMCBkb3VibGUtc3luPTB4NjAgZG91YmxlLWtpbmQ9MHgyDQogd3JpdGUtcGFyaXR5PTB4MDA4QzAwMDAgd3JpdGUtY29ycmVjdGVkPTB4QTVBNUE1QTUgd3JpdGUtc3luPTB4MDAwMTAwMjMgd3JpdGUtcGFyPTB4MDBBRjAwOEMNCiBjYXB0dXJlLW9ubHktZmxhZ3M9MHgwMTAwMDEwMCBjYXB0dXJlLW9ubHktc3luPTB4MDAwMTAwMjMNCiBkaXNhYmxlLXN0aWNreT0weDIgdW5jb3JyZWN0ZWQ9MHhBNUE1QTVBNCBkaXNhYmxlZC1mbGFncz0weDAwMDANClBQOkVYSVQgMA0K",
+        "raw_sha256": "e334264c6ce0f2f966f1e502b55be8a80bd69a0fdbd9c061fb48f942a21f0f4a",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 12,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP nvmecc: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n silicon-revision=0x2\n reset-ecc=0x0000\n interrupt-mask=0x01000303\n parity-example=0x008C0000\n single-bit-cases=0x00\n counter=0x01 serr=0x0000 counter=0x00 serr=0x0000 counter=0x00 serr=0x0100\n narrow8=0xA5 irq=0x1 irq-serr=0x0100 narrow16=0xA5A5\n protected-faults=0x0 protected-ptr=0x00000003 protected-addr=0x00400C00 enabled-mode-write=0x6002\n double-fault=0x1 double-flags=0x00000300 double-syn=0x60 double-kind=0x2\n write-parity=0x008C0000 write-corrected=0xA5A5A5A5 write-syn=0x00010023 write-par=0x00AF008C\n capture-only-flags=0x01000100 capture-only-syn=0x00010023\n disable-sticky=0x2 uncorrected=0xA5A5A5A4 disabled-flags=0x0000\nPP:EXIT 0\n",
+        "raw_base64": "UFAgbnZtZWNjOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCiBzaWxpY29uLXJldmlzaW9uPTB4MgogcmVzZXQtZWNjPTB4MDAwMAogaW50ZXJydXB0LW1hc2s9MHgwMTAwMDMwMwogcGFyaXR5LWV4YW1wbGU9MHgwMDhDMDAwMAogc2luZ2xlLWJpdC1jYXNlcz0weDAwCiBjb3VudGVyPTB4MDEgc2Vycj0weDAwMDAgY291bnRlcj0weDAwIHNlcnI9MHgwMDAwIGNvdW50ZXI9MHgwMCBzZXJyPTB4MDEwMAogbmFycm93OD0weEE1IGlycT0weDEgaXJxLXNlcnI9MHgwMTAwIG5hcnJvdzE2PTB4QTVBNQogcHJvdGVjdGVkLWZhdWx0cz0weDAgcHJvdGVjdGVkLXB0cj0weDAwMDAwMDAzIHByb3RlY3RlZC1hZGRyPTB4MDA0MDBDMDAgZW5hYmxlZC1tb2RlLXdyaXRlPTB4NjAwMgogZG91YmxlLWZhdWx0PTB4MSBkb3VibGUtZmxhZ3M9MHgwMDAwMDMwMCBkb3VibGUtc3luPTB4NjAgZG91YmxlLWtpbmQ9MHgyCiB3cml0ZS1wYXJpdHk9MHgwMDhDMDAwMCB3cml0ZS1jb3JyZWN0ZWQ9MHhBNUE1QTVBNSB3cml0ZS1zeW49MHgwMDAxMDAyMyB3cml0ZS1wYXI9MHgwMEFGMDA4QwogY2FwdHVyZS1vbmx5LWZsYWdzPTB4MDEwMDAxMDAgY2FwdHVyZS1vbmx5LXN5bj0weDAwMDEwMDIzCiBkaXNhYmxlLXN0aWNreT0weDIgdW5jb3JyZWN0ZWQ9MHhBNUE1QTVBNCBkaXNhYmxlZC1mbGFncz0weDAwMDAKUFA6RVhJVCAwCg==",
+        "raw_sha256": "7a9aec67fd00f5ed60d237f985a981cdfa6e8e87e086797d4111f3f51db42835",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 5.234,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\e42c808f-fbfd-47d4-9903-c4cc19005768\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\e42c808f-fbfd-47d4-9903-c4cc19005768\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "nvmprofile",
+      "kind": "peripheral",
+      "peripheral": "NVMCTRL C0 nominal timing",
+      "scope": "RAM-timed repeated DF row 0/main last-row nominal commands, empty/load-all-ones data writes, READY, data and status; excludes per-cell/PVT variability",
+      "status": "passed",
+      "firmware_sha256": "a91ffe1b46049785f67c4264eda577a15f4bcdbc2a1618b2d5fd2bfd510215e9",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\66aacf51-e5b7-44ba-ad1b-7a552cd5f746\\report.json",
+      "report_sha256": "e49b9243708bdd6ada47de1b1136fc037344d3b10a89bcf070882b30e08904d2",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP nvmprofile: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\nholdout main=0x0 mode=0x0 rep=0x0 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x1 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x2 er-cyc=22943 wp-cyc=10358 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x3 er-cyc=23033 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x4 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x5 er-cyc=22958 wp-cyc=10328 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x6 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x7 er-cyc=22958 wp-cyc=10343 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x0 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x1 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x2 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x3 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x4 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x5 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x6 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x7 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x0 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x1 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x2 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x3 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x4 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x5 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x6 er-cyc=22943 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x7 er-cyc=22958 wp-cyc=908 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x0 er-cyc=23963 wp-cyc=10568 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x1 er-cyc=23963 wp-cyc=10568 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x2 er-cyc=23993 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x3 er-cyc=23993 wp-cyc=10598 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x4 er-cyc=24008 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x5 er-cyc=23963 wp-cyc=10583 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x6 er-cyc=23993 wp-cyc=10568 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x7 er-cyc=24008 wp-cyc=10568 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgbnZtcHJvZmlsZTogUElDMzJDTTUxNjRKSDAxMDQ4IG9uIFBJQzMyQ00gSkgwMSBDdXJpb3NpdHkgTmFubysgVG91Y2ggKEVWMjlHNThBKQ0KIGRpZD0weDExMDYwMjAyDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDAgZXItY3ljPTIyOTU4IHdwLWN5Yz0xMDM0MyBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDEgZXItY3ljPTIyOTU4IHdwLWN5Yz0xMDM0MyBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDIgZXItY3ljPTIyOTQzIHdwLWN5Yz0xMDM1OCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDMgZXItY3ljPTIzMDMzIHdwLWN5Yz0xMDM0MyBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDQgZXItY3ljPTIyOTU4IHdwLWN5Yz0xMDM0MyBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDUgZXItY3ljPTIyOTU4IHdwLWN5Yz0xMDMyOCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDYgZXItY3ljPTIyOTU4IHdwLWN5Yz0xMDM0MyBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDcgZXItY3ljPTIyOTU4IHdwLWN5Yz0xMDM0MyBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgxIHJlcD0weDAgZXItY3ljPTIyOTU4IHdwLWN5Yz05MDggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MSByZXA9MHgxIGVyLWN5Yz0yMjk1OCB3cC1jeWM9OTA4IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDANCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4MiBlci1jeWM9MjI5NDMgd3AtY3ljPTkwOCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgxIHJlcD0weDMgZXItY3ljPTIyOTU4IHdwLWN5Yz05MDggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MSByZXA9MHg0IGVyLWN5Yz0yMjk0MyB3cC1jeWM9OTA4IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDANCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4NSBlci1jeWM9MjI5NTggd3AtY3ljPTkwOCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgxIHJlcD0weDYgZXItY3ljPTIyOTU4IHdwLWN5Yz05MDggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MSByZXA9MHg3IGVyLWN5Yz0yMjk0MyB3cC1jeWM9OTA4IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDANCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4MCBlci1jeWM9MjI5NDMgd3AtY3ljPTkwOCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgyIHJlcD0weDEgZXItY3ljPTIyOTQzIHdwLWN5Yz05MDggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MiByZXA9MHgyIGVyLWN5Yz0yMjk0MyB3cC1jeWM9OTA4IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDANCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4MyBlci1jeWM9MjI5NTggd3AtY3ljPTkwOCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgyIHJlcD0weDQgZXItY3ljPTIyOTQzIHdwLWN5Yz05MDggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MiByZXA9MHg1IGVyLWN5Yz0yMjk1OCB3cC1jeWM9OTA4IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDANCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4NiBlci1jeWM9MjI5NDMgd3AtY3ljPTkwOCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwDQpob2xkb3V0IG1haW49MHgwIG1vZGU9MHgyIHJlcD0weDcgZXItY3ljPTIyOTU4IHdwLWN5Yz05MDggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHgwIGVyLWN5Yz0yMzk2MyB3cC1jeWM9MTA1NjggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHgxIGVyLWN5Yz0yMzk2MyB3cC1jeWM9MTA1NjggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHgyIGVyLWN5Yz0yMzk5MyB3cC1jeWM9MTA1ODMgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHgzIGVyLWN5Yz0yMzk5MyB3cC1jeWM9MTA1OTggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHg0IGVyLWN5Yz0yNDAwOCB3cC1jeWM9MTA1ODMgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHg1IGVyLWN5Yz0yMzk2MyB3cC1jeWM9MTA1ODMgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHg2IGVyLWN5Yz0yMzk5MyB3cC1jeWM9MTA1NjggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHg3IGVyLWN5Yz0yNDAwOCB3cC1jeWM9MTA1NjggZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMA0KUFA6RVhJVCAwDQo=",
+        "raw_sha256": "6c85f6744dee9646daba4a4b4894654e1f6d3754e5d7bdd2e32a82dedc10fd26",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 13,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP nvmprofile: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\nholdout main=0x0 mode=0x0 rep=0x0 er-cyc=22950 wp-cyc=10326 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x1 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x2 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x3 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x4 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x5 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x6 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x0 rep=0x7 er-cyc=22950 wp-cyc=10320 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x0 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x1 er-cyc=22950 wp-cyc=900 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x2 er-cyc=22950 wp-cyc=912 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x3 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x4 er-cyc=22950 wp-cyc=900 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x5 er-cyc=22950 wp-cyc=912 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x6 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x1 rep=0x7 er-cyc=22950 wp-cyc=900 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x0 er-cyc=22950 wp-cyc=912 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x1 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x2 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x3 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x4 er-cyc=22950 wp-cyc=912 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x5 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x6 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x0 mode=0x2 rep=0x7 er-cyc=22950 wp-cyc=906 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x0 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x1 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x2 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x3 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x4 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x5 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x6 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nholdout main=0x1 mode=0x0 rep=0x7 er-cyc=23958 wp-cyc=10566 erase-busy=0x1 write-busy=0x1 status=0x00 data-errors=0x00\nPP:EXIT 0\n",
+        "raw_base64": "UFAgbnZtcHJvZmlsZTogUElDMzJDTTUxNjRKSDAxMDQ4IG9uIFBJQzMyQ00gSkgwMSBDdXJpb3NpdHkgTmFubysgVG91Y2ggKEVWMjlHNThBKQogZGlkPTB4MTEwNjAyMDIKaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MCByZXA9MHgwIGVyLWN5Yz0yMjk1MCB3cC1jeWM9MTAzMjYgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMApob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDEgZXItY3ljPTIyOTUwIHdwLWN5Yz0xMDMyMCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDAgcmVwPTB4MiBlci1jeWM9MjI5NTAgd3AtY3ljPTEwMzIwIGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDAKaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MCByZXA9MHgzIGVyLWN5Yz0yMjk1MCB3cC1jeWM9MTAzMjAgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMApob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDQgZXItY3ljPTIyOTUwIHdwLWN5Yz0xMDMyMCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDAgcmVwPTB4NSBlci1jeWM9MjI5NTAgd3AtY3ljPTEwMzIwIGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDAKaG9sZG91dCBtYWluPTB4MCBtb2RlPTB4MCByZXA9MHg2IGVyLWN5Yz0yMjk1MCB3cC1jeWM9MTAzMjAgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMApob2xkb3V0IG1haW49MHgwIG1vZGU9MHgwIHJlcD0weDcgZXItY3ljPTIyOTUwIHdwLWN5Yz0xMDMyMCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4MCBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4MSBlci1jeWM9MjI5NTAgd3AtY3ljPTkwMCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4MiBlci1jeWM9MjI5NTAgd3AtY3ljPTkxMiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4MyBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4NCBlci1jeWM9MjI5NTAgd3AtY3ljPTkwMCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4NSBlci1jeWM9MjI5NTAgd3AtY3ljPTkxMiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4NiBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDEgcmVwPTB4NyBlci1jeWM9MjI5NTAgd3AtY3ljPTkwMCBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4MCBlci1jeWM9MjI5NTAgd3AtY3ljPTkxMiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4MSBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4MiBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4MyBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4NCBlci1jeWM9MjI5NTAgd3AtY3ljPTkxMiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4NSBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4NiBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDAgbW9kZT0weDIgcmVwPTB4NyBlci1jeWM9MjI5NTAgd3AtY3ljPTkwNiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDEgbW9kZT0weDAgcmVwPTB4MCBlci1jeWM9MjM5NTggd3AtY3ljPTEwNTY2IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDAKaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHgxIGVyLWN5Yz0yMzk1OCB3cC1jeWM9MTA1NjYgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMApob2xkb3V0IG1haW49MHgxIG1vZGU9MHgwIHJlcD0weDIgZXItY3ljPTIzOTU4IHdwLWN5Yz0xMDU2NiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDEgbW9kZT0weDAgcmVwPTB4MyBlci1jeWM9MjM5NTggd3AtY3ljPTEwNTY2IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDAKaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHg0IGVyLWN5Yz0yMzk1OCB3cC1jeWM9MTA1NjYgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMApob2xkb3V0IG1haW49MHgxIG1vZGU9MHgwIHJlcD0weDUgZXItY3ljPTIzOTU4IHdwLWN5Yz0xMDU2NiBlcmFzZS1idXN5PTB4MSB3cml0ZS1idXN5PTB4MSBzdGF0dXM9MHgwMCBkYXRhLWVycm9ycz0weDAwCmhvbGRvdXQgbWFpbj0weDEgbW9kZT0weDAgcmVwPTB4NiBlci1jeWM9MjM5NTggd3AtY3ljPTEwNTY2IGVyYXNlLWJ1c3k9MHgxIHdyaXRlLWJ1c3k9MHgxIHN0YXR1cz0weDAwIGRhdGEtZXJyb3JzPTB4MDAKaG9sZG91dCBtYWluPTB4MSBtb2RlPTB4MCByZXA9MHg3IGVyLWN5Yz0yMzk1OCB3cC1jeWM9MTA1NjYgZXJhc2UtYnVzeT0weDEgd3JpdGUtYnVzeT0weDEgc3RhdHVzPTB4MDAgZGF0YS1lcnJvcnM9MHgwMApQUDpFWElUIDAK",
+        "raw_sha256": "4ad58b3e45535a6fbcaab9b928ab894edc635f8f17dcf8a90ed733308b054f50",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.687,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\66aacf51-e5b7-44ba-ad1b-7a552cd5f746\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\66aacf51-e5b7-44ba-ad1b-7a552cd5f746\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "divas",
+      "kind": "peripheral",
+      "peripheral": "DIVAS arithmetic and access subset",
+      "scope": "C0: 768 signed/unsigned division and 384 square-root vectors across AHB/IOBUS, shared input latch, narrow lanes, flags/RO/masks, BUSY views and AHB protected-write faults; timing/clock/sleep/reset/invalid IOBUS SQRNUM side effects remain open",
+      "status": "passed",
+      "firmware_sha256": "533bddac3b949f4ce10a8f096183451ffc4c4a7cff26eae00e14c2a8d18a7e17",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\976f1136-3c7b-42a8-94b0-1962407ead48\\report.json",
+      "report_sha256": "b3085ad4fffe61a9eed6359fd1f9e2e294686348bd79cfe58265c9baf4fd559f",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP divas: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000 ok\ndivide io=0x0 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x0 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x0 ctrl-mask=0x03 ok\nlanes io=0x0 errors=0x00 ok\ndbz io=0x0 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x0 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x0 first-busy=0x0 result=0x55555555 ok\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\ndivide io=0x1 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x1 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x1 ctrl-mask=0x03 ok\nlanes io=0x1 errors=0x00 ok\ndbz io=0x1 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x1 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x1 first-busy=0x1 result=0x55555555 ok\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZGl2YXM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkNCiBkaWQ9MHgxMTA2MDIwMiBvaw0KcmVzZXQgY3RybD0weDAwIHN0YXR1cz0weDAwIGRpdmlkZW5kPTB4MDAwMDAwMDAgZGl2aXNvcj0weDAwMDAwMDAwIHJlc3VsdD0weDAwMDAwMDAwIHJlbT0weDAwMDAwMDAwIHNxcj0weDAwMDAwMDAwIG9rDQpkaXZpZGUgaW89MHgwIHZlY3RvcnM9MHgwMTgwIGVycm9ycz0weDAwMDAgb2sNCnNxcnQgaW89MHgwIHZlY3RvcnM9MHgwMEMwIGVycm9ycz0weDAwMDAgb2sNCmNvbnRyb2wgaW89MHgwIGN0cmwtbWFzaz0weDAzIG9rDQpsYW5lcyBpbz0weDAgZXJyb3JzPTB4MDAgb2sNCmRieiBpbz0weDAgc2V0PTB4MDIgd3JpdGUwPTB4MDIgc3RpY2t5PTB4MDIgd3JpdGUxPTB4MDAgb2sNCnJlYWRvbmx5IGlvPTB4MCByZXN1bHQ9MHgwMDAwMTdBOSByZW09MHgwMDAwMDAwNiBvaw0KYnVzeS12aWV3IGlvPTB4MCBmaXJzdC1idXN5PTB4MCByZXN1bHQ9MHg1NTU1NTU1NSBvaw0KcHJvdGVjdGVkIGlvPTB4MCB3aGljaD0weDAgZmF1bHRzPTB4MSBjdHJsPTB4MDIgZGl2aWRlbmQ9MHhGRkZGRkZGRiBkaXZpc29yPTB4MDAwMDAwMDMgcmVzdWx0PTB4NTU1NTU1NTUgb2sNCnByb3RlY3RlZCBpbz0weDAgd2hpY2g9MHgxIGZhdWx0cz0weDEgY3RybD0weDAyIGRpdmlkZW5kPTB4RkZGRkZGRkYgZGl2aXNvcj0weDAwMDAwMDAzIHJlc3VsdD0weDU1NTU1NTU1IG9rDQpwcm90ZWN0ZWQgaW89MHgwIHdoaWNoPTB4MiBmYXVsdHM9MHgxIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvaw0KcHJvdGVjdGVkIGlvPTB4MCB3aGljaD0weDMgZmF1bHRzPTB4MSBjdHJsPTB4MDIgZGl2aWRlbmQ9MHhGRkZGRkZGRiBkaXZpc29yPTB4MDAwMDAwMDMgcmVzdWx0PTB4NTU1NTU1NTUgb2sNCnByb3RlY3RlZCBpbz0weDAgd2hpY2g9MHg0IGZhdWx0cz0weDAgY3RybD0weDAyIGRpdmlkZW5kPTB4RkZGRkZGRkYgZGl2aXNvcj0weDAwMDAwMDAzIHJlc3VsdD0weDU1NTU1NTU1IG9rDQpkaXZpZGUgaW89MHgxIHZlY3RvcnM9MHgwMTgwIGVycm9ycz0weDAwMDAgb2sNCnNxcnQgaW89MHgxIHZlY3RvcnM9MHgwMEMwIGVycm9ycz0weDAwMDAgb2sNCmNvbnRyb2wgaW89MHgxIGN0cmwtbWFzaz0weDAzIG9rDQpsYW5lcyBpbz0weDEgZXJyb3JzPTB4MDAgb2sNCmRieiBpbz0weDEgc2V0PTB4MDIgd3JpdGUwPTB4MDIgc3RpY2t5PTB4MDIgd3JpdGUxPTB4MDAgb2sNCnJlYWRvbmx5IGlvPTB4MSByZXN1bHQ9MHgwMDAwMTdBOSByZW09MHgwMDAwMDAwNiBvaw0KYnVzeS12aWV3IGlvPTB4MSBmaXJzdC1idXN5PTB4MSByZXN1bHQ9MHg1NTU1NTU1NSBvaw0KcHJvdGVjdGVkIGlvPTB4MSB3aGljaD0weDAgZmF1bHRzPTB4MCBjdHJsPTB4MDIgZGl2aWRlbmQ9MHhGRkZGRkZGRiBkaXZpc29yPTB4MDAwMDAwMDMgcmVzdWx0PTB4NTU1NTU1NTUgb2sNCnByb3RlY3RlZCBpbz0weDEgd2hpY2g9MHgxIGZhdWx0cz0weDAgY3RybD0weDAyIGRpdmlkZW5kPTB4RkZGRkZGRkYgZGl2aXNvcj0weDAwMDAwMDAzIHJlc3VsdD0weDU1NTU1NTU1IG9rDQpwcm90ZWN0ZWQgaW89MHgxIHdoaWNoPTB4MyBmYXVsdHM9MHgwIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvaw0KcHJvdGVjdGVkIGlvPTB4MSB3aGljaD0weDQgZmF1bHRzPTB4MCBjdHJsPTB4MDIgZGl2aWRlbmQ9MHhGRkZGRkZGRiBkaXZpc29yPTB4MDAwMDAwMDMgcmVzdWx0PTB4NTU1NTU1NTUgb2sNClBQOkVYSVQgMA0K",
+        "raw_sha256": "8cca5a9607d77b6f5d873589f7857ded378622f8b57232c5c6c46aba005998c5",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 14,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP divas: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202 ok\nreset ctrl=0x00 status=0x00 dividend=0x00000000 divisor=0x00000000 result=0x00000000 rem=0x00000000 sqr=0x00000000 ok\ndivide io=0x0 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x0 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x0 ctrl-mask=0x03 ok\nlanes io=0x0 errors=0x00 ok\ndbz io=0x0 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x0 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x0 first-busy=0x0 result=0x55555555 ok\nprotected io=0x0 which=0x0 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x1 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x2 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x3 faults=0x1 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x0 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\ndivide io=0x1 vectors=0x0180 errors=0x0000 ok\nsqrt io=0x1 vectors=0x00C0 errors=0x0000 ok\ncontrol io=0x1 ctrl-mask=0x03 ok\nlanes io=0x1 errors=0x00 ok\ndbz io=0x1 set=0x02 write0=0x02 sticky=0x02 write1=0x00 ok\nreadonly io=0x1 result=0x000017A9 rem=0x00000006 ok\nbusy-view io=0x1 first-busy=0x1 result=0x55555555 ok\nprotected io=0x1 which=0x0 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x1 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x3 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nprotected io=0x1 which=0x4 faults=0x0 ctrl=0x02 dividend=0xFFFFFFFF divisor=0x00000003 result=0x55555555 ok\nPP:EXIT 0\n",
+        "raw_base64": "UFAgZGl2YXM6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkKIGRpZD0weDExMDYwMjAyIG9rCnJlc2V0IGN0cmw9MHgwMCBzdGF0dXM9MHgwMCBkaXZpZGVuZD0weDAwMDAwMDAwIGRpdmlzb3I9MHgwMDAwMDAwMCByZXN1bHQ9MHgwMDAwMDAwMCByZW09MHgwMDAwMDAwMCBzcXI9MHgwMDAwMDAwMCBvawpkaXZpZGUgaW89MHgwIHZlY3RvcnM9MHgwMTgwIGVycm9ycz0weDAwMDAgb2sKc3FydCBpbz0weDAgdmVjdG9ycz0weDAwQzAgZXJyb3JzPTB4MDAwMCBvawpjb250cm9sIGlvPTB4MCBjdHJsLW1hc2s9MHgwMyBvawpsYW5lcyBpbz0weDAgZXJyb3JzPTB4MDAgb2sKZGJ6IGlvPTB4MCBzZXQ9MHgwMiB3cml0ZTA9MHgwMiBzdGlja3k9MHgwMiB3cml0ZTE9MHgwMCBvawpyZWFkb25seSBpbz0weDAgcmVzdWx0PTB4MDAwMDE3QTkgcmVtPTB4MDAwMDAwMDYgb2sKYnVzeS12aWV3IGlvPTB4MCBmaXJzdC1idXN5PTB4MCByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgwIHdoaWNoPTB4MCBmYXVsdHM9MHgxIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgwIHdoaWNoPTB4MSBmYXVsdHM9MHgxIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgwIHdoaWNoPTB4MiBmYXVsdHM9MHgxIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgwIHdoaWNoPTB4MyBmYXVsdHM9MHgxIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgwIHdoaWNoPTB4NCBmYXVsdHM9MHgwIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpkaXZpZGUgaW89MHgxIHZlY3RvcnM9MHgwMTgwIGVycm9ycz0weDAwMDAgb2sKc3FydCBpbz0weDEgdmVjdG9ycz0weDAwQzAgZXJyb3JzPTB4MDAwMCBvawpjb250cm9sIGlvPTB4MSBjdHJsLW1hc2s9MHgwMyBvawpsYW5lcyBpbz0weDEgZXJyb3JzPTB4MDAgb2sKZGJ6IGlvPTB4MSBzZXQ9MHgwMiB3cml0ZTA9MHgwMiBzdGlja3k9MHgwMiB3cml0ZTE9MHgwMCBvawpyZWFkb25seSBpbz0weDEgcmVzdWx0PTB4MDAwMDE3QTkgcmVtPTB4MDAwMDAwMDYgb2sKYnVzeS12aWV3IGlvPTB4MSBmaXJzdC1idXN5PTB4MSByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgxIHdoaWNoPTB4MCBmYXVsdHM9MHgwIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgxIHdoaWNoPTB4MSBmYXVsdHM9MHgwIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgxIHdoaWNoPTB4MyBmYXVsdHM9MHgwIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpwcm90ZWN0ZWQgaW89MHgxIHdoaWNoPTB4NCBmYXVsdHM9MHgwIGN0cmw9MHgwMiBkaXZpZGVuZD0weEZGRkZGRkZGIGRpdmlzb3I9MHgwMDAwMDAwMyByZXN1bHQ9MHg1NTU1NTU1NSBvawpQUDpFWElUIDAK",
+        "raw_sha256": "1dba351a551c3756808bd62f7294d9f3e16b40d21c711bb685e1e4f1eff3d7ab",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 4.187,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\976f1136-3c7b-42a8-94b0-1962407ead48\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\976f1136-3c7b-42a8-94b0-1962407ead48\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    },
+    {
+      "case": "boardboot",
+      "kind": "workflow",
+      "peripheral": "Board boot workflow",
+      "scope": "Exact Nano startup register/device checks, PA19 active-low LED output/input readback, SYSRESETREQ cause, retained RAM cookie and data/BSS startup after reset; no optical/electrical-corner qualification",
+      "status": "passed",
+      "firmware_sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+      "same_elf": true,
+      "simulation_revision": 2,
+      "execution": {
+        "mips": 48,
+        "max_block_size": 1
+      },
+      "report_path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\1849caae-8aaf-4145-abb1-5dafed41fd40\\report.json",
+      "report_sha256": "6970ba893df20319ee33502dc742c7d30adc02202d07189b882d09711f210fbb",
+      "hardware": {
+        "status": "passed",
+        "uart": "PP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: initial boot\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200323 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: request system reset\nPP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: after system reset\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 rcause=0x40 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200323 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: reset and LED readback complete\nPP:EXIT 0\n",
+        "raw_base64": "UFAgYm9hcmRib290OiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQpib2FyZGJvb3Q6IGluaXRpYWwgYm9vdA0Kc3RhcnR1cDogYnNzPTB4MDAwMDAwMDAgZGF0YT0weDEyMzQ1Njc4IGRldmljZT0weDExMDYwMDAyIG9rDQpzdGVwIDMgbnZtY3RybDogQ1RSTEIgPC0gUldTKDMpDQpzdGVwIDQgcG9ydDogUEEuUElOQ0ZHMD0weDAxIFBBLlBJTkNGRzE9MHgwMSBQQS5QTVVYMD0weDMzIFBBLkRJUj0weDAwMDgwMDAwDQpzdGVwIDUgY2xvY2s6IENBTDQ4TT0weDAwMjAwMzIzIE9TQzQ4TURJVj0weDAwIEdFTkNUUkwwPTB4MDAwMTAxMDYgUENIQ1RSTDIwPTB4MDAwMDAwNDAgQVBCQ01BU0s9MHgwODAwMDAwNA0Kc3RlcCA2IG52bWN0cmw6IENUUkxCPTB4MDAwMDAwODQNCnN0ZXAgNyBzZXJjb20xOiBDVFJMQT0weDQwMTAwMTA2IEJBVUQ9MHhGNjJCIENUUkxCPTB4MDAwMzAwMDANCnN0ZXAgOCBudmljOiBJU0VSPTB4MDAwMDA0MDAgSVBSMj0weDAwQzAwMDAwDQpsZWQwOiBhY3RpdmUtbG93IG9uIGRpcj0weDEgb3V0PTB4MCBpbj0weDAgb2sNCmxlZDA6IGFjdGl2ZS1sb3cgb2ZmIG91dD0weDEgaW49MHgxIG9rDQpsZWQwOiBhY3RpdmUtbG93IG9uIGRpcj0weDEgb3V0PTB4MCBpbj0weDAgb2sNCmxlZDA6IGFjdGl2ZS1sb3cgb2ZmIG91dD0weDEgaW49MHgxIG9rDQpib2FyZGJvb3Q6IHJlcXVlc3Qgc3lzdGVtIHJlc2V0DQpQUCBib2FyZGJvb3Q6IFBJQzMyQ001MTY0SkgwMTA0OCBvbiBQSUMzMkNNIEpIMDEgQ3VyaW9zaXR5IE5hbm8rIFRvdWNoIChFVjI5RzU4QSkNCmJvYXJkYm9vdDogYWZ0ZXIgc3lzdGVtIHJlc2V0DQpzdGFydHVwOiBic3M9MHgwMDAwMDAwMCBkYXRhPTB4MTIzNDU2NzggZGV2aWNlPTB4MTEwNjAwMDIgcmNhdXNlPTB4NDAgb2sNCnN0ZXAgMyBudm1jdHJsOiBDVFJMQiA8LSBSV1MoMykNCnN0ZXAgNCBwb3J0OiBQQS5QSU5DRkcwPTB4MDEgUEEuUElOQ0ZHMT0weDAxIFBBLlBNVVgwPTB4MzMgUEEuRElSPTB4MDAwODAwMDANCnN0ZXAgNSBjbG9jazogQ0FMNDhNPTB4MDAyMDAzMjMgT1NDNDhNRElWPTB4MDAgR0VOQ1RSTDA9MHgwMDAxMDEwNiBQQ0hDVFJMMjA9MHgwMDAwMDA0MCBBUEJDTUFTSz0weDA4MDAwMDA0DQpzdGVwIDYgbnZtY3RybDogQ1RSTEI9MHgwMDAwMDA4NA0Kc3RlcCA3IHNlcmNvbTE6IENUUkxBPTB4NDAxMDAxMDYgQkFVRD0weEY2MkIgQ1RSTEI9MHgwMDAzMDAwMA0Kc3RlcCA4IG52aWM6IElTRVI9MHgwMDAwMDQwMCBJUFIyPTB4MDBDMDAwMDANCmxlZDA6IGFjdGl2ZS1sb3cgb24gZGlyPTB4MSBvdXQ9MHgwIGluPTB4MCBvaw0KbGVkMDogYWN0aXZlLWxvdyBvZmYgb3V0PTB4MSBpbj0weDEgb2sNCmxlZDA6IGFjdGl2ZS1sb3cgb24gZGlyPTB4MSBvdXQ9MHgwIGluPTB4MCBvaw0KbGVkMDogYWN0aXZlLWxvdyBvZmYgb3V0PTB4MSBpbj0weDEgb2sNCmJvYXJkYm9vdDogcmVzZXQgYW5kIExFRCByZWFkYmFjayBjb21wbGV0ZQ0KUFA6RVhJVCAwDQo=",
+        "raw_sha256": "1d9cb03a9fecc9264871955d8256af3595bf14dc26ec8a9f26182f11bce35162",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        },
+        "probe_state": {
+          "state": "idle",
+          "generation": 15,
+          "serial": "MC020093005RYN000804"
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "runtime": {
+          "binary": "C:\\pp\\renode\\renode_1.17.0-portable\\renode.exe",
+          "sha256": "67c2c21eb977181a50a19acbf582c4204d8177d2b4ae0bac4c3d3d51da7a7b4e",
+          "execution": {
+            "mips": 48,
+            "max_block_size": 1
+          },
+          "model_and_runner_sha256": "b4c1001ad47dfaab353940df50e2e4d8cad6ec0d82341bcf99a642892f1d05bb",
+          "model_and_runner_files": 129
+        },
+        "uart": "PP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: initial boot\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200220 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: request system reset\nPP boardboot: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\nboardboot: after system reset\nstartup: bss=0x00000000 data=0x12345678 device=0x11060002 rcause=0x40 ok\nstep 3 nvmctrl: CTRLB <- RWS(3)\nstep 4 port: PA.PINCFG0=0x01 PA.PINCFG1=0x01 PA.PMUX0=0x33 PA.DIR=0x00080000\nstep 5 clock: CAL48M=0x00200220 OSC48MDIV=0x00 GENCTRL0=0x00010106 PCHCTRL20=0x00000040 APBCMASK=0x08000004\nstep 6 nvmctrl: CTRLB=0x00000084\nstep 7 sercom1: CTRLA=0x40100106 BAUD=0xF62B CTRLB=0x00030000\nstep 8 nvic: ISER=0x00000400 IPR2=0x00C00000\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nled0: active-low on dir=0x1 out=0x0 in=0x0 ok\nled0: active-low off out=0x1 in=0x1 ok\nboardboot: reset and LED readback complete\nPP:EXIT 0\n",
+        "raw_base64": "UFAgYm9hcmRib290OiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCmJvYXJkYm9vdDogaW5pdGlhbCBib290CnN0YXJ0dXA6IGJzcz0weDAwMDAwMDAwIGRhdGE9MHgxMjM0NTY3OCBkZXZpY2U9MHgxMTA2MDAwMiBvawpzdGVwIDMgbnZtY3RybDogQ1RSTEIgPC0gUldTKDMpCnN0ZXAgNCBwb3J0OiBQQS5QSU5DRkcwPTB4MDEgUEEuUElOQ0ZHMT0weDAxIFBBLlBNVVgwPTB4MzMgUEEuRElSPTB4MDAwODAwMDAKc3RlcCA1IGNsb2NrOiBDQUw0OE09MHgwMDIwMDIyMCBPU0M0OE1ESVY9MHgwMCBHRU5DVFJMMD0weDAwMDEwMTA2IFBDSENUUkwyMD0weDAwMDAwMDQwIEFQQkNNQVNLPTB4MDgwMDAwMDQKc3RlcCA2IG52bWN0cmw6IENUUkxCPTB4MDAwMDAwODQKc3RlcCA3IHNlcmNvbTE6IENUUkxBPTB4NDAxMDAxMDYgQkFVRD0weEY2MkIgQ1RSTEI9MHgwMDAzMDAwMApzdGVwIDggbnZpYzogSVNFUj0weDAwMDAwNDAwIElQUjI9MHgwMEMwMDAwMApsZWQwOiBhY3RpdmUtbG93IG9uIGRpcj0weDEgb3V0PTB4MCBpbj0weDAgb2sKbGVkMDogYWN0aXZlLWxvdyBvZmYgb3V0PTB4MSBpbj0weDEgb2sKbGVkMDogYWN0aXZlLWxvdyBvbiBkaXI9MHgxIG91dD0weDAgaW49MHgwIG9rCmxlZDA6IGFjdGl2ZS1sb3cgb2ZmIG91dD0weDEgaW49MHgxIG9rCmJvYXJkYm9vdDogcmVxdWVzdCBzeXN0ZW0gcmVzZXQKUFAgYm9hcmRib290OiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCmJvYXJkYm9vdDogYWZ0ZXIgc3lzdGVtIHJlc2V0CnN0YXJ0dXA6IGJzcz0weDAwMDAwMDAwIGRhdGE9MHgxMjM0NTY3OCBkZXZpY2U9MHgxMTA2MDAwMiByY2F1c2U9MHg0MCBvawpzdGVwIDMgbnZtY3RybDogQ1RSTEIgPC0gUldTKDMpCnN0ZXAgNCBwb3J0OiBQQS5QSU5DRkcwPTB4MDEgUEEuUElOQ0ZHMT0weDAxIFBBLlBNVVgwPTB4MzMgUEEuRElSPTB4MDAwODAwMDAKc3RlcCA1IGNsb2NrOiBDQUw0OE09MHgwMDIwMDIyMCBPU0M0OE1ESVY9MHgwMCBHRU5DVFJMMD0weDAwMDEwMTA2IFBDSENUUkwyMD0weDAwMDAwMDQwIEFQQkNNQVNLPTB4MDgwMDAwMDQKc3RlcCA2IG52bWN0cmw6IENUUkxCPTB4MDAwMDAwODQKc3RlcCA3IHNlcmNvbTE6IENUUkxBPTB4NDAxMDAxMDYgQkFVRD0weEY2MkIgQ1RSTEI9MHgwMDAzMDAwMApzdGVwIDggbnZpYzogSVNFUj0weDAwMDAwNDAwIElQUjI9MHgwMEMwMDAwMApsZWQwOiBhY3RpdmUtbG93IG9uIGRpcj0weDEgb3V0PTB4MCBpbj0weDAgb2sKbGVkMDogYWN0aXZlLWxvdyBvZmYgb3V0PTB4MSBpbj0weDEgb2sKbGVkMDogYWN0aXZlLWxvdyBvbiBkaXI9MHgxIG91dD0weDAgaW49MHgwIG9rCmxlZDA6IGFjdGl2ZS1sb3cgb2ZmIG91dD0weDEgaW49MHgxIG9rCmJvYXJkYm9vdDogcmVzZXQgYW5kIExFRCByZWFkYmFjayBjb21wbGV0ZQpQUDpFWElUIDAK",
+        "raw_sha256": "1f0c411ec271e7493a9092de63f81e8af6d3b48cee976eaa9deb0d4e2fed5028",
+        "runner": {
+          "exit_code": 0,
+          "status": "exit",
+          "firmware_exit": 0,
+          "unimplemented_summary": {
+            "total": 0,
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            },
+            "instances": {},
+            "groups": [],
+            "groups_truncated": false,
+            "instances_truncated": false
+          },
+          "trace": null,
+          "qemu_stderr_tail": "",
+          "qemu_returncode": null,
+          "duration_s": 7.297,
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\1849caae-8aaf-4145-abb1-5dafed41fd40\\firmware.elf",
+          "command": [
+            "e:\\pp-wt\\int-repo\\vscode\\engine\\python\\python.exe",
+            "-m",
+            "tools.pp_renode",
+            "run",
+            "E:\\pp-jh01-boot2\\p\\.pp\\runs\\1849caae-8aaf-4145-abb1-5dafed41fd40\\firmware.elf",
+            "--board",
+            "ev29g58a",
+            "--revision",
+            "2",
+            "--mips",
+            "48",
+            "--max-block-size",
+            "1"
+          ],
+          "log_path": null,
+          "detail": null,
+          "warnings": [],
+          "analog": null,
+          "engine": "renode",
+          "diagnostics": {
+            "available": true,
+            "source": "Renode logger at Noisy/Debug and above",
+            "begin_observed": true,
+            "end_observed": true,
+            "warning_count": 0,
+            "error_count": 0,
+            "summary": {
+              "total": 0,
+              "counts": {
+                "unimp": 0,
+                "guest_error": 0,
+                "other": 0
+              },
+              "instances": {},
+              "groups": [],
+              "groups_truncated": false,
+              "instances_truncated": false
+            },
+            "tail": [],
+            "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+          },
+          "execution": {
+            "requested": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "before": {
+              "mips": 48,
+              "max_block_size": 1
+            },
+            "verified": true,
+            "after": {
+              "mips": 48,
+              "max_block_size": 1
+            }
+          }
+        }
+      },
+      "simulation_board_sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+    }
+  ],
+  "fixture_gaps": [
+    {
+      "peripheral": "TSENS",
+      "kind": "not_present",
+      "detail": "The exact JH01 descriptor has no TSENS peripheral."
+    },
+    {
+      "peripheral": "FREQM",
+      "kind": "fixture_requirement",
+      "detail": "The existing full self-test requires a 12 MHz XOSC; this Nano has no external crystal populated."
+    },
+    {
+      "peripheral": "SERCOM I2C/SPI",
+      "kind": "fixture_requirement",
+      "detail": "Existing MC00 test uses SERCOM1 for SPI, which would replace this Nano's VCOM; it also expects the Pro board's EDBG I2C target."
+    },
+    {
+      "peripheral": "CCL IO fixture",
+      "kind": "fixture_requirement",
+      "detail": "The logic test uses internal TC/TCC sources and a free LUT0 IO path. PA08/PA09 have 2.2 kohm I2C pull-ups; direct low-level stimulus of those LUT1 pins still requires an external fixture."
+    }
+  ],
+  "limitations": [
+    "Evidence covers listed self-test modes on one PIC32CM5164JH01048 C0 board, not every instance/mode/revision/package/electrical corner or signal.",
+    "CCL: defined internal TC/TCC logic and free LUT0 IO pass; biased PA08/PA09 LUT1 pins still need external stimulus. Forbidden RS input remains diagnostic only.",
+    "NVMCTRL: command/data/ECC and characterized nominal-location timing pass. Per-cell/payload programming pulse variation and PVT behavior are not modeled.",
+    "NVMCTRL: direct-fetch/NVM-row/debugger ECC, cache/power/AHB and advanced paths remain pending engineering work.",
+    "TCC: advanced fault, capture and waveform-extension modes remain unqualified.",
+    "DIVAS: arithmetic/access/protection subset passes. Two fixed-DLZ BUSY traces still differ; clock/gating/sleep/pending reset and invalid IOBUS triggers remain engineering work. The characterization run is coverage_gap, not a passing timing qualification.",
+    "Explicit execution settings are attested before/after and do not model instruction pipeline or memory access cycles or guarantee cycle accuracy. Interactive pacing and legacy defaults are unchanged.",
+    "TSENS is absent; the existing FREQM full test needs a crystal; legacy I2C/SPI tests need Nano VCOM/fixture adaptation.",
+    "Fresh 15-case snapshot: 14 reviewed peripheral cases and one board boot workflow; fixture gaps remain, and no complete-board qualification is claimed.",
+    "RSTC: only software-reset cause/startup is paired here. RTC/OSC32KCTRL/WRTLOCK GCLK retention, WDT/external/power resets and sleep/debug reset domains remain open.",
+    "PORT: PA19 DIR/OUT/IN digital LED-pad readback only; complete mux/alias/IOBUS/event/sleep/electrical coverage and optical light output remain open.",
+    "Direct Renode GDB feasibility passed, but production PP DAP integration, explicit endpoint binding and lifecycle/recovery acceptance remain pending."
+  ],
+  "repeated_boot": {
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-repeat1.json",
+      "sha256": "86f3bdc6b6f0af8b500dc0e9250fc95fbbaaa6ab5e356be9faebca717baae75f"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\2970b5ce-fd3c-4b0e-ba21-7444b4e30900\\report.json",
+      "sha256": "277a266e079c54306714ddeac5de89e68e365d32abe341888c9c46c2104a8100"
+    },
+    "host_pid": 18112,
+    "different_host": true,
+    "builds": 1,
+    "hardware_programs": 1,
+    "same_elf": true,
+    "same_runtime": true,
+    "firmware_sha256": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a"
+  },
+  "initial_failure": {
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-observe1.json",
+      "sha256": "53ac161b43eb055d6f5891f01a8af4d0543d1ef373425aea5f82bed4314140eb"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-boot2\\p\\.pp\\runs\\24968fa5-9ee2-4465-927f-fe7660bda9c5\\report.json",
+      "sha256": "877cb448fd3802560b0b970f77275de0b307ecb86e51168f7915ee17f87370f8"
+    },
+    "hardware_status": "passed",
+    "simulation_status": "failed",
+    "observed_hardware_rcause": "0x40",
+    "observed_simulator_rcause": "0x10",
+    "historical_comparison_status": "coverage_gap",
+    "note": "Historical report retained unchanged. The comparison priority defect was also repaired and regressed: failures/divergence outrank gaps."
+  },
+  "gdb_feasibility": {
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-gdb-probe1.json",
+      "sha256": "528b0a2b39c90c49476c41f433c4284fe7b786a7c22aced6b2aae8c42b42cefb"
+    },
+    "production_pp_dap_qualified": false,
+    "observed_listener": "0.0.0.0",
+    "owned_process_closed": true
+  },
+  "compiler": {
+    "path": "C:\\msys64\\ucrt64\\bin\\arm-none-eabi-gcc.exe",
+    "version": "arm-none-eabi-gcc.exe (GCC) 16.1.0",
+    "sha256": "52e3743a843e060cc4078fd8e5ebefb11ed565bcb054f55d49efcde500c37a7e"
+  },
+  "validation": {
+    "python_gate_passed": 183,
+    "python_skipped": 1,
+    "unrelated_release_checks_deselected": 3,
+    "node_unit_suites_passed": 30,
+    "additional_workflow_revision_checks": "3 passed (two additional unknown/B0 refusal cases); full factory/catalog/goal subset: 29 passed",
+    "typescript": "compiled"
+  },
+  "proof_files": {
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-matrix1.json": "904a8532f08e191daf09187342143327c28bdcfc4413f6826bed266589869e9c",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-repeat1.json": "86f3bdc6b6f0af8b500dc0e9250fc95fbbaaa6ab5e356be9faebca717baae75f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-observe1.json": "53ac161b43eb055d6f5891f01a8af4d0543d1ef373425aea5f82bed4314140eb",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-renode-gdb-probe1.json": "528b0a2b39c90c49476c41f433c4284fe7b786a7c22aced6b2aae8c42b42cefb",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\a77d12be-a478-4d61-9730-048fa9f9847d\\suite-report.json": "495956eea1d4cacd8c30547a62885be28c5d54ecd0ae341006480e7bdb8c1797",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\438ce568-a868-4aa8-a96d-8dff1860eda5\\suite-report.json": "182bd02832ad657a22e531a19cdd13063cefc1d3d6c2334d7b17c23253178b52",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5a7b37e0-1745-45aa-80d5-144decd9e318\\report.json": "266c11e900658910ad6b60feb6f318266806a46793713fc0f9ee23def05b9cc0",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5a7b37e0-1745-45aa-80d5-144decd9e318\\firmware.elf": "e7aa69d8774ea377aa97a5ae51ec0658d2407b3307357ac521eb4c3846b00de1",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\61a10c1e-6f68-4d75-ae39-b2cc94fe491d\\report.json": "51c8bc0c5515443603a34c82bffec6433f09cd17f9cbbe2d23d6e32c38a6f3f5",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\61a10c1e-6f68-4d75-ae39-b2cc94fe491d\\firmware.elf": "f4d1f227f0c7d5391b025924e00075fdc00b6067dcd908c5eafbd61f47b1098d",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5e8fbeb4-e201-4127-b7e5-48881dd15430\\report.json": "430e21ef65b1a93b967e4fb4252e6fd56ec6165220dd51a1bf141403af6f94e3",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\5e8fbeb4-e201-4127-b7e5-48881dd15430\\firmware.elf": "db403c1d36f43befc110df0de6a16b23afb6147a9b2d00979962598089417335",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\725753b0-81fd-4d32-991e-61c6e73a306e\\report.json": "173ffaf3699ba61b405b8741fd658cd77cc539b786a177d78d11f5bae2fa3df2",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\725753b0-81fd-4d32-991e-61c6e73a306e\\firmware.elf": "ac75b9bae29591be3b43c2f0bdad26b53cb370eef14f4802a127aa21fc136bed",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c6f9f852-a8ae-4e15-bdff-07a96ddd2e97\\report.json": "bfb3e340b8dbd6351b383a7f8a838c222255a63571ac8f73d4e5a2b384be21ec",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\c6f9f852-a8ae-4e15-bdff-07a96ddd2e97\\firmware.elf": "89e1db3c7a4143b8ed11efd7afae584dbd997a5c122b6f3d6d76d334945adcdb",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\de433a6b-69ec-45b3-b59c-9b4171d58892\\report.json": "fa5ec03e4383102d8e89c28840a2536e798e874681547770ecea711ce31642a6",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\de433a6b-69ec-45b3-b59c-9b4171d58892\\firmware.elf": "481505c512589fd3061456f087a914eee25cfa8896988ac3560a147e7420019e",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\aa8e6463-765f-41ce-97b9-b5f407b1bcc9\\report.json": "52806741476f7df71fb80714fe94bbb0a55d6cad29b5e8c5b893d989b176c2d4",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\aa8e6463-765f-41ce-97b9-b5f407b1bcc9\\firmware.elf": "b8e942993d08af679f9848e55c7587374507b55ae69c3f7568747cc09d9df53f",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\3d76d9ee-9cdd-49c4-8120-d5cdb156d2fb\\report.json": "881fb61b4a088e3787726cd7574dad67e67b4789696f6be3c96e3265586400e7",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\3d76d9ee-9cdd-49c4-8120-d5cdb156d2fb\\firmware.elf": "57660230b8019c9440e8b0d03ee88bdc6dfb87205470cd59bbcdb41d30d20312",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ffc18040-45d7-4b38-a91f-b76ed5228370\\report.json": "1565a60a551d1a6ac5b5b7741f8862c66398edc605340d6c82648eda70c077a8",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ffc18040-45d7-4b38-a91f-b76ed5228370\\firmware.elf": "ba683fc6f860571989458fa96a2b0d43d913edd07976133d8ea41d0659d35095",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\848c9fe1-74e1-478d-9d58-7103bb286622\\report.json": "4f96a1ebfa32338a2e3fe212e095188c297ce82387bd153d0a90c41179fe3bd5",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\848c9fe1-74e1-478d-9d58-7103bb286622\\firmware.elf": "d187b970b3247a96abe7fbb8a8eff152901f4262ef62a15a10c17ea522f278f1",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ddb17e38-8302-4d89-9c8d-f453bdf46c6b\\report.json": "9b769a18304b8e37e9d7159a5b120569f9477cc7207fdd04aefdde650294c06a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\ddb17e38-8302-4d89-9c8d-f453bdf46c6b\\firmware.elf": "41ff8e66cb0123153858916e35a9a3eb68a9bf58276947892b9f00de82af7648",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\e42c808f-fbfd-47d4-9903-c4cc19005768\\report.json": "b01b87cfc8c921b59cef1fb6a71b60c8882e5576d49729d4c4c8ca92f1391993",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\e42c808f-fbfd-47d4-9903-c4cc19005768\\firmware.elf": "0a6dc574d9a0aaeff20ee5220e9b0d1e062291f079629561bda406bcd2376958",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\66aacf51-e5b7-44ba-ad1b-7a552cd5f746\\report.json": "e49b9243708bdd6ada47de1b1136fc037344d3b10a89bcf070882b30e08904d2",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\66aacf51-e5b7-44ba-ad1b-7a552cd5f746\\firmware.elf": "a91ffe1b46049785f67c4264eda577a15f4bcdbc2a1618b2d5fd2bfd510215e9",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\976f1136-3c7b-42a8-94b0-1962407ead48\\report.json": "b3085ad4fffe61a9eed6359fd1f9e2e294686348bd79cfe58265c9baf4fd559f",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\976f1136-3c7b-42a8-94b0-1962407ead48\\firmware.elf": "533bddac3b949f4ce10a8f096183451ffc4c4a7cff26eae00e14c2a8d18a7e17",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\1849caae-8aaf-4145-abb1-5dafed41fd40\\report.json": "6970ba893df20319ee33502dc742c7d30adc02202d07189b882d09711f210fbb",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\1849caae-8aaf-4145-abb1-5dafed41fd40\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\2970b5ce-fd3c-4b0e-ba21-7444b4e30900\\report.json": "277a266e079c54306714ddeac5de89e68e365d32abe341888c9c46c2104a8100",
+    "E:\\pp-jh01-boot2\\p\\.pp\\runs\\2970b5ce-fd3c-4b0e-ba21-7444b4e30900\\firmware.elf": "ec651b92f3a697267a46d36c5a52d2dd72f6a7846df7e089f8d750edaa304e4a",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-final-hello.json": "868de8733559d4391a635118c823085a91ee2950d77f6ef2c8093dad1acb33aa",
+    "E:\\pp-jh01-paired1\\p\\.pp\\runs\\e0c30ccc-bb76-4f4e-9fd6-2033ff373b04\\report.json": "45ce4fabd1895795cbdf3f3f94a82573a41828e7c91fba2aa9a5d5076aae671e",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-python-gates1.log": "9e91503e70c27772f631d35c754fc21da6a1c3620398d74090655e10f3f8eff2",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-node-gates1.json": "b68aa73ee317626eea3564ecd92f6d3bd3812605081b652ddb7e2e6d024ab47f",
+    "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-run-board.json": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955"
+  },
+  "implementation_sha256": {
+    "firmware/hello/tests/boardboot.c": "26ba3bc9bbd4c7a35f2ee4fd4144cb7ee05d9f41ec2b2a2c841a255f22c9db14",
+    "firmware/hello/boards/pic32cm_jh01_cnano/board.h": "434ea6cc1b835c33016b92c805ec0ba8cbde5254b61755888f2528d4f16f2dcb",
+    "tools/pp_renode/platform.py": "9b997dcf91a804fe59bd6699444be006f00cc986198b1367138bfcd0d65cdf9f",
+    "tools/pp_renode/models/PP_Rstc.cs": "4d3cbb37fe47b4433975102633946c224ada06652e0cd43b58905cdd7b15e300",
+    "vscode/src/agent/firmware.ts": "c4c1843c1e2275614bb3258ad864a001d8b2bee3c949b02f46a6fd6de033a261",
+    "vscode/test/firmware-paired-unit.js": "809479088b3fe66911f60af4c0ce01923e830ce6387deaada8489265b7b8cdf3",
+    "scripts/prepare_firmware_peripheral_fixture.py": "3d1a03a34690fb7e01f91d8351ccfb3ce323a62fe71710c33b87ec258deeb7a9",
+    "tests/renode/test_peripheral_portability.py": "6bb17b4f3930aae3b93b4cbef33b1c41e78fbaf34294c23c25706b6e306de449",
+    "tests/test_peripheral_fixture.py": "3fe9e1211190a30e25f4b1d77399c39947db6378cdb3da7ea57d269f92797729",
+    "docs/research/peripherals/jh01-boot-reset-port.md": "f17aae7f329f7ac7ee8aed89578849217cb9d7329bec2aaa9dec1115068272af",
+    "docs/design/board-qualification.md": "a162acb998559dbc61f366f12ad9f57704c095641646faba4822ad1bf6cac4b7",
+    "docs/design/testing.md": "ce728c642c285a22cc124658a29c30d8f38eb4d58275a41fa5046344ef705e59",
+    "tests/test_model_registry.py": "0ac3338dcd8e98ef3d11fe720ae810275f4a7b16ba718fed4491bbf4e6088304"
+  },
+  "final_board_state": {
+    "acceptance": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-final-hello.json",
+      "sha256": "868de8733559d4391a635118c823085a91ee2950d77f6ef2c8093dad1acb33aa"
+    },
+    "report": {
+      "path": "E:\\pp-jh01-paired1\\p\\.pp\\runs\\e0c30ccc-bb76-4f4e-9fd6-2033ff373b04\\report.json",
+      "sha256": "45ce4fabd1895795cbdf3f3f94a82573a41828e7c91fba2aa9a5d5076aae671e"
+    },
+    "known_passing_hello": true,
+    "probe": {
+      "state": "idle",
+      "generation": 1,
+      "serial": "MC020093005RYN000804"
+    }
+  },
+  "board_snapshot": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-boardboot-run-board.json",
+    "sha256": "ce8fbb9cf14a464b7db193e49bc3545075373011596e2fbcf6108a0e6d96f955",
+    "observed_coverage_model_version": "jh01-c0-peripheral-selftests-7"
+  },
+  "catalog_after_recording": {
+    "model_version": "jh01-c0-peripheral-selftests-8",
+    "board_sha256": "e7b1365c285630c89e3fa202dc9736dbcb8a18672bbbc862af38f8a83d4dbdb7",
+    "registry_sha256": "285d8014ca9bc69d5266f7a83e4c6eb2a39687a0f0af1963899b2f25fa3ee1c2",
+    "note": "Qualification metadata refreshed after capture. All operational board fields are identical to the hashed run snapshot; the observed reports retain their original coverage label and runtime hashes."
+  }
+}

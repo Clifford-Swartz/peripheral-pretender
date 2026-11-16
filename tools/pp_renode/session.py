@@ -13,8 +13,10 @@ board's platform can do before it starts (the server runs the twin on
 pp-qemu when it needs more, saying why), and a session that meets
 something it cannot do while running (a property a model lacks) sends
 {"type": "unsupported", "what": [...]} and leaves the value out. Not here:
-record and replay, injected faults, the debugger, DGI, bus traffic and
+record and replay, injected faults, DGI, bus traffic and
 exceptions on the timeline, the analog co-simulation.
+Supported Cortex-M platforms expose an owned loopback GDB endpoint for the
+shared PP debugger (docs/design/renode-debugger.md).
 
 Renode runs headless with its monitor on a local port and the console
 SERCOM on a socket terminal; each frame the PORT model's State() gives
@@ -136,10 +138,12 @@ async def _connect(port: int, proc, what: str, timeout: float = 60.0):
 class Monitor:
     """Renode's monitor over TCP: one command at a time, its output back."""
 
-    def __init__(self, reader, writer, prompt: str):
+    def __init__(self, reader, writer, prompt: str, timeout: float = 30.0):
         self.reader, self.writer = reader, writer
         self.prompt = f"({prompt}) "
         self.lock = asyncio.Lock()
+        self.timeout = timeout
+        self.failed = False
 
     async def wait_prompt(self) -> str:
         buf = bytearray()
@@ -158,11 +162,24 @@ class Monitor:
             if text.endswith(self.prompt):
                 return text[:-len(self.prompt)]
 
-    async def execute(self, command: str) -> str:
+    async def execute(self, command: str, *, timeout: float | None = None) -> str:
         async with self.lock:
-            self.writer.write(command.encode() + b"\n")
-            await self.writer.drain()
-            text = await self.wait_prompt()
+            if self.failed:
+                raise ConnectionError("Renode's monitor lost synchronization; restart the session")
+            async def exchange():
+                self.writer.write(command.encode() + b"\n")
+                await self.writer.drain()
+                return await self.wait_prompt()
+            try:
+                text = await asyncio.wait_for(exchange(), self.timeout if timeout is None else timeout)
+            except (asyncio.TimeoutError, asyncio.CancelledError, ConnectionError) as error:
+                # A late prompt must never be treated as the next command's
+                # answer. Cancellation is also a partial protocol exchange.
+                self.failed = True
+                self.writer.close()
+                if isinstance(error, asyncio.TimeoutError):
+                    raise ConnectionError("Renode's monitor timed out; restart the session") from error
+                raise
         # The echoed command, then its output
         lines = text.split("\n")
         return "\n".join(lines[1:]).strip()
@@ -238,6 +255,8 @@ class RenodeSession:
     # False: the CPU stays at the chip's rate and virtual time goes as fast
     # as the host can carry it (acceptance waits in virtual time)
     pace: bool = True
+    revision: int | None = None
+    debug_endpoint: str | None = None
 
     async def virtual_s(self) -> float | None:
         """Renode's virtual time in seconds (pp_accept, tools group)."""
@@ -249,7 +268,7 @@ class RenodeSession:
         self._tmp = tempfile.TemporaryDirectory(prefix="pp-renode-")
         out = Path(self._tmp.name)
         plat = generate(self.board["id"], out, self.cpu_hz, clicks=self.clicks,
-                        elf=self.elf)               # group tz, samdc, pic32cm: its fuses
+                        elf=self.elf, revision=self.revision)
         self._click_paths = plat.clicks
         if not plat.console or not plat.port:
             raise RuntimeError(f"{self.board['id']}: no console or PORT on "
@@ -329,15 +348,35 @@ class RenodeSession:
         if not self.hold:
             await self.release()
 
+    async def start_gdb(self, port: int) -> str:
+        """Attach a halted GDB provider; all board controls are already set.
+        The first GDB connection starts time with the CPU halted; release()
+        only marks this held session ready. GDB continue starts instructions.
+        """
+        from .gdb import listener_script
+        if not self.monitor or not self.hold or self._started or self.debug_endpoint:
+            raise SetupError('GDB must attach once before releasing a held session')
+        receipt = Path(self._tmp.name) / 'gdb-endpoint.txt'
+        script = Path(self._tmp.name) / 'local-gdb.py'
+        script.write_text(listener_script(port, receipt), encoding='utf8')
+        said = await self.monitor.execute('include @' + _monitor_path(script))
+        if MONITOR_ERROR in said or not receipt.is_file():
+            raise SetupError('Renode local GDB setup failed: ' + said[-1500:])
+        endpoint = receipt.read_text(encoding='utf8')
+        if endpoint != f'127.0.0.1:{port}':
+            raise SetupError('Renode did not attest the requested loopback endpoint')
+        self.debug_endpoint = endpoint
+        return endpoint
+
     async def release(self) -> None:
         """Run a held session (hold): its settings are in place. Once."""
         if self._started:
             return
         self._started = True
-        if self.before_start or self.hold:
+        if (self.before_start or self.hold) and not self.debug_endpoint:
             await self.monitor.execute("start")
         self.running = True
-        if self.pace:
+        if self.pace and not self.debug_endpoint:
             self.tasks.append(asyncio.create_task(self._pace()))
         self.emit({"type": "status", "state": "running",
                    "elf": self.elf.name, "engine": "renode"})
@@ -665,7 +704,8 @@ class RenodeSession:
             await self.uart_writer.drain()
 
     async def stop(self) -> None:
-        for t in self.tasks:
+        tasks = [task for task in self.tasks if task is not asyncio.current_task()]
+        for t in tasks:
             t.cancel()
         if self.monitor:
             with contextlib.suppress(Exception):
@@ -684,6 +724,13 @@ class RenodeSession:
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self.proc.wait(), STOP_S)
         self.running = False
+        await asyncio.gather(*tasks, return_exceptions=True)
+        self.tasks = []
+        for writer in [self.uart_writer, self.monitor.writer if self.monitor else None]:
+            if writer:
+                writer.close()
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(writer.wait_closed(), 1)
         if self._tmp:
             with contextlib.suppress(OSError):
                 self._tmp.cleanup()
@@ -737,8 +784,9 @@ def features(board: dict) -> dict:
     ADC's inputs), "clicks" (Click boards in sockets and wired to pads),
     "duty" (each pad's time driven high and low: a dimmed LED), and
     "timeline" (the pads' edges in virtual time; no buses, no exceptions).
-    Nowhere: "record" (record and replay), "faults", "debug" (a gdb
-    server on loopback only), "dgi", "cosim" (a circuit in ngspice)."""
+    Cortex-M platforms also provide "debug" (GDB on loopback only).
+    Nowhere: "record" (record and replay), "faults", "dgi", "cosim"
+    (a circuit in ngspice)."""
     device = board.get("device", "")
     pp = _pp_port(device)
     # The PIC32 MIPS parts' GPIO blocks drive a PP_Port too: its statistics
@@ -747,7 +795,8 @@ def features(board: dict) -> dict:
     return {"bench": pp, "clicks": pp,
             "duty": pads or has_recorder(device),
             "timeline": pads, "timeline_rows": ["pad"] if pads else [],
-            "record": False, "faults": False, "debug": False, "dgi": False,
+            "record": False, "faults": False,
+            "debug": (_architecture(device) or '').startswith('CORTEX-M'), "dgi": False,
             "cosim": False}
 
 
@@ -848,7 +897,7 @@ async def _compile_errors(models: list[Path]) -> str:
         errors = []
         for m in models:
             out = await asyncio.wait_for(
-                mon.execute(f"include @{_monitor_path(m)}"), 120)
+                mon.execute(f"include @{_monitor_path(m)}", timeout=120), 120)
             if out:
                 errors.append(out)
         writer.write(b"quit\n")

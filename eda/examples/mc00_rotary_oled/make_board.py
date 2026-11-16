@@ -22,6 +22,7 @@ Where each thing comes from:
   OLED module's solder tail, drawn from the module's specification).
 * A part with no footprint is left off the board and listed in the report:
   the board is then not the whole design, and the report says so.
+  The EC12D investigation is in docs/research/ec12d-footprint.json.
 * This board's own part, not in any record: a two-pin supply header.
 * Placement is by rule, not by hand: the chip and its support circuit where
   the acceptance board (eda/examples/mc00_minimum) has them, each Click's
@@ -34,6 +35,7 @@ not route completely still reports how far it got; fabrication files are
 made only for a board with every connection routed and no DRC error.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -189,13 +191,45 @@ def library():
     return root
 
 
-def run(board, desc, info, out=None):
+def external_route(design, rules, command):
+    """Run a DSN/SES router locally, then check its copper independently."""
+    if not isinstance(command, list) or not command or not all(isinstance(a, str) for a in command):
+        raise ValueError('router command must be a nonempty JSON array of arguments')
+    if not any('{dsn}' in a for a in command) or not any('{ses}' in a for a in command):
+        raise ValueError('router command needs {dsn} and {ses} placeholders')
+    with tempfile.TemporaryDirectory(prefix='pp-route-') as folder:
+        root = Path(folder)
+        dsn, ses = root / 'board.dsn', root / 'board.ses'
+        dsn.write_text(pp_eda.save_dsn(design), encoding='utf8')
+        args = [a.replace('{dsn}', str(dsn)).replace('{ses}', str(ses)) for a in command]
+        done = subprocess.run(args, cwd=root, capture_output=True, text=True,
+                              encoding='utf8', errors='replace', timeout=600)
+        log = (done.stdout + done.stderr).encode('utf8')
+        if done.returncode or not ses.is_file():
+            raise RuntimeError(f'external router failed ({done.returncode}): {log.decode("utf8")[-4000:]}')
+        routed = pp_eda.apply_ses(design, ses.read_text(encoding='utf8'))
+        before, after = pp_eda.check(design, rules), pp_eda.check(routed, rules)
+        outcome = {'connections': before['unrouted'],
+                   'routed': before['unrouted'] - after['unrouted'],
+                   'failed': [v['message'] for v in after['violations'] if v['rule'] == 'unconnected'],
+                   'passes': None,
+                   'tracks': len(routed['board']['tracks']) - len(design['board']['tracks']),
+                   'vias': len(routed['board']['vias']) - len(design['board']['vias'])}
+        return {'design': routed, 'outcome': outcome}, {
+            'router-input.dsn': dsn.read_bytes(), 'router-output.ses': ses.read_bytes(),
+            'router.log': log}
+
+
+def run(board, desc, info, out=None, router_command=None):
     """The pipeline, a step at a time: (report, files)"""
     rules = pp_eda.profile(PROFILE)
     lib = library()
     try:
         made = pp_eda.from_netlist(board, lib)
         design = made['design']
+        from tools.pp_eda.project_files import metadata
+        labels = json.loads((HERE / 'workflow.json').read_text(encoding='utf8')).get('reference_labels', {})
+        design = metadata(design, board, labels)
         steps = [{'step': 'netlist', 'components': len(design['components']), 'nets': len(design['nets']),
                   'issues': made['issues'],
                   'left_out': [{'ref': m['ref'], 'what': m['what']} for m in desc['missing']]}]
@@ -210,7 +244,11 @@ def run(board, desc, info, out=None):
                       'messages': sorted({f"{v['rule']}: {v['message']}" for v in wrong})[:20]})
         files = {}
         if not wrong:
-            routed = pp_eda.route(design, rules)
+            if router_command is not None:
+                routed, evidence = external_route(design, rules, router_command)
+                files.update(evidence)
+            else:
+                routed = pp_eda.route(design, rules)
             design, outcome = routed['design'], routed['outcome']
             steps.append({'step': 'route', 'connections': outcome['connections'],
                           'routed': outcome['routed'], 'failed': outcome['failed'], 'passes': outcome['passes'],
@@ -227,7 +265,7 @@ def run(board, desc, info, out=None):
             files[f'{stem}.kicad_pcb'] = pp_eda.save_board(design).encode('utf8')
             files[f'{stem}.kicad_pro'] = pp_eda.save_project(design, rules, f'{stem}.kicad_pro').encode('utf8')
             complete = not outcome['failed'] and not drc['errors'] and not desc['missing']
-            if not outcome['failed'] and not drc['errors']:
+            if complete:
                 for fab in ('jlcpcb',):
                     packet = pp_eda.export(design, fab)
                     verification = packet.pop('verification')
@@ -238,6 +276,11 @@ def run(board, desc, info, out=None):
                   'board_mm': list(BOARD_MM), 'spread': SPREAD, 'steps': steps,
                   'whole_design': not desc['missing'],
                   'gaps': info['gaps'], 'decisions': info['decisions']}
+        if router_command is not None:
+            report['router'] = {'type': 'external', 'command': router_command,
+                                'sha256': {name: hashlib.sha256(files[name]).hexdigest()
+                                           for name in ('router-input.dsn', 'router-output.ses', 'router.log')
+                                           if name in files}}
         return report, files
     finally:
         shutil.rmtree(lib, ignore_errors=True)
@@ -265,6 +308,9 @@ def kicad_drc(files):
     try:
         for name in (f'{stem}.kicad_pcb', f'{stem}.kicad_pro'):
             (folder / name).write_bytes(files[name])
+        from tools.pp_eda.project_files import library_table
+        loaded = pp_eda.load_board(files[f'{stem}.kicad_pcb'].decode('utf8'))['design']
+        library_table(folder, loaded, [ROOT / 'eda/library' / p for p in ('kicad-footprints', 'pp-footprints', 'experimental')])
         done = subprocess.run([cli, 'pcb', 'drc', '--format', 'json', '--severity-all', '-o', 'drc.json',
                                f'{stem}.kicad_pcb'], cwd=folder, capture_output=True, text=True)
         if done.returncode:
@@ -282,12 +328,19 @@ def kicad_drc(files):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', type=Path, help='also write every output file here')
+    ap.add_argument('--router-command', type=Path,
+                    help='JSON array of local router arguments, with {dsn}/{ses}; requires --out')
     args = ap.parse_args()
+    if args.router_command and not args.out:
+        ap.error('--router-command requires --out (the reference report is kept)')
+    command = json.loads(args.router_command.read_text(encoding='utf8')) if args.router_command else None
     board, desc, info = build()
     text = json.dumps(board, indent=1, ensure_ascii=True) + '\n'
     (HERE / 'board.json').write_text(text, encoding='ascii', newline='\n')
-    report, files = run(board, desc, info)
-    (HERE / 'report.json').write_text(json.dumps(report, indent=1, ensure_ascii=True) + '\n',
+    report, files = run(board, desc, info, router_command=command)
+    report_dir = args.out if args.router_command else HERE
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / 'report.json').write_text(json.dumps(report, indent=1, ensure_ascii=True) + '\n',
                                       encoding='ascii', newline='\n')
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)

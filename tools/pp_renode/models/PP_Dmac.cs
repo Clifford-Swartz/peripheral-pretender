@@ -40,6 +40,10 @@
 // pic32cm_dmac_triggers()); @triggers: "id:instance:param,..." (the
 // descriptor's table, for pulses). Not modelled: beat timing, CTRIG and
 // CBLOCK events, QOSCTRL, ACTIVE.LVLEX, standby.
+// The exact-C0 MCRAMC interface adds checked SRAM master ECC responses:
+// descriptor/data read errors stop with TERR, retaining the prior writeback;
+// a data read error retains ABUSY. Aligned full-word metadata writes replace
+// old ECC; narrow destination RMW errors log DERR and still commit the write.
 //
 
 using System;
@@ -134,8 +138,23 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private bool Mapped(ulong addr) => Bus.WhatIsAt(addr) != null;
 
+        private IPP_MasterMemory MasterMemory
+        {
+            get
+            {
+                if(!memoryChecked) { masterMemory = Peer<IPP_MasterMemory>("mcramc"); memoryChecked = true; }
+                return masterMemory;
+            }
+        }
+
         private uint MemRead(ulong addr, int size)
         {
+            var memory = MasterMemory;
+            if(memory != null && memory.Contains(addr, size))
+            {
+                if(!memory.ReadForMaster(addr, size, out var value)) throw new PP_MasterMemoryFault(addr);
+                return value;
+            }
             switch(size)
             {
                 case 1: return Bus.ReadByte(addr);
@@ -146,6 +165,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void MemWrite(ulong addr, int size, uint v)
         {
+            var memory = MasterMemory;
+            if(memory != null && memory.Contains(addr, size))
+            {
+                if(!memory.WriteForMaster(addr, size, v)) throw new PP_MasterMemoryFault(addr);
+                return;
+            }
             switch(size)
             {
                 case 1: Bus.WriteByte(addr, (byte)v); break;
@@ -156,6 +181,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void DescLoad(ulong addr, Desc d)
         {
+            if(MasterMemory != null && MasterMemory.Contains(addr, 16))
+            {
+                var first = MemRead(addr, 4);
+                d.Btctrl = (ushort)first; d.Btcnt = (ushort)(first >> 16);
+                d.Srcaddr = MemRead(addr + 4, 4); d.Dstaddr = MemRead(addr + 8, 4); d.Descaddr = MemRead(addr + 12, 4);
+                return;
+            }
             d.Btctrl = (ushort)MemRead(addr, 2);
             d.Btcnt = (ushort)MemRead(addr + 2, 2);
             d.Srcaddr = MemRead(addr + 4, 4);
@@ -165,6 +197,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void DescStore(ulong addr, Desc d)
         {
+            if(MasterMemory != null && MasterMemory.Contains(addr, 16))
+            {
+                MemWrite(addr, 4, d.Btctrl | (uint)d.Btcnt << 16);
+                MemWrite(addr + 4, 4, d.Srcaddr); MemWrite(addr + 8, 4, d.Dstaddr); MemWrite(addr + 12, 4, d.Descaddr);
+                return;
+            }
             MemWrite(addr, 2, d.Btctrl);
             MemWrite(addr + 2, 2, d.Btcnt);
             MemWrite(addr + 4, 4, d.Srcaddr);
@@ -258,7 +296,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private bool Fetch(int ch, uint addr)
         {
             var d = new Desc();
-            DescLoad(addr, d);
+            try { DescLoad(addr, d); }
+            catch(PP_MasterMemoryFault)
+            {
+                // C0 ECC bus error is not a parsed VALID=0 descriptor.
+                flag[ch] |= FlagTerr; ChStop(ch); return false;
+            }
             if((d.Btctrl & BtValid) == 0)
             {
                 flag[ch] |= FlagTerr | FlagSusp;
@@ -418,8 +461,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 ChStop(ch);
                 return;
             }
-            var data = MemRead(src, size);
-            MemWrite(dst, size, data);
+            uint data;
+            try { data = MemRead(src, size); MemWrite(dst, size, data); }
+            catch(PP_MasterMemoryFault)
+            {
+                // Observed C0 SRAM read error: retain the earlier writeback
+                // and ABUSY latch despite committed preceding destination data.
+                activeBtcnt = (ushort)left[ch];
+                flag[ch] |= FlagTerr; ChStop(ch); return;
+            }
             if(CrcOn() && CrcSrc() == CrcsrcCh0 + (uint)ch) CrcFeed(data, size);
             left[ch]--;
             activeBtcnt = (ushort)left[ch];
@@ -445,9 +495,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         // The channel the arbiter grants next, or -1
+        private string PriorityControl => Find("PRICTRL") != null ? "PRICTRL" : "PRICTRL0";
+
         private int Arbitrate()
         {
-            var pri = Reg32("PRICTRL");
+            var pri = Reg32(PriorityControl);
             for(var lvl = 3; lvl >= 0; lvl--)
             {
                 var rr = ((pri >> (8 * lvl + 7)) & 1) != 0;
@@ -460,7 +512,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         if(rr)
                         {
                             var shift = 8 * lvl;
-                            SetReg32("PRICTRL", (pri & ~(0xFu << shift)) | ((uint)ch << shift));
+                            SetReg32(PriorityControl, (pri & ~(0xFu << shift)) | ((uint)ch << shift));
                         }
                         return ch;
                     }
@@ -843,5 +895,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private int last;
         private bool abusy, crcBusy, crcFed;
         private ushort activeBtcnt;
+        private IPP_MasterMemory masterMemory;
+        private bool memoryChecked;
     }
 }

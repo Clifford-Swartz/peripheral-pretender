@@ -123,12 +123,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         public PP_Tcc(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, int counterBits = 0, int channels = 0, int outputs = 0,
-            string features = "")
+            string features = "", bool bufferCommandWait = false)
             : base(machine, table, size, gclkChannel)
         {
             this.counterBits = counterBits;
             this.channels = channels;
             this.outputs = outputs;
+            this.bufferCommandWait = bufferCommandWait;
             foreach(var f in features.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 switch(f.Trim())
@@ -142,6 +143,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             OlderNames();       // samdc: the SAM D21/DA1/R21/HA1/D11 TCC
             BindTable();
+            if(bufferCommandWait)
+            {
+                Find("CTRLBSET").Rdz &= ~mCmd;
+                Find("CTRLBCLR").Rdz &= ~mCmd;
+            }
             timer = new VTimer(this, "tcc", at => { Fired(at); Sync(); });
             dtiTimer = new VTimer(this, "tcc-dti", at => { Fired(at); UpdateWo(); });
             faultTimer = new VTimer(this, "tcc-fault", OnFaultTimer);
@@ -732,6 +738,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 W(aPatt, 2, R(aPattbuf, 2));
                 ModReg(aStatus, 4, sPattbufv, 0);
+            }
+            if(bufBusy == 0 && pendingBufferCommand != 0)
+            {
+                var command = pendingBufferCommand;
+                pendingBufferCommand = 0;
+                ModReg(aCtrlbset, 1, mCmd, 0);
+                Command(command);
             }
             Refresh();
         }
@@ -1755,6 +1768,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 case "CTRLBCLR":
                 case "CTRLBSET":
+                    if(pendingBufferCommand != 0) stored = (stored & ~mCmd) | (pendingBufferCommand << Shift(mCmd));
                     // In dual slope DIR shows the counting direction (silicon)
                     if(Ds() && running)
                     {
@@ -1869,10 +1883,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 {
                     var cmd = Fx(ctrlb, mCmd);
                     Jump(Ticks(now));
-                    ModReg(aCtrlbset, 1, mCmd, 0);
+                    // JH01 silicon: a command cannot finish while an earlier
+                    // buffered register write is still waiting for UPDATE.
+                    // Keep the command visible; releasing LUPD lets the next
+                    // hardware UPDATE complete that write and the command.
+                    var wait = bufferCommandWait && bufBusy != 0 && cmd == cmdUpdate;
+                    if(wait) pendingBufferCommand = cmd;
+                    else ModReg(aCtrlbset, 1, mCmd, 0);
                     if(Ds() && (written & we & mDir) != 0) down = r.Name == "CTRLBSET";
                     Refresh();
-                    if(cmd != 0) Command(cmd);
+                    if(cmd != 0 && !wait) Command(cmd);
                     break;
                 }
                 case "COUNT":
@@ -1923,6 +1943,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             nrState = false;
             cmpClearAt = long.MaxValue;
             bufBusy = 0;
+            pendingBufferCommand = 0;
             down = false;
             dtiTimer.Del();
             dtiIn = 0;
@@ -2007,6 +2028,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private bool nrState;           // stopped into the non-recoverable state
         private long cmpClearAt;        // stopped with DIV1: CMPx read 0 from, ns
         private uint bufBusy;           // SYNCBUSY bits of buffers not yet copied
+        private readonly bool bufferCommandWait;
+        private uint pendingBufferCommand;
         private bool down;              // direction of the last tick
         private readonly bool[] evLevel = new bool[2];              // event inputs
         private uint toggle;            // NFRQ/MFRQ outputs, per channel

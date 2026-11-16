@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "reviewed": "2026-11-13",
+  "status": "datasheet screening and prototype component selection; hardware not qualified",
+  "diode": {
+    "reference": "D2",
+    "mpn": "PMEG3010ER,115",
+    "action": "retain",
+    "reverse_rating_v": 30,
+    "average_current_rating_a": 1,
+    "converter_ilim_max_a": 0.285,
+    "vin_screen_v": 5.5,
+    "inductance_nominal_uh": 10,
+    "inductance_screen_min_uh": 8,
+    "inductance_tolerance_status": "assumed +/-20%, not a sourced inductor tolerance",
+    "propagation_delay_typ_ns": 100,
+    "screen_peak_a": 0.35375,
+    "screen_peak_status": "engineering estimate; typical delay is not a guaranteed worst-case limit",
+    "source": "https://assets.nexperia.com/documents/data-sheet/PMEG3010ER.pdf",
+    "converter_source": "https://www.ti.com/lit/ds/symlink/tps61041.pdf"
+  },
+  "bead": {
+    "reference": "FB2",
+    "mpn": "BLM21PG221SN1D",
+    "manufacturer": "Murata",
+    "action": "PP prototype selection; original Click BOM unidentified",
+    "package": "0805 / 2012",
+    "ohms_at_100mhz": 220,
+    "rated_current_a_at_85c": 2,
+    "rated_current_a_at_125c": 1.25,
+    "dcr_initial_ohms_max": 0.045,
+    "dcr_post_test_ohms_max": 0.09,
+    "screen_voltage_drop_v": 0.01591875,
+    "source": "https://www.mouser.com/datasheet/3/76/1/ENFA0005.pdf",
+    "document": "JENF243A_0005AE-01 page 1, Table 3"
+  },
+  "hardware_checks": [
+    "Confirm fitted inductor inductance tolerance and saturation current",
+    "Measure SW-node overshoot against the diode reverse-voltage rating and converter switch limit",
+    "Check diode temperature and reverse leakage at the intended ambient",
+    "Check bead DC bias, input-filter ringing and startup/load-step response; impedance at 100 MHz does not prove EMI performance"
+  ]
+}

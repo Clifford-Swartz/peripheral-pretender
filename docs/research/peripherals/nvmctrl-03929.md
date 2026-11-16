@@ -120,3 +120,492 @@ Runs on the desk board (EV15N46A), 2026-10-21; times in CPU cycles at 48 MHz, fr
   the data sheet only.
 - The user row's ADDR for EAR/WAP (the model takes the user row whatever ADDR says, and the page
   from ADDR's low bits).
+
+## JH01 Nano unexpected fault isolated (2026-11-14)
+
+The failure after `loads` was a read in `check_words` at PC 0x138, reading
+data flash 0x00400000 after the test programmed that ECC word twice. The
+physical report records INTFLAG=0x301 (SERR, DERR, READY), ECCCTRL=0. This
+is an ECC double-error read fault, not a programming-command timeout.
+
+The test now catches that deliberate read at an explicit assembly recovery
+label, checks the fault count and ECC flags, then disables **data-flash** ECC
+for the remaining raw NOR semantics checks and clears the latched ECC flags.
+This setting lasts until reset; main-flash ECC is left enabled. Ordinary
+expected narrow stores retain their existing explicit 16-bit instructions.
+The full test can therefore reach automatic writes, lock/unlock, narrow
+accesses and reprogrammed-code execution rather than stopping at that read.
+Renode does not yet reproduce the ECC fault, and the MC00-derived erase and
+write timing windows still differ on silicon. Those remain failing evidence;
+no timing tolerance was widened.
+
+Source: [DS60001632H, NVMCTRL 26.5.10](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CM-JH00-JH01-Family-Data-Sheet-DS60001632.pdf).
+
+## C0 data-flash ECC implementation and comparison (2026-11-14)
+
+`APP=nvmecc`, explicit Renode revision 2, now passes the identical ELF on
+Renode and PIC32CM5164JH01048 C0: all 72 injected single-bit positions (64
+data and 8 parity), the published 0x8C parity example, corrected 8/16/32-bit
+reads, double-error HardFault, parity/syndrome/address capture, SEC counter
+and IRQ, write injection, protected-register stores and one-way data ECC
+disable. The raw pair and hashes are in
+`models/evidence/jh01-nvm-ecc-2026-11-14.json`. MCU-data ECC uses the exact
+syndrome columns from DS60001632H Table 26-5, not a generic assumed bit order.
+
+Three measured C0 rules differ from the manual wording: injection modes
+update capture registers without setting FLTCAP (capture-only mode does set
+it); enabled pointer/address stores are ignored without a CPU HardFault; and
+FLTMD remains writable while FLTEN is set. These are opt-in parameters for
+this exact part/revision; other devices and the B0 default do not inherit them.
+
+The first test incorrectly ORed the entire two-bit CACHEDIS mask. Value 3
+enables the data-flash cache; corrected cache entries then hid later faults.
+The checked app explicitly selects value 1, disabling both caches. Counter 2
+decrements to 1, then 0 without SERR; the following SEC event raises SERR.
+An ARM PC-state setter fix also removes a spurious Thumb-patching warning
+when the model raises an intentional data abort.
+
+`APP=nvmbench` measures from a verified SRAM function, with finite deadlines,
+only two guarded scratch rows, data readback, observed READY-low and the
+published maximum cycle times. Sixteen retained physical samples gave
+median cycles: DF erase 22928, DF program 12203, main erase 23948 and main
+program 10568. Those measurements are not a fitted timing qualification.
+Notably, DF program is about 254 us in this last-row benchmark versus about
+216 us in the earlier test. Compare row, payload and cache settings before
+choosing a timing contract or model; do not widen the old MC00 windows merely
+to pass the simulator. No timing tolerance has been changed.
+
+Direct instruction-fetch ECC, NVM-row ECC, cache modeling, debugger access
+modes/errata, capture/reset persistence and power-reduction/AHB effects remain
+separate qualification work. The dedicated ECC pass does not qualify the
+whole NVM controller or the board.
+
+## C0 timing characterization and independent holdout (2026-11-14)
+
+`APP=nvmtiming` collected 240 retained measurements on each side of the pair:
+first/last data row, 1/3/16 loaded words, four patterns, cache settings 0/1,
+five repeats after a warm-up. It checks readback, status and manufacturer
+maximum times; successful exits here do not assert close timing agreement.
+Data cache is disabled in both settings. Main-cache selection and payload
+length did not explain the approximately 216 versus 254 us program times.
+
+`APP=nvmscan` then measured all 128 data-flash pages, ordinary and all-ones
+payloads, two retained repeats after warm-up: 512 samples per stream.
+Ordinary physical writes ranged from 8443 to 12253 cycles (176–255 us).
+Different pages and some repeats took different numbers of approximately
+39 us steps. This is consistent with variable programming/verify pulses,
+but the experiment does not establish the internal mechanism. A fixed
+first-half/second-half address rule would be incorrect. All-ones writes
+took 898–913 cycles (about 19 us).
+
+The exact PIC32CM5164JH01048 C0 Renode platform now explicitly supplies
+nominals: main erase 499 us, main program 220 us, data erase 478 us and data
+program 215 us. An empty/all-ones data-page buffer uses 18.75 us, including
+ECC write injection in the emptiness decision. MC00 and JH B0 keep their
+existing defaults. Main-array empty-write timing has not been changed.
+These are nominal values on one observed board at USB power and ambient
+temperature, not a cell-level, population or PVT timing model.
+
+The existing `nvmctrl` test now uses narrow, location-specific C0 windows:
+DF row 0 erase 470–485 us and program 210–225 us; automatic row 2 program
+210–230 us; last main row erase 490–510 us and program 215–230 us.
+MC00's existing windows are unchanged. The Nano firmware checks the exact
+C0 DID before issuing commands; its manifest requires explicit revision 2.
+
+Before fresh physical holdout measurements, `APP=nvmprofile` fixed these
+expectations and an empty-write window of 15–25 us. Independent RAM timing
+code and different payloads gave eight retained samples for each of four
+cases. Hardware median cycles were: DF erase 22958/program 10343;
+load-all-ones write 908; cleared-buffer write 908; main erase 24008/program
+10583. Renode medians were 22947/10324, 902, 902 and 23953/10561 respectively.
+All internal checks passed in both runs of the identical ELF. The original
+NVMCTRL and ECC tests also passed in the targeted three-case pair.
+
+`models/evidence/jh01-nvm-timing-2026-11-14.json` retains raw UART, grouped
+statistics, source/report/ELF hashes and explicit limitations. The two
+measurement apps and the holdout check the exact DID and guard every NVM
+command. The scan only modifies data flash. The holdout touches DF row 0
+and the last main row, erasing them before and after use. No user-row,
+security or persistent lock operation is permitted. Advanced ECC/cache,
+debug, power and AHB-stall coverage remains open.
+
+The measurement recipes can be regenerated directly with
+`scripts/prepare_firmware_peripheral_fixture.py ... --revision 2 --include-characterization`;
+select `nvmtiming,nvmscan` in the native suite runner. No recipe editing is
+needed. Default preparation includes the independent `nvmprofile` acceptance
+case and omits the two measurement-only experiments.
+
+
+## Frozen-audit timing counterexamples (2026-11-16)
+
+The fresh 32-case audit retained a hardware `nvmctrl` main-page write of 12533
+cycles against the empirical 10320..11040 window. The independent RAM-timed
+`nvmprofile` measured two main-row erases at 40328 and 40388 cycles against
+23520..24480. Its inspected data-error and status checks stayed zero. Renode
+passed both images. These are current nominal-timing divergences.
+
+A first fresh repeat passed both byte-identical ELFs. A second passed `nvmctrl`
+and reproduced a 40358-cycle main erase in `nvmprofile`. Passing repeats do not
+cancel the failures. The cause is unresolved: silicon/cell/PVT variation and
+measurement/debug interference need controlled experiments. Console output in
+these measurements is polling; the holdout times its operation from RAM.
+
+DS60001632H section 46.29, Table 46-36 (printed page 1154), lists 2.5 ms page programming
+and 10.5 ms row erase maxima at 3.3 V. Note 2 says these timing values are based on
+simulation and are not covered by test or characterization. This table does
+not justify the historical narrow empirical windows, nor does comparing with
+its numbers establish electrical compliance. Clock/power/temperature conditions
+remain part of the qualification boundary.
+
+The nominal model and historical acceptance windows were not changed. The
+[new audit record](../../../models/evidence/jh01-frozen-board-audit-2026-11-16.json)
+retains the completed audit with 30 passes and 2 divergences matrix, original failures, repeated
+identical images, implementation hashes and the previous primary evidence by
+hash. Both NVM issues remain open, and the timing mode is in progress.
+
+## Main-flash measurement controls (2026-11-16)
+
+The optional `APP=nvmmain` diagnostic interleaves 32 ordinary and 32
+interrupt-masked erase/program pairs on the last main row. The command loop
+and TC read synchronization execute from RAM. SysTick measures the inner
+command-to-observed-READY interval; TC0/TC1 COUNT32 snapshots bracket it.
+TC DBGRUN is set while disabled, following DS60001632H sections 34.6.8 and
+34.9.11 (printed pages 735 and 795). Both timers use GCLK0, so agreement does
+not establish absolute clock accuracy. Each run checks its timer rate before
+modifying flash, verifies the whole scratch row, and erases it afterward.
+The command allowlist permits only main erase, main program and page-buffer
+clear at the guarded row. No lock or user-row command is accepted.
+
+Two fresh sessions used the identical diagnostic ELF, with 128 observations
+per hardware run and per Renode run. Hardware retained ten nominal outliers:
+six erases around 40400 cycles and four writes around 12480 cycles. Four
+outliers occurred with interrupts masked. All 256 hardware measurements have
+TC minus SysTick equal to 69 cycles, within the 143-cycle read brackets.
+Data, status, interrupt-mask controls and both job/probe cleanups passed.
+Renode retained its fixed nominal timings and had no nominal outlier.
+
+This evidence argues against interrupt service time or a SysTick-only error
+for these samples. It does not identify the internal flash mechanism or
+exclude status-bus stalls, other debugger effects, clock/power/temperature
+variation or electrical causes. Historical `nvmctrl`/`nvmprofile` limits and
+model version 26 remain unchanged. The diagnostic reports nominal outliers
+explicitly; its successful exit means observation/data/control completion,
+not nominal timing agreement. Both timing issues remain open.
+
+The current record is
+[`jh01-nvm-main-control-2026-11-16-r2.json`](../../../models/evidence/jh01-nvm-main-control-2026-11-16-r2.json).
+It retains the frozen 30-pass/2-divergence matrix and links raw paired reports,
+the source snapshot and the independently checked observation analysis.
+Preparation with `--revision 2 --include-characterization` includes `nvmmain`;
+it remains absent from the standard 30-case suite. Select `--cases nvmmain`
+in the native peripheral runner. Analyze its saved **child** report paths:
+
+```powershell
+python scripts/analyze_nvm_main_control.py <first-child-report.json> <second-child-report.json> --output <fresh-analysis.json>
+```
+
+The analyzer verifies raw transcript hashes, unique control/sample coverage,
+byte-identical ELF snapshots, target identity, firmware completion and empty
+kernel jobs. It preserves nominal outliers and timer disagreement. The READY
+comparison below implements the RAM-vector and event-timestamp experiment
+without repeated NVM status reads in the intervening RAM progress loop.
+
+## READY-interrupt completion controls (2026-11-16)
+
+`APP=nvmready` interleaves RAM status-poll and RAM READY-interrupt completion
+measurements for the same payloads at the last main row. It checks timer rate
+and READY delivery through its RAM vector table before modifying flash. The
+handler timestamps SysTick before touching an NVM register. The IRQ wait reads
+only SRAM and SysTick, recording progress without repeated NVM status reads.
+Afterward it verifies the whole scratch row, erases it, and restores VTOR,
+interrupt enables and priority. Its command allowlist remains erase, program
+and page-buffer clear at the guarded row; no lock or user-row write is allowed.
+
+Two fresh sessions used the identical diagnostic ELF. Among 256 hardware
+observations, 29 exceed the historical nominal windows, including 17 IRQ-mode
+observations. All 128 IRQ-mode waits have zero repeated status reads, positive
+RAM-loop progress, exactly one interrupt and the expected IPSR22. Both timers
+agree within their read brackets on every sample. Data/status, vector delivery
+and restoration, timer controls and probe/kernel-job cleanup passed. Renode
+again has fixed nominal timings and zero nominal outliers.
+
+The variability is observable at the NVM READY interrupt, so repeated status
+polling does not explain all the tails. The earlier masked-IRQ and dual-timer
+controls also remain valid. Internal flash/cell/PVT mechanisms, other debugger
+effects and electrical causes are still unresolved. This is an explicit gap
+in the fixed nominal timing model; no random delays were fitted, no historical
+acceptance window was changed, and both recorded NVM issues remain open.
+The full 32-case matrix remains its dated 30-pass/2-divergence result.
+
+The current record is
+[`jh01-nvm-ready-control-2026-11-16.json`](../../../models/evidence/jh01-nvm-ready-control-2026-11-16.json).
+Prepare with `--revision 2 --include-characterization`, select `--cases nvmready`
+and pass its saved child report paths to the same analyzer:
+
+```powershell
+python scripts/analyze_nvm_main_control.py --diagnostic nvmready <first-child-report.json> <second-child-report.json> --output <fresh-analysis.json>
+```
+
+The analyzer requires the READY pre-control, correct vector/hit count, positive
+RAM progress and zero polling in every IRQ observation. It retains nominal
+outliers and counter disagreement. The earlier `nvmmain` format remains the
+default and its original raw pairs replay with unchanged samples and groups.
+Characterization completion is not nominal timing parity or full NVM interrupt
+qualification. The next timing-model work is a source-reviewed bounded
+nominal/worst-case scenario contract for firmware robustness, keeping this
+unsupported variation explicit while continuing other feasible board modes.
+
+## Named timing scenarios (2026-11-16)
+
+The exact C0 part now has two opt-in profiles under `pp-nvm-timing-v1`:
+`observed-nominal` reproduces the existing constructor inputs;
+`published-max` uses the write-page and erase-row maxima from DS60001632H
+Table 46-36 as deterministic stress inputs. The latter retains the table's
+3.3 V condition and simulation-only timing note. Applying those inputs to
+both arrays and empty writes is a stress configuration, not new per-array
+electrical characterization. Neither profile models the measured timing
+distribution. Default generation remains unchanged.
+
+Saved recipes accept `simulation.nvm_timing_profile` with explicit Renode
+revision 2 and exact PIC32CM5164JH01048 target identity. Other devices,
+revisions and QEMU reject this setting. The approved plan includes the
+canonical profile and source/runner fingerprints; configuration drift or
+recipe edits require a new plan. Runtime evidence checks the unchanged
+generated platform loaded with readonly constructor parameters. This is
+configuration verification, not physical timing attestation.
+
+The factory can save the setting without hand-editing recipes:
+
+```powershell
+python scripts/prepare_firmware_peripheral_fixture.py FRESH_WORKSPACE --board ev29g58a --serial YOUR_PROBE_SERIAL --revision 2 --include-characterization --nvm-timing-profile published-max
+```
+
+Select `nvmready` for the validated main-row stress workflow. The factory
+applies the explicit profile to all generated recipes; the historical nominal
+timing tests deliberately keep their own windows and are not maximum-scenario
+acceptance tests. A maximum-scenario comparison retains `simulation_scenario`
+as a coverage gap even when hardware and simulator firmware checks complete.
+It cannot become a passing hardware-timing claim.
+
+One unchanged, previously paired ELF completed both profile runs through the
+production Node/Python transport. Its independent firmware timers observed
+the selected command durations, with zero unimplemented-model diagnostics.
+The real native maximum-profile pair completed both firmware sides and
+correctly reported `coverage_gap`; its outer acceptance `ok=false` is retained
+as expected, not rewritten into a passing hardware comparison. Five default
+platform/register/setup outputs (C0, B0, MC00, sibling JH01 and AVR) match the
+previous staged generator byte for byte. This does not physically reverify AVR.
+
+The current record is
+[`jh01-nvm-timing-scenarios-2026-11-16.json`](../../../models/evidence/jh01-nvm-timing-scenarios-2026-11-16.json).
+Analyze a saved maximum-profile child report explicitly:
+
+```powershell
+python scripts/analyze_nvm_main_control.py --diagnostic nvmready --nvm-timing-profile published-max CHILD_REPORT --output FRESH_ANALYSIS
+```
+
+Without the scenario option the normal analyzer refuses the gap result.
+The scenario analysis verifies profile/configuration identity and retains
+`physical_timing_equivalence=false`. The standalone real-transport acceptance
+is `node vscode/test/nvm-timing-runtime.js CHILD_REPORT FRESH_OUTPUT`; it
+runs both simulations against the saved immutable ELF and performs no new
+physical programming. The Renode and unified PP CLIs expose the same
+`--nvm-timing-profile` selection.
+
+That checkpoint exercised main-row readiness, IRQ, data and control paths under
+both profiles. The robustness exercise below extends data-flash, empty-write
+and deadline/error checks. The C# model, historical acceptance windows and
+original NVM failures remain unchanged. No additional mode is promoted by the
+scenario checkpoint.
+
+## Main/data robustness and deadline controls (2026-11-16)
+
+The optional `APP=nvmrobust` case covers DF row 0 and the last main row, with
+four repeats of full-page payload, explicit all-ones and cleared-buffer writes
+on both arrays. It checks the entire scratch row before/after operations and
+erases both rows before finishing. Exact C0 identity and timer-rate checks run
+before NVM commands. The valid command allowlist is ER/WP, DFER/DFWP and PBC;
+the only literal negative probes are missing-key PBC and reserved keyed 0x03.
+No security, lock or user-row command is permitted.
+
+The RAM deadline helper must succeed immediately when already ready, even
+with zero budget. During erases and nonempty writes, a one-microsecond budget
+must return while still busy; independent SysTick/TC snapshots establish that
+the early return precedes completion. The same command is then drained with
+a bounded longer deadline before any next command or flash access. This
+tests software timeout reporting and recovery, not controller cancellation
+or a permanently stuck device. Error observations retain PROGE/ERROR/READY
+and cleared-state evidence separately for both arrays and both negative probes.
+
+A fresh same-ELF physical/Renode pair passes all 48 operation observations,
+32 short-deadline controls and four distinct error/recovery controls per engine.
+Both counters agree within their read brackets. The unchanged ELF also
+completes both named simulation profiles through the production transport,
+including the configured empty-data-write delay. These are functional/control
+checks; the analyzer explicitly reports nominal timing as unevaluated.
+
+The observations also expose a main-empty timing gap:
+
+| Write case | Hardware cycles | Default Renode cycles |
+| --- | ---: | ---: |
+| Main payload | 12492..12543 | 10567..10568 |
+| Main all-ones | 1160..1177 | 10564..10565 |
+| Main cleared buffer | 1160..1194 | 10564..10565 |
+| Data payload | 10367..10384 | 10324 |
+| Data all-ones | 922 | 907 |
+| Data cleared buffer | 922 | 907..908 |
+
+The current model has a data-empty fast path but uses the nonempty main-page
+nominal for empty main writes. This is a newly observed timing-scope defect,
+not something the robustness pass closes. An independent RAM READY-interrupt
+holdout across scratch-row pages/cache settings is required before selecting
+a C0 main-empty nominal and implementing a scoped fast path. Other part and
+revision defaults must retain their prior behavior. The original strict NVM
+timing failures remain open; no timing window or model value was changed.
+
+The record is
+[`jh01-nvm-robustness-2026-11-16.json`](../../../models/evidence/jh01-nvm-robustness-2026-11-16.json).
+Prepare with `--revision 2 --include-characterization`, select `nvmrobust`,
+and analyze a saved child report with
+`scripts/analyze_nvm_main_control.py --diagnostic nvmrobust ... --output ...`.
+The analyzer requires complete array/mode coverage, the idle positive control,
+real early-busy deadline evidence and all four error/recovery observations.
+`vscode/test/nvm-timing-runtime.js` recognizes both `nvmready` and `nvmrobust`
+saved reports; both profiles are simulation-only replays of the saved ELF.
+
+Earlier main/READY raw analyses replay with identical samples and groups,
+and the earlier READY firmware still completes both profile replays. Relevant
+regressions pass 78 tests with one expected absent-PIC18-build skip. Automatic
+writes, other rows/widths/boundaries, IRQ/error/busy races, ECC/cache/power
+interactions and full electrical or per-mode qualification remain work.
+
+## Independent main-empty holdout and scoped fast path (2026-11-16)
+
+`APP=nvmempty` independently measures main-empty completion through the RAM
+READY interrupt. Its preregistered matrix has four last-row pages, CACHEDIS
+values 1 and 3, cleared/all-ones buffer forms and four repeats: 64 observations.
+The empirical 1056..1440-cycle interval includes instrumentation and was saved
+before collection, together with the proposed 23750 ns controller nominal.
+Both counters, LOAD, IRQ identity, SRAM progress, full-row readback and restore
+controls must pass. Only guarded ER/WP/PBC commands are allowed.
+
+One frozen ELF passes all physical observations before and after the fix.
+The old model misses all 64 timing observations at 10560 cycles; the corrected
+model passes all 64 at 1140 cycles. Physical ranges are 1181..1192 and
+1180..1188 cycles. The override defaults to zero and is supplied only for the
+exact C0 target. B0, MC00, sibling JH01 and AVR generated defaults are unchanged.
+Nonempty/data timings and historical windows are unchanged.
+
+The current `pp-nvm-timing-v2` contract includes main-empty timing in both
+profiles; maximum stress cannot bypass that path. Both scenarios complete
+48 robustness observations with independent timer/configuration checks on
+one unchanged saved ELF. Historical v1 analysis retains its original values;
+current execution requires a newly approved v2 plan.
+
+The frozen 34-case attempt stopped with 30 passes, one missing-diagnostic-marker
+gap and one Windows Access-denied startup failure. Fresh-host resume verified
+30 rebuilt, identical retained cases and ran four remaining cases successfully.
+This is a completed selection across sessions, not a uniform fresh 34-case
+pass. The original RAM-master marker gap and older nvmctrl/nvmprofile timing
+failures remain open despite passing repeats. No full mode is promoted.
+
+The current record is
+[`jh01-main-empty-fastpath-2026-11-16.json`](../../../models/evidence/jh01-main-empty-fastpath-2026-11-16.json).
+Generate with `--revision 2 --include-characterization`, select `nvmempty`, and
+retain the before/after default-profile child reports. Analyze them with:
+
+```powershell
+python scripts/analyze_nvm_empty_holdout.py BEFORE_REPORT AFTER_REPORT --output FRESH_ANALYSIS
+```
+
+The analyzer requires distinct runs on one probe, identical ELF bytes, all
+64 combinations, raw UART integrity, explained failure counts and idle/empty
+kernel-job cleanup. One-board ambient observations establish neither PVT
+limits nor internal programming pulses. Wider command/width/error/ECC/cache
+coverage and nonempty READY variability remain work.
+
+The later diagnostic-drain checkpoint repairs the missing end marker observed
+in the nominal robustness replay. Both profile replays now require complete
+diagnostics and pass with the same saved ELF. Fresh unchanged-ELF robustness
+and RAM-master physical pairs pass as well. See
+[`jh01-diagnostic-drain-2026-11-16.json`](../../../models/evidence/jh01-diagnostic-drain-2026-11-16.json).
+This changes runner logging, with no NVM model, timing input or acceptance-window
+change. Earlier nominal timing failures and wider mode/PVT work remain open.
+
+## Read-side timing controls retain both tails (2026-11-16)
+
+`APP=nvmread` freezes the exact C0 identity,512KiB geometry,last-main-row
+unlocked read guard and unchanged48MHz CPU/GCLK. The matrix uses READMODE0/1/2,
+CACHEDIS0/1 (main cache enabled/disabled; DF disabled), RWS2/3, RAM READY IRQ
+versus polling and four permuted repeats:192 observations per run. RWS0/1
+at48MHz and reserved READMODE3 are excluded by DS60001632H26.6.2 and Table46-36.
+Commands remain ER/WP/PBC only. RAM code, calls, literal pools and fault/timeout
+loops are checked before physical execution; the loaded image ends at4624B,
+far below scratch row0x7FF00. Final erase/readback, CTRLB, vectors and IRQ
+controls pass. Both timers share GCLK0, so this is not an absolute-clock test.
+
+Two byte-identical physical/Renode pairs complete. Silicon retains30 then68
+original-window outliers:96 erases and2 writes across384 observations. Erase
+tails appear in all12 read-side configurations, through both IRQ and polling.
+The hardware erase range is23975..40464 cycles and write range10578..12498;
+all384 paired counter readings agree within the measurement brackets. Renode
+has no nominal outliers. These controls therefore do not eliminate the observed
+tails, but four samples per path/configuration do not establish a distribution
+or prove that read-side controls have no effect. No internal pulse mechanism,
+timing-rule correction, maximum/PVT or electrical qualification is inferred.
+
+The repeatable factory includes this optional characterization recipe with
+`--revision 2 --include-characterization`. Validate retained child reports with
+`scripts/analyze_nvm_read_control.py REPORT... --frozen PRERUN --output FRESH`.
+The parser binds target/probe/ELF/model, the complete ordered matrix, full raw
+capture, original windows, counters and owned cleanup. It retains disagreements
+and outliers. Historical `nvmctrl`/`nvmprofile` failures stay authoritative.
+Next isolate command history/payload/row state and a separate-clock completion
+reference. The current chained record is
+[`jh01-nvm-read-control-2026-11-16.json`](../../../models/evidence/jh01-nvm-read-control-2026-11-16.json).
+
+## Separate-clock READY control (2026-11-16)
+
+`APP=nvmref` uses TC0/1+SysTick from unchanged OSC48M and TC2/3 COUNT32
+from GCLK1/OSCULP32K. The always-running internal reference needs no oscillator
+configuration write (DS60001632H16.6.5). The exact C0 image owns only the last
+main row, with ER/WP/PBC, RWS2 and main cache disabled. RAM command/ISR/wait,
+literal pools and calls are reviewed before collection. Two50ms calibrations
+bracket the matrix; each command records both reference-read spans. For each
+calibration the ratio interval is inner/(ticks+1)..outer/(ticks-1). The hull of
+pre/post intervals is used conservatively. Command lower/upper bounds are
+max(0,(reference_ticks-1)*ratio_low-ref_pre-ref_post) and
+(reference_ticks+1)*ratio_high. Exact rational comparisons classify a lower
+bound above the unchanged historical maximum. Floats are display values only.
+
+Two accepted byte-identical pairs complete256 physical observations; all96
+erase outliers have separate-clock lower bounds above24480 cycles. Both fast
+counters and all separate-reference intervals agree, through IRQ and polling.
+No write outlier appears in these runs; the historical write failure remains
+open. The internal reference is uncalibrated in absolute units, and pre/post
+ratio agreement does not prove instantaneous clock stability or an internal
+NVM pulse mechanism. No timing model/window is changed.
+
+The first fixture failed cleanup. A preliminary correction passed, but review
+found enabled timers were reset before disabling them. Both earlier runs and
+their frozen images are retained and excluded from accepted verification. The
+accepted fixture follows34.6.2.2: disable,synchronize,verify,then SWRST. Silicon
+preserves DBGCTRL=1 on both TC0 and TC2; model30 returns0. The fixture explicitly
+clears its owned debug bits and verifies restoration. This is an open digital
+model discrepancy, separate from NVM timing; low-clock READSYNC delay also
+remains approximate. Fix it with scoped regression evidence before calling
+the timer reset mode qualified.
+
+Generate with `--revision 2 --include-characterization`; analyze child reports
+using `scripts/analyze_nvm_reference.py REPORT... --frozen PRERUN --output FRESH`.
+The shared paired-report validator binds probe,ELF,model and owned cleanup.
+The dedicated parser checks all128 ordered observations, clock routes, two
+calibrations, legal-reset marker and full raw capture; disagreements remain
+visible. Current chained evidence:
+[`jh01-nvm-reference-clock-2026-11-16.json`](../../../models/evidence/jh01-nvm-reference-clock-2026-11-16.json).
+
+The subsequent [TC software-reset checkpoint](../../../models/evidence/jh01-tc-software-reset-2026-11-16.json)
+fixes the reference probe's DBGCTRL discrepancy with an independent all8-timer
+holdout. A fresh frozen-reference pair agrees on reset state but retains59
+separately resolved long erase intervals. Both original NVM timing failures,
+low-clock synchronization timing and the broader NVM scopes remain open.

@@ -103,6 +103,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="the engine the twin runs on (default qemu); renode "
                         "runs the machine's board on Renode, with the "
                         "circuit in the same lockstep")
+    p.add_argument("--revision", type=int, help="explicit Renode silicon revision (0..15)")
+    p.add_argument("--mips", type=int, help="explicit Renode CPU rate (1..10000 MIPS)")
+    p.add_argument("--max-block-size", type=int, help="explicit Renode translation block limit (1..2047 instructions)")
+    p.add_argument('--nvm-timing-profile', choices=['observed-nominal', 'published-max'], help='opt-in exact JH01 C0 Renode timing scenario')
     p.add_argument("--json", action="store_true",
                    help="print one JSON object instead of the live "
                         "transcript and summary")
@@ -182,6 +186,10 @@ def options_from_args(args: argparse.Namespace) -> RunOptions:
         tick_us=args.tick_us,
         circuit_wave=args.wave,
         engine=args.engine,
+        revision=args.revision,
+        mips=args.mips,
+        max_block_size=args.max_block_size,
+        nvm_timing_profile=args.nvm_timing_profile,
     )
 
 

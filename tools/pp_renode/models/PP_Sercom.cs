@@ -15,8 +15,9 @@
 // at once and takes the reply into a two-character receive buffer
 // (CTRLB.RXEN). With DIPO on the pad DOPO drives, the input is the output;
 // with no device on the bus the line reads all ones. A character arriving
-// with the buffer full is lost; when the buffer runs empty STATUS.BUFOVF
-// and INTFLAG.ERROR are set and a 0 takes the lost character's place.
+// with the buffer full is lost. IBON=0 carries an overflow marker after the
+// unread data; IBON=1 reports STATUS.BUFOVF/INTFLAG.ERROR immediately without
+// an in-band marker. RX disable flushes unread data and overflow state.
 //
 // The I2C host (MODE 5) runs transfers on the instance's bus: ADDR starts
 // one (write: MB; read: the first byte and SB, or MB on a NACK), DATA
@@ -480,6 +481,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(Field("CTRLB", "RXEN") != 0)
             {
                 if(rxCount < RxDepth) rxBuf[rxCount++] = (ushort)rx;
+                else if(Field("CTRLA", "IBON") != 0)
+                {
+                    // DS60001632H 31.6.2.7: immediate overflow is out-of-band;
+                    // keep the two unread characters, without a zero marker.
+                    SetReg32("STATUS", Value("STATUS") | Mask("STATUS", "BUFOVF"));
+                    SetFlag("ERROR", true);
+                }
                 else rxOverflow = true;
             }
             SetFlag("TXC", true);
@@ -691,6 +699,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         SetReg32("CTRLB", ctrlb & ~cmdMask);
                         if(cmd != 0) I2cCommand(cmd);
                         break;
+                    }
+                    if(mode == ModeSpim && (oldValue & Mask("CTRLB", "RXEN")) != 0 &&
+                            (ctrlb & Mask("CTRLB", "RXEN")) == 0)
+                    {
+                        // RX disable flushes unread data and overflow state.
+                        // ERROR is a separate W1C latch and is not cleared here.
+                        rxCount = 0;
+                        rxOverflow = false;
+                        SetReg32("STATUS", Value("STATUS") & ~Mask("STATUS", "BUFOVF"));
                     }
                     RxSwitched(RxOn(ctrla, oldValue));
                     break;
