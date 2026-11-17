@@ -460,6 +460,10 @@ class Twin:
         self.sercoms = sercom_pads(self.board.get("device"))
         self.hosts = bus_hosts(self.board.get("device"))
         self.chip_setup = dict(self.board.get("chip_setup", {}))
+        descriptor = store.path(f"devices/{self.board.get('device')}.json")
+        self.revisions = (json.loads(descriptor.read_text(encoding='utf-8')).get('core', {}).get('revisions') or {}) if descriptor.is_file() else {}
+        self.revision_choice: int | None = None
+        self.running_revision: int | None = None
         if self.board.get("kind") == "chip":
             bonded = {p["pad"] for p in self.board["package"]["pins"]
                       if p["gpio"]}
@@ -545,6 +549,7 @@ class Twin:
                 "engine_default": self.engine_default,
                 "engine_running": self.running_engine,
                 "engine_reason": self.engine_reason,
+                **self.revision_message(),
                 "unsupported": self.unsupported,
                 # The Clicks a Renode run has a model of
                 "renode_clicks": renode_clicks() if "renode" in self.engines
@@ -572,7 +577,35 @@ class Twin:
                 "default": self.engine_default,
                 "engines": self.engines, "running": self.running_engine,
                 "reason": self.engine_reason,
-                "unsupported": self.unsupported}
+                "unsupported": self.unsupported, **self.revision_message()}
+
+    def checked_revision(self, revision) -> int | None:
+        if revision is not None and (type(revision) is not int or not 0 <= revision <= 15 or revision not in self.revisions.values()):
+            raise ValueError('Choose a declared silicon revision for this exact device, or Default')
+        return revision
+
+    def revision_message(self) -> dict:
+        return dict(revisions=self.revisions, revision_choice=self.revision_choice,
+                    revision_default=next(iter(self.revisions.values()), None),
+                    revision_running=self.running_revision)
+
+    async def set_revision(self, revision) -> None:
+        revision = self.checked_revision(revision)
+        pending_launch = any(item.get('twin') is self and item['state'] in {'pending','uploading','ready','claimed'}
+                             for item in self.app.debug_launches.entries.values())
+        if self.debug_run or self.debug_launch_token or pending_launch or self.recording_since or self.replaying:
+            raise ValueError('Disconnect the debugger and finish recording/replay before changing silicon revision')
+        if self.engine != 'renode':
+            raise ValueError('Silicon revision selection requires Renode')
+        if revision == self.revision_choice:
+            return
+        restart = self.running_engine == 'renode'
+        self.revision_choice = revision
+        self.app.save_workspace()
+        self.app.emit(self.app.workspace_message())
+        if restart:
+            await self.stop()
+            await self.start(self.elf)
 
     async def set_engine(self, engine: str) -> None:
         """Run on @engine ("qemu", "renode"; "auto": the workspace's, else
@@ -1193,6 +1226,7 @@ class Twin:
                 self.app._stop_analog()
             if self.running_engine:
                 self.running_engine = None
+                self.running_revision = None
                 self.emit(self.engine_message())
             return True
 
@@ -1207,6 +1241,10 @@ class Twin:
         and inputs), paced to real time or not."""
         engine, why = self.pick_engine(
             record=deterministic or bool(replay), debug=debug_port is not None)
+        constrained_revision = revision is not None or (self.revision_choice is not None and self.engine == 'renode')
+        if constrained_revision and engine != 'renode':
+            self.emit(dict(type='status', state='error', error='The selected silicon revision requires Renode; '+str(why or 'choose Renode')))
+            return False
         if revision is not None and engine != 'renode':
             raise ValueError('An explicit silicon revision requires Renode')
         if engine is None:
@@ -1214,11 +1252,16 @@ class Twin:
                        "error": f"Renode alone runs this board, and {why}"})
             return False
         if engine == "renode":
+            if revision is None and self.revision_choice is not None:
+                revision = self.revision_choice
             started = await self._run_renode(elf, debug_port, revision=revision,
                                            debug_token=debug_token,
                                            expected_debug_token=expected_debug_token)
             if started is not None:
                 return started
+            if constrained_revision:
+                self.emit(dict(type='status', state='error', error='The selected silicon revision requires Renode: '+str(self.engine_reason)))
+                return False
             # Renode found at the start that it cannot: pp-qemu, saying why
             why = self.engine_reason
             if "qemu" not in self.engines:
@@ -1245,6 +1288,7 @@ class Twin:
             self.bench_applied, self.ain_applied = {}, {}
             self.frame = {}
             self.running_engine, self.engine_reason = "qemu", why
+            self.running_revision = None
             self.unsupported = []
             self.emit(self.engine_message())
             groups = self.bench_groups()
@@ -1365,25 +1409,27 @@ class Twin:
             groups = self.bench_groups()
             self.wired_running = self.wired_option()
             self.running_engine, self.engine_reason = "renode", None
+            self.running_revision = revision if revision is not None else next(iter(self.revisions.values()), None)
             self.unsupported = []
             if self.board.get("dgi"):
                 # Said at once: nothing on the page pretends otherwise
                 self.unsupported.append("the data visualizer (DGI)")
             self.emit(self.engine_message())
-            session = rs.RenodeSession(
-                self.board, elf, lambda message: self._renode_message(session, message),
-                groups=tuple(sorted(set(pin_groups(self.board)) |
-                                    set(groups))),
-                clicks=self.renode_clicks(), watch=self.click_watch(),
-                bench=lambda frame: self.app.bench_frame(frame, self),
-                bench_active=bool(groups), bench_groups=groups,
-                bench_analog=tuple((a["pad"], a["path"], a["property"])
-                                   for a in self.board.get("analog_out", [])),
-                duty=True, trace=True, hold=True, frame_s=1 / 30,
-                revision=revision)
-            session.unsupported = list(self.unsupported)
-            self.session = session
+            session = None
             try:
+                session = rs.RenodeSession(
+                    self.board, elf, lambda message: self._renode_message(session, message),
+                    groups=tuple(sorted(set(pin_groups(self.board)) |
+                                        set(groups))),
+                    clicks=self.renode_clicks(), watch=self.click_watch(),
+                    bench=lambda frame: self.app.bench_frame(frame, self),
+                    bench_active=bool(groups), bench_groups=groups,
+                    bench_analog=tuple((a["pad"], a["path"], a["property"])
+                                       for a in self.board.get("analog_out", [])),
+                    duty=True, trace=True, hold=True, frame_s=1 / 30,
+                    revision=revision)
+                session.unsupported = list(self.unsupported)
+                self.session = session
                 await session.start()
                 for slot in [*self.clicks, *self.wired()]:
                     c = self.click_at(slot)
@@ -1399,11 +1445,14 @@ class Twin:
             except Exception as e:
                 # What Renode says it cannot do, or a Renode that did not
                 # start: pp-qemu runs it, and the page gets the reason
-                await session.stop()
+                if session is not None:
+                    await session.stop()
                 self.session = None
                 self.running_engine = None
+                self.running_revision = None
                 self.engine_reason = str(e) if isinstance(e, rs.Unsupported) \
                     else f"Renode did not start it ({e})"
+                self.emit(self.engine_message())
                 if debug_port is not None:
                     # A failed debug launch must not silently change engines.
                     self.emit({'type':'status','state':'error','error':self.engine_reason})
@@ -1421,6 +1470,7 @@ class Twin:
             self.debug_run = None
             self.debug_launch_token = None
             self.running_engine = None
+            self.running_revision = None
             if token:
                 self.app.debug_launches.finish(token)
             async def cleanup():
@@ -1562,6 +1612,7 @@ class App:
             t.kept_elf = Path(kept) if kept and Path(kept).is_file() else None
             if e.get("engine") in t.engines:
                 t.engine_choice = e["engine"]
+            t.revision_choice = t.checked_revision(e.get('revision'))
             self.twins.append(t)
         if elf and not self.twins:
             # --elf on an empty workspace: a board for its architecture
@@ -1709,7 +1760,7 @@ class App:
             data = json.loads(self.workspace_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
-        if isinstance(data, dict) and data.get("version", 2) > 3:
+        if isinstance(data, dict) and data.get("version", 2) > 4:
             raise ValueError("workspace was written by a newer version")
         return data if isinstance(data, dict) else {}
 
@@ -1752,7 +1803,8 @@ class App:
                    "chip_setup": t.chip_setup,
                    "clicks": {s: c for s, c in t.clicks.items() if c},
                    "firmware": str(t.kept_elf) if t.kept_elf else None,
-                   **({"engine": t.engine_choice} if t.engine_choice else {})}
+                   **({"engine": t.engine_choice} if t.engine_choice else {}),
+                   **({'revision': t.revision_choice} if t.revision_choice is not None else {})}
                   for t in self.twins]
         try:
             self.workspace_file.parent.mkdir(parents=True, exist_ok=True)
@@ -1763,7 +1815,7 @@ class App:
                     shutil.copy2(self.workspace_file, backup)
             pending = self.workspace_file.with_suffix(self.workspace_file.suffix+".tmp")
             pending.write_text(json.dumps(
-                {"version": 3, "boards": boards, "bench": bench,
+                {"version": 4 if any(t.revision_choice is not None for t in self.twins) else 3, "boards": boards, "bench": bench,
                  **({"engine": self.engine_choice} if self.engine_choice
                     else {}),
                  "project": {k:v for k,v in self.project_document().items()
@@ -2564,6 +2616,7 @@ class App:
                            "name": o.board["name"],
                            "engine": o.running_engine or o.engine,
                            "engine_reason": o.engine_reason,
+                           **o.revision_message(),
                            "elf": o.session.elf.name if o.session else None}
                           for o in self.twins]}
 
@@ -2592,7 +2645,15 @@ class App:
         return web.json_response({'ok': True})
 
     async def firmware(self, request: web.Request) -> web.Response:
-        data = await request.content.read(MAX_ELF + 1)
+        # StreamReader.read(n) may return one network chunk before EOF.
+        # Accumulate the body with a strict cap before parsing or saving it.
+        data = bytearray()
+        while len(data) <= MAX_ELF:
+            chunk = await request.content.read(min(65536, MAX_ELF + 1 - len(data)))
+            if not chunk:
+                break
+            data.extend(chunk)
+        data = bytes(data)
         if len(data) > MAX_ELF or data[:4] != b"\x7fELF":
             raise web.HTTPBadRequest(text="expected an ELF file up to 4 MiB")
         # ?twin=: the board it is for (else the selected one); ?name=: the
@@ -2829,6 +2890,13 @@ class App:
                         if o.engine != before[o.key]:
                             await o.stop()
                             await o.start(o.elf)
+        elif kind == 'revision':
+            if not t or 'revision' not in req:
+                return 'Choose an exact board and revision, or Default'
+            try:
+                await t.set_revision(req['revision'])
+            except ValueError as error:
+                return str(error)
         elif kind == "template":
             await self.apply_template(str(req.get("id")))
         elif kind == "make-board":

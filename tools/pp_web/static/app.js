@@ -179,6 +179,10 @@ class TwinView {
     this.engineDefault = t.engine_default || "qemu";
     this.engineRunning = t.engine_running || null;
     this.engineReason = t.engine_reason || "";
+    this.revisions = t.revisions || {};
+    this.revisionChoice = t.revision_choice ?? null;
+    this.revisionDefault = t.revision_default ?? null;
+    this.revisionRunning = t.revision_running ?? null;
     this.unsupported = t.unsupported || [];
     this.at = t.at;
     this.chipSetup = t.chip_setup || {};
@@ -1225,7 +1229,16 @@ function showStatus(tv) {
 // The engine choice, where the board runs on more than QEMU
 function showEngine(tv) {
   $("engine-row").hidden = !tv || tv.engines.length < 2;
+  $("revision-row").hidden = !tv || tv.engine !== "renode" || !Object.keys(tv.revisions).length;
   if (!tv) return;
+  const revisionName = value => Object.entries(tv.revisions).find(([, number]) => number === value)?.[0] ?? String(value);
+  const revision = $("silicon-revision");
+  const choices = [["auto", `Default (${revisionName(tv.revisionDefault)})`], ...Object.entries(tv.revisions).map(([name, value]) => [String(value), name])];
+  revision.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
+  revision.value = tv.revisionChoice === null ? "auto" : String(tv.revisionChoice);
+  $("revision-note").textContent = tv.engineRunning === "renode" && tv.revisionRunning !== null
+    ? `Running ${revisionName(tv.revisionRunning)} on Renode. Simulation only; match the observed device.`
+    : "Simulation only; match the observed device.";
   for (const o of $("engine").options) {
     o.disabled = o.value !== "auto" && !tv.engines.includes(o.value);
     if (o.value === "auto") {
@@ -1248,6 +1261,10 @@ function showEngine(tv) {
 $("engine").addEventListener("change", () => {
   const tv = twins[selected];
   if (tv) send({ type: "engine", twin: tv.key, engine: $("engine").value });
+});
+$("silicon-revision").addEventListener("change", () => {
+  const tv = twins[selected];
+  if (tv) send({ type: "revision", twin: tv.key, revision: $("silicon-revision").value === "auto" ? null : Number($("silicon-revision").value) });
 });
 
 function renderSide() {
@@ -1398,6 +1415,10 @@ function handle(msg) {
     tv.engineDefault = msg.default || "qemu";
     tv.engineRunning = msg.running || null;
     tv.engineReason = msg.reason || "";
+    tv.revisions = msg.revisions || {};
+    tv.revisionChoice = msg.revision_choice ?? null;
+    tv.revisionDefault = msg.revision_default ?? null;
+    tv.revisionRunning = msg.revision_running ?? null;
     tv.unsupported = msg.unsupported || [];
     if (sel) showEngine(tv);
     break;

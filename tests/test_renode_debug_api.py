@@ -29,7 +29,8 @@ def test_debug_revision_and_stale_finish_preserve_current_run(tmp_path,monkeypat
     state=server.App('ev29g58a',None,workspace=tmp_path/'workspace.json');state.emit=lambda m:None
     class Request:
         def __init__(self,query=None,data=None):self.query={'board':'ev29g58a',**(query or {})};self.data=data;self.content=self
-        async def read(self,n):return b'\x7fELF'+b'X'*20
+        async def read(self,n):
+            body=getattr(self,'_body',b'\x7fELF'+b'X'*20);self._body=body[n:];return body[:n]
         async def json(self):return self.data
     async def run():
         try:
@@ -136,7 +137,8 @@ def test_launch_tickets_cancel_before_prepare_during_start_and_after_lost_respon
             self.query=dict(board='ev29g58a',debug='3333',revision='2',debug_token=token)
             self.data=dict(token=token,board='ev29g58a',port=3333,revision=2,
                            elf_sha256=hashlib.sha256(payload).hexdigest(),action=action,pending=pending)
-        async def read(self,n):return payload
+        async def read(self,n):
+            body=getattr(self,'_body',payload);self._body=body[n:];return body[:n]
         async def json(self):return self.data
     async def run():
         nonlocal entered,hold

@@ -128,3 +128,41 @@ drives it the way the page does and compares what the views got:
   must listen on loopback only), DGI, board parts, chip setup.
 - One Renode per twin, started in about 3 s (pp-qemu: under 1 s). A shared,
   already running Renode (`tools/pp_renode/host.py`) would take most of it.
+
+## Saved silicon revision (2026-11-16)
+
+The Inspector exposes **Silicon revision** for Renode devices whose exact
+descriptor declares revisions. Selection applies to one board instance and
+restarts only that instance. Default retains the descriptor's existing first
+revision: the JH01 descriptor defaults to B0; the observed C0 board must select
+C0 explicitly. This setting changes simulation only and does not detect or
+program a physical device's revision.
+
+An explicit selection is saved in workspace version 4, for example:
+
+```json
+{"version":4,"boards":[{"key":"b1","type":"ev29g58a","engine":"renode","revision":2}]}
+```
+
+Older workspaces keep their existing behavior. With no explicit selection the
+writer still emits version 3; older readers refuse version 4 rather than silently
+ignoring its silicon choice. Unknown/type-invalid revisions are refused. An
+explicit debugger revision overrides the saved choice for that run. Pending or
+active debugger launches and recording/replay prevent a revision change. Explicit
+QEMU choices remain intact; revision selection applies only to Renode, and a
+revision-constrained Renode run cannot silently fall back to QEMU.
+
+Firmware uploads now accumulate a bounded HTTP body through EOF, up to 4 MiB.
+One `StreamReader.read(n)` can return only the first network chunk; a real browser
+upload exposed a 36,404-byte ELF saved as 16,384 bytes. The full upload and its
+recovery are tested. Renode constructor failures now clear the running engine/
+revision instead of leaving a false running label.
+
+The isolated C0 preview verifies DID `0x11060202`, saved selection across process
+restarts, shared PA27 selection in Circuit/PCB/Simulation, complete upload and a
+GUI SW0 press acknowledged by firmware. The board PCB view explicitly has no
+footprint; it does not establish manufacturing or physical pin qualification.
+MC00 LED/button/console checks pass in Renode and QEMU on a repeat; one initial
+Renode timing sample was outside the existing window and is retained without a
+cause or reliability-fix claim. Wider signal telemetry, unsupported terminal
+feedback and exact QFN48 chip/pad UI acceptance remain work.
