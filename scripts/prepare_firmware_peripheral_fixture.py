@@ -98,6 +98,7 @@ def main():
     generated_ram = None
     generated_ram_masters = None
     generated_analog = None
+    generated_ccl_ac = None
     generated_ac_pins = None
     generated_ccl = None
     generated_ccl_logic = None
@@ -138,6 +139,10 @@ def main():
                 from tools.pp.analog_fixture import analog_logic_plan
                 generated_analog=analog_logic_plan(args.board,args.revision,repo)
                 generated_identity=generated_analog['identity']
+            elif generator=='ccl-ac':
+                from tools.pp.analog_fixture import ccl_ac_plan
+                generated_ccl_ac=ccl_ac_plan(args.board,args.revision,repo)
+                generated_identity=generated_ccl_ac['identity']
             elif generator=='ac-pins':
                 from tools.pp.analog_fixture import ac_pin_plan
                 generated_ac_pins=ac_pin_plan(args.board,args.revision,repo)
@@ -224,6 +229,10 @@ def main():
         from tools.pp.analog_fixture import write_ac_pin_header
         write_ac_pin_header(generated_ac_pins,root/'src/pp_ac_pin_plan.h')
         (root/'.pp/ac-pin-plan.json').write_text(json.dumps(generated_ac_pins,indent=2)+'\n')
+    if generated_ccl_ac:
+        from tools.pp.analog_fixture import write_ccl_ac_header
+        write_ccl_ac_header(generated_ccl_ac,root/'src/pp_ccl_ac_plan.h')
+        (root/'.pp/ccl-ac-plan.json').write_text(json.dumps(generated_ccl_ac,indent=2)+'\n')
     if generated_ccl:
         from tools.pp.ccl_fixture import write_ccl_extended_header
         write_ccl_extended_header(generated_ccl,root/'src/pp_ccl_extended_plan.h')
@@ -268,6 +277,8 @@ def main():
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ram['expected_line'],generated_ram_masters['expected_line']]
         if generated_analog and case.get('fixture_generator')=='analog-logic' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_analog['expected_line']]
+        if generated_ccl_ac and case.get('fixture_generator')=='ccl-ac' and isinstance(extra_lines,list):
+            extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_ac['expected_line'],generated_ccl_ac['summary']]
         if generated_ac_pins and case.get('fixture_generator')=='ac-pins' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ac_pins['expected_line']]
         if generated_ccl and case.get('fixture_generator')=='ccl-extended' and isinstance(extra_lines,list):

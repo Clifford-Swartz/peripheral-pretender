@@ -2,7 +2,10 @@
  * Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE). */
 #include "check.h"
 #include "pp_device_plan.h"
-#include "pp_analog_logic_plan.h"
+#ifndef PP_ANALOG_LOGIC_HEADER
+#define PP_ANALOG_LOGIC_HEADER "pp_analog_logic_plan.h"
+#endif
+#include PP_ANALOG_LOGIC_HEADER
 #define A AC_REGS
 #define D DAC_REGS
 #define C CCL_REGS
@@ -46,6 +49,7 @@ static void route(unsigned int lut,unsigned int input,unsigned int inverse)
     if(lut==3) C->CCL_LUTCTRL[2]=(2U<<8)|(0xAAU<<24)|CCL_LUTCTRL_ENABLE_Msk;
     C->CCL_CTRL=CCL_CTRL_ENABLE_Msk;
 }
+#ifndef PP_CCL_AC_TEST
 static void check_route(unsigned int code,unsigned int lut,unsigned int input,unsigned int inverse)
 {
     route(lut,input,inverse);unsigned int ac_bad=0,ccl_bad=0,ready_bad=0,first=16,first_state=0,first_output=0;
@@ -60,6 +64,17 @@ static void check_route(unsigned int code,unsigned int lut,unsigned int input,un
     put_checked("ac_errors",ac_bad,0,2);put_checked("ccl_errors",ccl_bad,0,2);put_checked("ready_errors",ready_bad,0,2);
     put_field("first_bad",first,2);put_field("first_ac",first_state,1);put_field("first_out",first_output,1);end_line();
 }
+#endif
+#ifdef PP_CCL_AC_TEST
+static unsigned int ccl_ac_clock(unsigned id,uint32_t value)
+{
+    GCLK_REGS->GCLK_PCHCTRL[id]&=~GCLK_PCHCTRL_CHEN_Msk;
+    unsigned i;for(i=0;i<LIMIT&&(GCLK_REGS->GCLK_PCHCTRL[id]&GCLK_PCHCTRL_CHEN_Msk);i++){}
+    if(i==LIMIT)return 0;
+    GCLK_REGS->GCLK_PCHCTRL[id]=value;
+    for(i=0;i<LIMIT&&GCLK_REGS->GCLK_PCHCTRL[id]!=value;i++){}return i<LIMIT;
+}
+#endif
 static unsigned int cleanup(void)
 {
     unsigned int bad=0;
@@ -81,21 +96,33 @@ static unsigned int cleanup(void)
         bad+=(PORT_REGS->GROUP[g].PORT_DIR&bit)!=prior_pin[n].dir || (PORT_REGS->GROUP[g].PORT_OUT&bit)!=prior_pin[n].out;
     }
     for(unsigned int n=0;n<3;n++) {
+#ifdef PP_CCL_AC_TEST
+        unsigned int bounded=ccl_ac_clock(clocks[n],prior_clock[n]);uint32_t immediate=GCLK_REGS->GCLK_PCHCTRL[clocks[n]];
+        console_puts("cclac_clock_restore");put_field("channel",clocks[n],2);put_field("immediate",immediate,8);put_field("expected",prior_clock[n],8);
+        put_checked("bounded",bounded,1,1);console_puts("\r\n");bad+=!bounded;
+#else
         GCLK_REGS->GCLK_PCHCTRL[clocks[n]]=prior_clock[n];uint32_t immediate=GCLK_REGS->GCLK_PCHCTRL[clocks[n]];
         unsigned int count;for(count=0;count<LIMIT;count++) if(GCLK_REGS->GCLK_PCHCTRL[clocks[n]]==prior_clock[n]) break;
         console_puts("aclogic_clock_restore");put_field("channel",clocks[n],2);put_field("immediate",immediate,8);put_field("expected",prior_clock[n],8);
         put_checked("bounded",count<LIMIT,1,1);end_line();bad+=count==LIMIT;
+#endif
     }
     MCLK_REGS->MCLK_APBCMASK=prior_bus;bad+=MCLK_REGS->MCLK_APBCMASK!=prior_bus;
     return bad;
 }
+#ifdef PP_CCL_AC_TEST
+#include "ccl_ac_cases.h"
+#endif
 int main(void)
 {
-    sys_initialize();systick_start();console_puts("PP aclogic: " BOARD_BANNER "\r\n");
+    sys_initialize();systick_start();console_puts("PP " PP_ANALOG_LOGIC_APP ": " BOARD_BANNER "\r\n");
     if((DSU_REGS->DSU_DID&PP_DEVICE_PLAN_DID_MASK)!=PP_DEVICE_PLAN_DID) {
         console_puts("aclogic: exact device/revision mismatch FAIL\r\n");failures++;test_exit();return 0;
     }
     console_puts(PP_DEVICE_PLAN_LINE "\r\n" PP_ANALOG_LOGIC_LINE "\r\n");
+#ifdef PP_CCL_AC_TEST
+    if(!ccl_ac_snapshot()){console_puts("cclac: PAC preconditions FAIL\r\n");failures++;test_exit();return 0;}
+#endif
     prior_bus=MCLK_REGS->MCLK_APBCMASK;unsigned int locked=0;
     for(unsigned int n=0;n<3;n++) {prior_clock[n]=GCLK_REGS->GCLK_PCHCTRL[clocks[n]];locked|=prior_clock[n]&GCLK_PCHCTRL_WRTLOCK_Msk;}
     if(locked || (PAC_REGS->PAC_STATUSC&busmask)) {
@@ -107,9 +134,13 @@ int main(void)
     }
     unsigned int setup=1;
     for(unsigned int n=0;n<3;n++) {
+#ifdef PP_CCL_AC_TEST
+        setup&=ccl_ac_clock(clocks[n],GCLK_PCHCTRL_CHEN_Msk);
+#else
         GCLK_REGS->GCLK_PCHCTRL[clocks[n]]=GCLK_PCHCTRL_CHEN_Msk;
         unsigned int waited;for(waited=0;waited<LIMIT;waited++) if(GCLK_REGS->GCLK_PCHCTRL[clocks[n]]&GCLK_PCHCTRL_CHEN_Msk) break;
         setup&=waited<LIMIT;
+#endif
     }
     pins_prepare();D->DAC_CTRLA=DAC_CTRLA_SWRST_Msk;setup&=dac_sync();
     D->DAC_CTRLB=DAC_CTRLB_REFSEL(1)|DAC_CTRLB_IOEN_Msk;
@@ -117,7 +148,14 @@ int main(void)
     unsigned int waited;for(waited=0;waited<LIMIT;waited++) if(D->DAC_STATUS&DAC_STATUS_READY_Msk) break;setup&=waited<LIMIT;
     A->AC_CTRLA=AC_CTRLA_SWRST_Msk;setup&=ac_sync();A->AC_CTRLA=AC_CTRLA_ENABLE_Msk;setup&=ac_sync();
     for(unsigned int n=0;n<4;n++) {A->AC_SCALER[n]=7;A->AC_COMPCTRL[n]=AC_COMPCTRL_MUXPOS(4)|AC_COMPCTRL_MUXNEG(7)|AC_COMPCTRL_SPEED(3)|AC_COMPCTRL_OUT(1)|AC_COMPCTRL_ENABLE_Msk;}
-    setup&=ac_sync();setup&=ready();console_puts("aclogic_setup");put_checked("ready",setup,1,1);end_line();
+    setup&=ac_sync();setup&=ready();
+#ifdef PP_CCL_AC_TEST
+    console_puts("cclac-setup");put_checked("bounded",setup,1,1);console_puts("\r\n");
+    if(setup)ccl_ac_tests();
+    unsigned int restore_errors=cleanup();console_puts("cclac-cleanup");put_checked("sync-errors",ccl_ac_sync_errors,0,3);put_checked("restore-errors",restore_errors,0,3);put_checked("pac-errors",ccl_ac_pac_restored(),0,3);console_puts("\r\n");
+    console_puts(PP_CCL_AC_SUMMARY "\r\n");test_exit();return 0;
+#else
+    console_puts("aclogic_setup");put_checked("ready",setup,1,1);end_line();
     if(setup) for(unsigned int drive=0;drive<2;drive++) {
         unsigned int code=drive?640U:384U;D->DAC_DATA=code;
         console_puts("aclogic_dac");put_field("code",code,3);put_checked("synchronized",dac_sync(),1,1);end_line();delay_us(50);
@@ -125,4 +163,5 @@ int main(void)
     }
     unsigned int restore_errors=cleanup();console_puts("aclogic_cleanup");put_checked("restore_errors",restore_errors,0,2);end_line();
     console_puts("aclogic: 768 internal DAC/AC/CCL observations and restoration checked\r\n");test_exit();return 0;
+#endif
 }

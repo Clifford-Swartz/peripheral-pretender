@@ -227,6 +227,13 @@
       ]
     },
     {
+      "id": "cclac",
+      "peripheral": "CCL comparator source routing and enable/OUT controls",
+      "scope": "Exact C0 independent internal DAC/scaler states across all four LUT/input selectors; OFF/ASYNC/SYNC with FLEN0, local/global source and consumer enable/reset/recovery. Raw STATE is judged only while READY. No external input/CMP pad remux, analog accuracy/PVT, filter phase or complete AC/DAC/CCL qualification.",
+      "revisions": [2],
+      "fixture_generator": "ccl-ac"
+    },
+    {
       "id": "cclevent",
       "peripheral": "CCL timer/event subset",
       "scope": "Exact C0 generated mixed-bridge timer clocks, reviewed EIC pull source and independent PORT monitor. All LUT/input/truth TC/ALTTC routes; ASYNCEVENT levels/INVEI with both LUTEI states; bounded one-clock EVENT pulse/polarity and disabled controls. ALT2 remains a separate failing documented-route diagnostic; no full CCL/event/timer/electrical qualification.",

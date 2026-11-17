@@ -32,6 +32,9 @@
 // DAC's output or a watched AIN pad changes. Not modelled: offset and scaler
 // error, the filter (FLEN), standby, SYNCBUSY, the WIN event as a pulse (it
 // is the INSIDE level).
+// Exact JH01 C0 opt-in: OUT=SYNC/FLEN=OFF retains its last driven level
+// across local/global comparator disable, independently checked low/high.
+// ASYNC still drops low. This adds no filter/phase/clock-loss promise.
 //
 
 using System;
@@ -43,11 +46,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Ac : PP_RegBlock
     {
         public PP_Ac(IMachine machine, string table, long size = 0x400,
-            int gclkChannel = -1, string ainPads = "", int vddMv = 3300, int ainDefaultMv = 0)
+            int gclkChannel = -1, string ainPads = "", int vddMv = 3300, int ainDefaultMv = 0,
+            bool observedSyncOutputHold = false)
             : base(machine, table, size, gclkChannel)
         {
             this.vddMv = vddMv;
             this.ainDefaultMv = ainDefaultMv;
+            this.observedSyncOutputHold = observedSyncOutputHold;
             for(var i = 0; i < Nain; i++)
             {
                 ainMv[i] = -1;
@@ -180,7 +185,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Outputs(int n)
         {
             SetComp(n, Bit("EVCTRL", $"COMPEO{n}") && state[n]);
-            SetCmp(n, CmpOn(n) && Cmp(n, "OUT") != 0 && state[n]);
+            // Keep the measured synchronous output register when comparison
+            // stops. ResetHold explicitly clears it; OUT=OFF still drives 0.
+            if(!(observedSyncOutputHold && !CmpOn(n) && Cmp(n, "OUT") == 2 && Cmp(n, "FLEN") == 0))
+            {
+                SetCmp(n, CmpOn(n) && Cmp(n, "OUT") != 0 && state[n]);
+            }
         }
 
         // Window pair @w: its state, and the flag on entering the WINTSEL region
@@ -451,6 +461,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private readonly int vddMv, ainDefaultMv, ncmp;
+        private readonly bool observedSyncOutputHold;
         private readonly int[] ainMv = new int[Nain], ainPad = new int[Nain];
         private readonly uint[] compctrl = new uint[MaxCmp];
         private readonly bool[] state = new bool[MaxCmp], ready = new bool[MaxCmp],

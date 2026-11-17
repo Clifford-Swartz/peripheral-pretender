@@ -1726,6 +1726,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         if model == "PP_Tc" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2:
             # DS60001632H34.6.2.2, independently held out on all eight C0 TCs.
             lines += ['    preserveDebugOnSoftwareReset: true']
+        if (model == "PP_Ac" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2 and
+                (inst.get("ip"), inst.get("ip_version")) == ("ac_u2245", "1.1.1")):
+            # Independent C0 low/high OUT=SYNC/FLEN0 disable holdouts.
+            lines += ['    observedSyncOutputHold: true']
         if model == "PP_Tc" and inst["params"].get("MASTER_SLAVE_MODE") == "1":
             # A COUNT32 pair's even TC: its odd partner reports SLAVE
             n = int(re.sub(r"\D", "", inst["name"]))
