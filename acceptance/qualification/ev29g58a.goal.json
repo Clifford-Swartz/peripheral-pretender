@@ -27,7 +27,7 @@
   "input_sha256": {
     "tools/pp_web/boards/ev29g58a/board.json": "0ab2ce96a2a8cf23e834ae6657bc832e7c7a7d1125c13b3041fe8a76aee08773",
     "devices/pic32cm5164jh01048.json": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
-    "acceptance/selftests/ev29g58a.json": "26c0806a9771ae21c3e3e73507706a22d696717320a2c53cfd818f71fb62cc5b",
+    "acceptance/selftests/ev29g58a.json": "2094729938991d1b056c4fd9826d161c801ed5e41eedaec1da072990d0321e3b",
     "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
     "tools/pp_web/boards/ev29g58a/mode-plan.json": "cb94bda45971bf04a60f9f9e096ce7b6b9ea75d9bbdc07f833f1176df49260bc",
     "models/evidence/jh01-qualification-freeze-2026-11-16.json": "d7dbbe979f5b13a49fb67e542e09c8cb2ec7fca91bca83b1dede8154c3bf93f6",
@@ -21468,6 +21468,20 @@
           "kind": "check",
           "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
           "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+        },
+        {
+          "kind": "paired-run",
+          "path": "E:\\pp-jh01-reg17f\\p\\.pp\\runs\\addca685-1999-4fbf-a1f6-24419265e817\\report.json",
+          "sha256": "14abaaa2992d6f5b516fa3baea4d0ee1df4de3df9891971d7123c1444a5ebf67",
+          "covered_modes": [
+            "pac-access"
+          ],
+          "scope": "6111 register observations/612 scenarios: all-LUT enable topology and two configuration sets, aligned LUT width/lane controls, both sequencer locks, reset/masks and reversible PAC86 rejection/error/read/recovery. Exact C0 digital subsets only."
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-registers-2026-11-17.json",
+          "sha256": "dd01f7c666774f327e7cc061e74f3b7a3980dc28f87a058d98d74d5ae91400a8"
         }
       ],
       "mode_plan_reviewed": true,
@@ -21492,6 +21506,14 @@
               "status": "passed_subset",
               "full_mode_qualified": false,
               "scope": "Only checked steady-state internal routes/operating points and the separately tested legacy/free-pin subsets; all broader mode acceptance remains open."
+            },
+            {
+              "at": "2026-11-17T08:18:39.696910+00:00",
+              "detail": "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work.",
+              "evidence": {
+                "path": "models/evidence/jh01-ccl-registers-2026-11-17.json",
+                "sha256": "dd01f7c666774f327e7cc061e74f3b7a3980dc28f87a058d98d74d5ae91400a8"
+              }
             }
           ]
         },
@@ -21587,17 +21609,27 @@
         },
         {
           "id": "register-reset-protection",
-          "status": "todo",
+          "status": "in_progress",
           "scope": "CTRL/SEQCTRL/LUTCTRL reset, access and local enable locks.",
           "acceptance": [
             "Check all four LUT widths/masks/RO/reserved/reset cases and both sequencers, including simultaneous enable/configuration and disable writes.",
             "Retain global-prose versus own-LUT/even-LUT register-note protection conflict and existing exact-C0 local-lock observations; recheck independently before broad claims."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Check all four LUT widths/masks/RO/reserved/reset cases and both sequencers, including simultaneous enable/configuration and disable writes.",
+          "next_action": "Complete CTRL reserved-bit mask and equal-value/global-CTRL PAC error controls with independent clearing/readback and full reset/cleanup. Keep source/PAC-prose conflicts explicit and do not infer error behavior from ignored data alone. Continue LINK/FEEDBACK and phase/filter coverage separately.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
+          ],
+          "additional_observations": [
+            {
+              "at": "2026-11-17T08:18:39.696910+00:00",
+              "detail": "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work.",
+              "evidence": {
+                "path": "models/evidence/jh01-ccl-registers-2026-11-17.json",
+                "sha256": "dd01f7c666774f327e7cc061e74f3b7a3980dc28f87a058d98d74d5ae91400a8"
+              }
+            }
           ]
         },
         {
@@ -21877,18 +21909,35 @@
         },
         {
           "id": "pac-access",
-          "status": "todo",
+          "status": "passed",
           "scope": "Reversible PAC86 CCL control protection.",
           "acceptance": [
             "Check protected CTRL/SEQCTRL/LUTCTRL writes and actual CPU/error flags across widths, independent of local enable locks.",
             "Restore PAC state and never set SETLCK/security/fuses or persistent configuration."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Check protected CTRL/SEQCTRL/LUTCTRL writes and actual CPU/error flags across widths, independent of local enable locks.",
+          "next_action": "Retain the frozen contract/captures and rerun on relevant changes. Continue broader local/global enable-error and register/reset controls separately.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
-          ]
+          ],
+          "evidence": [
+            {
+              "kind": "paired-run",
+              "path": "E:\\pp-jh01-reg17f\\p\\.pp\\runs\\addca685-1999-4fbf-a1f6-24419265e817\\report.json",
+              "sha256": "14abaaa2992d6f5b516fa3baea4d0ee1df4de3df9891971d7123c1444a5ebf67",
+              "covered_modes": [
+                "pac-access"
+              ],
+              "scope": "6111 register observations/612 scenarios: all-LUT enable topology and two configuration sets, aligned LUT width/lane controls, both sequencer locks, reset/masks and reversible PAC86 rejection/error/read/recovery. Exact C0 digital subsets only."
+            },
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-registers-2026-11-17.json",
+              "sha256": "dd01f7c666774f327e7cc061e74f3b7a3980dc28f87a058d98d74d5ae91400a8"
+            }
+          ],
+          "qualified_scope": "Reviewed reversible PAC86 CCL write-rejection/read/error/recovery digital acceptance across native and aligned LUT lanes on the exact C0 board. No IRQ delivery, full-controller or electrical qualification."
         },
         {
           "id": "clock-sleep-debug-reset",
@@ -21909,12 +21958,13 @@
       "instance": "CCL",
       "notes": [
         "The known failing CCL self-test is repaired and paired; this does not qualify every CCL mode or pin.",
-        "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open."
+        "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
+        "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work."
       ],
-      "next_action": "Continue bounded register/reset/local-protection coverage or complete LINK/FEEDBACK wrap/tap controls. Keep independent phase/filter experiments separate and preserve the unresolved ALT2 diagnostic. Audit the MC00 TCC baseline timeout before broader timer claims.",
+      "next_action": "Complete CTRL reserved-bit mask and equal-value/global-CTRL PAC error controls with independent clearing/readback and full reset/cleanup. Keep source/PAC-prose conflicts explicit and do not infer error behavior from ignored data alone. Continue LINK/FEEDBACK and phase/filter coverage separately.",
       "gap": {
         "kind": "source_discrepancy_and_unverified_modes",
-        "detail": "Documented ALT2 remains unresolved despite retained independent controls. Independent phase/filter/enable races, remaining source/tap selections, clock/sleep/debug/PAC and loaded-pin/electrical checks are unfinished implementation/fixture work."
+        "detail": "Exact C0 local-data/PAC error distinctions now have scoped evidence. Independent CTRL reserved masks and equal/global error cases remain unfinished, alongside documented ALT2 disagreement, phase/filter/tap/routing/clock/sleep/debug/loaded-pin and electrical work."
       },
       "mode_sources": [
         {
@@ -27949,6 +27999,18 @@
         "truth-all-luts",
         "seq-jk-rs-valid"
       ]
+    },
+    {
+      "at": "2026-11-17T08:18:39.696910+00:00",
+      "event": "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work.",
+      "evidence": {
+        "path": "models/evidence/jh01-ccl-registers-2026-11-17.json",
+        "sha256": "dd01f7c666774f327e7cc061e74f3b7a3980dc28f87a058d98d74d5ae91400a8"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": [
+        "pac-access"
+      ]
     }
   ],
   "resolved_issues": [
@@ -27956,5 +28018,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T07:31:59.039428+00:00"
+  "last_progress": "2026-11-17T08:18:39.696910+00:00"
 }

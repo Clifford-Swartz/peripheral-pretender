@@ -1,5 +1,34 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 CCL register/PAC contract:** 6111 observations/612 scenarios pass
+in a frozen same-ELF silicon/Renode pair. 512 local topology cases include two
+distinct configurations; aligned LUT lanes, both sequencer locks, native masks,
+reset and reversible PAC86 rejection/error/read/recovery are checked. Model32
+fails 90 observations while silicon passes; unchanged firmware passes opt-in
+model33. Enabled-LUT ignored changes are quiet; protected sequencer changes
+report PAC. Keep this exact-C0 distinction from blanket PAC prose explicit.
+
+Retain all excluded fixture mistakes, especially the loop-variable PAC-mask
+bug and cleanup detection; explicit mask/header regressions now guard it.
+135 selected software cases and MC00 CCL/C0 logic/C0 event simulator regressions
+pass; 14 broad contract cases are deselected. Normal C0 hello is restored with
+empty-job cleanup. All six protected PID/birth/HTTP identities survive, without
+visual requalification. Evidence `models/evidence/jh01-ccl-registers-2026-11-17.json`; artifacts `jh01-ccl-registers17`.
+
+Only `pac-access` is promoted. The register/reset mode remains in progress:
+add independent CTRL reserved masks and equal-value/global-CTRL PAC error
+controls next. Mode counts: 722 todo / 102 in progress / 8 passed; tasks still
+7/66 passed, 59 unfinished. ALT2, phase/filter/routing/loaded-pin and both NVM
+timing failures remain open. No full CCL/board/electrical qualification.
+
+Use `--cases cclregs --freeze-ready` and the new strict register analyzer with
+the existing snapshot/native procedure. Catalog: 32 standard / 51 with
+characterization / 34 with workflows / 53 with both. Code `6da33564de81a0b9c4604f5af36e47a0ee1cf049` on
+`checkpoint/jh01-ccl-registers-20261117` is local/unpushed; following commit records evidence, queue,
+registry descriptions and docs. No full prior-matrix/clean-clone rerun. The RTL
+folder remains unknown; continue feasible work without waiting for it.
+
+
 **2026-11-17 all-LUT CCL / two-pair sequencers:** `ccllogic` now passes one frozen
 same-ELF hardware/Renode pair: 8192 truth observations, 24 masked/disabled
 controls, 56 defined sequencer states, feedback/restoration/even-disable and

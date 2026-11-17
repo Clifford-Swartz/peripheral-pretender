@@ -1056,11 +1056,12 @@
         {
           "id": "ccl",
           "status": "partial",
-          "scope": "C0 full four-LUT truth tables and defined two-pair sequencers/feedback/even-disable, plus prior scoped link/filter/edge/event and free-LUT0-IO observations.",
+          "scope": "C0 full four-LUT truth tables and defined two-pair sequencers/feedback/even-disable, plus prior scoped link/filter/edge/event and free-LUT0-IO observations. Exact-C0 reversible PAC86 rejection and scoped register/local-error observations.",
           "limitations": [
             "CCL: 8192 truth observations and 24 masked/disabled controls pass across all four LUTs, with LUT3 observed through LINK2. Both pairs pass 56 defined DFF/latch/JK/RS states, feedback/restoration/even-disable controls and bounded JK pulse trains. Newly attached timer inputs refresh before latch evaluation; an unchanged model31 RS-reset failure now matches silicon. Independent clock phase/filter/enable races, all source selectors/LINK wrap/tap positions, loaded PA08/09, ALT2, full PAC/sleep/debug/electrical coverage remain unfinished. Forbidden RS input has no portable expected value.",
             "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
-            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit.",
+            "CCL PAC/register: 6111 observations across 612 scenarios pass in a frozen same-ELF pair, including a second configuration set. PAC86 rejects tested native/byte/halfword writes, reports errors, permits reads and recovers after CLR. Both sequencers report rejected configuration changes; enabled-LUT ignored configuration changes are quiet on measured C0. The model32 image fails 90 observations while hardware passes; the unchanged image passes opt-in model33. CTRL independent reserved masks/equal-value/global-error controls, unimplemented/misaligned accesses and full register/reset/clock/sleep/debug/electrical behavior remain unfinished. Retain the blanket PAC-prose conflict and excluded generator-mask diagnostic."
           ],
           "evidence": [
             {
@@ -1087,6 +1088,11 @@
               "kind": "recorded-test",
               "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
               "scope": "All 256 truth tables/eight independent internal input vectors on all four LUTs; masked/disabled controls, both defined sequencer pairs with feedback/even-disable and bounded JK pulses. Exact C0 digital subset only."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-ccl-registers-2026-11-17.json",
+              "scope": "6111 register observations/612 scenarios: all-LUT enable topology and two configuration sets, aligned LUT width/lane controls, both sequencer locks, reset/masks and reversible PAC86 rejection/error/read/recovery. Exact C0 digital subsets only."
             }
           ]
         },
