@@ -1,5 +1,33 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 PP chat workflow accepted:** A real configured Claude Sonnet 4.5
+request observed the deliberate missing-third-blink failure in Renode and on
+the exact JH01 C0 board, fixed only firmware, retained the saved expectations,
+and passed both targets. Cancellation during the real build retained a cancelled
+report before any physical session; fresh native hosts reran the saved recipe.
+The final snapshot explicitly identifies the physical target and the chat
+attributes it correctly. Normal hello is on the board and owned jobs are empty.
+See `models/evidence/jh01-chat-acceptance-2026-11-16.json` and the ordinary-chat procedure in
+`docs/design/board-qualification.md`. All three workflow cases pass; 59 work
+items and the unchanged 832 mode scopes remain. NVM timing and CCL ALT2 stay open.
+
+Chat had been slicing oversized firmware plans at 24,000 characters, losing
+their approval IDs. Firmware replies now retain complete hashed JSON under
+`.pp/runs/details/` and send a bounded valid summary with control IDs and explicit
+omissions. Saved hello recipes can be generated with `--save-recipe`, confirmed
+`--revision` and explicit `--packs-dir`. Public setup exposes revision/execution.
+Earlier model/development failures are retained, including a corrected overly
+specific acceptance gate and the initial snapshot-attribution error. This is
+backend/native-tool acceptance, not arbitrary model or pointer/click reliability.
+
+Local source branch: `checkpoint/jh01-chat-acceptance-20261116`. Tested code
+commits are `b4effb503818a7af90f8b2dab313e7dceeb8ebf7` and `595dc8f34f880e0aa8a8e809ecfc4668c5f61e02`;
+the final commit adds only this handoff, the evidence receipt and saved queue.
+This later chat code has not had a new clean-clone dependency run. The preceding
+Windows checkpoint below retains its separate clean-clone proof. Neither branch
+has been pushed to GitHub. No new peripheral mode is promoted.
+
+
 **2026-11-16 refreshed Windows source checkpoint:**
 `checkpoint/windows-renode-qualification-20261116-r2` contains the frozen
 acquisition workflow. Tested code commit:

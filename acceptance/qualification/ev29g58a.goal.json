@@ -1832,17 +1832,22 @@
       "id": "workflow.chat-acceptance",
       "title": "Complete the board workflow through PP chat",
       "priority": 50,
-      "status": "todo",
+      "status": "passed",
       "acceptance": [
         "A real configured model selects the exact board/probe, builds, simulates, programs and explains evidence.",
         "A failing check is repaired and retested; cancellation and a fresh-host rerun preserve saved state."
       ],
-      "evidence": [],
-      "next_action": "Run the configured real-model PP board workflow with a failing-check repair, cancellation and fresh-host resume; use existing provider profiles without exposing credentials.",
-      "gap": {
-        "kind": "unreviewed_work",
-        "detail": "Saved acceptance still has unverified source-review, implementation or test work; no external blocker is inferred."
-      }
+      "evidence": [
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-chat-acceptance-2026-11-16.json",
+          "sha256": "0168bacb712fcd1a7a625fcdc6e661ed071ae5a333ff93c95860abc043008e10"
+        }
+      ],
+      "next_action": "Retain this saved-recipe regression; onboarding/model robustness and board/peripheral qualification keep their recorded boundaries.",
+      "notes": [
+        "Real-model exact-board failing-pair repair, actual build cancellation and fresh-host rerun pass. Final physical snapshot attribution is explicit. This closes the saved-recipe chat workflow only, not arbitrary models, pointer/click UI or the full board goal."
+      ]
     },
     {
       "id": "workflow.repeatability",
@@ -1864,6 +1869,11 @@
           "kind": "check",
           "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-freeze-verification15.json",
           "sha256": "457ebc8a73c09bef8f62fed37fe89d85123a656c288f12006c1bb4159a6af1a3"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/windows-frozen-source-checkpoint-2026-11-16.json",
+          "sha256": "f63662b8d2182ae620cd53c90b5c302d4d9b9771e4b86db95d01b3b87bfd20b7"
         }
       ],
       "notes": [
@@ -27692,6 +27702,16 @@
       },
       "remaining_work_items": 60,
       "mode_scopes_promoted": []
+    },
+    {
+      "at": "2026-11-17T02:50:13.207739+00:00",
+      "event": "Closed saved-recipe PP chat repair/cancel/fresh-host acceptance. Fixed clipped approval IDs and labelled physical debugger evidence; retained failed development/model attempts and all board boundaries. Windows frozen-acquisition clean-clone checkpoint is local.",
+      "evidence": {
+        "path": "models/evidence/jh01-chat-acceptance-2026-11-16.json",
+        "sha256": "0168bacb712fcd1a7a625fcdc6e661ed071ae5a333ff93c95860abc043008e10"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": []
     }
   ],
   "resolved_issues": [
@@ -27699,5 +27719,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T01:02:49.502247+00:00"
+  "last_progress": "2026-11-17T02:50:13.207739+00:00"
 }

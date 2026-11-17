@@ -1,0 +1,247 @@
+{
+  "schema": "pp-board-chat-acceptance-check/1",
+  "ok": true,
+  "created_utc": "2026-11-17T02:50:13.207739+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "scope": "Saved-recipe production AgentChat backend with a real configured OpenRouter model and native exact-board/Renode tools; no manual pointer/click UI or full electrical qualification.",
+  "source": {
+    "branch": "checkpoint/jh01-chat-acceptance-20261116",
+    "repair_cancel_rerun_code": "b4effb503818a7af90f8b2dab313e7dceeb8ebf7",
+    "target_label_and_readable_records_code": "595dc8f34f880e0aa8a8e809ecfc4668c5f61e02",
+    "files_sha256": {
+      "docs/design/board-qualification.md": "330599a2c1660ea5b12cbb19f40f877fd279ce406eec2ac5b20b25b0f3fa1aa6",
+      "scripts/prepare_firmware_board_fixture.py": "e04760bb7bd25b1afab63921a9b3067d29101d0f21cb3ae0fde9e3a2037ae36b",
+      "scripts/run_hardware_recovery_test.py": "06536d8a400785fabafa84ba91bb14c2893108983ecbeffed0f716d93a794503",
+      "tests/test_hardware_recovery_runner.py": "4a608b56e6df3e0ba94a67dc6b428615e9acf4acdd21579db19166b2d6360919",
+      "tests/test_peripheral_fixture.py": "3465481e52b4599ede7f310c2ed9752566e8fcae5fba63da68ead360253df5fe",
+      "vscode/src/chat.ts": "6aa82fdcb858f456f996cc3d0a0dec28b3195a04c760f09f45d5cd7b13055f58",
+      "vscode/src/agent/workspace.ts": "92bc062dde066b47f843ab6f11db915f7cac6a52fa77d5669451438c4b13e761",
+      "vscode/src/agent/firmware-reply.ts": "8c95cbeaca9a064a6da009383afcc0d292c7d0316aed1f5e0c4254efe7a82cd9",
+      "vscode/test/firmware-board-chat-suite.js": "f5e572ac53a670400134e44ddffd879e41bda578c7b5550ed96b90e8e6647c52",
+      "vscode/test/firmware-setup-unit.js": "987c0e4130cb86c1ebb871830b6b04b663cec938d8baadfddb803f4b4e4a03a6",
+      "vscode/test/openrouter-acceptance-proxy.js": "f6286dcbc39b410f4ad6cde3c0819431d79153d78a092f8db011f3f3cf0d1ce0",
+      "vscode/test/firmware-reply-unit.js": "1aec1819b7b45d650695eb4e813b8502d70e8e3bac09be4a556ee6eb5f1e52ce",
+      "vscode/src/agent/firmware.ts": "0670cee3c459499006b6a68595b385173dca49279f24754cb458f6d330437b33",
+      "vscode/test/firmware-unit.js": "c7cfa6e4947a7f0e3e78e83eaea38ed37b799fc974eb181bd2c8d00b44b4bd4e"
+    },
+    "pushed": false
+  },
+  "model": "anthropic/claude-sonnet-4.5",
+  "provider": "Existing authorized OpenRouter connection reused in memory; no key copied into the fixture or receipt.",
+  "checks": {
+    "failed_pair_observed_before_edit": true,
+    "source_fixed_without_weakening_expectations": true,
+    "paired_fix_passed": true,
+    "cancelled_during_real_build": true,
+    "cancelled_before_physical_session": true,
+    "cancelled_report_preserved": true,
+    "fresh_host_rerun_passed": true,
+    "explicit_physical_snapshot_target_rerun_passed": true,
+    "corrected_final_response_reviewed": true,
+    "fresh_paired_physical_runs": 4,
+    "passing_pairs": 3,
+    "deliberately_failing_pairs": 1,
+    "python_tests": 55,
+    "node_suites": 6,
+    "later_target_label_regressions": 3,
+    "normal_hello_left_on_board": true,
+    "owned_jobs_empty": true,
+    "protected_processes_preserved": true
+  },
+  "pre_fix_defect": {
+    "kind": "truncated_structured_result",
+    "observed_chars": 24082,
+    "effect": "The historical coverage narrative exceeded the text cap, producing invalid JSON and hiding the exact approval ID.",
+    "reproduction": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair4.json",
+      "sha256": "e9fffeade28f051467eb48f685ffee6b1b1abccda58771cc9ab3c801dc10cd51"
+    }
+  },
+  "plan_replies": [
+    {
+      "reply_chars": 8944,
+      "plan_id": "99a9781554649f69206008585362d568264d3fa93753d64a845af8cfd1969f38",
+      "full_result": {
+        "path": "e:\\pp-jh01-chat6\\p\\.pp\\runs\\details\\c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6.json",
+        "sha256": "c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6",
+        "bytes": 44767
+      }
+    },
+    {
+      "reply_chars": 8944,
+      "plan_id": "99a9781554649f69206008585362d568264d3fa93753d64a845af8cfd1969f38",
+      "full_result": {
+        "path": "e:\\pp-jh01-chat6\\p\\.pp\\runs\\details\\c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6.json",
+        "sha256": "c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6",
+        "bytes": 44767
+      }
+    },
+    {
+      "reply_chars": 8944,
+      "plan_id": "99a9781554649f69206008585362d568264d3fa93753d64a845af8cfd1969f38",
+      "full_result": {
+        "path": "e:\\pp-jh01-chat6\\p\\.pp\\runs\\details\\c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6.json",
+        "sha256": "c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6",
+        "bytes": 44767
+      }
+    },
+    {
+      "reply_chars": 8944,
+      "plan_id": "99a9781554649f69206008585362d568264d3fa93753d64a845af8cfd1969f38",
+      "full_result": {
+        "path": "e:\\pp-jh01-chat6\\p\\.pp\\runs\\details\\c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6.json",
+        "sha256": "c7b94ed3f7bcd03fb8568c7e28945efc9ffb440c18b3eb18ec92131f65b443e6",
+        "bytes": 44767
+      }
+    },
+    {
+      "reply_chars": 8944,
+      "plan_id": "99a9781554649f69206008585362d568264d3fa93753d64a845af8cfd1969f38",
+      "full_result": {
+        "path": "e:\\pp-jh01-chat6\\p\\.pp\\runs\\details\\f22e3d637a46fa035168382914c7d5d72c9195cc984ad912dcd9d4540e3afded.json",
+        "sha256": "f22e3d637a46fa035168382914c7d5d72c9195cc984ad912dcd9d4540e3afded",
+        "bytes": 46310
+      }
+    }
+  ],
+  "paired_reports": [
+    {
+      "path": "E:\\pp-jh01-chat6\\p\\.pp\\runs\\c17e3fc4-65d0-4b70-988c-15b10723417d\\report.json",
+      "sha256": "218528b8fb547522bfc647ee13fcdea4706694bbb403668d30fb60eacc03d25d",
+      "status": "failed",
+      "firmware_sha256": "8ef0792f5f9ee8c55337baba681d454b73cbc1047dbc4ac45220c0b05257b1a5"
+    },
+    {
+      "path": "E:\\pp-jh01-chat6\\p\\.pp\\runs\\2cace322-ec75-4247-8b2b-d6de8db447d2\\report.json",
+      "sha256": "280b1128c86b8cbe2ac7f0c5a54d12f6b70debbc1fdc084770281755a930f7ae",
+      "status": "passed",
+      "firmware_sha256": "1ce9200071f97ea2b0549bd64ce985b68de3b71ae64371a2085331a80f3fc500"
+    },
+    {
+      "path": "E:\\pp-jh01-chat6\\p\\.pp\\runs\\7c0cbd1e-dcaa-4ad2-a41e-6cd1dad6fa90\\report.json",
+      "sha256": "a01a2e62e0fefdc612e902cef52477d6a8d2b11dc9f4086e3cec3cb16e3f2be6",
+      "status": "passed",
+      "firmware_sha256": "1ce9200071f97ea2b0549bd64ce985b68de3b71ae64371a2085331a80f3fc500"
+    },
+    {
+      "path": "E:\\pp-jh01-chat6\\p\\.pp\\runs\\17a94230-097c-494b-a951-6cc3d2a222cd\\report.json",
+      "sha256": "382807c487d629fb14b708f0a34b31ad044998bc59255e6a4b529d582b8c82d3",
+      "status": "passed",
+      "firmware_sha256": "1ce9200071f97ea2b0549bd64ce985b68de3b71ae64371a2085331a80f3fc500"
+    }
+  ],
+  "cancelled_report": {
+    "path": "e:\\pp-jh01-chat6\\p\\.pp\\runs\\5f0a83c8-ea4f-4a61-977f-ac3ea76c808b\\report.json",
+    "sha256": "6523dc8c1fae76746d626032a11cfe8af969c85b6a9fa5a68650faf44476e93e",
+    "status": "cancelled"
+  },
+  "native_receipts": {
+    "jh01-chat-repair6.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair6.json",
+      "sha256": "83cfaf9ad2de8142de9078f65eb4d95e63bc5381e5815c87c7811d287fa48b86"
+    },
+    "jh01-chat-cancel6.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-cancel6.json",
+      "sha256": "5db9db4c860df770d582f1de5712bbf65d299a331a2ac72d13e6e937bd38c03f"
+    },
+    "jh01-chat-reuse6.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-reuse6.json",
+      "sha256": "489b66af0856202ed5a5bf0fa997fc0f80577a664743f155575cc3b777441b25"
+    },
+    "jh01-chat-reuse7.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-reuse7.json",
+      "sha256": "6fb85ebff273fac63d2755fdccccb00361d562d5b8ada4d92c36b18fa16373c4"
+    },
+    "jh01-chat-summary6.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-summary6.json",
+      "sha256": "5073deba846ffb01601a9ec30168f4a56ce36b39d8580622bf49648b17d9f802"
+    },
+    "jh01-chat-summary7.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-summary7.json",
+      "sha256": "948471e1d180b03a2989dd951c9db4574d4a9fa9c2a0cc780da906421ac7c975"
+    },
+    "jh01-chat-software5.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-software5.json",
+      "sha256": "795b249834528a754a725dc621120c88547a37d6706071178a0da089c437654a"
+    },
+    "jh01-chat-label7-tests.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-label7-tests.json",
+      "sha256": "ef97f3fcf46c77e54c9c0b0e27592fdc64d66e934113ee90a877736cdd48022a"
+    }
+  },
+  "retained_failed_development_attempts": [
+    {
+      "attempt": 1,
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair1.json",
+      "sha256": "a60f19e8ac413482907dc4937d93b45a2ffa0c172e54e8c45a41c4fe3dd35e6b",
+      "accepted": false
+    },
+    {
+      "attempt": 2,
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair2.json",
+      "sha256": "183f5d5bcdc4fa0d88c16058c0f17f4716d1e3e441ef6874552446adc8469aa5",
+      "accepted": false
+    },
+    {
+      "attempt": 3,
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair3.json",
+      "sha256": "50e42b43eb8b8a4361eec6c8d609d8633e47498c6dd5129fa2e3b4d571e07b9e",
+      "accepted": false
+    },
+    {
+      "attempt": 4,
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair4.json",
+      "sha256": "e9fffeade28f051467eb48f685ffee6b1b1abccda58771cc9ab3c801dc10cd51",
+      "accepted": false
+    },
+    {
+      "attempt": 5,
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-chat-repair5.json",
+      "sha256": "1cd84cb50e655e111d2bb7785dacd81a7988f13912415cabbcc4bf160f3a1a89",
+      "accepted": false
+    }
+  ],
+  "development_findings": [
+    "DeepSeek/GLM attempts did not complete; no general model-reliability claim.",
+    "An early gate incorrectly required an internal nonzero failure counter. The real fault is an absent third UART line despite firmware exit/counter zero; corrected without changing expectations.",
+    "The first passing chat summary misattributed the physical snapshot to Renode. Added an explicit physical target and source-specific reporting instruction; the final rerun attributes it correctly."
+  ],
+  "boundaries": {
+    "new_peripheral_modes_qualified": 0,
+    "nvm_timing_divergences_closed": false,
+    "ccl_alt2_closed": false,
+    "cycle_timing_qualified": false,
+    "durations": "Runner/serial elapsed durations are not a measurement of cycle-accurate MCU execution.",
+    "whole_board_qualified": false,
+    "existing_demo_visual_qualification": false,
+    "windows_new_chat_code_clean_clone_retested": false
+  },
+  "protected_processes": [
+    {
+      "ProcessId": 50752,
+      "Name": "mplab_backend64.exe",
+      "birth": "2026-11-16T01:30:48.2862622Z"
+    },
+    {
+      "ProcessId": 4112,
+      "Name": "python.exe",
+      "birth": "2026-11-12T21:37:51.2979962Z"
+    },
+    {
+      "ProcessId": 12132,
+      "Name": "python.exe",
+      "birth": "2026-11-14T00:23:03.1663302Z"
+    }
+  ],
+  "demo_http_endpoints": {
+    "54906": "ev15n46a",
+    "53372": "chip-pic32cm1216mc00048-tqfp48"
+  },
+  "next_actions": [
+    "Continue remaining exact-board mode, fixture and debugger readiness work; preserve the NVM/CCL divergences.",
+    "Inspect matching RTL when supplied; ATDF already feeds register scaffolding. Start with one reusable digital peripheral.",
+    "Publish the reviewed local branches only when authorized; the tested Windows source checkpoint remains local."
+  ]
+}
