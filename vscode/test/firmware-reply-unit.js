@@ -10,7 +10,7 @@ async function run(){
  try{
   const reply=await firmwareReply('workspace_firmware_plan',original,[root]),parsed=JSON.parse(reply.text);
   assert(reply.text.length<24000);assert.equal(parsed.plan_id,plan.plan_id);assert.deepEqual(parsed.simulation.coverage.gaps,plan.simulation.coverage.gaps);
-  const full=await fs.readFile(parsed._full_result.path,'utf8');assert.equal(full,original.text);
+  const full=await fs.readFile(parsed._full_result.path,'utf8');assert.deepEqual(JSON.parse(full),plan);assert(full.includes('\n  "plan_id":'));
   assert.equal(crypto.createHash('sha256').update(full).digest('hex'),parsed._full_result.sha256);
   assert.equal((await firmwareReply('workspace_firmware_plan',original,[root])).text,reply.text);
   const small={text:'{"plan_id":"short"}',isError:false},error={text:'fixture error',isError:true};

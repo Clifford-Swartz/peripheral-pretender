@@ -34,7 +34,7 @@ async function run(){
   for(const bound of [null,true,0,1023,262145,'131072',1.5]){config.serial.max_bytes=bound;await fs.writeFile(recipe,JSON.stringify(config));await assert.rejects(()=>workflow.plan(),/max_bytes/);}
   delete config.serial.max_bytes;await fs.writeFile(recipe,JSON.stringify(config));
   let r=await verify();assert.equal(r.status,'passed');assert(r.debugger_disconnected);assert(r.firmware_sha256);assert.equal(JSON.parse(await fs.readFile(r.report_path)).status,'passed');assert(order.indexOf('capture_closed')<order.lastIndexOf('control'));
-  mode='fail';r=await verify();assert.equal(r.status,'failed');assert.equal(r.serial.checks.firmware_exit_code,1);assert(r.debug_snapshot);assert(r.debugger_disconnected);
+  mode='fail';r=await verify();assert.equal(r.status,'failed');assert.equal(r.serial.checks.firmware_exit_code,1);assert.equal(r.debug_snapshot.target,'physical');assert(r.debugger_disconnected);
   mode='missing_exit';r=await verify();assert.equal(r.status,'incomplete');assert(!order.includes('start_hardware'));
   mode='stale';r=await verify();assert.equal(r.status,'incomplete');assert.match(r.error,/fresh ELF/);assert(r.previous_artifact_restored);assert(!order.includes('start_hardware'));
   mode='pass';dirty=true;r=await verify();assert.equal(r.status,'incomplete');assert(!order.includes('build'));dirty=false;

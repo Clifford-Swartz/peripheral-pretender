@@ -16,14 +16,16 @@ export async function firmwareReply(name:string,result:{text:string;isError:bool
         return relative!=='..'&&!relative.startsWith('..'+path.sep)&&!path.isAbsolute(relative);
     })??roots[0];
     if(!root)return {text:'Cannot retain the complete firmware result without an open project.',isError:true};
-    const digest=createHash('sha256').update(result.text).digest('hex');
+    // Pretty JSON lets the project's read_file line ranges reach later fields.
+    const full=JSON.stringify(value,null,2);
+    const digest=createHash('sha256').update(full).digest('hex');
     const folder=path.join(root,'.pp','runs','details'),file=path.join(folder,digest+'.json');
     await fs.mkdir(folder,{recursive:true});
     const actualRoot=await fs.realpath(root),actualFolder=await fs.realpath(folder),relative=path.relative(actualRoot,actualFolder);
     if(relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw Error('Firmware result folder leaves the project');
-    try{await fs.writeFile(file,result.text,{flag:'wx'});}
-    catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||await fs.readFile(file,'utf8')!==result.text)throw e;}
-    const reference={path:file,sha256:digest,bytes:Buffer.byteLength(result.text)};
+    try{await fs.writeFile(file,full,{flag:'wx'});}
+    catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||await fs.readFile(file,'utf8')!==full)throw e;}
+    const reference={path:file,sha256:digest,bytes:Buffer.byteLength(full)};
     for(const [characters,items,depth] of [[1024,8,8],[512,4,6],[256,2,5],[128,1,4]]){
         let omitted=0;
         const compact=(v:any,level:number,key=''):any=>{

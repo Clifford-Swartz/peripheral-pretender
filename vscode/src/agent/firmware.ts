@@ -366,7 +366,7 @@ export class FirmwareWorkflow {
                 if(!state.current_stop||state.current_stop.session_id!==sessionId)await this.deps.debug('control',{session_id:sessionId,action:'pause'});
                 const stopped=await this.deps.debug('wait',{session_id:sessionId,timeout_ms:10000});
                 if(!stopped.current_stop)throw Error('Hardware did not stop for the requested debug evidence');
-                report.debug_snapshot=await this.deps.debug('snapshot',{...stopped.current_stop,expressions:plan.debug_expressions});
+                report.debug_snapshot={...await this.deps.debug('snapshot',{...stopped.current_stop,expressions:plan.debug_expressions}),target:'physical'};
                 if(report.debug_snapshot.expressions.some((e:Args)=>e.error))throw Error('A requested debugger expression could not be inspected');
             }
             signal.throwIfAborted();
