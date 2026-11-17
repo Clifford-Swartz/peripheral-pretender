@@ -29,6 +29,7 @@ const Workspace = (() => {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return; // a hidden design tab has no viewport
     world.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`;
+    world.style.setProperty('--workspace-label-scale', String(1 / view.s));
     const k = PX * view.s;
     svg.setAttribute("viewBox", `${-view.tx / k} ${-view.ty / k} ${r.width / k} ${r.height / k}`);
     // The mat's grid: 10 mm squares, 2.54 mm dots

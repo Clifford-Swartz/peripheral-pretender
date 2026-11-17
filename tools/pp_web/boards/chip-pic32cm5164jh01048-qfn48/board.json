@@ -1,0 +1,504 @@
+{
+  "id": "chip-pic32cm5164jh01048-qfn48",
+  "kind": "chip",
+  "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+  "generated_by": "scripts/build_chip_packages.py; do not edit",
+  "device": "pic32cm5164jh01048",
+  "machine": "pic32cm5164jh01048-chip",
+  "image": "top.svg",
+  "px_per_mm": 40,
+  "origin_mm": [
+    0,
+    15.7
+  ],
+  "size_mm": [
+    15.7,
+    15.7
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "pin_headers": [],
+  "package": {
+    "name": "QFN48",
+    "body_mm": 7,
+    "pitch_mm": 0.5,
+    "exposed_pad": true,
+    "exposed_pad_mm": [
+      5.15,
+      5.15
+    ],
+    "exposed_terminal": {
+      "number": "49",
+      "pad": "EP"
+    },
+    "pins": [
+      {
+        "number": "1",
+        "pad": "PA00",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          10.6
+        ]
+      },
+      {
+        "number": "2",
+        "pad": "PA01",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          10.1
+        ]
+      },
+      {
+        "number": "3",
+        "pad": "PA02",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          9.6
+        ]
+      },
+      {
+        "number": "4",
+        "pad": "PA03",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          9.1
+        ]
+      },
+      {
+        "number": "5",
+        "pad": "AVSS",
+        "gpio": false,
+        "at_mm": [
+          4.0,
+          8.6
+        ]
+      },
+      {
+        "number": "6",
+        "pad": "AVDD",
+        "gpio": false,
+        "at_mm": [
+          4.0,
+          8.1
+        ]
+      },
+      {
+        "number": "7",
+        "pad": "PB08",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          7.6
+        ]
+      },
+      {
+        "number": "8",
+        "pad": "PB09",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          7.1
+        ]
+      },
+      {
+        "number": "9",
+        "pad": "PA04",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          6.6
+        ]
+      },
+      {
+        "number": "10",
+        "pad": "PA05",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          6.1
+        ]
+      },
+      {
+        "number": "11",
+        "pad": "PA06",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          5.6
+        ]
+      },
+      {
+        "number": "12",
+        "pad": "PA07",
+        "gpio": true,
+        "at_mm": [
+          4.0,
+          5.1
+        ]
+      },
+      {
+        "number": "13",
+        "pad": "PA08",
+        "gpio": true,
+        "at_mm": [
+          5.1,
+          4.0
+        ]
+      },
+      {
+        "number": "14",
+        "pad": "PA09",
+        "gpio": true,
+        "at_mm": [
+          5.6,
+          4.0
+        ]
+      },
+      {
+        "number": "15",
+        "pad": "PA10",
+        "gpio": true,
+        "at_mm": [
+          6.1,
+          4.0
+        ]
+      },
+      {
+        "number": "16",
+        "pad": "PA11",
+        "gpio": true,
+        "at_mm": [
+          6.6,
+          4.0
+        ]
+      },
+      {
+        "number": "17",
+        "pad": "VDDIO",
+        "gpio": false,
+        "at_mm": [
+          7.1,
+          4.0
+        ]
+      },
+      {
+        "number": "18",
+        "pad": "GND",
+        "gpio": false,
+        "at_mm": [
+          7.6,
+          4.0
+        ]
+      },
+      {
+        "number": "19",
+        "pad": "PB10",
+        "gpio": true,
+        "at_mm": [
+          8.1,
+          4.0
+        ]
+      },
+      {
+        "number": "20",
+        "pad": "PB11",
+        "gpio": true,
+        "at_mm": [
+          8.6,
+          4.0
+        ]
+      },
+      {
+        "number": "21",
+        "pad": "PA12",
+        "gpio": true,
+        "at_mm": [
+          9.1,
+          4.0
+        ]
+      },
+      {
+        "number": "22",
+        "pad": "PA13",
+        "gpio": true,
+        "at_mm": [
+          9.6,
+          4.0
+        ]
+      },
+      {
+        "number": "23",
+        "pad": "PA14",
+        "gpio": true,
+        "at_mm": [
+          10.1,
+          4.0
+        ]
+      },
+      {
+        "number": "24",
+        "pad": "PA15",
+        "gpio": true,
+        "at_mm": [
+          10.6,
+          4.0
+        ]
+      },
+      {
+        "number": "25",
+        "pad": "PA16",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          5.1
+        ]
+      },
+      {
+        "number": "26",
+        "pad": "PA17",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          5.6
+        ]
+      },
+      {
+        "number": "27",
+        "pad": "PA18",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          6.1
+        ]
+      },
+      {
+        "number": "28",
+        "pad": "PA19",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          6.6
+        ]
+      },
+      {
+        "number": "29",
+        "pad": "PA20",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          7.1
+        ]
+      },
+      {
+        "number": "30",
+        "pad": "PA21",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          7.6
+        ]
+      },
+      {
+        "number": "31",
+        "pad": "PA22",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          8.1
+        ]
+      },
+      {
+        "number": "32",
+        "pad": "PA23",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          8.6
+        ]
+      },
+      {
+        "number": "33",
+        "pad": "PA24",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          9.1
+        ]
+      },
+      {
+        "number": "34",
+        "pad": "PA25",
+        "gpio": true,
+        "at_mm": [
+          11.7,
+          9.6
+        ]
+      },
+      {
+        "number": "35",
+        "pad": "GND",
+        "gpio": false,
+        "at_mm": [
+          11.7,
+          10.1
+        ]
+      },
+      {
+        "number": "36",
+        "pad": "VDDIO",
+        "gpio": false,
+        "at_mm": [
+          11.7,
+          10.6
+        ]
+      },
+      {
+        "number": "37",
+        "pad": "PB22",
+        "gpio": true,
+        "at_mm": [
+          10.6,
+          11.7
+        ]
+      },
+      {
+        "number": "38",
+        "pad": "PB23",
+        "gpio": true,
+        "at_mm": [
+          10.1,
+          11.7
+        ]
+      },
+      {
+        "number": "39",
+        "pad": "PA27",
+        "gpio": true,
+        "at_mm": [
+          9.6,
+          11.7
+        ]
+      },
+      {
+        "number": "40",
+        "pad": "RESET_N",
+        "gpio": false,
+        "at_mm": [
+          9.1,
+          11.7
+        ]
+      },
+      {
+        "number": "41",
+        "pad": "PA28",
+        "gpio": true,
+        "at_mm": [
+          8.6,
+          11.7
+        ]
+      },
+      {
+        "number": "42",
+        "pad": "GND",
+        "gpio": false,
+        "at_mm": [
+          8.1,
+          11.7
+        ]
+      },
+      {
+        "number": "43",
+        "pad": "VDDCORE",
+        "gpio": false,
+        "at_mm": [
+          7.6,
+          11.7
+        ]
+      },
+      {
+        "number": "44",
+        "pad": "VDDIN",
+        "gpio": false,
+        "at_mm": [
+          7.1,
+          11.7
+        ]
+      },
+      {
+        "number": "45",
+        "pad": "PA30",
+        "gpio": true,
+        "at_mm": [
+          6.6,
+          11.7
+        ]
+      },
+      {
+        "number": "46",
+        "pad": "PA31",
+        "gpio": true,
+        "at_mm": [
+          6.1,
+          11.7
+        ]
+      },
+      {
+        "number": "47",
+        "pad": "PB02",
+        "gpio": true,
+        "at_mm": [
+          5.6,
+          11.7
+        ]
+      },
+      {
+        "number": "48",
+        "pad": "PB03",
+        "gpio": true,
+        "at_mm": [
+          5.1,
+          11.7
+        ]
+      },
+      {
+        "number": "49",
+        "pad": "EP",
+        "gpio": false,
+        "at_mm": [
+          7.85,
+          6.85
+        ]
+      }
+    ]
+  },
+  "source": {
+    "atdf": "PIC32CM5164JH01048.atdf",
+    "sha256": "9358ad0b1c296aa0a53533790b1f6a108dac90db8df42f31a3d96e7aac456a57",
+    "pack_version": "PIC32CM-JH_DFP 1.3.221",
+    "datasheet": "DS60001632H sections 4.4 and 48.2.5 (pages 1190-1192), C04-21493A",
+    "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CM-JH00-JH01-Family-Data-Sheet-DS60001632.pdf",
+    "note": "CMJH48 numbered signals from exact-device ATDF. QFN48 is the DFP name for U5B VQFN48. Schematic terminal 49 is exposed EP; the die attach pad is not electrically connected inside the device. EV29G58A grounds it externally. No U5B PCB land pattern is bundled yet."
+  },
+  "vcom": "SERCOM1 diagnostic serial transport (PA00/PA01; no on-board debugger)",
+  "analog_out": [],
+  "simulation_note": "Bare MCU: no dev-board parts, external clocks or bootloader. Power, reset, debug and clock package terminals are wiring references; supply and external clock frequencies are set in Chip setup. Supply wiring does not power-gate the CPU. Package art is not a PCB land pattern.",
+  "chip_setup": {
+    "xosc_hz": 0,
+    "xosc32k_hz": 0,
+    "vcc_mv": 3300
+  },
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Reviewed package pin map. Bare-package wiring and electrical behavior have not been validated on physical hardware; development-board evidence does not transfer."
+  },
+  "kit": {
+    "qemu": "mchp-kit",
+    "engine": "renode",
+    "vcom": 1
+  }
+}

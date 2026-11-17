@@ -56,9 +56,16 @@ def package_view(chip: dict, package: dict) -> tuple[dict, str]:
         svg.append(f'<text x="{tx}" y="{ty}" text-anchor="{anchor}"{rot} font-family="monospace" font-size="{min(0.32,pitch*0.64)}" fill="#e1e5ec">{i+1} {html.escape(name)}</text>')
     if package.get("exposed_pad"):
         # EP is intentionally distinct from GND: no implicit electrical tie.
-        pins.append({"number": "EP", "pad": "EP", "gpio": False,
+        terminal = package.get("exposed_terminal", {"number": "EP", "pad": "EP"})
+        if (not isinstance(terminal, dict) or not isinstance(terminal.get("number"), str)
+                or not terminal["number"] or terminal["number"] in {p["number"] for p in pins}
+                or terminal.get("pad") != "EP"):
+            raise ValueError("Exposed terminal needs a unique number and an isolated EP identity")
+        pins.append({"number": terminal["number"], "pad": "EP", "gpio": False,
                      "at_mm": [center, center-1.0]})
         svg.append(f'<rect x="{center-0.7}" y="{center+0.3}" width="1.4" height="1.4" fill="none" stroke="#a2aab5" stroke-dasharray="0.2" stroke-width="0.06"/>')
+        if terminal["number"] != "EP":
+            svg.append(f'<text x="{center}" y="{center+1.1}" text-anchor="middle" font-family="monospace" font-size="0.25" fill="#ddd">{html.escape(terminal["number"])} EP</text>')
     svg.append(f'<text x="{center}" y="{center-0.4}" text-anchor="middle" font-family="monospace" font-size="{body/22}" fill="#ddd">{html.escape(chip["device"].upper())}</text>')
     svg.append(f'<text x="{center}" y="{center+0.25}" text-anchor="middle" font-family="monospace" font-size="0.32" fill="#aeb7c2">{package["name"]}</text></svg>')
     board = {"id": f'chip-{chip["device"]}-{package["name"].lower()}',
@@ -75,6 +82,8 @@ def package_view(chip: dict, package: dict) -> tuple[dict, str]:
              "chip_setup": chip["setup"],
              "fidelity": {"level": "datasheet", "checked":
                  "Reviewed package pin map. Bare-package wiring and electrical behavior have not been validated on physical hardware; development-board evidence does not transfer."}}
+    if "kit" in chip:
+        board["kit"] = chip["kit"]
     return board, "\n".join(svg) + "\n"
 
 

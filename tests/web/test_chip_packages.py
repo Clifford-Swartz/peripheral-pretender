@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.build_chip_packages import generate
+from scripts.build_chip_packages import generate, package_view
 from tools.pp.qemu import machine_target
 from tools.pp_web.bench import Pad, header_holes
 from tools import store
@@ -21,6 +21,7 @@ def test_all_reviewed_packages_are_present():
         f"chip-{dev}-{pkg}" for dev, packages in {
             "pic32cm1216mc00048": ("tqfp48", "vqfn48"),
             "pic32cm5164jh01100": ("tqfp100",),
+            "pic32cm5164jh01048": ("qfn48",),
             "avr64ea48": ("tqfp48", "vqfn48"),
             "atsame51j20a": ("tqfp64", "vqfn64"),
         }.items() for pkg in packages}
@@ -45,7 +46,8 @@ def test_package_terminals_have_no_board_wiring(entry):
     assert not b["leds"] and not b["buttons"] and not b["headers"]
     assert not b.get("demo_elf") and not b.get("circuitpython")
     pins = b["package"]["pins"]
-    numbered = [p for p in pins if p["number"] != "EP"]
+    exposed = b['package'].get('exposed_terminal', {}).get('number', 'EP')
+    numbered = [p for p in pins if p["number"] != exposed]
     count = int("".join(c for c in b["package"]["name"] if c.isdigit()))
     assert [p["number"] for p in numbered] == list(map(str, range(1, count+1)))
     holes = t.holes()
@@ -65,9 +67,45 @@ def test_known_physical_pin_numbers():
     assert pin("pic32cm1216mc00048", "tqfp48", 1) == "PA00"
     assert pin("pic32cm1216mc00048", "vqfn48", 5) == "GNDANA"
     assert pin("pic32cm5164jh01100", "tqfp100", 3) == "PC00"
+    assert pin("pic32cm5164jh01048", "qfn48", 28) == "PA19"
+    assert pin("pic32cm5164jh01048", "qfn48", 39) == "PA27"
+    assert pin("pic32cm5164jh01048", "qfn48", 49) == "EP"
     assert pin("avr64ea48", "tqfp48", 1) == "PA5"
     assert pin("avr64ea48", "vqfn48", 41) == "PF7"
     assert pin("atsame51j20a", "tqfp64", 5) == "PB04"
+
+
+def test_jh01_qfn48_uses_exact_reviewed_pinout_and_isolated_exposed_terminal(tmp_path):
+    from tools.pp import kits
+    from tools.pp_renode.platform import generate as platform
+    board_id = 'chip-pic32cm5164jh01048-qfn48'
+    app = App(board_id, None)
+    board = app.primary.board
+    facts = json.loads((ROOT/'tools/pp_web/boards/ev29g58a/qualification.json').read_text())
+    pins = board['package']['pins']
+    assert [(int(p['number']), p['pad']) for p in pins[:-1]] == [(p['number'], p['pad']) for p in facts['package']['pins']]
+    assert len(pins) == 49 and len(app.primary.pads) == 38
+    assert pins[-1]['pad'] == 'EP' and pins[-1]['number'] == '49' and not pins[-1]['gpio']
+    holes = app.primary.holes()
+    assert holes['hole:b1/U.49']['net'] == 'terminal:b1/49'
+    assert holes['hole:b1/U.18']['net'] == 'terminal:b1/18'
+    assert kits.renode_only(board) and 'qemu' not in app.primary.engines
+    made = platform(board_id, tmp_path, revision=2)
+    assert made.console == 'sercom1'
+    assert 'PP_Port.cs' in {p.name for p in made.models}
+    assert 'cortex-m0+' in made.repl.read_text()
+
+
+@pytest.mark.parametrize('terminal', [
+    {'number': '1', 'pad': 'EP'}, {'number': '49', 'pad': 'GND'},
+    {'number': 49, 'pad': 'EP'}, {'number': '', 'pad': 'EP'},
+])
+def test_exposed_terminal_cannot_alias_a_signal_or_hidden_supply(terminal):
+    chips = json.loads((ROOT/'tools/pp_web/chips/catalog.json').read_text())
+    chip = next(c for c in chips if c['device'] == 'pic32cm5164jh01048')
+    package = {**chip['packages'][0], 'exposed_terminal': terminal}
+    with pytest.raises(ValueError, match='Exposed terminal'):
+        package_view(chip, package)
 
 
 def test_package_gpio_reaches_bench_and_special_pins_stay_separate():

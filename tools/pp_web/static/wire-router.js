@@ -4,6 +4,18 @@ const WireRouter = (() => {
   const EPS = 1e-7;
   const same = (a,b) => Math.abs(a[0]-b[0])<EPS && Math.abs(a[1]-b[1])<EPS;
   const inside = (p,r) => p[0]>r.x1+EPS && p[0]<r.x2-EPS && p[1]>r.y1+EPS && p[1]<r.y2-EPS;
+  function boardObstacle(t) {
+    const b=t.board,v=b.view_mm||{origin:b.origin_mm,size:b.size_mm};
+    const full={id:'board:'+t.key,x1:t.at[0],y1:t.at[1],x2:t.at[0]+v.size[0],y2:t.at[1]+v.size[1]};
+    const body=b.package?.body_mm;
+    if(b.kind!=='chip'||!Number.isFinite(body)||body<=0||!b.size_mm||!b.origin_mm)return full;
+    // Package art includes pin-name margins. Only the physical body blocks
+    // other jumpers; the normal routing clearance also covers its leads.
+    const origin=v.origin||b.origin_mm;
+    const x=t.at[0]+b.origin_mm[0]+b.size_mm[0]/2-origin[0];
+    const y=t.at[1]+origin[1]-b.origin_mm[1]+b.size_mm[1]/2;
+    return {id:full.id,x1:x-body/2,y1:y-body/2,x2:x+body/2,y2:y+body/2};
+  }
   function crosses(a,b,r) {
     if (Math.abs(a[0]-b[0])<EPS)
       return a[0]>r.x1+EPS && a[0]<r.x2-EPS && Math.max(a[1],b[1])>r.y1+EPS && Math.min(a[1],b[1])<r.y2-EPS;
@@ -101,6 +113,6 @@ const WireRouter = (() => {
     }
     return {connect,segment,rects,clear,escape,cache};
   }
-  return {create,crosses,inside,simplify,svg};
+  return {create,crosses,inside,simplify,svg,boardObstacle};
 })();
 if(typeof module!=="undefined")module.exports=WireRouter;

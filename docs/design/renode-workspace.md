@@ -194,4 +194,50 @@ Renode stream check pass. A browser DOM observation showed PA19 LOW and 40
 observed changes over ten seconds. Screenshot capture then timed out and browser
 control disconnected. Layout/screenshot review, GUI Stop/Run, shared-view history
 and unsupported-terminal interaction remain unaccepted, as does the exact QFN48
-component/pad path. See `models/evidence/jh01-net-probe-2026-11-16.json`.
+component/pad path. That initial receipt remains partial; the recovered browser
+acceptance below supplements `models/evidence/jh01-net-probe-2026-11-16.json`.
+
+## Exact JH01 QFN48 view and recovered browser checks (2026-11-16)
+
+The reviewed chip catalog now includes `chip-pic32cm5164jh01048-qfn48`.
+`scripts/build_chip_packages.py` generates its view from the exact CMJH48 ATDF
+pinout and the U5B drawing in DS60001632H section 48.2.5. Its 48 numbered signal/
+system terminals expose 38 GPIOs. The separate exposed terminal is numbered 49
+and named EP: it is not internally connected to ground. EV29G58A grounds it
+externally; the bare view keeps all power/system terminals independent. Existing
+packages retain their pin numbers, EP identities and engine choices. The new
+part uses the existing Renode-only kit metadata convention; its QEMU family
+field classifies the Arm target and does not enable QEMU support.
+
+The catalog's optional `exposed_terminal` gives a unique string number and EP
+identity. The generator refuses a signal-number alias or a hidden GND identity.
+For the next board, review its exact variant/pinout and package drawing, update
+the catalog, regenerate, and run the package checks; do not copy a development
+board's internal loads into a bare part.
+
+Browser acceptance now covers the shared net Inspector's Stop/Run, live values,
+history across Circuit/PCB/Simulation, unavailable ID versus NC terminals, and
+an actual WebSocket disconnection. Adding the exact package from the palette,
+selecting C0, uploading the unchanged blinky ELF and inspecting physical pin 28
+as PA19 also pass. A 1 kohm resistor-to-ground fixture was configured through the
+public bench API; the live stream contains HIGH/LOW and actual solver samples.
+These are sampled simulation observations, not edge timing or physical evidence.
+
+The fixture exposed two visual defects. Package pin-label margins are no longer
+treated as solid board bodies by the wire router; physical bodies and normal
+clearance remain obstacles. Development boards retain their full view boundary.
+Bare-chip title bars keep a readable screen size when zooming, and a changed
+Inspector selection returns to the top. Both fixture jumpers now have clear
+routes. Regressions retain the old blocked geometry and legacy board boundary.
+
+The QFN view explicitly reports that no U5B PCB footprint is bundled. The generic
+KiCad QFN candidate has different contact dimensions from Microchip's recommended
+land pattern; paste-only stencil apertures also need to remain separate from
+copper pads in the library/probe path. Next review/build that land pattern and
+accept actual pad probing, exposed-terminal isolation, routing and export. A
+complete support circuit, electrical checks and manufacturing review remain
+independent. No whole UI, board, mode or physical qualification is promoted.
+
+Evidence: `models/evidence/jh01-qfn48-ui-2026-11-16.json`. The original sessions
+remain open. The separate C0 chip preview at http://127.0.0.1:55367/ is also left
+running; preserve PID 62076, creation `2026-11-17T03:54:01.9322406Z`.

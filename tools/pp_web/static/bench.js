@@ -671,8 +671,7 @@ const Bench = (() => {
     for(const [end,at] of Object.entries(data.anchors))
       bodies.push({id:'tag:'+end,x1:at[0]-36*U,y1:at[1]-15*U,x2:at[0]+34*U,y2:at[1]+15*U});
     for(const t of twinList) {
-      const v=t.board.view_mm||{size:t.board.size_mm};
-      if(v.size)bodies.push({id:'board:'+t.key,x1:t.at[0],y1:t.at[1],x2:t.at[0]+v.size[0],y2:t.at[1]+v.size[1]});
+      bodies.push(WireRouter.boardObstacle(t));
     }
     wireRouter=WireRouter.create(bodies);routeStamp=stamp;
     return true;

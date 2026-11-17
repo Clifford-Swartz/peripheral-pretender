@@ -7,6 +7,7 @@ const Studio = (() => {
   let pinLocations = {};
   const signalModel = new PCBProbe.Model(), signalHistory = new PCBProbe.History();
   let signalBinding = null, signalKey = '', signalValue = null, signalChart = null, signalCaption = null;
+  let inspectedSelection;
   // Circuit draws every pin of a symbol; the ones asked to hide their
   // unused pins are in the project's view state (views.circuit.hide_unused)
   const hidesUnused = id => (project?.views.circuit.hide_unused || []).includes(id);
@@ -172,6 +173,10 @@ const Studio = (() => {
     signalCaption.textContent = `Simulation only · last 10 s · ${history.changes} observed change${history.changes===1?'':'s'}. History uses host arrival times.`;
   }
   function renderInspector() {
+    if (chosen !== inspectedSelection) {
+      $('inspector-pane').scrollTop = 0;
+      inspectedSelection = chosen;
+    }
     signalValue = signalChart = signalCaption = null;
     const panel = $("component-details"); panel.replaceChildren();
     const net = chosenNet();
