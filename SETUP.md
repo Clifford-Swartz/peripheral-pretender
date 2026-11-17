@@ -321,3 +321,21 @@ and physical evidence; another probe's dated results do not qualify it.
 Historical experiment receipts may reference absolute workstation paths. They
 remain archived evidence rather than dependencies for starting a new board;
 a full portable historical-evidence export is separate work.
+
+For the reviewed EV29G58A challenge/released-acquisition workflow, prepare and
+freeze an isolated fixture before planning or native execution:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_firmware_acquisition_fixture.py 'C:\PP-Qualification\acquisition' --board ev29g58a --serial 'REPLACE_WITH_LOCAL_PROBE' --revision 2 --packs-dir 'C:\PP\device-packs'
+.\.venv\Scripts\python.exe scripts/freeze_firmware_acquisition.py 'C:\PP-Qualification\acquisition'
+.\.venv\Scripts\python.exe scripts/freeze_firmware_acquisition.py 'C:\PP-Qualification\acquisition' --check
+```
+
+Then use the native harness with `--suite peripherals` on this workspace and a
+fresh report path. Add `--app nvmrelease --repeats 2` during preparation for the
+reviewed buffered NVM history comparison. The generated **PP qualification
+freeze** task is available through PP's existing task tools. For explicit
+unrelated-process guards, pass identical local `--preserve-pid` arguments to
+freeze creation and native testing. Refresh after any frozen input changes;
+older snapshots/reports remain immutable evidence. This requires the matching
+source development checkout and does not qualify a different board or probe.

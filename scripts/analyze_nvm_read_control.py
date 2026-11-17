@@ -94,8 +94,10 @@ def stream(serial):
 
 def analyze(paths, frozen_path, *, parse_stream=stream, diagnostic='nvmread'):
     frozen = json.loads(Path(frozen_path).read_text())
-    if ((frozen['board'], frozen['device'], frozen['revision'], frozen['probe_serial'], frozen['scratch_row']) !=
-        ('ev29g58a', 'PIC32CM5164JH01048', 2, 'MC020093005RYN000804', 0x7FF00) or
+    if ((frozen['board'], frozen['device'], frozen['revision'], frozen['scratch_row']) !=
+        ('ev29g58a', 'PIC32CM5164JH01048', 2, 0x7FF00) or
+        not isinstance(frozen.get('probe_serial'), str) or not 1 <= len(frozen['probe_serial']) <= 128 or
+        any(ord(c) < 32 for c in frozen['probe_serial']) or
         sha(frozen['elf']['path']) != frozen['elf']['sha256'] or
         sha(frozen['archive']['path']) != frozen['archive']['sha256']):
         raise ValueError('Read-control frozen target/ELF/archive binding failed')

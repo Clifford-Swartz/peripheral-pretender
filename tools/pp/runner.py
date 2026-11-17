@@ -119,6 +119,9 @@ class RunOptions:
     mips: int | None = None
     max_block_size: int | None = None
     nvm_timing_profile: str | None = None
+    # Opt-in bounded monitor-queued UART input, independent of QEMU's input_text.
+    uart_input: bytes | None = None
+    uart_input_delay_s: float = 0.01
 
 
 @dataclass
@@ -143,11 +146,14 @@ class RunResult:
     diagnostics: dict | None = None
     execution: dict | None = None
     nvm_timing: dict | None = None
+    uart_stimulus: dict | None = None
 
     def to_dict(self) -> dict:
         result = dataclasses.asdict(self)
         if result['nvm_timing'] is None:
             result.pop('nvm_timing')
+        if result['uart_stimulus'] is None:
+            result.pop('uart_stimulus')
         return result
 
 
@@ -279,7 +285,8 @@ def _run_renode(options: RunOptions, elf: Path) -> RunResult:
                          **({"revision": options.revision} if options.revision is not None else {}),
                          **({"mips": options.mips} if options.mips is not None else {}),
                          **({"max_block_size": options.max_block_size} if options.max_block_size is not None else {}),
-                         **({"nvm_timing_profile": options.nvm_timing_profile} if options.nvm_timing_profile is not None else {}))
+                         **({"nvm_timing_profile": options.nvm_timing_profile} if options.nvm_timing_profile is not None else {}),
+                         **({"uart_input": options.uart_input, "uart_input_delay_s": options.uart_input_delay_s} if options.uart_input is not None else {}))
     except (RenodeNotFound, HostError, cosim.CosimError, ValueError) as e:
         raise RunnerError(str(e)) from e
     duration = time.monotonic() - t0
@@ -322,6 +329,7 @@ def _run_renode(options: RunOptions, elf: Path) -> RunResult:
         diagnostics=res.diagnostics,
         execution=getattr(res, "execution", None),
         nvm_timing=getattr(res, "nvm_timing", None),
+        uart_stimulus=getattr(res, "uart_stimulus", None),
     )
 
 
@@ -424,6 +432,17 @@ def build_command(qemu: Path, elf: Path, options: RunOptions,
 
 
 def _check_options(options: RunOptions) -> None:
+    if options.uart_input is not None:
+        import math
+        if options.engine != 'renode':
+            raise RunnerError('Monitor-queued UART input requires Renode')
+        if type(options.uart_input) is not bytes or not 1 <= len(options.uart_input) <= 1024:
+            raise RunnerError('UART input must contain 1..1024 bytes')
+        if (type(options.uart_input_delay_s) not in (int, float) or not math.isfinite(options.uart_input_delay_s)
+                or not 0 <= options.uart_input_delay_s < RENODE_MAX_S):
+            raise RunnerError('UART input delay must be finite and within virtual duration')
+        if options.circuit is not None:
+            raise RunnerError('UART input with analog cosimulation needs a reviewed schedule')
     if options.nvm_timing_profile is not None:
         if options.engine != 'renode':
             raise RunnerError('NVM timing profiles require the Renode engine')

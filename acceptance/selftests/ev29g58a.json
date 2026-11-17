@@ -519,6 +519,19 @@
       "expected_lines": [
         "tcrst: 64 eight-instance disabled-reset cases checked; no NVM commands"
       ]
+    },
+    {
+      "id": "nvmhist",
+      "peripheral": "NVMCTRL row-state/command-history timing control",
+      "scope": "Exact C0 last-main-row ER/WP/PBC only. Six verified raw states (blank, all-ones page write, sparse, zero word/page/row), explicit0/5ms quiet intervals, RAM IRQ/poll, four rotated repeats.96 observations buffered in SRAM until collection finishes; independent OSCULP32K reference. Original nominal windows retained. No security/lock/UserRow writes; completion is not timing agreement or electrical/PVT qualification.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "dsu-identity",
+      "serial_max_bytes": 65536,
+      "expected_lines": [
+        "nvmhist: 96 row-state observations complete; nominal agreement not checked"
+      ]
     }
   ],
   "workflow_cases": [

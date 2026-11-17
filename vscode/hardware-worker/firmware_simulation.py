@@ -199,6 +199,22 @@ def execute(config):
     if current != expected:
         raise ValueError("Simulator runtime or board coverage changed; run firmware_plan again")
     limit = capture_limit(config['serial'])
+    stimulus = config.get('uart_stimulus')
+    uart_options = {}
+    if 'uart_stimulus' in config:
+        if (not isinstance(stimulus, dict) or set(stimulus) != {'base64', 'delay_ms'} or
+                not isinstance(stimulus['base64'], str) or len(stimulus['base64']) > 1368 or
+                type(stimulus['delay_ms']) is not int or not 1 <= stimulus['delay_ms'] <= 1000):
+            raise ValueError('Supply a bounded UART stimulus and delay')
+        try:
+            payload = base64.b64decode(stimulus['base64'], validate=True)
+        except (ValueError, TypeError) as exc:
+            raise ValueError('UART stimulus must use canonical base64') from exc
+        if not 1 <= len(payload) <= 1024 or base64.b64encode(payload).decode() != stimulus['base64']:
+            raise ValueError('UART stimulus must contain 1..1024 canonical bytes')
+        if current['engine'] != 'renode':
+            raise ValueError('Saved UART stimulus requires Renode')
+        uart_options = dict(uart_input=payload, uart_input_delay_s=stimulus['delay_ms'] / 1000)
     if not current["runtime"]:
         return {"status": "coverage_gap", "coverage": current["coverage"], "runtime": None}
     elf = Path(config["elf"])
@@ -215,7 +231,7 @@ def execute(config):
                                qemu=current["runtime"]["binary"] if current["engine"] == "qemu" else None,
                                timeout_s=current["timeout_ms"] / 1000, on_uart=uart, revision=current.get("revision"),
                                **({'nvm_timing_profile':current['nvm_timing_profile']} if 'nvm_timing_profile' in current else {}),
-                               **current.get("execution", {})))
+                               **current.get("execution", {}), **uart_options))
         evidence = result.to_dict()
         evidence.pop("uart", None)
         if current.get("execution"):

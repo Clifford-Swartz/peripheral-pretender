@@ -6,8 +6,8 @@ import * as vscode from 'vscode';
 import {promisify} from 'util';
 
 export interface SerialConfig {usb_serial:string;baud:number;timeout_ms:number;completion_line:string;start_line?:string;expected_lines:string[];forbidden_lines:string[];max_bytes?:number}
-export interface SerialResult {text:string;startup_text?:string;reason:string;bytes:number;duration_ms:number;port?:string;usb_serial?:string}
-export interface CaptureHandle {ready:Promise<{port:string;usb_serial:string}>;result:Promise<SerialResult>;start():void;stop():Promise<void>}
+export interface SerialResult {text:string;startup_text?:string;reason:string;bytes:number;duration_ms:number;port?:string;usb_serial?:string;start_transmission?:{bytes:number;sha256:string;duration_ms:number}}
+export interface CaptureHandle {ready:Promise<{port:string;usb_serial:string}>;result:Promise<SerialResult>;start(stimulus?:Uint8Array):void;stop():Promise<void>}
 
 export function serialByteLimit(config:Pick<SerialConfig,'max_bytes'>):number{
     const value=config.max_bytes??65536;
@@ -77,8 +77,10 @@ export function startSerialCapture(config:SerialConfig,signal:AbortSignal):Captu
         if(!done){const e=Error('Serial capture ended without evidence (exit '+code+'): '+stderr);rejectReady(e);rejectResult(e);}resolveClosed();
     });
     child.stdin.write(JSON.stringify(config)+'\n');
-    return {ready,result,start(){signal.throwIfAborted();if(!identity||armed)throw Error('Serial capture is not ready to arm');armed=true;
-        captureTimer=setTimeout(()=>fail(Error('Physical serial capture timed out')),config.timeout_ms+3000);child.stdin.write('start\n');
+    return {ready,result,start(stimulus?:Uint8Array){signal.throwIfAborted();if(!identity||armed)throw Error('Serial capture is not ready to arm');
+        if(stimulus!==undefined&&(!(stimulus instanceof Uint8Array)||stimulus.byteLength<1||stimulus.byteLength>1024))throw Error('Serial start stimulus must contain 1..1024 bytes');
+        const frame=stimulus===undefined?'start\n':JSON.stringify({command:'start',write_base64:Buffer.from(stimulus).toString('base64')})+'\n';
+        armed=true;captureTimer=setTimeout(()=>fail(Error('Physical serial capture timed out')),config.timeout_ms+3000);child.stdin.write(frame);
     },async stop(){
         if(child.exitCode===null)child.kill();let timer:NodeJS.Timeout|undefined;
         try{await Promise.race([closed,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Serial helper did not exit; serial port release is unconfirmed')),3000);})]);}

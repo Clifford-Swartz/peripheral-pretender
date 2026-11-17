@@ -1,5 +1,74 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 repository freeze gate:** Prepared acquisition workspaces now save
+a `PP qualification freeze` task. `scripts/freeze_firmware_acquisition.py`
+captures immutable source/workspace/ELF and simulator identities before publishing
+its pointer. The native harness requires it before opening Code; PP binds it
+into approval and checks after build and immediately before programming. An
+unfrozen run was refused without starting a host. Both frozen board/Renode cases
+and zero-program fresh-host resume pass; normal hello is restored. NVM snapshot
+generation/RAM checks pass software-only. Current record:
+`models/evidence/jh01-qualification-freeze-2026-11-16.json`.
+Refreshing retains old artifacts and invalidates old approvals. Changed frozen
+inputs, including qualification metadata, require refresh. The implementation
+is in this source checkout, not the earlier Windows checkpoint or GitHub.
+Next refresh the clean-clone checkpoint and review the reserved-row comparison;
+both NVM timing failures remain open.
+
+**2026-11-16 NVM after release:** Four same-image saved acquisition pairs
+(attached, released, released, attached) retain long target erases in all
+192/192 samples per mode, supported by the independent clock. Preparation
+erases retain 191/192 attached and 192/192 released long intervals. There are
+no counter/reference disagreements. Ending PP's owned backend alone does not
+resolve the difference under these conditions; probe absence/core-debug state
+and a cause are not established. Both historical timing failures remain open.
+Normal hello is restored. Current record:
+`models/evidence/jh01-nvm-released-acquisition-2026-11-16.json`.
+The factory now accepts `--app nvmrelease --repeats 2`; the ungated control's
+loadable segments remain identical to the old frozen image. An earlier run
+with a late snapshot is retained as development evidence and excluded from
+the accepted matrix. Next check in a portable freeze/prelaunch gate, then
+compare a separately reviewed reserved row with the repeatedly used last row.
+
+**2026-11-16 saved acquisition:** The production firmware recipe/suite runner
+now supports a fresh 32-hex-byte UART challenge with attached or released
+debugger acquisition. A generated pair passes on the same frozen ELF in Renode
+and on the exact C0 board. Fresh-host resumption rebuilds both cases, verifies
+their recorded challenge/release evidence, and reuses them without programming.
+See `models/evidence/jh01-saved-acquisition-2026-11-16.json` and
+`scripts/prepare_firmware_acquisition_fixture.py`. No NVM commands occur in this
+acceptance image; NVM timing after release remains the next experiment. Existing
+recipes retain their original sequence. The Windows checkpoint remains local,
+unchanged and unpushed; these later changes are not in that checkpoint.
+
+**2026-11-16 verified debugger release:** PP's shared debugger now accepts
+`workspace_debug_control` with `action: "detach"` for an owned hardware session
+whose adapter advertises `supportTerminateDebuggee`. It requests disconnect
+with target termination false, closes only that session's owned worker, and
+requires an ended session plus verified idle/empty job. The return value keeps
+target execution unverified until an independent observation establishes it.
+A frozen C0 UART probe passes Renode, an attached physical control and a fresh
+nonce/progress check after the public detach action. Normal hello is restored.
+See `models/evidence/jh01-debug-release-2026-11-16.json` and the reusable
+`prepare_firmware_release_fixture.py` / `run_release_reference.py` /
+`run_hardware_recovery_test.py --suite board-release` workflow. This is separate
+from the ordinary fixed-UART matrix. NVM acquisition after release still needs
+to be connected to the saved-recipe runner; neither timing failure is closed.
+
+**2026-11-16 NVM history control:** The reusable `nvmhist` characterization
+recipe compares six verified row states, two quiet intervals and RAM IRQ/poll
+completion, with measurements buffered until collection finishes. Two runs on
+one frozen image retain 189 long target erases and 187 long preparation erases
+in 384 erase observations, all supported by the separate clock. The unchanged
+`nvmref` control retains 64 long erases and one write outlier. No counter or
+reference disagreements were found. These are diagnostic completions; both
+historical NVM timing failures remain open, with model timings unchanged.
+Normal hello firmware is restored and the owned jobs/probe are idle.
+The current record is `models/evidence/jh01-nvm-history-2026-11-16.json`.
+The ledger retains all 832 mode scopes and 60 pending tasks; no mode was promoted.
+The Windows checkpoint below predates this new characterization recipe and
+remains local. Do not claim these later changes are on GitHub.
+
 **2026-11-16 Windows qualification handoff:** Start with
 [the Renode source setup](../SETUP.md#windows-qualify-another-board-from-a-source-checkpoint).
 The code checkpoint `de41fb2f556d921caee1a6e4942f6aa67a209c55` on

@@ -15,6 +15,24 @@ def capture_limit(config):
     return value
 
 
+def start_stimulus(line):
+    """Legacy capture sends nothing; an explicit bounded start may transmit."""
+    if line == 'start\n':
+        return None
+    if not line.endswith('\n') or len(line) > 4096:
+        raise ValueError('Invalid serial start frame')
+    frame = json.loads(line)
+    if not isinstance(frame, dict) or set(frame) != {'command', 'write_base64'} or frame['command'] != 'start':
+        raise ValueError('Invalid serial start frame')
+    value = frame['write_base64']
+    if not isinstance(value, str):
+        raise ValueError('Serial start stimulus must be canonical base64')
+    data = base64.b64decode(value, validate=True)
+    if not 1 <= len(data) <= 1024 or base64.b64encode(data).decode('ascii') != value:
+        raise ValueError('Serial start stimulus must contain 1..1024 canonical bytes')
+    return data
+
+
 def capture(port, config):
     limit = capture_limit(config)
     start = time.monotonic()
@@ -77,9 +95,18 @@ def main():
         print(json.dumps({"event": "ready", "port": port.port, "usb_serial": matches[0].serial_number}), flush=True)
         # The parent arms capture only after confirming readiness and while the
         # target is still halted, so startup output cannot precede the reader.
-        if sys.stdin.readline(32).strip() != "start":
-            raise RuntimeError("Serial capture was not armed")
+        stimulus = start_stimulus(sys.stdin.readline(4097))
+        transmission = None
+        if stimulus is not None:
+            port.write_timeout = 1
+            started = time.monotonic()
+            if port.write(stimulus) != len(stimulus):
+                raise RuntimeError('Serial start stimulus was only partially written')
+            transmission = dict(bytes=len(stimulus), sha256=hashlib.sha256(stimulus).hexdigest(),
+                                duration_ms=round((time.monotonic()-started)*1000))
         result = capture(port, config)
+        if transmission is not None:
+            result['start_transmission'] = transmission
     finally:
         port.close()
     print(json.dumps({"event": "result", **result}), flush=True)

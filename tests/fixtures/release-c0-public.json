@@ -1,0 +1,902 @@
+{
+  "ok": true,
+  "cleanup_completed": true,
+  "finished_at": "2026-11-16T23:20:15.423Z",
+  "firmware_sha256": "UNIT_TEST_SHA",
+  "program": "UNIT_TEST_ELF",
+  "external_process_guard": {
+    "scope": "Explicit unrelated processes before launch and after owned-profile cleanup",
+    "requested_pids": [
+      4112,
+      12132,
+      50752
+    ],
+    "before": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      }
+    ],
+    "native_completed": true,
+    "native_ok_before_guard": true,
+    "owned_cleanup_completed": true,
+    "after": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      }
+    ],
+    "missing_or_changed": [],
+    "passed": true
+  },
+  "final_debug": {
+    "hardware_host": {
+      "state": "idle",
+      "generation": 2,
+      "serial": "MC020093005RYN000804",
+      "backend_fix": {
+        "id": "mplab-debugger-fixes-5",
+        "pid": 69040,
+        "status": "applied",
+        "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+        "classes": {
+          "com/microchip/mplab/backend/mdbcore/da/DebugAdapterDebugger": {
+            "status": "applied",
+            "sha256": "72ea4ed536a9725f535973b4e91112b29923b69cd15e5025fd31714cec995529"
+          },
+          "com/microchip/mplab/backend/mdbcore/debugger/Debugger": {
+            "status": "applied",
+            "sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+          },
+          "com/microchip/mplab/backend/mdbcore/handlers/SetDataBreakpointsRequestHandler": {
+            "status": "applied",
+            "sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab"
+          },
+          "com/microchip/mplab/mdbcore/debugger/MCDebugger": {
+            "status": "applied",
+            "sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72"
+          },
+          "com/microchip/mplab/mdbcore/objectfileparsing/section/DwarfArangesSection": {
+            "status": "applied",
+            "sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13"
+          },
+          "com/microchip/mplab/mdbcore/objectfileparsing/dwarf/DwarfStateMachine": {
+            "status": "applied",
+            "sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c"
+          },
+          "com/microchip/mplab/mdbcore/program/SubProgramInfo": {
+            "status": "applied",
+            "sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b"
+          },
+          "com/microchip/mplab/mdbcore/RI4Tool/DebugHandler": {
+            "status": "applied",
+            "sha256": "9e202d7f20e9abb63e9041ed785e7360ed203627382ee3c6c747ff4ef896f67b"
+          },
+          "com/microchip/mplab/mdbcore/RI4Tool/RunLoopHandler": {
+            "status": "applied",
+            "sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740"
+          }
+        }
+      },
+      "process_guard": {
+        "kind": "windows-job",
+        "protocol": 1,
+        "active": false,
+        "supervisor_pid": 72172,
+        "supervisor_birth": "639304679784933815",
+        "root_pid": 72292,
+        "observed_processes": 0,
+        "stopped": true,
+        "cleanup_verified_by": "empty-kernel-job"
+      }
+    }
+  },
+  "phases": [
+    {
+      "mode": "attached",
+      "nonce": "695d2118b9fda5397e34dca3543eba93",
+      "session_id": "89f3c117-f68d-4f34-bc73-85dbdc13aa42",
+      "capabilities": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsFunctionBreakpoints": true,
+        "supportsConditionalBreakpoints": false,
+        "supportsHitConditionalBreakpoints": true,
+        "supportsEvaluateForHovers": true,
+        "supportsStepBack": false,
+        "supportsSetVariable": true,
+        "supportsRestartFrame": false,
+        "supportsGotoTargetsRequest": true,
+        "supportsStepInTargetsRequest": false,
+        "supportsCompletionsRequest": false,
+        "supportsModulesRequest": true,
+        "supportedChecksumAlgorithms": [
+          "MD5",
+          "SHA1",
+          "SHA256",
+          "timestamp"
+        ],
+        "supportsRestartRequest": true,
+        "supportsExceptionOptions": false,
+        "supportsValueFormattingOptions": true,
+        "supportsExceptionInfoRequest": true,
+        "supportTerminateDebuggee": true,
+        "supportSuspendDebuggee": false,
+        "supportsDelayedStackTraceLoading": false,
+        "supportsLoadedSourcesRequest": true,
+        "supportsLogPoints": true,
+        "supportsTerminateThreadsRequest": false,
+        "supportsSetExpression": true,
+        "supportsTerminateRequest": false,
+        "supportsDataBreakpoints": true,
+        "supportsReadMemoryRequest": true,
+        "supportsWriteMemoryRequest": true,
+        "supportsDisassembleRequest": true,
+        "supportsCancelRequest": true,
+        "supportsBreakpointLocationsRequest": true,
+        "supportsClipboardContext": false,
+        "supportsSteppingGranularity": true,
+        "supportsInstructionBreakpoints": true,
+        "supportsExceptionFilterOptions": false,
+        "supportsSingleThreadExecutionRequests": false,
+        "breakpointModes": [
+          {
+            "mode": "hwbp",
+            "label": "Hardware",
+            "description": "A breakpoint using the on chip debug system",
+            "appliesTo": [
+              "instruction",
+              "source",
+              "data"
+            ]
+          },
+          {
+            "mode": "swbp",
+            "label": "Software",
+            "description": "A breakpoint that replaces the original instruction with a break instruction",
+            "appliesTo": [
+              "instruction",
+              "source"
+            ]
+          }
+        ],
+        "supportsANSIStyling": true,
+        "supportsMchpReset": true,
+        "supportsMchpResetControl": true,
+        "exceptionBreakpointFilters": [
+          {
+            "filter": "stack",
+            "label": "Break on Stack Overflow/Underflow",
+            "description": "Halt when the hardware stack overflows or underflows",
+            "default": false
+          }
+        ]
+      },
+      "serial_identity": {
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804"
+      },
+      "stimulus": {
+        "bytes": 33,
+        "sha256": "fb115d6b4d2f13ba218e45285b1cd21e38d350b14245ed45732b70c5c8f132a2"
+      },
+      "capture_started_at": "2026-11-16T23:19:36.970Z",
+      "serial": {
+        "event": "result",
+        "text": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=695d2118b9fda5397e34dca3543eba93\nrelease-progress sample=0 delta=13932\nrelease-progress sample=1 delta=14057\nrelease-progress sample=2 delta=14058\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+        "startup_text": "",
+        "synchronized": true,
+        "raw_sha256": "c7ed0e5d47f4dfcb4da38fb852aa1d4b688ffedf5b15d37dea47bca7318f38cb",
+        "raw_base64": "UFAgcmVsZWFzZXByb2JlOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQogZGlkPTB4MTEwNjAyMDINCmRldmljZS1maXh0dXJlOiBESUQ9MHgxMTA2MDIwMiBtYXNrPTB4RkZGRkZGRkYgcmV2aXNpb249Mg0KcmVsZWFzZS1yZWFkeTogYXdhaXRpbmcgMzIgaGV4IGJ5dGVzIGFuZCBuZXdsaW5lDQogY2hhbGxlbmdlLWVycm9ycz0weDAwIHVhcnQtZXJyb3JzPTB4MDANCnJlbGVhc2UtZWNobyBub25jZT02OTVkMjExOGI5ZmRhNTM5N2UzNGRjYTM1NDNlYmE5Mw0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MCBkZWx0YT0xMzkzMg0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MSBkZWx0YT0xNDA1Nw0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MiBkZWx0YT0xNDA1OA0KcmVsZWFzZXByb2JlOiBmcmVzaCBjaGFsbGVuZ2UgYW5kIHRocmVlIHByb2dyZXNzIGludGVydmFscyBjb21wbGV0ZQ0KUFA6RVhJVCAwDQo=",
+        "reason": "complete",
+        "bytes": 503,
+        "duration_ms": 63,
+        "start_transmission": {
+          "bytes": 33,
+          "sha256": "fb115d6b4d2f13ba218e45285b1cd21e38d350b14245ed45732b70c5c8f132a2",
+          "duration_ms": 0
+        },
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        }
+      },
+      "final_debug": {
+        "hardware_host": {
+          "state": "idle",
+          "generation": 1,
+          "serial": "MC020093005RYN000804",
+          "backend_fix": {
+            "id": "mplab-debugger-fixes-5",
+            "pid": 56012,
+            "status": "applied",
+            "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+            "classes": {
+              "com/microchip/mplab/backend/mdbcore/da/DebugAdapterDebugger": {
+                "status": "applied",
+                "sha256": "72ea4ed536a9725f535973b4e91112b29923b69cd15e5025fd31714cec995529"
+              },
+              "com/microchip/mplab/backend/mdbcore/debugger/Debugger": {
+                "status": "applied",
+                "sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+              },
+              "com/microchip/mplab/backend/mdbcore/handlers/SetDataBreakpointsRequestHandler": {
+                "status": "applied",
+                "sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab"
+              },
+              "com/microchip/mplab/mdbcore/debugger/MCDebugger": {
+                "status": "applied",
+                "sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/section/DwarfArangesSection": {
+                "status": "applied",
+                "sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/dwarf/DwarfStateMachine": {
+                "status": "applied",
+                "sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c"
+              },
+              "com/microchip/mplab/mdbcore/program/SubProgramInfo": {
+                "status": "applied",
+                "sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/DebugHandler": {
+                "status": "applied",
+                "sha256": "9e202d7f20e9abb63e9041ed785e7360ed203627382ee3c6c747ff4ef896f67b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/RunLoopHandler": {
+                "status": "applied",
+                "sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740"
+              }
+            }
+          },
+          "process_guard": {
+            "kind": "windows-job",
+            "protocol": 1,
+            "active": false,
+            "supervisor_pid": 8388,
+            "supervisor_birth": "639304679343480745",
+            "root_pid": 74640,
+            "observed_processes": 0,
+            "stopped": true,
+            "cleanup_verified_by": "empty-kernel-job"
+          }
+        }
+      },
+      "completed_at": "2026-11-16T23:19:37.966Z",
+      "ok": true
+    },
+    {
+      "mode": "released",
+      "nonce": "8aef9701b91fb1e068acff870a42d06a",
+      "session_id": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "capabilities": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsFunctionBreakpoints": true,
+        "supportsConditionalBreakpoints": false,
+        "supportsHitConditionalBreakpoints": true,
+        "supportsEvaluateForHovers": true,
+        "supportsStepBack": false,
+        "supportsSetVariable": true,
+        "supportsRestartFrame": false,
+        "supportsGotoTargetsRequest": true,
+        "supportsStepInTargetsRequest": false,
+        "supportsCompletionsRequest": false,
+        "supportsModulesRequest": true,
+        "supportedChecksumAlgorithms": [
+          "MD5",
+          "SHA1",
+          "SHA256",
+          "timestamp"
+        ],
+        "supportsRestartRequest": true,
+        "supportsExceptionOptions": false,
+        "supportsValueFormattingOptions": true,
+        "supportsExceptionInfoRequest": true,
+        "supportTerminateDebuggee": true,
+        "supportSuspendDebuggee": false,
+        "supportsDelayedStackTraceLoading": false,
+        "supportsLoadedSourcesRequest": true,
+        "supportsLogPoints": true,
+        "supportsTerminateThreadsRequest": false,
+        "supportsSetExpression": true,
+        "supportsTerminateRequest": false,
+        "supportsDataBreakpoints": true,
+        "supportsReadMemoryRequest": true,
+        "supportsWriteMemoryRequest": true,
+        "supportsDisassembleRequest": true,
+        "supportsCancelRequest": true,
+        "supportsBreakpointLocationsRequest": true,
+        "supportsClipboardContext": false,
+        "supportsSteppingGranularity": true,
+        "supportsInstructionBreakpoints": true,
+        "supportsExceptionFilterOptions": false,
+        "supportsSingleThreadExecutionRequests": false,
+        "breakpointModes": [
+          {
+            "mode": "hwbp",
+            "label": "Hardware",
+            "description": "A breakpoint using the on chip debug system",
+            "appliesTo": [
+              "instruction",
+              "source",
+              "data"
+            ]
+          },
+          {
+            "mode": "swbp",
+            "label": "Software",
+            "description": "A breakpoint that replaces the original instruction with a break instruction",
+            "appliesTo": [
+              "instruction",
+              "source"
+            ]
+          }
+        ],
+        "supportsANSIStyling": true,
+        "supportsMchpReset": true,
+        "supportsMchpResetControl": true,
+        "exceptionBreakpointFilters": [
+          {
+            "filter": "stack",
+            "label": "Break on Stack Overflow/Underflow",
+            "description": "Halt when the hardware stack overflows or underflows",
+            "default": false
+          }
+        ]
+      },
+      "serial_identity": {
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804"
+      },
+      "release_requested_at": "2026-11-16T23:20:13.716Z",
+      "detach_result": {
+        "requested": "detach",
+        "target_execution": "not_verified",
+        "hardware_host": {
+          "state": "idle",
+          "generation": 2,
+          "serial": "MC020093005RYN000804",
+          "backend_fix": {
+            "id": "mplab-debugger-fixes-5",
+            "pid": 69040,
+            "status": "applied",
+            "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+            "classes": {
+              "com/microchip/mplab/backend/mdbcore/da/DebugAdapterDebugger": {
+                "status": "applied",
+                "sha256": "72ea4ed536a9725f535973b4e91112b29923b69cd15e5025fd31714cec995529"
+              },
+              "com/microchip/mplab/backend/mdbcore/debugger/Debugger": {
+                "status": "applied",
+                "sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+              },
+              "com/microchip/mplab/backend/mdbcore/handlers/SetDataBreakpointsRequestHandler": {
+                "status": "applied",
+                "sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab"
+              },
+              "com/microchip/mplab/mdbcore/debugger/MCDebugger": {
+                "status": "applied",
+                "sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/section/DwarfArangesSection": {
+                "status": "applied",
+                "sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/dwarf/DwarfStateMachine": {
+                "status": "applied",
+                "sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c"
+              },
+              "com/microchip/mplab/mdbcore/program/SubProgramInfo": {
+                "status": "applied",
+                "sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/DebugHandler": {
+                "status": "applied",
+                "sha256": "9e202d7f20e9abb63e9041ed785e7360ed203627382ee3c6c747ff4ef896f67b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/RunLoopHandler": {
+                "status": "applied",
+                "sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740"
+              }
+            }
+          },
+          "process_guard": {
+            "kind": "windows-job",
+            "protocol": 1,
+            "active": false,
+            "supervisor_pid": 72172,
+            "supervisor_birth": "639304679784933815",
+            "root_pid": 72292,
+            "observed_processes": 0,
+            "stopped": true,
+            "cleanup_verified_by": "empty-kernel-job"
+          }
+        }
+      },
+      "release_status": {
+        "hardware_host": {
+          "state": "idle",
+          "generation": 2,
+          "serial": "MC020093005RYN000804",
+          "backend_fix": {
+            "id": "mplab-debugger-fixes-5",
+            "pid": 69040,
+            "status": "applied",
+            "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+            "classes": {
+              "com/microchip/mplab/backend/mdbcore/da/DebugAdapterDebugger": {
+                "status": "applied",
+                "sha256": "72ea4ed536a9725f535973b4e91112b29923b69cd15e5025fd31714cec995529"
+              },
+              "com/microchip/mplab/backend/mdbcore/debugger/Debugger": {
+                "status": "applied",
+                "sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+              },
+              "com/microchip/mplab/backend/mdbcore/handlers/SetDataBreakpointsRequestHandler": {
+                "status": "applied",
+                "sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab"
+              },
+              "com/microchip/mplab/mdbcore/debugger/MCDebugger": {
+                "status": "applied",
+                "sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/section/DwarfArangesSection": {
+                "status": "applied",
+                "sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/dwarf/DwarfStateMachine": {
+                "status": "applied",
+                "sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c"
+              },
+              "com/microchip/mplab/mdbcore/program/SubProgramInfo": {
+                "status": "applied",
+                "sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/DebugHandler": {
+                "status": "applied",
+                "sha256": "9e202d7f20e9abb63e9041ed785e7360ed203627382ee3c6c747ff4ef896f67b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/RunLoopHandler": {
+                "status": "applied",
+                "sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740"
+              }
+            }
+          },
+          "process_guard": {
+            "kind": "windows-job",
+            "protocol": 1,
+            "active": false,
+            "supervisor_pid": 72172,
+            "supervisor_birth": "639304679784933815",
+            "root_pid": 72292,
+            "observed_processes": 0,
+            "stopped": true,
+            "cleanup_verified_by": "empty-kernel-job"
+          }
+        }
+      },
+      "release_confirmed_at": "2026-11-16T23:20:14.727Z",
+      "stimulus": {
+        "bytes": 33,
+        "sha256": "a9bd59d7bd13e665e11c676bd76f5a0085ea466e051af7d0f4b723e2b4fcdfe5"
+      },
+      "capture_started_at": "2026-11-16T23:20:14.731Z",
+      "serial": {
+        "event": "result",
+        "text": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=8aef9701b91fb1e068acff870a42d06a\nrelease-progress sample=0 delta=13775\nrelease-progress sample=1 delta=14057\nrelease-progress sample=2 delta=14058\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+        "startup_text": "",
+        "synchronized": true,
+        "raw_sha256": "d690f6e6b1339c9aa2faf7a87415260f8279903d0df7ebb66fe2db3e11ec5184",
+        "raw_base64": "UFAgcmVsZWFzZXByb2JlOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQogZGlkPTB4MTEwNjAyMDINCmRldmljZS1maXh0dXJlOiBESUQ9MHgxMTA2MDIwMiBtYXNrPTB4RkZGRkZGRkYgcmV2aXNpb249Mg0KcmVsZWFzZS1yZWFkeTogYXdhaXRpbmcgMzIgaGV4IGJ5dGVzIGFuZCBuZXdsaW5lDQogY2hhbGxlbmdlLWVycm9ycz0weDAwIHVhcnQtZXJyb3JzPTB4MDANCnJlbGVhc2UtZWNobyBub25jZT04YWVmOTcwMWI5MWZiMWUwNjhhY2ZmODcwYTQyZDA2YQ0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MCBkZWx0YT0xMzc3NQ0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MSBkZWx0YT0xNDA1Nw0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MiBkZWx0YT0xNDA1OA0KcmVsZWFzZXByb2JlOiBmcmVzaCBjaGFsbGVuZ2UgYW5kIHRocmVlIHByb2dyZXNzIGludGVydmFscyBjb21wbGV0ZQ0KUFA6RVhJVCAwDQo=",
+        "reason": "complete",
+        "bytes": 503,
+        "duration_ms": 62,
+        "start_transmission": {
+          "bytes": 33,
+          "sha256": "a9bd59d7bd13e665e11c676bd76f5a0085ea466e051af7d0f4b723e2b4fcdfe5",
+          "duration_ms": 0
+        },
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0
+        }
+      },
+      "final_debug": {
+        "hardware_host": {
+          "state": "idle",
+          "generation": 2,
+          "serial": "MC020093005RYN000804",
+          "backend_fix": {
+            "id": "mplab-debugger-fixes-5",
+            "pid": 69040,
+            "status": "applied",
+            "original_class_sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883",
+            "classes": {
+              "com/microchip/mplab/backend/mdbcore/da/DebugAdapterDebugger": {
+                "status": "applied",
+                "sha256": "72ea4ed536a9725f535973b4e91112b29923b69cd15e5025fd31714cec995529"
+              },
+              "com/microchip/mplab/backend/mdbcore/debugger/Debugger": {
+                "status": "applied",
+                "sha256": "ae4a977a95d0eeb105b1e6bdd4a508d39311ec43dfc86f9fa20bab3d63e2a883"
+              },
+              "com/microchip/mplab/backend/mdbcore/handlers/SetDataBreakpointsRequestHandler": {
+                "status": "applied",
+                "sha256": "edc2cf48873463caac49533a45d15af8a412087bcdedaeb8ec78ef27436281ab"
+              },
+              "com/microchip/mplab/mdbcore/debugger/MCDebugger": {
+                "status": "applied",
+                "sha256": "6be655c7e1e6cac51ba26d705f83d0a7b959bd6aabecf4c628a1e1564d8bcf72"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/section/DwarfArangesSection": {
+                "status": "applied",
+                "sha256": "34aca3cf60bfb65ee6b7a4806970b9d580ff3627e6324bb897c6530e22ef0a13"
+              },
+              "com/microchip/mplab/mdbcore/objectfileparsing/dwarf/DwarfStateMachine": {
+                "status": "applied",
+                "sha256": "450a2ddaab32ce1f5c510c298e1b902d17a4bbe47430f81c9a7d9de03eaa6b9c"
+              },
+              "com/microchip/mplab/mdbcore/program/SubProgramInfo": {
+                "status": "applied",
+                "sha256": "080d05e6ea50243762a121293333e4cb071072c601e4c4b587d6ded8f08a672b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/DebugHandler": {
+                "status": "applied",
+                "sha256": "9e202d7f20e9abb63e9041ed785e7360ed203627382ee3c6c747ff4ef896f67b"
+              },
+              "com/microchip/mplab/mdbcore/RI4Tool/RunLoopHandler": {
+                "status": "applied",
+                "sha256": "6322b5ba163e946447813189cec8e58b50c4ed1b81f1a984ec442e66b770d740"
+              }
+            }
+          },
+          "process_guard": {
+            "kind": "windows-job",
+            "protocol": 1,
+            "active": false,
+            "supervisor_pid": 72172,
+            "supervisor_birth": "639304679784933815",
+            "root_pid": 72292,
+            "observed_processes": 0,
+            "stopped": true,
+            "cleanup_verified_by": "empty-kernel-job"
+          }
+        }
+      },
+      "completed_at": "2026-11-16T23:20:14.825Z",
+      "ok": true
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-11-16T23:19:07.837Z",
+      "session": "89f3c117-f68d-4f34-bc73-85dbdc13aa42",
+      "direction": "response",
+      "seq": 1,
+      "type": "response",
+      "request_seq": 1,
+      "success": true,
+      "command": "initialize",
+      "body": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsFunctionBreakpoints": true,
+        "supportsConditionalBreakpoints": false,
+        "supportsHitConditionalBreakpoints": true,
+        "supportsEvaluateForHovers": true,
+        "supportsStepBack": false,
+        "supportsSetVariable": true,
+        "supportsRestartFrame": false,
+        "supportsGotoTargetsRequest": true,
+        "supportsStepInTargetsRequest": false,
+        "supportsCompletionsRequest": false,
+        "supportsModulesRequest": true,
+        "supportedChecksumAlgorithms": [
+          "MD5",
+          "SHA1",
+          "SHA256",
+          "timestamp"
+        ],
+        "supportsRestartRequest": true,
+        "supportsExceptionOptions": false,
+        "supportsValueFormattingOptions": true,
+        "supportsExceptionInfoRequest": true,
+        "supportTerminateDebuggee": true,
+        "supportSuspendDebuggee": false,
+        "supportsDelayedStackTraceLoading": false,
+        "supportsLoadedSourcesRequest": true,
+        "supportsLogPoints": true,
+        "supportsTerminateThreadsRequest": false,
+        "supportsSetExpression": true,
+        "supportsTerminateRequest": false,
+        "supportsDataBreakpoints": true,
+        "supportsReadMemoryRequest": true,
+        "supportsWriteMemoryRequest": true,
+        "supportsDisassembleRequest": true,
+        "supportsCancelRequest": true,
+        "supportsBreakpointLocationsRequest": true,
+        "supportsClipboardContext": false,
+        "supportsSteppingGranularity": true,
+        "supportsInstructionBreakpoints": true,
+        "supportsExceptionFilterOptions": false,
+        "supportsSingleThreadExecutionRequests": false,
+        "breakpointModes": [
+          {
+            "mode": "hwbp",
+            "label": "Hardware",
+            "description": "A breakpoint using the on chip debug system",
+            "appliesTo": [
+              "instruction",
+              "source",
+              "data"
+            ]
+          },
+          {
+            "mode": "swbp",
+            "label": "Software",
+            "description": "A breakpoint that replaces the original instruction with a break instruction",
+            "appliesTo": [
+              "instruction",
+              "source"
+            ]
+          }
+        ],
+        "supportsANSIStyling": true,
+        "supportsMchpReset": true,
+        "supportsMchpResetControl": true
+      }
+    },
+    {
+      "at": "2026-11-16T23:19:34.961Z",
+      "session": "89f3c117-f68d-4f34-bc73-85dbdc13aa42",
+      "direction": "response",
+      "seq": 94,
+      "type": "event",
+      "event": "stopped",
+      "body": {
+        "reason": "breakpoint",
+        "description": "Stopped on breakpoint",
+        "threadId": 0,
+        "allThreadsStopped": true
+      }
+    },
+    {
+      "at": "2026-11-16T23:19:37.223Z",
+      "session": "89f3c117-f68d-4f34-bc73-85dbdc13aa42",
+      "direction": "request",
+      "command": "disconnect",
+      "arguments": {
+        "restart": false,
+        "terminateDebuggee": true
+      }
+    },
+    {
+      "at": "2026-11-16T23:19:37.915Z",
+      "session": "89f3c117-f68d-4f34-bc73-85dbdc13aa42",
+      "direction": "response",
+      "seq": 105,
+      "type": "event",
+      "event": "terminated"
+    },
+    {
+      "at": "2026-11-16T23:19:37.916Z",
+      "session": "89f3c117-f68d-4f34-bc73-85dbdc13aa42",
+      "direction": "response",
+      "seq": 106,
+      "type": "response",
+      "request_seq": 13,
+      "success": true,
+      "command": "disconnect"
+    },
+    {
+      "at": "2026-11-16T23:19:53.375Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "response",
+      "seq": 1,
+      "type": "response",
+      "request_seq": 1,
+      "success": true,
+      "command": "initialize",
+      "body": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsFunctionBreakpoints": true,
+        "supportsConditionalBreakpoints": false,
+        "supportsHitConditionalBreakpoints": true,
+        "supportsEvaluateForHovers": true,
+        "supportsStepBack": false,
+        "supportsSetVariable": true,
+        "supportsRestartFrame": false,
+        "supportsGotoTargetsRequest": true,
+        "supportsStepInTargetsRequest": false,
+        "supportsCompletionsRequest": false,
+        "supportsModulesRequest": true,
+        "supportedChecksumAlgorithms": [
+          "MD5",
+          "SHA1",
+          "SHA256",
+          "timestamp"
+        ],
+        "supportsRestartRequest": true,
+        "supportsExceptionOptions": false,
+        "supportsValueFormattingOptions": true,
+        "supportsExceptionInfoRequest": true,
+        "supportTerminateDebuggee": true,
+        "supportSuspendDebuggee": false,
+        "supportsDelayedStackTraceLoading": false,
+        "supportsLoadedSourcesRequest": true,
+        "supportsLogPoints": true,
+        "supportsTerminateThreadsRequest": false,
+        "supportsSetExpression": true,
+        "supportsTerminateRequest": false,
+        "supportsDataBreakpoints": true,
+        "supportsReadMemoryRequest": true,
+        "supportsWriteMemoryRequest": true,
+        "supportsDisassembleRequest": true,
+        "supportsCancelRequest": true,
+        "supportsBreakpointLocationsRequest": true,
+        "supportsClipboardContext": false,
+        "supportsSteppingGranularity": true,
+        "supportsInstructionBreakpoints": true,
+        "supportsExceptionFilterOptions": false,
+        "supportsSingleThreadExecutionRequests": false,
+        "breakpointModes": [
+          {
+            "mode": "hwbp",
+            "label": "Hardware",
+            "description": "A breakpoint using the on chip debug system",
+            "appliesTo": [
+              "instruction",
+              "source",
+              "data"
+            ]
+          },
+          {
+            "mode": "swbp",
+            "label": "Software",
+            "description": "A breakpoint that replaces the original instruction with a break instruction",
+            "appliesTo": [
+              "instruction",
+              "source"
+            ]
+          }
+        ],
+        "supportsANSIStyling": true,
+        "supportsMchpReset": true,
+        "supportsMchpResetControl": true
+      }
+    },
+    {
+      "at": "2026-11-16T23:20:13.480Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "response",
+      "seq": 94,
+      "type": "event",
+      "event": "stopped",
+      "body": {
+        "reason": "breakpoint",
+        "description": "Stopped on breakpoint",
+        "threadId": 0,
+        "allThreadsStopped": true
+      }
+    },
+    {
+      "at": "2026-11-16T23:20:13.717Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "request",
+      "command": "disconnect",
+      "arguments": {
+        "terminateDebuggee": false,
+        "restart": false
+      }
+    },
+    {
+      "at": "2026-11-16T23:20:14.675Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "response",
+      "seq": 105,
+      "type": "event",
+      "event": "terminated"
+    },
+    {
+      "at": "2026-11-16T23:20:14.675Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "response",
+      "seq": 106,
+      "type": "response",
+      "request_seq": 13,
+      "success": true,
+      "command": "disconnect"
+    },
+    {
+      "at": "2026-11-16T23:20:14.676Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "request",
+      "command": "disconnect",
+      "arguments": {
+        "restart": false,
+        "terminateDebuggee": false
+      }
+    },
+    {
+      "at": "2026-11-16T23:20:14.678Z",
+      "session": "efc149ea-4a90-4cb1-92b0-3711b8444e5f",
+      "direction": "response",
+      "seq": 108,
+      "type": "response",
+      "request_seq": 14,
+      "success": false,
+      "command": "disconnect",
+      "message": "Debugger not initialized"
+    }
+  ],
+  "reference": {
+    "ok": true,
+    "board": "ev29g58a",
+    "device": "PIC32CM5164JH01048",
+    "revision": 2,
+    "firmware_sha256": "UNIT_TEST_SHA",
+    "nonce": "9bdf8bc52f549a0fd3860ab7aa0152c1",
+    "result": {
+      "uart": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=9bdf8bc52f549a0fd3860ab7aa0152c1\nrelease-progress sample=0 delta=74804\nrelease-progress sample=1 delta=83199\nrelease-progress sample=2 delta=83194\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+      "firmware_exit": 0,
+      "diagnostics": {
+        "available": true,
+        "source": "Renode logger at Noisy/Debug and above",
+        "begin_observed": true,
+        "end_observed": true,
+        "warning_count": 0,
+        "error_count": 0,
+        "summary": {
+          "total": 0,
+          "counts": {
+            "unimp": 0,
+            "guest_error": 0,
+            "other": 0
+          },
+          "instances": {},
+          "groups": []
+        },
+        "tail": [],
+        "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+      },
+      "uart_stimulus": {
+        "bytes": 33,
+        "sha256": "acc26ab0f02ceeea265d6f1552dd72b34a4662d70ed1c84b10370b662a6ad337",
+        "delay_s": 0.01,
+        "transport": "Renode console WriteChar queue"
+      }
+    },
+    "physical_programming": false
+  }
+}

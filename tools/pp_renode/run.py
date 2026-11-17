@@ -17,6 +17,8 @@ console UART writes to a file there, read back when the run ends.
 from __future__ import annotations
 
 import json
+import hashlib
+import math
 import os
 import re
 import shutil
@@ -53,6 +55,7 @@ class Result:
     diagnostics: dict | None = None
     execution: dict | None = None
     nvm_timing: dict | None = None
+    uart_stimulus: dict | None = None
 
 
 def find_renode() -> Path:
@@ -108,7 +111,8 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
         circuit: str | os.PathLike[str] | None = None,
         tick_us: float = 1000.0, wave: str | os.PathLike[str] | None = None,
         cosim_log: str | os.PathLike[str] | None = None,
-        until_exit: bool = False, diagnostics: bool = False) -> Result:
+        until_exit: bool = False, diagnostics: bool = False,
+        uart_input: bytes | None = None, uart_input_delay_s: float = 0.01) -> Result:
     """Run @elf for @seconds of virtual time; @mips: the CPU's rate
     (Renode's default otherwise; with a circuit, cosim.MIPS, pp-qemu's
     rate in its circuit runs); @revision, @serial, @clicks (slot ->
@@ -122,6 +126,13 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
     before @seconds."""
     from .host import Host, current
     from .execution import settings
+    if uart_input is not None:
+        if not isinstance(uart_input, bytes) or not 1 <= len(uart_input) <= 1024:
+            raise ValueError('UART input must contain 1..1024 bytes')
+        if type(uart_input_delay_s) not in (int, float) or not math.isfinite(uart_input_delay_s) or not 0 <= uart_input_delay_s < seconds:
+            raise ValueError('UART input delay must fit within the requested virtual run')
+        if circuit is not None:
+            raise ValueError('UART input with analog co-simulation requires a reviewed combined schedule')
     requested_execution = settings(mips, max_block_size)
     nvm_options = {}
     if nvm_timing_profile is not None:
@@ -135,7 +146,7 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
     until_exit = until_exit or circuit is not None
     if circuit is not None and mips is None:
         from .cosim import MIPS as mips
-    if current() is not None or until_exit or diagnostics or requested_execution or nvm_options:
+    if current() is not None or until_exit or diagnostics or requested_execution or nvm_options or uart_input is not None:
         # A run that ends at PP:EXIT is driven through the monitor: a
         # Renode of its own when none is shared
         host = current() or Host()
@@ -146,7 +157,8 @@ def run(elf: Path, board: str = "ev15n46a", seconds: float = 3.0,
                                clicks=clicks, circuit=circuit,
                                tick_us=tick_us, wave=wave,
                                cosim_log=cosim_log, until_exit=until_exit,
-                               diagnostics=diagnostics, **nvm_options)
+                               diagnostics=diagnostics, uart_input=uart_input,
+                               uart_input_delay_s=uart_input_delay_s, **nvm_options)
         finally:
             if current() is None:
                 host.close()
@@ -233,13 +245,15 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
                 max_block_size: int | None = None, requested_execution: dict | None = None,
                 circuit=None, tick_us: float = 1000.0, wave=None,
                 cosim_log=None, until_exit: bool = False,
-                diagnostics: bool = False, **opts) -> Result:
+                diagnostics: bool = False, uart_input: bytes | None = None,
+                uart_input_delay_s: float = 0.01, **opts) -> Result:
     """run() in @host: the same commands, through its monitor."""
     from . import cosim
     from .host import MONITOR_ERROR, HostDead
     analog_host = None
     twin: dict = {}
     ran, host_s = seconds, 0.0
+    stimulus = None
     token = uuid.uuid4().hex
     with tempfile.TemporaryDirectory(prefix="pp-renode-",
                                      ignore_cleanup_errors=True) as tmp:
@@ -291,10 +305,30 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
                     execution = {"requested": requested_execution,
                                  "before": observe(host, requested_execution), "verified": False}
                 t0 = time.monotonic()
+                warmup = 0.0
+                if uart_input is not None:
+                    def remaining():
+                        left = timeout_s - (time.monotonic() - t0)
+                        if left <= 0:
+                            raise TimeoutError('UART stimulus exceeded the Renode host deadline')
+                        return left
+                    warmup = uart_input_delay_s
+                    if warmup:
+                        host.execute(f'emulation RunFor "{warmup}"', remaining())
+                    if flag.exists():
+                        raise ValueError('Firmware exited before its requested UART stimulus')
+                    for value in uart_input:
+                        said = host.execute(f'{plat.console} WriteChar {value}', remaining())
+                        if MONITOR_ERROR in said:
+                            raise ValueError('Renode rejected the UART stimulus: ' + said)
+                    stimulus = dict(bytes=len(uart_input), sha256=hashlib.sha256(uart_input).hexdigest(),
+                                    delay_s=warmup, transport='Renode console WriteChar queue')
                 if until_exit:
-                    ran = _run_sliced(host, flag, seconds, timeout_s)
+                    ran = warmup + _run_sliced(host, flag, seconds-warmup,
+                                              remaining() if uart_input is not None else timeout_s)
                 else:
-                    host.execute(f'emulation RunFor "{seconds}"', timeout_s)
+                    host.execute(f'emulation RunFor "{seconds-warmup}"',
+                                 remaining() if uart_input is not None else timeout_s)
                 host_s = time.monotonic() - t0
                 if analog_host:
                     twin = cosim.stats(host.execute(
@@ -342,4 +376,4 @@ def _run_shared(host, elf: Path, board: str, seconds: float,
     m = EXIT.search(text)
     from .diagnostics import summarize
     return Result(text, int(m.group(1)) if m else None, ran, log, analog,
-                  host_s, summarize(log, token) if diagnostics else None, execution, timing_result)
+                  host_s, summarize(log, token) if diagnostics else None, execution, timing_result, stimulus)

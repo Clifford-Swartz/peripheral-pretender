@@ -5,6 +5,8 @@ import * as path from 'path';
 import {createHash,randomUUID} from 'crypto';
 import {checkTranscript,CaptureHandle,SerialConfig,startSerialCapture,serialByteLimit} from './serial-capture';
 import {planSimulation,simulationRequest} from './firmware-simulation';
+import {acquisitionPlan,challenge,checkChallenge,releasedState,delay,validateAcquisitionEvidence} from './firmware-acquisition';
+import {qualificationFreeze} from './firmware-freeze';
 
 type Args=Record<string,any>;
 interface Dependencies {
@@ -121,6 +123,7 @@ export class FirmwareWorkflow {
             if(child.status!=='passed'||child.hardware_status!=='passed'||child.simulation?.status!=='passed'||child.comparison?.same_elf!==true||
                child.plan?.plan_id!==row.plan.plan_id||child.firmware_sha256!==artifact.sha256||child.recovery_state?.state!=='idle'||child.debugger_disconnected!==true||
                child.simulation?.firmware_sha256!==artifact.sha256||child.simulation?.runner?.exit_code!==0||child.simulation?.runner?.status!=='exit'||child.simulation?.coverage?.gaps?.length)throw Error('Saved case is not a clean passing pair');
+            validateAcquisitionEvidence(row.plan,child);
             for(const serial of [child.serial,child.simulation.serial]){
                 if(!serial||typeof serial.raw_base64!=='string'||typeof serial.raw_sha256!=='string')throw Error('Saved pair is missing raw transcript evidence');
                 const raw=Buffer.from(serial.raw_base64,'base64'),normalized=raw.toString('utf8').replace(/\r\n?/g,'\n');
@@ -190,7 +193,7 @@ export class FirmwareWorkflow {
     async recipePlan(c:Args,configPath:string,text=JSON.stringify(c,null,2)+'\n'){
         configPath=await this.deps.resolve(configPath);
         if(c.version!==1)throw Error('Firmware test recipe requires version: 1');
-        for(const key of Object.keys(c))if(!['version','build_task','build_task_id','program','target','serial','simulation','comparison','debug_expressions','build_timeout_ms'].includes(key))throw Error('Unknown firmware recipe field: '+key);
+        for(const key of Object.keys(c))if(!['version','build_task','build_task_id','program','target','serial','simulation','comparison','debug_expressions','build_timeout_ms','acquisition','qualification_freeze'].includes(key))throw Error('Unknown firmware recipe field: '+key);
         for(const key of Object.keys(c.target??{}))if(!['device','tool','serial','interface'].includes(key))throw Error('Unknown target field: '+key);
         for(const key of Object.keys(c.serial??{}))if(!['usb_serial','baud','timeout_ms','completion_line','start_line','expected_lines','forbidden_lines','max_bytes'].includes(key))throw Error('Unknown serial field: '+key);
         const buildTask=literal(c.build_task,'build_task'),program=await this.deps.resolve(literal(c.program,'program',2048));
@@ -238,7 +241,9 @@ export class FirmwareWorkflow {
             if(!simulation||!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==1||v.uart!=='normalized-bytes')throw Error('Comparison requires simulation and exactly uart: normalized-bytes');
             comparison={uart:'normalized-bytes'};
         }
-        const plan={config_path:configPath,build_task:buildTask,...(taskId?{build_task_id:taskId}:{}),program,target,serial,...(simulation?{simulation}:{}),...(comparison?{comparison}:{}),debug_expressions:expressions,build_timeout_ms:timeout,task};
+        const acquisition=acquisitionPlan(c.acquisition,simulation?.engine,expressions);
+        const freeze=await qualificationFreeze(c.qualification_freeze,p=>this.deps.resolve(p),program,target,simulation);
+        const plan={config_path:configPath,build_task:buildTask,...(taskId?{build_task_id:taskId}:{}),program,target,serial,...(simulation?{simulation}:{}),...(comparison?{comparison}:{}),...(acquisition?{acquisition}:{}),...(freeze?{qualification_freeze:freeze}:{}),debug_expressions:expressions,build_timeout_ms:timeout,task};
         return {...plan,plan_id:hash(text+'\n'+JSON.stringify(plan))};
     }
     async verify(input:string|undefined,planId:unknown){
@@ -247,7 +252,7 @@ export class FirmwareWorkflow {
     }
     private async verifyRun(input:string|undefined,planId:unknown,controller:AbortController,reuse?:Args){
         this.controller=controller;const signal=controller.signal;
-        let capture:CaptureHandle|undefined,sessionId:string|undefined,reportPath:string|undefined;
+        let capture:CaptureHandle|undefined,sessionId:string|undefined,reportPath:string|undefined,released=false;
         let previousArtifact:{original:string;backup:string}|undefined,produced=false;
         const report:Args={run_id:randomUUID(),started_at:new Date().toISOString(),status:'running',phase:'preflight',phases:[]};
         const persist=async()=>{if(reportPath){await fs.writeFile(reportPath+'.tmp',JSON.stringify(report,null,2));await fs.rename(reportPath+'.tmp',reportPath);}};
@@ -286,6 +291,13 @@ export class FirmwareWorkflow {
             const bytes=await fs.readFile(plan.program);report.firmware_sha256=hash(bytes);
             const programmed=await this.deps.resolve(path.join(runDir,'firmware.elf'));await fs.writeFile(programmed,bytes,{flag:'wx'});
             report.programmed_file=programmed;
+            const validateFreeze=async()=>{
+                if(!plan.qualification_freeze)return;
+                const checked=await qualificationFreeze('.pp/qualification-freeze.json',p=>this.deps.resolve(p),plan.program,plan.target,plan.simulation);
+                if(JSON.stringify(checked)!==JSON.stringify(plan.qualification_freeze)||report.firmware_sha256!==checked!.firmware_sha256)throw Error('Qualification freeze changed during the build; no programming started');
+                report.qualification_freeze={...checked,validated_at:new Date().toISOString()};await persist();
+            };
+            await validateFreeze();
             if(reuse&&reuse.plan_id===plan.plan_id&&reuse.firmware_sha256===report.firmware_sha256){
                 for(const expected of reuse.inputs){const current=await this.evidenceFile(expected.path,expected.limit);if(current.sha256!==expected.sha256)throw Error('Retained evidence changed during rebuild');}
                 report.status='reused';report.phase='retained';report.report_path=reportPath;report.fresh_hardware_run=false;
@@ -293,14 +305,17 @@ export class FirmwareWorkflow {
                 report.comparison={status:'retained',same_elf:true,note:'Current rebuilt ELF and approval plan match a retained passing pair. No fresh simulator or hardware execution.'};
                 return report;
             }
+            const stimulus=plan.acquisition?challenge():undefined;
+            if(stimulus)report.acquisition={policy:plan.acquisition,nonce:stimulus.nonce,stimulus:stimulus.stimulus,target_execution:'not_verified'};
             if(plan.simulation){
                 signal.throwIfAborted();await phase('simulation');
                 try{
                     report.simulation=await (this.deps.simulate??simulationRequest)({action:'run',simulation:plan.simulation,elf:programmed,
-                        firmware_sha256:report.firmware_sha256,serial:plan.serial},signal);
+                        firmware_sha256:report.firmware_sha256,serial:plan.serial,...(stimulus?{uart_stimulus:{base64:stimulus.payload.toString('base64'),delay_ms:plan.acquisition!.simulation_delay_ms}}:{})},signal);
                     const simulated=report.simulation.serial;
                     if(simulated){
                         simulated.checks=checkTranscript(plan.serial,simulated);
+                        if(stimulus){simulated.checks.challenge=checkChallenge({...simulated,uart_stimulus:report.simulation.runner?.uart_stimulus},stimulus.nonce,plan.acquisition!.echo_prefix,false);simulated.checks.passed&&=simulated.checks.challenge.passed;}
                         report.simulation.status=['complete','firmware_exit'].includes(simulated.reason)?(simulated.checks.passed?'passed':'failed'):'incomplete';
                     }
                     if(report.simulation.runner?.status==='timeout'){report.simulation.status='incomplete';report.simulation.error='Simulator did not finish before its deadline. The simulator runner currently requires a terminal PP:EXIT line.';}
@@ -310,6 +325,7 @@ export class FirmwareWorkflow {
                     if((e as Args).cleanup_unconfirmed)throw e;}
             }
             if(hash(await fs.readFile(programmed))!==report.firmware_sha256)throw Error('The ELF snapshot changed before programming');
+            await validateFreeze();
             signal.throwIfAborted();await phase('program');
             const launched=await this.deps.debug('start_hardware',{program:programmed,...plan.target,stop_on_entry:true});
             const selected=launched.sessions?.find((s:Args)=>s.target==='physical'&&s.session_id===launched.active_session);
@@ -321,8 +337,29 @@ export class FirmwareWorkflow {
             await phase('serial');capture=(this.deps.capture??startSerialCapture)(plan.serial,signal);
             const identity=await capture.ready;signal.throwIfAborted();
             report.serial_identity=identity;await persist();
-            capture.start();await this.deps.debug('resume',{...entry.current_stop,wait_for_stop_ms:0});
+            if(stimulus){
+                await this.deps.debug('resume',{...entry.current_stop,wait_for_stop_ms:0});report.acquisition.resumed_at=new Date().toISOString();
+                await delay(plan.acquisition!.delay_ms,signal);
+                if(plan.acquisition!.debugger==='released'){
+                    await phase('release');report.acquisition.release_requested_at=new Date().toISOString();await persist();
+                    const detached=await this.deps.debug('control',{session_id:sessionId,action:'detach'});
+                    report.acquisition.detach_result=detached;
+                    if(detached.requested!=='detach'||detached.target_execution!=='not_verified')throw Error('Detach did not attest the requested non-terminating release');
+                    releasedState(detached,report.hardware_host?.generation);
+                    report.acquisition.release_status=await this.deps.debug('status',{});
+                    releasedState(report.acquisition.release_status,report.hardware_host?.generation);
+                    released=true;report.debugger_disconnected=true;report.acquisition.release_confirmed_at=new Date().toISOString();await persist();
+                }
+                signal.throwIfAborted();report.acquisition.capture_started_at=new Date().toISOString();capture.start(stimulus.payload);
+            }else {capture.start();await this.deps.debug('resume',{...entry.current_stop,wait_for_stop_ms:0});}
             const serial=await capture.result;report.serial={...serial,...identity,checks:checkTranscript(plan.serial,serial)};
+            if(stimulus){
+                const proof=checkChallenge(serial,stimulus.nonce,plan.acquisition!.echo_prefix,true);
+                report.serial.checks.challenge=proof;report.serial.checks.passed&&=proof.passed;
+                report.acquisition.completed_at=new Date().toISOString();
+                if(proof.passed)report.acquisition.target_execution='verified_by_fresh_uart_challenge';
+                if(report.serial.checks.passed&&(!plan.simulation||report.simulation?.status==='passed'))validateAcquisitionEvidence(plan,report);
+            }
             if(plan.debug_expressions.length){
                 await phase('inspect');signal.throwIfAborted();
                 const state=await this.deps.debug('status',{});
@@ -345,7 +382,7 @@ export class FirmwareWorkflow {
             }
             try{if(capture)await capture.stop();}catch(e){report.serial_cleanup_error=String(e);report.status='incomplete';}
             if(sessionId){
-                try{await this.deps.debug('control',{session_id:sessionId,action:'stop'});report.debugger_disconnected=true;}
+                try{if(!released)await this.deps.debug('control',{session_id:sessionId,action:'stop'});report.debugger_disconnected=true;}
                 catch(e){report.cleanup_error=String((e as Error).message);report.status='incomplete';}
                 try{
                     const state=await this.deps.debug('status',{});report.recovery_state=state.hardware_host;
@@ -399,6 +436,7 @@ function compareRuns(report:Args){
         for(const line of config.expected_lines)rows.push({check:'expected_line',line,simulation:!s.missing_lines.includes(line),hardware:!h.missing_lines.includes(line)});
         for(const line of config.forbidden_lines)rows.push({check:'forbidden_line_absent',line,simulation:!s.forbidden_lines.includes(line),hardware:!h.forbidden_lines.includes(line)});
         rows.push({check:'firmware_exit_zero_if_present',simulation:s.firmware_exit_code===undefined||s.firmware_exit_code===0,hardware:h.firmware_exit_code===undefined||h.firmware_exit_code===0});
+        if(report.plan.acquisition)for(const check of ['echoed','transmitted'])rows.push({check:'uart_challenge_'+check,simulation:s.challenge?.[check]===true,hardware:h.challenge?.[check]===true});
     }
     const completed=['passed','failed'].includes(sim?.status)&&['passed','failed'].includes(report.hardware_status);
     const gaps=sim?.coverage?.gaps??[],declaredDifferent=rows.some(r=>r.simulation!==r.hardware);

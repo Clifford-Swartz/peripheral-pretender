@@ -609,3 +609,109 @@ fixes the reference probe's DBGCTRL discrepancy with an independent all8-timer
 holdout. A fresh frozen-reference pair agrees on reset state but retains59
 separately resolved long erase intervals. Both original NVM timing failures,
 low-clock synchronization timing and the broader NVM scopes remain open.
+
+## Row-state and command-history controls (2026-11-16)
+
+`APP=nvmhist` adds a reusable exact-C0 characterization recipe. Its 96 records
+cover six raw row states (blank, an all-ones page write, the prior sparse
+pattern, a zero word, zero page and zero row), explicit 0/240000-cycle quiet
+intervals, RAM polling/IRQ completion and four rotated repeats. All data and
+status checks stay active. Only the last main row at 0x7FF00 is writable;
+commands are ER/WP/PBC, with no lock/security/configuration-row operations.
+WP accepts ADDR within its page because page-buffer stores update that register;
+ER requires the exact scratch-row base. The initial simulation rejection of an
+overly strict page-alignment guard is retained as preflight development.
+
+Measurements are stored in SRAM, with no UART output during collection.
+Preparation erases also retain their two fast-counter values and separate-clock
+read spans. The first preparation's prior raw contents are not asserted; later
+preparations follow a verified erased row. A passing final erase/readback and
+owned control/vector/IRQ/timer-clock restoration are required. The independent
+OSCULP32K reference uses the same conservative pre/post calibration and sampling
+intervals as `nvmref`; it is not an absolute clock or PVT qualification.
+
+Two unchanged-ELF physical/Renode pairs complete. In the 192 target and 192
+preparation erase samples, silicon retains 189 and 187 original-window outliers
+respectively; all 376 are independently resolved long intervals. No fast-counter
+or separate-reference disagreement is discarded. Long intervals survive all
+six states, both quiet intervals and both completion paths. The unchanged
+frozen `nvmref` control adds 64 long erases and one write outlier in 128 samples.
+Four or eight samples per condition cannot establish a distribution or exclude
+other state/history effects. No internal NVM mechanism or timing correction
+is inferred, and the Renode timing profiles remain unchanged.
+
+Analyze completed child reports with:
+
+```powershell
+python scripts/analyze_nvm_history.py FIRST_CHILD_REPORT SECOND_CHILD_REPORT --frozen FROZEN_RECEIPT --output NEW_ANALYSIS
+```
+
+The analyzer requires exact probe/revision, the frozen source archive and ELF,
+complete diagnostics, raw UART integrity, every scheduled case and verified
+idle/empty-job cleanup. It retains preparation outliers separately from the
+target erases. The current record is
+[`jh01-nvm-history-2026-11-16.json`](../../../models/evidence/jh01-nvm-history-2026-11-16.json).
+The suite now contains 30 standard cases, 49 with characterization, 32 with
+workflows and 51 with both. The 44 dated case rows contain 42 diagnostic/subset
+passes and the same two historical timing divergences, rather than a fresh full
+matrix. No full NVM mode is promoted.
+
+All these measurements run with a debugger attached. Next implement and verify
+autonomous execution/serial acquisition after official probe release, including
+proof that the target runs and the same firmware is loaded, then compare this
+state matrix. Debug attachment is a remaining acquisition variable, not an
+identified cause. Continue clock/reset/PAC/ECC master/access modes independently.
+The reviewed NVMCTRL debug errata describe debug ECC correction and debugger-only
+DBGCTRL writes; they do not identify a mechanism for these observations
+([DS80001000H, sections 4.3.1–4.3.2](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/Errata/PIC32CM-JH00-JH01-Family-Silicon-Errata-and-Data-Sheet-Clarifications-DS80001000.pdf)).
+
+The next [debug-release control](../../../models/evidence/jh01-debug-release-2026-11-16.json)
+proves fresh UART challenge/progress after the public PP detach action and
+verified empty-job cleanup. It performs no NVM commands. The stimulus must now
+be bound into saved firmware recipes, with a reviewed startup gate, before the
+NVM matrix can be compared after release. Both original timing failures and
+all wider NVM acceptance scopes remain open; debugger attachment is still an
+acquisition variable rather than an established cause.
+
+The later saved-acquisition record
+(`models/evidence/jh01-saved-acquisition-2026-11-16.json`) verifies this protocol
+through the production firmware recipe/suite runner, with same-ELF Renode and
+physical attached/released controls. Fresh-host resumption retains both cases
+after rebuild/evidence checks without reprogramming. The acceptance image still
+issues no NVM commands. The next experiment is a reviewed nonce-gated NVM
+history image using these saved acquisition policies; both historical timing
+failures and the original expectations remain open.
+
+The [released-history record](../../../models/evidence/jh01-nvm-released-acquisition-2026-11-16.json)
+now runs the original matrix behind that gate on one identical ELF. Four fresh
+pairs alternate attached/released order. Hardware retains 192/192 long target
+erases in each mode; preparation counts are 191/192 attached and 192/192
+released. All 767 long intervals are supported by the separate clock, with zero
+counter/reference disagreements. Renode remains nominal. The original timing
+windows, model constants and both historical timing failures are unchanged.
+Owned-backend release alone does not remove the difference in this setup;
+physical probe absence and core-debug state remain unattested.
+
+The optional gate precedes every NVM command, restores its startup SysTick and
+flushes the echo before the buffered matrix. The ungated application's loadable
+segments match its previous frozen image exactly. Analysis preserves the raw
+bytes and removes only the three declared startup lines for the original strict
+parser. A late-snapshot development run is retained separately and excluded
+from the accepted four pairs. Normal hello firmware is restored.
+
+Next make snapshot generation and its prelaunch enforcement a portable repository
+command, then test a separately reviewed unoccupied main-flash row versus the
+repeatedly used last row. Verify exact geometry, no image overlap and read-only
+lock state; keep command, independent-clock and cleanup guards. Neither row
+history nor a physical timing mechanism has been established as the cause.
+
+The [repository freeze gate](../../../models/evidence/jh01-qualification-freeze-2026-11-16.json)
+now supplies that step through a CLI/task in the current source checkout. It
+checks source/workspace/ELF archives before native host launch; PP binds the
+snapshot into approval and checks after build and before programming. Missing
+snapshots are rejected before opening a host. Default challenge pairs and
+fresh-host reuse pass on the board; NVM snapshot geometry/RAM checks pass without
+probe I/O. This adds no physical NVM timing samples and changes no nominal
+window/model constant. The earlier findings and both timing failures remain
+open. Refresh the clean-clone checkpoint before publication, then pursue the
+separately reviewed reserved-row comparison.

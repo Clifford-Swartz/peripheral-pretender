@@ -1376,3 +1376,249 @@ are unchanged in this code checkpoint. Raw software receipts are local
 are not dependencies for generating new board recipes. GitHub publication and
 a full portable historical-evidence export remain separate work. No additional
 physical cases, modes or completed board-goal tasks are claimed here.
+
+### NVM row-state checkpoint (2026-11-16)
+
+Current primary:
+[`jh01-nvm-history-2026-11-16.json`](../../models/evidence/jh01-nvm-history-2026-11-16.json).
+The reusable `nvmhist` recipe adds six verified row states, two quiet intervals,
+RAM IRQ/poll and four rotated repeats, with UART deferred until collection ends.
+Two identical-image pairs retain 376 independently resolved long intervals in
+384 target/preparation erase samples. Long intervals occur across every tested
+state and completion path, including already-erased rows and the 5ms delay.
+The unchanged reference control retains 64 long erases and one write outlier.
+No counters/references disagree; the original timing windows and model timings
+remain unchanged. This narrows the experiment without establishing a cause.
+
+The catalog has 30 standard cases, 49 with characterization, 32 with workflows
+and 51 with both. The 44 dated scopes are 42 diagnostic/subset passes and two
+retained timing divergences, not a uniform fresh matrix. All 832 modes, five
+previously passed scopes and 60 pending tasks remain. Normal hello firmware is
+restored, with owned jobs idle and existing demo/backend identities retained.
+Next implement a verified autonomous execution/capture control after official
+probe release; debugger attachment remains an unseparated acquisition variable.
+Other feasible NVM and peripheral modes remain on their existing queues.
+
+### Verified owned-debugger release (2026-11-16)
+
+Current primary:
+[`jh01-debug-release-2026-11-16.json`](../../models/evidence/jh01-debug-release-2026-11-16.json).
+The public `workspace_debug_control` detach action is available only for a live
+owned hardware session with `supportTerminateDebuggee`. It sends
+`disconnect(terminateDebuggee=false, restart=false)` and verifies an ended
+session and idle/empty owned job. Unsupported suspend selection is not sent.
+The action reports target execution as unverified: disconnect alone is not
+evidence that firmware continues running.
+
+A new opt-in UART start stimulus is bounded to 1–1024 bytes and transmitted
+only when its capture handle is explicitly armed. Default capture sends no
+bytes. The challenge fixture waits for 32 fresh hex bytes and newline, echoes
+the nonce and reports three positive progress intervals. The native suite opens
+the exact physical UART before resume, verifies public detach/owned cleanup,
+then transmits the challenge. Its attached control uses the same frozen ELF.
+The same firmware also passes Renode with its independently recorded input.
+Renode's input is a monitor console queue; no UART electrical/throughput parity
+is inferred. Existing no-input execution is retained and regression checked.
+
+For this Windows/VS Code/MPLAB combination, VS Code follows the adapter's
+termination and successful disconnect response with one further non-terminating
+disconnect. The already-closed adapter rejects it as uninitialized. The trace
+is retained; no terminate request or terminateDebuggee=true request is accepted.
+The fresh response after empty-job confirmation proves progress after PP's
+owned backend release. The unrelated protected backend remains running.
+Physical probe removal and cleared core-debug state are not established.
+Cortex-M0+ core debug registers are not processor-accessible
+([CMSIS 6.1.0 Cortex-M0+ header](https://raw.githubusercontent.com/ARM-software/CMSIS_6/v6.1.0/CMSIS/Core/Include/core_cm0plus.h)).
+
+Repeat the separate acceptance workflow in a new isolated workspace:
+
+```powershell
+python scripts/prepare_firmware_release_fixture.py C:\PP-Qualification\release --board ev29g58a --serial LOCAL_PROBE --revision 2
+python scripts/run_release_reference.py C:\PP-Qualification\release
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\release --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite board-release --report release-result.json --timeout 600
+```
+
+Use the local prerequisite checker and native Code path, optional explicit
+vendor `--packs-dir`, and actual local `--preserve-pid` values. Changing firmware
+invalidates the prepared ELF hash; prepare a new reviewed image. A repeat of the
+same frozen image can use a fresh `--output` for the Renode reference; successful
+references update the fixture's hash-bound reference pointer. Capture and release
+artifacts remain immutable.
+
+The new workflow observation brings the dated baseline to 45 rows: 43 scoped
+diagnostic/workflow passes and two historical timing divergences. The ordinary
+catalog remains 30 standard / 49 characterization / 32 workflow / 51 combined
+cases; this release workflow is not an ordinary fixed-UART matrix case. No mode
+or task is promoted. Next bind the host-generated stimulus and after-release
+acquisition phase into saved firmware recipes, preserve all cleanup/cancellation
+guards, then run the NVM history matrix under both acquisition methods. This
+acquisition prerequisite does not identify or repair the NVM timing mechanism.
+
+### Saved challenge acquisition (2026-11-16)
+
+Current primary:
+[`jh01-saved-acquisition-2026-11-16.json`](../../models/evidence/jh01-saved-acquisition-2026-11-16.json).
+The production `firmware_plan` / `firmware_verify` and suite tools accept an
+explicit recipe field:
+
+```json
+"acquisition": {
+  "debugger": "released",
+  "echo_prefix": "release-echo nonce=",
+  "delay_ms": 200,
+  "simulation_delay_ms": 10
+}
+```
+
+`debugger` selects `attached` or `released`. Both delays are required integers
+from 1 to 1000ms: `delay_ms` is host settling time after physical resume, while
+`simulation_delay_ms` is virtual time before Renode queues input. PP generates
+one random 128-bit lowercase hex nonce plus newline per fresh paired run. The
+same bytes are used in Renode and on hardware. The firmware must wait for that
+challenge and print one complete `echo_prefix + nonce` line. The report retains
+the nonce, payload hash, model/physical transmission receipts and phase times.
+Firmware self-checks, full device identity and ordinary UART expectations still
+apply. Changing acquisition policy invalidates the approval plan fingerprint.
+
+For `released`, capture opens before resume; PP waits the declared settling
+interval, calls the public non-terminating detach action, independently checks
+its ended-session/idle-empty-owned-job result and current status, then arms the
+UART challenge. A failed release or cancellation before arming sends no bytes.
+The detach result retains `target_execution: not_verified`; only the subsequent
+fresh echo supports the acquisition's target-progress claim. Debug expressions
+after release are rejected. Challenge simulation currently requires Renode;
+there is no automatic switch to QEMU input. Omitting `acquisition` preserves the
+existing no-transmit capture sequence.
+
+Generate and run the acceptance pair through the ordinary saved-suite runner:
+
+```powershell
+python scripts/prepare_firmware_acquisition_fixture.py C:\PP-Qualification\acquisition --board ev29g58a --serial LOCAL_PROBE --revision 2
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\acquisition --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite peripherals --cases release-attached,release-released --report acquisition-result.json --timeout 600
+```
+
+Preparation is currently reviewed for this exact native Windows/C0 fixture;
+the production host recipe path contains no board-specific acquisition rule.
+Use local prerequisite paths and protected process IDs, as above. The fixture
+saves `.pp/peripheral-suite.json` plus both recipes. Each case rebuilds once and
+runs one immutable snapshot on Renode and silicon. A fresh native host can use
+`--resume-report` with the saved suite-report path inside the workspace. It
+rebuilds, checks artifact/plan/raw transcript/nonce/release evidence, and records
+`reused` with `fresh_hardware_run: false`. The verified resume performed two
+builds and zero physical executions; it does not count as a fresh board test.
+`scripts/analyze_firmware_acquisition.py` separately audits the frozen source,
+ELF, exact identities, raw UART/progress, release ordering and optional resume.
+
+The dated baseline now has 46 rows: 44 scoped diagnostic/workflow passes and
+two retained NVM timing divergences. The ordinary catalog remains 30 / 49 / 32 /
+51 cases, with 832 mode scopes and 60 pending tasks unchanged. No mode or task
+is promoted. The acceptance firmware issues no NVM commands. Next add the
+challenge barrier to a reviewed NVM history acquisition image, then compare its
+attached/released measurements under unchanged timing windows. Backend release
+is observed; physical probe removal, cleared core-debug state, a timing cause
+and full electrical/peripheral qualification are not established.
+
+### NVM history after owned debugger release (2026-11-16)
+
+Current primary:
+[`jh01-nvm-released-acquisition-2026-11-16.json`](../../models/evidence/jh01-nvm-released-acquisition-2026-11-16.json).
+`prepare_firmware_acquisition_fixture.py --app nvmrelease --repeats 2` saves
+four recipes in attached/released/released/attached order. Every case uses the
+same frozen ELF, the original six row states, 0/5ms quiet intervals, RAM
+IRQ/poll completion and separate-clock brackets. The opt-in firmware hook waits
+after full DID validation and before any NVM command. It restores its temporary
+SysTick setup and flushes the exact challenge echo before measurement begins;
+the measurement loop still buffers every observation until collection ends.
+Only ER/WP/PBC target the last main-flash row. Security, lock and User Row
+configuration writes remain excluded.
+
+Both acquisition modes retain 192/192 independently resolved long target erases.
+Attached preparation erases retain 191/192 long intervals, released preparation
+192/192, for 767 long intervals in 768 target/preparation observations. All
+counter and independent-reference disagreement counts are zero. Renode retains
+the existing nominal timing, with no outliers in either mode. These are
+diagnostic completions; both `nvmctrl` and `nvmprofile` timing failures remain
+open. No timing window/model constant was changed. Releasing the owned backend
+alone is insufficient to remove the difference in this setup; physical probe
+removal and cleared core-debug state are not established.
+
+The ungated `nvmhist` application still produces the same loadable memory
+segments as its earlier frozen image; only debug/file metadata changes in its
+ELF. Existing `nvmref` source is unchanged. The new analyzer validates the exact
+startup protocol and records original UART and derivative parser-input hashes.
+It removes only the three declared startup challenge lines before applying the
+existing strict history parser, including every original timing classification.
+
+An initial runner was launched before its snapshot check completed. That matrix
+is retained as development evidence, with acceptance explicitly false. The
+accepted four-pair repeat uses a completed snapshot before programming. Analysis
+now rejects snapshots whose timestamp follows a case's programming phase, with
+a regression covering that sequencing error. The board has normal hello
+firmware restored and its owned runtime is idle/empty.
+
+The dated baseline has 47 scopes: 45 diagnostic/workflow passes and two retained
+timing divergences. The ordinary catalog remains 30 / 49 / 32 / 51; all 832 modes
+and 60 pending tasks remain, with no promotion. The saved recipes and ordinary
+matrix runner are reusable. Snapshot generation still needs a checked-in
+portable command and a prelaunch enforcement gate; that is pending engineering
+work before this stricter acceptance procedure can run unchanged elsewhere.
+Then compare a separately reviewed, unoccupied reserved main-flash row against
+the repeatedly used last row, checking geometry, image overlap and read-only
+locks first. Row-specific history is a hypothesis, not an established cause.
+
+### Repository source/ELF freeze gate (2026-11-16)
+
+Current primary:
+[`jh01-qualification-freeze-2026-11-16.json`](../../models/evidence/jh01-qualification-freeze-2026-11-16.json).
+The source-checkout procedure now has a repository snapshot command:
+
+```powershell
+python scripts/prepare_firmware_acquisition_fixture.py C:\PP-Qualification\acquisition --board ev29g58a --serial LOCAL_PROBE --revision 2
+python scripts/freeze_firmware_acquisition.py C:\PP-Qualification\acquisition
+python scripts/freeze_firmware_acquisition.py C:\PP-Qualification\acquisition --check
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\acquisition --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite peripherals --report frozen-acquisition.json --timeout 600
+```
+
+For the NVM history image add `--app nvmrelease --repeats 2` to preparation.
+Freeze creation performs no probe I/O. Its NVM checks retain exact C0 geometry,
+the last scratch row, image separation and direct RAM-call checks. This
+milestone tested NVM snapshot generation software-only; the preceding history
+record retains the physical timing findings. Use local Windows prerequisites.
+
+Generated recipes declare
+`"qualification_freeze": ".pp/qualification-freeze.json"`. Missing/changed
+snapshots cause a structured native failure with `launch_started: false` before
+a host opens. PP binds pointer/snapshot hashes into approval, checks after build
+(also before retaining a resume candidate), and checks immediately before
+programming. Changed source, recipes, simulator identity, pointer or ELF cannot
+inherit the old approval. Reports record validation before the programming phase.
+Recipes without this field preserve their existing workflow.
+
+The mutable pointer names an immutable JSON/ZIP pair under
+`.pp/qualification-freezes/`. The archive captures workspace compilation inputs,
+prepared ELF, PP host/model implementation and simulator identities. The pointer,
+build intermediates, run outputs and earlier snapshots are excluded from source
+maps to avoid cycles. Inputs are checked again after archive creation before
+the pointer is published. Refreshing creates new files and retains old evidence;
+changes to frozen qualification metadata also require refresh. Reused results
+require the same snapshot, approval plan and rebuilt ELF.
+
+The generated **PP qualification freeze** task exposes the command through PP's
+existing task tools. For native tests that explicitly protect unrelated
+processes, pass the same `--preserve-pid` arguments to freeze creation and the
+runner. Exact recorded kernel identities are required. The task has no protected
+PID arguments by default. Always use fresh result paths.
+
+The actual default fixture refused an unfrozen launch, then passed both attached/
+released same-ELF pairs after freeze. A fresh native host rebuilt twice and reused
+both results with zero physical sessions. Existing recipe/transport/host checks
+pass; normal hello is restored. Scope is the matching source-checkout workflow
+on one Windows C0 board, not an arbitrary installed VSIX or full peripheral,
+debug-domain or electrical qualification.
+
+The dated baseline has 48 scopes: 46 diagnostic/workflow passes and two retained
+timing divergences. All 832 modes and 60 pending tasks remain unchanged; ordinary
+case counts remain 30 / 49 / 32 / 51. Next prepare a newer source-only Windows
+checkpoint and clean-clone-check the added pipeline before publication.
+Independently review an unoccupied reserved main-flash row for the next timing
+comparison. No NVM timing constant/window is changed.

@@ -9,7 +9,7 @@
   "device": "pic32cm5164jh01048",
   "fidelity": {
     "level": "datasheet",
-    "checked": "Independent C0 all-eight-timer holdout passes64 disabled-reset cases on silicon before repair and exposes32 old-model DBGCTRL mismatches. Model31 opts this measured revision into retention on disabled SWRST while full/system reset and generic defaults remain unchanged. Three fresh physical/Renode pairs pass; frozen main/DF ECC traces replay unchanged. Both historical NVM timing failures remain open; no full mode is promoted.",
+    "checked": "Repository freeze command/task captures immutable workspace, PP implementation, ELF and simulator identities. Native preflight refuses an unfrozen host; PP binds snapshot approval and rechecks after build and before programming. Two same-ELF physical/Renode challenge pairs and zero-program fresh-host resume pass. NVM snapshot geometry/RAM checks are software-only here; both earlier NVM timing failures remain open.",
     "comparisons": {
       "hardware_compared": true,
       "scope": [
@@ -39,7 +39,7 @@
         "ICM",
         "NVIC"
       ],
-      "evidence": "models/evidence/jh01-tc-software-reset-2026-11-16.json",
+      "evidence": "models/evidence/jh01-qualification-freeze-2026-11-16.json",
       "limitations": [
         "ICM: implement independent custom IV, automatic monitoring/region commands, RBE/RWC/RSU/URAD operations, undefined/enabled-state/width access and AHB/APBC/PAC checks, source/descriptor/hash bus/ECC errors and partial writes, active-reset/sleep/debug/timing. Unused writeback digest tails, long/cyclic list boundaries and all other untested cases remain unqualified.",
         "Exact PIC32CM5164JH01048 C0/revision2 only. All53 descriptor instances now have source-reviewed plans/832 prospective entries, retaining all717 prior scopes and adding115 across ten families. No mode is promoted by review; broader mode/board/electrical qualification remains unfinished.",
@@ -84,7 +84,12 @@
         "NVM READY/ERROR IRQ:32 manual main/data operation sequences and52 handler entries agree, including source clear/mask versus latched CPU pending state and READY controls. Full expectations execute in firmware. ECC-counter/capture combinations, other masks/races and timing/full-mode qualification remain open.",
         "ECC IRQ/counter: independent main/DF holdouts verify pre-read counter/SERR/kind coupling. Both optional constructor policies default false and only exact C0 selects both. The reviewed IRQ/counter data-access scope has paired mask/W1C/counter/capture evidence on both arrays; complete NVM/ECC decoding, other locations/error pairs/masters/debug/PAC/cache/clock/reset/power/timing/PVT/electrical acceptance remain unqualified. Historical timing failures stay open.",
         "Read-side timing control:two unchanged-ELF runs retain98/384 original nominal outliers (96erase/2write), with erase tails in all12 READMODE/main-cache/RWS configurations and both RAM IRQ/poll paths; both counters agree. Settings do not eliminate the measured tails. Diagnostic completion does not establish timing parity; historical timing failures and electrical/PVT work stay open.",
-        "TC reset: model31 preserves DBGCTRL across disabled SWRST on exact C0, independently verified on all8 timers/COUNT8/COUNT16 plus held-out COUNT32 reference controls on TC0/TC2. Defaults and full/system reset remain unchanged. Only this reset subset is qualified; full timer modes, low-clock sync timing and historical NVM READY timing failures remain open."
+        "TC reset: model31 preserves DBGCTRL across disabled SWRST on exact C0, independently verified on all8 timers/COUNT8/COUNT16 plus held-out COUNT32 reference controls on TC0/TC2. Defaults and full/system reset remain unchanged. Only this reset subset is qualified; full timer modes, low-clock sync timing and historical NVM READY timing failures remain open.",
+        "Row-state control: two frozen-image runs retain376 independently resolved long intervals in384 target/preparation erases across six verified raw states,0/5ms quiet intervals and RAM IRQ/poll, with deferred UART. The unchanged reference control retains64 long erases and one write outlier. No timing constants/windows or full mode statuses change. Autonomous acquisition after verified probe release remains untested; debugger attachment is not established as a cause.",
+        "Debug release: public non-terminating detach plus fresh UART challenge/progress passes on one Windows C0 board; physical removal/C_DEBUGEN and NVM after-release behavior remain unqualified.",
+        "Saved acquisition: attached/released same-ELF challenge recipes and zero-program fresh-host resume pass on one C0 board. No NVM after-release measurements or physical probe/core-debug/electrical qualification.",
+        "NVMCTRL released acquisition:192/192 long target erases in both attached and released modes, plus191/192 and192/192 preparation outliers, independently confirmed. Owned-backend release alone does not remove the difference. Timing failures, physical debug-domain and PVT limits remain open.",
+        "Qualification freeze: source-checkout CLI/task and native/PP pre-program gates pass on one Windows C0 board. NVM snapshot generation is software-only; both NVM timing failures, wider modes and electrical qualification remain open."
       ],
       "additional_evidence": [
         "models/evidence/jh01-sram-ecc-2026-11-15.json",

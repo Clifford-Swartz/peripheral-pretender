@@ -226,6 +226,40 @@ def request(tmp_path, monkeypatch):
     return dict(simulation=p, elf=str(elf), firmware_sha256=sim.sha(elf), serial={"completion_line": "PP:EXIT 00"})
 
 
+def test_saved_uart_stimulus_reaches_the_runner_with_canonical_bytes(tmp_path, monkeypatch):
+    import base64,hashlib,tools.pp
+    req=request(tmp_path,monkeypatch);req['simulation']['engine']='renode'
+    payload=b'0123456789abcdef0123456789abcdef\n'
+    req['uart_stimulus']=dict(base64=base64.b64encode(payload).decode(),delay_ms=10)
+    receipt=dict(bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest(),delay_s=.01,transport='Renode console WriteChar queue')
+    def run(options):
+        assert options.uart_input==payload and options.uart_input_delay_s==.01
+        options.on_uart(b'PASS\nPP:EXIT 00\n')
+        return SimpleNamespace(status='exit',to_dict=lambda:dict(unimplemented_summary={'counts':{}},diagnostics={'available':True},uart_stimulus=receipt))
+    monkeypatch.setattr(tools.pp,'run',run)
+    assert sim.execute(req)['runner']['uart_stimulus']==receipt
+
+
+@pytest.mark.parametrize('stimulus',[
+    None,{},[],dict(base64='eA==',delay_ms=True),dict(base64='eA==',delay_ms=0),
+    dict(base64='eA==',delay_ms=1001),dict(base64='',delay_ms=1),
+    dict(base64='eA=!',delay_ms=1),dict(base64='eB==',delay_ms=1),
+    dict(base64='eA==',delay_ms=1,extra=True),dict(base64='eA=='*400,delay_ms=1),
+])
+def test_invalid_saved_stimulus_cannot_launch_a_simulator(tmp_path,monkeypatch,stimulus):
+    import tools.pp
+    req=request(tmp_path,monkeypatch);req['simulation']['engine']='renode';req['uart_stimulus']=stimulus
+    monkeypatch.setattr(tools.pp,'run',lambda _:pytest.fail('Invalid stimulus must be refused before simulator launch'))
+    with pytest.raises(ValueError):sim.execute(req)
+
+
+def test_saved_monitor_input_does_not_silently_select_a_different_qemu_transport(tmp_path,monkeypatch):
+    import tools.pp
+    req=request(tmp_path,monkeypatch);req['uart_stimulus']=dict(base64='eA==',delay_ms=1)
+    monkeypatch.setattr(tools.pp,'run',lambda _:pytest.fail('No implicit transport fallback'))
+    with pytest.raises(ValueError,match='requires Renode'):sim.execute(req)
+
+
 def test_runtime_access_gaps_do_not_become_clean_coverage(tmp_path, monkeypatch):
     import tools.pp
     req = request(tmp_path, monkeypatch)

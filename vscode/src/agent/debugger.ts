@@ -55,7 +55,7 @@ export const debugTools:McpTool[]=[
     tool('set_expression','Set an expression already evaluated in this frame at the current stop, when the adapter supports it. Changes target state. Refresh stack/scopes/evaluation afterward and verify readback; previous inspection handles are invalidated.',{...stopped,frame_id:integer,expression:{type:'string'},value:{type:'string'}},['session_id','stop_id','frame_id','expression','value']),
     tool('read_memory','Read at most 4096 bytes through DAP; reports unreadable bytes without filling them with zeros. Requires adapter support.',{...stopped,memory_reference:{type:'string'},offset:{type:'integer',minimum:-65536,maximum:65536},count:{type:'integer',minimum:1,maximum:4096}},['session_id','stop_id','memory_reference','count']),
     tool('disassemble','Read at most 100 instructions through DAP when supported.',{...stopped,memory_reference:{type:'string'},count:{type:'integer',minimum:1,maximum:100}},['session_id','stop_id','memory_reference']),
-    tool('control','Pause, continue, step over/in/out, restart, or end a shared debug session. Continue/steps/restart require the current stopped stop_id. Restart requires adapter support, may reprogram the current ELF, and must be verified by inspecting the resulting stop. Omit granularity except for steps. Hardware source steps may need a free breakpoint slot.',{...stopped,thread_id:integer,action:{type:'string',enum:['pause','continue','next','stepIn','stepOut','restart','stop']},granularity:{type:'string',enum:['statement','instruction'],description:'Only for next/stepIn/stepOut.'}},['session_id','action']),
+    tool('control','Pause, continue, step over/in/out, restart, stop, or detach a shared debug session. Detach is only for owned hardware with adapter terminateDebuggee selection: it requests no target termination and verifies debugger release. Independent evidence is still required to prove target execution. Continue/steps/restart require the current stopped stop_id. Restart requires adapter support, may reprogram the current ELF, and must be verified by inspecting the resulting stop. Omit granularity except for steps. Hardware source steps may need a free breakpoint slot.',{...stopped,thread_id:integer,action:{type:'string',enum:['pause','continue','next','stepIn','stepOut','restart','stop','detach']},granularity:{type:'string',enum:['statement','instruction'],description:'Only for next/stepIn/stepOut.'}},['session_id','action']),
 ];
 
 function bounded(value:unknown,min:number,max:number,fallback?:number):number{
@@ -428,6 +428,27 @@ export class DebugTools implements vscode.Disposable{
             return {stop_id:r.stopId,instructions};
         }
         if(name==='workspace_debug_control'){
+            if(a.action==='detach'){
+                if(r.session.type!==hardwareType)throw new Error('Detach requires a live PP-owned hardware session.');
+                if(r.capabilities.supportTerminateDebuggee!==true)throw new Error('Adapter does not advertise terminateDebuggee selection; detach is unavailable.');
+                const host=hardwareHost(),generation=r.session.configuration.ppHardware?.generation;
+                let timer:NodeJS.Timeout|undefined;
+                try{
+                    await Promise.race([r.session.customRequest('disconnect',{terminateDebuggee:false,restart:false}),
+                        new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Hardware detach response timed out')),30000);})]);
+                }finally{
+                    if(timer)clearTimeout(timer);
+                    await host.stop(false,generation);
+                }
+                const deadline=Date.now()+10000;
+                while(vscode.debug.activeDebugSession?.id===r.session.id&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,25));
+                const state=host.status();
+                if(vscode.debug.activeDebugSession||state.generation!==generation||state.state!=='idle'||
+                   state.process_guard?.stopped!==true||state.process_guard.observed_processes!==0)
+                    throw new Error('Hardware detach release is unconfirmed; inspect debug_status before continuing.');
+                return {requested:'detach',...this.status(),hardware_host:state,target_execution:'not_verified',
+                    note:'Debugger released without requesting target termination. Verify target execution through UART or another independent observation.'};
+            }
             if(a.action==='stop'){
                 if(r.session.type===hardwareType){
                     let timer:NodeJS.Timeout|undefined;

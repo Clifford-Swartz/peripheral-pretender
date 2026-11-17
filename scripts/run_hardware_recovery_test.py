@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -89,7 +90,7 @@ def main() -> int:
                     help="Crash the isolated vendor backend or the helper extension host")
     ap.add_argument("--manual-launch", action="store_true",
                     help="Use the ordinary VS Code hardware launch configuration for the first session")
-    ap.add_argument("--suite", choices=["recovery", "firmware", "firmware-chat", "discovery", "onboarding", "onboarding-chat", "paired", "paired-chat", "board-paired", "peripherals", "board-debug", "board-breakpoints"], default="recovery")
+    ap.add_argument("--suite", choices=["recovery", "firmware", "firmware-chat", "discovery", "onboarding", "onboarding-chat", "paired", "paired-chat", "board-paired", "peripherals", "board-debug", "board-breakpoints", "board-release"], default="recovery")
     args = ap.parse_args()
     if len(set(args.preserve_pid)) != len(args.preserve_pid):
         ap.error('Each --preserve-pid must identify a different process')
@@ -126,16 +127,37 @@ def main() -> int:
     if any(not 1 <= pid <= 2147483647 for pid in args.preserve_pid):
         ap.error("Preserved PIDs require positive bounded IDs")
     root, report = args.workspace.resolve(), args.report.resolve()
+    freeze_preflight = None
     if args.resume_report:
         args.resume_report=(root/args.resume_report).resolve() if not args.resume_report.is_absolute() else args.resume_report.resolve()
     marker = root.parent / "PP-HARDWARE-FIXTURE"
     legacy = root.parent / "PP-TEST-FIXTURE"
     owned_mplab = args.suite == "onboarding" and legacy.is_file() and legacy.read_text(encoding="utf8").strip() == "isolated MPLAB bridge test"
-    board_fixture = args.suite in ("board-paired", "peripherals", "board-debug", "board-breakpoints") and marker.is_file() and marker.read_text(encoding="utf8").strip() == "isolated firmware board acceptance"
+    board_fixture = args.suite in ("board-paired", "peripherals", "board-debug", "board-breakpoints", "board-release") and marker.is_file() and marker.read_text(encoding="utf8").strip() == "isolated firmware board acceptance"
     if board_fixture:
         fixture = json.loads((root / "fixture.json").read_text())
-        if fixture.get("device") != args.device or fixture.get("serial") != args.serial or fixture.get("scenario") != ("peripheral-matrix" if args.suite in ('peripherals','board-debug','board-breakpoints') else "board-hello"):
+        scenario = 'board-release' if args.suite == 'board-release' else ('peripheral-matrix' if args.suite in ('peripherals','board-debug','board-breakpoints') else 'board-hello')
+        if fixture.get("device") != args.device or fixture.get("serial") != args.serial or fixture.get("scenario") != scenario:
             ap.error("Device and serial must match the isolated board fixture exactly")
+        if fixture.get('qualification_freeze_required'):
+            try:
+                sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+                from tools.pp.qualification_freeze import verify as verify_qualification_freeze
+                freeze_preflight=verify_qualification_freeze(root)
+                if freeze_preflight['device']!=args.device or freeze_preflight['probe_serial']!=args.serial:
+                    raise ValueError('Qualification freeze target mismatch')
+                frozen=json.loads(Path(freeze_preflight['snapshot_path']).read_text(encoding='utf-8'))
+                if {p['ProcessId'] for p in frozen['protected_processes']}!=set(args.preserve_pid):
+                    raise ValueError('Use exactly the protected process IDs recorded in this qualification freeze')
+                if sorted(process_identities(args.preserve_pid),key=lambda p:p['ProcessId'])!=sorted(frozen['protected_processes'],key=lambda p:p['ProcessId']):
+                    raise ValueError('Protected process identity changed after qualification freeze')
+            except Exception as exc:
+                if report.exists() or not report.parent.is_dir():ap.error('Use a fresh qualification report path in an existing folder')
+                with report.open('x',encoding='utf-8') as stream:
+                    json.dump(dict(ok=False,phase='qualification_freeze_preflight',launch_started=False,
+                        physical_programming=False,error=str(exc)),stream,indent=2)
+                print(json.dumps(dict(ok=False,launch_started=False,report=str(report))))
+                return 1
         if args.cancel_case and fixture.get('matrix_resume_acceptance',{}).get('cancel_case') != args.cancel_case:
             ap.error("Cancellation requires the prepared intentionally waiting fixture case")
     elif args.device != "AVR64EA48":
@@ -153,7 +175,7 @@ def main() -> int:
     command = [str(args.code.resolve()), "--user-data-dir", str(profile),
                "--extensions-dir", str(Path.home() / ".vscode/extensions"),
                "--extensionDevelopmentPath=" + str(repo / "vscode"),
-               "--extensionTestsPath=" + str(repo / "vscode/test" / {"recovery": "hardware-recovery-suite.js", "firmware": "hardware-workflow-suite.js", "firmware-chat": "hardware-workflow-chat-suite.js", "discovery": "hardware-discovery-suite.js", "onboarding": "firmware-onboarding-suite.js", "onboarding-chat": "firmware-onboarding-chat-suite.js", "paired": "firmware-paired-suite.js", "paired-chat": "firmware-paired-chat-suite.js", "board-paired": "firmware-board-paired-suite.js", "peripherals": "firmware-peripheral-suite.js", "board-debug":"board-debug-suite.js", "board-breakpoints":"board-breakpoints-suite.js"}[args.suite]),
+               "--extensionTestsPath=" + str(repo / "vscode/test" / {"recovery": "hardware-recovery-suite.js", "firmware": "hardware-workflow-suite.js", "firmware-chat": "hardware-workflow-chat-suite.js", "discovery": "hardware-discovery-suite.js", "onboarding": "firmware-onboarding-suite.js", "onboarding-chat": "firmware-onboarding-chat-suite.js", "paired": "firmware-paired-suite.js", "paired-chat": "firmware-paired-chat-suite.js", "board-paired": "firmware-board-paired-suite.js", "peripherals": "firmware-peripheral-suite.js", "board-debug":"board-debug-suite.js", "board-breakpoints":"board-breakpoints-suite.js", "board-release":"board-release-suite.js"}[args.suite]),
                "--disable-extension", "ms-vscode.cmake-tools",
                # PlatformIO activates unrelated setup and logs its inherited
                # environment. This isolated MPLAB/PP fixture does not use it.
@@ -213,7 +235,7 @@ def main() -> int:
                 result = json.loads(report.read_text(encoding="utf8"))
             except (FileNotFoundError, json.JSONDecodeError):
                 pass
-            if isinstance(result.get("ok"), bool) and (args.suite not in ['peripherals','board-debug','board-breakpoints'] or result.get('finished_at')):
+            if isinstance(result.get("ok"), bool) and (args.suite not in ['peripherals','board-debug','board-breakpoints','board-release'] or result.get('finished_at')):
                 native_finished = True
                 time.sleep(2)  # let the native suite finish its normal cleanup
                 break
@@ -236,6 +258,8 @@ def main() -> int:
         except (OSError, json.JSONDecodeError) as error:
             result.update(ok=False, external_error=f"Cannot read final native report: {error}")
     native_ok = result.get('ok') is True
+    if freeze_preflight is not None:
+        result['qualification_freeze_preflight']=freeze_preflight
     if cleanup_error is not None:
         result.update(ok=False, external_cleanup_error=cleanup_error)
     if args.preserve_pid:

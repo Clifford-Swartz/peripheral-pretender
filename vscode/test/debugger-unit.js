@@ -56,6 +56,7 @@ async function run(){
   await assert.rejects(()=>tools.call('workspace_debug_start',{program:elf,revision:1.5}),/integer/);
   let value=await tools.call('workspace_debug_start',{program:elf,board:'ev15n46a'});assert(value.started);
   let state=value.sessions[0],args={session_id:state.session_id,stop_id:state.stop_id};assert.equal(state.state,'stopped');
+  await assert.rejects(()=>tools.call('workspace_debug_control',{session_id:state.session_id,action:'detach'}),/owned hardware/);
   tracker.onDidSendMessage({type:'event',event:'stopped',body:{threadId:1,reason:'data breakpoint',hitBreakpointIds:[1000000001,1000000001,'2',-1,NaN,2**31]}});
   value=await tools.call('workspace_debug_status',{});assert.deepEqual(value.current_stop.hit_breakpoint_ids,[1000000001,-1]);value.current_stop.hit_breakpoint_ids.push(7);assert.deepEqual((await tools.call('workspace_debug_status',{})).current_stop.hit_breakpoint_ids,[1000000001,-1]);
   tracker.onDidSendMessage({type:'event',event:'continued'});assert.equal((await tools.call('workspace_debug_status',{})).sessions[0].hit_breakpoint_ids,undefined);stopped();
@@ -219,6 +220,29 @@ async function run(){
   host.prepare=async(_config,signal)=>new Promise((_,reject)=>{assert(signal);preparationPending=true;signal.addEventListener('abort',()=>reject(Error('controlled preparation cancelled')),{once:true});});
   const preparing=tools.call('workspace_debug_start_hardware',hardware),cancelled=assert.rejects(preparing,/cancelled/);
   while(!preparationPending)await new Promise(r=>setTimeout(r,1));tools.cancelLaunches();await cancelled;host.prepare=originalPrepare;
+  const originalStatus=host.status,originalStop=host.stop;let detachCalls=[],detachStops=[],badCleanup=false;
+  host.status=()=>({state:hostState,generation:1,process_guard:{stopped:hostState==='idle'&&!badCleanup,observed_processes:badCleanup?1:0}});
+  host.stop=async(lost,generation)=>{detachStops.push({lost,generation});hostState='idle';const ended=session;vscode.debug.activeDebugSession=undefined;ends.forEach(fn=>fn(ended));};
+  try{
+   hostState='connected';await tools.call('workspace_debug_start_hardware',hardware);
+   const id=session.id;await assert.rejects(()=>tools.call('workspace_debug_control',{session_id:id,action:'detach'}),/terminateDebuggee/);
+   assert.equal(detachStops.length,0);
+   tracker.onDidSendMessage({type:'event',event:'capabilities',body:{capabilities:{supportTerminateDebuggee:true,supportSuspendDebuggee:false}}});
+   session.customRequest=async(command,request)=>{detachCalls.push({command,args:request});assert.equal(command,'disconnect');return {};};
+   host.status=()=>({state:'connected',generation:2});await assert.rejects(()=>tools.call('workspace_debug_control',{session_id:id,action:'detach'}),/live PP/);assert.equal(detachCalls.length,0);
+   host.status=()=>({state:hostState,generation:1,process_guard:{stopped:hostState==='idle'&&!badCleanup,observed_processes:badCleanup?1:0}});
+   const released=await tools.call('workspace_debug_control',{session_id:id,action:'detach'});assert.equal(released.target_execution,'not_verified');assert.equal(released.hardware_host.state,'idle');
+   assert.deepEqual(detachCalls,[{command:'disconnect',args:{terminateDebuggee:false,restart:false}}]);assert.deepEqual(detachStops,[{lost:false,generation:1}]);
+   hostState='connected';await tools.call('workspace_debug_start_hardware',hardware);tracker.onDidSendMessage({type:'event',event:'capabilities',body:{capabilities:{supportTerminateDebuggee:true}}});
+   session.customRequest=async()=>{throw Error('controlled detach rejection');};
+   await assert.rejects(()=>tools.call('workspace_debug_control',{session_id:session.id,action:'detach'}),/controlled detach rejection/);assert.equal(detachStops.length,2);assert.equal(hostState,'idle');
+   hostState='connected';await tools.call('workspace_debug_start_hardware',hardware);tracker.onDidSendMessage({type:'event',event:'capabilities',body:{capabilities:{supportTerminateDebuggee:true}}});
+   session.customRequest=()=>new Promise(()=>{});const realTimeout=global.setTimeout;
+   try{global.setTimeout=(fn,ms,...rest)=>realTimeout(fn,ms===30000?1:ms,...rest);await assert.rejects(()=>tools.call('workspace_debug_control',{session_id:session.id,action:'detach'}),/detach response timed out/);}
+   finally{global.setTimeout=realTimeout;}assert.equal(detachStops.length,3);assert.equal(hostState,'idle');
+   hostState='connected';await tools.call('workspace_debug_start_hardware',hardware);tracker.onDidSendMessage({type:'event',event:'capabilities',body:{capabilities:{supportTerminateDebuggee:true}}});
+   badCleanup=true;session.customRequest=async()=>({});await assert.rejects(()=>tools.call('workspace_debug_control',{session_id:session.id,action:'detach'}),/release is unconfirmed/);
+  }finally{host.status=originalStatus;host.stop=originalStop;hostState='connected';}
   vscode.workspace.isTrusted=false;await assert.rejects(()=>tools.call('workspace_debug_status',{}),/Trust/);
   console.log('PASS: shared debugger state, references, manual-step races, variables, breakpoints, memory limits, command rejection and physical-session isolation.');
  }finally{tools.dispose();}

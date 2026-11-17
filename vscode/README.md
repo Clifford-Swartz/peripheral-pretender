@@ -61,6 +61,38 @@ the board: the next authorized launch creates a fresh helper. The helper uses
 the installed MPLAB extensions and device packs; it can open a separate VS Code
 window. Windows recovery is physically tested on the AVR64EA48 Curiosity Nano.
 
+`workspace_debug_control` also accepts `action: "detach"` for a live owned
+hardware session whose adapter advertises `supportTerminateDebuggee`. It sends
+`disconnect` with `terminateDebuggee: false`, then requires an ended frontend
+session and a verified idle, empty owned worker job. The result leaves target
+execution unverified until independently observed. The separate
+`prepare_firmware_release_fixture.py` → `run_release_reference.py` →
+`run_hardware_recovery_test.py --suite board-release` acceptance workflow proves
+fresh UART challenge/progress after release on one exact PIC32CM JH01 C0 board
+on Windows. It does not attest physical probe removal, cleared core-debug state,
+or the NVM timing behavior after release. See
+[`docs/design/board-qualification.md`](../docs/design/board-qualification.md).
+
+Saved firmware recipes can opt into `acquisition` with `debugger: "attached"`
+or `"released"`, a challenge `echo_prefix`, host `delay_ms` and Renode
+`simulation_delay_ms`. PP uses one fresh 32-hex-byte nonce plus newline per
+paired run, retains transmission receipts and checks the exact echo. Released
+acquisition arms transmission only after verified owned-job release; it cannot
+request later debugger expressions. Default recipes keep the existing capture
+sequence. `prepare_firmware_acquisition_fixture.py` generates the reviewed C0
+attached/released pair for the ordinary saved-suite tools, including evidence
+validation during fresh-host resumption. See the qualification guide for the
+schema, local Windows commands and remaining qualification limits.
+
+New acquisition fixtures save a **PP qualification freeze** task and require
+`.pp/qualification-freeze.json`. The repository command
+`scripts/freeze_firmware_acquisition.py WORKSPACE` creates immutable source/ELF
+artifacts and publishes their pointer; `--check` validates it without probe I/O.
+The native harness checks before opening Code. PP binds its hash into approval
+and checks after build and immediately before programming. Refresh changed
+frozen inputs; old evidence is retained. This requires the matching source
+checkout. See the qualification guide for process guards and scope limits.
+
 For repeatable hardware acceptance, prepare an isolated fixture with
 `scripts/prepare_hardware_chat_fixture.py`, then run
 `scripts/run_hardware_recovery_test.py --help`. Its default fault kills only

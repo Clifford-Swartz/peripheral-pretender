@@ -1,0 +1,579 @@
+{
+  "provenance": "Trimmed real 2026-11-16 public saved-recipe acquisition; tests replace file containers/ELF only and execute no firmware.",
+  "native": {
+    "ok": true,
+    "completed": true,
+    "finished_at": "2026-11-16T23:57:54.741Z",
+    "observed_programs": 2,
+    "observed_builds": 2,
+    "external_process_guard": {
+      "scope": "Explicit unrelated processes before launch and after owned-profile cleanup",
+      "requested_pids": [
+        4112,
+        12132,
+        50752
+      ],
+      "before": [
+        {
+          "ProcessId": 50752,
+          "Name": "mplab_backend64.exe",
+          "birth": "2026-11-16T01:30:48.2862622Z"
+        },
+        {
+          "ProcessId": 4112,
+          "Name": "python.exe",
+          "birth": "2026-11-12T21:37:51.2979962Z"
+        },
+        {
+          "ProcessId": 12132,
+          "Name": "python.exe",
+          "birth": "2026-11-14T00:23:03.1663302Z"
+        }
+      ],
+      "native_completed": true,
+      "native_ok_before_guard": true,
+      "owned_cleanup_completed": true,
+      "after": [
+        {
+          "ProcessId": 50752,
+          "Name": "mplab_backend64.exe",
+          "birth": "2026-11-16T01:30:48.2862622Z"
+        },
+        {
+          "ProcessId": 4112,
+          "Name": "python.exe",
+          "birth": "2026-11-12T21:37:51.2979962Z"
+        },
+        {
+          "ProcessId": 12132,
+          "Name": "python.exe",
+          "birth": "2026-11-14T00:23:03.1663302Z"
+        }
+      ],
+      "missing_or_changed": [],
+      "passed": true
+    },
+    "results": [
+      {
+        "id": "release-attached",
+        "status": "passed",
+        "report_path": "UNIT-REPORT"
+      },
+      {
+        "id": "release-released",
+        "status": "passed",
+        "report_path": "UNIT-REPORT"
+      }
+    ]
+  },
+  "children": [
+    {
+      "status": "passed",
+      "hardware_status": "passed",
+      "firmware_sha256": "1c37031f16436caac297cc3f465667a6b76d13b906525399bcae62d8fc0e6b53",
+      "programmed_file": "UNIT-ELF",
+      "serial_identity": {
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804"
+      },
+      "serial": {
+        "event": "result",
+        "text": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=003b5e590731396bb52a43fe99b09f6a\nrelease-progress sample=0 delta=13312\nrelease-progress sample=1 delta=14058\nrelease-progress sample=2 delta=14057\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+        "startup_text": "",
+        "synchronized": true,
+        "raw_sha256": "bdb3d2d085defc942738eb564948bd9e9ad8e574502ddd20af45313ad88e0a1a",
+        "raw_base64": "UFAgcmVsZWFzZXByb2JlOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQogZGlkPTB4MTEwNjAyMDINCmRldmljZS1maXh0dXJlOiBESUQ9MHgxMTA2MDIwMiBtYXNrPTB4RkZGRkZGRkYgcmV2aXNpb249Mg0KcmVsZWFzZS1yZWFkeTogYXdhaXRpbmcgMzIgaGV4IGJ5dGVzIGFuZCBuZXdsaW5lDQogY2hhbGxlbmdlLWVycm9ycz0weDAwIHVhcnQtZXJyb3JzPTB4MDANCnJlbGVhc2UtZWNobyBub25jZT0wMDNiNWU1OTA3MzEzOTZiYjUyYTQzZmU5OWIwOWY2YQ0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MCBkZWx0YT0xMzMxMg0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MSBkZWx0YT0xNDA1OA0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MiBkZWx0YT0xNDA1Nw0KcmVsZWFzZXByb2JlOiBmcmVzaCBjaGFsbGVuZ2UgYW5kIHRocmVlIHByb2dyZXNzIGludGVydmFscyBjb21wbGV0ZQ0KUFA6RVhJVCAwDQo=",
+        "reason": "complete",
+        "bytes": 503,
+        "duration_ms": 63,
+        "start_transmission": {
+          "bytes": 33,
+          "sha256": "816ff3cb6e415c6468b3bd117dd55f4ea730712505aa38d9ad03271611cf06d4",
+          "duration_ms": 0
+        },
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0,
+          "challenge": {
+            "passed": true,
+            "echoed": true,
+            "transmitted": true
+          }
+        }
+      },
+      "acquisition": {
+        "policy": {
+          "debugger": "attached",
+          "echo_prefix": "release-echo nonce=",
+          "delay_ms": 200,
+          "simulation_delay_ms": 10
+        },
+        "nonce": "003b5e590731396bb52a43fe99b09f6a",
+        "stimulus": {
+          "bytes": 33,
+          "sha256": "816ff3cb6e415c6468b3bd117dd55f4ea730712505aa38d9ad03271611cf06d4"
+        },
+        "target_execution": "verified_by_fresh_uart_challenge",
+        "resumed_at": "2026-11-16T23:57:14.981Z",
+        "capture_started_at": "2026-11-16T23:57:15.191Z",
+        "completed_at": "2026-11-16T23:57:15.279Z"
+      },
+      "debugger_disconnected": true,
+      "recovery_state": {
+        "state": "idle",
+        "generation": 1,
+        "serial": "MC020093005RYN000804",
+        "process_guard": {
+          "kind": "windows-job",
+          "protocol": 1,
+          "active": false,
+          "supervisor_pid": 65040,
+          "supervisor_birth": "639304702035710445",
+          "root_pid": 72476,
+          "observed_processes": 0,
+          "stopped": true,
+          "cleanup_verified_by": "empty-kernel-job"
+        }
+      },
+      "hardware_host": {
+        "state": "connected",
+        "generation": 1,
+        "serial": "MC020093005RYN000804",
+        "worker_pid": 72092,
+        "worker_birth": "639304702055840829",
+        "process_guard": {
+          "kind": "windows-job",
+          "protocol": 1,
+          "active": true,
+          "supervisor_pid": 65040,
+          "supervisor_birth": "639304702035710445",
+          "root_pid": 72476,
+          "observed_processes": 12,
+          "stopped": false
+        }
+      },
+      "comparison": {
+        "same_elf": true
+      },
+      "plan": {
+        "target": {
+          "device": "PIC32CM5164JH01048",
+          "tool": "PKOB nano",
+          "serial": "MC020093005RYN000804",
+          "interface": "SWD"
+        },
+        "serial": {
+          "usb_serial": "MC020093005RYN000804",
+          "baud": 115200,
+          "timeout_ms": 30000,
+          "completion_line": "PP:EXIT 0",
+          "max_bytes": 65536,
+          "expected_lines": [
+            "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+            "device-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2",
+            "release-ready: awaiting 32 hex bytes and newline",
+            " challenge-errors=0x00 uart-errors=0x00",
+            "releaseprobe: fresh challenge and three progress intervals complete"
+          ],
+          "forbidden_lines": []
+        },
+        "acquisition": {
+          "debugger": "attached",
+          "echo_prefix": "release-echo nonce=",
+          "delay_ms": 200,
+          "simulation_delay_ms": 10
+        },
+        "simulation": {
+          "board": "ev29g58a",
+          "engine": "renode",
+          "revision": 2
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "firmware_sha256": "1c37031f16436caac297cc3f465667a6b76d13b906525399bcae62d8fc0e6b53",
+        "serial": {
+          "text": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=003b5e590731396bb52a43fe99b09f6a\nrelease-progress sample=0 delta=74806\nrelease-progress sample=1 delta=83199\nrelease-progress sample=2 delta=83195\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+          "startup_text": "",
+          "synchronized": true,
+          "reason": "complete",
+          "bytes": 492,
+          "duration_ms": 6281,
+          "raw_base64": "UFAgcmVsZWFzZXByb2JlOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCiBkaWQ9MHgxMTA2MDIwMgpkZXZpY2UtZml4dHVyZTogRElEPTB4MTEwNjAyMDIgbWFzaz0weEZGRkZGRkZGIHJldmlzaW9uPTIKcmVsZWFzZS1yZWFkeTogYXdhaXRpbmcgMzIgaGV4IGJ5dGVzIGFuZCBuZXdsaW5lCiBjaGFsbGVuZ2UtZXJyb3JzPTB4MDAgdWFydC1lcnJvcnM9MHgwMApyZWxlYXNlLWVjaG8gbm9uY2U9MDAzYjVlNTkwNzMxMzk2YmI1MmE0M2ZlOTliMDlmNmEKcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MCBkZWx0YT03NDgwNgpyZWxlYXNlLXByb2dyZXNzIHNhbXBsZT0xIGRlbHRhPTgzMTk5CnJlbGVhc2UtcHJvZ3Jlc3Mgc2FtcGxlPTIgZGVsdGE9ODMxOTUKcmVsZWFzZXByb2JlOiBmcmVzaCBjaGFsbGVuZ2UgYW5kIHRocmVlIHByb2dyZXNzIGludGVydmFscyBjb21wbGV0ZQpQUDpFWElUIDAK",
+          "raw_sha256": "db4e3564e1d2f1e2df0217c40076eac406c75629785be246cd6435024c0cb35e",
+          "transport": "UTF-8 re-encoded Renode console text",
+          "checks": {
+            "passed": true,
+            "completed": true,
+            "missing_lines": [],
+            "forbidden_lines": [],
+            "firmware_exit_code": 0,
+            "challenge": {
+              "passed": true,
+              "echoed": true,
+              "transmitted": true
+            }
+          }
+        },
+        "coverage": {
+          "gaps": []
+        },
+        "runner": {
+          "status": "exit",
+          "exit_code": 0,
+          "uart_stimulus": {
+            "bytes": 33,
+            "sha256": "816ff3cb6e415c6468b3bd117dd55f4ea730712505aa38d9ad03271611cf06d4",
+            "delay_s": 0.01,
+            "transport": "Renode console WriteChar queue"
+          },
+          "diagnostics": {
+            "available": true
+          },
+          "unimplemented_summary": {
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": "passed",
+      "hardware_status": "passed",
+      "firmware_sha256": "1c37031f16436caac297cc3f465667a6b76d13b906525399bcae62d8fc0e6b53",
+      "programmed_file": "UNIT-ELF",
+      "serial_identity": {
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804"
+      },
+      "serial": {
+        "event": "result",
+        "text": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=73a6c475e1702b2eadc648ba87946ba4\nrelease-progress sample=0 delta=13451\nrelease-progress sample=1 delta=14058\nrelease-progress sample=2 delta=14057\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+        "startup_text": "",
+        "synchronized": true,
+        "raw_sha256": "bdaa92b6927f2a40fb0c2680740bcbad22d5f72800a5fa70de3be1454b296c12",
+        "raw_base64": "UFAgcmVsZWFzZXByb2JlOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpDQogZGlkPTB4MTEwNjAyMDINCmRldmljZS1maXh0dXJlOiBESUQ9MHgxMTA2MDIwMiBtYXNrPTB4RkZGRkZGRkYgcmV2aXNpb249Mg0KcmVsZWFzZS1yZWFkeTogYXdhaXRpbmcgMzIgaGV4IGJ5dGVzIGFuZCBuZXdsaW5lDQogY2hhbGxlbmdlLWVycm9ycz0weDAwIHVhcnQtZXJyb3JzPTB4MDANCnJlbGVhc2UtZWNobyBub25jZT03M2E2YzQ3NWUxNzAyYjJlYWRjNjQ4YmE4Nzk0NmJhNA0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MCBkZWx0YT0xMzQ1MQ0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MSBkZWx0YT0xNDA1OA0KcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MiBkZWx0YT0xNDA1Nw0KcmVsZWFzZXByb2JlOiBmcmVzaCBjaGFsbGVuZ2UgYW5kIHRocmVlIHByb2dyZXNzIGludGVydmFscyBjb21wbGV0ZQ0KUFA6RVhJVCAwDQo=",
+        "reason": "complete",
+        "bytes": 503,
+        "duration_ms": 62,
+        "start_transmission": {
+          "bytes": 33,
+          "sha256": "bbb4a12bd9548272bffe612fa87d94afddf381a0aab34dff662c684140d09661",
+          "duration_ms": 0
+        },
+        "port": "COM12",
+        "usb_serial": "MC020093005RYN000804",
+        "checks": {
+          "passed": true,
+          "completed": true,
+          "missing_lines": [],
+          "forbidden_lines": [],
+          "firmware_exit_code": 0,
+          "challenge": {
+            "passed": true,
+            "echoed": true,
+            "transmitted": true
+          }
+        }
+      },
+      "acquisition": {
+        "policy": {
+          "debugger": "released",
+          "echo_prefix": "release-echo nonce=",
+          "delay_ms": 200,
+          "simulation_delay_ms": 10
+        },
+        "nonce": "73a6c475e1702b2eadc648ba87946ba4",
+        "stimulus": {
+          "bytes": 33,
+          "sha256": "bbb4a12bd9548272bffe612fa87d94afddf381a0aab34dff662c684140d09661"
+        },
+        "target_execution": "verified_by_fresh_uart_challenge",
+        "resumed_at": "2026-11-16T23:57:53.308Z",
+        "release_requested_at": "2026-11-16T23:57:53.522Z",
+        "detach_result": {
+          "requested": "detach",
+          "hardware_host": {
+            "state": "idle",
+            "generation": 2,
+            "serial": "MC020093005RYN000804",
+            "process_guard": {
+              "kind": "windows-job",
+              "protocol": 1,
+              "active": false,
+              "supervisor_pid": 15936,
+              "supervisor_birth": "639304702439472805",
+              "root_pid": 73504,
+              "observed_processes": 0,
+              "stopped": true,
+              "cleanup_verified_by": "empty-kernel-job"
+            }
+          },
+          "target_execution": "not_verified"
+        },
+        "release_status": {
+          "hardware_host": {
+            "state": "idle",
+            "generation": 2,
+            "serial": "MC020093005RYN000804",
+            "process_guard": {
+              "kind": "windows-job",
+              "protocol": 1,
+              "active": false,
+              "supervisor_pid": 15936,
+              "supervisor_birth": "639304702439472805",
+              "root_pid": 73504,
+              "observed_processes": 0,
+              "stopped": true,
+              "cleanup_verified_by": "empty-kernel-job"
+            }
+          }
+        },
+        "release_confirmed_at": "2026-11-16T23:57:54.169Z",
+        "capture_started_at": "2026-11-16T23:57:54.171Z",
+        "completed_at": "2026-11-16T23:57:54.257Z"
+      },
+      "debugger_disconnected": true,
+      "recovery_state": {
+        "state": "idle",
+        "generation": 2,
+        "serial": "MC020093005RYN000804",
+        "process_guard": {
+          "kind": "windows-job",
+          "protocol": 1,
+          "active": false,
+          "supervisor_pid": 15936,
+          "supervisor_birth": "639304702439472805",
+          "root_pid": 73504,
+          "observed_processes": 0,
+          "stopped": true,
+          "cleanup_verified_by": "empty-kernel-job"
+        }
+      },
+      "hardware_host": {
+        "state": "connected",
+        "generation": 2,
+        "serial": "MC020093005RYN000804",
+        "worker_pid": 71112,
+        "worker_birth": "639304702459020600",
+        "process_guard": {
+          "kind": "windows-job",
+          "protocol": 1,
+          "active": true,
+          "supervisor_pid": 15936,
+          "supervisor_birth": "639304702439472805",
+          "root_pid": 73504,
+          "observed_processes": 12,
+          "stopped": false
+        }
+      },
+      "comparison": {
+        "same_elf": true
+      },
+      "plan": {
+        "target": {
+          "device": "PIC32CM5164JH01048",
+          "tool": "PKOB nano",
+          "serial": "MC020093005RYN000804",
+          "interface": "SWD"
+        },
+        "serial": {
+          "usb_serial": "MC020093005RYN000804",
+          "baud": 115200,
+          "timeout_ms": 30000,
+          "completion_line": "PP:EXIT 0",
+          "max_bytes": 65536,
+          "expected_lines": [
+            "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+            "device-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2",
+            "release-ready: awaiting 32 hex bytes and newline",
+            " challenge-errors=0x00 uart-errors=0x00",
+            "releaseprobe: fresh challenge and three progress intervals complete"
+          ],
+          "forbidden_lines": []
+        },
+        "acquisition": {
+          "debugger": "released",
+          "echo_prefix": "release-echo nonce=",
+          "delay_ms": 200,
+          "simulation_delay_ms": 10
+        },
+        "simulation": {
+          "board": "ev29g58a",
+          "engine": "renode",
+          "revision": 2
+        }
+      },
+      "simulation": {
+        "status": "passed",
+        "firmware_sha256": "1c37031f16436caac297cc3f465667a6b76d13b906525399bcae62d8fc0e6b53",
+        "serial": {
+          "text": "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)\n did=0x11060202\ndevice-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2\nrelease-ready: awaiting 32 hex bytes and newline\n challenge-errors=0x00 uart-errors=0x00\nrelease-echo nonce=73a6c475e1702b2eadc648ba87946ba4\nrelease-progress sample=0 delta=74805\nrelease-progress sample=1 delta=83200\nrelease-progress sample=2 delta=83214\nreleaseprobe: fresh challenge and three progress intervals complete\nPP:EXIT 0\n",
+          "startup_text": "",
+          "synchronized": true,
+          "reason": "complete",
+          "bytes": 492,
+          "duration_ms": 5500,
+          "raw_base64": "UFAgcmVsZWFzZXByb2JlOiBQSUMzMkNNNTE2NEpIMDEwNDggb24gUElDMzJDTSBKSDAxIEN1cmlvc2l0eSBOYW5vKyBUb3VjaCAoRVYyOUc1OEEpCiBkaWQ9MHgxMTA2MDIwMgpkZXZpY2UtZml4dHVyZTogRElEPTB4MTEwNjAyMDIgbWFzaz0weEZGRkZGRkZGIHJldmlzaW9uPTIKcmVsZWFzZS1yZWFkeTogYXdhaXRpbmcgMzIgaGV4IGJ5dGVzIGFuZCBuZXdsaW5lCiBjaGFsbGVuZ2UtZXJyb3JzPTB4MDAgdWFydC1lcnJvcnM9MHgwMApyZWxlYXNlLWVjaG8gbm9uY2U9NzNhNmM0NzVlMTcwMmIyZWFkYzY0OGJhODc5NDZiYTQKcmVsZWFzZS1wcm9ncmVzcyBzYW1wbGU9MCBkZWx0YT03NDgwNQpyZWxlYXNlLXByb2dyZXNzIHNhbXBsZT0xIGRlbHRhPTgzMjAwCnJlbGVhc2UtcHJvZ3Jlc3Mgc2FtcGxlPTIgZGVsdGE9ODMyMTQKcmVsZWFzZXByb2JlOiBmcmVzaCBjaGFsbGVuZ2UgYW5kIHRocmVlIHByb2dyZXNzIGludGVydmFscyBjb21wbGV0ZQpQUDpFWElUIDAK",
+          "raw_sha256": "0b86f81ceb37321feca0f0687eaf134a20de0935c408c079f2ddc813fb465098",
+          "transport": "UTF-8 re-encoded Renode console text",
+          "checks": {
+            "passed": true,
+            "completed": true,
+            "missing_lines": [],
+            "forbidden_lines": [],
+            "firmware_exit_code": 0,
+            "challenge": {
+              "passed": true,
+              "echoed": true,
+              "transmitted": true
+            }
+          }
+        },
+        "coverage": {
+          "gaps": []
+        },
+        "runner": {
+          "status": "exit",
+          "exit_code": 0,
+          "uart_stimulus": {
+            "bytes": 33,
+            "sha256": "bbb4a12bd9548272bffe612fa87d94afddf381a0aab34dff662c684140d09661",
+            "delay_s": 0.01,
+            "transport": "Renode console WriteChar queue"
+          },
+          "diagnostics": {
+            "available": true
+          },
+          "unimplemented_summary": {
+            "counts": {
+              "unimp": 0,
+              "guest_error": 0,
+              "other": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "fixture": {
+    "board": "ev29g58a",
+    "device": "PIC32CM5164JH01048",
+    "serial": "MC020093005RYN000804",
+    "silicon_revision": 2
+  },
+  "suite": {
+    "version": 1,
+    "board": "ev29g58a",
+    "device": "PIC32CM5164JH01048",
+    "serial": "MC020093005RYN000804",
+    "engine": "renode",
+    "cases": [
+      {
+        "id": "release-attached",
+        "peripheral": "DEBUG",
+        "scope": "Fresh challenge/progress with attached PP-owned debugger; no NVM commands or core-debug-state claim.",
+        "config_path": ".pp/acquisition-attached.json"
+      },
+      {
+        "id": "release-released",
+        "peripheral": "DEBUG",
+        "scope": "Fresh challenge/progress with released PP-owned debugger; no NVM commands or core-debug-state claim.",
+        "config_path": ".pp/acquisition-released.json"
+      }
+    ],
+    "gaps": []
+  },
+  "recipes": {
+    ".pp/acquisition-attached.json": {
+      "version": 1,
+      "build_task": "PP peripheral acquisition build",
+      "program": "build/pic32cm_jh01_cnano/releaseprobe.elf",
+      "target": {
+        "device": "PIC32CM5164JH01048",
+        "tool": "PKOB nano",
+        "serial": "MC020093005RYN000804",
+        "interface": "SWD"
+      },
+      "serial": {
+        "usb_serial": "MC020093005RYN000804",
+        "baud": 115200,
+        "timeout_ms": 30000,
+        "completion_line": "PP:EXIT 0",
+        "expected_lines": [
+          "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+          "device-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2",
+          "release-ready: awaiting 32 hex bytes and newline",
+          " challenge-errors=0x00 uart-errors=0x00",
+          "releaseprobe: fresh challenge and three progress intervals complete"
+        ],
+        "forbidden_lines": [],
+        "max_bytes": 65536
+      },
+      "simulation": {
+        "board": "ev29g58a",
+        "engine": "renode",
+        "revision": 2,
+        "timeout_ms": 30000,
+        "required_features": [
+          "firmware"
+        ]
+      },
+      "acquisition": {
+        "debugger": "attached",
+        "echo_prefix": "release-echo nonce=",
+        "delay_ms": 200,
+        "simulation_delay_ms": 10
+      }
+    },
+    ".pp/acquisition-released.json": {
+      "version": 1,
+      "build_task": "PP peripheral acquisition build",
+      "program": "build/pic32cm_jh01_cnano/releaseprobe.elf",
+      "target": {
+        "device": "PIC32CM5164JH01048",
+        "tool": "PKOB nano",
+        "serial": "MC020093005RYN000804",
+        "interface": "SWD"
+      },
+      "serial": {
+        "usb_serial": "MC020093005RYN000804",
+        "baud": 115200,
+        "timeout_ms": 30000,
+        "completion_line": "PP:EXIT 0",
+        "expected_lines": [
+          "PP releaseprobe: PIC32CM5164JH01048 on PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+          "device-fixture: DID=0x11060202 mask=0xFFFFFFFF revision=2",
+          "release-ready: awaiting 32 hex bytes and newline",
+          " challenge-errors=0x00 uart-errors=0x00",
+          "releaseprobe: fresh challenge and three progress intervals complete"
+        ],
+        "forbidden_lines": [],
+        "max_bytes": 65536
+      },
+      "simulation": {
+        "board": "ev29g58a",
+        "engine": "renode",
+        "revision": 2,
+        "timeout_ms": 30000,
+        "required_features": [
+          "firmware"
+        ]
+      },
+      "acquisition": {
+        "debugger": "released",
+        "echo_prefix": "release-echo nonce=",
+        "delay_ms": 200,
+        "simulation_delay_ms": 10
+      }
+    }
+  }
+}

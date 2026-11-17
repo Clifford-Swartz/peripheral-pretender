@@ -167,3 +167,17 @@ def test_watchdog_keeps_failure_when_protected_process_survives_cleanup(tmp_path
 def test_identity_query_rejects_unbounded_or_duplicate_ids_before_shell(monkeypatch,pids):
     monkeypatch.setattr(runner.subprocess,'run',lambda *a,**kw:pytest.fail('Invalid IDs must not execute a shell'))
     with pytest.raises(ValueError):runner.process_identities(pids)
+
+
+@pytest.mark.parametrize('scenario,device,serial',[
+    ('board-release','OTHER','JH-PROBE'),('board-release','PIC32CM5164JH01048','OTHER'),
+    ('board-hello','PIC32CM5164JH01048','JH-PROBE'),
+])
+def test_release_suite_requires_its_exact_fixture_before_launch(tmp_path,monkeypatch,scenario,device,serial):
+    root=tmp_path/'fixture/p';root.mkdir(parents=True)
+    (root.parent/'PP-HARDWARE-FIXTURE').write_text('isolated firmware board acceptance')
+    (root/'fixture.json').write_text(json.dumps(dict(scenario=scenario,device='PIC32CM5164JH01048',serial='JH-PROBE')))
+    monkeypatch.setattr(sys,'argv',['runner','--suite','board-release','--code',str(tmp_path/'Code.exe'),
+        '--workspace',str(root),'--serial',serial,'--device',device,'--report',str(tmp_path/'result.json')])
+    monkeypatch.setattr(runner.subprocess,'Popen',lambda *a,**kw:pytest.fail('Wrong fixture must not launch'))
+    with pytest.raises(SystemExit):runner.main()
