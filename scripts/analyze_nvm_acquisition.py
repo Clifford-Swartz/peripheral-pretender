@@ -21,7 +21,7 @@ def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def ref(p):return dict(path=str(p),sha256=sha(p))
 def read(p):return json.loads(Path(p).read_text(encoding='utf-8'))
 
-def stream(serial,nonce):
+def stream(serial,nonce,*,row_plan=None):
     require(isinstance(nonce,str) and re.fullmatch('[0-9a-f]{32}',nonce),'Invalid fresh challenge nonce')
     try:raw=base64.b64decode(serial['raw_base64'],validate=True)
     except (KeyError,ValueError,TypeError):raise ValueError('Missing gated raw UART') from None
@@ -31,13 +31,18 @@ def stream(serial,nonce):
     require(len(lines)==114 and lines[3:6]==[READY,CONTROL,PREFIX+nonce],'Startup challenge position, echo or timer restoration changed')
     derived=('\n'.join(lines[:3]+lines[6:])+'\n').encode()
     canonical={**serial,'text':derived.decode(),'raw_base64':base64.b64encode(derived).decode(),'raw_sha256':hashlib.sha256(derived).hexdigest(),'bytes':len(derived)}
-    result=history_stream(canonical)
+    result=history_stream(canonical,row_plan=row_plan)
     result['parser_input_sha256']=result.pop('raw_sha256');result['raw_sha256']=serial['raw_sha256']
     result['removed_startup_lines']=lines[3:6]
     return result
 
 def analyze(native_path,frozen_path):
     frozen=read(frozen_path);native=read(native_path)
+    row_plan=frozen.get('nvm_row_plan')
+    diagnostic='nvmrowrelease' if row_plan is not None else 'nvmrelease'
+    if row_plan is not None:
+        from tools.pp.nvm_row_fixture import validate
+        validate(row_plan)
     require(frozen.get('guards',{}).get('uart_deferred_until_collection_complete') is True and frozen['guards'].get('timers_disabled_and_synchronized_before_reset') is True and frozen.get('reference',{}).get('calibration_cycles')==2400000 and frozen.get('matrix',{}).get('observations')==96,'Requires reviewed buffered history/reference guards')
     require(sha(frozen['archive']['path'])==frozen['archive']['sha256'],'Frozen archive changed')
     with zipfile.ZipFile(frozen['archive']['path']) as z:
@@ -67,7 +72,7 @@ def analyze(native_path,frozen_path):
             empty(detached,child['hardware_host']['generation']);empty(a.get('release_status',{}),child['hardware_host']['generation'])
             require(time(a['resumed_at'])<=time(a['release_requested_at'])<=time(a['release_confirmed_at'])<=time(a['capture_started_at']),'Challenge preceded release confirmation')
         else:require(policy['debugger']=='attached','Unknown debugger acquisition mode')
-        checked=analyze_pairs([path],frozen_path,parse_stream=lambda serial:stream(serial,nonce),diagnostic='nvmrelease')['runs'][0]
+        checked=analyze_pairs([path],frozen_path,parse_stream=lambda serial:stream(serial,nonce,row_plan=row_plan),diagnostic=diagnostic)['runs'][0]
         require(checked['run_id'] not in run_ids,'Duplicate physical run');run_ids.add(checked['run_id'])
         runs.append(dict(**checked,case=row['id'],acquisition=policy['debugger'],nonce=nonce))
     groups={}
@@ -76,7 +81,7 @@ def analyze(native_path,frozen_path):
         groups[mode]={engine:dict(runs=len(chosen),target_erases=sum(len(r['streams'][engine]['samples']) for r in chosen),
             preparation_erases=sum(len(r['streams'][engine]['samples']) for r in chosen),
             **{key:sum(r['streams'][engine][key] for r in chosen) for key in ['nominal_outliers','prep_nominal_outliers','counter_disagreements','prep_counter_disagreements','reference_disagreements','prep_reference_disagreements','independently_long_intervals','prep_independently_long_intervals']}) for engine in ['hardware','renode']}
-    return dict(schema_version=1,ok=True,analysis_integrity_verified=True,diagnostic='nvmrelease',board=frozen['board'],device=frozen['device'],silicon_revision=2,probe_serial=frozen['probe_serial'],
+    return dict(schema_version=1,ok=True,analysis_integrity_verified=True,diagnostic=diagnostic,scratch_row=frozen['scratch_row'],board=frozen['board'],device=frozen['device'],silicon_revision=2,probe_serial=frozen['probe_serial'],
         firmware_sha256=frozen['elf']['sha256'],frozen=ref(frozen_path),native=ref(native_path),runs=runs,by_acquisition=groups,
         nominal_agreement=not any(v['nominal_outliers'] or v['prep_nominal_outliers'] for mode in groups.values() for v in mode.values()),
         limitations=['Selected runs on one exact C0 board are not a timing distribution/PVT qualification.',

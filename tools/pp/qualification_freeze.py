@@ -48,12 +48,16 @@ def plan_simulation(config,root):
     spec=importlib.util.spec_from_file_location('qualification_simulation',root/'vscode/hardware-worker/firmware_simulation.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module.plan(config)
-def nvm_history_profile(elf,command):
+def nvm_history_profile(elf,command,row_plan=None):
     from elftools.elf.elffile import ELFFile
     with elf.open('rb') as stream:
         image=ELFFile(stream)
         functions={s.name:int(s['st_value'])&~1 for s in image.get_section_by_name('.symtab').iter_symbols() if s['st_info']['type']=='STT_FUNC' and 0x20000000<=(int(s['st_value'])&~1)<0x20010000}
         end=max(int(s['p_paddr'])+int(s['p_filesz']) for s in image.iter_segments() if s['p_type']=='PT_LOAD' and s['p_filesz'] and s['p_paddr']<0x80000)
+        row_metadata={}
+        if row_plan is not None:
+            from .nvm_row_fixture import elf_row
+            row_metadata=elf_row(image,row_plan)
     if end>=0x7FF00 or not {'timed','counter','ref_counter','NVMCTRL_Handler','HardFault_Handler'}<=set(functions):raise ValueError('NVM scratch geometry/RAM routines are unconfirmed')
     cross=[arg[6:] for arg in command if arg.startswith('CROSS=')]
     if len(cross)!=1:raise ValueError('A reviewed compiler prefix is required for NVM RAM-call validation')
@@ -64,7 +68,7 @@ def nvm_history_profile(elf,command):
         if m and 0x20000000<=int(m[1],16)<0x20010000:
             if not re.fullmatch('[0-9a-f]+',m[2]) or not 0x20000000<=int(m[2],16)<0x20010000:raise ValueError('NVM busy-time call leaves RAM')
             calls.append(dict(at=m[1],target=m[2]))
-    return dict(scratch_row=0x7FF00,flash_loaded_end=end,functions=functions,ram_direct_calls=calls,
+    result=dict(scratch_row=0x7FF00,flash_loaded_end=end,functions=functions,ram_direct_calls=calls,
         all_RAM_direct_calls_remain_in_RAM=True,
         guards=dict(commands=['ER2','WP4','PBC44'],full_DID_and_geometry=True,row_lock_read_only=True,
             ER_exact_row_base=True,WP_bounded_to_last_main_row=True,uart_deferred_until_collection_complete=True,
@@ -75,6 +79,12 @@ def nvm_history_profile(elf,command):
             calibration_cycles=2400000,before_and_after=True),
         matrix=dict(observations=96,repeats=4,states=['blank','ffpage','sparse','zeroword','zeropage','zerorow'],
             gap_cycles=[0,240000],methods=['poll','irq'],preparation_erases_also_recorded=96))
+    if row_plan is not None:
+        result.update(row_metadata,nvm_row_plan=row_plan)
+        result['guards'].pop('WP_bounded_to_last_main_row')
+        result['guards'].update(WP_bounded_to_selected_main_row=True,initial_row_erased_before_commands=True,
+                                linker_reserves_both_rows=True)
+    return result
 
 def create(workspace,*,root=ROOT,protected_processes=None,protected_endpoints=None,planner=plan_simulation):
     workspace=Path(workspace).resolve();root=Path(root).resolve();fixture=read(workspace/'fixture.json')
@@ -104,9 +114,14 @@ def create(workspace,*,root=ROOT,protected_processes=None,protected_endpoints=No
         workspace=str(workspace),repository_root=str(root),program_sha256=programs,workspace_sha256=inputs,source_sha256=source_hashes,
         elf=dict(path=str(elf),sha256=sha(elf)),runtime=runtime,model_version=model,protected_processes=protected_processes or [],
         protected_endpoints=protected_endpoints or [],acquisition_order=policies)
-    if fixture.get('acquisition_app')=='nvmrelease':
+    if fixture.get('acquisition_app') in ('nvmrelease','nvmrowrelease'):
         if (fixture['board'],fixture['device'],fixture['silicon_revision'])!=('ev29g58a','PIC32CM5164JH01048',2):raise ValueError('NVM history is reviewed only for exact C0')
-        record.update(nvm_history_profile(elf,fixture['build_command']))
+        row_plan=None
+        if fixture['acquisition_app']=='nvmrowrelease':
+            from .nvm_row_fixture import validate
+            row_plan=validate(read(workspace/'.pp/nvm-row.json'))
+            if fixture.get('nvm_row_plan')!=row_plan:raise ValueError('NVM fixture row plan changed')
+        record.update(nvm_history_profile(elf,fixture['build_command'],row_plan))
     with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED) as z:
         for p in selected:z.write(contained(workspace,p),'workspace/'+p)
         for p in programs:z.write(contained(workspace,p),'workspace/'+p)

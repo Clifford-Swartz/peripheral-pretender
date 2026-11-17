@@ -14,7 +14,15 @@ _Static_assert(PP_DEVICE_PLAN_DID == 0x11060202U && PP_DEVICE_PLAN_DID_MASK == 0
 #define N NVMCTRL_REGS
 #define T (TC0_REGS->COUNT32)
 #define R (TC2_REGS->COUNT32)
+#ifdef PP_NVM_HISTORY_ROW
+_Static_assert(FLASH_ADDR == 0 && (PP_NVM_HISTORY_ROW == 0x7FE00U || PP_NVM_HISTORY_ROW == 0x7FF00U), "Only the two reviewed reserved rows are permitted");
+#define ROW PP_NVM_HISTORY_ROW
+/* Volatile makes this selector an independently readable ELF object and a
+ * runtime precondition. It is read before issuing any NVM commands. */
+const volatile uint32_t pp_nvm_history_row = ROW;
+#else
 #define ROW (FLASH_ADDR + FLASH_SIZE - 256U)
+#endif
 #define RAM __attribute__((section(".ramfunc"), noinline, long_call))
 #define DEADLINE 4800000U
 #define IRQBIT (1U << NVMCTRL_IRQn)
@@ -214,6 +222,12 @@ int main(void)
     put_checked("initial-ctrlb", saved_ctrlb, NVMCTRL_CTRLB_RWS(2U) | NVMCTRL_CTRLB_MANW_Msk, 8);
     put_checked("fault-injection-disabled", N->NVMCTRL_FLTCTRL, 0, 8);
     put_checked("ecc-disabled", !!(N->NVMCTRL_ECCCTRL & NVMCTRL_ECCCTRL_ECCDIS_Msk), 0, 1);
+#ifdef PP_NVM_HISTORY_ROW
+    unsigned initial_erased = 1;
+    for (unsigned w = 0; w < 64; w++) initial_erased &= *(volatile uint32_t *)(ROW + 4U*w) == 0xFFFFFFFFU;
+    put_checked("row-initial-erased", initial_erased, 1, 1);
+    put_checked("row-plan", pp_nvm_history_row == ROW, 1, 1);
+#endif
     console_puts("\r\n");
     if (failures) test_exit();
     uint32_t saved_mask = __get_PRIMASK(), saved_vtor = SCB->VTOR, saved_enable = NVIC->ISER[0];

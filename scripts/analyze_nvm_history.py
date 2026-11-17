@@ -6,6 +6,8 @@ import itertools
 import json
 from pathlib import Path
 import re
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 try:
     from scripts.analyze_nvm_reference import calibration, ratio_intervals, reference_interval
@@ -32,7 +34,13 @@ def schedule():
         yield ident,rep,STATES[state],240000*((gi+rep)%2),('poll','irq')[(mi+rep)%2]
 
 
-def stream(serial):
+def stream(serial, *, row_plan=None):
+    row=0x7FF00
+    extra_preconditions=''
+    if row_plan is not None:
+        from tools.pp.nvm_row_fixture import validate
+        row=validate(row_plan)['scratch_row']
+        extra_preconditions=' row-initial-erased=0x1 row-plan=0x1'
     raw=base64.b64decode(serial['raw_base64'],validate=True)
     text=raw.decode('utf8').replace('\r\n','\n').replace('\r','\n')
     checks=serial.get('checks',{})
@@ -44,9 +52,9 @@ def stream(serial):
         raise ValueError('History capture integrity/completion failed')
     lines=text.splitlines()
     if (len(lines)!=111 or lines[:5]!=[BANNER,' did=0x11060202',IDENTITY,
-        ' main-row-unlocked=0x1 cpu-div1=0x01 osc-div1=0x00 gclk0=0x00010106 initial-ctrlb=0x00000084 fault-injection-disabled=0x00000000 ecc-disabled=0x0',
+        ' main-row-unlocked=0x1 cpu-div1=0x01 osc-div1=0x00 gclk0=0x00010106 initial-ctrlb=0x00000084 fault-injection-disabled=0x00000000 ecc-disabled=0x0'+extra_preconditions,
         ' ref-gen=0x00010103 ref-route=0x00000041 ref-dbgrun=0x01 tc3-slave=0x1'] or
-        lines[7:9]!=[' ready-irq-control=0x1',' ctrlb=0x00040084 row=0x0007FF00'] or
+        lines[7:9]!=[' ready-irq-control=0x1',f' ctrlb=0x00040084 row=0x{row:08X}'] or
         lines[-3:]!=[' data-status-control-errors=0x0000 commands-not-busy=0x0000 observations=0x0060',COMPLETE,'PP:EXIT 0']):
         raise ValueError('History identity, clock, injection, matrix or restoration failed')
     vector=re.fullmatch(r' ram-vtor=0x([0-9A-F]{8}) ram-handler=0x1',lines[5])

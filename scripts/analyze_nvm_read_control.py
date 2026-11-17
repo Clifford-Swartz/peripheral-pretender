@@ -94,8 +94,20 @@ def stream(serial):
 
 def analyze(paths, frozen_path, *, parse_stream=stream, diagnostic='nvmread'):
     frozen = json.loads(Path(frozen_path).read_text())
-    if ((frozen['board'], frozen['device'], frozen['revision'], frozen['scratch_row']) !=
-        ('ev29g58a', 'PIC32CM5164JH01048', 2, 0x7FF00) or
+    row_ok=frozen.get('scratch_row')==0x7FF00
+    if diagnostic=='nvmrowrelease':
+        from tools.pp.nvm_row_fixture import validate,RESERVED_START
+        row_plan=validate(frozen.get('nvm_row_plan'))
+        row_ok=(frozen.get('scratch_row')==row_plan['scratch_row'] and
+                frozen.get('linked_rom_length')==RESERVED_START and
+                frozen.get('reserved_start')==RESERVED_START and frozen.get('reserved_bytes')==512 and
+                frozen.get('initial_erased_required') is True and
+                all(frozen.get('guards',{}).get(k) is True for k in
+                    ['WP_bounded_to_selected_main_row','initial_row_erased_before_commands','linker_reserves_both_rows']))
+    elif frozen.get('nvm_row_plan') is not None:
+        raise ValueError('Reserved NVM row requires the explicit row diagnostic')
+    if ((frozen['board'], frozen['device'], frozen['revision']) !=
+        ('ev29g58a', 'PIC32CM5164JH01048', 2) or not row_ok or
         not isinstance(frozen.get('probe_serial'), str) or not 1 <= len(frozen['probe_serial']) <= 128 or
         any(ord(c) < 32 for c in frozen['probe_serial']) or
         sha(frozen['elf']['path']) != frozen['elf']['sha256'] or
