@@ -6,6 +6,7 @@ import {CatalogModel,modelCatalog} from './agent/models';
 import {McpManager,McpServerConfig,McpTool} from './mcp/manager';
 import {MplabBuild} from './agent/mplab';
 import {callMcc} from './agent/mcc';
+import {firmwareReply} from './agent/firmware-reply';
 import {WorkspaceTools,workspaceTools,workspacePath,providerUrl} from './agent/workspace';
 
 interface Hooks {
@@ -290,7 +291,7 @@ export class AgentChat implements vscode.Disposable {
                         if(!allowed.has(name))throw new Error('Unknown tool.');
                         if(name==='mcp__mplab__mplab_build_project')return await this.mplabBuild.run(a,controller.signal);
                         if(name==='mcp__mplab__mcc_symbol_values'||name==='mcp__mplab__mcc_generate_code')return await callMcc(name,a,(tool,args)=>this.mcp.callTool(tool,args));
-                        if(name.startsWith('workspace_'))return await this.files.call(name,a);
+                        if(name.startsWith('workspace_'))return await firmwareReply(name,await this.files.call(name,a),this.files.roots());
                         if(this.hooks.port()!==port)throw new Error('The active bench changed. Start another reply to reconnect.');
                         if(name.endsWith('__pcb_export')){
                             if(typeof a.output_path!=='string')throw new Error('output_path is required.');

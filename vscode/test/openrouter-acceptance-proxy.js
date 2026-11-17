@@ -4,9 +4,10 @@ const fs=require('node:fs/promises'),http=require('node:http'),path=require('nod
 async function main(){
  const config=JSON.parse(await fs.readFile(process.env.PP_PROVIDER_CONFIG||path.join(os.homedir(),'.jac/config.json'),'utf8'));
  const key=config.openrouterApiKey;if(typeof key!=='string'||!key)throw new Error('Existing JAC OpenRouter connection has no API key.');
- const requested=String(config.lastModel||'').replace(/^or:/,'');
+ const requested=String(process.env.PP_PROXY_MODEL||config.lastModel||'').replace(/^or:/,'');
  const catalog=await fetch('https://openrouter.ai/api/v1/models',{headers:{Authorization:'Bearer '+key}});if(!catalog.ok)throw new Error('OpenRouter model catalog HTTP '+catalog.status);
  const models=(await catalog.json()).data||[];let model=models.find(m=>m.id===requested);
+ if(process.env.PP_PROXY_MODEL&&!model)throw new Error('Explicit acceptance model is not in the provider catalog.');
  if(!model)for(const id of config.favoriteModels||[]){model=models.find(m=>m.id===String(id).replace(/^or:/,''));if(model)break;}
  if(!model)throw new Error('The configured remote model is not in the provider catalog.');
  const maxRequests=Number(process.env.PP_PROXY_MAX_REQUESTS||50);

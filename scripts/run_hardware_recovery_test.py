@@ -70,6 +70,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=180)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--reuse-recipe", action="store_true", help="board-paired: verify the saved passing setup once in a fresh host")
+    ap.add_argument("--chat-mode", choices=["repair", "cancel", "reuse"], help="board-chat: repair a fault, cancel during its build, or verify the saved setup in a fresh host")
     ap.add_argument("--cases", help="peripherals: comma-separated case IDs from the saved manifest")
     ap.add_argument("--cancel-case", help="peripherals acceptance: cancel during this fixture's intentionally waiting simulator case")
     ap.add_argument("--resume-report", type=Path, help="peripherals: saved workspace suite report to resume")
@@ -90,8 +91,10 @@ def main() -> int:
                     help="Crash the isolated vendor backend or the helper extension host")
     ap.add_argument("--manual-launch", action="store_true",
                     help="Use the ordinary VS Code hardware launch configuration for the first session")
-    ap.add_argument("--suite", choices=["recovery", "firmware", "firmware-chat", "discovery", "onboarding", "onboarding-chat", "paired", "paired-chat", "board-paired", "peripherals", "board-debug", "board-breakpoints", "board-release"], default="recovery")
+    ap.add_argument("--suite", choices=["recovery", "firmware", "firmware-chat", "discovery", "onboarding", "onboarding-chat", "paired", "paired-chat", "board-paired", "board-chat", "peripherals", "board-debug", "board-breakpoints", "board-release"], default="recovery")
     args = ap.parse_args()
+    if args.chat_mode and args.suite != 'board-chat':
+        ap.error('--chat-mode requires board-chat')
     if len(set(args.preserve_pid)) != len(args.preserve_pid):
         ap.error('Each --preserve-pid must identify a different process')
     if args.breakpoint_phase and args.suite!='board-breakpoints':
@@ -133,7 +136,7 @@ def main() -> int:
     marker = root.parent / "PP-HARDWARE-FIXTURE"
     legacy = root.parent / "PP-TEST-FIXTURE"
     owned_mplab = args.suite == "onboarding" and legacy.is_file() and legacy.read_text(encoding="utf8").strip() == "isolated MPLAB bridge test"
-    board_fixture = args.suite in ("board-paired", "peripherals", "board-debug", "board-breakpoints", "board-release") and marker.is_file() and marker.read_text(encoding="utf8").strip() == "isolated firmware board acceptance"
+    board_fixture = args.suite in ("board-paired", "board-chat", "peripherals", "board-debug", "board-breakpoints", "board-release") and marker.is_file() and marker.read_text(encoding="utf8").strip() == "isolated firmware board acceptance"
     if board_fixture:
         fixture = json.loads((root / "fixture.json").read_text())
         scenario = 'board-release' if args.suite == 'board-release' else ('peripheral-matrix' if args.suite in ('peripherals','board-debug','board-breakpoints') else 'board-hello')
@@ -161,7 +164,7 @@ def main() -> int:
         if args.cancel_case and fixture.get('matrix_resume_acceptance',{}).get('cancel_case') != args.cancel_case:
             ap.error("Cancellation requires the prepared intentionally waiting fixture case")
     elif args.device != "AVR64EA48":
-        ap.error("An explicit non-AVR device requires the isolated board-paired suite")
+        ap.error("An explicit non-AVR device requires a marked isolated board acceptance suite")
     if not owned_mplab and not board_fixture and (not marker.is_file() or marker.read_text(encoding="utf8").strip() != "isolated AVR hardware AI acceptance"):
         ap.error("Use a prepared, isolated hardware acceptance fixture")
     if not args.code.is_file() or (args.suite == "recovery" and not (root / "acceptance.elf").is_file()):
@@ -175,7 +178,7 @@ def main() -> int:
     command = [str(args.code.resolve()), "--user-data-dir", str(profile),
                "--extensions-dir", str(Path.home() / ".vscode/extensions"),
                "--extensionDevelopmentPath=" + str(repo / "vscode"),
-               "--extensionTestsPath=" + str(repo / "vscode/test" / {"recovery": "hardware-recovery-suite.js", "firmware": "hardware-workflow-suite.js", "firmware-chat": "hardware-workflow-chat-suite.js", "discovery": "hardware-discovery-suite.js", "onboarding": "firmware-onboarding-suite.js", "onboarding-chat": "firmware-onboarding-chat-suite.js", "paired": "firmware-paired-suite.js", "paired-chat": "firmware-paired-chat-suite.js", "board-paired": "firmware-board-paired-suite.js", "peripherals": "firmware-peripheral-suite.js", "board-debug":"board-debug-suite.js", "board-breakpoints":"board-breakpoints-suite.js", "board-release":"board-release-suite.js"}[args.suite]),
+               "--extensionTestsPath=" + str(repo / "vscode/test" / {"recovery": "hardware-recovery-suite.js", "firmware": "hardware-workflow-suite.js", "firmware-chat": "hardware-workflow-chat-suite.js", "discovery": "hardware-discovery-suite.js", "onboarding": "firmware-onboarding-suite.js", "onboarding-chat": "firmware-onboarding-chat-suite.js", "paired": "firmware-paired-suite.js", "paired-chat": "firmware-paired-chat-suite.js", "board-paired": "firmware-board-paired-suite.js", "board-chat": "firmware-board-chat-suite.js", "peripherals": "firmware-peripheral-suite.js", "board-debug":"board-debug-suite.js", "board-breakpoints":"board-breakpoints-suite.js", "board-release":"board-release-suite.js"}[args.suite]),
                "--disable-extension", "ms-vscode.cmake-tools",
                # PlatformIO activates unrelated setup and logs its inherited
                # environment. This isolated MPLAB/PP fixture does not use it.
@@ -210,6 +213,7 @@ def main() -> int:
     env["PP_HARDWARE_FAULT"] = args.fault
     env["PP_HARDWARE_MANUAL"] = "1" if args.manual_launch else "0"
     env["PP_BOARD_REUSE_RECIPE"] = "1" if args.reuse_recipe else "0"
+    env['PP_BOARD_CHAT_MODE'] = args.chat_mode or env.get('PP_BOARD_CHAT_MODE', 'repair')
     env["PP_PERIPHERAL_CASES"] = args.cases or ""
     env["PP_PERIPHERAL_CANCEL_CASE"] = args.cancel_case or ""
     env["PP_PERIPHERAL_RESUME_REPORT"] = str(args.resume_report.resolve()) if args.resume_report else ""

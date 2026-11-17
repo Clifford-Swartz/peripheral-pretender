@@ -44,20 +44,22 @@ def test_unmarked_workspace_is_refused_before_launch(tmp_path, monkeypatch):
         runner.main()
 
 
+@pytest.mark.parametrize("suite", ["board-paired", "board-chat"])
 @pytest.mark.parametrize("device,serial", [("AVR64EA48", "JH-PROBE"), ("PIC32CM5164JH01048", "OTHER-PROBE")])
-def test_board_fixture_requires_exact_device_and_probe_before_launch(tmp_path, monkeypatch, device, serial):
+def test_board_fixture_requires_exact_device_and_probe_before_launch(tmp_path, monkeypatch, device, serial, suite):
     root = tmp_path / "fixture/p"
     root.mkdir(parents=True)
     (root.parent / "PP-HARDWARE-FIXTURE").write_text("isolated firmware board acceptance")
     (root / "fixture.json").write_text(json.dumps({"scenario": "board-hello", "device": "PIC32CM5164JH01048", "serial": "JH-PROBE"}))
     monkeypatch.setattr(sys, "argv", ["runner", "--code", str(tmp_path / "Code.exe"), "--workspace", str(root),
-                                    "--report", str(tmp_path / "result.json"), "--suite", "board-paired", "--device", device, "--serial", serial])
+                                    "--report", str(tmp_path / "result.json"), "--suite", suite, "--device", device, "--serial", serial])
     monkeypatch.setattr(runner.subprocess, "Popen", lambda *a, **kw: pytest.fail("Identity mismatch must not launch a host"))
     with pytest.raises(SystemExit):
         runner.main()
 
 
 @pytest.mark.parametrize('options',[
+    ['--suite','board-paired','--chat-mode','repair'],
     ['--suite','recovery','--cancel-case','matrixwait'],
     ['--suite','peripherals','--cancel-case','matrixwait','--resume-report','prior.json'],
     ['--suite','peripherals','--preserve-pid','-1'],

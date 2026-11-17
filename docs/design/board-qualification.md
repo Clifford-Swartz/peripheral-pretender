@@ -1622,3 +1622,53 @@ case counts remain 30 / 49 / 32 / 51. Next prepare a newer source-only Windows
 checkpoint and clean-clone-check the added pipeline before publication.
 Independently review an unoccupied reserved main-flash row for the next timing
 comparison. No NVM timing constant/window is changed.
+
+### Ordinary PP chat acceptance on an exact board
+
+The hello fixture can now save its reviewed recipe directly. This keeps board
+selection, UART expectations and confirmed revision out of repeated model setup:
+
+```powershell
+python scripts/prepare_firmware_board_fixture.py C:\PP-Qualification\chat\p --board ev29g58a --serial LOCAL_PROBE --revision 2 --packs-dir C:\PP-Tools\device-packs --fault --save-recipe
+```
+
+Use the source-extension/Python paths described in `SETUP.md`. Revision is an
+observed input validated against the exact device descriptor. Omitting the new
+options preserves the previous fixture behavior. Preparation never programs.
+
+For a real model, `vscode/test/openrouter-acceptance-proxy.js` reuses the existing
+authorized JAC connection in memory. Set `PP_PROXY_READY` to a fresh JSON path
+and run it in a separate terminal. An optional `PP_PROXY_MODEL` selects an
+explicit available provider model without changing the user's configuration.
+Set `PP_LIVE_ENDPOINT` and `PP_LIVE_MODEL` from that ready file. The API key is
+not copied into fixtures or reports. Bound requests with `PP_PROXY_MAX_REQUESTS`.
+
+```powershell
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\chat\p --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite board-chat --chat-mode repair --report chat-repair.json --timeout 590
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\chat\p --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite board-chat --chat-mode cancel --report chat-cancel.json --timeout 590
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\chat\p --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite board-chat --chat-mode reuse --report chat-reuse.json --timeout 590
+```
+
+Run in that order, using fresh report paths and any locally identified unrelated
+`--preserve-pid` guards. The repair must observe a failing same-ELF Renode/physical
+pair with the declared third UART line missing before editing; the firmware's
+own failure counter/exit code may still be zero and are retained as observations.
+It must fix source,
+retain the recipe/expectations and pass both targets with a zero failure count.
+The cancellation case stops during the actual named build and retains its
+cancelled report/source/recipe. The last case opens a fresh host and runs the
+same saved recipe without editing. Unlike matrix evidence reuse, this rerun
+performs a fresh physical verification. Reports retain recoverable tool-input
+errors; those never substitute for the required target evidence.
+
+Scope is the production AgentChat backend and native tools with a real model,
+plus an isolated empty bench MCP catalog. These cases do not establish pointer/
+click interaction, arbitrary model reliability or whole-board qualification.
+The public setup schema now exposes the already-supported confirmed revision
+and reviewed execution settings as well as board/engine selection.
+
+Large firmware replies are summarized before entering chat's text cap. A hashed,
+complete JSON result is retained under `.pp/runs/details/`; approval IDs, result
+statuses and explicit omissions survive in valid JSON. Native tool consumers and
+the approved full plan remain unchanged. This avoids losing a plan's approval ID
+behind accumulated historical model limitations.

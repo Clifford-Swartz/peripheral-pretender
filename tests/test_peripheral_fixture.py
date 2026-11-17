@@ -8,6 +8,37 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_board_chat_factory_saves_confirmed_revision_and_pack_root(tmp_path, monkeypatch):
+    from scripts.prepare_firmware_board_fixture import main
+    msys=tmp_path/'msys'
+    for name in ['ucrt64/bin/mingw32-make.exe','usr/bin/sh.exe']:
+        path=msys/name;path.parent.mkdir(parents=True,exist_ok=True);path.touch()
+    monkeypatch.setenv('MSYS2_ROOT',str(msys))
+    workspace=tmp_path/'board/p';packs=tmp_path/'vendor packs'
+    monkeypatch.setattr(sys,'argv',['prepare',str(workspace),'--board','ev29g58a','--serial','no-hardware',
+        '--revision','2','--packs-dir',str(packs),'--fault','--save-recipe'])
+    main()
+    fixture=json.loads((workspace/'fixture.json').read_text())
+    tasks=json.loads((workspace/'.vscode/tasks.json').read_text())['tasks']
+    assert fixture['observed_revision']==2 and fixture['vendor_packs_root']==str(packs.resolve())
+    assert tasks[0]['args'].count('PACKS='+packs.resolve().as_posix())==1
+    assert 'BLINK_COUNT             2U' in (workspace/'src/main.c').read_text()
+    assert fixture['expected_lines']==['led0: blink 3/3']
+    recipe=json.loads((workspace/'.pp/firmware-test.json').read_text())
+    assert recipe['simulation']['revision']==2 and recipe['simulation']['engine']=='renode'
+    assert recipe['serial']['expected_lines']==fixture['expected_lines']
+    assert recipe['target']['serial']=='no-hardware' and recipe['debug_expressions']==['failures']
+    assert 'revision supplied at preparation: 2' in (workspace/'README.md').read_text()
+
+
+def test_board_chat_factory_refuses_unknown_revision_before_copy(tmp_path,monkeypatch):
+    from scripts.prepare_firmware_board_fixture import main
+    workspace=tmp_path/'invalid'
+    monkeypatch.setattr(sys,'argv',['prepare',str(workspace),'--board','ev29g58a','--serial','no-hardware','--revision','15'])
+    with pytest.raises(SystemExit):main()
+    assert not workspace.exists()
+
+
 def test_explicit_vendor_pack_root_is_saved_in_all_build_tasks(tmp_path):
     workspace=tmp_path/'workspace';packs=tmp_path/'vendor packs'
     result=subprocess.run([sys.executable,str(ROOT/'scripts/prepare_firmware_peripheral_fixture.py'),str(workspace),
