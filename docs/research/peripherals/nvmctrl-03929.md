@@ -715,3 +715,58 @@ probe I/O. This adds no physical NVM timing samples and changes no nominal
 window/model constant. The earlier findings and both timing failures remain
 open. Refresh the clean-clone checkpoint before publication, then pursue the
 separately reviewed reserved-row comparison.
+
+
+### Linker-reserved row comparison (2026-11-16)
+
+The [two-row record](../../../models/evidence/jh01-nvm-row-comparison-2026-11-16.json) reserves the final 512 bytes from the linked
+image and explicitly selects either 0x7FE00 or 0x7FF00. An ELF selector and
+ROM_LENGTH symbol must match the frozen plan. Firmware requires an erased row
+and an unlocked region 15 before commands, permits only ER/WP/PBC, and retains
+all previous independent-reference, timeout, data and restoration guards.
+DS60001632H 405-406 and 435 establish the 256-byte row/64-byte page and read-only
+lock-bit semantics; the exact ATDF supplies the 512KiB main-array geometry.
+Neither User Row nor security/lock commands are used.
+
+Four fresh same-ELF Renode/silicon pairs keep the original windows. The adjacent
+row has 12/96 attached and 29/96 released measured-ER outliers; its preparation
+counts are 11/96 and 19/96. The last row has 96/96 measured and 96/96 preparation
+outliers in both modes. All 455 long intervals are independently resolved with
+zero counter/reference disagreements. Renode has no nominal outliers. All seven
+RAM function addresses/bytes match between row images. Original gated and
+ungated loadable segments remain byte-identical to their earlier controls.
+
+This associates location with different observed frequencies in this run;
+two images, sequential blocks, startup/physical conditions and unknown cumulative
+erase history remain confounders. Debugger programming may erase both rows;
+the adjacent row is not asserted virgin. Do not infer a wear mechanism, fit a
+population distribution or close the original NVM timing failures. Next use
+one ELF with balanced row interleaving and the same guards.
+
+Preparation and freezing perform no probe operations (Windows/MSYS2 build):
+
+```powershell
+py scripts/prepare_firmware_acquisition_fixture.py build/row-neighbor/p --board ev29g58a --serial SERIAL --revision 2 --app nvmrowrelease --scratch-row 0x7FE00 --first-acquisition attached
+py scripts/prepare_firmware_acquisition_fixture.py build/row-last/p --board ev29g58a --serial SERIAL --revision 2 --app nvmrowrelease --scratch-row 0x7FF00 --first-acquisition released
+py scripts/freeze_firmware_acquisition.py build/row-neighbor/p --preserve-pid PID
+```
+
+Use `--packs-dir ROOT` when packs are elsewhere. Freeze each workspace, recording
+every protected PID. Run physical workspaces sequentially through saved
+`firmware_suite_plan`/`firmware_suite_verify`, or the native `peripherals` suite
+with that workspace, exact device/serial, Code executable, report path and the
+same protected PID list. Analyze each native result with
+`scripts/analyze_nvm_acquisition.py NATIVE --frozen SNAPSHOT --output ANALYSIS`.
+An integrity pass retains timing outliers; it does not mean nominal agreement.
+Restore the reviewed normal hello recipe through the positive acceptance path
+(`board-paired --reuse-recipe` for an existing saved recipe). The default
+fault/repair harness expects a deliberately broken fixture. Explicit fixture
+revision now travels through setup and is asserted in its plan.
+
+142 software cases pass. Final normal hello passes on silicon and Renode with
+DID 0x11060202 and verified empty-job cleanup. A worker-startup failure and an
+operator's wrong fault/repair invocation are retained; the latter's B0 model
+run is excluded from C0 qualification. No startup reliability fix is claimed.
+All six protected process identities/HTTP endpoints survive, without visual
+requalification. All 832 mode statuses and both historical timing failures stay
+unchanged. The checkpoint is local/unpushed and not newly clean-clone-qualified.

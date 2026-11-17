@@ -1,5 +1,31 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 frozen NVM row comparison:** A reusable exact-C0 plan now reserves
+both final flash rows outside the linked image and binds its selected row into
+the ELF/freeze. Initial erased state and read-only region 15 lock checks precede
+ER/WP/PBC; all original windows, independent clocks and cleanup checks stay.
+Four same-ELF physical/Renode pairs pass diagnostic integrity. Adjacent row
+0x7FE00 has 41/192 measured and 30/192 preparation outliers; last row 0x7FF00 has
+192/192 of each. Every outlier is independently resolved with zero disagreements;
+Renode remains nominal. All seven RAM functions match across images, and legacy
+gated/ungated loadable segments remain unchanged. 142 software cases pass.
+
+Normal hello is restored with a passing exact-C0 positive pair and empty-job
+cleanup. Retain the worker-startup failure and the operator's wrong fault/repair
+invocation; its B0 model is excluded. The harness now forwards explicit revision
+and asserts it before verification; full fault/repair setup was not rerun.
+All six protected PID/birth/HTTP endpoints are unchanged, not visually requalified.
+
+Evidence: `models/evidence/jh01-nvm-row-comparison-2026-11-16.json`; artifacts `jh01-nvm-row14` in the external PP folder.
+Code `e08d693362d423aa905f00d8fe28e8914188d81e` on `checkpoint/jh01-nvm-rows-20261116` (NVM code parent
+`2331d75ffbb5cb5b668ed44f0663fc9d019022a9`); following commit records evidence/docs/queue only.
+Local/unpushed; no new clean-clone claim. Both timing failures and CCL ALT2 remain
+open. All 832 mode statuses are unchanged; 7/66 tasks passed, 59 unfinished.
+Next use one ELF with balanced row interleaving before changing timing behavior;
+location association is not a demonstrated wear mechanism. Continue feasible
+CCL/peripheral work. No RTL folder has yet been supplied.
+
+
 **2026-11-16 native U5B KiCad/Rust acceptance:** Native import, rotate,
 undo/redo, saved-workspace reload and source re-export now retain the exact
 MCU identity, all 49 copper pads and sixteen paste-only windows. Canonical

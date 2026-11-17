@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T06:03:11.721691+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-31",
+  "source": {
+    "branch": "checkpoint/jh01-nvm-rows-20261116",
+    "parent": "1362386131e52f14a24cec64f81d2b46d02da757",
+    "files_sha256": {
+      "tools/pp/nvm_row_fixture.py": "568648357f8023fa221b1d8c9bbd570b8f84695fb9214b4f062ca7940a0fdd0d",
+      "tools/pp/qualification_freeze.py": "2e4f3caaac35708e86314387e6e8ec33e066b12c32c6c754e64ff482d3f187c5",
+      "firmware/hello/tests/nvmhist.c": "3bca50c82e5f150dee463b103ecde244ea16a220a3b3c9d8af38b695be6cefb1",
+      "firmware/hello/tests/nvmrowhist.c": "42356c96ef06f04030eeef5f62e55b089b2e11aedc171eaa2c93af5b378f378b",
+      "firmware/hello/tests/nvmrowrelease.c": "f9dd1ebfd8ac2533280be02ab71ae414f01ff5c303a3a2212fecd4af775b4f27",
+      "scripts/prepare_firmware_acquisition_fixture.py": "362007bb7abce364c7c112fb8b2e5cbdaf489196eb7330b72172b388b1264566",
+      "scripts/analyze_nvm_history.py": "2223b03c1e6857c6f362328ad66816fc2deb39c7e1b5aa1b5e7fcc9e16509fa0",
+      "scripts/analyze_nvm_read_control.py": "214acc720ec273a2dbc36b7869b09e7255b45a2b6e1cc2d6e6f0efea5760a89b",
+      "scripts/analyze_nvm_acquisition.py": "1eee2d03d6704657f21051d73942556846e60fc09153085ed97d0c027422b3e8",
+      "tests/test_nvm_row_fixture.py": "63cc42b149f8ab110ab27dec5c4c82a16c76f517df1bbf697b3272d895e98425",
+      "vscode/test/firmware-board-paired-suite.js": "2713720862da8de7c2269513650aecbe701135d0bb76923eee94d3dab9cf2e8f"
+    },
+    "commit": "e08d693362d423aa905f00d8fe28e8914188d81e",
+    "nvm_code_commit": "2331d75ffbb5cb5b668ed44f0663fc9d019022a9"
+  },
+  "scope": "Two source-reviewed linker-reserved row locations, two debugger acquisition policies, four fresh same-ELF pairs. Diagnostic integrity passes; nominal timing agreement fails.",
+  "model_behavior_changed": false,
+  "nominal_windows_changed": false,
+  "original_nvmctrl_nvmprofile_failures_closed": false,
+  "rows": [
+    {
+      "name": "new",
+      "scratch_row": 523776,
+      "snapshot": {
+        "path": "E:\\pp-jh01-row14-new\\p\\.pp\\qualification-freezes\\4138eaf7e27d4ae099c49812a168d931.json",
+        "sha256": "38d35976553694c9a91444e2b678f5b9cd25de051530fa26501d1eb999a394ac"
+      },
+      "archive": {
+        "path": "E:\\pp-jh01-row14-new\\p\\.pp\\qualification-freezes\\4138eaf7e27d4ae099c49812a168d931.zip",
+        "sha256": "6cbdbca13cd233e73a4ad433405c3a3aa9144ce6f23bd30515bdb2c92ca48f60"
+      },
+      "native": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\new-native.json",
+        "sha256": "d677cd4f6b3bb0c6f04e1c9bc6b325f7946b7ffa17c15a5b44eb50fc4e6aa69c"
+      },
+      "analysis": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\new-analysis.json",
+        "sha256": "4ca76def737bc7fc6b7f7ebe49d5850fb7f0133258e4bd82e3099de0520f940d"
+      },
+      "same_elf_sha256": "ecc58e6570f860c7091af76ff9d6674647b7eb5ada539af545432ec3ee729dff",
+      "acquisition_order": [
+        "attached",
+        "released"
+      ],
+      "by_acquisition": {
+        "attached": {
+          "hardware": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 12,
+            "prep_nominal_outliers": 11,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 12,
+            "prep_independently_long_intervals": 11
+          },
+          "renode": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 0,
+            "prep_nominal_outliers": 0,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 0,
+            "prep_independently_long_intervals": 0
+          }
+        },
+        "released": {
+          "hardware": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 29,
+            "prep_nominal_outliers": 19,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 29,
+            "prep_independently_long_intervals": 19
+          },
+          "renode": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 0,
+            "prep_nominal_outliers": 0,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 0,
+            "prep_independently_long_intervals": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "last",
+      "scratch_row": 524032,
+      "snapshot": {
+        "path": "E:\\pp-jh01-row14-last\\p\\.pp\\qualification-freezes\\c208da62e19e45df9d6cac370094ce15.json",
+        "sha256": "b09f2b0c60e37291413e763257d07c48a84892dc70e54169edf9acc52b1cd0b2"
+      },
+      "archive": {
+        "path": "E:\\pp-jh01-row14-last\\p\\.pp\\qualification-freezes\\c208da62e19e45df9d6cac370094ce15.zip",
+        "sha256": "c77e55367ae39a6317a8ccc1e7e6ec04baebccffbe3513ef8b6af34c4fcb2fdc"
+      },
+      "native": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\last-native.json",
+        "sha256": "5b8ea35fc44230d3aebf257e5114d74ca5870f30b3ec1e37d3ba07d754d27500"
+      },
+      "analysis": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\last-analysis.json",
+        "sha256": "c27c07f5d0b3fc64a20717aad0ad4b57d433ce7c62dc960603fe02839b6865ed"
+      },
+      "same_elf_sha256": "1d7d87888c8d0bea043b66f9bd57e4d7649944742e57fac2a8a5aaad28f9d4a3",
+      "acquisition_order": [
+        "released",
+        "attached"
+      ],
+      "by_acquisition": {
+        "attached": {
+          "hardware": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 96,
+            "prep_nominal_outliers": 96,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 96,
+            "prep_independently_long_intervals": 96
+          },
+          "renode": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 0,
+            "prep_nominal_outliers": 0,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 0,
+            "prep_independently_long_intervals": 0
+          }
+        },
+        "released": {
+          "hardware": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 96,
+            "prep_nominal_outliers": 96,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 96,
+            "prep_independently_long_intervals": 96
+          },
+          "renode": {
+            "runs": 1,
+            "target_erases": 96,
+            "preparation_erases": 96,
+            "nominal_outliers": 0,
+            "prep_nominal_outliers": 0,
+            "counter_disagreements": 0,
+            "prep_counter_disagreements": 0,
+            "reference_disagreements": 0,
+            "prep_reference_disagreements": 0,
+            "independently_long_intervals": 0,
+            "prep_independently_long_intervals": 0
+          }
+        }
+      }
+    }
+  ],
+  "fresh_nvm_pairs": 4,
+  "hardware_measured_erases": 384,
+  "hardware_preparation_erases": 384,
+  "hardware_measured_nominal_outliers": 233,
+  "hardware_preparation_nominal_outliers": 222,
+  "all_long_intervals_independently_resolved": true,
+  "counter_or_reference_disagreements": 0,
+  "renode_measured_or_preparation_nominal_outliers": 0,
+  "python_tests_passed": 142,
+  "python_tests_skipped": 0,
+  "all_seven_ram_functions_identical_between_row_images": true,
+  "legacy_gated_and_ungated_loadable_segments_unchanged": true,
+  "review": {
+    "main_flash_origin": 0,
+    "main_flash_bytes": 524288,
+    "page_bytes": 64,
+    "row_bytes": 256,
+    "reserved_start": 523776,
+    "reserved_bytes": 512,
+    "linker_rom_length": 523776,
+    "lock_region_read_only": 15,
+    "initial_erased_required": true,
+    "commands": [
+      "ER2",
+      "WP4",
+      "PBC44"
+    ],
+    "sources": [
+      "DS60001632H pages405,406,408,435",
+      "PIC32CM-JH_DFP1.3.221 PIC32CM5164JH01048.atdf"
+    ]
+  },
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\fb44fb2fc127a381e062335a.dll",
+    "sha256": "f7f06680db808690a2650d7a237d9ae1abb923170661321420a35efddfc8edeb"
+  },
+  "normal_board_restoration": {
+    "ok": true,
+    "native": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restore-positive3.json",
+    "child": "E:\\pp-jh01-row14-restore\\p\\.pp\\runs\\97dd808a-6005-47c0-9679-506e51e233b9\\report.json",
+    "firmware_sha256": "9a871e99eb8b2b9b91c8c8fc779c28ace721ffe0ff252c8848bbc0c70ce41ded",
+    "physical_and_renode_DID": "0x11060202",
+    "same_elf": true,
+    "normal_hello_restored": true,
+    "kernel_job_cleanup": true,
+    "retained_attempts": [
+      {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restore-native.json",
+        "reason": "Worker startup timed out before discovery/programming; terminal native cleanup verified."
+      },
+      {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restore-retry2.json",
+        "reason": "Normal image passed its child pair but fault/repair harness expected an intentional failure; not a passing harness run. Its simulation defaulted to B0; excluded from C0 qualification."
+      }
+    ]
+  },
+  "artifacts": {
+    "software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\software.xml",
+      "sha256": "92929f067ef2726d350eae972241bcf9cfe91f5437295c325f4172eb454e0321"
+    },
+    "software.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\software.log",
+      "sha256": "2e8395f68892c12aa5b9e91f58021fa9424fcb6fda49046ef2b802686f9b44f2"
+    },
+    "elf-preflight.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\elf-preflight.json",
+      "sha256": "dc16b34b87ad4670a62eaf129391df09f284040baf437a147ffb1ececf2c8393"
+    },
+    "ram-code-comparison.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\ram-code-comparison.json",
+      "sha256": "bbffb053e4e206c12f21397b5afdbcdb2e33d07eb73da346a2412c041929b092"
+    },
+    "legacy-control.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\legacy-control.json",
+      "sha256": "37a6d03a21bc95e2d9034e4cb901d5258bafc28c53fd25d09cd737beddab7e06"
+    },
+    "new-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\new-freeze.json",
+      "sha256": "6b3063a2f55a189c6d8d164d21dbe11718d557fb25c7991c817f0c01edfeb29b"
+    },
+    "last-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\last-freeze.json",
+      "sha256": "dc95f838f053940568c95b1cb4904150f638df8d4bef759cb78fc2812d15bdb7"
+    },
+    "new-reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\new-reference.json",
+      "sha256": "f557e6e3e1c64ae766da398dc5118f80791adf602c8640625a213acc7e5e735c"
+    },
+    "last-reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\last-reference.json",
+      "sha256": "a6fa08fef458eafd25f8af738dd4d2f44d839bc35dfbc3919f8567ed9595c9d5"
+    },
+    "new-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\new-native.json",
+      "sha256": "d677cd4f6b3bb0c6f04e1c9bc6b325f7946b7ffa17c15a5b44eb50fc4e6aa69c"
+    },
+    "last-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\last-native.json",
+      "sha256": "5b8ea35fc44230d3aebf257e5114d74ca5870f30b3ec1e37d3ba07d754d27500"
+    },
+    "new-analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\new-analysis.json",
+      "sha256": "4ca76def737bc7fc6b7f7ebe49d5850fb7f0133258e4bd82e3099de0520f940d"
+    },
+    "last-analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\last-analysis.json",
+      "sha256": "c27c07f5d0b3fc64a20717aad0ad4b57d433ce7c62dc960603fe02839b6865ed"
+    },
+    "restore-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restore-native.json",
+      "sha256": "38acdb638aa371b057ae5554144413b39380b37e5b62b7c88e5d189b8af2df78"
+    },
+    "restore-retry2.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restore-retry2.json",
+      "sha256": "caf789827eda7249a9be115f14466919dac59767623c723f4eaacc4d00e7ea71"
+    },
+    "restore-positive3.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restore-positive3.json",
+      "sha256": "509cf98324c76680b0f4ec815f6b051547d647a2f9ca84a9fce91beaa9fe4730"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\restoration-check.json",
+      "sha256": "2641748fbb1ce0ffa59ea82b95c9a68495a94f120e9ce3a71d09c12298029924"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-row14\\preserved-sessions.json",
+      "sha256": "a821ab85bc938e8d36eeb0eeca1b5bfba0291ad4accdda521bdc498cae9d07b3"
+    }
+  },
+  "interpretation": "Long completion intervals occur at both locations. This run associates the selected location with different frequencies; it does not establish wear, internal pulse behavior or a causal location mechanism.",
+  "limitations": [
+    "Two row-specific images and sequential workspace blocks leave image/startup/order and changing physical conditions as confounders. The seven RAM functions match, but the entire images differ.",
+    "Programming may chip-erase both rows. The adjacent row is not asserted virgin; cumulative erase/program history is not established.",
+    "Only one exact C0 board and selected conditions were measured; no PVT/population distribution or full electrical qualification.",
+    "OSCULP32K is an independent but uncalibrated reference; the existing uncertainty brackets and unchanged nominal windows are retained.",
+    "PP debugger release is not proof of physical probe removal or cleared core-debug state.",
+    "The first restoration worker-startup failure remains unexplained. A later harness mismatch was operator error; its B0 simulation is excluded from C0 qualification. Final correct positive C0 pair passes.",
+    "The harness forwards explicit revision during setup and asserts the planned revision. Its full fault/repair setup branch was not rerun for this milestone.",
+    "No NVM timing repair, peripheral-mode promotion, clean-clone requalification or GitHub publication."
+  ],
+  "next_action": "Use a single ELF with a buffered, balanced interleaving of both reserved rows to separate location from image/startup/block-order effects. Keep the original windows, independent reference, initial-erased/read-only-lock checks, source freeze and approval gates. Continue CCL and other feasible modes; do not fit a general timing distribution to this one board.",
+  "whole_board_qualified": false,
+  "full_electrical_qualified": false,
+  "mode_scopes_promoted": []
+}
