@@ -1,5 +1,36 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 CCL CTRL/equal access:** A separate `cclctrl` profile now passes
+6535 observations/816 scenarios in a fresh frozen same-ELF pair. All 256 CTRL
+patterns, populated-neighbour/SWRST controls, both sequencers and every valid
+SEQSEL mode confirm quiet CTRL/LUT masking versus reporting protected SEQ
+accesses, even when values are unchanged. Model33 misses 104 checks; unchanged
+firmware passes exact-C0 opt-in model34. The initial 16-failure CTRL prose
+diagnostic is retained and excluded from acceptance.
+
+Failed-pair diagnostics now identify the scenario/read/preceding write while
+keeping hashes, source/identity/same-ELF/order/cleanup gates and `ok:false` for
+failed results. Default acceptance stays strict. 151 selected software cases,
+eight diagnostic gate checks and four MC00/C0 CCL simulator regressions pass;
+14 broad contract cases are deselected. Combined profiles build separately;
+the new base ELF has identical loadable segments and passes Renode. Normal
+C0 hello and six protected PID/birth/HTTP states are restored/preserved, without
+visual requalification.
+
+Together with the prior 6111-observation pair, the reviewed digital register/
+reset-protection mode is now passed. Mode counts: 722 todo / 101 in progress /
+9 passed; tasks remain 7/66 passed, 59 unfinished. Broader access/system-reset/
+clock/sleep/debug/electrical and full CCL/board scopes stay open. Next continue
+MASK/LINK/FEEDBACK wrap/tap controls. ALT2 and both NVM timing failures remain.
+
+Evidence `models/evidence/jh01-ccl-control-2026-11-17.json`; artifacts `jh01-ccl-control18`. Code `a64d3faba26a5e97549bbbec7d8f4eed4b292771` on
+`checkpoint/jh01-ccl-control-20261117` is local/unpushed; the following commit records evidence,
+queue, registry descriptions and docs. No full prior-matrix/clean-clone rerun.
+Prepare `--cases cclctrl --freeze-ready`, then use the existing native suite
+and `analyze_ccl_registers.py --case cclctrl`. Catalog: 33/52/35/54. RTL folder
+still unknown; continue independent feasible work.
+
+
 **2026-11-17 CCL register/PAC contract:** 6111 observations/612 scenarios pass
 in a frozen same-ELF silicon/Renode pair. 512 local topology cases include two
 distinct configurations; aligned LUT lanes, both sequencer locks, native masks,

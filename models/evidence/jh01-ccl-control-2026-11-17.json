@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T08:55:21.456839+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-34",
+  "source": {
+    "branch": "checkpoint/jh01-ccl-control-20261117",
+    "parent": "7cd6f1e4423215d271e0f58035a665bf02a227d2",
+    "commit": "a64d3faba26a5e97549bbbec7d8f4eed4b292771",
+    "files_sha256": {
+      "tools/pp/ccl_register_fixture.py": "d1ed4be70d2c6ee714badaa38779994a5e0368a65917f217fc12a80603edb968",
+      "firmware/hello/tests/cclregs.c": "ece52c853bb8fc5161dcbd76fc2cdf5cf739c2fc942788f90853064a71c64433",
+      "firmware/hello/tests/cclctrl.c": "0335fed664cefac4e7fbd7b8b3f7375280e91c9285a809bbbd7715c4bbdc0588",
+      "scripts/prepare_firmware_peripheral_fixture.py": "b70afa8a57d8d165d6d29b38baca592ed808a704fdf7012cfa3ebe11ff28484b",
+      "acceptance/selftests/ev29g58a.json": "c33213913ebcb25c897ab1f007150bdf0e0af099826f4a657ec5f77c832bf44d",
+      "scripts/analyze_ccl_registers.py": "bf1a8229019d2261c77f5104459370a7a5624e8a852612c4abd71b9488d6c384",
+      "scripts/analyze_ccl_logic.py": "e52bf10eb2f5e00c06040a543e76f9e5d5573848843a216943961097a448eae8",
+      "tests/test_peripheral_fixture.py": "7d12da989e1e10c5cf6aebebb9ad4b4fb57937e324c4e2cf0e032f98c4aff9aa",
+      "tests/test_ccl_control_fixture.py": "e19a1d39676eb08404768b6a946780ffed2656d6f223c3146904360aa3555ff9",
+      "tests/test_ccl_diagnostic_native.py": "736361efdc343f8cf552c1a9c828221340bedf6a9c2c7b2116160b4ffeebefdf",
+      "models/registry.json": "48d9ea509f343654c4a5df2236438fbed3e813a3a654cdfe91565900bf6b3cbc",
+      "tools/pp_renode/models/PP_Ccl.cs": "c06c29bfe34baf5fc17d6f8586a10d1cddaf0fd3bc72ef972ea2e755d3cbf358"
+    }
+  },
+  "scope": "Independent native CTRL masks, populated-neighbour reset/enable rules and equal/reserved-only SEQ/LUT lane access/error controls. Joint with the prior 6111-observation contract, closes the reviewed digital register-reset-protection acceptance only.",
+  "observations": 6535,
+  "scenarios": 816,
+  "all_CTRL_byte_patterns": 256,
+  "global_CTRL_transition_cases": 32,
+  "global_CTRL_holdouts": 16,
+  "enabled_SWRST_cases": 16,
+  "equal_sequencer_cases": 256,
+  "defined_mode_sequencer_holdouts": 80,
+  "equal_changed_LUT_lane_cases": 160,
+  "model_behavior_changed": true,
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\a99b3389bdc6de29dbf9bfd3.dll",
+    "sha256": "6984a611381d6192246541cb66ef4c08ce510987b5a063666f07cbf8cefb014c"
+  },
+  "firmware_sha256": "a9c34c833f45ed854629ee7ec4d189f6af2949fa38476775b2dd7219e502fa39",
+  "snapshot": {
+    "path": "E:\\pp-jh01-ctrl18b\\p\\.pp\\qualification-freezes\\b5fd56d3f15f45f2ad98b08e5ee881ec.json",
+    "sha256": "24f9f403501f9a5dfc89c5b7dd6b8690424fe5b9c4d2484b36e944fd588b3a3a"
+  },
+  "archive": {
+    "path": "E:\\pp-jh01-ctrl18b\\p\\.pp\\qualification-freezes\\b5fd56d3f15f45f2ad98b08e5ee881ec.zip",
+    "sha256": "507096bedfb2897f65117161f57a9197746d7fcaeb51dedc09fc621afa1bdf89"
+  },
+  "child": {
+    "path": "E:\\pp-jh01-ctrl18b\\p\\.pp\\runs\\f4c2505b-9536-4e37-9f80-d7ee1d2b9d53\\report.json",
+    "sha256": "1e7fbdbe1ee05249cf9604f4f13200ec37039659c9d664b3ce5f2016706732ac"
+  },
+  "prior_register_pair": {
+    "path": "E:\\pp-jh01-reg17f\\p\\.pp\\runs\\addca685-1999-4fbf-a1f6-24419265e817\\report.json",
+    "sha256": "14abaaa2992d6f5b516fa3baea4d0ee1df4de3df9891971d7123c1444a5ebf67"
+  },
+  "prior_register_evidence": {
+    "path": "E:\\pp-wt\\int-repo\\models\\evidence\\jh01-ccl-registers-2026-11-17.json",
+    "sha256": "dd01f7c666774f327e7cc061e74f3b7a3980dc28f87a058d98d74d5ae91400a8"
+  },
+  "raw_streams": {
+    "hardware": {
+      "passed": true,
+      "raw_sha256": "814ea89495fc906160840dd49a01eaa486aac8c1fcae3a8b2ba2f07d3c978e52",
+      "observations": 6535,
+      "scenarios": 816,
+      "observed_words_sha256": "0664283e69c521de0d261df556cae1352ee24cb2751c787aa2eb8112cf0aeba6",
+      "contract_sha256": "526553ccc21abe8d785b834f731842e1623604651108aa5f8fb90b50951e8e60",
+      "firmware_exit": 0,
+      "restore_errors": 0
+    },
+    "renode": {
+      "passed": true,
+      "raw_sha256": "1973b8f62a08c6283cad66b78197d77d66b9fd0741d46b4bdb7d7dee1be16745",
+      "observations": 6535,
+      "scenarios": 816,
+      "observed_words_sha256": "0664283e69c521de0d261df556cae1352ee24cb2751c787aa2eb8112cf0aeba6",
+      "contract_sha256": "526553ccc21abe8d785b834f731842e1623604651108aa5f8fb90b50951e8e60",
+      "firmware_exit": 0,
+      "restore_errors": 0
+    }
+  },
+  "negative_reproducer": {
+    "report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\negative-native.json",
+      "sha256": "1388a6b717cfd0576e27cdd9fda8b5f3657847c91f44d3a729ed9780294f36c6"
+    },
+    "diagnostic": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\negative-diagnostic.json",
+      "sha256": "41a43ac9b569af5cc61356fc232af5bfc2c8bcab5d7ecd502dd4612fc03ac00f"
+    },
+    "snapshot": {
+      "path": "E:\\pp-jh01-ctrl18b\\p\\.pp\\qualification-freezes\\a92afbdb67a04714bc6430a634a302a5.json",
+      "sha256": "38ae9edb2e94f683b5b76e0633fed9f9952855ab8e173848c9cde7390271a421"
+    },
+    "archive": {
+      "path": "E:\\pp-jh01-ctrl18b\\p\\.pp\\qualification-freezes\\a92afbdb67a04714bc6430a634a302a5.zip",
+      "sha256": "48a55b2fbc588b1cf59c174a69eb5198a5aac5aee963a2fe699f435bf813fa4f"
+    },
+    "hardware_passed": true,
+    "model33_mismatches": 104,
+    "original_equal_cases": 64,
+    "all_mode_holdouts": 40,
+    "same_firmware_hash_for_negative_and_positive": true
+  },
+  "initial_prose_diagnostic": {
+    "report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\initial-native.json",
+      "sha256": "b374d6ccaf227b7f2ac425b16be28d06613ee749b466598b86494e3cb36ab420"
+    },
+    "diagnostic": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\initial-diagnostic.json",
+      "sha256": "808501fe3887b98cc3e606c408ee07a243ab82d202cbf806d186b79ad73bf13a"
+    },
+    "accepted": false,
+    "interpretation": "The blanket expectation that enabled CTRL writes report errors is contradicted by16 quiet hardware controls. The corrected contract retains quiet CTRL/LUT policy and independently verifies it with a second populated-neighbour configuration. Do not classify the initial capture as passing."
+  },
+  "measured_policy": "Exact C0 CTRL and enabled-LUT configuration masking are quiet. Both protected SEQ registers report PAC86 on every tested access, including equal and reserved-only writes, for all five valid SEQSEL modes and both global states. Data masking is unchanged. Other parts/revisions retain default behavior.",
+  "diagnostics": {
+    "strict_acceptance_default": true,
+    "failed_pairs_remain_ok_false": true,
+    "raw_hash_and_selfcheck_reconciled": true,
+    "frozen_identity_same_ELF_order_and_cleanup_gates_preserved": true,
+    "read_scenario_and_last_write_reported": true,
+    "CLI_returns_nonzero_on_failed_diagnostic": true
+  },
+  "selected_software_tests_passed": 151,
+  "broad_contract_cases_deselected": 14,
+  "additional_diagnostic_gate_checks_passed": 8,
+  "simulation_regressions_passed": [
+    "mc00-ccl",
+    "c0-cclregs",
+    "c0-ccllogic",
+    "c0-cclevent"
+  ],
+  "combined_profiles_build_and_base_reference": {
+    "ok": true,
+    "loadable_segments_equal": true,
+    "old_firmware_sha256": "a32fab5a1401c95c744bd92d5d6051be29c24d949e74043e4f6dfa259136c505",
+    "new_firmware_sha256": "e43d17a0860fdc17325fc653cac0a436f3ab71d443b1bd52ef62031ef7bbd12d",
+    "cases": [
+      "cclregs",
+      "cclctrl"
+    ],
+    "firmware_exit": 0,
+    "diagnostics": {
+      "available": true,
+      "source": "Renode logger at Noisy/Debug and above",
+      "begin_observed": true,
+      "end_observed": true,
+      "warning_count": 0,
+      "error_count": 0,
+      "summary": {
+        "total": 0,
+        "counts": {
+          "unimp": 0,
+          "guest_error": 0,
+          "other": 0
+        },
+        "instances": {},
+        "groups": []
+      },
+      "tail": [],
+      "scope": "Observed logged accesses only. Generic register accesses are deduplicated per register/direction; counts are emitted messages, not all bus transactions. Empty diagnostics do not establish model completeness."
+    },
+    "physical_programming": false
+  },
+  "new_base_ELF_debug_hash_differs_but_loadable_segments_equal": true,
+  "normal_hello_restored": true,
+  "protected_sessions": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\preserved-sessions.json",
+    "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+  },
+  "mode_scopes_promoted": [
+    "register-reset-protection"
+  ],
+  "whole_CCL_qualified": false,
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "catalog": {
+    "standard": 33,
+    "with_characterization": 52,
+    "with_workflows": 35,
+    "with_both": 54
+  },
+  "limitations": [
+    "One exact board/revision and reviewed register lanes. Unimplemented holes, misaligned accesses and other bus-master/debug access modes remain unqualified.",
+    "The completed mode covers native/register-lane masks, local/global enable and software-reset data/error controls. Full/system reset, timing, clock loss, standby, debug, IRQ delivery and electrical/PVT behavior remain separate modes/work.",
+    "Equal SEQ errors are exact-C0 opt-in observations. Retain the source conflict with blanket PAC/global-protection prose rather than extrapolate to other parts.",
+    "The combined-profile build/reference is software-only. Its new base ELF has different debug metadata; its loadable segments match the retained physically tested base image.",
+    "No full prior-matrix, clean-clone acceptance or GitHub publication. Session preservation is PID/birth/HTTP health, not visual requalification.",
+    "NVM timing, ALT2, routing/taps, phase/filter, loaded pins and complete board/electrical coverage remain open."
+  ],
+  "next_action": "Continue MASK/LINK/FEEDBACK across every LUT, including LUT3 wrap, both pair feedback and pre/post-filter/sequencer tap controls, with bounded disable/reset and independent internal stimuli. Keep the accepted register/CTRL recipes and source conflicts intact. ALT2 and NVM timing remain separate unresolved work.",
+  "artifacts": {
+    "contract-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\contract-software.xml",
+      "sha256": "21df7649a51348f7e6e0ce6ed3be8b42b1e4807dde5e7c37582ec3921b1bcceb"
+    },
+    "holdout-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\holdout-software.xml",
+      "sha256": "4e18e4caf60813b8b2b259387fb119e72c151fd33d770589d6c0f13e5e8b0b65"
+    },
+    "diagnostic-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\diagnostic-software.xml",
+      "sha256": "6fdfc75e6605c973214b865dae1f76f1b39ec35eda2fc76960c1ea490b8335d4"
+    },
+    "diagnostic-gates.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\diagnostic-gates.xml",
+      "sha256": "f203d2bc554b8a5d1984b42d4fda8e6375b40435bdb564891edd55c506cf3942"
+    },
+    "final-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\final-software.xml",
+      "sha256": "3ab92f8733336dfb70b7c6d8f08ee4b518a6474329b5953c367f4f590af45201"
+    },
+    "final-software.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\final-software.log",
+      "sha256": "87fbb84fcadc6e2271449ce1ec68a21285e3bfef7d6a877fb9c9eede40368e32"
+    },
+    "initial-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\initial-freeze.json",
+      "sha256": "7419a0383709fe434876ed126c0ac982366ecba56a421a2675667483f020e515"
+    },
+    "initial-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\initial-native.json",
+      "sha256": "b374d6ccaf227b7f2ac425b16be28d06613ee749b466598b86494e3cb36ab420"
+    },
+    "initial-diagnostic.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\initial-diagnostic.json",
+      "sha256": "808501fe3887b98cc3e606c408ee07a243ab82d202cbf806d186b79ad73bf13a"
+    },
+    "negative-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\negative-freeze.json",
+      "sha256": "acb62ffe6b07732ec4f9c44dbdfcd8acfbc6ae9e3a8db0d16ac5c5c4dcf5b448"
+    },
+    "negative-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\negative-native.json",
+      "sha256": "1388a6b717cfd0576e27cdd9fda8b5f3657847c91f44d3a729ed9780294f36c6"
+    },
+    "negative-diagnostic.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\negative-diagnostic.json",
+      "sha256": "41a43ac9b569af5cc61356fc232af5bfc2c8bcab5d7ecd502dd4612fc03ac00f"
+    },
+    "fixed-reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\fixed-reference.json",
+      "sha256": "cb833418c77dbf62bcf52612e4da1914203c318e531c805ec439877dc5fff0eb"
+    },
+    "positive-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\positive-freeze.json",
+      "sha256": "aa205c6ef272e1a1385889deca3032a95eb160fa10df5e707f66cde571b9b2b6"
+    },
+    "positive-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\positive-native.json",
+      "sha256": "34e14bfcd19a52e53944e24cd62e62bc54668ba2d6b20c63a9cf828c8da4e7a9"
+    },
+    "analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\analysis.json",
+      "sha256": "8d71bee8eda8f6374eb352e4e15b6097ef7c0176369a9de5161421b7833dc56d"
+    },
+    "regressions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\regressions.json",
+      "sha256": "1f2591a2466cb761c45f86cc860f1c42786238edca01a067ba801dd0d6f4d387"
+    },
+    "mc00-ccl.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\mc00-ccl.json",
+      "sha256": "43fda393b7658b2127acc9b62487986604a991e885101cfd5b51a8b833df4275"
+    },
+    "c0-cclregs.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\c0-cclregs.json",
+      "sha256": "d4e10ce0ee47f92314ccc0b8643df447f2bb160f1f16132a09a46700cc751997"
+    },
+    "c0-ccllogic.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\c0-ccllogic.json",
+      "sha256": "9c9e81f9ed3a0241ed0287f54dd5721b93047be51d8143219a88072423997f6b"
+    },
+    "c0-cclevent.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\c0-cclevent.json",
+      "sha256": "12d7ffc370afd030f068fc12a2e4fe98dabb060435c6da5c0e9ff0cc2bf673af"
+    },
+    "combined-regression.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\combined-regression.json",
+      "sha256": "f3fb879ea53fb5b5f3dd228f29efd594a0722549945f149de34e8d943a267568"
+    },
+    "combined-base-reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\combined-base-reference.json",
+      "sha256": "22f1d87fc3e0c91302f57dfb34335da3797ffa5b02c2ca6654838dd642b29296"
+    },
+    "previous-register-reanalysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\previous-register-reanalysis.json",
+      "sha256": "b79b2e9bf8f43ee5bd9800ef22404ee75977b03e85c0cfd4fff89c4f03688193"
+    },
+    "previous-logic-reanalysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\previous-logic-reanalysis.json",
+      "sha256": "933486655332d2194c95625d315efc50ad67dd3f64ebddd30f1ede665fc33fb8"
+    },
+    "staged-runtime-sync.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\staged-runtime-sync.json",
+      "sha256": "a888f4bca904989332448bcd6b89aaa2d7d00b57972779b65577762dc7b3f4b2"
+    },
+    "restore.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\restore.json",
+      "sha256": "6d7145771068693144aa2984b642f30f51f3fc3756419fd6ec45346cb8a3c49d"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\restoration-check.json",
+      "sha256": "031554b06ccc02716998e35fea63337d268bdefec857d9b8f68c4d2b986c0bfd"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-control18\\preserved-sessions.json",
+      "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+    }
+  }
+}
