@@ -1,0 +1,231 @@
+{
+  "schema": "pp-net-probe-check/1",
+  "status": "partial",
+  "created_utc": "2026-11-17T03:44:46.695347+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "scope": "Shared Inspector simulation telemetry; no physical action or peripheral-mode promotion.",
+  "source": {
+    "branch": "checkpoint/jh01-net-probe-20261116",
+    "commit": "f7b31995bfb00a8ba038f5c0ba935611a774b3a4",
+    "parent": "004db78034024229ad0de845b0748894e2019acb",
+    "files_sha256": {
+      "tools/pp_web/project.py": "ac8dd079a5495624595198cae60c80b7b4bc050fcb7585abb8689c383806fea7",
+      "tools/pp_web/static/app.js": "aeb91e90f546fecc2a2537442b879e8c1f0f7f3edb012fe948c6c5f6bbfee309",
+      "tools/pp_web/static/pcb-probe.js": "979c8c34281644e6b8e1c8da3f1af44d3efda24e6e171f9ca48118ff53bfba88",
+      "tools/pp_web/static/studio.js": "82e60c4d65505f1f3e5f78efda12f64ddfddad9a34a6b6c35bd0fec20eb93c53",
+      "tools/pp_web/static/studio.css": "e9dfff042b7ef0f7edcd483d525b6ddb68d1f78761543e7de0c632854c60a9a1",
+      "tests/web/test_project.py": "c48bae6c93b2d393b9f1cbffc8c41aba3b7412830377d71b93f1372f245847df",
+      "vscode/test/pcb-probe-unit.js": "fffb8875461fe8d071ceac4e8600af460a5343765054a4045bf4600b6617ee96",
+      "docs/design/renode-workspace.md": "6bab7a0afc174bd786a87c52316da3b394b36c3b83111bcd005c20f134efbd02"
+    },
+    "pushed": false
+  },
+  "checks": {
+    "python_cases_passed": 58,
+    "node_probe_suite_passed": true,
+    "frontend_syntax_checks_passed": true,
+    "real_renode_gpio_high_and_low": true,
+    "browser_live_dom_observed": true,
+    "browser_acceptance_complete": false,
+    "screenshot_captured": false,
+    "whole_board_qualified": false,
+    "physical_programming": false
+  },
+  "stream": {
+    "ok": true,
+    "read_only": true,
+    "board": "ev29g58a",
+    "engine": "renode",
+    "revision": 2,
+    "net": {
+      "id": "26ed78d7-a3a5-4bf1-bf1c-707dfd77b57c",
+      "name": "PA19",
+      "pins": 2,
+      "binding": {
+        "status": "mapped",
+        "endpoints": [
+          "hole:b1/J5.20.1",
+          "hole:b1/J5.20.1a",
+          "pin:b1/PA19"
+        ],
+        "owners": [
+          "b1"
+        ]
+      }
+    },
+    "samples": 14,
+    "levels": [
+      0,
+      1
+    ],
+    "last": {
+      "text": "HIGH \u00b7 b1/PA19 \u00b7 drive high 93.0% of frame",
+      "level": 1
+    },
+    "physical_programming": false
+  },
+  "browser": {
+    "live_dom_observed": true,
+    "screenshot_captured": false,
+    "first_failure": "Screenshot capture exceeded 30 seconds and reset the control kernel.",
+    "recovery_failure": "Tab recovery, inventory and browser guidance failed with transport closed before response.",
+    "gui_checks_remaining": [
+      "layout and screenshot",
+      "Stop/Run",
+      "history across three views",
+      "unsupported-terminal interaction",
+      "exact QFN48 component/pad path"
+    ],
+    "original_previews_untouched": true
+  },
+  "protected_sessions": {
+    "protected_processes": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      },
+      {
+        "ProcessId": 25784,
+        "Name": "python.exe",
+        "birth": "2026-11-17T03:18:07.0853428Z"
+      }
+    ],
+    "protected_http": {
+      "54906": {
+        "board": "ev15n46a",
+        "state": {
+          "board": "ev15n46a",
+          "name": "PIC32CM MC00 Curiosity Pro (EV15N46A)",
+          "machine": "pic32cm-mc00-cpro",
+          "elf": "pic32cm_mc00_curiosity_pro.X.production.elf",
+          "twins": [
+            {
+              "key": "b1",
+              "board": "ev15n46a",
+              "name": "PIC32CM MC00 Curiosity Pro (EV15N46A)",
+              "engine": "renode",
+              "engine_reason": null,
+              "elf": "pic32cm_mc00_curiosity_pro.X.production.elf"
+            }
+          ]
+        }
+      },
+      "53372": {
+        "board": "chip-pic32cm1216mc00048-tqfp48",
+        "state": {
+          "board": "chip-pic32cm1216mc00048-tqfp48",
+          "name": "PIC32CM1216MC00048 \u00b7 TQFP48",
+          "machine": "pic32cm1216mc00048-chip",
+          "elf": "pic32cm_mc00_curiosity_pro.X.production.elf",
+          "twins": [
+            {
+              "key": "b1",
+              "board": "chip-pic32cm1216mc00048-tqfp48",
+              "name": "PIC32CM1216MC00048 \u00b7 TQFP48",
+              "engine": "renode",
+              "engine_reason": null,
+              "elf": "pic32cm_mc00_curiosity_pro.X.production.elf"
+            }
+          ]
+        }
+      },
+      "65468": {
+        "board": "ev29g58a",
+        "state": {
+          "debug_protocol": 1,
+          "debug_launch_protocol": 1,
+          "process_guard": {
+            "kind": "windows-job",
+            "active": true,
+            "owner_pid": 25784
+          },
+          "debug": null,
+          "board": "ev29g58a",
+          "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+          "machine": "pic32cm-jh01-cnano",
+          "elf": "blinky.elf",
+          "twins": [
+            {
+              "key": "b1",
+              "board": "ev29g58a",
+              "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+              "engine": "renode",
+              "engine_reason": null,
+              "revisions": {
+                "B0": 1,
+                "C0": 2
+              },
+              "revision_choice": 2,
+              "revision_default": 1,
+              "revision_running": 2,
+              "elf": "blinky.elf"
+            }
+          ]
+        }
+      }
+    },
+    "temporary_preview_stopped": 74748,
+    "temporary_identity_verified_before_stop": true,
+    "no_physical_action": true
+  },
+  "receipts": {
+    "graph-probe-final.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\graph-probe-final.xml",
+      "sha256": "0f82645e174e23e1e30e7abde58fea3b81b158233150e8632ad89a5b8cf105de"
+    },
+    "graph-probe-final.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\graph-probe-final.log",
+      "sha256": "77eacd4b59afde1ef2125d668091647a93bd179627376385134a880c635ce385"
+    },
+    "probe-node.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\probe-node.log",
+      "sha256": "d1d3809e9e92189e9389dcf2fa0e4bac23604435cabc31d5069a90020db83bb4"
+    },
+    "live-frames.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\live-frames.json",
+      "sha256": "7005e2520d10be8d6ef40c45c624279b92d272cd4f85681e3cf02c2fa11dcde2"
+    },
+    "live-probe-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\live-probe-check.json",
+      "sha256": "50df88354ba7ec71ac8a36ab40a2e5ed05f6306ba4ec3496eb1acb2accdf170a"
+    },
+    "live-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\live-dom.txt",
+      "sha256": "96b4992f756172d87552f4a8a718c85dc9995384575e461ea60c3416f6aacca4"
+    },
+    "browser-interruption.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\browser-interruption.json",
+      "sha256": "61e223d6f73660afebfdd7566e0eedb568399c5e2045976970374e7ebdc6bba2"
+    },
+    "start.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\start.json",
+      "sha256": "00df5b611ebb80821736789fea21a1a428f56faa9d98658aed352dc1655cf679"
+    },
+    "cleanup.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-net10\\cleanup.json",
+      "sha256": "d4fcd164c1df5670821f3c0f83ffa67c8da46aedd6227ffd507eef355b3c9603"
+    }
+  },
+  "remaining": [
+    "layout and screenshot",
+    "Stop/Run",
+    "history across three views",
+    "unsupported-terminal interaction",
+    "exact QFN48 component/pad path",
+    "Physical/electrical qualification remains independent.",
+    "No new clean-clone dependency run or GitHub push for this checkpoint."
+  ]
+}

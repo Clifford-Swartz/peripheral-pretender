@@ -1769,17 +1769,23 @@
           "kind": "check",
           "path": "models/evidence/jh01-ui-revision-upload-2026-11-16.json",
           "sha256": "d47fa5b3a46d026c73b93917b81622312ba867e594623d3d1888faca8b6406a2"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-net-probe-2026-11-16.json",
+          "sha256": "4549da0bd90a580678de5a3d3d9c20cc4daeb8bcb5f4d7ae4e8ddc7cd91c8649"
         }
       ],
-      "next_action": "Extend live net/pad telemetry and explicit unmodeled-terminal feedback; expose/accept the exact QFN48 chip/component path. Retain the dev-board no-footprint boundary and independent physical qualification.",
+      "next_action": "When browser control is available, start an isolated preview from the saved net-test workspace and accept layout/screenshot, Stop/Run, history across Circuit/PCB/Simulation and unsupported-terminal feedback. Then expose/accept the exact QFN48 chip/component/pad path. Keep the dev-board no-footprint boundary and physical qualification independent.",
       "notes": [
         "A source-reviewed board-facts file and reusable validator now account for all 48 J5 contacts, the QFN48 numbered pinout/38 GPIOs and exposed ground terminal, eight onboard load/reservation groups, 23 candidate unloaded edge GPIOs and four unresolved documentation conflicts. New goal queues fingerprint and inherit these constraints without promoting tasks to passed. Catalog header nets are cross-checked against the reviewed contact roles. J5 now contributes 96 drill/castellation anchors to the shared project, 80 connectable; both PA27 contacts share one signal. An isolated Renode demo preview was visually checked for overlay alignment; its API snapshot proves graph connectivity and unmodeled-terminal refusal. The unchanged exact-C0 debugprobe ELF still passes all three Renode/GDB word-watch modes and removal controls. This is wiring/source/graph planning evidence, not physical pin, full UI, transceiver, electrical or peripheral-mode qualification. LED polarity, touch rework references, CDC labels and LIN part naming remain explicit source conflicts; fitted hardware options/revision require inspection.",
         "The J5 pin-map upgrade exposed a shared-project migration defect: an existing bare-pad wire lost its named-net identity and selection when header contacts replaced the old GPIO pin objects. The retained reproducer fails before the correction and passes afterward. Reconciliation transfers a surviving bare-pad identity to one physical contact, keeps aliases distinct, and retains migrated contact identities on later reconciles/reloads. Existing wire references are retained only when they still belong to the actual endpoint aliases or power port. Saved connections supply these preferences on reload; unrelated saved references cannot select another signal. Six focused cases cover direct GPIO and duplicated PA27 migrations, names/selection/wires/placement/reload, stable existing headers, model isolation and malformed identities/references. All 64 graph, view, bench, package and QEMU checks pass with the actual bundled Arm/AVR binaries; the first failed run and its two graph assertions plus four missing-QEMU-path failures are retained. This is a general project-identity correction tested with the reviewed JH01 header upgrade, not additional physical pin, peripheral, debugger or full UI qualification.",
-        "The browser now selects/persists exact C0 per instance, reports the matching DID, retains PA27 across three views, refuses a dev-board footprint and accepts a GUI button press. A fragmented-upload defect and false running state on constructor failure are fixed. One initial MC00 timing sample remains unexplained despite a passing repeat; no timing-window change or physical-mode promotion."
+        "The browser now selects/persists exact C0 per instance, reports the matching DID, retains PA27 across three views, refuses a dev-board footprint and accepts a GUI button press. A fragmented-upload defect and false running state on constructor failure are fixed. One initial MC00 timing sample remains unexplained despite a passing repeat; no timing-window change or physical-mode promotion.",
+        "Shared net Inspector now reuses pad telemetry/history, exact graph identities and derived solver-terminal capabilities. Already-running reconnect state and invalid port samples are fixed. 58 Python cases, the probe suite and exact-C0 live-stream HIGH/LOW pass. Browser DOM showed PA19 changing; screenshot capture timed out and browser transport disconnected, leaving GUI/layout acceptance open. The temporary test server was stopped after identity verification; all four protected sessions remain unchanged. No physical action or mode promotion."
       ],
       "gap": {
         "kind": "unreviewed_work",
-        "detail": "Live selected-net/pad telemetry, unmodeled-terminal feedback and exact QFN48 chip/component acceptance still need implementation/review; this milestone is not full UI or physical qualification."
+        "detail": "The telemetry implementation and software/live-stream checks pass, but browser screenshot/layout and lifecycle/unsupported-terminal interactions remain unaccepted after a control transport failure. Exact QFN48 chip/component/pad UI and physical/electrical qualification remain open."
       }
     },
     {
@@ -27728,6 +27734,16 @@
       },
       "remaining_work_items": 59,
       "mode_scopes_promoted": []
+    },
+    {
+      "at": "2026-11-17T03:44:46.695347+00:00",
+      "event": "Implemented generic shared-net telemetry with endpoint/solver identities; software and live Renode stream checks pass. Browser acceptance remains partial after control disconnection.",
+      "evidence": {
+        "path": "models/evidence/jh01-net-probe-2026-11-16.json",
+        "sha256": "4549da0bd90a580678de5a3d3d9c20cc4daeb8bcb5f4d7ae4e8ddc7cd91c8649"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": []
     }
   ],
   "resolved_issues": [
@@ -27735,5 +27751,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T03:24:18.828947+00:00"
+  "last_progress": "2026-11-17T03:44:46.695347+00:00"
 }

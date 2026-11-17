@@ -1,5 +1,32 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 shared net telemetry (partial browser acceptance):** Selecting a
+net now shows simulated GPIO/peripheral values, available solver voltages and
+bounded sampled history in the shared Inspector. Bindings use net/endpoint
+identities and existing bench solver definitions. Already-running workspace
+snapshots no longer remain falsely stopped; missing/malformed port masks cannot
+invent LOW or wrap invalid bit indices. Non-NC unavailable terminals retain that
+distinction. No MCU model, native runtime or physical firmware changed.
+
+58 Python cases and the probe suite pass. A read-only exact-C0 Renode stream
+contains both PA19 levels, and the browser DOM showed LOW with 40 observed
+changes over ten seconds. Screenshot capture timed out, reset browser control
+and left its transport disconnected. No screenshot/layout, GUI Stop/Run,
+cross-view history or unsupported-terminal interaction acceptance is claimed.
+Recover browser control and use a new isolated preview from
+`C:/Users/Black Mamba/Documents/ChatGPT/PP/jh01-net10/workspace.json`, then finish
+those checks and the exact QFN48 component/pad path. The temporary server PID
+74748 was stopped after creation-time verification; all four earlier protected
+sessions, including C0 preview PID 25784 / port 65468, remain untouched.
+
+Evidence: `models/evidence/jh01-net-probe-2026-11-16.json`. The ledger remains 7/66 tasks passed and
+59 pending/in progress; all 832 mode statuses are unchanged. NVM timing, CCL ALT2
+and physical/electrical qualification remain open. Code checkpoint
+`f7b31995bfb00a8ba038f5c0ba935611a774b3a4` on `checkpoint/jh01-net-probe-20261116` is local and unpushed;
+the following commit adds only this receipt, handoff and queue update. No new
+clean-clone dependency acceptance is claimed.
+
+
 **2026-11-16 C0 UI and firmware uploads:** The normal board view previously
 defaulted to B0 while qualification recipes explicitly used C0. Inspector now
 offers exact-descriptor silicon revisions per board instance. C0 is saved in
