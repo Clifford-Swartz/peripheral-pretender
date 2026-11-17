@@ -27,7 +27,7 @@
   "input_sha256": {
     "tools/pp_web/boards/ev29g58a/board.json": "0ab2ce96a2a8cf23e834ae6657bc832e7c7a7d1125c13b3041fe8a76aee08773",
     "devices/pic32cm5164jh01048.json": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
-    "acceptance/selftests/ev29g58a.json": "99dd9f255491aa6faf27d90d3282ebea398d8d5f5f8dd01fccbc47369422bb7b",
+    "acceptance/selftests/ev29g58a.json": "26c0806a9771ae21c3e3e73507706a22d696717320a2c53cfd818f71fb62cc5b",
     "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
     "tools/pp_web/boards/ev29g58a/mode-plan.json": "cb94bda45971bf04a60f9f9e096ce7b6b9ea75d9bbdc07f833f1176df49260bc",
     "models/evidence/jh01-qualification-freeze-2026-11-16.json": "d7dbbe979f5b13a49fb67e542e09c8cb2ec7fca91bca83b1dede8154c3bf93f6",
@@ -21453,6 +21453,21 @@
           "kind": "paired-run",
           "path": "E:\\pp-jh01-c0-suite1\\p\\.pp\\runs\\fc838279-f876-456b-90ce-ee5c0c7be4b3\\report.json",
           "sha256": "bec7a866faac0d80a8a4f08ef6d2ec7ed734680838492b25b878e11abc65f954"
+        },
+        {
+          "kind": "paired-run",
+          "path": "E:\\pp-jh01-ccl16b\\p\\.pp\\runs\\c51e276a-5251-427e-bffb-b89bc9bee0eb\\report.json",
+          "sha256": "0e6dc9b511fac3f876ff617e944b89a21dff1e2bc4070114fe275f2ef0557ecd",
+          "covered_modes": [
+            "truth-all-luts",
+            "seq-jk-rs-valid"
+          ],
+          "scope": "All 256 truth tables/eight independent internal input vectors on all four LUTs; masked/disabled controls, both defined sequencer pairs with feedback/even-disable and bounded JK pulses. Exact C0 digital subset only."
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+          "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
         }
       ],
       "mode_plan_reviewed": true,
@@ -21500,6 +21515,14 @@
               "status": "passed_subset",
               "full_mode_qualified": false,
               "scope": "Only checked steady-state internal routes/operating points and the separately tested legacy/free-pin subsets; all broader mode acceptance remains open."
+            },
+            {
+              "at": "2026-11-17T07:31:59.039428+00:00",
+              "detail": "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
+              "evidence": {
+                "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+                "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+              }
             }
           ]
         },
@@ -21579,18 +21602,36 @@
         },
         {
           "id": "truth-all-luts",
-          "status": "todo",
+          "status": "passed",
           "scope": "Full8-entry TRUTH logic on all four LUTs.",
           "acceptance": [
             "Generate independent three-input patterns and all/representative truth tables on each LUT, with masked/disabled controls and independent expected index order.",
             "Observe LUT3 through a reviewed LINK/event consumer; internal coverage must not imply absent package IO paths."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Generate independent three-input patterns and all/representative truth tables on each LUT, with masked/disabled controls and independent expected index order.",
+          "next_action": "Retain the frozen raw captures and rerun this scoped same-ELF test on relevant model/firmware changes. Continue remaining CCL modes separately.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
-          ]
+          ],
+          "evidence": [
+            {
+              "kind": "paired-run",
+              "path": "E:\\pp-jh01-ccl16b\\p\\.pp\\runs\\c51e276a-5251-427e-bffb-b89bc9bee0eb\\report.json",
+              "sha256": "0e6dc9b511fac3f876ff617e944b89a21dff1e2bc4070114fe275f2ef0557ecd",
+              "covered_modes": [
+                "truth-all-luts",
+                "seq-jk-rs-valid"
+              ],
+              "scope": "All 256 truth tables/eight independent internal input vectors on all four LUTs; masked/disabled controls, both defined sequencer pairs with feedback/even-disable and bounded JK pulses. Exact C0 digital subset only."
+            },
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+              "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+            }
+          ],
+          "qualified_scope": "Reviewed exact-C0 digital acceptance on both sequencer pairs/all four LUTs as applicable, under the frozen internal-input fixture; no electrical or full CCL qualification."
         },
         {
           "id": "mask-link-feedback",
@@ -21612,6 +21653,14 @@
               "status": "passed_subset",
               "full_mode_qualified": false,
               "scope": "Only checked steady-state internal routes/operating points and the separately tested legacy/free-pin subsets; all broader mode acceptance remains open."
+            },
+            {
+              "at": "2026-11-17T07:31:59.039428+00:00",
+              "detail": "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
+              "evidence": {
+                "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+                "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+              }
             }
           ]
         },
@@ -21669,17 +21718,27 @@
         },
         {
           "id": "tcc-source-routing",
-          "status": "todo",
+          "status": "in_progress",
           "scope": "TCC0/1/2/0 WO0..2 taps and TCC2 wrap.",
           "acceptance": [
             "Check every LUT input source including TCC2 WO0 reused for IN2 and LUT3 mapping back to TCC0.",
             "Verify relevant output matrix/pattern/inversion tap behavior without assuming optional units on reduced TCC instances."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Check every LUT input source including TCC2 WO0 reused for IN2 and LUT3 mapping back to TCC0.",
+          "next_action": "WO2 for TCC0/1/2/0 now has independent passing truth observations, including TCC2 repeat. Add IN0/IN1, output-matrix/pattern/inversion and tap controls before full routing acceptance.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
+          ],
+          "additional_observations": [
+            {
+              "at": "2026-11-17T07:31:59.039428+00:00",
+              "detail": "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
+              "evidence": {
+                "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+                "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+              }
+            }
           ]
         },
         {
@@ -21737,33 +21796,61 @@
         },
         {
           "id": "seq-dff-latch",
-          "status": "todo",
+          "status": "in_progress",
           "scope": "DFF/gated-latch on both even/odd LUT pairs.",
           "acceptance": [
             "Check data/gate/clock semantics, hold/set/clear and asynchronous clear when the even LUT is disabled on both pairs.",
             "Include enable/reset/feedback/filter interactions and independently measured clock phase; no inference from pair0 to pair1."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Check data/gate/clock semantics, hold/set/clear and asynchronous clear when the even LUT is disabled on both pairs.",
+          "next_action": "Keep the passing stable two-pair vectors/feedback/even-disable controls; implement independent gate/data/GCLK phase and filter/enable/reset interaction measurements before full mode acceptance.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
+          ],
+          "additional_observations": [
+            {
+              "at": "2026-11-17T07:31:59.039428+00:00",
+              "detail": "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
+              "evidence": {
+                "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+                "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+              }
+            }
           ]
         },
         {
           "id": "seq-jk-rs-valid",
-          "status": "todo",
+          "status": "passed",
           "scope": "JK and valid RS transitions on both pairs.",
           "acceptance": [
             "Check JK hold/set/clear/toggle and RS hold/set/clear with even-LUT disable/reset and feedback controls.",
             "RS S=R=1 remains explicitly forbidden/diagnostic; do not define or require a portable result for it."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Check JK hold/set/clear/toggle and RS hold/set/clear with even-LUT disable/reset and feedback controls.",
+          "next_action": "Retain the frozen raw captures and rerun this scoped same-ELF test on relevant model/firmware changes. Continue remaining CCL modes separately.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
-          ]
+          ],
+          "evidence": [
+            {
+              "kind": "paired-run",
+              "path": "E:\\pp-jh01-ccl16b\\p\\.pp\\runs\\c51e276a-5251-427e-bffb-b89bc9bee0eb\\report.json",
+              "sha256": "0e6dc9b511fac3f876ff617e944b89a21dff1e2bc4070114fe275f2ef0557ecd",
+              "covered_modes": [
+                "truth-all-luts",
+                "seq-jk-rs-valid"
+              ],
+              "scope": "All 256 truth tables/eight independent internal input vectors on all four LUTs; masked/disabled controls, both defined sequencer pairs with feedback/even-disable and bounded JK pulses. Exact C0 digital subset only."
+            },
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+              "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+            }
+          ],
+          "qualified_scope": "Reviewed exact-C0 digital acceptance on both sequencer pairs/all four LUTs as applicable, under the frozen internal-input fixture; no electrical or full CCL qualification."
         },
         {
           "id": "output-events-io",
@@ -21821,12 +21908,13 @@
       ],
       "instance": "CCL",
       "notes": [
-        "The known failing CCL self-test is repaired and paired; this does not qualify every CCL mode or pin."
+        "The known failing CCL self-test is repaired and paired; this does not qualify every CCL mode or pin.",
+        "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open."
       ],
-      "next_action": "CCL ALT2 source discrepancy remains: static fast/slow WO0/1 and TC4 independent dynamic pad/ALTTC controls do not unlock the documented route. Investigate exact C0 integration/source prerequisites and upper-timer controls, preserving VCOM on TC7 PA00/01. Do not guess a model route or weaken documented expectations. Continue all-LUT truth, pair1 sequencers and other feasible modes meanwhile.",
+      "next_action": "Continue bounded register/reset/local-protection coverage or complete LINK/FEEDBACK wrap/tap controls. Keep independent phase/filter experiments separate and preserve the unresolved ALT2 diagnostic. Audit the MC00 TCC baseline timeout before broader timer claims.",
       "gap": {
         "kind": "source_discrepancy_and_unverified_modes",
-        "detail": "CCL ALT2 source discrepancy remains: static fast/slow WO0/1 and TC4 independent dynamic pad/ALTTC controls do not unlock the documented route. Investigate exact C0 integration/source prerequisites and upper-timer controls, preserving VCOM on TC7 PA00/01. Do not guess a model route or weaken documented expectations. Continue all-LUT truth, pair1 sequencers and other feasible modes meanwhile."
+        "detail": "Documented ALT2 remains unresolved despite retained independent controls. Independent phase/filter/enable races, remaining source/tap selections, clock/sleep/debug/PAC and loaded-pin/electrical checks are unfinished implementation/fixture work."
       },
       "mode_sources": [
         {
@@ -27848,6 +27936,19 @@
       },
       "remaining_work_items": 59,
       "mode_scopes_promoted": []
+    },
+    {
+      "at": "2026-11-17T07:31:59.039428+00:00",
+      "event": "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
+      "evidence": {
+        "path": "models/evidence/jh01-ccl-logic-2026-11-17.json",
+        "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": [
+        "truth-all-luts",
+        "seq-jk-rs-valid"
+      ]
     }
   ],
   "resolved_issues": [
@@ -27855,5 +27956,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T06:35:44.536318+00:00"
+  "last_progress": "2026-11-17T07:31:59.039428+00:00"
 }

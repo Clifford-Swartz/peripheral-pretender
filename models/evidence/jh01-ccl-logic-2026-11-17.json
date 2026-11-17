@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T07:31:59.039428+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-32",
+  "source": {
+    "branch": "checkpoint/jh01-ccl-logic-20261117",
+    "parent": "ce9cef8e4ac2453b8e6c84d04524314308f933e4",
+    "commit": "da11937445a0dd531d0c15bb39228b0477c8fc81",
+    "files_sha256": {
+      "tools/pp/ccl_fixture.py": "352da26585a477893722f8f8adaa01d15f39c140e9552158d91013fbf7dab634",
+      "firmware/hello/tests/ccllogic.c": "b542a0749257b8b3088c6a6c29996f9dada1ec1d4a7e4c09175e4ad6c091216e",
+      "acceptance/selftests/ev29g58a.json": "26c0806a9771ae21c3e3e73507706a22d696717320a2c53cfd818f71fb62cc5b",
+      "scripts/prepare_firmware_peripheral_fixture.py": "692a26f8869633fec6afc65c16f53a6cffaffcb620ab6b8d682cb16864adf910",
+      "tools/pp/qualification_freeze.py": "74684475b105f1e48edf6a93a5c850cb60fe245d92036cf7d57f45a284b5eb9d",
+      "scripts/analyze_ccl_logic.py": "0ebeaa606407c1a41e43e9b77cb5b922f817bb1662bcaa6193943816ae9ba207",
+      "tests/test_ccl_logic_fixture.py": "99c533b4bf624aa2df081d7fdef4cb9a68e6cf969a7199cc236304a4fb4035a7",
+      "tests/test_ccl_logic_analysis.py": "522104b7c06333d61dc7c4897a5f7a00bcf89b119a869d49634faa9a5256751c",
+      "tests/test_qualification_freeze.py": "20b1d11e6713b060177b33711fc5306ba417f40235ac6e353807a98ec3e21421",
+      "tests/test_peripheral_fixture.py": "55854dd42c41468daca2460fc85a6ce4c465aca922acf5e5c380fd572863c0be",
+      "tools/pp_renode/models/PP_Ccl.cs": "f92300cfbf165cc9820f105fd201cd38fa547a183548c6ac153c78c1d7da8a15",
+      "models/registry.json": "d2535f59a7bb2f8c5eb28013d3650fd08c565b0f1c7e209224e8c2a9bd6d1784"
+    }
+  },
+  "scope": "All 256 truth tables/eight independent internal input vectors on all four LUTs; masked/disabled controls, both defined sequencer pairs with feedback/even-disable and bounded JK pulses. Exact C0 digital subset only.",
+  "model_behavior_changed": true,
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\424021b05d92f5f9d311a84d.dll",
+    "sha256": "a1a67eddf45e7cc1b99e2138d936ba7e76d71d4c7a1637d031823095145b2902"
+  },
+  "snapshot": {
+    "path": "E:\\pp-jh01-ccl16b\\p\\.pp\\qualification-freezes\\f5893a18f5b148d9a2656480ec9ac521.json",
+    "sha256": "4e0153e648283f33499fd0479422c584061e349aae82161469a1e99bc966830a"
+  },
+  "archive": {
+    "path": "E:\\pp-jh01-ccl16b\\p\\.pp\\qualification-freezes\\f5893a18f5b148d9a2656480ec9ac521.zip",
+    "sha256": "f06f2aa5df86e66552ed6ac2e7b2393384f2c9ecf1b58040a668ef4c5f6fe2a0"
+  },
+  "firmware_sha256": "a88831f7609cee23d3186b41a213a4c69095ad2d19127a295feab0bea96f2470",
+  "fresh_positive_peripheral_pairs": 1,
+  "streams": {
+    "hardware": {
+      "raw_sha256": "e9fd021e7e26da3cd4b6aa48f74edf320170bd5e8089244978d8832740faedb4",
+      "truth_observations": 8192,
+      "masked_disabled_controls": 24,
+      "tables": [
+        {
+          "lut": 0,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        },
+        {
+          "lut": 1,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        },
+        {
+          "lut": 2,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        },
+        {
+          "lut": 3,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        }
+      ],
+      "sequencers": [
+        {
+          "pair": 0,
+          "mode": 1,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 0,
+          "mode": 2,
+          "states": 6,
+          "bits": 38
+        },
+        {
+          "pair": 0,
+          "mode": 3,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 0,
+          "mode": 4,
+          "states": 6,
+          "bits": 38
+        },
+        {
+          "pair": 1,
+          "mode": 1,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 1,
+          "mode": 2,
+          "states": 6,
+          "bits": 38
+        },
+        {
+          "pair": 1,
+          "mode": 3,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 1,
+          "mode": 4,
+          "states": 6,
+          "bits": 38
+        }
+      ],
+      "defined_sequencer_states": 56,
+      "jk": [
+        {
+          "pair": 0,
+          "edges": 9,
+          "period_min_us": 988,
+          "period_max_us": 990
+        },
+        {
+          "pair": 1,
+          "edges": 10,
+          "period_min_us": 988,
+          "period_max_us": 990
+        }
+      ]
+    },
+    "renode": {
+      "raw_sha256": "3b4e5e689a1364425a80a2bfc90b43150e44f45360776b24005e339c287ba2e1",
+      "truth_observations": 8192,
+      "masked_disabled_controls": 24,
+      "tables": [
+        {
+          "lut": 0,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        },
+        {
+          "lut": 1,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        },
+        {
+          "lut": 2,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        },
+        {
+          "lut": 3,
+          "observed_tables_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+          "tables": 256,
+          "input_vectors": 8
+        }
+      ],
+      "sequencers": [
+        {
+          "pair": 0,
+          "mode": 1,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 0,
+          "mode": 2,
+          "states": 6,
+          "bits": 38
+        },
+        {
+          "pair": 0,
+          "mode": 3,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 0,
+          "mode": 4,
+          "states": 6,
+          "bits": 38
+        },
+        {
+          "pair": 1,
+          "mode": 1,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 1,
+          "mode": 2,
+          "states": 6,
+          "bits": 38
+        },
+        {
+          "pair": 1,
+          "mode": 3,
+          "states": 8,
+          "bits": 206
+        },
+        {
+          "pair": 1,
+          "mode": 4,
+          "states": 6,
+          "bits": 38
+        }
+      ],
+      "defined_sequencer_states": 56,
+      "jk": [
+        {
+          "pair": 0,
+          "edges": 11,
+          "period_min_us": 976,
+          "period_max_us": 976
+        },
+        {
+          "pair": 1,
+          "edges": 10,
+          "period_min_us": 976,
+          "period_max_us": 976
+        }
+      ]
+    }
+  },
+  "negative_reproducer": {
+    "native": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\initial-native.json",
+      "sha256": "a43eeb95fa32b80d81613ecd828f5217d17be0469cedf1553460950059a774c0"
+    },
+    "snapshot": {
+      "path": "E:\\pp-jh01-ccl16\\p\\.pp\\qualification-freezes\\1c4fcca2c59a40bbad24da923bc137b9.json",
+      "sha256": "be86c9bfffaafba35399c3a80a61999e34df6f33d3d80a0303d4181c49bcea45"
+    },
+    "archive": {
+      "path": "E:\\pp-jh01-ccl16\\p\\.pp\\qualification-freezes\\1c4fcca2c59a40bbad24da923bc137b9.zip",
+      "sha256": "76bd87b07e4bec8cf4d4366b10c99d3881d637f335a1562aac7a46e1592fa690"
+    },
+    "firmware": {
+      "path": "E:\\pp-jh01-ccl16\\p\\.pp\\runs\\5a2e2486-9aa9-488e-b1c4-0243d5ab1bd9\\firmware.elf",
+      "sha256": "931f0568de22c5da5ef7b1ee0123d03c05ae2983e0673dfac776ed90e06c447f"
+    },
+    "hardware_exit": 0,
+    "model31_exit": 2,
+    "RS_hardware_bits": "0x26",
+    "RS_model31_bits": "0x27",
+    "both_pairs": true,
+    "unchanged_image_on_corrected_model": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\unchanged-elf-fixed-model.json",
+      "sha256": "d42b4159b366aab69f727d2dcbb0f64985cfcfdb5a1a85d5352e5b4e23f3c703"
+    },
+    "corrected_exit": 0,
+    "expectations_changed": false
+  },
+  "cause": "A newly attached TC/TCC tap refreshed its cached input after sequencer evaluation. A detached timer could leave stale HIGH input that incorrectly set a newly enabled RS latch. Refresh selected taps before LUT/sequencer evaluation; the unchanged image now matches the silicon reset state.",
+  "python_tests_passed": 83,
+  "simulation_regressions_passed": [
+    "MC00 CCL",
+    "MC00 TC",
+    "C0 cclevent"
+  ],
+  "incomplete_regression": {
+    "case": "MC00 TCC",
+    "fixed_and_model31_same_UART": true,
+    "terminal_line": "events:",
+    "firmware_exit": null,
+    "host_limit_s": 180,
+    "qualified": false,
+    "next_action": "Audit the existing TCC-to-TC1 event/reset wait independently. Both model31 and corrected model reach the same prefix without completion; do not count it as passing."
+  },
+  "pre_program_guard_failure": {
+    "report": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\native-b.json",
+      "sha256": "f6bf6d82d8a773e1f49607b336b9d8abb09563b619be05d2c6780e400b212400"
+    },
+    "physical_programming": false,
+    "cause": "Bundled VS Code runtime still used the previous model and registry. The identity guard rejected it before programming. Synced the two differing staged files and verified runtime equality before the successful fresh pair."
+  },
+  "restored_normal_hello": true,
+  "normal_restoration": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\restoration-check.json",
+    "sha256": "f5853c3663714f64c07710daeae2022b89cb50e2750e99fd79fce8129f2ba5f9"
+  },
+  "preserved_sessions": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\preserved-sessions.json",
+    "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+  },
+  "standard_catalog_cases": 31,
+  "catalog_with_characterization": 50,
+  "catalog_with_workflows": 33,
+  "catalog_with_both": 52,
+  "mode_scopes_promoted": [
+    "truth-all-luts",
+    "seq-jk-rs-valid"
+  ],
+  "whole_CCL_qualified": false,
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "limitations": [
+    "One exact C0 board and selected internal timer routes; no population/PVT/electrical qualification.",
+    "DFF/latch stable vectors, feedback and even-disable pass; independent phase, filter and enable/reset races remain unfinished.",
+    "TCC WO2 routing is observed for all four LUTs, including TCC2 repeat. Other WO input selectors/output-matrix/pattern/inversion taps remain unfinished.",
+    "ALT2 remains unresolved. Loaded PA08/09, SERCOM taps, full LINK wrap/tap position, glitch filtering, clock loss, sleep/debug and PAC coverage remain open.",
+    "Forbidden RS S=R=1 has no portable expected value and is excluded.",
+    "No NVM timing change or closure of the original NVM timing failures.",
+    "Three selected simulator regressions pass. The full prior peripheral matrix and clean-clone acceptance were not rerun; all commits remain local/unpublished.",
+    "Recorded source hashes bind the tested snapshot; later registry descriptions and queue/docs updates do not claim a new physical run. Refresh snapshots before future runs."
+  ],
+  "next_action": "Continue bounded register/reset/local-protection coverage or complete LINK/FEEDBACK wrap/tap controls. Keep independent phase/filter experiments separate and preserve the unresolved ALT2 diagnostic. Audit the MC00 TCC baseline timeout before broader timer claims.",
+  "artifacts": {
+    "initial-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\initial-freeze.json",
+      "sha256": "dad5b55f9bc4b3d551fbeac6d73c92e7ce18e9e00dac2ccfe8184a9e8fb5b2fb"
+    },
+    "initial-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\initial-native.json",
+      "sha256": "a43eeb95fa32b80d81613ecd828f5217d17be0469cedf1553460950059a774c0"
+    },
+    "reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\reference.json",
+      "sha256": "5b734073faf3908a05f44448912571816aa34c74ddbb507df5bec0fbdb245514"
+    },
+    "unchanged-elf-fixed-model.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\unchanged-elf-fixed-model.json",
+      "sha256": "d42b4159b366aab69f727d2dcbb0f64985cfcfdb5a1a85d5352e5b4e23f3c703"
+    },
+    "reference-b.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\reference-b.json",
+      "sha256": "e3241c217ddae6deb9c6b92bcd62744f0b051dc431bfcd8afb04783555fe7fa3"
+    },
+    "software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\software.xml",
+      "sha256": "156b276eff573df26d657f37a769ca4b5805a48589eaaca1ce76df9c3f9290d1"
+    },
+    "software.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\software.log",
+      "sha256": "6f88167915bd1ac257d7fc09a89763897b110fff1e0f9cae29475ffd37d756f6"
+    },
+    "freeze-b.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\freeze-b.json",
+      "sha256": "8c9da5585c00fa197fcbc3c3b5f55b4e284e0d01a792d1859862ae107e536853"
+    },
+    "native-b.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\native-b.json",
+      "sha256": "f6bf6d82d8a773e1f49607b336b9d8abb09563b619be05d2c6780e400b212400"
+    },
+    "staged-runtime-sync.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\staged-runtime-sync.json",
+      "sha256": "76a55bfad61f85fbee8767b6ef253959c7ec99f3347afe79b665f131da636644"
+    },
+    "freeze-b2.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\freeze-b2.json",
+      "sha256": "4946ea9dbf6aee1e23083811f9fb09f942b681a2fac8fa483e1e82902258bd81"
+    },
+    "native-b2.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\native-b2.json",
+      "sha256": "d8f8e93602f269734913ecb2fa02929368f188699a5db82284cb7e739912b255"
+    },
+    "analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\analysis.json",
+      "sha256": "e59a863baa8b6344f2f57595b27de7da931584e181c7f89165c23f2bc0a9089c"
+    },
+    "regressions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\regressions.json",
+      "sha256": "c22a49913b32eaf120b4a8bc33b05ce916445794f269997a569cd5edd84ccaae"
+    },
+    "mc00-ccl.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\mc00-ccl.json",
+      "sha256": "7e3f1d0e888b9f18acb33c3a1addfd697ce941a73257d0b4f9fdd42736b5ab87"
+    },
+    "mc00-tc.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\mc00-tc.json",
+      "sha256": "578622975a78a7f630648364e6fea89d1b82b880b61a0d74c0dfede3695a6beb"
+    },
+    "mc00-tcc.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\mc00-tcc.json",
+      "sha256": "14055a69089260c7fdde6b99b7bed85d5bc7fd30b70ff4c2001eca60564b84c4"
+    },
+    "mc00-tcc-baseline.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\mc00-tcc-baseline.json",
+      "sha256": "19372a5a879ffc207f0f4c2163551dec3124df6114335c671c94b691c55ef859"
+    },
+    "jh01-cclevent.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\jh01-cclevent.json",
+      "sha256": "0d29209d10d753a187e1a9399e446e5bae1d4fe8231dce0a7d97c8ed8e81d3de"
+    },
+    "restore.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\restore.json",
+      "sha256": "05358bef26a6eb25c20ea05e15f35f1bb21265d5b760561ed77e8d6ee6c853eb"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\restoration-check.json",
+      "sha256": "f5853c3663714f64c07710daeae2022b89cb50e2750e99fd79fce8129f2ba5f9"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-logic16\\preserved-sessions.json",
+      "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+    }
+  }
+}

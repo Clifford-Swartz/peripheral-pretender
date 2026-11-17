@@ -1,5 +1,37 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 all-LUT CCL / two-pair sequencers:** `ccllogic` now passes one frozen
+same-ELF hardware/Renode pair: 8192 truth observations, 24 masked/disabled
+controls, 56 defined sequencer states, feedback/restoration/even-disable and
+two bounded JK pulse trains. The initial unchanged image proves a model31 RS
+initialization defect on both pairs; refreshing newly selected timer inputs
+before latch evaluation fixes it without changing expectations. Model32 is
+recorded in `models/evidence/jh01-ccl-logic-2026-11-17.json`; external artifacts `jh01-ccl-logic16` retain negative and
+positive snapshots/captures. The first positive launch was rejected before
+programming because the bundled model/registry were stale; staged copies were
+synced and verified before the successful run.
+
+83 software cases and MC00 CCL/TC plus C0 cclevent simulator regressions pass.
+The broader MC00 TCC check times out at `events:` with identical model31/fixed
+UART; keep it unresolved and audit its event/reset wait separately. Normal
+exact-C0 hello is restored with empty-job cleanup. All six protected PID/birth
+identities and HTTP endpoints survive, without visual requalification.
+
+Two narrow CCL modes are now passed: full truth and valid JK/RS transitions.
+Mode counts are 724 todo / 101 in progress / 7 passed; tasks remain 7/66 passed,
+59 unfinished. DFF/latch phase/filter/races, wider routing/taps, ALT2, loaded
+pins and full CCL/board/electrical qualification remain open. Both NVM timing
+failures stay open. Continue bounded CCL register/protection or LINK/FEEDBACK
+wrap/tap controls; do not repeat unchanged NVM matrices without a new control.
+
+`--cases ... --freeze-ready` prepares a selected standard subset and binds all
+images to the existing snapshot/pre-program gates; see the CCL research notes.
+Catalog counts: 31 standard, 50 with characterization, 33 with workflows, 52
+with both. No full prior-matrix or clean-clone rerun. Code `da11937445a0dd531d0c15bb39228b0477c8fc81` on
+`checkpoint/jh01-ccl-logic-20261117` is local/unpushed; the following commit records only evidence,
+registry descriptions, queue and documentation. The RTL folder remains unknown.
+
+
 **2026-11-16 single-ELF NVM row pairing:** The new interleaved fixture pairs
 identical payload/gap/poll-or-IRQ conditions, with each row first once.
 Both ordered row selectors are ELF-bound; the linker excludes both, firmware
