@@ -161,3 +161,19 @@ Further work should distinguish exact C0 integration/source prerequisites and
 independent upper-timer controls. All-LUT truth, pair1 sequencing, other CCL
 modes and the ten remaining descriptor source reviews remain feasible work;
 this unresolved route does not stop the rest of the board queue.
+
+
+## C0 synchronous output hold (2026-11-17)
+
+The new `cclac` routing contract passes 336 cases/5328 raw observations in a
+fresh frozen same-ELF pair. SYNC/FLEN0 holds its last driven CCL signal across
+local/global AC disable; ASYNC goes low. Both initial levels are held out.
+Model34 misses 144 checks while silicon passes; the unchanged image passes
+exact-C0 opt-in model35. Other parts keep defaults. STATE is judged only when
+READY, and DAC write-only DATA is never used as readback; per-case midpoint
+guards distinguish the stimulus codes. No AC input/CMP pad function is muxed.
+
+Only CCL comparator-routing acceptance is promoted. Full AC/DAC filter, phase,
+reset, clock/sleep/debug, external pad and electrical/PVT scopes remain open.
+See `models/evidence/jh01-ccl-ac-2026-11-17.json` and the dated CCL research section for failures, raw captures,
+regressions, restoration and the repeatable recipe/analyzer commands.

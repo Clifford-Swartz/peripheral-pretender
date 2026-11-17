@@ -27,7 +27,7 @@
   "input_sha256": {
     "tools/pp_web/boards/ev29g58a/board.json": "0ab2ce96a2a8cf23e834ae6657bc832e7c7a7d1125c13b3041fe8a76aee08773",
     "devices/pic32cm5164jh01048.json": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
-    "acceptance/selftests/ev29g58a.json": "78ffaf369c6a7c80f9ecf7330aa50991c782bd236c55e4d813e247efd52dee00",
+    "acceptance/selftests/ev29g58a.json": "42dd15f08a38a469fedc47e9578ad96c55c5e521511a6087bff7dc4e4afbac81",
     "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
     "tools/pp_web/boards/ev29g58a/mode-plan.json": "cb94bda45971bf04a60f9f9e096ce7b6b9ea75d9bbdc07f833f1176df49260bc",
     "models/evidence/jh01-qualification-freeze-2026-11-16.json": "d7dbbe979f5b13a49fb67e542e09c8cb2ec7fca91bca83b1dede8154c3bf93f6",
@@ -19566,7 +19566,13 @@
         "Exercise interrupt flags, masks, delivery, clearing and any shared-vector routing.",
         "Exercise supported event generator/user paths."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
+          "sha256": "3b36256bd3a50664342dd8d24f4088c9c7cffcfda6e34f2ee81bd0a412941c83"
+        }
+      ],
       "mode_plan_reviewed": true,
       "modes": [
         {
@@ -20181,6 +20187,9 @@
           "full_mode_coverage": false,
           "scope": "Exact-C0 AC/DAC/CCL source plans43/53 instances/717 prospective modes, generated safe AC observation routes and768 internal DAC/AC/CCL observations with bounded restoration. All original CCL scopes and dated prior evidence retained; no full mode/board/electrical qualification."
         }
+      ],
+      "notes": [
+        "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open."
       ]
     },
     {
@@ -21510,6 +21519,20 @@
           "kind": "check",
           "path": "models/evidence/jh01-ccl-link-2026-11-17.json",
           "sha256": "3ed5fa131cdc8a345ae6a52ebcb7d0bbf654315b05868a6138a5367af0932a35"
+        },
+        {
+          "kind": "paired-run",
+          "path": "E:\\pp-jh01-cclac20d\\p\\.pp\\runs\\2a691cf0-4602-4823-8361-87f689249ecd\\report.json",
+          "sha256": "2c464e589c2d067be76318128e470742b00386e672cd9c84191db2a4d30a2d58",
+          "covered_modes": [
+            "ac-input-routing"
+          ],
+          "scope": "Exact C0 all four AC-to-CCL LUTs/three input selectors, independent patterns, both polarities and OFF/ASYNC/SYNC with FLEN0; low/high local/global source disable retention, consumer disable/reset and recovery. Only valid READY-qualified STATE bits are judged."
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
+          "sha256": "3b36256bd3a50664342dd8d24f4088c9c7cffcfda6e34f2ee81bd0a412941c83"
         }
       ],
       "mode_plan_reviewed": true,
@@ -21769,13 +21792,13 @@
         },
         {
           "id": "ac-input-routing",
-          "status": "in_progress",
+          "status": "passed",
           "scope": "Four comparator sources on every LUT input selector.",
           "acceptance": [
             "Use independent internal DAC/scaler states to check LUTn receives AC CMPn on each input0/1/2 and both pass/invert truths.",
             "Include comparator enable/OUT controls and pair1/LUT3 observation; no external analog accuracy or full filter timing inference."
           ],
-          "next_action": "Continue independent AC CMPn routing into every CCL LUT/input using internal DAC/scaler states, disabled/inverted controls and LUT3 observation. Keep ALT2, phase/clock/sleep/debug/loaded-pin modes and NVM timing discrepancies separate; do not repeat unchanged timing matrices.",
+          "next_action": "Retain cclac frozen contracts and exact-C0 OUT/FLEN0 rule; rerun this scoped pair after relevant changes. Full AC/DAC/CCL/filter/phase/clock/sleep/debug/electrical modes remain separate.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
@@ -21788,7 +21811,24 @@
               "full_mode_qualified": false,
               "scope": "Only checked steady-state internal routes/operating points and the separately tested legacy/free-pin subsets; all broader mode acceptance remains open."
             }
-          ]
+          ],
+          "evidence": [
+            {
+              "kind": "paired-run",
+              "path": "E:\\pp-jh01-cclac20d\\p\\.pp\\runs\\2a691cf0-4602-4823-8361-87f689249ecd\\report.json",
+              "sha256": "2c464e589c2d067be76318128e470742b00386e672cd9c84191db2a4d30a2d58",
+              "covered_modes": [
+                "ac-input-routing"
+              ],
+              "scope": "Exact C0 all four AC-to-CCL LUTs/three input selectors, independent patterns, both polarities and OFF/ASYNC/SYNC with FLEN0; low/high local/global source disable retention, consumer disable/reset and recovery. Only valid READY-qualified STATE bits are judged."
+            },
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
+              "sha256": "3b36256bd3a50664342dd8d24f4088c9c7cffcfda6e34f2ee81bd0a412941c83"
+            }
+          ],
+          "qualified_scope": "Exact C0 all four AC-to-CCL LUTs/three input selectors, independent patterns, both polarities and OFF/ASYNC/SYNC with FLEN0; low/high local/global source disable retention, consumer disable/reset and recovery. Only valid READY-qualified STATE bits are judged."
         },
         {
           "id": "tc-alt-alt2-routing",
@@ -21827,7 +21867,7 @@
             "Check every LUT input source including TCC2 WO0 reused for IN2 and LUT3 mapping back to TCC0.",
             "Verify relevant output matrix/pattern/inversion tap behavior without assuming optional units on reduced TCC instances."
           ],
-          "next_action": "WO2 for TCC0/1/2/0 now has independent passing truth observations, including TCC2 repeat. Add IN0/IN1, output-matrix/pattern/inversion and tap controls before full routing acceptance.",
+          "next_action": "Continue TCC source routing on all CCL LUT/input selectors, including reduced TCC2 WO reuse, LUT3/TCC0 wrap and independent output-matrix/pattern/inversion controls. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
@@ -22032,12 +22072,13 @@
         "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
         "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work.",
         "Independent CTRL/equal access now passes 6535 raw observations in 816 scenarios, including all 256 native CTRL patterns, populated-neighbour and all-valid-sequencer-mode holdouts. Exact C0 CTRL/LUT rejection is quiet; protected SEQ accesses report errors even for equal/reserved-only writes. Model33 misses 104 checks while hardware passes; unchanged firmware passes opt-in model34. The earlier 6111-observation pair supplies complementary all-LUT masks/lanes/local/reset controls. Only the reviewed register-reset-protection mode is promoted. 151 selected software cases, 8 diagnostic gate checks, four simulator regressions and restored normal C0 hello pass; failed diagnostic analyses remain non-passing. Broader CCL/board/electrical, ALT2 and NVM timing stay open.",
-        "MASK/LINK/FEEDBACK routing acceptance passes 300 cases/453 raw observations in a fresh same-ELF C0 silicon/Renode pair on unchanged model34. Primary and intentionally missing-primary wait guards, PAC/IRQ/clock/pin/bus cleanup, 134 software checks and base logic loadable equivalence pass. The initial 18-mismatch enabled-LUT configuration mistake is retained as an excluded simulation-only fixture diagnostic. Normal hello and all six protected PID/birth/HTTP states are restored/preserved. Only the reviewed routing/tap mode is promoted; full CCL/board/electrical, ALT2 and both NVM timing failures stay open."
+        "MASK/LINK/FEEDBACK routing acceptance passes 300 cases/453 raw observations in a fresh same-ELF C0 silicon/Renode pair on unchanged model34. Primary and intentionally missing-primary wait guards, PAC/IRQ/clock/pin/bus cleanup, 134 software checks and base logic loadable equivalence pass. The initial 18-mismatch enabled-LUT configuration mistake is retained as an excluded simulation-only fixture diagnostic. Normal hello and all six protected PID/birth/HTTP states are restored/preserved. Only the reviewed routing/tap mode is promoted; full CCL/board/electrical, ALT2 and both NVM timing failures stay open.",
+        "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open."
       ],
-      "next_action": "Continue independent AC CMPn routing into every CCL LUT/input using internal DAC/scaler states, disabled/inverted controls and LUT3 observation. Keep ALT2, phase/clock/sleep/debug/loaded-pin modes and NVM timing discrepancies separate; do not repeat unchanged timing matrices.",
+      "next_action": "Continue TCC source routing on all CCL LUT/input selectors, including reduced TCC2 WO reuse, LUT3/TCC0 wrap and independent output-matrix/pattern/inversion controls. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
       "gap": {
         "kind": "source_discrepancy_and_unverified_modes",
-        "detail": "MASK/LINK/FEEDBACK tap/wrap/forced-loop and register/reset acceptance are scoped and checked. Independent AC/TCC/serial routes, ALT2 discrepancy, wider phase/filter/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
+        "detail": "Comparator and MASK/LINK/FEEDBACK routing/taps, truth and scoped register acceptance are checked. TCC/serial source matrices, ALT2 discrepancy, wider filter/phase/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
       },
       "mode_sources": [
         {
@@ -28108,6 +28149,18 @@
       "mode_scopes_promoted": [
         "mask-link-feedback"
       ]
+    },
+    {
+      "at": "2026-11-17T10:28:41.625531+00:00",
+      "event": "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open.",
+      "evidence": {
+        "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
+        "sha256": "3b36256bd3a50664342dd8d24f4088c9c7cffcfda6e34f2ee81bd0a412941c83"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": [
+        "ac-input-routing"
+      ]
     }
   ],
   "resolved_issues": [
@@ -28115,5 +28168,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T09:51:31.766862+00:00"
+  "last_progress": "2026-11-17T10:28:41.625531+00:00"
 }

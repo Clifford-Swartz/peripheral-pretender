@@ -1,5 +1,33 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 comparator routing / SYNC hold:** `cclac` passes 336 cases/5328
+raw observations in a fresh frozen same-ELF C0 silicon/model35 pair. All LUTs,
+input selectors, independent patterns, polarities and OUT0/1/2 have low/high
+source/consumer controls. SYNC/FLEN0 retains its last driven level across local/
+global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while
+hardware passes; the unchanged image passes exact-C0 opt-in model35. Other
+parts/revisions keep defaults. STATE is judged only when READY; DAC DATA is
+write-only and is replaced by readable CTRLB plus per-case midpoint guards.
+Both initial mistakes/discovery captures are retained and excluded.
+
+132 software checks, prior routing reanalysis and four MC00/C0 AC/CCL simulator
+regressions pass. Base analog loadable segments remain identical; profiles
+have separate headers. Normal C0 hello and six protected PID/birth/HTTP states
+are restored/preserved, without visual requalification. Shared numeric capture
+decoding retains strict hash/frame/self-check and paired-run gates.
+
+Evidence `models/evidence/jh01-ccl-ac-2026-11-17.json`; artifacts `jh01-ccl-ac20`.
+Code `8b023175f3a56e79437cfe944d0472fb0bcd4222` on `checkpoint/jh01-ccl-ac-20261117` is local/unpushed;
+the following commit records evidence/checklist/docs.
+Prepare `--cases cclac --freeze-ready`, freeze, run the suite, then analyze with
+`analyze_ccl_ac.py` and the immutable snapshot. Catalog: 35/54/37/56.
+
+Only `ac-input-routing` is promoted: modes now 722 todo / 99 in progress /
+11 passed; tasks still 7/66 passed, 59 unfinished. Continue TCC source matrices,
+including TCC2 WO reuse and LUT3 wrap. Full AC/DAC/CCL/board/electrical, ALT2
+and both NVM timing failures remain open. No new full-matrix/clean-clone claim.
+
+
 **2026-11-17 CCL routing/tap acceptance:** `ccllink` passes 300 cases/453
 observations in a fresh frozen same-ELF C0 silicon/Renode pair on unchanged
 model34. All LUT/input MASK/LINK/disabled-SEQ FEEDBACK rotations, LUT3 wrap,

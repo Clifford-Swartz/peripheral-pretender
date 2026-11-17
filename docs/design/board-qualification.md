@@ -1698,3 +1698,13 @@ reruns reproducible. Adding another board still requires its exact-revision
 source review and safe fixture routes; a smoke pass does not inherit C0 mode
 qualification. The routing checkpoint has a fresh source-checkout physical
 pair, not a new clean-clone or arbitrary installed-VSIX acceptance.
+
+
+The comparator-routing profile uses the same procedure with `--cases cclac`
+and `scripts/analyze_ccl_ac.py`. Its generated contract includes independent
+DAC midpoint guards, all source patterns and low/high disable holdouts. Raw
+numeric capture decoding is shared with the routing profile; source-specific
+oracles and validity masks remain explicit. STATE is masked only while its
+expected READY is zero. A retained diagnostic cannot become acceptance by
+selecting `--diagnostic`. The exact-C0 synchronous output rule is opt-in; a
+new board/revision needs its own source review and paired acceptance.

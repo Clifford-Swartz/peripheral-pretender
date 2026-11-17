@@ -1063,7 +1063,8 @@
             "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit.",
             "CCL PAC/register: 6111 observations across 612 scenarios pass in a frozen same-ELF pair, including a second configuration set. PAC86 rejects tested native/byte/halfword writes, reports errors, permits reads and recovers after CLR. Both sequencers report rejected configuration changes; enabled-LUT ignored configuration changes are quiet on measured C0. The model32 image fails 90 observations while hardware passes; the unchanged image passes opt-in model33. Independent CTRL masks and equal/global access controls now have separate acceptance. Unimplemented/misaligned accesses and full/system reset/clock/sleep/debug/electrical behavior remain unfinished. Retain the blanket PAC-prose conflict and excluded generator-mask diagnostic.",
             "CCL CTRL/equal access: 6535 observations in 816 scenarios pass a fresh same-ELF pair, including all 256 CTRL byte patterns, second populated-neighbour controls and all five valid SEQSEL-mode holdouts. CTRL/LUT rejection is quiet; protected SEQ access reports PAC even when the value is unchanged. Model33 misses 104 observations while hardware passes; the unchanged image passes opt-in model34. Together with the prior 6111-observation contract, the reviewed digital register/reset acceptance is closed. Other access types, clock/sleep/debug/system-reset, full CCL and electrical/PVT work remain open. Strict failed-pair diagnostics preserve identity/image/cleanup gates and remain non-passing.",
-            "MASK/LINK/FEEDBACK: 300 cases/453 observations pass a fresh frozen same-ELF C0 pair on unchanged model34. All LUT/input selectors, LUT3 wrap, source filter/edge/SEQ LINK taps and both-pair even/odd stored-state FEEDBACK have bounded controls. Forced non-inverting loops include disable/global/reset; undefined oscillation, exact phase, storage retention across global disable, wider filter/clock/sleep/debug/loaded-pin/electrical and full CCL behavior remain open."
+            "MASK/LINK/FEEDBACK: 300 cases/453 observations pass a fresh frozen same-ELF C0 pair on unchanged model34. All LUT/input selectors, LUT3 wrap, source filter/edge/SEQ LINK taps and both-pair even/odd stored-state FEEDBACK have bounded controls. Forced non-inverting loops include disable/global/reset; undefined oscillation, exact phase, storage retention across global disable, wider filter/clock/sleep/debug/loaded-pin/electrical and full CCL behavior remain open.",
+            "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open."
           ],
           "evidence": [
             {
@@ -1105,6 +1106,11 @@
               "kind": "recorded-test",
               "path": "models/evidence/jh01-ccl-link-2026-11-17.json",
               "scope": "Exact C0 MASK/LINK/disabled-SEQ FEEDBACK across every LUT/input, LUT3 wrap, post-filter/edge/sequencer LINK taps, own-pair even/odd FEEDBACK with independent data/stored states, and bounded forced non-inverting loops with disable/global/reset controls."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
+              "scope": "Exact C0 all four AC-to-CCL LUTs/three input selectors, independent patterns, both polarities and OFF/ASYNC/SYNC with FLEN0; low/high local/global source disable retention, consumer disable/reset and recovery. Only valid READY-qualified STATE bits are judged."
             }
           ]
         },
@@ -1114,7 +1120,8 @@
           "scope": "register masks, thresholds, hysteresis, window states, events and IRQ",
           "limitations": [
             "Passing scope is the exact self-test modes on one PIC32CM5164JH01048 Nano revision 2, not all modes, revisions, packages or electrical corners.",
-            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit."
+            "The fresh 15-case matrix retains scoped partial coverage; it does not qualify every mode, instance, revision or electrical limit.",
+            "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open."
           ],
           "evidence": [
             {
@@ -1136,6 +1143,11 @@
               "kind": "recorded-test",
               "path": "models/evidence/jh01-peripherals-2026-11-14.json",
               "scope": "Result row ac, with same ELF hash and separate simulation/physical checks."
+            },
+            {
+              "kind": "recorded-test",
+              "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
+              "scope": "Exact C0 all four AC-to-CCL LUTs/three input selectors, independent patterns, both polarities and OFF/ASYNC/SYNC with FLEN0; low/high local/global source disable retention, consumer disable/reset and recovery. Only valid READY-qualified STATE bits are judged."
             }
           ]
         },
