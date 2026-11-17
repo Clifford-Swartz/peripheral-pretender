@@ -1,0 +1,197 @@
+{
+  "schema": "pp-board-ui-check/1",
+  "status": "partial",
+  "created_utc": "2026-11-17T05:27:08.277863+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "scope": "Native QFN48 KiCad/Rust identity, copper/paste distinction, read-only live probes, physical edits and source-only export. Existing MC00 routed-model software regression; no JH01 complete circuit or physical qualification.",
+  "source": {
+    "branch": "checkpoint/jh01-native-kicad-20261116",
+    "parent": "fa1828d9739c1eea87f77a9a96855ccea5dc1160",
+    "files_sha256": {
+      "eda/crates/formats/src/project.rs": "c1f35e4cd85d6ea16a8ce298c14a71c5fa7a5dc46df35082b3be4212bb2bee6d",
+      "tools/pp_web/pcb_native.py": "e50aff0078944a8406fb19ed601972f9ccb8f6070aa1c181a865d807fc2aebf6",
+      "tools/pp_web/pcb_probe.py": "1b32c858195107b6cd25b04c604d017ba83fc80c2b84f93014341a43a46c8ab2",
+      "tools/pp_web/pcb_routed.py": "517ccda1b159090b6bea7d26f248c431fff4229fa08c1c0c2eb6bafe8d204cd0",
+      "tools/pp_web/probe_catalog.py": "d1182c98083028372c379f87b593d774ed7502b0344d2d19e5ebffd0d7d80db5",
+      "tools/pp_web/probe_models.json": "262bada227eb0cca4f7e05c48b1727d5b3c0e3f9bc638a1baa0fb7bd41c4d9aa",
+      "tools/pp_web/static/pcb.js": "2ae827494301c4733c074cc42911e4628c357416b96581472840f94ccec3b39f",
+      "tests/web/test_qfn_land_pattern.py": "19053f044ecb1ac5f6c807fe72c5e4d8f8ef802934ef9ab4fde21d2b5ca3524a",
+      "tests/web/test_pcb_probe.py": "76ae0a52952839db81d685083ba3360630f9cdccc3b9fb7e3a55dd44228a4d07",
+      "tests/web/test_pcb_routed.py": "5c4ab801abc25989ecad08091de474cdf7fd4edd0a1c0188257e4a2d4c4326f0",
+      "docs/design/eda-core.md": "49ceb5085a494fca34c44a9fff5e9afd425dec4c6f4a3dc2d19faf348f475742"
+    },
+    "commit": "4858864dea5d4d109ce683b83e559c570919b50b",
+    "main_head": "cf6ed982a259bf9f5635e3b16166a8312eada51f"
+  },
+  "native_build": {
+    "workspace": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\workspace.json",
+    "board": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\import.kicad_pcb",
+    "port": 58907,
+    "native_module": "E:\\pp-wt\\int-repo\\tools\\pp_eda\\pp_eda_native.pyd",
+    "native_sha256": "ac2658ddca9f0c60d7ad076ffffc6194c064a2de551ec2dce1492c60ae85b30c",
+    "pid": 59628,
+    "birth_utc": "2026-11-17T05:22:26.7114264Z"
+  },
+  "checks": {
+    "python_cases_passed": 95,
+    "python_cases_skipped": 0,
+    "qemu_cases_deselected": 4,
+    "rust_format_cases_passed": 12,
+    "node_probe_suite_passed": true,
+    "javascript_syntax_passed": true,
+    "native_qfn_pads_clicked_in_browser": 49,
+    "fixture_mapped_copper_pads": 51,
+    "qfn_paste_only_windows_preserved": 16,
+    "explicit_mpn_identity_roundtrip": true,
+    "unrelated_mpn_and_duplicate_match_refusal": true,
+    "native_capsule_pointer_and_keyboard_selection": true,
+    "fresh_import_no_browser_errors": true,
+    "native_rotate_undo_redo_restores_exact_design": true,
+    "native_source_export_equals_restored_design": true,
+    "project_graph_unchanged": true,
+    "live_pa19_renode_snapshot": true,
+    "unmodeled_ep_explicit": true,
+    "fabrication_gate_preserved": true,
+    "temporary_sessions_cleaned": true,
+    "mc00_routed_cut_undo_reload_software_regression": true,
+    "jh01_routed_circuit_acceptance": false,
+    "whole_board_qualified": false,
+    "physical_programming": false
+  },
+  "reproducer": {
+    "before_fix": "Human-readable chip Value failed exact MCU match (only routed pad28 mapped); sixteen paste windows were counted as mechanical pads. Fresh import logged a nativeFit race; SVG line pad selection timed out.",
+    "after_fix": "Exact canonical MPN and declared ordercode matching; Cu-only bindings/report/UI counts; filled capsule hit bounds; fit on project snapshot. All 49 QFN pads selectable, no fresh-import browser errors."
+  },
+  "export": {
+    "graph_unchanged": true,
+    "restored_native_design_equals_import": true,
+    "exported_native_design_equals_restored": true,
+    "native_revision": 4,
+    "counts": {
+      "mapped": 51
+    },
+    "qfn_copper_pads": 49,
+    "qfn_paste_only_windows": 16,
+    "review_zip_names": [
+      "board.kicad_pcb",
+      "review-report.json",
+      "README.txt"
+    ],
+    "review_zip_sha256": "bcda34e84c66b1b0a62bdff150c1cd98404ae22863477e90fa67a6bbf75e77bf",
+    "routed_blockers": [
+      "Import a PCB into a complete product circuit first."
+    ],
+    "manufacturing_blockers": [
+      "KiCad snapshot is for review. Manufacturing export requires a qualified circuit-to-board net and footprint comparison."
+    ]
+  },
+  "artifacts": {
+    "initial.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\initial.json",
+      "sha256": "1cc713108df713fc8ada5369a39dd95fa369f31d9887afaf573d291ad3d78d07"
+    },
+    "native-build.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\native-build.log",
+      "sha256": "ee915fdffc573b1590e7a4804141da45c7a7ee02f1e1803dcb9f84bba38b027d"
+    },
+    "native-final.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\native-final.xml",
+      "sha256": "e95b6a113cbd582779aef3710aa819b55443f6253399d6265c5723045c27b3a5"
+    },
+    "native-final.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\native-final.log",
+      "sha256": "7e06cda4c1d342fe021102cc623e06967b1341eb8c0b645f9fcbd6a25dc3b63c"
+    },
+    "rust-formats.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\rust-formats.log",
+      "sha256": "dbf16310155e20cb7623904ff177bae22103d8c6e803ac0fd3dd95b392b2c3db"
+    },
+    "all-pad-ui.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\all-pad-ui.json",
+      "sha256": "78852af87ba1722230839073870db4c29e863691114854bbbb64ce3471d76067"
+    },
+    "before-edit-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\before-edit-dom.txt",
+      "sha256": "0ca4c23d65db5461376f95f1119c6c2fd405f70a183a2f525820d43e751b6b9e"
+    },
+    "rotated-project.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\rotated-project.json",
+      "sha256": "2d57b951327cc25e02f7126aae363ba53fc457687abf7905e0bfa3e22035d1ae"
+    },
+    "rotated-probe.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\rotated-probe.json",
+      "sha256": "098a0b7627a5c09d61f0d32a4f23aac3114af04753bc19ebdecd7062b6ade8eb"
+    },
+    "undo-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\undo-dom.txt",
+      "sha256": "06be1e56e74804aca172172b492eafcd5380cfd9d19250fbcfea58018dfaeea0"
+    },
+    "redo-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\redo-dom.txt",
+      "sha256": "76a1f3887ef297eb358fd935d3d65d5c9936f12575dd42e170cd8478961930cd"
+    },
+    "restored-project.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\restored-project.json",
+      "sha256": "d713c46a4f89cbd8e02f981b408830a69c1841a84c9de9d6dee86e3fd16417c6"
+    },
+    "restored-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\restored-dom.txt",
+      "sha256": "7515f049db220ab4f2fe61afe497773d8ea5cfc36735734b612861962ff9d178"
+    },
+    "browser-review.zip": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\browser-review.zip",
+      "sha256": "bcda34e84c66b1b0a62bdff150c1cd98404ae22863477e90fa67a6bbf75e77bf"
+    },
+    "browser-export-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\browser-export-check.json",
+      "sha256": "840f3d045ecd97e27441b442bfbe6930002d8a96b7edb366dd2498013e036715"
+    },
+    "fabrication-gate-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\fabrication-gate-dom.txt",
+      "sha256": "88e702874b7b0c448baaba2a5d0978b7a6ef49e0686a3778588daab1f6950b50"
+    },
+    "fresh-before-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\fresh-before-dom.txt",
+      "sha256": "ad6c185bf35a7a2838584ac8a380585fea9dd8ecc6dd91f3059d11fe5abbef7e"
+    },
+    "fresh-import-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\fresh-import-dom.txt",
+      "sha256": "9cf65e68c5aa81d44b266f188759aceb1dd68009226a846f2b71d3f4679b3aee"
+    },
+    "fresh-import-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\fresh-import-check.json",
+      "sha256": "859a7b0e254adffb4f26fbfa6e2b8fd836611715bdd077f6d5fa121e517d3064"
+    },
+    "final-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\final-dom.txt",
+      "sha256": "dc8b632794647efd1a056425b903203a9d59dc1e5ccec1b209cf4febcb08850c"
+    },
+    "final.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\final.png",
+      "sha256": "d952c8b9178b2460463e3c69825adaa580034c062209738aeb1427890cdc8403"
+    },
+    "final-stopped-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\final-stopped-dom.txt",
+      "sha256": "af376c00eddcbc3b1a40e98164d27ca2ba59f0723387d26c0e51a09ff16f0fe5"
+    },
+    "cleanup.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\cleanup.json",
+      "sha256": "4ac1e584d2571b149befa18b5f532ad914294906f681096145b308b037131442"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-native13\\preserved-sessions.json",
+      "sha256": "96ef85eea844d476bce0eca339ab70505b643e62ea2afeb84a4f8cdf9f0ddeee"
+    }
+  },
+  "boundaries": [
+    "GPIO and DC solver frames are sampled simulator outputs, not phase-aligned waveforms or physical electrical measurements.",
+    "JH01 bare chip/resistor fixture has no complete support/power circuit or routed peripheral circuit definition; routed mode explicitly refuses it.",
+    "MC00 product cut/undo/routed checks are software regression evidence, not new JH01 or physical qualification.",
+    "Stencil geometry is preserved; this native review export contains KiCad source only. Complete net/footprint comparison and electrical/manufacturing review remain required.",
+    "No Renode model, firmware or peripheral timing expectation changed. NVM timing and CCL ALT2 remain open; no mode promotions.",
+    "Local source-only checkpoint, not pushed or newly clean-clone-qualified. Rebuild native EDA with py scripts/build_eda.py --test on another checkout.",
+    "Original process identities/HTTP health are preserved; no new visual qualification of those demos."
+  ]
+}

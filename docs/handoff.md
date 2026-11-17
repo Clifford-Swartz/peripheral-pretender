@@ -1,5 +1,40 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 native U5B KiCad/Rust acceptance:** Native import, rotate,
+undo/redo, saved-workspace reload and source re-export now retain the exact
+MCU identity, all 49 copper pads and sixteen paste-only windows. Canonical
+device identity travels through KiCad MPN; human-readable Value keeps its
+package label. Matching accepts only exact devices, ATDF ordercodes and
+source-backed catalog aliases. Unrelated explicit MPNs and duplicate matches
+remain unbound. Cu-only reports no longer count stencil objects as terminals.
+
+The browser caught and verified fixes for an import snapshot race and
+zero-height capsule hit boxes. All 49 QFN pads were selected; PA19 reads live
+Renode state and EP stays explicitly unmodeled. The two-part fixture reports
+51/51 copper pads mapped. Rotation undo restores the exact imported Rust
+design; the downloaded review ZIP preserves it and contains source only.
+Fabrication export stays blocked. Fresh-server import has no browser errors.
+95 Python and 12 Rust format cases pass; four QEMU cases excluded. Node probe
+and syntax checks pass. MC00 routed cut/undo/reload software regression passes.
+
+JH01 routed peripheral acceptance still needs a reusable complete product/
+support circuit and circuit-model role definition. The bare chip/resistor
+fixture explicitly refuses routed mode. Physical power/support-circuit,
+electrical and manufacturing review remain pending. Do not promote the board
+or peripheral ledger: 7/66 tasks passed, 59 unfinished; all 832 modes unchanged.
+Return to priority NVM/CCL work with a fresh source freeze before physical
+acquisition. No firmware/model/timing expectation or physical device changed.
+
+Evidence: `models/evidence/jh01-native-kicad-2026-11-16.json`. Artifacts: `jh01-native13` under the external PP folder.
+Both temporary servers and their tab were stopped/closed; all six protected
+process identities/HTTP endpoints remain unchanged (not visually requalified).
+Keep the existing preview at http://127.0.0.1:56645/ and earlier demos alive.
+Code `4858864dea5d4d109ce683b83e559c570919b50b` on `checkpoint/jh01-native-kicad-20261116`; following commit records
+evidence/handoff/queue only. Local and unpushed. Other checkouts must rebuild
+the Rust extension: `py scripts/build_eda.py --test`. No later clean-clone
+dependency acceptance is implied.
+
+
 **2026-11-16 generated U5B PCB footprint/probes:** The existing chip-catalog
 generator now writes the reviewed manufacturer land pattern as well as package
 views, preserving existing bytes on repeat runs. Its 49 copper pads stay separate
