@@ -28,7 +28,13 @@ KEYS={'state','method','id','rep','gap','gap-measured','words','zero-bits','prep
     'irq-hits','active','outside-nominal'}
 
 
-def schedule():
+def schedule(interleave=False):
+    if interleave:
+        from tools.pp.nvm_row_fixture import ROWS
+        for ident,(rep,slot,gi,mi,ri) in enumerate(itertools.product(range(2),range(6),range(2),range(2),range(2))):
+            state=(slot+rep)%6;gap=(gi+rep)%2;method=(mi+rep)%2
+            yield ident,rep,STATES[state],240000*gap,('poll','irq')[method],ROWS[(ri+rep+state+gap+method)%2]
+        return
     for ident,(rep,slot,gi,mi) in enumerate(itertools.product(range(4),range(6),range(2),range(2))):
         state=(slot+rep)%6
         yield ident,rep,STATES[state],240000*((gi+rep)%2),('poll','irq')[(mi+rep)%2]
@@ -36,11 +42,16 @@ def schedule():
 
 def stream(serial, *, row_plan=None):
     row=0x7FF00
+    paired=False
+    row_line=''
     extra_preconditions=''
     if row_plan is not None:
-        from tools.pp.nvm_row_fixture import validate
+        from tools.pp.nvm_row_fixture import validate,interleaved
         row=validate(row_plan)['scratch_row']
-        extra_preconditions=' row-initial-erased=0x1 row-plan=0x1'
+        paired=interleaved(row_plan)
+        extra_preconditions=' rows-initial-erased=0x1 row-plan=0x1' if paired else ' row-initial-erased=0x1 row-plan=0x1'
+        if paired:row_line=f" ctrlb=0x00040084 row0=0x{row_plan['scratch_rows'][0]:08X} row1=0x{row_plan['scratch_rows'][1]:08X} interleave=0x1"
+    if not paired:row_line=f' ctrlb=0x00040084 row=0x{row:08X}'
     raw=base64.b64decode(serial['raw_base64'],validate=True)
     text=raw.decode('utf8').replace('\r\n','\n').replace('\r','\n')
     checks=serial.get('checks',{})
@@ -54,7 +65,7 @@ def stream(serial, *, row_plan=None):
     if (len(lines)!=111 or lines[:5]!=[BANNER,' did=0x11060202',IDENTITY,
         ' main-row-unlocked=0x1 cpu-div1=0x01 osc-div1=0x00 gclk0=0x00010106 initial-ctrlb=0x00000084 fault-injection-disabled=0x00000000 ecc-disabled=0x0'+extra_preconditions,
         ' ref-gen=0x00010103 ref-route=0x00000041 ref-dbgrun=0x01 tc3-slave=0x1'] or
-        lines[7:9]!=[' ready-irq-control=0x1',f' ctrlb=0x00040084 row=0x{row:08X}'] or
+        lines[7:9]!=[' ready-irq-control=0x1',row_line] or
         lines[-3:]!=[' data-status-control-errors=0x0000 commands-not-busy=0x0000 observations=0x0060',COMPLETE,'PP:EXIT 0']):
         raise ValueError('History identity, clock, injection, matrix or restoration failed')
     vector=re.fullmatch(r' ram-vtor=0x([0-9A-F]{8}) ram-handler=0x1',lines[5])
@@ -68,15 +79,16 @@ def stream(serial, *, row_plan=None):
     calibrations=[calibration(lines[9],0),calibration(lines[-5],1)]
     ratio_low,ratio_high,stable=ratio_intervals(calibrations)
     rows=[]
-    for line,ident in zip(lines[10:-5],schedule(),strict=True):
+    keys=KEYS|{'row'} if paired else KEYS
+    for line,ident in zip(lines[10:-5],schedule(paired),strict=True):
         if not line.startswith('history-observe '):raise ValueError('Missing history observation')
         parts=line.split()[1:]
         if any(not re.fullmatch(r'[a-z-]+=[a-z0-9]+',p) for p in parts):raise ValueError('Malformed history observation')
         pairs=[p.split('=') for p in parts]
-        if len(pairs)!=len(KEYS) or {k for k,_ in pairs}!=KEYS:raise ValueError('Unexpected history fields')
+        if len(pairs)!=len(keys) or {k for k,_ in pairs}!=keys:raise ValueError('Unexpected history fields')
         row={k:v if k in ('state','method') else int(v) for k,v in pairs}
         if any(not 0<=v<2**32 for k,v in row.items() if k not in ('state','method')):raise ValueError('Unbounded history field')
-        if tuple(row[k] for k in ('id','rep','state','gap','method'))!=ident:raise ValueError('History schedule changed')
+        if tuple(row[k] for k in (('id','rep','state','gap','method','row') if paired else ('id','rep','state','gap','method')))!=ident:raise ValueError('History schedule changed')
         state=STATES.index(row['state'])
         if ((row['words'],row['zero-bits'],row['last-cmd'])!=(WORDS[state],ZERO_BITS[state],4 if state else 68) or
             not row['gap']<=row['gap-measured']<row['gap']+1000 or
@@ -110,7 +122,7 @@ def stream(serial, *, row_plan=None):
             independently_long_intervals=sum(r['independently-long'] for r in selected),
             prep_sys_min=min(r['prep-sys'] for r in selected),prep_sys_max=max(r['prep-sys'] for r in selected),
             prep_nominal_outliers=sum(r['prep-outside-nominal'] for r in selected)))
-    return dict(raw_sha256=serial['raw_sha256'],calibrations=calibrations,
+    result=dict(raw_sha256=serial['raw_sha256'],calibrations=calibrations,
         reference_ratio_cycles_per_tick=[float(ratio_low),float(ratio_high)],calibration_intervals_overlap=stable,
         samples=rows,groups=groups,nominal_outliers=sum(r['outside-nominal'] for r in rows),
         prep_nominal_outliers=sum(r['prep-outside-nominal'] for r in rows),
@@ -120,6 +132,29 @@ def stream(serial, *, row_plan=None):
         prep_reference_disagreements=sum(not r['prep-reference-consistent'] for r in rows),
         independently_long_intervals=sum(r['independently-long'] for r in rows),
         prep_independently_long_intervals=sum(r['prep-independently-long'] for r in rows))
+    if paired:
+        totals={}
+        for address in row_plan['scratch_rows']:
+            selected=[r for r in rows if r['row']==address]
+            totals[f'0x{address:08X}']=dict(target_erases=len(selected),preparation_erases=len(selected),
+                nominal_outliers=sum(r['outside-nominal'] for r in selected),
+                prep_nominal_outliers=sum(r['prep-outside-nominal'] for r in selected),
+                counter_disagreements=sum(not r['counters-agree'] for r in selected),
+                prep_counter_disagreements=sum(not r['prep-counters-agree'] for r in selected),
+                reference_disagreements=sum(not r['reference-consistent'] for r in selected),
+                prep_reference_disagreements=sum(not r['prep-reference-consistent'] for r in selected),
+                independently_long_intervals=sum(r['independently-long'] for r in selected),
+                prep_independently_long_intervals=sum(r['prep-independently-long'] for r in selected))
+        result['by_row']=totals
+        result['row_pairs']=[]
+        for first,second in zip(rows[::2],rows[1::2],strict=True):
+            by_address={r['row']:r for r in [first,second]}
+            neighbor,last=[by_address[address] for address in row_plan['scratch_rows']]
+            result['row_pairs'].append(dict(first_row=first['row'],rep=first['rep'],state=first['state'],
+                gap=first['gap'],method=first['method'],neighbor_id=neighbor['id'],last_id=last['id'],
+                last_minus_neighbor_cycles=last['sys']-neighbor['sys'],
+                preparation_last_minus_neighbor_cycles=last['prep-sys']-neighbor['prep-sys']))
+    return result
 
 
 def analyze(paths,frozen_path):

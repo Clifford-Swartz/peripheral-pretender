@@ -41,8 +41,9 @@ def analyze(native_path,frozen_path):
     row_plan=frozen.get('nvm_row_plan')
     diagnostic='nvmrowrelease' if row_plan is not None else 'nvmrelease'
     if row_plan is not None:
-        from tools.pp.nvm_row_fixture import validate
+        from tools.pp.nvm_row_fixture import validate,interleaved
         validate(row_plan)
+        if interleaved(row_plan):diagnostic='nvminterleaverelease'
     require(frozen.get('guards',{}).get('uart_deferred_until_collection_complete') is True and frozen['guards'].get('timers_disabled_and_synchronized_before_reset') is True and frozen.get('reference',{}).get('calibration_cycles')==2400000 and frozen.get('matrix',{}).get('observations')==96,'Requires reviewed buffered history/reference guards')
     require(sha(frozen['archive']['path'])==frozen['archive']['sha256'],'Frozen archive changed')
     with zipfile.ZipFile(frozen['archive']['path']) as z:
@@ -81,7 +82,7 @@ def analyze(native_path,frozen_path):
         groups[mode]={engine:dict(runs=len(chosen),target_erases=sum(len(r['streams'][engine]['samples']) for r in chosen),
             preparation_erases=sum(len(r['streams'][engine]['samples']) for r in chosen),
             **{key:sum(r['streams'][engine][key] for r in chosen) for key in ['nominal_outliers','prep_nominal_outliers','counter_disagreements','prep_counter_disagreements','reference_disagreements','prep_reference_disagreements','independently_long_intervals','prep_independently_long_intervals']}) for engine in ['hardware','renode']}
-    return dict(schema_version=1,ok=True,analysis_integrity_verified=True,diagnostic=diagnostic,scratch_row=frozen['scratch_row'],board=frozen['board'],device=frozen['device'],silicon_revision=2,probe_serial=frozen['probe_serial'],
+    result=dict(schema_version=1,ok=True,analysis_integrity_verified=True,diagnostic=diagnostic,scratch_row=frozen['scratch_row'],board=frozen['board'],device=frozen['device'],silicon_revision=2,probe_serial=frozen['probe_serial'],
         firmware_sha256=frozen['elf']['sha256'],frozen=ref(frozen_path),native=ref(native_path),runs=runs,by_acquisition=groups,
         nominal_agreement=not any(v['nominal_outliers'] or v['prep_nominal_outliers'] for mode in groups.values() for v in mode.values()),
         limitations=['Selected runs on one exact C0 board are not a timing distribution/PVT qualification.',
@@ -89,6 +90,18 @@ def analyze(native_path,frozen_path):
             'The challenge changes startup history; both policies use one image and original ungated controls remain separate.',
             'Only three exact startup protocol lines are removed for the strict legacy parser; original raw bytes and derivative hashes are retained.',
             'Every original nominal window, outlier and independent-clock disagreement is retained. No causal mechanism or timing repair is inferred.'])
+    if diagnostic=='nvminterleaverelease':
+        result['scratch_rows']=row_plan['scratch_rows']
+        result['by_row_and_acquisition']={}
+        for mode in ['attached','released']:
+            result['by_row_and_acquisition'][mode]={}
+            for engine in ['hardware','renode']:
+                streams=[r['streams'][engine]['by_row'] for r in runs if r['acquisition']==mode]
+                result['by_row_and_acquisition'][mode][engine]={
+                    address:{key:sum(s[address][key] for s in streams) for key in streams[0][address]}
+                    for address in streams[0]}
+        result['limitations'].append('Two balanced repeats per condition and row in one image; pairing removes different-image confounding but does not establish wear or an internal flash mechanism.')
+    return result
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('native',type=Path);ap.add_argument('--frozen',required=True,type=Path);ap.add_argument('--output',required=True,type=Path);a=ap.parse_args()

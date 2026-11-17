@@ -95,15 +95,23 @@ def stream(serial):
 def analyze(paths, frozen_path, *, parse_stream=stream, diagnostic='nvmread'):
     frozen = json.loads(Path(frozen_path).read_text())
     row_ok=frozen.get('scratch_row')==0x7FF00
-    if diagnostic=='nvmrowrelease':
-        from tools.pp.nvm_row_fixture import validate,RESERVED_START
+    if diagnostic in ('nvmrowrelease','nvminterleaverelease'):
+        from tools.pp.nvm_row_fixture import validate,interleaved,RESERVED_START
         row_plan=validate(frozen.get('nvm_row_plan'))
+        paired=interleaved(row_plan)
+        if paired!=(diagnostic=='nvminterleaverelease'):raise ValueError('NVM row diagnostic/schedule mismatch')
+        required=['initial_row_erased_before_commands','linker_reserves_both_rows']
+        required+=['WP_bounded_to_selected_main_rows','balanced_row_interleaving','both_rows_erased_and_readback_at_cleanup'] if paired else ['WP_bounded_to_selected_main_row']
         row_ok=(frozen.get('scratch_row')==row_plan['scratch_row'] and
                 frozen.get('linked_rom_length')==RESERVED_START and
                 frozen.get('reserved_start')==RESERVED_START and frozen.get('reserved_bytes')==512 and
                 frozen.get('initial_erased_required') is True and
-                all(frozen.get('guards',{}).get(k) is True for k in
-                    ['WP_bounded_to_selected_main_row','initial_row_erased_before_commands','linker_reserves_both_rows']))
+                all(frozen.get('guards',{}).get(k) is True for k in required))
+        if paired:
+            row_ok &= (frozen.get('scratch_rows')==row_plan['scratch_rows'] and
+                       frozen.get('matrix',{}).get('rows')==row_plan['scratch_rows'] and
+                       frozen['matrix'].get('repeats')==2 and frozen['matrix'].get('observations_per_row')==48 and
+                       frozen['matrix'].get('row_schedule')==row_plan['schedule'])
     elif frozen.get('nvm_row_plan') is not None:
         raise ValueError('Reserved NVM row requires the explicit row diagnostic')
     if ((frozen['board'], frozen['device'], frozen['revision']) !=

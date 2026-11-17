@@ -12,7 +12,7 @@ def main():
     ap.add_argument('workspace',type=Path);ap.add_argument('--board',required=True)
     ap.add_argument('--serial',required=True);ap.add_argument('--revision',required=True,type=int)
     ap.add_argument('--packs-dir',type=Path)
-    ap.add_argument('--app',choices=['releaseprobe','nvmrelease','nvmrowrelease'],default='releaseprobe')
+    ap.add_argument('--app',choices=['releaseprobe','nvmrelease','nvmrowrelease','nvminterleaverelease'],default='releaseprobe')
     ap.add_argument('--scratch-row',type=lambda v:int(v,0),choices=[0x7FE00,0x7FF00],
                     help='explicit reviewed row; required only for nvmrowrelease')
     ap.add_argument('--first-acquisition',choices=['attached','released'],default='attached')
@@ -26,20 +26,20 @@ def main():
     subprocess.run(command,check=True)
     work=a.workspace.resolve();fixture=json.loads((work/'fixture.json').read_text())
     (work/'.pp').mkdir(exist_ok=True)
-    nvm=a.app in ('nvmrelease','nvmrowrelease')
+    nvm=a.app in ('nvmrelease','nvmrowrelease','nvminterleaverelease')
     if nvm:
         fixture['release_probe_control']=dict(program=fixture['program'],sha256=fixture['release_probe_sha256'])
         fixture['program']=f"build/{fixture['target']}/{a.app}.elf"
         fixture['build_command']=['APP='+a.app if x=='APP=releaseprobe' else x for x in fixture['build_command']]
-        if a.app=='nvmrowrelease':
+        if a.app in ('nvmrowrelease','nvminterleaverelease'):
             sys.path.insert(0,str(ROOT))
             from tools.pp.nvm_row_fixture import prepare
-            fixture['nvm_row_plan']=prepare(work,a.scratch_row)
+            fixture['nvm_row_plan']=prepare(work,a.scratch_row,interleave=a.app=='nvminterleaverelease')
             fixture['build_command'].append('BOARD_LDFLAGS=-Wl,--defsym=ROM_LENGTH=0x7FE00')
         env=os.environ.copy()
         for k,v in fixture['build_environment'].items():env[k]=v.replace('${env:PATH}',env.get('PATH',''))
         # Also retain the default ungated control for load-image comparison.
-        for app in (['nvmrowhist','nvmrowrelease'] if a.app=='nvmrowrelease' else ['nvmhist','nvmrelease']):
+        for app in (['nvminterleavehist','nvminterleaverelease'] if a.app=='nvminterleaverelease' else ['nvmrowhist','nvmrowrelease'] if a.app=='nvmrowrelease' else ['nvmhist','nvmrelease']):
             cmd=['APP='+app if x=='APP='+a.app else x for x in fixture['build_command']]
             result=subprocess.run(cmd,cwd=work,env=env,capture_output=True,timeout=180)
             (work/(app+'-build.log')).write_bytes(result.stdout+result.stderr)
@@ -75,7 +75,7 @@ def main():
         suffix='' if rep==0 else '-'+str(rep+1)
         name=f'.pp/acquisition-{mode}{suffix}.json';(work/name).write_text(json.dumps(recipe,indent=2)+'\n')
         ident=(a.app+'-' if nvm else 'release-')+mode+suffix
-        scope=(f'96 buffered ER history observations at reviewed reserved row 0x{a.scratch_row:08X}; initially erased required' if a.app=='nvmrowrelease' else '96 buffered last-row ER history observations with separate-clock controls and unchanged timing windows' if nvm else 'Fresh UART challenge/progress, no NVM commands')
+        scope=('96 paired interleaved ER history observations, 48 per reserved row, balanced per-condition row order; both initially erased required' if a.app=='nvminterleaverelease' else f'96 buffered ER history observations at reviewed reserved row 0x{a.scratch_row:08X}; initially erased required' if a.app=='nvmrowrelease' else '96 buffered last-row ER history observations with separate-clock controls and unchanged timing windows' if nvm else 'Fresh UART challenge/progress, no NVM commands')
         cases.append(dict(id=ident,peripheral='NVMCTRL' if nvm else 'DEBUG',scope=scope+f'; {mode} PP-owned debugger. No core-debug-state claim.',config_path=name))
     suite=dict(version=1,board=a.board,device=fixture['device'],serial=a.serial,engine='renode',cases=cases,gaps=[])
     (work/'.pp/peripheral-suite.json').write_text(json.dumps(suite,indent=2)+'\n')

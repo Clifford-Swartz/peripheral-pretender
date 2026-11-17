@@ -84,6 +84,13 @@ def nvm_history_profile(elf,command,row_plan=None):
         result['guards'].pop('WP_bounded_to_last_main_row')
         result['guards'].update(WP_bounded_to_selected_main_row=True,initial_row_erased_before_commands=True,
                                 linker_reserves_both_rows=True)
+        from .nvm_row_fixture import interleaved
+        if interleaved(row_plan):
+            result['guards'].pop('WP_bounded_to_selected_main_row')
+            result['guards'].update(WP_bounded_to_selected_main_rows=True,balanced_row_interleaving=True,
+                                    both_rows_erased_and_readback_at_cleanup=True)
+            result['matrix'].update(repeats=2,rows=row_plan['scratch_rows'],observations_per_row=48,
+                                    row_schedule=row_plan['schedule'])
     return result
 
 def create(workspace,*,root=ROOT,protected_processes=None,protected_endpoints=None,planner=plan_simulation):
@@ -114,13 +121,14 @@ def create(workspace,*,root=ROOT,protected_processes=None,protected_endpoints=No
         workspace=str(workspace),repository_root=str(root),program_sha256=programs,workspace_sha256=inputs,source_sha256=source_hashes,
         elf=dict(path=str(elf),sha256=sha(elf)),runtime=runtime,model_version=model,protected_processes=protected_processes or [],
         protected_endpoints=protected_endpoints or [],acquisition_order=policies)
-    if fixture.get('acquisition_app') in ('nvmrelease','nvmrowrelease'):
+    if fixture.get('acquisition_app') in ('nvmrelease','nvmrowrelease','nvminterleaverelease'):
         if (fixture['board'],fixture['device'],fixture['silicon_revision'])!=('ev29g58a','PIC32CM5164JH01048',2):raise ValueError('NVM history is reviewed only for exact C0')
         row_plan=None
-        if fixture['acquisition_app']=='nvmrowrelease':
-            from .nvm_row_fixture import validate
+        if fixture['acquisition_app'] in ('nvmrowrelease','nvminterleaverelease'):
+            from .nvm_row_fixture import validate,interleaved
             row_plan=validate(read(workspace/'.pp/nvm-row.json'))
             if fixture.get('nvm_row_plan')!=row_plan:raise ValueError('NVM fixture row plan changed')
+            if interleaved(row_plan)!=(fixture['acquisition_app']=='nvminterleaverelease'):raise ValueError('NVM application/row schedule mismatch')
         record.update(nvm_history_profile(elf,fixture['build_command'],row_plan))
     with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED) as z:
         for p in selected:z.write(contained(workspace,p),'workspace/'+p)

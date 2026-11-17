@@ -14,7 +14,12 @@ _Static_assert(PP_DEVICE_PLAN_DID == 0x11060202U && PP_DEVICE_PLAN_DID_MASK == 0
 #define N NVMCTRL_REGS
 #define T (TC0_REGS->COUNT32)
 #define R (TC2_REGS->COUNT32)
-#ifdef PP_NVM_HISTORY_ROW
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+_Static_assert(PP_NVM_HISTORY_INTERLEAVE == 1 && FLASH_ADDR == 0 && PP_NVM_HISTORY_ROW0 == 0x7FE00U && PP_NVM_HISTORY_ROW1 == 0x7FF00U, "Only the two reviewed reserved rows are permitted");
+const volatile uint32_t pp_nvm_history_rows[2] = {PP_NVM_HISTORY_ROW0, PP_NVM_HISTORY_ROW1};
+static uint32_t selected_row = PP_NVM_HISTORY_ROW0;
+#define ROW selected_row
+#elif defined(PP_NVM_HISTORY_ROW)
 _Static_assert(FLASH_ADDR == 0 && (PP_NVM_HISTORY_ROW == 0x7FE00U || PP_NVM_HISTORY_ROW == 0x7FF00U), "Only the two reviewed reserved rows are permitted");
 #define ROW PP_NVM_HISTORY_ROW
 /* Volatile makes this selector an independently readable ELF object and a
@@ -133,6 +138,9 @@ static void command(unsigned cmd, unsigned use_irq, struct sample *s)
     /* A page-buffer store updates ADDR within its page. WP need not see
      * the page's first word; ER is explicitly restricted to the row base. */
     if ((cmd != 2U && cmd != 4U && cmd != 0x44U) ||
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+        (ROW != PP_NVM_HISTORY_ROW0 && ROW != PP_NVM_HISTORY_ROW1) ||
+#endif
         address < ROW || address >= ROW + 256U ||
         (address & 3U) || (cmd == 2U && address != ROW) ||
         !(N->NVMCTRL_INTFLAG & NVMCTRL_INTFLAG_READY_Msk)) {
@@ -153,6 +161,9 @@ static void field(const char *name, uint32_t value)
 
 #define OBSERVATIONS 96U
 struct history { struct sample erase, prep; unsigned rep, state, gap, method;
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+    uint32_t row;
+#endif
     uint32_t last_cmd, last_sys, since_last, gap_measured, words, zero_bits; };
 static struct history history[OBSERVATIONS];
 static const char *const states[6] = {"blank", "ffpage", "sparse", "zeroword", "zeropage", "zerorow"};
@@ -186,6 +197,9 @@ static void observation(unsigned id)
     console_puts("history-observe state=");console_puts(states[h->state]);
     console_puts(" method=");console_puts(h->method?"irq":"poll");
     field("id",id);field("rep",h->rep);field("gap",h->gap);field("gap-measured",h->gap_measured);
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+    field("row",h->row);
+#endif
     field("words",h->words);field("zero-bits",h->zero_bits);field("prep-sys",h->prep.sys);
     field("prep-tc",h->prep.tc);field("prep-bracket",h->prep.bracket);
     field("prep-ref",h->prep.ref);field("prep-ref-pre",h->prep.ref_pre);field("prep-ref-post",h->prep.ref_post);
@@ -222,7 +236,15 @@ int main(void)
     put_checked("initial-ctrlb", saved_ctrlb, NVMCTRL_CTRLB_RWS(2U) | NVMCTRL_CTRLB_MANW_Msk, 8);
     put_checked("fault-injection-disabled", N->NVMCTRL_FLTCTRL, 0, 8);
     put_checked("ecc-disabled", !!(N->NVMCTRL_ECCCTRL & NVMCTRL_ECCCTRL_ECCDIS_Msk), 0, 1);
-#ifdef PP_NVM_HISTORY_ROW
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+    unsigned initial_erased = 1;
+    for (unsigned ri = 0; ri < 2; ri++) {
+        uint32_t row = ri ? PP_NVM_HISTORY_ROW1 : PP_NVM_HISTORY_ROW0;
+        for (unsigned w = 0; w < 64; w++) initial_erased &= *(volatile uint32_t *)(row + 4U*w) == 0xFFFFFFFFU;
+    }
+    put_checked("rows-initial-erased", initial_erased, 1, 1);
+    put_checked("row-plan", pp_nvm_history_rows[0] == PP_NVM_HISTORY_ROW0 && pp_nvm_history_rows[1] == PP_NVM_HISTORY_ROW1, 1, 1);
+#elif defined(PP_NVM_HISTORY_ROW)
     unsigned initial_erased = 1;
     for (unsigned w = 0; w < 64; w++) initial_erased &= *(volatile uint32_t *)(ROW + 4U*w) == 0xFFFFFFFFU;
     put_checked("row-initial-erased", initial_erased, 1, 1);
@@ -294,13 +316,31 @@ int main(void)
     if (failures) test_exit();
     __enable_irq();
     N->NVMCTRL_CTRLB=saved_ctrlb|NVMCTRL_CTRLB_CACHEDIS(1);
-    put_field("ctrlb",N->NVMCTRL_CTRLB,8);put_field("row",ROW,8);console_puts("\r\n");
+    put_field("ctrlb",N->NVMCTRL_CTRLB,8);
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+    put_field("row0",PP_NVM_HISTORY_ROW0,8);put_field("row1",PP_NVM_HISTORY_ROW1,8);put_field("interleave",1,1);
+#else
+    put_field("row",ROW,8);
+#endif
+    console_puts("\r\n");
     unsigned bad=0, not_busy=0, observations=0;
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+    for(unsigned rep=0;rep<2;rep++) for(unsigned slot=0;slot<6;slot++)
+    for(unsigned gi=0;gi<2;gi++) for(unsigned mi=0;mi<2;mi++) for(unsigned ri=0;ri<2;ri++) {
+#else
     for(unsigned rep=0;rep<4;rep++) for(unsigned slot=0;slot<6;slot++)
     for(unsigned gi=0;gi<2;gi++) for(unsigned mi=0;mi<2;mi++) {
+#endif
         unsigned state=(slot+rep)%6U, gap=(gi+rep)%2U, method=(mi+rep)%2U;
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+        /* Each physical state/gap/method gets each row first once. */
+        selected_row = ((ri+rep+state+gap+method)%2U) ? PP_NVM_HISTORY_ROW1 : PP_NVM_HISTORY_ROW0;
+#endif
         struct history *h=&history[observations];struct sample prep,last;
         h->rep=rep;h->state=state;h->gap=gap?240000U:0;h->method=method;
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+        h->row = ROW;
+#endif
         N->NVMCTRL_ADDR=ROW/2U;command(2,0,&prep);h->prep=prep;
         for(unsigned w=0;w<64;w++)bad+=*(volatile uint32_t *)(ROW+4U*w)!=0xFFFFFFFFU;
         command(0x44,0,&last);h->last_cmd=0x44;
@@ -335,8 +375,16 @@ int main(void)
         not_busy+=!er->busy;observations++;
     }
     bad+=!calibrate(1);
+#ifdef PP_NVM_HISTORY_INTERLEAVE
+    for (unsigned ri = 0; ri < 2; ri++) {
+        selected_row = ri ? PP_NVM_HISTORY_ROW1 : PP_NVM_HISTORY_ROW0;
+        struct sample final; N->NVMCTRL_ADDR = ROW / 2U; command(2, 0, &final);
+        for (unsigned w = 0; w < 64; w++) bad += *(volatile uint32_t *)(ROW + 4U*w) != 0xFFFFFFFFU;
+    }
+#else
     struct sample final; N->NVMCTRL_ADDR = ROW / 2U; command(2, 0, &final);
     for (unsigned w = 0; w < 64; w++) bad += *(volatile uint32_t *)(ROW + 4U*w) != 0xFFFFFFFFU;
+#endif
     __disable_irq(); N->NVMCTRL_INTENCLR = NVMCTRL_INTENCLR_READY_Msk;
     NVIC->ICER[0] = 0xFFFFFFFFU; NVIC_ClearPendingIRQ(NVMCTRL_IRQn);
     SCB->VTOR = saved_vtor; __DSB(); __ISB();
