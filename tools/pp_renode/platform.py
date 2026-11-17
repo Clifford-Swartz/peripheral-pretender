@@ -1800,6 +1800,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                 lines += ['    localEnableProtection: true']
                 if inst.get("ip") == "ccl_u2225" and inst.get("ip_version") == "2.0.0":
                     lines += ['    observedEventInputs: true']
+                    lines += ['    observedPacAccess: true']
         if model == "PP_Gclk":
             # Standby's channel users, the family's GENCTRL.SRC numbering
             lines += [f'    standby: "{",".join(standby_users(dev))}"', *gclk_params(dev)]

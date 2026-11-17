@@ -101,6 +101,7 @@ def main():
     generated_ac_pins = None
     generated_ccl = None
     generated_ccl_logic = None
+    generated_ccl_register = None
     generated_core = None
     generated_icm = None
     for case in selected:
@@ -149,6 +150,10 @@ def main():
                 from tools.pp.ccl_fixture import ccl_logic_plan
                 generated_ccl_logic=ccl_logic_plan(args.board,args.revision,repo)
                 generated_identity=generated_ccl_logic['identity']
+            elif generator=='ccl-register':
+                from tools.pp.ccl_register_fixture import register_plan
+                generated_ccl_register=register_plan(args.board,args.revision,repo)
+                generated_identity=generated_ccl_register['identity']
             elif generator=='core-mpu':
                 from tools.pp.core_fixture import core_mpu_plan
                 generated_core=core_mpu_plan(args.board,args.revision,repo)
@@ -217,6 +222,10 @@ def main():
         from tools.pp.ccl_fixture import write_ccl_logic_header
         write_ccl_logic_header(generated_ccl_logic,root/'src/pp_ccl_logic_plan.h')
         (root/'.pp/ccl-logic-plan.json').write_text(json.dumps(generated_ccl_logic,indent=2)+'\n')
+    if generated_ccl_register:
+        from tools.pp.ccl_register_fixture import write_header
+        write_header(generated_ccl_register,root/'src/pp_ccl_register_plan.h')
+        (root/'.pp/ccl-register-plan.json').write_text(json.dumps(generated_ccl_register,indent=2)+'\n')
     if generated_icm:
         from tools.pp.icm_fixture import write_icm_hash_header
         write_icm_hash_header(generated_icm,root/'src/pp_icm_plan.h')
@@ -247,6 +256,8 @@ def main():
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl['expected_line']]
         if generated_ccl_logic and case.get('fixture_generator')=='ccl-logic' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_logic['expected_line']]
+        if generated_ccl_register and case.get('fixture_generator')=='ccl-register' and isinstance(extra_lines,list):
+            extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_register['expected_line'],generated_ccl_register['summary']]
         if generated_core and case.get('fixture_generator')=='core-mpu' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_core['expected_line']]
         if generated_icm and case.get('fixture_generator')=='icm-hash' and isinstance(extra_lines,list):

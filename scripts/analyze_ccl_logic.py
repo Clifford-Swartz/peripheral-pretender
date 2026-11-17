@@ -42,7 +42,7 @@ def stream(serial,plan):
 
 def sha_bytes(raw):return hashlib.sha256(raw).hexdigest()
 
-def analyze(native_path,frozen_path):
+def paired_run(native_path,frozen_path,case_id,plan_file,parse_stream):
     frozen=read(frozen_path);native=read(native_path)
     require(frozen['board']=='ev29g58a' and frozen['device']=='PIC32CM5164JH01048' and frozen['revision']==2,'CCL reviewed target required')
     require(native.get('ok') is True and native.get('completed') is True and native.get('finished_at'),'CCL native suite did not complete')
@@ -51,13 +51,13 @@ def analyze(native_path,frozen_path):
         for prefix,mapping in [('source/',frozen['source_sha256']),('workspace/',{**frozen['workspace_sha256'],**frozen['program_sha256']})]:
             for path,digest in mapping.items():require(sha_bytes(z.read(prefix+path))==digest,'CCL frozen input changed')
         cases=json.loads(z.read('workspace/.pp/peripheral-suite.json'))['cases']
-        plan=json.loads(z.read('workspace/.pp/ccl-logic-plan.json'))
+        plan=json.loads(z.read('workspace/'+plan_file))
         recipes={c['id']:json.loads(z.read('workspace/'+c['config_path'])) for c in cases}
-    require([c['id'] for c in cases]==['ccllogic'] and [r['id'] for r in native['results']]==['ccllogic'],'CCL exact selected case required')
+    require([c['id'] for c in cases]==[case_id] and [r['id'] for r in native['results']]==[case_id],'CCL exact selected case required')
     require(native['observed_builds']==native['observed_programs']==1,'CCL requires a fresh physical pair')
     guard=native.get('external_process_guard',{});sort=lambda rows:sorted(rows,key=lambda r:r['ProcessId'])
     require(guard.get('passed') is True and guard.get('owned_cleanup_completed') is True and guard.get('native_completed') is True and sort(guard['before'])==sort(frozen['protected_processes'])==sort(guard['after']),'CCL protected process/cleanup attestation failed')
-    row=native['results'][0];child=read(row['report_path']);recipe=recipes['ccllogic'];digest=frozen['program_sha256'][recipe['program']]
+    row=native['results'][0];child=read(row['report_path']);recipe=recipes[case_id];digest=frozen['program_sha256'][recipe['program']]
     p=child['plan'];sim=child['simulation'];programmed=[v['at'] for v in child['phases'] if v['phase']=='program']
     require(len(programmed)==1 and time(frozen['created_utc'])<time(programmed[0]),'CCL snapshot must precede programming')
     require(p['target']['device']==frozen['device'] and p['target']['serial']==frozen['probe_serial'] and
@@ -68,11 +68,14 @@ def analyze(native_path,frozen_path):
     require(sim['runner']['exit_code']==0 and sim['runner']['diagnostics']['available'] is True and sim['runner']['diagnostics']['summary']['total']==0,'CCL model diagnostics failed')
     state=child['recovery_state'];job=state['process_guard']
     require(child['debugger_disconnected'] is True and state['state']=='idle' and job['stopped'] is True and job['observed_processes']==0 and job['cleanup_verified_by']=='empty-kernel-job','CCL owned hardware cleanup failed')
-    streams={name:stream(serial,plan) for name,serial in [('hardware',child['serial']),('renode',sim['serial'])]}
+    streams={name:parse_stream(serial,plan) for name,serial in [('hardware',child['serial']),('renode',sim['serial'])]}
     return dict(ok=True,schema_version=1,board=frozen['board'],device=frozen['device'],revision=2,model_version=frozen['model_version'],
                 firmware_sha256=digest,streams=streams,native=dict(path=str(native_path),sha256=sha(native_path)),
                 frozen=dict(path=str(frozen_path),sha256=sha(frozen_path)),child=dict(path=row['report_path'],sha256=sha(row['report_path'])),
                 whole_board_qualified=False,whole_CCL_qualified=False)
+
+def analyze(native_path,frozen_path):
+    return paired_run(native_path,frozen_path,'ccllogic','.pp/ccl-logic-plan.json',stream)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('native',type=Path);ap.add_argument('--frozen',required=True,type=Path);ap.add_argument('--output',required=True,type=Path);a=ap.parse_args()

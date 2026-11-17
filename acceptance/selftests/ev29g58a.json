@@ -249,6 +249,13 @@
       ]
     },
     {
+      "id": "cclregs",
+      "peripheral": "CCL register/reset/local/PAC protection",
+      "scope": "Exact C0 native and aligned byte/halfword LUT accesses, reserved-bit masks, all local/global enable topologies, both sequencer locks, SWRST and reversible PAC errors/read/recovery. No pin remux, permanent lock, standby/clock-phase or electrical qualification.",
+      "fixture_generator": "ccl-register",
+      "revisions": [2]
+    },
+    {
       "id": "core",
       "peripheral": "Cortex-M0+ core/MPU",
       "scope": "Initial checked exact C0 core experiment: descriptor-derived full FLASH/DRAM MPU mapping, controlled expected-PC data/XN/unprivileged faults, all32 NVIC register bits/four priorities, software-pended inactive ICM/PTC vectors, nesting/order, relocated VTOR, SVC/PendSV and SysTick controls. Under review; no peripheral PTC/ICM functional, full architecture/debug/sleep/PVT or electrical qualification.",

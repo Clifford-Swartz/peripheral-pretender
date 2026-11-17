@@ -21,6 +21,7 @@ def test_measured_jh01_rules_do_not_leak_to_other_parts(tmp_path, board, qualifi
     assert ("IRQControllers.PP_Jh01C0Nvic" in text) is qualified
     assert ("CPU.PP_ArmV6M" in text) is qualified
     assert ("observedEventInputs: true" in text) is qualified
+    assert ("observedPacAccess: true" in text) is qualified
     assert ("bufferCommandWait: true" in text) is qualified
     assert ("ecc: true" in text) is qualified
     assert ("captureFlagOnInjection: false" in text) is qualified
@@ -59,6 +60,7 @@ def test_rtc_gp_override_does_not_apply_to_unknown_or_b0_revision(tmp_path,revis
     assert 'IRQControllers.PP_Jh01C0Nvic' not in platform.repl.read_text()
     assert 'CPU.PP_ArmV6M' not in platform.repl.read_text()
     assert 'observedEventInputs: true' not in platform.repl.read_text()
+    assert 'observedPacAccess: true' not in platform.repl.read_text()
     assert 'Miscellaneous.PP_Mcramc' not in platform.repl.read_text()
     table=next(p for p in platform.tables if p.name=='rtc.txt')
     gp=[line.split() for line in table.read_text().splitlines() if line.startswith('reg GP ')]

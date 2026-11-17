@@ -42,13 +42,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     public class PP_Ccl : PP_RegBlock
     {
         public PP_Ccl(IMachine machine, string table, long size = 0x400, int gclkChannel = -1,
-            int tccCount = 0, int acCount = 0, string tccOutputs = "", bool localEnableProtection = false, bool observedEventInputs = false)
+            int tccCount = 0, int acCount = 0, string tccOutputs = "", bool localEnableProtection = false, bool observedEventInputs = false,
+            bool observedPacAccess = false)
             : base(machine, table, size, gclkChannel)
         {
             this.tccCount = tccCount;
             this.acCount = acCount;
             this.localEnableProtection = localEnableProtection;
             this.observedEventInputs = observedEventInputs;
+            this.observedPacAccess = observedPacAccess;
             var outs = tccOutputs.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             tccOuts = new int[outs.Length];
             for(var i = 0; i < outs.Length; i++) tccOuts[i] = int.Parse(outs[i]);
@@ -429,6 +431,26 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // protects LUTn by its own ENABLE and SEQn by the even LUT's ENABLE.
         protected override bool IsEnabled() => !localEnableProtection && base.IsEnabled();
 
+        // Exact C0 acceptance: PAC86 rejects protected register writes at
+        // every tested byte/halfword/word lane, without a CPU abort. Reads
+        // remain available. Other parts retain their existing behavior.
+        protected override bool AllowBusWrite(long offset, int size, uint value)
+        {
+            if(!observedPacAccess) return true;
+            var pac = Peer<PP_Pac>("pac");
+            if(pac == null || !pac.IsWriteProtected(86)) return true;
+            for(var p = offset; p < offset + size; p++)
+            {
+                var r = Lookup((int)p, out _);
+                if(r != null && (r.Flags & FlagPac) != 0)
+                {
+                    pac.PeripheralError(86);
+                    return false;
+                }
+            }
+            return true;
+        }
+
         protected override void PostWrite(Reg r, int idx, uint oldValue, uint written, uint we)
         {
             if(r.Name == "CTRL" && (written & we & Mask("CTRL", "SWRST")) != 0) return;   // reset next
@@ -437,6 +459,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 ((r.Name == "CTRL" && (oldValue & Mask("CTRL", "ENABLE")) != 0) ||
                  (r.Name == "SEQCTRL" && (Lut(2 * idx) & en) != 0)))
             {
+                // Measured C0: rejected sequencer changes raise PAC86.
+                // LUT-local ignored configuration changes below are quiet.
+                // Equal-value writes and CTRL error flags remain unqualified.
+                if(observedPacAccess && r.Name == "SEQCTRL" &&
+                    ((written ^ oldValue) & we & r.Enprot) != 0)
+                {
+                    Peer<PP_Pac>("pac")?.PeripheralError(86);
+                }
                 Set(r, idx, (Get(r, idx) & ~r.Enprot) | (oldValue & r.Enprot));
             }
             if(r.Name == "LUTCTRL" && ((!localEnableProtection && On()) || (oldValue & en) != 0))
@@ -466,7 +496,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         private readonly int tccCount, acCount;
-        private readonly bool localEnableProtection, observedEventInputs;
+        private readonly bool localEnableProtection, observedEventInputs, observedPacAccess;
         private readonly int[] tccOuts;
         private readonly VTimer timer;
         private bool busy, dirty, hooked;
