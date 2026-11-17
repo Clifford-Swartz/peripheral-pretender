@@ -1,0 +1,446 @@
+{
+  "schema": "pp-board-ui-check/1",
+  "status": "partial",
+  "created_utc": "2026-11-17T04:13:54.501658+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "scope": "Recovered shared-net browser acceptance and exact bare-package simulation; physical PCB/board qualification remains open.",
+  "source": {
+    "branch": "checkpoint/jh01-qfn48-ui-20261116",
+    "commit": "0bc34103a65b4937f98c2c84a2591c98053cc71c",
+    "parent": "fe6a0e0242f18f98823fd6203196d67d52a8daff",
+    "files_sha256": {
+      "scripts/build_chip_packages.py": "f1f474d7103edcf3695064a382ecadeb77a90ad5fc129dbdbda0a45108c109fd",
+      "tools/pp_web/chips/catalog.json": "c9d54743b1ede90d8d37eae066b1c18e60470e21c4c677b19634275cb2f66718",
+      "tools/pp_web/boards/chip-pic32cm5164jh01048-qfn48/board.json": "bd5e6c9c8306c5894caa2f557c3a0f695106b46339d59a7f6d117e7eac064ffc",
+      "tools/pp_web/boards/chip-pic32cm5164jh01048-qfn48/top.svg": "9678065d1bb24e2b9fa44a7126912022b6a8f18642690cea3b032eaccb9fe27e",
+      "tests/web/test_chip_packages.py": "11f925a287ee2cac6a3913f65a643bfe87380aee7b4ad35e0db46d7771b90a32",
+      "tools/pp_web/static/wire-router.js": "dbf7425b428d5d552ca402236133b0f5551bcbef8a4474d4c3f7c509f8355949",
+      "tools/pp_web/static/bench.js": "c8874e2a5afd27b66a0709955b0f0ec42a051b11c999df17a28acbdf4ae9b85f",
+      "tools/pp_web/static/workspace.js": "9448888b63ada17bd0c8cef5201705cadae9db7a7d99f5db080e6d8c2d5777a5",
+      "tools/pp_web/static/style.css": "c13f981c032ac0cb88df2ad710a12b9ea7a5e0e0cc1d4c1436a358a2f74d6faa",
+      "tools/pp_web/static/studio.js": "7f4e666d1b730d8b0259702fe7ba2b625fb5738bd03cf609e9853831894061f7",
+      "vscode/test/wire-router-unit.js": "54129fac5864a1e2cb7b783d576799a352dffc4890542840ac3247ff0d025e4b",
+      "vscode/test/workspace-viewport-unit.js": "ce8d3c8268a71c2a0c89b378c3c5d2ba78681d17ee8a2dff1723dd67304a7e9b",
+      "docs/design/renode-workspace.md": "57f3ca16393c9de611271cb1aa8a9b4ee970e7f3e80c8856312f7be8fdbda700"
+    },
+    "pushed": false,
+    "tested_behavior_commit": "fe6a0e0242f18f98823fd6203196d67d52a8daff",
+    "catalog_format_only_followup": true
+  },
+  "checks": {
+    "python_cases_passed": 79,
+    "qemu_cases_deselected": 4,
+    "node_routing_viewport_bundle_suites_passed": 3,
+    "frontend_syntax_checks_passed": true,
+    "browser_stop_run": true,
+    "browser_shared_net_history": true,
+    "browser_unsupported_id_distinct_from_nc": true,
+    "browser_disconnection_clears_live_value": true,
+    "exact_package_added_from_palette": true,
+    "exact_c0_firmware_upload": true,
+    "exact_pin28_pa19_live_high_low_and_solver_samples": true,
+    "isolated_exposed_terminal49_ep": true,
+    "both_fixture_jumpers_have_clear_routes": true,
+    "chip_title_readable_at_zoom": true,
+    "changed_inspector_selection_returns_to_top": true,
+    "actual_qfn_pcb_copper_pad_acceptance": false,
+    "whole_board_qualified": false,
+    "whole_ui_workflow_qualified": false,
+    "physical_programming": false
+  },
+  "package_generation": {
+    "exact_atdf": {
+      "atdf": "PIC32CM5164JH01048.atdf",
+      "sha256": "9358ad0b1c296aa0a53533790b1f6a108dac90db8df42f31a3d96e7aac456a57",
+      "pack_version": "PIC32CM-JH_DFP 1.3.221",
+      "datasheet": "DS60001632H sections 4.4 and 48.2.5 (pages 1190-1192), C04-21493A",
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32CM-JH00-JH01-Family-Data-Sheet-DS60001632.pdf",
+      "note": "CMJH48 numbered signals from exact-device ATDF. QFN48 is the DFP name for U5B VQFN48. Schematic terminal 49 is exposed EP; the die attach pad is not electrically connected inside the device. EV29G58A grounds it externally. No U5B PCB land pattern is bundled yet."
+    },
+    "numbered_signals": 48,
+    "gpio": 38,
+    "existing_generated_files_verified_by_content": 14,
+    "existing_generated_bytes_restored_from_previous_checkpoint": true,
+    "new_files": [
+      "tools/pp_web/boards/chip-pic32cm5164jh01048-qfn48/board.json",
+      "tools/pp_web/boards/chip-pic32cm5164jh01048-qfn48/top.svg"
+    ],
+    "land_pattern_bundled": false,
+    "exposed_terminal_is_not_internal_ground": true
+  },
+  "land_pattern_review": {
+    "datasheet": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-datasheet.pdf",
+      "sha256": "b5b81c05ee290f2cf3ee553109eb8aba81fe4ca3fd6ba20644a540f20f00427b",
+      "pages": [
+        1190,
+        1191,
+        1192
+      ],
+      "package": {
+        "body_mm": [
+          7,
+          7
+        ],
+        "pitch_mm": 0.5,
+        "die_attach_mm": [
+          5.15,
+          5.15
+        ],
+        "die_attach_not_internally_connected": true
+      },
+      "recommended_land_pattern": {
+        "drawing": "C04-23493A",
+        "contact_spacing_mm": [
+          6.9,
+          6.9
+        ],
+        "contact_size_mm": [
+          0.85,
+          0.3
+        ],
+        "optional_center_pad_max_mm": [
+          5.25,
+          5.25
+        ]
+      }
+    },
+    "candidate": {
+      "path": "C:\\Users\\Black Mamba\\AppData\\Local\\Programs\\KiCad\\10.0\\share\\kicad\\footprints\\Package_DFN_QFN.pretty\\QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.kicad_mod",
+      "sha256": "c65b2322bd796185f0e910292ea090a3793eb054a47ffb72cd8bbcad3146a118",
+      "contact_size_mm": [
+        "0.875",
+        "0.25"
+      ],
+      "exposed_pad_size_mm": [
+        "5.15",
+        "5.15"
+      ],
+      "paste_only_apertures": 16
+    },
+    "pinned_library_reference": "https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/3e7accd769f920dd03d911a1f65631490d4f2fdf/Package_DFN_QFN.pretty/QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.kicad_mod",
+    "approved_for_automatic_assignment": false,
+    "next_action": "Build/review a U5B land pattern against the manufacturer drawing; distinguish copper pads from paste-only apertures before loading it into the PCB probe/library path. Keep EP isolated until explicitly wired. No manufacturing qualification inferred."
+  },
+  "stream": {
+    "ok": true,
+    "board": "chip-pic32cm5164jh01048-qfn48",
+    "revision": 2,
+    "package_pins": 49,
+    "physical_signal_pin": "28",
+    "signal": "PA19",
+    "binding": {
+      "status": "mapped",
+      "endpoints": [
+        "hole:b1/U.28",
+        "pin:b1/PA19",
+        "r1.a"
+      ],
+      "owners": [
+        "b1"
+      ]
+    },
+    "samples": 13,
+    "levels": [
+      0,
+      1
+    ],
+    "solver_voltage_samples": 13,
+    "solver_voltage_min": 0,
+    "solver_voltage_max": 3.1731,
+    "physical_action": false,
+    "pcb_land_pattern_available": false
+  },
+  "retained_failures": {
+    "initial_package_tests": "Required QEMU-family classification metadata was missing from the Renode-only kit entry; added it without enabling QEMU. A new test expected upper-case SERCOM1 while the generated platform console is sercom1; corrected that test expectation.",
+    "generation_bytes": {
+      "first_byte_identity_assertion_failed": true,
+      "reason": "Generator writes LF; the fourteen existing checkout files use CRLF. Content normalized identically to the preceding source checkpoint. Their checkpoint bytes were restored; only the new exact-package views are retained.",
+      "files": [
+        "tools\\pp_web\\boards\\chip-atsame51j20a-tqfp64\\board.json",
+        "tools\\pp_web\\boards\\chip-atsame51j20a-tqfp64\\top.svg",
+        "tools\\pp_web\\boards\\chip-atsame51j20a-vqfn64\\board.json",
+        "tools\\pp_web\\boards\\chip-atsame51j20a-vqfn64\\top.svg",
+        "tools\\pp_web\\boards\\chip-avr64ea48-tqfp48\\board.json",
+        "tools\\pp_web\\boards\\chip-avr64ea48-tqfp48\\top.svg",
+        "tools\\pp_web\\boards\\chip-avr64ea48-vqfn48\\board.json",
+        "tools\\pp_web\\boards\\chip-avr64ea48-vqfn48\\top.svg",
+        "tools\\pp_web\\boards\\chip-pic32cm1216mc00048-tqfp48\\board.json",
+        "tools\\pp_web\\boards\\chip-pic32cm1216mc00048-tqfp48\\top.svg",
+        "tools\\pp_web\\boards\\chip-pic32cm1216mc00048-vqfn48\\board.json",
+        "tools\\pp_web\\boards\\chip-pic32cm1216mc00048-vqfn48\\top.svg",
+        "tools\\pp_web\\boards\\chip-pic32cm5164jh01100-tqfp100\\board.json",
+        "tools\\pp_web\\boards\\chip-pic32cm5164jh01100-tqfp100\\top.svg"
+      ]
+    },
+    "visual_routing": "The package drawing margin blocked one jumper and the title was cramped. The old blocked geometry is retained as a reproducer; the correction routes around the physical package body and keeps the title at screen size.",
+    "qa_api_response": "The one fixture setup POST succeeded, but its harness initially expected an ok field. The API returns bench_state; read-only inspection confirmed the fixture, with no repeated setup POST."
+  },
+  "receipts": {
+    "package-graph-final.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\package-graph-final.xml",
+      "sha256": "63931d4b7a02a9d7904436c208612d361e1973d76c5b318e16ace0acdfd12554"
+    },
+    "package-graph-final.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\package-graph-final.log",
+      "sha256": "db3b0ddc13728ad240579858324faa87ea4a2a1f7f48fd540185c1a776638ecd"
+    },
+    "packages-initial.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\packages-initial.xml",
+      "sha256": "e701fb2539dbf79084aebcf2f8dc5e86c6847cb1511eeb7b812a5d25f23046bf"
+    },
+    "packages-initial.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\packages-initial.log",
+      "sha256": "a2eb3299cb055fe3ceec5b3ade28a6d72fd4eb8a95b402d37826aa2ae62aeb88"
+    },
+    "wire-router.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\wire-router.log",
+      "sha256": "fad01b6b5dd390a036fad339f5ace10297adb5d078d4f659ee34cd7da369dba3"
+    },
+    "viewport.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\viewport.log",
+      "sha256": "c0650dfa0fb10b409fd21f6cbe38cebf4424dc2438723a1285f8b46c93ce1a73"
+    },
+    "bundles.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\bundles.log",
+      "sha256": "7786e8343fb84920b060904629b78e7bdff5b02fad56d5e04a1857967a04a555"
+    },
+    "shared-history.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\shared-history.json",
+      "sha256": "d0d93b00f4f05bc976d5738368ca2c8b7f02e0ae8c6e043c47af810b6209e3df"
+    },
+    "stopped.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\stopped.txt",
+      "sha256": "d60f72e24342d87d35a59d6d9c77fcb7259a1909d99722f942e8c2d5fabf863f"
+    },
+    "disconnected.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\disconnected.txt",
+      "sha256": "3c313619acf15ce8d98ac7c4f49c7f4c116ba0d392112e7caecf72e7ccf1e85d"
+    },
+    "unavailable.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\unavailable.json",
+      "sha256": "b075c81e0d3410be10a01e49e27c651c5d7419addc77e9a2ca0b695af729f520"
+    },
+    "chip-before-fixture.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-before-fixture.json",
+      "sha256": "9385271ab4fdc6168f95dfb94c3a539932147261b6f5e4b6d049c04463f500e4"
+    },
+    "chip-fixture.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-fixture.json",
+      "sha256": "893c1b13efa3ec2bcd36a080399e569ab0a74ca84858524c0e3595a79c4c30cd"
+    },
+    "chip-live-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-live-check.json",
+      "sha256": "ed07809be391f54f3acc2a58788ecfe158d119f671c30e5c692ab69f5db75d27"
+    },
+    "chip-frames.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-frames.json",
+      "sha256": "3325116df5f67f397c37d22a5ab13d05a3e77ffc4772859cb42a338b07c862df"
+    },
+    "chip-pcb-boundary.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-pcb-boundary.txt",
+      "sha256": "e1576083dd3cf59c1306c9a602bfcf42ea4d0acbbb98c8c02771ca37e75334a6"
+    },
+    "chip-ep-ui.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-ep-ui.json",
+      "sha256": "f8dc9842358ed77dd9595fd94b8dc0518369463511875dab0cc5c22e3c5ec5da"
+    },
+    "chip-final-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-final-dom.txt",
+      "sha256": "cad63371772cfc274d37beab7c28b424071693f4386c5c3539e774b650c63f9d"
+    },
+    "chip-final.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-final.png",
+      "sha256": "7403e9d04c071b735864ea9d71a5b61d0c966c6921db24464c8c69a8566b8dc9"
+    },
+    "chip-fitted.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-fitted.png",
+      "sha256": "3948582b41cbf1570e410a0a53aa55667df38d879884d4853128a2bb09bc662a"
+    },
+    "chip-routing-fixed.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-routing-fixed.png",
+      "sha256": "8cf69069b5e7008ed48ce3a158cb576a4d945b185104c2ef19186e92010662ac"
+    },
+    "land-pattern-review.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\land-pattern-review.json",
+      "sha256": "e4330c7466008faf792e611af70bddca190f5344fcda76b1772d0c23980562aa"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\preserved-sessions.json",
+      "sha256": "005b8238100b3aae98b3469b81705ef60022a3b6f97aa3c1dd99df95326ee744"
+    }
+  },
+  "preserved_sessions": {
+    "ok": true,
+    "protected_processes": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      },
+      {
+        "ProcessId": 25784,
+        "Name": "python.exe",
+        "birth": "2026-11-17T03:18:07.0853428Z"
+      },
+      {
+        "ProcessId": 62076,
+        "Name": "python.exe",
+        "birth": "2026-11-17T03:54:01.9322406Z"
+      }
+    ],
+    "health": {
+      "54906": {
+        "board": "ev15n46a",
+        "name": "PIC32CM MC00 Curiosity Pro (EV15N46A)",
+        "machine": "pic32cm-mc00-cpro",
+        "elf": "pic32cm_mc00_curiosity_pro.X.production.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "ev15n46a",
+            "name": "PIC32CM MC00 Curiosity Pro (EV15N46A)",
+            "engine": "renode",
+            "engine_reason": null,
+            "elf": "pic32cm_mc00_curiosity_pro.X.production.elf"
+          }
+        ]
+      },
+      "53372": {
+        "board": "chip-pic32cm1216mc00048-tqfp48",
+        "name": "PIC32CM1216MC00048 \u00b7 TQFP48",
+        "machine": "pic32cm1216mc00048-chip",
+        "elf": "pic32cm_mc00_curiosity_pro.X.production.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "chip-pic32cm1216mc00048-tqfp48",
+            "name": "PIC32CM1216MC00048 \u00b7 TQFP48",
+            "engine": "renode",
+            "engine_reason": null,
+            "elf": "pic32cm_mc00_curiosity_pro.X.production.elf"
+          }
+        ]
+      },
+      "65468": {
+        "debug_protocol": 1,
+        "debug_launch_protocol": 1,
+        "process_guard": {
+          "kind": "windows-job",
+          "active": true,
+          "owner_pid": 25784
+        },
+        "debug": null,
+        "board": "ev29g58a",
+        "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+        "machine": "pic32cm-jh01-cnano",
+        "elf": "blinky.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "ev29g58a",
+            "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+            "engine": "renode",
+            "engine_reason": null,
+            "revisions": {
+              "B0": 1,
+              "C0": 2
+            },
+            "revision_choice": 2,
+            "revision_default": 1,
+            "revision_running": 2,
+            "elf": "blinky.elf"
+          }
+        ]
+      },
+      "55367": {
+        "debug_protocol": 1,
+        "debug_launch_protocol": 1,
+        "process_guard": {
+          "kind": "windows-job",
+          "active": true,
+          "owner_pid": 62076
+        },
+        "debug": null,
+        "board": "chip-pic32cm5164jh01048-qfn48",
+        "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+        "machine": "pic32cm5164jh01048-chip",
+        "elf": "blinky.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "chip-pic32cm5164jh01048-qfn48",
+            "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+            "engine": "renode",
+            "engine_reason": null,
+            "revisions": {
+              "B0": 1,
+              "C0": 2
+            },
+            "revision_choice": 2,
+            "revision_default": 1,
+            "revision_running": 2,
+            "elf": "blinky.elf"
+          }
+        ]
+      }
+    },
+    "temporary_net_server_stopped": 46368,
+    "no_physical_action": true,
+    "new_preview": {
+      "url": "http://127.0.0.1:55367",
+      "pid": 62076,
+      "identity": [
+        {
+          "ProcessId": 62076,
+          "Name": "python.exe",
+          "birth": "2026-11-17T03:54:01.9322406Z"
+        }
+      ],
+      "workspace": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-workspace.json",
+      "state": {
+        "debug_protocol": 1,
+        "debug_launch_protocol": 1,
+        "process_guard": {
+          "kind": "windows-job",
+          "active": true,
+          "owner_pid": 62076
+        },
+        "debug": null,
+        "board": null,
+        "name": null,
+        "machine": null,
+        "elf": null,
+        "twins": []
+      }
+    },
+    "new_preview_left_running": true
+  },
+  "preview": {
+    "url": "http://127.0.0.1:55367/",
+    "pid": 62076,
+    "birth": "2026-11-17T03:54:01.9322406Z",
+    "left_running": true,
+    "workspace": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui11\\chip-workspace.json",
+    "physical_action": false
+  },
+  "remaining": [
+    "Review/build the manufacturer U5B land pattern and separate copper pads from paste-only stencil apertures in the PCB library/probe path.",
+    "Accept actual PCB pad probing, explicit unmodeled special terminals, EP isolation/wiring, routing and export for the exact package.",
+    "Complete the JH01 support-circuit and manufacturing/electrical review independently; development-board evidence does not transfer.",
+    "NVM timing, CCL ALT2, physical fixture requirements and the full 832-mode ledger remain open.",
+    "No new clean-clone dependency acceptance or GitHub publication for these later UI changes."
+  ]
+}

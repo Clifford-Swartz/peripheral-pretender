@@ -1,5 +1,47 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 exact QFN48 view and recovered browser acceptance:** Browser
+control recovered. Shared net Stop/Run, three-view history, unavailable ID versus
+NC feedback and actual disconnection now pass. The exact JH01 QFN48 part can be
+added from the palette and runs the unchanged blinky image on Renode C0. All 48
+CMJH48 signal/system pins match the reviewed ATDF; there are 38 GPIOs and a
+separate terminal 49 EP. The die attach pad is isolated internally; the dev
+board's external ground connection is not carried into the bare part.
+
+An API-configured 1 kohm-to-ground fixture exercises physical pin 28 PA19. The
+live stream contains both levels and actual solver samples. Its first GUI view
+exposed a package-margin routing failure and cramped title. The router now
+uses the physical package body, preserving the full dev-board boundary; both
+jumpers route clearly. Bare-chip titles retain screen size across zoom, and
+changed Inspector selections return to the top. 79 Python cases and three Node
+suites pass. Four QEMU cases were deliberately excluded; this new part is
+Renode-only. Initial kit-metadata/test-expectation and line-ending failures are
+retained. Legacy catalog data/views remain unchanged.
+
+The QFN48 PCB view explicitly has no footprint. The generic KiCad candidate's
+contact dimensions differ from Microchip's U5B land drawing, and paste-only
+apertures must stay separate from copper pads. Next review/build that land
+pattern and accept actual copper-pad mapping, special-terminal feedback, EP
+isolation, routing and export. The complete support circuit, manufacturing and
+physical/electrical review remain independent. No task or peripheral mode is
+promoted: 7/66 tasks passed, 59 remain, and all 832 mode states are unchanged.
+NVM timing and CCL ALT2 remain open. The NVMCTRL queue no longer repeats the
+completed Windows checkpoint preparation; refresh the acquisition source freeze
+before the next physical experiment.
+
+Evidence: `models/evidence/jh01-qfn48-ui-2026-11-16.json`. The original four protected sessions remain unchanged.
+The owned net-test server PID 46368 was stopped after creation-time verification;
+the separate exact-chip preview remains at http://127.0.0.1:55367/ (PID 62076,
+creation `2026-11-17T03:54:01.9322406Z`). Preserve it as well. Workspace:
+`C:/Users/Black Mamba/Documents/ChatGPT/PP/jh01-ui11/chip-workspace.json`.
+
+Tested behavior commit `fe6a0e0242f18f98823fd6203196d67d52a8daff`; final code
+`0bc34103a65b4937f98c2c84a2591c98053cc71c` only restores the legacy catalog's formatting. Branch:
+`checkpoint/jh01-qfn48-ui-20261116`. The following commit adds only this handoff,
+the receipt and queue reconciliation. All remain local/unpushed, with no new
+clean-clone dependency claim for the later UI work.
+
+
 **2026-11-16 shared net telemetry (partial browser acceptance):** Selecting a
 net now shows simulated GPIO/peripheral values, available solver voltages and
 bounded sampled history in the shared Inspector. Bindings use net/endpoint

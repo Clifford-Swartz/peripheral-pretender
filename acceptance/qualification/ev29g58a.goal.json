@@ -1774,18 +1774,24 @@
           "kind": "check",
           "path": "models/evidence/jh01-net-probe-2026-11-16.json",
           "sha256": "4549da0bd90a580678de5a3d3d9c20cc4daeb8bcb5f4d7ae4e8ddc7cd91c8649"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-qfn48-ui-2026-11-16.json",
+          "sha256": "96b550de91369cee9ecd1f6ee589ca95bdbe5919f7dccd6c8bdc6487eb85ae2e"
         }
       ],
-      "next_action": "When browser control is available, start an isolated preview from the saved net-test workspace and accept layout/screenshot, Stop/Run, history across Circuit/PCB/Simulation and unsupported-terminal feedback. Then expose/accept the exact QFN48 chip/component/pad path. Keep the dev-board no-footprint boundary and physical qualification independent.",
+      "next_action": "Review/build the manufacturer U5B land pattern; keep copper pads separate from paste-only stencil apertures in the PCB library/probe path. Accept actual pin 28 PA19 and all mapped pad identities, explicit unmodeled terminals, terminal 49 EP isolation/wiring, routing, reload/export and existing dev-board prototype behavior. Complete the support-circuit/electrical/manufacturing review independently.",
       "notes": [
         "A source-reviewed board-facts file and reusable validator now account for all 48 J5 contacts, the QFN48 numbered pinout/38 GPIOs and exposed ground terminal, eight onboard load/reservation groups, 23 candidate unloaded edge GPIOs and four unresolved documentation conflicts. New goal queues fingerprint and inherit these constraints without promoting tasks to passed. Catalog header nets are cross-checked against the reviewed contact roles. J5 now contributes 96 drill/castellation anchors to the shared project, 80 connectable; both PA27 contacts share one signal. An isolated Renode demo preview was visually checked for overlay alignment; its API snapshot proves graph connectivity and unmodeled-terminal refusal. The unchanged exact-C0 debugprobe ELF still passes all three Renode/GDB word-watch modes and removal controls. This is wiring/source/graph planning evidence, not physical pin, full UI, transceiver, electrical or peripheral-mode qualification. LED polarity, touch rework references, CDC labels and LIN part naming remain explicit source conflicts; fitted hardware options/revision require inspection.",
         "The J5 pin-map upgrade exposed a shared-project migration defect: an existing bare-pad wire lost its named-net identity and selection when header contacts replaced the old GPIO pin objects. The retained reproducer fails before the correction and passes afterward. Reconciliation transfers a surviving bare-pad identity to one physical contact, keeps aliases distinct, and retains migrated contact identities on later reconciles/reloads. Existing wire references are retained only when they still belong to the actual endpoint aliases or power port. Saved connections supply these preferences on reload; unrelated saved references cannot select another signal. Six focused cases cover direct GPIO and duplicated PA27 migrations, names/selection/wires/placement/reload, stable existing headers, model isolation and malformed identities/references. All 64 graph, view, bench, package and QEMU checks pass with the actual bundled Arm/AVR binaries; the first failed run and its two graph assertions plus four missing-QEMU-path failures are retained. This is a general project-identity correction tested with the reviewed JH01 header upgrade, not additional physical pin, peripheral, debugger or full UI qualification.",
         "The browser now selects/persists exact C0 per instance, reports the matching DID, retains PA27 across three views, refuses a dev-board footprint and accepts a GUI button press. A fragmented-upload defect and false running state on constructor failure are fixed. One initial MC00 timing sample remains unexplained despite a passing repeat; no timing-window change or physical-mode promotion.",
-        "Shared net Inspector now reuses pad telemetry/history, exact graph identities and derived solver-terminal capabilities. Already-running reconnect state and invalid port samples are fixed. 58 Python cases, the probe suite and exact-C0 live-stream HIGH/LOW pass. Browser DOM showed PA19 changing; screenshot capture timed out and browser transport disconnected, leaving GUI/layout acceptance open. The temporary test server was stopped after identity verification; all four protected sessions remain unchanged. No physical action or mode promotion."
+        "Shared net Inspector now reuses pad telemetry/history, exact graph identities and derived solver-terminal capabilities. Already-running reconnect state and invalid port samples are fixed. 58 Python cases, the probe suite and exact-C0 live-stream HIGH/LOW pass. Browser DOM showed PA19 changing; screenshot capture timed out and browser transport disconnected, leaving GUI/layout acceptance open. The temporary test server was stopped after identity verification; all four protected sessions remain unchanged. No physical action or mode promotion.",
+        "Browser control recovered and accepted Stop/Run, shared net history, ID-versus-NC feedback and actual disconnection. The exact CMJH48 QFN48 package now exposes 38 GPIOs plus independent system/power terminals and isolated terminal 49 EP. Palette addition, C0 upload, physical pin 28 PA19 and a resistor fixture run pass. Package-body routing and readable title/Inspector fixes pass GUI checks; 79 Python cases and three Node suites pass, with four QEMU cases deliberately excluded. Actual QFN PCB copper pads remain unsupported until a manufacturer-specific land pattern is reviewed and loaded. No physical action, task completion or peripheral mode promotion."
       ],
       "gap": {
-        "kind": "unreviewed_work",
-        "detail": "The telemetry implementation and software/live-stream checks pass, but browser screenshot/layout and lifecycle/unsupported-terminal interactions remain unaccepted after a control transport failure. Exact QFN48 chip/component/pad UI and physical/electrical qualification remain open."
+        "kind": "unsupported_exact_package_pcb_land_pattern",
+        "detail": "The exact QFN48 bare-chip simulation and net Inspector now pass scoped browser checks. No U5B PCB footprint is bundled; actual copper-pad probe/routing/export acceptance and independent support-circuit/physical qualification remain open. The generic KiCad candidate differs from the manufacturer land-pattern dimensions and includes paste-only apertures."
       }
     },
     {
@@ -8623,7 +8629,7 @@
         "Four frozen identical-image nonce-gated NVM history pairs alternate attached/released order. Hardware retains192/192 long target erases in each mode, plus191/192 attached and192/192 released preparation erases; all are independently resolved with zero counter/reference disagreements. Owned-backend release alone does not resolve this observed difference. The ungated control load image is unchanged. No timing-model/window change or full-mode promotion."
       ],
       "next_experiment": "Characterize empty/all-ones writes over non-erased pages and write-injected all-ones buffers; continue direct-fetch/debugger/NVM-row/cache/power/AHB modes. Do not infer an address-only programming pulse rule.",
-      "next_action": "Prepare a newer source-only Windows checkpoint and clean-clone-check the added source-freeze, acquisition and NVM recipes before GitHub publication; keep the previously verified checkpoint unchanged. Independently review an unoccupied reserved main-flash row for comparison against the repeatedly used last row, checking exact geometry, no loaded-image overlap and read-only locks. Use the verified snapshot/approval gates, unchanged timing windows, independent reference and alternating acquisition policies. Keep nvmctrl/nvmprofile failures open; no security, locks or User Row configuration writes.",
+      "next_action": "The Windows frozen-acquisition source checkpoint/clean-clone preparation is complete locally. Independently review an unoccupied reserved main-flash row against the repeatedly used last row: confirm exact geometry, loaded-image exclusion and read-only locks, refresh the source freeze, and use the saved snapshot/approval gates, unchanged timing windows, independent reference and alternating acquisition policies. Both timing failures remain open; never write security, persistent locks or User Row configuration.",
       "gap": {
         "kind": "implementation_and_unverified_modes",
         "detail": "NVMCTRL: retained ECC/command/nominal-location evidence is scoped. Broader array/master/fetch/cache/clock/power/reset/PVT and debugger errata acceptance remain engineering work; never program security/hard locks/UserRow/fuses."
@@ -27744,6 +27750,16 @@
       },
       "remaining_work_items": 59,
       "mode_scopes_promoted": []
+    },
+    {
+      "at": "2026-11-17T04:13:54.501658+00:00",
+      "event": "Recovered browser net/lifecycle acceptance and added the exact QFN48 C0 simulation view. Fixed package-margin routing and zoomed chip titles; retained the explicit U5B PCB land-pattern gap. Reconciled the completed NVM Windows checkpoint preparation.",
+      "evidence": {
+        "path": "models/evidence/jh01-qfn48-ui-2026-11-16.json",
+        "sha256": "96b550de91369cee9ecd1f6ee589ca95bdbe5919f7dccd6c8bdc6487eb85ae2e"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": []
     }
   ],
   "resolved_issues": [
@@ -27751,5 +27767,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T03:44:46.695347+00:00"
+  "last_progress": "2026-11-17T04:13:54.501658+00:00"
 }
