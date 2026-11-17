@@ -4,6 +4,8 @@ from . import pcb_native
 
 
 def bindings(document, pin_map, catalog=None):
+    from .probe_catalog import load
+    catalog = catalog if catalog is not None else load()[0]
     components = document['components']
     pins = {p['id']: p for c in components for p in c['pins']}
     logical = {p: n['id'] for n in document['nets'] for p in n['pins']}
@@ -39,17 +41,18 @@ def bindings(document, pin_map, catalog=None):
         matches = [c for c in components if c['ref'] == ref and c['kind'] != 'assembly']
         # Product U1 can represent the same MCU inside a development board.
         # Require a unique exact device match on both sides, not a reference guess.
-        device = physical['value'].lower()
         if physical['kind'] == 'mcu':
-            matches = [c for c in components if c['source'].startswith('twin:') and c['properties'].get('device', '').lower() == device]
-            if sum(c['kind'] == 'mcu' and c['value'].lower() == device for c in design['components']) != 1:
+            matches = [c for c in components if c['source'].startswith('twin:') and
+                       pcb_native.device_matches(physical, c['properties'].get('device', ''), catalog)]
+            device = matches[0]['properties']['device'] if len(matches) == 1 else ''
+            if sum(c['kind'] == 'mcu' and pcb_native.device_matches(c, device, catalog) for c in design['components']) != 1:
                 matches = []
         chosen = matches[0] if len(matches) == 1 else None
         numbers = pin_map(chosen) if chosen else {}
         names = {p['number']: p.get('name', '') for p in physical['pins']}
         disconnected = {p['number'] for p in physical['pins'] if p.get('no_connect')}
         records[ref] = {}
-        for pad in (physical.get('footprint') or {}).get('pads', []):
+        for pad in pcb_native.copper_pads(physical):
             number = pad['number']
             net = net_of.get((ref, number), '')
             record = {'reference': ref, 'number': number, 'name': names.get(number, ''),
@@ -145,8 +148,11 @@ def annotate_models(document, records, catalog=None):
             if component['kind'] != rule['kind']:
                 continue
             device = component.get('properties', {}).get('device', '').lower()
-            matches = [c for c in native.get('components', []) if c['reference'] == component['ref'] or
-                       device and c['kind'] == component['kind'] and c['value'].lower() == device]
+            if component['kind'] == 'mcu':
+                matches = [c for c in native.get('components', []) if device and
+                           c['kind'] == 'mcu' and pcb_native.device_matches(c, device, catalog)]
+            else:
+                matches = [c for c in native.get('components', []) if c['reference'] == component['ref']]
             if len(matches) == 1:
                 for number, record in records.get(matches[0]['reference'], {}).items():
                     if record['name'] in rule['pin_names']:
@@ -173,7 +179,7 @@ def report(document, records, snapshot=None):
     native = document['views']['pcb'].get('native')
     counts = Counter()
     for component in (native or {}).get('design', {}).get('components', []):
-        for pad in (component.get('footprint') or {}).get('pads', []):
+        for pad in pcb_native.copper_pads(component):
             counts[records.get(component['reference'], {}).get(pad['number'], {}).get('status', 'unmapped')] += 1
     entries = [p for pads in records.values() for p in pads.values()]
     gaps = [{k: p[k] for k in ('reference', 'number', 'status')} for p in entries if p['status'] not in ('mapped', 'no_connect', 'mechanical')]

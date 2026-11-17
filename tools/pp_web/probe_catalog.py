@@ -35,6 +35,14 @@ def parse(text):
     for rule in data.get('components', []):
         if not rule.get('kind') or not rule.get('pin_names') or not rule.get('reason'):
             raise ValueError('Invalid component probe rule')
+    aliases = data.get('device_aliases', {})
+    if not isinstance(aliases, dict):
+        raise ValueError('Invalid device aliases')
+    for device, profile in aliases.items():
+        if (not device or not isinstance(profile, dict) or not profile.get('source') or
+                not isinstance(profile.get('ordercodes'), list) or not profile['ordercodes'] or
+                not all(isinstance(code, str) and code for code in profile['ordercodes'])):
+            raise ValueError('Invalid device aliases')
     return data, hashlib.sha256(text.encode('utf8')).hexdigest()
 
 

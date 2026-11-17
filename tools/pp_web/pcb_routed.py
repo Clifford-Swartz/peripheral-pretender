@@ -1,6 +1,6 @@
 """Copper-based digital peripheral attachment checks; intended wiring stays intact."""
 from collections import defaultdict
-from . import probe_catalog
+from . import probe_catalog, pcb_native
 
 
 def inspect(document, bindings, native_report, pin_map):
@@ -27,12 +27,12 @@ def inspect(document, bindings, native_report, pin_map):
     target = (document.get('design') or {}).get('twin')
     owner = next((c for c in document['components'] if c['source'] == 'twin:' + str(target)), None)
     device = owner.get('properties', {}).get('device', '').lower() if owner else ''
-    chips = [c for c in native['design']['components'] if c['kind'] == 'mcu' and c['value'].lower() == device]
+    catalog, _ = probe_catalog.load()
+    chips = [c for c in native['design']['components'] if c['kind'] == 'mcu' and pcb_native.device_matches(c, device, catalog)]
     host_pads = defaultdict(set)
     if len(chips) == 1:
         for pin in chips[0]['pins']:
             host_pads[pin.get('name', '')] |= islands[(chips[0]['reference'], pin['number'])]
-    catalog, _ = probe_catalog.load()
     for slot, circuit in circuits.items():
         required = catalog['circuits'].get(circuit.get('model'), {}).get('routed_required_roles')
         if not required:

@@ -1,4 +1,5 @@
 from copy import deepcopy
+import pytest
 from tools.pp_web import pcb, pcb_native, pcb_probe
 
 
@@ -6,12 +7,16 @@ def pin(pid, number, end, name=''):
     return dict(id=pid, number=number, name=name, endpoints=[end])
 
 
+def pad(number, layers=None):
+    return {'number': number, 'layers': layers if layers is not None else ['F.Cu']}
+
+
 def fixture():
     doc = {'components': [dict(id='r', ref='R1', kind='resistor', model='resistor', source='part:R1', properties={},
                               pins=[pin('r-a', 'a', 'R1.a'), pin('r-b', 'b', 'R1.b')])],
            'nets': [dict(id='n1', name='Different name', pins=['r-a'], rails=[])], 'views': {'pcb': {}}}
-    physical = [dict(reference='R1', kind='resistor', value='10k', pins=[], footprint={'pads': [{'number': '1'}, {'number': '2'}]}),
-                dict(reference='J1', kind='connector', value='Test point', pins=[], footprint={'pads': [{'number': '1'}]})]
+    physical = [dict(reference='R1', kind='resistor', value='10k', pins=[], footprint={'pads': [pad('1'), pad('2')]}),
+                dict(reference='J1', kind='connector', value='Test point', pins=[], footprint={'pads': [pad('1')]})]
     native = {'design': {'components': physical, 'nets': [dict(name='PCB signal', nodes=[dict(reference='R1', pin='1'), dict(reference='J1', pin='1')])]},
               'graph_signature': pcb_native.signature(doc)}
     doc['views']['pcb']['native'] = native
@@ -42,7 +47,7 @@ def test_development_board_mcu_uses_exact_device_and_gpio_endpoint():
     doc['components'] = [dict(id='m', ref='b1', kind='assembly', model='board', source='twin:b1', properties={'device': 'chip123'},
                               pins=[pin('spi', 'EXT1.16', 'pin:b1/PA18', 'MOSI')])]
     native = doc['views']['pcb']['native']
-    native['design']['components'][0] = dict(reference='U1', kind='mcu', value='CHIP123', pins=[{'number': '27', 'name': 'PA18'}], footprint={'pads': [{'number': '27'}]})
+    native['design']['components'][0] = dict(reference='U1', kind='mcu', value='CHIP123', pins=[{'number': '27', 'name': 'PA18'}], footprint={'pads': [pad('27')]})
     native['design']['nets'][0]['nodes'][0] = dict(reference='U1', pin='27')
     native['graph_signature'] = pcb_native.signature(doc)
     assert pcb_probe.bindings(doc, pcb.pin_map)['J1']['1']['endpoints'] == ['pin:b1/PA18']
@@ -84,10 +89,55 @@ def test_no_connect_and_mechanical_pads_are_not_probed_as_zero_volts():
     doc = fixture()
     physical = doc['views']['pcb']['native']['design']['components'][1]
     physical['pins'] = [{'number': '2', 'no_connect': True}]
-    physical['footprint']['pads'] += [{'number': '2'}, {'number': ''}]
+    physical['footprint']['pads'] += [pad('2'), pad('')]
     result = pcb_probe.bindings(doc, pcb.pin_map)
     assert result['J1']['2']['status'] == 'no_connect'
     assert result['J1']['']['status'] == 'mechanical'
+
+
+@pytest.mark.parametrize('mpn,value,mapped', [
+    ('CHIP123', 'Friendly chip · QFN48', True),
+    ('different-chip', 'chip123', False),
+    ('', 'chip123', True),
+    ('', 'chip123 · QFN48', False),
+])
+def test_explicit_mcu_identity_precedes_display_value(mpn, value, mapped):
+    doc = fixture()
+    doc['components'] = [dict(id='m', ref='U1', kind='mcu', model='chip', source='twin:b1',
+                              properties={'device': 'chip123'}, pins=[pin('gpio', '27', 'pin:b1/PA18', 'PA18')])]
+    native = doc['views']['pcb']['native']
+    physical = dict(reference='U1', kind='mcu', value=value, mpn=mpn,
+                    pins=[{'number': '27', 'name': 'PA18'}], footprint={'pads': [pad('27')]})
+    native['design']['components'] = [physical]
+    native['design']['nets'] = []
+    native['graph_signature'] = pcb_native.signature(doc)
+    assert (pcb_probe.bindings(doc, pcb.pin_map)['U1']['27']['status'] == 'mapped') == mapped
+    duplicate = deepcopy(physical)
+    duplicate['reference'] = 'U2'
+    native['design']['components'].append(duplicate)
+    assert pcb_probe.bindings(doc, pcb.pin_map)['U1']['27']['status'] == 'unmapped'
+
+
+def test_paste_and_mask_only_objects_are_not_electrical_or_mechanical_pads():
+    doc = fixture()
+    component = doc['views']['pcb']['native']['design']['components'][1]
+    component['footprint']['pads'] += [pad('', ['F.Paste']) for _ in range(16)] + [pad('M', ['F.Mask'])]
+    result = pcb_probe.bindings(doc, pcb.pin_map)
+    assert set(result['J1']) == {'1'}
+    assert pcb_probe.report(doc, result)['counts'] == {'mapped': 3}
+    assert len(component['footprint']['pads']) == 18
+
+
+def test_exact_ordercode_aliases_include_atdf_and_reviewed_source_only():
+    from tools.pp_web.probe_catalog import load
+    catalog = load()[0]
+    for mpn in ['PIC32CM5164JH01048-I/U5B', 'PIC32CM5164JH01048-E/Y8X']:
+        assert pcb_native.device_matches({'mpn': mpn, 'value': 'Display'}, 'pic32cm5164jh01048', catalog)
+    assert pcb_native.device_matches({'mpn': 'PIC32CM1216MC00048-I/Y8X'}, 'pic32cm1216mc00048', catalog)
+    assert not pcb_native.device_matches({'mpn': 'PIC32CM5164JH01048-made-up'}, 'pic32cm5164jh01048', catalog)
+    assert not pcb_native.device_matches({'mpn': 'PIC32CM5164JH01032-I/U5B', 'value': 'pic32cm5164jh01048'}, 'pic32cm5164jh01048', catalog)
+    assert not pcb_native.device_matches({'value': ''}, '', catalog)
+    assert not pcb_native.device_matches({'value': 'anything'}, '../anything', catalog)
 
 
 def test_full_saved_product_circuit_pad_coverage(tmp_path):

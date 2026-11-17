@@ -1,5 +1,11 @@
 {
   "schema": 1,
+  "device_aliases": {
+    "pic32cm1216mc00048": {
+      "ordercodes": ["PIC32CM1216MC00048-I/Y8X"],
+      "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/PIC32CM-MC00-Curiosity-Pro-User-Guide-DS70005440A.pdf#page=40"
+    }
+  },
   "circuits": {
     "rotaryr": {
       "routed_required_roles": ["sck","mosi","cs","rst","pwm","an","int","miso"],

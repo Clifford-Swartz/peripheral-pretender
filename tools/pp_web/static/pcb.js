@@ -113,6 +113,7 @@ const PCB=(()=>{
     const counts={mapped:0,no_connect:0,mechanical:0,unmapped:0,stale:0,conflict:0};
     if(project.views.pcb.native){
       for(const c of project.views.pcb.native.design.components)for(const pad of c.footprint?.pads||[]){
+        if(!pad.layers?.some(layer=>layer.endsWith('.Cu')))continue;
         const status=project.pcb_probe_bindings?.[c.reference]?.[pad.number]?.status||'unmapped';counts[status]=(counts[status]||0)+1;
       }
       const electrical=Object.values(counts).reduce((a,b)=>a+b,0)-counts.no_connect-counts.mechanical;
@@ -248,7 +249,13 @@ const PCB=(()=>{
   function primitive(shape,attrs){
     const pts=shape.points.map(p=>p.map(v=>v/1e6)),r=shape.radius/1e6;
     if(pts.length===1)return el('circle',{cx:pts[0][0],cy:pts[0][1],r,...attrs});
-    if(pts.length===2)return el('line',{x1:pts[0][0],y1:pts[0][1],x2:pts[1][0],y2:pts[1][1],...attrs,stroke:attrs.fill,'stroke-width':2*r,'stroke-linecap':'round'});
+    if(pts.length===2){
+      const [a,b]=pts,dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+      // A filled capsule has a real hit/focus box, including horizontal and
+      // vertical pads. A stroked line's geometry has zero width or height.
+      return el('rect',{x:a[0]-r,y:a[1]-r,width:length+2*r,height:2*r,rx:r,
+        transform:`rotate(${Math.atan2(dy,dx)*180/Math.PI} ${a[0]} ${a[1]})`,...attrs});
+    }
     return el('polygon',{points:pts.map(p=>p.join(',')).join(' '),...attrs,...(r?{stroke:attrs.fill,'stroke-width':2*r,'stroke-linejoin':'round'}:{})});
   }
   function drawNative(svg){
@@ -439,8 +446,9 @@ const PCB=(()=>{
     $('pcb-import').onchange=async e=>{
       const files=[...e.target.files],board=files.find(f=>f.name.endsWith('.kicad_pcb')),pro=files.find(f=>f.name.endsWith('.kicad_pro'));
       if(!board){$('pcb-error').textContent='Choose a .kicad_pcb file, optionally with its .kicad_pro file.';return;}
-      const ok=await edit('import-kicad',{board:await board.text(),project:pro?await pro.text():null});
-      if(ok){nativeFit();draw();}e.target.value='';
+      // The project update fits the imported board once its snapshot arrives.
+      await edit('import-kicad',{board:await board.text(),project:pro?await pro.text():null});
+      e.target.value='';
     };
     $('pcb-native-part').onchange=e=>{nativeRef=e.target.value;controls();draw();};
     $('pcb-native-place').onclick=()=>nativePlace([Number($('pcb-native-x').value),Number($('pcb-native-y').value)]);

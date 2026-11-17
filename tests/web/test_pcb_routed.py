@@ -79,3 +79,17 @@ def test_no_routed_definition_is_explicit_not_silently_connected(tmp_path):
     doc['design']['circuits']['ext1']['model'] = 'unknown-model'
     report = pcb_routed.inspect(doc, doc['pcb_probe_bindings'], doc['pcb_native_report'], pcb.pin_map)
     assert any('no routed-connection definition' in b for b in report['blockers'])
+
+
+def test_routed_host_uses_explicit_device_identity_not_display_value(tmp_path):
+    output = tmp_path/'board.json'
+    prepare(None, output, BOARD)
+    doc = App(None, None, workspace=output).project_document()
+    chip = next(c for c in doc['views']['pcb']['native']['design']['components'] if c['reference'] == 'U1')
+    exact = chip['value']
+    chip.update(mpn=exact, value='Friendly chip · TQFP48')
+    result = pcb_routed.inspect(doc, doc['pcb_probe_bindings'], doc['pcb_native_report'], pcb.pin_map)
+    assert all(c['connected'] for c in result['circuits'].values())
+    chip.update(mpn='different-chip', value=exact)
+    result = pcb_routed.inspect(doc, doc['pcb_probe_bindings'], doc['pcb_native_report'], pcb.pin_map)
+    assert not any(c['connected'] for c in result['circuits'].values())

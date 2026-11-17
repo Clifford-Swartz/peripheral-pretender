@@ -9,6 +9,29 @@ from uuid import uuid4
 from .. import pp_eda
 
 
+def device_matches(component, device, catalog):
+    """Match exact canonical/declared ordercodes; explicit MPN overrides Value."""
+    import re
+    from .. import store
+    identity = (component.get('mpn') or component.get('value', '')).strip().casefold()
+    device = device.strip().casefold()
+    if not device or not re.fullmatch(r'[a-z0-9_-]+', device):
+        return False
+    if identity == device:
+        return True
+    aliases = catalog.get('device_aliases', {}).get(device, {}).get('ordercodes', [])
+    descriptor = store.find('devices/' + device + '.json')
+    if descriptor:
+        aliases = aliases + [v.get('ordercode', '') for v in json.loads(descriptor.read_text(encoding='utf8')).get('device', {}).get('variants', [])]
+    return identity in {code.casefold() for code in aliases}
+
+
+def copper_pads(component):
+    """Electrical terminals only; keep stencil/mask objects in the raw design."""
+    return [p for p in (component.get('footprint') or {}).get('pads', [])
+            if any(layer.endswith('.Cu') for layer in p.get('layers', []))]
+
+
 def signature(data):
     # Circuit changes invalidate the review; moving simulation furniture does not.
     graph = {'components': [{k: c.get(k) for k in ('id', 'ref', 'kind', 'pins')} for c in data['components']],

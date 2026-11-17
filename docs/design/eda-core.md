@@ -806,6 +806,23 @@ example from the product template without any saved demo file.
 
 ### Routed digital simulation
 
+Native MCU bindings use the standard KiCad MPN property for device identity;
+the human-readable Value may retain a package label. Project export writes
+the descriptor device into MPN. Imports accept exact canonical devices and
+ATDF ordercodes, plus explicitly sourced exceptions in `probe_models.json`.
+For example, the MC00 Curiosity Pro guide lists the `-I/Y8X` part absent from
+the older ATDF's `-I/Y8` variants. An explicit unrelated MPN never falls back
+to Value, and duplicate physical or logical MCU matches remain unbound.
+
+Only pad objects with copper layers contribute electrical bindings and
+coverage. Paste-only and mask-only objects stay in the native design and
+KiCad source, including edits and undo/redo; they are not probe terminals.
+The QFN48 regression retains 49 copper pads and 16 stencil windows through
+this round-trip. Native capsules render as filled rounded rectangles so
+horizontal/vertical pads have usable click and keyboard focus bounds.
+Import fitting waits for the project snapshot instead of assuming the
+request acknowledgement already delivered it.
+
 `Simulate routed digital connections` is an opt-in PCB workspace setting.
 Rust `board_connectivity` exports actual pad islands from the same copper
 geometry/layer rules used by DRC. `pcb_routed` compares model-defined

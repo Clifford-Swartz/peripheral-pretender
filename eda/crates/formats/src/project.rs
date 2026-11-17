@@ -123,6 +123,11 @@ pub fn read_project(json: &str, library: &Library) -> Result<ProjectRead, String
         let model = text(c, "model");
         let kind = if text(c, "kind") == "mcu" { "mcu".to_string() } else { model.split(':').next().unwrap_or("").to_string() };
         let mut component = Component { reference: reference.clone(), id: id.to_string(), value: text(c, "name").to_string(), kind, ..Default::default() };
+        // Display names may include package labels. Preserve the exact MCU
+        // identity independently through KiCad's standard MPN property.
+        if component.kind == "mcu" {
+            component.mpn = c.get("properties").map(|p| text(p, "device")).unwrap_or("").to_string();
+        }
         let pins = c.get("pins").and_then(|p| p.as_array()).cloned().unwrap_or_default();
         let assigned = assignments.get(id).and_then(|v| v.as_str());
         let footprint = assigned.and_then(|name| {
@@ -294,5 +299,22 @@ mod tests {
         let read = read_project(&missing, &lib).unwrap();
         assert!(read.issues.iter().any(|i| i.what.contains("'Nope' is not in the library")));
         assert!(read_project("{\"schema_version\": 2}", &lib).is_err());
+    }
+
+    #[test]
+    fn mcu_identity_survives_kicad_without_changing_display_name() {
+        let mut lib = Library::default();
+        lib.add("", "R_0805_2012Metric", R0805).unwrap();
+        let mut json: Value = serde_json::from_str(&doc()).unwrap();
+        json["components"][0]["kind"] = "mcu".into();
+        json["components"][0]["name"] = "CHIP123 · QFN48".into();
+        json["components"][0]["properties"] = serde_json::json!({"device": "chip123"});
+        let read = read_project(&json.to_string(), &lib).unwrap();
+        let board = crate::kicad::write_board(&read.design);
+        let (parsed, _) = crate::kicad::read_board(&board).unwrap();
+        let chip = parsed.component("R1").unwrap();
+        assert_eq!(chip.kind, "mcu");
+        assert_eq!(chip.value, "CHIP123 · QFN48");
+        assert_eq!(chip.mpn, "chip123");
     }
 }

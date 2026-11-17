@@ -106,6 +106,70 @@ def test_all_numbered_bindings_ep_isolation_grounding_and_reload(tmp_path):
     assert restored['views']['pcb'] == doc['views']['pcb']
 
 
+@pytest.mark.skipif(not pp_eda.available(), reason='EDA native module required')
+def test_native_qfn_roundtrip_edits_keep_identity_stencil_and_review_gate(tmp_path):
+    from tools.pp_web import pcb_native, pcb_routing
+    app, cid = placed(tmp_path)
+    before = deepcopy(app.project_document())
+    reference = next(c['ref'] for c in before['components'] if c['id'] == cid)
+    source = pp_eda.from_project(pcb_routing.core_document(before, pcb.pin_map, []), pcb.ROOT)
+    board = pp_eda.save_board(source['design'])
+    edit(app, 'import-kicad', board=board)
+    imported = deepcopy(app.project_document())
+
+    def check(doc):
+        native = doc['views']['pcb']['native']
+        chip = next(c for c in native['design']['components'] if c['reference'] == reference)
+        assert chip['mpn'] == 'pic32cm5164jh01048'
+        assert chip['value'] == 'PIC32CM5164JH01048 · QFN48'
+        assert len(chip['footprint']['pads']) == 65
+        assert len(pcb_native.copper_pads(chip)) == 49
+        assert sum(p['layers'] == ['F.Paste'] for p in chip['footprint']['pads']) == 16
+        bindings = doc['pcb_probe_bindings'][reference]
+        assert set(bindings) == set(map(str, range(1, 50)))
+        assert all(p['status'] == 'mapped' for p in bindings.values())
+        assert 'pin:b1/PA19' in bindings['28']['endpoints']
+        assert bindings['49']['name'] == 'EP'
+        assert 'rail:GND' not in bindings['49']['endpoints']
+        assert 'Package wiring reference' in bindings['49']['unavailable']
+        assert doc['pcb_probe_report']['counts'] == {'mapped': 49}
+        assert doc['pcb_probe_report']['binding_complete']
+        assert not doc['pcb_probe_report']['electrical_model_complete']
+        assert doc['nets'] == before['nets'] and doc['connections'] == before['connections']
+        assert doc['views']['circuit'] == before['views']['circuit']
+        assert doc['views']['simulation'] == before['views']['simulation']
+        assert not doc['pcb_native_report']['ready']
+        assert 'complete product circuit' in ' '.join(doc['pcb_routed_report']['blockers'])
+        return chip
+
+    chip = check(imported)
+
+    def native_edit(action, **kw):
+        n = app.project.data['views']['pcb']['native']
+        edit(app, action, session=n['session'], revision=n['revision'], **kw)
+
+    native_edit('native-edit', command={'type': 'place_footprint', 'reference': reference,
+                                      'at': [chip['placement']['at'][0]+1000000, chip['placement']['at'][1]], 'rotation': 180000})
+    moved = deepcopy(app.project_document())
+    check(moved)
+    native_edit('native-undo')
+    check(app.project_document())
+    assert app.project.data['views']['pcb']['native']['design'] == imported['views']['pcb']['native']['design']
+    native_edit('native-redo')
+    check(app.project_document())
+    app.save_workspace()
+    restored = App(None, None, workspace=app.workspace_file).project_document()
+    check(restored)
+    archive, _, report = pcb_export.build(restored, 'review')
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        final = pp_eda.load_board(z.read('board.kicad_pcb').decode())['design']
+        assert next(c for c in final['components'] if c['reference'] == reference) == check(restored)
+        assert not any(n.endswith('.gbr') for n in z.namelist())
+    assert not report['ready']
+    with pytest.raises(ValueError, match='Export blocked'):
+        pcb_export.build(restored, 'fabrication')
+
+
 @pytest.mark.parametrize('value', [None, True, '0', float('nan'), float('inf'), 1.5, 2**32])
 def test_snapshot_does_not_invent_low_from_invalid_masks(value):
     binding = {'status': 'mapped', 'endpoints': ['pin:b1/PA19']}
