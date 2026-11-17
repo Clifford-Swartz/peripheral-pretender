@@ -356,6 +356,15 @@
   ],
   "characterization_cases": [
     {
+      "id": "cclserial",
+      "peripheral": "CCL internal SERCOM transmit routing characterization",
+      "scope": "Exact C0 all LUT/input selectors, USART frame formats/pinouts and SPI modes/orders/pinouts; physical SERCOM functions unmuxed and VCOM restored before numeric output. PAD0-positive cells have an independent oracle; non-PAD0/idle/post-frame observations are retained without a guessed value. Full source, handshake, phase and electrical qualification remain pending.",
+      "revisions": [2],
+      "fixture_generator": "ccl-serial",
+      "serial_max_bytes": 65536,
+      "expected_lines": []
+    },
+    {
       "id": "nvmmainirq",
       "uart_comparison": "normalized-bytes",
       "serial_max_bytes": 262144,

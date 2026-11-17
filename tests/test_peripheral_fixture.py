@@ -91,7 +91,7 @@ def test_nvm_timing_profile_is_saved_in_every_recipe_and_requires_exact_c0(tmp_p
         assert not Path(changed[2]).exists()
 
 
-@pytest.mark.parametrize("revision,characterization,count", [(None,False,7),(1,False,7),(2,False,36),(2,True,55)])
+@pytest.mark.parametrize("revision,characterization,count", [(None,False,7),(1,False,7),(2,False,36),(2,True,56)])
 def test_factory_records_revision_and_only_selects_reviewed_cases(tmp_path,revision,characterization,count):
     workspace=tmp_path/"workspace"
     command=[sys.executable,str(ROOT/"scripts/prepare_firmware_peripheral_fixture.py"),str(workspace),
@@ -200,7 +200,7 @@ def test_factory_records_revision_and_only_selects_reviewed_cases(tmp_path,revis
         assert not (workspace/'src/pp_spi_plan.h').exists()
     for case in suite["cases"]:
         recipe=json.loads((workspace/case["config_path"]).read_text())
-        assert ('max_bytes' in recipe['serial']) == (case['id'] in {'nvmwidth','nvmeccirq','nvmmainirq','nvmhist'})
+        assert ('max_bytes' in recipe['serial']) == (case['id'] in {'nvmwidth','nvmeccirq','nvmmainirq','nvmhist','cclserial'})
         if case['id'] in {'nvmeccirq','nvmmainirq'}:
             assert recipe['serial']['max_bytes']==262144 and recipe['comparison']=={'uart':'normalized-bytes'}
         assert recipe["simulation"].get("revision")==revision
