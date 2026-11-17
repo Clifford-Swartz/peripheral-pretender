@@ -1,5 +1,35 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 refreshed Windows source checkpoint:**
+`checkpoint/windows-renode-qualification-20261116-r2` contains the frozen
+acquisition workflow. Tested code commit:
+`593393e84844a86ac064c0b9b2792bbe9c905113`. A clean local clone with fresh Python,
+npm and embedded-supervisor dependencies passed 409 Python tests, 11 Node suites
+and nine Windows job-lifecycle cases. It built its Renode model from source using
+an existing independently installed Renode/native core and explicit vendor packs.
+Attached/released UART acquisition passed on the exact C0 board; a fresh-host
+resume rebuilt both cases and reused the evidence with zero programming sessions.
+NVM history simulation passed 96 observations; this clone performed no NVM
+programming. Normal hello was restored through the main checkout.
+
+One initial sequential launch failed with MPLAB's "No tools ... was found".
+Partial resume and a subsequent complete pair passed; the cause is unknown.
+Keep this failure visible and inspect probe readiness before adding any retry.
+See `models/evidence/windows-frozen-source-checkpoint-2026-11-16.json` for hashed
+receipts and boundaries. This checkpoint is local and unpushed; older entries
+below describe earlier states. The final checkpoint adds only this handoff and
+that validation receipt after the tested code commit.
+
+**Next product acceptance:** Run one ordinary PP chat request that builds,
+simulates and verifies this board, observes a deliberate failure, fixes the
+implementation while preserving the expectations, and reruns the saved recipe.
+The clean Windows checkout procedure is documented in `SETUP.md`. Keep the full
+qualification ledger (60 pending tasks / 832 mode scopes); these priorities do
+not replace its completion criteria. NVM timing and CCL ALT2 remain open.
+ATDF metadata already feeds the generator; inspect matching RTL when supplied
+and prove one reusable peripheral integration before expanding that route.
+
+
 **2026-11-16 repository freeze gate:** Prepared acquisition workspaces now save
 a `PP qualification freeze` task. `scripts/freeze_firmware_acquisition.py`
 captures immutable source/workspace/ELF and simulator identities before publishing

@@ -1,0 +1,161 @@
+{
+  "schema": "pp-windows-source-checkpoint/1",
+  "ok": true,
+  "created_utc": "2026-11-17T02:10:11.606621+00:00",
+  "scope": "Clean Windows source/dependency setup and frozen UART acquisition workflow on the exact JH01 C0 board; not whole-board qualification.",
+  "source": {
+    "tested_code_commit": "593393e84844a86ac064c0b9b2792bbe9c905113",
+    "branch": "checkpoint/windows-renode-qualification-20261116-r2",
+    "files_at_code_checkpoint": 2991,
+    "clean_clone": true,
+    "git_attribute_line_ending_normalizations": 20,
+    "source_manifest": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-source2.json",
+      "sha256": "e93bc7470c67a658885de0746000f9cfb8d36d2dcddfe1c9c2b68f05e1bebbb8"
+    },
+    "later_commit_scope": [
+      "docs/handoff.md",
+      "models/evidence/windows-frozen-source-checkpoint-2026-11-16.json"
+    ],
+    "pushed": false
+  },
+  "board": {
+    "id": "ev29g58a",
+    "device": "PIC32CM5164JH01048",
+    "silicon_revision": 2,
+    "probe_serial": "MC020093005RYN000804"
+  },
+  "fresh_dependencies": {
+    "python_venv": true,
+    "npm_ci": true,
+    "embedded_supervisor_python": true,
+    "renode_model_source_build": true,
+    "copied_engine_or_site_packages": false,
+    "installed_external_tools_reused": true,
+    "external_tools": [
+      "Python 3.12",
+      "Node 22.11",
+      "Git",
+      "MSYS2 ARM toolchain",
+      "native VS Code",
+      "MPLAB and C/C++ extensions",
+      "Renode 1.17.0 and previously source-built ARM native core",
+      "explicit vendor packs"
+    ],
+    "native_core_rebuilt_this_checkpoint": false
+  },
+  "checks": {
+    "python_tests_passed": 409,
+    "node_suites_passed": 11,
+    "windows_job_lifecycle_cases_passed": 9,
+    "releaseprobe_renode": true,
+    "nvmrelease_renode_history_observations": 96,
+    "nvmrelease_physical_programming": false,
+    "completed_fresh_physical_pairs": 4,
+    "subsequent_uniform_attached_released_pair_passed": true,
+    "successful_fresh_host_resume": {
+      "rebuilds": 2,
+      "physical_programming_sessions": 0,
+      "reused_cases": 2
+    },
+    "normal_hello_restored": true,
+    "restoration_source": "main checkout, E:\\pp-wt\\int-repo",
+    "protected_process_identity_checks": true,
+    "demo_http_endpoints_responding": true
+  },
+  "known_failure": {
+    "initial_uniform_run_passed": false,
+    "error": "DialogService: refused to show dialog in tests. Contents: DialogService: refused to show dialog in tests. Contents: Failed to start the session: No tools of type PKOB nano serial number MC020093005RYN000804 was found\n\nCheck the debug console for errors.",
+    "cause_identified": false,
+    "partial_resume_passed": true,
+    "original_pass_report_retained": true,
+    "next_action": "Capture exact probe discovery/session readiness across sequential launches; do not hide the failure with an unconditional retry."
+  },
+  "frozen_acquisition": {
+    "path": "E:\\pp-win-r2-board\\.pp\\qualification-freezes\\8b0e43a3ef0e4e4cac71416e72eb1d1b.json",
+    "sha256": "4e40fde984d0dfafb638cb250552aaeb55ef5c5e585d4437032ec7518561f86a"
+  },
+  "receipts": {
+    "windows-r2-python-install3.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-python-install3.json",
+      "sha256": "c11769e2510ae267cbaf7d61f2a2907b2bdb200434870fd1f1d988d8f19cbfd6"
+    },
+    "windows-r2-node-install3.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-node-install3.json",
+      "sha256": "5dad334bd2ffbc4478927f450739874c015deae0fc1286a5454f71724182826a"
+    },
+    "windows-r2-models-tests4.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-models-tests4.json",
+      "sha256": "0bd235c2ec02779de5f920b6e7d99ef9e53476bbab847a95f8dbabbabee93d06"
+    },
+    "windows-r2-python-tests4.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-python-tests4.json",
+      "sha256": "22b399ce923b052a70a61216efb40b336bbf747af86224eeacc12d649cc367af"
+    },
+    "windows-r2-node-tests4.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-node-tests4.json",
+      "sha256": "53c666ee67ec3266205d8bc5ebf9f226da8a22876cb08d1f2167e33687fc2b7d"
+    },
+    "windows-r2-job-result5.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-job-result5.json",
+      "sha256": "7078a14aad3f3e1c31af6a66aee80b9a9407b29f21d7df123f422a15e64e8d03"
+    },
+    "windows-r2-setup6.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-setup6.json",
+      "sha256": "4551ee76a5a6bb58191c1db2695616956d37db8c563e8de88fc30a205667024e"
+    },
+    "windows-r2-fixtures7.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-fixtures7.json",
+      "sha256": "50ae584b9bbf6efc9643f7faafac9f4403d7912c9e6454f36a89fb50cd39333a"
+    },
+    "windows-r2-simulation8.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-simulation8.json",
+      "sha256": "8d7587072b6faef962e81f68c386ae53a4287f8402702f366f438ebd3333eeef"
+    },
+    "windows-r2-nvm-simulation12.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-nvm-simulation12.json",
+      "sha256": "47f10fd9627b0561f2001c5479078380a609ec5952b74a3acd2ba3bc7debfe1d"
+    },
+    "windows-r2-resume10.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-resume10.json",
+      "sha256": "ab939d24752aeac429e7406bf4dfe2c233dc2813bf2f9dc7b0f7c5d4f93ec75b"
+    },
+    "windows-r2-pairs12.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-pairs12.json",
+      "sha256": "887524fa0d0aca471bc85f885c6574663b79ca8f0b28c19b45246222396a7a91"
+    },
+    "windows-r2-resume14.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-resume14.json",
+      "sha256": "7ed89be4f8e3fa2890188140adc7ba5b003555c96c8acd9a69628bac58ff276f"
+    },
+    "windows-r2-analysis15.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-analysis15.json",
+      "sha256": "65c7863d7269fcf528e5da19aaa27c3f4eb84cd6b6237249226c1885fb225273"
+    },
+    "windows-r2-recovery15.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-recovery15.json",
+      "sha256": "c8c6bef12e44a1d7ced56ac9cab62c4c7a40f2e4de276b329d64ebbb6f2fab8c"
+    },
+    "windows-r2-restore16.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-restore16.json",
+      "sha256": "8d7700f02b4a52aed0ef0be035b322dc6919cb0168db4031d574dadeaecaa052"
+    },
+    "windows-r2-pairs9.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\windows-r2-pairs9.json",
+      "sha256": "30620938536f84a81a4ac97d6d6948ac5c61ad4c244df0973231407ff3f98fa7"
+    }
+  },
+  "qualification_boundary": {
+    "new_peripheral_modes_qualified": 0,
+    "nvm_timing_divergences_closed": false,
+    "ccl_alt2_closed": false,
+    "real_pp_chat_acceptance_completed": false,
+    "full_electrical_qualification": false,
+    "primary_board_evidence": "models/evidence/jh01-qualification-freeze-2026-11-16.json"
+  },
+  "next_actions": [
+    "Run an ordinary PP chat request on this JH01 board to diagnose and fix a deliberate firmware fault using the saved Renode/physical workflow.",
+    "Retain the full mode ledger; prioritize application workflows while unknown hardware quirks have explicit next experiments.",
+    "Inspect matching RTL when available and reuse ATDF-generated structure; prove one peripheral integration before expanding."
+  ]
+}
