@@ -2093,6 +2093,11 @@
           "kind": "check",
           "path": "models/evidence/jh01-nvm-row-comparison-2026-11-16.json",
           "sha256": "8cc2a70d6cad18e68cd8fcd6eb95156ee3aceee5878c64ccf9ca4402a82304e5"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-nvm-interleaved-2026-11-16.json",
+          "sha256": "86c5415567d7ebc5e600acca0f72c74c756e6e1d6a273bd07393f411048bc5bf"
         }
       ],
       "baseline": {
@@ -2123,7 +2128,8 @@
         "The independent releaseprobe verifies owned backend release and fresh post-release progress without issuing NVM commands. NVM acquisition is not yet integrated or compared; timing failures remain open.",
         "Saved attached/released challenge acquisition is verified; the probe image does not issue NVM commands. Integrate a reviewed NVM history startup gate before comparing timings.",
         "Four frozen identical-image nonce-gated NVM history pairs alternate attached/released order. Hardware retains192/192 long target erases in each mode, plus191/192 attached and192/192 released preparation erases; all are independently resolved with zero counter/reference disagreements. Owned-backend release alone does not resolve this observed difference. The ungated control load image is unchanged. No timing-model/window change or full-mode promotion.",
-        "Reviewed and linker-reserved rows 0x7FE00/0x7FF00, with an ELF-bound selector, initially-erased requirement and read-only region 15 lock guard. Four fresh C0 same-ELF NVM pairs pass strict integrity/cleanup; timing remains divergent. Adjacent-row measured ER outliers 12/96 attached and 29/96 released; last-row 96/96 in both modes. Preparation outliers 11/96 and 19/96 adjacent, 96/96 both last. Every outlier independently resolved; zero counter/reference disagreements; Renode remains nominal. All seven RAM functions match between row images and legacy gated/ungated loadable segments are unchanged. 142 software cases pass. Normal hello restored with exact C0 same-ELF acceptance. Retained worker startup failure and excluded wrong-harness/B0 restoration attempt. No mode promotion or timing-model change."
+        "Reviewed and linker-reserved rows 0x7FE00/0x7FF00, with an ELF-bound selector, initially-erased requirement and read-only region 15 lock guard. Four fresh C0 same-ELF NVM pairs pass strict integrity/cleanup; timing remains divergent. Adjacent-row measured ER outliers 12/96 attached and 29/96 released; last-row 96/96 in both modes. Preparation outliers 11/96 and 19/96 adjacent, 96/96 both last. Every outlier independently resolved; zero counter/reference disagreements; Renode remains nominal. All seven RAM functions match between row images and legacy gated/ungated loadable segments are unchanged. 142 software cases pass. Normal hello restored with exact C0 same-ELF acceptance. Retained worker startup failure and excluded wrong-harness/B0 restoration attempt. No mode promotion or timing-model change.",
+        "A single frozen ELF now pairs both reserved rows for identical state/gap/poll-or-IRQ conditions, with each row first once. Four fresh C0 pairs in attached/released/released/attached order pass diagnostic integrity. Last-row measured/preparation outliers are 192/192 each; adjacent measured 119/192 and preparation 112/192, with measured counts 14, 20, 39, 46 of 48 over runs. All 615 long intervals independently resolved; zero counter/reference disagreements. Renode stays nominal. 159 software cases and exact-C0 normal hello restoration pass; legacy gated/ungated loadable segments unchanged. Different images are not a sufficient explanation; evolving history/physical conditions and internal mechanism remain unqualified. No mode promotion or timing-model change."
       ],
       "historical_resolutions": [
         {
@@ -2157,10 +2163,10 @@
           "scope": "Earlier recorded ECC/MC00-threshold failures closed by the retained C0 evidence; current timing outliers reopen acceptance."
         }
       ],
-      "next_action": "Use a single ELF with a buffered, balanced interleaving of both reserved rows to separate location from image/startup/block-order effects. Keep the original windows, independent reference, initial-erased/read-only-lock checks, source freeze and approval gates. Continue CCL and other feasible modes; do not fit a general timing distribution to this one board.",
+      "next_action": "Preserve this single-image schedule and chronology. Before any timing-model change, source-review a further less-exercised control row or independent flash-timing documentation to separate special end-address behavior from accumulated history/physical conditions. Extend linker/manifest/runtime guards before using new addresses. Proceed with feasible CCL all-LUT truth and pair1 coverage instead of repeating this unchanged two-row matrix.",
       "gap": {
         "kind": "unsupported_model_timing_variability",
-        "detail": "Fixed nominal Renode completion times do not reproduce the observed READY tails at either reviewed row. Different observed frequencies are associated with selected location in two sequential row-specific images, without establishing causality or wear. Single-ELF interleaving and wider clock/PVT/history qualification remain implementation and experiment work, not an external blocker."
+        "detail": "Nominal completion times do not reproduce either row's observed READY tails. Single-image balanced pairing retains the row difference and evolving adjacent-row counts, without identifying wear or an internal flash mechanism. Additional source review/controlled history/physical-condition qualification and modeling remain work, not an external blocker or a passing mode."
       },
       "observations": [
         {
@@ -8247,6 +8253,11 @@
           "kind": "check",
           "path": "models/evidence/jh01-nvm-row-comparison-2026-11-16.json",
           "sha256": "8cc2a70d6cad18e68cd8fcd6eb95156ee3aceee5878c64ccf9ca4402a82304e5"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-nvm-interleaved-2026-11-16.json",
+          "sha256": "86c5415567d7ebc5e600acca0f72c74c756e6e1d6a273bd07393f411048bc5bf"
         }
       ],
       "mode_plan_reviewed": true,
@@ -8650,13 +8661,14 @@
         "The independent releaseprobe verifies owned backend release and fresh post-release progress without issuing NVM commands. NVM acquisition is not yet integrated or compared; timing failures remain open.",
         "Saved attached/released challenge acquisition is verified; the probe image does not issue NVM commands. Integrate a reviewed NVM history startup gate before comparing timings.",
         "Four frozen identical-image nonce-gated NVM history pairs alternate attached/released order. Hardware retains192/192 long target erases in each mode, plus191/192 attached and192/192 released preparation erases; all are independently resolved with zero counter/reference disagreements. Owned-backend release alone does not resolve this observed difference. The ungated control load image is unchanged. No timing-model/window change or full-mode promotion.",
-        "Reviewed and linker-reserved rows 0x7FE00/0x7FF00, with an ELF-bound selector, initially-erased requirement and read-only region 15 lock guard. Four fresh C0 same-ELF NVM pairs pass strict integrity/cleanup; timing remains divergent. Adjacent-row measured ER outliers 12/96 attached and 29/96 released; last-row 96/96 in both modes. Preparation outliers 11/96 and 19/96 adjacent, 96/96 both last. Every outlier independently resolved; zero counter/reference disagreements; Renode remains nominal. All seven RAM functions match between row images and legacy gated/ungated loadable segments are unchanged. 142 software cases pass. Normal hello restored with exact C0 same-ELF acceptance. Retained worker startup failure and excluded wrong-harness/B0 restoration attempt. No mode promotion or timing-model change."
+        "Reviewed and linker-reserved rows 0x7FE00/0x7FF00, with an ELF-bound selector, initially-erased requirement and read-only region 15 lock guard. Four fresh C0 same-ELF NVM pairs pass strict integrity/cleanup; timing remains divergent. Adjacent-row measured ER outliers 12/96 attached and 29/96 released; last-row 96/96 in both modes. Preparation outliers 11/96 and 19/96 adjacent, 96/96 both last. Every outlier independently resolved; zero counter/reference disagreements; Renode remains nominal. All seven RAM functions match between row images and legacy gated/ungated loadable segments are unchanged. 142 software cases pass. Normal hello restored with exact C0 same-ELF acceptance. Retained worker startup failure and excluded wrong-harness/B0 restoration attempt. No mode promotion or timing-model change.",
+        "A single frozen ELF now pairs both reserved rows for identical state/gap/poll-or-IRQ conditions, with each row first once. Four fresh C0 pairs in attached/released/released/attached order pass diagnostic integrity. Last-row measured/preparation outliers are 192/192 each; adjacent measured 119/192 and preparation 112/192, with measured counts 14, 20, 39, 46 of 48 over runs. All 615 long intervals independently resolved; zero counter/reference disagreements. Renode stays nominal. 159 software cases and exact-C0 normal hello restoration pass; legacy gated/ungated loadable segments unchanged. Different images are not a sufficient explanation; evolving history/physical conditions and internal mechanism remain unqualified. No mode promotion or timing-model change."
       ],
       "next_experiment": "Characterize empty/all-ones writes over non-erased pages and write-injected all-ones buffers; continue direct-fetch/debugger/NVM-row/cache/power/AHB modes. Do not infer an address-only programming pulse rule.",
-      "next_action": "Use a single ELF with a buffered, balanced interleaving of both reserved rows to separate location from image/startup/block-order effects. Keep the original windows, independent reference, initial-erased/read-only-lock checks, source freeze and approval gates. Continue CCL and other feasible modes; do not fit a general timing distribution to this one board.",
+      "next_action": "Preserve this single-image schedule and chronology. Before any timing-model change, source-review a further less-exercised control row or independent flash-timing documentation to separate special end-address behavior from accumulated history/physical conditions. Extend linker/manifest/runtime guards before using new addresses. Proceed with feasible CCL all-LUT truth and pair1 coverage instead of repeating this unchanged two-row matrix.",
       "gap": {
         "kind": "unsupported_model_timing_variability",
-        "detail": "Fixed nominal Renode completion times do not reproduce the observed READY tails at either reviewed row. Different observed frequencies are associated with selected location in two sequential row-specific images, without establishing causality or wear. Single-ELF interleaving and wider clock/PVT/history qualification remain implementation and experiment work, not an external blocker."
+        "detail": "Nominal completion times do not reproduce either row's observed READY tails. Single-image balanced pairing retains the row difference and evolving adjacent-row counts, without identifying wear or an internal flash mechanism. Additional source review/controlled history/physical-condition qualification and modeling remain work, not an external blocker or a passing mode."
       },
       "mode_plan_ref": {
         "path": "tools/pp_web/boards/ev29g58a/mode-plan.json",
@@ -27035,6 +27047,11 @@
           "kind": "check",
           "path": "models/evidence/jh01-nvm-row-comparison-2026-11-16.json",
           "sha256": "8cc2a70d6cad18e68cd8fcd6eb95156ee3aceee5878c64ccf9ca4402a82304e5"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-nvm-interleaved-2026-11-16.json",
+          "sha256": "86c5415567d7ebc5e600acca0f72c74c756e6e1d6a273bd07393f411048bc5bf"
         }
       ],
       "baseline": {
@@ -27044,7 +27061,7 @@
         "evidence": "models/evidence/jh01-process-identity-exit-race-2026-11-16.json",
         "firmware_sha256": "6b39e7533de585de96fa5aaf22ee55a500abdbe282043502dad9a8827422e7be"
       },
-      "next_action": "Use a single ELF with a buffered, balanced interleaving of both reserved rows to separate location from image/startup/block-order effects. Keep the original windows, independent reference, initial-erased/read-only-lock checks, source freeze and approval gates. Continue CCL and other feasible modes; do not fit a general timing distribution to this one board.",
+      "next_action": "Preserve this single-image schedule and chronology. Before any timing-model change, source-review a further less-exercised control row or independent flash-timing documentation to separate special end-address behavior from accumulated history/physical conditions. Extend linker/manifest/runtime guards before using new addresses. Proceed with feasible CCL all-LUT truth and pair1 coverage instead of repeating this unchanged two-row matrix.",
       "notes": [
         "NVM timing control: two same-ELF fresh sessions reproduce 6 erase and 4 program nominal outliers among 256 hardware observations. SysTick and TC0/1 COUNT32 agree within read brackets on every sample; 4 outliers occur with interrupts masked. An interrupt delay or SysTick-only error is unlikely for these samples. NVM/status-bus behavior, internal flash mechanism and electrical/PVT causes remain unresolved. Fixed model nominals and strict historical acceptance windows are unchanged.",
         "NVM READY timing control: two unchanged-image sessions retain 29 nominal outliers in 256 hardware observations, including 17 READY-IRQ outliers. All IRQ waits make SRAM progress with zero repeated NVM status reads and exactly one IRQ at IPSR22. Both timers agree within read brackets. This locates observable variability at NVM READY completion; internal flash/cell/PVT mechanisms and other debug/electrical effects are unresolved. Renode is nominal only; historical acceptance failures remain open.",
@@ -27062,11 +27079,12 @@
         "The independent releaseprobe verifies owned backend release and fresh post-release progress without issuing NVM commands. NVM acquisition is not yet integrated or compared; timing failures remain open.",
         "Saved attached/released challenge acquisition is verified; the probe image does not issue NVM commands. Integrate a reviewed NVM history startup gate before comparing timings.",
         "Four frozen identical-image nonce-gated NVM history pairs alternate attached/released order. Hardware retains192/192 long target erases in each mode, plus191/192 attached and192/192 released preparation erases; all are independently resolved with zero counter/reference disagreements. Owned-backend release alone does not resolve this observed difference. The ungated control load image is unchanged. No timing-model/window change or full-mode promotion.",
-        "Reviewed and linker-reserved rows 0x7FE00/0x7FF00, with an ELF-bound selector, initially-erased requirement and read-only region 15 lock guard. Four fresh C0 same-ELF NVM pairs pass strict integrity/cleanup; timing remains divergent. Adjacent-row measured ER outliers 12/96 attached and 29/96 released; last-row 96/96 in both modes. Preparation outliers 11/96 and 19/96 adjacent, 96/96 both last. Every outlier independently resolved; zero counter/reference disagreements; Renode remains nominal. All seven RAM functions match between row images and legacy gated/ungated loadable segments are unchanged. 142 software cases pass. Normal hello restored with exact C0 same-ELF acceptance. Retained worker startup failure and excluded wrong-harness/B0 restoration attempt. No mode promotion or timing-model change."
+        "Reviewed and linker-reserved rows 0x7FE00/0x7FF00, with an ELF-bound selector, initially-erased requirement and read-only region 15 lock guard. Four fresh C0 same-ELF NVM pairs pass strict integrity/cleanup; timing remains divergent. Adjacent-row measured ER outliers 12/96 attached and 29/96 released; last-row 96/96 in both modes. Preparation outliers 11/96 and 19/96 adjacent, 96/96 both last. Every outlier independently resolved; zero counter/reference disagreements; Renode remains nominal. All seven RAM functions match between row images and legacy gated/ungated loadable segments are unchanged. 142 software cases pass. Normal hello restored with exact C0 same-ELF acceptance. Retained worker startup failure and excluded wrong-harness/B0 restoration attempt. No mode promotion or timing-model change.",
+        "A single frozen ELF now pairs both reserved rows for identical state/gap/poll-or-IRQ conditions, with each row first once. Four fresh C0 pairs in attached/released/released/attached order pass diagnostic integrity. Last-row measured/preparation outliers are 192/192 each; adjacent measured 119/192 and preparation 112/192, with measured counts 14, 20, 39, 46 of 48 over runs. All 615 long intervals independently resolved; zero counter/reference disagreements. Renode stays nominal. 159 software cases and exact-C0 normal hello restoration pass; legacy gated/ungated loadable segments unchanged. Different images are not a sufficient explanation; evolving history/physical conditions and internal mechanism remain unqualified. No mode promotion or timing-model change."
       ],
       "gap": {
         "kind": "unsupported_model_timing_variability",
-        "detail": "Fixed nominal Renode completion times do not reproduce the observed READY tails at either reviewed row. Different observed frequencies are associated with selected location in two sequential row-specific images, without establishing causality or wear. Single-ELF interleaving and wider clock/PVT/history qualification remain implementation and experiment work, not an external blocker."
+        "detail": "Nominal completion times do not reproduce either row's observed READY tails. Single-image balanced pairing retains the row difference and evolving adjacent-row counts, without identifying wear or an internal flash mechanism. Additional source review/controlled history/physical-condition qualification and modeling remain work, not an external blocker or a passing mode."
       }
     },
     {
@@ -27820,6 +27838,16 @@
       },
       "remaining_work_items": 59,
       "mode_scopes_promoted": []
+    },
+    {
+      "at": "2026-11-17T06:35:44.536318+00:00",
+      "event": "Completed single-ELF balanced NVM row pairing and four fresh exact-C0 pairs; retained all timing differences and restored normal firmware. Queued independent row/history source controls and feasible CCL breadth.",
+      "evidence": {
+        "path": "models/evidence/jh01-nvm-interleaved-2026-11-16.json",
+        "sha256": "86c5415567d7ebc5e600acca0f72c74c756e6e1d6a273bd07393f411048bc5bf"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": []
     }
   ],
   "resolved_issues": [
@@ -27827,5 +27855,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T06:03:11.721691+00:00"
+  "last_progress": "2026-11-17T06:35:44.536318+00:00"
 }

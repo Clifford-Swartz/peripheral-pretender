@@ -1,5 +1,31 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 single-ELF NVM row pairing:** The new interleaved fixture pairs
+identical payload/gap/poll-or-IRQ conditions, with each row first once.
+Both ordered row selectors are ELF-bound; the linker excludes both, firmware
+checks both erased before commands and verifies both again during cleanup.
+Four fresh exact-C0 pairs share one image in attached/released/released/attached
+order. Last-row measured/preparation outliers are 192/192 each; adjacent measured
+119/192 and preparation 112/192. Adjacent measured counts rise 14, 20, 39, 46 of 48
+over runs. Every one of 615 long intervals is independently resolved; zero
+counter/reference disagreements. Renode remains nominal. Different firmware
+images are not a sufficient explanation; wear/internal mechanism/PVT are unproven.
+
+159 software cases pass, and legacy gated/ungated loadable segments are unchanged.
+Normal hello is restored with silicon/Renode DID 0x11060202 and empty-job cleanup.
+All six protected PID/birth/HTTP endpoints survive, without visual requalification.
+Evidence: `models/evidence/jh01-nvm-interleaved-2026-11-16.json`; external artifacts `jh01-nvm-interleave15`.
+Code `3032d2e37252a3cf26f9c007458ace39135a6def` on `checkpoint/jh01-nvm-interleave-20261116`; next commit records
+evidence/docs/queue only. Local/unpushed; no new clean-clone acceptance.
+
+Both NVM timing failures, CCL ALT2 and wider board gaps stay open; all 832 mode
+statuses unchanged; 7/66 tasks passed, 59 unfinished. Keep the row chronology;
+before changing timing behavior review a further less-exercised control row or
+independent flash-timing documentation, expanding all guards before new addresses.
+Take feasible CCL all-LUT truth/pair1 coverage next instead of repeating the
+unchanged NVM matrix. The RTL folder question remains unanswered.
+
+
 **2026-11-16 frozen NVM row comparison:** A reusable exact-C0 plan now reserves
 both final flash rows outside the linked image and binds its selected row into
 the ELF/freeze. Initial erased state and read-only region 15 lock checks precede

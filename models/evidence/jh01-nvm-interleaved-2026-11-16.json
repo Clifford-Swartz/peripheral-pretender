@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T06:35:44.536318+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-31",
+  "source": {
+    "branch": "checkpoint/jh01-nvm-interleave-20261116",
+    "parent": "fbb97899d47ef654f1c5803ed5f2dac651a67762",
+    "files_sha256": {
+      "tools/pp/nvm_row_fixture.py": "525e5f595831a0b6761f639731cc92f16dccc9f85345d878e9ec4dcfd86880da",
+      "tools/pp/qualification_freeze.py": "81ab614b7587884dd404acad044407748ae93014b0c824b4dea9eb5f8942fa23",
+      "firmware/hello/tests/nvmhist.c": "731106d142860ec8ef7725e9d7f0caf1d0135a465870fcdddeba47707bd2d306",
+      "firmware/hello/tests/nvminterleavehist.c": "3f8fe32b5a98a83db415896c29f1604d59a7792f834b8a208f3ffd3546253d7f",
+      "firmware/hello/tests/nvminterleaverelease.c": "8d0e19d9decd4429e92d9f4a4e026f13fe782a9176619da123d56a12f02cebfe",
+      "scripts/prepare_firmware_acquisition_fixture.py": "974769dd51f3622c224ebb0168e53e166d4d0b6184642e30fc98250828ba583f",
+      "scripts/analyze_nvm_history.py": "bc021ded03e88ff0262a13089c5e7bac8e887d8bdf1b43b9a40bfc6cdfef3879",
+      "scripts/analyze_nvm_read_control.py": "bd74a645f18e3d8e4b4121f5ee396bbd0291aa13a1d4f8dce5cd944ccdaf4393",
+      "scripts/analyze_nvm_acquisition.py": "3b44ca60a884476a5de31f694084db1b08fdb8c12ef6218397ade483253734b4",
+      "tests/test_nvm_interleave.py": "2afcadd7c6c7c6a34c18e1a7fdab13224dd701e5ea2dd74fa6288d8cfc29e98e"
+    },
+    "commit": "3032d2e37252a3cf26f9c007458ace39135a6def"
+  },
+  "scope": "One frozen ELF, four fresh same-ELF Renode/silicon pairs, adjacent balanced row pairs over all six states/two quiet intervals/poll-or-IRQ; diagnostic integrity only.",
+  "model_behavior_changed": false,
+  "nominal_windows_changed": false,
+  "nominal_agreement": false,
+  "original_nvmctrl_nvmprofile_failures_closed": false,
+  "snapshot": {
+    "path": "E:\\pp-jh01-interleave15\\p\\.pp\\qualification-freezes\\7bdefbe5ae56452db5aedb5ea2bc6b1a.json",
+    "sha256": "b5a1d65e0e3812e92635c25c93fbf2c0c7d41329e4d28eabc4e3ff38a879d96f"
+  },
+  "archive": {
+    "path": "E:\\pp-jh01-interleave15\\p\\.pp\\qualification-freezes\\7bdefbe5ae56452db5aedb5ea2bc6b1a.zip",
+    "sha256": "271d182854daff566bac50de11641d92b8f074a20a067e43335d41958d1106d8"
+  },
+  "firmware_sha256": "d9bbb4b3ebaae8d2d76edca232dd968b1123f45b9676815393c308764afd74d0",
+  "acquisition_order": [
+    "attached",
+    "released",
+    "released",
+    "attached"
+  ],
+  "scratch_rows": [
+    523776,
+    524032
+  ],
+  "observations_per_run": 96,
+  "observations_per_row_per_run": 48,
+  "per_condition_repeats_per_row": 2,
+  "every_condition_each_row_first_once": true,
+  "same_image_for_all_rows_and_runs": true,
+  "fresh_nvm_pairs": 4,
+  "hardware_measured_erases": 384,
+  "hardware_preparation_erases": 384,
+  "hardware_measured_nominal_outliers": 311,
+  "hardware_preparation_nominal_outliers": 304,
+  "independently_long_intervals": 615,
+  "counter_or_reference_disagreements": 0,
+  "by_run": [
+    {
+      "run": 1,
+      "acquisition": "attached",
+      "hardware": {
+        "0x0007FE00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 14,
+          "prep_nominal_outliers": 11,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 14,
+          "prep_independently_long_intervals": 11
+        },
+        "0x0007FF00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 48,
+          "prep_nominal_outliers": 48,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 48,
+          "prep_independently_long_intervals": 48
+        }
+      }
+    },
+    {
+      "run": 2,
+      "acquisition": "released",
+      "hardware": {
+        "0x0007FE00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 20,
+          "prep_nominal_outliers": 18,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 20,
+          "prep_independently_long_intervals": 18
+        },
+        "0x0007FF00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 48,
+          "prep_nominal_outliers": 48,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 48,
+          "prep_independently_long_intervals": 48
+        }
+      }
+    },
+    {
+      "run": 3,
+      "acquisition": "released",
+      "hardware": {
+        "0x0007FE00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 39,
+          "prep_nominal_outliers": 37,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 39,
+          "prep_independently_long_intervals": 37
+        },
+        "0x0007FF00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 48,
+          "prep_nominal_outliers": 48,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 48,
+          "prep_independently_long_intervals": 48
+        }
+      }
+    },
+    {
+      "run": 4,
+      "acquisition": "attached",
+      "hardware": {
+        "0x0007FE00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 46,
+          "prep_nominal_outliers": 46,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 46,
+          "prep_independently_long_intervals": 46
+        },
+        "0x0007FF00": {
+          "target_erases": 48,
+          "preparation_erases": 48,
+          "nominal_outliers": 48,
+          "prep_nominal_outliers": 48,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 48,
+          "prep_independently_long_intervals": 48
+        }
+      }
+    }
+  ],
+  "by_row_and_acquisition": {
+    "attached": {
+      "hardware": {
+        "0x0007FE00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 60,
+          "prep_nominal_outliers": 57,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 60,
+          "prep_independently_long_intervals": 57
+        },
+        "0x0007FF00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 96,
+          "prep_nominal_outliers": 96,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 96,
+          "prep_independently_long_intervals": 96
+        }
+      },
+      "renode": {
+        "0x0007FE00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 0,
+          "prep_nominal_outliers": 0,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 0,
+          "prep_independently_long_intervals": 0
+        },
+        "0x0007FF00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 0,
+          "prep_nominal_outliers": 0,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 0,
+          "prep_independently_long_intervals": 0
+        }
+      }
+    },
+    "released": {
+      "hardware": {
+        "0x0007FE00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 59,
+          "prep_nominal_outliers": 55,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 59,
+          "prep_independently_long_intervals": 55
+        },
+        "0x0007FF00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 96,
+          "prep_nominal_outliers": 96,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 96,
+          "prep_independently_long_intervals": 96
+        }
+      },
+      "renode": {
+        "0x0007FE00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 0,
+          "prep_nominal_outliers": 0,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 0,
+          "prep_independently_long_intervals": 0
+        },
+        "0x0007FF00": {
+          "target_erases": 96,
+          "preparation_erases": 96,
+          "nominal_outliers": 0,
+          "prep_nominal_outliers": 0,
+          "counter_disagreements": 0,
+          "prep_counter_disagreements": 0,
+          "reference_disagreements": 0,
+          "prep_reference_disagreements": 0,
+          "independently_long_intervals": 0,
+          "prep_independently_long_intervals": 0
+        }
+      }
+    }
+  },
+  "renode_measured_or_preparation_nominal_outliers": 0,
+  "python_tests_passed": 159,
+  "python_tests_skipped": 0,
+  "old_gated_and_ungated_loadable_segments_unchanged": true,
+  "normal_board_restoration": {
+    "ok": true,
+    "normal_hello_restored": true,
+    "child": "E:\\pp-jh01-row14-restore\\p\\.pp\\runs\\551f679b-6ed0-4f3e-bd6f-32629eb0e624\\report.json",
+    "firmware_sha256": "9a871e99eb8b2b9b91c8c8fc779c28ace721ffe0ff252c8848bbc0c70ce41ded",
+    "same_elf": true,
+    "physical_and_model_DID": "0x11060202",
+    "kernel_job_cleanup": true
+  },
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\fb44fb2fc127a381e062335a.dll",
+    "sha256": "f7f06680db808690a2650d7a237d9ae1abb923170661321420a35efddfc8edeb"
+  },
+  "derived_command_budget": {
+    "per_row_per_run": {
+      "ER": 97,
+      "WP": 64,
+      "PBC": 112
+    },
+    "scope": "Expected explicit commands from the reviewed schedule/source, including final ER; excludes debugger chip erase and unknown prior history. Not a hardware wear counter."
+  },
+  "interpretation": "The last-row/adjacent-row difference persists within one ELF under balanced per-condition ordering. Different images are not a sufficient explanation. Adjacent-row outlier counts evolve across runs; no internal pulse/wear or PVT mechanism is established.",
+  "artifacts": {
+    "software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\software.xml",
+      "sha256": "664f37f70861e1053fbcf2f44a4b226a521856d00f864a9db4da6f6ab73dbd68"
+    },
+    "software.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\software.log",
+      "sha256": "2e4fecbbef97f2b64e8ed45ea4c6a2fb4b7f7275f36752aab2cb653f67ececb5"
+    },
+    "elf-preflight.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\elf-preflight.json",
+      "sha256": "83bd2738e4ced3c74bd9d7e8c40f1b6b339e1ce32eef6edff3b189a1a1f134f2"
+    },
+    "freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\freeze.json",
+      "sha256": "76b25aba422b41cb3e5e3328f601d0900892af0ced193e191f71394fa5848dd1"
+    },
+    "reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\reference.json",
+      "sha256": "13924aa7b1be74401a6e989822f2527d3f93ae1b06a78cd3d54b1990e9d12476"
+    },
+    "native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\native.json",
+      "sha256": "c14ec9d76bc736c1708fb06fe66533a777bc1c876b79abbc86b2ffc2ed187e93"
+    },
+    "analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\analysis.json",
+      "sha256": "b58ed59acf462372f1b9ae0f94e8eafd726bd7d229e6ba6cfacc701e90a607f8"
+    },
+    "legacy-controls.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\legacy-controls.json",
+      "sha256": "19813bf8d4f901fb0c3e4844fb94a15ad04ff0a778269883f535d793d757de9b"
+    },
+    "run-order.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\run-order.json",
+      "sha256": "18d2e73cd3011cb75f468734470e3031010dfd23eb6908795df1534deef137ec"
+    },
+    "restore.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\restore.json",
+      "sha256": "0843443c7c8e963351ed289e610319694c4b8d3d41ce00d667ed7f6cb8d63fb4"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\restoration-check.json",
+      "sha256": "73d30199a4d932dc8a618af3ec8c1ed040c62886e5c9e3e48dd32e53a4ad0b5c"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-nvm-interleave15\\preserved-sessions.json",
+      "sha256": "a821ab85bc938e8d36eeb0eeca1b5bfba0291ad4accdda521bdc498cae9d07b3"
+    }
+  },
+  "limitations": [
+    "One exact C0 board under selected conditions; not a PVT/population timing distribution or full electrical qualification.",
+    "The adjacent row is not virgin. Debugger programming may erase both rows, and cumulative prior command history is incomplete.",
+    "Balanced pairing controls different-image and per-condition first-row confounding. It does not remove all controller-history or changing physical-condition effects.",
+    "Signed paired cycle differences are raw timestamps with existing counter/reference brackets; sub-bracket differences do not establish which row is faster.",
+    "The independent OSCULP32K reference is uncalibrated; its original quantization/read-span uncertainty and unchanged nominal windows remain authoritative.",
+    "PP-owned debugger release does not attest physical probe removal or cleared core-debug state.",
+    "No NVM timing model change, mode promotion, new clean-clone acceptance or GitHub publication. Existing demos have identity/HTTP preservation, not new visual qualification."
+  ],
+  "next_action": "Preserve this single-image schedule and chronology. Before any timing-model change, source-review a further less-exercised control row or independent flash-timing documentation to separate special end-address behavior from accumulated history/physical conditions. Extend linker/manifest/runtime guards before using new addresses. Proceed with feasible CCL all-LUT truth and pair1 coverage instead of repeating this unchanged two-row matrix.",
+  "whole_board_qualified": false,
+  "full_electrical_qualified": false,
+  "mode_scopes_promoted": []
+}

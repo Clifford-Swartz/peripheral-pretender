@@ -770,3 +770,49 @@ run is excluded from C0 qualification. No startup reliability fix is claimed.
 All six protected process identities/HTTP endpoints survive, without visual
 requalification. All 832 mode statuses and both historical timing failures stay
 unchanged. The checkpoint is local/unpushed and not newly clean-clone-qualified.
+
+
+### Single-image balanced row pairing (2026-11-16)
+
+The [interleaved record](../../../models/evidence/jh01-nvm-interleaved-2026-11-16.json) removes the separate-image control:
+`APP=nvminterleaverelease` runs 96 buffered observations, 48 per reserved row.
+For each of the 24 physical state/gap/method combinations, each row goes first
+once. Two repeats per condition/row retain the total observation budget while
+pairing adjacent samples. A schema 2 row plan binds both ordered addresses in
+an ELF manifest, excludes both from the linker ROM, checks both erased before
+commands, refuses an invalid active selector, and erases/readbacks both at exit.
+All original timing windows, clock/reference checks and deferred UART remain.
+
+Four fresh same-ELF Renode/silicon pairs use attached/released/released/attached
+acquisition. Last-row measured and preparation outliers are 192/192 each.
+Adjacent measured counts are 14, 20, 39, 46 of 48 across runs (119/192 total), with
+11, 18, 37, 46 preparation outliers (112/192). All 615 long intervals are independently
+resolved with zero counter/reference disagreements. Renode has no outliers.
+The difference persists within one image; its mechanism is unresolved. Increasing
+adjacent-row counts retain history/time/physical-condition questions. Do not
+infer wear or a population distribution. Paired cycle differences retain the
+existing uncertainty brackets; a small signed difference is not a speed verdict.
+
+The reviewed source schedule implies 97 ER, 64 WP and 112 PBC commands per row/run,
+including final erase. These are expected command budgets, not hardware wear
+counters; debugger chip erase and unknown prior use remain excluded.
+
+```powershell
+py scripts/prepare_firmware_acquisition_fixture.py build/row-pairs/p --board ev29g58a --serial SERIAL --revision 2 --app nvminterleaverelease --repeats 2
+py scripts/freeze_firmware_acquisition.py build/row-pairs/p --preserve-pid PID
+```
+
+Use the same saved suite/native runner and strict acquisition analyzer as the
+two-image workflow above. The analyzer reports each row/policy and each adjacent
+pair; its integrity success does not imply nominal agreement. 159 software cases
+pass, legacy gated/ungated loadable segments remain unchanged, and normal hello
+is restored with matching silicon/model DID 0x11060202 and empty-job cleanup.
+All six protected identities/HTTP endpoints survive without visual requalification.
+
+Both historical timing failures and all 832 mode statuses remain unchanged.
+Before changing timing behavior, review a further less-exercised control row or
+independent flash-timing documentation, retaining chronology and expanding all
+linker/manifest/runtime guards before any new address. Continue feasible CCL
+truth/pair1 modes while that source/experiment work remains open; do not repeat
+this unchanged matrix as a substitute for new evidence. Local checkpoint only,
+without new clean-clone or GitHub publication claims.
