@@ -3,7 +3,7 @@ from pathlib import Path
 import copy,hashlib,json
 import pytest
 from tools.pp import ccl_serial_fixture as f
-from scripts.analyze_ccl_serial import decode
+from scripts.analyze_ccl_serial import decode,stream
 from tests.test_ccl_logic_analysis import capture
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -22,7 +22,7 @@ def fixture(logical=False):
 def test_complete_bounded_capture_and_exact_transport_payload(logical):
     p,text=fixture(logical);raw=capture(text);assert raw['bytes']<65536
     r=decode(raw,p);assert r['passed'] and not r['mismatches'] and r['observations']==5688
-    assert r['logical_uart_payload_observed']==logical and r['unjudged_non_PAD0_cases']==792
+    assert r['logical_uart_payload_observed']==logical and r['unjudged_non_PAD0_cases']==0 and r['judged_wrong_pad_cases']==792
     assert not r['full_SERCOM_source_qualified']
 
 
@@ -67,3 +67,23 @@ def test_cell_mismatch_remains_a_failed_diagnostic():
     result=decode(raw,p);assert not result['passed'] and len(result['mismatches'])==1
     raw['raw_sha256']='0'*64
     with pytest.raises(ValueError):decode(raw,p)
+
+
+@pytest.mark.parametrize('bit',[0,16,17])
+def test_wrong_pad_frame_and_both_idle_controls_cannot_disappear(bit):
+    p,text=fixture();c=p['cases'][12];assert not c['pad0'] and c['mask']&(1<<bit)
+    lines=text.splitlines();base=(3*c['id']//16)*16;word_index=3*c['id']-base
+    i=next(i for i,line in enumerate(lines) if line.startswith(f'ss-frame base=0x{base:04X}'))
+    before,data=lines[i].split('words=');offset=word_index*8;value=int(data[offset:offset+8],16)
+    lines[i]=before+'words='+data[:offset]+f'{value^(1<<bit):08X}'+data[offset+8:]
+    text='\n'.join(lines)+'\n';text=text.replace('errors=0x0000','errors=0x0001(expected 0x0000)',1).replace('PP:EXIT 0','PP:EXIT 1')
+    raw=capture(text);raw['reason']='firmware_exit';raw['checks'].update(passed=False,firmware_exit_code=1)
+    r=decode(raw,p);assert not r['passed'] and len(r['mismatches'])==1 and r['mismatches'][0]['case']==12
+    with pytest.raises(ValueError):stream(raw,p)
+
+
+def test_prior_v1_diagnostic_contract_remains_explicitly_unjudged():
+    p=f.ccl_serial_plan('ev29g58a',2,ROOT);p['schema']='pp-ccl-serial-plan/1'
+    for c in p['cases']:c['expected_bits'],c['mask']=f.expectation(c,False)
+    p['contract_sha256']=hashlib.sha256(json.dumps(p['cases'],separators=(',',':')).encode()).hexdigest()
+    f.validate(p);assert sum(not c['pad0'] and not c['mask'] for c in p['cases'])==792

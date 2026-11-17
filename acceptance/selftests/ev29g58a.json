@@ -230,7 +230,9 @@
       "id": "cclac",
       "peripheral": "CCL comparator source routing and enable/OUT controls",
       "scope": "Exact C0 independent internal DAC/scaler states across all four LUT/input selectors; OFF/ASYNC/SYNC with FLEN0, local/global source and consumer enable/reset/recovery. Raw STATE is judged only while READY. No external input/CMP pad remux, analog accuracy/PVT, filter phase or complete AC/DAC/CCL qualification.",
-      "revisions": [2],
+      "revisions": [
+        2
+      ],
       "fixture_generator": "ccl-ac"
     },
     {
@@ -249,7 +251,9 @@
       "id": "ccllogic",
       "peripheral": "CCL full truth and two-pair sequencer subset",
       "scope": "Exact C0 full 256 truth tables/eight independent internal input patterns on four LUTs; LUT3 via reviewed LINK observer. Masked/disabled controls, defined DFF/latch/JK/RS states on both pairs, even-disable clear and bounded JK toggling. No ALT2, loaded IO stimulus, forbidden RS promise or full phase/clock/standby/electrical qualification.",
-      "revisions": [2],
+      "revisions": [
+        2
+      ],
       "fixture_generator": "ccl-logic",
       "expected_lines": [
         "ccllogic: 8192 truth observations, 24 controls, 56 defined sequencer states and two JK pulse trains checked"
@@ -260,28 +264,47 @@
       "peripheral": "CCL register/reset/local/PAC protection",
       "scope": "Exact C0 native and aligned byte/halfword LUT accesses, reserved-bit masks, all local/global enable topologies, both sequencer locks, SWRST and reversible PAC errors/read/recovery. No pin remux, permanent lock, standby/clock-phase or electrical qualification.",
       "fixture_generator": "ccl-register",
-      "revisions": [2]
+      "revisions": [
+        2
+      ]
     },
     {
       "id": "cclctrl",
       "peripheral": "CCL CTRL and equal-value access boundaries",
       "scope": "Exact C0 independent CTRL byte-mask/reset patterns and global-enable/SWRST/error controls; equal/reserved-only sequencer and equal/changed LUT lane access controls. No pin remux, persistent locks or complete clock/sleep/debug/electrical qualification.",
       "fixture_generator": "ccl-control",
-      "revisions": [2]
+      "revisions": [
+        2
+      ]
     },
     {
       "id": "ccllink",
       "peripheral": "CCL MASK/LINK/FEEDBACK routes and tap locations",
       "scope": "Exact C0 bounded internal-stimulus routing experiment: all LUT/input selectors, LINK wrap, forced non-inverting loops, post-filter/edge/SEQ taps and own-pair FEEDBACK. Under review until same-ELF evidence; no undefined oscillation, loaded input, full clock/phase/sleep/debug/electrical qualification.",
       "fixture_generator": "ccl-link",
-      "revisions": [2]
+      "revisions": [
+        2
+      ]
     },
     {
       "id": "ccltcc",
       "peripheral": "CCL TCC source and waveform-extension routes",
       "scope": "Exact C0 all LUT/input selectors, TCC2 WO0 reuse, independent static compare patterns and nonselected sources, matrix/polarity/pattern/final inversion and settled DTI/SWAP ordering. Consumer disable/reset controls; no exact phase/dead-time measurement, disabled/floating source-level promise, external pad/fault/sleep/debug or full TCC/CCL/electrical qualification.",
       "fixture_generator": "ccl-tcc",
-      "revisions": [2]
+      "revisions": [
+        2
+      ]
+    },
+    {
+      "id": "cclserial",
+      "peripheral": "CCL internal SERCOM transmit routing characterization",
+      "scope": "Exact C0 all LUT/input selectors and both polarities: internal USART frame formats, data order, parity, stops and TXPO; all SPI CPOL/CPHA, data orders and DOPO. PAD0-positive frame cells and wrong-pad-low before/frame/after controls are checked. Physical SERCOM functions stay unmuxed, PA00 holds UART idle and VCOM is restored before buffered reports. No exact phase, handshake, queued-stream, external pad or full SERCOM/CCL/electrical claim.",
+      "revisions": [
+        2
+      ],
+      "fixture_generator": "ccl-serial",
+      "serial_max_bytes": 65536,
+      "expected_lines": []
     },
     {
       "id": "core",
@@ -355,15 +378,6 @@
     }
   ],
   "characterization_cases": [
-    {
-      "id": "cclserial",
-      "peripheral": "CCL internal SERCOM transmit routing characterization",
-      "scope": "Exact C0 all LUT/input selectors, USART frame formats/pinouts and SPI modes/orders/pinouts; physical SERCOM functions unmuxed and VCOM restored before numeric output. PAD0-positive cells have an independent oracle; non-PAD0/idle/post-frame observations are retained without a guessed value. Full source, handshake, phase and electrical qualification remain pending.",
-      "revisions": [2],
-      "fixture_generator": "ccl-serial",
-      "serial_max_bytes": 65536,
-      "expected_lines": []
-    },
     {
       "id": "nvmmainirq",
       "uart_comparison": "normalized-bytes",

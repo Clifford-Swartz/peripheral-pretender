@@ -1705,6 +1705,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             lines += bz_params(inst, dev, board)
         if bz and model == "PP_Sercom":
             lines += ["    paceTx: true"]     # [bz] as pp-qemu's SoC sets it
+        if (model == "PP_Sercom" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2 and
+                (inst.get("ip"), inst.get("ip_version")) == ("sercom_u2201", "3.1.1")):
+            lines += ['    observedCclTransmit: true']
         channels = {c["param"]: c["id"] for c in dev["gclk_channels"]
                     if c["instance"] == inst["name"]}
         if inst.get("gclk_core", -1) >= 0:
@@ -1809,6 +1812,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                 if inst.get("ip") == "ccl_u2225" and inst.get("ip_version") == "2.0.0":
                     lines += ['    observedEventInputs: true']
                     lines += ['    observedPacAccess: true']
+                    sercoms = [i for i in dev['instances'] if re.fullmatch(r'SERCOM\d+', i['name'])]
+                    if len(sercoms) == 6 and all((i.get('ip'), i.get('ip_version')) == ('sercom_u2201', '3.1.1') for i in sercoms):
+                        lines += ['    sercomCount: 6']
         if model == "PP_Gclk":
             # Standby's channel users, the family's GENCTRL.SRC numbering
             lines += [f'    standby: "{",".join(standby_users(dev))}"', *gclk_params(dev)]

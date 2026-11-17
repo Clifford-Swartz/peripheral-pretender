@@ -37,20 +37,26 @@ def decode(serial,plan):
     return dict(passed=exit_code==0 and serial['checks'].get('passed') is True,cases=len(plan['cases']),observations=len(words),mismatches=mismatches,
         raw_sha256=serial['raw_sha256'],observed_words_sha256=hashlib.sha256(b''.join(v.to_bytes(4,'little') for v in words)).hexdigest(),
         values=words,result=result,cleanup=cleanup,logical_uart_payload_observed=payload==plan['logical_uart_payload'],
-        judged_frame_cells=sum(c['cells'] for c in plan['cases'] if c['pad0']),unjudged_non_PAD0_cases=sum(not c['pad0'] for c in plan['cases']),
+        judged_frame_cells=sum(c['cells'] for c in plan['cases'] if c['pad0'] or c['mask']),
+        judged_wrong_pad_cases=sum(not c['pad0'] and bool(c['mask']) for c in plan['cases']),
+        unjudged_non_PAD0_cases=sum(not c['pad0'] and not c['mask'] for c in plan['cases']),
         full_SERCOM_source_qualified=False,whole_board_qualified=False)
 
 
-def analyze(native,frozen):
-    result=paired_run(native,frozen,'cclserial','.pp/ccl-serial-plan.json',decode,allow_failure=True)
+def stream(serial,plan):
+    result=decode(serial,plan);require(result['passed'],'Serial source frames/controls or cleanup failed');return result
+
+
+def analyze(native,frozen,diagnostic=False):
+    result=paired_run(native,frozen,'cclserial','.pp/ccl-serial-plan.json',decode if diagnostic else stream,allow_failure=diagnostic)
     require(not result['streams']['hardware']['logical_uart_payload_observed'] and result['streams']['renode']['logical_uart_payload_observed'],'Physical/logical serial transport boundary changed')
     return result
 
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('native',type=Path);ap.add_argument('--frozen',required=True,type=Path);ap.add_argument('--output',required=True,type=Path);args=ap.parse_args()
-    result=analyze(args.native,args.frozen)
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('native',type=Path);ap.add_argument('--frozen',required=True,type=Path);ap.add_argument('--output',required=True,type=Path);ap.add_argument('--diagnostic',action='store_true');args=ap.parse_args()
+    result=analyze(args.native,args.frozen,args.diagnostic)
     with args.output.open('x',encoding='utf8') as out:json.dump(result,out,indent=2)
-    print(json.dumps(dict(ok=result['ok'],diagnostic_only=True,mismatches={k:len(v['mismatches']) for k,v in result['streams'].items()})))
+    print(json.dumps(dict(ok=result['ok'],diagnostic_only=result['diagnostic_only'],mismatches={k:len(v['mismatches']) for k,v in result['streams'].items()})))
     if not result['ok']:raise SystemExit(1)
 if __name__=='__main__':main()

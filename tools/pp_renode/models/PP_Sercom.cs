@@ -67,12 +67,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         IPeripheralContainer<IPP_UartDevice, NullRegistrationPoint>, IPP_UartHost
     {
         public PP_Sercom(IMachine machine, string table, long size = 0x400,
-            int gclkChannel = -1, bool paceTx = false)
+            int gclkChannel = -1, bool paceTx = false, bool observedCclTransmit = false)
             : base(machine, table, size, gclkChannel)
         {
             stopTimer = new VTimer(this, "i2c-stop", _ => StopDone());
             frameTimer = new VTimer(this, "frame", _ => FrameEnd());     // renode/pic32cm
             lineTimer = new VTimer(this, "rx-line", _ => LineEnd());
+            cclBitTimer = new VTimer(this, "ccl-tx-bit", _ => CclBit());
+            this.observedCclTransmit = observedCclTransmit;
             // [bz] pp-qemu's pace-tx as a constructor parameter (the BZ SoC's);
             // integration: one implementation, renode/pic32cm's PaceTx
             PaceTx = paceTx;
@@ -124,6 +126,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // character out and the reply in
         private void FrameEnd()
         {
+            FinishCclFrame();
             if(ModeNow() == ModeSpim)
             {
                 txBusy = false;
@@ -135,6 +138,88 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             TxDone();
         }
         // -- end renode/pic32cm
+
+        // Exact C0 internal PAD0 tap. Logical byte delivery remains unchanged;
+        // an observing CCL additionally needs start/data/parity/stop or MOSI
+        // cells on virtual time. No physical pin waveform is asserted here.
+        private const string CclTxGroup = "CCLTX";
+        private bool CclObserved => observedCclTransmit && PadActive(CclTxGroup, 0);
+        private bool CclPad0Selected() => ModeNow() == ModeSpim ? SpiDoPad() == 0 :
+            IsUsart(ModeNow()) && Field("CTRLA", "TXPO") != 1;
+
+        private void RefreshCclTransmit()
+        {
+            if(!observedCclTransmit) return;
+            var level = CclPad0Selected() ? (cclFrameActive || ModeNow() == ModeSpim ? cclLevel : 1) : 0;
+            DrivePad(CclTxGroup, 0, level);
+        }
+
+        protected override void OnPadActive(string group, int index, bool active)
+        {
+            if(group == CclTxGroup && index == 0) RefreshCclTransmit();
+        }
+
+        private void StartCclFrame(uint value, int bits, long duration, bool spi, long start)
+        {
+            if(!CclObserved || duration <= 0) return;
+            cclBits = 0;
+            var shift = spi ? 0 : 1;
+            var parity = 0;
+            var lsb = Field("CTRLA", "DORD") != 0;
+            for(var k = 0; k < bits; k++)
+            {
+                var bit = (value >> (lsb ? k : bits - 1 - k)) & 1u;
+                cclBits |= bit << (shift + k);
+                parity ^= (int)bit;
+            }
+            cclCount = shift + bits;
+            if(!spi)
+            {
+                var form = Field("CTRLA", "FORM");
+                if(form == 1 || form == 5)
+                {
+                    cclBits |= (uint)(parity ^ (int)Field("CTRLB", "PMODE")) << cclCount++;
+                }
+                for(var k = 0; k < 1 + Field("CTRLB", "SBMODE"); k++) cclBits |= 1u << cclCount++;
+            }
+            cclSpi = spi;
+            cclHalfStart = spi && Field("CTRLA", "CPHA") != 0;
+            cclCell = cclHalfStart ? -1 : 0;
+            cclStart = start;
+            cclDuration = duration;
+            cclFrameActive = true;
+            if(cclCell == 0) cclLevel = (int)(cclBits & 1);
+            RefreshCclTransmit();
+            ArmCclBit();
+        }
+
+        private void ArmCclBit()
+        {
+            var next = cclCell + 1;
+            // Do not schedule a second callback at frame completion: FrameEnd
+            // may already have loaded a queued USART character at that instant.
+            if(next >= cclCount) { cclBitTimer.Del(); return; }
+            var numerator = cclHalfStart ? 2 * next + 1 : 2 * next;
+            cclBitTimer.Mod(cclStart + cclDuration * numerator / (2 * cclCount));
+        }
+
+        private void CclBit()
+        {
+            if(!cclFrameActive) return;
+            cclCell++;
+            cclLevel = (int)((cclBits >> cclCell) & 1);
+            RefreshCclTransmit();
+            ArmCclBit();
+        }
+
+        private void FinishCclFrame()
+        {
+            if(!observedCclTransmit) return;
+            cclBitTimer?.Del();
+            cclFrameActive = false;
+            if(!cclSpi) cclLevel = 1;
+            RefreshCclTransmit();
+        }
 
         // -- the bus's devices -------------------------------------------------
 
@@ -368,8 +453,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             txBusy = true;
             CharReceived?.Invoke((byte)txShift);
             foreach(var d in uartDevices) d.UartReceive((byte)txShift);
-            var ns = PaceTx ? FrameNs() : 0;      // renode/pic32cm
-            if(ns > 0) frameTimer.Mod(NowNs() + ns);
+            var ns = PaceTx || CclObserved ? FrameNs() : 0;
+            if(ns > 0)
+            {
+                var start = NowNs();
+                StartCclFrame(txShift, CharBits(), ns, false, start);
+                frameTimer.Mod(start + ns);
+            }
             else TxDone();
         }
 
@@ -463,13 +553,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 foreach(var d in spi) rx |= d.SpiTransfer(tx);
                 rx &= mask;
             }
-            var hz = PaceTx ? GclkHz() : 0;       // renode/pic32cm
+            var hz = PaceTx || CclObserved ? GclkHz() : 0;
             if(hz != 0)
             {
                 // f = ref / (2 * (BAUD + 1)): DRE stays low for the character
                 txBusy = true;
                 txShift = (ushort)rx;
-                frameTimer.Mod(NowNs() + (long)(2UL * ((Value("BAUD") & 0xFF) + 1) * (ulong)bits * 1000000000UL / hz));
+                var duration = (long)(2UL * ((Value("BAUD") & 0xFF) + 1) * (ulong)bits * 1000000000UL / hz);
+                var start = NowNs();
+                StartCclFrame(tx, bits, duration, true, start);
+                frameTimer.Mod(start + duration);
                 return;
             }
             SpiDone(rx);
@@ -747,6 +840,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     if(mode == ModeI2cm) I2cStart();
                     break;
             }
+            RefreshCclTransmit();
             Update();
         }
 
@@ -756,6 +850,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             stopTimer?.Del();
             frameTimer?.Del();      // renode/pic32cm
             lineTimer?.Del();
+            cclBitTimer?.Del();
+            cclFrameActive = false;
+            cclLevel = 0;
             lineBusy = false;
             txBufFull = false;
             txBusy = false;
@@ -764,6 +861,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(i2cActive) EndTransfer();
             i2cActive = false;
             i2cBus = BusUnknown;
+            RefreshCclTransmit();
         }
 
         private readonly Dictionary<int, IPP_I2CDevice> i2cDevices = new Dictionary<int, IPP_I2CDevice>();
@@ -774,6 +872,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly Queue<byte> inject = new Queue<byte>();
         private readonly List<IPP_UartDevice> uartDevices = new List<IPP_UartDevice>();
         private readonly VTimer lineTimer;
+        private readonly VTimer cclBitTimer;
+        private readonly bool observedCclTransmit;
+        private bool cclFrameActive, cclSpi, cclHalfStart;
+        private uint cclBits;
+        private int cclCell, cclCount, cclLevel;
+        private long cclStart, cclDuration;
         private bool lineBusy;
         private byte lineChar;
         private readonly ushort[] rxBuf = new ushort[RxDepth];

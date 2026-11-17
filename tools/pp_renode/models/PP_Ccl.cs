@@ -11,8 +11,9 @@
 //     on); IO the pad of IN[3n + x] while muxed to the CCL (PP_Port's pad
 //     inputs); AC comparator n % @acCount; TC the WO[0] of TCn, ALTTC of
 //     TC(n + 1); TCC WO[x] of TCC(n % @tccCount) (an instance with fewer
-//     outputs repeats them, @tccOutputs); SERCOM reads 1 (idle). The CCL
-//     reads the TC, TCC and AC outputs without pads (taps: PP_RegBlock.Tap),
+//     outputs repeats them, @tccOutputs); SERCOM reads 1 by default, or
+//     PAD0 transmit cells with the exact-C0 sercomCount opt-in. The CCL
+//     reads the TC, TCC, AC and observed SERCOM outputs without pads,
 //     and while it does the TC or TCC stops coasting over output changes.
 //   - FILTSEL SYNCH passes a change at the second GCLK_CCL edge after it,
 //     FILTER at the fourth if it held until then; EDGESEL turns a rising
@@ -29,7 +30,7 @@
 // levels/INVEI (independent of LUTEI) and a one-GCLK EVENT pulse. Other
 // targets keep their legacy event behavior. The pulse deadline is based on
 // the scheduled activation, never extended by a late CPU observation.
-// Not modelled: SERCOM TX stream, standby, short SYNCH pulses and exact
+// Not modelled: generic SERCOM TX streams, standby, short SYNCH pulses and exact
 // event phase/clock-loss/pressure behavior. ALT2TC remains unresolved: the
 // documented TC4..7 routes stayed low in the C0 fast/slow-clock experiment.
 //
@@ -43,11 +44,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         public PP_Ccl(IMachine machine, string table, long size = 0x400, int gclkChannel = -1,
             int tccCount = 0, int acCount = 0, string tccOutputs = "", bool localEnableProtection = false, bool observedEventInputs = false,
-            bool observedPacAccess = false)
+            bool observedPacAccess = false, int sercomCount = 0)
             : base(machine, table, size, gclkChannel)
         {
             this.tccCount = tccCount;
             this.acCount = acCount;
+            this.sercomCount = sercomCount;
             this.localEnableProtection = localEnableProtection;
             this.observedEventInputs = observedEventInputs;
             this.observedPacAccess = observedPacAccess;
@@ -126,7 +128,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case InselTcc:
                     return tccCount != 0 && Bit(tcc, 3 * (n % tccCount) + x) != 0;
                 case InselSercom:
-                    return true;                    // idle
+                    return sercomCount == 0 || Bit(sercom, n % sercomCount) != 0;
                 default:
                     return false;                   // MASK, reserved
             }
@@ -242,7 +244,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void RefreshTaps()
         {
-            int tcWant = 0, tccWant = 0;
+            int tcWant = 0, tccWant = 0, sercomWant = 0;
             for(var n = 0; n < Luts; n++)
             {
                 var ctrl = Lut(n);
@@ -260,6 +262,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         case InselTcc:
                             if(tccCount != 0) tccWant |= 1 << (3 * (n % tccCount) + x);
                             break;
+                        case InselSercom:
+                            if(sercomCount != 0) sercomWant |= 1 << (n % sercomCount);
+                            break;
                     }
                 }
             }
@@ -274,6 +279,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             tcSig = tcWant;
             tccSig = tccWant;
+            for(var n = 0; n < Luts; n++)
+            {
+                if(Bit(sercomWant ^ sercomSig, n) == 0) continue;
+                var k = n;
+                Peer<PP_RegBlock>("sercom" + n)?.Tap("CCLTX", 0, "ccl",
+                    Bit(sercomWant, n) != 0 ? (Action<bool>)(level => SetSercom(k, level)) : null);
+            }
+            sercomSig = sercomWant;
         }
 
         private void Signal()
@@ -334,6 +347,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void SetAc(int n, bool level)
         {
             ac = Deposit(ac, n, level);
+            Eval(NowNs());
+        }
+
+        private void SetSercom(int n, bool level)
+        {
+            sercom = Deposit(sercom, n, level);
             Eval(NowNs());
         }
 
@@ -495,15 +514,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        private readonly int tccCount, acCount;
+        private readonly int tccCount, acCount, sercomCount;
         private readonly bool localEnableProtection, observedEventInputs, observedPacAccess;
         private readonly int[] tccOuts;
         private readonly VTimer timer;
         private bool busy, dirty, hooked;
-        private int io, ev, tc, tcc, ac, strobe;
+        private int io, ev, tc, tcc, ac, sercom, strobe;
         private readonly long[] evAt = new long[Luts], evEnd = new long[Luts], filtAt = new long[Luts], pulseEnd = new long[Luts];
         private int comb, filt, pulse, seq, outv;
         private readonly long[] seqAt = new long[2];
-        private int outSig = -1, evoSig, tcSig, tccSig;
+        private int outSig = -1, evoSig, tcSig, tccSig, sercomSig;
     }
 }

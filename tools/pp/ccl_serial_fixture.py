@@ -1,7 +1,7 @@
 """Exact-board internal SERCOM transmit characterization into CCL.
 
-PAD0-positive frame cells have a source-derived oracle. Unselected PAD0,
-idle and terminal levels are retained without assuming a defined value.
+PAD0-positive frame cells have a source-derived oracle. The v2 contract
+adds measured wrong-pad-low controls before, during and after each frame.
 """
 import hashlib,json
 from pathlib import Path
@@ -15,6 +15,14 @@ def frame(case):
     if case['mode']==3:return data
     parity=[] if not case['parity'] else [(sum(data)&1)^(case['parity']==2)]
     return [0,*data,*parity,*([1]*(1+case['stop']))]
+
+
+def expectation(case,wrong_pad_controls):
+    cells=frame(case);width=(1<<len(cells))-1
+    if case['pad0'] or not wrong_pad_controls:
+        return sum((v^case['invert'])<<k for k,v in enumerate(cells)),width if case['pad0'] else 0
+    mask=width|(3<<16)
+    return mask if case['invert'] else 0,mask
 
 
 def ccl_serial_plan(board,revision,root):
@@ -52,8 +60,7 @@ def ccl_serial_plan(board,revision,root):
             c['ctrlb']=0;c['period_cycles']=512;c['first_cycles']=384;c['baud']=255
             c['pad0']=pinout in (0,3)
         cells=frame(c);c['cells']=len(cells)
-        c['expected_bits']=sum((v^invert)<<k for k,v in enumerate(cells))
-        c['mask']=(1<<len(cells))-1 if c['pad0'] else 0
+        c['expected_bits'],c['mask']=expectation(c,True)
         c['id']=len(cases);cases.append(c)
     for n in range(4):
         for x in range(3):
@@ -68,25 +75,25 @@ def ccl_serial_plan(board,revision,root):
                     for order in range(2):
                         for pinout in range(4):
                             for value in (0x35,0xA6):add(n,x,invert,3,value,order=order,pinout=pinout,spi_mode=spi_mode)
-    base.update(schema='pp-ccl-serial-plan/1',app='cclserial',bindings=bindings,bus_gates=gates,bus_masks=masks,pac_masks=pac,
+    base.update(schema='pp-ccl-serial-plan/2',app='cclserial',bindings=bindings,bus_gates=gates,bus_masks=masks,pac_masks=pac,
         clock_channels=sorted({bindings[n]['gclk_core'] for n in gates if n!='PORT'}),cases=cases,observations=len(cases)*3,
         logical_uart_payload=''.join(chr(c['value']&((1<<c['bits'])-1)&255) for c in cases if c['lut']==1 and c['mode']==1),
         expected_line=f'ccl-serial: LUTs=4 inputs=3 sources=SERCOM0..3 cases={len(cases)} values={len(cases)*3}; physical SERCOM pads unmuxed',
-        summary=f'cclserial: {len(cases)} USART/SPI frame observations complete; full source qualification pending',
+        summary=f'cclserial: {len(cases)} USART/SPI frames and wrong-pad controls checked; settled routes only',
         source='DS60001632H 36.6.2.4 SERCOM PAD0 input; chapters30/31 transmit pinout and frame formats; DFP1.3.221 U2201 v3.1.1.',
-        scope='Internal transmit routing characterization only. PAD0-positive frame cells have an independent oracle; non-PAD0, idle and post-frame levels are retained without comparison. No phase, external pad, CTS/RS485 or full SERCOM/CCL/electrical claim.')
+        scope='Internal transmit routing: every LUT/input selector and both polarities; PAD0-positive frame cells and wrong-pad-low before/frame/after controls. Positive idle/post levels are retained without comparison. No exact phase, external pad, CTS/RS485 handshake or full SERCOM/CCL/electrical claim.')
     base['contract_sha256']=hashlib.sha256(json.dumps(cases,separators=(',',':')).encode()).hexdigest()
     validate(base);return base
 
 
 def validate(p):
-    if (p['schema'],p['board'],p['device'],p['revision'])!=('pp-ccl-serial-plan/1','ev29g58a','pic32cm5164jh01048',2):raise ValueError('Unreviewed serial CCL identity')
+    if p['schema'] not in ('pp-ccl-serial-plan/1','pp-ccl-serial-plan/2') or (p['board'],p['device'],p['revision'])!=('ev29g58a','pic32cm5164jh01048',2):raise ValueError('Unreviewed serial CCL identity')
     if len(p['cases'])!=1896 or p['observations']!=5688 or len({c['id'] for c in p['cases']})!=1896:raise ValueError('Serial CCL geometry changed')
     for k,c in enumerate(p['cases']):
         if c['bits'] not in (5,6,7,8,9) or c['order'] not in (0,1) or c['parity'] not in (0,1,2) or c['stop'] not in (0,1) or c['pinout'] not in range(4) or c['spi_mode'] not in range(4) or not 0<=c['value']<=511:raise ValueError('Invalid serial format')
         cells=frame(c)
         if c['id']!=k or c['lut'] not in range(4) or c['input'] not in range(3) or c['invert'] not in (0,1) or c['mode'] not in (1,3):raise ValueError('Invalid serial CCL case')
-        if c['cells']!=len(cells) or c['expected_bits']!=sum((v^c['invert'])<<i for i,v in enumerate(cells)) or c['mask']!=((1<<len(cells))-1 if c['pad0'] else 0):raise ValueError('Serial CCL oracle changed')
+        if c['cells']!=len(cells) or (c['expected_bits'],c['mask'])!=expectation(c,p['schema'].endswith('/2')):raise ValueError('Serial CCL oracle changed')
         a=(c['mode']<<2)|(c['pinout']<<16)|(c['order']<<30)|2
         if c['mode']==1:
             a|=(1<<13)|((1 if c['parity'] else 0)<<24)
