@@ -1672,3 +1672,29 @@ complete JSON result is retained under `.pp/runs/details/`; approval IDs, result
 statuses and explicit omissions survive in valid JSON. Native tool consumers and
 the approved full plan remain unchanged. This avoids losing a plan's approval ID
 behind accumulated historical model limitations.
+
+
+### Generated routing qualification profiles
+
+The same saved-matrix/freeze/native procedure also accepts selected ordinary
+profiles. For the reviewed EV29G58A C0 routing contract:
+
+```powershell
+python scripts/prepare_firmware_peripheral_fixture.py C:\PP-Qualification\routing\p --board ev29g58a --serial LOCAL_PROBE --revision 2 --cases ccllink --freeze-ready --packs-dir C:\PP-Tools\device-packs
+python scripts/freeze_firmware_acquisition.py C:\PP-Qualification\routing\p
+python scripts/run_hardware_recovery_test.py --code C:\Path\To\Code.exe --workspace C:\PP-Qualification\routing\p --device PIC32CM5164JH01048 --serial LOCAL_PROBE --suite peripherals --timeout 240 --report FRESH_REPORT_JSON
+python scripts/analyze_ccl_link.py FRESH_REPORT_JSON --frozen IMMUTABLE_SNAPSHOT_JSON --output FRESH_ANALYSIS_JSON
+```
+
+Use the immutable snapshot path emitted by freeze creation. Where unrelated
+sessions must be protected, identify their local PIDs and pass the identical
+`--preserve-pid` list to freeze creation and the native runner. Never copy PIDs
+or a probe serial from another computer. Keep failures and prior archives;
+refresh after source/image changes and use fresh output paths. Restore and
+verify a known normal image after experiments.
+
+The generated header, numeric contract, recipe and source/image archive make
+reruns reproducible. Adding another board still requires its exact-revision
+source review and safe fixture routes; a smoke pass does not inherit C0 mode
+qualification. The routing checkpoint has a fresh source-checkout physical
+pair, not a new clean-clone or arbitrary installed-VSIX acceptance.

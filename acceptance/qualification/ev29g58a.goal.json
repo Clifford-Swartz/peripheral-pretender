@@ -27,7 +27,7 @@
   "input_sha256": {
     "tools/pp_web/boards/ev29g58a/board.json": "0ab2ce96a2a8cf23e834ae6657bc832e7c7a7d1125c13b3041fe8a76aee08773",
     "devices/pic32cm5164jh01048.json": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
-    "acceptance/selftests/ev29g58a.json": "c33213913ebcb25c897ab1f007150bdf0e0af099826f4a657ec5f77c832bf44d",
+    "acceptance/selftests/ev29g58a.json": "78ffaf369c6a7c80f9ecf7330aa50991c782bd236c55e4d813e247efd52dee00",
     "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
     "tools/pp_web/boards/ev29g58a/mode-plan.json": "cb94bda45971bf04a60f9f9e096ce7b6b9ea75d9bbdc07f833f1176df49260bc",
     "models/evidence/jh01-qualification-freeze-2026-11-16.json": "d7dbbe979f5b13a49fb67e542e09c8cb2ec7fca91bca83b1dede8154c3bf93f6",
@@ -21496,6 +21496,20 @@
           "kind": "check",
           "path": "models/evidence/jh01-ccl-control-2026-11-17.json",
           "sha256": "24cf866937ef71c859273051ce2ee55b99f8db139d0f68f0ace675b36bec6506"
+        },
+        {
+          "kind": "paired-run",
+          "path": "E:\\pp-jh01-link19e\\p\\.pp\\runs\\7a583677-10a5-4e70-af9e-a437aca2621d\\report.json",
+          "sha256": "e00de02396e3c3a14b663a2359569c56fc09e5d6b8163797d1cc9aa414502856",
+          "covered_modes": [
+            "mask-link-feedback"
+          ],
+          "scope": "Exact C0 MASK/LINK/disabled-SEQ FEEDBACK across every LUT/input, LUT3 wrap, post-filter/edge/sequencer LINK taps, own-pair even/odd FEEDBACK with independent data/stored states, and bounded forced non-inverting loops with disable/global/reset controls."
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-link-2026-11-17.json",
+          "sha256": "3ed5fa131cdc8a345ae6a52ebcb7d0bbf654315b05868a6138a5367af0932a35"
         }
       ],
       "mode_plan_reviewed": true,
@@ -21707,13 +21721,13 @@
         },
         {
           "id": "mask-link-feedback",
-          "status": "in_progress",
+          "status": "passed",
           "scope": "MASK/LINK/FEEDBACK tap order, wrap and loops.",
           "acceptance": [
             "Verify masked zero, next-LUT selection including LUT3 wrap, both pair feedback outputs and pre/post-filter/sequencer tap location.",
             "Use bounded loop/disable/reset controls; do not invent a stable result for an unsupported combinational oscillation."
           ],
-          "next_action": "Continue MASK/LINK/FEEDBACK across every LUT, including LUT3 wrap, both pair feedback and pre/post-filter/sequencer tap controls, with bounded disable/reset and independent internal stimuli. Keep the accepted register/CTRL recipes and source conflicts intact. ALT2 and NVM timing remain separate unresolved work.",
+          "next_action": "Retain the frozen ccllink contract; rerun the scoped same-ELF pair after relevant changes. Wider phase/filter, global-disable retention, clock/sleep/debug/electrical modes remain separate.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
@@ -21734,7 +21748,24 @@
                 "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
               }
             }
-          ]
+          ],
+          "evidence": [
+            {
+              "kind": "paired-run",
+              "path": "E:\\pp-jh01-link19e\\p\\.pp\\runs\\7a583677-10a5-4e70-af9e-a437aca2621d\\report.json",
+              "sha256": "e00de02396e3c3a14b663a2359569c56fc09e5d6b8163797d1cc9aa414502856",
+              "covered_modes": [
+                "mask-link-feedback"
+              ],
+              "scope": "Exact C0 MASK/LINK/disabled-SEQ FEEDBACK across every LUT/input, LUT3 wrap, post-filter/edge/sequencer LINK taps, own-pair even/odd FEEDBACK with independent data/stored states, and bounded forced non-inverting loops with disable/global/reset controls."
+            },
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-link-2026-11-17.json",
+              "sha256": "3ed5fa131cdc8a345ae6a52ebcb7d0bbf654315b05868a6138a5367af0932a35"
+            }
+          ],
+          "qualified_scope": "Exact C0 MASK/LINK/disabled-SEQ FEEDBACK across every LUT/input, LUT3 wrap, post-filter/edge/sequencer LINK taps, own-pair even/odd FEEDBACK with independent data/stored states, and bounded forced non-inverting loops with disable/global/reset controls."
         },
         {
           "id": "ac-input-routing",
@@ -21744,7 +21775,7 @@
             "Use independent internal DAC/scaler states to check LUTn receives AC CMPn on each input0/1/2 and both pass/invert truths.",
             "Include comparator enable/OUT controls and pair1/LUT3 observation; no external analog accuracy or full filter timing inference."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Use independent internal DAC/scaler states to check LUTn receives AC CMPn on each input0/1/2 and both pass/invert truths.",
+          "next_action": "Continue independent AC CMPn routing into every CCL LUT/input using internal DAC/scaler states, disabled/inverted controls and LUT3 observation. Keep ALT2, phase/clock/sleep/debug/loaded-pin modes and NVM timing discrepancies separate; do not repeat unchanged timing matrices.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
@@ -22000,12 +22031,13 @@
         "The known failing CCL self-test is repaired and paired; this does not qualify every CCL mode or pin.",
         "Full four-LUT truth (8192 input/table observations), 24 masked/disabled controls, both defined sequencer pairs (56 states), feedback/restoration/even-disable and bounded JK toggling pass in one frozen same-ELF hardware/Renode pair. The unchanged initial image isolates and verifies a stale timer-input RS initialization fix. 83 software cases pass. DFF/latch phase/filter/races, wider mux/tap, ALT2, loaded pads and full CCL/electrical coverage remain open.",
         "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work.",
-        "Independent CTRL/equal access now passes 6535 raw observations in 816 scenarios, including all 256 native CTRL patterns, populated-neighbour and all-valid-sequencer-mode holdouts. Exact C0 CTRL/LUT rejection is quiet; protected SEQ accesses report errors even for equal/reserved-only writes. Model33 misses 104 checks while hardware passes; unchanged firmware passes opt-in model34. The earlier 6111-observation pair supplies complementary all-LUT masks/lanes/local/reset controls. Only the reviewed register-reset-protection mode is promoted. 151 selected software cases, 8 diagnostic gate checks, four simulator regressions and restored normal C0 hello pass; failed diagnostic analyses remain non-passing. Broader CCL/board/electrical, ALT2 and NVM timing stay open."
+        "Independent CTRL/equal access now passes 6535 raw observations in 816 scenarios, including all 256 native CTRL patterns, populated-neighbour and all-valid-sequencer-mode holdouts. Exact C0 CTRL/LUT rejection is quiet; protected SEQ accesses report errors even for equal/reserved-only writes. Model33 misses 104 checks while hardware passes; unchanged firmware passes opt-in model34. The earlier 6111-observation pair supplies complementary all-LUT masks/lanes/local/reset controls. Only the reviewed register-reset-protection mode is promoted. 151 selected software cases, 8 diagnostic gate checks, four simulator regressions and restored normal C0 hello pass; failed diagnostic analyses remain non-passing. Broader CCL/board/electrical, ALT2 and NVM timing stay open.",
+        "MASK/LINK/FEEDBACK routing acceptance passes 300 cases/453 raw observations in a fresh same-ELF C0 silicon/Renode pair on unchanged model34. Primary and intentionally missing-primary wait guards, PAC/IRQ/clock/pin/bus cleanup, 134 software checks and base logic loadable equivalence pass. The initial 18-mismatch enabled-LUT configuration mistake is retained as an excluded simulation-only fixture diagnostic. Normal hello and all six protected PID/birth/HTTP states are restored/preserved. Only the reviewed routing/tap mode is promoted; full CCL/board/electrical, ALT2 and both NVM timing failures stay open."
       ],
-      "next_action": "Continue MASK/LINK/FEEDBACK across every LUT, including LUT3 wrap, both pair feedback and pre/post-filter/sequencer tap controls, with bounded disable/reset and independent internal stimuli. Keep the accepted register/CTRL recipes and source conflicts intact. ALT2 and NVM timing remain separate unresolved work.",
+      "next_action": "Continue independent AC CMPn routing into every CCL LUT/input using internal DAC/scaler states, disabled/inverted controls and LUT3 observation. Keep ALT2, phase/clock/sleep/debug/loaded-pin modes and NVM timing discrepancies separate; do not repeat unchanged timing matrices.",
       "gap": {
         "kind": "source_discrepancy_and_unverified_modes",
-        "detail": "Register/CTRL data and access-error acceptance is now scoped and checked. MASK/LINK/FEEDBACK wrap/tap position, broader routing, ALT2 source discrepancy, independent phase/filter/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
+        "detail": "MASK/LINK/FEEDBACK tap/wrap/forced-loop and register/reset acceptance are scoped and checked. Independent AC/TCC/serial routes, ALT2 discrepancy, wider phase/filter/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
       },
       "mode_sources": [
         {
@@ -28064,6 +28096,18 @@
       "mode_scopes_promoted": [
         "register-reset-protection"
       ]
+    },
+    {
+      "at": "2026-11-17T09:51:31.766862+00:00",
+      "event": "MASK/LINK/FEEDBACK routing acceptance passes 300 cases/453 raw observations in a fresh same-ELF C0 silicon/Renode pair on unchanged model34. Primary and intentionally missing-primary wait guards, PAC/IRQ/clock/pin/bus cleanup, 134 software checks and base logic loadable equivalence pass. The initial 18-mismatch enabled-LUT configuration mistake is retained as an excluded simulation-only fixture diagnostic. Normal hello and all six protected PID/birth/HTTP states are restored/preserved. Only the reviewed routing/tap mode is promoted; full CCL/board/electrical, ALT2 and both NVM timing failures stay open.",
+      "evidence": {
+        "path": "models/evidence/jh01-ccl-link-2026-11-17.json",
+        "sha256": "3ed5fa131cdc8a345ae6a52ebcb7d0bbf654315b05868a6138a5367af0932a35"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": [
+        "mask-link-feedback"
+      ]
     }
   ],
   "resolved_issues": [
@@ -28071,5 +28115,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T08:55:21.456839+00:00"
+  "last_progress": "2026-11-17T09:51:31.766862+00:00"
 }

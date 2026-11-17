@@ -1,5 +1,33 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 CCL routing/tap acceptance:** `ccllink` passes 300 cases/453
+observations in a fresh frozen same-ELF C0 silicon/Renode pair on unchanged
+model34. All LUT/input MASK/LINK/disabled-SEQ FEEDBACK rotations, LUT3 wrap,
+post-filter/edge/SEQ LINK and both-pair stored-state FEEDBACK have bounded
+controls. Forced non-inverting loops include disable/global/reset; no undefined
+oscillation or global-disable retention is claimed.
+
+The first simulation reference's 18 failures were an enabled-LUT fixture
+configuration mistake, retained and excluded. The corrected fixture uses a
+4096Hz CCL clock, periodic TC4 primary/SysTick deadman WFI waits and an
+intentional missing-primary guard. All ranges and IRQ/PAC/pin/bus/clock cleanup
+pass. 134 software checks pass; combined headers build separately and the base
+logic image retains identical loadable segments. Normal C0 hello is restored;
+all six protected PID/birth/HTTP identities survive, without visual recheck.
+
+Evidence `models/evidence/jh01-ccl-link-2026-11-17.json`; artifacts `jh01-ccl-link19`.
+Code `aea8d908322af2fed42c1155c9970f8970da2a4b` on `checkpoint/jh01-ccl-link-20261117` is local/unpushed;
+the following commit records evidence/checklist/docs. No full-matrix or new
+clean-clone acceptance. Prepare `--cases ccllink --freeze-ready`, freeze, run the
+existing native peripheral suite, then `analyze_ccl_link.py` with its snapshot.
+Catalog: 34 standard / 53 characterization / 36 workflows / 55 both.
+
+Only `mask-link-feedback` is promoted: modes now 722 todo / 100 in progress /
+10 passed; tasks still 7/66 passed, 59 unfinished. Full CCL/board/electrical,
+ALT2 and both NVM timing failures remain open. Next independently check AC CMPn
+on all CCL LUT/input selectors using DAC/scaler states and safe observers.
+
+
 **2026-11-17 CCL CTRL/equal access:** A separate `cclctrl` profile now passes
 6535 observations/816 scenarios in a fresh frozen same-ELF pair. All 256 CTRL
 patterns, populated-neighbour/SWRST controls, both sequencers and every valid

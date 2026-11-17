@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T09:51:31.766862+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-34",
+  "source": {
+    "branch": "checkpoint/jh01-ccl-link-20261117",
+    "parent": "fe871d1ed6e9a69f18036ccffc0222404590ec26",
+    "commit": "aea8d908322af2fed42c1155c9970f8970da2a4b",
+    "files_sha256": {
+      "tools/pp/ccl_fixture.py": "dd364bd5169b71307041e546414b13f24383a3155b69fc39a9641a010a62fd3f",
+      "firmware/hello/tests/ccllogic.c": "b6ac16b6a0e2d1d078c6a6fe1236c5cc3e56b4224e746fa52045476bbe152472",
+      "firmware/hello/tests/ccllink.c": "9416bde11c178b52a4252f4f83cc509fe4f9c8e013442673e40ac1aab374e3cc",
+      "firmware/hello/src/ccl_link_cases.h": "a749e68c149d193bdeaf96d791f824deff9020f4c2cbff3cc294ad13542422c7",
+      "scripts/prepare_firmware_peripheral_fixture.py": "d66b9de50f81c5a74e8f22c703816827444f5137a0984c7d276a02dca548653b",
+      "scripts/analyze_ccl_link.py": "475218c979058d247aaa8c5c4109bc8788bccdc8655a4f4e907a6cc278fb929a",
+      "tools/pp/qualification_freeze.py": "0bc3bfbcec5b15ebd4458aa8d045f1856858c15312fe0fbfd4d5983c1e2050fa",
+      "acceptance/selftests/ev29g58a.json": "78ffaf369c6a7c80f9ecf7330aa50991c782bd236c55e4d813e247efd52dee00",
+      "tests/test_ccl_link_fixture.py": "ceea0703ebebec11adbb63b6a5f1c99867b077049e3b9f50ddb33a11e6cb1410",
+      "tests/test_peripheral_fixture.py": "01cfa78a39477c107e4a39a5086eeb67a520117b42c34f8bd59ed7dc8607e3ce"
+    }
+  },
+  "scope": "Exact C0 MASK/LINK/disabled-SEQ FEEDBACK across every LUT/input, LUT3 wrap, post-filter/edge/sequencer LINK taps, own-pair even/odd FEEDBACK with independent data/stored states, and bounded forced non-inverting loops with disable/global/reset controls.",
+  "cases": 300,
+  "observations": 453,
+  "case_counts": {
+    "0": 72,
+    "1": 48,
+    "2": 72,
+    "3": 24,
+    "4": 48,
+    "5": 18,
+    "6": 18
+  },
+  "contract_sha256": "4a574110ce58bcf2e228c723803b7013ffcb0448386da42008082b712ca4baa2",
+  "firmware_sha256": "efd875eea3461e9adc5a6a111f439685033362505e81df887f9434f2ba344112",
+  "snapshot": {
+    "path": "E:\\pp-jh01-link19e\\p\\.pp\\qualification-freezes\\9bdd4122bbe94a5bba54f5de83b6a1fa.json",
+    "sha256": "7cdb120a3bd92794577c5bc2e0d91f844cb943e76759e8ef1e672de47d0dd838"
+  },
+  "archive": {
+    "path": "E:\\pp-jh01-link19e\\p\\.pp\\qualification-freezes\\9bdd4122bbe94a5bba54f5de83b6a1fa.zip",
+    "sha256": "0ac8820cbd3a0a824e6f39851e00fea5bffdc0894d5c750c9056b18ae1417960"
+  },
+  "child": {
+    "path": "E:\\pp-jh01-link19e\\p\\.pp\\runs\\7a583677-10a5-4e70-af9e-a437aca2621d\\report.json",
+    "sha256": "e00de02396e3c3a14b663a2359569c56fc09e5d6b8163797d1cc9aa414502856"
+  },
+  "raw_streams": {
+    "hardware": {
+      "passed": true,
+      "raw_sha256": "078d9f4ba73c56a3f15469b6be96f0849fb396a3f4ce97cd612049f2a152eda5",
+      "observations": 453,
+      "cases": 300,
+      "contract_sha256": "4a574110ce58bcf2e228c723803b7013ffcb0448386da42008082b712ca4baa2",
+      "observed_words_sha256": "ecf21a53d43a3d02e5e515c868ea8f668d4ce7489c277eaddc226dc57fde3207",
+      "firmware_exit": 0,
+      "wait_errors": 0,
+      "cleanup": {
+        "sync-errors": 0,
+        "restore-errors": 0,
+        "irq-errors": 0,
+        "pac-errors": 0
+      }
+    },
+    "renode": {
+      "passed": true,
+      "raw_sha256": "5eea1c913c486e1bf480f20dd8fe2a0ad2eed51503dcb30a2cd51475a370673d",
+      "observations": 453,
+      "cases": 300,
+      "contract_sha256": "4a574110ce58bcf2e228c723803b7013ffcb0448386da42008082b712ca4baa2",
+      "observed_words_sha256": "0c786612ce4ed92a6606004fc93732c69f397abf739d69ff916a6c90410598ce",
+      "firmware_exit": 0,
+      "wait_errors": 0,
+      "cleanup": {
+        "sync-errors": 0,
+        "restore-errors": 0,
+        "irq-errors": 0,
+        "pac-errors": 0
+      }
+    }
+  },
+  "timing_ranges_us": {
+    "early_sample_us": {
+      "hardware": {
+        "min": 46,
+        "max": 47,
+        "count": 72
+      },
+      "renode": {
+        "min": 41,
+        "max": 41,
+        "count": 72
+      }
+    },
+    "pulse_width_us": {
+      "hardware": {
+        "min": 246,
+        "max": 248,
+        "count": 24
+      },
+      "renode": {
+        "min": 244,
+        "max": 244,
+        "count": 24
+      }
+    },
+    "first_latency_us": {
+      "hardware": {
+        "min": 331,
+        "max": 465,
+        "count": 24
+      },
+      "renode": {
+        "min": 253,
+        "max": 483,
+        "count": 24
+      }
+    },
+    "prepare_us": {
+      "hardware": {
+        "min": 6,
+        "max": 6,
+        "count": 24
+      },
+      "renode": {
+        "min": 1,
+        "max": 1,
+        "count": 24
+      }
+    }
+  },
+  "wait_controls": {
+    "primary": "TC4 MC0, GCLK0/DIV1024",
+    "deadman": "50ms periodic CPU SysTick",
+    "primary_and_intentionally_missing_primary_both_checked": true,
+    "periodic_sources_avoid_check_WFI_race": true,
+    "normal_sleep_only": true,
+    "CCL_nominal_hz": 4096,
+    "settle_us": 2000
+  },
+  "model_behavior_changed": false,
+  "CCL_and_NVM_models_unchanged_from_control18": true,
+  "initial_excluded_reference": {
+    "run": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\reference-b.json",
+      "sha256": "695468232a54b5c10d465d7e0db57710209f896e86d05155f442e43e45cdb594"
+    },
+    "analysis": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\reference-b-analysis.json",
+      "sha256": "e0275175f14c47119af259b1c06c5f7da3d5bad21553aedbf897cdbd9037b014"
+    },
+    "plan": {
+      "path": "E:\\pp-jh01-link19b\\p\\.pp\\ccl-link-plan.json",
+      "sha256": "8250db606ccf47a71a55d855832eb4b8de75f69fb4eea94e4404570d224f3f2a"
+    },
+    "firmware": {
+      "path": "E:\\pp-jh01-link19b\\p\\build\\pic32cm_jh01_cnano\\ccllink.elf",
+      "sha256": "2f74955885b60c0ee294c546424b6db54872cb161b52208a812e4a6ef3ac129a"
+    },
+    "physical_programming": false,
+    "accepted": false,
+    "mismatches": 18,
+    "reason": "Fixture reconfigured an enabled even LUT. Local protection correctly ignored the configuration. Disable before reconfiguration fixes the fixture; this is not a simulator defect."
+  },
+  "test_clock_reason": "The original 1024Hz reference takes 144.75 host seconds. A 4096Hz test clock retains over eight settling cycles and the full 300-case scope within the existing 60-second saved-workflow limit. Early-sample and pulse windows scale with this clock; no production model timing changes.",
+  "selected_software_tests_passed": 134,
+  "base_logic_loadable_equivalence": {
+    "loadable_segments_identical": true,
+    "images": [
+      {
+        "path": "E:\\pp-jh01-ccl16b\\p\\build\\pic32cm_jh01_cnano\\ccllogic.elf",
+        "elf_sha256": "a88831f7609cee23d3186b41a213a4c69095ad2d19127a295feab0bea96f2470",
+        "segments": [
+          {
+            "address": 0,
+            "bytes": 5316,
+            "sha256": "740dbe2a4a838d6464bf77dda4a4e1c1e54b854f73d883b224f0eed0485d23ef"
+          },
+          {
+            "address": 5316,
+            "bytes": 116,
+            "sha256": "74b1cd17b8c3b6c0f7899482bc40aa547469f74f4624578490d83e90c8e34c63"
+          }
+        ]
+      },
+      {
+        "path": "E:\\pp-jh01-link19-combined2\\p\\build\\pic32cm_jh01_cnano\\ccllogic.elf",
+        "elf_sha256": "36a8587ba51b407ceeb9b9d4d961d68842cdbfb91c9c6cdaba0d7729bd64841a",
+        "segments": [
+          {
+            "address": 0,
+            "bytes": 5316,
+            "sha256": "740dbe2a4a838d6464bf77dda4a4e1c1e54b854f73d883b224f0eed0485d23ef"
+          },
+          {
+            "address": 5316,
+            "bytes": 116,
+            "sha256": "74b1cd17b8c3b6c0f7899482bc40aa547469f74f4624578490d83e90c8e34c63"
+          }
+        ]
+      }
+    ]
+  },
+  "normal_hello_restored": true,
+  "protected_sessions": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\preserved-sessions.json",
+    "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+  },
+  "mode_scopes_promoted": [
+    "mask-link-feedback"
+  ],
+  "whole_CCL_qualified": false,
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "catalog": {
+    "standard": 34,
+    "with_characterization": 53,
+    "with_workflows": 36,
+    "with_both": 55
+  },
+  "limitations": [
+    "One physical C0 board and three unloaded observation pads; OUT3 has no invented bonded pad and is observed indirectly through LINK or the pair sequencer.",
+    "No assertion of a stable unsupported combinational oscillation, exact phase, global-disable storage retention, short-pulse/filter rejection, clock loss, standby, full debugging or electrical/PVT behavior.",
+    "The WFI primary/deadman tests validate this fixture normal-sleep wait mechanism, not complete TC4/SysTick/NVIC/PM qualification.",
+    "CCL and NVM model behavior are unchanged. Full prior-matrix and new clean-clone acceptance were not rerun; recent checkpoints remain local/unpublished.",
+    "ALT2 timer taps and both historical NVM timing divergences remain unresolved. Manufacturing-ready complete circuit and wider board qualification remain open."
+  ],
+  "next_action": "Continue independent AC CMPn routing into every CCL LUT/input using internal DAC/scaler states, disabled/inverted controls and LUT3 observation. Keep ALT2, phase/clock/sleep/debug/loaded-pin modes and NVM timing discrepancies separate; do not repeat unchanged timing matrices.",
+  "artifacts": {
+    "software-full.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\software-full.xml",
+      "sha256": "aef739f66cb36c6ded772429231dab89a2f4aba343fc966184192275b3091e88"
+    },
+    "software-selected.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\software-selected.xml",
+      "sha256": "c91d3d3ecc0315d02384b37330bc6cd8817172f430f64ee3b09eb606837d73d7"
+    },
+    "native-e.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\native-e.json",
+      "sha256": "80d1b074214d4931a78b02d02853a2865d0e6952fcee154f4ba0ce9d25875d8c"
+    },
+    "analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\analysis.json",
+      "sha256": "3b9433388d41b8d67869b25021c7e3efb5e87da7bad05c1005e54d9b3603a3b9"
+    },
+    "reference-e.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\reference-e.json",
+      "sha256": "e11ef4b4349ca24dd1b0102128345ea0a76d5b0f20b6c8de8c2c8697bbd94a6e"
+    },
+    "reference-b.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\reference-b.json",
+      "sha256": "695468232a54b5c10d465d7e0db57710209f896e86d05155f442e43e45cdb594"
+    },
+    "reference-b-analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\reference-b-analysis.json",
+      "sha256": "e0275175f14c47119af259b1c06c5f7da3d5bad21553aedbf897cdbd9037b014"
+    },
+    "base-equivalence.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\base-equivalence.json",
+      "sha256": "0832f940fba6bf7d4239e42b4084e3e77db20a71e5a345067f63754e10d9a548"
+    },
+    "freeze-verification.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\freeze-verification.json",
+      "sha256": "6ba060c957628b3433c3d29aa9b50eedd4e5d8e5847d90ed2c4e3d54439cb8fa"
+    },
+    "restore.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\restore.json",
+      "sha256": "b5ed5b7fa21e6a861d419e336d5bef7c5bbc5d140859eedf12bfd36c71ac6130"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\restoration-check.json",
+      "sha256": "6547a7a1a30f740f6fb4cfc04349654ed73e44ef9d73b86f3a54cb2cdbc72032"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\preserved-sessions.json",
+      "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+    },
+    "ledger-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\ledger-software.xml",
+      "sha256": "de73cb69c058c5a7dbb288c42370847178baeaefdf3034a561b5bd1e27aed7ee"
+    },
+    "registry-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\registry-software.xml",
+      "sha256": "098b030248361b58a81f5a1609890d70c29ecf491f16e4ff7d62b32ba6be6404"
+    },
+    "goal-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-link19\\goal-check.json",
+      "sha256": "90c1ee3a99b2bde4b410170e787cc9cf5565ace9068e95e663384719703cbbc5"
+    }
+  },
+  "post_evidence_ledger_checks_passed": 47,
+  "post_evidence_registry_checks_passed": 9
+}
