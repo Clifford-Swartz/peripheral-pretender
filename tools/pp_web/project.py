@@ -282,6 +282,10 @@ class Project:
                           p["id"], PARTS[p["type"]]["name"],
                           {k: v for k, v in p.items()
                            if k not in ("x", "y", "rot", "plug", "id", "type", "pressed")})
+            # Derived from the same definitions the electrical solver uses.
+            # Packaged ICs and Clicks have no generic load model in that solve.
+            if not PARTS[p["type"]].get("packaged") and p["type"] != "click":
+                c["solver_terminals"] = list(PARTS[p["type"]]["terminals"])
             if p["id"] in noted:
                 # Its role, where its value is from, and the rest its
                 # record says (the Click it was part of, a gap)

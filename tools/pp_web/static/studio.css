@@ -65,6 +65,14 @@ body:not([data-design-view="simulation"]) #palette { display:none; }
 #project-inspector dt { margin-top:12px; color:var(--muted); font-size:12px; text-transform:capitalize; }
 #project-inspector dd { margin:4px 0; font-size:12px; overflow-wrap:anywhere; }
 .project-muted { color:var(--muted); font-size:11px; }
+.project-net-signal { margin:12px 0; padding:10px; border:1px solid #354151; border-radius:4px; }
+.project-net-signal h4 { margin:0 0 8px; font-size:12px; font-weight:500; }
+.project-net-signal p { overflow-wrap:anywhere; }
+#project-net-value { font:12px Consolas,monospace; line-height:1.5; color:#96dfe3; }
+.project-net-signal svg { width:100%; display:block; }
+.project-net-signal text { fill:#91a8b5; }
+.project-net-signal line { stroke:#29424c; stroke-width:.5; }
+.project-net-signal polyline { fill:none; stroke:#65ffe0; stroke-width:1.5; }
 .project-pin { display:flex; gap:12px; justify-content:space-between; padding:5px 0;
   font:11px Consolas,monospace; border-bottom:1px solid #28303a; }
 .project-pin span:last-child { color:#96dfe3; }

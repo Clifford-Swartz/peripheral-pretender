@@ -5,6 +5,8 @@ const Studio = (() => {
   let box = [0, 0, 900, 520], signature = "";
   let wireStart = null, connection = null, busy = false, pinGesture = null;
   let pinLocations = {};
+  const signalModel = new PCBProbe.Model(), signalHistory = new PCBProbe.History();
+  let signalBinding = null, signalKey = '', signalValue = null, signalChart = null, signalCaption = null;
   // Circuit draws every pin of a symbol; the ones asked to hide their
   // unused pins are in the project's view state (views.circuit.hide_unused)
   const hidesUnused = id => (project?.views.circuit.hide_unused || []).includes(id);
@@ -140,12 +142,41 @@ const Studio = (() => {
     }
     const note = document.createElement("p"); note.className = "project-muted";
     note.textContent = "The same net is selected in Circuit, PCB and Simulation.";
-    panel.append(title, subtitle, rows, note);
+    const signal = document.createElement('section'); signal.className = 'project-net-signal';
+    signal.setAttribute('aria-label', 'Simulated signal');
+    const heading = document.createElement('h4'); heading.textContent = 'Simulated signal';
+    signalValue = document.createElement('p'); signalValue.id = 'project-net-value';
+    signalChart = svgEl('svg', {viewBox:'0 0 400 48', role:'img'});
+    signalCaption = document.createElement('p'); signalCaption.className = 'project-muted';
+    signal.append(heading, signalValue, signalChart, signalCaption);
+    signalBinding = PCBProbe.netBinding(project, net.id);
+    const key = JSON.stringify([project.id, net.id, signalBinding]);
+    if (key !== signalKey) { signalHistory.clear(); signalKey = key; }
+    panel.append(title, subtitle, signal, rows, note);
+    renderSignal();
+  }
+  function renderSignal() {
+    if (!signalValue || !signalBinding) return;
+    const reading = signalModel.read(signalBinding), now = performance.now();
+    if (signalValue.textContent !== reading.text) signalValue.textContent = reading.text;
+    signalHistory.record(reading.level, now);
+    const history = signalHistory.view(now);
+    signalChart.replaceChildren();
+    for (const [level,y] of [['HIGH',10],['LOW',38]]) {
+      signalChart.append(svgEl('text', {x:0,y:y+3,'font-size':8}, level));
+      signalChart.append(svgEl('line', {x1:32,y1:y,x2:392,y2:y}));
+    }
+    for (const points of history.paths) signalChart.append(svgEl('polyline', {points:points.map(([x,y])=>`${x+32},${y}`).join(' ')}));
+    if (!history.paths.length) signalChart.append(svgEl('text', {x:45,y:27,'font-size':10}, 'No digital samples'));
+    signalChart.setAttribute('aria-label', `Sampled digital history: ${history.changes} observed changes over 10 seconds. Host arrival times.`);
+    signalCaption.textContent = `Simulation only · last 10 s · ${history.changes} observed change${history.changes===1?'':'s'}. History uses host arrival times.`;
   }
   function renderInspector() {
+    signalValue = signalChart = signalCaption = null;
     const panel = $("component-details"); panel.replaceChildren();
     const net = chosenNet();
     if (net) { renderNet(panel, net); return; }
+    signalBinding = null; signalKey = ''; signalHistory.clear();
     const c = project.components.find(c => c.id === chosen);
     if (!c) {
       panel.textContent = "Select a component to inspect its package and connections.";
@@ -205,7 +236,10 @@ const Studio = (() => {
       row.disabled=pin.connectable===false||busy;
       row.setAttribute("aria-pressed",String(wireStart===pin.id));
       const p = document.createElement("span"); p.textContent = pin.number===pin.name.toLowerCase() ? pin.name : `${pin.number} · ${pin.name}`;
-      const n = document.createElement("span"); n.textContent = net?.name || (pin.connectable===false?"NC":"Open");
+      const n = document.createElement("span"); n.textContent = net?.name || (pin.connectable===false?(pin.name==='NC'?'NC':'Unavailable'):"Open");
+      if (pin.connectable === false) row.title = pin.name === 'NC'
+        ? 'Intentionally unconnected terminal; no simulator signal.'
+        : 'No verified simulator mapping for this terminal.';
       if (net) {
         // The net's name selects the net, in every view
         n.className = "project-pin-net"; n.title = "Select net " + net.name;
@@ -485,7 +519,12 @@ const Studio = (() => {
     $("circuit-fit").onclick=()=>{box=JSON.parse(svg.dataset.bounds||"[0,0,900,520]");svg.setAttribute("viewBox",box.join(" "));};
     setView(view,false);
   }
-  return {init, selectComponent, showView:setView, revealProbe(net,gpio,next){
+  return {init, selectComponent, showView:setView, signal(message) {
+    if (!['workspace','benchstate','status','levels','pins','clickstate','reset','disconnected'].includes(message.type)) return;
+    signalModel.message(message);
+    if (message.type === 'workspace' || message.type === 'disconnected') signalHistory.record(undefined, performance.now());
+    renderSignal();
+  }, revealProbe(net,gpio,next){
     const key=gpio?.match(/^pin:([^/]+)\//)?.[1];
     if(next==='simulation'&&key&&twins[key])select(key);
     if(net)selectNet(net);

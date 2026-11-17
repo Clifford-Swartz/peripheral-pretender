@@ -18,6 +18,22 @@ def circuit(app):
     return app.project_document()
 
 
+def test_solver_terminals_are_derived_without_claiming_packaged_ic_models():
+    from tools.pp_web.bench import PARTS
+    packaged = next(k for k, spec in PARTS.items() if spec.get('packaged'))
+    app = App('ev29g58a', None)
+    app.load_bench({'parts': [{'id': 'r1', 'type': 'resistor', 'x': 0, 'y': 0},
+                              {'id': 'c1', 'type': 'capacitor', 'x': 30, 'y': 0},
+                              {'id': 'u1', 'type': packaged, 'x': 60, 'y': 0}],
+                    'wires': []})
+    doc = app.project_document()
+    by_source = {c['source']: c for c in doc['components']}
+    assert by_source['part:r1']['solver_terminals'] == ['a', 'b']
+    assert by_source['part:c1']['solver_terminals'] == ['a', 'b']
+    assert 'solver_terminals' not in by_source['part:u1']
+    assert 'solver_terminals' not in by_source['twin:b1']
+
+
 def test_package_pin_aliases_are_the_same_logical_pin():
     app = App("chip-avr64ea48-tqfp48", None)
     doc = circuit(app)

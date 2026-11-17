@@ -164,5 +164,34 @@ GUI SW0 press acknowledged by firmware. The board PCB view explicitly has no
 footprint; it does not establish manufacturing or physical pin qualification.
 MC00 LED/button/console checks pass in Renode and QEMU on a repeat; one initial
 Renode timing sample was outside the existing window and is retained without a
-cause or reliability-fix claim. Wider signal telemetry, unsupported terminal
-feedback and exact QFN48 chip/pad UI acceptance remain work.
+cause or reliability-fix claim. Full signal/terminal UI acceptance and exact
+QFN48 chip/pad UI acceptance remain work.
+
+## Shared net signals (2026-11-16)
+
+Selecting a net in Circuit, PCB or Simulation now shows **Simulated signal**
+in the shared Inspector. It reuses the physical-pad probe's read-only telemetry
+model. Membership follows the net UUID and its exact endpoint aliases; renaming
+a net to a GPIO name cannot create a signal mapping. Sampled GPIO levels,
+available solver voltages and registered peripheral-output telemetry are shown
+only when their sources supply them. The graph derives `solver_terminals` from
+the existing bench definitions, so resistor/capacitor nodes can retain solver
+voltages without declaring a packaged IC output modeled.
+
+Stopped/disconnected sources, conflicting GPIO samples and unsupported terminals
+are explicit. Missing or malformed port values cannot become LOW; bit indices
+outside a 32-bit port cannot wrap. A workspace snapshot of an already-running
+engine initializes its lifecycle correctly while discarding previous samples.
+Disabled non-NC terminals are labeled Unavailable rather than NC.
+
+The chart retains at most 256 observations over ten seconds using host arrival
+times. It is sampled digital history, not reconstructed bus edges, simulated
+time, physical measurements or timing qualification. Analog values do not imply
+a digital threshold. Reset/reconnect gaps do not count as observed transitions.
+
+The probe suite, 58 graph/view/probe Python cases and a read-only exact-C0
+Renode stream check pass. A browser DOM observation showed PA19 LOW and 40
+observed changes over ten seconds. Screenshot capture then timed out and browser
+control disconnected. Layout/screenshot review, GUI Stop/Run, shared-view history
+and unsupported-terminal interaction remain unaccepted, as does the exact QFN48
+component/pad path. See `models/evidence/jh01-net-probe-2026-11-16.json`.

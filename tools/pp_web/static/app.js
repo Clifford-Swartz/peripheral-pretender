@@ -86,7 +86,11 @@ function connect() {
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   ws = new WebSocket(url);
   ws.onmessage = (e) => handle(JSON.parse(e.data));
-  ws.onclose = () => { if(typeof PCB!=="undefined")PCB.signal({type:'disconnected'}); setStatus("error", "disconnected"); setTimeout(connect, 1000); };
+  ws.onclose = () => {
+    if(typeof PCB!=="undefined")PCB.signal({type:'disconnected'});
+    if(typeof Studio!=="undefined")Studio.signal({type:'disconnected'});
+    setStatus("error", "disconnected"); setTimeout(connect, 1000);
+  };
 }
 
 // To the engine; what the side panel sends is for the selected board
@@ -1369,6 +1373,7 @@ function onWorkspace(msg) {
 
 function handle(msg) {
   if(typeof PCB!=="undefined")PCB.signal(msg);
+  if(typeof Studio!=="undefined")Studio.signal(msg);
   switch (msg.type) {
   case "workspace": onWorkspace(msg); return;
   case "packs": if (typeof Workspace !== "undefined") Workspace.packs(msg); return;

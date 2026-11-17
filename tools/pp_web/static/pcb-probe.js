@@ -1,6 +1,40 @@
-// Read-only simulator telemetry for a selected physical pad.
+// Read-only simulator telemetry for a selected pad or shared circuit net.
 'use strict';
 const PCBProbe = (() => {
+  const gpio = endpoint => {
+    const p = /^pin:([^/]+)\/P([A-Z])(\d+)$/.exec(endpoint);
+    return p && Number(p[3]) < 32 ? p : null;
+  };
+  const word = value => Number.isInteger(value) && value >= -0x80000000 && value <= 0xffffffff;
+  // Resolve identities from the project graph, never from a displayed net name.
+  function netBinding(project, id) {
+    const net = project?.nets.find(n => n.id === id);
+    if (!net) return null;
+    const members = new Set(net.pins), ends = new Set(net.rails.map(r => 'rail:' + r));
+    let electrical = false;
+    for (const c of project.components) for (const p of c.pins) {
+      if (!members.has(p.id)) continue;
+      for (const end of p.endpoints) ends.add(end);
+      if (c.solver_terminals?.includes(p.number)) electrical = true;
+    }
+    const endpoints = [...ends].sort(), owners = [...new Set(endpoints.map(e => /^(?:pin|hole|slot):([^/]+)\//.exec(e)?.[1]).filter(Boolean))].sort();
+    const binding = {status:'mapped', endpoints, owners};
+    if (endpoints.some(e => gpio(e) || e.startsWith('rail:'))) return binding;
+    const sources = new Map(), reasons = new Set();
+    for (const pads of Object.values(project.pcb_probe_bindings || {})) for (const pad of Object.values(pads)) {
+      if (pad.status !== 'mapped' || !pad.endpoints?.some(e => ends.has(e))) continue;
+      if (pad.unavailable) reasons.add(pad.unavailable);
+      if (pad.telemetry) {
+        const s = pad.telemetry;
+        sources.set(JSON.stringify([s.kind,s.twin,s.property,s.bit]), s);
+      }
+    }
+    if (sources.size > 1) binding.unavailable = 'Multiple peripheral models claim this net; inspect model bindings.';
+    else if (reasons.size) binding.unavailable = [...reasons].sort().join(' ');
+    else if (sources.size === 1) binding.telemetry = sources.values().next().value;
+    else if (!electrical) binding.unavailable = 'No digital or electrical probe model is registered for these terminals.';
+    return binding;
+  }
   class Model {
     constructor(){this.clear();}
     clear(){this.targets={};this.nets={};this.solver='';this.connected=false;}
@@ -8,7 +42,7 @@ const PCBProbe = (() => {
       if(m.type==='disconnected'){this.clear();return;}
       if(m.type==='workspace'){
         this.clear();this.connected=true;
-        for(const t of m.twins)this.targets[t.key]={state:'idle',levels:{},pins:{},clicks:{}};
+        for(const t of m.twins)this.targets[t.key]={state:t.engine_running?'running':'idle',levels:{},pins:{},clicks:{}};
       }
       if(m.type==='benchstate'){this.nets=m.nets||{};this.solver=m.solver||'dc';}
       if(!m.twin)return;
@@ -28,21 +62,22 @@ const PCBProbe = (() => {
       if(binding.status!=='mapped')return {text:({mechanical:'Mechanical hole; no electrical signal.',no_connect:'Intentionally unconnected pad; no simulator signal.',unmapped:'No verified simulator mapping for this pad.',stale:'Circuit changed since PCB import. Reimport to reconnect signals.',conflict:'PCB net maps to different simulator nets; signal unavailable.'})[binding.status]||'Signal unavailable.'};
       if(!this.connected)return {text:'Simulator disconnected; waiting for fresh telemetry.'};
       if(binding.unavailable)return {text:'Mapped · '+binding.unavailable};
+      if(binding.owners?.length&&!binding.owners.some(key=>this.targets[key]?.state==='running'))return {text:'Simulator stopped; run firmware to see this signal.'};
       if(binding.telemetry){
         const source=binding.telemetry,t=this.targets[source.twin];
         if(t?.state!=='running')return {text:'Simulator stopped; run firmware to see this signal.'};
         const value=t.clicks[source.property];
-        if(typeof value!=='number'||!Number.isFinite(value))return {text:'Mapped; waiting for peripheral model telemetry.'};
+        if(!word(value)||!Number.isInteger(source.bit)||source.bit<0||source.bit>31)return {text:'Mapped; waiting for peripheral model telemetry.'};
         const level=(value>>>source.bit)&1;
         return source.kind==='indicator_bit'?{text:`LED ${level?'ON':'OFF'} · peripheral model; pad voltage not modelled.`}:{text:`${level?'HIGH':'LOW'} · latched 74HC595 output · peripheral model`,level};
       }
-      const ends=binding.endpoints||[],gpios=ends.map(e=>/^pin:([^/]+)\/P([A-Z])(\d+)$/.exec(e)).filter(Boolean);
+      const ends=binding.endpoints||[],gpios=ends.map(gpio).filter(Boolean);
       if(gpios.length&&!gpios.some(p=>this.targets[p[1]]?.state==='running'))return {text:'Simulator stopped; run firmware to see this signal.'};
       const readings=[];
       for(const p of gpios){
         const t=this.targets[p[1]],group=p[2].toLowerCase(),bit=Number(p[3]);
         if(t?.state!=='running')continue;
-        if(Object.hasOwn(t.levels,group))readings.push({level:(t.levels[group]>>>bit)&1,pad:`${p[1]}/P${p[2]}${p[3]}`,drive:t.pins[group]?.[bit]});
+        if(word(t.levels[group]))readings.push({level:(t.levels[group]>>>bit)&1,pad:`${p[1]}/P${p[2]}${p[3]}`,drive:t.pins[group]?.[bit]});
       }
       const levels=new Set(readings.map(r=>r.level));
       if(levels.size>1)return {text:'Conflicting GPIO samples on this net; inspect simulator wiring.'};
@@ -87,6 +122,6 @@ const PCBProbe = (() => {
     const nets=project.nets.filter(n=>n.pins.some(p=>members.has(p))||n.rails.some(r=>ends.has('rail:'+r)));
     return {net:nets.length===1?nets[0].id:null,gpio:[...ends].find(e=>/^pin:[^/]+\/P[A-Z]\d+$/.test(e))};
   }
-  return {Model,History,navigation};
+  return {Model,History,navigation,netBinding};
 })();
 if(typeof module!=='undefined')module.exports=PCBProbe;

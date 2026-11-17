@@ -67,3 +67,78 @@ const snapshot=new Model();snapshot.message({type:'workspace',twins:[{key:'b1'}]
 snapshot.message({type:'benchstate',nets:{'rail:3V3':3.3},solver:'dc'});
 snapshot.message({type:'status',twin:'b1',state:'running'});
 assert.equal(snapshot.read({status:'mapped',endpoints:['rail:3V3']}).volts,3.3);
+
+const {netBinding}=require('../../tools/pp_web/static/pcb-probe.js');
+const graph={components:[{pins:[
+  {id:'one',endpoints:['hole:b1/J5.29','pin:b1/PA27']},
+  {id:'alias',endpoints:['hole:b1/J5.6','pin:b1/PA27']},
+  {id:'other',endpoints:['pin:b2/PA27']},
+  {id:'rail',endpoints:['hole:b1/J5.43','rail:3V3']},
+  {id:'analog',endpoints:['U2.out']},
+  {id:'shift',endpoints:['U3.15']},
+  {id:'invalid',endpoints:['pin:b1/PA32']},
+]}],nets:[
+  {id:'gpio',name:'Anything',pins:['one','alias'],rails:[]},
+  {id:'supply',name:'3V3',pins:['rail'],rails:['3V3']},
+  {id:'no-model',name:'PA27',pins:['analog'],rails:[]},
+  {id:'shift-out',name:'Shift',pins:['shift'],rails:[]},
+  {id:'bad-bit',name:'PA32',pins:['invalid'],rails:[]},
+],pcb_probe_bindings:{U3:{15:{status:'mapped',endpoints:['U3.15'],telemetry:{kind:'model_bit',twin:'b1',property:'ext2.outputs',bit:0}}}}};
+const shared=netBinding(graph,'gpio');
+assert.deepEqual(shared.endpoints,['hole:b1/J5.29','hole:b1/J5.6','pin:b1/PA27']);
+assert.deepEqual(shared.owners,['b1']);
+graph.nets[0].name='Different name';
+assert.deepEqual(netBinding(graph,'gpio'),shared); // Display labels never create identities.
+assert.equal(netBinding(graph,'missing'),null);
+assert.match(netBinding(graph,'no-model').unavailable,/No digital or electrical/);
+assert.match(netBinding(graph,'bad-bit').unavailable,/No digital or electrical/);
+assert.equal(netBinding(graph,'shift-out').telemetry.property,'ext2.outputs');
+graph.pcb_probe_bindings.U3[16]={status:'mapped',endpoints:['U3.15'],telemetry:{kind:'model_bit',twin:'b1',property:'ext2.outputs',bit:1}};
+assert.match(netBinding(graph,'shift-out').unavailable,/Multiple peripheral models/);
+delete graph.pcb_probe_bindings.U3[16];
+graph.pcb_probe_bindings.U3[15].unavailable='Analog voltage unavailable.';
+assert.equal(netBinding(graph,'shift-out').unavailable,'Analog voltage unavailable.');
+graph.pcb_probe_bindings.U3[15].status='stale';
+assert.equal(netBinding(graph,'shift-out').telemetry,undefined);
+
+const live=new Model();
+live.message({type:'workspace',twins:[{key:'b1',engine_running:'renode'},{key:'b2'}]});
+assert.match(live.read(shared).text,/waiting for a simulator sample/);
+live.message({type:'levels',twin:'b1',levels:{a:1<<27}});
+assert.equal(live.read(shared).level,1); // An already-running workspace needs no later status event.
+for(const value of [undefined,null,NaN,Infinity,1.25,2**32,'0']){
+  live.message({type:'levels',twin:'b1',levels:{a:value}});
+  assert.equal(live.read(shared).level,undefined); // Missing/malformed telemetry must not invent LOW.
+}
+live.message({type:'levels',twin:'b1',levels:{a:-2147483648}});
+assert.equal(live.read({status:'mapped',endpoints:['pin:b1/PA31']}).level,1);
+assert.equal(live.read({status:'mapped',endpoints:['pin:b1/PA32']}).level,undefined);
+live.message({type:'benchstate',nets:{'rail:3V3':3.3}});
+assert.equal(live.read(netBinding(graph,'supply')).volts,3.3);
+live.message({type:'status',twin:'b1',state:'idle'});
+live.message({type:'benchstate',nets:{'rail:3V3':3.3}}); // A late solver frame is not fresh board telemetry.
+assert.match(live.read(netBinding(graph,'supply')).text,/stopped/);
+assert.equal(live.read(netBinding(graph,'supply')).volts,undefined);
+live.message({type:'workspace',twins:[{key:'b1',engine_running:'renode'},{key:'b2',engine_running:'renode'}]});
+assert.equal(live.read(shared).level,undefined); // Reconnect clears the previous samples.
+assert.equal(live.read(netBinding(graph,'supply')).volts,undefined);
+live.message({type:'levels',twin:'b1',levels:{a:1<<27}});
+live.message({type:'levels',twin:'b2',levels:{a:0}});
+assert.match(live.read({...shared,endpoints:[...shared.endpoints,'pin:b2/PA27']}).text,/Conflicting GPIO/);
+live.message({type:'reset',twin:'b1'});
+assert.equal(live.read(shared).level,undefined);
+live.message({type:'disconnected'});
+assert.match(live.read(shared).text,/disconnected/);
+assert.equal(live.read(shared).volts,undefined);
+graph.components.push({solver_terminals:['b'],pins:[{id:'resistor',number:'b',endpoints:['R1.b']}]});
+graph.nets.push({id:'divider',name:'Divider midpoint',pins:['resistor'],rails:[]});
+const divider=netBinding(graph,'divider');
+assert.equal(divider.unavailable,undefined);
+live.message({type:'workspace',twins:[]});
+assert.equal(live.read(divider).volts,undefined); // A declared solver capability is not a voltage sample.
+live.message({type:'benchstate',nets:{'R1.b':1.65},solver:'dc'});
+assert.equal(live.read(divider).volts,1.65);
+assert.equal(live.read(divider).level,undefined); // Analog voltage does not invent a digital threshold.
+graph.pcb_probe_bindings.U4={1:{status:'mapped',endpoints:['R1.b'],unavailable:'Unsupported amplifier output.'}};
+assert.equal(netBinding(graph,'divider').unavailable,'Unsupported amplifier output.');
+console.log('Shared net probes: graph identity, aliases, model coverage, running reconnect, invalid samples and late stopped frames passed');
