@@ -1,0 +1,368 @@
+{
+  "schema": "pp-board-ui-check/1",
+  "status": "partial",
+  "created_utc": "2026-11-17T04:59:53.077606+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "scope": "Generated U5B footprint, legacy PCB pad probing, source identities, persistence and review CAM; no physical action or complete-circuit qualification.",
+  "source": {
+    "branch": "checkpoint/jh01-qfn48-pcb-20261116",
+    "commit": "407c7d741f9616b41f4a4de38ea4358f2770c5ac",
+    "parent": "4df5c41f89fa09a50eed9410871b79bd51341f5f",
+    "files_sha256": {
+      "scripts/build_chip_packages.py": "dd1134ee94f7d05c129fe59b34dfd77f7c574ec32d50af34caa258a7589abd75",
+      "scripts/build_qfn_footprints.py": "ce5c14b96cd402799fb3582fde0adfb43167915feca67be1a34a4aa6fd27d862",
+      "tools/pp_web/chips/catalog.json": "e17d9cd679bb72cde9bcd698efc64eefaaa398b6ea39e5344e58e96d3a5e8dbc",
+      "tools/pp_web/boards/chip-pic32cm5164jh01048-qfn48/board.json": "edfffdedd1aa42615d959d9aa852370b3a328911f9d29571b229e65660ed6353",
+      "tools/pp_web/footprints/Microchip_U5B_QFN-48-1EP_7x7mm_P0.5mm_EP5.25x5.25mm.kicad_mod": "5ab508ec9521527811f8a226a810efe5feeba99ec2d4ac45a705ea2822a5b150",
+      "tools/pp_web/footprints/ATTRIBUTION.txt": "b4f73f260de8bd0d471e07688fc48c381931d4e0001793f36121c22b65089e81",
+      "tools/pp_web/pcb.py": "e7c5046e94e62e0aba011a7512722f1b35d812487f73b015ca3b4c0668596f08",
+      "tools/pp_web/pcb_export.py": "a22a2b88b3b0c12879650295b873692404ea88f8d7bf465e91a70b6e64f2a6a4",
+      "tools/pp_web/pcb_probe.py": "dea0fed95e8977be20cb79cb77b66a80908756d1dc0ef7369203ff93a24b22fd",
+      "tests/web/test_qfn_land_pattern.py": "399cdc5b5010232efcc81c985d02de09fa23e720fb61f5dc7687afea40c3cef9",
+      "docs/design/renode-workspace.md": "44a82f591174404ad77d4e4f5aae8a9fab66a1bb9aea54cebea223d36980ab0c"
+    },
+    "pushed": false
+  },
+  "checks": {
+    "python_cases_passed": 81,
+    "qemu_cases_deselected": 4,
+    "python_cases_skipped": 0,
+    "generated_copper_pads": 49,
+    "generated_paste_apertures": 64,
+    "gpio_identities_clicked_in_browser": 38,
+    "live_pad28_pa19": true,
+    "unmodeled_package_terminals_explicit": true,
+    "ep_ground_remove_roundtrip": true,
+    "physical_copper_route_and_both_pad_highlight": true,
+    "layout_graph_bindings_preserved_across_server_restart": true,
+    "selected_pad_stop_run_recovery": true,
+    "rust_and_python_cam_independent_readback": true,
+    "browser_review_zip_independent_readback": true,
+    "generator_cli_idempotence": true,
+    "native_edited_kicad_board_roundtrip": false,
+    "routed_digital_simulation_mode_acceptance": false,
+    "complete_support_circuit_qualified": false,
+    "whole_board_qualified": false,
+    "physical_programming": false
+  },
+  "generation": {
+    "ok": true,
+    "changed_existing_generated_files": [
+      "tools\\pp_web\\boards\\chip-pic32cm5164jh01048-qfn48\\board.json"
+    ],
+    "unchanged_generated_files": 15,
+    "footprint": "Microchip_U5B_QFN-48-1EP_7x7mm_P0.5mm_EP5.25x5.25mm",
+    "copper_contacts": 49,
+    "paste_windows": 16,
+    "stencil_window_coverage_percent": 70.24,
+    "choices": "Generated from reviewed manufacturer land dimensions. Optional center land uses the published 5.25 mm maximum. Capsule contact ends and sixteen 1.1 mm stencil windows are engineering choices; review stencil thickness/paste process with the assembler. No thermal vias or internal EP-to-ground tie. Not electrical/manufacturing qualification."
+  },
+  "browser_cam": {
+    "ok": true,
+    "downloaded_through_browser": true,
+    "mode": "review",
+    "cam_engine": "pp-eda 0.1.0",
+    "copper_flashes": 51,
+    "paste_apertures": 66,
+    "pin28_copper_position_verified": true,
+    "full_ep_paste_absent": true,
+    "review_only": true,
+    "warnings": [
+      "Ideal supply rails do not create power connectors: GND. Verify the physical power entry.",
+      "These checks do not validate electrical design, component selection, courtyard, mask webs or fabrication-specific rules.",
+      "Solder mask expansion is 0.05 mm. Vias have no dedicated mask openings; paste follows the footprint layer definitions and explicit stencil apertures. Review stencil thickness and aperture choices with the assembler.",
+      "Board thickness, material, copper weight and finish are unspecified; choose them with your fabricator."
+    ],
+    "physical_qualification": false
+  },
+  "startup_observation": {
+    "wait_expired": true,
+    "operation": "browser wait for live pad after Run",
+    "same_server_reobserved_running": true,
+    "server_pid": 67720,
+    "no_restart_due_to_observation_timeout": true,
+    "application_fix_claimed": false
+  },
+  "preserved_sessions": {
+    "ok": true,
+    "protected_processes": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      },
+      {
+        "ProcessId": 25784,
+        "Name": "python.exe",
+        "birth": "2026-11-17T03:18:07.0853428Z"
+      },
+      {
+        "ProcessId": 62076,
+        "Name": "python.exe",
+        "birth": "2026-11-17T03:54:01.9322406Z"
+      },
+      {
+        "ProcessId": 67720,
+        "Name": "python.exe",
+        "birth": "2026-11-17T04:38:53.6467700Z"
+      }
+    ],
+    "http_health": {
+      "54906": {
+        "board": "ev15n46a",
+        "name": "PIC32CM MC00 Curiosity Pro (EV15N46A)",
+        "machine": "pic32cm-mc00-cpro",
+        "elf": "pic32cm_mc00_curiosity_pro.X.production.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "ev15n46a",
+            "name": "PIC32CM MC00 Curiosity Pro (EV15N46A)",
+            "engine": "renode",
+            "engine_reason": null,
+            "elf": "pic32cm_mc00_curiosity_pro.X.production.elf"
+          }
+        ]
+      },
+      "53372": {
+        "board": "chip-pic32cm1216mc00048-tqfp48",
+        "name": "PIC32CM1216MC00048 \u00b7 TQFP48",
+        "machine": "pic32cm1216mc00048-chip",
+        "elf": "pic32cm_mc00_curiosity_pro.X.production.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "chip-pic32cm1216mc00048-tqfp48",
+            "name": "PIC32CM1216MC00048 \u00b7 TQFP48",
+            "engine": "renode",
+            "engine_reason": null,
+            "elf": "pic32cm_mc00_curiosity_pro.X.production.elf"
+          }
+        ]
+      },
+      "65468": {
+        "debug_protocol": 1,
+        "debug_launch_protocol": 1,
+        "process_guard": {
+          "kind": "windows-job",
+          "active": true,
+          "owner_pid": 25784
+        },
+        "debug": null,
+        "board": "ev29g58a",
+        "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+        "machine": "pic32cm-jh01-cnano",
+        "elf": "blinky.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "ev29g58a",
+            "name": "PIC32CM JH01 Curiosity Nano+ Touch (EV29G58A)",
+            "engine": "renode",
+            "engine_reason": null,
+            "revisions": {
+              "B0": 1,
+              "C0": 2
+            },
+            "revision_choice": 2,
+            "revision_default": 1,
+            "revision_running": 2,
+            "elf": "blinky.elf"
+          }
+        ]
+      },
+      "55367": {
+        "debug_protocol": 1,
+        "debug_launch_protocol": 1,
+        "process_guard": {
+          "kind": "windows-job",
+          "active": true,
+          "owner_pid": 62076
+        },
+        "debug": null,
+        "board": "chip-pic32cm5164jh01048-qfn48",
+        "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+        "machine": "pic32cm5164jh01048-chip",
+        "elf": "blinky.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "chip-pic32cm5164jh01048-qfn48",
+            "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+            "engine": "renode",
+            "engine_reason": null,
+            "revisions": {
+              "B0": 1,
+              "C0": 2
+            },
+            "revision_choice": 2,
+            "revision_default": 1,
+            "revision_running": 2,
+            "elf": "blinky.elf"
+          }
+        ]
+      },
+      "56645": {
+        "debug_protocol": 1,
+        "debug_launch_protocol": 1,
+        "process_guard": {
+          "kind": "windows-job",
+          "active": true,
+          "owner_pid": 67720
+        },
+        "debug": null,
+        "board": "chip-pic32cm5164jh01048-qfn48",
+        "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+        "machine": "pic32cm5164jh01048-chip",
+        "elf": "blinky.elf",
+        "twins": [
+          {
+            "key": "b1",
+            "board": "chip-pic32cm5164jh01048-qfn48",
+            "name": "PIC32CM5164JH01048 \u00b7 QFN48",
+            "engine": "renode",
+            "engine_reason": null,
+            "revisions": {
+              "B0": 1,
+              "C0": 2
+            },
+            "revision_choice": 2,
+            "revision_default": 1,
+            "revision_running": 2,
+            "elf": "blinky.elf"
+          }
+        ]
+      }
+    },
+    "temporary_pre_restart_server_stopped": 36788,
+    "physical_action": false,
+    "preview_left_running": {
+      "url": "http://127.0.0.1:56645",
+      "pid": 67720,
+      "birth": "2026-11-17T04:38:53.6467700Z",
+      "workspace": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\workspace.json"
+    },
+    "visual_existing_demo_requalification": false
+  },
+  "receipts": {
+    "pcb-final.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\pcb-final.xml",
+      "sha256": "906a9dcb29b740ee3310090dfb24fbfd0b71013047b645bf0f1ff765bd242153"
+    },
+    "pcb-final.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\pcb-final.log",
+      "sha256": "13e467a5e48a4d71915ab2baf9439aba8a656778f178befa217e547e5c115138"
+    },
+    "qfn-initial.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\qfn-initial.xml",
+      "sha256": "9843d8eacb3754a57c82193d717e6236fd868bb855e194c439472606bccd16ee"
+    },
+    "cam-deps-install.log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\cam-deps-install.log",
+      "sha256": "704a796eda12cc87ea3697e5697d88793613d277468ec7104d72ffe2bb986343"
+    },
+    "generation.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\generation.json",
+      "sha256": "2feba79fa0f7d15ea5b7a655876e61a0e93c6a698f8ad383bf0462da2bff8dd2"
+    },
+    "generation-cli-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\generation-cli-check.json",
+      "sha256": "aa65c8e6268e0925006c89fadcb28a08ff9cec1a79ee241def50eefeddac5000"
+    },
+    "all-gpio-ui.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\all-gpio-ui.json",
+      "sha256": "b9c7b599fdaae15adb6e3accb91482b9c91f2c28093f9d525519419c744071e7"
+    },
+    "routed-fixture.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\routed-fixture.json",
+      "sha256": "d71bbc21e7765d026a3ce0c52f4e534843d368aac9be961bfd652920af6b2e84"
+    },
+    "ep-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\ep-dom.txt",
+      "sha256": "40af90b17cff65474d1009e91feaee31078a82a916274b994f6a3c14cc7a4f9b"
+    },
+    "ep-grounded.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\ep-grounded.json",
+      "sha256": "ce6be087b504eac13c7c294388d76d4df23faf122d5c920369a15ddb778dd4ed"
+    },
+    "ep-grounded-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\ep-grounded-dom.txt",
+      "sha256": "b07e7b5a146e4e5cbd571fb832640738c415fd0c16c014ccc9ae524399c39e6b"
+    },
+    "ep-restored.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\ep-restored.json",
+      "sha256": "65d82d380c65f8d2fc51dd638cd997b27f57308ea63cf997d2692ff83c3efb36"
+    },
+    "ep-restored-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\ep-restored-dom.txt",
+      "sha256": "18831e2c86432b58a80ddf21e738857420702441cf76889131ba23ad1ff5186e"
+    },
+    "pad28-routed-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\pad28-routed-dom.txt",
+      "sha256": "47abbdddff7d098053e48173a399b7c16da3e707f91f34d683cd88228d5e3247"
+    },
+    "browser-review.zip": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\browser-review.zip",
+      "sha256": "6e13932e6aed976c14815892fa7c0531e9d3e067c4ae7b40d7b8693badd3f021"
+    },
+    "browser-cam-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\browser-cam-check.json",
+      "sha256": "d41bab5b0fc182a7e3699366df6349e4583164c8cc09775e8f7970f316fc4b5f"
+    },
+    "restart.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\restart.json",
+      "sha256": "646b77601773073ec1a7f1e9bece669cc69157f53fc999c8a74c576c290f3fd0"
+    },
+    "pad-stopped.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\pad-stopped.txt",
+      "sha256": "452a01772dff7e62f1f2cb0b3789c858368116a4334d1f5c20be90f1931f08c1"
+    },
+    "pad-recovered-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\pad-recovered-dom.txt",
+      "sha256": "a8b8ef08d2f8cff4a44ccd9a0f06a79058a72699c413c7367dccc313d86e41f5"
+    },
+    "startup-observation.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\startup-observation.json",
+      "sha256": "73236dc3e9b02d5546b5cdc7bcc6ff09fe484634bb2627581f117725353e5f6d"
+    },
+    "final-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\final-dom.txt",
+      "sha256": "4103d778a3256adabbdcc312fffb5093a798247ff7a17848fd16c0f235e3037f"
+    },
+    "final.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\final.png",
+      "sha256": "5f1e4c91c82d3c0af6cee5c9bbb5e9bfd9a911540f4ea8ff47c31e7c719f6cb7"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\preserved-sessions.json",
+      "sha256": "ff278010480003da4f2e06e653e46f5ccd7b8db40b6b2cc87c920d25c3338d32"
+    }
+  },
+  "preview": {
+    "url": "http://127.0.0.1:56645",
+    "pid": 67720,
+    "birth": "2026-11-17T04:38:53.6467700Z",
+    "workspace": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-pcb12\\workspace.json"
+  },
+  "boundaries": [
+    "Manufacturer contact/land dimensions are reviewed; capsule ends and the 70.24% stencil-window coverage are recorded engineering choices requiring assembler/process review.",
+    "No ideal internal EP-to-ground tie, CPU power gating or thermal-via behavior is implied.",
+    "GPIO samples, solver frame averages and host-arrival histories are not phase-aligned analog or edge-timing measurements.",
+    "The generated legacy PCB fixture/CAM path is accepted; native edited KiCad/Rust board import/re-export and routed digital simulation still need acceptance for this layered footprint.",
+    "The fixture lacks a complete MCU support circuit and physical power entry; review ZIP is not an orderable or electrically qualified design.",
+    "Original sessions retain PID/birth and HTTP health; they were not visually requalified this milestone.",
+    "NVM timing, CCL ALT2 and the full board/peripheral qualification ledger remain open. No mode promotion or new clean-clone dependency claim."
+  ]
+}

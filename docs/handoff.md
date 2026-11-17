@@ -1,5 +1,42 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 generated U5B PCB footprint/probes:** The existing chip-catalog
+generator now writes the reviewed manufacturer land pattern as well as package
+views, preserving existing bytes on repeat runs. Its 49 copper pads stay separate
+from 16 paste-only windows; both Rust and Python CAM retain the stencil pattern.
+Capsule contacts and 70.24% paste-window coverage are explicit engineering choices
+for assembly/process review. EP has no internal ground tie or power-gating model.
+
+81 Python cases pass, including independent CAM readback of both exporters; four
+QEMU cases were deliberately excluded. All 38 GPIO pad identities were clicked
+in the browser. Pad 28 shows live PA19 and its routed copper path; explicit EP
+grounding reads 0 V and removal restores the unmodeled-terminal message. Layout,
+graph, mappings and route survive a full owned-server restart; Stop/Run recovers
+the selected value. One browser wait expired during startup, then the same live
+process showed the signal. No restart was triggered by that timeout and no
+reliability fix is claimed. The downloaded review ZIP passes independent CAM
+checks and remains a review artifact, not an orderable complete circuit.
+
+Next validate native edited KiCad/Rust board import/re-export and routed digital
+simulation with the layered footprint, including copper/paste distinction and
+EP identity. The complete support circuit, physical power entry, electrical and
+manufacturing review remain independent. GPIO levels/solver frame averages are
+separate samples, not phase-aligned analog measurements. All 832 mode statuses,
+NVM timing and CCL ALT2 gaps remain unchanged; 7/66 tasks passed and 59 remain.
+
+Evidence: `models/evidence/jh01-qfn48-pcb-2026-11-16.json`. All five earlier protected processes/preview
+sessions remain unchanged. Also preserve the new PCB preview at
+http://127.0.0.1:56645/ (PID 67720, creation `2026-11-17T04:38:53.6467700Z`).
+Its workspace is `C:/Users/Black Mamba/Documents/ChatGPT/PP/jh01-pcb12/workspace.json`.
+The superseded owned server PID 36788 was stopped only for the recovery check.
+No physical device action occurred. CAM QA dependencies were isolated under the
+external artifact folder and are not application runtime requirements.
+
+Code `407c7d741f9616b41f4a4de38ea4358f2770c5ac` on `checkpoint/jh01-qfn48-pcb-20261116`;
+the following commit adds only this handoff, evidence and queue update. Local
+and unpushed, with no new clean-clone dependency acceptance for the later PCB work.
+
+
 **2026-11-16 exact QFN48 view and recovered browser acceptance:** Browser
 control recovered. Shared net Stop/Run, three-view history, unavailable ID versus
 NC feedback and actual disconnection now pass. The exact JH01 QFN48 part can be
