@@ -21,12 +21,13 @@ async function run(){
   const config=report.discovery.configurations.find(c=>c.device===fixture.device);assert(config?.task_ids.length);
   const probe=report.discovery.probes.find(p=>p.serial===fixture.serial);assert(probe&&probe.device===fixture.device,JSON.stringify(probe));
   report.preview=await call('firmware_setup_preview',{discovery_id:report.discovery.discovery_id,configuration_id:config.configuration_id,task_id:config.task_ids[0],probe_serial:fixture.serial,
-   expected_lines:fixture.expected_lines,completion_line:fixture.completion_line,timeout_ms:60000,debug_expressions:['failures'],simulation:{board:fixture.board,timeout_ms:60000,required_features:['firmware']}});
+   expected_lines:fixture.expected_lines,completion_line:fixture.completion_line,timeout_ms:60000,debug_expressions:['failures'],simulation:{board:fixture.board,timeout_ms:60000,required_features:['firmware'],...(fixture.silicon_revision===undefined?{}:{revision:fixture.silicon_revision})}});
   assert.equal(report.preview.recipe.simulation.engine,'renode');assert(report.preview.simulation.runtime);await call('firmware_setup_apply',{setup_id:report.preview.setup_id});await call('save_file',{path:report.preview.config_path});
   }
   let builds=0;listener=vscode.tasks.onDidStartTask(e=>{if(e.execution.task.name==='PP board self-test build')builds++;});
   async function verify(){
    const p=await call('firmware_plan');assert.equal(p.target.device,fixture.device);assert.equal(p.target.serial,fixture.serial);assert.equal(p.simulation.engine,'renode');assert.equal(p.simulation.board,fixture.board);assert.deepEqual(p.serial.expected_lines,fixture.expected_lines);assert.equal(p.serial.completion_line,fixture.completion_line);
+   if(fixture.silicon_revision!==undefined)assert.equal(p.simulation.revision,fixture.silicon_revision,'Preserve the exact fixture revision');
    const before=builds,r=await call('firmware_verify',{plan_id:p.plan_id});r.observed_builds=builds-before;
    report.current=r;await fs.writeFile(process.env.PP_HARDWARE_RESULT,JSON.stringify(report,null,2));
    assert.equal(r.observed_builds,1);assert(r.comparison.same_elf);assert.equal(r.simulation.runner.engine,'renode');assert(r.simulation.runner.diagnostics.available);
