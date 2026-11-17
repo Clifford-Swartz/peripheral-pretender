@@ -1708,3 +1708,14 @@ oracles and validity masks remain explicit. STATE is masked only while its
 expected READY is zero. A retained diagnostic cannot become acceptance by
 selecting `--diagnostic`. The exact-C0 synchronous output rule is opt-in; a
 new board/revision needs its own source review and paired acceptance.
+
+
+### Generated static TCC-to-CCL routes
+
+The `ccltcc` profile adds 3000 reviewed cases, 6048 raw functional words and
+9972 independently reconciled native absent-register responses. Exact unit
+geometry, opposite-level background sources and raw PAC state prevent a
+wrong source or blanket error clearing from passing. Use the same prepared,
+built ELF for negative and positive frozen runs; never fit the firmware to
+a model change. Native-width/model options remain exact-device/revision/IP
+scoped. See `models/evidence/jh01-ccl-tcc-2026-11-17.json` for retained failures, commands and acceptance limits.

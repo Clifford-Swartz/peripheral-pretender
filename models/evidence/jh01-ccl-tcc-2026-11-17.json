@@ -1,0 +1,487 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T11:22:26.560324+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-36",
+  "source": {
+    "branch": "checkpoint/jh01-ccl-tcc-20261117",
+    "parent": "36dcd7d6b1c6e90ca5d3d1142e46e2a529781eb1",
+    "commit": "016b5a684e31b0cf1ccac0723c85cce22f705b55",
+    "files_sha256": {
+      "tools/pp/ccl_tcc_fixture.py": "4e4e2a6c13ff927f0f9d4c22808c5b51cb76ea7f9506d604f7841b88d9fe8c13",
+      "firmware/hello/tests/ccltcc.c": "356a2d539cabc232c858562e748fb4645af71604bcdc6ac16c5a914c7bc48fd5",
+      "firmware/hello/src/ccl_tcc_cases.h": "d0a0370e90ce128a5acb3cdec09287cac6f666a9b0398fd2d7ac7cf3f2d3ac19",
+      "firmware/hello/tests/ccllogic.c": "4b866a71db450d897eb03da3316dc3e31dfef532bc44ac9f924c4ce62d71fe28",
+      "scripts/analyze_ccl_tcc.py": "c27e88ced211f9875c6fae744884dd626668dc9f637156c00e8ff50139d25df0",
+      "scripts/prepare_firmware_peripheral_fixture.py": "0814a8bad6ea00fc15cebe737aaf37377a99884a3ba1b795d1a254791dba020a",
+      "tools/pp/qualification_freeze.py": "4379acb9685451e5beac3cf063098f9caa3f25d8b8f82137c5b27df417faafc1",
+      "acceptance/selftests/ev29g58a.json": "880ebaded4b9541f0a419901a1426279d8214401b06c76aba9e19c7b32006cc4",
+      "tests/test_ccl_tcc_fixture.py": "d4a0a79943eb1a77bfb73ad22665a81e82a1d37de10dbbcf97ef7881aca7f3ac",
+      "tests/test_peripheral_fixture.py": "c812926fccce21cb507b024300e20c3a2d983ea7136f60d03e7e2693916824e9",
+      "tools/pp_renode/models/PP_RegBlock.cs": "e93abc707073e0606e184166eb99403cc8d64747130ea5869a0150cc0247c6ca",
+      "tools/pp_renode/models/PP_Tcc.cs": "39c9d627f8f1720e61a6d6a7dfe4055894711f8836d672d237e97999b31b8ccf",
+      "tools/pp_renode/platform.py": "d8f3b73fc60fd09690b846b3ed526dc9a8099f5d7bae6dd0e5961c71957d6de4",
+      "models/registry.json": "5e401cf1d016d5f46822cd08195caad45fc08f088e73d5ba7b1d7b7bf75c534a"
+    }
+  },
+  "scope": "Exact C0 all TCC-to-CCL LUT/input routes, LUT3/TCC0 wrap and TCC2 IN0/IN2 WO0 reuse; static NPWM source independence, output matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls. Native absent-register PAC responses are counted and reconciled separately.",
+  "cases": 3000,
+  "observations": 6048,
+  "expected_access_observations": 9972,
+  "access_contexts": 6,
+  "group_cases": {
+    "matrix": 960,
+    "polarity": 552,
+    "drive-inversion": 456,
+    "pattern": 792,
+    "dead-time-swap": 96,
+    "combined-order": 96,
+    "consumer-controls": 48
+  },
+  "contract_sha256": "9d3fed3138288a923ef1ba9040f4aec2ed6152fe4d4812e437c1d9c235c47883",
+  "firmware_sha256": "ea4d3dd20742ea78fd41c6bed27b97eb1130f71f7fdeb2c27bdca877c19d1656",
+  "snapshot": {
+    "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\qualification-freezes\\77778cb32ff5429ca137c7b8baa4a02d.json",
+    "sha256": "b5b91f6a87f07e74844964a4ae073433367ce694a58ddbc96fdf4ea8e8a71dd0"
+  },
+  "archive": {
+    "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\qualification-freezes\\77778cb32ff5429ca137c7b8baa4a02d.zip",
+    "sha256": "0054dc99a5390f81394dc1e69be33e12d458e1f76b60eb3688c47e2a8102356d"
+  },
+  "child": {
+    "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\runs\\68956104-b8d6-4e95-b8d3-3ea7dd4c24ea\\report.json",
+    "sha256": "4768d27c5e07399c247c126fb3cd4d74508224cbe554fcbeab58c7884d131f5f"
+  },
+  "model_behavior_changed": true,
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\3aa94da42d3ca7478d818142.dll",
+    "sha256": "7f7d6238f52c2875ead031da6d2f957125389eb5f619874ef27094df39a96428"
+  },
+  "CCL_AC_NVM_models_unchanged": true,
+  "raw_streams": {
+    "hardware": {
+      "passed": true,
+      "raw_sha256": "51ec6219fdabc62ac007960a873edc59a707f80120f7d0ad25b59751729fed29",
+      "observations": 6048,
+      "cases": 3000,
+      "contract_sha256": "9d3fed3138288a923ef1ba9040f4aec2ed6152fe4d4812e437c1d9c235c47883",
+      "observed_words_sha256": "5d41273cdb26948ead1a3d94f882c3defdbb893021ebdc5425ef1c18182294ba",
+      "firmware_exit": 0,
+      "cleanup": {
+        "sync-errors": 0,
+        "restore-errors": 0,
+        "pac-errors": 0
+      },
+      "access_errors": 0,
+      "access_observations": 9972,
+      "access_mismatches": [],
+      "access_counts": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          420,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3000,
+          0,
+          0,
+          0,
+          3000,
+          0,
+          0,
+          276,
+          0,
+          276,
+          0,
+          0
+        ]
+      ],
+      "first_access": [
+        0,
+        1,
+        3,
+        1024
+      ],
+      "pac_before": [
+        0,
+        2,
+        150994944,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pac_after": [
+        0,
+        2,
+        150994944,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "renode": {
+      "passed": true,
+      "raw_sha256": "e9113268fe873e5e78310065b5a17151d14865ed9c85c06318fb9d1b800a0b7b",
+      "observations": 6048,
+      "cases": 3000,
+      "contract_sha256": "9d3fed3138288a923ef1ba9040f4aec2ed6152fe4d4812e437c1d9c235c47883",
+      "observed_words_sha256": "5d41273cdb26948ead1a3d94f882c3defdbb893021ebdc5425ef1c18182294ba",
+      "firmware_exit": 0,
+      "cleanup": {
+        "sync-errors": 0,
+        "restore-errors": 0,
+        "pac-errors": 0
+      },
+      "access_errors": 0,
+      "access_observations": 9972,
+      "access_mismatches": [],
+      "access_counts": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          420,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3000,
+          0,
+          0,
+          0,
+          3000,
+          0,
+          0,
+          276,
+          0,
+          276,
+          0,
+          0
+        ]
+      ],
+      "first_access": [
+        0,
+        1,
+        3,
+        1024
+      ],
+      "pac_before": [
+        0,
+        2,
+        150994944,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pac_after": [
+        0,
+        2,
+        150994944,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "hardware_capture_bytes": 60469,
+  "negative_reproducer": {
+    "snapshot": {
+      "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\qualification-freezes\\4fa171660295456eb4f81482a48cd470.json",
+      "sha256": "8a93b56dbdd5ad852234dc7f614b91c15d3861838218698054083b7c0979a581"
+    },
+    "archive": {
+      "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\qualification-freezes\\4fa171660295456eb4f81482a48cd470.zip",
+      "sha256": "381214e59c174b0727bc14470ebdb056b14753fc9f1a74153ed0934672d6a410"
+    },
+    "analysis": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\negative-analysis.json",
+      "sha256": "12aec5277e4a01d44ea80e0a1ecc63781d640266e584e415e0fa2802fd8e4b61"
+    },
+    "hardware_passed": true,
+    "model35_functional_mismatches": 0,
+    "model35_missing_access_contexts": 6,
+    "same_ELF_for_negative_and_positive": true
+  },
+  "excluded_diagnostics": [
+    {
+      "report": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\native-a.json",
+        "sha256": "086bab5399b866e8102f0b320b98ba6c5f030f41a974d494ef49b35857124234"
+      },
+      "accepted": false,
+      "reason": "Functional words match but newly discovered absent-register PAC flags fail cleanup; original unaccounted access contract is rejected."
+    },
+    {
+      "report": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\native-b.json",
+        "sha256": "9cd324aa8607ae3b7f3e1cec612696429180d8311263c91d658ca192cf535510"
+      },
+      "accepted": false,
+      "reason": "Counted access discovery shows 9972 native absent-register responses and six contexts; this earlier diagnostic contract is not acceptance."
+    },
+    {
+      "report": {
+        "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\negative-native.json",
+        "sha256": "278f17bc2ba61efc8ed540ae38e1198107bb66d750b7083f455c039864b8274d"
+      },
+      "accepted": false,
+      "reason": "Terminal incomplete Windows EPERM report rename; no retained physical capture. The owned profile was cleaned before a fresh retry; the incomplete run is never counted passing."
+    }
+  ],
+  "measured_policy": "Only exact PIC32CM5164JH01048 revision2 TCC U2213 v4a0 opts in. Native word WEXCTRL on TCC1/2 and native halfword PATT on TCC2 read zero, ignore writes and report PAC74/75. Other widths/registers/parts/revisions keep defaults; internal waveform reads do not raise bus errors.",
+  "source_boundaries": {
+    "safe_CCL_output_functions_only": [
+      "PA07",
+      "PA11",
+      "PA25"
+    ],
+    "CCL_pad_read_before_TCC_registers": true,
+    "nonselected_sources_drive_opposite_level": true,
+    "owned_TCC_PAC_W1C_only": true,
+    "PAC_status_and_flags_retained_before_after": true,
+    "no_TCC_pad_function_enabled": true
+  },
+  "selected_software_tests_passed": 149,
+  "simulation_regressions_passed": [
+    "mc00-ccl",
+    "c0-ccllogic",
+    "c0-ccllink",
+    "c0-cclac"
+  ],
+  "base_loadable_equivalence": [
+    {
+      "app": "ccllogic",
+      "loadable_segments_identical": true,
+      "images": [
+        {
+          "path": "E:\\pp-jh01-ccl16b\\p\\build\\pic32cm_jh01_cnano\\ccllogic.elf",
+          "sha256": "a88831f7609cee23d3186b41a213a4c69095ad2d19127a295feab0bea96f2470"
+        },
+        {
+          "path": "E:\\pp-jh01-ccltcc21-combined\\p\\build\\pic32cm_jh01_cnano\\ccllogic.elf",
+          "sha256": "ef59f9e405dab2a3af6767b3ea907c741d46a2692805c32e252aa44424ac41e1"
+        }
+      ]
+    },
+    {
+      "app": "ccllink",
+      "loadable_segments_identical": true,
+      "images": [
+        {
+          "path": "E:\\pp-jh01-link19e\\p\\build\\pic32cm_jh01_cnano\\ccllink.elf",
+          "sha256": "efd875eea3461e9adc5a6a111f439685033362505e81df887f9434f2ba344112"
+        },
+        {
+          "path": "E:\\pp-jh01-ccltcc21-combined\\p\\build\\pic32cm_jh01_cnano\\ccllink.elf",
+          "sha256": "561fe80a9969334b1f67fe74171e4f549b4f5bb22671935333cd226f7d798dbd"
+        }
+      ]
+    }
+  ],
+  "normal_hello_restored": true,
+  "protected_sessions": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\preserved-sessions.json",
+    "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+  },
+  "mode_scopes_promoted": [
+    "tcc-source-routing"
+  ],
+  "whole_TCC_qualified": false,
+  "whole_CCL_qualified": false,
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "catalog": {
+    "standard": 36,
+    "with_characterization": 55,
+    "with_workflows": 38,
+    "with_both": 57
+  },
+  "limitations": [
+    "One exact C0 board and static settled NPWM stimuli. No precise phase, pulse/dead-time measurement, disabled/floating source level, external waveform or full TCC/CCL/electrical/PVT claim.",
+    "Only measured native-width WEXCTRL/PATT access responses are opted in. Other register/width/unaligned/protection/master/reset behavior still needs its own coverage.",
+    "Both NVM timing divergences, ALT2 discrepancy, board-source conflicts, full circuit/manufacturing and many peripheral modes remain unresolved.",
+    "Four targeted regressions and source-checkout same-ELF pairs are recorded. No updated full-matrix/clean-clone acceptance or GitHub publication. Preserved sessions have PID/birth/HTTP health only."
+  ],
+  "next_action": "Review and implement SERCOM PAD0-to-CCL routing with deferred capture and bounded independent stimuli; preserve and restore VCOM SERCOM1 without spurious UART output. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
+  "artifacts": {
+    "final-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\final-software.xml",
+      "sha256": "8015c16730f6c52cc390f2eb2154eb11cd97dc6754fd529388a3cdebee95dcff"
+    },
+    "positive-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\positive-native.json",
+      "sha256": "fc1fbbceb082d98a7b918dec6fa05649ad8f2f9651e7312bfa3a16f18cf7f7a9"
+    },
+    "analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\analysis.json",
+      "sha256": "4c8c20eacd3f9fc087fa19bc281102894beb961534cdc7d9941d4758406d2c6c"
+    },
+    "negative-native-retry.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\negative-native-retry.json",
+      "sha256": "d22c7785cf849c779de4859e5fe813d1ceccf8382b829bc00b71c97f30741542"
+    },
+    "negative-analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\negative-analysis.json",
+      "sha256": "12aec5277e4a01d44ea80e0a1ecc63781d640266e584e415e0fa2802fd8e4b61"
+    },
+    "negative-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\negative-native.json",
+      "sha256": "278f17bc2ba61efc8ed540ae38e1198107bb66d750b7083f455c039864b8274d"
+    },
+    "positive-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\positive-freeze.json",
+      "sha256": "cf3faa4418f5d07bb89b09ae30c69f8c9079bb621245604172cd3122ade0c1a8"
+    },
+    "native-a.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\native-a.json",
+      "sha256": "086bab5399b866e8102f0b320b98ba6c5f030f41a974d494ef49b35857124234"
+    },
+    "diagnostic-a.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\diagnostic-a.json",
+      "sha256": "a1c04630843f19d5f7a158155b9a7b5b35ec4fbfc884384e70b8217cfd47dcf1"
+    },
+    "native-b.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\native-b.json",
+      "sha256": "9cd324aa8607ae3b7f3e1cec612696429180d8311263c91d658ca192cf535510"
+    },
+    "diagnostic-b.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\diagnostic-b.json",
+      "sha256": "8f6544065c3998a872cb74409ead2cc3bfd52bd876216cfd6b6233069084cf0f"
+    },
+    "fixed-reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\fixed-reference.json",
+      "sha256": "ef0d25687687835155db3a71cce3d3f0f75dd03324363b4b8236fd98e20658a1"
+    },
+    "model36.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\model36.json",
+      "sha256": "d52f7c0a1747bf09298c536c413118053fccda6785a976512ae15a05c4641b6f"
+    },
+    "staged-runtime-sync.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\staged-runtime-sync.json",
+      "sha256": "72e55efafa411746ddd99b17b2bc7099d884f0316a6752b4b3d6c57ab25ce966"
+    },
+    "base-equivalence.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\base-equivalence.json",
+      "sha256": "159f0ec19206af2be99e715b92491af27d93c361282e2d9feb5c094704f13abd"
+    },
+    "regressions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\regressions.json",
+      "sha256": "64125f30f4b34a33e9b9ca930545cfaab1660469a3aae032981d80796a03745a"
+    },
+    "mc00-ccl.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\mc00-ccl.json",
+      "sha256": "3c86f07423ab778f009d87026f25375b4e388ef4df09c8ecf5393ea7b249155a"
+    },
+    "c0-ccllogic.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\c0-ccllogic.json",
+      "sha256": "913b8a9afdadfdf1035ce6cb674e9a610a418938dcd9ef78054e81d7be6595ed"
+    },
+    "c0-ccllink.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\c0-ccllink.json",
+      "sha256": "ecca04a105da767d5de7083d05c7c3434caaa62ec89652c79adc16fa53c797a7"
+    },
+    "c0-cclac.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\c0-cclac.json",
+      "sha256": "97d303b0bef322275f065c6a5dcba5c35dfaa5c08ad721e5c64d348f8ebf02fc"
+    },
+    "restore.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\restore.json",
+      "sha256": "d710970278a1bb241e60447c3277507622f658b9e81616f7c361eca155eee366"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\restoration-check.json",
+      "sha256": "f3fde069c96f75d1ac733b8f89cad811250ef05575cb0f8a273f2e2ddd53d0de"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\preserved-sessions.json",
+      "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+    },
+    "ledger-registry-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\ledger-registry-software.xml",
+      "sha256": "32a6d203cf668f36253de39de2ad0218e3cc6028b44af91028c2977c24e704ad"
+    },
+    "goal-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-tcc21\\goal-check.json",
+      "sha256": "06b5aa39f2c7c337fe68adfeb8e6294cb4f69208ca0b3e1c78739fd9de864544"
+    }
+  },
+  "post_evidence_ledger_registry_checks_passed": 56
+}

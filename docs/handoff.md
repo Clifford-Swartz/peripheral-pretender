@@ -1,5 +1,30 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 TCC-to-CCL routes / absent-register PAC:** `ccltcc` passes
+3000 cases/6048 raw functional words and 9972 native access responses in a
+fresh frozen same-ELF C0 silicon/model36 pair. Every LUT/input selector,
+TCC2 WO0 alias, LUT3 wrap, opposite-level background source, static matrix,
+polarity, pattern/inversion, settled DTI/SWAP and consumer controls are covered.
+Model35 already matches all functional words but misses six absent-register
+PAC contexts; the identical firmware proves the scoped model36 fix.
+Only exact C0 TCC U2213 v4a0 opts in; other widths/parts/revisions keep defaults.
+
+149 software checks and four MC00/C0 CCL regressions pass. Base logic/routing
+loadable images are unchanged. Normal hello and all six protected PID/birth/
+HTTP sessions are restored/preserved, without visual requalification. Earlier
+PAC discovery and an incomplete Windows EPERM report are excluded from passes.
+Evidence `models/evidence/jh01-ccl-tcc-2026-11-17.json`; artifacts `jh01-ccl-tcc21`.
+Code `016b5a684e31b0cf1ccac0723c85cce22f705b55` on `checkpoint/jh01-ccl-tcc-20261117` is local/unpushed;
+the following commit records evidence/checklist/docs. Catalog 36/55/38/57.
+Repeat with `--cases ccltcc --freeze-ready`, a frozen native peripheral run and
+`analyze_ccl_tcc.py` against the immutable snapshot.
+
+Only `tcc-source-routing` is promoted: 722 todo / 98 in progress / 12 passed
+mode scopes; tasks remain 7/66 passed, 59 unfinished. Next review/implement
+SERCOM PAD0 routing while preserving VCOM SERCOM1. Full TCC/CCL/board/electrical,
+precise phase/dead time, floating sources, ALT2 and NVM timing remain open.
+
+
 **2026-11-17 comparator routing / SYNC hold:** `cclac` passes 336 cases/5328
 raw observations in a fresh frozen same-ELF C0 silicon/model35 pair. All LUTs,
 input selectors, independent patterns, polarities and OUT0/1/2 have low/high

@@ -27,7 +27,7 @@
   "input_sha256": {
     "tools/pp_web/boards/ev29g58a/board.json": "0ab2ce96a2a8cf23e834ae6657bc832e7c7a7d1125c13b3041fe8a76aee08773",
     "devices/pic32cm5164jh01048.json": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
-    "acceptance/selftests/ev29g58a.json": "42dd15f08a38a469fedc47e9578ad96c55c5e521511a6087bff7dc4e4afbac81",
+    "acceptance/selftests/ev29g58a.json": "880ebaded4b9541f0a419901a1426279d8214401b06c76aba9e19c7b32006cc4",
     "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
     "tools/pp_web/boards/ev29g58a/mode-plan.json": "cb94bda45971bf04a60f9f9e096ce7b6b9ea75d9bbdc07f833f1176df49260bc",
     "models/evidence/jh01-qualification-freeze-2026-11-16.json": "d7dbbe979f5b13a49fb67e542e09c8cb2ec7fca91bca83b1dede8154c3bf93f6",
@@ -13785,7 +13785,13 @@
         "Exercise the exposed DMA triggers and transfer/error behavior.",
         "Exercise supported event generator/user paths."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
+          "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
+        }
+      ],
       "mode_plan_reviewed": true,
       "modes": [
         {
@@ -14511,7 +14517,10 @@
         "kind": "unverified_modes",
         "detail": "Source-reviewed modes still need scoped implementation/test evidence."
       },
-      "next_action": "Create TCC0/1/2 capability-aware register/negative probes."
+      "next_action": "Create TCC0/1/2 capability-aware register/negative probes.",
+      "notes": [
+        "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open."
+      ]
     },
     {
       "id": "instance.TCC1",
@@ -14527,7 +14536,13 @@
         "Exercise the exposed DMA triggers and transfer/error behavior.",
         "Exercise supported event generator/user paths."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
+          "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
+        }
+      ],
       "mode_plan_reviewed": true,
       "modes": [
         {
@@ -15151,7 +15166,10 @@
         "kind": "unverified_modes",
         "detail": "Source-reviewed modes still need scoped implementation/test evidence."
       },
-      "next_action": "Create TCC0/1/2 capability-aware register/negative probes."
+      "next_action": "Create TCC0/1/2 capability-aware register/negative probes.",
+      "notes": [
+        "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open."
+      ]
     },
     {
       "id": "instance.TCC2",
@@ -15167,7 +15185,13 @@
         "Exercise the exposed DMA triggers and transfer/error behavior.",
         "Exercise supported event generator/user paths."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
+          "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
+        }
+      ],
       "mode_plan_reviewed": true,
       "modes": [
         {
@@ -15763,7 +15787,10 @@
         "kind": "unverified_modes",
         "detail": "Source-reviewed modes still need scoped implementation/test evidence."
       },
-      "next_action": "Create TCC0/1/2 capability-aware register/negative probes."
+      "next_action": "Create TCC0/1/2 capability-aware register/negative probes.",
+      "notes": [
+        "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open."
+      ]
     },
     {
       "id": "instance.TC0",
@@ -21533,6 +21560,20 @@
           "kind": "check",
           "path": "models/evidence/jh01-ccl-ac-2026-11-17.json",
           "sha256": "3b36256bd3a50664342dd8d24f4088c9c7cffcfda6e34f2ee81bd0a412941c83"
+        },
+        {
+          "kind": "paired-run",
+          "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\runs\\68956104-b8d6-4e95-b8d3-3ea7dd4c24ea\\report.json",
+          "sha256": "4768d27c5e07399c247c126fb3cd4d74508224cbe554fcbeab58c7884d131f5f",
+          "covered_modes": [
+            "tcc-source-routing"
+          ],
+          "scope": "Exact C0 all TCC-to-CCL LUT/input routes, LUT3/TCC0 wrap and TCC2 IN0/IN2 WO0 reuse; static NPWM source independence, output matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls. Native absent-register PAC responses are counted and reconciled separately."
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
+          "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
         }
       ],
       "mode_plan_reviewed": true,
@@ -21861,13 +21902,13 @@
         },
         {
           "id": "tcc-source-routing",
-          "status": "in_progress",
+          "status": "passed",
           "scope": "TCC0/1/2/0 WO0..2 taps and TCC2 wrap.",
           "acceptance": [
             "Check every LUT input source including TCC2 WO0 reused for IN2 and LUT3 mapping back to TCC0.",
             "Verify relevant output matrix/pattern/inversion tap behavior without assuming optional units on reduced TCC instances."
           ],
-          "next_action": "Continue TCC source routing on all CCL LUT/input selectors, including reduced TCC2 WO reuse, LUT3/TCC0 wrap and independent output-matrix/pattern/inversion controls. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
+          "next_action": "Retain ccltcc frozen contracts and the exact-C0 native-access rule; rerun the scoped pair after relevant changes. Precise timing, floating sources, external pads, broader PAC and full TCC/CCL remain separate.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
@@ -21882,7 +21923,24 @@
                 "sha256": "12bb619026aef5e52f0e67632dda2727f93fcfd6a3edaab21b8fbe402b76f386"
               }
             }
-          ]
+          ],
+          "evidence": [
+            {
+              "kind": "paired-run",
+              "path": "E:\\pp-jh01-ccltcc21d\\p\\.pp\\runs\\68956104-b8d6-4e95-b8d3-3ea7dd4c24ea\\report.json",
+              "sha256": "4768d27c5e07399c247c126fb3cd4d74508224cbe554fcbeab58c7884d131f5f",
+              "covered_modes": [
+                "tcc-source-routing"
+              ],
+              "scope": "Exact C0 all TCC-to-CCL LUT/input routes, LUT3/TCC0 wrap and TCC2 IN0/IN2 WO0 reuse; static NPWM source independence, output matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls. Native absent-register PAC responses are counted and reconciled separately."
+            },
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
+              "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
+            }
+          ],
+          "qualified_scope": "Exact C0 all TCC-to-CCL LUT/input routes, LUT3/TCC0 wrap and TCC2 IN0/IN2 WO0 reuse; static NPWM source independence, output matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls. Native absent-register PAC responses are counted and reconciled separately."
         },
         {
           "id": "sercom-pad0-routing",
@@ -21892,7 +21950,7 @@
             "Check USART/SPI transmitter selection with PAD0 and wrong-pad controls on all four LUTs.",
             "Preserve the SERCOM1 VCOM route and use buffered observations/restoration or a reviewed internal route; do not remux probe-driven RX."
           ],
-          "next_action": "Implement bounded exact-C0 checks: Check USART/SPI transmitter selection with PAD0 and wrong-pad controls on all four LUTs.",
+          "next_action": "Review and implement SERCOM PAD0-to-CCL routing with deferred capture and bounded independent stimuli; preserve and restore VCOM SERCOM1 without spurious UART output. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
@@ -22073,12 +22131,13 @@
         "A generated 6111-observation/612-scenario contract passes a frozen same-ELF pair, including 512 local topology cases/two configurations, native and aligned LUT widths, both sequencer locks and reversible PAC/error/read/recovery. Model32 fails 90 checks while hardware passes; unchanged firmware passes exact-C0 opt-in model33. Quiet ignored LUT changes differ from reporting sequencer changes. 135 selected software cases/three CCL simulator regressions and restored normal C0 hello pass. Excluded fixture mask/state/timeout mistakes are retained. Only PAC-access is promoted; broader CTRL masks/equal/global-error and register/reset/full CCL scopes remain work.",
         "Independent CTRL/equal access now passes 6535 raw observations in 816 scenarios, including all 256 native CTRL patterns, populated-neighbour and all-valid-sequencer-mode holdouts. Exact C0 CTRL/LUT rejection is quiet; protected SEQ accesses report errors even for equal/reserved-only writes. Model33 misses 104 checks while hardware passes; unchanged firmware passes opt-in model34. The earlier 6111-observation pair supplies complementary all-LUT masks/lanes/local/reset controls. Only the reviewed register-reset-protection mode is promoted. 151 selected software cases, 8 diagnostic gate checks, four simulator regressions and restored normal C0 hello pass; failed diagnostic analyses remain non-passing. Broader CCL/board/electrical, ALT2 and NVM timing stay open.",
         "MASK/LINK/FEEDBACK routing acceptance passes 300 cases/453 raw observations in a fresh same-ELF C0 silicon/Renode pair on unchanged model34. Primary and intentionally missing-primary wait guards, PAC/IRQ/clock/pin/bus cleanup, 134 software checks and base logic loadable equivalence pass. The initial 18-mismatch enabled-LUT configuration mistake is retained as an excluded simulation-only fixture diagnostic. Normal hello and all six protected PID/birth/HTTP states are restored/preserved. Only the reviewed routing/tap mode is promoted; full CCL/board/electrical, ALT2 and both NVM timing failures stay open.",
-        "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open."
+        "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open.",
+        "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open."
       ],
-      "next_action": "Continue TCC source routing on all CCL LUT/input selectors, including reduced TCC2 WO reuse, LUT3/TCC0 wrap and independent output-matrix/pattern/inversion controls. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
+      "next_action": "Review and implement SERCOM PAD0-to-CCL routing with deferred capture and bounded independent stimuli; preserve and restore VCOM SERCOM1 without spurious UART output. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
       "gap": {
         "kind": "source_discrepancy_and_unverified_modes",
-        "detail": "Comparator and MASK/LINK/FEEDBACK routing/taps, truth and scoped register acceptance are checked. TCC/serial source matrices, ALT2 discrepancy, wider filter/phase/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
+        "detail": "TCC and AC routing, MASK/LINK/FEEDBACK taps, truth and scoped register behavior are checked. Serial source matrices, ALT2 discrepancy, wider filter/phase/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
       },
       "mode_sources": [
         {
@@ -28161,6 +28220,18 @@
       "mode_scopes_promoted": [
         "ac-input-routing"
       ]
+    },
+    {
+      "at": "2026-11-17T11:22:26.560324+00:00",
+      "event": "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open.",
+      "evidence": {
+        "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
+        "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": [
+        "tcc-source-routing"
+      ]
     }
   ],
   "resolved_issues": [
@@ -28168,5 +28239,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T10:28:41.625531+00:00"
+  "last_progress": "2026-11-17T11:22:26.560324+00:00"
 }
