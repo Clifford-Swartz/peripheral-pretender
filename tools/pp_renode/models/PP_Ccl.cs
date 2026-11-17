@@ -459,11 +459,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 ((r.Name == "CTRL" && (oldValue & Mask("CTRL", "ENABLE")) != 0) ||
                  (r.Name == "SEQCTRL" && (Lut(2 * idx) & en) != 0)))
             {
-                // Measured C0: rejected sequencer changes raise PAC86.
-                // LUT-local ignored configuration changes below are quiet.
-                // Equal-value writes and CTRL error flags remain unqualified.
+                // Measured C0: every protected SEQ register write reports
+                // PAC86, including equal-value and reserved-only changes.
+                // CTRL and LUT-local masked changes are quiet on this part.
                 if(observedPacAccess && r.Name == "SEQCTRL" &&
-                    ((written ^ oldValue) & we & r.Enprot) != 0)
+                    (we & r.Enprot) != 0)
                 {
                     Peer<PP_Pac>("pac")?.PeripheralError(86);
                 }

@@ -1,7 +1,10 @@
 /* Exact C0 register contract. No pin mux, security or permanent-lock writes. */
 #include "check.h"
 #include "pp_device_plan.h"
-#include "pp_ccl_register_plan.h"
+#ifndef PP_CCL_REGISTER_HEADER
+#define PP_CCL_REGISTER_HEADER "pp_ccl_register_plan.h"
+#endif
+#include PP_CCL_REGISTER_HEADER
 #define C CCL_REGS
 #define LIMIT 200000U
 static uint32_t observed[PP_CCL_REGISTER_OBSERVATIONS];
@@ -28,7 +31,7 @@ static void write_ccl(unsigned off,unsigned width,uint32_t value)
 }
 int main(void)
 {
-    sys_initialize();systick_start();console_puts("PP cclregs: " BOARD_BANNER "\r\n");
+    sys_initialize();systick_start();console_puts("PP " PP_CCL_REGISTER_APP ": " BOARD_BANNER "\r\n");
     if((DSU_REGS->DSU_DID&PP_DEVICE_PLAN_DID_MASK)!=PP_DEVICE_PLAN_DID){console_puts("cclregs: exact device/revision mismatch FAIL\r\n");failures++;test_exit();return 0;}
     console_puts(PP_DEVICE_PLAN_LINE "\r\n" PP_CCL_REGISTER_LINE "\r\n");
     uint32_t old_ch=GCLK_REGS->GCLK_PCHCTRL[CCL_GCLK_ID],old_bus=MCLK_REGS->MCLK_APBCMASK;
@@ -41,7 +44,7 @@ int main(void)
     for(unsigned n=0;n<2;n++)idle&=C->CCL_SEQCTRL[n]==0;
     if(!idle){MCLK_REGS->MCLK_APBCMASK=old_bus;console_puts("cclregs: CCL already owned FAIL\r\n");failures++;test_exit();return 0;}
     unsigned setup=channel(GCLK_PCHCTRL_GEN(0)|GCLK_PCHCTRL_CHEN_Msk),count=0,bad=0;
-    console_puts("cclregs-setup");put_checked("bounded",setup,1,1);console_puts("\r\n");
+    console_puts(PP_CCL_REGISTER_APP "-setup");put_checked("bounded",setup,1,1);console_puts("\r\n");
     if(setup)for(unsigned n=0;n<sizeof(pp_ccl_ops)/sizeof(pp_ccl_ops[0]);n++){
         unsigned kind=pp_ccl_ops[n].kind;uint32_t got=0;
         if(kind==0)write_ccl(pp_ccl_ops[n].offset,pp_ccl_ops[n].width,pp_ccl_ops[n].value);
@@ -70,6 +73,6 @@ int main(void)
         for(unsigned i=base;i<base+16&&i<count&&i<PP_CCL_REGISTER_OBSERVATIONS;i++)console_put_hex(observed[i],8);
         console_puts("\r\n");
     }
-    console_puts("cclregs-result");put_checked("observations",count,PP_CCL_REGISTER_OBSERVATIONS,4);put_checked("errors",bad,0,4);put_checked("restore-errors",restored,0,3);console_puts("\r\n");
+    console_puts(PP_CCL_REGISTER_APP "-result");put_checked("observations",count,PP_CCL_REGISTER_OBSERVATIONS,4);put_checked("errors",bad,0,4);put_checked("restore-errors",restored,0,3);console_puts("\r\n");
     console_puts(PP_CCL_REGISTER_SUMMARY "\r\n");test_exit();return 0;
 }

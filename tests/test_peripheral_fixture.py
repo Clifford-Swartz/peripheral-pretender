@@ -49,7 +49,7 @@ def test_explicit_vendor_pack_root_is_saved_in_all_build_tasks(tmp_path):
     expected='PACKS='+packs.resolve().as_posix()
     assert fixture['build_command'].count(expected)==1
     tasks=json.loads((workspace/'.vscode/tasks.json').read_text())['tasks']
-    assert len(tasks)==32 and all(t['args'].count(expected)==1 for t in tasks)
+    assert len(tasks)==33 and all(t['args'].count(expected)==1 for t in tasks)
     assert all(t['options']['env']==fixture['build_environment'] for t in tasks)
     import os
     msys=Path(os.environ.get('MSYS2_ROOT','C:/msys64')).resolve()
@@ -91,7 +91,7 @@ def test_nvm_timing_profile_is_saved_in_every_recipe_and_requires_exact_c0(tmp_p
         assert not Path(changed[2]).exists()
 
 
-@pytest.mark.parametrize("revision,characterization,count", [(None,False,7),(1,False,7),(2,False,32),(2,True,51)])
+@pytest.mark.parametrize("revision,characterization,count", [(None,False,7),(1,False,7),(2,False,33),(2,True,52)])
 def test_factory_records_revision_and_only_selects_reviewed_cases(tmp_path,revision,characterization,count):
     workspace=tmp_path/"workspace"
     command=[sys.executable,str(ROOT/"scripts/prepare_firmware_peripheral_fixture.py"),str(workspace),
@@ -265,7 +265,7 @@ def test_opt_in_board_workflows_keep_phase_expectations_in_recipe(tmp_path):
     fixture=json.loads((workspace/'fixture.json').read_text())
     suite=json.loads((workspace/'.pp/peripheral-suite.json').read_text())
     assert fixture['workflows_included'] is True
-    assert len(suite['cases'])==34
+    assert len(suite['cases'])==35
     probe=next(c for c in suite['cases'] if c['id']=='debugprobe')
     probe_recipe=json.loads((workspace/probe['config_path']).read_text())
     assert probe_recipe['serial']['expected_lines'][1:]==['debugprobe: six deterministic visits','debugprobe: visits and writes complete']

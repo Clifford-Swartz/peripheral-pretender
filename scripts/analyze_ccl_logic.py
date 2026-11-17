@@ -42,10 +42,10 @@ def stream(serial,plan):
 
 def sha_bytes(raw):return hashlib.sha256(raw).hexdigest()
 
-def paired_run(native_path,frozen_path,case_id,plan_file,parse_stream):
+def paired_run(native_path,frozen_path,case_id,plan_file,parse_stream,*,allow_failure=False):
     frozen=read(frozen_path);native=read(native_path)
     require(frozen['board']=='ev29g58a' and frozen['device']=='PIC32CM5164JH01048' and frozen['revision']==2,'CCL reviewed target required')
-    require(native.get('ok') is True and native.get('completed') is True and native.get('finished_at'),'CCL native suite did not complete')
+    require((allow_failure or native.get('ok') is True) and native.get('completed') is True and native.get('finished_at'),'CCL native suite did not complete')
     require(sha(frozen['archive']['path'])==frozen['archive']['sha256'],'CCL frozen archive changed')
     with zipfile.ZipFile(frozen['archive']['path']) as z:
         for prefix,mapping in [('source/',frozen['source_sha256']),('workspace/',{**frozen['workspace_sha256'],**frozen['program_sha256']})]:
@@ -63,13 +63,18 @@ def paired_run(native_path,frozen_path,case_id,plan_file,parse_stream):
     require(p['target']['device']==frozen['device'] and p['target']['serial']==frozen['probe_serial'] and
         p['simulation']['board']==frozen['board'] and p['simulation']['revision']==2 and p['simulation']['engine']=='renode' and
         p['simulation']['coverage']['model_version']==frozen['model_version'],'CCL target/model binding changed')
-    require(row['status']==child['status']==child['hardware_status']==sim['status']=='passed' and child['comparison']['same_elf'] is True and
-        child['firmware_sha256']==sim['firmware_sha256']==digest==sha(child['programmed_file']),'CCL exact same-ELF passing pair required')
-    require(sim['runner']['exit_code']==0 and sim['runner']['diagnostics']['available'] is True and sim['runner']['diagnostics']['summary']['total']==0,'CCL model diagnostics failed')
+    statuses=['passed','failed','diverged'] if allow_failure else ['passed']
+    require(all(v in statuses for v in [row['status'],child['status'],child['hardware_status'],sim['status']]) and child['comparison']['same_elf'] is True and
+        child['firmware_sha256']==sim['firmware_sha256']==digest==sha(child['programmed_file']),'CCL exact same-ELF pair required')
+    exit_code=sim['runner']['exit_code']
+    require(type(exit_code) is int and (0<=exit_code<=65535 if allow_failure else exit_code==0) and sim['runner']['diagnostics']['available'] is True and sim['runner']['diagnostics']['summary']['total']==0,'CCL model diagnostics failed')
     state=child['recovery_state'];job=state['process_guard']
     require(child['debugger_disconnected'] is True and state['state']=='idle' and job['stopped'] is True and job['observed_processes']==0 and job['cleanup_verified_by']=='empty-kernel-job','CCL owned hardware cleanup failed')
     streams={name:parse_stream(serial,plan) for name,serial in [('hardware',child['serial']),('renode',sim['serial'])]}
-    return dict(ok=True,schema_version=1,board=frozen['board'],device=frozen['device'],revision=2,model_version=frozen['model_version'],
+    passed=(native.get('ok') is True and exit_code==0 and
+        all(v=='passed' for v in [row['status'],child['status'],child['hardware_status'],sim['status']]) and
+        all(s.get('passed',True) is True for s in streams.values()))
+    return dict(ok=passed,analysis_integrity_verified=True,diagnostic_only=allow_failure,schema_version=1,board=frozen['board'],device=frozen['device'],revision=2,model_version=frozen['model_version'],
                 firmware_sha256=digest,streams=streams,native=dict(path=str(native_path),sha256=sha(native_path)),
                 frozen=dict(path=str(frozen_path),sha256=sha(frozen_path)),child=dict(path=row['report_path'],sha256=sha(row['report_path'])),
                 whole_board_qualified=False,whole_CCL_qualified=False)
