@@ -263,6 +263,13 @@
       "revisions": [2]
     },
     {
+      "id": "ccllink",
+      "peripheral": "CCL MASK/LINK/FEEDBACK routes and tap locations",
+      "scope": "Exact C0 bounded internal-stimulus routing experiment: all LUT/input selectors, LINK wrap, forced non-inverting loops, post-filter/edge/SEQ taps and own-pair FEEDBACK. Under review until same-ELF evidence; no undefined oscillation, loaded input, full clock/phase/sleep/debug/electrical qualification.",
+      "fixture_generator": "ccl-link",
+      "revisions": [2]
+    },
+    {
       "id": "core",
       "peripheral": "Cortex-M0+ core/MPU",
       "scope": "Initial checked exact C0 core experiment: descriptor-derived full FLASH/DRAM MPU mapping, controlled expected-PC data/XN/unprivileged faults, all32 NVIC register bits/four priorities, software-pended inactive ICM/PTC vectors, nesting/order, relocated VTOR, SVC/PendSV and SysTick controls. Under review; no peripheral PTC/ICM functional, full architecture/debug/sleep/PVT or electrical qualification.",
