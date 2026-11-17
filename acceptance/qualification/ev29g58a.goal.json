@@ -1764,16 +1764,22 @@
           "kind": "check",
           "path": "models/evidence/jh01-header-identity-2026-11-15.json",
           "sha256": "2f29ae63921bc0d91ba19ea54b54df1bd3ed148961f2d31f8c34fd78ef7c5391"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ui-revision-upload-2026-11-16.json",
+          "sha256": "d47fa5b3a46d026c73b93917b81622312ba867e594623d3d1888faca8b6406a2"
         }
       ],
-      "next_action": "Exercise pin selection and shared Circuit/PCB/Simulation signals with actual supported stimuli; retain physical and unsupported paths separately. Full UI acceptance remains pending.",
+      "next_action": "Extend live net/pad telemetry and explicit unmodeled-terminal feedback; expose/accept the exact QFN48 chip/component path. Retain the dev-board no-footprint boundary and independent physical qualification.",
       "notes": [
         "A source-reviewed board-facts file and reusable validator now account for all 48 J5 contacts, the QFN48 numbered pinout/38 GPIOs and exposed ground terminal, eight onboard load/reservation groups, 23 candidate unloaded edge GPIOs and four unresolved documentation conflicts. New goal queues fingerprint and inherit these constraints without promoting tasks to passed. Catalog header nets are cross-checked against the reviewed contact roles. J5 now contributes 96 drill/castellation anchors to the shared project, 80 connectable; both PA27 contacts share one signal. An isolated Renode demo preview was visually checked for overlay alignment; its API snapshot proves graph connectivity and unmodeled-terminal refusal. The unchanged exact-C0 debugprobe ELF still passes all three Renode/GDB word-watch modes and removal controls. This is wiring/source/graph planning evidence, not physical pin, full UI, transceiver, electrical or peripheral-mode qualification. LED polarity, touch rework references, CDC labels and LIN part naming remain explicit source conflicts; fitted hardware options/revision require inspection.",
-        "The J5 pin-map upgrade exposed a shared-project migration defect: an existing bare-pad wire lost its named-net identity and selection when header contacts replaced the old GPIO pin objects. The retained reproducer fails before the correction and passes afterward. Reconciliation transfers a surviving bare-pad identity to one physical contact, keeps aliases distinct, and retains migrated contact identities on later reconciles/reloads. Existing wire references are retained only when they still belong to the actual endpoint aliases or power port. Saved connections supply these preferences on reload; unrelated saved references cannot select another signal. Six focused cases cover direct GPIO and duplicated PA27 migrations, names/selection/wires/placement/reload, stable existing headers, model isolation and malformed identities/references. All 64 graph, view, bench, package and QEMU checks pass with the actual bundled Arm/AVR binaries; the first failed run and its two graph assertions plus four missing-QEMU-path failures are retained. This is a general project-identity correction tested with the reviewed JH01 header upgrade, not additional physical pin, peripheral, debugger or full UI qualification."
+        "The J5 pin-map upgrade exposed a shared-project migration defect: an existing bare-pad wire lost its named-net identity and selection when header contacts replaced the old GPIO pin objects. The retained reproducer fails before the correction and passes afterward. Reconciliation transfers a surviving bare-pad identity to one physical contact, keeps aliases distinct, and retains migrated contact identities on later reconciles/reloads. Existing wire references are retained only when they still belong to the actual endpoint aliases or power port. Saved connections supply these preferences on reload; unrelated saved references cannot select another signal. Six focused cases cover direct GPIO and duplicated PA27 migrations, names/selection/wires/placement/reload, stable existing headers, model isolation and malformed identities/references. All 64 graph, view, bench, package and QEMU checks pass with the actual bundled Arm/AVR binaries; the first failed run and its two graph assertions plus four missing-QEMU-path failures are retained. This is a general project-identity correction tested with the reviewed JH01 header upgrade, not additional physical pin, peripheral, debugger or full UI qualification.",
+        "The browser now selects/persists exact C0 per instance, reports the matching DID, retains PA27 across three views, refuses a dev-board footprint and accepts a GUI button press. A fragmented-upload defect and false running state on constructor failure are fixed. One initial MC00 timing sample remains unexplained despite a passing repeat; no timing-window change or physical-mode promotion."
       ],
       "gap": {
         "kind": "unreviewed_work",
-        "detail": "Saved acceptance still has unverified source-review, implementation or test work; no external blocker is inferred."
+        "detail": "Live selected-net/pad telemetry, unmodeled-terminal feedback and exact QFN48 chip/component acceptance still need implementation/review; this milestone is not full UI or physical qualification."
       }
     },
     {
@@ -2121,7 +2127,7 @@
           "scope": "Earlier recorded ECC/MC00-threshold failures closed by the retained C0 evidence; current timing outliers reopen acceptance."
         }
       ],
-      "next_action": "Prepare a newer source-only Windows checkpoint and clean-clone-check the added source-freeze, acquisition and NVM recipes before GitHub publication; keep the previously verified checkpoint unchanged. Independently review an unoccupied reserved main-flash row for comparison against the repeatedly used last row, checking exact geometry, no loaded-image overlap and read-only locks. Use the verified snapshot/approval gates, unchanged timing windows, independent reference and alternating acquisition policies. Keep nvmctrl/nvmprofile failures open; no security, locks or User Row configuration writes.",
+      "next_action": "The refreshed Windows frozen-acquisition clean-clone checkpoint is complete locally and remains unpushed. Next independently review an unoccupied reserved main-flash row for comparison with the repeatedly used last row: confirm geometry, no loaded-image overlap and read-only locks; use the verified snapshot/approval gates, unchanged timing windows, independent reference and alternating acquisition policies. Both timing failures remain open. No security, locks or User Row configuration writes.",
       "gap": {
         "kind": "unsupported_model_timing_variability",
         "detail": "Fixed nominal completion times do not reproduce the observed READY tails. Mechanism, population and PVT distribution remain unqualified; this is pending modeling/qualification work, not an external blocker."
@@ -26997,7 +27003,7 @@
         "evidence": "models/evidence/jh01-process-identity-exit-race-2026-11-16.json",
         "firmware_sha256": "6b39e7533de585de96fa5aaf22ee55a500abdbe282043502dad9a8827422e7be"
       },
-      "next_action": "Prepare a newer source-only Windows checkpoint and clean-clone-check the added source-freeze, acquisition and NVM recipes before GitHub publication; keep the previously verified checkpoint unchanged. Independently review an unoccupied reserved main-flash row for comparison against the repeatedly used last row, checking exact geometry, no loaded-image overlap and read-only locks. Use the verified snapshot/approval gates, unchanged timing windows, independent reference and alternating acquisition policies. Keep nvmctrl/nvmprofile failures open; no security, locks or User Row configuration writes.",
+      "next_action": "The refreshed Windows frozen-acquisition clean-clone checkpoint is complete locally and remains unpushed. Next independently review an unoccupied reserved main-flash row for comparison with the repeatedly used last row: confirm geometry, no loaded-image overlap and read-only locks; use the verified snapshot/approval gates, unchanged timing windows, independent reference and alternating acquisition policies. Both timing failures remain open. No security, locks or User Row configuration writes.",
       "notes": [
         "NVM timing control: two same-ELF fresh sessions reproduce 6 erase and 4 program nominal outliers among 256 hardware observations. SysTick and TC0/1 COUNT32 agree within read brackets on every sample; 4 outliers occur with interrupts masked. An interrupt delay or SysTick-only error is unlikely for these samples. NVM/status-bus behavior, internal flash mechanism and electrical/PVT causes remain unresolved. Fixed model nominals and strict historical acceptance windows are unchanged.",
         "NVM READY timing control: two unchanged-image sessions retain 29 nominal outliers in 256 hardware observations, including 17 READY-IRQ outliers. All IRQ waits make SRAM progress with zero repeated NVM status reads and exactly one IRQ at IPSR22. Both timers agree within read brackets. This locates observable variability at NVM READY completion; internal flash/cell/PVT mechanisms and other debug/electrical effects are unresolved. Renode is nominal only; historical acceptance failures remain open.",
@@ -27712,6 +27718,16 @@
       },
       "remaining_work_items": 59,
       "mode_scopes_promoted": []
+    },
+    {
+      "at": "2026-11-17T03:24:18.828947+00:00",
+      "event": "Added persistent per-instance Renode revision selection and complete bounded HTTP uploads; exact C0 browser/DID/shared-net/button checks and 52 current software cases pass. Full UI and mode coverage remain incomplete; initial MC00 timing outlier is retained. Removed completed Windows checkpoint preparation from the NVM next-action queue.",
+      "evidence": {
+        "path": "models/evidence/jh01-ui-revision-upload-2026-11-16.json",
+        "sha256": "d47fa5b3a46d026c73b93917b81622312ba867e594623d3d1888faca8b6406a2"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": []
     }
   ],
   "resolved_issues": [
@@ -27719,5 +27735,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T02:50:13.207739+00:00"
+  "last_progress": "2026-11-17T03:24:18.828947+00:00"
 }

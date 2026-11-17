@@ -1,0 +1,184 @@
+{
+  "schema": "pp-board-ui-check/1",
+  "ok": true,
+  "created_utc": "2026-11-17T03:24:18.828947+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "scope": "Exact-board browser simulation UI, saved revision, shared signal selection and complete ELF upload; no physical board action this milestone.",
+  "source": {
+    "branch": "checkpoint/jh01-ui-revisions-20261116",
+    "commit": "edf98a5e11af42fdcc903439bb72fdc3afcf7608",
+    "parent": "9be99daf42330fbbeb56b2cdb97e4fd0d146c0c4",
+    "files_sha256": {
+      "tools/pp_web/server.py": "5b50195143da67e4ca7b53c01bf2474a39645daff4dc9db95629157a5bae7de0",
+      "tools/pp_web/static/app.js": "dcab00a8b01c6d26ed46e737c271f5e6ef588302b9bb24b6d1de2642f55fa112",
+      "tools/pp_web/static/index.html": "fb73e519f13f9a53c9afb9aaf0e1726a3c914b2353fc81cbe8f9617ccb89dd44",
+      "tools/pp_web/static/style.css": "991f53b5466770e110546c810cd7b99a400beb7366e210f4224600d9aa0353a7",
+      "tests/web/test_silicon_revision.py": "e0017f3cba733bf4e8aae297384f735eca9158cc68f39221e265c74030806595",
+      "tests/test_renode_debug_api.py": "3951a2aad338226ab0f8f32ef055d5674abe1c0d1e988d847f0cf538b7af691a",
+      "docs/design/renode-workspace.md": "2ea48a46f74d66169e1c5e7f01c286c376e0a859d3e8ac6627e8803611d5f507"
+    },
+    "pushed": false
+  },
+  "checks": {
+    "default_b0_observed_before_change": true,
+    "ui_selected_c0_did_observed": true,
+    "c0_restored_across_server_restart": true,
+    "circuit_pcb_simulation_share_pa27_selection": true,
+    "board_pcb_no_footprint_boundary_visible": true,
+    "complete_browser_elf_upload": true,
+    "sw0_mouse_press_acknowledged_by_firmware": true,
+    "failed_constructor_clears_running_revision": true,
+    "pending_debugger_revision_guard": true,
+    "legacy_workspaces_and_explicit_engine_choices_preserved": true,
+    "passing_software_cases": 52,
+    "physical_programming": false
+  },
+  "receipts": {
+    "before.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\before.json",
+      "sha256": "d060ea9c795433954f20fdf9f0524dafda98cd3e09da0c3f2f41e34b2afd20ce"
+    },
+    "before-uart.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\before-uart.json",
+      "sha256": "8061ecc5c52d863e86b7316501d95635f9002de1de5918344badcaf5ba28f06e"
+    },
+    "c0-selection.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\c0-selection.json",
+      "sha256": "590defed41feeac561ad2daa72bb250a30b751a629eb1c2fa5cb6e2ce3181e24"
+    },
+    "shared-selection.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\shared-selection.json",
+      "sha256": "f1a9f552d9d4d2a44b483f6562d83b20324af4b5be7171203ce388d5a03f323d"
+    },
+    "demo-build.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\demo-build.json",
+      "sha256": "f371c87d71d8daaf6ee9c32aebafc410e1731a9b05ab08e17860b91e302bdd56"
+    },
+    "upload-failure.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\upload-failure.json",
+      "sha256": "8bcd023322bb903f48f2bbb361f08fddf8e2ad2ea29d1cef481c762f61227256"
+    },
+    "upload-after.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\upload-after.json",
+      "sha256": "243255ab61f27cc238f877969d896c1eb44deb891cda16783fddf02aaa943e00"
+    },
+    "after-fix-start.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\after-fix-start.json",
+      "sha256": "3b28995d0c8a726a7da5f67e260effd7ec693bafa7e9793d721ccfbca452acfc"
+    },
+    "button-response.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\button-response.json",
+      "sha256": "cb74cff546b974008fe334c886e221c33a006bd4c42f1cc0131c00dc426cf51b"
+    },
+    "persisted-start.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\persisted-start.json",
+      "sha256": "9654ef48c1efb89f4bcc0afbd9d91a9b160a6bffbf82544840bc8abdbe2caa82"
+    },
+    "final-start.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\final-start.json",
+      "sha256": "ee728ec1c53c0817714d7d80ee113f0e0f29897c84631d4ed6d84bd99a669eff"
+    },
+    "final-dom.txt": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\final-dom.txt",
+      "sha256": "a65e7c6c7fb4bb56849dc1531b184c2bce1d21d410d6607932b4040f2585195a"
+    },
+    "revision-final.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\revision-final.xml",
+      "sha256": "ad0af82f6a3ba8e50083872a601ef0a0c0b6ce0977a1a640b711fb0483506753"
+    },
+    "engine-final.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\engine-final.xml",
+      "sha256": "95ddab9b21e907bc2b9b730e20b23125bcecc7659cf683c0b4107355a5c5b3cc"
+    },
+    "mc00-repeat.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\mc00-repeat.xml",
+      "sha256": "fc2d1292d8feb8c1a4aaa89b9293f8176a281a9ed99e1e5399b1fa4071686fa6"
+    }
+  },
+  "retained_failures": {
+    "initial_browser_upload": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\upload-failure.json",
+      "sha256": "8bcd023322bb903f48f2bbb361f08fddf8e2ad2ea29d1cef481c762f61227256"
+    },
+    "initial_test_runner_without_async_plugin": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\revision-tests.xml",
+      "sha256": "0bb81172a3826c23867c9782126701ac04722ee7c9bf1f0850a019e09a4db37e"
+    },
+    "initial_mc00_timing_regression": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\engine-regressions.xml",
+      "sha256": "4e7bba567a304324384046a0237091f1cb62e365572834f4712ccd559baeeb98"
+    },
+    "initial_mc00_timing_log": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\engine-regressions.log",
+      "sha256": "84ff1e0b8e1740e7d27389d9dbde03a3058038d486465246749fdc8302b2b769"
+    },
+    "mc00_repeat_passed": true,
+    "timing_failure_cause_identified": false,
+    "timing_window_changed": false
+  },
+  "screenshots": {
+    "before.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\before.png",
+      "sha256": "79e36a082a573b48ea1784ed36f20a93d6cbc14d226029ede5e312f2463bb3bc"
+    },
+    "c0-visible.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\c0-visible.png",
+      "sha256": "e2bdfac47b52dd695dfc9390f85d375ad72c179e00d3b53b4ea2c1bf99f90388"
+    },
+    "upload-before.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\upload-before.png",
+      "sha256": "b291e5832d74f4371e15bc31e34da562cd58ad350ea37e08c2c1c2d547d61448"
+    },
+    "final.png": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\final.png",
+      "sha256": "7200b8d178c859310435974ed98a17bb526931797185374ff6eb18b9dc7db91c"
+    }
+  },
+  "preview": {
+    "url": "http://127.0.0.1:65468",
+    "server": {
+      "ProcessId": 25784,
+      "Name": "python.exe",
+      "birth": "2026-11-17T03:18:07.0853428Z"
+    },
+    "workspace": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ui9\\workspace.json",
+    "firmware_sha256": "db2fe62175cc4fcc217297655517af3d0228c9ea25a3adfc5223d9e029403646",
+    "left_open": true
+  },
+  "existing_demo_health": {
+    "protected_processes": [
+      {
+        "ProcessId": 50752,
+        "Name": "mplab_backend64.exe",
+        "birth": "2026-11-16T01:30:48.2862622Z"
+      },
+      {
+        "ProcessId": 4112,
+        "Name": "python.exe",
+        "birth": "2026-11-12T21:37:51.2979962Z"
+      },
+      {
+        "ProcessId": 12132,
+        "Name": "python.exe",
+        "birth": "2026-11-14T00:23:03.1663302Z"
+      }
+    ],
+    "http_boards": {
+      "54906": "ev15n46a",
+      "53372": "chip-pic32cm1216mc00048-tqfp48"
+    },
+    "visual_qualification": false
+  },
+  "boundaries": {
+    "whole_board_qualified": false,
+    "new_peripheral_modes_qualified": 0,
+    "cycle_or_optical_timing_qualified": false,
+    "physical_wiring_qualified": false,
+    "full_board_ui_accepted": false,
+    "new_clean_clone_dependency_check": false,
+    "nvm_timing_or_ccl_alt2_closed": false
+  },
+  "next_action": "Extend live net/pad telemetry and explicit unmodeled-terminal feedback; expose/accept the exact QFN48 chip/component path. Retain the dev-board no-footprint boundary and independent physical qualification."
+}

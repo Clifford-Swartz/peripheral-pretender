@@ -1,5 +1,35 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-16 C0 UI and firmware uploads:** The normal board view previously
+defaulted to B0 while qualification recipes explicitly used C0. Inspector now
+offers exact-descriptor silicon revisions per board instance. C0 is saved in
+workspace v4 and survives process restart; legacy defaults/explicit engine
+choices remain. The browser-selected C0 image reports DID 0x11060202 (before:
+0x11060102). Pending/active debugger launches block revision changes. An explicit
+revision cannot silently fall back from Renode to QEMU.
+
+A real browser ELF upload exposed a first-network-chunk bug: 36,404 bytes became
+16,384. Bounded reads now consume through EOF, and constructor failures clear
+the running state. Full upload, oversized refusal, failed-launch recovery,
+shared PA27 selection across all three views and a real GUI SW0 acknowledgement
+pass. 52 current software cases pass; retain the initial MC00 Renode timing
+outlier (4.829 transitions/s outside the existing window), followed by a passing
+repeat. No cause, timing-window adjustment or reliability fix is claimed.
+
+Record: `models/evidence/jh01-ui-revision-upload-2026-11-16.json`. The isolated preview at
+http://127.0.0.1:65468 remains open, running the fresh blinky image on C0. Preserve its
+server PID 25784 / creation 2026-11-17T03:18:07.0853428Z as well as the
+existing demo/backend identities. This milestone performs no physical action;
+the physical board retains the last accepted normal hello image. Full UI,
+physical wiring and all 832 mode scopes remain incomplete; 59 tasks remain.
+Next add net/pad telemetry and explicit unsupported-terminal feedback, including
+the exact QFN48 chip/component path. NVM timing and CCL ALT2 remain open.
+
+Local code checkpoint `edf98a5e11af42fdcc903439bb72fdc3afcf7608` on `checkpoint/jh01-ui-revisions-20261116`;
+the final commit adds only this handoff, evidence and queue reconciliation.
+These changes are unpushed and have no new clean-clone dependency claim.
+
+
 **2026-11-16 PP chat workflow accepted:** A real configured Claude Sonnet 4.5
 request observed the deliberate missing-third-blink failure in Renode and on
 the exact JH01 C0 board, fixed only firmware, retained the saved expectations,
