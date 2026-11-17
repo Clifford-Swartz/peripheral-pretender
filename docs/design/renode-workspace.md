@@ -230,14 +230,50 @@ Bare-chip title bars keep a readable screen size when zooming, and a changed
 Inspector selection returns to the top. Both fixture jumpers now have clear
 routes. Regressions retain the old blocked geometry and legacy board boundary.
 
-The QFN view explicitly reports that no U5B PCB footprint is bundled. The generic
-KiCad QFN candidate has different contact dimensions from Microchip's recommended
-land pattern; paste-only stencil apertures also need to remain separate from
-copper pads in the library/probe path. Next review/build that land pattern and
-accept actual pad probing, exposed-terminal isolation, routing and export. A
-complete support circuit, electrical checks and manufacturing review remain
-independent. No whole UI, board, mode or physical qualification is promoted.
+The initial QFN view reported that no U5B PCB footprint was bundled. Its generic
+KiCad candidate differed from Microchip's land dimensions. The generated land
+pattern and copper/paste separation below close that particular gap. A complete
+support circuit, electrical checks and manufacturing review remain independent.
+No whole UI, board, mode or physical qualification is promoted.
 
 Evidence: `models/evidence/jh01-qfn48-ui-2026-11-16.json`. The original sessions
 remain open. The separate C0 chip preview at http://127.0.0.1:55367/ is also left
 running; preserve PID 62076, creation `2026-11-17T03:54:01.9322406Z`.
+
+## Generated U5B PCB land pattern (2026-11-16)
+
+`py scripts/build_chip_packages.py` now also generates optional `qfn_quad` land
+patterns declared in the reviewed chip catalog. It leaves byte-equivalent
+existing views untouched, including CRLF checkouts. The exact U5B profile cites
+DS60001632H/C04-23493A and its source hash: 6.90 mm contact spacing, 0.85 by
+0.30 mm lands and the optional 5.25 mm center land. Capsule contact ends and a
+4 by 4 array of 1.1 mm paste windows are recorded engineering choices. Review
+stencil thickness and paste/process choices with the assembler; no thermal vias
+or internal EP-to-ground tie are inferred.
+
+The generated KiCad footprint has 49 copper pads. Its 16 paste-only windows are
+separate objects, yielding 64 paste apertures rather than one full EP aperture.
+The Python preview/routing library excludes paste-only objects from electrical
+pad counts. Rust CAM already respects layer definitions; Python fallback CAM now
+does too. Declared footprint choices require matching physical pin numbers.
+Provenance points to the manufacturer, rather than the KiCad library revision.
+
+All 38 GPIO pad identities were clicked and checked in the browser. Pad 28
+reports live PA19; EP reports an unsupported package reference until explicitly
+wired to a modeled net. Grounding EP produces solver 0 V, and removing the wire
+restores the unsupported state. The same saved fixture retains its graph,
+placement, track and bindings across server restart. Stop/Run clears and recovers
+the selected pad value. A browser startup wait expired once; the same live
+process subsequently recovered, without a restart or reliability-fix claim.
+
+81 Python cases pass, including independent Gerber readback of Rust and Python
+CAM. Four QEMU cases were deliberately excluded. The browser's **review** ZIP
+also passes independent CAM checks. The fixture is not a complete powered circuit
+or a manufacturing-qualified design. GPIO samples, solver frame averages and
+host-arrival histories are separate observations, not phase-aligned analog or
+edge-timing measurements. Native edited KiCad/Rust board import/re-export for
+this footprint still needs acceptance.
+
+Record: `models/evidence/jh01-qfn48-pcb-2026-11-16.json`. Preserve the earlier
+sessions and the separate PCB preview at http://127.0.0.1:56645/, PID 67720,
+creation `2026-11-17T04:38:53.6467700Z`.

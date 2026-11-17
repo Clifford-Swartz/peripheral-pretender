@@ -87,9 +87,18 @@ def package_view(chip: dict, package: dict) -> tuple[dict, str]:
     return board, "\n".join(svg) + "\n"
 
 
+def write_generated(path, text):
+    data = text.encode('utf-8')
+    if path.is_file() and path.read_bytes().replace(b'\r\n', b'\n') == data:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
 def generate(root: Path = ROOT) -> list[Path]:
     written = []
-    for chip in json.loads((root / CATALOG.relative_to(ROOT)).read_text(encoding="utf-8")):
+    chips = json.loads((root / CATALOG.relative_to(ROOT)).read_text(encoding="utf-8"))
+    for chip in chips:
         for package in chip["packages"]:
             board, svg = package_view(chip, package)
             dest = root / "tools/pp_web/boards" / board["id"]
@@ -97,8 +106,16 @@ def generate(root: Path = ROOT) -> list[Path]:
             for name, text in (("board.json", json.dumps(board, indent=2)+"\n"),
                                ("top.svg", svg)):
                 path = dest / name
-                path.write_bytes(text.encode("utf-8"))
+                write_generated(path, text)
                 written.append(path)
+    if __package__:
+        from .build_qfn_footprints import outputs
+    else:
+        from build_qfn_footprints import outputs
+    for name, text in outputs(chips):
+        path = root / 'tools/pp_web/footprints' / (name+'.kicad_mod')
+        write_generated(path, text)
+        written.append(path)
     return written
 
 

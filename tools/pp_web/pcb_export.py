@@ -60,7 +60,7 @@ def preflight(data):
     power=[n['name'] for n in data['nets'] if n['rails']]
     if power:warnings.append('Ideal supply rails do not create power connectors: '+', '.join(power)+'. Verify the physical power entry.')
     warnings.extend(['These checks do not validate electrical design, component selection, courtyard, mask webs or fabrication-specific rules.',
-                     'Solder mask expansion is 0.05 mm. Vias have no dedicated mask openings; paste is nominal 1:1 on SMD pads only.',
+                     'Solder mask expansion is 0.05 mm. Vias have no dedicated mask openings; paste follows the footprint layer definitions and explicit stencil apertures. Review stencil thickness and aperture choices with the assembler.',
                      'Board thickness, material, copper weight and finish are unspecified; choose them with your fabricator.'])
     return {'ready':not blockers,'outline_valid':valid_outline,'blockers':blockers,'warnings':warnings,
             'unassigned':missing,'unrouted':unrouted,'unmapped_pins':unmapped,
@@ -178,10 +178,18 @@ def _python_cam(data,report,layout,width,height):
             center=transform([pad['x'],pad['y']],at,rotation)
             pads.append({'pad':pad,'at':center,'angle':-rotation})
             for name,expansion,function in [('F_Cu.gtl',0,'SMDPad,CuDef'),('F_Mask.gts',MASK_EXPANSION,'Material'),('F_Paste.gtp',0,'Material')]:
+                source_layer={'F_Mask.gts':'F.Mask','F_Paste.gtp':'F.Paste'}.get(name)
+                if source_layer and source_layer not in pad.get('layers',['F.Cu','F.Mask','F.Paste']):continue
                 w,h=pad['width']+2*expansion,pad['height']+2*expansion
                 if pad['shape']=='roundrect':master=RoundedRectangle(w,h,pad['radius']+expansion,function)
                 else:master=Rectangle(w,h,function)
                 layers[name].add_pad(master,xy(center),-rotation)
+        for aperture in fp.get('paste_apertures',[]):
+            center=transform([aperture['x'],aperture['y']],at,rotation)
+            if aperture['shape']=='roundrect':master=RoundedRectangle(aperture['width'],aperture['height'],aperture['radius'],'Material')
+            elif aperture['shape']=='rect':master=Rectangle(aperture['width'],aperture['height'],'Material')
+            else:raise ValueError('unsupported paste aperture shape')
+            layers['F_Paste.gtp'].add_pad(master,xy(center),-rotation)
         for a,b in text_lines(c['ref'],fp['reference']):
             silk(transform(a,at,rotation),transform(b,at,rotation))
         for line in fp['silk']:

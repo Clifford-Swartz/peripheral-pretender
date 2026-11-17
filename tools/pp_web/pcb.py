@@ -31,16 +31,21 @@ def load_library():
     result = {}
     for path in sorted(ROOT.glob('*.kicad_mod')):
         tree = parse(path.read_text(encoding='utf8'))
-        pads, lines, polygons = [], [], []
+        pads, paste, lines, polygons = [], [], [], []
         for node in tree:
             if not isinstance(node, list): continue
             if node[0] == 'pad':
+                layers = child(node, 'layers')
                 at = list(map(float, child(node, 'at')))
                 size = list(map(float, child(node, 'size')))
                 if len(at) > 2 and abs(at[2]) % 180 == 90: size.reverse()
-                pads.append({'number':node[1], 'x':at[0], 'y':at[1],
+                geometry = {'number':node[1], 'x':at[0], 'y':at[1],
                              'width':size[0], 'height':size[1], 'shape':node[3],
-                             'radius':min(size)*float((child(node,'roundrect_rratio') or [0])[0])})
+                             'radius':min(size)*float((child(node,'roundrect_rratio') or [0])[0]), 'layers':layers}
+                if any(layer.endswith('.Cu') for layer in layers):
+                    pads.append(geometry)
+                elif 'F.Paste' in layers:
+                    paste.append(geometry)
             if node[0] == 'fp_line' and child(node,'layer') == ['F.SilkS']:
                 lines.append([*map(float,child(node,'start')), *map(float,child(node,'end'))])
             if node[0] == 'fp_poly' and child(node,'layer') == ['F.SilkS']:
@@ -48,8 +53,9 @@ def load_library():
                 polygons.append({'points':points,'fill':'solid' if (child(node,'fill') or ['none'])[0] in ('yes','solid') else 'none'})
         reference = next(n for n in tree if isinstance(n,list) and n[:2] == ['property','Reference'])
         ref = list(map(float,child(reference,'at')))[:2]
-        result[path.stem] = {'id':path.stem, 'pads':pads, 'silk':lines, 'silk_polygons':polygons, 'reference':ref,
-                            'source':f'https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/{REVISION}/'+
+        source = next((n[2] for n in tree if isinstance(n,list) and n[:2] == ['property','PP_Source']), None)
+        result[path.stem] = {'id':path.stem, 'pads':pads, 'paste_apertures':paste, 'silk':lines, 'silk_polygons':polygons, 'reference':ref,
+                            'source':source or f'https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/{REVISION}/'+
                             ('Package_QFP' if path.stem.startswith('TQFP') else 'Resistor_SMD' if path.stem.startswith('R_') else 'Capacitor_SMD' if path.stem.startswith('C_') else 'LED_SMD')+'.pretty/'+path.name}
     return result
 
@@ -60,8 +66,11 @@ LIBRARY = load_library()
 def options(component):
     if component['kind'] == 'mcu':
         p = component.get('package') or {}
-        name = {'TQFP48':'TQFP-48_7x7mm_P0.5mm','TQFP64':'TQFP-64_10x10mm_P0.5mm',
+        name = p.get('footprint') or {'TQFP48':'TQFP-48_7x7mm_P0.5mm','TQFP64':'TQFP-64_10x10mm_P0.5mm',
                 'TQFP100':'TQFP-100_14x14mm_P0.5mm'}.get(p.get('name'))
+        if p.get('footprint') and name in LIBRARY:
+            if {pad['number'] for pad in LIBRARY[name]['pads']} != {pin['number'] for pin in component['pins']}:
+                return []
         return [name] if name in LIBRARY else []
     return {'resistor':['R_0805_2012Metric'], 'capacitor':['C_0805_2012Metric'],
             'led':['LED_0805_2012Metric']}.get(component['model'].split(':')[0], [])

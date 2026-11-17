@@ -22,11 +22,13 @@ def bindings(document, pin_map, catalog=None):
 
     native = document['views']['pcb'].get('native')
     if not native:
-        return {c['id']: {number: {'reference': c['ref'], 'number': number,
+        records = {c['id']: {number: {'reference': c['ref'], 'number': number,
                     'name': pins[pid]['name'], 'net': next((n['name'] for n in document['nets'] if pid in n['pins']), ''),
                     'status': 'mapped' if pins[pid]['endpoints'] else 'unmapped',
                     'endpoints': net_ends(pins[pid])}
                 for number, pid in pin_map(c).items()} for c in components}
+        annotate_terminals(document, records)
+        return records
 
     design = native['design']
     stale = pcb_native.signature(document) != native['graph_signature']
@@ -75,7 +77,25 @@ def bindings(document, pin_map, catalog=None):
                 continue
             record.update(status='mapped', endpoints=sorted({e for _, ends in group for e in ends}))
     annotate_models(document, records, catalog)
+    annotate_terminals(document, records)
     return records
+
+
+def annotate_terminals(document, records):
+    """Package power/system pins are references, not hidden signal sources."""
+    import re
+    solver_ends = {e for c in document['components'] for p in c['pins']
+                   if p.get('number') in c.get('solver_terminals', []) for e in p['endpoints']}
+    for pads in records.values():
+        for record in pads.values():
+            ends = record.get('endpoints', [])
+            owners = sorted({m[1] for e in ends if (m := re.match(r'^(?:hole|pin|slot|terminal):([^/]+)/', e))})
+            if owners:
+                record['owners'] = owners
+            if (record['status'] == 'mapped' and any(e.startswith('terminal:') for e in ends)
+                    and not record.get('telemetry') and not record.get('unavailable')
+                    and not any(e.startswith(('pin:', 'rail:')) or e in solver_ends for e in ends)):
+                record['unavailable'] = 'Package wiring reference; no digital or electrical signal model. Wire to a modeled net for solver values. Supply wiring does not power-gate the CPU.'
 
 
 def annotate_models(document, records, catalog=None):
@@ -182,11 +202,15 @@ def sample(binding, targets, solved, owner=None):
     """Bounded read-only simulator snapshot for MCP/API clients; no display frames."""
     import re
     import math
+    def word(value):
+        return type(value) in (int, float) and -0x80000000 <= value <= 0xffffffff and int(value) == value
     if binding['status'] != 'mapped':
         return {'available': False, 'reason': binding['status']}
     if binding.get('unavailable'):
         return {'available': False, 'reason': binding['unavailable']}
     if owner and not targets.get(owner, {}).get('running'):
+        return {'available': False, 'reason': 'Simulator stopped; run firmware for fresh telemetry.'}
+    if binding.get('owners') and not any(targets.get(key, {}).get('running') for key in binding['owners']):
         return {'available': False, 'reason': 'Simulator stopped; run firmware for fresh telemetry.'}
     source = binding.get('telemetry')
     if source:
@@ -194,7 +218,7 @@ def sample(binding, targets, solved, owner=None):
         if not target.get('running'):
             return {'available': False, 'reason': 'Simulator stopped.'}
         value = target.get('clicks', {}).get(source['property'])
-        if type(value) not in (int, float) or not math.isfinite(value):
+        if not word(value) or type(source['bit']) is not int or not 0 <= source['bit'] < 32:
             return {'available': False, 'reason': 'Waiting for peripheral model telemetry.'}
         return {'available': True, 'source': 'peripheral_model', 'kind': source['kind'],
                 'level': (int(value) >> source['bit']) & 1, 'property': source['property'],
@@ -206,8 +230,9 @@ def sample(binding, targets, solved, owner=None):
             continue
         key, group, bit = match[1], match[2].lower(), int(match[3])
         target = targets.get(key, {})
-        if target.get('running') and group in target.get('levels', {}):
-            digital.append({'endpoint': endpoint, 'level': (target['levels'][group] >> bit) & 1})
+        mask = target.get('levels', {}).get(group)
+        if 0 <= bit < 32 and target.get('running') and word(mask):
+            digital.append({'endpoint': endpoint, 'level': (int(mask) >> bit) & 1})
     volts = next((solved.get('nets', {})[e] for e in binding['endpoints'] if e in solved.get('nets', {})), None)
     if type(volts) not in (int, float) or not math.isfinite(volts):
         volts = None
