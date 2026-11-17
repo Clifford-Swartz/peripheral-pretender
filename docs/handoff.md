@@ -1,5 +1,31 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**2026-11-17 SERCOM-to-CCL discovery:** optional `cclserial` has 1896 cases/
+5688 raw words across every LUT/input, USART formats/pinouts and SPI modes/
+orders/pinouts. The frozen same-ELF physical run passes all 1104 PAD0-positive
+frames and cleanup guards; model36 misses all 1104 (336 USART,768 SPI) because
+CCL returns idle high. All 792 initially unjudged non-PAD0 cases are observed
+low before/during/after. Next add those held-out negative expectations, then
+implement exact-C0 transmit streams/taps and prove an unchanged-ELF fix.
+
+USART PAD0 TXPO=0/2/3; SPI PAD0 DOPO=0/3, per current DFP/datasheet. No source
+SERCOM function is physically muxed during collection. PA00 is held at GPIO
+UART idle, PA01 remains input, and VCOM is restored before buffered reports.
+Renode's exact 90-byte logical-UART stimulus is verified separately. 56
+fixture/preparation/freeze checks pass. First incomplete launch/cleanup error
+and later successful revalidation are excluded; fresh retry is a complete
+divergent pair. Normal hello and all six PID/birth/HTTP states are preserved.
+
+Evidence `models/evidence/jh01-ccl-serial-discovery-2026-11-17.json`; artifacts `jh01-ccl-serial22`.
+Code `d671b963c20e99cd3115f88465475a2788cdbb78` on `checkpoint/jh01-ccl-serial-discovery-20261117` is local/unpushed;
+the following commit records evidence/checklist/docs. No model behavior is
+changed; no mode promoted. `sercom-pad0-routing` is in progress. Counts:
+721 todo / 99 in progress / 12 passed mode scopes; tasks still 7/66,59 unfinished.
+Catalog 36/56/38/58; `cclserial` requires `--include-characterization`.
+Full source/board/electrical, phase/handshake/queued-stream, ALT2 and NVM timing
+work remains open. See the CCL research section for the next exact steps.
+
+
 **2026-11-17 TCC-to-CCL routes / absent-register PAC:** `ccltcc` passes
 3000 cases/6048 raw functional words and 9972 native access responses in a
 fresh frozen same-ELF C0 silicon/model36 pair. Every LUT/input selector,

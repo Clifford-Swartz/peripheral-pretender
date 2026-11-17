@@ -27,7 +27,7 @@
   "input_sha256": {
     "tools/pp_web/boards/ev29g58a/board.json": "0ab2ce96a2a8cf23e834ae6657bc832e7c7a7d1125c13b3041fe8a76aee08773",
     "devices/pic32cm5164jh01048.json": "9e692e2034f6c00b1e497ff2caee7cba07cfdf00422f733666b421951b9de71f",
-    "acceptance/selftests/ev29g58a.json": "880ebaded4b9541f0a419901a1426279d8214401b06c76aba9e19c7b32006cc4",
+    "acceptance/selftests/ev29g58a.json": "2e8cc6caf76fb42b64df5a6c39f8674264e999fa1ae25d400eeef0cfa72d5acd",
     "tools/pp_web/boards/ev29g58a/qualification.json": "ffd83f014f9934062e977488ae0bc33a908ca0c523f1bb0487362a7e2375dd9c",
     "tools/pp_web/boards/ev29g58a/mode-plan.json": "cb94bda45971bf04a60f9f9e096ce7b6b9ea75d9bbdc07f833f1176df49260bc",
     "models/evidence/jh01-qualification-freeze-2026-11-16.json": "d7dbbe979f5b13a49fb67e542e09c8cb2ec7fca91bca83b1dede8154c3bf93f6",
@@ -21574,6 +21574,11 @@
           "kind": "check",
           "path": "models/evidence/jh01-ccl-tcc-2026-11-17.json",
           "sha256": "dfafd040e54156f0c116248a4b5f95052e7bb76a37edcb5996281d25a5d8ef3a"
+        },
+        {
+          "kind": "check",
+          "path": "models/evidence/jh01-ccl-serial-discovery-2026-11-17.json",
+          "sha256": "33ace47288327d2a639feaa5107ff2d967f20532a31690851fffc60394b15b69"
         }
       ],
       "mode_plan_reviewed": true,
@@ -21944,17 +21949,27 @@
         },
         {
           "id": "sercom-pad0-routing",
-          "status": "todo",
+          "status": "in_progress",
           "scope": "SERCOM0..3 internal PAD0 transmit taps.",
           "acceptance": [
             "Check USART/SPI transmitter selection with PAD0 and wrong-pad controls on all four LUTs.",
             "Preserve the SERCOM1 VCOM route and use buffered observations/restoration or a reviewed internal route; do not remux probe-driven RX."
           ],
-          "next_action": "Review and implement SERCOM PAD0-to-CCL routing with deferred capture and bounded independent stimuli; preserve and restore VCOM SERCOM1 without spurious UART output. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
+          "next_action": "Extend cclserial with explicit initial-low/frame-low/post-low wrong-PAD0 controls from the 792 retained cases; freeze and capture that complete negative contract on model36. Implement exact-C0 opt-in USART/SPI bit streams and CCL taps, preserving default targets and logical-UART semantics, then prove the unchanged ELF on fixed Renode and silicon with targeted regressions and normal restoration. Source routing remains in progress until the checked pair passes.",
           "sources": [
             "ds60001632h",
             "dfp-1-3-221",
             "ev29g58a-board-facts"
+          ],
+          "evidence": [
+            {
+              "kind": "check",
+              "path": "models/evidence/jh01-ccl-serial-discovery-2026-11-17.json",
+              "sha256": "33ace47288327d2a639feaa5107ff2d967f20532a31690851fffc60394b15b69"
+            }
+          ],
+          "notes": [
+            "Physical positive-frame fixture works; model36 supplies only idle high. Wrong-PAD0 low observations need explicit held-out expectations before a passing source mode can be claimed."
           ]
         },
         {
@@ -22132,12 +22147,13 @@
         "Independent CTRL/equal access now passes 6535 raw observations in 816 scenarios, including all 256 native CTRL patterns, populated-neighbour and all-valid-sequencer-mode holdouts. Exact C0 CTRL/LUT rejection is quiet; protected SEQ accesses report errors even for equal/reserved-only writes. Model33 misses 104 checks while hardware passes; unchanged firmware passes opt-in model34. The earlier 6111-observation pair supplies complementary all-LUT masks/lanes/local/reset controls. Only the reviewed register-reset-protection mode is promoted. 151 selected software cases, 8 diagnostic gate checks, four simulator regressions and restored normal C0 hello pass; failed diagnostic analyses remain non-passing. Broader CCL/board/electrical, ALT2 and NVM timing stay open.",
         "MASK/LINK/FEEDBACK routing acceptance passes 300 cases/453 raw observations in a fresh same-ELF C0 silicon/Renode pair on unchanged model34. Primary and intentionally missing-primary wait guards, PAC/IRQ/clock/pin/bus cleanup, 134 software checks and base logic loadable equivalence pass. The initial 18-mismatch enabled-LUT configuration mistake is retained as an excluded simulation-only fixture diagnostic. Normal hello and all six protected PID/birth/HTTP states are restored/preserved. Only the reviewed routing/tap mode is promoted; full CCL/board/electrical, ALT2 and both NVM timing failures stay open.",
         "Comparator routing: 336 cases/5328 raw observations pass a fresh frozen same-ELF C0 pair, including all LUT/input paths, independent patterns, both polarities, OUT0/1/2 and initial-low/high source/consumer controls. SYNC/FLEN0 retains its last driven level across local/global AC disable; ASYNC drops low. Model34 misses 144 high hold checks while silicon passes; unchanged firmware passes exact-C0 opt-in model35. STATE is judged only when READY; DAC DATA is write-only and midpoint comparator guards distinguish the two codes. Full AC/DAC/CCL/filter/clock/sleep/debug/electrical behavior remains open.",
-        "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open."
+        "TCC-to-CCL routing passes 3000 cases/6048 raw functional words plus 9972 checked native absent-register PAC responses in a fresh frozen same-ELF C0 pair. All LUT/input routes, TCC2 WO0 reuse and LUT3 wrap have independent opposite-level background sources. Matrix, polarity, pattern, inversion, settled DTI/SWAP and consumer controls are checked. Model35 matches every functional word but misses six access contexts; the unchanged image passes exact-C0 opt-in model36. Full TCC/CCL/phase/dead-time/pad/electrical and broader PAC behavior remain open.",
+        "New optional cclserial characterization: a fresh frozen same-ELF C0 run passes all 1104 PAD0-positive USART/SPI frames, 1896 configuration/readback cases and restoration guards; 5688 raw words are retained. Model36 supplies idle high and misses all 1104 positive frames (336 USART,768 SPI). All 792 initially unjudged wrong-PAD0 cases are observed low before/during/after; add these to a new held-out contract before acceptance. No model changes or mode promotions. Physical SERCOM functions are unmuxed, PA00 is held at GPIO idle high, VCOM/clock/control state is restored, and the Renode logical-UART payload is verified separately."
       ],
-      "next_action": "Review and implement SERCOM PAD0-to-CCL routing with deferred capture and bounded independent stimuli; preserve and restore VCOM SERCOM1 without spurious UART output. Keep ALT2, filter/phase/clock/sleep/debug/loaded-pin modes and NVM timing failures separate.",
+      "next_action": "Extend cclserial with explicit initial-low/frame-low/post-low wrong-PAD0 controls from the 792 retained cases; freeze and capture that complete negative contract on model36. Implement exact-C0 opt-in USART/SPI bit streams and CCL taps, preserving default targets and logical-UART semantics, then prove the unchanged ELF on fixed Renode and silicon with targeted regressions and normal restoration. Source routing remains in progress until the checked pair passes.",
       "gap": {
-        "kind": "source_discrepancy_and_unverified_modes",
-        "detail": "TCC and AC routing, MASK/LINK/FEEDBACK taps, truth and scoped register behavior are checked. Serial source matrices, ALT2 discrepancy, wider filter/phase/clock/sleep/debug/loaded-pin and electrical work remain unfinished."
+        "kind": "model_unsupported_and_unverified_modes",
+        "detail": "USART/SPI-to-CCL transmit waveforms are now reproducibly characterized but absent in model36. Wrong-pad expectations must be added to the contract. ALT2, broader filter/phase/clock/sleep/debug/loaded-pin/electrical work remains open."
       },
       "mode_sources": [
         {
@@ -28232,6 +28248,16 @@
       "mode_scopes_promoted": [
         "tcc-source-routing"
       ]
+    },
+    {
+      "at": "2026-11-17T11:50:30.693367+00:00",
+      "event": "New optional cclserial characterization: a fresh frozen same-ELF C0 run passes all 1104 PAD0-positive USART/SPI frames, 1896 configuration/readback cases and restoration guards; 5688 raw words are retained. Model36 supplies idle high and misses all 1104 positive frames (336 USART,768 SPI). All 792 initially unjudged wrong-PAD0 cases are observed low before/during/after; add these to a new held-out contract before acceptance. No model changes or mode promotions. Physical SERCOM functions are unmuxed, PA00 is held at GPIO idle high, VCOM/clock/control state is restored, and the Renode logical-UART payload is verified separately.",
+      "evidence": {
+        "path": "models/evidence/jh01-ccl-serial-discovery-2026-11-17.json",
+        "sha256": "33ace47288327d2a639feaa5107ff2d967f20532a31690851fffc60394b15b69"
+      },
+      "remaining_work_items": 59,
+      "mode_scopes_promoted": []
     }
   ],
   "resolved_issues": [
@@ -28239,5 +28265,5 @@
     "issue.rammasters",
     "issue.nvmwidth"
   ],
-  "last_progress": "2026-11-17T11:22:26.560324+00:00"
+  "last_progress": "2026-11-17T11:50:30.693367+00:00"
 }

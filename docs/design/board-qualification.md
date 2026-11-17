@@ -1719,3 +1719,14 @@ wrong source or blanket error clearing from passing. Use the same prepared,
 built ELF for negative and positive frozen runs; never fit the firmware to
 a model change. Native-width/model options remain exact-device/revision/IP
 scoped. See `models/evidence/jh01-ccl-tcc-2026-11-17.json` for retained failures, commands and acceptance limits.
+
+
+### Characterize an unsupported transmit source
+
+`cclserial` records physical frames while keeping source peripheral functions
+unmuxed, holding VCOM TX at GPIO idle and buffering results until restoration.
+Preserve the logical-UART transport distinction in Renode explicitly; require
+its exact known payload rather than ignoring arbitrary extra bytes. Keep
+initially unjudged levels separate from expected values, then turn discoveries
+into a new frozen held-out contract. A working physical fixture with a failing
+model is progress and evidence, but never a passing source mode. See `models/evidence/jh01-ccl-serial-discovery-2026-11-17.json`.
