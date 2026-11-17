@@ -1079,6 +1079,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             if(!busReady) FirstAccess();        // [e5x]
             addr = AccessOffset(addr);
+            if(!AllowBusRead(addr, size)) return 0;
             ReportAccess(addr, size, false);
             // A model with timers brings time up to this access first, so
             // that a timer due by now has fired (as QEMU's icount does at
@@ -1190,6 +1191,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Opt-in views/protection before register storage or SWRST effects.
         // Default behavior is unchanged for every other peripheral.
         protected virtual long AccessOffset(long offset) => offset;
+        protected virtual bool AllowBusRead(long offset, int size) => true;
         protected virtual bool AllowBusWrite(long offset, int size, uint value) => true;
 
         protected readonly IMachine machine;

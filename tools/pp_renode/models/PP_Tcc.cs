@@ -123,13 +123,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         public PP_Tcc(IMachine machine, string table, long size = 0x400,
             int gclkChannel = -1, int counterBits = 0, int channels = 0, int outputs = 0,
-            string features = "", bool bufferCommandWait = false)
+            string features = "", bool bufferCommandWait = false,
+            int observedMissingRegisterPacId = -1)
             : base(machine, table, size, gclkChannel)
         {
             this.counterBits = counterBits;
             this.channels = channels;
             this.outputs = outputs;
             this.bufferCommandWait = bufferCommandWait;
+            this.observedMissingRegisterPacId = observedMissingRegisterPacId;
             foreach(var f in features.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 switch(f.Trim())
@@ -153,6 +155,29 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             faultTimer = new VTimer(this, "tcc-fault", OnFaultTimer);
             captTimer = new VTimer(this, "tcc-capture", OnCaptureTimer);
             ResetHold();        // the base class's constructor ran it too early
+        }
+
+        // Exact C0 holdouts cover native WEXCTRL/PATT accesses only. Internal
+        // waveform reads and other access widths keep the generic behavior.
+        private bool MissingRegisterAccess(long offset, int size)
+        {
+            return observedMissingRegisterPacId >= 0 &&
+                ((offset == aWexctrl && size == 4 && (feat & (FeatOtmx | FeatDti)) == 0) ||
+                 (offset == aPatt && size == 2 && (feat & FeatPg) == 0));
+        }
+
+        protected override bool AllowBusRead(long offset, int size)
+        {
+            if(!MissingRegisterAccess(offset, size)) return base.AllowBusRead(offset, size);
+            Peer<PP_Pac>("pac")?.PeripheralError(observedMissingRegisterPacId);
+            return false;
+        }
+
+        protected override bool AllowBusWrite(long offset, int size, uint value)
+        {
+            if(!MissingRegisterAccess(offset, size)) return base.AllowBusWrite(offset, size, value);
+            Peer<PP_Pac>("pac")?.PeripheralError(observedMissingRegisterPacId);
+            return false;
         }
 
         // The event inputs (EVSYS users TCCn_EV_0/1 and TCCn_MC_x)
@@ -2029,6 +2054,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private long cmpClearAt;        // stopped with DIV1: CMPx read 0 from, ns
         private uint bufBusy;           // SYNCBUSY bits of buffers not yet copied
         private readonly bool bufferCommandWait;
+        private readonly int observedMissingRegisterPacId = -1;
         private uint pendingBufferCommand;
         private bool down;              // direction of the last tick
         private readonly bool[] evLevel = new bool[2];              // event inputs

@@ -1747,6 +1747,10 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
                       f'    features: "{",".join(feats)}"']
             if model == "PP_Tcc" and inst["name"] == "TCC0" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2:
                 lines += ['    bufferCommandWait: true']
+            if (model == "PP_Tcc" and dev["device"]["name"].lower() == "pic32cm5164jh01048" and revision == 2 and
+                    (inst.get("ip"), inst.get("ip_version")) == ("tcc_u2213", "4a0")):
+                # Measured native-width reads/writes to absent WEXCTRL/PATT.
+                lines += [f"    observedMissingRegisterPacId: {inst['pac_id']}"]
         if model in ("PP_Evsys", "PP_Evsys5x",           # [e5x] U2504 too
                      "PP_EvsysU2208"):                  # samdc: U2208
             events = ",".join(

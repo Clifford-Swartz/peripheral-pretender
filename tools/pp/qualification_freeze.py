@@ -37,6 +37,7 @@ def source_files(root):
         'scripts/analyze_ccl_registers.py',
         'scripts/analyze_ccl_link.py',
         'scripts/analyze_ccl_ac.py',
+        'scripts/analyze_ccl_tcc.py',
         'vscode/src/agent/firmware.ts','vscode/src/agent/firmware-freeze.ts','vscode/src/agent/firmware-acquisition.ts',
         'vscode/out/agent/firmware.js','vscode/out/agent/firmware-freeze.js','vscode/out/agent/firmware-acquisition.js',
         'vscode/src/agent/debugger.ts','vscode/out/agent/debugger.js','vscode/src/agent/serial-capture.ts',

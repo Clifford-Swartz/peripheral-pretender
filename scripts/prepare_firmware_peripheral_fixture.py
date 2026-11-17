@@ -103,6 +103,7 @@ def main():
     generated_ccl = None
     generated_ccl_logic = None
     generated_ccl_link = None
+    generated_ccl_tcc = None
     generated_ccl_register = None
     generated_ccl_control = None
     generated_core = None
@@ -161,6 +162,10 @@ def main():
                 from tools.pp.ccl_fixture import ccl_link_plan
                 generated_ccl_link=ccl_link_plan(args.board,args.revision,repo)
                 generated_identity=generated_ccl_link['identity']
+            elif generator=='ccl-tcc':
+                from tools.pp.ccl_tcc_fixture import ccl_tcc_plan
+                generated_ccl_tcc=ccl_tcc_plan(args.board,args.revision,repo)
+                generated_identity=generated_ccl_tcc['identity']
             elif generator=='ccl-register':
                 from tools.pp.ccl_register_fixture import register_plan
                 generated_ccl_register=register_plan(args.board,args.revision,repo)
@@ -253,6 +258,10 @@ def main():
         from tools.pp.ccl_register_fixture import write_header
         write_header(generated_ccl_control,root/'src/pp_ccl_control_plan.h')
         (root/'.pp/ccl-control-plan.json').write_text(json.dumps(generated_ccl_control,indent=2)+'\n')
+    if generated_ccl_tcc:
+        from tools.pp.ccl_tcc_fixture import write_ccl_tcc_header
+        write_ccl_tcc_header(generated_ccl_tcc,root/'src/pp_ccl_tcc_plan.h')
+        (root/'.pp/ccl-tcc-plan.json').write_text(json.dumps(generated_ccl_tcc,indent=2)+'\n')
     if generated_icm:
         from tools.pp.icm_fixture import write_icm_hash_header
         write_icm_hash_header(generated_icm,root/'src/pp_icm_plan.h')
@@ -287,6 +296,8 @@ def main():
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_logic['expected_line']]
         if generated_ccl_link and case.get('fixture_generator')=='ccl-link' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_link['expected_line'],generated_ccl_link['summary']]
+        if generated_ccl_tcc and case.get('fixture_generator')=='ccl-tcc' and isinstance(extra_lines,list):
+            extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_tcc['expected_line'],generated_ccl_tcc['summary']]
         if generated_ccl_register and case.get('fixture_generator')=='ccl-register' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_register['expected_line'],generated_ccl_register['summary']]
         if generated_ccl_control and case.get('fixture_generator')=='ccl-control' and isinstance(extra_lines,list):
