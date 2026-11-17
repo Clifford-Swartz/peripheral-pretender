@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "created_utc": "2026-11-17T12:10:05.919411+00:00",
+  "board": "ev29g58a",
+  "device": "PIC32CM5164JH01048",
+  "silicon_revision": 2,
+  "probe_serial": "MC020093005RYN000804",
+  "engine": "renode",
+  "model_version": "jh01-c0-peripheral-selftests-37",
+  "source": {
+    "branch": "checkpoint/jh01-ccl-serial-20261117",
+    "parent": "c2c82f43b26de2b022549d964b079ee4b81909d2",
+    "commit": "a435f5157792256bfb0e5ecdf76d6dfbf81dff39",
+    "files_sha256": {
+      "tools/pp/ccl_serial_fixture.py": "81a5c79dc611a541bd5c8afc9a7c85a7006b6a77969f011fb0ea8442b22c792c",
+      "scripts/analyze_ccl_serial.py": "dbe1125c820ed87573e25303646235882446a74d9c7f39ee383c65546fde60f2",
+      "tests/test_ccl_serial_fixture.py": "3e3c61d55d0806ba7668475854e6c0a9e97b0356528f907ac24bd591ad0e093b",
+      "tests/test_ccl_serial_policy.py": "c98352160767c0092df2b16372e620425572057e9007bdd26c578f3aa2cc430a",
+      "tools/pp_renode/models/PP_Sercom.cs": "c07a7fb3178f07e80594a06e3a3b6025f3557b5de9db86fe952b86f488b40f1e",
+      "tools/pp_renode/models/PP_Ccl.cs": "7f4211b4d05f0ab1dabcb7d08c50cff4b2eaad12c1ac037bc1b5018c69cd49a8",
+      "tools/pp_renode/platform.py": "a5d4fcab9c3e1a36ed90c965bf689238ba2086c1eac7f65d7a2c813fd0054e35",
+      "models/registry.json": "88328d1684c21cab3a7a0ba0fe9231d0542fcb72bc341b603ee05a4dbfa2c7ef",
+      "acceptance/selftests/ev29g58a.json": "c8d724a4ea63d2a637b3dbcb742c236e97bac038493c9d63b94de2370cde6604",
+      "tests/test_peripheral_fixture.py": "f0c73b844ced219cdb7535b0e057f9ed227a03bed3777046bc4ee918d1cb9ff9"
+    }
+  },
+  "scope": "Exact C0 SERCOM0..3 into every CCL LUT/input selector and both polarities: sampled asynchronous USART data sizes/order/parity/stop/TXPO and SPI CPOL/CPHA/order/DOPO, plus measured wrong-PAD0-low before/frame/after controls. Only internal settled-cell routes are qualified.",
+  "cases": 1896,
+  "observations": 5688,
+  "positive_frame_cases": 1104,
+  "wrong_pad_control_cases": 792,
+  "judged_frame_cells": 15840,
+  "wrong_pad_idle_checks": 1584,
+  "UART_cases": 360,
+  "SPI_cases": 1536,
+  "contract_sha256": "c4a4710b403572f826535ab194ead35050b2cd5b83b1bb9470d32e1608ee5086",
+  "firmware_sha256": "677df817f2fbc138941e0c07bb8094fbc4bdce459285f1e44a4025f887b733e3",
+  "snapshot": {
+    "path": "E:\\pp-jh01-cclserial23c\\p\\.pp\\qualification-freezes\\f8fd8a71c38844de900b23ab027ecc98.json",
+    "sha256": "b4cbbbc7a9ed4bf979b020fe73ed116dffe3106b9bd2c9b79d9b9e925d178cf0"
+  },
+  "archive": {
+    "path": "E:\\pp-jh01-cclserial23c\\p\\.pp\\qualification-freezes\\f8fd8a71c38844de900b23ab027ecc98.zip",
+    "sha256": "fd7f2cd2f8c3bf6ac848efaf055e118caa647e979aacab469696088afe5aa4c2"
+  },
+  "child": {
+    "path": "E:\\pp-jh01-cclserial23c\\p\\.pp\\runs\\f5d8ddbe-38af-4983-b1a8-82f1102d0c4b\\report.json",
+    "sha256": "b114d9a49f60d38908e07e731b94b98a8666c48131a25720de46b8193c027fea"
+  },
+  "model_dll": {
+    "path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\c89f8ea9120bf2e46732cc18.dll",
+    "sha256": "c12a2bd7264907c6e5c102bc63814a21868481a64c5d4991f17711800f971141"
+  },
+  "model_behavior_changed": true,
+  "regblock_TCC_AC_NVM_models_unchanged": true,
+  "raw_streams": {
+    "hardware": {
+      "passed": true,
+      "cases": 1896,
+      "observations": 5688,
+      "raw_sha256": "3eb27e3b7764737a9c67fb15751fe97db579a3855545e5a7848aa930631a3bc4",
+      "observed_words_sha256": "5c861462fb8b28f4b1b4d9ed16d331bb86432bd612f4a92ff8639eede0c3803f",
+      "result": {
+        "errors": 0,
+        "timeouts": 0,
+        "pin-errors": 0
+      },
+      "cleanup": {
+        "restore-errors": 0,
+        "pac-errors": 0
+      },
+      "logical_uart_payload_observed": false,
+      "judged_frame_cells": 15840,
+      "judged_wrong_pad_cases": 792,
+      "unjudged_non_PAD0_cases": 0,
+      "full_SERCOM_source_qualified": false,
+      "whole_board_qualified": false
+    },
+    "renode": {
+      "passed": true,
+      "cases": 1896,
+      "observations": 5688,
+      "raw_sha256": "34398d3d1f70728c73cd143cae942358c71e4bf9a5036bac9112e796ef72347a",
+      "observed_words_sha256": "2b6032f45e05a711c719c4734d777d58b0661b7503a17962e90da4f90a19d946",
+      "result": {
+        "errors": 0,
+        "timeouts": 0,
+        "pin-errors": 0
+      },
+      "cleanup": {
+        "restore-errors": 0,
+        "pac-errors": 0
+      },
+      "logical_uart_payload_observed": true,
+      "judged_frame_cells": 15840,
+      "judged_wrong_pad_cases": 792,
+      "unjudged_non_PAD0_cases": 0,
+      "full_SERCOM_source_qualified": false,
+      "whole_board_qualified": false
+    }
+  },
+  "whole_raw_word_streams_identical": false,
+  "hardware_capture_bytes": 56379,
+  "negative_reproducer": {
+    "snapshot": {
+      "path": "E:\\pp-jh01-cclserial23c\\p\\.pp\\qualification-freezes\\84c51b67f370490a93f6a3c933bea172.json",
+      "sha256": "00b78383314fe32fcce0e06f97a84f6cb5e073818f82944c561714acf866862a"
+    },
+    "archive": {
+      "path": "E:\\pp-jh01-cclserial23c\\p\\.pp\\qualification-freezes\\84c51b67f370490a93f6a3c933bea172.zip",
+      "sha256": "a12b565cfc603e80ea7f182822802f1c5d327844f328768b49af4659b9dd4292"
+    },
+    "analysis": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\negative-analysis.json",
+      "sha256": "e265ce5eebf6f53231d2f60927a6df4b4cdc92b0defc9660e9db9910bddae94c"
+    },
+    "hardware_passed": true,
+    "model36_case_mismatches": 1896,
+    "same_ELF_for_negative_and_positive": true
+  },
+  "discovery_evidence": {
+    "path": "models/evidence/jh01-ccl-serial-discovery-2026-11-17.json",
+    "sha256": "33ace47288327d2a639feaa5107ff2d967f20532a31690851fffc60394b15b69",
+    "initially_unjudged_wrong_pad_observations_not_retroactively_accepted": true,
+    "new_contract_checks_all_792_wrong_pad_cases": true
+  },
+  "measured_policy": "Only exact PIC32CM5164JH01048 revision2 and reviewed U2201v3.1.1/U2225v2.0.0 opt in. Each LUT selects its corresponding SERCOM internal PAD0 output for all three inputs. USART TXPO0/2/3 and SPI DOPO0/3 carry transmit cells; the checked wrong-pad cases return low. Logical UART bytes remain unchanged. Timing is demanded by active CCL taps; other targets/revisions preserve defaults.",
+  "source_boundaries": {
+    "no_SERCOM_physical_function_muxed_during_collection": true,
+    "PA00_GPIO_idle_high": true,
+    "PA01_probe_driven_input_not_driven": true,
+    "VCOM_restored_before_reports": true,
+    "exact_logical_UART_payload_verified": true,
+    "logical_payload_bytes": 90,
+    "positive_idle_post_levels_retained_but_unjudged": true
+  },
+  "selected_software_tests_passed": 155,
+  "simulation_regressions_passed": [
+    "mc00-ccl",
+    "c0-ccllogic",
+    "c0-ccllink",
+    "c0-cclac",
+    "c0-ccltcc"
+  ],
+  "known_unchanged_regression_failure": {
+    "case": "mc00-sercom",
+    "accepted_as_passing": false,
+    "models": [
+      36,
+      37
+    ],
+    "same_ELF": true,
+    "firmware_sha256": "a789200deff67178a48a096f5e990db44dce4cef9536cbcb1744f330e0a0916f",
+    "normalized_UART_identical": true,
+    "firmware_exit": 1,
+    "reason": "Existing I2C DGI STOP BUSSTATE check observes OWNER0x20 before IDLE0x10; identical under model36 and37.",
+    "baseline_runtime": {
+      "source": "E:/pp-win-r2-src",
+      "model_path": "C:\\Users\\Black Mamba\\.pp\\renode-models\\3aa94da42d3ca7478d818142.dll",
+      "model_sha256": "7f7d6238f52c2875ead031da6d2f957125389eb5f619874ef27094df39a96428"
+    }
+  },
+  "known_failure_next_action": "Review MC00 I2C STOP immediate BUSSTATE expectation against its existing10us stop model and physical/source evidence. Retain the identical pre/post failure until justified; no I2C timing change is made here.",
+  "normal_hello_restored": true,
+  "protected_sessions": {
+    "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\preserved-sessions.json",
+    "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+  },
+  "mode_scopes_promoted": [
+    "sercom-pad0-routing"
+  ],
+  "standard_catalog_promoted": [
+    "cclserial"
+  ],
+  "whole_SERCOM_qualified": false,
+  "whole_CCL_qualified": false,
+  "whole_board_qualified": false,
+  "physical_electrical_qualified": false,
+  "catalog": {
+    "standard": 37,
+    "with_characterization": 56,
+    "with_workflows": 39,
+    "with_both": 58
+  },
+  "next_action": "Before filter/edge work, turn the measured selected-SPI idle-high observations into explicit initial/post-frame holdouts with both terminal data bits and polarities on every LUT/input. Capture the model37 negative, implement the scoped idle-level correction, then verify the unchanged ELF on fixed Renode and a fresh physical pair. Afterwards continue the independent TC/CCL filter/edge width/phase controls; retain queued/mid-frame, clock/reset/sleep/debug, ALT2 and NVM timing gaps.",
+  "limitations": [
+    "Additional raw review: the qualified frame/wrong-pad masks still agree, but all 768 selected-SPI pre-frame words and 384 post-frame words differ in previously unjudged idle bits. Silicon reads high; model37 starts low or retains a zero last data bit. This known gap is retained, not counted as agreement. Positive SPI idle holdouts and a scoped correction are now the next step.",
+    "One exact C0 board, the generated independent frame-format vectors and center-cell samples. This is not a complete cross-product, exact phase/baud accuracy, CTS/RS485 handshake, queued/mid-frame attachment, external waveform or electrical/PVT qualification.",
+    "Frame timing is demanded while CCL observes a source. Unobserved logical UART delivery preserves prior behavior; attachment during an already-running paced frame, clock-loss, reset/disable/standby/debug interruption need separate tests.",
+    "Only measured wrong-pad idle levels are judged. Positive idle/post-frame levels are retained in raw words without promotion.",
+    "The separate MC00 SERCOM I2C STOP timing expectation fails identically under models36/37. It is retained as an existing failure, not included among five passing regressions.",
+    "ALT2, both NVM timing divergences, broader peripheral/board/circuit/manufacturing scopes and updated full-matrix/clean-clone acceptance remain open. No GitHub publication; preserved sessions have PID/birth/HTTP health only."
+  ],
+  "artifacts": {
+    "final-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\final-software.xml",
+      "sha256": "b98bd61c8310841ccb8e1cd5b1ede42b3b7da07183de7a734ae5af370bf124d5"
+    },
+    "contract-tests.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\contract-tests.xml",
+      "sha256": "ee668f2ed640649ce19c43511d787470dcec6bf25a020a7b61422ddddb7a05ac"
+    },
+    "model37-tests.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\model37-tests.xml",
+      "sha256": "3b396e5d7174c7eaaaf49fb2ded2258edf5cdd772271a9c00c9951e5354f7969"
+    },
+    "negative-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\negative-freeze.json",
+      "sha256": "5e81c060199494e3eac1a2e7eccbb35a152202acce50767b84b5f01cb8734b25"
+    },
+    "negative-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\negative-native.json",
+      "sha256": "10e475d121768cd6e0cc3668d60ad397c04c6a8855ba63437e094c81e6938ed6"
+    },
+    "negative-analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\negative-analysis.json",
+      "sha256": "e265ce5eebf6f53231d2f60927a6df4b4cdc92b0defc9660e9db9910bddae94c"
+    },
+    "positive-freeze.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\positive-freeze.json",
+      "sha256": "7de346b1b802f6836d2aa4b87635144d395d44d422e4220d851047badf58d246"
+    },
+    "positive-native.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\positive-native.json",
+      "sha256": "5d13a4adb6c33c9f199ce549a1c2edd25eb1767676c7faf0d621143be1a9faed"
+    },
+    "analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\analysis.json",
+      "sha256": "0cc9e893e1bbda10216610e48f8bfb5096ede8f0d103c62dfc1c0ee76ddb05d0"
+    },
+    "fixed-reference.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\fixed-reference.json",
+      "sha256": "dcd1edd3a4d8360f62d8dbd31cae1e7e92ef0dbb3192b6853c618edeac6c26e8"
+    },
+    "fixed-reference-analysis.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\fixed-reference-analysis.json",
+      "sha256": "873cd385f667536b9b6462aeca6b686106d6a84e649be8119a94c10edbeead69"
+    },
+    "model37.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\model37.json",
+      "sha256": "0e16a2421988c89ad0ba5169174367056ac504af3decb5d20207c6bfd3010f76"
+    },
+    "staged-runtime-sync.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\staged-runtime-sync.json",
+      "sha256": "5dbb8e73f1d2149559e3d4ece24467e3e1f8dd70defdbbd07762d3dac81df85d"
+    },
+    "regressions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\regressions.json",
+      "sha256": "31d30e0223a95c8b7b60426fb6911b73de5527fae58753008331a0b1b82cc285"
+    },
+    "mc00-ccl.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\mc00-ccl.json",
+      "sha256": "db5521aaf92b05443da4aa25e43ef9a492901fc31369f67bf26cb8013b570a30"
+    },
+    "c0-ccllogic.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\c0-ccllogic.json",
+      "sha256": "62a0a5e4b4c834d811f7f7a53a610501100342bba6f320632212d020bf0f000f"
+    },
+    "c0-ccllink.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\c0-ccllink.json",
+      "sha256": "a26901b0a0c877e8137e155eebbaf02b1260d6b358b86d9d7340401d257e6b5b"
+    },
+    "c0-cclac.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\c0-cclac.json",
+      "sha256": "78bae410e178d60c4bd0ef41bb9b9c5ef8a2587b31ae1391dd9d87165a2a50ad"
+    },
+    "c0-ccltcc.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\c0-ccltcc.json",
+      "sha256": "240a41fbbaed46d8a709062d11628cd1f4ca411c5d258ae025515d057106d655"
+    },
+    "mc00-sercom.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\mc00-sercom.json",
+      "sha256": "c48c664e3367e8ac548f3db6ce2d83f3cb01c9e17df4d48aca2d140ef9fb9faf"
+    },
+    "mc00-sercom-model36.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\mc00-sercom-model36.json",
+      "sha256": "c497da820b3c4af6776633dddcf7dd24d85779f97c3bae1ac26b86a456fd5ea7"
+    },
+    "mc00-sercom-model36-runtime.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\mc00-sercom-model36-runtime.json",
+      "sha256": "2cd330f9f8f6e4c546940d1151c672f61ad68b07c4c5fdff168db4a4310e093b"
+    },
+    "known-unchanged-failure.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\known-unchanged-failure.json",
+      "sha256": "e2ab953746a296968c9143574343d02f6cabad7d5e0756d4ffd975c9f6d38464"
+    },
+    "restore.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\restore.json",
+      "sha256": "c615c273fae852a092093d7b646f7efecdccd43e128bc45b4fcab19882bd0099"
+    },
+    "restoration-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\restoration-check.json",
+      "sha256": "1d403c3d05a797dbc86e176c2002f2f39e120e1498b4636a736b0522eb29a4d4"
+    },
+    "preserved-sessions.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\preserved-sessions.json",
+      "sha256": "963591e9483c3fdc217635e0965415da99cc8215a068da321d387d9d503fad66"
+    },
+    "positive-idle-differences.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\positive-idle-differences.json",
+      "sha256": "c75cf24897ca294eceef4babffca7fe3654cad1f54f6143ac73b9e61a38cad6f"
+    },
+    "ledger-registry-software.xml": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\ledger-registry-software.xml",
+      "sha256": "d5fc5e002ab0f76d4e66a21eb0512da5631d48f1027a9b7806cc14440449e77c"
+    },
+    "goal-check.json": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\goal-check.json",
+      "sha256": "f37163edffcfc19f5d8afc92c0b8b390d74a72ae7cd31805fbf2ff37e1c0e546"
+    }
+  },
+  "known_positive_SPI_idle_gap": {
+    "accepted_as_passing": false,
+    "initial_case_mismatches": 768,
+    "post_case_mismatches": 384,
+    "differing_case_words": 768,
+    "hardware_selected_internal_level": 1,
+    "model37_initial_or_zero_terminal_level": 0,
+    "all_qualified_masks_still_agree": true,
+    "evidence": {
+      "path": "C:\\Users\\Black Mamba\\Documents\\ChatGPT\\PP\\jh01-ccl-serial23\\positive-idle-differences.json",
+      "sha256": "c75cf24897ca294eceef4babffca7fe3654cad1f54f6143ac73b9e61a38cad6f"
+    },
+    "next_action": "Before filter/edge work, turn the measured selected-SPI idle-high observations into explicit initial/post-frame holdouts with both terminal data bits and polarities on every LUT/input. Capture the model37 negative, implement the scoped idle-level correction, then verify the unchanged ELF on fixed Renode and a fresh physical pair. Afterwards continue the independent TC/CCL filter/edge width/phase controls; retain queued/mid-frame, clock/reset/sleep/debug, ALT2 and NVM timing gaps."
+  },
+  "post_evidence_ledger_registry_checks_passed": 56
+}

@@ -1,5 +1,41 @@
 # Handoff: moving to a new machine (2026-10-12; updated 2026-10-13)
 
+**Next-step correction after raw review:** model37 passes all qualified
+serial frame/wrong-pad bits, but selected SPI idle levels remain a known gap:
+768 initial and 384 post-frame bits read 1 on silicon and 0 in model37.
+They were explicitly unjudged, so whole raw words are not identical and no
+idle agreement is claimed. Artifact `jh01-ccl-serial23/positive-idle-differences.json`.
+Add independent pre/post idle-high holdouts with both terminal data bits,
+retain model37 negative evidence, then prove a scoped correction with the
+same ELF and fresh physical pair. Do this before the filter/edge work below.
+
+
+**2026-11-17 SERCOM-to-CCL waveform acceptance:** v2 `cclserial` passes a
+fresh frozen same-ELF C0 silicon/model37 pair: 1896 cases/5688 raw words,
+1104 positive frames and 792 explicit wrong-PAD0 before/frame/after controls.
+Every LUT/input and both polarities have USART format/pinout and SPI mode/
+order/pinout vectors. Model36 misses all 1896 while silicon passes; unchanged
+firmware proves exact-C0 opt-in waveform cells/taps. Other parts/revisions
+preserve defaults; logical UART bytes are unchanged and frame timing is
+demanded while observed by CCL. Positive idle/post levels remain unjudged.
+
+155 software checks and five MC00/C0 CCL regressions pass. A separate MC00
+SERCOM I2C STOP timing check fails identically on models36/37; its exact
+same-ELF/identical-UART baseline is retained, never counted passing. Normal
+hello and six protected PID/birth/HTTP states are restored/preserved.
+Evidence `models/evidence/jh01-ccl-serial-2026-11-17.json`; artifacts `jh01-ccl-serial23`.
+Code `a435f5157792256bfb0e5ecdf76d6dfbf81dff39` on `checkpoint/jh01-ccl-serial-20261117` is local/unpushed;
+the following commit records evidence/checklist/docs. `cclserial` is standard:
+prepare `--cases cclserial --freeze-ready`, freeze, run the native suite and
+use strict `analyze_ccl_serial.py`; `--diagnostic` cannot promote a failure.
+Catalog 37/56/39/58. Only `sercom-pad0-routing` is promoted: modes now
+721 todo / 98 in progress / 13 passed; tasks still 7/66,59 unfinished.
+
+Next generate independent TC/CCL clock filter/edge width/phase controls on
+all LUTs. Full serial/CCL/board/electrical, exact phase, queued/mid-frame
+attach, external pins, clock/reset/sleep/debug, ALT2 and NVM timing remain open.
+
+
 **2026-11-17 SERCOM-to-CCL discovery:** optional `cclserial` has 1896 cases/
 5688 raw words across every LUT/input, USART formats/pinouts and SPI modes/
 orders/pinouts. The frozen same-ELF physical run passes all 1104 PAD0-positive

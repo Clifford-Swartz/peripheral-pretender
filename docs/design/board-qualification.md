@@ -1730,3 +1730,21 @@ its exact known payload rather than ignoring arbitrary extra bytes. Keep
 initially unjudged levels separate from expected values, then turn discoveries
 into a new frozen held-out contract. A working physical fixture with a failing
 model is progress and evidence, but never a passing source mode. See `models/evidence/jh01-ccl-serial-discovery-2026-11-17.json`.
+
+
+### Turn discoveries into checked source contracts
+
+The v2 `cclserial` fixture adds explicit wrong-PAD0 low controls from the
+prior discovery, then uses the same ELF against failing model36 and passing
+model37 plus a fresh physical pair. Standard preparation now includes the
+case. Keep earlier raw observations distinct from newly judged expectations,
+and preserve unrelated defaults through scoped model options and regressions.
+An older MC00 I2C STOP failure is retained with identical pre/post output; it
+does not become a passing regression. See `models/evidence/jh01-ccl-serial-2026-11-17.json` for commands and limits.
+
+
+### Selected SPI idle gap retained after frame acceptance
+
+Additional raw review: the qualified frame/wrong-pad masks still agree, but all 768 selected-SPI pre-frame words and 384 post-frame words differ in previously unjudged idle bits. Silicon reads high; model37 starts low or retains a zero last data bit. This known gap is retained, not counted as agreement. Positive SPI idle holdouts and a scoped correction are now the next step.
+
+Next: Before filter/edge work, turn the measured selected-SPI idle-high observations into explicit initial/post-frame holdouts with both terminal data bits and polarities on every LUT/input. Capture the model37 negative, implement the scoped idle-level correction, then verify the unchanged ELF on fixed Renode and a fresh physical pair. Afterwards continue the independent TC/CCL filter/edge width/phase controls; retain queued/mid-frame, clock/reset/sleep/debug, ALT2 and NVM timing gaps.
