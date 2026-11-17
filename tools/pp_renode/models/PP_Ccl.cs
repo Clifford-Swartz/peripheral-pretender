@@ -238,13 +238,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         // -- outputs and taps --------------------------------------------------
 
-        private void Signal()
+        private void RefreshTaps()
         {
-            int evo = 0, tcWant = 0, tccWant = 0;
+            int tcWant = 0, tccWant = 0;
             for(var n = 0; n < Luts; n++)
             {
                 var ctrl = Lut(n);
-                if(LutField(ctrl, "LUTEO") != 0) evo |= outv & (1 << n);
                 if(!LutOn(n)) continue;
                 for(var x = 0; x < 3; x++)
                 {
@@ -273,8 +272,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             tcSig = tcWant;
             tccSig = tccWant;
+        }
+
+        private void Signal()
+        {
+            int evo = 0;
             for(var n = 0; n < Luts; n++)
             {
+                if(LutField(Lut(n), "LUTEO") != 0) evo |= outv & (1 << n);
                 if(outSig < 0 || Bit(outv ^ outSig, n) != 0) DrivePad("OUT", n, Bit(outv, n));
                 if(Bit(evo ^ evoSig, n) != 0) EventOut("LUTOUT", n, Bit(evo, n) != 0);
             }
@@ -344,6 +349,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             do
             {
                 dirty = false;
+                // A newly selected timer may have changed while detached.
+                // Its immediate Tap callback must refresh the input before
+                // combinatorial logic or an asynchronous latch can consume it.
+                RefreshTaps();
                 for(var n = 0; n < Luts; n++)
                 {
                     if(evAt[n] <= now)
@@ -449,7 +458,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             strobe = comb = filt = pulse = seq = outv = 0;
             ResetTimes();
             timer?.Del();
-            if(timer != null) Signal();
+            if(timer != null)
+            {
+                RefreshTaps();
+                Signal();
+            }
         }
 
         private readonly int tccCount, acCount;

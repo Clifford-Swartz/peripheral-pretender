@@ -1,6 +1,8 @@
 """Prepare reusable per-peripheral recipes from a board's reviewed self-test manifest."""
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -22,7 +24,10 @@ def main():
     ap.add_argument("--include-workflows", action="store_true",
                     help="also prepare reviewed board workflow cases (not full peripheral qualification)")
     ap.add_argument('--gpio-test-pad',help='Reviewed unloaded function-A EIC stimulus pin (for example PA10)')
+    ap.add_argument('--cases',help='Prepare only these comma-separated reviewed case IDs')
+    ap.add_argument('--freeze-ready',action='store_true',help='Build the explicit case subset and require an immutable qualification freeze')
     args = ap.parse_args()
+    if args.freeze_ready and (not args.cases or args.revision is None):ap.error('Freeze preparation requires an explicit --cases subset and --revision')
     repo, root = Path(__file__).resolve().parents[1], args.workspace.resolve()
     execution = None
     if args.mips is not None or args.max_block_size is not None:
@@ -54,6 +59,10 @@ def main():
         requested += spec.get("characterization_cases", [])
     if args.include_workflows:
         requested += spec.get("workflow_cases", [])
+    if args.cases:
+        names=args.cases.split(',')
+        if len(set(names))!=len(names) or any(n not in {c['id'] for c in requested} for n in names):ap.error('Choose unique reviewed case IDs')
+        requested=[c for c in requested if c['id'] in names]
     for case in requested:
         revisions = case.get("revisions", [])
         if not isinstance(revisions, list) or len(set(revisions)) != len(revisions) or any(type(r) is not int or r not in declared_revisions for r in revisions):
@@ -91,6 +100,7 @@ def main():
     generated_analog = None
     generated_ac_pins = None
     generated_ccl = None
+    generated_ccl_logic = None
     generated_core = None
     generated_icm = None
     for case in selected:
@@ -135,6 +145,10 @@ def main():
                     prepared_text=gpio_plan.get('prepared_header') if gpio_plan else None,
                     require_timer_observer=any(c['id']=='cclx' for c in selected))
                 generated_identity=generated_ccl['identity']
+            elif generator=='ccl-logic':
+                from tools.pp.ccl_fixture import ccl_logic_plan
+                generated_ccl_logic=ccl_logic_plan(args.board,args.revision,repo)
+                generated_identity=generated_ccl_logic['identity']
             elif generator=='core-mpu':
                 from tools.pp.core_fixture import core_mpu_plan
                 generated_core=core_mpu_plan(args.board,args.revision,repo)
@@ -199,6 +213,10 @@ def main():
         from tools.pp.ccl_fixture import write_ccl_extended_header
         write_ccl_extended_header(generated_ccl,root/'src/pp_ccl_extended_plan.h')
         (root/'.pp/ccl-extended-plan.json').write_text(json.dumps(generated_ccl,indent=2)+'\n')
+    if generated_ccl_logic:
+        from tools.pp.ccl_fixture import write_ccl_logic_header
+        write_ccl_logic_header(generated_ccl_logic,root/'src/pp_ccl_logic_plan.h')
+        (root/'.pp/ccl-logic-plan.json').write_text(json.dumps(generated_ccl_logic,indent=2)+'\n')
     if generated_icm:
         from tools.pp.icm_fixture import write_icm_hash_header
         write_icm_hash_header(generated_icm,root/'src/pp_icm_plan.h')
@@ -227,6 +245,8 @@ def main():
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ac_pins['expected_line']]
         if generated_ccl and case.get('fixture_generator')=='ccl-extended' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl['expected_line']]
+        if generated_ccl_logic and case.get('fixture_generator')=='ccl-logic' and isinstance(extra_lines,list):
+            extra_lines=[*extra_lines,generated_identity['expected_line'],generated_ccl_logic['expected_line']]
         if generated_core and case.get('fixture_generator')=='core-mpu' and isinstance(extra_lines,list):
             extra_lines=[*extra_lines,generated_identity['expected_line'],generated_core['expected_line']]
         if generated_icm and case.get('fixture_generator')=='icm-hash' and isinstance(extra_lines,list):
@@ -254,6 +274,7 @@ def main():
         if args.nvm_timing_profile is not None:
             recipe['simulation']['nvm_timing_profile'] = args.nvm_timing_profile
         config = ".pp/" + app + ".firmware-test.json"
+        if args.freeze_ready:recipe['qualification_freeze']='.pp/qualification-freeze.json'
         (root / config).write_text(json.dumps(recipe, indent=2) + "\n")
         cases.append({**{k:v for k,v in case.items() if k not in {"expected_lines","fixture_generator","serial_max_bytes","uart_comparison"}}, "config_path": config})
     (root / ".vscode/tasks.json").write_text(json.dumps({"version": "2.0.0", "tasks": tasks}, indent=2))
@@ -266,6 +287,18 @@ def main():
     if args.nvm_timing_profile is not None:
         fixture['simulation_nvm_timing_profile'] = args.nvm_timing_profile
     fixture["workflows_included"] = args.include_workflows
+    if args.freeze_ready:
+        env=os.environ.copy()
+        for k,v in fixture['build_environment'].items():env[k]=v.replace('${env:PATH}',env.get('PATH',''))
+        programs={}
+        for case in selected:
+            app=case['id'];command=['APP='+app if arg=='APP=hello' else arg for arg in fixture['build_command']]
+            result=subprocess.run(command,cwd=root,env=env,capture_output=True,timeout=180)
+            (root/(app+'-prepare.log')).write_bytes(result.stdout+result.stderr)
+            if result.returncode:raise RuntimeError('Qualification build failed: '+app)
+            program=f"build/{fixture['target']}/{app}.elf";programs[program]=hashlib.sha256((root/program).read_bytes()).hexdigest()
+        fixture.update(qualification_freeze_profile='peripheral-suite/1',qualification_freeze_required=True,
+            prepared_program_sha256=programs,program=next(iter(programs)),prepared_firmware_sha256=next(iter(programs.values())))
     if execution is not None:
         fixture["simulation_execution"] = execution
     (root / "fixture.json").write_text(json.dumps(fixture, indent=2))

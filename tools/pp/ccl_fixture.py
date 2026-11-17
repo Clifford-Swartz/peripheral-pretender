@@ -1,5 +1,6 @@
 """Generate reviewed CCL extended-input, mixed-bus timer and EIC routes."""
 import json
+import hashlib
 from pathlib import Path
 from .board_modes import load as load_modes
 from .board_facts import load as load_facts
@@ -93,3 +94,73 @@ def write_ccl_extended_header(plan,destination):
     lines += ['};','static const uint32_t pp_ccl_bus_masks[4] = {'+','.join(hex(v)+'U' for v in plan['bus_masks'].values())+'};',
       'static const uint32_t pp_ccl_pac_masks[4] = {'+','.join(hex(v)+'U' for v in plan['pac_masks'])+'};','#endif','']
     Path(destination).write_text('\n'.join(lines),encoding='utf8')
+
+
+def ccl_logic_plan(board,revision,root):
+    """Three independent internal sources per LUT, and unloaded outputs."""
+    root=Path(root);review=load_modes(board,revision,root)
+    if not review or not review['applicable']:raise ValueError('CCL logic needs an exact-revision source review')
+    expected={'CCL':('ccl_u2225','2.0.0'),'PORT':('port_u2210','3.1.0'),
+              'GCLK':('gclk_u2122','1.1.2'),'MCLK':('mclk_u2234','2.0.0')}
+    expected.update({f'TC{n}':('tc_u2249','3.0.0') for n in range(5)})
+    expected.update({f'TCC{n}':('tcc_u2213','4a0') for n in range(3)})
+    bindings={}
+    for name,signature in expected.items():
+        b=review['plans'].get(name,{}).get('peripheral_binding',{})
+        if (b.get('ip'),b.get('ip_version'))!=signature:raise ValueError('CCL logic needs reviewed compatible '+name)
+        bindings[name]=b
+    ccl=bindings['CCL'];modes={m['id'] for m in review['plans']['CCL']['modes']}
+    if ccl['params'].get('LUT_NUM')!='4' or ccl['params'].get('SEQ_NUM')!='2' or not {'truth-all-luts','seq-dff-latch','seq-jk-rs-valid'}<=modes:
+        raise ValueError('CCL logic geometry/modes need review')
+    if [bindings[f'TCC{n}']['params'].get('CC_NUM') for n in range(3)]!=['4','2','2'] or [bindings[f'TCC{n}']['params'].get('OW_NUM') for n in range(3)]!=['8','4','2']:
+        raise ValueError('CCL TCC repeat/channel routes need review')
+    if any(bindings[f'TC{n}']['params'].get('CC_NUM')!='2' for n in range(5)):raise ValueError('CCL TC stimulus geometry changed')
+    facts=load_facts(board,root)
+    if not facts:raise ValueError('CCL logic needs reviewed board/package loads')
+    outputs=ccl_observer_routes(ccl,facts)
+    device=json.loads((root/'devices'/(review['spec']['device']+'.json')).read_text())
+    mi=next(i for i in device['instances'] if i['name']=='MCLK')
+    regs={r['name']:r for v in device['ips'][mi['ip']]['views'] for r in v['registers']}
+    owned=['CCL','PORT']+[f'TC{n}' for n in range(5)]+[f'TCC{n}' for n in range(3)]
+    gates={};masks={n:0 for n in ['APBAMASK','APBBMASK','APBCMASK','APBDMASK']};pac=[0]*4
+    for name in owned:
+        b=bindings[name];reg={'HPB0':'APBAMASK','HPB1':'APBBMASK','HPB2':'APBCMASK','HPB3':'APBDMASK'}.get(b['bus'])
+        fields=[f for f in regs.get(reg,{}).get('fields',[]) if f['name'].rstrip('_')==name]
+        if len(fields)!=1:raise ValueError('Missing CCL bus gate for '+name)
+        gates[name]=dict(register=reg,mask=fields[0]['mask']);masks[reg]|=fields[0]['mask']
+    for b in bindings.values():
+        if not 0<=b['pac_id']<128:raise ValueError('Invalid CCL fixture PAC binding')
+        pac[b['pac_id']//32]|=1<<(b['pac_id']%32)
+    channels=sorted({bindings[n]['gclk_core'] for n in owned if n!='PORT'})
+    if any(type(c) is not int or c<0 for c in channels):raise ValueError('Missing CCL core clock')
+    policy=review['spec']['fixture_routes']['internal_freqm']
+    if int(bindings['GCLK']['params']['GEN_NUM'])<=2 or policy['divider_bits'][2]<6:raise ValueError('CCL needs a reviewed spare divider')
+    identity=dsu_identity_plan(board,revision,root)
+    return dict(schema='pp-ccl-logic-plan/1',board=board,device=review['spec']['device'],revision=revision,identity=identity,
+        bindings=bindings,bus_gates=gates,bus_masks=masks,pac_masks=pac,clock_channels=channels,slow_generator=2,
+        outputs=outputs,lut_observers=[0,1,2,2],tcc_channels=[4,2,2],
+        stimuli=[dict(lut=n,insel=[6,7,8],tc=n,alttc=n+1,tcc=n%3,tcc_wo=2,tcc_cc=2%[4,2,2][n%3]) for n in range(4)],
+        facts_sha256=hashlib.sha256((root/'tools/pp_web/boards'/board/'qualification.json').read_bytes()).hexdigest(),
+        mode_plan=identity['mode_plan'],source='DS60001632H pp.891-895,901: TC/ALTTC/TCC, full truth and defined sequencer tables',
+        expected_line='ccl-logic: LUTs=4 pairs=2 inputs=TCn,TCn+1,TCCn%3.WO2 outputs='+','.join(p['pad'] for p in outputs)+'; LUT3 via LINK2',
+        scope='8192 truth observations with independent internal inputs and masked/disabled controls; defined two-pair sequencer vectors and bounded JK toggling. No ALT2, loaded input pins, full clock/phase/standby/electrical qualification.')
+
+
+def write_ccl_logic_header(plan,destination):
+    lines=['/* Generated reviewed CCL logic routes. */','#ifndef PP_CCL_LOGIC_PLAN_H','#define PP_CCL_LOGIC_PLAN_H']
+    for name,b in plan['bindings'].items():
+        lines.append(f'_Static_assert({name}_BASE_ADDRESS == {hex(b["base"])}U && {name}_INSTANCE_ID == {b["pac_id"]}, "{name} binding changed");')
+        if name in plan['bus_gates']:
+            g=plan['bus_gates'][name];lines.append(f'_Static_assert(MCLK_{g["register"]}_{name}_Msk == {hex(g["mask"])}U, "{name} bus changed");')
+        if b['gclk_core']>=0:lines.append(f'_Static_assert({name}_GCLK_ID == {b["gclk_core"]}, "{name} clock changed");')
+    lines+=['_Static_assert(CCL_LUT_NUM == 4 && CCL_SEQ_NUM == 2, "CCL geometry changed");',
+        '#define PP_CCL_LOGIC_LINE '+json.dumps(plan['expected_line']),f'#define PP_CCL_LOGIC_SLOW {plan["slow_generator"]}U',
+        'static tc_registers_t *const logic_tc[5] = {'+','.join(f'TC{n}_REGS' for n in range(5))+'};',
+        'static tcc_registers_t *const logic_tcc[3] = {TCC0_REGS,TCC1_REGS,TCC2_REGS};',
+        'static const unsigned char logic_tcc_cc[3] = {4,2,2};',
+        'static const unsigned char logic_channels[] = {'+','.join(map(str,plan['clock_channels']))+'};',
+        'static const uint32_t logic_buses[4] = {'+','.join(hex(v)+'U' for v in plan['bus_masks'].values())+'};',
+        'static const uint32_t logic_pac[4] = {'+','.join(hex(v)+'U' for v in plan['pac_masks'])+'};',
+        'static const struct { unsigned char group,pin,pmux; } logic_outputs[3] = {']
+    lines += [f'{{{p["group"]},{p["pin"]},{p["pmux"]}}},' for p in plan['outputs']]
+    lines += ['};','#endif',''];Path(destination).write_text('\n'.join(lines),encoding='utf8')

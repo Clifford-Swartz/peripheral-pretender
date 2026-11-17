@@ -32,6 +32,29 @@ def test_freeze_is_immutable_refreshable_and_excludes_its_pointer_and_run_output
     assert not any(p.startswith(('.pp/runs/',freeze.FOLDER+'/')) for p in record['workspace_sha256'])
     with zipfile.ZipFile(record['archive']['path']) as z:assert 'workspace/build/probe.elf' in z.namelist()
 
+
+def test_generic_peripheral_profile_binds_every_image_without_acquisition_policy(tmp_path,monkeypatch):
+    root,work,_,planner=fixture(tmp_path,monkeypatch)
+    f=freeze.read(work/'fixture.json');f.pop('acquisition_acceptance');f.pop('acquisition_app')
+    f.update(qualification_freeze_profile='peripheral-suite/1',prepared_program_sha256={f['program']:f['prepared_firmware_sha256']})
+    recipe=freeze.read(work/'.pp/recipe.json');recipe.pop('acquisition');freeze.write(work/'.pp/recipe.json',recipe,'w')
+    second=work/'build/other.elf';second.write_bytes(b'second unit image; never executed')
+    f['prepared_program_sha256']['build/other.elf']=freeze.sha(second)
+    freeze.write(work/'fixture.json',f,'w')
+    freeze.write(work/'.pp/other.json',{**recipe,'program':'build/other.elf'})
+    freeze.write(work/'.pp/suite.json',dict(cases=[dict(id='one',config_path='.pp/recipe.json'),dict(id='two',config_path='.pp/other.json')]),'w')
+    result=freeze.create(work,root=root,planner=planner);record=freeze.read(result['snapshot_path'])
+    assert record['program_sha256']==f['prepared_program_sha256'] and record['acquisition_order']==['paired-default','paired-default']
+    f['prepared_program_sha256'].pop('build/other.elf');freeze.write(work/'fixture.json',f,'w')
+    with pytest.raises(ValueError,match='peripheral images'):freeze.create(work,root=root,planner=planner)
+
+
+def test_generic_peripheral_profile_refuses_mismatched_revision(tmp_path,monkeypatch):
+    root,work,_,planner=fixture(tmp_path,monkeypatch)
+    f=freeze.read(work/'fixture.json');f.update(qualification_freeze_profile='peripheral-suite/1',prepared_program_sha256={f['program']:f['prepared_firmware_sha256']});freeze.write(work/'fixture.json',f,'w')
+    recipe=freeze.read(work/'.pp/recipe.json');recipe['simulation']['revision']=1;freeze.write(work/'.pp/recipe.json',recipe,'w')
+    with pytest.raises(ValueError,match='board/revision'):freeze.create(work,root=root,planner=planner)
+
 @pytest.mark.parametrize('where',[
     'source.c','.pp/recipe.json','fixture.json','build/probe.elf','implementation','runtime','archive','pointer',
 ])

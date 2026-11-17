@@ -239,6 +239,16 @@
       ]
     },
     {
+      "id": "ccllogic",
+      "peripheral": "CCL full truth and two-pair sequencer subset",
+      "scope": "Exact C0 full 256 truth tables/eight independent internal input patterns on four LUTs; LUT3 via reviewed LINK observer. Masked/disabled controls, defined DFF/latch/JK/RS states on both pairs, even-disable clear and bounded JK toggling. No ALT2, loaded IO stimulus, forbidden RS promise or full phase/clock/standby/electrical qualification.",
+      "revisions": [2],
+      "fixture_generator": "ccl-logic",
+      "expected_lines": [
+        "ccllogic: 8192 truth observations, 24 controls, 56 defined sequencer states and two JK pulse trains checked"
+      ]
+    },
+    {
       "id": "core",
       "peripheral": "Cortex-M0+ core/MPU",
       "scope": "Initial checked exact C0 core experiment: descriptor-derived full FLASH/DRAM MPU mapping, controlled expected-PC data/XN/unprivileged faults, all32 NVIC register bits/four priorities, software-pended inactive ICM/PTC vectors, nesting/order, relocated VTOR, SVC/PendSV and SysTick controls. Under review; no peripheral PTC/ICM functional, full architecture/debug/sleep/PVT or electrical qualification.",

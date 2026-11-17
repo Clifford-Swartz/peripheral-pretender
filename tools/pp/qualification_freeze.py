@@ -32,6 +32,8 @@ def workspace_files(root):
 def source_files(root):
     files=['tools/pp/qualification_freeze.py','scripts/freeze_firmware_acquisition.py',
         'scripts/run_hardware_recovery_test.py','scripts/prepare_firmware_acquisition_fixture.py',
+        'scripts/prepare_firmware_peripheral_fixture.py',
+        'scripts/analyze_ccl_logic.py',
         'vscode/src/agent/firmware.ts','vscode/src/agent/firmware-freeze.ts','vscode/src/agent/firmware-acquisition.ts',
         'vscode/out/agent/firmware.js','vscode/out/agent/firmware-freeze.js','vscode/out/agent/firmware-acquisition.js',
         'vscode/src/agent/debugger.ts','vscode/out/agent/debugger.js','vscode/src/agent/serial-capture.ts',
@@ -96,23 +98,29 @@ def nvm_history_profile(elf,command,row_plan=None):
 def create(workspace,*,root=ROOT,protected_processes=None,protected_endpoints=None,planner=plan_simulation):
     workspace=Path(workspace).resolve();root=Path(root).resolve();fixture=read(workspace/'fixture.json')
     marker=workspace.parent/'PP-HARDWARE-FIXTURE'
+    generic=fixture.get('qualification_freeze_profile')=='peripheral-suite/1'
     if (not marker.is_file() or marker.read_text().strip()!='isolated firmware board acceptance' or
-        fixture.get('scenario')!='peripheral-matrix' or fixture.get('acquisition_acceptance') is not True):raise ValueError('Use a prepared isolated acquisition fixture')
+        fixture.get('scenario')!='peripheral-matrix' or not (fixture.get('acquisition_acceptance') is True or generic)):raise ValueError('Use a prepared isolated acquisition/peripheral fixture')
     suite=read(contained(workspace,fixture['matrix']));programs={};policies=[];runtime=None;model=None
     for case in suite['cases']:
         recipe=read(contained(workspace,case['config_path']))
         if recipe.get('qualification_freeze')!=POINTER:raise ValueError('Regenerate this fixture with the qualification-freeze recipe field')
         if recipe['target']['device']!=fixture['device'] or recipe['target']['serial']!=fixture['serial']:raise ValueError('Frozen recipe target mismatch')
+        if generic and (recipe['simulation'].get('board')!=fixture['board'] or recipe['simulation'].get('revision')!=fixture['silicon_revision']):raise ValueError('Frozen peripheral board/revision mismatch')
         program=contained(workspace,recipe['program']);programs[recipe['program']]=sha(program)
         planned=planner({**recipe['simulation'],'device':fixture['device']},root)
         if not planned.get('runtime'):raise ValueError('A verified simulator runtime is required before freezing')
         if runtime is not None and runtime!=planned['runtime']:raise ValueError('All frozen acquisition cases must share a runtime')
-        runtime=planned['runtime'];model=planned['coverage']['model_version'];policies.append(recipe['acquisition']['debugger'])
+        runtime=planned['runtime'];model=planned['coverage']['model_version'];policies.append(recipe.get('acquisition',{}).get('debugger','paired-default'))
     elf=contained(workspace,fixture['program'])
     if programs.get(fixture['program'])!=fixture.get('prepared_firmware_sha256'):raise ValueError('Prepared image changed; prepare a new reviewed fixture')
+    if generic and (not programs or fixture.get('prepared_program_sha256')!=programs):raise ValueError('Prepared peripheral images changed')
     selected=list(workspace_files(workspace));sources=source_files(root)
     for p in [f"devices/{fixture['device'].lower()}.json",f"tools/pp_web/boards/{fixture['board']}/board.json"]:
         if contained(root,p).is_file():sources.append(p)
+    if generic:
+        for p in [f"acceptance/selftests/{fixture['board']}.json",f"tools/pp_web/boards/{fixture['board']}/mode-plan.json",f"tools/pp_web/boards/{fixture['board']}/qualification.json"]:
+            if contained(root,p).is_file():sources.append(p)
     sources=sorted(set(sources))
     inputs={p:sha(contained(workspace,p)) for p in selected};source_hashes={p:sha(contained(root,p)) for p in sources}
     folder=workspace/FOLDER;folder.mkdir(parents=True,exist_ok=True);token=uuid.uuid4().hex
