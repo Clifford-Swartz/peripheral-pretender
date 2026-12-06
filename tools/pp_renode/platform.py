@@ -1091,7 +1091,10 @@ def v8m_secure(dev: dict) -> bool:
 def v8m_cpuid(dev: dict) -> int:
     """SCB.CPUID with the chip's core revision: the descriptor's (renode/
     gen: core.cpuid, pp-qemu's MchpDeviceInfo.cpuid)."""
-    return dev["core"]["cpuid"]
+    if "cpuid" in dev["core"]:
+        return dev["core"]["cpuid"]
+    arch = dev["device"].get("architecture", "").upper()
+    return 0x411FD200 if arch == "CORTEX-M23" else 0x410FD210
 
 
 def v8m_core(dev: dict, cpu_hz: int, lines: list[str]
@@ -1306,6 +1309,29 @@ def merge_rows(words: dict[int, int], chunks: dict[int, bytes], fill: int) -> No
             words[a & ~3] = (w & ~(0xFF << shift)) | (b << shift)
 
 
+def generate_device(device_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
+                    dev: dict | None = None,
+                    revision: int | None = None, serial: list[int] | None = None,
+                    elf: Path | None = None) -> Platform:
+    """Generate a Renode platform directly for any ATDF-backed Microchip silicon
+    device without requiring a board.json package. Uses checked-in devices/*.json
+    when available, otherwise compiles on demand from ~/.mchp_packs/Microchip/."""
+    dev_l = device_id.strip().lower()
+    if dev is None:
+        from .atdf_cache import load_or_compile_device
+        dev = load_or_compile_device(dev_l)
+    synth_board = {
+        "id": dev_l,
+        "name": dev.get("device", {}).get("name", device_id.upper()) if isinstance(dev.get("device"), dict) else device_id.upper(),
+        "device": dev_l,
+        "leds": [],
+        "buttons": [],
+        "headers": [],
+    }
+    return _generate_impl(dev_l, synth_board, dev, out, cpu_hz=cpu_hz,
+                          revision=revision, serial=serial, elf=elf)
+
+
 def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              revision: int | None = None, serial: list[int] | None = None,
              clicks: dict[str, str] | None = None,
@@ -1334,8 +1360,24 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
             encoding="utf-8",
         )
         return Platform(repl, console, [], [], None, [], [], {})
-    dev = json.loads(store.path(f"devices/{board['device']}.json")
-                     .read_text(encoding="utf-8"))
+    from .atdf_cache import load_or_compile_device
+    dev = load_or_compile_device(board["device"])
+    return _generate_impl(
+        board_id, board, dev, out, cpu_hz=cpu_hz, revision=revision,
+        serial=serial, clicks=clicks, carrier=carrier, wings=wings,
+        elf=elf, qspi_image=qspi_image, nvm_timing_profile=nvm_timing_profile,
+    )
+
+
+def _generate_impl(board_id: str, board: dict, dev: dict, out: Path, *,
+                   cpu_hz: int = DEFAULT_CPU_HZ,
+                   revision: int | None = None, serial: list[int] | None = None,
+                   clicks: dict[str, str] | None = None,
+                   carrier: str | None = None,
+                   wings: list[str] | None = None,
+                   elf: Path | None = None,
+                   qspi_image: Path | None = None,
+                   nvm_timing_profile: str | None = None) -> Platform:
     from .nvm_timing import profile as nvm_profile, NOMINAL_NS
     selected_nvm_timing = (nvm_profile(nvm_timing_profile, board['device'], revision)
                            if nvm_timing_profile is not None else None)
@@ -1350,9 +1392,9 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
         return Platform(repl, console, [], models, port, tables, setup, {})
     # -- end renode/pic18 -----------------------------------------------------
     arch = dev["device"]["architecture"]
-    # -- renode/avr: an AVR8X device has its own generator, avr.py -----------
+    # -- renode/avr: AVR8X / AVR8 / AVR8L devices use avr.py -----------------
     from . import avr
-    if avr.is_avr8x(dev):
+    if getattr(avr, "is_avr", avr.is_avr8x)(dev):
         out.mkdir(parents=True, exist_ok=True)
         lines, setup, models, tables, console, port = avr.generate(
             board_id, board, dev, out, MODELS, regblock_table, revision)
@@ -1537,7 +1579,7 @@ def generate(board_id: str, out: Path, cpu_hz: int = DEFAULT_CPU_HZ, *,
              and not bz and not in_nvm_rows(m, dev)]       # [bz], sam7, tz
     setup += [f"sysbus.{m['name'].lower()} SetRange 0 {_hex(m['size'])} 0xFF"
               for m in flash]
-    rows = BZ_NO_ROWS if bz else dev["nvm_rows"]            # [bz] none there
+    rows = BZ_NO_ROWS if (bz or not dev.get("nvm_rows")) else dev["nvm_rows"]  # [bz] or no NVM rows
     words = {w["addr"] - rows["base"]: w["value"] for w in rows["words"]}
     for addr, value in zip(rows["serial_addrs"],
                            serial or rows["serial_default"]):

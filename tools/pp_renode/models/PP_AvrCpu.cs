@@ -37,8 +37,8 @@ using Endianess = ELFSharp.ELF.Endianess;
 
 namespace Antmicro.Renode.Peripherals.CPU
 {
-    // Input n: interrupt source n (on AVRxt, vector n)
-    [GPIO(NumberOfInputs = 64)]
+    // Input n: interrupt source n (on AVRxt, vector n; 64-pin DB parts reach 64+)
+    [GPIO(NumberOfInputs = 128)]
     public class PP_AvrCpu : TranslationCPU
     {
         public PP_AvrCpu(string cpuType, IMachine machine, uint initSp = 0)
@@ -60,7 +60,10 @@ namespace Antmicro.Renode.Peripherals.CPU
 
         public override void OnGPIO(int number, bool value)
         {
-            TlibAvrSetIrq(number, value ? 1 : 0);
+            if(number >= 0 && number < 64)
+            {
+                TlibAvrSetIrq(number, value ? 1 : 0);
+            }
             base.OnGPIO(number, value);
         }
 
