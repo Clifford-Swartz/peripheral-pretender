@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# I/O1 Xplained Pro Extension Wing (ATIO1-XPRO).
+id: atio1-xpro
+part: ATIO1-XPRO
+name: I/O1 Xplained Pro Wing
+category: wing
+source: "Microchip I/O1 Xplained Pro User Guide (DS50002657)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: temp_eeprom
+    name: AT30TSE758 Temperature Sensor & 8-Kbit EEPROM
+    chip: AT30TSE758
+    bus: i2c
+    address: 0x4F
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: sd_card
+    name: microSD Card Slot (SPI mode)
+    chip: SD_CARD
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      CD: SPI_SS_B
+  - id: light
+    name: TEMT6000 Analog Light Sensor
+    chip: TEMT6000
+    bus: analog
+    pins: {OUT: ADC+}
+  - id: led0
+    name: Status LED
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

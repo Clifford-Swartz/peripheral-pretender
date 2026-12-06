@@ -1,0 +1,28 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: dm320210
+kit: DM320210
+name: SAM E54 Curiosity Ultra
+device: ATSAME54P20A
+dfp: SAME54_DFP/3.12.283
+family: same5x
+machine: same54-cultra-v1
+firmware: sam_e54_cult_v1
+template: board_same5x.c
+cortex_m4: true
+core: Cortex-M4F
+guide: "DS70005405A (user guide) + Harmony BSP sam_e54_cult"
+debugger: EDBG
+did_note: 0x61840x00
+xosc1_hz: 12000000
+xosc32k_hz: 32768
+led: {pin: PC21, active: low, ref: LED1, at_mm: [6.09, 112.56]}
+sw: {pin: PD00, ref: SWITCH1, at_mm: [57.0, 130.1]}
+vcom: {sercom: 1, tx: PC27, rx: PC28}
+checked: >-
+  Not run on silicon. Board wiring from Harmony 3 BSP sam_e54_cult and user
+  guide DS70005405A (Rev 1 EDBG sibling of EV66Z56A v2). ATSAME54P20A core IPs
+  validated against DS60001507; Ethernet, CAN, QSPI flash, SD, graphics, X32
+  audio, EEPROM, ATECC608 and temperature sensor are not modelled.
+source: "Microchip Harmony 3 BSP (boards/sam_e54_cult/config/bsp.py), user guide DS70005405A"
+art: {size_mm: [90.0, 135.0]}
+profile: {}

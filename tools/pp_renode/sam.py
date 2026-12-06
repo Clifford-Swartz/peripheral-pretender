@@ -119,15 +119,32 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
     # mpu-ns-regions; Renode's cortex-m7 has 8 unless told)
     setup += [f"cpu NumberOfMPURegions {16 if arch == 'CORTEX-M7' else 8}"]
     mems = {m["name"]: m for m in dev["memory"]}
-    flash = mems["IFLASH"]
-    lines += [f"iflash: Memory.MappedMemory @ {{ sysbus 0x0; sysbus {_hex(flash['base'])} }}",
-              f"    size: {_hex(flash['size'])}", ""]
-    setup += [f"sysbus.iflash SetRange 0 {_hex(flash['size'])} 0xFF"]
-    for name in ("IRAM", "DTCM"):
-        if name in mems:
+    flash = (mems.get("IFLASH")
+             or next((m for m in dev["memory"] if "FLASH" in m["name"].upper() and m["size"] > 0), None)
+             or next((m for m in dev["memory"] if str(m.get("type", "")).lower() in ("flash", "rom") and m["size"] > 0),
+                     {"name": "IFLASH", "base": 0x00400000, "size": 0x100000}))
+    f_size = -(-int(flash["size"]) // 0x1000) * 0x1000
+    if int(flash["base"]) == 0:
+        lines += [f"iflash: Memory.MappedMemory @ sysbus 0x0",
+                  f"    size: {_hex(f_size)}", ""]
+    else:
+        lines += [f"iflash: Memory.MappedMemory @ {{ sysbus 0x0; sysbus {_hex(flash['base'])} }}",
+                  f"    size: {_hex(f_size)}", ""]
+    setup += [f"sysbus.iflash SetRange 0 {_hex(f_size)} 0xFF"]
+    mapped_ram = False
+    for name in ("IRAM", "IRAM0", "SRAM", "SRAM0", "FLEXRAM", "DTCM"):
+        if name in mems and int(mems[name]["size"]) > 0:
             m = mems[name]
+            msize = -(-int(m["size"]) // 0x1000) * 0x1000
             lines += [f"{name.lower()}: Memory.MappedMemory @ sysbus {_hex(m['base'])}",
-                      f"    size: {_hex(m['size'])}", ""]
+                      f"    size: {_hex(msize)}", ""]
+            mapped_ram = True
+    if not mapped_ram:
+        ram_fb = next((m for m in dev["memory"] if str(m.get("type", "")).lower() == "ram" and m["size"] > 0), None)
+        if ram_fb:
+            msize = -(-int(ram_fb["size"]) // 0x1000) * 0x1000
+            lines += [f"iram: Memory.MappedMemory @ sysbus {_hex(ram_fb['base'])}",
+                      f"    size: {_hex(msize)}", ""]
     models = [models_dir / "PP_RegBlock.cs"]
     used = {"PP_SamBlock.cs", "PP_SamPio.cs", "PP_SamPmc.cs"}
     tables = []
@@ -147,7 +164,9 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path,
         return t
 
     # The PIOs: one bank, the platform's "port"
-    pios = sorted((i for i in dev["instances"] if i["module"] == "PIO"),
+    pios = sorted((i for i in dev["instances"]
+                   if i["module"] == "PIO" and len(i["name"]) >= 4
+                   and i["name"][3].isalpha() and i["ip"] in dev.get("ips", {})),
                   key=lambda i: i["name"])
     port = ""
     if pios:

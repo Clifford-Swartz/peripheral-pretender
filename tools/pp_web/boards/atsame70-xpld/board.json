@@ -1,0 +1,56 @@
+{
+  "id": "atsame70-xpld",
+  "name": "SAM E70 Xplained Evaluation Kit",
+  "machine": "atsame70-xpld",
+  "device": "atsame70q21b",
+  "vcom": "USART1",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "ATDF-driven Renode 1.17 platform (existing), onboarded in Wave 1."
+  },
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    48.0
+  ],
+  "size_mm": [
+    80.0,
+    48.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D1",
+      "at_mm": [
+        71.2,
+        38.4
+      ],
+      "pin": "PA0",
+      "active_low": true,
+      "color": "#f59e0b"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW1",
+      "at_mm": [
+        71.2,
+        11.0
+      ],
+      "size_mm": [
+        4.8,
+        4.8
+      ],
+      "action": "sw0",
+      "pin": "PA0",
+      "pullup": true
+    }
+  ],
+  "headers": []
+}

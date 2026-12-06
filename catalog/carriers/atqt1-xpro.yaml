@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT1 Xplained Pro Mutual-Capacitance Touch Wing (ATQT1-XPRO).
+id: atqt1-xpro
+part: ATQT1-XPRO
+name: QT1 Xplained Pro Mutual-Cap Wing
+category: wing
+source: "Microchip QT1 Xplained Pro User Guide (DS50002659)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: slider
+    name: 3-Channel Capacitive Touch Slider + 2 Touch Buttons
+    chip: PTC_SLIDER
+    bus: touch
+    pins: {Y0: ADC+, Y1: ADC-, X0: GPIO1, X1: GPIO2}
+  - id: led1
+    name: Touch LED 1
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: led2
+    name: Touch LED 2
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM-}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

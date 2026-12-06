@@ -1,0 +1,6 @@
+# Auto-generated ATDF profile for PIC32MX274F256D
+device: PIC32MX274F256D
+references:
+- ATDF PIC32MX274F256D.atdf
+silicon_revisions:
+  atdf: 0

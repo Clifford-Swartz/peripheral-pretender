@@ -17,8 +17,10 @@ OFFSET_DATA = 0x04000000
 PAGE = 0x400                # tlib's page (1 KiB): Renode maps whole pages
 
 # The devices whose kits run on Renode: every PIC24/dsPIC kit on the bench
-PIC24_DEVICES = {"pic24fj128ga204", "pic24fj256ga705", "pic24fj64gu205",
-                 "dspic33ck64mc105", "dspic33ck256mp508"}
+PIC24_DEVICES = {
+    "pic24fj128ga204", "pic24fj256ga702", "pic24fj256ga705", "pic24fj64gu205",
+    "dspic33ck64mc105", "dspic33ck256mp502", "dspic33ck256mp506", "dspic33ck256mp508",
+}
 
 MODELS_FILES = ["PP_Pic24Cpu.cs", "PP_Pic24Soc.cs"]
 
@@ -76,9 +78,8 @@ def generate(board_id: str, board: dict, dev: dict, out: Path, models_dir: Path)
     @board on @dev, as avr.generate() gives them; the image goes on with
     load_commands()."""
     device = board["device"]
-    if device.lower() not in PIC24_DEVICES:
-        raise ValueError(f"{board_id}: the PIC24 models on Renode cover "
-                         f"{', '.join(sorted(PIC24_DEVICES))} only")
+    if not is_pic24(dev):
+        raise ValueError(f"{board_id}: expected PIC24 descriptor, got {dev['device'].get('architecture')}")
     p = dev["pic24"]
     sfr, ram = memory(dev, "SFR"), memory(dev, "RAM")
     sfr_end = sfr["base"] + sfr["size"]

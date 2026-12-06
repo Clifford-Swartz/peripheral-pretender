@@ -1,0 +1,25 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev75s95a
+kit: EV75S95A
+name: SAM-IoT WG Development Board
+device: ATSAMD21G18A
+dfp: SAMD21_DFP/3.8.270/samd21a
+family: samd2x
+machine: sam-iot-wg
+firmware: sam_d21_iot
+template: board_u2100.c
+core: Cortex-M0+
+guide: "DS50002974A (user guide) + Harmony BSP sam_d21_iot"
+debugger: nEDBG
+did_note: 0x10010x05
+led: {pin: PA25, active: low, ref: LED_RED, at_mm: [12.0, 56.0]}
+sw: {pin: PA00, ref: SW0, at_mm: [18.0, 62.0]}
+vcom: {sercom: 5, tx: PB02, rx: PB03}
+checked: >-
+  Not run on silicon. Board wiring from Microchip Harmony 3 BSP sam_d21_iot
+  (LED_RED PA25 active low, SW0 PA00, nEDBG VCOM on SERCOM5 PB02/PB03, crystal-
+  less DFLL48M). ATSAMD21G18A core IPs validated against DS40001882H; ATWINC1510
+  Wi-Fi, ATECC608A, MCP9808 and TEMT6000 sensors are not modelled.
+source: "Microchip Harmony 3 BSP (boards/sam_d21_iot/config/bsp.py), user guide DS50002974A"
+art: {size_mm: [28.0, 68.0]}
+profile: {}

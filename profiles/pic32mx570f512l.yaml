@@ -1,0 +1,6 @@
+# Auto-generated ATDF profile for PIC32MX570F512L
+device: PIC32MX570F512L
+references:
+- ATDF PIC32MX570F512L.atdf
+silicon_revisions:
+  atdf: 0

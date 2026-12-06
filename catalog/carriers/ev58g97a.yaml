@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Curiosity Nano Explorer (EV58G97A) carrier definition for tools/pp/compose.py.
+id: ev58g97a
+part: EV58G97A
+name: Curiosity Nano Explorer
+category: carrier
+source: "Microchip EV58G97A Curiosity Nano Explorer User Guide (DS50003709)"
+size_mm: [115.0, 75.0]
+origin_mm: [0.0, 75.0]
+host_socket:
+  kind: cnano_header
+  place_mm: [10.0, 22.0, 0]
+connectors:
+  mb1:
+    kind: mikrobus
+    id: mikroBUS 1
+    ref: J100/J101
+    socket: {at_mm: [82.0, 54.0], rotation: 0}
+    pin_map:
+      AN: AN0
+      RST: RST0
+      CS: CS0
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM0
+      INT: INT0
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+  mb2:
+    kind: mikrobus
+    id: mikroBUS 2
+    ref: J102/J103
+    socket: {at_mm: [82.0, 20.0], rotation: 0}
+    pin_map:
+      AN: AN1
+      RST: RST1
+      CS: CS1
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM1
+      INT: INT1
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: oled
+    name: SSD1306 128x64 OLED
+    chip: SSD1306
+    bus: i2c
+    address: 0x3C
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: temp
+    name: MCP9808 Temperature Sensor
+    chip: MCP9808
+    bus: i2c
+    address: 0x18
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL, ALERT: INT0}
+  - id: crypto
+    name: ATECC608B CryptoAuthentication
+    chip: ATECC608B
+    bus: i2c
+    address: 0x60
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: ioexp
+    name: MCP23008 8-bit I2C GPIO Expander
+    chip: MCP23008
+    bus: i2c
+    address: 0x20
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL, INT: GPIO0}
+  - id: light
+    name: VEML3328 RGBC Color & Light Sensor
+    chip: VEML3328
+    bus: i2c
+    address: 0x10
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: pot
+    name: On-board Potentiometer
+    chip: POT10K
+    bus: analog
+    pins: {OUT: AN0}

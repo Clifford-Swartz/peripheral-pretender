@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Explorer 16/32 Development Board (DM240001-2) carrier for 100-pin PIMs.
+id: dm240001-2
+part: DM240001-2
+name: Explorer 16/32 Development Board
+category: carrier
+source: "Microchip Explorer 16/32 User Guide (DS50002470)"
+size_mm: [148.0, 120.0]
+origin_mm: [0.0, 120.0]
+host_socket:
+  kind: pim_100
+  place_mm: [52.0, 52.0, 0]
+connectors:
+  mb1:
+    kind: mikrobus
+    id: mikroBUS A
+    ref: J37/J38
+    socket: {at_mm: [18.0, 72.0], rotation: 0}
+    pin_map:
+      AN: AN0
+      RST: RST0
+      CS: CS0
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM0
+      INT: INT0
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+  mb2:
+    kind: mikrobus
+    id: mikroBUS B
+    ref: J39/J40
+    socket: {at_mm: [18.0, 32.0], rotation: 0}
+    pin_map:
+      AN: AN1
+      RST: RST1
+      CS: CS1
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM1
+      INT: INT1
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: eeprom
+    name: 25LC256 256-Kbit SPI EEPROM
+    chip: 25LC256
+    bus: spi
+    pins: {MOSI: SPI_MOSI, MISO: SPI_MISO, SCK: SPI_SCK, CS: EEPROM_CS}
+  - id: temp
+    name: TC1047A Analog Temperature Sensor
+    chip: TC1047A
+    bus: analog
+    pins: {OUT: TEMP_AN}
+  - id: lcd
+    name: 16x2 Character LCD (HD44780)
+    chip: HD44780
+    bus: parallel
+    pins: {RS: LCD_RS, EN: LCD_EN, RW: LCD_RW}

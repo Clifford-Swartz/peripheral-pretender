@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "generated_by": "tools/pp_renode (PolarFire SoC / MPFS250T)",
+  "source": "Microchip MPFS250T data sheet + Renode platforms/boards/mpfs-icicle-kit.repl",
+  "device": {
+    "name": "MPFS250T",
+    "family": "PolarFireSoC",
+    "architecture": "RV64GC",
+    "series": "MPFS"
+  },
+  "core": {
+    "harts": 5,
+    "isa": "rv64gc_zicsr_zifencei"
+  },
+  "memory": [
+    {"name": "L2LIM", "type": "ram", "base": 134217728, "size": 2097152},
+    {"name": "ENVM", "type": "flash", "base": 539099136, "size": 131072},
+    {"name": "DDR_LO", "type": "ram", "base": 2147483648, "size": 1073741824}
+  ],
+  "nvm_rows": {"base": 0, "size": 0, "words": [], "serial_addrs": [], "serial_default": [], "fill": 255},
+  "interrupts": [
+    {"line": 90, "name": "MMUART0", "caption": "MMUART0", "instances": ["MMUART0"]}
+  ],
+  "exceptions": [],
+  "instances": [
+    {"name": "MMUART0", "module": "MMUART", "ip": "ns16550", "ip_id": "ns16550", "ip_version": "1", "base": 536870912, "slot_size": 4096, "params": {}},
+    {"name": "GPIO2", "module": "GPIO", "ip": "mpfs_gpio", "ip_id": "mpfs_gpio", "ip_version": "1", "base": 538058752, "slot_size": 4096, "params": {}}
+  ],
+  "ips": {},
+  "signals": [],
+  "gclk_channels": [],
+  "dmac_triggers": [],
+  "events": {"generators": [], "users": []}
+}

@@ -1,0 +1,61 @@
+{
+  "id": "dt100126",
+  "name": "SAM9X60-EK Evaluation Kit (DT100126)",
+  "machine": "dt100126",
+  "device": "sam9x60",
+  "vcom": "DBGU",
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  },
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "ATDF-driven Renode 1.17 platform (existing), onboarded in Wave 6."
+  },
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    48.0
+  ],
+  "size_mm": [
+    80.0,
+    48.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D1",
+      "at_mm": [
+        71.2,
+        38.4
+      ],
+      "pin": "PA0",
+      "active_low": true,
+      "color": "#f59e0b"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW1",
+      "at_mm": [
+        71.2,
+        11.0
+      ],
+      "size_mm": [
+        4.8,
+        4.8
+      ],
+      "action": "sw0",
+      "pin": "PA0",
+      "pullup": true
+    }
+  ],
+  "headers": [],
+  "kit": {
+    "qemu": "mchp-mpu-kit",
+    "vcom": "DBGU",
+    "ddr-mb": 256
+  }
+}

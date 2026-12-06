@@ -1,0 +1,27 @@
+# Facts for tools/pp/new_board.py. Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+id: ev74g56a
+kit: EV74G56A
+name: SAMC21 Motor Control DIM
+device: ATSAMC21J18A
+dfp: SAMC21_DFP/3.9.248/samc21
+family: samc2x
+machine: samc21-dim-mc
+firmware: sam_c21_dim_mc
+template: board_u2119.c
+core: Cortex-M0+
+guide: "Harmony 3 BSP sam_c21_dim_mc (EV92R69A)"
+debugger: PKoB4
+did_note: 0x11010x00
+xosc32k_hz: 32768
+led: {pin: PB12, active: high, ref: LED1, at_mm: [14.0, 42.0]}
+sw: {pin: PB16, ref: RUN, at_mm: [36.0, 42.0]}
+vcom: {sercom: 3, tx: PA22, rx: PA23}
+test_pin: {pin: PA02, extint: 2}
+checked: >-
+  Not run on silicon. Board wiring from Microchip Harmony 3 BSP
+  sam_c21_dim_mc/config/boards/EV92R69A.json (X2C-Scope UART on SERCOM3
+  PA22/PA23, LED1 PB12 active high, RUN button PB16). ATSAMC21J18A core IPs
+  validated against DS60001479; inverter power stage is external.
+source: "Microchip Harmony 3 BSP (boards/sam_c21_dim_mc/config/boards/EV92R69A.json)"
+art: {size_mm: [50.0, 50.0]}
+profile: {}

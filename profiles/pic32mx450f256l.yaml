@@ -1,0 +1,6 @@
+# Auto-generated ATDF profile for PIC32MX450F256L
+device: PIC32MX450F256L
+references:
+- ATDF PIC32MX450F256L.atdf
+silicon_revisions:
+  atdf: 0

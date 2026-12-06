@@ -1,0 +1,3265 @@
+summary:
+  total_kits: 218
+  done_kits: 151
+  target_or_catalog_kits: 67
+  carriers_and_wings: 9
+  zephyr_mikroe_shields: 42
+  pack_index_devices: 3771
+kits:
+- kit: ATSAMC21-XPRO
+  name: SAM C21 Xplained Pro
+  device: ATSAMC21J18A
+  pack: SAMC21_DFP
+  pack_version: 3.9.248
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMC21N-XPRO
+  name: SAM C21N Xplained Pro
+  device: ATSAMC21N18A
+  pack: SAMC21_DFP
+  pack_version: 3.9.248
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMD10-XMINI
+  name: SAM D10 Xplained Mini
+  device: ATSAMD10D14A
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: ATSAMD11-XPRO
+  name: SAM D11 Xplained Pro
+  device: ATSAMD11D14AM
+  pack: SAMD11_DFP
+  pack_version: 2.7.195
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMD20-XPRO
+  name: SAM D20 Xplained Pro
+  device: ATSAMD20J18
+  pack: SAMD20_DFP
+  pack_version: 3.7.231
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMD21-XPRO
+  name: SAM D21 Xplained Pro
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMDA1-XPRO
+  name: SAM DA1 Xplained Pro
+  device: ATSAMDA1J16B
+  pack: SAMDA1_DFP
+  pack_version: 2.9.208
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAME54-XPRO
+  name: SAM E54 Xplained Pro
+  device: ATSAME54P20A
+  pack: SAME54_DFP
+  pack_version: 3.12.283
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAME70-XPLD
+  name: SAM E70 Xplained Evaluation Kit
+  device: ATSAME70Q21
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: ATSAMG55-XPRO
+  name: SAM G55 Xplained Pro
+  device: ATSAMG55J19
+  pack: SAMG_DFP
+  pack_version: 3.10.223
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMHA1E16A-XPRO
+  name: SAM HA1E16A Xplained Pro
+  device: ATSAMHA1E16A
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: ATSAML21-XPRO-B
+  name: SAM L21 Xplained Pro
+  device: ATSAML21J18B
+  pack: SAML21_DFP
+  pack_version: 3.8.229
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAML22-XPRO-B
+  name: SAM L22 Xplained Pro
+  device: ATSAML22N18A
+  pack: SAML22_DFP
+  pack_version: 3.9.215
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMR21-XPRO
+  name: SAM R21 Xplained Pro
+  device: ATSAMR21G18A
+  pack: SAMR21_DFP
+  pack_version: 2.2.179
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: ATSAMV71-XULT
+  name: SAM V71 Xplained Ultra
+  device: ATSAMV71Q21B
+  pack: SAMV71_DFP
+  pack_version: 4.14.274
+  core: Cortex-M7
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: ATSAMW25-XPRO
+  name: SAM W25 Xplained Pro
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: ATTINY3217-XPRO
+  name: ATtiny3217 Xplained Pro
+  device: ATtiny3217
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: ATTINY817-XMINI
+  name: ATtiny817 Xplained Mini
+  device: ATtiny817
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: ATTINY817-XPRO
+  name: ATtiny817 Xplained Pro
+  device: ATtiny817
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: CHIP-ATSAME51J20A-TQFP64
+  name: "ATSAME51J20A \xB7 TQFP64"
+  device: ATSAME51J20A
+  pack: SAME51_DFP
+  pack_version: 3.10.289
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-ATSAME51J20A-VQFN64
+  name: "ATSAME51J20A \xB7 VQFN64"
+  device: ATSAME51J20A
+  pack: SAME51_DFP
+  pack_version: 3.10.289
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-AVR64EA48-TQFP48
+  name: "AVR64EA48 \xB7 TQFP48"
+  device: AVR64EA48
+  pack: AVR-Ex_DFP
+  pack_version: 2.12.239
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-AVR64EA48-VQFN48
+  name: "AVR64EA48 \xB7 VQFN48"
+  device: AVR64EA48
+  pack: AVR-Ex_DFP
+  pack_version: 2.12.239
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-PIC32CM1216MC00048-TQFP48
+  name: "PIC32CM1216MC00048 \xB7 TQFP48"
+  device: PIC32CM1216MC00048
+  pack: PIC32CM-MC_DFP
+  pack_version: 1.5.244
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-PIC32CM1216MC00048-VQFN48
+  name: "PIC32CM1216MC00048 \xB7 VQFN48"
+  device: PIC32CM1216MC00048
+  pack: PIC32CM-MC_DFP
+  pack_version: 1.5.244
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-PIC32CM5164JH01048-QFN48
+  name: "PIC32CM5164JH01048 \xB7 QFN48"
+  device: PIC32CM5164JH01048
+  pack: PIC32CM-JH_DFP
+  pack_version: 1.8.313
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CHIP-PIC32CM5164JH01100-TQFP100
+  name: "PIC32CM5164JH01100 \xB7 TQFP100"
+  device: PIC32CM5164JH01100
+  pack: PIC32CM-JH_DFP
+  pack_version: 1.8.313
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DM080103
+  name: ATtiny1607 Curiosity Nano
+  device: ATtiny1607
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: DM164151
+  name: AVR128DA48 Curiosity Nano
+  device: AVR128DA48
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: DM320111
+  name: SAM R34 Xplained Pro
+  device: ATSAMR34J18B
+  pack: SAMR34_DFP
+  pack_version: 2.2.187
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320113
+  name: SAM E70 Xplained Ultra
+  device: ATSAME70Q21B
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320115
+  name: ATmega4809 Curiosity Nano
+  device: ATmega4809
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8X
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: DM320119
+  name: SAM D21 Curiosity Nano
+  device: ATSAMD21G17D
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320204
+  name: SAM L10 Xplained Pro
+  device: ATSAML10E16A
+  pack: SAML10_DFP
+  pack_version: 3.12.277
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320205
+  name: SAM L11 Xplained Pro
+  device: ATSAML11E16A
+  pack: SAML11_DFP
+  pack_version: 4.7.363
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320210
+  name: SAM E54 Curiosity Ultra Development Board
+  device: ATSAME54P20A
+  pack: SAME54_DFP
+  pack_version: 3.12.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EA71C53A
+  name: PIC32CX BZ2 Curiosity Board
+  device: WBZ451
+  pack: PIC32CX-BZ_DFP
+  pack_version: 1.4.243
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV06X38A
+  name: PIC32CX SG41 Curiosity Ultra
+  device: PIC32CX1025SG41128
+  pack: PIC32CX-SG41_DFP
+  pack_version: 1.6.172
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV09H35A
+  name: PIC32CX SG61 Curiosity Ultra
+  device: PIC32CX1025SG61128
+  pack: PIC32CX-SG61_DFP
+  pack_version: 1.3.171
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV10N93A
+  name: PIC32CM MC00 Curiosity Nano
+  device: PIC32CM1216MC00032
+  pack: PIC32CM-MC_DFP
+  pack_version: 1.5.244
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV11K09A
+  name: PIC32CXMTG Evaluation Kit
+  device: PIC32CX2051MTG128
+  pack: PIC32CX-MT_DFP
+  pack_version: 1.4.152
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV12U44A
+  name: PIC32CM LS00 Curiosity Pro
+  device: PIC32CM5164LS00100
+  pack: PIC32CM-LS_DFP
+  pack_version: 1.4.351
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV15N46A
+  name: PIC32CM MC00 Curiosity Pro
+  device: PIC32CM1216MC00048
+  pack: PIC32CM-MC_DFP
+  pack_version: 1.5.244
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV16B95A
+  name: PIC32CM JH-VL Curiosity Nano+ Touch
+  device: PIC32CM6408JH00064
+  pack: PIC32CM-JH_DFP
+  pack_version: 1.8.313
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV16W43A
+  name: PIC32CZ CA90 Curiosity Ultra
+  device: PIC32CZ8110CA90208
+  pack: PIC32CZ-CA90_DFP
+  pack_version: 1.9.239
+  core: Cortex-M7
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV17V75A
+  name: PIC32CM GC00 Curiosity Pro
+  device: PIC32CM5112GC00100
+  pack: PIC32CM-GC00_DFP
+  pack_version: 1.0.27
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV19J06A
+  name: WBZ351 Curiosity
+  device: WBZ351
+  pack: PIC32CX-BZ3_DFP
+  pack_version: 1.4.259
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV19K07A
+  name: CEC1736 Development Board
+  device: CEC1736
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV22L65A
+  name: WBZ450 Curiosity
+  device: WBZ450
+  pack: PIC32CX-BZ_DFP
+  pack_version: 1.4.243
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV23M25A
+  name: WLR089 Xplained Pro
+  device: WLR089U0
+  pack: WLR089_DFP
+  pack_version: 1.1.26
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV24D63A
+  name: AVR32LA32 Curiosity Nano
+  device: AVR32LA32
+  pack: AVR-Lx_DFP
+  pack_version: 1.4.50
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV24X01A
+  name: ATSAME54 Motor Control DIM
+  device: ATSAME54P20A
+  pack: SAME54_DFP
+  pack_version: 3.12.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV25Y25A
+  name: LAN9255 Evaluation Board
+  device: LAN9255ZMX020
+  pack: LAN9255_DFP
+  pack_version: 1.4.138
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV29G58A
+  name: PIC32CM JH01 Curiosity Nano+ Touch
+  device: PIC32CM5164JH01048
+  pack: PIC32CM-JH_DFP
+  pack_version: 1.8.313
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV31U42A
+  name: PIC32-BZ6 Curiosity
+  device: PIC32WM_BZ6204
+  pack: PIC32CX-BZ6_DFP
+  pack_version: 1.5.90
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV33A17A
+  name: PIC32CK SG01 Curiosity Ultra
+  device: PIC32CK2051SG01144
+  pack: PIC32CK-SG_DFP
+  pack_version: 1.11.288
+  core: Cortex-M33
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV35L43A
+  name: AVR128DB48 Curiosity Nano
+  device: AVR128DB48
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: true
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV41C56A
+  name: PIC32CM LS00 Curiosity Nano+ Touch
+  device: PIC32CM5164LS00048
+  pack: PIC32CM-LS_DFP
+  pack_version: 1.4.351
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV44P93A
+  name: PIC32CK GC01 Curiosity Ultra
+  device: PIC32CK2051GC01144
+  pack: PIC32CK-GC_DFP
+  pack_version: 1.5.239
+  core: Cortex-M33
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV47P31A
+  name: SAM HA1G17A Xplained Pro
+  device: ATSAMHA1G17AB
+  pack: SAMHA1_DFP
+  pack_version: 2.5.190
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV50J96A
+  name: ATtiny3217 Curiosity Nano
+  device: ATtiny3217
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV51S73A
+  name: PIC32CZ CA80 Curiosity Ultra
+  device: PIC32CZ8110CA80208
+  pack: PIC32CZ-CA80_DFP
+  pack_version: 1.8.233
+  core: Cortex-M7
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV53V42A
+  name: PIC32CM SG00 Curiosity Pro
+  device: PIC32CM5112SG00100
+  pack: PIC32CM-SG00_DFP
+  pack_version: 1.2.83
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV56T44A
+  name: PIC32CZ CA70 Curiosity Ultra
+  device: PIC32CZ2051CA70144
+  pack: PIC32CZ-CA70_DFP
+  pack_version: 1.4.79
+  core: Cortex-M7
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV58A83A
+  name: ATtiny3227 Curiosity Nano
+  device: ATtiny3227
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV58E84A
+  name: PIC32CXMTC Development Board
+  device: PIC32CX2051MTC128
+  pack: PIC32CX-MT_DFP
+  pack_version: 1.4.152
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV59J33A
+  name: PIC32CZ CA91 Curiosity Ultra
+  device: PIC32CZ4010CA91208
+  pack: PIC32CZ-CA91_DFP
+  pack_version: 1.4.23
+  core: Cortex-M7
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV66E56A
+  name: AVR64EA48 Curiosity Nano
+  device: AVR64EA48
+  pack: AVR-Ex_DFP
+  pack_version: 2.12.239
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV66Z56A
+  name: SAM E54 Curiosity Ultra v2
+  device: ATSAME54P20A
+  pack: SAME54_DFP
+  pack_version: 3.12.283
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV72Y42A
+  name: AVR64DD32 Curiosity Nano
+  device: AVR64DD32
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV74G56A
+  name: SAMC21 Motor Control DIM
+  device: ATSAMC21J18A
+  pack: SAMC21_DFP
+  pack_version: 3.9.248
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV75S16A
+  name: AVR32SD32 Curiosity Nano
+  device: AVR32SD32
+  pack: AVR-Sx_DFP
+  pack_version: 1.2.26
+  core: AVR8X
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV75S95A
+  name: SAM-IoT WG Development Board
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV76R77A
+  name: PIC32CM LS60 Curiosity Pro
+  device: PIC32CM5164LS60100
+  pack: PIC32CM-LS_DFP
+  pack_version: 1.4.351
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV76S68A
+  name: SAM E51 Curiosity Nano
+  device: ATSAME51J20A
+  pack: SAME51_DFP
+  pack_version: 3.10.289
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV78P89A
+  name: Curiosity CircuitPython (PyKit)
+  device: ATSAME51J20A
+  pack: SAME51_DFP
+  pack_version: 3.10.289
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV78Y10A
+  name: SAM G55 Curiosity Audio
+  device: ATSAMG55J19
+  pack: SAMG_DFP
+  pack_version: 3.10.223
+  core: Cortex-M4
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV79Y91A
+  name: WBZ451HPE Curiosity
+  device: WBZ451H
+  pack: PIC32CX-BZ_DFP
+  pack_version: 1.4.243
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV80D90A
+  name: PIC32CM GV Curiosity Nano+ Touch
+  device: PIC32CM3204GV00064
+  pack: PIC32CM-GV_DFP
+  pack_version: 1.3.47
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV80P12A
+  name: PIC32CM LE00 Curiosity Pro
+  device: PIC32CM5164LE00100
+  pack: PIC32CM-LE_DFP
+  pack_version: 1.5.362
+  core: Cortex-M23
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV81X90A
+  name: PIC32CM JH01 Curiosity Pro
+  device: PIC32CM5164JH01100
+  pack: PIC32CM-JH_DFP
+  pack_version: 1.8.313
+  core: Cortex-M0+
+  status: done
+  checked: true
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: EV87E90A
+  name: ATSAME70 Motor Control DIM
+  device: ATSAME70Q21B
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: EV96B94A
+  name: WBZ451 Curiosity
+  device: WBZ451
+  pack: PIC32CX-BZ_DFP
+  pack_version: 1.4.243
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: high
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - board-targets.yaml
+- kit: MA320203
+  name: ATSAME70 Motor Control Plug In Module
+  device: ATSAME70Q21B
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: MA320207
+  name: ATSAME54 Motor Control Plug In Module
+  device: ATSAME54P20A
+  pack: SAME54_DFP
+  pack_version: 3.12.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: MPFS-DISCO-KIT
+  name: PolarFire SoC Discovery Kit (MPFS095T)
+  device: MPFS250T
+  pack: ''
+  pack_version: ''
+  core: RISC-V
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu-riscv
+  sources:
+  - tools/pp_web/boards
+- kit: MPFS-ICICLE-KIT
+  name: PolarFire SoC Icicle Kit (MPFS-ICICLE-KIT-ES)
+  device: MPFS250T
+  pack: ''
+  pack_version: ''
+  core: RISC-V
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu-riscv
+  sources:
+  - tools/pp_web/boards
+- kit: PIC32CM-PL10-CNANO
+  name: PIC32CM PL10 Curiosity Nano
+  device: PIC32CM6408PL10048
+  pack: PIC32CM-PL_DFP
+  pack_version: 1.6.499
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PIC32CXMTSH-DB
+  name: PIC32CXMTSH Development Board
+  device: PIC32CX2051MTSH128
+  pack: PIC32CX-MT_DFP
+  pack_version: 1.4.152
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: PIC32WM-BW1-CURIOSITY
+  name: PIC32WM-BW1 Wi-Fi/BLE Curiosity Board
+  device: PIC32WM_BW1
+  pack: PIC32WM_DFP
+  pack_version: 1.0.29
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PIC32WM-BZ36-CURIOSITY
+  name: PIC32WM-BZ3602 Curiosity Board
+  device: PIC32WM_BZ3602
+  pack: PIC32CX-BZ3_DFP
+  pack_version: 1.4.259
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PIC32WM-BZ6602-CURIOSITY
+  name: PIC32WM-BZ6602 Curiosity Board
+  device: PIC32WM_BZ6602
+  pack: PIC32CX-BZ6_DFP
+  pack_version: 1.5.90
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PIC64GX-CURIOSITY-KIT
+  name: PIC64GX1000 Curiosity Kit (EV19W86A)
+  device: PIC64GX1000
+  pack: ''
+  pack_version: ''
+  core: RISC-V
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu-riscv
+  sources:
+  - tools/pp_web/boards
+- kit: PL360G55CB-EK
+  name: PL360G55CB Evaluation Board
+  device: SAMG55J19
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: PL360G55CF-EK
+  name: PL360G55CF Evaluation Board
+  device: SAMG55J19
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: PYKIT
+  name: Curiosity PyKit Explorer (CircuitPython)
+  device: ATSAME51J20A
+  pack: SAME51_DFP
+  pack_version: 3.10.289
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SAMRH707F18-EK
+  name: SAMRH707F18 Evaluation Kit
+  device: ATSAMRH707F18A
+  pack: SAMRH707_DFP
+  pack_version: 1.4.194
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: SAMRH71F20-EK
+  name: SAMRH71F20 Rad-Hard Evaluation Kit
+  device: ATSAMRH71F20C
+  pack: SAMRH71_DFP
+  pack_version: 2.9.301
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WBZ451HPE-CURIOSITY
+  name: WBZ451HPE High-Power BLE/Zigbee Curiosity Board
+  device: WBZ451H
+  pack: PIC32CX-BZ_DFP
+  pack_version: 1.4.243
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BSP_PIC32CM_MC00_PIM_MC
+  name: Pic32Cm Mc00 Pim Mc
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32CX_BZ3_CURIOSITY
+  name: Pic32Cx Bz3 Curiosity
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32WM_BW1_CURIOSITY
+  name: '[PIC32WM-BW1 Curiosity Board]()'
+  device: PIC32WM_BW1
+  pack: PIC32WM_DFP
+  pack_version: 1.0.29
+  core: Cortex-M4
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_PIC32WM_BZ6602_CURIOSITY
+  name: '[PIC32WM-BZ6602 Curiosity Board]()'
+  device: PIC32WM_BZ6602
+  pack: PIC32CX-BZ6_DFP
+  pack_version: 1.5.90
+  core: Cortex-M4
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_PIC32WM_BZ6_CURIOSITY
+  name: '[PIC32WM BZ6 Curiosity]()'
+  device: PIC32WM_BZ6204
+  pack: PIC32CX-BZ6_DFP
+  pack_version: 1.5.90
+  core: Cortex-M4
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_PIC32_BZ36_CURIOSITY
+  name: '[PIC32WM BZ36 Curiosity]()'
+  device: PIC32WM_BZ3602
+  pack: PIC32CX-BZ3_DFP
+  pack_version: 1.4.259
+  core: Cortex-M4
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_WBZ451HPE_CURIOSITY
+  name: '[WBZ451HPE Curiosity Developement board]()'
+  device: PIC32CX1012BZ25048
+  pack: PIC32CX-BZ_DFP
+  pack_version: 1.4.243
+  core: Cortex-M4
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - harmony_bsp_readme
+- kit: ZEPHYR_M2GL025_MIV
+  name: m2gl025 miv
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: RISC-V
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu-riscv
+  zephyr_path: boards/microchip/m2gl025_miv
+  sources:
+  - zephyr
+- kit: ZEPHYR_MEC1501MODULAR_ASSY6885
+  name: mec1501modular assy6885
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/mec1501modular_assy6885
+  sources:
+  - zephyr
+- kit: ZEPHYR_MEC15XXEVB_ASSY6853
+  name: mec15xxevb assy6853
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/mec15xxevb_assy6853
+  sources:
+  - zephyr
+- kit: ZEPHYR_MEC172XEVB_ASSY6906
+  name: mec172xevb assy6906
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/mec172xevb_assy6906
+  sources:
+  - zephyr
+- kit: ZEPHYR_MEC172XMODULAR_ASSY6930
+  name: mec172xmodular assy6930
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/mec172xmodular_assy6930
+  sources:
+  - zephyr
+- kit: ZEPHYR_MPFS_ICICLE
+  name: mpfs icicle
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: RISC-V
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu-riscv
+  zephyr_path: boards/microchip/mpfs_icicle
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CK_GC01_CULT
+  name: pic32ck gc01 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M33
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32ck_gc01_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CK_SG01_CNANO
+  name: pic32ck sg01 cnano
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M33
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32ck_sg01_cnano
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CK_SG01_CULT
+  name: pic32ck sg01 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M33
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32ck_sg01_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CM_GC00_CPRO
+  name: pic32cm gc00 cpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cm_gc00_cpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CM_JH01_CNANO
+  name: pic32cm jh01 cnano
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cm_jh01_cnano
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CM_JH01_CPRO
+  name: pic32cm jh01 cpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cm_jh01_cpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CM_PL10_CNANO
+  name: pic32cm pl10 cnano
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cm_pl10_cnano
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CM_SG00_CPRO
+  name: pic32cm sg00 cpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cm_sg00_cpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CX_SG41_CULT
+  name: pic32cx sg41 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cx_sg41_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CX_SG61_CULT
+  name: pic32cx sg61 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cx_sg61_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CZ_CA80_CULT
+  name: pic32cz ca80 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M7
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cz_ca80_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC32CZ_CA90_CULT
+  name: pic32cz ca90 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M7
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/microchip/pic32c/pic32cz_ca90_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_PIC64GX_CURIOSITY_KIT
+  name: pic64gx curiosity kit
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: RISC-V
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu-riscv
+  zephyr_path: boards/microchip/pic64gx_curiosity_kit
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM4E_XPRO
+  name: sam4e xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam/sam4e_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM4L_EK
+  name: sam4l ek
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam/sam4l_ek
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM4S_XPLAINED
+  name: sam4s xplained
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M4F
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam/sam4s_xplained
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMC21N_XPRO
+  name: samc21n xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam0/samc21n_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMD20_XPRO
+  name: samd20 xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam0/samd20_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMD21_XPRO
+  name: samd21 xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam0/samd21_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAML21_XPRO
+  name: saml21 xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam0/saml21_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMR21_XPRO
+  name: samr21 xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam0/samr21_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMR34_XPRO
+  name: samr34 xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: Cortex-M0+
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  zephyr_path: boards/atmel/sam0/samr34_xpro
+  sources:
+  - zephyr
+- kit: DM164152
+  name: BM83 Evaluation Board
+  device: PIC32MX450F256L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320001
+  name: PIC32 Starter Kit
+  device: PIC32MX360F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320003-3
+  name: PIC32 USB Starter Kit III
+  device: PIC32MX470F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320004-2
+  name: PIC32 Ethernet Starter Kit II
+  device: PIC32MX795F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320007
+  name: PIC32MZ Embedded Connectivity with FPU (EF) Starter Kit
+  device: PIC32MZ2048EFH144
+  pack: PIC32MZ-EF_DFP
+  pack_version: 1.6.179
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320008
+  name: PIC32MZ Embedded Graphics with External DRAM (DA) Starter Kit
+  device: PIC32MZ2064DAA288
+  pack: PIC32MZ-DA_DFP
+  pack_version: 1.7.245
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320010
+  name: PIC32MZ Embedded Graphics with Stacked DRAM (DA) Starter Kit
+  device: PIC32MZ2064DAG169
+  pack: PIC32MZ-DA_DFP
+  pack_version: 1.7.245
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320010-C
+  name: PIC32MZ Embedded Graphics with Stacked DRAM (DA) Starter Kit (Crypto)
+  device: PIC32MZ2064DAS169
+  pack: PIC32MZ-DA_DFP
+  pack_version: 1.7.245
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320100
+  name: PIC32MX1/2/5 Starter Kit
+  device: PIC32MX570F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320101
+  name: PIC32MM Curiosity
+  device: PIC32MM0064GPL036
+  pack: PIC32MM-GPL-0XX_DFP
+  pack_version: 1.6.179
+  core: 32xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320103
+  name: PIC32MX470 Curiosity
+  device: PIC32MX470F512H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: DM320105
+  name: PIC32MX274 XLP Starter Kit
+  device: PIC32MX274F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320106
+  name: PIC32MK GP Development Kit
+  device: PIC32MK1024GPE100
+  pack: PIC32MK-GP_DFP
+  pack_version: 1.10.264
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320107
+  name: PIC32MM USB Curiosity Development Board
+  device: PIC32MM0256GPM064
+  pack: PIC32MM-GPM-0XX_DFP
+  pack_version: 1.6.166
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DM320209
+  name: Curiosity PIC32MZ EF 2.0 Development Board
+  device: PIC32MZ2048EFM144
+  pack: PIC32MZ-EF_DFP
+  pack_version: 1.6.179
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: DT100113
+  name: PIC32MK MCJ Curiosity Pro
+  device: PIC32MK0512MCJ064
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: EV10R52A
+  name: PIC32MK MCA Motor Control DIM
+  device: PIC32MK0128MCA048
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: EV12F11A
+  name: PIC32 WFI32E Curiosity
+  device: PIC32MZ1025W104132
+  pack: PIC32MZ-W_DFP
+  pack_version: 1.12.356
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: EV15D86A
+  name: PIC32MK MCA Curiosity Pro
+  device: PIC32MK0512MCF100
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - board-targets.yaml
+- kit: EV31E34A
+  name: PIC32MK MCM Curiosity Pro Development Board
+  device: PIC32MK1024MCM100
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: EV36W50A
+  name: PIC32MZ W1 WFI32IOT Board
+  device: WFI32E01PC
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: EV49S83A
+  name: PIC32MK MCM Motor Control DIM
+  device: PIC32MK1024MCM100
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: EV87D54A
+  name: PIC32MZ DA Curiosity
+  device: PIC32MZ2064DAR176
+  pack: PIC32MZ-DA_DFP
+  pack_version: 1.7.245
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - board-targets.yaml
+  - harmony_bsp_readme
+- kit: MA320024
+  name: PIC32MK1024 Motor Control Plug In Module
+  device: PIC32MK1024MCF100
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: MA320211
+  name: PIC32MK MCM Motor Control Plug In Module
+  device: PIC32MK1024MCM100
+  pack: PIC32MK-MC_DFP
+  pack_version: 1.14.278
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_PIC32MK_MCA_PIM_MC
+  name: Pic32Mk Mca Pim Mc
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32MX_12_SK
+  name: Pic32Mx 12 Sk
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32MX_BTADK
+  name: Pic32Mx Btadk
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32MZ_DA_RADIAL_BOARD
+  name: Pic32Mz Da Radial Board
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32MZ_EF_BTADK
+  name: Pic32Mz Ef Btadk
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32MZ_W1_FF_CURIOSITY
+  name: Pic32Mz W1 Ff Curiosity
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_PIC32MZ_W1_WFIIOT
+  name: Pic32Mz W1 Wfiiot
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_WFI32E_CURIOSITY
+  name: Wfi32E Curiosity
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_WFI32E_IOT
+  name: Wfi32E Iot
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: 32xxxx
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - harmony_bsp_dir
+- kit: DM164136
+  name: Curiosity HPC
+  device: PIC18F47Q10
+  pack: PIC18F-Q_DFP
+  pack_version: 1.31.492
+  core: 18xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: DM164144
+  name: PIC16F18446 Curiosity Nano
+  device: PIC16F18446
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: DM164148
+  name: PIC16F15376 Curiosity Nano
+  device: PIC16F15376
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: DM164150
+  name: PIC18F57Q43 Curiosity Nano
+  device: PIC18F57Q43
+  pack: PIC18F-Q_DFP
+  pack_version: 1.31.492
+  core: 18xxxx
+  status: done
+  checked: true
+  demand: high
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: DM182028
+  name: PIC18F47K42 Curiosity Nano
+  device: PIC18F47K42
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: EV26Q64A
+  name: PIC18F16Q41 Curiosity Nano
+  device: PIC18F16Q41
+  pack: PIC18F-Q_DFP
+  pack_version: 1.31.492
+  core: 18xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: EV35F40A
+  name: PIC16F15276 Curiosity Nano
+  device: PIC16F15276
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: EV53Z50A
+  name: PIC16F18076 Curiosity Nano
+  device: PIC16F18076
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: EV70C97A
+  name: PIC18F16Q40 Curiosity Nano
+  device: PIC18F16Q40
+  pack: PIC18F-Q_DFP
+  pack_version: 1.31.492
+  core: 18xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: EV72J15A
+  name: PIC16F17146 Curiosity Nano
+  device: PIC16F17146
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - board-targets.yaml
+- kit: DM240004
+  name: PIC24F Curiosity
+  device: PIC24FJ128GA204
+  pack: PIC24F-GA-GB_DFP
+  pack_version: 1.11.479
+  core: 24xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
+- kit: DM240016
+  name: PIC24FJ256GA7 Curiosity
+  device: PIC24FJ256GA705
+  pack: PIC24F-GA-GB_DFP
+  pack_version: 1.11.479
+  core: 24xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
+- kit: DM330030
+  name: dsPIC33CK Curiosity
+  device: dsPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
+- kit: EV10K72A
+  name: PIC24FJ64GU205 Curiosity Nano
+  device: PIC24FJ64GU205
+  pack: PIC24F-GP-GU_DFP
+  pack_version: 1.2.365
+  core: 24xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
+- kit: EV88G73A
+  name: dsPIC33CK Curiosity Nano
+  device: dsPIC33CK64MC105
+  pack: dsPIC33CK-MC_DFP
+  pack_version: 1.11.412
+  core: 33xxxx
+  status: done
+  checked: true
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
+- kit: EV17P63A
+  name: dsPIC33AK Curiosity Nano
+  device: dsPIC33AK128MC106
+  pack: dsPIC33AK-MC_DFP
+  pack_version: 1.6.272
+  core: 33Axxx
+  status: target
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
+- kit: ATSAMA5D27-SOM1-EK1
+  name: SAMA5D27-SOM1-EK1
+  device: SAMA5D27C
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: ATSAMA5D2C-XULT
+  name: ATSAMA5D2C-XULT
+  device: SAMA5D27C
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: DM320117
+  name: ATSAMA5D27-WLSOM1 EVALUATION KIT
+  device: SAMA5D27C
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: EA89C15A
+  name: SAMA7D65 Curiosity Board
+  device: SAMA7D65
+  pack: SAMA7D65_DFP
+  pack_version: 1.13.139
+  core: Cortex-A7
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: EV07R15A
+  name: ATSAMA5D29-CURIOSITY
+  device: SAMA5D29
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: EV21H18A
+  name: SAMA7G54 Evaluation Kit
+  device: SAMA7G54
+  pack: SAMA7G5_DFP
+  pack_version: 1.16.352
+  core: Cortex-A7
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: EV53H00A
+  name: SAMA7G54 Curiosity Pro
+  device: SAMA7G54
+  pack: SAMA7G5_DFP
+  pack_version: 1.16.352
+  core: Cortex-A7
+  status: done
+  checked: true
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - board-targets.yaml
+- kit: EV75M38A
+  name: SAMA7D65 Curiosity Pro
+  device: SAMA7D65
+  pack: SAMA7D65_DFP
+  pack_version: 1.13.139
+  core: Cortex-A7
+  status: done
+  checked: true
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - board-targets.yaml
+- kit: BSP_SAM_A7D65_CURIOSITY_PRO
+  name: '[SAMA7D65 Curiosity Pro Development Board]()'
+  device: SAMA7D65
+  pack: SAMA7D65_DFP
+  pack_version: 1.13.139
+  core: Cortex-A7
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - harmony_bsp_readme
+- kit: ZEPHYR_SAMA7D65_CURIOSITY
+  name: sama7d65 curiosity
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  zephyr_path: boards/microchip/sam/sama7d65_curiosity
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMA7G54_CPRO
+  name: sama7g54 cpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  zephyr_path: boards/microchip/sam/sama7g54_cpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAMA7G54_EK
+  name: sama7g54 ek
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: MPU
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  zephyr_path: boards/microchip/sam/sama7g54_ek
+  sources:
+  - zephyr
+- kit: DT100126
+  name: SAM9X60-EK Evaluation Kit
+  device: SAM9X60
+  pack: SAM9X6_DFP
+  pack_version: 1.16.283
+  core: other
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: EV29J11A
+  name: SAM9X75 Curiosity Pro
+  device: SAM9X75D2G
+  pack: SAM9X7_DFP
+  pack_version: 1.14.258
+  core: other
+  status: done
+  checked: true
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - board-targets.yaml
+- kit: EV31H43A
+  name: SAM9X75 Curiosity Development Board
+  device: SAM9X75D2G
+  pack: SAM9X7_DFP
+  pack_version: 1.14.258
+  core: other
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: EV40E67A
+  name: SAM9X60 Curiosity Development Board
+  device: SAM9X60D1G
+  pack: SAM9X6_DFP
+  pack_version: 1.16.283
+  core: other
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_SAM_9X60_CURIOSITY_HYBRID
+  name: Sam 9X60 Curiosity Hybrid
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_SAM_9X75_CURIOSITY_PRO
+  name: '[SAM9X75 Curiosity Pro Development Board]()'
+  device: SAM9X75D2G
+  pack: SAM9X7_DFP
+  pack_version: 1.14.258
+  core: other
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_SAM_9X75_EB
+  name: Sam 9X75 Eb
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_SAM_A5D29_CURIOSITY
+  name: Sam A5D29 Curiosity
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_SAM_A7G54_CURIOSITY
+  name: Sam A7G54 Curiosity
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_SAM_C21_PIM_MC
+  name: Sam C21 Pim Mc
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_SAM_RH707_PIM_MC
+  name: Sam Rh707 Pim Mc
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: BSP_SAM_RH71_EK
+  name: SAMRH71F20-EK Evaluation Kit
+  device: SAMRH71F20
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: BSP_TEMPLATES
+  name: Templates
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_dir
+- kit: PL485-EK
+  name: PL485 Evaluation Kit
+  device: PL485
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: ZEPHYR_EV11L78A
+  name: ev11l78a
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/microchip/ev11l78a
+  sources:
+  - zephyr
+- kit: ZEPHYR_M2S010_MKR_KIT
+  name: m2s010 mkr kit
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/microchip/m2s010_mkr_kit
+  sources:
+  - zephyr
+- kit: ZEPHYR_M2S_HELLO_FPGA_KIT
+  name: m2s hello fpga kit
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/microchip/m2s_hello_fpga_kit
+  sources:
+  - zephyr
+- kit: ZEPHYR_MEC_ASSY6941
+  name: mec assy6941
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/microchip/mec_assy6941
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM_E54_CULT
+  name: sam e54 cult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/microchip/sam/sam_e54_cult
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM_E54_XPRO
+  name: sam e54 xpro
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/microchip/sam/sam_e54_xpro
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM_E70_XPLAINED
+  name: sam e70 xplained
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/atmel/sam/sam_e70_xplained
+  sources:
+  - zephyr
+- kit: ZEPHYR_SAM_V71_XULT
+  name: sam v71 xult
+  device: ''
+  pack: ''
+  pack_version: ''
+  core: unknown
+  status: catalog
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  zephyr_path: boards/atmel/sam/sam_v71_xult
+  sources:
+  - zephyr
+carriers_and_wings:
+- id: EV58G97A
+  name: Curiosity Nano Explorer
+  category: carrier
+  connectors:
+  - cnano_header
+  - mikrobus_1
+  - mikrobus_2
+  parts:
+  - SSD1306
+  - MCP9808
+  - ATECC608B
+  - MCP23008
+  - VEML3328
+  wave: 2
+- id: AC164162
+  name: Curiosity Nano Base for Click Boards
+  category: carrier
+  connectors:
+  - cnano_header
+  - mikrobus_1
+  - mikrobus_2
+  - mikrobus_3
+  - xpro_ext
+  parts: []
+  wave: 2
+- id: ATMBUSADAPTER-XPRO
+  name: mikroBUS Xplained Pro Adapter
+  category: carrier
+  connectors:
+  - xpro_ext
+  - mikrobus_1
+  parts:
+  - ATSHA204A
+  wave: 2
+- id: DM240001-2
+  name: Explorer 16/32 Development Board
+  category: carrier
+  connectors:
+  - pim_100
+  - mikrobus_1
+  - mikrobus_2
+  - pictail_plus
+  parts:
+  - 25LC256
+  - TC1047A
+  wave: 2
+- id: ATOLED1-XPRO
+  name: OLED1 Xplained Pro Wing
+  category: wing
+  connectors:
+  - xpro_ext
+  parts:
+  - SSD1306
+  - ATSHA204A
+  wave: 2
+- id: ATIO1-XPRO
+  name: I/O1 Xplained Pro Wing
+  category: wing
+  connectors:
+  - xpro_ext
+  parts:
+  - AT30TSE758
+  - SD_CARD
+  - ATSHA204A
+  wave: 2
+- id: ATQT1-XPRO
+  name: QT1 Xplained Pro Mutual-Cap Wing
+  category: wing
+  connectors:
+  - xpro_ext
+  parts:
+  - PTC_SLIDER
+  - ATSHA204A
+  wave: 2
+- id: ATWINC1500-XPRO
+  name: WINC1500 Wi-Fi Xplained Pro Wing
+  category: wing
+  connectors:
+  - xpro_ext
+  parts:
+  - ATWINC1500
+  wave: 2
+- id: ATCRYPTOAUTH-XPRO-B
+  name: CryptoAuth Xplained Pro Wing
+  category: wing
+  connectors:
+  - xpro_ext
+  parts:
+  - ATECC608B
+  - ATSHA204A
+  wave: 2
+zephyr_mikroe_shields:
+- mikroe_3d_hall_3_click
+- mikroe_accel13_click
+- mikroe_accel22_click
+- mikroe_accel4_click
+- mikroe_accel_click
+- mikroe_adac_click
+- mikroe_adc_click
+- mikroe_air_quality_3_click
+- mikroe_ambient_25_click
+- mikroe_ambient_2_click
+- mikroe_ble_tiny_click
+- mikroe_can_fd_6_click
+- mikroe_dali_2_click
+- mikroe_eeprom_13_click
+- mikroe_eeram_33v_click
+- mikroe_eth3_click
+- mikroe_eth_click
+- mikroe_flash_15_click
+- mikroe_flash_5_click
+- mikroe_flash_6_click
+- mikroe_flash_8_click
+- mikroe_h_bridge_4_click
+- mikroe_illuminance_click
+- mikroe_ir_gesture_click
+- mikroe_lin_click
+- mikroe_lsm6dsl_click
+- mikroe_lte_iot10_click
+- mikroe_lte_iot7_click
+- mikroe_mcp251x_click
+- mikroe_mcp251xfd_click
+- mikroe_pressure_3_click
+- mikroe_proximity_9_click
+- mikroe_relay_2_click
+- mikroe_rs485_isolator_5_click
+- mikroe_rtc_18_click
+- mikroe_stepper_18_click
+- mikroe_stepper_19_click
+- mikroe_surface_temp_2_click
+- mikroe_temp_hum_click
+- mikroe_two_wire_eth_click
+- mikroe_weather_click
+- mikroe_wifi_bt_click

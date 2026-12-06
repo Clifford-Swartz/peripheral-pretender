@@ -1,0 +1,683 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/onboard_all_waves.py (ATSAMHA1E16AB.atdf)",
+  "source": {
+    "atdf": "ATSAMHA1E16AB.atdf",
+    "notice": "Microchip DFP ATSAMHA1E16AB.atdf"
+  },
+  "device": {
+    "name": "ATSAMHA1E16AB",
+    "family": "SAMH",
+    "architecture": "CORTEX-M0PLUS",
+    "series": "SAMHA1"
+  },
+  "core": {
+    "num_irq": 27,
+    "nvic_prio_bits": 3
+  },
+  "memory": [
+    {
+      "name": "FLASH",
+      "type": "flash",
+      "base": 0,
+      "size": 65536
+    },
+    {
+      "name": "AUX0",
+      "type": "fuses",
+      "base": 8404992,
+      "size": 256
+    },
+    {
+      "name": "AUX1",
+      "type": "fuses",
+      "base": 8413184,
+      "size": 256
+    },
+    {
+      "name": "AUX3",
+      "type": "fuses",
+      "base": 8429568,
+      "size": 256
+    },
+    {
+      "name": "OTP1",
+      "type": "fuses",
+      "base": 8413184,
+      "size": 8
+    },
+    {
+      "name": "OTP2",
+      "type": "fuses",
+      "base": 8413192,
+      "size": 8
+    },
+    {
+      "name": "OTP4",
+      "type": "fuses",
+      "base": 8413216,
+      "size": 224
+    },
+    {
+      "name": "TEMP_LOG",
+      "type": "fuses",
+      "base": 8413232,
+      "size": 8
+    },
+    {
+      "name": "USER_PAGE",
+      "type": "user_page",
+      "base": 8404992,
+      "size": 256
+    },
+    {
+      "name": "RWW",
+      "type": "flash",
+      "base": 4194304,
+      "size": 2048
+    },
+    {
+      "name": "HMCRAMC0",
+      "type": "ram",
+      "base": 536870912,
+      "size": 8192
+    },
+    {
+      "name": "HPB0",
+      "type": "io",
+      "base": 1073741824,
+      "size": 65536
+    },
+    {
+      "name": "HPB1",
+      "type": "io",
+      "base": 1090519040,
+      "size": 65536
+    },
+    {
+      "name": "HPB2",
+      "type": "io",
+      "base": 1107296256,
+      "size": 65536
+    },
+    {
+      "name": "PPB",
+      "type": "io",
+      "base": 3758096384,
+      "size": 1048576
+    },
+    {
+      "name": "SCS",
+      "type": "io",
+      "base": 3758153728,
+      "size": 4096
+    },
+    {
+      "name": "PERIPHERALS",
+      "type": "io",
+      "base": 1073741824,
+      "size": 536870912
+    }
+  ],
+  "nvm_rows": {
+    "base": 0,
+    "size": 0,
+    "words": [],
+    "serial_addrs": [],
+    "serial_default": [],
+    "fill": 255
+  },
+  "interrupts": [
+    {
+      "name": "Reset",
+      "line": -15,
+      "vector": -15
+    },
+    {
+      "name": "NonMaskableInt",
+      "line": -14,
+      "vector": -14
+    },
+    {
+      "name": "HardFault",
+      "line": -13,
+      "vector": -13
+    },
+    {
+      "name": "SVCall",
+      "line": -5,
+      "vector": -5
+    },
+    {
+      "name": "PendSV",
+      "line": -2,
+      "vector": -2
+    },
+    {
+      "name": "SysTick",
+      "line": -1,
+      "vector": -1
+    },
+    {
+      "name": "PM",
+      "line": 0,
+      "vector": 0
+    },
+    {
+      "name": "SYSCTRL",
+      "line": 1,
+      "vector": 1
+    },
+    {
+      "name": "WDT",
+      "line": 2,
+      "vector": 2
+    },
+    {
+      "name": "RTC",
+      "line": 3,
+      "vector": 3
+    },
+    {
+      "name": "EIC",
+      "line": 4,
+      "vector": 4
+    },
+    {
+      "name": "NVMCTRL",
+      "line": 5,
+      "vector": 5
+    },
+    {
+      "name": "DMAC",
+      "line": 6,
+      "vector": 6
+    },
+    {
+      "name": "EVSYS",
+      "line": 8,
+      "vector": 8
+    },
+    {
+      "name": "SERCOM0",
+      "line": 9,
+      "vector": 9
+    },
+    {
+      "name": "SERCOM1",
+      "line": 10,
+      "vector": 10
+    },
+    {
+      "name": "SERCOM2",
+      "line": 11,
+      "vector": 11
+    },
+    {
+      "name": "SERCOM3",
+      "line": 12,
+      "vector": 12
+    },
+    {
+      "name": "SERCOM4",
+      "line": 13,
+      "vector": 13
+    },
+    {
+      "name": "SERCOM5",
+      "line": 14,
+      "vector": 14
+    },
+    {
+      "name": "TCC0",
+      "line": 15,
+      "vector": 15
+    },
+    {
+      "name": "TCC1",
+      "line": 16,
+      "vector": 16
+    },
+    {
+      "name": "TCC2",
+      "line": 17,
+      "vector": 17
+    },
+    {
+      "name": "TC3",
+      "line": 18,
+      "vector": 18
+    },
+    {
+      "name": "TC4",
+      "line": 19,
+      "vector": 19
+    },
+    {
+      "name": "TC5",
+      "line": 20,
+      "vector": 20
+    },
+    {
+      "name": "TC6",
+      "line": 21,
+      "vector": 21
+    },
+    {
+      "name": "TC7",
+      "line": 22,
+      "vector": 22
+    },
+    {
+      "name": "ADC",
+      "line": 23,
+      "vector": 23
+    },
+    {
+      "name": "AC",
+      "line": 24,
+      "vector": 24
+    },
+    {
+      "name": "DAC",
+      "line": 25,
+      "vector": 25
+    },
+    {
+      "name": "PTC",
+      "line": 26,
+      "vector": 26
+    }
+  ],
+  "exceptions": [],
+  "instances": [
+    {
+      "name": "AC",
+      "module": "AC",
+      "ip": "ac_stub",
+      "ip_id": "ac_stub",
+      "ip_version": "1",
+      "base": 1107313664,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "ADC",
+      "module": "ADC",
+      "ip": "adc_stub",
+      "ip_id": "adc_stub",
+      "ip_version": "1",
+      "base": 1107312640,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DAC",
+      "module": "DAC",
+      "ip": "dac_stub",
+      "ip_id": "dac_stub",
+      "ip_version": "1",
+      "base": 1107314688,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DMAC",
+      "module": "DMAC",
+      "ip": "dmac_stub",
+      "ip_id": "dmac_stub",
+      "ip_version": "1",
+      "base": 1090537472,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DSU",
+      "module": "DSU",
+      "ip": "dsu_stub",
+      "ip_id": "dsu_stub",
+      "ip_version": "1",
+      "base": 1090527232,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "EIC",
+      "module": "EIC",
+      "ip": "eic_stub",
+      "ip_id": "eic_stub",
+      "ip_version": "1",
+      "base": 1073747968,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "EVSYS",
+      "module": "EVSYS",
+      "ip": "evsys_stub",
+      "ip_id": "evsys_stub",
+      "ip_version": "1",
+      "base": 1107297280,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "GCLK",
+      "module": "GCLK",
+      "ip": "gclk_stub",
+      "ip_id": "gclk_stub",
+      "ip_version": "1",
+      "base": 1073744896,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SBMATRIX",
+      "module": "HMATRIXB",
+      "ip": "hmatrixb_stub",
+      "ip_id": "hmatrixb_stub",
+      "ip_version": "1",
+      "base": 1090547712,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "MTB",
+      "module": "MTB",
+      "ip": "mtb_stub",
+      "ip_id": "mtb_stub",
+      "ip_version": "1",
+      "base": 1090543616,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "NVMCTRL",
+      "module": "NVMCTRL",
+      "ip": "nvmctrl_stub",
+      "ip_id": "nvmctrl_stub",
+      "ip_version": "1",
+      "base": 1090535424,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "FUSES",
+      "module": "FUSES",
+      "ip": "fuses_stub",
+      "ip_id": "fuses_stub",
+      "ip_version": "1",
+      "base": 8429568,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PAC0",
+      "module": "PAC",
+      "ip": "pac_stub",
+      "ip_id": "pac_stub",
+      "ip_version": "1",
+      "base": 1073741824,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PAC1",
+      "module": "PAC",
+      "ip": "pac_stub",
+      "ip_id": "pac_stub",
+      "ip_version": "1",
+      "base": 1090519040,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PAC2",
+      "module": "PAC",
+      "ip": "pac_stub",
+      "ip_id": "pac_stub",
+      "ip_version": "1",
+      "base": 1107296256,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PM",
+      "module": "PM",
+      "ip": "pm_stub",
+      "ip_id": "pm_stub",
+      "ip_version": "1",
+      "base": 1073742848,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PORT",
+      "module": "PORT",
+      "ip": "port_stub",
+      "ip_id": "port_stub",
+      "ip_version": "1",
+      "base": 1090536448,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PTC",
+      "module": "PTC",
+      "ip": "ptc_stub",
+      "ip_id": "ptc_stub",
+      "ip_version": "1",
+      "base": 1107315712,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RTC",
+      "module": "RTC",
+      "ip": "rtc_stub",
+      "ip_id": "rtc_stub",
+      "ip_version": "1",
+      "base": 1073746944,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SERCOM0",
+      "module": "SERCOM",
+      "ip": "sercom_stub",
+      "ip_id": "sercom_stub",
+      "ip_version": "1",
+      "base": 1107298304,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SERCOM1",
+      "module": "SERCOM",
+      "ip": "sercom_stub",
+      "ip_id": "sercom_stub",
+      "ip_version": "1",
+      "base": 1107299328,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SERCOM2",
+      "module": "SERCOM",
+      "ip": "sercom_stub",
+      "ip_id": "sercom_stub",
+      "ip_version": "1",
+      "base": 1107300352,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SERCOM3",
+      "module": "SERCOM",
+      "ip": "sercom_stub",
+      "ip_id": "sercom_stub",
+      "ip_version": "1",
+      "base": 1107301376,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SERCOM4",
+      "module": "SERCOM",
+      "ip": "sercom_stub",
+      "ip_id": "sercom_stub",
+      "ip_version": "1",
+      "base": 1107302400,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SERCOM5",
+      "module": "SERCOM",
+      "ip": "sercom_stub",
+      "ip_id": "sercom_stub",
+      "ip_version": "1",
+      "base": 1107303424,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SYSCTRL",
+      "module": "SYSCTRL",
+      "ip": "sysctrl_stub",
+      "ip_id": "sysctrl_stub",
+      "ip_version": "1",
+      "base": 1073743872,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TC3",
+      "module": "TC",
+      "ip": "tc_stub",
+      "ip_id": "tc_stub",
+      "ip_version": "1",
+      "base": 1107307520,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TC4",
+      "module": "TC",
+      "ip": "tc_stub",
+      "ip_id": "tc_stub",
+      "ip_version": "1",
+      "base": 1107308544,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TC5",
+      "module": "TC",
+      "ip": "tc_stub",
+      "ip_id": "tc_stub",
+      "ip_version": "1",
+      "base": 1107309568,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TC6",
+      "module": "TC",
+      "ip": "tc_stub",
+      "ip_id": "tc_stub",
+      "ip_version": "1",
+      "base": 1107310592,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TC7",
+      "module": "TC",
+      "ip": "tc_stub",
+      "ip_id": "tc_stub",
+      "ip_version": "1",
+      "base": 1107311616,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TCC0",
+      "module": "TCC",
+      "ip": "tcc_stub",
+      "ip_id": "tcc_stub",
+      "ip_version": "1",
+      "base": 1107304448,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TCC1",
+      "module": "TCC",
+      "ip": "tcc_stub",
+      "ip_id": "tcc_stub",
+      "ip_version": "1",
+      "base": 1107305472,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TCC2",
+      "module": "TCC",
+      "ip": "tcc_stub",
+      "ip_id": "tcc_stub",
+      "ip_version": "1",
+      "base": 1107306496,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "WDT",
+      "module": "WDT",
+      "ip": "wdt_stub",
+      "ip_id": "wdt_stub",
+      "ip_version": "1",
+      "base": 1073745920,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "NVIC",
+      "module": "NVIC",
+      "ip": "nvic_stub",
+      "ip_id": "nvic_stub",
+      "ip_version": "1",
+      "base": 3758153984,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SysTick",
+      "module": "SysTick",
+      "ip": "systick_stub",
+      "ip_id": "systick_stub",
+      "ip_version": "1",
+      "base": 3758153744,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SystemControl",
+      "module": "SystemControl",
+      "ip": "systemcontrol_stub",
+      "ip_id": "systemcontrol_stub",
+      "ip_version": "1",
+      "base": 3758153728,
+      "slot_size": 1024,
+      "params": {}
+    }
+  ],
+  "ips": {},
+  "signals": [],
+  "gclk_channels": [],
+  "dmac_triggers": [],
+  "events": {
+    "generators": [],
+    "users": []
+  }
+}

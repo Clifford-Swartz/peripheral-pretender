@@ -1,0 +1,6 @@
+# Auto-generated ATDF profile for PIC32WM_BW1
+device: PIC32WM_BW1
+references:
+- ATDF PIC32WM_BW1.atdf
+silicon_revisions:
+  atdf: 0

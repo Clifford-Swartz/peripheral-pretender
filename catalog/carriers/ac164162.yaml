@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Curiosity Nano Base for Click Boards (AC164162) carrier definition.
+id: ac164162
+part: AC164162
+name: Curiosity Nano Base for Click Boards
+category: carrier
+source: "Microchip AC164162 Curiosity Nano Base for Click Boards User Guide (DS50002839) rev 7"
+size_mm: [74.93, 107.95]
+origin_mm: [0.0, 107.95]
+view_mm: {origin: [0.0, 107.95], size: [100.0, 107.95]}
+host_socket:
+  kind: cnano_header
+  place_mm: [4.5, 22.0, 0]
+connectors:
+  mb1:
+    kind: mikrobus
+    id: mikroBUS 1
+    ref: J3/J4
+    socket: {at_mm: [52.07, 73.66], rotation: 90}
+    pin_map:
+      AN: AN0
+      RST: RST0
+      CS: CS0
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM0
+      INT: INT0
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+  mb2:
+    kind: mikrobus
+    id: mikroBUS 2
+    ref: J5/J6
+    socket: {at_mm: [52.07, 44.45], rotation: 90}
+    pin_map:
+      AN: AN1
+      RST: RST1
+      CS: CS1
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM1
+      INT: INT1
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+  mb3:
+    kind: mikrobus
+    id: mikroBUS 3
+    ref: J7/J8
+    socket: {at_mm: [52.07, 15.24], rotation: 90}
+    pin_map:
+      AN: AN2
+      RST: RST2
+      CS: CS2
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM2
+      INT: INT2
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+  ext1:
+    kind: xpro_ext
+    id: EXT1
+    ref: J9
+    socket: {at_mm: [36.0, 102.0], rotation: 0}
+    pin_map:
+      ADC+: AN0
+      ADC-: AN1
+      GPIO1: RST0
+      GPIO2: RST1
+      PWM+: PWM0
+      PWM-: PWM1
+      IRQ: INT0
+      SPI_SS_B: CS1
+      I2C_SDA: I2C_SDA
+      I2C_SCL: I2C_SCL
+      UART_RX: UART_RX
+      UART_TX: UART_TX
+      SPI_SS_A: CS0
+      SPI_MOSI: SPI_MOSI
+      SPI_MISO: SPI_MISO
+      SPI_SCK: SPI_SCK
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts: []

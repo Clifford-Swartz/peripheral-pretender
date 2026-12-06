@@ -1,0 +1,1711 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/onboard_all_waves.py (PIC32MZ2064DAR176.atdf)",
+  "source": {
+    "atdf": "PIC32MZ2064DAR176.atdf",
+    "notice": "Microchip DFP PIC32MZ2064DAR176.atdf"
+  },
+  "device": {
+    "name": "PIC32MZ2064DAR176",
+    "family": "PIC32MZDA",
+    "architecture": "MIPS",
+    "series": "PIC32MZ"
+  },
+  "core": {
+    "num_irq": 216,
+    "nvic_prio_bits": 3
+  },
+  "memory": [
+    {
+      "name": "emulation",
+      "type": "",
+      "base": 4281335808,
+      "size": 1048576
+    },
+    {
+      "name": "devid",
+      "type": "",
+      "base": 4294967295,
+      "size": 0
+    },
+    {
+      "name": "code",
+      "type": "",
+      "base": 486539264,
+      "size": 2097152
+    },
+    {
+      "name": "testmem",
+      "type": "",
+      "base": 533151744,
+      "size": 16384
+    },
+    {
+      "name": "boot1",
+      "type": "flash",
+      "base": 532938752,
+      "size": 65280
+    },
+    {
+      "name": "boot1lastpage",
+      "type": "",
+      "base": 533004288,
+      "size": 16384
+    },
+    {
+      "name": "boot2",
+      "type": "",
+      "base": 533069824,
+      "size": 65280
+    },
+    {
+      "name": "boot2lastpage",
+      "type": "",
+      "base": 533135360,
+      "size": 16384
+    },
+    {
+      "name": "upperbootalias",
+      "type": "",
+      "base": 532807680,
+      "size": 65280
+    },
+    {
+      "name": "upperbootaliaslastpage",
+      "type": "",
+      "base": 532873216,
+      "size": 16384
+    },
+    {
+      "name": "lowerbootalias",
+      "type": "",
+      "base": 532676608,
+      "size": 65280
+    },
+    {
+      "name": "lowerbootaliaslastpage",
+      "type": "",
+      "base": 532742144,
+      "size": 16384
+    },
+    {
+      "name": "lowerbootaliasaltconfig",
+      "type": "",
+      "base": 532741936,
+      "size": 80
+    },
+    {
+      "name": "upperbootaliasaltconfig",
+      "type": "",
+      "base": 532873008,
+      "size": 80
+    },
+    {
+      "name": "upperbootaliasconfig",
+      "type": "",
+      "base": 532873136,
+      "size": 80
+    },
+    {
+      "name": "altboot1config",
+      "type": "",
+      "base": 533004080,
+      "size": 80
+    },
+    {
+      "name": "boot1config",
+      "type": "",
+      "base": 533004208,
+      "size": 80
+    },
+    {
+      "name": "altboot2config",
+      "type": "",
+      "base": 533135152,
+      "size": 80
+    },
+    {
+      "name": "boot2config",
+      "type": "",
+      "base": 533135280,
+      "size": 80
+    },
+    {
+      "name": "kseg0_data_mem",
+      "type": "",
+      "base": 0,
+      "size": 655360
+    },
+    {
+      "name": "ebi_data_mem",
+      "type": "",
+      "base": 536870912,
+      "size": 67108864
+    },
+    {
+      "name": "sqi_data_mem",
+      "type": "",
+      "base": 805306368,
+      "size": 67108864
+    },
+    {
+      "name": "periph_pb1_std",
+      "type": "",
+      "base": 528482304,
+      "size": 6656
+    },
+    {
+      "name": "periph_pb1_fast",
+      "type": "",
+      "base": 528547840,
+      "size": 8192
+    },
+    {
+      "name": "periph_pb2_std",
+      "type": "",
+      "base": 528613376,
+      "size": 65536
+    },
+    {
+      "name": "periph_pb3_std",
+      "type": "",
+      "base": 528744448,
+      "size": 50176
+    },
+    {
+      "name": "periph_pb4_std",
+      "type": "",
+      "base": 528875520,
+      "size": 2560
+    },
+    {
+      "name": "periph_pb5_std",
+      "type": "",
+      "base": 529006592,
+      "size": 20480
+    },
+    {
+      "name": "periph_pb6_std",
+      "type": "",
+      "base": 529268736,
+      "size": 1024
+    },
+    {
+      "name": "periph_indep",
+      "type": "",
+      "base": 529399808,
+      "size": 53248
+    },
+    {
+      "name": "periph_ssx0",
+      "type": "",
+      "base": 529465344,
+      "size": 65536
+    },
+    {
+      "name": "periph_ssx1",
+      "type": "",
+      "base": 529530880,
+      "size": 65536
+    },
+    {
+      "name": "periph_ssx2",
+      "type": "",
+      "base": 529596416,
+      "size": 65536
+    },
+    {
+      "name": "periph_ssx3",
+      "type": "",
+      "base": 529661952,
+      "size": 65536
+    },
+    {
+      "name": "ddr_data_mem",
+      "type": "",
+      "base": 134217728,
+      "size": 33554432
+    }
+  ],
+  "nvm_rows": {
+    "base": 0,
+    "size": 0,
+    "words": [],
+    "serial_addrs": [],
+    "serial_default": [],
+    "fill": 255
+  },
+  "interrupts": [
+    {
+      "name": "CORE_TIMER",
+      "line": 0,
+      "vector": 0
+    },
+    {
+      "name": "CORE_SOFTWARE_0",
+      "line": 1,
+      "vector": 1
+    },
+    {
+      "name": "CORE_SOFTWARE_1",
+      "line": 2,
+      "vector": 2
+    },
+    {
+      "name": "EXTERNAL_0",
+      "line": 3,
+      "vector": 3
+    },
+    {
+      "name": "TIMER_1",
+      "line": 4,
+      "vector": 4
+    },
+    {
+      "name": "INPUT_CAPTURE_1_ERROR",
+      "line": 5,
+      "vector": 5
+    },
+    {
+      "name": "INPUT_CAPTURE_1",
+      "line": 6,
+      "vector": 6
+    },
+    {
+      "name": "OUTPUT_COMPARE_1",
+      "line": 7,
+      "vector": 7
+    },
+    {
+      "name": "EXTERNAL_1",
+      "line": 8,
+      "vector": 8
+    },
+    {
+      "name": "TIMER_2",
+      "line": 9,
+      "vector": 9
+    },
+    {
+      "name": "INPUT_CAPTURE_2_ERROR",
+      "line": 10,
+      "vector": 10
+    },
+    {
+      "name": "INPUT_CAPTURE_2",
+      "line": 11,
+      "vector": 11
+    },
+    {
+      "name": "OUTPUT_COMPARE_2",
+      "line": 12,
+      "vector": 12
+    },
+    {
+      "name": "EXTERNAL_2",
+      "line": 13,
+      "vector": 13
+    },
+    {
+      "name": "TIMER_3",
+      "line": 14,
+      "vector": 14
+    },
+    {
+      "name": "INPUT_CAPTURE_3_ERROR",
+      "line": 15,
+      "vector": 15
+    },
+    {
+      "name": "INPUT_CAPTURE_3",
+      "line": 16,
+      "vector": 16
+    },
+    {
+      "name": "OUTPUT_COMPARE_3",
+      "line": 17,
+      "vector": 17
+    },
+    {
+      "name": "EXTERNAL_3",
+      "line": 18,
+      "vector": 18
+    },
+    {
+      "name": "TIMER_4",
+      "line": 19,
+      "vector": 19
+    },
+    {
+      "name": "INPUT_CAPTURE_4_ERROR",
+      "line": 20,
+      "vector": 20
+    },
+    {
+      "name": "INPUT_CAPTURE_4",
+      "line": 21,
+      "vector": 21
+    },
+    {
+      "name": "OUTPUT_COMPARE_4",
+      "line": 22,
+      "vector": 22
+    },
+    {
+      "name": "EXTERNAL_4",
+      "line": 23,
+      "vector": 23
+    },
+    {
+      "name": "TIMER_5",
+      "line": 24,
+      "vector": 24
+    },
+    {
+      "name": "INPUT_CAPTURE_5_ERROR",
+      "line": 25,
+      "vector": 25
+    },
+    {
+      "name": "INPUT_CAPTURE_5",
+      "line": 26,
+      "vector": 26
+    },
+    {
+      "name": "OUTPUT_COMPARE_5",
+      "line": 27,
+      "vector": 27
+    },
+    {
+      "name": "TIMER_6",
+      "line": 28,
+      "vector": 28
+    },
+    {
+      "name": "INPUT_CAPTURE_6_ERROR",
+      "line": 29,
+      "vector": 29
+    },
+    {
+      "name": "INPUT_CAPTURE_6",
+      "line": 30,
+      "vector": 30
+    },
+    {
+      "name": "OUTPUT_COMPARE_6",
+      "line": 31,
+      "vector": 31
+    },
+    {
+      "name": "TIMER_7",
+      "line": 32,
+      "vector": 32
+    },
+    {
+      "name": "INPUT_CAPTURE_7_ERROR",
+      "line": 33,
+      "vector": 33
+    },
+    {
+      "name": "INPUT_CAPTURE_7",
+      "line": 34,
+      "vector": 34
+    },
+    {
+      "name": "OUTPUT_COMPARE_7",
+      "line": 35,
+      "vector": 35
+    },
+    {
+      "name": "TIMER_8",
+      "line": 36,
+      "vector": 36
+    },
+    {
+      "name": "INPUT_CAPTURE_8_ERROR",
+      "line": 37,
+      "vector": 37
+    },
+    {
+      "name": "INPUT_CAPTURE_8",
+      "line": 38,
+      "vector": 38
+    },
+    {
+      "name": "OUTPUT_COMPARE_8",
+      "line": 39,
+      "vector": 39
+    },
+    {
+      "name": "TIMER_9",
+      "line": 40,
+      "vector": 40
+    },
+    {
+      "name": "INPUT_CAPTURE_9_ERROR",
+      "line": 41,
+      "vector": 41
+    },
+    {
+      "name": "INPUT_CAPTURE_9",
+      "line": 42,
+      "vector": 42
+    },
+    {
+      "name": "OUTPUT_COMPARE_9",
+      "line": 43,
+      "vector": 43
+    },
+    {
+      "name": "ADC",
+      "line": 44,
+      "vector": 44
+    },
+    {
+      "name": "ADC_FIFO",
+      "line": 45,
+      "vector": 45
+    },
+    {
+      "name": "ADC_DC1",
+      "line": 46,
+      "vector": 46
+    },
+    {
+      "name": "ADC_DC2",
+      "line": 47,
+      "vector": 47
+    },
+    {
+      "name": "ADC_DC3",
+      "line": 48,
+      "vector": 48
+    },
+    {
+      "name": "ADC_DC4",
+      "line": 49,
+      "vector": 49
+    },
+    {
+      "name": "ADC_DC5",
+      "line": 50,
+      "vector": 50
+    },
+    {
+      "name": "ADC_DC6",
+      "line": 51,
+      "vector": 51
+    },
+    {
+      "name": "ADC_DF1",
+      "line": 52,
+      "vector": 52
+    },
+    {
+      "name": "ADC_DF2",
+      "line": 53,
+      "vector": 53
+    },
+    {
+      "name": "ADC_DF3",
+      "line": 54,
+      "vector": 54
+    },
+    {
+      "name": "ADC_DF4",
+      "line": 55,
+      "vector": 55
+    },
+    {
+      "name": "ADC_DF5",
+      "line": 56,
+      "vector": 56
+    },
+    {
+      "name": "ADC_DF6",
+      "line": 57,
+      "vector": 57
+    },
+    {
+      "name": "ADC_FAULT",
+      "line": 58,
+      "vector": 58
+    },
+    {
+      "name": "ADC_DATA0",
+      "line": 59,
+      "vector": 59
+    },
+    {
+      "name": "ADC_DATA1",
+      "line": 60,
+      "vector": 60
+    },
+    {
+      "name": "ADC_DATA2",
+      "line": 61,
+      "vector": 61
+    },
+    {
+      "name": "ADC_DATA3",
+      "line": 62,
+      "vector": 62
+    },
+    {
+      "name": "ADC_DATA4",
+      "line": 63,
+      "vector": 63
+    },
+    {
+      "name": "ADC_DATA5",
+      "line": 64,
+      "vector": 64
+    },
+    {
+      "name": "ADC_DATA6",
+      "line": 65,
+      "vector": 65
+    },
+    {
+      "name": "ADC_DATA7",
+      "line": 66,
+      "vector": 66
+    },
+    {
+      "name": "ADC_DATA8",
+      "line": 67,
+      "vector": 67
+    },
+    {
+      "name": "ADC_DATA9",
+      "line": 68,
+      "vector": 68
+    },
+    {
+      "name": "ADC_DATA10",
+      "line": 69,
+      "vector": 69
+    },
+    {
+      "name": "ADC_DATA11",
+      "line": 70,
+      "vector": 70
+    },
+    {
+      "name": "ADC_DATA12",
+      "line": 71,
+      "vector": 71
+    },
+    {
+      "name": "ADC_DATA13",
+      "line": 72,
+      "vector": 72
+    },
+    {
+      "name": "ADC_DATA14",
+      "line": 73,
+      "vector": 73
+    },
+    {
+      "name": "ADC_DATA15",
+      "line": 74,
+      "vector": 74
+    },
+    {
+      "name": "ADC_DATA16",
+      "line": 75,
+      "vector": 75
+    },
+    {
+      "name": "ADC_DATA17",
+      "line": 76,
+      "vector": 76
+    },
+    {
+      "name": "ADC_DATA18",
+      "line": 77,
+      "vector": 77
+    },
+    {
+      "name": "ADC_DATA19",
+      "line": 78,
+      "vector": 78
+    },
+    {
+      "name": "ADC_DATA20",
+      "line": 79,
+      "vector": 79
+    },
+    {
+      "name": "ADC_DATA21",
+      "line": 80,
+      "vector": 80
+    },
+    {
+      "name": "ADC_DATA22",
+      "line": 81,
+      "vector": 81
+    },
+    {
+      "name": "ADC_DATA23",
+      "line": 82,
+      "vector": 82
+    },
+    {
+      "name": "ADC_DATA24",
+      "line": 83,
+      "vector": 83
+    },
+    {
+      "name": "ADC_DATA25",
+      "line": 84,
+      "vector": 84
+    },
+    {
+      "name": "ADC_DATA26",
+      "line": 85,
+      "vector": 85
+    },
+    {
+      "name": "ADC_DATA27",
+      "line": 86,
+      "vector": 86
+    },
+    {
+      "name": "ADC_DATA28",
+      "line": 87,
+      "vector": 87
+    },
+    {
+      "name": "ADC_DATA29",
+      "line": 88,
+      "vector": 88
+    },
+    {
+      "name": "ADC_DATA30",
+      "line": 89,
+      "vector": 89
+    },
+    {
+      "name": "ADC_DATA31",
+      "line": 90,
+      "vector": 90
+    },
+    {
+      "name": "ADC_DATA32",
+      "line": 91,
+      "vector": 91
+    },
+    {
+      "name": "ADC_DATA33",
+      "line": 92,
+      "vector": 92
+    },
+    {
+      "name": "ADC_DATA34",
+      "line": 93,
+      "vector": 93
+    },
+    {
+      "name": "ADC_DATA35",
+      "line": 94,
+      "vector": 94
+    },
+    {
+      "name": "ADC_DATA36",
+      "line": 95,
+      "vector": 95
+    },
+    {
+      "name": "ADC_DATA37",
+      "line": 96,
+      "vector": 96
+    },
+    {
+      "name": "ADC_DATA38",
+      "line": 97,
+      "vector": 97
+    },
+    {
+      "name": "ADC_DATA39",
+      "line": 98,
+      "vector": 98
+    },
+    {
+      "name": "ADC_DATA40",
+      "line": 99,
+      "vector": 99
+    },
+    {
+      "name": "ADC_DATA41",
+      "line": 100,
+      "vector": 100
+    },
+    {
+      "name": "ADC_DATA42",
+      "line": 101,
+      "vector": 101
+    },
+    {
+      "name": "ADC_DATA43",
+      "line": 102,
+      "vector": 102
+    },
+    {
+      "name": "USB_SR",
+      "line": 103,
+      "vector": 103
+    },
+    {
+      "name": "CORE_PERF_COUNT",
+      "line": 104,
+      "vector": 104
+    },
+    {
+      "name": "CORE_FAST_DEBUG_CHAN",
+      "line": 105,
+      "vector": 105
+    },
+    {
+      "name": "SYSTEM_BUS_PROTECTION",
+      "line": 106,
+      "vector": 106
+    },
+    {
+      "name": "SPI1_FAULT",
+      "line": 109,
+      "vector": 109
+    },
+    {
+      "name": "SPI1_RX",
+      "line": 110,
+      "vector": 110
+    },
+    {
+      "name": "SPI1_TX",
+      "line": 111,
+      "vector": 111
+    },
+    {
+      "name": "UART1_FAULT",
+      "line": 112,
+      "vector": 112
+    },
+    {
+      "name": "UART1_RX",
+      "line": 113,
+      "vector": 113
+    },
+    {
+      "name": "UART1_TX",
+      "line": 114,
+      "vector": 114
+    },
+    {
+      "name": "I2C1_BUS",
+      "line": 115,
+      "vector": 115
+    },
+    {
+      "name": "I2C1_SLAVE",
+      "line": 116,
+      "vector": 116
+    },
+    {
+      "name": "I2C1_MASTER",
+      "line": 117,
+      "vector": 117
+    },
+    {
+      "name": "CHANGE_NOTICE_A",
+      "line": 118,
+      "vector": 118
+    },
+    {
+      "name": "CHANGE_NOTICE_B",
+      "line": 119,
+      "vector": 119
+    },
+    {
+      "name": "CHANGE_NOTICE_C",
+      "line": 120,
+      "vector": 120
+    },
+    {
+      "name": "CHANGE_NOTICE_D",
+      "line": 121,
+      "vector": 121
+    },
+    {
+      "name": "CHANGE_NOTICE_E",
+      "line": 122,
+      "vector": 122
+    },
+    {
+      "name": "CHANGE_NOTICE_F",
+      "line": 123,
+      "vector": 123
+    },
+    {
+      "name": "CHANGE_NOTICE_G",
+      "line": 124,
+      "vector": 124
+    },
+    {
+      "name": "CHANGE_NOTICE_H",
+      "line": 125,
+      "vector": 125
+    },
+    {
+      "name": "CHANGE_NOTICE_J",
+      "line": 126,
+      "vector": 126
+    },
+    {
+      "name": "CHANGE_NOTICE_K",
+      "line": 127,
+      "vector": 127
+    },
+    {
+      "name": "PMP",
+      "line": 128,
+      "vector": 128
+    },
+    {
+      "name": "PMP_ERROR",
+      "line": 129,
+      "vector": 129
+    },
+    {
+      "name": "COMPARATOR_1",
+      "line": 130,
+      "vector": 130
+    },
+    {
+      "name": "COMPARATOR_2",
+      "line": 131,
+      "vector": 131
+    },
+    {
+      "name": "USB",
+      "line": 132,
+      "vector": 132
+    },
+    {
+      "name": "USB_DMA",
+      "line": 133,
+      "vector": 133
+    },
+    {
+      "name": "DMA0",
+      "line": 134,
+      "vector": 134
+    },
+    {
+      "name": "DMA1",
+      "line": 135,
+      "vector": 135
+    },
+    {
+      "name": "DMA2",
+      "line": 136,
+      "vector": 136
+    },
+    {
+      "name": "DMA3",
+      "line": 137,
+      "vector": 137
+    },
+    {
+      "name": "DMA4",
+      "line": 138,
+      "vector": 138
+    },
+    {
+      "name": "DMA5",
+      "line": 139,
+      "vector": 139
+    },
+    {
+      "name": "DMA6",
+      "line": 140,
+      "vector": 140
+    },
+    {
+      "name": "DMA7",
+      "line": 141,
+      "vector": 141
+    },
+    {
+      "name": "SPI2_FAULT",
+      "line": 142,
+      "vector": 142
+    },
+    {
+      "name": "SPI2_RX",
+      "line": 143,
+      "vector": 143
+    },
+    {
+      "name": "SPI2_TX",
+      "line": 144,
+      "vector": 144
+    },
+    {
+      "name": "UART2_FAULT",
+      "line": 145,
+      "vector": 145
+    },
+    {
+      "name": "UART2_RX",
+      "line": 146,
+      "vector": 146
+    },
+    {
+      "name": "UART2_TX",
+      "line": 147,
+      "vector": 147
+    },
+    {
+      "name": "I2C2_BUS",
+      "line": 148,
+      "vector": 148
+    },
+    {
+      "name": "I2C2_SLAVE",
+      "line": 149,
+      "vector": 149
+    },
+    {
+      "name": "I2C2_MASTER",
+      "line": 150,
+      "vector": 150
+    },
+    {
+      "name": "CAN1",
+      "line": 151,
+      "vector": 151
+    },
+    {
+      "name": "CAN2",
+      "line": 152,
+      "vector": 152
+    },
+    {
+      "name": "ETHERNET",
+      "line": 153,
+      "vector": 153
+    },
+    {
+      "name": "SPI3_FAULT",
+      "line": 154,
+      "vector": 154
+    },
+    {
+      "name": "SPI3_RX",
+      "line": 155,
+      "vector": 155
+    },
+    {
+      "name": "SPI3_TX",
+      "line": 156,
+      "vector": 156
+    },
+    {
+      "name": "UART3_FAULT",
+      "line": 157,
+      "vector": 157
+    },
+    {
+      "name": "UART3_RX",
+      "line": 158,
+      "vector": 158
+    },
+    {
+      "name": "UART3_TX",
+      "line": 159,
+      "vector": 159
+    },
+    {
+      "name": "I2C3_BUS",
+      "line": 160,
+      "vector": 160
+    },
+    {
+      "name": "I2C3_SLAVE",
+      "line": 161,
+      "vector": 161
+    },
+    {
+      "name": "I2C3_MASTER",
+      "line": 162,
+      "vector": 162
+    },
+    {
+      "name": "SPI4_FAULT",
+      "line": 163,
+      "vector": 163
+    },
+    {
+      "name": "SPI4_RX",
+      "line": 164,
+      "vector": 164
+    },
+    {
+      "name": "SPI4_TX",
+      "line": 165,
+      "vector": 165
+    },
+    {
+      "name": "RTCC",
+      "line": 166,
+      "vector": 166
+    },
+    {
+      "name": "FLASH_CONTROL",
+      "line": 167,
+      "vector": 167
+    },
+    {
+      "name": "PREFETCH",
+      "line": 168,
+      "vector": 168
+    },
+    {
+      "name": "SQI1",
+      "line": 169,
+      "vector": 169
+    },
+    {
+      "name": "UART4_FAULT",
+      "line": 170,
+      "vector": 170
+    },
+    {
+      "name": "UART4_RX",
+      "line": 171,
+      "vector": 171
+    },
+    {
+      "name": "UART4_TX",
+      "line": 172,
+      "vector": 172
+    },
+    {
+      "name": "I2C4_BUS",
+      "line": 173,
+      "vector": 173
+    },
+    {
+      "name": "I2C4_SLAVE",
+      "line": 174,
+      "vector": 174
+    },
+    {
+      "name": "I2C4_MASTER",
+      "line": 175,
+      "vector": 175
+    },
+    {
+      "name": "SPI5_FAULT",
+      "line": 176,
+      "vector": 176
+    },
+    {
+      "name": "SPI5_RX",
+      "line": 177,
+      "vector": 177
+    },
+    {
+      "name": "SPI5_TX",
+      "line": 178,
+      "vector": 178
+    },
+    {
+      "name": "UART5_FAULT",
+      "line": 179,
+      "vector": 179
+    },
+    {
+      "name": "UART5_RX",
+      "line": 180,
+      "vector": 180
+    },
+    {
+      "name": "UART5_TX",
+      "line": 181,
+      "vector": 181
+    },
+    {
+      "name": "I2C5_BUS",
+      "line": 182,
+      "vector": 182
+    },
+    {
+      "name": "I2C5_SLAVE",
+      "line": 183,
+      "vector": 183
+    },
+    {
+      "name": "I2C5_MASTER",
+      "line": 184,
+      "vector": 184
+    },
+    {
+      "name": "SPI6_FAULT",
+      "line": 185,
+      "vector": 185
+    },
+    {
+      "name": "SPI6_RX",
+      "line": 186,
+      "vector": 186
+    },
+    {
+      "name": "SPI6_TX",
+      "line": 187,
+      "vector": 187
+    },
+    {
+      "name": "UART6_FAULT",
+      "line": 188,
+      "vector": 188
+    },
+    {
+      "name": "UART6_RX",
+      "line": 189,
+      "vector": 189
+    },
+    {
+      "name": "UART6_TX",
+      "line": 190,
+      "vector": 190
+    },
+    {
+      "name": "SDHC",
+      "line": 191,
+      "vector": 191
+    },
+    {
+      "name": "GLCD",
+      "line": 192,
+      "vector": 192
+    },
+    {
+      "name": "GPU",
+      "line": 193,
+      "vector": 193
+    },
+    {
+      "name": "CTMU",
+      "line": 195,
+      "vector": 195
+    },
+    {
+      "name": "ADC_EOS",
+      "line": 196,
+      "vector": 196
+    },
+    {
+      "name": "ADC_ARDY",
+      "line": 197,
+      "vector": 197
+    },
+    {
+      "name": "ADC_URDY",
+      "line": 198,
+      "vector": 198
+    },
+    {
+      "name": "ADC0_EARLY",
+      "line": 199,
+      "vector": 199
+    },
+    {
+      "name": "ADC1_EARLY",
+      "line": 200,
+      "vector": 200
+    },
+    {
+      "name": "ADC2_EARLY",
+      "line": 201,
+      "vector": 201
+    },
+    {
+      "name": "ADC3_EARLY",
+      "line": 202,
+      "vector": 202
+    },
+    {
+      "name": "ADC4_EARLY",
+      "line": 203,
+      "vector": 203
+    },
+    {
+      "name": "ADC_EARLY",
+      "line": 205,
+      "vector": 205
+    },
+    {
+      "name": "ADC7_EARLY",
+      "line": 206,
+      "vector": 206
+    },
+    {
+      "name": "ADC0_WARM",
+      "line": 207,
+      "vector": 207
+    },
+    {
+      "name": "ADC1_WARM",
+      "line": 208,
+      "vector": 208
+    },
+    {
+      "name": "ADC2_WARM",
+      "line": 209,
+      "vector": 209
+    },
+    {
+      "name": "ADC3_WARM",
+      "line": 210,
+      "vector": 210
+    },
+    {
+      "name": "ADC4_WARM",
+      "line": 211,
+      "vector": 211
+    },
+    {
+      "name": "ADC7_WARM",
+      "line": 214,
+      "vector": 214
+    },
+    {
+      "name": "MPLL_FAULT",
+      "line": 215,
+      "vector": 215
+    }
+  ],
+  "exceptions": [],
+  "instances": [
+    {
+      "name": "ADCHS",
+      "module": "ADCHS",
+      "ip": "adchs_stub",
+      "ip_id": "adchs_stub",
+      "ip_version": "1",
+      "base": 528789504,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CAN1",
+      "module": "CAN",
+      "ip": "can_stub",
+      "ip_id": "can_stub",
+      "ip_version": "1",
+      "base": 529006592,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CFG",
+      "module": "CFG",
+      "ip": "cfg_stub",
+      "ip_id": "cfg_stub",
+      "ip_version": "1",
+      "base": 528482304,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CMP",
+      "module": "CMP",
+      "ip": "cmp_stub",
+      "ip_id": "cmp_stub",
+      "ip_version": "1",
+      "base": 528793600,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CORE",
+      "module": "CORE",
+      "ip": "core_stub",
+      "ip_id": "core_stub",
+      "ip_version": "1",
+      "base": 0,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CRU",
+      "module": "CRU",
+      "ip": "cru_stub",
+      "ip_id": "cru_stub",
+      "ip_version": "1",
+      "base": 528486912,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RCON",
+      "module": "RCON",
+      "ip": "rcon_stub",
+      "ip_id": "rcon_stub",
+      "ip_version": "1",
+      "base": 528486912,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CTMU",
+      "module": "CTMU",
+      "ip": "ctmu_stub",
+      "ip_id": "ctmu_stub",
+      "ip_version": "1",
+      "base": 528794112,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CVR",
+      "module": "CVR",
+      "ip": "cvr_stub",
+      "ip_id": "cvr_stub",
+      "ip_version": "1",
+      "base": 528485888,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DDR",
+      "module": "DDR",
+      "ip": "ddr_stub",
+      "ip_id": "ddr_stub",
+      "ip_version": "1",
+      "base": 529432576,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DDR_PHY",
+      "module": "DDR_PHY",
+      "ip": "ddr_phy_stub",
+      "ip_id": "ddr_phy_stub",
+      "ip_version": "1",
+      "base": 529436928,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DMAC",
+      "module": "DMAC",
+      "ip": "dmac_stub",
+      "ip_id": "dmac_stub",
+      "ip_version": "1",
+      "base": 528551936,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DMT",
+      "module": "DMT",
+      "ip": "dmt_stub",
+      "ip_id": "dmt_stub",
+      "ip_version": "1",
+      "base": 528484864,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DSCTRL",
+      "module": "DSCTRL",
+      "ip": "dsctrl_stub",
+      "ip_id": "dsctrl_stub",
+      "ip_version": "1",
+      "base": 529269248,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "EBI",
+      "module": "EBI",
+      "ip": "ebi_stub",
+      "ip_id": "ebi_stub",
+      "ip_version": "1",
+      "base": 529403924,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "ETH",
+      "module": "ETH",
+      "ip": "eth_stub",
+      "ip_id": "eth_stub",
+      "ip_version": "1",
+      "base": 529014784,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "GLCD",
+      "module": "GLCD",
+      "ip": "glcd_stub",
+      "ip_id": "glcd_stub",
+      "ip_version": "1",
+      "base": 529440768,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "GPIO",
+      "module": "GPIO",
+      "ip": "gpio_stub",
+      "ip_id": "gpio_stub",
+      "ip_version": "1",
+      "base": 528875520,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "GPU",
+      "module": "GPU",
+      "ip": "gpu_stub",
+      "ip_id": "gpu_stub",
+      "ip_version": "1",
+      "base": 529444864,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "HLVD",
+      "module": "HLVD",
+      "ip": "hlvd_stub",
+      "ip_id": "hlvd_stub",
+      "ip_version": "1",
+      "base": 528488448,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "ICAP9",
+      "module": "ICAP",
+      "ip": "icap_stub",
+      "ip_id": "icap_stub",
+      "ip_version": "1",
+      "base": 528752640,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "INT",
+      "module": "INT",
+      "ip": "int_stub",
+      "ip_id": "int_stub",
+      "ip_version": "1",
+      "base": 528547840,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "JTAG",
+      "module": "JTAG",
+      "ip": "jtag_stub",
+      "ip_id": "jtag_stub",
+      "ip_version": "1",
+      "base": 528486704,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "NVM",
+      "module": "NVM",
+      "ip": "nvm_stub",
+      "ip_id": "nvm_stub",
+      "ip_version": "1",
+      "base": 528483840,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "OCMP1",
+      "module": "OCMP",
+      "ip": "ocmp_stub",
+      "ip_id": "ocmp_stub",
+      "ip_version": "1",
+      "base": 528760832,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PCACHE",
+      "module": "PCACHE",
+      "ip": "pcache_stub",
+      "ip_id": "pcache_stub",
+      "ip_version": "1",
+      "base": 529399808,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "PMP",
+      "module": "PMP",
+      "ip": "pmp_stub",
+      "ip_id": "pmp_stub",
+      "ip_version": "1",
+      "base": 528670720,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RNG",
+      "module": "RNG",
+      "ip": "rng_stub",
+      "ip_id": "rng_stub",
+      "ip_version": "1",
+      "base": 529424384,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RPIN",
+      "module": "RPIN",
+      "ip": "rpin_stub",
+      "ip_id": "rpin_stub",
+      "ip_version": "1",
+      "base": 528487428,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RPOUT",
+      "module": "RPOUT",
+      "ip": "rpout_stub",
+      "ip_id": "rpout_stub",
+      "ip_version": "1",
+      "base": 528487736,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RTCC",
+      "module": "RTCC",
+      "ip": "rtcc_stub",
+      "ip_id": "rtcc_stub",
+      "ip_version": "1",
+      "base": 529268736,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SB",
+      "module": "SB",
+      "ip": "sb_stub",
+      "ip_id": "sb_stub",
+      "ip_version": "1",
+      "base": 529498144,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SDHC",
+      "module": "SDHC",
+      "ip": "sdhc_stub",
+      "ip_id": "sdhc_stub",
+      "ip_version": "1",
+      "base": 529448964,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SPI1",
+      "module": "SPI",
+      "ip": "spi_stub",
+      "ip_id": "spi_stub",
+      "ip_version": "1",
+      "base": 528617472,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SQI1",
+      "module": "SQI",
+      "ip": "sqi_stub",
+      "ip_id": "sqi_stub",
+      "ip_version": "1",
+      "base": 529408000,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TMR1",
+      "module": "TMR1",
+      "ip": "tmr1_stub",
+      "ip_id": "tmr1_stub",
+      "ip_version": "1",
+      "base": 528744448,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TMR2",
+      "module": "TMR",
+      "ip": "tmr_stub",
+      "ip_id": "tmr_stub",
+      "ip_version": "1",
+      "base": 528744960,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "UART1",
+      "module": "UART",
+      "ip": "uart_stub",
+      "ip_id": "uart_stub",
+      "ip_version": "1",
+      "base": 528621568,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "USB",
+      "module": "USB",
+      "ip": "usb_stub",
+      "ip_id": "usb_stub",
+      "ip_version": "1",
+      "base": 529412096,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "USBCLKRST",
+      "module": "USBCLKRST",
+      "ip": "usbclkrst_stub",
+      "ip_id": "usbclkrst_stub",
+      "ip_version": "1",
+      "base": 529416192,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "WDT",
+      "module": "WDT",
+      "ip": "wdt_stub",
+      "ip_id": "wdt_stub",
+      "ip_version": "1",
+      "base": 528484352,
+      "slot_size": 1024,
+      "params": {}
+    }
+  ],
+  "ips": {},
+  "signals": [],
+  "gclk_channels": [],
+  "dmac_triggers": [],
+  "events": {
+    "generators": [],
+    "users": []
+  }
+}

@@ -145,9 +145,9 @@ def test_chip_facts_are_the_kit_pages():
         kit = yaml.safe_load(page.read_text(encoding="utf-8"))
         if kit.get("arch") == "pic18":
             pages[kit["device"].lower()] = kit["qemu"]
-    assert set(pages) == set(CHIP_FACTS)
-    for dev, facts in CHIP_FACTS.items():
-        q = pages[dev]
+    assert set(pages) <= set(CHIP_FACTS)
+    for dev, q in pages.items():
+        facts = CHIP_FACTS[dev]
         assert facts["uart_tx_pps"][:len(q.get("uart_tx_pps", []))] == q.get("uart_tx_pps", [])
         assert facts["eusart_tx_pps"][:len(q.get("eusart_tx_pps", []))] == q.get("eusart_tx_pps", [])
         assert (facts["lfintosc_hz"], facts["mfintosc_hz"]) == (q["lfintosc_hz"], q["mfintosc_hz"])

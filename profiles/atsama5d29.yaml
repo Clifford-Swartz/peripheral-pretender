@@ -1,0 +1,7 @@
+# Auto-generated ATDF profile for ATSAMA5D29
+device: ATSAMA5D29
+references:
+- ATDF ATSAMA5D29.atdf
+silicon_revisions:
+  atdf: 0
+nvm_rows: []

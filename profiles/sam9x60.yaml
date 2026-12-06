@@ -1,0 +1,6 @@
+# Auto-generated ATDF profile for SAM9X60
+device: SAM9X60
+references:
+- ATDF SAM9X60.atdf
+silicon_revisions:
+  atdf: 0

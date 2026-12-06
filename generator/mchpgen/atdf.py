@@ -19,10 +19,26 @@ MMIO_SPACES = ("base", "data")
 
 def parse_int(text: str | None) -> int | None:
     """ATDF numbers are '0x..' hex or decimal; returns None for missing.
-    PIC32 MIPS ATDFs write some masks as C literals ('0x80000000L')."""
+    PIC32 MIPS ATDFs write some masks as C literals ('0x80000000L') and some
+    value-group entries as binary ranges ('10011-11111')."""
     if text is None:
         return None
-    return int(text.strip().rstrip("UuLl"), 0)
+    s = text.strip().rstrip("UuLl")
+    if not s:
+        return None
+    try:
+        return int(s, 0)
+    except ValueError:
+        if "-" in s and not s.startswith("-"):
+            first = s.split("-", 1)[0].strip().rstrip("UuLl")
+            try:
+                return int(first, 0)
+            except ValueError:
+                if first and set(first) <= {"0", "1"}:
+                    return int(first, 2)
+        if set(s) <= {"0", "1"}:
+            return int(s, 2)
+        raise
 
 
 def _modes(attr: str | None) -> tuple[str, ...]:
@@ -297,9 +313,15 @@ def _parse_module(el: ET.Element) -> Module:
         groups[g.get("name")] = _parse_group(g)
     values = {}
     for vg in el.findall("value-group"):
-        values[vg.get("name")] = [Value(v.get("name"), parse_int(v.get("value")),
-                                        v.get("caption", ""))
-                                  for v in vg.findall("value")]
+        vlist = []
+        for v in vg.findall("value"):
+            try:
+                val = parse_int(v.get("value"))
+            except ValueError:
+                val = None
+            if val is not None:
+                vlist.append(Value(v.get("name"), val, v.get("caption", "")))
+        values[vg.get("name")] = vlist
     return Module(name=el.get("name"), id=el.get("id"),
                   version=el.get("version", ""), name2=el.get("name2"),
                   caption=el.get("caption", ""), groups=groups,

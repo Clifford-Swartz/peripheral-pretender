@@ -1,0 +1,730 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/onboard_all_waves.py (PIC32MM0256GPM064.atdf)",
+  "source": {
+    "atdf": "PIC32MM0256GPM064.atdf",
+    "notice": "Microchip DFP PIC32MM0256GPM064.atdf"
+  },
+  "device": {
+    "name": "PIC32MM0256GPM064",
+    "family": "PIC32MM1387",
+    "architecture": "MIPS",
+    "series": "PIC32MM"
+  },
+  "core": {
+    "num_irq": 102,
+    "nvic_prio_bits": 3
+  },
+  "memory": [
+    {
+      "name": "emulation",
+      "type": "",
+      "base": 4281335808,
+      "size": 1048576
+    },
+    {
+      "name": "devid",
+      "type": "",
+      "base": 3212850784,
+      "size": 4
+    },
+    {
+      "name": "code",
+      "type": "",
+      "base": 486539264,
+      "size": 262144
+    },
+    {
+      "name": "bootconfig",
+      "type": "",
+      "base": 532676608,
+      "size": 5888
+    },
+    {
+      "name": "altconfig",
+      "type": "",
+      "base": 532682560,
+      "size": 40
+    },
+    {
+      "name": "kseg0_data_mem",
+      "type": "",
+      "base": 0,
+      "size": 32768
+    },
+    {
+      "name": "periph0",
+      "type": "",
+      "base": 528482304,
+      "size": 32768
+    },
+    {
+      "name": "periph1",
+      "type": "",
+      "base": 528515072,
+      "size": 32768
+    },
+    {
+      "name": "UDIDx",
+      "type": "",
+      "base": 532944960,
+      "size": 20
+    }
+  ],
+  "nvm_rows": {
+    "base": 0,
+    "size": 0,
+    "words": [],
+    "serial_addrs": [],
+    "serial_default": [],
+    "fill": 255
+  },
+  "interrupts": [
+    {
+      "name": "CORE_TIMER",
+      "line": 0,
+      "vector": 0
+    },
+    {
+      "name": "CORE_SOFTWARE_0",
+      "line": 1,
+      "vector": 1
+    },
+    {
+      "name": "CORE_SOFTWARE_1",
+      "line": 2,
+      "vector": 2
+    },
+    {
+      "name": "EXTERNAL_0",
+      "line": 3,
+      "vector": 3
+    },
+    {
+      "name": "EXTERNAL_1",
+      "line": 4,
+      "vector": 4
+    },
+    {
+      "name": "EXTERNAL_2",
+      "line": 5,
+      "vector": 5
+    },
+    {
+      "name": "EXTERNAL_3",
+      "line": 6,
+      "vector": 6
+    },
+    {
+      "name": "EXTERNAL_4",
+      "line": 7,
+      "vector": 7
+    },
+    {
+      "name": "CHANGE_NOTICE_A",
+      "line": 8,
+      "vector": 8
+    },
+    {
+      "name": "CHANGE_NOTICE_B",
+      "line": 9,
+      "vector": 9
+    },
+    {
+      "name": "CHANGE_NOTICE_C",
+      "line": 10,
+      "vector": 10
+    },
+    {
+      "name": "CHANGE_NOTICE_D",
+      "line": 11,
+      "vector": 11
+    },
+    {
+      "name": "TIMER_1",
+      "line": 17,
+      "vector": 17
+    },
+    {
+      "name": "TIMER_2",
+      "line": 18,
+      "vector": 18
+    },
+    {
+      "name": "TIMER_3",
+      "line": 19,
+      "vector": 19
+    },
+    {
+      "name": "COMPARATOR_1",
+      "line": 23,
+      "vector": 23
+    },
+    {
+      "name": "COMPARATOR_2",
+      "line": 24,
+      "vector": 24
+    },
+    {
+      "name": "COMPARATOR_3",
+      "line": 25,
+      "vector": 25
+    },
+    {
+      "name": "USB",
+      "line": 29,
+      "vector": 29
+    },
+    {
+      "name": "RTCC",
+      "line": 32,
+      "vector": 32
+    },
+    {
+      "name": "ADC",
+      "line": 33,
+      "vector": 33
+    },
+    {
+      "name": "HLVD",
+      "line": 36,
+      "vector": 36
+    },
+    {
+      "name": "CLC1",
+      "line": 37,
+      "vector": 37
+    },
+    {
+      "name": "CLC2",
+      "line": 38,
+      "vector": 38
+    },
+    {
+      "name": "CLC3",
+      "line": 39,
+      "vector": 39
+    },
+    {
+      "name": "CLC4",
+      "line": 40,
+      "vector": 40
+    },
+    {
+      "name": "SPI1_ERR",
+      "line": 41,
+      "vector": 41
+    },
+    {
+      "name": "SPI1_TX",
+      "line": 42,
+      "vector": 42
+    },
+    {
+      "name": "SPI1_RX",
+      "line": 43,
+      "vector": 43
+    },
+    {
+      "name": "SPI2_ERR",
+      "line": 44,
+      "vector": 44
+    },
+    {
+      "name": "SPI2_TX",
+      "line": 45,
+      "vector": 45
+    },
+    {
+      "name": "SPI2_RX",
+      "line": 46,
+      "vector": 46
+    },
+    {
+      "name": "SPI3_ERR",
+      "line": 47,
+      "vector": 47
+    },
+    {
+      "name": "SPI3_TX",
+      "line": 48,
+      "vector": 48
+    },
+    {
+      "name": "SPI3_RX",
+      "line": 49,
+      "vector": 49
+    },
+    {
+      "name": "UART1_RX",
+      "line": 53,
+      "vector": 53
+    },
+    {
+      "name": "UART1_TX",
+      "line": 54,
+      "vector": 54
+    },
+    {
+      "name": "UART1_ERR",
+      "line": 55,
+      "vector": 55
+    },
+    {
+      "name": "UART2_RX",
+      "line": 56,
+      "vector": 56
+    },
+    {
+      "name": "UART2_TX",
+      "line": 57,
+      "vector": 57
+    },
+    {
+      "name": "UART2_ERR",
+      "line": 58,
+      "vector": 58
+    },
+    {
+      "name": "UART3_RX",
+      "line": 59,
+      "vector": 59
+    },
+    {
+      "name": "UART3_TX",
+      "line": 60,
+      "vector": 60
+    },
+    {
+      "name": "UART3_ERR",
+      "line": 61,
+      "vector": 61
+    },
+    {
+      "name": "I2C1_SLAVE",
+      "line": 65,
+      "vector": 65
+    },
+    {
+      "name": "I2C1_MASTER",
+      "line": 66,
+      "vector": 66
+    },
+    {
+      "name": "I2C1_BUS",
+      "line": 67,
+      "vector": 67
+    },
+    {
+      "name": "I2C2_SLAVE",
+      "line": 68,
+      "vector": 68
+    },
+    {
+      "name": "I2C2_MASTER",
+      "line": 69,
+      "vector": 69
+    },
+    {
+      "name": "I2C2_BUS",
+      "line": 70,
+      "vector": 70
+    },
+    {
+      "name": "I2C3_SLAVE",
+      "line": 71,
+      "vector": 71
+    },
+    {
+      "name": "I2C3_MASTER",
+      "line": 72,
+      "vector": 72
+    },
+    {
+      "name": "I2C3_BUS",
+      "line": 73,
+      "vector": 73
+    },
+    {
+      "name": "CCP1",
+      "line": 74,
+      "vector": 74
+    },
+    {
+      "name": "CCT1",
+      "line": 75,
+      "vector": 75
+    },
+    {
+      "name": "CCP2",
+      "line": 76,
+      "vector": 76
+    },
+    {
+      "name": "CCT2",
+      "line": 77,
+      "vector": 77
+    },
+    {
+      "name": "CCP3",
+      "line": 78,
+      "vector": 78
+    },
+    {
+      "name": "CCT3",
+      "line": 79,
+      "vector": 79
+    },
+    {
+      "name": "CCP4",
+      "line": 80,
+      "vector": 80
+    },
+    {
+      "name": "CCT4",
+      "line": 81,
+      "vector": 81
+    },
+    {
+      "name": "CCP5",
+      "line": 82,
+      "vector": 82
+    },
+    {
+      "name": "CCT5",
+      "line": 83,
+      "vector": 83
+    },
+    {
+      "name": "CCP6",
+      "line": 84,
+      "vector": 84
+    },
+    {
+      "name": "CCT6",
+      "line": 85,
+      "vector": 85
+    },
+    {
+      "name": "CCP7",
+      "line": 86,
+      "vector": 86
+    },
+    {
+      "name": "CCT7",
+      "line": 87,
+      "vector": 87
+    },
+    {
+      "name": "CCP8",
+      "line": 88,
+      "vector": 88
+    },
+    {
+      "name": "CCT8",
+      "line": 89,
+      "vector": 89
+    },
+    {
+      "name": "CCP9",
+      "line": 90,
+      "vector": 90
+    },
+    {
+      "name": "CCT9",
+      "line": 91,
+      "vector": 91
+    },
+    {
+      "name": "FRC_TUNE",
+      "line": 92,
+      "vector": 92
+    },
+    {
+      "name": "NVM",
+      "line": 94,
+      "vector": 94
+    },
+    {
+      "name": "PERFORMANCE_COUNTER",
+      "line": 95,
+      "vector": 95
+    },
+    {
+      "name": "ECCSB_ERR",
+      "line": 97,
+      "vector": 97
+    },
+    {
+      "name": "DMA0",
+      "line": 98,
+      "vector": 98
+    },
+    {
+      "name": "DMA1",
+      "line": 99,
+      "vector": 99
+    },
+    {
+      "name": "DMA2",
+      "line": 100,
+      "vector": 100
+    },
+    {
+      "name": "DMA3",
+      "line": 101,
+      "vector": 101
+    }
+  ],
+  "exceptions": [],
+  "instances": [
+    {
+      "name": "ADC",
+      "module": "ADC",
+      "ip": "adc_stub",
+      "ip_id": "adc_stub",
+      "ip_version": "1",
+      "base": 528490752,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CCP1",
+      "module": "CCP",
+      "ip": "ccp_stub",
+      "ip_id": "ccp_stub",
+      "ip_version": "1",
+      "base": 528482560,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CDAC1",
+      "module": "CDAC",
+      "ip": "cdac_stub",
+      "ip_id": "cdac_stub",
+      "ip_version": "1",
+      "base": 528491392,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CFG",
+      "module": "CFG",
+      "ip": "cfg_stub",
+      "ip_id": "cfg_stub",
+      "ip_version": "1",
+      "base": 528492816,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CLC1",
+      "module": "CLC",
+      "ip": "clc_stub",
+      "ip_id": "clc_stub",
+      "ip_version": "1",
+      "base": 528491648,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CMP",
+      "module": "CMP",
+      "ip": "cmp_stub",
+      "ip_id": "cmp_stub",
+      "ip_version": "1",
+      "base": 528491264,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CORE",
+      "module": "CORE",
+      "ip": "core_stub",
+      "ip_id": "core_stub",
+      "ip_version": "1",
+      "base": 0,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "CRU",
+      "module": "CRU",
+      "ip": "cru_stub",
+      "ip_id": "cru_stub",
+      "ip_version": "1",
+      "base": 528492160,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "DMAC",
+      "module": "DMAC",
+      "ip": "dmac_stub",
+      "ip_id": "dmac_stub",
+      "ip_version": "1",
+      "base": 528517376,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "FUSECONFIG",
+      "module": "FUSECONFIG",
+      "ip": "fuseconfig_stub",
+      "ip_id": "fuseconfig_stub",
+      "ip_version": "1",
+      "base": 532682688,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "GPIO",
+      "module": "GPIO",
+      "ip": "gpio_stub",
+      "ip_id": "gpio_stub",
+      "ip_version": "1",
+      "base": 528492816,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "HLVD",
+      "module": "HLVD",
+      "ip": "hlvd_stub",
+      "ip_id": "hlvd_stub",
+      "ip_version": "1",
+      "base": 528492832,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "I2C1",
+      "module": "I2C",
+      "ip": "i2c_stub",
+      "ip_id": "i2c_stub",
+      "ip_version": "1",
+      "base": 528487680,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "INT",
+      "module": "INT",
+      "ip": "int_stub",
+      "ip_id": "int_stub",
+      "ip_version": "1",
+      "base": 528492816,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "NVM",
+      "module": "NVM",
+      "ip": "nvm_stub",
+      "ip_id": "nvm_stub",
+      "ip_version": "1",
+      "base": 528492848,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RCON",
+      "module": "RCON",
+      "ip": "rcon_stub",
+      "ip_id": "rcon_stub",
+      "ip_version": "1",
+      "base": 528492160,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "RTCC",
+      "module": "RTCC",
+      "ip": "rtcc_stub",
+      "ip_id": "rtcc_stub",
+      "ip_version": "1",
+      "base": 528482304,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "SPI1",
+      "module": "SPI",
+      "ip": "spi_stub",
+      "ip_id": "spi_stub",
+      "ip_version": "1",
+      "base": 528515328,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TMR1",
+      "module": "TMR1",
+      "ip": "tmr1_stub",
+      "ip_id": "tmr1_stub",
+      "ip_version": "1",
+      "base": 528515072,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "TMR2",
+      "module": "TMR",
+      "ip": "tmr_stub",
+      "ip_id": "tmr_stub",
+      "ip_version": "1",
+      "base": 528515136,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "UART1",
+      "module": "UART",
+      "ip": "uart_stub",
+      "ip_id": "uart_stub",
+      "ip_version": "1",
+      "base": 528488448,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "UDID",
+      "module": "UDID",
+      "ip": "udid_stub",
+      "ip_id": "udid_stub",
+      "ip_version": "1",
+      "base": 532944960,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "USB",
+      "module": "USB",
+      "ip": "usb_stub",
+      "ip_id": "usb_stub",
+      "ip_version": "1",
+      "base": 528516160,
+      "slot_size": 1024,
+      "params": {}
+    },
+    {
+      "name": "WDT",
+      "module": "WDT",
+      "ip": "wdt_stub",
+      "ip_id": "wdt_stub",
+      "ip_version": "1",
+      "base": 528497040,
+      "slot_size": 1024,
+      "params": {}
+    }
+  ],
+  "ips": {},
+  "signals": [],
+  "gclk_channels": [],
+  "dmac_triggers": [],
+  "events": {
+    "generators": [],
+    "users": []
+  }
+}

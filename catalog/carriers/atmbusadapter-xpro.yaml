@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# mikroBUS Xplained Pro Adapter (ATMBUSADAPTER-XPRO).
+id: atmbusadapter-xpro
+part: ATMBUSADAPTER-XPRO
+name: mikroBUS Xplained Pro Adapter
+category: adapter
+source: "Microchip ATMBUSADAPTER-XPRO User Guide (DS50002671A)"
+size_mm: [55.6007, 30.0]
+origin_mm: [-5.6007, 30.0]
+header_at_mm: [-2.7, 15.0]
+host_socket:
+  kind: xpro_ext
+connectors:
+  mb1:
+    kind: mikrobus
+    id: mikroBUS
+    ref: J2/J3
+    socket: {at_mm: [30.312, 15.0], rotation: 90}
+    pin_map:
+      AN: ADC+
+      RST: GPIO1
+      CS: SPI_SS_A
+      SCK: SPI_SCK
+      MISO: SPI_MISO
+      MOSI: SPI_MOSI
+      PWM: PWM+
+      INT: IRQ
+      RX: UART_RX
+      TX: UART_TX
+      SCL: I2C_SCL
+      SDA: I2C_SDA
+pullups: []
+parts:
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

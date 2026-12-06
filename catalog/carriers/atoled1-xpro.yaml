@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# OLED1 Xplained Pro Extension Wing (ATOLED1-XPRO).
+id: atoled1-xpro
+part: ATOLED1-XPRO
+name: OLED1 Xplained Pro Wing
+category: wing
+source: "Microchip OLED1 Xplained Pro User Guide (DS50002658)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: oled
+    name: SSD1306 128x32 SPI OLED (UG-2832HSWEG04)
+    chip: SSD1306
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      DC: GPIO1
+      RST: GPIO2
+  - id: led1
+    name: LED1
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: led2
+    name: LED2
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM-}
+  - id: led3
+    name: LED3
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: SPI_SS_B}
+  - id: button1
+    name: BUTTON1
+    chip: BUTTON
+    bus: gpio
+    active_low: true
+    pins: {SW: IRQ}
+  - id: button2
+    name: BUTTON2
+    chip: BUTTON
+    bus: gpio
+    active_low: true
+    pins: {SW: ADC+}
+  - id: button3
+    name: BUTTON3
+    chip: BUTTON
+    bus: gpio
+    active_low: true
+    pins: {SW: ADC-}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

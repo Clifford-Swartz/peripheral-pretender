@@ -1,0 +1,61 @@
+{
+  "id": "dm320210",
+  "name": "SAM E54 Curiosity Ultra (DM320210)",
+  "machine": "same54-cultra-v1",
+  "kit": {
+    "qemu": "mchp-kit",
+    "vcom": 1
+  },
+  "device": "atsame54p20a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Board wiring from Harmony 3 BSP sam_e54_cult and user guide DS70005405A (Rev 1 EDBG sibling of EV66Z56A v2). ATSAME54P20A core IPs validated against DS60001507; Ethernet, CAN, QSPI flash, SD, graphics, X32 audio, EEPROM, ATECC608 and temperature sensor are not modelled."
+  },
+  "demo_elf": "firmware/hello/build/sam_e54_cult_v1/blinky.elf",
+  "crystals": {
+    "XOSC1": 12000000,
+    "XOSC32K": 32768
+  },
+  "vcom": "SERCOM1 (PC27/PC28), EDBG virtual COM port",
+  "source": "Microchip Harmony 3 BSP (boards/sam_e54_cult/config/bsp.py), user guide DS70005405A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    135.0
+  ],
+  "size_mm": [
+    90.0,
+    135.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED1",
+      "at_mm": [
+        6.09,
+        112.56
+      ],
+      "pin": "PC21",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SWITCH1",
+      "at_mm": [
+        57.0,
+        130.1
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PD00"
+    }
+  ],
+  "headers": []
+}

@@ -1,0 +1,7 @@
+# Auto-generated ATDF profile for CEC1736_S0_2HW
+device: CEC1736_S0_2HW
+references:
+- ATDF CEC1736_S0_2HW.atdf
+silicon_revisions:
+  atdf: 0
+nvm_rows: []

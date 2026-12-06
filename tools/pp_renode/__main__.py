@@ -22,6 +22,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("board", help="board id (tools/pp_web/boards/<id>)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--revision", type=int)
+    p.add_argument("--carrier", help="carrier board id (e.g. ev58g97a, ac164162)")
+    p.add_argument("--wing", action="append", default=[], help="Xplained Pro wing id (e.g. atoled1-xpro)")
+    p.add_argument("--click", action="append", default=[], metavar="SLOT=ID")
     p.add_argument('--nvm-timing-profile', choices=['observed-nominal', 'published-max'])
     r = sub.add_parser("run", help="run an ELF on the board's platform")
     r.add_argument("elf", type=Path)
@@ -64,7 +67,10 @@ def main(argv: list[str] | None = None) -> int:
         return lockstep.main(argv[1:])
     args = ap.parse_args(argv)
     if args.command == "platform":
-        plat = generate(args.board, args.out, revision=args.revision, nvm_timing_profile=args.nvm_timing_profile)
+        p_clicks = dict(c.split("=", 1) for c in args.click)
+        plat = generate(args.board, args.out, revision=args.revision,
+                        clicks=p_clicks or None, carrier=args.carrier, wings=args.wing or None,
+                        nvm_timing_profile=args.nvm_timing_profile)
         print(f"{plat.repl} ({len(plat.pydev)} register blocks, console "
               f"{plat.console or 'none'})")
         return 0

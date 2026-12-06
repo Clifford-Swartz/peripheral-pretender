@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# WINC1500 Wi-Fi Xplained Pro Extension Wing (ATWINC1500-XPRO).
+id: atwinc1500-xpro
+part: ATWINC1500-XPRO
+name: WINC1500 Wi-Fi Xplained Pro Wing
+category: wing
+source: "Microchip ATWINC1500-XPRO User Guide (DS50002705)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: wifi
+    name: ATWINC1500B 802.11 b/g/n Wi-Fi Network Controller
+    chip: ATWINC1500
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      RESETN: GPIO2
+      CHIP_EN: SPI_SS_B
+      WAKE: GPIO1
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

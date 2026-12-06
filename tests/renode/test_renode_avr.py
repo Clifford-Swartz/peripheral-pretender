@@ -100,10 +100,12 @@ def test_platform_from_the_descriptor(tmp_path):
     assert "ccl: Miscellaneous.PP_RegBlock @ sysbus 0x8001C0" in repl
 
 
-def test_other_avr_kits_stay_qemus(tmp_path):
-    """AVR Dx/Lx/Sx and tinyAVR need models Renode does not have yet"""
-    with pytest.raises(ValueError, match="cover avr64ea48 only"):
-        generate("dm164151", tmp_path)
+def test_other_avr_kits_generate_on_renode(tmp_path):
+    """AVR Dx/Lx/Sx and tinyAVR now also generate Renode AVR8X platforms."""
+    plat = generate("dm164151", tmp_path)
+    repl = plat.repl.read_text(encoding="utf-8")
+    assert 'cpu: CPU.PP_AvrCpu @ sysbus' in repl
+    assert 'cpuType: "avrxt128"' in repl
 
 
 def test_core_lockstep_with_pp_qemu():

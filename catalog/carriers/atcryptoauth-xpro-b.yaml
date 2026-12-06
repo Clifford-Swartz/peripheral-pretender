@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# CryptoAuth Xplained Pro Wing (ATCRYPTOAUTH-XPRO-B).
+id: atcryptoauth-xpro-b
+part: ATCRYPTOAUTH-XPRO-B
+name: CryptoAuth Xplained Pro Wing
+category: wing
+source: "Microchip CryptoAuth Xplained Pro User Guide (DS50002656)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: atecc608
+    name: ATECC608B CryptoAuthentication Device
+    chip: ATECC608B
+    bus: i2c
+    address: 0x60
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: atsha204
+    name: ATSHA204A CryptoAuthentication Device
+    chip: ATSHA204A
+    bus: i2c
+    address: 0x64
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

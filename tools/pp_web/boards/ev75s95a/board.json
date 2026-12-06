@@ -1,0 +1,58 @@
+{
+  "id": "ev75s95a",
+  "name": "SAM-IoT WG Development Board (EV75S95A)",
+  "machine": "sam-iot-wg",
+  "kit": {
+    "qemu": "mchp-kit",
+    "vcom": 5
+  },
+  "device": "atsamd21g18a",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Not run on silicon. Board wiring from Microchip Harmony 3 BSP sam_d21_iot (LED_RED PA25 active low, SW0 PA00, nEDBG VCOM on SERCOM5 PB02/PB03, crystal- less DFLL48M). ATSAMD21G18A core IPs validated against DS40001882H; ATWINC1510 Wi-Fi, ATECC608A, MCP9808 and TEMT6000 sensors are not modelled."
+  },
+  "demo_elf": "firmware/hello/build/sam_d21_iot/blinky.elf",
+  "crystals": {},
+  "vcom": "SERCOM5 (PB02/PB03), nEDBG virtual COM port",
+  "source": "Microchip Harmony 3 BSP (boards/sam_d21_iot/config/bsp.py), user guide DS50002974A",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [
+    0.0,
+    68.0
+  ],
+  "size_mm": [
+    28.0,
+    68.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "LED_RED",
+      "at_mm": [
+        12.0,
+        56.0
+      ],
+      "pin": "PA25",
+      "active_low": true,
+      "color": "#ffc400"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW0",
+      "at_mm": [
+        18.0,
+        62.0
+      ],
+      "size_mm": [
+        6.2,
+        6.4
+      ],
+      "action": "sw0",
+      "pin": "PA00"
+    }
+  ],
+  "headers": []
+}

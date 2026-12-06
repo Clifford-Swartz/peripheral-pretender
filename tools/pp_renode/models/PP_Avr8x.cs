@@ -230,7 +230,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(r.Name != "MCLKSTATUS") return stored;
             var x32 = (Reg8("XOSC32KCTRLA") & 1) != 0;
             var xhf = (Reg8("XOSCHFCTRLA") & 1) != 0 && xoschfHz != 0;
-            return FieldMask("MCLKSTATUS", "OSCHFS") | FieldMask("MCLKSTATUS", "OSC32KS") |
+            return FieldMask("MCLKSTATUS", "OSCHFS") | FieldMask("MCLKSTATUS", "OSC20MS") |
+                   FieldMask("MCLKSTATUS", "OSC32KS") |
                    (x32 ? FieldMask("MCLKSTATUS", "XOSC32KS") : 0) | (xhf ? FieldMask("MCLKSTATUS", "EXTS") : 0);
         }
 

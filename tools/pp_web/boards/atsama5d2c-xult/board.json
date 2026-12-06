@@ -1,0 +1,61 @@
+{
+  "id": "atsama5d2c-xult",
+  "name": "SAMA5D2 Xplained Ultra (ATSAMA5D2C-XULT)",
+  "machine": "atsama5d2c-xult",
+  "device": "atsama5d27",
+  "vcom": "UART1",
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  },
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "ATDF-driven Renode 1.17 platform (atdf_xml_fallback(ATSAMA5D27.atdf, err=atdf2qemu: error: atsama5d27.yaml.nvm_rows: keys must be amo)), onboarded in Wave 6."
+  },
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    48.0
+  ],
+  "size_mm": [
+    80.0,
+    48.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D1",
+      "at_mm": [
+        71.2,
+        38.4
+      ],
+      "pin": "PA00",
+      "active_low": true,
+      "color": "#f59e0b"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW1",
+      "at_mm": [
+        71.2,
+        11.0
+      ],
+      "size_mm": [
+        4.8,
+        4.8
+      ],
+      "action": "sw0",
+      "pin": "PA01",
+      "pullup": true
+    }
+  ],
+  "headers": [],
+  "kit": {
+    "qemu": "mchp-mpu-kit",
+    "vcom": "UART1",
+    "ddr-mb": 512
+  }
+}

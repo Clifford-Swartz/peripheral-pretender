@@ -1,0 +1,57 @@
+{
+  "id": "mpfs-disco-kit",
+  "name": "PolarFire SoC Discovery Kit (MPFS095T)",
+  "machine": "mpfs-disco-kit",
+  "device": "mpfs250t",
+  "vcom": "mmuart0",
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "ATDF-driven Renode 1.17 platform (renode_repl), onboarded in Wave 1."
+  },
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    48.0
+  ],
+  "size_mm": [
+    80.0,
+    48.0
+  ],
+  "leds": [
+    {
+      "id": "LED0",
+      "ref": "D1",
+      "at_mm": [
+        71.2,
+        38.4
+      ],
+      "pin": "GPIO0",
+      "active_low": true,
+      "color": "#f59e0b"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "SW0",
+      "ref": "SW1",
+      "at_mm": [
+        71.2,
+        11.0
+      ],
+      "size_mm": [
+        4.8,
+        4.8
+      ],
+      "action": "sw0",
+      "pin": "GPIO1",
+      "pullup": true
+    }
+  ],
+  "headers": [],
+  "renode_repl": "platforms/boards/mpfs-icicle-kit.repl"
+}

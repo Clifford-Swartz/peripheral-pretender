@@ -1,0 +1,29 @@
+{
+  "id": "dm320209",
+  "name": "PIC32MZ EF Curiosity 2.0 (DM320209)",
+  "machine": "pic32mz-ef-curiosity2",
+  "engine": "pp-renode",
+  "device": "pic32mz2048efm144",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Runs on MIT Renode 1.17.0 using clean-room PP_Mips32 (MIPS32r2 / microAptiv KSEG0/KSEG1), PP_Pic32Uart (UART6 @ 0xBF822A00, MCP2221A USB-UART), and PP_Pic32Port (PORTJ LED1=RJ7, SW1=RJ4). Bare-metal MIPS32 hello.elf verified over UART6."
+  },
+  "demo_elf": "firmware/mips-hello/build/pic32mz_ef_curiosity2/hello.elf",
+  "crystals": {
+    "POSC": 24000000,
+    "SOSC": 32768
+  },
+  "vcom": "UART6 (RF2/RF8, 0xBF822A00), MCP2221A USB-UART",
+  "source": "Microchip PIC32MZ EF Curiosity 2.0 User Guide (DS70005400B) + PIC32MZ2048EFM144 DS60001320G",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [0.0, 115.0],
+  "size_mm": [105.0, 115.0],
+  "leds": [
+    {"id": "LED0", "ref": "LED1", "at_mm": [18.0, 102.0], "pin": "RJ7", "active_low": true, "color": "#ff3b30"}
+  ],
+  "buttons": [
+    {"id": "SW0", "ref": "SW1", "at_mm": [36.0, 102.0], "size_mm": [6.2, 6.4], "action": "sw0", "pin": "RJ4", "pullup": true}
+  ],
+  "headers": []
+}

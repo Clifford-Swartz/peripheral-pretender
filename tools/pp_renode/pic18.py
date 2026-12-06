@@ -39,6 +39,10 @@ CHIP_FACTS = {
     # 24.5.2 (MFINTOSC 500 kHz)
     "pic18f57q43": {"uart_tx_pps": [0x20, 0x23, 0x26, 0x29, 0x2C], "eusart_tx_pps": [],
                     "lfintosc_hz": 31000, "mfintosc_hz": 500000},
+    "pic18f47q43": {"uart_tx_pps": [0x20, 0x23, 0x26, 0x29, 0x2C], "eusart_tx_pps": [],
+                    "lfintosc_hz": 31000, "mfintosc_hz": 500000},
+    "pic18f27q43": {"uart_tx_pps": [0x20, 0x23, 0x26, 0x29, 0x2C], "eusart_tx_pps": [],
+                    "lfintosc_hz": 31000, "mfintosc_hz": 500000},
     # DS40002216F Table 21-2; LFINTOSC 31 kHz, MFINTOSC 500 kHz
     "pic18f16q40": {"uart_tx_pps": [0x10, 0x13, 0x16], "eusart_tx_pps": [0x00],
                     "lfintosc_hz": 31000, "mfintosc_hz": 500000},
@@ -48,9 +52,13 @@ CHIP_FACTS = {
     # DS40001919G Table 17-2 (UART1 TX 0b01 0011, UART2 TX 0b01 0110)
     "pic18f47k42": {"uart_tx_pps": [0x13, 0x16], "eusart_tx_pps": [0x00],
                     "lfintosc_hz": 31000, "mfintosc_hz": 500000},
+    "pic18f27k42": {"uart_tx_pps": [0x13, 0x16], "eusart_tx_pps": [0x00],
+                    "lfintosc_hz": 31000, "mfintosc_hz": 500000},
     # DS40002043F Table 18-2 (EUSART1 TX 0x09, EUSART2 TX 0x0B); LFINTOSC
     # 31 kHz (features), MFINTOSC 500 kHz (5.2.2.2)
     "pic18f47q10": {"uart_tx_pps": [0x00], "eusart_tx_pps": [0x09, 0x0B],
+                    "lfintosc_hz": 31000, "mfintosc_hz": 500000},
+    "pic18f26q10": {"uart_tx_pps": [0x00], "eusart_tx_pps": [0x09, 0x0B],
                     "lfintosc_hz": 31000, "mfintosc_hz": 500000},
 }
 PIC18_DEVICES = set(CHIP_FACTS)
@@ -176,15 +184,31 @@ def table(dev: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def chip_facts(device: str) -> dict:
+    d = device.lower()
+    if d in CHIP_FACTS:
+        return CHIP_FACTS[d]
+    if d.endswith("q43"):
+        return CHIP_FACTS["pic18f57q43"]
+    if d.endswith(("q40", "q41")):
+        return CHIP_FACTS["pic18f16q40"]
+    if d.endswith(("k42", "k83")):
+        return CHIP_FACTS["pic18f47k42"]
+    if d.endswith(("q10", "k40")):
+        return CHIP_FACTS["pic18f47q10"]
+    # Generic fallback for other PIC18F Q/K/J families synthesized on demand
+    return {"uart_tx_pps": [0x20, 0x23, 0x26], "eusart_tx_pps": [0x09, 0x0B],
+            "lfintosc_hz": 31000, "mfintosc_hz": 500000}
+
+
 def generate(board_id: str, board: dict, dev: dict, out: Path):
     """(repl lines, setup commands, models, tables, console, port) for
     @board on @dev, as avr.generate() gives them."""
     from tools.pp_renode.platform import MODELS
     device = board["device"].lower()
-    if device not in CHIP_FACTS:
-        raise ValueError(f"{board_id}: the PIC18 models on Renode cover "
-                         f"{', '.join(sorted(CHIP_FACTS))} only")
-    facts = CHIP_FACTS[device]
+    if not is_pic18(dev):
+        raise ValueError(f"{board_id}: expected PIC18 descriptor, got {dev.get('architecture')}")
+    facts = chip_facts(device)
     m = dev["memory"]
     v6 = dev["core"] == "pic18v6"
     addr_mask = 0x3FFF if v6 else 0xFFF

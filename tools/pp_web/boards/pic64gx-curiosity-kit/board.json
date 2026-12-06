@@ -1,0 +1,29 @@
+{
+  "id": "pic64gx-curiosity-kit",
+  "name": "PIC64GX1000 Curiosity Kit (EV19W86A)",
+  "machine": "pic64gx-curiosity-kit",
+  "engine": "pp-renode",
+  "renode_repl": "platforms/boards/mpfs-icicle-kit.repl",
+  "device": "pic64gx1000",
+  "fidelity": {
+    "level": "datasheet",
+    "checked": "Runs on MIT Renode 1.17.0 using Microchip/Antmicro polarfire-soc.repl (E51 + 4x U54 RV64GC harts, PLIC, CLINT, MMUART0-4, GPIO2, QSPI, PAC1934). Bare-metal RV64 hello.elf verified over MMUART0."
+  },
+  "demo_elf": "firmware/riscv-hello/build/pic64gx_curiosity/hello.elf",
+  "crystals": {
+    "REFCLK": 125000000
+  },
+  "vcom": "MMUART0 (0x20000000), USB-UART bridge",
+  "source": "Microchip PIC64GX1000 Curiosity Kit User Guide (DS50003711) + Renode platforms/boards/mpfs-icicle-kit.repl",
+  "image": "top.png",
+  "px_per_mm": 20,
+  "origin_mm": [0.0, 56.0],
+  "size_mm": [85.0, 56.0],
+  "leds": [
+    {"id": "LED0", "ref": "LED0", "at_mm": [14.0, 48.0], "pin": "GPIO2_16", "active_low": false, "color": "#22cc66"}
+  ],
+  "buttons": [
+    {"id": "SW0", "ref": "SW1", "at_mm": [28.0, 48.0], "size_mm": [6.2, 6.4], "action": "sw0", "pin": "GPIO2_30", "pullup": true}
+  ],
+  "headers": []
+}

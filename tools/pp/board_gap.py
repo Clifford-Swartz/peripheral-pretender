@@ -319,8 +319,14 @@ def price(kit: Kit, known: set[str], seen: dict) -> None:
 
 
 def load_kits(path: Path = CATALOG) -> list[Kit]:
+    import dataclasses
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return [Kit(**k) for k in raw["kits"]]
+    allowed = {f.name for f in dataclasses.fields(Kit)}
+    return [
+        Kit(**{key: val for key, val in k.items() if key in allowed})
+        for k in raw["kits"]
+        if k.get("device")
+    ]
 
 
 def survey(kits: list[Kit]) -> list[str]:
