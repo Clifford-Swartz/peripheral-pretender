@@ -1,0 +1,2486 @@
+From ab698d7d2ba9b3c8cf6215f3ad7d21a4897080df Mon Sep 17 00:00:00 2001
+From: Peripheral Pretender <pp@localhost>
+Date: Sun, 6 Dec 2026 11:36:53 -0700
+Subject: [PATCH] arch/dspic33a: add Microchip dsPIC33A (33Axxx) native tlib
+ CPU core
+
+---
+ arch/dspic33a/arch_callbacks.c |   10 +
+ arch/dspic33a/arch_callbacks.h |   11 +
+ arch/dspic33a/arch_exports.c   |   59 ++
+ arch/dspic33a/arch_exports.h   |   24 +
+ arch/dspic33a/cpu.h            |  190 ++++++
+ arch/dspic33a/cpu_registers.c  |  101 +++
+ arch/dspic33a/cpu_registers.h  |   28 +
+ arch/dspic33a/helper.c         |  767 +++++++++++++++++++++
+ arch/dspic33a/helper.h         |   35 +
+ arch/dspic33a/translate.c      | 1169 ++++++++++++++++++++++++++++++++
+ 10 files changed, 2394 insertions(+)
+ create mode 100644 arch/dspic33a/arch_callbacks.c
+ create mode 100644 arch/dspic33a/arch_callbacks.h
+ create mode 100644 arch/dspic33a/arch_exports.c
+ create mode 100644 arch/dspic33a/arch_exports.h
+ create mode 100644 arch/dspic33a/cpu.h
+ create mode 100644 arch/dspic33a/cpu_registers.c
+ create mode 100644 arch/dspic33a/cpu_registers.h
+ create mode 100644 arch/dspic33a/helper.c
+ create mode 100644 arch/dspic33a/helper.h
+ create mode 100644 arch/dspic33a/translate.c
+
+diff --git a/arch/dspic33a/arch_callbacks.c b/arch/dspic33a/arch_callbacks.c
+new file mode 100644
+index 00000000..9d884942
+--- /dev/null
++++ b/arch/dspic33a/arch_callbacks.c
+@@ -0,0 +1,10 @@
++/*
++ * Microchip dsPIC33A weak callback defaults for tlib.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++#include "callbacks.h"
++#include "arch_callbacks.h"
++
++DEFAULT_VOID_HANDLER2(void tlib_dspic33a_event, int32_t event, int32_t arg)
+diff --git a/arch/dspic33a/arch_callbacks.h b/arch/dspic33a/arch_callbacks.h
+new file mode 100644
+index 00000000..bbcaa687
+--- /dev/null
++++ b/arch/dspic33a/arch_callbacks.h
+@@ -0,0 +1,11 @@
++/*
++ * Microchip dsPIC33A callbacks into the emulator (Renode [Export] methods).
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++#pragma once
++
++#include <stdint.h>
++
++void tlib_dspic33a_event(int32_t event, int32_t arg);
+diff --git a/arch/dspic33a/arch_exports.c b/arch/dspic33a/arch_exports.c
+new file mode 100644
+index 00000000..35d46dff
+--- /dev/null
++++ b/arch/dspic33a/arch_exports.c
+@@ -0,0 +1,59 @@
++/*
++ * Microchip dsPIC33A exports callable from Renode C# (PP_Dspic33aCpu).
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++#include <stdint.h>
++
++#include "cpu.h"
++#include "arch_exports.h"
++#include "unwind.h"
++
++void tlib_dspic33a_set_irq_line(int32_t line, int32_t level)
++{
++    dspic33a_set_irq_line(cpu, line, level);
++}
++EXC_VOID_2(tlib_dspic33a_set_irq_line, int32_t, line, int32_t, level)
++
++void tlib_dspic33a_set_pending_irq(int32_t vector, int32_t level)
++{
++    dspic33a_set_pending_irq(cpu, vector, level);
++}
++EXC_VOID_2(tlib_dspic33a_set_pending_irq, int32_t, vector, int32_t, level)
++
++uint32_t tlib_dspic33a_get_state(int32_t which)
++{
++    switch (which) {
++        case DSPIC33A_STATE_RESET_PC:      return cpu->reset_pc;
++        case DSPIC33A_STATE_IVT_BASE:      return cpu->ivt_base;
++        case DSPIC33A_STATE_SP_RESET:      return cpu->sp_reset;
++        case DSPIC33A_STATE_IPL:           return cpu->sr_ipl;
++        case DSPIC33A_STATE_BOOT_FROM_VEC: return cpu->boot_from_vec;
++        case DSPIC33A_STATE_IRQ_VECTOR:    return (uint32_t)cpu->irq_vector;
++        case DSPIC33A_STATE_IRQ_LEVEL:     return (uint32_t)cpu->irq_level;
++        default:                           return 0;
++    }
++}
++EXC_INT_1(uint32_t, tlib_dspic33a_get_state, int32_t, which)
++
++void tlib_dspic33a_set_state(int32_t which, uint32_t value)
++{
++    switch (which) {
++        case DSPIC33A_STATE_RESET_PC:
++            cpu->reset_pc = value & ~1u;
++            break;
++        case DSPIC33A_STATE_IVT_BASE:
++            cpu->ivt_base = value & ~3u;
++            break;
++        case DSPIC33A_STATE_SP_RESET:
++            cpu->sp_reset = value & ~3u;
++            break;
++        case DSPIC33A_STATE_BOOT_FROM_VEC:
++            cpu->boot_from_vec = value ? 1u : 0u;
++            break;
++        default:
++            break;
++    }
++}
++EXC_VOID_2(tlib_dspic33a_set_state, int32_t, which, uint32_t, value)
+diff --git a/arch/dspic33a/arch_exports.h b/arch/dspic33a/arch_exports.h
+new file mode 100644
+index 00000000..d08090d4
+--- /dev/null
++++ b/arch/dspic33a/arch_exports.h
+@@ -0,0 +1,24 @@
++/*
++ * Microchip dsPIC33A exports callable from Renode C# (PP_Dspic33aCpu).
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++#pragma once
++
++#include <stdint.h>
++
++enum Dspic33aStateId {
++    DSPIC33A_STATE_RESET_PC      = 0,
++    DSPIC33A_STATE_IVT_BASE      = 1,
++    DSPIC33A_STATE_SP_RESET      = 2,
++    DSPIC33A_STATE_IPL           = 3,
++    DSPIC33A_STATE_BOOT_FROM_VEC = 4,
++    DSPIC33A_STATE_IRQ_VECTOR    = 5,
++    DSPIC33A_STATE_IRQ_LEVEL     = 6,
++};
++
++void tlib_dspic33a_set_irq_line(int32_t line, int32_t level);
++void tlib_dspic33a_set_pending_irq(int32_t vector, int32_t level);
++uint32_t tlib_dspic33a_get_state(int32_t which);
++void tlib_dspic33a_set_state(int32_t which, uint32_t value);
+diff --git a/arch/dspic33a/cpu.h b/arch/dspic33a/cpu.h
+new file mode 100644
+index 00000000..8fbf51bb
+--- /dev/null
++++ b/arch/dspic33a/cpu.h
+@@ -0,0 +1,190 @@
++/*
++ * Microchip dsPIC33A (33Axxx / dsPIC33AK / PIC32AK) CPU definitions for tlib.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, see
++ * <http://www.gnu.org/licenses/lgpl-2.1.html>
++ *
++ * dsPIC33A uses a flat 32-bit byte-addressed unified memory space with
++ * mixed 16-bit (bit 15 == 0) and 32-bit (4-byte aligned, bit 31 == 1)
++ * instructions, 16x 32-bit working registers W0-W15 (W15 = upward-growing SP),
++ * 32-bit PC/SR/SPLIM/CORCON/INTCON/RCOUNT/DCOUNT, and two 64-bit accumulators.
++ */
++#pragma once
++
++#if (TARGET_LONG_BITS != 32)
++#error "dsPIC33A is built as a 32-bit target."
++#endif
++
++#include "cpu_registers.h"
++#include "cpu-defs.h"
++
++#define TARGET_PAGE_BITS            10
++#define TARGET_PHYS_ADDR_SPACE_BITS 32
++#define TARGET_VIRT_ADDR_SPACE_BITS 32
++
++#define NB_MMU_MODES      1
++#define MMU_MODE0_SUFFIX  _flat
++#define DSPIC33A_MMU_IDX  0
++
++/* Exceptions */
++#define EXCP_DSPIC33A_IRQ     1
++#define EXCP_DSPIC33A_ILLEGAL 2
++
++/* SR bits */
++#define DSPIC33A_SR_C   (1u << 0)
++#define DSPIC33A_SR_Z   (1u << 1)
++#define DSPIC33A_SR_OV  (1u << 2)
++#define DSPIC33A_SR_N   (1u << 3)
++#define DSPIC33A_SR_RA  (1u << 4)
++#define DSPIC33A_SR_IPL (7u << 5)
++#define DSPIC33A_SR_DC  (1u << 8)
++
++/* TB flags */
++#define DSPIC33A_TB_RA  (1u << 0) /* REPEAT loop active on next instruction */
++
++/* Core SFR window (p33AK*.gld: 0x00..0x3F) */
++#define DSPIC33A_CORE_SFR_END 0x40u
++
++typedef struct DisasContext DisasContext;
++
++typedef struct CPUState {
++    uint32_t w[16];     /* W0-W15, 32-bit each (W15 = SP, grows upward) */
++    uint32_t pc;        /* 32-bit byte PC, bit 0 clear */
++
++    /* SR split into individual flags for fast TCG codegen */
++    uint32_t sr_c;
++    uint32_t sr_z;
++    uint32_t sr_ov;
++    uint32_t sr_n;
++    uint32_t sr_ra;
++    uint32_t sr_ipl;
++    uint32_t sr_dc;
++    uint32_t sr_hi;     /* upper bits SR<31:9> */
++
++    /* Core control / DSP registers */
++    uint64_t acc[2];    /* 64-bit accumulators A and B */
++    uint32_t splim;
++    uint32_t corcon;
++    uint32_t intcon;
++    uint32_t rcount;
++    uint32_t dcount;
++    uint32_t disiipl;
++    uint32_t fcr;
++    uint32_t modcon;
++    uint32_t xmodsrt;
++    uint32_t xmodend;
++    uint32_t ymodsrt;
++    uint32_t ymodend;
++    uint32_t xbrev;
++    uint32_t pctrap;
++    uint32_t fex;
++    uint32_t fex2;
++    uint32_t pchold;
++    uint32_t vfa;
++
++    /* Interrupt state (up to 256 external vector lines via OnGPIO) */
++    uint32_t irq_pending[8]; /* 256-bit bitmap of asserted vector lines */
++    int32_t irq_vector;      /* explicit pending vector or -1 */
++    int32_t irq_level;       /* priority 1..7 */
++    uint32_t active_vector;  /* vector being dispatched */
++
++    /* Preserved across cpu_reset() */
++    uint32_t reset_pc;       /* Reset PC (default 0x800000; 0xC00000 on 256/512 parts) */
++    uint32_t ivt_base;       /* IVTBASE (default 0x800000) */
++    uint32_t sp_reset;       /* Initial W15 (default 0x4020) */
++    uint32_t boot_from_vec;  /* If non-zero, read initial PC from [reset_pc] */
++
++    CPU_COMMON
++} CPUState;
++
++static inline uint32_t dspic33a_get_sr(CPUState *env)
++{
++    return (env->sr_c & 1u)
++        | ((env->sr_z & 1u) << 1)
++        | ((env->sr_ov & 1u) << 2)
++        | ((env->sr_n & 1u) << 3)
++        | ((env->sr_ra & 1u) << 4)
++        | ((env->sr_ipl & 7u) << 5)
++        | ((env->sr_dc & 1u) << 8)
++        | (env->sr_hi & ~0x1ffu);
++}
++
++static inline void dspic33a_set_sr(CPUState *env, uint32_t sr)
++{
++    env->sr_c = sr & 1u;
++    env->sr_z = (sr >> 1) & 1u;
++    env->sr_ov = (sr >> 2) & 1u;
++    env->sr_n = (sr >> 3) & 1u;
++    env->sr_ra = (sr >> 4) & 1u;
++    env->sr_ipl = (sr >> 5) & 7u;
++    env->sr_dc = (sr >> 8) & 1u;
++    env->sr_hi = sr & ~0x1ffu;
++}
++
++static inline int cpu_mmu_index(CPUState *env)
++{
++    return DSPIC33A_MMU_IDX;
++}
++
++#include "cpu-all.h"
++
++static inline void cpu_get_tb_cpu_state(CPUState *env, target_ulong *pc,
++                                        target_ulong *cs_base, int *flags)
++{
++    *pc = env->pc;
++    *cs_base = 0;
++    *flags = env->sr_ra ? DSPIC33A_TB_RA : 0;
++}
++
++static inline bool cpu_has_work(CPUState *env)
++{
++    if (is_interrupt_pending(env, CPU_INTERRUPT_HARD)) {
++        env->wfi = 0;
++    }
++    return !env->wfi;
++}
++
++#include "exec-all.h"
++
++static inline void cpu_pc_from_tb(CPUState *env, TranslationBlock *tb)
++{
++    env->pc = tb->pc;
++}
++
++struct DisasContext {
++    struct DisasContextBase base;
++    CPUState *env;
++    uint32_t pc;
++    uint32_t npc;
++    int max_insns;
++    int num_insns;
++};
++
++/* Events forwarded to C# PP_Dspic33aCpu */
++typedef enum Dspic33aCpuEvent {
++    DSPIC33A_EV_RESET     = 0,
++    DSPIC33A_EV_BREAK     = 1,
++    DSPIC33A_EV_PWRSAV    = 2,
++    DSPIC33A_EV_ILLEGAL   = 3,
++    DSPIC33A_EV_IRQ_ENTER = 4,
++    DSPIC33A_EV_IRQ_EXIT  = 5,
++    DSPIC33A_EV_CLRWDT    = 6,
++} Dspic33aCpuEvent;
++
++void dspic33a_set_irq_line(CPUState *env, int line, int level);
++void dspic33a_set_pending_irq(CPUState *env, int vector, int level);
++void dspic33a_do_interrupt(CPUState *env);
+diff --git a/arch/dspic33a/cpu_registers.c b/arch/dspic33a/cpu_registers.c
+new file mode 100644
+index 00000000..056dd7ee
+--- /dev/null
++++ b/arch/dspic33a/cpu_registers.c
+@@ -0,0 +1,101 @@
++/*
++ * Microchip dsPIC33A register accessors for Renode / GDB.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++#include <stdint.h>
++
++#include "cpu.h"
++#include "cpu_registers.h"
++#include "unwind.h"
++
++uint32_t tlib_get_register_value_32(int reg_number)
++{
++    switch (reg_number) {
++        case W_0_32 ... W_15_32:
++            return cpu->w[reg_number];
++        case PC_32:
++            return cpu->pc;
++        case SR_32:
++            return dspic33a_get_sr(cpu);
++        case SPLIM_32:
++            return cpu->splim;
++        case CORCON_32:
++            return cpu->corcon;
++        case INTCON_32:
++            return cpu->intcon;
++        case RCOUNT_32:
++            return cpu->rcount;
++        case DCOUNT_32:
++            return cpu->dcount;
++        case ACCAL_32:
++            return (uint32_t)cpu->acc[0];
++        case ACCAH_32:
++            return (uint32_t)(cpu->acc[0] >> 32);
++        case ACCBL_32:
++            return (uint32_t)cpu->acc[1];
++        case ACCBH_32:
++            return (uint32_t)(cpu->acc[1] >> 32);
++        case FCR_32:
++            return cpu->fcr;
++        case DISIIPL_32:
++            return cpu->disiipl;
++        default:
++            tlib_abortf("dsPIC33A: read from undefined CPU register %d", reg_number);
++            return 0;
++    }
++}
++EXC_INT_1(uint32_t, tlib_get_register_value_32, int, reg_number)
++
++void tlib_set_register_value_32(int reg_number, uint32_t value)
++{
++    switch (reg_number) {
++        case W_0_32 ... W_15_32:
++            cpu->w[reg_number] = value;
++            break;
++        case PC_32:
++            cpu->pc = value & ~1u;
++            break;
++        case SR_32:
++            dspic33a_set_sr(cpu, value);
++            break;
++        case SPLIM_32:
++            cpu->splim = value & 0x00fffffcU;
++            break;
++        case CORCON_32:
++            cpu->corcon = value;
++            break;
++        case INTCON_32:
++            cpu->intcon = value;
++            break;
++        case RCOUNT_32:
++            cpu->rcount = value;
++            break;
++        case DCOUNT_32:
++            cpu->dcount = value;
++            break;
++        case ACCAL_32:
++            cpu->acc[0] = (cpu->acc[0] & 0xffffffff00000000ULL) | value;
++            break;
++        case ACCAH_32:
++            cpu->acc[0] = (cpu->acc[0] & 0x00000000ffffffffULL) | ((uint64_t)value << 32);
++            break;
++        case ACCBL_32:
++            cpu->acc[1] = (cpu->acc[1] & 0xffffffff00000000ULL) | value;
++            break;
++        case ACCBH_32:
++            cpu->acc[1] = (cpu->acc[1] & 0x00000000ffffffffULL) | ((uint64_t)value << 32);
++            break;
++        case FCR_32:
++            cpu->fcr = value;
++            break;
++        case DISIIPL_32:
++            cpu->disiipl = value & 7u;
++            break;
++        default:
++            tlib_abortf("dsPIC33A: write to undefined CPU register %d", reg_number);
++            break;
++    }
++}
++EXC_VOID_2(tlib_set_register_value_32, int, reg_number, uint32_t, value)
+diff --git a/arch/dspic33a/cpu_registers.h b/arch/dspic33a/cpu_registers.h
+new file mode 100644
+index 00000000..90e63f46
+--- /dev/null
++++ b/arch/dspic33a/cpu_registers.h
+@@ -0,0 +1,28 @@
++/*
++ * Microchip dsPIC33A (33Axxx / dsPIC33AK / PIC32AK) CPU registers for tlib.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++#pragma once
++
++typedef enum {
++    W_0_32 = 0,
++    W_15_32 = 15,
++    PC_32 = 16,
++    SR_32 = 17,
++    SPLIM_32 = 18,
++    CORCON_32 = 19,
++    INTCON_32 = 20,
++    RCOUNT_32 = 21,
++    DCOUNT_32 = 22,
++    ACCAL_32 = 23, /* ACCA bits 31:0 */
++    ACCAH_32 = 24, /* ACCA bits 63:32 */
++    ACCBL_32 = 25, /* ACCB bits 31:0 */
++    ACCBH_32 = 26, /* ACCB bits 63:32 */
++    FCR_32 = 27,
++    DISIIPL_32 = 28,
++} Registers;
++
++#define RA                    W_0_32
++#define RETURN_ADDRESS_OFFSET 0
+diff --git a/arch/dspic33a/helper.c b/arch/dspic33a/helper.c
+new file mode 100644
+index 00000000..e68c2c21
+--- /dev/null
++++ b/arch/dspic33a/helper.c
+@@ -0,0 +1,767 @@
++/*
++ * Microchip dsPIC33A (33Axxx / dsPIC33AK / PIC32AK) CPU helpers for tlib:
++ * models, reset, flat 32-bit TLB, core SFRs, ALU/shift/bitop flag helpers,
++ * stack/call/return, and interrupt dispatch.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ */
++#include <string.h>
++
++#include "cpu.h"
++#include "arch_callbacks.h"
++#include "softmmu_exec.h"
++#include "helper.h"
++#include "bit_helper.h"
++
++#ifndef ARRAY_SIZE
++#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
++#endif
++
++/* ALU operation codes (packed with width in bits 11:8: 1=byte, 2=word, 4=long) */
++enum {
++    ALU_ADD   = 0,
++    ALU_ADDC  = 1,
++    ALU_SUB   = 2,
++    ALU_SUBB  = 3,
++    ALU_AND   = 4,
++    ALU_IOR   = 5,
++    ALU_XOR   = 6,
++    ALU_COM   = 7,
++    ALU_NEG   = 8,
++    ALU_CP    = 9,
++    ALU_CPB   = 10,
++    ALU_MULSS = 11,
++    ALU_MULUU = 12,
++};
++
++/* Shift / rotate operation codes */
++enum {
++    SH_SL   = 0,
++    SH_LSR  = 1,
++    SH_ASR  = 2,
++    SH_RLC  = 3,
++    SH_RLNC = 4,
++    SH_RRC  = 5,
++    SH_RRNC = 6,
++};
++
++/* Bit operation codes */
++enum {
++    BIT_BCLR   = 0,
++    BIT_BSET   = 1,
++    BIT_BTG    = 2,
++    BIT_BTST_Z = 3,
++    BIT_BTST_C = 4,
++    BIT_BTSTS_Z = 5,
++    BIT_BSW_Z  = 6,
++};
++
++/* Condition codes */
++enum {
++    COND_N      = 0,
++    COND_NN     = 1,
++    COND_Z      = 2,
++    COND_NZ     = 3,
++    COND_GT     = 4,
++    COND_GE     = 5,
++    COND_LT     = 6,
++    COND_LE     = 7,
++    COND_C      = 8,
++    COND_NC     = 9,
++    COND_OV     = 10,
++    COND_NOV    = 11,
++    COND_LEU    = 12,
++    COND_GTU    = 13,
++    COND_ALWAYS = 14,
++};
++
++/* ---------------------------------------------------------------- models */
++
++static const char *const dspic33a_models[] = {
++    "dspic33a",
++    "dspic33ak",
++    "pic32ak",
++    "33Axxx",
++    "33axxx",
++};
++
++int cpu_init(const char *cpu_model)
++{
++    unsigned i;
++
++    for (i = 0; i < ARRAY_SIZE(dspic33a_models); i++) {
++        if (!strcmp(cpu_model, dspic33a_models[i])) {
++            cpu->reset_pc = 0x00800000u;
++            cpu->ivt_base = 0x00800000u;
++            cpu->sp_reset = 0x00004020u;
++            cpu->boot_from_vec = 0u;
++            cpu_reset(cpu);
++            return 0;
++        }
++    }
++    return -1;
++}
++
++void tlib_arch_dispose(void)
++{
++}
++
++void cpu_reset(CPUState *env)
++{
++    memset(env, 0, offsetof(CPUState, reset_pc));
++    env->pc = env->reset_pc;
++    env->w[15] = env->sp_reset;
++    env->splim = 0x00007ff0u;
++    env->corcon = 0x00000020u; /* SATDW default */
++    env->irq_vector = -1;
++    env->irq_level = 0;
++    env->wfi = 0;
++    env->exception_index = -1;
++}
++
++/* ------------------------------------------------------------ interrupts */
++
++static bool any_irq_pending(CPUState *env)
++{
++    int i;
++    if (env->irq_vector >= 0) {
++        return true;
++    }
++    for (i = 0; i < 8; i++) {
++        if (env->irq_pending[i] != 0) {
++            return true;
++        }
++    }
++    return false;
++}
++
++static int find_best_irq(CPUState *env, int *out_level)
++{
++    int i, b;
++    if (env->irq_vector >= 0 && env->irq_level > (int)env->sr_ipl) {
++        *out_level = env->irq_level;
++        return env->irq_vector;
++    }
++    /* GPIO vector lines default to priority 4 (standard dsPIC33A IPC reset) */
++    if (4 > (int)env->sr_ipl) {
++        for (i = 0; i < 8; i++) {
++            uint32_t mask = env->irq_pending[i];
++            if (mask) {
++                for (b = 0; b < 32; b++) {
++                    if (mask & (1u << b)) {
++                        *out_level = 4;
++                        return i * 32 + b;
++                    }
++                }
++            }
++        }
++    }
++    return -1;
++}
++
++void dspic33a_set_irq_line(CPUState *env, int line, int level)
++{
++    if (line < 0 || line >= 256) {
++        return;
++    }
++    if (level) {
++        env->irq_pending[line >> 5] |= (1u << (line & 31));
++    } else {
++        env->irq_pending[line >> 5] &= ~(1u << (line & 31));
++    }
++    if (any_irq_pending(env)) {
++        cpu_interrupt(env, CPU_INTERRUPT_HARD);
++    } else {
++        cpu_reset_interrupt(env, CPU_INTERRUPT_HARD);
++    }
++}
++
++void dspic33a_set_pending_irq(CPUState *env, int vector, int level)
++{
++    env->irq_vector = vector;
++    env->irq_level = vector < 0 ? 0 : (level & 7);
++    if (any_irq_pending(env)) {
++        cpu_interrupt(env, CPU_INTERRUPT_HARD);
++    } else {
++        cpu_reset_interrupt(env, CPU_INTERRUPT_HARD);
++    }
++}
++
++int process_interrupt(int interrupt_request, CPUState *env)
++{
++    int level = 0;
++    int vec;
++
++    if (tlib_is_in_debug_mode()) {
++        return 0;
++    }
++    if (!(interrupt_request & CPU_INTERRUPT_HARD)) {
++        return 0;
++    }
++    vec = find_best_irq(env, &level);
++    if (vec < 0) {
++        return 0;
++    }
++    env->active_vector = (uint32_t)vec;
++    env->irq_level = level;
++    env->exception_index = EXCP_DSPIC33A_IRQ;
++    dspic33a_do_interrupt(env);
++    return 1;
++}
++
++void dspic33a_do_interrupt(CPUState *env)
++{
++    uint32_t vec = env->active_vector;
++    uint32_t sp = env->w[15] & ~3u;
++    uint32_t sr = dspic33a_get_sr(env);
++    uint32_t ivt_addr = env->ivt_base + 4u + 4u * vec;
++    uint32_t target;
++
++    if (env->interrupt_begin_callback_enabled) {
++        tlib_on_interrupt_begin(vec);
++    }
++
++    /* Push return PC then SR onto upward-growing stack */
++    __inner_stl_mmu(sp, env->pc, DSPIC33A_MMU_IDX, NULL);
++    sp += 4u;
++    __inner_stl_mmu(sp, sr, DSPIC33A_MMU_IDX, NULL);
++    sp += 4u;
++    env->w[15] = sp;
++
++    /* Acknowledge GPIO line if it drove this vector */
++    if (vec < 256u) {
++        env->irq_pending[vec >> 5] &= ~(1u << (vec & 31));
++    }
++    if (env->irq_vector == (int32_t)vec) {
++        env->irq_vector = -1;
++    }
++
++    env->sr_ipl = (uint32_t)(env->irq_level & 7);
++    target = __inner_ldl_err_mmu(ivt_addr, DSPIC33A_MMU_IDX, NULL, NULL) & ~1u;
++    if (target != 0 && target != 0xfffffffeu) {
++        env->pc = target;
++    }
++    env->exception_index = -1;
++    env->wfi = 0;
++
++    if (!any_irq_pending(env)) {
++        cpu_reset_interrupt(env, CPU_INTERRUPT_HARD);
++    }
++    tlib_dspic33a_event(DSPIC33A_EV_IRQ_ENTER, (int32_t)vec);
++}
++
++void do_interrupt(CPUState *env)
++{
++    if (env->exception_index == EXCP_DSPIC33A_IRQ) {
++        dspic33a_do_interrupt(env);
++    }
++}
++
++void cpu_exec_prologue(CPUState *env)
++{
++    if (env->boot_from_vec && env->pc == env->reset_pc) {
++        uint32_t entry = __inner_ldl_err_mmu(env->reset_pc, DSPIC33A_MMU_IDX, NULL, NULL) & ~1u;
++        if (entry != 0 && entry != 0xfffffffeu) {
++            env->pc = entry;
++        }
++        env->boot_from_vec = 0;
++    }
++}
++
++void cpu_exec_epilogue(CPUState *env)
++{
++}
++
++/* --------------------------------------------------------- flat 32-bit MMU */
++
++int arch_tlb_fill(CPUState *env, target_ulong addr, int access_type, int mmu_idx,
++                  void *retaddr, int no_page_fault, int access_width,
++                  target_phys_addr_t *paddr)
++{
++    target_ulong page = addr & TARGET_PAGE_MASK;
++    *paddr = page;
++    tlb_set_page(env, page, *paddr, PAGE_READ | PAGE_WRITE | PAGE_EXEC,
++                 mmu_idx, TARGET_PAGE_SIZE);
++    return TRANSLATE_SUCCESS;
++}
++
++void arch_raise_mmu_fault_exception(CPUState *env, int errcode, int access_type,
++                                    target_ulong address, void *retaddr)
++{
++    cpu_restore_state(env, retaddr);
++    cpu_loop_exit(env);
++}
++
++target_phys_addr_t cpu_get_phys_page_debug(CPUState *env, target_ulong addr)
++{
++    return addr & TARGET_PAGE_MASK;
++}
++
++uint64_t cpu_get_state_for_memory_transaction(CPUState *env, target_ulong addr,
++                                              int access_type)
++{
++    return 0;
++}
++
++/* --------------------------------------------------------- core SFRs & mem */
++
++static uint32_t core_sfr_read(CPUState *env, uint32_t addr)
++{
++    switch (addr & ~3u) {
++        case 0x00: return env->pc;
++        case 0x04: return env->splim;
++        case 0x08: return env->rcount;
++        case 0x0c: return env->disiipl;
++        case 0x10: return env->corcon;
++        case 0x14: return env->modcon;
++        case 0x18: return env->xmodsrt;
++        case 0x1c: return env->xmodend;
++        case 0x20: return env->ymodsrt;
++        case 0x24: return env->ymodend;
++        case 0x28: return env->xbrev;
++        case 0x2c: return env->pctrap;
++        case 0x30: return env->fex;
++        case 0x34: return env->fex2;
++        case 0x38: return env->pchold;
++        case 0x3c: return env->vfa;
++        default:   return 0;
++    }
++}
++
++static void core_sfr_write(CPUState *env, uint32_t addr, uint32_t val)
++{
++    switch (addr & ~3u) {
++        case 0x04: env->splim = val & 0x00fffffcu; break;
++        case 0x08: env->rcount = val; break;
++        case 0x0c: env->disiipl = val & 7u; break;
++        case 0x10: env->corcon = val; break;
++        case 0x14: env->modcon = val; break;
++        case 0x18: env->xmodsrt = val; break;
++        case 0x1c: env->xmodend = val; break;
++        case 0x20: env->ymodsrt = val; break;
++        case 0x24: env->ymodend = val; break;
++        case 0x28: env->xbrev = val; break;
++        case 0x2c: env->pctrap = val; break;
++        case 0x30: env->fex = val; break;
++        case 0x34: env->fex2 = val; break;
++        case 0x38: env->pchold = val; break;
++        case 0x3c: env->vfa = val; break;
++        default: break;
++    }
++}
++
++uint32_t HELPER(ld)(CPUState *env, uint32_t addr, uint32_t size)
++{
++    void *ra = GETPC();
++
++    if (addr < DSPIC33A_CORE_SFR_END) {
++        uint32_t v = core_sfr_read(env, addr);
++        uint32_t shift = (addr & 3u) * 8u;
++        v >>= shift;
++        if (size == 1) {
++            return v & 0xffu;
++        }
++        if (size == 2) {
++            return v & 0xffffu;
++        }
++        return v;
++    }
++    switch (size) {
++        case 1: return __inner_ldb_err_mmu(addr, DSPIC33A_MMU_IDX, NULL, ra);
++        case 2: return __inner_ldw_err_mmu(addr, DSPIC33A_MMU_IDX, NULL, ra);
++        default: return __inner_ldl_err_mmu(addr, DSPIC33A_MMU_IDX, NULL, ra);
++    }
++}
++
++void HELPER(st)(CPUState *env, uint32_t addr, uint32_t val, uint32_t size)
++{
++    void *ra = GETPC();
++
++    if (addr < DSPIC33A_CORE_SFR_END) {
++        if (size == 4 && (addr & 3u) == 0) {
++            core_sfr_write(env, addr, val);
++        } else {
++            uint32_t cur = core_sfr_read(env, addr);
++            uint32_t shift = (addr & 3u) * 8u;
++            uint32_t mask = (size == 1) ? 0xffu : 0xffffu;
++            cur = (cur & ~(mask << shift)) | ((val & mask) << shift);
++            core_sfr_write(env, addr, cur);
++        }
++        return;
++    }
++    switch (size) {
++        case 1: __inner_stb_mmu(addr, val, DSPIC33A_MMU_IDX, ra); break;
++        case 2: __inner_stw_mmu(addr, val, DSPIC33A_MMU_IDX, ra); break;
++        default: __inner_stl_mmu(addr, val, DSPIC33A_MMU_IDX, ra); break;
++    }
++}
++
++/* ----------------------------------------------------------- ALU helpers */
++
++static inline uint32_t width_mask(uint32_t size)
++{
++    if (size == 1) return 0xffu;
++    if (size == 2) return 0xffffu;
++    return 0xffffffffu;
++}
++
++static inline uint32_t sign_bit(uint32_t size)
++{
++    if (size == 1) return 0x80u;
++    if (size == 2) return 0x8000u;
++    return 0x80000000u;
++}
++
++uint32_t HELPER(alu)(CPUState *env, uint32_t op_sz, uint32_t a, uint32_t b)
++{
++    uint32_t op = op_sz & 0xffu;
++    uint32_t size = (op_sz >> 8) & 0xffu;
++    uint32_t mask = width_mask(size);
++    uint32_t sbit = sign_bit(size);
++    uint64_t ua = a & mask;
++    uint64_t ub = b & mask;
++    uint64_t r64 = 0;
++    uint32_t res = 0;
++
++    switch (op) {
++        case ALU_ADD:
++        case ALU_ADDC: {
++            uint64_t cin = (op == ALU_ADDC) ? (env->sr_c & 1u) : 0u;
++            r64 = ua + ub + cin;
++            res = (uint32_t)(r64 & mask);
++            env->sr_c = (r64 > mask) ? 1u : 0u;
++            env->sr_dc = (((ua & 0xfu) + (ub & 0xfu) + cin) > 0xfu) ? 1u : 0u;
++            env->sr_ov = (((~(ua ^ ub) & (ua ^ res)) & sbit) != 0) ? 1u : 0u;
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            env->sr_z = (res == 0) ? 1u : 0u;
++            break;
++        }
++        case ALU_SUB:
++        case ALU_SUBB:
++        case ALU_CP:
++        case ALU_CPB: {
++            uint64_t bin = (op == ALU_SUBB || op == ALU_CPB) ? (1u - (env->sr_c & 1u)) : 0u;
++            r64 = ua - ub - bin;
++            res = (uint32_t)(r64 & mask);
++            /* dsPIC33A C=1 means NO borrow (ua >= ub + bin) */
++            env->sr_c = (ua >= (ub + bin)) ? 1u : 0u;
++            env->sr_dc = ((ua & 0xfu) >= ((ub & 0xfu) + bin)) ? 1u : 0u;
++            env->sr_ov = ((((ua ^ ub) & (ua ^ res)) & sbit) != 0) ? 1u : 0u;
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            if (op == ALU_CPB || op == ALU_SUBB) {
++                /* sticky Z for multi-precision borrow subtract/compare */
++                env->sr_z = (res == 0) ? env->sr_z : 0u;
++            } else {
++                env->sr_z = (res == 0) ? 1u : 0u;
++            }
++            break;
++        }
++        case ALU_AND:
++            res = (uint32_t)((ua & ub) & mask);
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            env->sr_z = (res == 0) ? 1u : 0u;
++            break;
++        case ALU_IOR:
++            res = (uint32_t)((ua | ub) & mask);
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            env->sr_z = (res == 0) ? 1u : 0u;
++            break;
++        case ALU_XOR:
++            res = (uint32_t)((ua ^ ub) & mask);
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            env->sr_z = (res == 0) ? 1u : 0u;
++            break;
++        case ALU_COM:
++            res = (uint32_t)((~ua) & mask);
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            env->sr_z = (res == 0) ? 1u : 0u;
++            break;
++        case ALU_NEG: {
++            r64 = (0ull - ua);
++            res = (uint32_t)(r64 & mask);
++            env->sr_c = (ua == 0) ? 1u : 0u;
++            env->sr_ov = (ua == sbit) ? 1u : 0u;
++            env->sr_n = (res & sbit) ? 1u : 0u;
++            env->sr_z = (res == 0) ? 1u : 0u;
++            break;
++        }
++        case ALU_MULSS: {
++            int64_t sa = (size == 2) ? (int64_t)(int16_t)ua : (int64_t)(int32_t)ua;
++            int64_t sb = (size == 2) ? (int64_t)(int16_t)ub : (int64_t)(int32_t)ub;
++            res = (uint32_t)(sa * sb);
++            break;
++        }
++        case ALU_MULUU: {
++            res = (uint32_t)(ua * ub);
++            break;
++        }
++        default:
++            break;
++    }
++    return res;
++}
++
++uint32_t HELPER(shift)(CPUState *env, uint32_t op_sz, uint32_t val, uint32_t cnt)
++{
++    uint32_t op = op_sz & 0xffu;
++    uint32_t size = (op_sz >> 8) & 0xffu;
++    uint32_t bits = size * 8u;
++    uint32_t mask = width_mask(size);
++    uint32_t sbit = sign_bit(size);
++    uint32_t v = val & mask;
++    uint32_t c = cnt & 31u;
++    uint32_t res = v;
++
++    switch (op) {
++        case SH_SL:
++            if (c > 0) {
++                env->sr_c = (c <= bits) ? ((v >> (bits - c)) & 1u) : 0u;
++                res = (c >= bits) ? 0u : ((v << c) & mask);
++            }
++            break;
++        case SH_LSR:
++            if (c > 0) {
++                env->sr_c = (c <= bits) ? ((v >> (c - 1u)) & 1u) : 0u;
++                res = (c >= bits) ? 0u : (v >> c);
++            }
++            break;
++        case SH_ASR:
++            if (c > 0) {
++                int32_t sv = (size == 1) ? (int32_t)(int8_t)v :
++                             (size == 2) ? (int32_t)(int16_t)v : (int32_t)v;
++                env->sr_c = (c <= bits) ? (((uint32_t)sv >> (c - 1u)) & 1u) : ((sv < 0) ? 1u : 0u);
++                if (c >= bits) {
++                    res = (sv < 0) ? mask : 0u;
++                } else {
++                    res = ((uint32_t)(sv >> c)) & mask;
++                }
++            }
++            break;
++        case SH_RLC: {
++            uint32_t old_c = env->sr_c & 1u;
++            env->sr_c = (v & sbit) ? 1u : 0u;
++            res = ((v << 1) | old_c) & mask;
++            break;
++        }
++        case SH_RLNC: {
++            uint32_t msb = (v & sbit) ? 1u : 0u;
++            res = ((v << 1) | msb) & mask;
++            break;
++        }
++        case SH_RRC: {
++            uint32_t old_c = env->sr_c & 1u;
++            env->sr_c = v & 1u;
++            res = ((v >> 1) | (old_c << (bits - 1u))) & mask;
++            break;
++        }
++        case SH_RRNC: {
++            uint32_t lsb = v & 1u;
++            res = ((v >> 1) | (lsb << (bits - 1u))) & mask;
++            break;
++        }
++        default:
++            break;
++    }
++    env->sr_n = (res & sbit) ? 1u : 0u;
++    env->sr_z = (res == 0) ? 1u : 0u;
++    return res;
++}
++
++uint32_t HELPER(bitop)(CPUState *env, uint32_t op_sz, uint32_t val, uint32_t bit)
++{
++    uint32_t op = op_sz & 0xffu;
++    uint32_t size = (op_sz >> 8) & 0xffu;
++    uint32_t b = bit & (size * 8u - 1u);
++    uint32_t bmask = 1u << b;
++
++    switch (op) {
++        case BIT_BCLR:
++            return val & ~bmask;
++        case BIT_BSET:
++            return val | bmask;
++        case BIT_BTG:
++            return val ^ bmask;
++        case BIT_BTST_Z:
++            env->sr_z = (val & bmask) ? 0u : 1u;
++            return val;
++        case BIT_BTST_C:
++            env->sr_c = (val & bmask) ? 1u : 0u;
++            return val;
++        case BIT_BTSTS_Z:
++            env->sr_z = (val & bmask) ? 0u : 1u;
++            return val | bmask;
++        case BIT_BSW_Z:
++            return env->sr_z ? (val | bmask) : (val & ~bmask);
++        default:
++            return val;
++    }
++}
++
++uint32_t HELPER(cond)(CPUState *env, uint32_t cond)
++{
++    uint32_t c = env->sr_c & 1u;
++    uint32_t z = env->sr_z & 1u;
++    uint32_t ov = env->sr_ov & 1u;
++    uint32_t n = env->sr_n & 1u;
++
++    switch (cond) {
++        case COND_N:      return n;
++        case COND_NN:     return n ^ 1u;
++        case COND_Z:      return z;
++        case COND_NZ:     return z ^ 1u;
++        case COND_GT:     return (z == 0 && (n == ov)) ? 1u : 0u;
++        case COND_GE:     return (n == ov) ? 1u : 0u;
++        case COND_LT:     return (n != ov) ? 1u : 0u;
++        case COND_LE:     return (z != 0 || (n != ov)) ? 1u : 0u;
++        case COND_C:      return c;
++        case COND_NC:     return c ^ 1u;
++        case COND_OV:     return ov;
++        case COND_NOV:    return ov ^ 1u;
++        case COND_LEU:    return (c == 0 || z != 0) ? 1u : 0u;
++        case COND_GTU:    return (c != 0 && z == 0) ? 1u : 0u;
++        case COND_ALWAYS: return 1u;
++        default:          return 0u;
++    }
++}
++
++void HELPER(acc_op)(CPUState *env, uint32_t acc_idx, uint32_t op)
++{
++    int dst = acc_idx & 1;
++    int other = dst ^ 1;
++    int64_t a = (int64_t)env->acc[dst];
++    int64_t b = (int64_t)env->acc[other];
++
++    switch (op) {
++        case 0: env->acc[dst] = (uint64_t)(a + b); break;
++        case 1: env->acc[dst] = (uint64_t)(a - b); break;
++        case 2: env->acc[dst] = (uint64_t)(-a); break;
++        case 3: env->acc[dst] = (uint64_t)(a < b ? a : b); break;
++        case 4: env->acc[dst] = 0; break;
++        case 5: env->acc[dst] = (uint64_t)(a > b ? a : b); break;
++        default: break;
++    }
++}
++
++/* ----------------------------------------------------- stack & control */
++
++void HELPER(call_push)(CPUState *env, uint32_t ret_pc)
++{
++    void *ra = GETPC();
++    uint32_t sp = env->w[15] & ~3u;
++    __inner_stl_mmu(sp, ret_pc, DSPIC33A_MMU_IDX, ra);
++    env->w[15] = sp + 4u;
++}
++
++uint32_t HELPER(ret_pop)(CPUState *env)
++{
++    void *ra = GETPC();
++    uint32_t sp = (env->w[15] - 4u) & ~3u;
++    uint32_t pc = __inner_ldl_err_mmu(sp, DSPIC33A_MMU_IDX, NULL, ra);
++    env->w[15] = sp;
++    return pc & ~1u;
++}
++
++uint32_t HELPER(retfie)(CPUState *env)
++{
++    void *ra = GETPC();
++    uint32_t sp = env->w[15] & ~3u;
++    uint32_t sr, pc;
++
++    sp -= 4u;
++    sr = __inner_ldl_err_mmu(sp, DSPIC33A_MMU_IDX, NULL, ra);
++    sp -= 4u;
++    pc = __inner_ldl_err_mmu(sp, DSPIC33A_MMU_IDX, NULL, ra);
++    env->w[15] = sp;
++    dspic33a_set_sr(env, sr);
++    tlib_dspic33a_event(DSPIC33A_EV_IRQ_EXIT, 0);
++    if (any_irq_pending(env)) {
++        env->tb_restart_request = 1;
++    }
++    return pc & ~1u;
++}
++
++void HELPER(lnk)(CPUState *env, uint32_t frame_size)
++{
++    void *ra = GETPC();
++    uint32_t sp = env->w[15] & ~3u;
++    __inner_stl_mmu(sp, env->w[14], DSPIC33A_MMU_IDX, ra);
++    sp += 4u;
++    env->w[14] = sp;
++    env->w[15] = sp + frame_size;
++}
++
++void HELPER(ulnk)(CPUState *env)
++{
++    void *ra = GETPC();
++    uint32_t sp = (env->w[14] - 4u) & ~3u;
++    env->w[14] = __inner_ldl_err_mmu(sp, DSPIC33A_MMU_IDX, NULL, ra);
++    env->w[15] = sp;
++}
++
++void HELPER(fcr_op)(CPUState *env, uint32_t op_imm)
++{
++    uint32_t imm = op_imm & 0xffffu;
++    uint32_t is_ior = (op_imm >> 16) & 1u;
++    if (is_ior) {
++        env->fcr |= imm;
++    } else {
++        env->fcr &= imm;
++    }
++}
++
++void HELPER(clrwdt)(CPUState *env)
++{
++    tlib_dspic33a_event(DSPIC33A_EV_CLRWDT, 0);
++}
++
++void HELPER(pwrsav)(CPUState *env, uint32_t mode)
++{
++    tlib_dspic33a_event(DSPIC33A_EV_PWRSAV, (int32_t)(mode & 1u));
++    env->wfi = 1;
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit(env);
++    __builtin_unreachable();
++}
++
++void HELPER(reset)(CPUState *env)
++{
++    tlib_dspic33a_event(DSPIC33A_EV_RESET, 0);
++    env->wfi = 1;
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit(env);
++    __builtin_unreachable();
++}
++
++void HELPER(break_insn)(CPUState *env)
++{
++    tlib_dspic33a_event(DSPIC33A_EV_BREAK, (int32_t)env->pc);
++    env->wfi = 1;
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit(env);
++    __builtin_unreachable();
++}
++
++void HELPER(illegal)(CPUState *env, uint32_t insn)
++{
++    tlib_printf(LOG_LEVEL_ERROR,
++                "dsPIC33A: unimplemented/illegal opcode 0x%08x at PC=0x%08x",
++                insn, env->pc);
++    tlib_dspic33a_event(DSPIC33A_EV_ILLEGAL, (int32_t)insn);
++    env->wfi = 1;
++    env->exception_index = EXCP_WFI;
++    cpu_loop_exit(env);
++    __builtin_unreachable();
++}
++
++void HELPER(debug)(CPUState *env)
++{
++    env->exception_index = EXCP_DEBUG;
++    cpu_loop_exit(env);
++    __builtin_unreachable();
++}
+diff --git a/arch/dspic33a/helper.h b/arch/dspic33a/helper.h
+new file mode 100644
+index 00000000..2dae6aa5
+--- /dev/null
++++ b/arch/dspic33a/helper.h
+@@ -0,0 +1,35 @@
++/*
++ * Microchip dsPIC33A TCG helper declarations for tlib.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream. LGPL-2.1-or-later, as tlib.
++ */
++
++#include "def-helper.h"
++
++/* Flat 32-bit memory access (intercepts core SFRs 0x00..0x3F) */
++DEF_HELPER_3(ld, i32, env, i32, i32)
++DEF_HELPER_4(st, void, env, i32, i32, i32)
++
++/* ALU / Shift / Bitops / Conditions (sets exact N/Z/C/OV/DC flags) */
++DEF_HELPER_4(alu, i32, env, i32, i32, i32)
++DEF_HELPER_4(shift, i32, env, i32, i32, i32)
++DEF_HELPER_4(bitop, i32, env, i32, i32, i32)
++DEF_HELPER_2(cond, i32, env, i32)
++DEF_HELPER_3(acc_op, void, env, i32, i32)
++
++/* Stack / Control flow / System */
++DEF_HELPER_2(call_push, void, env, i32)
++DEF_HELPER_1(ret_pop, i32, env)
++DEF_HELPER_1(retfie, i32, env)
++DEF_HELPER_2(lnk, void, env, i32)
++DEF_HELPER_1(ulnk, void, env)
++DEF_HELPER_2(fcr_op, void, env, i32)
++DEF_HELPER_1(clrwdt, void, env)
++DEF_HELPER_2(pwrsav, noreturn, env, i32)
++DEF_HELPER_1(reset, noreturn, env)
++DEF_HELPER_1(break_insn, noreturn, env)
++DEF_HELPER_2(illegal, noreturn, env, i32)
++DEF_HELPER_1(debug, noreturn, env)
++
++#include "def-helper.h"
+diff --git a/arch/dspic33a/translate.c b/arch/dspic33a/translate.c
+new file mode 100644
+index 00000000..61807403
+--- /dev/null
++++ b/arch/dspic33a/translate.c
+@@ -0,0 +1,1169 @@
++/*
++ * Microchip dsPIC33A (33Axxx / dsPIC33AK / PIC32AK) TCG instruction translator
++ * for tlib.
++ *
++ * Peripheral Pretender: a personal project. AI-assisted code; not for
++ * submission upstream.
++ *
++ * Every opcode and bitfield below was empirically verified against Microchip
++ * xc-dsc-gcc / xc-dsc-objdump v3.10 with dsPIC33AK-MC_DFP (-mcpu=33AK128MC106).
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ */
++#include "cpu.h"
++#include "arch_callbacks.h"
++#include "tb-helper.h"
++#include "bit_helper.h"
++
++#define DISAS_NORETURN 4
++#define DISAS_TOO_MANY 5
++#define DISAS_EXIT     6
++#define DISAS_LOOKUP   7
++
++#define DSPIC33A_MAX_INSNS 512
++
++/* Match helper.c enums */
++enum {
++    ALU_ADD   = 0,
++    ALU_ADDC  = 1,
++    ALU_SUB   = 2,
++    ALU_SUBB  = 3,
++    ALU_AND   = 4,
++    ALU_IOR   = 5,
++    ALU_XOR   = 6,
++    ALU_COM   = 7,
++    ALU_NEG   = 8,
++    ALU_CP    = 9,
++    ALU_CPB   = 10,
++    ALU_MULSS = 11,
++    ALU_MULUU = 12,
++};
++
++enum {
++    SH_SL   = 0,
++    SH_LSR  = 1,
++    SH_ASR  = 2,
++    SH_RLC  = 3,
++    SH_RLNC = 4,
++    SH_RRC  = 5,
++    SH_RRNC = 6,
++};
++
++enum {
++    BIT_BCLR    = 0,
++    BIT_BSET    = 1,
++    BIT_BTG     = 2,
++    BIT_BTST_Z  = 3,
++    BIT_BTST_C  = 4,
++    BIT_BTSTS_Z = 5,
++    BIT_BSW_Z   = 6,
++};
++
++enum {
++    COND_N      = 0,
++    COND_NN     = 1,
++    COND_Z      = 2,
++    COND_NZ     = 3,
++    COND_GT     = 4,
++    COND_GE     = 5,
++    COND_LT     = 6,
++    COND_LE     = 7,
++    COND_C      = 8,
++    COND_NC     = 9,
++    COND_OV     = 10,
++    COND_NOV    = 11,
++    COND_LEU    = 12,
++    COND_GTU    = 13,
++    COND_ALWAYS = 14,
++};
++
++/* Per-instruction tracked local temps (freed after every instruction) */
++#define MAX_INSN_TEMPS 96
++static TCGv_i32 insn_temps[MAX_INSN_TEMPS];
++static int n_insn_temps;
++
++static TCGv_i32 d_track(TCGv_i32 t)
++{
++    if (n_insn_temps >= MAX_INSN_TEMPS) {
++        tlib_abort("dsPIC33A: too many TCG temps in one instruction");
++    }
++    insn_temps[n_insn_temps++] = t;
++    return t;
++}
++
++static TCGv_i32 d_temp(void)
++{
++    return d_track(tcg_temp_local_new_i32());
++}
++
++static TCGv_i32 d_const(int32_t v)
++{
++    return d_track(tcg_const_local_i32(v));
++}
++
++static void d_free_temps(void)
++{
++    int i;
++    for (i = 0; i < n_insn_temps; i++) {
++        tcg_temp_free_i32(insn_temps[i]);
++    }
++    n_insn_temps = 0;
++}
++
++/* TCG global state */
++static TCGv_i32 cpu_pc;
++static TCGv_i32 cpu_w[16];
++
++static const char w_names[16][4] = {
++    "w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7",
++    "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15",
++};
++
++void translate_init(void)
++{
++    int i;
++    cpu_pc = tcg_global_mem_new_i32(TCG_AREG0, offsetof(CPUState, pc), "pc");
++    for (i = 0; i < 16; i++) {
++        cpu_w[i] = tcg_global_mem_new_i32(TCG_AREG0, offsetof(CPUState, w[i]),
++                                          w_names[i]);
++    }
++}
++
++/* ----------------------------------------------------------- helpers */
++
++static void gen_goto_tb(DisasContext *ctx, unsigned slot, uint32_t dest)
++{
++    TranslationBlock *tb = ctx->base.tb;
++    dest &= ~1u;
++    if ((dest & TARGET_PAGE_MASK) == (tb->pc & TARGET_PAGE_MASK) &&
++        !(tb->flags & DSPIC33A_TB_RA)) {
++        tcg_gen_goto_tb(slot);
++        tcg_gen_movi_i32(cpu_pc, dest);
++        gen_exit_tb(tb, slot);
++    } else {
++        tcg_gen_movi_i32(cpu_pc, dest);
++        gen_exit_tb_no_chaining(tb);
++    }
++    ctx->base.is_jmp = DISAS_NORETURN;
++}
++
++static void gen_illegal(DisasContext *ctx, uint32_t insn)
++{
++    tcg_gen_movi_i32(cpu_pc, ctx->pc);
++    gen_helper_illegal(cpu_env, d_const((int32_t)insn));
++    ctx->base.is_jmp = DISAS_NORETURN;
++}
++
++static TCGv_i32 gen_ld(TCGv_i32 ea, int size)
++{
++    TCGv_i32 v = d_temp();
++    gen_helper_ld(v, cpu_env, ea, d_const(size));
++    return v;
++}
++
++static void gen_st(TCGv_i32 ea, TCGv_i32 v, int size)
++{
++    gen_helper_st(cpu_env, ea, v, d_const(size));
++}
++
++/* Write value into Wd preserving upper bits for .b / .w, replacing all for .l */
++static void gen_write_w(int rd, TCGv_i32 val, int size, bool zero_ext)
++{
++    if (size == 4) {
++        tcg_gen_mov_i32(cpu_w[rd], val);
++    } else if (zero_ext) {
++        if (size == 1) {
++            tcg_gen_andi_i32(cpu_w[rd], val, 0xff);
++        } else {
++            tcg_gen_andi_i32(cpu_w[rd], val, 0xffff);
++        }
++    } else if (size == 2) {
++        TCGv_i32 hi = d_temp();
++        TCGv_i32 lo = d_temp();
++        tcg_gen_andi_i32(hi, cpu_w[rd], 0xffff0000u);
++        tcg_gen_andi_i32(lo, val, 0x0000ffffu);
++        tcg_gen_or_i32(cpu_w[rd], hi, lo);
++    } else { /* size == 1 */
++        TCGv_i32 hi = d_temp();
++        TCGv_i32 lo = d_temp();
++        tcg_gen_andi_i32(hi, cpu_w[rd], 0xffffff00u);
++        tcg_gen_andi_i32(lo, val, 0x000000ffu);
++        tcg_gen_or_i32(cpu_w[rd], hi, lo);
++    }
++}
++
++/* Compute effective address & apply pre-update for indirect modes 1..7 */
++static TCGv_i32 gen_ea_pre(int reg, int mode, int wb, int size)
++{
++    TCGv_i32 ea = d_temp();
++    switch (mode) {
++        case 1: /* [Wn] */
++        case 2: /* [Wn--] */
++        case 3: /* [Wn++] */
++            tcg_gen_mov_i32(ea, cpu_w[reg]);
++            break;
++        case 4: /* [--Wn] */
++            tcg_gen_subi_i32(cpu_w[reg], cpu_w[reg], size);
++            tcg_gen_mov_i32(ea, cpu_w[reg]);
++            break;
++        case 5: /* [++Wn] */
++            tcg_gen_addi_i32(cpu_w[reg], cpu_w[reg], size);
++            tcg_gen_mov_i32(ea, cpu_w[reg]);
++            break;
++        case 7: /* [Wn + Wb] */
++            tcg_gen_add_i32(ea, cpu_w[reg], cpu_w[wb]);
++            break;
++        default:
++            tcg_gen_mov_i32(ea, cpu_w[reg]);
++            break;
++    }
++    return ea;
++}
++
++static void gen_ea_post(int reg, int mode, int size)
++{
++    if (mode == 2) {
++        tcg_gen_subi_i32(cpu_w[reg], cpu_w[reg], size);
++    } else if (mode == 3) {
++        tcg_gen_addi_i32(cpu_w[reg], cpu_w[reg], size);
++    }
++}
++
++static TCGv_i32 gen_read_op(int reg, int mode, int wb, int size)
++{
++    if (mode == 0) {
++        TCGv_i32 v = d_temp();
++        tcg_gen_mov_i32(v, cpu_w[reg]);
++        return v;
++    }
++    TCGv_i32 ea = gen_ea_pre(reg, mode, wb, size);
++    TCGv_i32 v = gen_ld(ea, size);
++    gen_ea_post(reg, mode, size);
++    return v;
++}
++
++static void gen_write_op(int reg, int mode, int wb, int size, TCGv_i32 val, bool zero_ext)
++{
++    if (mode == 0) {
++        gen_write_w(reg, val, size, zero_ext);
++        return;
++    }
++    TCGv_i32 ea = gen_ea_pre(reg, mode, wb, size);
++    gen_st(ea, val, size);
++    gen_ea_post(reg, mode, size);
++}
++
++static TCGv_i32 gen_alu_call(int op, int size, TCGv_i32 a, TCGv_i32 b)
++{
++    TCGv_i32 res = d_temp();
++    gen_helper_alu(res, cpu_env, d_const((size << 8) | op), a, b);
++    return res;
++}
++
++static TCGv_i32 gen_shift_call(int op, int size, TCGv_i32 a, TCGv_i32 cnt)
++{
++    TCGv_i32 res = d_temp();
++    gen_helper_shift(res, cpu_env, d_const((size << 8) | op), a, cnt);
++    return res;
++}
++
++static void gen_set_nz_flags(TCGv_i32 val, int size)
++{
++    TCGv_i32 mask = d_temp();
++    TCGv_i32 z = d_temp();
++    TCGv_i32 n = d_temp();
++    uint32_t m = (size == 1) ? 0xffu : (size == 2) ? 0xffffu : 0xffffffffu;
++    int sshift = size * 8 - 1;
++
++    tcg_gen_andi_i32(mask, val, m);
++    tcg_gen_setcondi_i32(TCG_COND_EQ, z, mask, 0);
++    tcg_gen_st_i32(z, cpu_env, offsetof(CPUState, sr_z));
++    tcg_gen_shri_i32(n, mask, sshift);
++    tcg_gen_andi_i32(n, n, 1);
++    tcg_gen_st_i32(n, cpu_env, offsetof(CPUState, sr_n));
++}
++
++/* ----------------------------------------------------- 16-bit decoder */
++
++static bool decode_insn16(DisasContext *ctx, uint16_t insn)
++{
++    uint32_t hi = (insn >> 8) & 0x7fu;
++    int rd = (insn >> 4) & 0xf;
++    int rs = insn & 0xf;
++
++    /* 0x0000: neop, 0x01xx: nop */
++    if (hi == 0x00 || hi == 0x01) {
++        return true;
++    }
++
++    /* 0x02: mov.w Ws, Wd; 0x03: mov.l Ws, Wd */
++    if (hi == 0x02 || hi == 0x03) {
++        int sz = (hi == 0x03) ? 4 : 2;
++        gen_write_w(rd, cpu_w[rs], sz, false);
++        return true;
++    }
++
++    /* 0x08..0x0F: mov.l Ws, [W15/W14 + simm5*4] and loads */
++    if (hi >= 0x08 && hi <= 0x0f) {
++        int base = (hi & 2) ? 14 : 15;
++        int is_load = (hi & 4) != 0;
++        int32_t off = sextract32(insn, 4, 5) * 4;
++        TCGv_i32 ea = d_temp();
++        tcg_gen_addi_i32(ea, cpu_w[base], off);
++        if (is_load) {
++            TCGv_i32 v = gen_ld(ea, 4);
++            tcg_gen_mov_i32(cpu_w[rs], v);
++        } else {
++            gen_st(ea, cpu_w[rs], 4);
++        }
++        return true;
++    }
++
++    /* 0x10..0x11: mov.l #uimm5, Wd (Wd = rs, uimm5 = bits 8:4) */
++    if (hi == 0x10 || hi == 0x11) {
++        uint32_t imm = extract32(insn, 4, 5);
++        tcg_gen_movi_i32(cpu_w[rs], imm);
++        return true;
++    }
++
++    /* 0x14..0x17: mulss/muluu .{w,l} Wrs, Wrd, Wrd */
++    if (hi >= 0x14 && hi <= 0x17) {
++        int sz = (hi & 1) ? 4 : 2;
++        int op = (hi & 2) ? ALU_MULUU : ALU_MULSS;
++        TCGv_i32 res = gen_alu_call(op, sz, cpu_w[rs], cpu_w[rd]);
++        /* 16x16->32 multiply writes full 32-bit or 16-bit; .l writes 32-bit */
++        gen_write_w(rd, res, 4, false);
++        return true;
++    }
++
++    /* 0x1C..0x1D: mov.{w,l} [--Wrs], Wrd */
++    if (hi == 0x1c || hi == 0x1d) {
++        int sz = (hi & 1) ? 4 : 2;
++        TCGv_i32 v = gen_read_op(rs, 4, 0, sz);
++        gen_write_w(rd, v, sz, false);
++        return true;
++    }
++
++    /* 0x1E..0x1F: mov.{w,l} Wrs, [Wrd++] */
++    if (hi == 0x1e || hi == 0x1f) {
++        int sz = (hi & 1) ? 4 : 2;
++        gen_write_op(rd, 3, 0, sz, cpu_w[rs], false);
++        return true;
++    }
++
++    /* 0x20..0x25: in-place asr.l / lsr.l / sl.l Wrs, #uimm5, Wrs */
++    if (hi >= 0x20 && hi <= 0x25) {
++        uint32_t cnt = extract32(insn, 4, 5);
++        int op = (hi <= 0x21) ? SH_ASR : (hi <= 0x23) ? SH_LSR : SH_SL;
++        TCGv_i32 res = gen_shift_call(op, 4, cpu_w[rs], d_const((int32_t)cnt));
++        tcg_gen_mov_i32(cpu_w[rs], res);
++        return true;
++    }
++
++    /* 0x28..0x2D: single-bit shift asr/lsr/sl .{w,l} Wrs, Wrd */
++    if (hi >= 0x28 && hi <= 0x2d) {
++        int sz = (hi & 1) ? 4 : 2;
++        int op = (hi <= 0x29) ? SH_ASR : (hi <= 0x2b) ? SH_LSR : SH_SL;
++        TCGv_i32 res = gen_shift_call(op, sz, cpu_w[rs], d_const(1));
++        gen_write_w(rd, res, sz, false);
++        return true;
++    }
++
++    /* 0x30..0x37: rlc/rlnc/rrc/rrnc .{w,l} Wrs, Wrd */
++    if (hi >= 0x30 && hi <= 0x37) {
++        int sz = (hi & 1) ? 4 : 2;
++        int op = (hi <= 0x31) ? SH_RLC :
++                 (hi <= 0x33) ? SH_RLNC :
++                 (hi <= 0x35) ? SH_RRC : SH_RRNC;
++        TCGv_i32 res = gen_shift_call(op, sz, cpu_w[rs], d_const(1));
++        gen_write_w(rd, res, sz, false);
++        return true;
++    }
++
++    /* 0x38..0x3B: cp/cpb .{w,l} Wrs, #uimm4 (rd is #uimm4) */
++    if (hi >= 0x38 && hi <= 0x3b) {
++        int sz = (hi & 1) ? 4 : 2;
++        int op = (hi & 2) ? ALU_CPB : ALU_CP;
++        gen_alu_call(op, sz, cpu_w[rs], d_const(rd));
++        return true;
++    }
++
++    /* 0x3C..0x3F: cp/cpb .{w,l} Wrd, Wrs */
++    if (hi >= 0x3c && hi <= 0x3f) {
++        int sz = (hi & 1) ? 4 : 2;
++        int op = (hi & 2) ? ALU_CPB : ALU_CP;
++        gen_alu_call(op, sz, cpu_w[rd], cpu_w[rs]);
++        return true;
++    }
++
++    /* 0x40..0x49: bclr/bset/btg/btst.lz/btsts.bz Wrs, #bit5 */
++    if (hi >= 0x40 && hi <= 0x49) {
++        uint32_t bit = extract32(insn, 4, 5);
++        int grp = (hi - 0x40) >> 1;
++        int op = (grp == 0) ? BIT_BCLR :
++                 (grp == 1) ? BIT_BSET :
++                 (grp == 2) ? BIT_BTG :
++                 (grp == 3) ? BIT_BTST_Z : BIT_BTSTS_Z;
++        TCGv_i32 res = d_temp();
++        gen_helper_bitop(res, cpu_env, d_const((4 << 8) | op), cpu_w[rs], d_const((int32_t)bit));
++        if (op != BIT_BTST_Z) {
++            tcg_gen_mov_i32(cpu_w[rs], res);
++        }
++        return true;
++    }
++
++    /* 0x4A..0x4D: bsw.{w,l}z / btst.{w,l}z Wrs, Wrd */
++    if (hi >= 0x4a && hi <= 0x4d) {
++        int sz = (hi & 1) ? 4 : 2;
++        int op = (hi <= 0x4b) ? BIT_BSW_Z : BIT_BTST_Z;
++        TCGv_i32 res = d_temp();
++        gen_helper_bitop(res, cpu_env, d_const((sz << 8) | op), cpu_w[rs], cpu_w[rd]);
++        if (op == BIT_BSW_Z) {
++            gen_write_w(rs, res, sz, false);
++        }
++        return true;
++    }
++
++    /* 0x60..0x71: 2-op ALU .{w,l} */
++    if (hi >= 0x60 && hi <= 0x71) {
++        int sz = (hi & 1) ? 4 : 2;
++        int grp = (hi - 0x60) >> 1;
++        TCGv_i32 res;
++        switch (grp) {
++            case 0: /* add Wrs, Wrd, Wrd */
++                res = gen_alu_call(ALU_ADD, sz, cpu_w[rs], cpu_w[rd]);
++                break;
++            case 1: /* addc Wrs, Wrd, Wrd */
++                res = gen_alu_call(ALU_ADDC, sz, cpu_w[rs], cpu_w[rd]);
++                break;
++            case 2: /* sub Wrd, Wrs, Wrd */
++                res = gen_alu_call(ALU_SUB, sz, cpu_w[rd], cpu_w[rs]);
++                break;
++            case 3: /* subb Wrd, Wrs, Wrd */
++                res = gen_alu_call(ALU_SUBB, sz, cpu_w[rd], cpu_w[rs]);
++                break;
++            case 4: /* and Wrd, Wrs, Wrd */
++                res = gen_alu_call(ALU_AND, sz, cpu_w[rd], cpu_w[rs]);
++                break;
++            case 5: /* ior Wrd, Wrs, Wrd */
++                res = gen_alu_call(ALU_IOR, sz, cpu_w[rd], cpu_w[rs]);
++                break;
++            case 6: /* subr Wrd, Wrs, Wrd -> Wrs - Wrd */
++                res = gen_alu_call(ALU_SUB, sz, cpu_w[rs], cpu_w[rd]);
++                break;
++            case 7: /* subbr Wrd, Wrs, Wrd -> Wrs - Wrd - ~C */
++                res = gen_alu_call(ALU_SUBB, sz, cpu_w[rs], cpu_w[rd]);
++                break;
++            default: /* xor Wrs, Wrd, Wrd */
++                res = gen_alu_call(ALU_XOR, sz, cpu_w[rs], cpu_w[rd]);
++                break;
++        }
++        gen_write_w(rd, res, sz, false);
++        return true;
++    }
++
++    /* 0x72..0x73: control / stack / DSP misc */
++    if (hi == 0x72 || hi == 0x73) {
++        switch (rs) {
++            case 0x0: /* retfie */
++                gen_helper_retfie(cpu_pc, cpu_env);
++                ctx->base.is_jmp = DISAS_EXIT;
++                return true;
++            case 0x1: /* return */
++                gen_helper_ret_pop(cpu_pc, cpu_env);
++                ctx->base.is_jmp = DISAS_LOOKUP;
++                return true;
++            case 0x2: /* break */
++                tcg_gen_movi_i32(cpu_pc, ctx->pc);
++                gen_helper_break_insn(cpu_env);
++                ctx->base.is_jmp = DISAS_NORETURN;
++                return true;
++            case 0x3: /* ulnk */
++                gen_helper_ulnk(cpu_env);
++                return true;
++            case 0x5: /* clrwdt */
++                gen_helper_clrwdt(cpu_env);
++                return true;
++            case 0x6: /* ctxtswp (no-op in v1) */
++                return true;
++            case 0x7: /* pwrsav #mode */
++                tcg_gen_movi_i32(cpu_pc, ctx->npc);
++                gen_helper_pwrsav(cpu_env, d_const(rd & 1));
++                ctx->base.is_jmp = DISAS_NORETURN;
++                return true;
++            case 0x8 ... 0xd: { /* add/sub/neg/min/clr/max A|B */
++                int acc = (hi == 0x73) ? 1 : 0;
++                gen_helper_acc_op(cpu_env, d_const(acc), d_const(rs - 8));
++                return true;
++            }
++            case 0xe: { /* lnk #uimm5*4 */
++                uint32_t frame = extract32(insn, 4, 5) * 4u;
++                gen_helper_lnk(cpu_env, d_const((int32_t)frame));
++                return true;
++            }
++            case 0xf: { /* repeat #uimm5 */
++                uint32_t cnt = extract32(insn, 4, 5);
++                tcg_gen_st_i32(d_const((int32_t)cnt), cpu_env, offsetof(CPUState, rcount));
++                tcg_gen_st_i32(d_const(1), cpu_env, offsetof(CPUState, sr_ra));
++                tcg_gen_movi_i32(cpu_pc, ctx->npc);
++                ctx->base.is_jmp = DISAS_EXIT;
++                return true;
++            }
++            default:
++                return false;
++        }
++    }
++
++    /* 0x74..0x75: add.l Wrs, #uimm5, Wrs */
++    if (hi == 0x74 || hi == 0x75) {
++        uint32_t imm = extract32(insn, 4, 5);
++        TCGv_i32 res = gen_alu_call(ALU_ADD, 4, cpu_w[rs], d_const((int32_t)imm));
++        tcg_gen_mov_i32(cpu_w[rs], res);
++        return true;
++    }
++
++    /* 0x76..0x77: sub.l #uimm5, Wrs -> Wrs = Wrs - imm */
++    if (hi == 0x76 || hi == 0x77) {
++        uint32_t imm = extract32(insn, 4, 5);
++        TCGv_i32 res = gen_alu_call(ALU_SUB, 4, cpu_w[rs], d_const((int32_t)imm));
++        tcg_gen_mov_i32(cpu_w[rs], res);
++        return true;
++    }
++
++    /* 0x78..0x79: com.{w,l} Wrs, Wrd */
++    if (hi == 0x78 || hi == 0x79) {
++        int sz = (hi & 1) ? 4 : 2;
++        TCGv_i32 res = gen_alu_call(ALU_COM, sz, cpu_w[rs], d_const(0));
++        gen_write_w(rd, res, sz, false);
++        return true;
++    }
++
++    /* 0x7A..0x7B: subr.{w,l} Wrs, #0, Wrd (i.e. NEG) */
++    if (hi == 0x7a || hi == 0x7b) {
++        int sz = (hi & 1) ? 4 : 2;
++        TCGv_i32 res = gen_alu_call(ALU_NEG, sz, cpu_w[rs], d_const(0));
++        gen_write_w(rd, res, sz, false);
++        return true;
++    }
++
++    /* 0x7C..0x7F: se.w / se (.b->.l) / ze.w / ze (.b->.l) Wrs, Wrd */
++    if (hi >= 0x7c && hi <= 0x7f) {
++        TCGv_i32 tmp = d_temp();
++        switch (hi) {
++            case 0x7c: tcg_gen_ext16s_i32(tmp, cpu_w[rs]); break; /* se.w */
++            case 0x7d: tcg_gen_ext8s_i32(tmp, cpu_w[rs]);  break; /* se */
++            case 0x7e: tcg_gen_ext16u_i32(tmp, cpu_w[rs]); break; /* ze.w */
++            default:   tcg_gen_ext8u_i32(tmp, cpu_w[rs]);  break; /* ze */
++        }
++        tcg_gen_mov_i32(cpu_w[rd], tmp);
++        gen_set_nz_flags(tmp, 4);
++        return true;
++    }
++
++    return false;
++}
++
++/* ----------------------------------------------------- 32-bit decoder */
++
++static int decode_bra_cond(uint32_t op_hi, uint32_t lo4)
++{
++    if (op_hi == 0xa6) {
++        switch (lo4) {
++            case 0x2: return COND_N;
++            case 0x6: return COND_NN;
++            case 0xa: return COND_Z;
++            case 0xe: return COND_NZ;
++        }
++    } else if (op_hi == 0xa8) {
++        switch (lo4) {
++            case 0x2: return COND_GT;
++            case 0x6: return COND_GE;
++            case 0xa: return COND_LT;
++            case 0xe: return COND_LE;
++        }
++    } else if (op_hi == 0xaa) {
++        switch (lo4) {
++            case 0x2: return COND_C;
++            case 0x6: return COND_NC;
++            case 0xa: return COND_OV;
++            case 0xe: return COND_NOV;
++        }
++    } else if (op_hi == 0xae) {
++        switch (lo4) {
++            case 0x2: return COND_LEU;
++            case 0x6: return COND_GTU;
++            case 0xa: return COND_ALWAYS;
++        }
++    }
++    return -1;
++}
++
++static int decode_movif_cond(uint32_t c3)
++{
++    static const int map[8] = {
++        COND_Z, COND_C, COND_N, COND_OV,
++        COND_GT, COND_LT, COND_GTU, COND_LEU,
++    };
++    return map[c3 & 7u];
++}
++
++static bool decode_insn32(DisasContext *ctx, uint32_t insn)
++{
++    uint32_t op_hi = (insn >> 24) & 0xffu;
++    uint32_t lo2 = insn & 3u;
++    uint32_t lo4 = insn & 0xfu;
++
++    /* 1. mov.l #imm32, Wd (two-word 64-bit encoding: 0x80....x1 + 0x80....x5) */
++    if (op_hi == 0x80 && lo4 == 0x1) {
++        uint32_t w1 = ldl_code(ctx->pc + 4);
++        if (((w1 >> 24) & 0xffu) == 0x80 && (w1 & 0xfu) == 0x5) {
++            uint32_t imm = extract32(insn, 4, 20)
++                         | (extract32(w1, 4, 6) << 20)
++                         | (extract32(w1, 13, 6) << 26);
++            int wd = extract32(w1, 20, 4);
++            ctx->npc = ctx->pc + 8;
++            tcg_gen_movi_i32(cpu_w[wd], imm);
++            return true;
++        }
++        return false;
++    }
++
++    /* 2. mov.sl #simm24, Wd: bits 31:30 == 0b10 (0x80..0xBF) && bits 1:0 == 3 */
++    if ((insn & 0xc0000003u) == 0x80000003u) {
++        int wd = extract32(insn, 26, 4);
++        int32_t imm = sextract32(insn, 2, 24);
++        tcg_gen_movi_i32(cpu_w[wd], (uint32_t)imm);
++        return true;
++    }
++
++    /* 3. movs.{w,l,b} #imm16, dst: bits 31:27 == 0b10001 (0x88..0x8F) && bits 1:0 == 1 */
++    if ((op_hi & 0xf8u) == 0x88 && lo2 == 1) {
++        int wd = extract32(insn, 20, 4);
++        int dmode = extract32(insn, 10, 3);
++        uint32_t imm16 = extract32(insn, 4, 6)
++                       | (extract32(insn, 13, 7) << 6)
++                       | (extract32(insn, 24, 3) << 13);
++        int sz_bits = extract32(insn, 2, 2);
++        int sz;
++        uint32_t val;
++        if (sz_bits == 0) { /* movs.w */
++            sz = 2;
++            val = imm16;
++        } else if (sz_bits == 2) { /* movs.l (sign-extended 16->32) */
++            sz = 4;
++            val = (uint32_t)(int32_t)(int16_t)imm16;
++        } else { /* movs.b */
++            sz = 1;
++            val = imm16 & 0xffu;
++        }
++        gen_write_op(wd, dmode, 0, sz, d_const((int32_t)val), false);
++        return true;
++    }
++
++    /* 4. Direct memory mov.{w,l} addr <-> Wn: 0x90..0x97 && bits 1:0 == 1 */
++    if (op_hi >= 0x90 && op_hi <= 0x97 && lo2 == 1) {
++        bool is_store = (op_hi & 4) != 0;
++        int reg = extract32(insn, 2, 2) | (extract32(insn, 24, 2) << 2);
++        bool is_long = extract32(insn, 4, 1) != 0;
++        int sz = is_long ? 4 : 2;
++        uint32_t addr = is_long ? (extract32(insn, 6, 18) << 2)
++                                : (extract32(insn, 5, 19) << 1);
++        TCGv_i32 ea = d_const((int32_t)addr);
++        if (is_store) {
++            gen_st(ea, cpu_w[reg], sz);
++        } else {
++            TCGv_i32 v = gen_ld(ea, sz);
++            gen_write_w(reg, v, sz, false);
++        }
++        return true;
++    }
++
++    /* 5. FCR/SR bitmask ops: and #imm16, FCR / ior #imm16, FCR (0x90..0x93, lo2 == 2) */
++    if (op_hi >= 0x90 && op_hi <= 0x93 && lo2 == 2) {
++        uint32_t imm = extract32(insn, 4, 16);
++        uint32_t is_ior = extract32(insn, 2, 1);
++        gen_helper_fcr_op(cpu_env, d_const((int32_t)((is_ior << 16) | imm)));
++        return true;
++    }
++
++    /* 6. Indexed load/store [Wb + simm12*scale]: 0xFC/0xFD && bits 1:0 == 3 */
++    if ((op_hi == 0xfc || op_hi == 0xfd) && lo2 == 3) {
++        bool is_store = extract32(insn, 2, 1) != 0;
++        bool is_byte = extract32(insn, 3, 1) != 0;
++        bool is_long = (op_hi == 0xfd);
++        int sz = is_byte ? 1 : (is_long ? 4 : 2);
++        bool zero_ext = (!is_store && is_byte && !is_long); /* mov.bz */
++        int32_t off = sextract32(insn, 4, 12) * sz;
++        int r_hi = extract32(insn, 20, 4);
++        int r_lo = extract32(insn, 16, 4);
++        int base = is_store ? r_hi : r_lo;
++        int reg = is_store ? r_lo : r_hi;
++        TCGv_i32 ea = d_temp();
++
++        tcg_gen_addi_i32(ea, cpu_w[base], off);
++        if (is_store) {
++            gen_st(ea, cpu_w[reg], sz);
++        } else {
++            TCGv_i32 v = gen_ld(ea, sz);
++            gen_write_w(reg, v, sz, zero_ext);
++        }
++        return true;
++    }
++
++    /* 7. movif.{w,l,b} cond, Wtrue, Wfalse, dst: 0xF6/0xF7 && bits 1:0 == 3 */
++    if ((op_hi == 0xf6 || op_hi == 0xf7) && lo2 == 3) {
++        int wd = extract32(insn, 20, 4);
++        int wf = extract32(insn, 16, 4);
++        int wt = extract32(insn, 6, 4);
++        int dmode = extract32(insn, 10, 3);
++        int cond = decode_movif_cond(extract32(insn, 13, 3));
++        bool is_byte = extract32(insn, 3, 1) != 0;
++        int sz = is_byte ? 1 : ((op_hi == 0xf7) ? 4 : 2);
++        TCGv_i32 cval = d_temp();
++        TCGv_i32 sel = d_temp();
++
++        gen_helper_cond(cval, cpu_env, d_const(cond));
++        tcg_gen_movcond_i32(TCG_COND_NE, sel, cval, d_const(0), cpu_w[wt], cpu_w[wf]);
++        gen_write_op(wd, dmode, 0, sz, sel, false);
++        return true;
++    }
++
++    /* 8. Branches: bra [cond,] rel20 (0xA6/0xA8/0xAA/0xAE, lo2 == 2) */
++    if ((op_hi == 0xa6 || op_hi == 0xa8 || op_hi == 0xaa || op_hi == 0xae) && lo2 == 2) {
++        int cond = decode_bra_cond(op_hi, lo4);
++        if (cond >= 0) {
++            int32_t rel = sextract32(insn, 4, 20) << 1;
++            uint32_t target = (ctx->npc + (uint32_t)rel) & ~1u;
++            if (cond == COND_ALWAYS) {
++                gen_goto_tb(ctx, 0, target);
++            } else {
++                TCGv_i32 cval = d_temp();
++                int taken = gen_new_label();
++                gen_helper_cond(cval, cpu_env, d_const(cond));
++                tcg_gen_brcondi_i32(TCG_COND_NE, cval, 0, taken);
++                gen_goto_tb(ctx, 0, ctx->npc);
++                gen_set_label(taken);
++                gen_goto_tb(ctx, 1, target);
++            }
++            return true;
++        }
++    }
++
++    /* 9. rcall rel20: 0xD4, lo4 == 2 */
++    if (op_hi == 0xd4 && lo4 == 2) {
++        int32_t rel = sextract32(insn, 4, 20) << 1;
++        uint32_t target = (ctx->npc + (uint32_t)rel) & ~1u;
++        gen_helper_call_push(cpu_env, d_const((int32_t)ctx->npc));
++        gen_goto_tb(ctx, 0, target);
++        return true;
++    }
++
++    /* 10. call Wn / goto Wn: 0xD6, lo4 == 0xE (call) or 0xA (goto) */
++    if (op_hi == 0xd6 && (lo4 == 0xe || lo4 == 0xa)) {
++        int wn = extract32(insn, 16, 4);
++        if (lo4 == 0xe) {
++            gen_helper_call_push(cpu_env, d_const((int32_t)ctx->npc));
++        }
++        tcg_gen_andi_i32(cpu_pc, cpu_w[wn], ~1u);
++        ctx->base.is_jmp = DISAS_LOOKUP;
++        return true;
++    }
++
++    /* 11. repeat.w Wn: 0xD8, lo4 == 2 */
++    if (op_hi == 0xd8 && lo4 == 2) {
++        int wn = extract32(insn, 16, 4);
++        TCGv_i32 cnt = d_temp();
++        tcg_gen_andi_i32(cnt, cpu_w[wn], 0xffffu);
++        tcg_gen_st_i32(cnt, cpu_env, offsetof(CPUState, rcount));
++        tcg_gen_st_i32(d_const(1), cpu_env, offsetof(CPUState, sr_ra));
++        tcg_gen_movi_i32(cpu_pc, ctx->npc);
++        ctx->base.is_jmp = DISAS_EXIT;
++        return true;
++    }
++
++    /* 12. goto abs24: 0xDA/0xDB, lo2 == 2 */
++    if ((op_hi == 0xda || op_hi == 0xdb) && lo2 == 2) {
++        uint32_t target = extract32(insn, 2, 23) << 1;
++        gen_goto_tb(ctx, 0, target);
++        return true;
++    }
++
++    /* 13. call abs24: 0xDE/0xDF, lo2 == 2 */
++    if ((op_hi == 0xde || op_hi == 0xdf) && lo2 == 2) {
++        uint32_t target = extract32(insn, 2, 23) << 1;
++        gen_helper_call_push(cpu_env, d_const((int32_t)ctx->npc));
++        gen_goto_tb(ctx, 0, target);
++        return true;
++    }
++
++    /* 14. retlw.{w,l} #imm16, Wd: 0xCC/0xCD, lo4 == 2 */
++    if ((op_hi == 0xcc || op_hi == 0xcd) && lo4 == 2) {
++        int wd = extract32(insn, 20, 4);
++        uint32_t imm16 = extract32(insn, 4, 16);
++        int sz = (op_hi == 0xcd) ? 4 : 2;
++        uint32_t val = (sz == 4) ? (uint32_t)(int32_t)(int16_t)imm16 : imm16;
++        gen_write_w(wd, d_const((int32_t)val), sz, false);
++        gen_helper_ret_pop(cpu_pc, cpu_env);
++        ctx->base.is_jmp = DISAS_LOOKUP;
++        return true;
++    }
++
++    /* 15. reset (0xFA000003), break32 (0xF2020000), nopr (0xFE000003) */
++    if (insn == 0xfa000003u) {
++        tcg_gen_movi_i32(cpu_pc, ctx->pc);
++        gen_helper_reset(cpu_env);
++        ctx->base.is_jmp = DISAS_NORETURN;
++        return true;
++    }
++    if (insn == 0xf2020000u) {
++        tcg_gen_movi_i32(cpu_pc, ctx->pc);
++        gen_helper_break_insn(cpu_env);
++        ctx->base.is_jmp = DISAS_NORETURN;
++        return true;
++    }
++    if (insn == 0xfe000003u) {
++        return true; /* nopr */
++    }
++
++    /* 16. cp.{w,l,b} Wn, #lit10: 0xC4/0xC5, bits 2:0 == 6 */
++    if ((op_hi == 0xc4 || op_hi == 0xc5) && (insn & 7u) == 6) {
++        int wn = extract32(insn, 20, 4);
++        bool is_byte = extract32(insn, 3, 1) != 0;
++        int sz = is_byte ? 1 : ((op_hi == 0xc5) ? 4 : 2);
++        uint32_t imm = extract32(insn, 4, 10);
++        gen_alu_call(ALU_CP, sz, cpu_w[wn], d_const((int32_t)imm));
++        return true;
++    }
++
++    /* Common 32-bit operand fields for remaining register/indirect instructions */
++    int wd = extract32(insn, 20, 4);
++    int ws = extract32(insn, 16, 4);
++    int smode = extract32(insn, 13, 3);
++    int dmode = extract32(insn, 10, 3);
++    int wb = extract32(insn, 6, 4);
++    bool bbit = extract32(insn, 3, 1) != 0;
++
++    /* 17. mov.{w,l,b,bz} src, dst: 0x82/0x83, lo2 == 0 */
++    if ((op_hi == 0x82 || op_hi == 0x83) && lo2 == 0) {
++        bool is_long = (op_hi == 0x83);
++        int sz = bbit ? 1 : (is_long ? 4 : 2);
++        bool zero_ext = (bbit && !is_long); /* mov.bz */
++        TCGv_i32 v = gen_read_op(ws, smode, wb, sz);
++        gen_write_op(wd, dmode, wb, sz, v, zero_ext);
++        return true;
++    }
++
++    /* 18. 3-op multiply mulss/muluu .{w,l}: 0x94..0x97, lo2 == 0 */
++    if (op_hi >= 0x94 && op_hi <= 0x97 && lo2 == 0) {
++        int sz = (op_hi & 1) ? 4 : 2;
++        int op = (op_hi & 2) ? ALU_MULUU : ALU_MULSS;
++        TCGv_i32 b = gen_read_op(ws, smode, wb, sz);
++        TCGv_i32 res = gen_alu_call(op, sz, cpu_w[wb], b);
++        gen_write_op(wd, dmode, wb, 4, res, false);
++        return true;
++    }
++
++    /* 19. 3-op immediate shifts asr/lsr/sl .{w,l}: 0xA0..0xA5, lo2 == 0 */
++    if (op_hi >= 0xa0 && op_hi <= 0xa5 && lo2 == 0) {
++        /* Note: bit 3 selects .l (1) vs .w (0); shift count = bits 24,23:20; dst = ws(19:16); src = wb(9:6) */
++        int sz = bbit ? 4 : 2;
++        int op = (op_hi <= 0xa1) ? SH_ASR : (op_hi <= 0xa3) ? SH_LSR : SH_SL;
++        uint32_t cnt = ((op_hi & 1) << 4) | (uint32_t)wd;
++        TCGv_i32 res = gen_shift_call(op, sz, cpu_w[wb], d_const((int32_t)cnt));
++        gen_write_op(ws, dmode, wb, sz, res, false);
++        return true;
++    }
++
++    /* 20. Register-count shifts asr/lsr/sl .{w,l}: 0xA8..0xAD, lo2 == 0 */
++    if (op_hi >= 0xa8 && op_hi <= 0xad && lo2 == 0) {
++        int sz = (op_hi & 1) ? 4 : 2;
++        int op = (op_hi <= 0xa9) ? SH_ASR : (op_hi <= 0xab) ? SH_LSR : SH_SL;
++        bool is_3op = extract32(insn, 2, 1) != 0;
++        if (is_3op) {
++            /* sl.l Wb, Wd(cnt), Ws(dst) -- verified: 04 00 23 ad -> sl.l w0, w2, w3 */
++            TCGv_i32 res = gen_shift_call(op, sz, cpu_w[wb], cpu_w[wd]);
++            gen_write_w(ws, res, sz, false);
++        } else {
++            /* 2-op single-bit shift src(ws)->dst(wd) */
++            TCGv_i32 a = gen_read_op(ws, smode, wb, sz);
++            TCGv_i32 res = gen_shift_call(op, sz, a, d_const(1));
++            gen_write_op(wd, dmode, wb, sz, res, false);
++        }
++        return true;
++    }
++
++    /* 21. Rotates rlc/rlnc/rrc/rrnc .{w,l}: 0xB0..0xB7, lo2 == 0 */
++    if (op_hi >= 0xb0 && op_hi <= 0xb7 && lo2 == 0) {
++        int sz = (op_hi & 1) ? 4 : 2;
++        int op = (op_hi <= 0xb1) ? SH_RLC :
++                 (op_hi <= 0xb3) ? SH_RLNC :
++                 (op_hi <= 0xb5) ? SH_RRC : SH_RRNC;
++        TCGv_i32 a = gen_read_op(ws, smode, wb, sz);
++        TCGv_i32 res = gen_shift_call(op, sz, a, d_const(1));
++        gen_write_op(wd, dmode, wb, sz, res, false);
++        return true;
++    }
++
++    /* 22. Compare 32-bit: 0xB8..0xBF, lo2 == 0 */
++    if (op_hi >= 0xb8 && op_hi <= 0xbf && lo2 == 0) {
++        int sz = bbit ? 1 : ((op_hi & 1) ? 4 : 2);
++        int op = (op_hi & 2) ? ALU_CPB : ALU_CP;
++        if (op_hi <= 0xbb) {
++            /* cp Ws, #lit: lit = (bits 9:4) | (wd << 6) */
++            uint32_t imm = (uint32_t)wd | (extract32(insn, 4, 6) << 4);
++            TCGv_i32 a = gen_read_op(ws, smode, wb, sz);
++            gen_alu_call(op, sz, a, d_const((int32_t)imm));
++        } else {
++            /* cp Wd, Ws */
++            TCGv_i32 b = gen_read_op(ws, smode, wb, sz);
++            gen_alu_call(op, sz, cpu_w[wd], b);
++        }
++        return true;
++    }
++
++    /* 23. Bit ops 32-bit: 0xC0..0xCD, lo2 == 0 */
++    if (op_hi >= 0xc0 && op_hi <= 0xcd && lo2 == 0) {
++        if (op_hi <= 0xc9) {
++            int grp = (op_hi - 0xc0) >> 1;
++            int sz = bbit ? 4 : 2;
++            uint32_t bit = ((op_hi & 1) << 4) | (uint32_t)wd;
++            int op;
++            if (grp == 0) op = BIT_BCLR;
++            else if (grp == 1) op = BIT_BSET;
++            else if (grp == 2) op = BIT_BTG;
++            else if (grp == 3) op = extract32(insn, 4, 1) ? BIT_BTST_C : BIT_BTST_Z;
++            else op = BIT_BTSTS_Z;
++
++            if (smode == 0) {
++                TCGv_i32 res = d_temp();
++                gen_helper_bitop(res, cpu_env, d_const((sz << 8) | op), cpu_w[ws], d_const((int32_t)bit));
++                if (op != BIT_BTST_Z && op != BIT_BTST_C) {
++                    gen_write_w(ws, res, sz, false);
++                }
++            } else {
++                TCGv_i32 ea = gen_ea_pre(ws, smode, wb, sz);
++                TCGv_i32 v = gen_ld(ea, sz);
++                TCGv_i32 res = d_temp();
++                gen_helper_bitop(res, cpu_env, d_const((sz << 8) | op), v, d_const((int32_t)bit));
++                if (op != BIT_BTST_Z && op != BIT_BTST_C) {
++                    gen_st(ea, res, sz);
++                }
++                gen_ea_post(ws, smode, sz);
++            }
++            return true;
++        } else {
++            /* 0xCA..0xCD: bsw.{w,l}z / btst.{w,l}z Ws, Wd */
++            int sz = (op_hi & 1) ? 4 : 2;
++            int op = (op_hi <= 0xcb) ? BIT_BSW_Z : BIT_BTST_Z;
++            TCGv_i32 res = d_temp();
++            gen_helper_bitop(res, cpu_env, d_const((sz << 8) | op), cpu_w[ws], cpu_w[wd]);
++            if (op == BIT_BSW_Z) {
++                gen_write_w(ws, res, sz, false);
++            }
++            return true;
++        }
++    }
++
++    /* 24. 32-bit 3-op ALU (register & literal): 0xE0..0xF1 */
++    if (op_hi >= 0xe0 && op_hi <= 0xf1 && (lo2 == 0 || lo2 == 2)) {
++        int grp = (op_hi - 0xe0) >> 1;
++        bool is_lit = (lo2 == 2);
++        int sz = bbit ? 1 : ((op_hi & 1) ? 4 : 2);
++        int alu_op;
++        bool rev = false;
++
++        switch (grp) {
++            case 0: alu_op = ALU_ADD;  break;
++            case 1: alu_op = ALU_ADDC; break;
++            case 2: alu_op = ALU_SUB;  break;
++            case 3: alu_op = ALU_SUBB; break;
++            case 4: alu_op = ALU_AND;  break;
++            case 5: alu_op = ALU_IOR;  break;
++            case 6:
++                if (is_lit) {
++                    /* and1.l / and1.w: AND with 1-extended 7-bit literal */
++                    alu_op = ALU_AND;
++                } else {
++                    alu_op = ALU_SUB;
++                    rev = true;
++                }
++                break;
++            case 7: alu_op = ALU_SUBB; rev = true; break;
++            default: alu_op = ALU_XOR; break;
++        }
++
++        if (is_lit) {
++            uint32_t lit7 = extract32(insn, 4, 6) | (extract32(insn, 2, 1) << 6);
++            uint32_t imm = (grp == 6) ? (0xffffff80u | lit7) : lit7;
++            TCGv_i32 a = gen_read_op(ws, smode, 0, sz);
++            TCGv_i32 res = gen_alu_call(alu_op, sz, a, d_const((int32_t)imm));
++            gen_write_op(wd, dmode, 0, sz, res, false);
++        } else {
++            TCGv_i32 b = gen_read_op(ws, smode, wb, sz);
++            TCGv_i32 res = rev ? gen_alu_call(alu_op, sz, b, cpu_w[wb])
++                               : gen_alu_call(alu_op, sz, cpu_w[wb], b);
++            gen_write_op(wd, dmode, wb, sz, res, false);
++        }
++        return true;
++    }
++
++    /* 25. 32-bit unary/extend/subr-lit: 0xF8..0xFF, lo2 == 0 */
++    if (op_hi >= 0xf8 && op_hi <= 0xff && lo2 == 0) {
++        if (op_hi == 0xf8 || op_hi == 0xf9) { /* com */
++            int sz = bbit ? 1 : ((op_hi & 1) ? 4 : 2);
++            TCGv_i32 a = gen_read_op(ws, smode, wb, sz);
++            TCGv_i32 res = gen_alu_call(ALU_COM, sz, a, d_const(0));
++            gen_write_op(wd, dmode, wb, sz, res, false);
++            return true;
++        }
++        if (op_hi == 0xfa || op_hi == 0xfb) { /* subr Ws, #lit, Wd -> lit - Ws */
++            int sz = bbit ? 1 : ((op_hi & 1) ? 4 : 2);
++            uint32_t imm = extract32(insn, 4, 6);
++            TCGv_i32 a = gen_read_op(ws, smode, 0, sz);
++            TCGv_i32 res = gen_alu_call(ALU_SUB, sz, d_const((int32_t)imm), a);
++            gen_write_op(wd, dmode, 0, sz, res, false);
++            return true;
++        }
++        if (op_hi >= 0xfc && op_hi <= 0xff) { /* se.w / se / ze.w / ze */
++            int in_sz = (op_hi == 0xfc || op_hi == 0xfe) ? 2 : 1;
++            TCGv_i32 a = gen_read_op(ws, smode, wb, in_sz);
++            TCGv_i32 tmp = d_temp();
++            if (op_hi == 0xfc) tcg_gen_ext16s_i32(tmp, a);
++            else if (op_hi == 0xfd) tcg_gen_ext8s_i32(tmp, a);
++            else if (op_hi == 0xfe) tcg_gen_ext16u_i32(tmp, a);
++            else tcg_gen_ext8u_i32(tmp, a);
++            gen_write_op(wd, dmode, wb, 4, tmp, false);
++            gen_set_nz_flags(tmp, 4);
++            return true;
++        }
++    }
++
++    return false;
++}
++
++/* ----------------------------------------------------- TB lifecycle */
++
++void setup_disas_context(DisasContextBase *base, CPUState *env)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    ctx->env = env;
++    ctx->pc = base->pc;
++    ctx->npc = base->pc;
++    ctx->num_insns = 0;
++    n_insn_temps = 0;
++    ctx->max_insns = (base->tb->flags & DSPIC33A_TB_RA) ? 1 : DSPIC33A_MAX_INSNS;
++}
++
++void gen_sync_pc(DisasContext *ctx)
++{
++    tcg_gen_movi_i32(cpu_pc, ctx->base.pc);
++}
++
++int gen_breakpoint(DisasContextBase *base, CPUBreakpoint *bp)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    tcg_gen_movi_i32(cpu_pc, ctx->base.pc);
++    gen_helper_debug(cpu_env);
++    ctx->base.is_jmp = DISAS_NORETURN;
++    return 1;
++}
++
++int gen_intermediate_code(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++    uint32_t page_first = ctx->base.tb->pc & TARGET_PAGE_MASK;
++    uint32_t first = ctx->npc;
++    bool ok;
++    uint32_t raw = 0;
++
++    ctx->num_insns++;
++    tcg_gen_insn_start(ctx->npc);
++    ctx->pc = ctx->npc;
++
++    if ((ctx->pc & 3u) == 0) {
++        uint32_t w32 = ldl_code(ctx->pc);
++        if (w32 & 0x80000000u) {
++            raw = w32;
++            ctx->npc = ctx->pc + 4;
++            ok = decode_insn32(ctx, w32);
++        } else {
++            uint16_t insn16 = (uint16_t)(w32 & 0xffffu);
++            raw = insn16;
++            ctx->npc = ctx->pc + 2;
++            ok = decode_insn16(ctx, insn16);
++        }
++    } else {
++        uint16_t insn16 = lduw_code(ctx->pc);
++        raw = insn16;
++        ctx->npc = ctx->pc + 2;
++        ok = decode_insn16(ctx, insn16);
++    }
++
++    if (!ok) {
++        gen_illegal(ctx, raw);
++    }
++
++    ctx->base.pc = ctx->npc;
++    ctx->base.tb->size += ctx->npc - first;
++
++    if (ctx->base.is_jmp == DISAS_NEXT &&
++        (ctx->base.pc - page_first >= TARGET_PAGE_SIZE - 8 ||
++         ctx->num_insns >= ctx->max_insns)) {
++        ctx->base.is_jmp = DISAS_TOO_MANY;
++    }
++
++    d_free_temps();
++    return ctx->base.is_jmp == DISAS_NEXT;
++}
++
++static void gen_repeat_end(DisasContext *ctx)
++{
++    TCGv_i32 rc = d_temp();
++    int done = gen_new_label();
++
++    tcg_gen_ld_i32(rc, cpu_env, offsetof(CPUState, rcount));
++    tcg_gen_brcondi_i32(TCG_COND_EQ, rc, 0, done);
++    tcg_gen_subi_i32(rc, rc, 1);
++    tcg_gen_st_i32(rc, cpu_env, offsetof(CPUState, rcount));
++    tcg_gen_movi_i32(cpu_pc, ctx->pc);
++    gen_exit_tb_no_chaining(ctx->base.tb);
++
++    gen_set_label(done);
++    tcg_gen_st_i32(d_const(0), cpu_env, offsetof(CPUState, sr_ra));
++    tcg_gen_movi_i32(cpu_pc, ctx->npc);
++    gen_exit_tb_no_chaining(ctx->base.tb);
++}
++
++uint32_t gen_intermediate_code_epilogue(CPUState *env, DisasContextBase *base)
++{
++    DisasContext *ctx = (DisasContext *)base;
++
++    switch (ctx->base.is_jmp) {
++        case DISAS_NORETURN:
++            break;
++        case DISAS_NEXT:
++        case DISAS_TOO_MANY:
++            if (ctx->base.tb->flags & DSPIC33A_TB_RA) {
++                gen_repeat_end(ctx);
++                break;
++            }
++            gen_goto_tb(ctx, 0, ctx->npc);
++            break;
++        case DISAS_LOOKUP:
++        case DISAS_EXIT:
++            gen_exit_tb_no_chaining(ctx->base.tb);
++            break;
++        default:
++            tlib_abort("dsPIC33A: unexpected is_jmp at end of TB");
++    }
++    d_free_temps();
++    return 0;
++}
++
++void restore_state_to_opc(CPUState *env, TranslationBlock *tb, target_ulong *data)
++{
++    env->pc = data[0];
++}
+-- 
+2.56.0
+

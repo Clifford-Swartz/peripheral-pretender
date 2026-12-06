@@ -1415,6 +1415,19 @@ def _generate_impl(board_id: str, board: dict, dev: dict, out: Path, *,
                         lambda image, folder: [pic16.LOAD.format(elf=_monitor_path(image))],
                         own_rate=True, recorder="pic16" in RECORDER_CORES)
     # -- end renode/pic16 -----------------------------------------------------
+    # -- renode/dspic33a: 32-bit dsPIC33A / PIC32A (33Axxx), dspic33a.py -----
+    from . import dspic33a
+    if dspic33a.is_dspic33a(dev):
+        out.mkdir(parents=True, exist_ok=True)
+        lines, setup, models, tables, console, port = dspic33a.generate(
+            board_id, board, dev, out, MODELS)
+        repl = out / f"{board_id}.repl"
+        repl.write_text("\n".join(lines), encoding="utf-8")
+        from .run import _monitor_path
+        return Platform(repl, console, [], models, port, tables, setup, {},
+                        lambda image, folder: dspic33a.load_commands(
+                            image, folder, _monitor_path))
+    # -- end renode/dspic33a --------------------------------------------------
     # -- renode/pic24: a PIC24/dsPIC device, pic24.py -------------------------
     from . import pic24
     if pic24.is_pic24(dev):
@@ -2052,6 +2065,18 @@ def _generate_impl(board_id: str, board: dict, dev: dict, out: Path, *,
             "MCP23008": ("PP_Mcp23017", None, "PP_Mcp23017.cs", 0x20, True),
             "MCP23017": ("PP_Mcp23017", None, "PP_Mcp23017.cs", 0x20, True),
             "AT24": ("PP_At24", None, "PP_At24.cs", 0x50, False),
+            "ATECC608": ("PP_Atecc608", None, "PP_Atecc608.cs", 0x60, False),
+            "ATECC508": ("PP_Atecc608", None, "PP_Atecc608.cs", 0x60, False),
+            "BNO055": ("PP_Bno055", None, "PP_Bno055.cs", 0x28, False),
+            "AT30TSE758": ("PP_At30tse758", None, "PP_At30tse758.cs", 0x4F, True),
+            "AT30TS75": ("PP_At30tse758", None, "PP_At30tse758.cs", 0x48, True),
+            "PAC193": ("PP_Pac193x", None, "PP_Pac193x.cs", 0x10, False),
+            "PAC194": ("PP_Pac193x", None, "PP_Pac193x.cs", 0x10, False),
+            "PAC195": ("PP_Pac193x", None, "PP_Pac193x.cs", 0x10, False),
+            "MCP4725": ("PP_Mcp4725", None, "PP_Mcp4725.cs", 0x60, True),
+            "MCP2518FD": (None, "PP_Mcp2518fd", "PP_Mcp2518fd.cs", 0, True),
+            "MCP2517FD": (None, "PP_Mcp2518fd", "PP_Mcp2518fd.cs", 0, True),
+            "ENC28J60": (None, "PP_Enc28j60", "PP_Enc28j60.cs", 0, True),
         }
         sercom_names = {i["name"].lower() for i in dev.get("instances", []) if i["module"] == "SERCOM"}
         used_i2c_addrs: set[tuple[str, int]] = set()

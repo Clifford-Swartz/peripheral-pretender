@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-UNSUPPORTED_ARCHS = {"33Axxx"}
+UNSUPPORTED_ARCHS: set[str] = set()
 
 
 def _peek_arch(atdf_path: Path) -> tuple[str, str]:

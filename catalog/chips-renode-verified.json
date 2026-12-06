@@ -2,10 +2,10 @@
   "summary": {
     "microchip_dfps_installed": 134,
     "total_unique_chips_in_matrix": 3196,
-    "supported_isa_chips": 3127,
-    "renode_117_verified_pass": 3127,
-    "renode_117_verified_silicon_excl_icd_headers": 2882,
-    "unsupported_isa_33axxx_chips": 69,
+    "supported_isa_chips": 3196,
+    "renode_117_verified_pass": 3196,
+    "renode_117_verified_silicon_excl_icd_headers": 2951,
+    "unsupported_isa_33axxx_chips": 0,
     "failed_chips": 0,
     "excluded_legacy_or_non_mcu_packs": {
       "16xxxx_legacy_midrange": 276,
@@ -18,11 +18,10 @@
       "pic24gen_auto": 414,
       "pic24gen_auto_dspic": 37,
       "pic16gen_auto": 481,
-      "xml_fallback": 215,
+      "xml_fallback": 284,
       "mchpgen": 933,
       "checked_in": 114,
       "pic24gen_auto_dspicv2": 175,
-      "skipped": 69,
       "pic24gen_auto_lightning": 171,
       "renode_repl": 2
     },
@@ -49,8 +48,8 @@
       },
       "33Axxx": {
         "total": 69,
-        "pass": 0,
-        "unsupported_isa": 69
+        "pass": 69,
+        "unsupported_isa": 0
       },
       "33xxxx": {
         "total": 448,
@@ -8443,8 +8442,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mc103",
@@ -8452,8 +8451,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mc105",
@@ -8461,8 +8460,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mc106",
@@ -8470,8 +8469,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mps103",
@@ -8479,8 +8478,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mps105",
@@ -8488,8 +8487,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mps106",
@@ -8497,8 +8496,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mps303",
@@ -8506,8 +8505,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mps305",
@@ -8515,8 +8514,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak128mps306",
@@ -8524,8 +8523,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc205",
@@ -8533,8 +8532,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc206",
@@ -8542,8 +8541,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc208",
@@ -8551,8 +8550,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc210",
@@ -8560,8 +8559,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc505",
@@ -8569,8 +8568,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc506",
@@ -8578,8 +8577,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc508",
@@ -8587,8 +8586,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mc510",
@@ -8596,8 +8595,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps103",
@@ -8605,8 +8604,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps105",
@@ -8614,8 +8613,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps106",
@@ -8623,8 +8622,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps205",
@@ -8632,8 +8631,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps206",
@@ -8641,8 +8640,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps208",
@@ -8650,8 +8649,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps210",
@@ -8659,8 +8658,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps212",
@@ -8668,8 +8667,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps303",
@@ -8677,8 +8676,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps305",
@@ -8686,8 +8685,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps306",
@@ -8695,8 +8694,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK256MPS306",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps505",
@@ -8704,8 +8703,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps506",
@@ -8713,8 +8712,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps508",
@@ -8722,8 +8721,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps510",
@@ -8731,8 +8730,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak256mps512",
@@ -8740,8 +8739,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak32mc102",
@@ -8749,8 +8748,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak32mc103",
@@ -8758,8 +8757,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak32mc105",
@@ -8767,8 +8766,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak32mc106",
@@ -8776,8 +8775,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc205",
@@ -8785,8 +8784,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc206",
@@ -8794,8 +8793,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc208",
@@ -8803,8 +8802,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc210",
@@ -8812,8 +8811,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc505",
@@ -8821,8 +8820,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc506",
@@ -8830,8 +8829,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc508",
@@ -8839,8 +8838,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mc510",
@@ -8848,8 +8847,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MC510",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps205",
@@ -8857,8 +8856,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps206",
@@ -8866,8 +8865,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps208",
@@ -8875,8 +8874,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps210",
@@ -8884,8 +8883,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps212",
@@ -8893,8 +8892,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps505",
@@ -8902,8 +8901,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps506",
@@ -8911,8 +8910,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps508",
@@ -8920,8 +8919,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps510",
@@ -8929,8 +8928,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak512mps512",
@@ -8938,8 +8937,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK512MPS512",
       "pack": "dsPIC33AK-MP_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak64mc102",
@@ -8947,8 +8946,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak64mc103",
@@ -8956,8 +8955,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak64mc105",
@@ -8965,8 +8964,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33ak64mc106",
@@ -8974,8 +8973,8 @@
       "arch": "33Axxx",
       "family": "dsPIC33AK128MC106",
       "pack": "dsPIC33AK-MC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "dspic33cdv128mc106",
@@ -23923,8 +23922,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak1216gc41048",
@@ -23932,8 +23931,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak1216gc41064",
@@ -23941,8 +23940,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak3208gc41036",
@@ -23950,8 +23949,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak3208gc41048",
@@ -23959,8 +23958,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak3208gc41064",
@@ -23968,8 +23967,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak6416gc41036",
@@ -23977,8 +23976,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak6416gc41048",
@@ -23986,8 +23985,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ak6416gc41064",
@@ -23995,8 +23994,8 @@
       "arch": "33Axxx",
       "family": "PIC32AK1216GC41064",
       "pack": "PIC32AK-GC_DFP",
-      "status": "unsupported_isa",
-      "compile_mode": "skipped"
+      "status": "pass",
+      "compile_mode": "xml_fallback"
     },
     {
       "device": "pic32ck0512gc00064",

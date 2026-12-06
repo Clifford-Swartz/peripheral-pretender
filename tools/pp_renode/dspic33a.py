@@ -1,0 +1,350 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+"""Renode 1.17 platform generator for Microchip dsPIC33A (33Axxx) silicon:
+dsPIC33AK* and PIC32AK* families (all 69 ATDF parts).
+
+Uses the native tlib dsPIC33A core (`translate-dspic33a-le.so`) wrapped by
+`PP_Dspic33aCpu.cs`, unified 32-bit byte-addressed Flash/RAM/OTP/Config
+memories, and `PP_RegBlock` tables compiled directly from the device's ATDF
+so every SFR in the datasheet is backed at its exact address with its ATDF
+reset value and without overlapping bus registrations.
+"""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+from . import atdf_cache
+
+PAGE = 0x1000               # 4 KiB page alignment for Renode MappedMemory
+CORE_SFR_END = 0x40         # Core CPU SFRs 0x00..0x3F handled inside tlib
+MODELS_FILES = ["PP_Dspic33aCpu.cs", "PP_RegBlock.cs"]
+
+
+def is_dspic33a(dev: dict[str, Any]) -> bool:
+    """True when @dev describes a Microchip 33Axxx (dsPIC33AK / PIC32AK) chip."""
+    info = dev.get("device") or {}
+    arch = str(info.get("architecture", "")).upper()
+    name = str(info.get("name", "")).upper()
+    return arch == "33AXXX" or name.startswith(("DSPIC33AK", "PIC32AK"))
+
+
+def _hex(v: int) -> str:
+    return f"0x{v:X}"
+
+
+def _align_up(v: int, align: int = PAGE) -> int:
+    return ((v + align - 1) // align) * align
+
+
+def _align_down(v: int, align: int = PAGE) -> int:
+    return (v // align) * align
+
+
+def _parse_int(val: str | None, default: int = 0) -> int:
+    if not val:
+        return default
+    try:
+        return int(val.strip(), 0)
+    except ValueError:
+        return default
+
+
+def _merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Merge overlapping or adjacent [start, end) intervals."""
+    if not ranges:
+        return []
+    ordered = sorted(ranges)
+    merged: list[tuple[int, int]] = [ordered[0]]
+    for start, end in ordered[1:]:
+        prev_s, prev_e = merged[-1]
+        if start <= prev_e:
+            merged[-1] = (prev_s, max(prev_e, end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def _extract_atdf_sfrs(atdf_path: Path) -> list[tuple[int, int, str, int, int]]:
+    """Return sorted list of (addr, size, name, initval, mask) from @atdf_path."""
+    root = ET.parse(atdf_path).getroot()
+    modules: dict[str, ET.Element] = {}
+    for mod in root.findall(".//modules/module"):
+        mname = mod.attrib.get("name")
+        if mname:
+            modules[mname] = mod
+
+    by_addr: dict[int, tuple[int, int, str, int, int]] = {}
+    used_names: dict[str, int] = {}
+
+    for pmod in root.findall(".//peripherals/module"):
+        mname = pmod.attrib.get("name", "")
+        mod_el = modules.get(mname)
+        if mod_el is None:
+            continue
+        rgs = {rg.attrib.get("name", ""): rg for rg in mod_el.findall("./register-group")}
+        for inst in pmod.findall("./instance"):
+            iname = inst.attrib.get("name", mname)
+            for irg in inst.findall("./register-group"):
+                rg_base = _parse_int(irg.attrib.get("offset"), 0)
+                nim = irg.attrib.get("name-in-module", irg.attrib.get("name", ""))
+                rg_el = rgs.get(nim)
+                if rg_el is None:
+                    continue
+                for reg in rg_el.findall("./register"):
+                    r_off = _parse_int(reg.attrib.get("offset"), 0)
+                    r_sz = max(1, min(4, _parse_int(reg.attrib.get("size"), 4)))
+                    addr = rg_base + r_off
+                    if addr < CORE_SFR_END:
+                        continue
+                    rname = reg.attrib.get("name", f"REG_{addr:X}")
+                    full_name = f"{iname}_{rname}" if iname and not rname.startswith(iname) else rname
+                    full_name = re.sub(r"[^A-Za-z0-9_]", "_", full_name)
+                    if full_name in used_names:
+                        used_names[full_name] += 1
+                        full_name = f"{full_name}_{used_names[full_name]}"
+                    else:
+                        used_names[full_name] = 0
+                    initval = _parse_int(reg.attrib.get("initval"), 0) & ((1 << (r_sz * 8)) - 1)
+                    mask = (1 << (r_sz * 8)) - 1
+                    rw = (reg.attrib.get("rw") or "RW").upper()
+                    wmask = 0 if rw == "R" else mask
+                    # Keep first definition on duplicate alias offsets (e.g. INTCON2)
+                    if addr not in by_addr:
+                        by_addr[addr] = (addr, r_sz, full_name, initval, wmask)
+
+    return [by_addr[a] for a in sorted(by_addr)]
+
+
+def _write_regblock_table(path: Path, block_name: str, base: int, size: int,
+                          regs: list[tuple[int, int, str, int, int]],
+                          device_name: str) -> None:
+    lines = [
+        f"# Generated by tools/pp_renode/dspic33a.py for {device_name} ({block_name}). "
+        "Regenerated, never edited.",
+        f"name {block_name}",
+        f"size {_hex(size)}",
+        "view 0 DEFAULT",
+    ]
+    for addr, r_sz, rname, initval, wmask in regs:
+        off = addr - base
+        if off < 0 or off + r_sz > size:
+            continue
+        impl = (1 << (r_sz * 8)) - 1
+        lines.append(
+            f"reg {rname} {_hex(off)} {r_sz} 1 {r_sz} -1 "
+            f"{_hex(initval)} {_hex(impl)} {_hex(wmask)} 0x0 0x0 0x0 0x0 0x0 0x0"
+        )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _extract_memory_layout(dev: dict[str, Any]) -> tuple[int, list[tuple[str, int, int, str]], list[tuple[int, int]]]:
+    """Return (reset_pc, memory_regions[(name, base, size, kind)], io_windows[(start, end)])."""
+    mem_entries = dev.get("memory") or []
+    reset_pc = 0x800000
+    flash_ranges: list[tuple[int, int]] = []
+    ram_ranges: list[tuple[int, int]] = []
+    aux_ranges: list[tuple[int, int]] = []
+    io_ranges: list[tuple[int, int]] = []
+
+    for m in mem_entries:
+        name = str(m.get("name", "")).lower()
+        mtype = str(m.get("type", "")).lower()
+        base = int(m.get("base", 0))
+        size = int(m.get("size", 0))
+        if size <= 0:
+            continue
+        if name == "reset":
+            reset_pc = base
+        if mtype in ("flash", "rom", "code") or name in ("reset", "ivt", "program"):
+            flash_ranges.append((base, base + size))
+        elif mtype in ("ram", "sram") and name == "data":
+            ram_ranges.append((base, base + size))
+        elif mtype in ("io", "regs"):
+            io_ranges.append((max(base, CORE_SFR_END), base + size))
+        else:
+            # testmem, userotp, devid/revid, uniqueID, cfgmem fuses
+            aux_ranges.append((base, base + size))
+
+    if not flash_ranges:
+        flash_ranges = [(0x800000, 0x820000)]
+    if not ram_ranges:
+        ram_ranges = [(0x4000, 0x8000)]
+
+    # Page-align and merge each memory class cleanly so Renode MappedMemory
+    # never sees sub-page sizes or overlapping intervals.
+    used: list[tuple[int, int]] = []
+    regions: list[tuple[str, int, int, str]] = []
+
+    def add_class(raw_ranges: list[tuple[int, int]], prefix: str, kind: str) -> None:
+        aligned = [(_align_down(s), _align_up(e)) for s, e in raw_ranges]
+        for idx, (s, e) in enumerate(_merge_ranges(aligned)):
+            if any(not (e <= u_s or s >= u_e) for u_s, u_e in used):
+                continue
+            used.append((s, e))
+            rname = prefix if idx == 0 else f"{prefix}{idx}"
+            regions.append((rname, s, e - s, kind))
+
+    add_class(flash_ranges, "flash", "flash")
+    add_class(ram_ranges, "ram", "ram")
+
+    # Map auxiliary flash/config/signature/testmem pages without colliding with
+    # flash, ram, or IO SFR windows.
+    io_merged = _merge_ranges([(s, e) for s, e in io_ranges if e > s])
+    # Keep IO windows strictly disjoint from RAM/Flash
+    clean_io: list[tuple[int, int]] = []
+    for s, e in io_merged:
+        if any(not (e <= u_s or s >= u_e) for u_s, u_e in used):
+            continue
+        clean_io.append((s, e))
+    used_with_io = used + clean_io
+
+    aux_aligned = _merge_ranges([(_align_down(s), _align_up(e)) for s, e in aux_ranges])
+    for idx, (s, e) in enumerate(aux_aligned):
+        if any(not (e <= u_s or s >= u_e) for u_s, u_e in used_with_io):
+            continue
+        used_with_io.append((s, e))
+        regions.append((f"cfgmem{idx}", s, e - s, "cfg"))
+
+    return reset_pc, regions, clean_io
+
+
+def generate(board_id: str, board: dict[str, Any], dev: dict[str, Any],
+             out: Path, models_dir: Path, regblock_table=None):
+    """Generate a complete Renode 1.17 platform for any 33Axxx (dsPIC33AK /
+    PIC32AK) device.
+
+    Returns (lines, setup, models, tables, console, port), matching the
+    signature of `pic24.generate()` / `mpu.generate()` so `platform.py` can
+    wire it in directly.
+    """
+    if not is_dspic33a(dev):
+        raise ValueError(
+            f"{board_id}: expected 33Axxx descriptor, got {dev.get('device', {}).get('architecture')}"
+        )
+
+    device_name = str(dev["device"]["name"])
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    regs_dir = out / "regs"
+    regs_dir.mkdir(exist_ok=True)
+
+    reset_pc, regions, io_windows = _extract_memory_layout(dev)
+    ram_base = next((b for _, b, _, k in regions if k == "ram"), 0x4000)
+    init_sp = ram_base + 0x20
+
+    lines = [
+        f"// Generated by tools/pp_renode/dspic33a.py for {board_id} ({device_name}). "
+        "Regenerated, never edited.",
+        "",
+        "cpu: CPU.PP_Dspic33aCpu @ sysbus",
+        '    cpuType: "dspic33a"',
+        f"    resetPc: {_hex(reset_pc)}",
+        f"    ivtBase: {_hex(reset_pc)}",
+        f"    initSp: {_hex(init_sp)}",
+        "",
+    ]
+
+    setup: list[str] = ["cpu PerformanceInMips 50"]
+
+    for rname, base, size, kind in regions:
+        lines += [
+            f"{rname}: Memory.MappedMemory @ sysbus {_hex(base)}",
+            f"    size: {_hex(size)}",
+            "",
+        ]
+        if kind == "flash":
+            setup.append(f"sysbus.{rname} SetRange 0 {_hex(size)} 0xFF")
+
+    # Build PP_RegBlock tables for each non-overlapping SFR window from ATDF
+    tables: list[Path] = []
+    atdf_path = atdf_cache.find_atdf(device_name)
+    all_sfrs = _extract_atdf_sfrs(atdf_path) if atdf_path is not None else []
+
+    if not io_windows:
+        io_windows = [(CORE_SFR_END, ram_base)]
+
+    for idx, (win_s, win_e) in enumerate(io_windows):
+        win_size = win_e - win_s
+        if win_size <= 0:
+            continue
+        win_regs = [r for r in all_sfrs if win_s <= r[0] and r[0] + r[1] <= win_e]
+        bname = "sfr" if idx == 0 else f"sfr{idx}"
+        tab = regs_dir / f"{bname}.txt"
+        _write_regblock_table(tab, bname.upper(), win_s, win_size, win_regs, device_name)
+        tables.append(tab)
+        lines += [
+            f"{bname}: Miscellaneous.PP_RegBlock @ sysbus {_hex(win_s)}",
+            f'    table: "{tab.as_posix()}"',
+            f"    size: {_hex(win_size)}",
+            "",
+        ]
+
+    models = [Path(models_dir) / f for f in MODELS_FILES]
+    return lines, setup, models, tables, "", ""
+
+
+def elf_segments(firmware: Path) -> tuple[int, list[tuple[int, bytes]]]:
+    """Extract (entry_pc, [(paddr, bytes), ...]) from an XC-DSC ELF.
+
+    XC-DSC ELFs contain processor-specific symbol section indices (0xFF00 /
+    SHN_LOPROC) that crash ELFSharp's SymbolLookup inside Renode's LoadELF;
+    loading PT_LOAD segments via LoadBinary + setting PC avoids that cleanly.
+    """
+    from elftools.elf.elffile import ELFFile
+
+    chunks: list[tuple[int, bytes]] = []
+    with Path(firmware).open("rb") as f:
+        elf = ELFFile(f)
+        entry = int(elf.header["e_entry"])
+        for seg in elf.iter_segments():
+            if seg["p_type"] != "PT_LOAD" or seg["p_filesz"] == 0:
+                continue
+            addr = int(seg["p_paddr"]) or int(seg["p_vaddr"])
+            chunks.append((addr, seg.data()))
+    return entry, chunks
+
+
+def load_commands(firmware: Path, out: Path, monitor_path=None) -> list[str]:
+    """Return Renode monitor commands that load an XC-DSC ELF or Intel HEX
+    image onto sysbus and set PC to the entry address."""
+    firmware = Path(firmware)
+    mpath = monitor_path or (lambda p: Path(p).resolve().as_posix())
+    folder = Path(out) / "image"
+    folder.mkdir(parents=True, exist_ok=True)
+    entry, chunks = elf_segments(firmware)
+    if not chunks:
+        raise ValueError(f"{firmware}: no PT_LOAD segments")
+    cmds: list[str] = []
+    for idx, (addr, data) in enumerate(chunks):
+        f = folder / f"seg{idx:03d}.bin"
+        f.write_bytes(data)
+        cmds.append(f"sysbus LoadBinary @{mpath(f)} {_hex(addr)}")
+    cmds.append(f"cpu PC {_hex(entry)}")
+    return cmds
+
+
+def generate_device_platform(device_name: str, out: Path,
+                             models_dir: Path | None = None) -> dict[str, Any]:
+    """Convenience helper for standalone / test generation directly from an
+    ATDF device name (e.g. 'dsPIC33AK128MC106' or 'PIC32AK1216GC41064')."""
+    dev = atdf_cache.load_or_compile_device(device_name)
+    models_root = models_dir or (Path(__file__).resolve().parent / "models")
+    board = {"device": dev["device"]["name"]}
+    board_id = dev["device"]["name"].lower()
+    lines, setup, models, tables, console, port = generate(
+        board_id, board, dev, out, models_root
+    )
+    repl = Path(out) / f"{board_id}.repl"
+    repl.write_text("\n".join(lines), encoding="utf-8")
+    return {
+        "device": dev["device"]["name"],
+        "repl": repl,
+        "setup": setup,
+        "models": models,
+        "tables": tables,
+        "console": console,
+        "port": port,
+    }

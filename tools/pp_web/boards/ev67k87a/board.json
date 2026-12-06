@@ -1,0 +1,29 @@
+{
+  "id": "ev67k87a",
+  "name": "dsPIC33AK512MPS506 Digital Power PIM (EV67K87A)",
+  "part": "EV67K87A",
+  "device": "dspic33ak512mps506",
+  "category": "dspic33a",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "Native translate-dspic33a-le.so + ATDF SFRs verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV67K87A DP PIM Info Sheet",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

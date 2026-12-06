@@ -54,8 +54,20 @@
     </aside>
     <aside id="palette">
       <div class="pal-search">
-        <input id="pal-q" type="search" placeholder="Search chips, boards, Clicks, pins…"
-               autocomplete="off" spellcheck="false">
+        <input id="pal-q" type="search" placeholder="Search boards, vendor, part, device, Clicks…"
+               autocomplete="off" spellcheck="false" aria-label="Search boards, chips, Clicks, and pins">
+        <div class="pal-filters" id="pal-filters" aria-label="Filter boards">
+          <select id="pal-arch" title="Filter boards by architecture" aria-label="Filter by architecture">
+            <option value="">All architectures</option>
+          </select>
+          <select id="pal-vendor" title="Filter boards by vendor" aria-label="Filter by vendor">
+            <option value="">All vendors</option>
+          </select>
+        </div>
+        <div class="pal-meta">
+          <span id="pal-count" aria-live="polite"></span>
+          <button type="button" id="pal-clear-filters" hidden title="Reset search and filters">Reset</button>
+        </div>
       </div>
       <div id="pal-list"></div>
       <div class="pal-foot">Click to add · drag onto the bench</div>

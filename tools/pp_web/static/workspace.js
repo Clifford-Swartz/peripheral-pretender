@@ -14,9 +14,19 @@
 const Workspace = (() => {
   const PX = 5;                          // screen px per mm at zoom 1
   const MIN_S = 0.15, MAX_S = 12;
+  const BOARD_PAGE = 80;
+  const ARCH_LABELS = {
+    arm_m0p: "Cortex-M0+", arm_m23: "Cortex-M23", arm_m33: "Cortex-M33",
+    arm_m4: "Cortex-M4", arm_m7: "Cortex-M7", mpu: "ARM MPU",
+    avr8: "AVR8", avr8x: "AVR8X", xmega: "XMEGA",
+    pic16: "PIC16", pic18: "PIC18", pic24: "PIC24",
+    dspic30: "dsPIC30", dspic33: "dsPIC33", mips: "MIPS / PIC32M",
+    riscv64: "RISC-V 64",
+  };
   let view = { tx: 0, ty: 0, s: 1 };
   let canvas, world, svg, msg = null, fitted = false;
   let pan = null, ghost = null;
+  let boardById = new Map(), cachedEntries = [], totalBoards = 0, totalVendors = 0;
   const listeners = [];
 
   // -- the view -----------------------------------------------------------
@@ -101,20 +111,75 @@ const Workspace = (() => {
 
   // -- the palette ----------------------------------------------------------
 
+  function archLabel(cat) {
+    return ARCH_LABELS[cat] || cat;
+  }
+
+  function rebuildIndex() {
+    boardById = new Map();
+    const archCounts = new Map();
+    const vendorCounts = new Map();
+    for (const b of (msg && msg.boards) || []) {
+      boardById.set(b.id, b);
+      if (b.category) archCounts.set(b.category, (archCounts.get(b.category) || 0) + 1);
+      if (b.vendor) vendorCounts.set(b.vendor, (vendorCounts.get(b.vendor) || 0) + 1);
+    }
+    totalBoards = boardById.size;
+    totalVendors = vendorCounts.size;
+    populateSelect("pal-arch", "All architectures",
+      [...archCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+      (k, n) => `${archLabel(k)} (${n})`);
+    populateSelect("pal-vendor", "All vendors",
+      [...vendorCounts.entries()].sort((a, b) => a[0].localeCompare(b[0])),
+      (k, n) => `${k} (${n})`);
+    cachedEntries = entries().map((e) => ({
+      ...e,
+      searchText: `${e.name} ${e.id || ""} ${e.sub || ""} ${e.keys || ""}`.toLowerCase(),
+    }));
+  }
+
+  function populateSelect(id, allLabel, pairs, format) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.textContent = "";
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = allLabel;
+    sel.appendChild(first);
+    for (const [val, count] of pairs) {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = format(val, count);
+      sel.appendChild(opt);
+    }
+    sel.value = pairs.some(([val]) => val === prev) ? prev : "";
+  }
+
   // Every entry: {kind, id, name, sub, keys (searched), thumb (HTML)}
   function entries() {
     if (!msg) return [];
     const out = [];
+    const onBench = new Set((msg.twins || []).map((t) => t.board.id));
     for (const t of msg.templates || []) {
       out.push({ kind: "template", id: t.id, name: t.name, sub: t.description,
                  keys: `${t.name} ${t.description} ${t.board}`,
                  thumb: boardThumb(t.board) });
     }
     for (const b of msg.boards || []) {
-      const here = msg.twins.some((t) => t.board.id === b.id);
-      out.push({ kind: b.kind === "chip" ? "chip" : "board", id: b.id, name: b.name.replace(/\s*\(.*$/, ""),
-                 sub: `${(b.name.match(/\(([^)]*)\)/) || [])[1] || ""} · ${b.device || ""}${here ? " · on the bench" : ""}`,
-                 keys: `${b.name} ${b.device} ${b.machine} board`,
+      const here = onBench.has(b.id);
+      const paren = (b.name.match(/\(([^)]*)\)/) || [])[1] || "";
+      const subParts = [b.vendor || "", paren || b.part || "", b.device || "",
+                        here ? "on the bench" : ""].filter(Boolean);
+      const dedupSub = [];
+      for (const s of subParts) {
+        if (!dedupSub.some((x) => x.toLowerCase() === s.toLowerCase())) dedupSub.push(s);
+      }
+      out.push({ kind: b.kind === "chip" ? "chip" : "board", id: b.id,
+                 category: b.category || "", vendor: b.vendor || "",
+                 name: b.name.replace(/\s*\(.*$/, ""),
+                 sub: dedupSub.join(" · "),
+                 keys: `${b.id} ${b.name} ${b.part || ""} ${b.device || ""} ${b.vendor || ""} ${b.category || ""} ${archLabel(b.category || "")} ${b.form_factor || ""} ${b.machine || ""} board`,
                  thumb: boardThumb(b.id) });
     }
     for (const o of msg.offers || []) {
@@ -160,7 +225,7 @@ const Workspace = (() => {
   // A board's picture, or nothing for a board that has none yet (asking
   // for it would be a 404 in the console on every load)
   function boardThumb(id) {
-    const b = (msg.boards || []).find((x) => x.id === id);
+    const b = boardById.get(id);
     return b && b.pictured !== false ? `<img src="${b.image}" alt="">` : "";
   }
 
@@ -168,24 +233,83 @@ const Workspace = (() => {
                     ["part", "Parts"], ["pin", "Pins and rails"], ["pack", "Add-ons"]];
 
   function renderPalette() {
-    const list = document.getElementById("pal-list"), q = document.getElementById("pal-q").value
-      .trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const all = entries().filter((e) => q.every((w) => `${e.name} ${e.sub} ${e.keys}`
-      .toLowerCase().includes(w)));
+    const list = document.getElementById("pal-list");
+    const qInput = document.getElementById("pal-q");
+    const archSel = document.getElementById("pal-arch");
+    const vendorSel = document.getElementById("pal-vendor");
+    const countEl = document.getElementById("pal-count");
+    const clearBtn = document.getElementById("pal-clear-filters");
+    const q = (qInput ? qInput.value : "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const archFilter = archSel ? archSel.value : "";
+    const vendorFilter = vendorSel ? vendorSel.value : "";
+    const boardFiltered = Boolean(archFilter || vendorFilter);
+
+    const all = cachedEntries.filter((e) => {
+      if (boardFiltered) {
+        if (e.kind !== "board" && e.kind !== "chip") return false;
+        if (archFilter && e.category !== archFilter) return false;
+        if (vendorFilter && e.vendor !== vendorFilter) return false;
+      }
+      return !q.length || q.every((w) => e.searchText.includes(w));
+    });
+
+    if (countEl) {
+      const matchedBoards = all.filter((e) => (e.kind === "board" || e.kind === "chip") && !e.offer).length;
+      if (!q.length && !boardFiltered) {
+        countEl.textContent = totalBoards
+          ? `${totalBoards} boards · ${totalVendors} vendors`
+          : "";
+      } else if (boardFiltered) {
+        countEl.textContent = `${matchedBoards} / ${totalBoards} boards`;
+      } else {
+        countEl.textContent = `${all.length} match${all.length === 1 ? "" : "es"} (${matchedBoards} boards)`;
+      }
+    }
+    if (clearBtn) clearBtn.hidden = !(q.length || boardFiltered);
+
     list.textContent = "";
     for (const [kind, title] of SECTIONS) {
       const items = all.filter((e) => e.kind === kind);
       if (!items.length) continue;
       const sec = document.createElement("section");
       sec.className = `pal-sec pal-${kind}`;
-      const open = q.length || kind !== "pin" || !msg.twins.length;
+      const open = q.length || boardFiltered || kind !== "pin" || !msg.twins.length;
       sec.innerHTML = `<h3>${title} <small>${items.length}</small></h3>`;
       if (!open && kind === "pin") sec.classList.add("folded");
       sec.querySelector("h3").addEventListener("click", () => sec.classList.toggle("folded"));
       const grid = document.createElement("div");
       grid.className = "pal-items";
-      for (const e of items) grid.appendChild(item(e));
+      let shown = Math.min(items.length, kind === "board" ? BOARD_PAGE : items.length);
+      for (let i = 0; i < shown; i++) grid.appendChild(item(items[i]));
       sec.appendChild(grid);
+      if (shown < items.length) {
+        const more = document.createElement("div");
+        more.className = "pal-more";
+        const btnMore = document.createElement("button");
+        btnMore.type = "button";
+        const btnAll = document.createElement("button");
+        btnAll.type = "button";
+        btnAll.textContent = `Show all (${items.length})`;
+        const syncMore = () => {
+          const left = items.length - shown;
+          if (left <= 0) { more.remove(); return; }
+          btnMore.textContent = `Show ${Math.min(120, left)} more (${shown}/${items.length})`;
+        };
+        syncMore();
+        btnMore.addEventListener("click", () => {
+          const next = Math.min(items.length, shown + 120);
+          for (let i = shown; i < next; i++) grid.appendChild(item(items[i]));
+          shown = next;
+          syncMore();
+        });
+        btnAll.addEventListener("click", () => {
+          for (let i = shown; i < items.length; i++) grid.appendChild(item(items[i]));
+          shown = items.length;
+          more.remove();
+        });
+        more.append(btnMore, btnAll);
+        sec.appendChild(more);
+      }
       list.appendChild(sec);
     }
     if (!list.children.length) {
@@ -198,6 +322,8 @@ const Workspace = (() => {
     el.className = `pal-item pal-${e.kind}`;
     el.entry = e;
     el.innerHTML = `<div class="pal-thumb">${e.thumb}</div><div class="pal-text"><b></b><small></small></div>`;
+    const img = el.querySelector(".pal-thumb img");
+    if (img) img.loading = "lazy";
     el.querySelector("b").textContent = e.name;
     el.querySelector("small").textContent = e.sub;
     el.title = `${e.name}${e.sub ? ` — ${e.sub}` : ""}\nClick to add, or drag onto the bench`;
@@ -443,6 +569,17 @@ const Workspace = (() => {
     });
     document.getElementById("zoom-fit").addEventListener("click", fit);
     document.getElementById("pal-q").addEventListener("input", renderPalette);
+    const palArch = document.getElementById("pal-arch");
+    const palVendor = document.getElementById("pal-vendor");
+    const palClear = document.getElementById("pal-clear-filters");
+    if (palArch) palArch.addEventListener("change", renderPalette);
+    if (palVendor) palVendor.addEventListener("change", renderPalette);
+    if (palClear) palClear.addEventListener("click", () => {
+      document.getElementById("pal-q").value = "";
+      if (palArch) palArch.value = "";
+      if (palVendor) palVendor.value = "";
+      renderPalette();
+    });
     document.getElementById("pal-q").addEventListener("keydown", (e) => {
       if (e.key === "Escape") { e.target.value = ""; renderPalette(); e.target.blur(); }
       if (e.key === "Enter") {             // add the first match
@@ -495,6 +632,7 @@ const Workspace = (() => {
       const sig = (x) => x ? x.twins.map((t) => `${t.key}:${t.board.id}`).join(",") : "";
       const refit = !msg || sig(msg) !== sig(m);
       msg = m;
+      rebuildIndex();
       renderPalette();
       renderEmpty();
       title();

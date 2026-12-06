@@ -1,0 +1,29 @@
+{
+  "id": "ev25z08a",
+  "name": "PIC32AK1216GC41064 General Purpose DIM (EV25Z08A)",
+  "part": "EV25Z08A",
+  "device": "pic32ak1216gc41064",
+  "category": "dspic33a",
+  "form_factor": "dim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "Native translate-dspic33a-le.so + ATDF SFRs verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV25Z08A GP DIM Info Sheet",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    30.0
+  ],
+  "size_mm": [
+    67.6,
+    30.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

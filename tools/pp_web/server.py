@@ -112,11 +112,17 @@ WIRED_ROLES = ("an", "rst", "cs", "sck", "miso", "mosi", "pwm", "int",
 BOARD_IMAGE = {".png", ".jpg", ".jpeg", ".svg", ".webp"}
 
 
+def clear_catalog_caches() -> None:
+    """Drop in-memory fleet/board catalog caches (called on pack reload)."""
+    _CATALOG_CACHE.clear()
+
+
 def reload_packs() -> None:
     """The installed packs changed: what they bring reaches what was read
     at the start."""
     store.changed()
     tools.refresh()
+    clear_catalog_caches()
     TEMPLATES[:] = store.templates()
     CLICKS.clear()
     CLICKS.update(store.clicks())
@@ -364,18 +370,198 @@ def part_watch(board: dict) -> list[tuple[str, ...]]:
     return out
 
 
-def board_list() -> list[dict]:
-    """Every board the page can show: id and name, from boards/*/board.json."""
-    boards = []
+_CATALOG_CACHE: dict[str, tuple[tuple[int, str | None], object]] = {}
+
+
+def _catalog_cache_key() -> tuple[int, str | None]:
+    return (store.generation(), os.environ.get("PP_PACKS"))
+
+
+def _infer_board_category(b: dict) -> str:
+    dev = str(b.get("device") or "").lower()
+    if not dev:
+        return ""
+    if dev.startswith(("mpfs", "pic64gx")):
+        return "riscv64"
+    if dev.startswith(("atsama5", "sama5", "atsam9", "sam9")):
+        return "mpu"
+    if dev.startswith(("atsame7", "atsamv7", "atsams7", "atsamrh7", "samrh7")):
+        return "arm_m7"
+    if dev.startswith(("pic32ck", "pic32cz")):
+        return "arm_m33"
+    if dev.startswith(("atsame5", "atsamd5", "atsamg5", "atsam4", "wbz45",
+                       "pic32wm", "pic32cx")):
+        return "arm_m4"
+    if dev.startswith(("atsaml10", "atsaml11")) or (
+            dev.startswith("pic32cm") and ("ls00" in dev or "le00" in dev)):
+        return "arm_m23"
+    if dev.startswith(("atsamd", "atsamc", "atsaml", "atsamr", "atsamha",
+                       "atsamda", "pic32cm")):
+        return "arm_m0p"
+    if dev.startswith("pic32m"):
+        return "mips"
+    if dev.startswith("dspic33"):
+        return "dspic33"
+    if dev.startswith("dspic30"):
+        return "dspic30"
+    if dev.startswith("pic24"):
+        return "pic24"
+    if dev.startswith("pic18"):
+        return "pic18"
+    if dev.startswith("pic16"):
+        return "pic16"
+    if dev.startswith("atxmega"):
+        return "xmega"
+    if dev.startswith("avr"):
+        return "avr8x"
+    if re.match(r"^attiny\d{1,2}[012][2467]$", dev):
+        return "avr8x"
+    if dev.startswith(("atmega", "attiny", "at90")):
+        return "avr8"
+    return ""
+
+
+def _board_summary_engine(b: dict) -> str:
+    pick = str(b.get("engine") or (b.get("kit") or {}).get("engine") or
+               "renode").lower()
+    if pick == "pp-renode":
+        return "renode"
+    return pick if pick in ENGINES else "renode"
+
+
+def _board_list_cached() -> tuple[list[dict], list[str], list[str]]:
+    key = _catalog_cache_key()
+    hit = _CATALOG_CACHE.get("boards")
+    if hit is not None and hit[0] == key:
+        return hit[1]  # type: ignore[return-value]
+    boards: list[dict] = []
+    vendors: set[str] = set()
+    categories: set[str] = set()
     for folder in store.boards().values():
         b = json.loads((folder / "board.json").read_text(encoding="utf-8"))
-        boards.append({"id": b["id"], "name": b["name"],
-                       "kind": b.get("kind", "board"),
-                       "device": b.get("device"), "machine": b["machine"],
-                       "image": f"/boards/{b['id']}/{b['image']}",
-                       # A board with no picture yet: the page asks for none
-                       "pictured": (folder / b["image"]).is_file()})
-    return boards
+        bid = b["id"]
+        img = b.get("image") or ""
+        vendor = b.get("vendor") or "Microchip"
+        category = b.get("category") or _infer_board_category(b)
+        if vendor:
+            vendors.add(vendor)
+        if category:
+            categories.add(category)
+        boards.append({
+            "id": bid,
+            "name": b["name"],
+            "kind": b.get("kind", "board"),
+            "part": b.get("part") or "",
+            "device": b.get("device"),
+            "machine": b.get("machine"),
+            "category": category,
+            "form_factor": (b.get("form_factor") or
+                            ("chip" if b.get("kind") == "chip" else "")),
+            "vendor": vendor,
+            "engine": _board_summary_engine(b),
+            "image": f"/boards/{bid}/{img}" if img else "",
+            # A board with no picture yet: the page asks for none
+            "pictured": bool(img) and (folder / img).is_file(),
+        })
+    packed = (boards, sorted(vendors), sorted(categories))
+    _CATALOG_CACHE["boards"] = (key, packed)
+    return packed
+
+
+def board_list() -> list[dict]:
+    """Every board the page can show: lightweight cached summaries from
+    boards/*/board.json."""
+    boards, _, _ = _board_list_cached()
+    return [dict(b) for b in boards]
+
+
+def carriers_catalog() -> list[dict]:
+    """Every carrier, wing, adapter and daughter board from catalog/carriers."""
+    key = _catalog_cache_key()
+    hit = _CATALOG_CACHE.get("carriers")
+    if hit is not None and hit[0] == key:
+        return hit[1]  # type: ignore[return-value]
+    from tools.pp.compose import list_carriers
+    items = list(list_carriers().values())
+    _CATALOG_CACHE["carriers"] = (key, items)
+    return items
+
+
+def clicks_catalog() -> list[dict]:
+    """Full Click catalog from catalog/clicks_catalog.json, falling back to
+    store.clicks() when absent."""
+    key = _catalog_cache_key()
+    hit = _CATALOG_CACHE.get("clicks_catalog")
+    if hit is not None and hit[0] == key:
+        return hit[1]  # type: ignore[return-value]
+    raw: dict = {}
+    path = store.find("catalog/clicks_catalog.json")
+    if path is not None and path.is_file():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                raw = loaded
+        except (OSError, ValueError):
+            raw = {}
+    if not raw:
+        raw = store.clicks()
+    modeled = set(CLICKS)
+    items = [{"id": cid, "modeled": cid in modeled, **meta}
+             for cid, meta in raw.items() if isinstance(meta, dict)]
+    _CATALOG_CACHE["clicks_catalog"] = (key, items)
+    return items
+
+
+def verified_chips_catalog() -> dict:
+    """Verified Microchip silicon catalog from catalog/chips-renode-verified.json."""
+    key = _catalog_cache_key()
+    hit = _CATALOG_CACHE.get("verified_chips")
+    if hit is not None and hit[0] == key:
+        return hit[1]  # type: ignore[return-value]
+    data: dict = {"summary": {}, "chips": []}
+    path = store.find("catalog/chips-renode-verified.json")
+    if path is not None and path.is_file():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+        except (OSError, ValueError):
+            pass
+    _CATALOG_CACHE["verified_chips"] = (key, data)
+    return data
+
+
+def fleet_summary() -> dict:
+    """Live fleet counts across boards, vendors, carriers, Clicks and chips."""
+    boards, vendors, categories = _board_list_cached()
+    carriers = carriers_catalog()
+    clicks_full = clicks_catalog()
+    vc = verified_chips_catalog()
+    vc_summary = vc.get("summary") or {}
+    chips = vc.get("chips") or []
+    by_arch = vc_summary.get("by_architecture") or {}
+    verified_count = int(
+        vc_summary.get("renode_117_verified_pass")
+        or sum(1 for c in chips if c.get("status") == "pass")
+    )
+    arch_count = sum(
+        1 for v in by_arch.values()
+        if isinstance(v, dict) and v.get("pass", 0) > 0
+    )
+    if not arch_count:
+        arch_count = len({c.get("arch") for c in chips
+                          if c.get("status") == "pass" and c.get("arch")})
+    return {
+        "boards": len(boards),
+        "vendors": len(vendors),
+        "categories": len(categories),
+        "architectures": arch_count,
+        "carriers_and_wings": len(carriers),
+        "clicks_modeled": len(CLICKS),
+        "clicks_catalog": len(clicks_full),
+        "verified_chips": verified_count,
+        "chips_total_in_matrix": len(chips),
+    }
 
 
 def template_firmware(tpl: dict) -> str | None:
@@ -737,7 +923,7 @@ class Twin:
             opts.append("dgi=dgi")
         if self.wired_option():
             opts.append(f"wired={self.wired_option()}")
-        return ",".join([self.board["machine"], *opts])
+        return ",".join([self.board.get("machine") or self.board["id"], *opts])
 
     def checked_chip_setup(self, values: dict) -> dict:
         """Only supported, finite integer settings; never raw QEMU args."""
@@ -1513,7 +1699,7 @@ class Twin:
         store = s.trace_store if s else None
         return {
             "key": self.key, "board": self.board["id"],
-            "name": self.board["name"], "machine": self.board["machine"],
+            "name": self.board["name"], "machine": self.board.get("machine"),
             "running": bool(s), "firmware": str(self.elf) if self.elf else None,
             "engine": self.running_engine or self.engine,
             "engine_reason": self.engine_reason,
@@ -2214,7 +2400,7 @@ class App:
         """(netlist, controls) when the bench should run in ngspice: it
         changes in time, and there is one board, which has the port"""
         if not self.bench.dynamic or len(self.twins) != 1 or \
-                self.twins[0].board["machine"] not in COSIM_MACHINES or \
+                self.twins[0].board.get("machine") not in COSIM_MACHINES or \
                 not ngspice_lib.available():
             return None
         return self.analog_bench.netlist()
@@ -2610,7 +2796,7 @@ class App:
         from .process_guard import status as process_guard_status
         return {"debug_protocol": 1, "debug_launch_protocol": 1, "process_guard": process_guard_status(), "debug": t.debug_run if t else None,
                 "board": t and t.board["id"], "name": t and t.board["name"],
-                "machine": t and t.board["machine"],
+                "machine": t and t.board.get("machine"),
                 "elf": t.session.elf.name if t and t.session else None,
                 "twins": [{"key": o.key, "board": o.board["id"],
                            "name": o.board["name"],
@@ -3089,6 +3275,199 @@ class App:
         except ValueError as error:
             raise web.HTTPBadRequest(text=str(error))
 
+    async def api_boards(self, request: web.Request) -> web.Response:
+        """Cached lightweight listing of all dev boards & chip packages,
+        with optional q/vendor/category(arch)/form_factor/engine/kind/limit."""
+        boards, vendors, categories = _board_list_cached()
+        q = (request.query.get("q") or "").strip().lower()
+        vendor = (request.query.get("vendor") or "").strip().lower()
+        category = (request.query.get("category") or
+                    request.query.get("arch") or "").strip().lower()
+        form_factor = (request.query.get("form_factor") or "").strip().lower()
+        engine = (request.query.get("engine") or "").strip().lower()
+        kind = (request.query.get("kind") or "").strip().lower()
+        limit_raw = request.query.get("limit")
+        limit: int | None = None
+        if limit_raw is not None and limit_raw != "":
+            try:
+                limit = int(limit_raw)
+                if limit < 0:
+                    raise ValueError
+            except ValueError:
+                raise web.HTTPBadRequest(text="limit must be a non-negative integer") from None
+
+        if not any((q, vendor, category, form_factor, engine, kind)) and limit is None:
+            key = _catalog_cache_key()
+            hit = _CATALOG_CACHE.get("boards_json")
+            if hit is not None and hit[0] == key:
+                body = hit[1]
+            else:
+                body = json.dumps({
+                    "total": len(boards),
+                    "count": len(boards),
+                    "vendors": vendors,
+                    "categories": categories,
+                    "boards": boards,
+                })
+                _CATALOG_CACHE["boards_json"] = (key, body)
+            return web.Response(text=body, content_type="application/json")
+
+        tokens = q.split() if q else []
+        out = []
+        for b in boards:
+            if vendor and (b.get("vendor") or "").lower() != vendor:
+                continue
+            if category and (b.get("category") or "").lower() != category:
+                continue
+            if form_factor and (b.get("form_factor") or "").lower() != form_factor:
+                continue
+            if engine and (b.get("engine") or "").lower() != engine:
+                continue
+            if kind and (b.get("kind") or "").lower() != kind:
+                continue
+            if tokens:
+                hay = " ".join(str(b.get(f) or "") for f in (
+                    "id", "name", "part", "device", "vendor",
+                    "category", "form_factor", "machine"
+                )).lower()
+                if not all(tok in hay for tok in tokens):
+                    continue
+            out.append(b)
+        matched = len(out)
+        if limit is not None and limit > 0:
+            out = out[:limit]
+        return web.json_response({
+            "total": len(boards),
+            "matched": matched,
+            "count": len(out),
+            "vendors": vendors,
+            "categories": categories,
+            "boards": out,
+        })
+
+    async def api_carriers(self, request: web.Request) -> web.Response:
+        """All carriers, wings, adapters and daughter boards from
+        tools.pp.compose.list_carriers()."""
+        items = carriers_catalog()
+        q = (request.query.get("q") or "").strip().lower()
+        category = (request.query.get("category") or "").strip().lower()
+        out = items
+        if category or q:
+            tokens = q.split() if q else []
+            out = []
+            for c in items:
+                if category and str(c.get("category") or "").lower() != category:
+                    continue
+                if tokens:
+                    hay = " ".join(str(c.get(f) or "") for f in (
+                        "id", "part", "name", "category", "source"
+                    )).lower()
+                    if not all(tok in hay for tok in tokens):
+                        continue
+                out.append(c)
+        return web.json_response({
+            "total": len(items),
+            "count": len(out),
+            "carriers": out,
+        })
+
+    async def api_clicks_catalog(self, request: web.Request) -> web.Response:
+        """Full Click board catalog from catalog/clicks_catalog.json
+        (falling back cleanly to store.clicks())."""
+        items = clicks_catalog()
+        q = (request.query.get("q") or "").strip().lower()
+        bus = (request.query.get("bus") or "").strip().lower()
+        modeled_q = (request.query.get("modeled") or "").strip().lower()
+        out = items
+        if q or bus or modeled_q:
+            tokens = q.split() if q else []
+            want_modeled = (modeled_q in ("1", "true", "yes")
+                            if modeled_q in ("1", "true", "yes", "0", "false", "no")
+                            else None)
+            out = []
+            for c in items:
+                if want_modeled is not None and bool(c.get("modeled")) != want_modeled:
+                    continue
+                if bus and bus not in str(c.get("bus") or "").lower():
+                    continue
+                if tokens:
+                    hay = " ".join(str(c.get(f) or "") for f in (
+                        "id", "name", "chip", "bus", "description"
+                    )).lower()
+                    if not all(tok in hay for tok in tokens):
+                        continue
+                out.append(c)
+        return web.json_response({
+            "total": len(items),
+            "modeled": len(CLICKS),
+            "count": len(out),
+            "clicks": out,
+        })
+
+    async def api_chips_verified(self, request: web.Request) -> web.Response:
+        """Summary + filterable list from catalog/chips-renode-verified.json.
+        Defaults to limit=100 so 3,127+ rows are never dumped unfiltered
+        unless ?limit=0 or an explicit larger limit is requested."""
+        vc = verified_chips_catalog()
+        summary = vc.get("summary") or {}
+        chips = vc.get("chips") or []
+        arch = (request.query.get("arch") or "").strip().lower()
+        family = (request.query.get("family") or "").strip().lower()
+        status = (request.query.get("status") or "pass").strip().lower()
+        q = (request.query.get("q") or "").strip().lower()
+        limit_raw = request.query.get("limit")
+        offset_raw = request.query.get("offset")
+        try:
+            limit = 100 if (limit_raw is None or limit_raw == "") else int(limit_raw)
+            offset = 0 if (offset_raw is None or offset_raw == "") else int(offset_raw)
+            if limit < 0 or offset < 0:
+                raise ValueError
+        except ValueError:
+            raise web.HTTPBadRequest(text="limit and offset must be non-negative integers") from None
+
+        tokens = q.split() if q else []
+        matched_list = []
+        for c in chips:
+            if status != "all" and str(c.get("status") or "").lower() != status:
+                continue
+            if arch:
+                c_arch = str(c.get("arch") or "").lower()
+                c_fam = str(c.get("family") or "").lower()
+                if c_arch != arch and c_fam != arch:
+                    continue
+            if family and str(c.get("family") or "").lower() != family:
+                continue
+            if tokens:
+                hay = " ".join(str(c.get(f) or "") for f in (
+                    "device", "arch", "family", "pack", "compile_mode"
+                )).lower()
+                if not all(tok in hay for tok in tokens):
+                    continue
+            matched_list.append(c)
+
+        total_pass = int(summary.get("renode_117_verified_pass")
+                         or sum(1 for c in chips if c.get("status") == "pass"))
+        page = (matched_list[offset:offset + 10000] if limit == 0
+                else matched_list[offset:offset + min(limit, 5000)])
+        by_arch = summary.get("by_architecture") or {}
+        architectures = sorted(k for k, v in by_arch.items()
+                               if isinstance(v, dict) and v.get("pass", 0) > 0)
+        return web.json_response({
+            "summary": summary,
+            "architectures": architectures,
+            "total": total_pass,
+            "matched": len(matched_list),
+            "offset": offset,
+            "limit": limit,
+            "count": len(page),
+            "chips": page,
+        })
+
+    async def api_fleet_summary(self, request: web.Request) -> web.Response:
+        """Live counts across dev boards, vendors, carriers/wings, Clicks
+        and verified Microchip silicon."""
+        return web.json_response(fleet_summary())
+
     async def api_timeline(self, request: web.Request) -> web.Response:
         """POST the timeline request as JSON (see timeline_message())"""
         try:
@@ -3267,6 +3646,11 @@ def make_app(board: str | None = None, elf: Path | None = None,
         web.post("/api/debug/prepare", state.debug_prepare),
         web.post("/api/debug/claim", state.debug_claim),
         web.post("/api/board", state.api_board),
+        web.get("/api/boards", state.api_boards),
+        web.get("/api/carriers", state.api_carriers),
+        web.get("/api/clicks/catalog", state.api_clicks_catalog),
+        web.get("/api/chips/verified", state.api_chips_verified),
+        web.get("/api/fleet/summary", state.api_fleet_summary),
         web.get("/api/state", state.api_state),
         web.get("/api/bench", state.api_bench),
         web.get("/api/project", state.api_project),

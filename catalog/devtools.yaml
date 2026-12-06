@@ -1,7 +1,7 @@
 summary:
-  total_kits: 903
-  done_kits: 837
-  target_or_catalog_kits: 66
+  total_kits: 906
+  done_kits: 841
+  target_or_catalog_kits: 65
   carriers_and_wings: 9
   zephyr_mikroe_shields: 42
   pack_index_devices: 3771
@@ -10887,12 +10887,40 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: EV17P63A
+  name: dsPIC33AK Curiosity Nano
+  device: dsPIC33AK128MC106
+  pack: dsPIC33AK-MC_DFP
+  pack_version: 1.6.272
+  core: 33Axxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - board-targets.yaml
 - kit: EV18H47A
   name: MCS MCLV-48V-300W Inverter Development Board (EV18H47A)
   device: DSPIC33CK256MP508
   pack: dsPIC33CK-MP_DFP
   pack_version: 1.16.521
   core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV25Z08A
+  name: PIC32AK1216GC41064 General Purpose DIM (EV25Z08A)
+  device: PIC32AK1216GC41064
+  pack: PIC32AK-GC_DFP
+  pack_version: 1.1.53
+  core: 33Axxx
   status: done
   checked: false
   demand: ''
@@ -10943,12 +10971,40 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: EV67K87A
+  name: dsPIC33AK512MPS506 Digital Power PIM (EV67K87A)
+  device: DSPIC33AK512MPS506
+  pack: dsPIC33AK-MP_DFP
+  pack_version: 1.7.283
+  core: 33Axxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: EV76L31A
   name: dsPIC33CH512MP508 Motor Control DIM (EV76L31A)
   device: DSPIC33CH512MP508
   pack: dsPIC33CH-MP_DFP
   pack_version: 1.16.523
   core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV80L65A
+  name: dsPIC33AK512MPS512 General Purpose DIM (EV80L65A)
+  device: DSPIC33AK512MPS512
+  pack: dsPIC33AK-MP_DFP
+  pack_version: 1.7.283
+  core: 33Axxx
   status: done
   checked: false
   demand: ''
@@ -11909,20 +11965,6 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
-- kit: EV17P63A
-  name: dsPIC33AK Curiosity Nano
-  device: dsPIC33AK128MC106
-  pack: dsPIC33AK-MC_DFP
-  pack_version: 1.6.272
-  core: 33Axxx
-  status: target
-  checked: false
-  demand: ''
-  wave: 5
-  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
-  engine: pp-pic16
-  sources:
-  - board-targets.yaml
 - kit: ATSAMA5D27-SOM1-EK1
   name: SAMA5D27-SOM1-EK1
   device: SAMA5D27C
