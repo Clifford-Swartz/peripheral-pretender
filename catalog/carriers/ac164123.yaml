@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Ethernet PICtail Plus Daughter Board (AC164123, ENC28J60 10BASE-T).
+id: ac164123
+part: AC164123
+name: Ethernet PICtail Plus Daughter Board (ENC28J60)
+category: daughter
+source: "Microchip Ethernet PICtail Plus Daughter Board Information Sheet (DS51647)"
+size_mm: [76.2, 50.8]
+origin_mm: [0.0, 50.8]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: ethernet
+    name: ENC28J60 10BASE-T Standalone SPI Ethernet Controller
+    chip: ENC28J60
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: CS0
+      INT: INT0
+      RST: RST0
+  - id: eeprom
+    name: 25LC256 256-Kbit SPI Serial EEPROM
+    chip: 25LC256
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: EEPROM_CS

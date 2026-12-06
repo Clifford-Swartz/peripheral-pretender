@@ -1,0 +1,33 @@
+{
+  "id": "robotdyn-mega-2560-pro",
+  "name": "RobotDyn Mega 2560 Pro Embed (ATmega2560)",
+  "part": "RD-MEGA2560-PRO",
+  "device": "atmega2560",
+  "category": "avr8",
+  "form_factor": "breakout",
+  "vendor": "RobotDyn",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "robotdyn/mega-2560-pro",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://robotdyn.com/mega-2560-pro-embed-ch340g-atmega2560-16au.html"
+}

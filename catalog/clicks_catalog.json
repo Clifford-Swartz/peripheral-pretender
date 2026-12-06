@@ -1,0 +1,6728 @@
+{
+  "thermo8": {
+    "name": "Thermo 8 Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP9808",
+    "bus": "I2C 0x18",
+    "description": "Digital temperature sensor, +/-0.25 C typical; ALERT on the INT pin",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "property": "temperature",
+        "unit": "°C",
+        "min": -40,
+        "max": 125,
+        "step": 0.25,
+        "scale": 1000,
+        "default": 25
+      }
+    ],
+    "signals": [
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "image": "thermo8/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          7.11,
+          0.51
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Mcp9808"
+  },
+  "buttong": {
+    "name": "Button G Click",
+    "vendor": "MikroElektronika",
+    "chip": "illuminated pushbutton",
+    "bus": "GPIO",
+    "description": "Pushbutton on INT (high while pressed); its green LED on PWM",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "buttong/top.png",
+    "origin_mm": [
+      -1.2725,
+      19.9161
+    ],
+    "size_mm": [
+      25.4051,
+      23.7261
+    ],
+    "controls": [],
+    "buttons": [
+      {
+        "id": "T1",
+        "property": "pressed",
+        "at_mm": [
+          11.48,
+          12.54
+        ],
+        "size_mm": [
+          10.0,
+          9.2
+        ]
+      }
+    ],
+    "leds": [
+      {
+        "id": "T1 LED",
+        "at_mm": [
+          11.48,
+          12.54
+        ],
+        "color": "#4cd964",
+        "pin": "pwm",
+        "size_mm": 9.0
+      }
+    ],
+    "signals": [
+      {
+        "id": "BUTTON",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickButton"
+  },
+  "7seg": {
+    "name": "7seg Click",
+    "vendor": "MikroElektronika",
+    "chip": "2 x 74HC595",
+    "bus": "SPI",
+    "description": "Two digits; LATCH on CS, MR# on RST, digits on while PWM is high",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "7seg/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "controls": [],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          14.6,
+          2.2
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "display": {
+      "type": "7seg",
+      "property": "outputs",
+      "enable_pin": "pwm",
+      "color": "#ff3b30",
+      "segments": {
+        "dp": 0,
+        "b": 1,
+        "a": 2,
+        "c": 3,
+        "d": 4,
+        "e": 5,
+        "f": 6,
+        "g": 7
+      },
+      "digits": [
+        {
+          "at_mm": [
+            5.9,
+            24.0
+          ],
+          "size_mm": [
+            10.4,
+            15.6
+          ],
+          "shift": 0
+        },
+        {
+          "at_mm": [
+            16.96,
+            24.0
+          ],
+          "size_mm": [
+            10.4,
+            15.6
+          ],
+          "shift": 8
+        }
+      ]
+    },
+    "signals": [],
+    "renode_modeled": true,
+    "renode_model": "PP_Hc595"
+  },
+  "relay": {
+    "name": "Relay Click",
+    "vendor": "MikroElektronika",
+    "chip": "2 x G6D relay",
+    "bus": "GPIO",
+    "description": "Relay 1 on PWM (red LED), relay 2 on CS (yellow LED)",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "relay/top.png",
+    "origin_mm": [
+      -1.27,
+      51.6255
+    ],
+    "size_mm": [
+      25.4,
+      55.4355
+    ],
+    "controls": [],
+    "leds": [
+      {
+        "id": "LD1",
+        "at_mm": [
+          16.42,
+          7.53
+        ],
+        "color": "#ff3b30",
+        "pin": "pwm"
+      },
+      {
+        "id": "LD2",
+        "at_mm": [
+          6.44,
+          7.53
+        ],
+        "color": "#ffd60a",
+        "pin": "cs"
+      },
+      {
+        "id": "PWR",
+        "at_mm": [
+          15.38,
+          2.08
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "relays": [
+      {
+        "id": "REL1",
+        "pin": "pwm",
+        "at_mm": [
+          15.23,
+          25.13
+        ],
+        "size_mm": [
+          6.8,
+          18.0
+        ]
+      },
+      {
+        "id": "REL2",
+        "pin": "cs",
+        "at_mm": [
+          7.6,
+          25.13
+        ],
+        "size_mm": [
+          6.8,
+          18.0
+        ]
+      }
+    ],
+    "signals": [],
+    "renode_modeled": true
+  },
+  "8x8g": {
+    "name": "8x8 G Click",
+    "vendor": "MikroElektronika",
+    "chip": "MAX7219",
+    "bus": "SPI",
+    "description": "8x8 green LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked. A physical 8x8 G is on the desk but not compared yet (its LED order is the schematic's)."
+    },
+    "image": "8x8g/top.png",
+    "origin_mm": [
+      -1.27,
+      46.0248
+    ],
+    "size_mm": [
+      25.4,
+      49.8348
+    ],
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "display": {
+      "type": "matrix",
+      "property": "display",
+      "color": "#5dff7a",
+      "cols_mm": [
+        0.28,
+        3.455,
+        6.63,
+        9.83,
+        12.98,
+        16.18,
+        19.355,
+        22.53
+      ],
+      "rows_mm": [
+        43.675,
+        40.5,
+        37.325,
+        34.15,
+        30.975,
+        27.8,
+        24.625,
+        21.45
+      ],
+      "col_digits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "row_bits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "size_mm": [
+        1.6,
+        2.2
+      ]
+    },
+    "renode_modeled": true,
+    "renode_model": "PP_Max7219"
+  },
+  "buzz": {
+    "name": "Buzz Click",
+    "vendor": "MikroElektronika",
+    "chip": "EPT-14A4005P piezo",
+    "bus": "PWM",
+    "description": "Piezo buzzer switched by a transistor from PWM: it sounds at the PWM frequency, silent under a steady level",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "buzz/top.png",
+    "origin_mm": [
+      -1.2954,
+      24.7396
+    ],
+    "size_mm": [
+      25.4254,
+      28.5496
+    ],
+    "controls": [],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          17.78,
+          2.29
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "sound": {
+      "property": "frequency",
+      "duty_property": "duty",
+      "at_mm": [
+        11.4,
+        16.89
+      ],
+      "size_mm": 12.4
+    },
+    "signals": [],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickBuzzer"
+  },
+  "oledc": {
+    "name": "OLED C Click",
+    "vendor": "MikroElektronika",
+    "chip": "SSD1351 + PSP27801",
+    "bus": "SPI",
+    "description": "96x96 RGB OLED on an SSD1351: D/C on PWM, RES# on RST, the 15 V supply enabled by INT",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "oledc/top.png",
+    "origin_mm": [
+      -1.27,
+      53.34
+    ],
+    "size_mm": [
+      25.4,
+      57.15
+    ],
+    "controls": [],
+    "leds": [
+      {
+        "id": "PWR1",
+        "at_mm": [
+          12.98,
+          0.99
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "display": {
+      "type": "panel",
+      "property": "frame",
+      "gen_property": "frame-gen",
+      "width": 96,
+      "height": 96,
+      "at_mm": [
+        11.43,
+        41.2
+      ],
+      "size_mm": [
+        20.14,
+        20.14
+      ]
+    },
+    "signals": [],
+    "renode_modeled": true,
+    "renode_model": "PP_Ssd1351"
+  },
+  "thumbstick": {
+    "name": "Thumbstick Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP3204 + joystick",
+    "bus": "SPI",
+    "description": "Two-axis joystick on an MCP3204 12-bit ADC (CH0 vertical, CH1 horizontal); pushing the stick pulls INT low",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "thumbstick/top.png",
+    "origin_mm": [
+      -1.27,
+      24.7498
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "controls": [],
+    "leds": [],
+    "sticks": [
+      {
+        "id": "stick",
+        "label": "Joystick",
+        "mode": "stick",
+        "x_property": "x",
+        "y_property": "y",
+        "range": 1000,
+        "press_property": "pressed",
+        "at_mm": [
+          10.29,
+          13.31
+        ],
+        "size_mm": 12.6
+      }
+    ],
+    "signals": [
+      {
+        "id": "SW",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.22
+        ]
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickThumbstick"
+  },
+  "accel": {
+    "name": "Accel Click",
+    "vendor": "MikroElektronika",
+    "chip": "ADXL345",
+    "bus": "I2C 0x53",
+    "description": "3-axis accelerometer (+-2 to +-16 g); INT1 on INT. Drag the handle to tilt the Click",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "accel/top.png",
+    "origin_mm": [
+      -1.27,
+      24.765
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "controls": [],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          16.75,
+          1.95
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "sticks": [
+      {
+        "id": "tilt",
+        "label": "Tilt",
+        "mode": "tilt",
+        "x_property": "x",
+        "y_property": "y",
+        "z_property": "z",
+        "range": 1000,
+        "at_mm": [
+          11.43,
+          11.5
+        ],
+        "size_mm": 14,
+        "xyz_property": "xyz"
+      }
+    ],
+    "signals": [
+      {
+        "id": "INT1",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Adxl345",
+    "zephyr_shield": "mikroe_accel_click"
+  },
+  "rtc6": {
+    "name": "RTC 6 Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP79411",
+    "bus": "I2C 0x6F/0x57",
+    "description": "RTCC with alarms, 64 bytes of SRAM, 1 Kbit EEPROM and an EUI-48; MFP (alarm, square wave or output) on INT. The time the chip counts shows on the Click",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "rtc6/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "controls": [],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          17.33,
+          2.54
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "display": {
+      "type": "text",
+      "property": "time",
+      "at_mm": [
+        11.43,
+        24.4
+      ],
+      "size_mm": [
+        23.0,
+        3.4
+      ],
+      "color": "#9fe8ff"
+    },
+    "signals": [
+      {
+        "id": "MFP",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Mcp7941x"
+  },
+  "8x8r": {
+    "name": "8x8 R Click",
+    "vendor": "MikroElektronika",
+    "chip": "MAX7219",
+    "bus": "SPI",
+    "description": "8x8 red LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "8x8r/top.png",
+    "origin_mm": [
+      -1.27,
+      46.0248
+    ],
+    "size_mm": [
+      25.4,
+      49.8348
+    ],
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "display": {
+      "type": "matrix",
+      "property": "display",
+      "color": "#ff3b30",
+      "cols_mm": [
+        0.28,
+        3.455,
+        6.63,
+        9.83,
+        12.98,
+        16.18,
+        19.355,
+        22.53
+      ],
+      "rows_mm": [
+        43.675,
+        40.5,
+        37.325,
+        34.15,
+        30.975,
+        27.8,
+        24.625,
+        21.45
+      ],
+      "col_digits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "row_bits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "size_mm": [
+        1.6,
+        2.2
+      ]
+    },
+    "renode_modeled": true,
+    "renode_model": "PP_Max7219"
+  },
+  "8x8y": {
+    "name": "8x8 Y Click",
+    "vendor": "MikroElektronika",
+    "chip": "MAX7219",
+    "bus": "SPI",
+    "description": "8x8 yellow LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "8x8y/top.png",
+    "origin_mm": [
+      -1.27,
+      46.0248
+    ],
+    "size_mm": [
+      25.4,
+      49.8348
+    ],
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "display": {
+      "type": "matrix",
+      "property": "display",
+      "color": "#ffd60a",
+      "cols_mm": [
+        0.28,
+        3.455,
+        6.63,
+        9.83,
+        12.98,
+        16.18,
+        19.355,
+        22.53
+      ],
+      "rows_mm": [
+        43.675,
+        40.5,
+        37.325,
+        34.15,
+        30.975,
+        27.8,
+        24.625,
+        21.45
+      ],
+      "col_digits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "row_bits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "size_mm": [
+        1.6,
+        2.2
+      ]
+    },
+    "renode_modeled": true,
+    "renode_model": "PP_Max7219"
+  },
+  "8x8b": {
+    "name": "8x8 B Click",
+    "vendor": "MikroElektronika",
+    "chip": "MAX7219",
+    "bus": "SPI",
+    "description": "8x8 blue LED matrix on a MAX7219; LOAD on CS",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "8x8b/top.png",
+    "origin_mm": [
+      -1.27,
+      46.0248
+    ],
+    "size_mm": [
+      25.4,
+      49.8348
+    ],
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "display": {
+      "type": "matrix",
+      "property": "display",
+      "color": "#4f8cff",
+      "cols_mm": [
+        0.28,
+        3.455,
+        6.63,
+        9.83,
+        12.98,
+        16.18,
+        19.355,
+        22.53
+      ],
+      "rows_mm": [
+        43.675,
+        40.5,
+        37.325,
+        34.15,
+        30.975,
+        27.8,
+        24.625,
+        21.45
+      ],
+      "col_digits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "row_bits": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "size_mm": [
+        1.6,
+        2.2
+      ]
+    },
+    "renode_modeled": true,
+    "renode_model": "PP_Max7219"
+  },
+  "buttonr": {
+    "name": "Button R Click",
+    "vendor": "MikroElektronika",
+    "chip": "illuminated pushbutton",
+    "bus": "GPIO",
+    "description": "Pushbutton on INT (high while pressed); its red LED on PWM",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "buttonr/top.png",
+    "origin_mm": [
+      -1.27,
+      24.765
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "controls": [],
+    "buttons": [
+      {
+        "id": "T1",
+        "property": "pressed",
+        "at_mm": [
+          11.43,
+          19.05
+        ],
+        "size_mm": [
+          10.0,
+          9.2
+        ]
+      }
+    ],
+    "leds": [
+      {
+        "id": "T1 LED",
+        "at_mm": [
+          11.43,
+          19.05
+        ],
+        "color": "#ff3b30",
+        "pin": "pwm",
+        "size_mm": 9.0
+      }
+    ],
+    "signals": [
+      {
+        "id": "BUTTON",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickButton"
+  },
+  "buttony": {
+    "name": "Button Y Click",
+    "vendor": "MikroElektronika",
+    "chip": "illuminated pushbutton",
+    "bus": "GPIO",
+    "description": "Pushbutton on INT (high while pressed); its yellow LED on PWM",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "image": "buttony/top.png",
+    "origin_mm": [
+      -1.2725,
+      34.2671
+    ],
+    "size_mm": [
+      25.4051,
+      38.0771
+    ],
+    "controls": [],
+    "buttons": [
+      {
+        "id": "T1",
+        "property": "pressed",
+        "at_mm": [
+          11.43,
+          27.16
+        ],
+        "size_mm": [
+          10.0,
+          9.2
+        ]
+      }
+    ],
+    "leds": [
+      {
+        "id": "T1 LED",
+        "at_mm": [
+          11.43,
+          27.16
+        ],
+        "color": "#ffd60a",
+        "pin": "pwm",
+        "size_mm": 9.0
+      }
+    ],
+    "signals": [
+      {
+        "id": "BUTTON",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickButton"
+  },
+  "pot": {
+    "name": "POT Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP1501 + potentiometer",
+    "bus": "AN (analog)",
+    "description": "Potentiometer across an MCP1501 2.048 V reference (OUT SEL on REF), buffered onto AN: 0-2.048 V",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "position",
+        "label": "Knob",
+        "property": "position",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "scale": 10,
+        "default": 50
+      }
+    ],
+    "image": "pot/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          8.75,
+          0.76
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "signals": [],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickPot"
+  },
+  "gnss": {
+    "name": "GNSS Click",
+    "vendor": "MikroElektronika",
+    "chip": "Quectel L86",
+    "bus": "UART 9600",
+    "description": "GPS/GLONASS receiver with a patch antenna: NMEA sentences once a second on the UART, PMTK commands; RESET on RST",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "lat",
+        "label": "Latitude",
+        "property": "lat-udeg",
+        "unit": "°",
+        "min": -90,
+        "max": 90,
+        "step": 0.0001,
+        "scale": 1000000,
+        "default": 33.2965
+      },
+      {
+        "id": "lon",
+        "label": "Longitude",
+        "property": "lon-udeg",
+        "unit": "°",
+        "min": -180,
+        "max": 180,
+        "step": 0.0001,
+        "scale": 1000000,
+        "default": -111.897
+      },
+      {
+        "id": "alt",
+        "label": "Altitude",
+        "property": "alt-dm",
+        "unit": "m",
+        "min": -100,
+        "max": 5000,
+        "step": 1,
+        "scale": 10,
+        "default": 370
+      },
+      {
+        "id": "sats",
+        "label": "Satellites (< 4: no fix)",
+        "property": "satellites",
+        "unit": "",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "scale": 1,
+        "default": 8
+      }
+    ],
+    "signals": [],
+    "image": "gnss/top.png",
+    "origin_mm": [
+      -1.27,
+      41.4274
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          18.18,
+          4.85
+        ],
+        "color": "#5dff7a"
+      },
+      {
+        "id": "AADET",
+        "at_mm": [
+          21.59,
+          39.98
+        ],
+        "color": "#ffd84a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_QuectelL86"
+  },
+  "rotaryg": {
+    "name": "Rotary G Click",
+    "vendor": "MikroElektronika",
+    "chip": "EC12D encoder + 2x 74HC595",
+    "bus": "SPI + GPIO",
+    "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 green LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "position",
+        "label": "Knob (detents)",
+        "property": "position",
+        "unit": "",
+        "min": -60,
+        "max": 60,
+        "step": 1,
+        "scale": 1,
+        "default": 0
+      }
+    ],
+    "buttons": [
+      {
+        "id": "push",
+        "property": "pressed",
+        "at_mm": [
+          10.98,
+          43.03
+        ],
+        "size_mm": [
+          6.0,
+          6.0
+        ]
+      }
+    ],
+    "display": {
+      "type": "bits",
+      "property": "outputs",
+      "color": "#4cd964",
+      "size_mm": 2.6,
+      "leds": [
+        {
+          "id": "LED1",
+          "bit": 0,
+          "at_mm": [
+            10.96,
+            32.77
+          ]
+        },
+        {
+          "id": "LED2",
+          "bit": 1,
+          "at_mm": [
+            6.99,
+            33.56
+          ]
+        },
+        {
+          "id": "LED3",
+          "bit": 2,
+          "at_mm": [
+            3.63,
+            35.81
+          ]
+        },
+        {
+          "id": "LED4",
+          "bit": 3,
+          "at_mm": [
+            1.38,
+            39.17
+          ]
+        },
+        {
+          "id": "LED5",
+          "bit": 4,
+          "at_mm": [
+            0.6,
+            43.13
+          ]
+        },
+        {
+          "id": "LED6",
+          "bit": 5,
+          "at_mm": [
+            1.38,
+            47.1
+          ]
+        },
+        {
+          "id": "LED7",
+          "bit": 6,
+          "at_mm": [
+            3.63,
+            50.46
+          ]
+        },
+        {
+          "id": "LED8",
+          "bit": 7,
+          "at_mm": [
+            6.99,
+            52.7
+          ]
+        },
+        {
+          "id": "LED9",
+          "bit": 8,
+          "at_mm": [
+            10.95,
+            53.49
+          ]
+        },
+        {
+          "id": "LED10",
+          "bit": 9,
+          "at_mm": [
+            14.92,
+            52.7
+          ]
+        },
+        {
+          "id": "LED11",
+          "bit": 10,
+          "at_mm": [
+            18.28,
+            50.46
+          ]
+        },
+        {
+          "id": "LED12",
+          "bit": 11,
+          "at_mm": [
+            20.53,
+            47.1
+          ]
+        },
+        {
+          "id": "LED13",
+          "bit": 12,
+          "at_mm": [
+            21.31,
+            43.13
+          ]
+        },
+        {
+          "id": "LED14",
+          "bit": 13,
+          "at_mm": [
+            20.53,
+            39.17
+          ]
+        },
+        {
+          "id": "LED15",
+          "bit": 14,
+          "at_mm": [
+            18.28,
+            35.81
+          ]
+        },
+        {
+          "id": "LED16",
+          "bit": 15,
+          "at_mm": [
+            14.92,
+            33.56
+          ]
+        }
+      ]
+    },
+    "signals": [
+      {
+        "id": "SW",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.39,
+          17.73
+        ]
+      }
+    ],
+    "image": "rotaryg/top.png",
+    "origin_mm": [
+      -1.7577,
+      55.8457
+    ],
+    "size_mm": [
+      25.4178,
+      57.1614
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          4.12,
+          3.31
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "header_center_mm": [
+      10.96,
+      11.38
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickRotary"
+  },
+  "rotaryr": {
+    "name": "Rotary R Click",
+    "vendor": "MikroElektronika",
+    "chip": "EC12D encoder + 2x 74HC595",
+    "bus": "SPI + GPIO",
+    "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 red LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "position",
+        "label": "Knob (detents)",
+        "property": "position",
+        "unit": "",
+        "min": -60,
+        "max": 60,
+        "step": 1,
+        "scale": 1,
+        "default": 0
+      }
+    ],
+    "buttons": [
+      {
+        "id": "push",
+        "property": "pressed",
+        "at_mm": [
+          10.98,
+          43.03
+        ],
+        "size_mm": [
+          6.0,
+          6.0
+        ]
+      }
+    ],
+    "display": {
+      "type": "bits",
+      "property": "outputs",
+      "color": "#ff3b30",
+      "size_mm": 2.6,
+      "leds": [
+        {
+          "id": "LED1",
+          "bit": 0,
+          "at_mm": [
+            10.96,
+            32.77
+          ]
+        },
+        {
+          "id": "LED2",
+          "bit": 1,
+          "at_mm": [
+            6.99,
+            33.56
+          ]
+        },
+        {
+          "id": "LED3",
+          "bit": 2,
+          "at_mm": [
+            3.63,
+            35.81
+          ]
+        },
+        {
+          "id": "LED4",
+          "bit": 3,
+          "at_mm": [
+            1.38,
+            39.17
+          ]
+        },
+        {
+          "id": "LED5",
+          "bit": 4,
+          "at_mm": [
+            0.6,
+            43.13
+          ]
+        },
+        {
+          "id": "LED6",
+          "bit": 5,
+          "at_mm": [
+            1.38,
+            47.1
+          ]
+        },
+        {
+          "id": "LED7",
+          "bit": 6,
+          "at_mm": [
+            3.63,
+            50.46
+          ]
+        },
+        {
+          "id": "LED8",
+          "bit": 7,
+          "at_mm": [
+            6.99,
+            52.7
+          ]
+        },
+        {
+          "id": "LED9",
+          "bit": 8,
+          "at_mm": [
+            10.95,
+            53.49
+          ]
+        },
+        {
+          "id": "LED10",
+          "bit": 9,
+          "at_mm": [
+            14.92,
+            52.7
+          ]
+        },
+        {
+          "id": "LED11",
+          "bit": 10,
+          "at_mm": [
+            18.28,
+            50.46
+          ]
+        },
+        {
+          "id": "LED12",
+          "bit": 11,
+          "at_mm": [
+            20.53,
+            47.1
+          ]
+        },
+        {
+          "id": "LED13",
+          "bit": 12,
+          "at_mm": [
+            21.31,
+            43.13
+          ]
+        },
+        {
+          "id": "LED14",
+          "bit": 13,
+          "at_mm": [
+            20.53,
+            39.17
+          ]
+        },
+        {
+          "id": "LED15",
+          "bit": 14,
+          "at_mm": [
+            18.28,
+            35.81
+          ]
+        },
+        {
+          "id": "LED16",
+          "bit": 15,
+          "at_mm": [
+            14.92,
+            33.56
+          ]
+        }
+      ]
+    },
+    "signals": [
+      {
+        "id": "SW",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.39,
+          17.73
+        ]
+      }
+    ],
+    "image": "rotaryr/top.png",
+    "origin_mm": [
+      -1.7577,
+      55.8457
+    ],
+    "size_mm": [
+      25.4178,
+      57.1614
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          4.12,
+          3.31
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "header_center_mm": [
+      10.96,
+      11.38
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickRotary"
+  },
+  "rotaryb": {
+    "name": "Rotary B Click",
+    "vendor": "MikroElektronika",
+    "chip": "EC12D encoder + 2x 74HC595",
+    "bus": "SPI + GPIO",
+    "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 blue LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "position",
+        "label": "Knob (detents)",
+        "property": "position",
+        "unit": "",
+        "min": -60,
+        "max": 60,
+        "step": 1,
+        "scale": 1,
+        "default": 0
+      }
+    ],
+    "buttons": [
+      {
+        "id": "push",
+        "property": "pressed",
+        "at_mm": [
+          10.98,
+          43.03
+        ],
+        "size_mm": [
+          6.0,
+          6.0
+        ]
+      }
+    ],
+    "display": {
+      "type": "bits",
+      "property": "outputs",
+      "color": "#3d8bff",
+      "size_mm": 2.6,
+      "leds": [
+        {
+          "id": "LED1",
+          "bit": 0,
+          "at_mm": [
+            10.96,
+            32.77
+          ]
+        },
+        {
+          "id": "LED2",
+          "bit": 1,
+          "at_mm": [
+            6.99,
+            33.56
+          ]
+        },
+        {
+          "id": "LED3",
+          "bit": 2,
+          "at_mm": [
+            3.63,
+            35.81
+          ]
+        },
+        {
+          "id": "LED4",
+          "bit": 3,
+          "at_mm": [
+            1.38,
+            39.17
+          ]
+        },
+        {
+          "id": "LED5",
+          "bit": 4,
+          "at_mm": [
+            0.6,
+            43.13
+          ]
+        },
+        {
+          "id": "LED6",
+          "bit": 5,
+          "at_mm": [
+            1.38,
+            47.1
+          ]
+        },
+        {
+          "id": "LED7",
+          "bit": 6,
+          "at_mm": [
+            3.63,
+            50.46
+          ]
+        },
+        {
+          "id": "LED8",
+          "bit": 7,
+          "at_mm": [
+            6.99,
+            52.7
+          ]
+        },
+        {
+          "id": "LED9",
+          "bit": 8,
+          "at_mm": [
+            10.95,
+            53.49
+          ]
+        },
+        {
+          "id": "LED10",
+          "bit": 9,
+          "at_mm": [
+            14.92,
+            52.7
+          ]
+        },
+        {
+          "id": "LED11",
+          "bit": 10,
+          "at_mm": [
+            18.28,
+            50.46
+          ]
+        },
+        {
+          "id": "LED12",
+          "bit": 11,
+          "at_mm": [
+            20.53,
+            47.1
+          ]
+        },
+        {
+          "id": "LED13",
+          "bit": 12,
+          "at_mm": [
+            21.31,
+            43.13
+          ]
+        },
+        {
+          "id": "LED14",
+          "bit": 13,
+          "at_mm": [
+            20.53,
+            39.17
+          ]
+        },
+        {
+          "id": "LED15",
+          "bit": 14,
+          "at_mm": [
+            18.28,
+            35.81
+          ]
+        },
+        {
+          "id": "LED16",
+          "bit": 15,
+          "at_mm": [
+            14.92,
+            33.56
+          ]
+        }
+      ]
+    },
+    "signals": [
+      {
+        "id": "SW",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.39,
+          17.73
+        ]
+      }
+    ],
+    "image": "rotaryb/top.png",
+    "origin_mm": [
+      -1.7577,
+      55.8457
+    ],
+    "size_mm": [
+      25.4178,
+      57.1614
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          4.12,
+          3.31
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "header_center_mm": [
+      10.96,
+      11.38
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickRotary"
+  },
+  "rotaryy": {
+    "name": "Rotary Y Click",
+    "vendor": "MikroElektronika",
+    "chip": "EC12D encoder + 2x 74HC595",
+    "bus": "SPI + GPIO",
+    "description": "Incremental encoder (A on PWM, B on AN, push switch on INT) in a ring of 16 yellow LEDs on two 74HC595 (LATCH on CS)",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "position",
+        "label": "Knob (detents)",
+        "property": "position",
+        "unit": "",
+        "min": -60,
+        "max": 60,
+        "step": 1,
+        "scale": 1,
+        "default": 0
+      }
+    ],
+    "buttons": [
+      {
+        "id": "push",
+        "property": "pressed",
+        "at_mm": [
+          10.98,
+          43.03
+        ],
+        "size_mm": [
+          6.0,
+          6.0
+        ]
+      }
+    ],
+    "display": {
+      "type": "bits",
+      "property": "outputs",
+      "color": "#ffd60a",
+      "size_mm": 2.6,
+      "leds": [
+        {
+          "id": "LED1",
+          "bit": 0,
+          "at_mm": [
+            10.96,
+            32.77
+          ]
+        },
+        {
+          "id": "LED2",
+          "bit": 1,
+          "at_mm": [
+            6.99,
+            33.56
+          ]
+        },
+        {
+          "id": "LED3",
+          "bit": 2,
+          "at_mm": [
+            3.63,
+            35.81
+          ]
+        },
+        {
+          "id": "LED4",
+          "bit": 3,
+          "at_mm": [
+            1.38,
+            39.17
+          ]
+        },
+        {
+          "id": "LED5",
+          "bit": 4,
+          "at_mm": [
+            0.6,
+            43.13
+          ]
+        },
+        {
+          "id": "LED6",
+          "bit": 5,
+          "at_mm": [
+            1.38,
+            47.1
+          ]
+        },
+        {
+          "id": "LED7",
+          "bit": 6,
+          "at_mm": [
+            3.63,
+            50.46
+          ]
+        },
+        {
+          "id": "LED8",
+          "bit": 7,
+          "at_mm": [
+            6.99,
+            52.7
+          ]
+        },
+        {
+          "id": "LED9",
+          "bit": 8,
+          "at_mm": [
+            10.95,
+            53.49
+          ]
+        },
+        {
+          "id": "LED10",
+          "bit": 9,
+          "at_mm": [
+            14.92,
+            52.7
+          ]
+        },
+        {
+          "id": "LED11",
+          "bit": 10,
+          "at_mm": [
+            18.28,
+            50.46
+          ]
+        },
+        {
+          "id": "LED12",
+          "bit": 11,
+          "at_mm": [
+            20.53,
+            47.1
+          ]
+        },
+        {
+          "id": "LED13",
+          "bit": 12,
+          "at_mm": [
+            21.31,
+            43.13
+          ]
+        },
+        {
+          "id": "LED14",
+          "bit": 13,
+          "at_mm": [
+            20.53,
+            39.17
+          ]
+        },
+        {
+          "id": "LED15",
+          "bit": 14,
+          "at_mm": [
+            18.28,
+            35.81
+          ]
+        },
+        {
+          "id": "LED16",
+          "bit": 15,
+          "at_mm": [
+            14.92,
+            33.56
+          ]
+        }
+      ]
+    },
+    "signals": [
+      {
+        "id": "SW",
+        "pin": "int",
+        "active_low": false,
+        "at_mm": [
+          22.39,
+          17.73
+        ]
+      }
+    ],
+    "image": "rotaryy/top.png",
+    "origin_mm": [
+      -1.7577,
+      55.8457
+    ],
+    "size_mm": [
+      25.4178,
+      57.1614
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          4.12,
+          3.31
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "header_center_mm": [
+      10.96,
+      11.38
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickRotary"
+  },
+  "rn4871": {
+    "name": "RN4871 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip RN4871",
+    "bus": "UART 115200",
+    "description": "Bluetooth LE 4.2 module with ASCII commands ($$$, AOK, %status%); the panel below is a phone connected to it",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "toggles": [
+      {
+        "id": "connected",
+        "label": "Phone connected",
+        "property": "connected"
+      }
+    ],
+    "inputs": [
+      {
+        "id": "send",
+        "label": "Phone sends (Enter)",
+        "property": "central-tx",
+        "suffix": "\r\n"
+      }
+    ],
+    "monitors": [
+      {
+        "id": "rx",
+        "label": "Module sent to the phone",
+        "property": "central-rx"
+      }
+    ],
+    "signals": [],
+    "image": "rn4871/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          11.43,
+          3.56
+        ],
+        "color": "#5dff7a"
+      },
+      {
+        "id": "STAT",
+        "at_mm": [
+          11.43,
+          16.76
+        ],
+        "color": "#ff5a4a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Rn4871"
+  },
+  "eeprom3": {
+    "name": "EEPROM 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "AT24CM02",
+    "bus": "I2C 0x50-0x53",
+    "description": "256 KiB serial EEPROM: 256-byte pages, 5 ms write cycle (no ACK meanwhile); A17:A16 in the I2C address",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "inputs": [
+      {
+        "id": "at",
+        "label": "Show address (hex, Enter)",
+        "property": "view-at"
+      }
+    ],
+    "monitors": [
+      {
+        "id": "view",
+        "label": "Memory",
+        "property": "view"
+      }
+    ],
+    "signals": [],
+    "image": "eeprom3/top.png",
+    "origin_mm": [
+      -1.27,
+      24.765
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          4.96,
+          2.59
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_At24cm02"
+  },
+  "oledw": {
+    "name": "OLED W Click",
+    "vendor": "MikroElektronika",
+    "chip": "SSD1306",
+    "bus": "SPI",
+    "description": "96x39 white monochrome OLED (MI9639BO-W) on an SSD1306, jumpers on SPI; D/C on PWM, RES# on RST",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "display": {
+      "type": "panel",
+      "property": "frame",
+      "gen_property": "frame-gen",
+      "width": 96,
+      "height": 39,
+      "at_mm": [
+        8.84,
+        33.78
+      ],
+      "size_mm": [
+        19.37,
+        7.86
+      ]
+    },
+    "signals": [],
+    "image": "oledw/top.png",
+    "origin_mm": [
+      -3.8354,
+      40.1574
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          13.82,
+          3.51
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "header_center_mm": [
+      8.86,
+      9.93
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Ssd1306"
+  },
+  "oledb": {
+    "name": "OLED B Click",
+    "vendor": "MikroElektronika",
+    "chip": "SSD1306",
+    "bus": "I2C 0x3C/0x3D",
+    "description": "96x39 blue monochrome OLED (MI9639BO-B) on an SSD1306, I2C only: address by D/C (PWM), RES# on RST",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "display": {
+      "type": "panel",
+      "property": "frame",
+      "gen_property": "frame-gen",
+      "width": 96,
+      "height": 39,
+      "at_mm": [
+        11.388,
+        32.452
+      ],
+      "size_mm": [
+        19.372,
+        7.858
+      ]
+    },
+    "signals": [],
+    "image": "oledb/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          13.335,
+          0.0
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Ssd1306I2c"
+  },
+  "color2": {
+    "name": "Color 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "ISL29125",
+    "bus": "I2C 0x44",
+    "description": "RGB light sensor: green, red, blue counts (375 or 10000 lux full scale, 12 or 16 bits); INT on conversion done or a threshold. Pick the light it sees (WHITE needs about 10000 lux in MikroE's example)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "red",
+        "label": "Red",
+        "property": "red",
+        "unit": "",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "scale": 1,
+        "default": 255
+      },
+      {
+        "id": "green",
+        "label": "Green",
+        "property": "green",
+        "unit": "",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "scale": 1,
+        "default": 0
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "property": "blue",
+        "unit": "",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "scale": 1,
+        "default": 0
+      },
+      {
+        "id": "lux",
+        "label": "Brightness",
+        "property": "lux",
+        "unit": "lux",
+        "min": 0,
+        "max": 10000,
+        "step": 100,
+        "scale": 1,
+        "default": 5000
+      }
+    ],
+    "display": {
+      "type": "swatch",
+      "controls": [
+        "red",
+        "green",
+        "blue"
+      ],
+      "brightness": "lux",
+      "full": 10000,
+      "at_mm": [
+        11.45,
+        20.73
+      ],
+      "size_mm": 3.2
+    },
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "image": "color2/top.png",
+    "origin_mm": [
+      -1.27,
+      24.765
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          11.4,
+          2.57
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Isl29125"
+  },
+  "weather": {
+    "name": "Weather Click",
+    "vendor": "MikroElektronika",
+    "chip": "BME280",
+    "bus": "I2C 0x76",
+    "description": "Humidity, pressure and temperature sensor (Bosch): forced and normal modes, oversampling, IIR filter (with MikroE's filter 16 a change settles over about 10 s, as on the real part)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "property": "temperature",
+        "unit": "°C",
+        "min": -40,
+        "max": 85,
+        "step": 0.1,
+        "scale": 1000,
+        "default": 25
+      },
+      {
+        "id": "pressure",
+        "label": "Pressure",
+        "property": "pressure",
+        "unit": "hPa",
+        "min": 300,
+        "max": 1100,
+        "step": 0.1,
+        "scale": 100,
+        "default": 1013.25
+      },
+      {
+        "id": "humidity",
+        "label": "Humidity",
+        "property": "humidity",
+        "unit": "%RH",
+        "min": 0,
+        "max": 100,
+        "step": 0.5,
+        "scale": 1000,
+        "default": 50
+      }
+    ],
+    "signals": [],
+    "image": "weather/top.png",
+    "origin_mm": [
+      -1.27,
+      24.7652
+    ],
+    "size_mm": [
+      25.4,
+      28.5752
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          16.0,
+          1.65
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Bme280",
+    "zephyr_shield": "mikroe_weather_click"
+  },
+  "fan": {
+    "name": "Fan Click",
+    "vendor": "MikroElektronika",
+    "chip": "EMC2301",
+    "bus": "I2C 0x2F",
+    "description": "RPM-based PWM fan controller (Microchip) with a 5 V four-wire fan on its terminals: Direct Setting or the RPM algorithm, spin-up, stall and the power-up watchdog; ALERT# on INT. The fan is drawn at a tenth of its speed",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "max-rpm",
+        "label": "Fan top speed",
+        "property": "max-rpm",
+        "unit": "rpm",
+        "min": 1000,
+        "max": 8000,
+        "step": 100,
+        "scale": 1,
+        "default": 4000
+      }
+    ],
+    "toggles": [
+      {
+        "id": "blocked",
+        "label": "Hold the fan (stall)",
+        "property": "blocked"
+      }
+    ],
+    "display": {
+      "type": "fan",
+      "property": "rpm",
+      "at_mm": [
+        11.43,
+        33.0
+      ],
+      "size_mm": 12
+    },
+    "signals": [
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "image": "fan/top.png",
+    "origin_mm": [
+      -1.27,
+      24.765
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          16.51,
+          0.0
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Emc2301"
+  },
+  "lr2": {
+    "name": "LR 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "RN2903",
+    "bus": "UART 57600",
+    "description": "Microchip RN2903 LoRaWAN module (915 MHz): sys/mac/radio ASCII commands, OTAA/ABP joins, uplinks, point-to-point radio; RESET on RST. You are the network and the other radio",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "toggles": [
+      {
+        "id": "join-accept",
+        "label": "Network accepts joins",
+        "property": "join-accept"
+      }
+    ],
+    "inputs": [
+      {
+        "id": "peer",
+        "label": "The other radio sends (Enter)",
+        "property": "peer-send"
+      },
+      {
+        "id": "downlink",
+        "label": "Network downlink, next uplink (Enter)",
+        "property": "downlink"
+      }
+    ],
+    "monitors": [
+      {
+        "id": "air",
+        "label": "On the air",
+        "property": "air"
+      }
+    ],
+    "signals": [],
+    "image": "lr2/top.png",
+    "origin_mm": [
+      -1.27,
+      53.34
+    ],
+    "size_mm": [
+      25.4,
+      57.15
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          13.33,
+          0.0
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Rn2903"
+  },
+  "dcmotor": {
+    "name": "DC Motor Click",
+    "vendor": "MikroElektronika",
+    "chip": "DRV8833 + 74HC4053",
+    "bus": "GPIO + PWM",
+    "description": "H-bridge for a brushed DC motor: PWM on PWM, SELECT1 on RST and SELECT2 on CS pick direction and decay (fast: drive = duty; slow: drive = 1 - duty), nSLEEP on AN, nFAULT on INT. The motor is drawn at a tenth of its speed",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "max-rpm",
+        "label": "Motor top speed",
+        "property": "max-rpm",
+        "unit": "rpm",
+        "min": 500,
+        "max": 10000,
+        "step": 100,
+        "scale": 1,
+        "default": 3000
+      }
+    ],
+    "toggles": [
+      {
+        "id": "fault",
+        "label": "Fault (nFAULT low, bridge off)",
+        "property": "fault"
+      }
+    ],
+    "monitors": [
+      {
+        "id": "state",
+        "label": "Bridge",
+        "property": "state"
+      }
+    ],
+    "display": {
+      "type": "motor",
+      "property": "rpm",
+      "at_mm": [
+        27.5,
+        40.0
+      ],
+      "size_mm": 12
+    },
+    "signals": [
+      {
+        "id": "nFAULT",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          19.01,
+          8.6
+        ]
+      }
+    ],
+    "image": "dcmotor/top.png",
+    "origin_mm": [
+      -5.1181,
+      46.6979
+    ],
+    "size_mm": [
+      25.4,
+      57.15
+    ],
+    "header_center_mm": [
+      7.58,
+      2.25
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          12.48,
+          -5.48
+        ],
+        "color": "#5dff7a"
+      },
+      {
+        "id": "FAULT",
+        "at_mm": [
+          16.31,
+          28.22
+        ],
+        "color": "#ff4a4a",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickDcmotor"
+  },
+  "servo": {
+    "name": "Servo Click",
+    "vendor": "MikroElektronika",
+    "chip": "PCA9685 + LTC2497",
+    "bus": "I2C 0x40, 0x14",
+    "description": "16-channel 12-bit PWM for servos (NXP PCA9685; OE# on CS) and per-servo current sense (LTC2497 over 0.1 Ohm shunts). Servos 1-4 shown, turned by the law MikroE's driver assumes (81-2761 us for 0-180 degrees at 30 Hz)",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "load-ma",
+        "label": "Servo current",
+        "property": "load-ma",
+        "unit": "mA",
+        "min": 0,
+        "max": 2000,
+        "step": 10,
+        "scale": 1,
+        "default": 150
+      }
+    ],
+    "monitors": [
+      {
+        "id": "pulses",
+        "label": "Pulse widths, us (ch 1-16)",
+        "property": "pulses"
+      }
+    ],
+    "display": {
+      "type": "servos",
+      "property": "angles",
+      "size_mm": 10,
+      "servos": [
+        {
+          "ch": 0,
+          "at_mm": [
+            31,
+            6
+          ]
+        },
+        {
+          "ch": 1,
+          "at_mm": [
+            31,
+            18
+          ]
+        },
+        {
+          "ch": 2,
+          "at_mm": [
+            31,
+            30
+          ]
+        },
+        {
+          "ch": 3,
+          "at_mm": [
+            31,
+            42
+          ]
+        }
+      ]
+    },
+    "signals": [],
+    "image": "servo/top.png",
+    "origin_mm": [
+      -1.27,
+      53.34
+    ],
+    "size_mm": [
+      25.4,
+      57.15
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          17.53,
+          2.54
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickServo"
+  },
+  "adc": {
+    "name": "ADC Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP3204",
+    "bus": "SPI (CS)",
+    "description": "4-channel 12-bit ADC (MCP3204) on SPI, single-ended or differential: the screw terminals' inputs through an MCP6284 buffer, the reference VCC (REFERENCE jumper; the MCP1541's 4.096 V on the other side)",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "ch0",
+        "label": "CH0",
+        "property": "in0",
+        "unit": "V",
+        "min": 0,
+        "max": 3.3,
+        "step": 0.001,
+        "scale": 1000,
+        "default": 0
+      },
+      {
+        "id": "ch1",
+        "label": "CH1",
+        "property": "in1",
+        "unit": "V",
+        "min": 0,
+        "max": 3.3,
+        "step": 0.001,
+        "scale": 1000,
+        "default": 0
+      },
+      {
+        "id": "ch2",
+        "label": "CH2",
+        "property": "in2",
+        "unit": "V",
+        "min": 0,
+        "max": 3.3,
+        "step": 0.001,
+        "scale": 1000,
+        "default": 0
+      },
+      {
+        "id": "ch3",
+        "label": "CH3",
+        "property": "in3",
+        "unit": "V",
+        "min": 0,
+        "max": 3.3,
+        "step": 0.001,
+        "scale": 1000,
+        "default": 0
+      }
+    ],
+    "signals": [],
+    "image": "adc/top.png",
+    "origin_mm": [
+      -1.27,
+      37.3634
+    ],
+    "size_mm": [
+      25.4,
+      41.1734
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          0.51,
+          21.47
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Mcp3204",
+    "zephyr_shield": "mikroe_adc_click"
+  },
+  "ledringr": {
+    "name": "LED Ring R Click",
+    "vendor": "MikroElektronika",
+    "chip": "4x 74HC595",
+    "bus": "SPI (CS latches)",
+    "description": "32 red LEDs in a ring on four 74HC595 shift registers: 32 bits a frame, CS latching them, MR# on RST (LED1 at three o'clock, counter-clockwise)",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "display": {
+      "type": "bits",
+      "property": "outputs",
+      "color": "#ff3b30",
+      "size_mm": 2.2,
+      "leds": [
+        {
+          "id": "LED1",
+          "bit": 24,
+          "at_mm": [
+            22.47,
+            40.64
+          ]
+        },
+        {
+          "id": "LED2",
+          "bit": 25,
+          "at_mm": [
+            22.25,
+            42.79
+          ]
+        },
+        {
+          "id": "LED3",
+          "bit": 26,
+          "at_mm": [
+            21.63,
+            44.86
+          ]
+        },
+        {
+          "id": "LED4",
+          "bit": 27,
+          "at_mm": [
+            20.61,
+            46.77
+          ]
+        },
+        {
+          "id": "LED5",
+          "bit": 28,
+          "at_mm": [
+            19.23,
+            48.44
+          ]
+        },
+        {
+          "id": "LED6",
+          "bit": 29,
+          "at_mm": [
+            17.56,
+            49.82
+          ]
+        },
+        {
+          "id": "LED7",
+          "bit": 30,
+          "at_mm": [
+            15.65,
+            50.84
+          ]
+        },
+        {
+          "id": "LED8",
+          "bit": 31,
+          "at_mm": [
+            13.58,
+            51.46
+          ]
+        },
+        {
+          "id": "LED9",
+          "bit": 16,
+          "at_mm": [
+            11.43,
+            51.68
+          ]
+        },
+        {
+          "id": "LED10",
+          "bit": 17,
+          "at_mm": [
+            9.28,
+            51.46
+          ]
+        },
+        {
+          "id": "LED11",
+          "bit": 18,
+          "at_mm": [
+            7.21,
+            50.84
+          ]
+        },
+        {
+          "id": "LED12",
+          "bit": 19,
+          "at_mm": [
+            5.3,
+            49.82
+          ]
+        },
+        {
+          "id": "LED13",
+          "bit": 20,
+          "at_mm": [
+            3.63,
+            48.44
+          ]
+        },
+        {
+          "id": "LED14",
+          "bit": 21,
+          "at_mm": [
+            2.25,
+            46.77
+          ]
+        },
+        {
+          "id": "LED15",
+          "bit": 22,
+          "at_mm": [
+            1.23,
+            44.86
+          ]
+        },
+        {
+          "id": "LED16",
+          "bit": 23,
+          "at_mm": [
+            0.61,
+            42.79
+          ]
+        },
+        {
+          "id": "LED17",
+          "bit": 8,
+          "at_mm": [
+            0.39,
+            40.64
+          ]
+        },
+        {
+          "id": "LED18",
+          "bit": 9,
+          "at_mm": [
+            0.61,
+            38.49
+          ]
+        },
+        {
+          "id": "LED19",
+          "bit": 10,
+          "at_mm": [
+            1.23,
+            36.42
+          ]
+        },
+        {
+          "id": "LED20",
+          "bit": 11,
+          "at_mm": [
+            2.25,
+            34.51
+          ]
+        },
+        {
+          "id": "LED21",
+          "bit": 12,
+          "at_mm": [
+            3.63,
+            32.84
+          ]
+        },
+        {
+          "id": "LED22",
+          "bit": 13,
+          "at_mm": [
+            5.3,
+            31.46
+          ]
+        },
+        {
+          "id": "LED23",
+          "bit": 14,
+          "at_mm": [
+            7.21,
+            30.44
+          ]
+        },
+        {
+          "id": "LED24",
+          "bit": 15,
+          "at_mm": [
+            9.28,
+            29.82
+          ]
+        },
+        {
+          "id": "LED25",
+          "bit": 0,
+          "at_mm": [
+            11.43,
+            29.6
+          ]
+        },
+        {
+          "id": "LED26",
+          "bit": 1,
+          "at_mm": [
+            13.58,
+            29.82
+          ]
+        },
+        {
+          "id": "LED27",
+          "bit": 2,
+          "at_mm": [
+            15.65,
+            30.44
+          ]
+        },
+        {
+          "id": "LED28",
+          "bit": 3,
+          "at_mm": [
+            17.56,
+            31.46
+          ]
+        },
+        {
+          "id": "LED29",
+          "bit": 4,
+          "at_mm": [
+            19.23,
+            32.84
+          ]
+        },
+        {
+          "id": "LED30",
+          "bit": 5,
+          "at_mm": [
+            20.61,
+            34.51
+          ]
+        },
+        {
+          "id": "LED31",
+          "bit": 6,
+          "at_mm": [
+            21.63,
+            36.42
+          ]
+        },
+        {
+          "id": "LED32",
+          "bit": 7,
+          "at_mm": [
+            22.25,
+            38.49
+          ]
+        }
+      ]
+    },
+    "signals": [],
+    "image": "ledringr/top.png",
+    "origin_mm": [
+      -1.27,
+      53.34
+    ],
+    "size_mm": [
+      25.4,
+      57.15
+    ],
+    "leds": [],
+    "renode_modeled": true,
+    "renode_model": "PP_Hc595"
+  },
+  "dac": {
+    "name": "DAC Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP4921",
+    "bus": "SPI (CS)",
+    "description": "12-bit DAC (MCP4921) on SPI, VREF from VCC (REFERENCE jumper; the MCP1541's 4.096 V on the other side): gain 1x or 2x, shutdown, out to the VOUT terminal. The output voltage shows on the Click",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "display": {
+      "type": "text",
+      "property": "readout",
+      "at_mm": [
+        11.45,
+        12.4
+      ],
+      "size_mm": [
+        12.4,
+        2.4
+      ],
+      "color": "#ffd27a"
+    },
+    "signals": [],
+    "image": "dac/top.png",
+    "origin_mm": [
+      -1.2954,
+      24.7396
+    ],
+    "size_mm": [
+      25.4254,
+      28.5496
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          18.27,
+          15.37
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Mcp4921"
+  },
+  "expand2": {
+    "name": "Expand 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP23017",
+    "bus": "I2C 0x20",
+    "description": "16-bit I/O expander (MCP23017) on I2C: ports A and B on the 2x5 headers with pull-ups, polarity and interrupt-on-change (INTA on INT), RESET# on RST. A pin lights while it is high; hold its pad to ground it",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "buttons": [
+      {
+        "id": "PA0",
+        "property": "pa0",
+        "at_mm": [
+          16.51,
+          53.57
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA1",
+        "property": "pa1",
+        "at_mm": [
+          19.05,
+          53.57
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA2",
+        "property": "pa2",
+        "at_mm": [
+          16.51,
+          51.03
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA3",
+        "property": "pa3",
+        "at_mm": [
+          19.05,
+          51.03
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA4",
+        "property": "pa4",
+        "at_mm": [
+          16.51,
+          48.49
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA5",
+        "property": "pa5",
+        "at_mm": [
+          19.05,
+          48.49
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA6",
+        "property": "pa6",
+        "at_mm": [
+          16.51,
+          45.95
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PA7",
+        "property": "pa7",
+        "at_mm": [
+          19.05,
+          45.95
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB0",
+        "property": "pb0",
+        "at_mm": [
+          3.84,
+          53.57
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB1",
+        "property": "pb1",
+        "at_mm": [
+          6.38,
+          53.57
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB2",
+        "property": "pb2",
+        "at_mm": [
+          3.84,
+          51.03
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB3",
+        "property": "pb3",
+        "at_mm": [
+          6.38,
+          51.03
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB4",
+        "property": "pb4",
+        "at_mm": [
+          3.84,
+          48.49
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB5",
+        "property": "pb5",
+        "at_mm": [
+          6.38,
+          48.49
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB6",
+        "property": "pb6",
+        "at_mm": [
+          3.84,
+          45.95
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      },
+      {
+        "id": "PB7",
+        "property": "pb7",
+        "at_mm": [
+          6.38,
+          45.95
+        ],
+        "size_mm": [
+          2.2,
+          2.2
+        ]
+      }
+    ],
+    "display": {
+      "type": "bits",
+      "property": "levels",
+      "color": "#ffb020",
+      "size_mm": 1.9,
+      "leds": [
+        {
+          "id": "PA0",
+          "bit": 0,
+          "at_mm": [
+            16.51,
+            53.57
+          ]
+        },
+        {
+          "id": "PA1",
+          "bit": 1,
+          "at_mm": [
+            19.05,
+            53.57
+          ]
+        },
+        {
+          "id": "PA2",
+          "bit": 2,
+          "at_mm": [
+            16.51,
+            51.03
+          ]
+        },
+        {
+          "id": "PA3",
+          "bit": 3,
+          "at_mm": [
+            19.05,
+            51.03
+          ]
+        },
+        {
+          "id": "PA4",
+          "bit": 4,
+          "at_mm": [
+            16.51,
+            48.49
+          ]
+        },
+        {
+          "id": "PA5",
+          "bit": 5,
+          "at_mm": [
+            19.05,
+            48.49
+          ]
+        },
+        {
+          "id": "PA6",
+          "bit": 6,
+          "at_mm": [
+            16.51,
+            45.95
+          ]
+        },
+        {
+          "id": "PA7",
+          "bit": 7,
+          "at_mm": [
+            19.05,
+            45.95
+          ]
+        },
+        {
+          "id": "PB0",
+          "bit": 8,
+          "at_mm": [
+            3.84,
+            53.57
+          ]
+        },
+        {
+          "id": "PB1",
+          "bit": 9,
+          "at_mm": [
+            6.38,
+            53.57
+          ]
+        },
+        {
+          "id": "PB2",
+          "bit": 10,
+          "at_mm": [
+            3.84,
+            51.03
+          ]
+        },
+        {
+          "id": "PB3",
+          "bit": 11,
+          "at_mm": [
+            6.38,
+            51.03
+          ]
+        },
+        {
+          "id": "PB4",
+          "bit": 12,
+          "at_mm": [
+            3.84,
+            48.49
+          ]
+        },
+        {
+          "id": "PB5",
+          "bit": 13,
+          "at_mm": [
+            6.38,
+            48.49
+          ]
+        },
+        {
+          "id": "PB6",
+          "bit": 14,
+          "at_mm": [
+            3.84,
+            45.95
+          ]
+        },
+        {
+          "id": "PB7",
+          "bit": 15,
+          "at_mm": [
+            6.38,
+            45.95
+          ]
+        }
+      ]
+    },
+    "signals": [
+      {
+        "id": "INTA",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          17.5
+        ]
+      }
+    ],
+    "image": "expand2/top.png",
+    "origin_mm": [
+      -1.27,
+      55.6006
+    ],
+    "size_mm": [
+      25.4,
+      57.15
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          5.15,
+          3.53
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "header_center_mm": [
+      11.43,
+      11.15
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Mcp23017"
+  },
+  "lcdmini": {
+    "name": "LCD mini Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP23S17 + MCP4161 + ST7066U",
+    "bus": "SPI (CS, CS2 on AN)",
+    "description": "16x2 character LCD (Topway LMB162XFW, ST7066U) on its ribbon, driven in 4-bit mode through an MCP23S17 on SPI (CS); an MCP4161 digital pot (CS2 on AN) sets the contrast and PWM switches the backlight. The LCD lies over the Click here",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [],
+    "display": {
+      "type": "panel",
+      "property": "frame",
+      "gen_property": "frame-gen",
+      "width": 296,
+      "height": 82,
+      "at_mm": [
+        11.43,
+        29.1
+      ],
+      "size_mm": [
+        36.4,
+        10.1
+      ],
+      "rotate_deg": 90
+    },
+    "signals": [],
+    "image": "lcdmini/top.png",
+    "origin_mm": [
+      -1.27,
+      56.6
+    ],
+    "size_mm": [
+      25.4,
+      60.41
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          11.68,
+          1.78
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_ClickLcdmini"
+  },
+  "ambient2": {
+    "name": "Ambient 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "OPT3001",
+    "bus": "I2C 0x44",
+    "description": "Ambient light sensor with the eye's response (TI OPT3001): automatic full-scale, 100 or 800 ms conversions, single-shot or continuous, limits in latched or transparent mode; INT (open drain, 4.7k pull-up) on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "lux",
+        "label": "Illuminance",
+        "property": "lux",
+        "unit": "lx",
+        "min": 0,
+        "max": 83865,
+        "step": 1,
+        "scale": 1000,
+        "default": 300
+      }
+    ],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "image": "ambient2/top.png",
+    "origin_mm": [
+      -1.27,
+      24.765
+    ],
+    "size_mm": [
+      25.4,
+      28.575
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          11.43,
+          1.27
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Opt3001",
+    "zephyr_shield": "mikroe_ambient_2_click"
+  },
+  "thermok": {
+    "name": "Thermo K Click",
+    "vendor": "MikroElektronika",
+    "chip": "MCP9600",
+    "bus": "I2C 0x60",
+    "description": "Thermocouple EMF to temperature converter (MCP9600) with a type K socket: hot and cold junction, the raw EMF, 18 to 12 bit conversions, four alerts (ALERT1 on INT, ALERT2 on PWM, ALERT3 on RST, ALERT4 on AN)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Built from the Click's schematic and its chips' data sheets; no physical Click has been checked."
+    },
+    "controls": [
+      {
+        "id": "temperature",
+        "label": "Hot junction",
+        "property": "temperature",
+        "unit": "°C",
+        "min": -200,
+        "max": 1372,
+        "step": 0.5,
+        "scale": 1000,
+        "default": 25
+      },
+      {
+        "id": "cold",
+        "label": "Cold junction",
+        "property": "cold",
+        "unit": "°C",
+        "min": -40,
+        "max": 125,
+        "step": 0.25,
+        "scale": 1000,
+        "default": 25
+      }
+    ],
+    "signals": [
+      {
+        "id": "ALERT1",
+        "pin": "int",
+        "active_low": true,
+        "at_mm": [
+          22.86,
+          15.24
+        ]
+      }
+    ],
+    "image": "thermok/top.png",
+    "origin_mm": [
+      -1.27,
+      39.116
+    ],
+    "size_mm": [
+      25.4,
+      42.926
+    ],
+    "leds": [
+      {
+        "id": "PWR",
+        "at_mm": [
+          17.6,
+          1.14
+        ],
+        "color": "#5dff7a"
+      }
+    ],
+    "renode_modeled": true,
+    "renode_model": "PP_Mcp9600"
+  },
+  "3dhall3": {
+    "name": "3D Hall 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "LIS2MDL",
+    "bus": "I2C 0x1E",
+    "description": "3-axis digital magnetic field sensor (+/-50 gauss); DRDY/INT on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_3d_hall_3_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2987",
+    "zephyr_shield": "mikroe_3d_hall_3_click",
+    "source": "https://www.mikroe.com/3d-hall-3-click"
+  },
+  "accel13": {
+    "name": "ACCEL 13 Click",
+    "vendor": "MikroElektronika",
+    "chip": "IIS2DLPC",
+    "bus": "I2C 0x18",
+    "description": "Ultra-low-power 3-axis accelerometer (+/-2 to +/-16 g); DRDY on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_accel13_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "DRDY",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-4090",
+    "zephyr_shield": "mikroe_accel13_click",
+    "source": "https://www.mikroe.com/accel-13-click"
+  },
+  "accel22": {
+    "name": "Accel 22 Click",
+    "vendor": "MikroElektronika",
+    "chip": "ADXL367",
+    "bus": "SPI",
+    "description": "Micropower 3-axis MEMS accelerometer (14-bit); INT1 on INT, INT2 on AN",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_accel22_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT1",
+        "pin": "int",
+        "active_low": false
+      },
+      {
+        "id": "INT2",
+        "pin": "an",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-5222",
+    "zephyr_shield": "mikroe_accel22_click",
+    "source": "https://www.mikroe.com/accel-22-click"
+  },
+  "accel4": {
+    "name": "ACCEL 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "FXLS8974CF",
+    "bus": "I2C 0x18",
+    "description": "Low-power 3-axis 12-bit accelerometer (+/-2 to +/-16 g); INT2 on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_accel4_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT2",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2728",
+    "zephyr_shield": "mikroe_accel4_click",
+    "source": "https://www.mikroe.com/accel-4-click"
+  },
+  "adac": {
+    "name": "ADAC Click",
+    "vendor": "MikroElektronika",
+    "chip": "AD5593R",
+    "bus": "I2C 0x10",
+    "description": "8-channel 12-bit configurable ADC/DAC/GPIO converter over I2C",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_adac_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2690",
+    "zephyr_shield": "mikroe_adac_click",
+    "source": "https://www.mikroe.com/adac-click"
+  },
+  "airquality3": {
+    "name": "Air Quality 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "CCS811",
+    "bus": "I2C 0x5A",
+    "description": "Digital gas sensor for eCO2 and TVOC; RESET# on RST, WAKE# on CS, INT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_air_quality_3_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "WAKE",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2953",
+    "zephyr_shield": "mikroe_air_quality_3_click",
+    "source": "https://www.mikroe.com/air-quality-3-click"
+  },
+  "ambient25": {
+    "name": "Ambient 25 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TSL2522",
+    "bus": "I2C 0x39",
+    "description": "High-sensitivity ambient light and flicker detection sensor; INT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_ambient_25_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5893",
+    "zephyr_shield": "mikroe_ambient_25_click",
+    "source": "https://www.mikroe.com/ambient-25-click"
+  },
+  "bletiny": {
+    "name": "BLE TINY Click",
+    "vendor": "MikroElektronika",
+    "chip": "DA14531MOD",
+    "bus": "UART 115200",
+    "description": "Renesas SmartBond TINY Bluetooth 5.1 LE module over UART HCI; RESET on RST",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_ble_tiny_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-4847",
+    "zephyr_shield": "mikroe_ble_tiny_click",
+    "source": "https://www.mikroe.com/ble-tiny-click"
+  },
+  "canfd6": {
+    "name": "CAN FD 6 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TCAN4550-Q1",
+    "bus": "SPI",
+    "description": "Automotive CAN FD controller + transceiver SBC (up to 5 Mbps); RST on RST, nINT on INT, WAKE on PWM, STATE on AN",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_can_fd_6_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "STATE",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": false
+      },
+      {
+        "id": "WAKE",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4293",
+    "zephyr_shield": "mikroe_can_fd_6_click",
+    "source": "https://www.mikroe.com/can-fd-6-click"
+  },
+  "dali2": {
+    "name": "DALI 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Opto-isolated DALI PHY",
+    "bus": "PWM",
+    "description": "Opto-isolated DALI-2 lighting bus transceiver; TX on PWM, RX on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_dali_2_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RX",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-3744",
+    "zephyr_shield": "mikroe_dali_2_click",
+    "source": "https://www.mikroe.com/dali-2-click"
+  },
+  "eeprom13": {
+    "name": "EEPROM 13 Click",
+    "vendor": "MikroElektronika",
+    "chip": "M24M01E",
+    "bus": "I2C 0x50",
+    "description": "1 Mbit (128 KB) serial I2C EEPROM with hardware write protection on RST",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_eeprom_13_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-6051",
+    "zephyr_shield": "mikroe_eeprom_13_click",
+    "reuses_model": "PP_At24",
+    "source": "https://www.mikroe.com/eeprom-13-click"
+  },
+  "eeram33v": {
+    "name": "EERAM 3.3V Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip 47L16",
+    "bus": "I2C 0x50",
+    "description": "16 Kbit (2 KB) I2C SRAM with automatic EEPROM power-loss backup (EERAM)",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_eeram_33v_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2727",
+    "zephyr_shield": "mikroe_eeram_33v_click",
+    "reuses_model": "PP_At24",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/eeram-33v-click"
+  },
+  "eth3": {
+    "name": "ETH 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip LAN9250",
+    "bus": "SPI",
+    "description": "10/100BASE-TX standalone Ethernet controller with 16 KB FIFO over SPI; INT# on INT, RST# on RST",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_eth3_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3306",
+    "zephyr_shield": "mikroe_eth3_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/eth-3-click"
+  },
+  "eth": {
+    "name": "ETH Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip ENC28J60",
+    "bus": "SPI",
+    "description": "10BASE-T standalone Ethernet MAC+PHY controller with 8 KB buffer over SPI; INT# on INT, RST# on RST",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_eth_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-971",
+    "zephyr_shield": "mikroe_eth_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/eth-click"
+  },
+  "flash15": {
+    "name": "Flash 15 Click",
+    "vendor": "MikroElektronika",
+    "chip": "FORESEE F35SQA512M",
+    "bus": "SPI",
+    "description": "512 Mbit SLC SPI NAND flash; WP# on AN, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_flash_15_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "an",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-6241",
+    "zephyr_shield": "mikroe_flash_15_click",
+    "source": "https://www.mikroe.com/flash-15-click"
+  },
+  "flash5": {
+    "name": "Flash 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Winbond W25N01GV",
+    "bus": "SPI",
+    "description": "1 Gbit SLC SPI NAND flash; WP# on RST, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_flash_5_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3868",
+    "zephyr_shield": "mikroe_flash_5_click",
+    "source": "https://www.mikroe.com/flash-5-click"
+  },
+  "flash6": {
+    "name": "Flash 6 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Winbond W25Q128JV",
+    "bus": "SPI",
+    "description": "128 Mbit (16 MB) SPI NOR flash; WP# on PWM, HOLD# on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_flash_6_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "pwm",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4067",
+    "zephyr_shield": "mikroe_flash_6_click",
+    "reuses_model": "PP_N25q",
+    "source": "https://www.mikroe.com/flash-6-click"
+  },
+  "flash8": {
+    "name": "Flash 8 Click",
+    "vendor": "MikroElektronika",
+    "chip": "GigaDevice GD5F2GQ5",
+    "bus": "SPI",
+    "description": "2 Gbit SLC SPI NAND flash; WP# on RST, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_flash_8_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4773",
+    "zephyr_shield": "mikroe_flash_8_click",
+    "source": "https://www.mikroe.com/flash-8-click"
+  },
+  "hbridge4": {
+    "name": "H-Bridge 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "AP1010AEN",
+    "bus": "GPIO",
+    "description": "Dual H-bridge motor driver (up to 18 V) for two DC motors or one stepper; IN1..IN4 on AN, RST, PWM, INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_h_bridge_4_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "IN1",
+        "pin": "an",
+        "active_low": true
+      },
+      {
+        "id": "IN2",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "IN3",
+        "pin": "pwm",
+        "active_low": true
+      },
+      {
+        "id": "IN4",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4099",
+    "zephyr_shield": "mikroe_h_bridge_4_click",
+    "source": "https://www.mikroe.com/h-bridge-4-click"
+  },
+  "illuminance": {
+    "name": "Illuminance Click",
+    "vendor": "MikroElektronika",
+    "chip": "ams TSL2583",
+    "bus": "I2C 0x49",
+    "description": "High-sensitivity light-to-digital illuminance sensor (TSL2561/TSL2583 family); INT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_illuminance_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3442",
+    "zephyr_shield": "mikroe_illuminance_click",
+    "source": "https://www.mikroe.com/illuminance-click"
+  },
+  "irgesture": {
+    "name": "IR Gesture Click",
+    "vendor": "MikroElektronika",
+    "chip": "Broadcom APDS-9960",
+    "bus": "I2C 0x39",
+    "description": "Digital proximity, ambient light, RGB, and IR gesture sensor; INT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_ir_gesture_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3441",
+    "zephyr_shield": "mikroe_ir_gesture_click",
+    "source": "https://www.mikroe.com/ir-gesture-click"
+  },
+  "lin": {
+    "name": "LIN Click",
+    "vendor": "MikroElektronika",
+    "chip": "Infineon TLE7259-3GE",
+    "bus": "UART 19200",
+    "description": "LIN 2.2A automotive bus transceiver over UART; EN on CS, WAKE on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_lin_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": false
+      },
+      {
+        "id": "WAKE",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-3817",
+    "zephyr_shield": "mikroe_lin_click",
+    "source": "https://www.mikroe.com/lin-click"
+  },
+  "lsm6dsl": {
+    "name": "LSM6DSL Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST LSM6DSL",
+    "bus": "SPI",
+    "description": "6-axis IMU (3D accelerometer + 3D gyroscope) over SPI/I2C; INT1 on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_lsm6dsl_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT1",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2731",
+    "zephyr_shield": "mikroe_lsm6dsl_click",
+    "source": "https://www.mikroe.com/lsm6dsl-click"
+  },
+  "lteiot10": {
+    "name": "LTE IoT 10 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Sequans Monarch 2 GM02S",
+    "bus": "UART 115200",
+    "description": "Dual-mode LTE-M and NB-IoT cellular modem over UART; WAKE on AN, RST on RST, RTS on CS",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_lte_iot10_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WAKE",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "RTS",
+        "pin": "cs",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5128",
+    "zephyr_shield": "mikroe_lte_iot10_click",
+    "source": "https://www.mikroe.com/lte-iot-10-click"
+  },
+  "lteiot7": {
+    "name": "LTE IoT 7 Click",
+    "vendor": "MikroElektronika",
+    "chip": "u-blox SARA-R422M8S",
+    "bus": "UART 115200",
+    "description": "LTE-M / NB-IoT / EGPRS cellular modem with GNSS over UART; PWR on AN, RST on RST, RTS on CS",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_lte_iot7_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "PWR",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "RTS",
+        "pin": "cs",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4849",
+    "zephyr_shield": "mikroe_lte_iot7_click",
+    "source": "https://www.mikroe.com/lte-iot-7-click"
+  },
+  "canspi": {
+    "name": "CAN SPI Click 3.3V",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP2515 + SN65HVD230",
+    "bus": "SPI",
+    "description": "Standalone CAN 2.0B controller (MCP2515) + 3.3V transceiver over SPI; INT# on INT, RST# on RST",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_mcp251x_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-988",
+    "zephyr_shield": "mikroe_mcp251x_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/can-spi-click-33v"
+  },
+  "mcp25625": {
+    "name": "MCP25625 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP25625",
+    "bus": "SPI",
+    "description": "Integrated CAN 2.0B controller + transceiver over SPI; STBY on AN, RST# on RST, INT# on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_mcp251x_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "STBY",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2228",
+    "zephyr_shield": "mikroe_mcp251x_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp25625-click"
+  },
+  "mcp2517fd": {
+    "name": "MCP2517FD Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP2517FD + ATA6563",
+    "bus": "SPI",
+    "description": "External CAN FD controller + high-speed transceiver over SPI; INT# on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_mcp251xfd_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2379",
+    "zephyr_shield": "mikroe_mcp251xfd_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp2517fd-click"
+  },
+  "mcp2518fd": {
+    "name": "MCP2518FD Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP2518FD + ATA6563",
+    "bus": "SPI",
+    "description": "External CAN FD controller + ATA6563 transceiver over SPI (up to 8 Mbps); INT# on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_mcp251xfd_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3060",
+    "zephyr_shield": "mikroe_mcp251xfd_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp2518fd-click"
+  },
+  "mcp251863": {
+    "name": "MCP251863 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP251863",
+    "bus": "SPI",
+    "description": "Integrated CAN FD controller + ATA6563 transceiver SiP over SPI; STBY on AN, INT# on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_mcp251xfd_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "STBY",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5569",
+    "zephyr_shield": "mikroe_mcp251xfd_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp251863-click"
+  },
+  "pressure3": {
+    "name": "Pressure 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Infineon DPS310",
+    "bus": "I2C 0x76",
+    "description": "High-precision XENSIV barometric pressure and temperature sensor (+/-0.002 hPa)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_pressure_3_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2293",
+    "zephyr_shield": "mikroe_pressure_3_click",
+    "source": "https://www.mikroe.com/pressure-3-click"
+  },
+  "proximity9": {
+    "name": "Proximity 9 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Vishay VCNL4040",
+    "bus": "I2C 0x60",
+    "description": "Integrated proximity and ambient light sensor with IR emitter; INT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_proximity_9_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3330",
+    "zephyr_shield": "mikroe_proximity_9_click",
+    "source": "https://www.mikroe.com/proximity-9-click"
+  },
+  "relay2": {
+    "name": "Relay 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "2 x Littelfuse LCA717 SSR",
+    "bus": "GPIO",
+    "description": "Dual optically isolated solid-state relays (3750 Vrms); REL1 on PWM, REL2 on AN",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_relay_2_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "REL1",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "REL2",
+        "pin": "an",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2439",
+    "zephyr_shield": "mikroe_relay_2_click",
+    "source": "https://www.mikroe.com/relay-2-click"
+  },
+  "rs485iso5": {
+    "name": "RS485 Isolator 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Isolated RS-485 transceiver",
+    "bus": "UART 9600",
+    "description": "Galvanically isolated half-duplex RS-485 transceiver over UART; DE on AN, RE# on RST",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_rs485_isolator_5_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "DE",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RE",
+        "pin": "rst",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5984",
+    "zephyr_shield": "mikroe_rs485_isolator_5_click",
+    "source": "https://www.mikroe.com/rs485-isolator-5-click"
+  },
+  "rtc18": {
+    "name": "RTC 18 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Micro Crystal RV-3032-C7",
+    "bus": "I2C 0x51",
+    "description": "Extreme-accuracy temperature-compensated RTC module (+/-2.5 ppm); INT# on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_rtc_18_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5541",
+    "zephyr_shield": "mikroe_rtc_18_click",
+    "source": "https://www.mikroe.com/rtc-18-click"
+  },
+  "stepper18": {
+    "name": "Stepper 18 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI DRV8426 + Microchip MCP4726",
+    "bus": "I2C 0x60",
+    "description": "Bipolar stepper driver with I2C DAC VREF (MCP4726 at 0x60); DIR on AN, STEP on PWM, SLEEP# on RST, EN on CS, FAULT# on INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_stepper_18_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "DIR",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "SLEEP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": false
+      },
+      {
+        "id": "STEP",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "FAULT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4848",
+    "zephyr_shield": "mikroe_stepper_18_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/stepper-18-click"
+  },
+  "stepper19": {
+    "name": "Stepper 19 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI DRV8424 + NXP PCA9538A",
+    "bus": "I2C 0x70",
+    "description": "Bipolar stepper driver with I2C GPIO expander (PCA9538A at 0x70); DIR on AN, STEP on PWM, SLEEP# on RST, EN on CS, FAULT# on INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_stepper_19_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "DIR",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "SLEEP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": false
+      },
+      {
+        "id": "STEP",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "FAULT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4951",
+    "zephyr_shield": "mikroe_stepper_19_click",
+    "source": "https://www.mikroe.com/stepper-19-click"
+  },
+  "surfacetemp2": {
+    "name": "Surface Temp 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Analog Devices ADT7422",
+    "bus": "I2C 0x48",
+    "description": "Clinical-grade 16-bit digital temperature sensor (+/-0.1 C); INT on INT, CT# on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_surface_temp_2_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": false
+      },
+      {
+        "id": "CT",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5428",
+    "zephyr_shield": "mikroe_surface_temp_2_click",
+    "source": "https://www.mikroe.com/surface-temp-2-click"
+  },
+  "temphum": {
+    "name": "Temp&Hum Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST HTS221",
+    "bus": "I2C 0x5F",
+    "description": "Capacitive digital relative humidity and temperature sensor over I2C",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_temp_hum_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-1978",
+    "zephyr_shield": "mikroe_temp_hum_click",
+    "source": "https://www.mikroe.com/temp-hum-click"
+  },
+  "twowireeth": {
+    "name": "Two-Wire ETH Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip LAN8651B1",
+    "bus": "SPI",
+    "description": "10BASE-T1S Single-Pair Ethernet MAC-PHY over OPEN Alliance TC6 SPI; INT# on INT, RST# on RST",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_two_wire_eth_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-6249",
+    "zephyr_shield": "mikroe_two_wire_eth_click",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/two-wire-eth-click"
+  },
+  "wifibt": {
+    "name": "WiFi BLE Click",
+    "vendor": "MikroElektronika",
+    "chip": "Espressif ESP32-WROOM-32",
+    "bus": "UART 115200",
+    "description": "Wi-Fi 802.11 b/g/n + Bluetooth/BLE module running Espressif AT firmware over UART; EN on RST",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from Zephyr shield mikroe_wifi_bt_click DTS overlay and MikroElektronika datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "EN",
+        "pin": "rst",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3743",
+    "zephyr_shield": "mikroe_wifi_bt_click",
+    "source": "https://www.mikroe.com/wifi-ble-click"
+  },
+  "usbi2c": {
+    "name": "USB I2C Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP2221A",
+    "bus": "I2C + UART",
+    "description": "USB 2.0 to I2C/UART protocol converter and GPIO bridge; RST# on RST, GP1 on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "GP1",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1985",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/usb-i2c-click"
+  },
+  "adc3": {
+    "name": "ADC 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP3428",
+    "bus": "I2C 0x68",
+    "description": "4-channel 16-bit delta-sigma ADC with onboard 2.048 V reference and PGA over I2C",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-1894",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/adc-3-click"
+  },
+  "dac3": {
+    "name": "DAC 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP4726",
+    "bus": "I2C 0x60",
+    "description": "Single-channel 12-bit voltage-output DAC with non-volatile EEPROM over I2C",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2534",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/dac-3-click"
+  },
+  "dac4": {
+    "name": "DAC 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP4728",
+    "bus": "I2C 0x60",
+    "description": "Quad 12-bit voltage-output DAC with internal 2.048 V reference and EEPROM; LDAC# on RST, RDY on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "LDAC",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "RDY",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3707",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/dac-4-click"
+  },
+  "digipot": {
+    "name": "DIGI POT Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP4161",
+    "bus": "SPI",
+    "description": "8-bit single-channel 10 kOhm digital potentiometer with non-volatile wiper memory over SPI",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-923",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/digi-pot-click"
+  },
+  "mcp16331": {
+    "name": "MCP16331 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP16331 + MCP4921",
+    "bus": "SPI",
+    "description": "High-voltage step-down buck regulator (up to 50 V in) with SPI MCP4921 programmable Vout; EN on RST",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "EN",
+        "pin": "rst",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1982",
+    "reuses_model": "PP_Mcp4921",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp16331-click"
+  },
+  "mcp1664": {
+    "name": "MCP1664 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP1664",
+    "bus": "PWM",
+    "description": "High-voltage step-up constant-current white LED driver; dimming on PWM, EN on CS",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2065",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp1664-click"
+  },
+  "mcp73871": {
+    "name": "MCP73871 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP73871",
+    "bus": "GPIO",
+    "description": "Li-Ion/Li-Po battery charger with system load sharing; PG# on AN, CE on RST, TE on CS, PROG2 on PWM, STAT1 on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "PG",
+        "pin": "an",
+        "active_low": true
+      },
+      {
+        "id": "CE",
+        "pin": "rst",
+        "active_low": false
+      },
+      {
+        "id": "TE",
+        "pin": "cs",
+        "active_low": false
+      },
+      {
+        "id": "PROG2",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "STAT1",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2064",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp73871-click"
+  },
+  "thermo5": {
+    "name": "Thermo 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip EMC1414",
+    "bus": "I2C 0x4C",
+    "description": "4-channel temperature sensor (1 internal + 3 external diodes) with beta compensation; ALERT# on INT, THERM# on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true
+      },
+      {
+        "id": "THERM",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2571",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/thermo-5-click"
+  },
+  "rtc5": {
+    "name": "RTC 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP79510",
+    "bus": "SPI",
+    "description": "SPI real-time clock/calendar with 64 B SRAM, 1 Kbit EEPROM, and alarms; MFP on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "MFP",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2266",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/rtc-5-click"
+  },
+  "expand": {
+    "name": "Expand Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP23S17",
+    "bus": "SPI",
+    "description": "16-bit SPI I/O port expander; RESET# on RST, INTA on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INTA",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-951",
+    "reuses_model": "PP_Mcp23x17",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/expand-click"
+  },
+  "secure8": {
+    "name": "Secure 8 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip ATECC608B",
+    "bus": "I2C 0x60",
+    "description": "CryptoAuthentication hardware root-of-trust (ECDSA P-256, ECDH, AES-128, SHA-256) over I2C",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-5154",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/secure-8-click"
+  },
+  "secure6": {
+    "name": "Secure 6 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip ATSHA204A",
+    "bus": "GPIO",
+    "description": "CryptoAuthentication SHA-256 hardware key storage device over Single-Wire Interface (SWI on PWM)",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "SWI",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-3699",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/secure-6-click"
+  },
+  "ble2": {
+    "name": "BLE 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip RN4020",
+    "bus": "UART 115200",
+    "description": "Bluetooth 4.1 Low Energy module with MLDP serial profile over UART; WAKE on AN, CMD on RST, CTS on CS, RTS on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WAKE",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "CMD",
+        "pin": "rst",
+        "active_low": false
+      },
+      {
+        "id": "CTS",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "RTS",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1715",
+    "reuses_model": "PP_Rnbd451",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/ble-2-click"
+  },
+  "rn4870": {
+    "name": "RN4870 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip RN4870",
+    "bus": "UART 115200",
+    "description": "Bluetooth 4.2 Low Energy module with ASCII command interface over UART; RST# on RST",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2543",
+    "reuses_model": "PP_Rn4871",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/rn4870-click"
+  },
+  "rn4678": {
+    "name": "RN4678 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip RN4678",
+    "bus": "UART 115200",
+    "description": "Dual-mode Bluetooth 4.2 Classic SPP + BLE Transparent UART module; RST# on RST, CTS on CS, RTS on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "CTS",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "RTS",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2545",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/rn4678-click"
+  },
+  "lr": {
+    "name": "LR Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip RN2483",
+    "bus": "UART 57600",
+    "description": "433/868 MHz LoRaWAN Class A transceiver module over UART; RST# on RST, CTS on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "CTS",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1997",
+    "reuses_model": "PP_Rn2903",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/lr-click"
+  },
+  "wifi7": {
+    "name": "WiFi 7 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip ATWINC1510-MR210PB",
+    "bus": "SPI",
+    "description": "IEEE 802.11 b/g/n SmartConnect Wi-Fi IoT module over SPI; WAKE on AN, RST# on RST, EN on PWM, IRQN on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WAKE",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "EN",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "IRQ",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2542",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/wifi-7-click"
+  },
+  "flash2": {
+    "name": "Flash 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip SST26VF064B",
+    "bus": "SPI",
+    "description": "64 Mbit (8 MB) Serial Quad I/O (SQI/SPI) NOR flash; WP# on RST, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2267",
+    "reuses_model": "PP_Sst26",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/flash-2-click"
+  },
+  "eeprom4": {
+    "name": "EEPROM 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip AT25M02",
+    "bus": "SPI",
+    "description": "2 Mbit (256 KB) SPI serial EEPROM; WP# on RST, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2536",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/eeprom-4-click"
+  },
+  "sram": {
+    "name": "SRAM Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip 23LC1024",
+    "bus": "SPI",
+    "description": "1 Mbit (128 KB) SPI/SDI/SQI serial SRAM up to 20 MHz; HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1902",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/sram-click"
+  },
+  "pac1934": {
+    "name": "PAC1934 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip PAC1934",
+    "bus": "I2C 0x20",
+    "description": "4-channel DC power/energy monitor (0-32 V) with 16-bit ADC; PWRDN# on RST, SLOW on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "PWRDN",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "SLOW",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2735",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/pac1934-click"
+  },
+  "pac1944": {
+    "name": "PAC1944 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip PAC1944",
+    "bus": "I2C 0x10",
+    "description": "4-channel DC power/energy monitor (0-9 V) with digital limit comparators; PWRDN# on RST, ALERT1 on INT, ALERT2 on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "PWRDN",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "ALERT2",
+        "pin": "pwm",
+        "active_low": true
+      },
+      {
+        "id": "ALERT1",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4478",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/pac1944-click"
+  },
+  "pac1954": {
+    "name": "PAC1954 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip PAC1954",
+    "bus": "I2C 0x10",
+    "description": "4-channel high-voltage DC power/energy monitor (0-32 V) with accumulator & alerts; PWRDN# on RST, ALERT1 on INT, ALERT2 on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "PWRDN",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "ALERT2",
+        "pin": "pwm",
+        "active_low": true
+      },
+      {
+        "id": "ALERT1",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-4291",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/pac1954-click"
+  },
+  "mic24045": {
+    "name": "MIC24045 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MIC24045",
+    "bus": "I2C 0x50",
+    "description": "I2C-programmable 5 A synchronous buck regulator (0.64-5.25 V out); EN on CS, PG on INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": false
+      },
+      {
+        "id": "PG",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2574",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mic24045-click"
+  },
+  "current3": {
+    "name": "Current 3 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip EMC1702",
+    "bus": "I2C 0x4C",
+    "description": "High-side current, voltage (up to 26 V), and dual temperature sensor over I2C; ALERT# on INT, THERM# on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "THERM",
+        "pin": "pwm",
+        "active_low": true
+      },
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3869",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/current-3-click"
+  },
+  "captouch2": {
+    "name": "Cap Touch 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip CAP1166",
+    "bus": "I2C 0x28",
+    "description": "6-channel capacitive touch/proximity controller with 6 LED drivers over I2C; RST on RST, ALERT# on INT",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": false
+      },
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2964",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/cap-touch-2-click"
+  },
+  "touchpad": {
+    "name": "TouchPad Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MTCH6102",
+    "bus": "I2C 0x25",
+    "description": "Projected capacitive touchpad with single-finger gesture recognition over I2C; RST# on RST, INT# on INT",
+    "category": "input",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1995",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/touchpad-click"
+  },
+  "ata6563": {
+    "name": "ATA6563 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip ATA6563",
+    "bus": "UART",
+    "description": "High-speed CAN FD physical-layer transceiver (up to 5 Mbps) on TX/RX; STBY on CS",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "STBY",
+        "pin": "cs",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2334",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/ata6563-click"
+  },
+  "mcp2542": {
+    "name": "MCP2542 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Microchip MCP2542WFD",
+    "bus": "UART",
+    "description": "High-speed CAN FD transceiver (up to 8 Mbps) with wake-up pattern on TX/RX; STBY on CS",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "STBY",
+        "pin": "cs",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2380",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/mcp2542-click"
+  },
+  "current": {
+    "name": "Current Click",
+    "vendor": "MikroElektronika",
+    "chip": "INA196 + Microchip MCP3201",
+    "bus": "SPI",
+    "description": "DC current shunt monitor digitized by a 12-bit MCP3201 SPI ADC (also buffered on AN)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "VOUT",
+        "pin": "an",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1396",
+    "reuses_model": "PP_Mcp3204",
+    "microchip_silicon": true,
+    "source": "https://www.mikroe.com/current-click"
+  },
+  "environment": {
+    "name": "Environment Click",
+    "vendor": "MikroElektronika",
+    "chip": "Bosch BME680",
+    "bus": "I2C 0x76",
+    "description": "4-in-1 gas (VOC), relative humidity, barometric pressure, and temperature sensor over I2C/SPI",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2467",
+    "source": "https://www.mikroe.com/environment-click"
+  },
+  "sht": {
+    "name": "SHT Click",
+    "vendor": "MikroElektronika",
+    "chip": "Sensirion SHT31-DIS",
+    "bus": "I2C 0x44",
+    "description": "High-accuracy digital humidity (+/-2 %RH) and temperature (+/-0.3 C) sensor; RST# on RST, ALERT on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2101",
+    "source": "https://www.mikroe.com/sht-click"
+  },
+  "shtan": {
+    "name": "SHT AN Click",
+    "vendor": "MikroElektronika",
+    "chip": "Sensirion SHT31-ARP-B",
+    "bus": "AN (analog)",
+    "description": "Analog ratiometric voltage-output humidity and temperature sensor; humidity on AN, temp on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "TEMP_AN",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2102",
+    "source": "https://www.mikroe.com/sht-an-click"
+  },
+  "temphum6": {
+    "name": "Temp&Hum 6 Click",
+    "vendor": "MikroElektronika",
+    "chip": "ScioSense ENS210",
+    "bus": "I2C 0x43",
+    "description": "Ultra-low-power calibrated relative humidity and temperature sensor over I2C",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-3270",
+    "source": "https://www.mikroe.com/temp-hum-6-click"
+  },
+  "temphum15": {
+    "name": "Temp&Hum 15 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Sensirion SHT40",
+    "bus": "I2C 0x44",
+    "description": "16-bit ultra-low-power humidity (+/-1.8 %RH) and temperature (+/-0.2 C) sensor over I2C",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-4496",
+    "source": "https://www.mikroe.com/temp-hum-15-click"
+  },
+  "lightranger2": {
+    "name": "LightRanger 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST VL53L0X",
+    "bus": "I2C 0x29",
+    "description": "940 nm VCSEL Time-of-Flight laser ranging sensor (up to 2 m); XSHUT on RST, GPIO1 on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "XSHUT",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2509",
+    "source": "https://www.mikroe.com/lightranger-2-click"
+  },
+  "lightranger4": {
+    "name": "LightRanger 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST VL53L1X",
+    "bus": "I2C 0x29",
+    "description": "Long-distance Time-of-Flight laser ranging sensor (up to 4 m); XSHUT on RST, GPIO1 on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "XSHUT",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3176",
+    "source": "https://www.mikroe.com/lightranger-4-click"
+  },
+  "mpu9dof": {
+    "name": "MPU 9DOF Click",
+    "vendor": "MikroElektronika",
+    "chip": "InvenSense MPU-9250",
+    "bus": "I2C 0x68",
+    "description": "9-axis MotionTracking IMU (3D accel + 3D gyro + AK8963 3D mag); FSYNC on PWM, INT on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "FSYNC",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1719",
+    "source": "https://www.mikroe.com/mpu-9dof-click"
+  },
+  "9dof": {
+    "name": "9DOF Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST LSM9DS1",
+    "bus": "I2C 0x6B/0x1E",
+    "description": "9-axis IMU (3D accel + 3D gyro at 0x6B, 3D magnetometer at 0x1E); INT on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1996",
+    "source": "https://www.mikroe.com/9dof-click"
+  },
+  "6dofimu2": {
+    "name": "6DOF IMU 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Bosch BMI160",
+    "bus": "SPI",
+    "description": "Low-power 16-bit 6-axis IMU (accel + gyro) with 1024 B FIFO; INT1 on INT, INT2 on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT2",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "INT1",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2337",
+    "source": "https://www.mikroe.com/6dof-imu-2-click"
+  },
+  "accel5": {
+    "name": "Accel 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Bosch BMA400",
+    "bus": "I2C 0x14",
+    "description": "Ultra-low-power 12-bit 3-axis accelerometer with step counter; INT1 on INT, INT2 on PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT2",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "INT1",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-3149",
+    "source": "https://www.mikroe.com/accel-5-click"
+  },
+  "powermon2": {
+    "name": "Power Monitor 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "2 x TI INA219",
+    "bus": "I2C 0x40/0x41",
+    "description": "Dual-rail 12-bit bidirectional current, bus voltage, and power monitor over I2C",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2979",
+    "source": "https://www.mikroe.com/power-monitor-2-click"
+  },
+  "vcpmonitor": {
+    "name": "VCP Monitor Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI INA260",
+    "bus": "I2C 0x40",
+    "description": "Precision digital current, voltage, and power monitor with integrated 2 mOhm shunt; ALERT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3686",
+    "source": "https://www.mikroe.com/vcp-monitor-click"
+  },
+  "adc8": {
+    "name": "ADC 8 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI ADS1115",
+    "bus": "I2C 0x48",
+    "description": "4-channel 16-bit delta-sigma ADC with internal reference and PGA over I2C; ALRT/RDY on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "ALRT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-3411",
+    "source": "https://www.mikroe.com/adc-8-click"
+  },
+  "adc5": {
+    "name": "ADC 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI ADC121S021",
+    "bus": "SPI",
+    "description": "Single-channel 12-bit 200 ksps SAR ADC over SPI with 3.3 V LDO reference",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2590",
+    "source": "https://www.mikroe.com/adc-5-click"
+  },
+  "pwm": {
+    "name": "PWM Click",
+    "vendor": "MikroElektronika",
+    "chip": "NXP PCA9685",
+    "bus": "I2C 0x40",
+    "description": "16-channel 12-bit PWM controller over I2C for LEDs and servos; OE# on CS",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "OE",
+        "pin": "cs",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1898",
+    "reuses_model": "PP_ClickServo",
+    "source": "https://www.mikroe.com/pwm-click"
+  },
+  "stepper2": {
+    "name": "Stepper 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Allegro A4988",
+    "bus": "GPIO + PWM",
+    "description": "Bipolar microstepping stepper driver (up to 1/16 step); DIR on AN, RST# on RST, EN# on CS, STEP on PWM, SLP# on INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "DIR",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "SLP",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1926",
+    "source": "https://www.mikroe.com/stepper-2-click"
+  },
+  "stepper21": {
+    "name": "Stepper 21 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI DRV8825",
+    "bus": "GPIO + PWM",
+    "description": "Bipolar microstepping stepper driver (up to 1/32 step, 2.5 A); DIR on AN, RST# on RST, EN# on CS, STEP on PWM, FAULT# on INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "DIR",
+        "pin": "an",
+        "active_low": false
+      },
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "EN",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "FAULT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-5568",
+    "source": "https://www.mikroe.com/stepper-21-click"
+  },
+  "heartrate4": {
+    "name": "Heart Rate 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Maxim MAX30101",
+    "bus": "I2C 0x57",
+    "description": "Optical pulse oximeter (SpO2) and heart-rate sensor with R/G/IR LEDs; INT# on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2510",
+    "source": "https://www.mikroe.com/heart-rate-4-click"
+  },
+  "thermo": {
+    "name": "Thermo Click",
+    "vendor": "MikroElektronika",
+    "chip": "Maxim MAX31855K",
+    "bus": "SPI",
+    "description": "Cold-junction compensated K-type thermocouple-to-digital converter (-270 to +1372 C, read-only SPI)",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-1589",
+    "source": "https://www.mikroe.com/thermo-click"
+  },
+  "rs485_33v": {
+    "name": "RS485 3.3V Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI SN75HVD12",
+    "bus": "UART",
+    "description": "3.3 V half-duplex RS-485/RS-422 differential transceiver over UART; R/T direction on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RT",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-989",
+    "source": "https://www.mikroe.com/rs485-click-33v"
+  },
+  "rs485_5v": {
+    "name": "RS485 5V Click",
+    "vendor": "MikroElektronika",
+    "chip": "Analog Devices ADM485",
+    "bus": "UART",
+    "description": "5 V half-duplex RS-485/RS-422 differential transceiver over UART; R/T direction on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RT",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-925",
+    "source": "https://www.mikroe.com/rs485-click-5v"
+  },
+  "rs232": {
+    "name": "RS232 Click",
+    "vendor": "MikroElektronika",
+    "chip": "TI MAX3232",
+    "bus": "UART",
+    "description": "True RS-232 transceiver with DB9 connector over UART; RTS on CS, CTS on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RTS",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "CTS",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1582",
+    "source": "https://www.mikroe.com/rs232-click"
+  },
+  "gnss5": {
+    "name": "GNSS 5 Click",
+    "vendor": "MikroElektronika",
+    "chip": "u-blox NEO-M8N",
+    "bus": "UART 9600",
+    "description": "Multi-constellation GPS/GLONASS/Galileo/BeiDou receiver over UART/I2C; RST# on RST, PPS on PWM, EXTINT on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "PPS",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "EXTINT",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2670",
+    "source": "https://www.mikroe.com/gnss-5-click"
+  },
+  "nrft": {
+    "name": "nRF T Click",
+    "vendor": "MikroElektronika",
+    "chip": "Nordic nRF24L01P",
+    "bus": "SPI",
+    "description": "Ultra-low-power 2.4 GHz ISM RF transceiver (up to 2 Mbps) with PCB antenna over SPI; CE on RST, IRQ# on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "CE",
+        "pin": "rst",
+        "active_low": false
+      },
+      {
+        "id": "IRQ",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1305",
+    "source": "https://www.mikroe.com/nrf-t-click"
+  },
+  "eink": {
+    "name": "eINK Click",
+    "vendor": "MikroElektronika",
+    "chip": "SSD1608 + LM75",
+    "bus": "SPI",
+    "description": "2.13-inch e-Paper display adapter over SPI with onboard LM75 temperature sensor; D/C on PWM, RST# on RST, BUSY on INT",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "DC",
+        "pin": "pwm",
+        "active_low": false
+      },
+      {
+        "id": "BUSY",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2745",
+    "source": "https://www.mikroe.com/e-ink-click"
+  },
+  "matrixrgb": {
+    "name": "Matrix RGB Click",
+    "vendor": "MikroElektronika",
+    "chip": "Bridgetek FT900",
+    "bus": "SPI",
+    "description": "16x32 / 32x32 RGB LED matrix panel controller offloaded to FT900 MCU over SPI; RST# on RST, SLP on INT",
+    "category": "display",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "SLP",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2239",
+    "source": "https://www.mikroe.com/matrix-rgb-click"
+  },
+  "buzz2": {
+    "name": "Buzz 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "CMT-8540S-SMT magnetic buzzer",
+    "bus": "PWM",
+    "description": "4 kHz magnetic buzzer driven via transistor from the PWM pin (3.3 V / 5 V)",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2720",
+    "reuses_model": "PP_ClickBuzzer",
+    "source": "https://www.mikroe.com/buzz-2-click"
+  },
+  "microsd": {
+    "name": "microSD Click",
+    "vendor": "MikroElektronika",
+    "chip": "microSD SPI card socket",
+    "bus": "SPI",
+    "description": "Standard microSD mass-storage card slot over SPI; card-detect (CD) on AN",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "CD",
+        "pin": "an",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-924",
+    "source": "https://www.mikroe.com/microsd-click"
+  },
+  "usbuart": {
+    "name": "USB UART Click",
+    "vendor": "MikroElektronika",
+    "chip": "FTDI FT232RL",
+    "bus": "UART 115200",
+    "description": "USB-to-UART serial bridge with mini-USB connector; RST on RST, RTS on CS, CTS on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "RST",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "RTS",
+        "pin": "cs",
+        "active_low": true
+      },
+      {
+        "id": "CTS",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1203",
+    "source": "https://www.mikroe.com/usb-uart-click"
+  },
+  "airquality4": {
+    "name": "Air Quality 4 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Sensirion SGP30",
+    "bus": "I2C 0x58",
+    "description": "Multi-pixel MOX indoor air quality gas sensor (TVOC, eCO2, H2, ethanol) over I2C",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-2896",
+    "source": "https://www.mikroe.com/air-quality-4-click"
+  },
+  "irthermo": {
+    "name": "IR Thermo Click",
+    "vendor": "MikroElektronika",
+    "chip": "Melexis MLX90614",
+    "bus": "I2C 0x5A",
+    "description": "Contactless IR thermopile thermometer (-70 to +380 C object) over SMBus/I2C or PWM",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "PWM",
+        "pin": "pwm",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1361",
+    "source": "https://www.mikroe.com/ir-thermo-click-33v"
+  },
+  "barometer": {
+    "name": "Barometer Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST LPS25HB",
+    "bus": "I2C 0x5C",
+    "description": "24-bit piezoresistive absolute barometric pressure sensor (260-1260 hPa); INT_DRDY on INT",
+    "category": "sensor",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "INT",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-1817",
+    "source": "https://www.mikroe.com/barometer-click"
+  },
+  "fram": {
+    "name": "FRAM Click",
+    "vendor": "MikroElektronika",
+    "chip": "Fujitsu MB85RS256A",
+    "bus": "SPI",
+    "description": "256 Kbit (32 KB) non-volatile Ferroelectric RAM over SPI (10^10 cycles); WP# on RST, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1486",
+    "source": "https://www.mikroe.com/fram-click"
+  },
+  "nfc": {
+    "name": "NFC Click",
+    "vendor": "MikroElektronika",
+    "chip": "NXP PN7120",
+    "bus": "I2C 0x28",
+    "description": "13.56 MHz NFC Forum NCI controller/transceiver over I2C; VEN on RST, IRQ on INT",
+    "category": "wireless",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "VEN",
+        "pin": "rst",
+        "active_low": false
+      },
+      {
+        "id": "IRQ",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-2395",
+    "source": "https://www.mikroe.com/nfc-click"
+  },
+  "rtc2": {
+    "name": "RTC 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Maxim DS1307",
+    "bus": "I2C 0x68",
+    "description": "Real-time clock/calendar with 56 B battery-backed NV SRAM over I2C; SQW/OUT on INT",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "SQW",
+        "pin": "int",
+        "active_low": false
+      }
+    ],
+    "sku": "MIKROE-947",
+    "source": "https://www.mikroe.com/rtc2-click"
+  },
+  "eeprom": {
+    "name": "EEPROM Click",
+    "vendor": "MikroElektronika",
+    "chip": "24C08",
+    "bus": "I2C 0x50",
+    "description": "8 Kbit (1 KB) DIP-8 socketed serial I2C EEPROM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [],
+    "sku": "MIKROE-1200",
+    "reuses_model": "PP_At24",
+    "source": "https://www.mikroe.com/eeprom-click"
+  },
+  "eeprom2": {
+    "name": "EEPROM 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "ST M95M02",
+    "bus": "SPI",
+    "description": "2 Mbit (256 KB) high-endurance SPI serial EEPROM; WP# on RST, HOLD# on PWM",
+    "category": "interface",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "WP",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "HOLD",
+        "pin": "pwm",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-1909",
+    "source": "https://www.mikroe.com/eeprom-2-click"
+  },
+  "fan2": {
+    "name": "Fan 2 Click",
+    "vendor": "MikroElektronika",
+    "chip": "Maxim MAX31760",
+    "bus": "I2C 0x50",
+    "description": "Precision dual-tachometer PWM fan-speed controller and temperature sensor over I2C; SHDN# on RST, ALERT# on INT",
+    "category": "actuator",
+    "fidelity": {
+      "level": "datasheet",
+      "checked": "Metadata from MikroElektronika Click product specification and IC datasheet."
+    },
+    "renode_modeled": false,
+    "controls": [],
+    "leds": [],
+    "signals": [
+      {
+        "id": "SHDN",
+        "pin": "rst",
+        "active_low": true
+      },
+      {
+        "id": "ALERT",
+        "pin": "int",
+        "active_low": true
+      }
+    ],
+    "sku": "MIKROE-2708",
+    "source": "https://www.mikroe.com/fan-2-click"
+  }
+}

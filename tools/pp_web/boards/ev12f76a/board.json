@@ -1,0 +1,32 @@
+{
+  "id": "ev12f76a",
+  "name": "dsPIC33CK Motor Control Starter Kit (EV12F76A)",
+  "part": "EV12F76A",
+  "device": "dspic33ck256mp508",
+  "category": "dspic33",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV12F76A dsPIC33CK Motor Control Starter Kit (MCSK)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  }
+}

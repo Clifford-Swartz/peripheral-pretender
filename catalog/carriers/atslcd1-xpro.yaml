@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Segment LCD1 Xplained Pro Extension Wing (ATSLCD1-XPRO).
+id: atslcd1-xpro
+part: ATSLCD1-XPRO
+name: Segment LCD1 Xplained Pro Wing
+category: wing
+source: "Microchip Segment LCD1 Xplained Pro User Guide (Atmel-42076 / DS50002661)"
+size_mm: [80.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: slcd
+    name: 96-Segment Backlit Segment LCD (4 COM x 24 SEG)
+    chip: SLCD_4X24
+    bus: parallel
+    pins:
+      COM0: GPIO1
+      COM1: GPIO2
+      SEG0: ADC+
+      SEG1: ADC-
+  - id: backlight
+    name: Segment LCD White LED Backlight
+    chip: LED_BACKLIGHT
+    bus: pwm
+    pins: {PWM: PWM+}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

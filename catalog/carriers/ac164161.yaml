@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT8 Xplained Pro 2D Touchpad Extension Wing (AC164161).
+id: ac164161
+part: AC164161
+name: QT8 Xplained Pro 2D Touchpad Wing
+category: wing
+source: "Microchip QT8 Xplained Pro User Guide (DS40002016)"
+size_mm: [65.0, 55.0]
+origin_mm: [0.0, 55.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: touchpad
+    name: 5x5 Diamond 2D Capacitive Touch Surface (Driven Shield)
+    chip: PTC_TOUCHPAD_5X5
+    bus: touch
+    pins: {X0: GPIO1, X1: GPIO2, Y0: ADC+, Y1: ADC-}
+  - id: led_driver
+    name: MCP23017 16-bit I2C LED Feedback Driver
+    chip: MCP23017
+    bus: i2c
+    address: 0x20
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL, INT: IRQ}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

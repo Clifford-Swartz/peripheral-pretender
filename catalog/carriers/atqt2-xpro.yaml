@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT2 Xplained Pro QTouch Surface Extension Wing (ATQT2-XPRO).
+id: atqt2-xpro
+part: ATQT2-XPRO
+name: QT2 Xplained Pro QTouch Surface Wing
+category: wing
+source: "Microchip QT2 Xplained Pro User Guide (Atmel-42362)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: surface
+    name: 16-Node 4x4 Mutual-Cap QTouch Surface (38x32mm)
+    chip: PTC_SURFACE_4X4
+    bus: touch
+    pins: {X0: GPIO1, X1: GPIO2, Y0: ADC+, Y1: ADC-}
+  - id: led_matrix
+    name: 49-LED Touch Feedback Matrix
+    chip: LED_MATRIX_7X7
+    bus: gpio
+    pins: {CLK: SPI_SCK, DATA: SPI_MOSI, LAT: SPI_SS_A}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# KSZ8061 Industrial Ethernet PHY Daughter Board (AC320004-6).
+id: ac320004-6
+part: AC320004-6
+name: KSZ8061 Ethernet PHY Daughter Board
+category: daughter
+source: "Microchip KSZ8061 PHY Daughter Board Information Sheet (AC320004-6)"
+size_mm: [45.0, 35.0]
+origin_mm: [0.0, 35.0]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: eth_phy
+    name: KSZ8061RNB Quiet-WIRE 10/100BASE-TX RMII Ethernet PHY
+    chip: KSZ8061
+    bus: rmii
+    pins:
+      MDC: I2C_SCL
+      MDIO: I2C_SDA
+      NINT: INT0
+      NRST: RST0

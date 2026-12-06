@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# LAN8720A Ethernet PHY Daughter Board (AC320004-3).
+id: ac320004-3
+part: AC320004-3
+name: LAN8720A Ethernet PHY Daughter Board
+category: daughter
+source: "Microchip LAN8720A PHY Daughter Board Information Sheet (AC320004-3)"
+size_mm: [45.0, 35.0]
+origin_mm: [0.0, 35.0]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: eth_phy
+    name: LAN8720A 10/100BASE-TX RMII Ethernet PHY Transceiver
+    chip: LAN8720A
+    bus: rmii
+    pins:
+      MDC: I2C_SCL
+      MDIO: I2C_SDA
+      NINT: INT0
+      NRST: RST0

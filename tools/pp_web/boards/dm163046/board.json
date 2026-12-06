@@ -1,0 +1,29 @@
+{
+  "id": "dm163046",
+  "name": "PICDEM Lab II Development Platform (DM163046)",
+  "part": "DM163046",
+  "device": "pic16f1829",
+  "category": "pic16",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART",
+  "source": "Microchip DM163046 PICDEM Lab II Development Platform User's Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

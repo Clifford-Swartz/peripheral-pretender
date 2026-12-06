@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# T10 Xplained Pro Mutual-Capacitance Touch Extension Wing (AC47H23A).
+id: ac47h23a
+part: AC47H23A
+name: T10 Xplained Pro Mutual-Cap Touch Wing
+category: wing
+source: "Microchip T10 Xplained Pro User Guide (DS40002190)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: touch
+    name: Mutual-Cap Touch Buttons & Slider (Touch Boost Mode)
+    chip: PTC_T10_MUTUAL
+    bus: touch
+    pins: {X0: GPIO1, X1: GPIO2, Y0: ADC+, Y1: ADC-}
+  - id: led1
+    name: Touch Status LED 1
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: led2
+    name: Touch Status LED 2
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM-}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

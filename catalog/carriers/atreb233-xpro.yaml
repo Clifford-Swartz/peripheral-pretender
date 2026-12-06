@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# REB233 2.4 GHz Zigbee / IEEE 802.15.4 Xplained Pro Wing (ATREB233-XPRO).
+id: atreb233-xpro
+part: ATREB233-XPRO
+name: REB233 2.4 GHz RF Xplained Pro Wing
+category: wing
+source: "Microchip REB233-XPRO User Guide (DS50002686 / Atmel-42188)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: radio
+    name: AT86RF233 2.4 GHz IEEE 802.15.4 / Zigbee Transceiver
+    chip: AT86RF233
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      SLP_TR: GPIO1
+      RSTN: GPIO2
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

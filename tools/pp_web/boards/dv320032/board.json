@@ -1,0 +1,32 @@
+{
+  "id": "dv320032",
+  "name": "PIC32 Bluetooth Audio Development Kit (DV320032)",
+  "part": "DV320032",
+  "device": "pic32mx470f512l",
+  "category": "mips",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip DV320032 / Harmony 3 BSP pic32mx_btadk Bluetooth Audio Dev Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 12000000
+  }
+}

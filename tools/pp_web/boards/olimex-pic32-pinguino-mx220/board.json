@@ -1,0 +1,33 @@
+{
+  "id": "olimex-pic32-pinguino-mx220",
+  "name": "Olimex PIC32-PINGUINO-MX220 (PIC32MX220F032D)",
+  "part": "PIC32-PINGUINO-MX220",
+  "device": "pic32mx220f032d",
+  "category": "mips",
+  "form_factor": "arduino_uno",
+  "vendor": "Olimex",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "olimex/PIC32-PINGUINO-MX220",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.4
+  ],
+  "size_mm": [
+    68.6,
+    53.4
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "POSC": 8000000
+  },
+  "url": "https://www.olimex.com/Products/Duino/PIC32/PIC32-PINGUINO-MX220/"
+}

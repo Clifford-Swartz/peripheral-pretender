@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT4 Xplained Pro Self-Capacitance Touch & Proximity Wing (ATQT4-XPRO).
+id: atqt4-xpro
+part: ATQT4-XPRO
+name: QT4 Xplained Pro Self-Cap & Proximity Wing
+category: wing
+source: "Microchip QT4 Xplained Pro User Guide (ATAN0114 / Atmel-42407)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: proximity
+    name: 2x Self-Cap Buttons + 2x Proximity Sensors (Driven Shield)
+    chip: PTC_PROX_SELF
+    bus: touch
+    pins: {Y0: ADC+, Y1: ADC-, SHIELD: GPIO1, PROX: GPIO2}
+  - id: led1
+    name: Touch LED 1
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: led2
+    name: Touch LED 2
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM-}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

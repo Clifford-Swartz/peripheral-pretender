@@ -1,0 +1,33 @@
+{
+  "id": "atmega256rfr2-xstk",
+  "name": "ATmega256RFR2 Xplained Pro Starter Kit (ATMEGA256RFR2-XSTK)",
+  "part": "ATMEGA256RFR2-XSTK",
+  "device": "atmega256rfr2",
+  "category": "avr8",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Atmel/Microchip ATMEGA256RFR2-XSTK Xplained Pro Starter Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000,
+    "XOSC32K": 32768
+  }
+}

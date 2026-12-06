@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# CryptoAuth Xplained Pro Wing (ATCRYPTOAUTH-XPRO: ATECC508A + ATSHA204A + ATAES132A).
+id: atcryptoauth-xpro
+part: ATCRYPTOAUTH-XPRO
+name: CryptoAuth Xplained Pro Wing (Rev A)
+category: wing
+source: "Microchip CryptoAuth Xplained Pro User Guide (Atmel-42617 / DS50002774)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: atecc508
+    name: ATECC508A Elliptic-Curve CryptoAuthentication Device
+    chip: ATECC508A
+    bus: i2c
+    address: 0x60
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: atsha204
+    name: ATSHA204A SHA-256 CryptoAuthentication Device
+    chip: ATSHA204A
+    bus: i2c
+    address: 0x64
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: ataes132
+    name: ATAES132A AES-128 CryptoMemory 32-Kbit EEPROM
+    chip: ATAES132A
+    bus: i2c
+    address: 0x50
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

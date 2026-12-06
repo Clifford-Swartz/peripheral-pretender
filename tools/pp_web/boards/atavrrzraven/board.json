@@ -1,0 +1,32 @@
+{
+  "id": "atavrrzraven",
+  "name": "Atmel AVR RZRAVEN 2.4 GHz Evaluation Kit (ATAVRRZRAVEN)",
+  "part": "ATAVRRZRAVEN",
+  "device": "atmega1284p",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Atmel/Microchip ATAVRRZRAVEN Hardware User's Guide (DOC8117)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

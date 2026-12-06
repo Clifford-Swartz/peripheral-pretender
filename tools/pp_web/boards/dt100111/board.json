@@ -1,0 +1,32 @@
+{
+  "id": "dt100111",
+  "name": "AVR-BLE IoT Development Board (DT100111)",
+  "part": "DT100111",
+  "device": "atmega3208",
+  "category": "avr8x",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Microchip DT100111 AVR-BLE Development Board User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

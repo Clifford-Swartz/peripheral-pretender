@@ -1,0 +1,33 @@
+{
+  "id": "winterbloom-big-honking-button",
+  "name": "Winterbloom Big Honking Button (ATSAMD21G18A)",
+  "part": "WB-BHB",
+  "device": "atsamd21g18a",
+  "category": "arm_m0p",
+  "form_factor": "evb",
+  "vendor": "Winterbloom",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM0",
+  "source": "adafruit/circuitpython ports/atmel-samd/boards/winterbloom_big_honking_button",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "url": "https://winterbloom.com/"
+}

@@ -1,0 +1,1979 @@
+[
+  {
+    "id": "ev18z11a",
+    "part": "EV18Z11A",
+    "name": "PIC16F13276 Curiosity Nano (EV18Z11A)",
+    "device": "pic16f13276",
+    "category": "pic16",
+    "form_factor": "cnano",
+    "vcom": "UART1",
+    "crystals": {},
+    "source": "Microchip EV18Z11A PIC16F13276 Curiosity Nano Evaluation Kit"
+  },
+  {
+    "id": "dm330021-2",
+    "part": "DM330021-2",
+    "name": "dsPICDEM MCLV-2 Low-Voltage Motor Control Board (DM330021-2)",
+    "device": "dspic33ep256mc506",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330021-2 dsPICDEM MCLV-2 Development Board User's Guide (DS50002032)"
+  },
+  {
+    "id": "dm330022-1",
+    "part": "DM330022-1",
+    "name": "dsPICDEM MCSM Stepper Motor Control Board (DM330022-1)",
+    "device": "dspic33ck64mp105",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330022-1 dsPICDEM MCSM Development Board User's Guide"
+  },
+  {
+    "id": "dm330023-2",
+    "part": "DM330023-2",
+    "name": "dsPICDEM MCHV-2 High-Voltage Motor Control Board (DM330023-2)",
+    "device": "dspic33ep256mc506",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330023-2 dsPICDEM MCHV-2 Development Board User's Guide"
+  },
+  {
+    "id": "dm330023-3",
+    "part": "DM330023-3",
+    "name": "dsPICDEM MCHV-3 High-Voltage Motor Control Board (DM330023-3)",
+    "device": "dspic33ep256mc506",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330023-3 dsPICDEM MCHV-3 Development Board User's Guide"
+  },
+  {
+    "id": "dm330027",
+    "part": "DM330027",
+    "name": "dsPIC33EDV64MC205 3-Phase Motor Control Board (DM330027)",
+    "device": "dspic33edv64mc205",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330027 dsPIC33EDV64MC205 Development Board"
+  },
+  {
+    "id": "dm330029",
+    "part": "DM330029",
+    "name": "dsPIC33 Digital Power Development Board (DM330029)",
+    "device": "dspic33ck256mp506",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330029 Digital Power Development Board User's Guide"
+  },
+  {
+    "id": "dm330031",
+    "part": "DM330031",
+    "name": "dsPIC33CK Low-Voltage Motor Control (LVMC) Board (DM330031)",
+    "device": "dspic33ck256mp508",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM330031 dsPIC33CK LVMC Development Board User's Guide (DS50002927)"
+  },
+  {
+    "id": "dm330017-2",
+    "part": "DM330017-2",
+    "name": "MPLAB Starter Kit for Digital Power (DM330017-2)",
+    "device": "dspic33ep64gs502",
+    "category": "dspic33",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {},
+    "source": "Microchip DM330017-2 MPLAB Starter Kit for Digital Power User's Guide"
+  },
+  {
+    "id": "dv330100",
+    "part": "DV330100",
+    "name": "dsPIC33CK Low-Voltage Motor Control Bundle (DV330100)",
+    "device": "dspic33ck256mp508",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DV330100 Low Voltage Motor Control Development Bundle"
+  },
+  {
+    "id": "dv330101",
+    "part": "DV330101",
+    "name": "dsPIC33CK Low-Voltage Power Factor Correction Kit (DV330101)",
+    "device": "dspic33ck256mp506",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DV330101 Low Voltage PFC Development Kit"
+  },
+  {
+    "id": "ev12f76a",
+    "part": "EV12F76A",
+    "name": "dsPIC33CK Motor Control Starter Kit (EV12F76A)",
+    "device": "dspic33ck256mp508",
+    "category": "dspic33",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV12F76A dsPIC33CK Motor Control Starter Kit (MCSK)"
+  },
+  {
+    "id": "ev18h47a",
+    "part": "EV18H47A",
+    "name": "MCS MCLV-48V-300W Inverter Development Board (EV18H47A)",
+    "device": "dspic33ck256mp508",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV18H47A MCS MCLV-48V-300W Development Board"
+  },
+  {
+    "id": "ev62p66a",
+    "part": "EV62P66A",
+    "name": "dsPIC33CK256MP508 Motor Control DIM (EV62P66A)",
+    "device": "dspic33ck256mp508",
+    "category": "dspic33",
+    "form_factor": "dim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV62P66A dsPIC33CK256MP508 Motor Control DIM"
+  },
+  {
+    "id": "ev04l63a",
+    "part": "EV04L63A",
+    "name": "dsPIC33CK1024MP710 Motor Control DIM (EV04L63A)",
+    "device": "dspic33ck1024mp710",
+    "category": "dspic33",
+    "form_factor": "dim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV04L63A dsPIC33CK1024MP710 Motor Control DIM"
+  },
+  {
+    "id": "ev03j37a",
+    "part": "EV03J37A",
+    "name": "dsPIC33CK64MC105 Motor Control DIM (EV03J37A)",
+    "device": "dspic33ck64mc105",
+    "category": "dspic33",
+    "form_factor": "dim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV03J37A dsPIC33CK64MC105 Motor Control DIM"
+  },
+  {
+    "id": "ev13f63a",
+    "part": "EV13F63A",
+    "name": "dsPIC33CK256MC506 Motor Control DIM (EV13F63A)",
+    "device": "dspic33ck256mc506",
+    "category": "dspic33",
+    "form_factor": "dim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV13F63A dsPIC33CK256MC506 Motor Control DIM"
+  },
+  {
+    "id": "ev76l31a",
+    "part": "EV76L31A",
+    "name": "dsPIC33CH512MP508 Motor Control DIM (EV76L31A)",
+    "device": "dspic33ch512mp508",
+    "category": "dspic33",
+    "form_factor": "dim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV76L31A dsPIC33CH512MP508 Motor Control DIM"
+  },
+  {
+    "id": "ev62s33a",
+    "part": "EV62S33A",
+    "name": "dsPIC33CH512MP508 Dual Motor Control DIM (EV62S33A)",
+    "device": "dspic33ch512mp508",
+    "category": "dspic33",
+    "form_factor": "dim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip EV62S33A dsPIC33CH512MP508 Dual Motor Control Daughter Card"
+  },
+  {
+    "id": "ev35z86a",
+    "part": "EV35Z86A",
+    "name": "48V AVR Multi-Phase Power Board (EV35Z86A)",
+    "device": "avr16eb32",
+    "category": "avr8x",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {},
+    "source": "Microchip EV35Z86A Multi-Phase Power Board (MPPB)"
+  },
+  {
+    "id": "samrh707f18-pim",
+    "part": "SAMRH707F18-PIM",
+    "name": "SAMRH707F18 Motor Control PIM (SAMRH707F18-PIM)",
+    "device": "atsamrh707f18a",
+    "category": "arm_m7",
+    "form_factor": "pim",
+    "vcom": "FLEXCOM0",
+    "crystals": {
+      "XOSC": 10000000
+    },
+    "source": "Microchip MPLAB Harmony 3 BSP sam_rh707_pim_mc / SAMRH707F18-PIM"
+  },
+  {
+    "id": "dm300020",
+    "part": "DM300020",
+    "name": "dsPICDEM MC1 Motor Control Development Board (DM300020)",
+    "device": "dspic30f6010",
+    "category": "dspic30",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip DM300020 dsPICDEM MC1 Motor Control Development Board User's Guide"
+  },
+  {
+    "id": "dm300023",
+    "part": "DM300023",
+    "name": "dsPICDEM SMPS Buck Development Board (DM300023)",
+    "device": "dspic30f2020",
+    "category": "dspic30",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip DM300023 dsPICDEM SMPS Buck Development Board User's Guide"
+  },
+  {
+    "id": "dm183021",
+    "part": "DM183021",
+    "name": "PICDEM MC LV Low-Voltage Motor Control Board (DM183021)",
+    "device": "pic18f2431",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC": 20000000
+    },
+    "source": "Microchip DM183021 PICDEM MC LV Development Board User's Guide"
+  },
+  {
+    "id": "ma180011",
+    "part": "MA180011",
+    "name": "PIC18F25J10 Explorer PIM (MA180011)",
+    "device": "pic18f25j10",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180011 PIC18F25J10 Plug-In Module"
+  },
+  {
+    "id": "ma180012",
+    "part": "MA180012",
+    "name": "PIC18LF25J10 Explorer PIM (MA180012)",
+    "device": "pic18lf25j10",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180012 PIC18LF25J10 Plug-In Module"
+  },
+  {
+    "id": "ma180013",
+    "part": "MA180013",
+    "name": "PIC18F45J10 Explorer PIM (MA180013)",
+    "device": "pic18f45j10",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180013 PIC18F45J10 Plug-In Module"
+  },
+  {
+    "id": "ma180014",
+    "part": "MA180014",
+    "name": "PIC18LF45J10 Explorer PIM (MA180014)",
+    "device": "pic18lf45j10",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180014 PIC18LF45J10 Plug-In Module"
+  },
+  {
+    "id": "ma180022",
+    "part": "MA180022",
+    "name": "PIC18F85J90 LCD Explorer PIM (MA180022)",
+    "device": "pic18f85j90",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180022 PIC18F85J90 Plug-In Module"
+  },
+  {
+    "id": "ma180031",
+    "part": "MA180031",
+    "name": "PIC18F46K80 CAN Explorer PIM (MA180031)",
+    "device": "pic18f46k80",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180031 PIC18F46K80 Plug-In Module"
+  },
+  {
+    "id": "ma180032",
+    "part": "MA180032",
+    "name": "PIC18F66K80 64-Pin CAN Explorer PIM (MA180032)",
+    "device": "pic18f66k80",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip MA180032 PIC18F66K80 Plug-In Module"
+  },
+  {
+    "id": "ma180037",
+    "part": "MA180037",
+    "name": "PIC18F26K83 CAN Explorer PIM (MA180037)",
+    "device": "pic18f26k83",
+    "category": "pic18",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {},
+    "source": "Microchip MA180037 PIC18F26K83 Plug-In Module"
+  },
+  {
+    "id": "ma240025-2",
+    "part": "MA240025-2",
+    "name": "PIC24EP512GU814 144-Pin Graphics Explorer PIM (MA240025-2)",
+    "device": "pic24ep512gu814",
+    "category": "pic24",
+    "form_factor": "pim",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA240025-2 PIC24EP512GU814 Plug-In Module"
+  },
+  {
+    "id": "ma300011",
+    "part": "MA300011",
+    "name": "dsPIC30F6014 80-Pin PIM (MA300011)",
+    "device": "dspic30f6014",
+    "category": "dspic30",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip MA300011 dsPIC30F6014 Plug-In Module"
+  },
+  {
+    "id": "ma300012",
+    "part": "MA300012",
+    "name": "dsPIC30F6012 64-Pin PIM (MA300012)",
+    "device": "dspic30f6012",
+    "category": "dspic30",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip MA300012 dsPIC30F6012 Plug-In Module"
+  },
+  {
+    "id": "ma300014",
+    "part": "MA300014",
+    "name": "dsPIC30F6014A 80-Pin PIM (MA300014)",
+    "device": "dspic30f6014a",
+    "category": "dspic30",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip MA300014 dsPIC30F6014A Plug-In Module"
+  },
+  {
+    "id": "ma300015",
+    "part": "MA300015",
+    "name": "dsPIC30F6010A 80-Pin Motor Control PIM (MA300015)",
+    "device": "dspic30f6010a",
+    "category": "dspic30",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip MA300015 dsPIC30F6010A Plug-In Module"
+  },
+  {
+    "id": "ma300016",
+    "part": "MA300016",
+    "name": "dsPIC30F2023 SMPS Digital Power PIM (MA300016)",
+    "device": "dspic30f2023",
+    "category": "dspic30",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip MA300016 dsPIC30F2023 Plug-In Module"
+  },
+  {
+    "id": "ma320014",
+    "part": "MA320014",
+    "name": "PIC32MX270F256D USB/Graphics Explorer 16 PIM (MA320014)",
+    "device": "pic32mx270f256d",
+    "category": "mips",
+    "form_factor": "pim",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA320014 PIC32MX270F256D Plug-In Module"
+  },
+  {
+    "id": "ma320022",
+    "part": "MA320022",
+    "name": "PIC32MX274F256D Bluetooth Audio PIM (MA320022)",
+    "device": "pic32mx274f256d",
+    "category": "mips",
+    "form_factor": "pim",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip MA320022 PIC32MX274F256D Bluetooth Audio Dev Kit PIM"
+  },
+  {
+    "id": "ma330012",
+    "part": "MA330012",
+    "name": "dsPIC33FJ256GP710 80-Pin Explorer 16 PIM (MA330012)",
+    "device": "dspic33fj256gp710",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330012 dsPIC33FJ256GP710 Plug-In Module"
+  },
+  {
+    "id": "ma330021",
+    "part": "MA330021",
+    "name": "dsPIC33FJ256MC710 Motor Control PIM (MA330021)",
+    "device": "dspic33fj256mc710",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330021 dsPIC33FJ256MC710 Motor Control PIM"
+  },
+  {
+    "id": "ma330025-1",
+    "part": "MA330025-1",
+    "name": "dsPIC33EP512MU810 General Purpose Explorer 16 PIM (MA330025-1)",
+    "device": "dspic33ep512mu810",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330025-1 dsPIC33EP512MU810 Plug-In Module"
+  },
+  {
+    "id": "ma330025-2",
+    "part": "MA330025-2",
+    "name": "dsPIC33EP512MU814 144-Pin Graphics Explorer PIM (MA330025-2)",
+    "device": "dspic33ep512mu814",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330025-2 dsPIC33EP512MU814 Plug-In Module"
+  },
+  {
+    "id": "ma330027",
+    "part": "MA330027",
+    "name": "dsPIC33EP512MU810 Dual Motor Control PIM (MA330027)",
+    "device": "dspic33ep512mu810",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330027 dsPIC33E Dual Motor Control PIM"
+  },
+  {
+    "id": "ma330031-1",
+    "part": "MA330031-1",
+    "name": "dsPIC33EP256MC506 External OpAmp Motor Control PIM (MA330031-1)",
+    "device": "dspic33ep256mc506",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330031-1 dsPIC33EP256MC506 External OpAmp Motor Control PIM"
+  },
+  {
+    "id": "ma330034",
+    "part": "MA330034",
+    "name": "dsPIC33EP64GS502 Digital Power PIM (MA330034)",
+    "device": "dspic33ep64gs502",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330034 dsPIC33EP64GS502 Digital Power PIM"
+  },
+  {
+    "id": "ma330041-2",
+    "part": "MA330041-2",
+    "name": "dsPIC33CK256MP508 Internal OpAmp Motor Control PIM (MA330041-2)",
+    "device": "dspic33ck256mp508",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330041-2 dsPIC33CK256MP508 Internal OpAmp Motor Control PIM"
+  },
+  {
+    "id": "ma330043",
+    "part": "MA330043",
+    "name": "dsPIC33EP128GS806 Digital Power PIM (MA330043)",
+    "device": "dspic33ep128gs806",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330043 dsPIC33EP128GS806 Digital Power PIM"
+  },
+  {
+    "id": "ma330044",
+    "part": "MA330044",
+    "name": "dsPIC33CH128MP508 Dual-Core Digital Power PIM (MA330044)",
+    "device": "dspic33ch128mp508",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330044 dsPIC33CH128MP508 Digital Power PIM"
+  },
+  {
+    "id": "ma330050-2",
+    "part": "MA330050-2",
+    "name": "dsPIC33CK64MP105 Internal OpAmp Motor Control PIM (MA330050-2)",
+    "device": "dspic33ck64mp105",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330050-2 dsPIC33CK64MP105 Internal OpAmp Motor Control PIM"
+  },
+  {
+    "id": "ma330051-2",
+    "part": "MA330051-2",
+    "name": "dsPIC33CK64MC105 Internal OpAmp Motor Control PIM (MA330051-2)",
+    "device": "dspic33ck64mc105",
+    "category": "dspic33",
+    "form_factor": "pim",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip MA330051-2 dsPIC33CK64MC105 Internal OpAmp Motor Control PIM"
+  },
+  {
+    "id": "ma990001",
+    "part": "MA990001",
+    "name": "CEC1712H-B2 Root of Trust PIM (MA990001)",
+    "device": "cec1712h_b2_sx",
+    "category": "arm_m4",
+    "form_factor": "pim",
+    "vcom": "UART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip MA990001 CEC1712H-B2 Plug-In Module"
+  },
+  {
+    "id": "ma990002",
+    "part": "MA990002",
+    "name": "CEC1712H-S2 Soteria-G2 Security PIM (MA990002)",
+    "device": "cec1712h_s2_sx",
+    "category": "arm_m4",
+    "form_factor": "pim",
+    "vcom": "UART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip MA990002 CEC1712H-S2 Plug-In Module"
+  },
+  {
+    "id": "ma990003",
+    "part": "MA990003",
+    "name": "CEC1702Q-S1 Crypto Security PIM (MA990003)",
+    "device": "cec1702",
+    "category": "arm_m4",
+    "form_factor": "pim",
+    "vcom": "UART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip MA990003 CEC1702Q-S1 Plug-In Module"
+  },
+  {
+    "id": "ma990004",
+    "part": "MA990004",
+    "name": "CEC1702Q-B2 Crypto Security PIM (MA990004)",
+    "device": "cec1702",
+    "category": "arm_m4",
+    "form_factor": "pim",
+    "vcom": "UART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip MA990004 CEC1702Q-B2 Plug-In Module"
+  },
+  {
+    "id": "dm160214",
+    "part": "DM160214",
+    "name": "Lighting Communications Development Platform (DM160214)",
+    "device": "pic16f1947",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip DM160214 Lighting Communications Development Platform User's Guide"
+  },
+  {
+    "id": "dm160228",
+    "part": "DM160228",
+    "name": "Explorer 8 Development Kit (DM160228)",
+    "device": "pic16f18875",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM160228 Explorer 8 Development Kit User's Guide"
+  },
+  {
+    "id": "dm160230",
+    "part": "DM160230",
+    "name": "PIC18 PoE Main Board (DM160230)",
+    "device": "pic18f67j60",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC": 25000000
+    },
+    "source": "Microchip DM160230 PIC18 PoE Main Board User's Guide"
+  },
+  {
+    "id": "dm163011",
+    "part": "DM163011",
+    "name": "PICDEM CAN-LIN 2 Demonstration Board (DM163011)",
+    "device": "pic18f458",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "USART",
+    "crystals": {
+      "XOSC": 20000000
+    },
+    "source": "Microchip DM163011 PICDEM CAN-LIN 2 Demonstration Board User's Guide"
+  },
+  {
+    "id": "dm163015",
+    "part": "DM163015",
+    "name": "PICDEM CAN-LIN 3 Demonstration Board (DM163015)",
+    "device": "pic18f8680",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 20000000
+    },
+    "source": "Microchip DM163015 PICDEM CAN-LIN 3 Demonstration Board User's Guide"
+  },
+  {
+    "id": "dm163022-1",
+    "part": "DM163022-1",
+    "name": "PICDEM 2 Plus Demo Board (DM163022-1)",
+    "device": "pic16f1937",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC": 4000000
+    },
+    "source": "Microchip DM163022-1 PICDEM 2 Plus Demonstration Board User's Guide"
+  },
+  {
+    "id": "dm163025",
+    "part": "DM163025",
+    "name": "PICDEM FS USB Demonstration Board (DM163025)",
+    "device": "pic18f4550",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC": 20000000
+    },
+    "source": "Microchip DM163025 PICDEM FS USB Demonstration Board User's Guide"
+  },
+  {
+    "id": "dm163028",
+    "part": "DM163028",
+    "name": "PICDEM LCD Demonstration Board (DM163028)",
+    "device": "pic18f8490",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "USART",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM163028 PICDEM LCD Demonstration Board User's Guide"
+  },
+  {
+    "id": "dm163030",
+    "part": "DM163030",
+    "name": "PICDEM LCD 2 Demonstration Board (DM163030)",
+    "device": "pic18f87j90",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM163030 PICDEM LCD 2 Demonstration Board User's Guide"
+  },
+  {
+    "id": "dm163046",
+    "part": "DM163046",
+    "name": "PICDEM Lab II Development Platform (DM163046)",
+    "device": "pic16f1829",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {},
+    "source": "Microchip DM163046 PICDEM Lab II Development Platform User's Guide"
+  },
+  {
+    "id": "dm164126",
+    "part": "DM164126",
+    "name": "Low Pin Count USB Development Kit (DM164126)",
+    "device": "pic18f14k50",
+    "category": "pic18",
+    "form_factor": "starter_kit",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip DM164126 Low Pin Count USB Development Kit User's Guide"
+  },
+  {
+    "id": "dm164130-1",
+    "part": "DM164130-1",
+    "name": "F1 Evaluation Platform (DM164130-1)",
+    "device": "pic16lf1937",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM164130-1 F1 Evaluation Platform User's Guide"
+  },
+  {
+    "id": "dm164130-4",
+    "part": "DM164130-4",
+    "name": "PICkit 44-Pin Demo Board (DM164130-4)",
+    "device": "pic18f45k20",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {},
+    "source": "Microchip DM164130-4 PICkit 44-Pin Demo Board User's Guide"
+  },
+  {
+    "id": "dm164130-5",
+    "part": "DM164130-5",
+    "name": "F1 LV Low-Voltage Evaluation Platform (DM164130-5)",
+    "device": "pic16lf1947",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM164130-5 F1 LV Evaluation Platform User's Guide"
+  },
+  {
+    "id": "dm164132",
+    "part": "DM164132",
+    "name": "F1 XLP LCD Evaluation Kit (DM164132)",
+    "device": "pic16lf1907",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM164132 F1 Evaluation Kit User's Guide"
+  },
+  {
+    "id": "dm180021",
+    "part": "DM180021",
+    "name": "MPLAB Starter Kit for PIC18F MCUs (DM180021)",
+    "device": "pic18f46j50",
+    "category": "pic18",
+    "form_factor": "starter_kit",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip DM180021 MPLAB Starter Kit for PIC18F User's Guide"
+  },
+  {
+    "id": "dm182016-1",
+    "part": "DM182016-1",
+    "name": "MiWi 2.4 GHz Wireless Demo Kit (DM182016-1)",
+    "device": "pic18f46j50",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM182016-1 MiWi Demo Kit User's Guide"
+  },
+  {
+    "id": "dm182016-2",
+    "part": "DM182016-2",
+    "name": "MiWi 868 MHz Wireless Demo Kit (DM182016-2)",
+    "device": "pic18f46j50",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM182016-2 MiWi 868 MHz Demo Kit User's Guide"
+  },
+  {
+    "id": "dm182026",
+    "part": "DM182026",
+    "name": "MPLAB Xpress PIC18F46K42 Evaluation Board (DM182026)",
+    "device": "pic18f46k42",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {},
+    "source": "Microchip DM182026 MPLAB Xpress PIC18F46K42 Evaluation Board"
+  },
+  {
+    "id": "dm182027",
+    "part": "DM182027",
+    "name": "MPLAB Xpress PIC18F47K40 Evaluation Board (DM182027)",
+    "device": "pic18f47k40",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip DM182027 MPLAB Xpress PIC18F47K40 Evaluation Board"
+  },
+  {
+    "id": "dm183020",
+    "part": "DM183020",
+    "name": "PIC18F8720 64/80-Pin TQFP Demo Board (DM183020)",
+    "device": "pic18f8720",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 10000000
+    },
+    "source": "Microchip DM183020 PIC18FXX20 64/80-Pin TQFP Demo Board"
+  },
+  {
+    "id": "dm183022",
+    "part": "DM183022",
+    "name": "PICDEM HPC Explorer Board (DM183022)",
+    "device": "pic18f8722",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC": 10000000
+    },
+    "source": "Microchip DM183022 PICDEM HPC Explorer Board User's Guide"
+  },
+  {
+    "id": "dm183026-2",
+    "part": "DM183026-2",
+    "name": "Enhanced mTouch Capacitive Touch Evaluation Kit (DM183026-2)",
+    "device": "pic24fj256gb110",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM183026-2 Enhanced mTouch Capacitive Touch Evaluation Kit"
+  },
+  {
+    "id": "dm183033",
+    "part": "DM183033",
+    "name": "PIC18 Internet Radio Ethernet Demo Board (DM183033)",
+    "device": "pic18f67j60",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC": 25000000
+    },
+    "source": "Microchip DM183033 Internet Radio Demo Board User's Guide"
+  },
+  {
+    "id": "dv164130",
+    "part": "DV164130",
+    "name": "PICkit 3 Starter Kit (DV164130)",
+    "device": "pic16f1829",
+    "category": "pic16",
+    "form_factor": "starter_kit",
+    "vcom": "EUSART",
+    "crystals": {},
+    "source": "Microchip DV164130 PICkit 3 Starter Kit User's Guide"
+  },
+  {
+    "id": "dv164131",
+    "part": "DV164131",
+    "name": "PICkit 3 Debug Express (DV164131)",
+    "device": "pic18f45k20",
+    "category": "pic18",
+    "form_factor": "starter_kit",
+    "vcom": "EUSART",
+    "crystals": {},
+    "source": "Microchip DV164131 PICkit 3 Debug Express User's Guide"
+  },
+  {
+    "id": "dv164136",
+    "part": "DV164136",
+    "name": "PIC18 High Pin-Count Development Kit (DV164136)",
+    "device": "pic18f87j11",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC": 10000000
+    },
+    "source": "Microchip DV164136 PIC18 Development Kit"
+  },
+  {
+    "id": "dv164139-2",
+    "part": "DV164139-2",
+    "name": "Low Pin Count USB Development Kit with PICkit 3 (DV164139-2)",
+    "device": "pic16f1459",
+    "category": "pic16",
+    "form_factor": "starter_kit",
+    "vcom": "EUSART",
+    "crystals": {},
+    "source": "Microchip DV164139-2 Low Pin Count USB Development Kit"
+  },
+  {
+    "id": "dt100111",
+    "part": "DT100111",
+    "name": "AVR-BLE IoT Development Board (DT100111)",
+    "device": "atmega3208",
+    "category": "avr8x",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DT100111 AVR-BLE Development Board User Guide"
+  },
+  {
+    "id": "dt100112",
+    "part": "DT100112",
+    "name": "PIC-BLE IoT Development Board (DT100112)",
+    "device": "pic16lf18456",
+    "category": "pic16",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {},
+    "source": "Microchip DT100112 PIC-BLE Development Board User Guide"
+  },
+  {
+    "id": "dm240001",
+    "part": "DM240001",
+    "name": "Explorer 16 Development Board (DM240001)",
+    "device": "pic24fj128ga010",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM240001 Explorer 16 Development Board User's Guide (DS51589)"
+  },
+  {
+    "id": "dm240001-2",
+    "part": "DM240001-2",
+    "name": "Explorer 16/32 Development Board (DM240001-2)",
+    "device": "pic24fj1024gb610",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM240001-2 Explorer 16/32 Development Board User's Guide"
+  },
+  {
+    "id": "dm240013-1",
+    "part": "DM240013-1",
+    "name": "Microstick for 3V PIC24F K-Series (DM240013-1)",
+    "device": "pic24f16ka102",
+    "category": "pic24",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {},
+    "source": "Microchip DM240013-1 Microstick for 3V PIC24F K-Series"
+  },
+  {
+    "id": "dm240311",
+    "part": "DM240311",
+    "name": "XLP 16-Bit Development Board (DM240311)",
+    "device": "pic24f16ka102",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM240311 XLP 16-Bit Development Board User's Guide"
+  },
+  {
+    "id": "dm240313",
+    "part": "DM240313",
+    "name": "XLP 8-Bit Development Board (DM240313)",
+    "device": "pic18f87k22",
+    "category": "pic18",
+    "form_factor": "evb",
+    "vcom": "EUSART1",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM240313 XLP 8-Bit Development Board User's Guide"
+  },
+  {
+    "id": "dm240314",
+    "part": "DM240314",
+    "name": "LCD Explorer XLP Development Board (DM240314)",
+    "device": "pic24fj128ga310",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM240314 LCD Explorer XLP Development Board User's Guide"
+  },
+  {
+    "id": "dm240315-2",
+    "part": "DM240315-2",
+    "name": "PIC24FJ256DA210 Remote Control Demo Board (DM240315-2)",
+    "device": "pic24fj256da210",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM240315-2 Remote Control Demo Board User's Guide"
+  },
+  {
+    "id": "dm240316",
+    "part": "DM240316",
+    "name": "ZENA Motion Sensor Demo Board (DM240316)",
+    "device": "pic24fj256gb206",
+    "category": "pic24",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM240316 Motion Sensor Demo Board"
+  },
+  {
+    "id": "dm300024",
+    "part": "DM300024",
+    "name": "dsPICDEM 1.1 Plus General Purpose Board (DM300024)",
+    "device": "dspic30f6014a",
+    "category": "dspic30",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 7372800
+    },
+    "source": "Microchip DM300024 dsPICDEM 1.1 Plus Development Board User's Guide"
+  },
+  {
+    "id": "dm330013-2",
+    "part": "DM330013-2",
+    "name": "Microstick II Development Board (DM330013-2)",
+    "device": "dspic33fj128mc802",
+    "category": "dspic33",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {},
+    "source": "Microchip DM330013-2 Microstick II User's Guide"
+  },
+  {
+    "id": "dm330016",
+    "part": "DM330016",
+    "name": "Audio Development Board for dsPIC33E (DM330016)",
+    "device": "dspic33ep512mu810",
+    "category": "dspic33",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip DM330016 Audio Development Board for dsPIC33E User's Guide"
+  },
+  {
+    "id": "dm320003-1",
+    "part": "DM320003-1",
+    "name": "PIC32 USB Starter Kit (DM320003-1)",
+    "device": "pic32mx460f512l",
+    "category": "mips",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM320003-1 PIC32 USB Starter Kit User's Guide"
+  },
+  {
+    "id": "dm320013",
+    "part": "DM320013",
+    "name": "MPLAB Starter Kit for PIC32MX1XX/2XX (DM320013)",
+    "device": "pic32mx250f128d",
+    "category": "mips",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM320013 / Harmony 3 BSP pic32mx_12_sk Starter Kit"
+  },
+  {
+    "id": "dm320014",
+    "part": "DM320014",
+    "name": "PIC32 USB Digital Audio Accessory Board (DM320014)",
+    "device": "pic32mx250f128b",
+    "category": "mips",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip DM320014 PIC32 USB Digital Audio Accessory Board"
+  },
+  {
+    "id": "dm320015",
+    "part": "DM320015",
+    "name": "PIC32 GUI Development Board with PCAP Touch (DM320015)",
+    "device": "pic32mx795f512l",
+    "category": "mips",
+    "form_factor": "evb",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Microchip DM320015 PIC32 GUI Development Board with Projected Capacitive Touch"
+  },
+  {
+    "id": "dm320018",
+    "part": "DM320018",
+    "name": "PIC32 Bluetooth Starter Kit (DM320018)",
+    "device": "pic32mx270f256d",
+    "category": "mips",
+    "form_factor": "starter_kit",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip DM320018 PIC32 Bluetooth Starter Kit User's Guide"
+  },
+  {
+    "id": "dv320032",
+    "part": "DV320032",
+    "name": "PIC32 Bluetooth Audio Development Kit (DV320032)",
+    "device": "pic32mx470f512l",
+    "category": "mips",
+    "form_factor": "evb",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 12000000
+    },
+    "source": "Microchip DV320032 / Harmony 3 BSP pic32mx_btadk Bluetooth Audio Dev Kit"
+  },
+  {
+    "id": "ev50p56a",
+    "part": "EV50P56A",
+    "name": "PIC32MZ DA Radial Graphics Development Board (EV50P56A)",
+    "device": "pic32mz2064das176",
+    "category": "mips",
+    "form_factor": "evb",
+    "vcom": "UART2",
+    "crystals": {
+      "XOSC": 24000000
+    },
+    "source": "Microchip EV50P56A / Harmony 3 BSP pic32mz_da_radial_board"
+  },
+  {
+    "id": "ev89y10a",
+    "part": "EV89Y10A",
+    "name": "WFI32E02 High Pin Count Curiosity Board (EV89Y10A)",
+    "device": "wfi32e02",
+    "category": "mips",
+    "form_factor": "curiosity",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 40000000
+    },
+    "source": "Microchip EV89Y10A / Harmony 3 BSP pic32mz_w1_ff_curiosity"
+  },
+  {
+    "id": "ea60e74a",
+    "part": "EA60E74A",
+    "name": "PIC32CZ CA70 Curiosity Ultra Evaluation Board (EA60E74A)",
+    "device": "pic32cz2051ca70144",
+    "category": "arm_m7",
+    "form_factor": "xult",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EA60E74A / Harmony 3 BSP pic32cz_ca70_curiosity_ultra"
+  },
+  {
+    "id": "ev65d44a",
+    "part": "EV65D44A",
+    "name": "USB Power Delivery Software Framework (PSF) Kit (EV65D44A)",
+    "device": "atsamd20e16",
+    "category": "arm_m0p",
+    "form_factor": "evb",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV65D44A USB Power Delivery Software Framework Evaluation Kit"
+  },
+  {
+    "id": "ev18y33a",
+    "part": "EV18Y33A",
+    "name": "SAMD21 Machine Learning Evaluation Kit with TDK IMU (EV18Y33A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "evb",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV18Y33A SAMD21 Machine Learning Evaluation Kit"
+  },
+  {
+    "id": "ev45y33a",
+    "part": "EV45Y33A",
+    "name": "SAMD21 Machine Learning Evaluation Kit with Bosch IMU (EV45Y33A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "evb",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV45Y33A SAMD21 Machine Learning Evaluation Kit"
+  },
+  {
+    "id": "ev50p30a",
+    "part": "EV50P30A",
+    "name": "EVB-LAN9253-SAMD51 EtherCAT Evaluation Board (EV50P30A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "evb",
+    "vcom": "SERCOM2",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV50P30A EVB-LAN9253-SAMD51 EtherCAT Evaluation Board"
+  },
+  {
+    "id": "ev44c93a",
+    "part": "EV44C93A",
+    "name": "EVB-LAN9252-SAMD51 EtherCAT Evaluation Board (EV44C93A)",
+    "device": "atsamd51n20a",
+    "category": "arm_m4",
+    "form_factor": "evb",
+    "vcom": "SERCOM2",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV44C93A EVB-LAN9252-SAMD51 EtherCAT Evaluation Board"
+  },
+  {
+    "id": "ac164165",
+    "part": "AC164165",
+    "name": "Wi-Fi Smart Device Enablement Kit (AC164165)",
+    "device": "atsaml21g18b",
+    "category": "arm_m0p",
+    "form_factor": "evb",
+    "vcom": "SERCOM3",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip AC164165 Wi-Fi Smart Device Enablement Kit"
+  },
+  {
+    "id": "dm320109",
+    "part": "DM320109",
+    "name": "CryptoAuthentication SOIC Xplained Pro Starter Kit (DM320109)",
+    "device": "atsamd21j18a",
+    "category": "arm_m0p",
+    "form_factor": "starter_kit",
+    "vcom": "SERCOM3",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM320109 CryptoAuth-XSTK Starter Kit"
+  },
+  {
+    "id": "pl485-ek",
+    "part": "PL485-EK",
+    "name": "PL485 G3-PLC Evaluation Kit (PL485-EK)",
+    "device": "atsamg55j19",
+    "category": "arm_m4",
+    "form_factor": "evb",
+    "vcom": "USART7",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip PL485-EK / Harmony 3 BSP pl485_ek Evaluation Kit"
+  },
+  {
+    "id": "ev42j24a",
+    "part": "EV42J24A",
+    "name": "CEC173x 84-Pin Socketed Evaluation Board Kit (EV42J24A)",
+    "device": "cec1736_s0_2zw",
+    "category": "arm_m4",
+    "form_factor": "evb",
+    "vcom": "UART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV42J24A CEC173x 84-Pin Socketed Evaluation Board Kit"
+  },
+  {
+    "id": "ev14t68a",
+    "part": "EV14T68A",
+    "name": "ATA5831-XPRO Sub-GHz RF Xplained Pro Board (EV14T68A)",
+    "device": "ata5831",
+    "category": "avr8",
+    "form_factor": "xpro",
+    "vcom": "SPI",
+    "crystals": {
+      "XOSC": 24305000
+    },
+    "source": "Microchip EV14T68A ATA5831-XPRO Automotive Sub-GHz RF Evaluation Board"
+  },
+  {
+    "id": "ev54d56a",
+    "part": "EV54D56A",
+    "name": "ATA5835-XPRO Sub-GHz RF Xplained Pro Board (EV54D56A)",
+    "device": "ata5835",
+    "category": "avr8",
+    "form_factor": "xpro",
+    "vcom": "SPI",
+    "crystals": {
+      "XOSC": 24305000
+    },
+    "source": "Microchip EV54D56A ATA5835-XPRO Automotive Sub-GHz RF Evaluation Board"
+  },
+  {
+    "id": "ev06z22a",
+    "part": "EV06Z22A",
+    "name": "ATAB5702A PEPS Key Fob Evaluation Board (EV06Z22A)",
+    "device": "ata5702m322",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "SPI",
+    "crystals": {
+      "XOSC": 24305000
+    },
+    "source": "Microchip EV06Z22A ATAB5702A Automotive PEPS Evaluation Board"
+  },
+  {
+    "id": "ata8510-ek1",
+    "part": "ATA8510-EK1",
+    "name": "ATA8510 433.92 MHz Sub-GHz RF Evaluation Kit (ATA8510-EK1)",
+    "device": "ata8510",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "SPI",
+    "crystals": {
+      "XOSC": 24305000
+    },
+    "source": "Microchip ATA8510-EK1 Automotive Sub-GHz RF Evaluation Kit User Guide"
+  },
+  {
+    "id": "atstk500",
+    "part": "ATSTK500",
+    "name": "Atmel STK500 AVR Starter Kit (ATSTK500)",
+    "device": "atmega8515",
+    "category": "avr8",
+    "form_factor": "starter_kit",
+    "vcom": "USART",
+    "crystals": {
+      "XOSC": 3686400
+    },
+    "source": "Atmel/Microchip ATSTK500 AVR Starter Kit User Guide"
+  },
+  {
+    "id": "atstk600",
+    "part": "ATSTK600",
+    "name": "Atmel STK600 AVR Starter Kit (ATSTK600)",
+    "device": "atmega2560",
+    "category": "avr8",
+    "form_factor": "starter_kit",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "source": "Atmel/Microchip ATSTK600 AVR Starter Kit User Guide (ATmega2560 Routing Card)"
+  },
+  {
+    "id": "atavrbutterfly",
+    "part": "ATAVRBUTTERFLY",
+    "name": "Atmel AVR Butterfly Demonstration Kit (ATAVRBUTTERFLY)",
+    "device": "atmega169p",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATAVRBUTTERFLY Evaluation Kit User Guide (DOC4271)"
+  },
+  {
+    "id": "at90usbkey",
+    "part": "AT90USBKEY",
+    "name": "Atmel AT90USBKey USB Evaluation Board (AT90USBKEY)",
+    "device": "at90usb1287",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Atmel/Microchip AT90USBKEY Hardware User Guide (DOC7627)"
+  },
+  {
+    "id": "at90usbkey2",
+    "part": "AT90USBKEY2",
+    "name": "Atmel AT90USBKey2 USB Evaluation Board (AT90USBKEY2)",
+    "device": "at90usb1287",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Atmel/Microchip AT90USBKEY2 Hardware User Guide"
+  },
+  {
+    "id": "atdvk90can1",
+    "part": "ATDVK90CAN1",
+    "name": "Atmel DVK90CAN1 CAN Evaluation Kit (ATDVK90CAN1)",
+    "device": "at90can128",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Atmel/Microchip ATDVK90CAN1 AT90CAN128 Evaluation Kit User Guide"
+  },
+  {
+    "id": "atmega256rfr2-ek",
+    "part": "ATMEGA256RFR2-EK",
+    "name": "ATmega256RFR2 2.4 GHz RF Evaluation Kit (ATMEGA256RFR2-EK)",
+    "device": "atmega256rfr2",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATMEGA256RFR2-EK Evaluation Kit"
+  },
+  {
+    "id": "atmega256rfr2-xstk",
+    "part": "ATMEGA256RFR2-XSTK",
+    "name": "ATmega256RFR2 Xplained Pro Starter Kit (ATMEGA256RFR2-XSTK)",
+    "device": "atmega256rfr2",
+    "category": "avr8",
+    "form_factor": "starter_kit",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATMEGA256RFR2-XSTK Xplained Pro Starter Kit"
+  },
+  {
+    "id": "atzb-256rfr2-xpro",
+    "part": "ATZB-256RFR2-XPRO",
+    "name": "ZigBit ATmega256RFR2 Xplained Pro Extension (ATZB-256RFR2-XPRO)",
+    "device": "atmega256rfr2",
+    "category": "avr8",
+    "form_factor": "xpro",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATZB-256RFR2-XPRO ZigBit Xplained Pro"
+  },
+  {
+    "id": "atmega128rfa1-ek1",
+    "part": "ATMEGA128RFA1-EK1",
+    "name": "ATmega128RFA1 2.4 GHz RF Evaluation Kit (ATMEGA128RFA1-EK1)",
+    "device": "atmega128rfa1",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATMEGA128RFA1-EK1 Evaluation Kit User Guide"
+  },
+  {
+    "id": "atavrrzraven",
+    "part": "ATAVRRZRAVEN",
+    "name": "Atmel AVR RZRAVEN 2.4 GHz Evaluation Kit (ATAVRRZRAVEN)",
+    "device": "atmega1284p",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATAVRRZRAVEN Hardware User's Guide (DOC8117)"
+  },
+  {
+    "id": "atavrrzusbstick",
+    "part": "ATAVRRZUSBSTICK",
+    "name": "Atmel RZUSBSTICK 2.4 GHz USB Stick (ATAVRRZUSBSTICK)",
+    "device": "at90usb1287",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Atmel/Microchip ATAVRRZUSBSTICK Hardware User's Guide"
+  },
+  {
+    "id": "atavrmc100",
+    "part": "ATAVRMC100",
+    "name": "Atmel AVR MC100 BLDC Motor Control Kit (ATAVRMC100)",
+    "device": "at90pwm3b",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Atmel/Microchip ATAVRMC100 BLDC Motor Control Evaluation Kit"
+  },
+  {
+    "id": "atavrmc200",
+    "part": "ATAVRMC200",
+    "name": "Atmel AVR MC200 AC Motor Control Kit (ATAVRMC200)",
+    "device": "at90pwm3b",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "source": "Atmel/Microchip ATAVRMC200 AC Motor Control Evaluation Kit"
+  },
+  {
+    "id": "atavrmc310",
+    "part": "ATAVRMC310",
+    "name": "Atmel AVR MC310 ATmega32M1 Processor Board (ATAVRMC310)",
+    "device": "atmega32m1",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "LIN",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "source": "Atmel/Microchip ATAVRMC310 Motor Control Processor Board"
+  },
+  {
+    "id": "atavrmc320",
+    "part": "ATAVRMC320",
+    "name": "Atmel AVR MC320 CAN/LIN Motor Control Kit (ATAVRMC320)",
+    "device": "atmega32m1",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "LIN",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "source": "Atmel/Microchip ATAVRMC320 Motor Control Starter Kit"
+  },
+  {
+    "id": "atavrmc303",
+    "part": "ATAVRMC303",
+    "name": "Atmel AVR MC303 ATxmega128A1 Processor Board (ATAVRMC303)",
+    "device": "atxmega128a1",
+    "category": "xmega",
+    "form_factor": "evb",
+    "vcom": "USARTC0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "source": "Atmel/Microchip ATAVRMC303 XMEGA Motor Control Processor Board"
+  },
+  {
+    "id": "atavrmc323",
+    "part": "ATAVRMC323",
+    "name": "Atmel AVR MC323 XMEGA Motor Control Kit (ATAVRMC323)",
+    "device": "atxmega128a1",
+    "category": "xmega",
+    "form_factor": "evb",
+    "vcom": "USARTC0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "source": "Atmel/Microchip ATAVRMC323 XMEGA Motor Control Kit"
+  },
+  {
+    "id": "atavrsb100",
+    "part": "ATAVRSB100",
+    "name": "Atmel AVR SB100 Smart Battery Dev Kit (ATAVRSB100)",
+    "device": "atmega406",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "TWI",
+    "crystals": {},
+    "source": "Atmel/Microchip ATAVRSB100 ATmega406 Smart Battery Development Kit"
+  },
+  {
+    "id": "atavrsb200",
+    "part": "ATAVRSB200",
+    "name": "Atmel AVR SB200 Smart Battery Platform (ATAVRSB200)",
+    "device": "atmega16hva",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "SPI",
+    "crystals": {},
+    "source": "Atmel/Microchip ATAVRSB200 Smart Battery Evaluation Platform"
+  },
+  {
+    "id": "atavrsb201",
+    "part": "ATAVRSB201",
+    "name": "Atmel AVR SB201 Smart Battery Eval Kit (ATAVRSB201)",
+    "device": "atmega16hva",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "SPI",
+    "crystals": {},
+    "source": "Atmel/Microchip ATAVRSB201 ATmega16HVA Smart Battery Evaluation Kit"
+  },
+  {
+    "id": "atavrsb202",
+    "part": "ATAVRSB202",
+    "name": "Atmel AVR SB202 Smart Battery Eval Kit (ATAVRSB202)",
+    "device": "atmega32hvb",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "TWI",
+    "crystals": {},
+    "source": "Atmel/Microchip ATAVRSB202 ATmega32HVB Smart Battery Evaluation Kit"
+  },
+  {
+    "id": "atavrdb101",
+    "part": "ATAVRDB101",
+    "name": "Atmel AVR DB101 Graphical LCD Demo Board (ATAVRDB101)",
+    "device": "atmega1281",
+    "category": "avr8",
+    "form_factor": "evb",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATAVRDB101 Graphical LCD Reference Design"
+  },
+  {
+    "id": "atxmega-a1-xpld",
+    "part": "ATXMEGA-A1-XPLD",
+    "name": "XMEGA-A1 Xplained Evaluation Kit (ATXMEGA-A1-XPLD)",
+    "device": "atxmega128a1",
+    "category": "xmega",
+    "form_factor": "evb",
+    "vcom": "USARTC0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATXMEGA-A1-XPLD XMEGA-A1 Xplained User Guide"
+  },
+  {
+    "id": "atzb-x-233-xpro",
+    "part": "ATZB-X-233-XPRO",
+    "name": "ZigBit ATxmega256A3U Xplained Pro Board (ATZB-X-233-XPRO)",
+    "device": "atxmega256a3u",
+    "category": "xmega",
+    "form_factor": "xpro",
+    "vcom": "USARTC0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip ATZB-X-233-XPRO ZigBit Xplained Pro Extension"
+  },
+  {
+    "id": "atsamc20-qtrdemo",
+    "part": "ATSAMC20-QTRDEMO",
+    "name": "SAM C20 QTouch Robustness Demo Kit (ATSAMC20-QTRDEMO)",
+    "device": "atsamc20j18a",
+    "category": "arm_m0p",
+    "form_factor": "evb",
+    "vcom": "SERCOM4",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip ATSAMC20-QTRDEMO SAM C20 QTouch Robustness Evaluation Kit"
+  },
+  {
+    "id": "atsamha1g16a-xpro",
+    "part": "ATSAMHA1G16A-XPRO",
+    "name": "SAM HA1G16A Xplained Pro Evaluation Kit (ATSAMHA1G16A-XPRO)",
+    "device": "atsamha1g16ab",
+    "category": "arm_m0p",
+    "form_factor": "xpro",
+    "vcom": "SERCOM3",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip ATSAMHA1G16A-XPRO / Harmony 3 BSP sam_ha1_xpro"
+  },
+  {
+    "id": "atwinc1500-xstk",
+    "part": "ATWINC1500-XSTK",
+    "name": "ATWINC1500 Wi-Fi Xplained Pro Starter Kit (ATWINC1500-XSTK)",
+    "device": "atsamd21j18a",
+    "category": "arm_m0p",
+    "form_factor": "starter_kit",
+    "vcom": "SERCOM3",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip ATWINC1500-XSTK Wi-Fi Xplained Pro Starter Kit"
+  },
+  {
+    "id": "atbtlc1000-xstk",
+    "part": "ATBTLC1000-XSTK",
+    "name": "ATBTLC1000 BLE Xplained Pro Starter Kit (ATBTLC1000-XSTK)",
+    "device": "atsaml21j18b",
+    "category": "arm_m0p",
+    "form_factor": "starter_kit",
+    "vcom": "SERCOM3",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "source": "Microchip ATBTLC1000-XSTK BLE Xplained Pro Starter Kit"
+  },
+  {
+    "id": "dm320108",
+    "part": "DM320108",
+    "name": "SAMA5D2-PTC-EK Capacitive Touch Evaluation Kit (DM320108)",
+    "device": "atsama5d27",
+    "category": "mpu",
+    "form_factor": "evb",
+    "vcom": "UART1",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Microchip DM320108 SAMA5D2-PTC-EK Evaluation Kit"
+  },
+  {
+    "id": "sama5d31-ek",
+    "part": "SAMA5D31-EK",
+    "name": "SAMA5D31-EK Evaluation Kit (SAMA5D31-EK)",
+    "device": "atsama5d31",
+    "category": "mpu",
+    "form_factor": "evb",
+    "vcom": "DBGU",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip SAMA5D31-EK Evaluation Kit User Guide"
+  },
+  {
+    "id": "sama5d33-ek",
+    "part": "SAMA5D33-EK",
+    "name": "SAMA5D33-EK Evaluation Kit (SAMA5D33-EK)",
+    "device": "atsama5d33",
+    "category": "mpu",
+    "form_factor": "evb",
+    "vcom": "DBGU",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip SAMA5D33-EK Evaluation Kit User Guide"
+  },
+  {
+    "id": "sama5d34-ek",
+    "part": "SAMA5D34-EK",
+    "name": "SAMA5D34-EK Evaluation Kit (SAMA5D34-EK)",
+    "device": "atsama5d34",
+    "category": "mpu",
+    "form_factor": "evb",
+    "vcom": "DBGU",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip SAMA5D34-EK Evaluation Kit User Guide"
+  },
+  {
+    "id": "sama5d35-ek",
+    "part": "SAMA5D35-EK",
+    "name": "SAMA5D35-EK Evaluation Kit (SAMA5D35-EK)",
+    "device": "atsama5d35",
+    "category": "mpu",
+    "form_factor": "evb",
+    "vcom": "DBGU",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip SAMA5D35-EK Evaluation Kit User Guide"
+  },
+  {
+    "id": "sama5d36-ek",
+    "part": "SAMA5D36-EK",
+    "name": "SAMA5D36-EK Evaluation Kit (SAMA5D36-EK)",
+    "device": "atsama5d36",
+    "category": "mpu",
+    "form_factor": "evb",
+    "vcom": "DBGU",
+    "crystals": {
+      "XOSC": 12000000,
+      "XOSC32K": 32768
+    },
+    "source": "Atmel/Microchip SAMA5D36-EK Evaluation Kit User Guide"
+  },
+  {
+    "id": "ev63j76a",
+    "part": "EV63J76A",
+    "name": "SAMA7D65 Curiosity Development Kit (EV63J76A)",
+    "device": "sama7d65",
+    "category": "mpu",
+    "form_factor": "curiosity",
+    "vcom": "FLEXCOM3",
+    "crystals": {
+      "XOSC": 24000000,
+      "XOSC32K": 32768
+    },
+    "source": "Microchip EV63J76A / Zephyr sama7d65_curiosity Board Documentation"
+  }
+]

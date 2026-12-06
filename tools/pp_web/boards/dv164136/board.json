@@ -1,0 +1,32 @@
+{
+  "id": "dv164136",
+  "name": "PIC18 High Pin-Count Development Kit (DV164136)",
+  "part": "DV164136",
+  "device": "pic18f87j11",
+  "category": "pic18",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART1",
+  "source": "Microchip DV164136 PIC18 Development Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 10000000
+  }
+}

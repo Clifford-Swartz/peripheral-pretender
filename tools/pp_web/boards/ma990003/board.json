@@ -1,0 +1,32 @@
+{
+  "id": "ma990003",
+  "name": "CEC1702Q-S1 Crypto Security PIM (MA990003)",
+  "part": "MA990003",
+  "device": "cec1702",
+  "category": "arm_m4",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART0",
+  "source": "Microchip MA990003 CEC1702Q-S1 Plug-In Module",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# ECAN/LIN PICtail Plus Daughter Board (AC164130).
+id: ac164130
+part: AC164130
+name: ECAN/LIN PICtail Plus Daughter Board
+category: daughter
+source: "Microchip ECAN/LIN PICtail Plus Daughter Board User Guide (DS70354)"
+size_mm: [76.2, 50.8]
+origin_mm: [0.0, 50.8]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: can_phy
+    name: MCP2551 High-Speed CAN Transceiver
+    chip: MCP2551
+    bus: can
+    pins:
+      TX: PWM0
+      RX: PWM1
+  - id: lin_phy
+    name: MCP2021 LIN Transceiver with Voltage Regulator
+    chip: MCP2021
+    bus: uart
+    pins:
+      TX: UART_TX
+      RX: UART_RX
+      CS: CS0

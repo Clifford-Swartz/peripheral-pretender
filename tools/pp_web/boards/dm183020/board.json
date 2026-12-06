@@ -1,0 +1,32 @@
+{
+  "id": "dm183020",
+  "name": "PIC18F8720 64/80-Pin TQFP Demo Board (DM183020)",
+  "part": "DM183020",
+  "device": "pic18f8720",
+  "category": "pic18",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "Microchip DM183020 PIC18FXX20 64/80-Pin TQFP Demo Board",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 10000000
+  }
+}

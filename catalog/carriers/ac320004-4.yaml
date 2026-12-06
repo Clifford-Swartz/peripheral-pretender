@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# LAN9303 3-Port Managed Ethernet Switch PHY Daughter Board (AC320004-4).
+id: ac320004-4
+part: AC320004-4
+name: LAN9303 Switch PHY Daughter Board
+category: daughter
+source: "Microchip LAN9303 PHY Switch Daughter Board Information Sheet (AC320004-4)"
+size_mm: [58.0, 44.0]
+origin_mm: [0.0, 44.0]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: eth_switch
+    name: LAN9303 3-Port Managed 10/100 Ethernet Switch (I2C/SMI)
+    chip: LAN9303
+    bus: i2c
+    address: 0x0A
+    pins:
+      SDA: I2C_SDA
+      SCL: I2C_SCL
+      IRQ: INT0
+      NRST: RST0

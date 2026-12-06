@@ -1,0 +1,33 @@
+{
+  "id": "nullbytelabs-circuitbrains-deluxe",
+  "name": "CircuitBrains Deluxe M4 (ATSAMD51J19A)",
+  "part": "CB-DELUXE-M4",
+  "device": "atsamd51j19a",
+  "category": "arm_m4",
+  "form_factor": "breakout",
+  "vendor": "Null Byte Labs",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM5",
+  "source": "adafruit/circuitpython ports/atmel-samd/boards/circuitbrains_deluxe_m4",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "url": "https://github.com/adafruit/circuitpython/tree/main/ports/atmel-samd/boards/circuitbrains_deluxe_m4"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ev18z11a",
+  "name": "PIC16F13276 Curiosity Nano (EV18Z11A)",
+  "part": "EV18Z11A",
+  "device": "pic16f13276",
+  "category": "pic16",
+  "form_factor": "cnano",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV18Z11A PIC16F13276 Curiosity Nano Evaluation Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    26.0
+  ],
+  "size_mm": [
+    72.0,
+    26.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

@@ -1,17 +1,73 @@
 summary:
-  total_kits: 487
-  done_kits: 420
-  target_or_catalog_kits: 67
+  total_kits: 903
+  done_kits: 837
+  target_or_catalog_kits: 66
   carriers_and_wings: 9
   zephyr_mikroe_shields: 42
   pack_index_devices: 3771
 kits:
+- kit: 8086-COMMANDER
+  name: 8086 Consultancy Commander (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: AC164160
   name: AVR-IoT WG Development Board (AC164160)
   device: ATMEGA4808
   pack: ATmega_DFP
   pack_version: 3.6.299
   core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AC164165
+  name: Wi-Fi Smart Device Enablement Kit (AC164165)
+  device: ATSAML21G18B
+  pack: SAML21_DFP
+  pack_version: 3.8.229
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-BLM-BADGE
+  name: Adafruit BLM Badge (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-BLUEFRUIT-MICRO
+  name: Adafruit Bluefruit Micro (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
   status: done
   checked: false
   demand: ''
@@ -36,6 +92,20 @@ kits:
   - tools/pp_web/boards
 - kit: ADAFRUIT-CIRCUIT-PLAYGROUND-EXPRESS
   name: Adafruit Circuit Playground Express (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-CRICKIT-M0
+  name: Adafruit Crickit M0 (ATSAMD21G18A)
   device: ATSAMD21G18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
@@ -90,8 +160,50 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ADAFRUIT-FEATHER-M0-ADALOGGER
+  name: Adafruit Feather M0 Adalogger (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ADAFRUIT-FEATHER-M0-EXPRESS
   name: Adafruit Feather M0 Express (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-FEATHER-M0-LORA
+  name: Adafruit Feather M0 RFM9x LoRa (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-FEATHER-M0-RFM69
+  name: Adafruit Feather M0 RFM69HCW (ATSAMD21G18A)
   device: ATSAMD21G18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
@@ -188,12 +300,40 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ADAFRUIT-HALLOWING-M0
+  name: Adafruit HalloWing M0 Express (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ADAFRUIT-HALLOWING-M4
   name: Adafruit HalloWing M4 Express (ATSAMD51J19A)
   device: ATSAMD51J19A
   pack: SAMD51_DFP
   pack_version: 3.10.283
   core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-ITSYBITSY-32U4-3V3
+  name: Adafruit ItsyBitsy 32u4 3V/8MHz (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
   status: done
   checked: false
   demand: ''
@@ -300,6 +440,118 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ADAFRUIT-METRO-M4-AIRLIFT-LITE
+  name: Adafruit Metro M4 AirLift Lite (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-MONSTER-M4SK
+  name: Adafruit MONSTER M4SK (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-NEOKEY-TRINKEY-M0
+  name: Adafruit NeoKey Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-NEOPIXEL-TRINKEY-M0
+  name: Adafruit NeoPixel Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-NEOTRELLIS-M4
+  name: Adafruit NeoTrellis M4 Express (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-PIRKEY-M0
+  name: Adafruit pIRkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-PIXEL-TRINKEY-M0
+  name: Adafruit Pixel Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-PRO-TRINKET-3V3
+  name: Adafruit Pro Trinket 3V/12MHz (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ADAFRUIT-PRO-TRINKET-5V
   name: Adafruit Pro Trinket 5V/16MHz (ATmega328P)
   device: ATMEGA328P
@@ -314,9 +566,51 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ADAFRUIT-PROXLIGHT-TRINKEY-M0
+  name: Adafruit ProxLight Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-PYBADGE-AIRLIFT-M4
+  name: Adafruit PyBadge AirLift M4 (ATSAMD51J20A)
+  device: ATSAMD51J20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ADAFRUIT-PYBADGE-M4
   name: Adafruit PyBadge M4 Express (ATSAMD51J19A)
   device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-PYGAMER-ADVANCE-M4
+  name: Adafruit PyGamer Advance M4 (ATSAMD51J20A)
+  device: ATSAMD51J20A
   pack: SAMD51_DFP
   pack_version: 3.10.283
   core: Cortex-M4
@@ -356,12 +650,96 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ADAFRUIT-PYPORTAL-M4-TITANO
+  name: Adafruit PyPortal M4 Titano (ATSAMD51J20A)
+  device: ATSAMD51J20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-PYRULER
+  name: Adafruit PyRuler (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ADAFRUIT-QT-PY-M0
   name: Adafruit QT Py M0 (ATSAMD21E18A)
   device: ATSAMD21E18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
   core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-ROTARY-TRINKEY-M0
+  name: Adafruit Rotary Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-SHT4X-TRINKEY-M0
+  name: Adafruit SHT4x Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-SLIDE-TRINKEY-M0
+  name: Adafruit Slide Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ADAFRUIT-TRINKET-3V3
+  name: Adafruit Trinket 3V/8MHz (ATtiny85)
+  device: ATTINY85
+  pack: ATtiny_DFP
+  pack_version: 3.4.278
+  core: AVR8
   status: done
   checked: false
   demand: ''
@@ -398,8 +776,232 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ADAFRUIT-TRRS-TRINKEY-M0
+  name: Adafruit TRRS Trinkey M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ALORIUM-EVO-M51
+  name: AloriumTech Evo M51 FPGA-SAMD51 (ATSAMD51P19A)
+  device: ATSAMD51P19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ALORIUM-HINJ
+  name: Alorium Hinj FPGA-AVR (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ALORIUM-SNO
+  name: Alorium Sno FPGA-AVR (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ALORIUM-XLR8
+  name: Alorium XLR8 FPGA-AVR (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ANARDUINO-MINIWIRELESS
+  name: Anarduino MiniWireless (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AQUILA-ALTAIR
+  name: makerlab.mx Altair Wireless (ATmega256RFR2)
+  device: ATMEGA256RFR2
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ARDUBOY
   name: Arduboy (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUBOY-DEVKIT
+  name: Arduboy DevKit (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-BT-168
+  name: Arduino BT ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-BT-328
+  name: Arduino BT ATmega328P
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-DIECIMILA-168
+  name: Arduino Diecimila ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-DUEMILANOVE-328
+  name: Arduino Duemilanove ATmega328P
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-ESPLORA
+  name: Arduino Esplora (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-ETHERNET
+  name: Arduino Ethernet (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-FIO
+  name: Arduino Fio 3.3V/8MHz (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-INDUSTRIAL-101
+  name: Arduino Industrial 101 (ATmega32U4)
   device: ATMEGA32U4
   pack: ATmega_DFP
   pack_version: 3.6.299
@@ -426,9 +1028,107 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ARDUINO-LEONARDO-ETH
+  name: Arduino Leonardo ETH (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-LILYPAD-168
+  name: Arduino LilyPad ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-LILYPAD-328
+  name: Arduino LilyPad ATmega328P
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ARDUINO-LILYPAD-USB
   name: Arduino LilyPad USB (ATmega32U4)
   device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-M0
+  name: Arduino M0 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-M0-PRO
+  name: Arduino M0 Pro (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-MEGA-1280
+  name: Arduino Mega 1280 (ATmega1280)
+  device: ATMEGA1280
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-MEGA-ADK
+  name: Arduino Mega ADK (ATmega2560)
+  device: ATMEGA2560
   pack: ATmega_DFP
   pack_version: 3.6.299
   core: AVR8
@@ -468,6 +1168,48 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ARDUINO-MINI-168
+  name: Arduino Mini ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-MINI-328
+  name: Arduino Mini 05 ATmega328P
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-MKR-FOX-1200
+  name: Arduino MKR FOX 1200 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ARDUINO-MKR-GSM-1400
   name: Arduino MKR GSM 1400 (ATSAMD21G18A)
   device: ATSAMD21G18A
@@ -498,6 +1240,20 @@ kits:
   - tools/pp_web/boards
 - kit: ARDUINO-MKR-VIDOR-4000
   name: Arduino MKR Vidor 4000 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-MKR-WAN-1300
+  name: Arduino MKR WAN 1300 (ATSAMD21G18A)
   device: ATSAMD21G18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
@@ -580,6 +1336,20 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ARDUINO-NANO-168
+  name: Arduino Nano v2.x ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ARDUINO-NANO-33-IOT
   name: Arduino Nano 33 IoT (ATSAMD21G18A)
   device: ATSAMD21G18A
@@ -608,6 +1378,62 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ARDUINO-NG-168
+  name: Arduino NG ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-NG-8
+  name: Arduino NG ATmega8
+  device: ATMEGA8
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-PRO-MINI-168-3V3
+  name: Arduino Pro Mini 3.3V/8MHz ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-PRO-MINI-168-5V
+  name: Arduino Pro Mini 5V/16MHz ATmega168
+  device: ATMEGA168
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ARDUINO-PRO-MINI-3V3
   name: Arduino Pro Mini 3.3V/8MHz (ATmega328P)
   device: ATMEGA328P
@@ -628,6 +1454,48 @@ kits:
   pack: ATmega_DFP
   pack_version: 3.6.299
   core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-ROBOT-CONTROL
+  name: Arduino Robot Control Board (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-ROBOT-MOTOR
+  name: Arduino Robot Motor Board (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARDUINO-TIAN
+  name: Arduino Tian (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
   status: done
   checked: false
   demand: ''
@@ -692,12 +1560,278 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ARDUINO-YUN-MINI
+  name: Arduino Yun Mini (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ARDUINO-ZERO
   name: Arduino Zero (ATSAMD21G18A)
   device: ATSAMD21G18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
   core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ARTURO182-SERPENTE
+  name: Arturo182 Serpente (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AT90USBKEY
+  name: Atmel AT90USBKey USB Evaluation Board (AT90USBKEY)
+  device: AT90USB1287
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AT90USBKEY2
+  name: Atmel AT90USBKey2 USB Evaluation Board (AT90USBKEY2)
+  device: AT90USB1287
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATA8510-EK1
+  name: ATA8510 433.92 MHz Sub-GHz RF Evaluation Kit (ATA8510-EK1)
+  device: ATA8510
+  pack: ATautomotive_DFP
+  pack_version: 3.1.73
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRBUTTERFLY
+  name: Atmel AVR Butterfly Demonstration Kit (ATAVRBUTTERFLY)
+  device: ATMEGA169P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRDB101
+  name: Atmel AVR DB101 Graphical LCD Demo Board (ATAVRDB101)
+  device: ATMEGA1281
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRMC100
+  name: Atmel AVR MC100 BLDC Motor Control Kit (ATAVRMC100)
+  device: AT90PWM3B
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRMC200
+  name: Atmel AVR MC200 AC Motor Control Kit (ATAVRMC200)
+  device: AT90PWM3B
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRMC303
+  name: Atmel AVR MC303 ATxmega128A1 Processor Board (ATAVRMC303)
+  device: ATXMEGA128A1
+  pack: XMEGAA_DFP
+  pack_version: 2.4.169
+  core: AVR8_XMEGA
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRMC310
+  name: Atmel AVR MC310 ATmega32M1 Processor Board (ATAVRMC310)
+  device: ATMEGA32M1
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRMC320
+  name: Atmel AVR MC320 CAN/LIN Motor Control Kit (ATAVRMC320)
+  device: ATMEGA32M1
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRMC323
+  name: Atmel AVR MC323 XMEGA Motor Control Kit (ATAVRMC323)
+  device: ATXMEGA128A1
+  pack: XMEGAA_DFP
+  pack_version: 2.4.169
+  core: AVR8_XMEGA
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRRZRAVEN
+  name: Atmel AVR RZRAVEN 2.4 GHz Evaluation Kit (ATAVRRZRAVEN)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRRZUSBSTICK
+  name: Atmel RZUSBSTICK 2.4 GHz USB Stick (ATAVRRZUSBSTICK)
+  device: AT90USB1287
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRSB100
+  name: Atmel AVR SB100 Smart Battery Dev Kit (ATAVRSB100)
+  device: ATMEGA406
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRSB200
+  name: Atmel AVR SB200 Smart Battery Platform (ATAVRSB200)
+  device: ATMEGA16HVA
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRSB201
+  name: Atmel AVR SB201 Smart Battery Eval Kit (ATAVRSB201)
+  device: ATMEGA16HVA
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATAVRSB202
+  name: Atmel AVR SB202 Smart Battery Eval Kit (ATAVRSB202)
+  device: ATMEGA32HVB
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
   status: done
   checked: false
   demand: ''
@@ -720,6 +1854,48 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ATBTLC1000-XSTK
+  name: ATBTLC1000 BLE Xplained Pro Starter Kit (ATBTLC1000-XSTK)
+  device: ATSAML21J18B
+  pack: SAML21_DFP
+  pack_version: 3.8.229
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATDVK90CAN1
+  name: Atmel DVK90CAN1 CAN Evaluation Kit (ATDVK90CAN1)
+  device: AT90CAN128
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATMEGA128RFA1-EK1
+  name: ATmega128RFA1 2.4 GHz RF Evaluation Kit (ATMEGA128RFA1-EK1)
+  device: ATMEGA128RFA1
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ATMEGA168PB-XMINI
   name: ATmega168PB Xplained Mini (ATMEGA168PB-XMINI)
   device: ATMEGA168PB
@@ -734,8 +1910,36 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: ATMEGA256RFR2-EK
+  name: ATmega256RFR2 2.4 GHz RF Evaluation Kit (ATMEGA256RFR2-EK)
+  device: ATMEGA256RFR2
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ATMEGA256RFR2-XPRO
   name: ATmega256RFR2 Xplained Pro (ATMEGA256RFR2-XPRO)
+  device: ATMEGA256RFR2
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATMEGA256RFR2-XSTK
+  name: ATmega256RFR2 Xplained Pro Starter Kit (ATMEGA256RFR2-XSTK)
   device: ATMEGA256RFR2
   pack: ATmega_DFP
   pack_version: 3.6.299
@@ -810,6 +2014,20 @@ kits:
   pack: ATmega_DFP
   pack_version: 3.6.299
   core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATSAMC20-QTRDEMO
+  name: SAM C20 QTouch Robustness Demo Kit (ATSAMC20-QTRDEMO)
+  device: ATSAMC20J18A
+  pack: SAMC20_DFP
+  pack_version: 3.6.222
+  core: Cortex-M0+
   status: done
   checked: false
   demand: ''
@@ -994,6 +2212,20 @@ kits:
   engine: pp-qemu
   sources:
   - harmony_bsp_readme
+- kit: ATSAMHA1G16A-XPRO
+  name: SAM HA1G16A Xplained Pro Evaluation Kit (ATSAMHA1G16A-XPRO)
+  device: ATSAMHA1G16AB
+  pack: SAMHA1_DFP
+  pack_version: 2.5.190
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ATSAML21-XPRO-B
   name: SAM L21 Xplained Pro
   device: ATSAML21J18B
@@ -1123,6 +2355,34 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: ATSTK500
+  name: Atmel STK500 AVR Starter Kit (ATSTK500)
+  device: ATMEGA8515
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATSTK600
+  name: Atmel STK600 AVR Starter Kit (ATSTK600)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ATTINY3217-XPRO
   name: ATtiny3217 Xplained Pro
   device: ATtiny3217
@@ -1207,6 +2467,34 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: ATWINC1500-XSTK
+  name: ATWINC1500 Wi-Fi Xplained Pro Starter Kit (ATWINC1500-XSTK)
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATXMEGA-A1-XPLD
+  name: XMEGA-A1 Xplained Evaluation Kit (ATXMEGA-A1-XPLD)
+  device: ATXMEGA128A1
+  pack: XMEGAA_DFP
+  pack_version: 2.4.169
+  core: AVR8_XMEGA
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: ATXMEGA-A1U-XPRO
   name: XMEGA-A1U Xplained Pro (ATXMEGA-A1U-XPRO)
   device: ATXMEGA128A1U
@@ -1269,6 +2557,258 @@ kits:
   pack: XMEGAE_DFP
   pack_version: 2.4.159
   core: AVR8_XMEGA
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATZB-256RFR2-XPRO
+  name: ZigBit ATmega256RFR2 Xplained Pro Extension (ATZB-256RFR2-XPRO)
+  device: ATMEGA256RFR2
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ATZB-X-233-XPRO
+  name: ZigBit ATxmega256A3U Xplained Pro Board (ATZB-X-233-XPRO)
+  device: ATXMEGA256A3U
+  pack: XMEGAA_DFP
+  pack_version: 2.4.169
+  core: AVR8_XMEGA
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AZDUINO-LEDCTRLA
+  name: Azduino LEDCTRLA Light Controller (AVR128DB48)
+  device: AVR128DB48
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AZDUINO-NANODB
+  name: Azduino NanoDB Rev A (AVR128DB32)
+  device: AVR128DB32
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AZDUINO-NANODB-PLUS
+  name: Azduino NanoDB+ (AVR128DB48)
+  device: AVR128DB48
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: AZDUINO-NANODD
+  name: Azduino NanoDD Rev A (AVR64DD32)
+  device: AVR64DD32
+  pack: AVR-Dx_DFP
+  pack_version: 2.8.343
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BDMICRO-VINA-D51
+  name: BDMICRO VINA-D51 (ATSAMD51N20A)
+  device: ATSAMD51N20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BHDYNAMICS-DYNALORA-USB
+  name: BH Dynamics DynaLoRa USB (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BHDYNAMICS-DYNOSSAT-EDU-EPS
+  name: BH Dynamics DynOSSAT-EDU EPS (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BHDYNAMICS-DYNOSSAT-EDU-OBC
+  name: BH Dynamics DynOSSAT-EDU OBC (ATSAMD51J20A)
+  device: ATSAMD51J20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BITWIZARD-RASPDUINO
+  name: BitWizard Raspduino (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BLEEPTRACK-PICOPLANET
+  name: bleeptrack PicoPlanet (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BQ-ZUM-BT-328
+  name: BQ ZUM BT-328 (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BRADANLANESTUDIO-COIN-M0
+  name: Bradan Lane STUDIO Coin M0 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: BSFRANCE-LORA32U4-II
+  name: BSFrance LoRa32u4 II (868/915MHz) (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CANBARDO-SAME70
+  name: CANbardo Dual CAN-FD Board (ATSAME70N20B)
+  device: ATSAME70N20B
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CAPABLEROBOT-USBHUB
+  name: Capable Robot Programmable USB Hub (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CEDARGROVE-STRINGCAR-M0
+  name: Cedar Grove StringCar M0 Express (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
   status: done
   checked: false
   demand: ''
@@ -1403,6 +2943,118 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: CONTROLLINO-MAXI-AUTOMATION
+  name: Controllino Maxi Automation PLC (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CONTROLLINO-MEGA
+  name: Controllino Mega PLC (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: CONTROLLINO-MINI
+  name: Controllino Mini PLC (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DESHIPU-FLUFF-M0
+  name: Radomir Dopieralski Fluff M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DESHIPU-PEWPEW-10
+  name: Radomir Dopieralski PewPew 10.2 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DESHIPU-PEWPEW-LCD
+  name: Radomir Dopieralski PewPew LCD (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DESHIPU-PEWPEW-M4
+  name: Radomir Dopieralski PewPew M4 (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DESHIPU-UGAME10
+  name: Radomir Dopieralski uGame10 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: DIGISPARK-PRO
   name: Digistump Digispark Pro (ATtiny167)
   device: ATTINY167
@@ -1473,6 +3125,20 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: DM320109
+  name: CryptoAuthentication SOIC Xplained Pro Starter Kit (DM320109)
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: DM320111
   name: SAM R34 Xplained Pro
   device: ATSAMR34J18B
@@ -1590,6 +3256,48 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: DT100111
+  name: AVR-BLE IoT Development Board (DT100111)
+  device: ATMEGA3208
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: DWENGO-DWENGUINO
+  name: Dwengo Dwenguino (AT90USB646)
+  device: AT90USB646
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: EA60E74A
+  name: PIC32CZ CA70 Curiosity Ultra Evaluation Board (EA60E74A)
+  device: PIC32CZ2051CA70144
+  pack: PIC32CZ-CA70_DFP
+  pack_version: 1.4.79
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EA71C53A
   name: PIC32CX BZ2 Curiosity Board
   device: WBZ451
@@ -1604,6 +3312,132 @@ kits:
   engine: pp-qemu
   sources:
   - harmony_bsp_readme
+- kit: ELECTRONICCATS-BAST-PRO-MINI-M0
+  name: Electronic Cats Bast Pro Mini M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ELECTRONICCATS-CATWAN-USBSTICK
+  name: Electronic Cats CatWAN USBStick (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ELECTRONICCATS-ESCORNABOT-MAKECH
+  name: Electronic Cats Escornabot Makech (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ELECTRONICCATS-HUNTERCAT-NFC
+  name: Electronic Cats Hunter Cat NFC (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ELECTRONICCATS-MEOW-MEOW
+  name: Electronic Cats Meow Meow (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ELECTRONICCATS-NFC-COPY-CAT
+  name: Electronic Cats NFC Copy Cat (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ELEKTOR-UNO-R4
+  name: Elektor Uno R4 (ATmega328PB)
+  device: ATMEGA328PB
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ENGDUINO-V3
+  name: Engduino 3 (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ENVIRODIY-MAYFLY
+  name: EnviroDIY Mayfly Data Logger (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV06X38A
   name: PIC32CX SG41 Curiosity Ultra
   device: PIC32CX1025SG41128
@@ -1619,6 +3453,20 @@ kits:
   sources:
   - board-targets.yaml
   - harmony_bsp_readme
+- kit: EV06Z22A
+  name: ATAB5702A PEPS Key Fob Evaluation Board (EV06Z22A)
+  device: ATA5702M322
+  pack: ATautomotive_DFP
+  pack_version: 3.1.73
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV09H35A
   name: PIC32CX SG61 Curiosity Ultra
   device: PIC32CX1025SG61128
@@ -1691,6 +3539,20 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: EV14T68A
+  name: ATA5831-XPRO Sub-GHz RF Xplained Pro Board (EV14T68A)
+  device: ATA5831
+  pack: ATautomotive_DFP
+  pack_version: 3.1.73
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV15N46A
   name: PIC32CM MC00 Curiosity Pro
   device: PIC32CM1216MC00048
@@ -1763,6 +3625,20 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: EV18Y33A
+  name: SAMD21 Machine Learning Evaluation Kit with TDK IMU (EV18Y33A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV19J06A
   name: WBZ351 Curiosity
   device: WBZ351
@@ -1948,6 +3824,20 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: EV35Z86A
+  name: 48V AVR Multi-Phase Power Board (EV35Z86A)
+  device: AVR16EB32
+  pack: AVR-Ex_DFP
+  pack_version: 2.12.239
+  core: AVR8X
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV41C56A
   name: PIC32CM LS00 Curiosity Nano+ Touch
   device: PIC32CM5164LS00048
@@ -1962,6 +3852,34 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: EV42J24A
+  name: CEC173x 84-Pin Socketed Evaluation Board Kit (EV42J24A)
+  device: CEC1736_S0_2ZW
+  pack: CEC_DFP
+  pack_version: 2.0.261
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: EV44C93A
+  name: EVB-LAN9252-SAMD51 EtherCAT Evaluation Board (EV44C93A)
+  device: ATSAMD51N20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV44P93A
   name: PIC32CK GC01 Curiosity Ultra
   device: PIC32CK2051GC01144
@@ -1977,6 +3895,20 @@ kits:
   sources:
   - board-targets.yaml
   - harmony_bsp_readme
+- kit: EV45Y33A
+  name: SAMD21 Machine Learning Evaluation Kit with Bosch IMU (EV45Y33A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV47P31A
   name: SAM HA1G17A Xplained Pro
   device: ATSAMHA1G17AB
@@ -2005,6 +3937,20 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: EV50P30A
+  name: EVB-LAN9253-SAMD51 EtherCAT Evaluation Board (EV50P30A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV51S73A
   name: PIC32CZ CA80 Curiosity Ultra
   device: PIC32CZ8110CA80208
@@ -2034,6 +3980,20 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: EV54D56A
+  name: ATA5835-XPRO Sub-GHz RF Xplained Pro Board (EV54D56A)
+  device: ATA5835
+  pack: ATautomotive_DFP
+  pack_version: 3.1.73
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: EV56T44A
   name: PIC32CZ CA70 Curiosity Ultra
   device: PIC32CZ2051CA70144
@@ -2109,6 +4069,20 @@ kits:
   device: PIC32CM1216MC00048
   pack: PIC32CM-MC_DFP
   pack_version: 1.5.244
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: EV65D44A
+  name: USB Power Delivery Software Framework (PSF) Kit (EV65D44A)
+  device: ATSAMD20E16
+  pack: SAMD20_DFP
+  pack_version: 3.7.231
   core: Cortex-M0+
   status: done
   checked: false
@@ -2385,12 +4359,278 @@ kits:
   engine: pp-qemu
   sources:
   - board-targets.yaml
+- kit: FACTS-P1AM-200
+  name: FACTS Engineering P1AM-200 Industrial PLC (ATSAMD51P20A)
+  device: ATSAMD51P20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: FISCHL-USBASP
+  name: USBasp AVR Programmer Stick (ATmega8)
+  device: ATMEGA8
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: FTDUINO
+  name: ftDuino fischertechnik Controller (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: FYSETC-F6-V13
+  name: FYSETC F6 V1.3 3D Printer Board (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: GIMASI-TUINO-096
+  name: Gimasi Tuino 096 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: HEIMANN-HTPA-EVAL
+  name: Heimann HTPA Thermal Eval Board (ATSAME70Q21B)
+  device: ATSAME70Q21B
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ITACA-UCHIP
+  name: Itaca Innovation uChip DIP-16 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: JJSTUDIOS-DATUM-DISTANCE
+  name: J&J Studios datum-Distance (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: JJSTUDIOS-DATUM-IMU
+  name: J&J Studios datum-IMU (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: JJSTUDIOS-DATUM-LIGHT
+  name: J&J Studios datum-Light (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: JJSTUDIOS-DATUM-WEATHER
+  name: J&J Studios datum-Weather (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: KEITHP-SNEKBOARD
+  name: Keith Packard Snekboard (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: KICKSAT-SPRITE-V2B
+  name: KickSat Sprite v2b FemtoSat (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: LIGHTUP-CORE
+  name: LightUp Educational Block (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: LININO-ONE
+  name: Linino One (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: LOWPOWERLAB-CURRENT-RANGER
+  name: LowPowerLab CurrentRanger (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: LOWPOWERLAB-MIGHTYHAT
+  name: LowPowerLab MightyHat (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: LOWPOWERLAB-MOTEINO
   name: LowPowerLab Moteino (ATmega328P)
   device: ATMEGA328P
   pack: ATmega_DFP
   pack_version: 3.6.299
   core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: LOWPOWERLAB-MOTEINO-8MHZ
+  name: LowPowerLab Moteino 8MHz (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: LOWPOWERLAB-MOTEINO-M0
+  name: LowPowerLab Moteino M0 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
   status: done
   checked: false
   demand: ''
@@ -2455,6 +4695,62 @@ kits:
   engine: pp-qemu
   sources:
   - harmony_bsp_readme
+- kit: MA990001
+  name: CEC1712H-B2 Root of Trust PIM (MA990001)
+  device: CEC1712H_B2_SX
+  pack: CEC_DFP
+  pack_version: 2.0.261
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MA990002
+  name: CEC1712H-S2 Soteria-G2 Security PIM (MA990002)
+  device: CEC1712H_S2_SX
+  pack: CEC_DFP
+  pack_version: 2.0.261
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MA990003
+  name: CEC1702Q-S1 Crypto Security PIM (MA990003)
+  device: CEC1702
+  pack: CEC_DFP
+  pack_version: 2.0.261
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MA990004
+  name: CEC1702Q-B2 Crypto Security PIM (MA990004)
+  device: CEC1702
+  pack: CEC_DFP
+  pack_version: 2.0.261
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: MEC-ASSY6941-MEC1653B
   name: MEC17xxEVB ASSY6941 with MEC1653B-NSZ
   device: MEC1653B_B0_SZ
@@ -2553,6 +4849,160 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: MEDIATEK-LINKIT-SMART-7688-DUO
+  name: MediaTek LinkIt Smart 7688 Duo (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-168PA-16M
+  name: Microduino Core 168PA 5V/16MHz (ATmega168P)
+  device: ATMEGA168P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-168PA-8M
+  name: Microduino Core 168PA 3.3V/8MHz (ATmega168P)
+  device: ATMEGA168P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-328P-16M
+  name: Microduino Core 328P 5V/16MHz (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-328P-8M
+  name: Microduino Core 328P 3.3V/8MHz (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-PLUS-1284P-16M
+  name: Microduino Core+ 1284P 5V/16MHz (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-PLUS-1284P-8M
+  name: Microduino Core+ 1284P 3.3V/8MHz (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-PLUS-644PA-16M
+  name: Microduino Core+ 644PA 5V/16MHz (ATmega644P)
+  device: ATMEGA644P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-PLUS-644PA-8M
+  name: Microduino Core+ 644PA 3.3V/8MHz (ATmega644P)
+  device: ATMEGA644P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MICRODUINO-CORE-USB
+  name: Microduino Core USB 5V/16MHz (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: MINI-SAM-M4
+  name: Mini SAM M4 (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: MPFS-DISCO-KIT
   name: PolarFire SoC Discovery Kit (MPFS095T)
   device: MPFS250T
@@ -2579,6 +5029,286 @@ kits:
   wave: 1
   wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
   engine: pp-qemu-riscv
+  sources:
+  - tools/pp_web/boards
+- kit: NADDAREEL-CP32-M4
+  name: Nadda-Reel CP32-M4 (ATSAMD51J20A)
+  device: ATSAMD51J20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NDGARAGE-FEATHERSNOW-V2
+  name: ndGarage nBit6 FeatherSnow v2 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NICAI-BOB3
+  name: nicai-systems BOB3 Coding Bot (ATmega88)
+  device: ATMEGA88
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NICAI-NIBO2
+  name: nicai-systems NIBO 2 Robot (ATmega128)
+  device: ATMEGA128
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NICAI-NIBOBEE
+  name: nicai-systems NIBObee Robot (ATmega16)
+  device: ATMEGA16
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NICAI-NIBOBEE-1284
+  name: nicai-systems NIBObee Tuning Kit (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NICAI-NIBOBURGER
+  name: nicai-systems NIBO burger Robot (ATmega16)
+  device: ATMEGA16
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NICAI-NIBOBURGER-1284
+  name: nicai-systems NIBO burger Tuning Kit (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NULLBYTELABS-CIRCUITBRAINS-BASIC
+  name: CircuitBrains Basic M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: NULLBYTELABS-CIRCUITBRAINS-DELUXE
+  name: CircuitBrains Deluxe M4 (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: OAKDEVTECH-CP-SAPLING-M0
+  name: Oak Dev Tech CP Sapling M0 (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-OLIMEXINO-328
+  name: Olimex OLIMEXINO-328 (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-OLIMEXINO-32U4
+  name: Olimex OLIMEXINO-32U4 (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-OLIMEXINO-NANO
+  name: Olimex OLIMEXINO-NANO (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: OPENENERGYMONITOR-EMONPI
+  name: OpenEnergyMonitor emonPi (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: OSO-OPEN-BOOK-M4
+  name: Oddly Specific Objects Open Book Feather (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PANSTAMP-AVR
+  name: PanStamp AVR Wireless Module (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PANUCATT-AZTEEG-X1
+  name: Panucatt Azteeg X1 (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PANUCATT-AZTEEG-X3
+  name: Panucatt Azteeg X3 (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PANUCATT-AZTEEG-X3-PRO
+  name: Panucatt Azteeg X3 Pro (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
   sources:
   - tools/pp_web/boards
 - kit: PIC32CM-PL10-CNANO
@@ -2665,6 +5395,20 @@ kits:
   engine: pp-qemu-riscv
   sources:
   - tools/pp_web/boards
+- kit: PINOCCIO-SCOUT
+  name: Pinoccio Scout Mesh Board (ATmega256RFR2)
+  device: ATMEGA256RFR2
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: PL360G55CB-EK
   name: PL360G55CB Evaluation Board
   device: SAMG55J19
@@ -2693,8 +5437,106 @@ kits:
   engine: pp-qemu
   sources:
   - harmony_bsp_readme
+- kit: POLOLU-3PI-PLUS-32U4
+  name: Pololu 3pi+ 32U4 Robot (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: POLOLU-A-STAR-328PB
+  name: Pololu A-Star 328PB Micro 5V/16MHz (ATmega328PB)
+  device: ATMEGA328PB
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: POLOLU-A-STAR-32U4
   name: Pololu A-Star 32U4 (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: POLOLU-BALBOA-32U4
+  name: Pololu Balboa 32U4 Balancing Robot (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: POLOLU-ROMI-32U4
+  name: Pololu Romi 32U4 Control Board (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: POLOLU-ZUMO-32U4
+  name: Pololu Zumo 32U4 Robot (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PRINTRBOT-PRINTRBOARD-REVF
+  name: Printrbot Printrboard Rev F (AT90USB1286)
+  device: AT90USB1286
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PRUSA-MMU2-CONTROL
+  name: Prusa i3 MK3 Multi Material 2.0 Control (ATmega32U4)
   device: ATMEGA32U4
   pack: ATmega_DFP
   pack_version: 3.6.299
@@ -2721,11 +5563,263 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: PUNCHTHROUGH-LIGHTBLUE-BEAN
+  name: Punch Through LightBlue Bean (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PUNCHTHROUGH-LIGHTBLUE-BEAN-PLUS
+  name: Punch Through LightBlue Bean Plus (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PYCUBED-SAM32
+  name: SAM32 v26 Dual-MCU Board (ATSAMD51J20A)
+  device: ATSAMD51J20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: PYCUBED-V05
+  name: PyCubed v05 CubeSat Flight Computer (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: PYKIT
   name: Curiosity PyKit Explorer (CircuitPython)
   device: ATSAME51J20A
   pack: SAME51_DFP
   pack_version: 3.10.289
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: QUIRKBOT
+  name: Quirkbot Interactive Toy (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REDBEARLAB-BLEND
+  name: RedBearLab Blend BLE (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REDBEARLAB-BLEND-MICRO-16M
+  name: RedBearLab Blend Micro 16MHz (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REDBEARLAB-BLEND-MICRO-8M
+  name: RedBearLab Blend Micro 3.3V/8MHz (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REPRAP-GEN7-V15
+  name: RepRap Gen7 v1.5 (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REPRAP-MELZI
+  name: RepRap Melzi v2.0 3D Printer Controller (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REPRAP-RAMBO
+  name: RepRap RAMBo 3D Printer Controller (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REPRAP-SANGUINOLOLU-13A
+  name: RepRap Sanguinololu 1.3a (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REPRAPDISCOUNT-RUMBA
+  name: RepRapDiscount RUMBA 3D Printer Board (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: REPRAPWORLD-MINITRONICS-V2
+  name: ReprapWorld Minitronics v2.0 (ATSAMD21J18A)
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ROBOTDYN-MEGA-2560-PRO
+  name: RobotDyn Mega 2560 Pro Embed (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ROBOTDYN-NANO-V3
+  name: RobotDyn Nano V3 (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ROBOTDYN-UNO-WIFI-R3
+  name: RobotDyn Uno+WiFi R3 (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ROBOTICSMASTERS-ROBOHAT-MM1-M4
+  name: Robotics Masters Robo HAT MM1 M4 (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
   core: Cortex-M4
   status: done
   checked: false
@@ -2749,12 +5843,152 @@ kits:
   engine: pp-qemu
   sources:
   - harmony_bsp_readme
+- kit: SAMRH707F18-PIM
+  name: SAMRH707F18 Motor Control PIM (SAMRH707F18-PIM)
+  device: ATSAMRH707F18A
+  pack: SAMRH707_DFP
+  pack_version: 1.4.194
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: SAMRH71F20-EK
   name: SAMRH71F20 Rad-Hard Evaluation Kit
   device: ATSAMRH71F20C
   pack: SAMRH71_DFP
   pack_version: 2.9.301
   core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SANGUINO-1284P-16M
+  name: Sanguino 16MHz (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SANGUINO-1284P-8M
+  name: Sanguino 8MHz (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SANGUINO-644-16M
+  name: Sanguino 644 16MHz (ATmega644)
+  device: ATMEGA644
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SANGUINO-644-8M
+  name: Sanguino 644 8MHz (ATmega644)
+  device: ATMEGA644
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SANGUINO-644P-16M
+  name: Sanguino 644P 16MHz (ATmega644P)
+  device: ATMEGA644P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SANGUINO-644P-8M
+  name: Sanguino 644P 8MHz (ATmega644P)
+  device: ATMEGA644P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SARFATA-SHIRTTY
+  name: sarfata shIRtty IR Dongle (ATSAMD21E18A)
+  device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SEEEDUINO-CORTEX-M0
+  name: Seeeduino Cortex-M0+ (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SEEEDUINO-FEMTO-M0
+  name: Seeeduino Femto M0 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
   status: done
   checked: false
   demand: ''
@@ -2791,6 +6025,20 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: SEEEDUINO-WIO-LITE-MG126
+  name: Seeeduino Wio Lite MG126 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: SEEEDUINO-WIO-TERMINAL
   name: Seeed Wio Terminal (ATSAMD51P19A)
   device: ATSAMD51P19A
@@ -2819,12 +6067,278 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: SENSEBOX-MCU
+  name: senseBox MCU (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SILICOGNITION-M4-SHIM
+  name: Silicognition M4-Shim (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-AUTONOMO
+  name: SODAQ Autonomo (ATSAMD21J18A)
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-EXPLORER
+  name: SODAQ ExpLoRer (ATSAMD21J18A)
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-GALORA
+  name: SODAQ GaLoRa (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-MBILI
+  name: SODAQ Mbili (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-MOJA
+  name: SODAQ Moja (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-NDOGO
+  name: SODAQ Ndogo (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-ONE
+  name: SODAQ ONE (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-SARA
+  name: SODAQ SARA AFF (ATSAMD21J18A)
+  device: ATSAMD21J18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-SFF
+  name: SODAQ SARA SFF (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SODAQ-TATU
+  name: SODAQ Tatu (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-9DOF-RAZOR-IMU-M0
+  name: SparkFun 9DoF Razor IMU M0 (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: SPARKFUN-ATMEGA128RFA1-DEV
   name: SparkFun ATmega128RFA1 Dev Board (ATmega128RFA1)
   device: ATMEGA128RFA1
   pack: ATmega_DFP
   pack_version: 3.6.299
   core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-DIGITAL-SANDBOX
+  name: SparkFun Digital Sandbox (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-FIO-V3
+  name: SparkFun Fio V3 3.3V/8MHz (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-LILYPAD-LILYMINI
+  name: SparkFun LilyPad LilyMini (ATSAMD11D14AM)
+  device: ATSAMD11D14AM
+  pack: SAMD11_DFP
+  pack_version: 2.7.195
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-LILYPAD-USB-PLUS
+  name: SparkFun LilyPad USB Plus (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-LORASERIAL
+  name: SparkFun LoRaSerial Kit (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-LUMIDRIVE
+  name: SparkFun LUMIDrive LED Driver (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
   status: done
   checked: false
   demand: ''
@@ -2847,8 +6361,64 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: SPARKFUN-MEGA-PRO-3V3
+  name: SparkFun Mega Pro 3.3V/8MHz (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-MEGA-PRO-5V
+  name: SparkFun Mega Pro 5V/16MHz (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-MEGA-PRO-MINI-3V3
+  name: SparkFun Mega Pro Mini 3.3V (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: SPARKFUN-MICROVIEW
   name: SparkFun MicroView OLED (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-OPENLOG
+  name: SparkFun OpenLog Serial Logger (ATmega328P)
   device: ATMEGA328P
   pack: ATmega_DFP
   pack_version: 3.6.299
@@ -2889,9 +6459,37 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: SPARKFUN-QDUINO-MINI
+  name: SparkFun Qduino Mini (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: SPARKFUN-QWIIC-MICRO
   name: SparkFun Qwiic Micro (ATSAMD21E18A)
   device: ATSAMD21E18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-QWIIC-USB-BRIDGE
+  name: SparkFun Qwiic USB Bridge (ATSAMD21G18A)
+  device: ATSAMD21G18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
   core: Cortex-M0+
@@ -2931,6 +6529,20 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: SPARKFUN-REDBOT
+  name: SparkFun RedBot Mainboard (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: SPARKFUN-SAMD21-DEV
   name: SparkFun SAMD21 Dev Breakout (ATSAMD21G18A)
   device: ATSAMD21G18A
@@ -2947,6 +6559,34 @@ kits:
   - tools/pp_web/boards
 - kit: SPARKFUN-SAMD21-MINI
   name: SparkFun SAMD21 Mini Breakout (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-SAMD21-PRO-RF
+  name: SparkFun SAMD21 Pro RF (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-SAMD21-PRO-RF-1W
+  name: SparkFun SAMD21 Pro RF 1W (ATSAMD21G18A)
   device: ATSAMD21G18A
   pack: SAMD21_DFP
   pack_version: 3.9.287
@@ -2987,6 +6627,76 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: SPARKFUN-SERIAL-7SEG
+  name: SparkFun Serial 7-Segment Display (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-SERLCD
+  name: SparkFun Qwiic SerLCD (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: SPELLFOUNDRY-SLEEPY-PI-2
+  name: SpellFoundry Sleepy Pi 2 (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: STACKRDUINO-M0-PRO
+  name: StackRduino M0 PRO (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: TDK-ROBOKIT1
+  name: TDK InvenSense RoboKit 1 (ATSAME70Q21B)
+  device: ATSAME70Q21B
+  pack: SAME70_DFP
+  pack_version: 4.13.292
+  core: Cortex-M7
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: TEENSY-20
   name: PJRC Teensy 2.0 (ATmega32U4)
   device: ATMEGA32U4
@@ -3015,11 +6725,277 @@ kits:
   engine: pp-qemu
   sources:
   - tools/pp_web/boards
+- kit: TGBOARDS-DATALORE-IP-M4
+  name: TG-Boards Datalore IP M4 (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: TINYCIRCUITS-TINYDUINO
+  name: TinyCircuits TinyDuino Processor (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: TINYCIRCUITS-TINYLILY
+  name: TinyCircuits TinyLily Mini Processor (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: TTN-THE-THINGS-UNO
+  name: The Things Network Uno (ATmega32U4)
+  device: ATMEGA32U4
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: UARTLOGGER-II
+  name: Szymon Klause UARTLogger II (ATSAMD51J19A)
+  device: ATSAMD51J19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: UBIQIO-ARDHAT
+  name: ubIQio Ardhat Raspberry Pi HAT (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ULTIMACHINE-EINSY-RAMBO
+  name: UltiMachine Einsy RAMBo 1.1 (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ULTIMACHINE-MINI-RAMBO
+  name: UltiMachine Mini-RAMBo 1.3 (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ULTIMAKER-157
+  name: Ultimaker Electronics 1.5.7 (ATmega2560)
+  device: ATMEGA2560
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WATTEROTT-WATTUINO-PRO-MINI-PB
+  name: Watterott Wattuino Pro Mini PB (ATmega328PB)
+  device: ATMEGA328PB
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WATTEROTT-WATTUINO-RC
+  name: Watterott Wattuino RC (SAMW25) (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
 - kit: WBZ451HPE-CURIOSITY
   name: WBZ451HPE High-Power BLE/Zigbee Curiosity Board
   device: WBZ451H
   pack: PIC32CX-BZ_DFP
   pack_version: 1.4.243
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WICKEDDEVICE-WILDFIRE-V2
+  name: Wicked Device WildFire V2 (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WICKEDDEVICE-WILDFIRE-V3
+  name: Wicked Device WildFire V3 (ATmega1284P)
+  device: ATMEGA1284P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WINTERBLOOM-BIG-HONKING-BUTTON
+  name: Winterbloom Big Honking Button (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WINTERBLOOM-SOL
+  name: Winterbloom Sol Eurorack DAC (ATSAMD51J20A)
+  device: ATSAMD51J20A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
+  core: Cortex-M4
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: WISEN-WHISPER-NODE
+  name: Wisen Talk2 Whisper Node AVR (ATmega328P)
+  device: ATMEGA328P
+  pack: ATmega_DFP
+  pack_version: 3.6.299
+  core: AVR8
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: XINABOX-CC03
+  name: XinaBox CC03 xChip (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: XINABOX-CS11
+  name: XinaBox CS11 xChip (ATSAMD21G18A)
+  device: ATSAMD21G18A
+  pack: SAMD21_DFP
+  pack_version: 3.9.287
+  core: Cortex-M0+
+  status: done
+  checked: false
+  demand: ''
+  wave: 1
+  wave_label: 'Wave 1: Arm Cortex-M / AVR / RISC-V'
+  engine: pp-qemu
+  sources:
+  - tools/pp_web/boards
+- kit: ZOOMAX-LOC-BER-M4
+  name: Zoomax LoC BeR M4 Base Board (ATSAMD51G19A)
+  device: ATSAMD51G19A
+  pack: SAMD51_DFP
+  pack_version: 3.10.283
   core: Cortex-M4
   status: done
   checked: false
@@ -3547,9 +7523,135 @@ kits:
   zephyr_path: boards/atmel/sam0/samr34_xpro
   sources:
   - zephyr
+- kit: 4DSYSTEMS-PICADILLO-35T
+  name: 4D Systems PICadillo 35T (PIC32MX795F512L)
+  device: PIC32MX795F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: BOXTEC-HELVEPIC32
+  name: BOXTEC HelvePic32 (PIC32MX250F128B)
+  device: PIC32MX250F128B
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: BOXTEC-HELVEPIC32-ROBOT
+  name: BOXTEC HelvePic32 Robot (PIC32MX270F256D)
+  device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: BOXTEC-HELVEPIC32-SMD
+  name: BOXTEC HelvePic32 SMD (PIC32MX250F128D)
+  device: PIC32MX250F128D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: BOXTEC-HELVEPIC32-SMD-MX270
+  name: BOXTEC HelvePic32 SMD MX270 (PIC32MX270F256D)
+  device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: CHIPKIT-LENNY
   name: chipKIT Lenny (PIC32MX270F256D)
   device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: CHIPKIT-RGB-STATION
+  name: chipKIT RGB Station (PIC32MX270F256D)
+  device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DATASTATION-MINI
+  name: Makerology DataStation Mini (PIC32MX150F128C)
+  device: PIC32MX150F128C
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DIGILENT-CEREBOT-32MX4
+  name: Digilent Cerebot 32MX4 (PIC32MX460F512L)
+  device: PIC32MX460F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DIGILENT-CEREBOT-32MX7
+  name: Digilent Cerebot 32MX7 (PIC32MX795F512L)
+  device: PIC32MX795F512L
   pack: PIC32MX_DFP
   pack_version: 1.7.380
   core: 32xxxx
@@ -3592,6 +7694,34 @@ kits:
 - kit: DIGILENT-CHIPKIT-MAX32
   name: Digilent chipKIT Max32 (PIC32MX795F512L)
   device: PIC32MX795F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DIGILENT-CHIPKIT-MX3
+  name: Digilent chipKIT MX3 (PIC32MX320F128H)
+  device: PIC32MX320F128H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DIGILENT-CHIPKIT-PRO-MX4
+  name: Digilent chipKIT Pro MX4 (PIC32MX460F512L)
+  device: PIC32MX460F512L
   pack: PIC32MX_DFP
   pack_version: 1.7.380
   core: 32xxxx
@@ -3715,6 +7845,20 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - harmony_bsp_readme
+- kit: DM320003-1
+  name: PIC32 USB Starter Kit (DM320003-1)
+  device: PIC32MX460F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: DM320003-2
   name: PIC32 USB Starter Kit II (DM320003-2)
   device: PIC32MX795F512L
@@ -3855,6 +7999,62 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - tools/pp_web/boards
+- kit: DM320013
+  name: MPLAB Starter Kit for PIC32MX1XX/2XX (DM320013)
+  device: PIC32MX250F128D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DM320014
+  name: PIC32 USB Digital Audio Accessory Board (DM320014)
+  device: PIC32MX250F128B
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DM320015
+  name: PIC32 GUI Development Board with PCAP Touch (DM320015)
+  device: PIC32MX795F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: DM320018
+  name: PIC32 Bluetooth Starter Kit (DM320018)
+  device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: DM320100
   name: PIC32MX1/2/5 Starter Kit
   device: PIC32MX570F512L
@@ -3983,6 +8183,34 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - harmony_bsp_readme
+- kit: DV320032
+  name: PIC32 Bluetooth Audio Development Kit (DV320032)
+  device: PIC32MX470F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: ELEMENT14-CHIPKIT-PI
+  name: Element14 chipKIT Pi (PIC32MX250F128B)
+  device: PIC32MX250F128B
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: EV10R52A
   name: PIC32MK MCA Motor Control DIM
   device: PIC32MK0128MCA048
@@ -4068,6 +8296,20 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - harmony_bsp_readme
+- kit: EV50P56A
+  name: PIC32MZ DA Radial Graphics Development Board (EV50P56A)
+  device: PIC32MZ2064DAS176
+  pack: PIC32MZ-DA_DFP
+  pack_version: 1.7.245
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: EV87D54A
   name: PIC32MZ DA Curiosity
   device: PIC32MZ2064DAR176
@@ -4083,9 +8325,37 @@ kits:
   sources:
   - board-targets.yaml
   - harmony_bsp_readme
+- kit: EV89Y10A
+  name: WFI32E02 High Pin Count Curiosity Board (EV89Y10A)
+  device: WFI32E02
+  pack: PIC32MZ-W_DFP
+  pack_version: 1.12.356
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: FUBARINO-MINI
   name: Fubarino Mini 2.0 (PIC32MX270F256D)
   device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: FUBARINO-MINI-V15
+  name: Fubarino Mini v1.5 (PIC32MX250F128D)
+  device: PIC32MX250F128D
   pack: PIC32MX_DFP
   pack_version: 1.7.380
   core: 32xxxx
@@ -4195,6 +8465,20 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - tools/pp_web/boards
+- kit: MA320014
+  name: PIC32MX270F256D USB/Graphics Explorer 16 PIM (MA320014)
+  device: PIC32MX270F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: MA320015
   name: PIC32MX570F512L CAN/USB Explorer 16 PIM (MA320015)
   device: PIC32MX570F512L
@@ -4279,6 +8563,20 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - tools/pp_web/boards
+- kit: MA320022
+  name: PIC32MX274F256D Bluetooth Audio PIM (MA320022)
+  device: PIC32MX274F256D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: MA320023
   name: PIC32MM0256GPM064 General Purpose Explorer 16/32 PIM (MA320023)
   device: PIC32MM0256GPM064
@@ -4321,11 +8619,53 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - harmony_bsp_readme
+- kit: MIKROE-CLICKER-2-PIC32MX
+  name: MikroElektronika Clicker 2 for PIC32MX (PIC32MX460F512L)
+  device: PIC32MX460F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: MIKROE-FLIP-N-CLICK-MZ
   name: MikroElektronika Flip & Click PIC32MZ (PIC32MZ2048EFH100)
   device: PIC32MZ2048EFH100
   pack: PIC32MZ-EF_DFP
   pack_version: 1.6.179
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-DUINOMITE
+  name: Olimex DuinoMite (PIC32MX795F512H)
+  device: PIC32MX795F512H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-DUINOMITE-MEGA
+  name: Olimex DuinoMite-Mega (PIC32MX795F512H)
+  device: PIC32MX795F512H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
   core: 32xxxx
   status: done
   checked: false
@@ -4349,9 +8689,163 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - tools/pp_web/boards
+- kit: OLIMEX-PIC32-PINGUINO-MICRO
+  name: Olimex PIC32-PINGUINO-MICRO (PIC32MX440F256H)
+  device: PIC32MX440F256H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-PIC32-PINGUINO-MX220
+  name: Olimex PIC32-PINGUINO-MX220 (PIC32MX220F032D)
+  device: PIC32MX220F032D
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-PIC32-PINGUINO-OTG
+  name: Olimex PIC32-PINGUINO-OTG (PIC32MX440F256H)
+  device: PIC32MX440F256H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: OLIMEX-PIC32-T795
+  name: Olimex PIC32-T795 (PIC32MX795F512H)
+  device: PIC32MX795F512H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
 - kit: OPENBCI-32BIT
   name: OpenBCI 32bit Cyton (PIC32MX250F128B)
   device: PIC32MX250F128B
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: PONTECH-NOFIRE
+  name: Pontech NoFire (PIC32MZ2048EFG100)
+  device: PIC32MZ2048EFG100
+  pack: PIC32MZ-EF_DFP
+  pack_version: 1.6.179
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: PONTECH-QUICK240
+  name: Pontech Quick240 (PIC32MX795F512L)
+  device: PIC32MX795F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: PONTECH-UAV100
+  name: Pontech UAV100 (PIC32MX440F512H)
+  device: PIC32MX440F512H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: SCHMALZHAUS-UBW32-MX460
+  name: Schmalz Haus UBW32 MX460 (PIC32MX460F512L)
+  device: PIC32MX460F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: SCHMALZHAUS-UBW32-MX795
+  name: Schmalz Haus UBW32 MX795 (PIC32MX795F512L)
+  device: PIC32MX795F512L
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: SEEED-CUI32STEM
+  name: Seeed Studio CUI32stem (PIC32MX795F512H)
+  device: PIC32MX795F512H
+  pack: PIC32MX_DFP
+  pack_version: 1.7.380
+  core: 32xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 3
+  wave_label: 'Wave 3: PIC32 MIPS'
+  engine: pp-qemu-mips-pic32
+  sources:
+  - tools/pp_web/boards
+- kit: SPARKFUN-CUI32
+  name: SparkFun PIC32 CUI32 Development Stick (PIC32MX440F512H)
+  device: PIC32MX440F512H
   pack: PIC32MX_DFP
   pack_version: 1.7.380
   core: 32xxxx
@@ -4489,6 +8983,90 @@ kits:
   engine: pp-qemu-mips-pic32
   sources:
   - harmony_bsp_dir
+- kit: DM160214
+  name: Lighting Communications Development Platform (DM160214)
+  device: PIC16F1947
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM160228
+  name: Explorer 8 Development Kit (DM160228)
+  device: PIC16F18875
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM160230
+  name: PIC18 PoE Main Board (DM160230)
+  device: PIC18F67J60
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM163011
+  name: PICDEM CAN-LIN 2 Demonstration Board (DM163011)
+  device: PIC18F458
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM163015
+  name: PICDEM CAN-LIN 3 Demonstration Board (DM163015)
+  device: PIC18F8680
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM163022-1
+  name: PICDEM 2 Plus Demo Board (DM163022-1)
+  device: PIC16F1937
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: DM163024
   name: PICDEM.net 2 Ethernet Development Board (DM163024)
   device: PIC18F97J60
@@ -4503,9 +9081,79 @@ kits:
   engine: pp-pic8
   sources:
   - tools/pp_web/boards
+- kit: DM163025
+  name: PICDEM FS USB Demonstration Board (DM163025)
+  device: PIC18F4550
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: DM163025-1
   name: PICDEM FS USB Demo Board (DM163025-1)
   device: PIC18F45K50
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM163028
+  name: PICDEM LCD Demonstration Board (DM163028)
+  device: PIC18F8490
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM163030
+  name: PICDEM LCD 2 Demonstration Board (DM163030)
+  device: PIC18F87J90
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM163046
+  name: PICDEM Lab II Development Platform (DM163046)
+  device: PIC16F1829
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM164126
+  name: Low Pin Count USB Development Kit (DM164126)
+  device: PIC18F14K50
   pack: PIC18F-K_DFP
   pack_version: 1.17.312
   core: 18xxxx
@@ -4531,9 +9179,65 @@ kits:
   engine: pp-pic8
   sources:
   - tools/pp_web/boards
+- kit: DM164130-1
+  name: F1 Evaluation Platform (DM164130-1)
+  device: PIC16LF1937
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM164130-4
+  name: PICkit 44-Pin Demo Board (DM164130-4)
+  device: PIC18F45K20
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM164130-5
+  name: F1 LV Low-Voltage Evaluation Platform (DM164130-5)
+  device: PIC16LF1947
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: DM164130-9
   name: PICkit 3 Low Pin Count Demo Board (DM164130-9)
   device: PIC16F1829
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM164132
+  name: F1 XLP LCD Evaluation Kit (DM164132)
+  device: PIC16LF1907
   pack: PIC12-16F1xxx_DFP
   pack_version: 1.10.270
   core: 16Exxx
@@ -4727,6 +9431,76 @@ kits:
   engine: pp-pic8
   sources:
   - board-targets.yaml
+- kit: DM180021
+  name: MPLAB Starter Kit for PIC18F MCUs (DM180021)
+  device: PIC18F46J50
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM182016-1
+  name: MiWi 2.4 GHz Wireless Demo Kit (DM182016-1)
+  device: PIC18F46J50
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM182016-2
+  name: MiWi 868 MHz Wireless Demo Kit (DM182016-2)
+  device: PIC18F46J50
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM182026
+  name: MPLAB Xpress PIC18F46K42 Evaluation Board (DM182026)
+  device: PIC18F46K42
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM182027
+  name: MPLAB Xpress PIC18F47K40 Evaluation Board (DM182027)
+  device: PIC18F47K40
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: DM182028
   name: PIC18F47K42 Curiosity Nano
   device: PIC18F47K42
@@ -4769,12 +9543,152 @@ kits:
   engine: pp-pic8
   sources:
   - tools/pp_web/boards
+- kit: DM183020
+  name: PIC18F8720 64/80-Pin TQFP Demo Board (DM183020)
+  device: PIC18F8720
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM183021
+  name: PICDEM MC LV Low-Voltage Motor Control Board (DM183021)
+  device: PIC18F2431
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM183022
+  name: PICDEM HPC Explorer Board (DM183022)
+  device: PIC18F8722
+  pack: PIC18Fxxxx_DFP
+  pack_version: 1.8.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: DM183032
   name: PIC18 Explorer Development Board (DM183032)
   device: PIC18F8722
   pack: PIC18Fxxxx_DFP
   pack_version: 1.8.178
   core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM183033
+  name: PIC18 Internet Radio Ethernet Demo Board (DM183033)
+  device: PIC18F67J60
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DM240313
+  name: XLP 8-Bit Development Board (DM240313)
+  device: PIC18F87K22
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DT100112
+  name: PIC-BLE IoT Development Board (DT100112)
+  device: PIC16LF18456
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DV164130
+  name: PICkit 3 Starter Kit (DV164130)
+  device: PIC16F1829
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DV164131
+  name: PICkit 3 Debug Express (DV164131)
+  device: PIC18F45K20
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DV164136
+  name: PIC18 High Pin-Count Development Kit (DV164136)
+  device: PIC18F87J11
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: DV164139-2
+  name: Low Pin Count USB Development Kit with PICkit 3 (DV164139-2)
+  device: PIC16F1459
+  pack: PIC12-16F1xxx_DFP
+  pack_version: 1.10.270
+  core: 16Exxx
   status: done
   checked: false
   demand: ''
@@ -4842,6 +9756,20 @@ kits:
 - kit: EV14L29A
   name: PIC16F17576 Curiosity Nano (EV14L29A)
   device: PIC16F17576
+  pack: PIC16F1xxxx_DFP
+  pack_version: 1.32.471
+  core: 16Exxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: EV18Z11A
+  name: PIC16F13276 Curiosity Nano (EV18Z11A)
+  device: PIC16F13276
   pack: PIC16F1xxxx_DFP
   pack_version: 1.32.471
   core: 16Exxx
@@ -4951,6 +9879,62 @@ kits:
   engine: pp-pic8
   sources:
   - tools/pp_web/boards
+- kit: MA180011
+  name: PIC18F25J10 Explorer PIM (MA180011)
+  device: PIC18F25J10
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: MA180012
+  name: PIC18LF25J10 Explorer PIM (MA180012)
+  device: PIC18LF25J10
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: MA180013
+  name: PIC18F45J10 Explorer PIM (MA180013)
+  device: PIC18F45J10
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: MA180014
+  name: PIC18LF45J10 Explorer PIM (MA180014)
+  device: PIC18LF45J10
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: MA180015
   name: PIC18F87J10 Explorer PIM (MA180015)
   device: PIC18F87J10
@@ -4996,6 +9980,20 @@ kits:
 - kit: MA180021
   name: PIC18F87J50 Full-Speed USB PIM (MA180021)
   device: PIC18F87J50
+  pack: PIC18F-J_DFP
+  pack_version: 1.11.178
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: MA180022
+  name: PIC18F85J90 LCD Explorer PIM (MA180022)
+  device: PIC18F85J90
   pack: PIC18F-J_DFP
   pack_version: 1.11.178
   core: 18xxxx
@@ -5119,6 +10117,34 @@ kits:
   engine: pp-pic8
   sources:
   - tools/pp_web/boards
+- kit: MA180031
+  name: PIC18F46K80 CAN Explorer PIM (MA180031)
+  device: PIC18F46K80
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
+- kit: MA180032
+  name: PIC18F66K80 64-Pin CAN Explorer PIM (MA180032)
+  device: PIC18F66K80
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: MA180033
   name: PIC18F87J94 LCD/USB Explorer PIM (MA180033)
   device: PIC18F87J94
@@ -5175,9 +10201,65 @@ kits:
   engine: pp-pic8
   sources:
   - tools/pp_web/boards
+- kit: MA180037
+  name: PIC18F26K83 CAN Explorer PIM (MA180037)
+  device: PIC18F26K83
+  pack: PIC18F-K_DFP
+  pack_version: 1.17.312
+  core: 18xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 4
+  wave_label: 'Wave 4: 8-bit PIC16/PIC18'
+  engine: pp-pic8
+  sources:
+  - tools/pp_web/boards
 - kit: AC164164
   name: PIC-IoT WG Development Board (AC164164)
   device: PIC24FJ128GA705
+  pack: PIC24F-GA-GB_DFP
+  pack_version: 1.11.479
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM183026-2
+  name: Enhanced mTouch Capacitive Touch Evaluation Kit (DM183026-2)
+  device: PIC24FJ256GB110
+  pack: PIC24F-GA-GB_DFP
+  pack_version: 1.11.479
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM240001
+  name: Explorer 16 Development Board (DM240001)
+  device: PIC24FJ128GA010
+  pack: PIC24F-GA-GB_DFP
+  pack_version: 1.11.479
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM240001-2
+  name: Explorer 16/32 Development Board (DM240001-2)
+  device: PIC24FJ1024GB610
   pack: PIC24F-GA-GB_DFP
   pack_version: 1.11.479
   core: 24xxxx
@@ -5245,6 +10327,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: DM240013-1
+  name: Microstick for 3V PIC24F K-Series (DM240013-1)
+  device: PIC24F16KA102
+  pack: PIC24F-KA-KL-KM_DFP
+  pack_version: 1.6.395
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: DM240013-2
   name: Microstick for PIC24F K-Series (DM240013-2)
   device: PIC24F16KA102
@@ -5301,9 +10397,65 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: DM240311
+  name: XLP 16-Bit Development Board (DM240311)
+  device: PIC24F16KA102
+  pack: PIC24F-KA-KL-KM_DFP
+  pack_version: 1.6.395
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: DM240312
   name: PIC24FJ256DA210 Graphics Development Board (DM240312)
   device: PIC24FJ256DA210
+  pack: PIC24F-DA-GB_DFP
+  pack_version: 1.5.369
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM240314
+  name: LCD Explorer XLP Development Board (DM240314)
+  device: PIC24FJ128GA310
+  pack: PIC24F-GA-GB_DFP
+  pack_version: 1.11.479
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM240315-2
+  name: PIC24FJ256DA210 Remote Control Demo Board (DM240315-2)
+  device: PIC24FJ256DA210
+  pack: PIC24F-DA-GB_DFP
+  pack_version: 1.5.369
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM240316
+  name: ZENA Motion Sensor Demo Board (DM240316)
+  device: PIC24FJ256GB206
   pack: PIC24F-DA-GB_DFP
   pack_version: 1.5.369
   core: 24xxxx
@@ -5357,6 +10509,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: DM330013-2
+  name: Microstick II Development Board (DM330013-2)
+  device: DSPIC33FJ128MC802
+  pack: dsPIC33F-GP-MC_DFP
+  pack_version: 1.5.373
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: DM330014
   name: dsPIC33F Digital Power Starter Kit (DM330014)
   device: DSPIC33FJ16GS504
@@ -5376,6 +10542,34 @@ kits:
   device: DSPIC33FJ16MC102
   pack: dsPIC33F-GP-MC_DFP
   pack_version: 1.5.373
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM330016
+  name: Audio Development Board for dsPIC33E (DM330016)
+  device: DSPIC33EP512MU810
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM330017-2
+  name: MPLAB Starter Kit for Digital Power (DM330017-2)
+  device: DSPIC33EP64GS502
+  pack: dsPIC33E-GS_DFP
+  pack_version: 1.6.409
   core: 33xxxx
   status: done
   checked: false
@@ -5413,11 +10607,81 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: DM330021-2
+  name: dsPICDEM MCLV-2 Low-Voltage Motor Control Board (DM330021-2)
+  device: DSPIC33EP256MC506
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM330022-1
+  name: dsPICDEM MCSM Stepper Motor Control Board (DM330022-1)
+  device: DSPIC33CK64MP105
+  pack: dsPIC33CH-MP_DFP
+  pack_version: 1.16.523
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM330023-2
+  name: dsPICDEM MCHV-2 High-Voltage Motor Control Board (DM330023-2)
+  device: DSPIC33EP256MC506
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM330023-3
+  name: dsPICDEM MCHV-3 High-Voltage Motor Control Board (DM330023-3)
+  device: DSPIC33EP256MC506
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: DM330026
   name: dsPIC33EP128GS808 Digital Power Development Board (DM330026)
   device: DSPIC33EP128GS808
   pack: dsPIC33E-GS_DFP
   pack_version: 1.6.409
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DM330027
+  name: dsPIC33EDV64MC205 3-Phase Motor Control Board (DM330027)
+  device: DSPIC33EDV64MC205
+  pack: dsPIC33EDV-MC-205_DFP
+  pack_version: 1.5.392
   core: 33xxxx
   status: done
   checked: false
@@ -5455,6 +10719,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: DM330029
+  name: dsPIC33 Digital Power Development Board (DM330029)
+  device: DSPIC33CK256MP506
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: DM330030
   name: dsPIC33CK Curiosity
   device: dsPIC33CK256MP508
@@ -5469,6 +10747,76 @@ kits:
   engine: pp-pic16
   sources:
   - board-targets.yaml
+- kit: DM330031
+  name: dsPIC33CK Low-Voltage Motor Control (LVMC) Board (DM330031)
+  device: DSPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DV330100
+  name: dsPIC33CK Low-Voltage Motor Control Bundle (DV330100)
+  device: DSPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: DV330101
+  name: dsPIC33CK Low-Voltage Power Factor Correction Kit (DV330101)
+  device: DSPIC33CK256MP506
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV03J37A
+  name: dsPIC33CK64MC105 Motor Control DIM (EV03J37A)
+  device: DSPIC33CK64MC105
+  pack: dsPIC33CK-MC_DFP
+  pack_version: 1.11.412
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV04L63A
+  name: dsPIC33CK1024MP710 Motor Control DIM (EV04L63A)
+  device: DSPIC33CK1024MP710
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: EV08P02A
   name: dsPIC33CK256MC005 Value Line Curiosity Nano (EV08P02A)
   device: DSPIC33CK256MC005
@@ -5511,12 +10859,96 @@ kits:
   engine: pp-pic16
   sources:
   - board-targets.yaml
+- kit: EV12F76A
+  name: dsPIC33CK Motor Control Starter Kit (EV12F76A)
+  device: DSPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV13F63A
+  name: dsPIC33CK256MC506 Motor Control DIM (EV13F63A)
+  device: DSPIC33CK256MC506
+  pack: dsPIC33CK-MC_DFP
+  pack_version: 1.11.412
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV18H47A
+  name: MCS MCLV-48V-300W Inverter Development Board (EV18H47A)
+  device: DSPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: EV54Y39A
   name: PIC-IoT WA Development Board (EV54Y39A)
   device: PIC24FJ128GA705
   pack: PIC24F-GA-GB_DFP
   pack_version: 1.11.479
   core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV62P66A
+  name: dsPIC33CK256MP508 Motor Control DIM (EV62P66A)
+  device: DSPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV62S33A
+  name: dsPIC33CH512MP508 Dual Motor Control DIM (EV62S33A)
+  device: DSPIC33CH512MP508
+  pack: dsPIC33CH-MP_DFP
+  pack_version: 1.16.523
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: EV76L31A
+  name: dsPIC33CH512MP508 Motor Control DIM (EV76L31A)
+  device: DSPIC33CH512MP508
+  pack: dsPIC33CH-MP_DFP
+  pack_version: 1.16.523
+  core: 33xxxx
   status: done
   checked: false
   demand: ''
@@ -5721,6 +11153,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA240025-2
+  name: PIC24EP512GU814 144-Pin Graphics Explorer PIM (MA240025-2)
+  device: PIC24EP512GU814
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 24xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA240026
   name: PIC24FJ16MC102 Motor Control PIM (MA240026)
   device: PIC24FJ16MC102
@@ -5861,6 +11307,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA330012
+  name: dsPIC33FJ256GP710 80-Pin Explorer 16 PIM (MA330012)
+  device: DSPIC33FJ256GP710
+  pack: dsPIC33F-GP-MC_DFP
+  pack_version: 1.5.373
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA330013
   name: dsPIC33FJ256MC710A Motor Control PIM (MA330013)
   device: DSPIC33FJ256MC710A
@@ -5973,6 +11433,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA330021
+  name: dsPIC33FJ256MC710 Motor Control PIM (MA330021)
+  device: DSPIC33FJ256MC710
+  pack: dsPIC33F-GP-MC_DFP
+  pack_version: 1.5.373
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA330024
   name: dsPIC33FJ64GS610 Digital Power SMPS PIM (MA330024)
   device: DSPIC33FJ64GS610
@@ -5987,11 +11461,53 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA330025-1
+  name: dsPIC33EP512MU810 General Purpose Explorer 16 PIM (MA330025-1)
+  device: DSPIC33EP512MU810
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: MA330025-2
+  name: dsPIC33EP512MU814 144-Pin Graphics Explorer PIM (MA330025-2)
+  device: DSPIC33EP512MU814
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA330026
   name: dsPIC33FJ16MC102 Motor Control PIM (MA330026)
   device: DSPIC33FJ16MC102
   pack: dsPIC33F-GP-MC_DFP
   pack_version: 1.5.373
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: MA330027
+  name: dsPIC33EP512MU810 Dual Motor Control PIM (MA330027)
+  device: DSPIC33EP512MU810
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
   core: 33xxxx
   status: done
   checked: false
@@ -6043,6 +11559,20 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA330031-1
+  name: dsPIC33EP256MC506 External OpAmp Motor Control PIM (MA330031-1)
+  device: DSPIC33EP256MC506
+  pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
+  pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA330031-2
   name: dsPIC33EP256MC506 Motor Control Internal OpAmp PIM (MA330031-2)
   device: DSPIC33EP256MC506
@@ -6076,6 +11606,20 @@ kits:
   device: DSPIC33EP512GM706
   pack: dsPIC33E-GM-GP-MC-GU-MU_DFP
   pack_version: 1.7.401
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: MA330034
+  name: dsPIC33EP64GS502 Digital Power PIM (MA330034)
+  device: DSPIC33EP64GS502
+  pack: dsPIC33E-GS_DFP
+  pack_version: 1.6.409
   core: 33xxxx
   status: done
   checked: false
@@ -6169,11 +11713,53 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA330041-2
+  name: dsPIC33CK256MP508 Internal OpAmp Motor Control PIM (MA330041-2)
+  device: DSPIC33CK256MP508
+  pack: dsPIC33CK-MP_DFP
+  pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA330042
   name: dsPIC33CK256MP508 General Purpose Explorer 16/32 PIM (MA330042)
   device: DSPIC33CK256MP508
   pack: dsPIC33CK-MP_DFP
   pack_version: 1.16.521
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: MA330043
+  name: dsPIC33EP128GS806 Digital Power PIM (MA330043)
+  device: DSPIC33EP128GS806
+  pack: dsPIC33E-GS_DFP
+  pack_version: 1.6.409
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: MA330044
+  name: dsPIC33CH128MP508 Dual-Core Digital Power PIM (MA330044)
+  device: DSPIC33CH128MP508
+  pack: dsPIC33CH-MP_DFP
+  pack_version: 1.16.523
   core: 33xxxx
   status: done
   checked: false
@@ -6267,8 +11853,36 @@ kits:
   engine: pp-pic16
   sources:
   - tools/pp_web/boards
+- kit: MA330050-2
+  name: dsPIC33CK64MP105 Internal OpAmp Motor Control PIM (MA330050-2)
+  device: DSPIC33CK64MP105
+  pack: dsPIC33CH-MP_DFP
+  pack_version: 1.16.523
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
 - kit: MA330051-1
   name: dsPIC33CK64MC105 External OpAmp Motor Control PIM (MA330051-1)
+  device: DSPIC33CK64MC105
+  pack: dsPIC33CK-MC_DFP
+  pack_version: 1.11.412
+  core: 33xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 5
+  wave_label: 'Wave 5: 16/32-bit PIC24 & dsPIC33'
+  engine: pp-pic16
+  sources:
+  - tools/pp_web/boards
+- kit: MA330051-2
+  name: dsPIC33CK64MC105 Internal OpAmp Motor Control PIM (MA330051-2)
   device: DSPIC33CK64MC105
   pack: dsPIC33CK-MC_DFP
   pack_version: 1.11.412
@@ -6342,6 +11956,20 @@ kits:
   device: ATSAMA5D36
   pack: SAMA5D3_DFP
   pack_version: 1.0.172
+  core: Cortex-A5
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
+- kit: DM320108
+  name: SAMA5D2-PTC-EK Capacitive Touch Evaluation Kit (DM320108)
+  device: ATSAMA5D27
+  pack: SAMA5D2_DFP
+  pack_version: 1.17.292
   core: Cortex-A5
   status: done
   checked: false
@@ -6435,6 +12063,20 @@ kits:
   engine: pp-qemu-arm-mpu
   sources:
   - board-targets.yaml
+- kit: EV63J76A
+  name: SAMA7D65 Curiosity Development Kit (EV63J76A)
+  device: SAMA7D65
+  pack: SAMA7D65_DFP
+  pack_version: 1.13.139
+  core: Cortex-A7
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
 - kit: EV75M38A
   name: SAMA7D65 Curiosity Pro
   device: SAMA7D65
@@ -6449,6 +12091,76 @@ kits:
   engine: pp-qemu-arm-mpu
   sources:
   - board-targets.yaml
+- kit: SAMA5D31-EK
+  name: SAMA5D31-EK Evaluation Kit (SAMA5D31-EK)
+  device: ATSAMA5D31
+  pack: SAMA5D3_DFP
+  pack_version: 1.0.172
+  core: Cortex-A5
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
+- kit: SAMA5D33-EK
+  name: SAMA5D33-EK Evaluation Kit (SAMA5D33-EK)
+  device: ATSAMA5D33
+  pack: SAMA5D3_DFP
+  pack_version: 1.0.172
+  core: Cortex-A5
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
+- kit: SAMA5D34-EK
+  name: SAMA5D34-EK Evaluation Kit (SAMA5D34-EK)
+  device: ATSAMA5D34
+  pack: SAMA5D3_DFP
+  pack_version: 1.0.172
+  core: Cortex-A5
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
+- kit: SAMA5D35-EK
+  name: SAMA5D35-EK Evaluation Kit (SAMA5D35-EK)
+  device: ATSAMA5D35
+  pack: SAMA5D3_DFP
+  pack_version: 1.0.172
+  core: Cortex-A5
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
+- kit: SAMA5D36-EK
+  name: SAMA5D36-EK Evaluation Kit (SAMA5D36-EK)
+  device: ATSAMA5D36
+  pack: SAMA5D3_DFP
+  pack_version: 1.0.172
+  core: Cortex-A5
+  status: done
+  checked: false
+  demand: ''
+  wave: 6
+  wave_label: 'Wave 6: Arm Linux MPUs'
+  engine: pp-qemu-arm-mpu
+  sources:
+  - tools/pp_web/boards
 - kit: BSP_SAM_A7D65_CURIOSITY_PRO
   name: '[SAMA7D65 Curiosity Pro Development Board]()'
   device: SAMA7D65
@@ -6564,6 +12276,48 @@ kits:
   engine: tbd
   sources:
   - tools/pp_web/boards
+- kit: DM300020
+  name: dsPICDEM MC1 Motor Control Development Board (DM300020)
+  device: DSPIC30F6010
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: DM300023
+  name: dsPICDEM SMPS Buck Development Board (DM300023)
+  device: DSPIC30F2020
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: DM300024
+  name: dsPICDEM 1.1 Plus General Purpose Board (DM300024)
+  device: DSPIC30F6014A
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
 - kit: DT100126
   name: SAM9X60-EK Evaluation Kit
   device: SAM9X60
@@ -6626,6 +12380,90 @@ kits:
   pack: SAM9X6_DFP
   pack_version: 1.16.283
   core: other
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - harmony_bsp_readme
+- kit: MA300011
+  name: dsPIC30F6014 80-Pin PIM (MA300011)
+  device: DSPIC30F6014
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: MA300012
+  name: dsPIC30F6012 64-Pin PIM (MA300012)
+  device: DSPIC30F6012
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: MA300014
+  name: dsPIC30F6014A 80-Pin PIM (MA300014)
+  device: DSPIC30F6014A
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: MA300015
+  name: dsPIC30F6010A 80-Pin Motor Control PIM (MA300015)
+  device: DSPIC30F6010A
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: MA300016
+  name: dsPIC30F2023 SMPS Digital Power PIM (MA300016)
+  device: DSPIC30F2023
+  pack: dsPIC30F_DFP
+  pack_version: 1.6.395
+  core: 30xxxx
+  status: done
+  checked: false
+  demand: ''
+  wave: 7
+  wave_label: 'Wave 7: Other / Triage'
+  engine: tbd
+  sources:
+  - tools/pp_web/boards
+- kit: PL485-EK
+  name: PL485 Evaluation Kit
+  device: PL485
+  pack: ''
+  pack_version: ''
+  core: unknown
   status: done
   checked: false
   demand: ''
@@ -6760,20 +12598,6 @@ kits:
   engine: tbd
   sources:
   - harmony_bsp_dir
-- kit: PL485-EK
-  name: PL485 Evaluation Kit
-  device: PL485
-  pack: ''
-  pack_version: ''
-  core: unknown
-  status: catalog
-  checked: false
-  demand: ''
-  wave: 7
-  wave_label: 'Wave 7: Other / Triage'
-  engine: tbd
-  sources:
-  - harmony_bsp_readme
 - kit: ZEPHYR_EV11L78A
   name: ev11l78a
   device: ''

@@ -1,0 +1,32 @@
+{
+  "id": "ev42j24a",
+  "name": "CEC173x 84-Pin Socketed Evaluation Board Kit (EV42J24A)",
+  "part": "EV42J24A",
+  "device": "cec1736_s0_2zw",
+  "category": "arm_m4",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART0",
+  "source": "Microchip EV42J24A CEC173x 84-Pin Socketed Evaluation Board Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

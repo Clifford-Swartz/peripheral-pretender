@@ -20,6 +20,8 @@ VERIFIED_PATH = ROOT / "catalog" / "chips-renode-verified.json"
 MANIFESTS = [
     ("microchip_official", ROOT / "scripts" / "boards_wave_microchip_official.json"),
     ("ecosystem", ROOT / "scripts" / "boards_wave_ecosystem.json"),
+    ("microchip_official_2", ROOT / "scripts" / "boards_wave_microchip_official_2.json"),
+    ("ecosystem_2", ROOT / "scripts" / "boards_wave_ecosystem_2.json"),
 ]
 
 PALETTE = {

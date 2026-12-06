@@ -1,0 +1,33 @@
+{
+  "id": "reprap-gen7-v15",
+  "name": "RepRap Gen7 v1.5 (ATmega1284P)",
+  "part": "GEN7-15",
+  "device": "atmega1284p",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "RepRap",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "MarlinFirmware/Marlin BOARD_GEN7_14",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 20000000
+  },
+  "url": "https://reprap.org/wiki/Gen7_Board_1.5"
+}

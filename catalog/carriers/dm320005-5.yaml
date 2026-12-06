@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Multimedia Expansion Board II (MEB II, DM320005-5) carrier for PIC32 Starter Kits.
+id: dm320005-5
+part: DM320005-5
+name: Multimedia Expansion Board II (MEB II)
+category: carrier
+source: "Microchip Multimedia Expansion Board II (MEB II) User Guide (DS70005148)"
+size_mm: [142.0, 114.0]
+origin_mm: [0.0, 114.0]
+host_socket:
+  kind: pim_100
+  place_mm: [18.0, 48.0, 0]
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: audio_codec
+    name: AK4953A 24-bit Stereo Audio Codec
+    chip: AK4953A
+    bus: i2c
+    address: 0x1A
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL, RST: RST0}
+  - id: touch
+    name: maXTouch 4.3" WQVGA PCAP Capacitive Touch Controller
+    chip: MXT336T
+    bus: i2c
+    address: 0x4A
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL, INT: INT0}
+  - id: lcd
+    name: 4.3" 480x272 WQVGA TFT LCD Display Panel
+    chip: TM4301B
+    bus: parallel
+    pins: {RS: LCD_RS, EN: LCD_EN, RW: LCD_RW, BL: PWM0}
+  - id: wifi
+    name: MRF24WN0MA 802.11 b/g/n Wi-Fi Module
+    chip: MRF24WN0MA
+    bus: spi
+    pins: {MOSI: SPI_MOSI, MISO: SPI_MISO, SCK: SPI_SCK, CS: CS0, INT: INT1, RST: RST1}
+  - id: sd_card
+    name: microSD Card Slot (SPI mode)
+    chip: SD_CARD
+    bus: spi
+    pins: {MOSI: SPI_MOSI, MISO: SPI_MISO, SCK: SPI_SCK, CS: CS1}
+  - id: bt_hci
+    name: Bluetooth HCI Transceiver (UART)
+    chip: BT_HCI
+    bus: uart
+    pins: {TX: UART_TX, RX: UART_RX}
+  - id: temp
+    name: Analog Temperature Sensor
+    chip: MCP9700A
+    bus: analog
+    pins: {OUT: TEMP_AN}

@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# WINC3400 Wi-Fi + BLE Network Controller Xplained Pro Wing (ATWINC3400-XPRO).
+id: atwinc3400-xpro
+part: ATWINC3400-XPRO
+name: WINC3400 Wi-Fi/BLE Xplained Pro Wing
+category: wing
+source: "Microchip ATWINC3400-XPRO User Guide (DS50002702 / Atmel-42718)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: wifi
+    name: ATWINC3400-MR210CA 802.11 b/g/n Wi-Fi Network Controller
+    chip: ATWINC3400
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      CHIP_EN: SPI_SS_B
+      RESETN: PWM-
+  - id: ble_hci
+    name: ATWINC3400 BLE Host Control Interface (UART)
+    chip: ATWINC3400_BLE
+    bus: uart
+    pins:
+      TX: UART_TX
+      RX: UART_RX
+      CTS: GPIO1
+      RTS: GPIO2
+  - id: crypto
+    name: ATECC508A CryptoAuthentication Device
+    chip: ATECC508A
+    bus: i2c
+    address: 0x60
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

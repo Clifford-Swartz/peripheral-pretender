@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT7 Xplained Pro Water-Tolerant Self-Cap Touch Wing (ATQT7-XPRO).
+id: atqt7-xpro
+part: ATQT7-XPRO
+name: QT7 Xplained Pro Self-Cap Touch Wing
+category: wing
+source: "Microchip QT7 Xplained Pro User Guide (DS40001925)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: slider
+    name: Water-Tolerant Self-Cap Slider + 2 Buttons (Driven Shield+)
+    chip: PTC_DRIVEN_SHIELD
+    bus: touch
+    pins: {Y0: ADC+, Y1: ADC-, SHIELD: GPIO1, BTN: GPIO2}
+  - id: leds
+    name: 8-LED Feedback Bar
+    chip: LED_BAR_8
+    bus: gpio
+    active_low: true
+    pins: {LED0: PWM+, LED1: PWM-, LED2: IRQ}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

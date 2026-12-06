@@ -1,0 +1,33 @@
+{
+  "id": "arduino-mega-1280",
+  "name": "Arduino Mega 1280 (ATmega1280)",
+  "part": "A000008-1280",
+  "device": "atmega1280",
+  "category": "avr8",
+  "form_factor": "arduino_mega",
+  "vendor": "Arduino",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/megaatmega1280.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.3
+  ],
+  "size_mm": [
+    101.6,
+    53.3
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.arduino.cc/en/Main/ArduinoBoardMega2560"
+}

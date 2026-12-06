@@ -1,0 +1,29 @@
+{
+  "id": "dv164131",
+  "name": "PICkit 3 Debug Express (DV164131)",
+  "part": "DV164131",
+  "device": "pic18f45k20",
+  "category": "pic18",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART",
+  "source": "Microchip DV164131 PICkit 3 Debug Express User's Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

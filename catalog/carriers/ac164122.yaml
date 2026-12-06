@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# SD and MMC Card PICtail Plus Daughter Board (AC164122).
+id: ac164122
+part: AC164122
+name: SD & MMC Card PICtail Plus Daughter Board
+category: daughter
+source: "Microchip SD/MMC PICtail Plus Daughter Board Information Sheet (DS51583)"
+size_mm: [65.0, 48.0]
+origin_mm: [0.0, 48.0]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: sd_card
+    name: SD / MMC Memory Card Slot (SPI mode)
+    chip: SD_CARD
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: CS0
+      CD: INT0
+      WP: INT1

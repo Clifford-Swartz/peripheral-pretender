@@ -1,0 +1,32 @@
+{
+  "id": "atavrmc310",
+  "name": "Atmel AVR MC310 ATmega32M1 Processor Board (ATAVRMC310)",
+  "part": "ATAVRMC310",
+  "device": "atmega32m1",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "LIN",
+  "source": "Atmel/Microchip ATAVRMC310 Motor Control Processor Board",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "ata8510-ek1",
+  "name": "ATA8510 433.92 MHz Sub-GHz RF Evaluation Kit (ATA8510-EK1)",
+  "part": "ATA8510-EK1",
+  "device": "ata8510",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SPI",
+  "source": "Microchip ATA8510-EK1 Automotive Sub-GHz RF Evaluation Kit User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 24305000
+  }
+}

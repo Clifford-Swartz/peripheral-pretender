@@ -1,0 +1,29 @@
+{
+  "id": "ma180014",
+  "name": "PIC18LF45J10 Explorer PIM (MA180014)",
+  "part": "MA180014",
+  "device": "pic18lf45j10",
+  "category": "pic18",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART1",
+  "source": "Microchip MA180014 PIC18LF45J10 Plug-In Module",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

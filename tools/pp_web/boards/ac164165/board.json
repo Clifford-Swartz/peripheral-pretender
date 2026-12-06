@@ -1,0 +1,32 @@
+{
+  "id": "ac164165",
+  "name": "Wi-Fi Smart Device Enablement Kit (AC164165)",
+  "part": "AC164165",
+  "device": "atsaml21g18b",
+  "category": "arm_m0p",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM3",
+  "source": "Microchip AC164165 Wi-Fi Smart Device Enablement Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

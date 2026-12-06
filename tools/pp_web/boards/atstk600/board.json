@@ -1,0 +1,32 @@
+{
+  "id": "atstk600",
+  "name": "Atmel STK600 AVR Starter Kit (ATSTK600)",
+  "part": "ATSTK600",
+  "device": "atmega2560",
+  "category": "avr8",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Atmel/Microchip ATSTK600 AVR Starter Kit User Guide (ATmega2560 Routing Card)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  }
+}

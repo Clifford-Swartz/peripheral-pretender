@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+  <rect x="16" y="16" width="768" height="448" rx="18" fill="#2d1b4e" stroke="#a855f7" stroke-width="4"/>
+  <rect x="275" y="146" width="250" height="184" rx="10" fill="#11161f" stroke="#7d8590" stroke-width="2"/>
+  <circle cx="300" cy="172" r="7" fill="#a855f7"/>
+  <text x="400" y="230" fill="#e6edf3" font-family="monospace" font-size="17" font-weight="bold" text-anchor="middle">ATMEGA168P</text>
+  <text x="400" y="256" fill="#8b949e" font-family="monospace" font-size="12" text-anchor="middle">MICRODUINO · BREAKOUT · RENODE 1.17</text>
+  <text x="48" y="64" fill="#f0f6fc" font-family="sans-serif" font-size="22" font-weight="bold">MD-CORE-168PA-5V</text>
+  <text x="48" y="92" fill="#c9d1d9" font-family="sans-serif" font-size="14">Microduino Core 168PA 5V/16MHz (ATmega168P)</text>
+  <circle cx="712" cy="96" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+  <text x="712" y="124" fill="#fde68a" font-family="monospace" font-size="11" text-anchor="middle">LED0</text>
+  <rect x="688" y="346" width="48" height="48" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+  <circle cx="712" cy="370" r="12" fill="#6e7681"/>
+  <text x="712" y="414" fill="#c9d1d9" font-family="monospace" font-size="11" text-anchor="middle">SW0</text>
+  <rect x="48" y="388" width="300" height="36" rx="6" fill="#0d1117" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="198" y="411" fill="#a855f7" font-family="monospace" font-size="12" text-anchor="middle">USART0</text>
+</svg>

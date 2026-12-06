@@ -1,0 +1,33 @@
+{
+  "id": "arduino-robot-control",
+  "name": "Arduino Robot Control Board (ATmega32U4)",
+  "part": "A000078-CTRL",
+  "device": "atmega32u4",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Arduino",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "platformio/platform-atmelavr boards/robotControl.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.arduino.cc/en/Main/Robot"
+}

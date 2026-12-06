@@ -1,0 +1,33 @@
+{
+  "id": "fysetc-f6-v13",
+  "name": "FYSETC F6 V1.3 3D Printer Board (ATmega2560)",
+  "part": "FYSETC-F6-13",
+  "device": "atmega2560",
+  "category": "avr8",
+  "form_factor": "arduino_mega",
+  "vendor": "FYSETC",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/fysetc_f6_13.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.3
+  ],
+  "size_mm": [
+    101.6,
+    53.3
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.fysetc.com/"
+}

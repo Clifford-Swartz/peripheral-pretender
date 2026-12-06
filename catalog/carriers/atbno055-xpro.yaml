@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# BNO055 9-DOF Absolute Orientation Sensor Xplained Pro Wing (ATBNO055-XPRO).
+id: atbno055-xpro
+part: ATBNO055-XPRO
+name: BNO055 9-DOF IMU Xplained Pro Wing
+category: wing
+source: "Microchip BNO055 Xplained Pro User Guide (Atmel-42559 / DS50002674)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: imu
+    name: Bosch BNO055 9-Axis Absolute Orientation IMU
+    chip: BNO055
+    bus: i2c
+    address: 0x28
+    pins:
+      SDA: I2C_SDA
+      SCL: I2C_SCL
+      INT: IRQ
+      RST: GPIO2
+  - id: rgb_r
+    name: RGB Status LED (Red)
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: rgb_g
+    name: RGB Status LED (Green)
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM-}
+  - id: rgb_b
+    name: RGB Status LED (Blue)
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: GPIO1}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

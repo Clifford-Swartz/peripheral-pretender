@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# PL360 Powerline Communications (PLC) Xplained Pro Wing (ATPL360-XPRO).
+id: atpl360-xpro
+part: ATPL360-XPRO
+name: PL360 PLC Xplained Pro Wing
+category: wing
+source: "Microchip PL360-EK / ATPL360-XPRO User Guide (DS50002804)"
+size_mm: [80.0, 55.0]
+origin_mm: [0.0, 55.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: plc_modem
+    name: ATPL360 PRIME / G3-PLC Powerline Modem
+    chip: ATPL360
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      NRST: GPIO1
+      LDO_EN: GPIO2
+      STBY: SPI_SS_B
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

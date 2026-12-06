@@ -1,0 +1,33 @@
+{
+  "id": "ev63j76a",
+  "name": "SAMA7D65 Curiosity Development Kit (EV63J76A)",
+  "part": "EV63J76A",
+  "device": "sama7d65",
+  "category": "mpu",
+  "form_factor": "curiosity",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "FLEXCOM3",
+  "source": "Microchip EV63J76A / Zephyr sama7d65_curiosity Board Documentation",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    55.0
+  ],
+  "size_mm": [
+    85.0,
+    55.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  }
+}

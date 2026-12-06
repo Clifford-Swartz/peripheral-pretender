@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# PROTO1 Xplained Pro Prototyping Extension Wing (ATPROTO1-XPRO).
+id: atproto1-xpro
+part: ATPROTO1-XPRO
+name: PROTO1 Xplained Pro Prototyping Wing
+category: wing
+source: "Microchip PROTO1 Xplained Pro User Guide (Atmel-42077 / DS50002660)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors:
+  ext1:
+    kind: xpro_ext
+    id: EXT Pass-Through
+    ref: J101
+    socket: {at_mm: [56.0, 25.0], rotation: 0}
+    pin_map:
+      ID: ID
+      ADC+: ADC+
+      ADC-: ADC-
+      GPIO1: GPIO1
+      GPIO2: GPIO2
+      PWM+: PWM+
+      PWM-: PWM-
+      IRQ: IRQ
+      SPI_SS_B: SPI_SS_B
+      I2C_SDA: I2C_SDA
+      I2C_SCL: I2C_SCL
+      UART_RX: UART_RX
+      UART_TX: UART_TX
+      SPI_SS_A: SPI_SS_A
+      SPI_MOSI: SPI_MOSI
+      SPI_MISO: SPI_MISO
+      SPI_SCK: SPI_SCK
+pullups: []
+parts:
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

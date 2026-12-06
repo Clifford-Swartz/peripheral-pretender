@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Prototype PICtail Plus Daughter Board (AC164126).
+id: ac164126
+part: AC164126
+name: Prototype PICtail Plus Daughter Board
+category: daughter
+source: "Microchip Prototype PICtail Plus Daughter Board Information Sheet (DS51645)"
+size_mm: [76.2, 50.8]
+origin_mm: [0.0, 50.8]
+host_socket:
+  kind: pim_100
+connectors:
+  pim_out:
+    kind: pim_100
+    id: PICtail Plus Pass-Through
+    ref: J1
+    socket: {at_mm: [38.1, 25.4], rotation: 0}
+    pin_map:
+      I2C_SDA: I2C_SDA
+      I2C_SCL: I2C_SCL
+      SPI_MOSI: SPI_MOSI
+      SPI_MISO: SPI_MISO
+      SPI_SCK: SPI_SCK
+      EEPROM_CS: EEPROM_CS
+      UART_TX: UART_TX
+      UART_RX: UART_RX
+      AN0: AN0
+      AN1: AN1
+      PWM0: PWM0
+      PWM1: PWM1
+      INT0: INT0
+      INT1: INT1
+      RST0: RST0
+      RST1: RST1
+      CS0: CS0
+      CS1: CS1
+      TEMP_AN: TEMP_AN
+      LCD_RS: LCD_RS
+      LCD_EN: LCD_EN
+      LCD_RW: LCD_RW
+pullups: []
+parts: []

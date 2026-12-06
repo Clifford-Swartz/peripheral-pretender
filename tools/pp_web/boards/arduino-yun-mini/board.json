@@ -1,0 +1,33 @@
+{
+  "id": "arduino-yun-mini",
+  "name": "Arduino Yun Mini (ATmega32U4)",
+  "part": "A000108",
+  "device": "atmega32u4",
+  "category": "avr8",
+  "form_factor": "arduino_micro",
+  "vendor": "Arduino",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "platformio/platform-atmelavr boards/yunmini.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.arduino.cc/en/Main/ArduinoBoardYunMini"
+}

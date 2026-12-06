@@ -1,0 +1,32 @@
+{
+  "id": "dm164132",
+  "name": "F1 XLP LCD Evaluation Kit (DM164132)",
+  "part": "DM164132",
+  "device": "pic16lf1907",
+  "category": "pic16",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART",
+  "source": "Microchip DM164132 F1 Evaluation Kit User's Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

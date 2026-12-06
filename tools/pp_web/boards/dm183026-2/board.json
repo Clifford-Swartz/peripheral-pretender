@@ -1,0 +1,32 @@
+{
+  "id": "dm183026-2",
+  "name": "Enhanced mTouch Capacitive Touch Evaluation Kit (DM183026-2)",
+  "part": "DM183026-2",
+  "device": "pic24fj256gb110",
+  "category": "pic24",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip DM183026-2 Enhanced mTouch Capacitive Touch Evaluation Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  }
+}

@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# High-Performance 4.3-inch WQVGA Display Module with maXTouch (AC320005-5).
+id: ac320005-5
+part: AC320005-5
+name: 4.3" WQVGA Display Module with maXTouch
+category: daughter
+source: "Microchip AC320005-5 High-Performance 4.3-inch WQVGA Display Module Information Sheet"
+size_mm: [120.0, 82.0]
+origin_mm: [0.0, 82.0]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: lcd
+    name: TM4301B 4.3" 480x272 WQVGA 24-bit RGB TFT Display
+    chip: TM4301B
+    bus: parallel
+    pins:
+      RS: LCD_RS
+      EN: LCD_EN
+      RW: LCD_RW
+      BL: PWM0
+  - id: touch
+    name: maXTouch mXT336T Capacitive Multi-Touch Controller
+    chip: MXT336T
+    bus: i2c
+    address: 0x4A
+    pins:
+      SDA: I2C_SDA
+      SCL: I2C_SCL
+      CHG: INT0
+      RST: RST0

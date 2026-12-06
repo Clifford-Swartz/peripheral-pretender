@@ -1,0 +1,32 @@
+{
+  "id": "dm164130-1",
+  "name": "F1 Evaluation Platform (DM164130-1)",
+  "part": "DM164130-1",
+  "device": "pic16lf1937",
+  "category": "pic16",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART",
+  "source": "Microchip DM164130-1 F1 Evaluation Platform User's Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

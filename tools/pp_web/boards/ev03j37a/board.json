@@ -1,0 +1,32 @@
+{
+  "id": "ev03j37a",
+  "name": "dsPIC33CK64MC105 Motor Control DIM (EV03J37A)",
+  "part": "EV03J37A",
+  "device": "dspic33ck64mc105",
+  "category": "dspic33",
+  "form_factor": "dim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV03J37A dsPIC33CK64MC105 Motor Control DIM",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    30.0
+  ],
+  "size_mm": [
+    67.6,
+    30.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  }
+}

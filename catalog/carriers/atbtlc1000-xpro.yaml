@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# BTLC1000 Bluetooth Low Energy Xplained Pro Wing (ATBTLC1000-XPRO).
+id: atbtlc1000-xpro
+part: ATBTLC1000-XPRO
+name: BTLC1000 BLE Xplained Pro Wing
+category: wing
+source: "Microchip ATBTLC1000-XPRO User Guide (DS50002847 / Atmel-42538)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: ble
+    name: ATBTLC1000-MR110CA Bluetooth Low Energy 4.1 Module
+    chip: ATBTLC1000
+    bus: uart
+    pins:
+      TX: UART_TX
+      RX: UART_RX
+      WAKEUP: GPIO2
+      CHIP_EN: SPI_SS_B
+      IRQ: IRQ
+  - id: temp_eeprom
+    name: AT30TSE758A Temperature Sensor & 8-Kbit EEPROM
+    chip: AT30TSE758
+    bus: i2c
+    address: 0x4F
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

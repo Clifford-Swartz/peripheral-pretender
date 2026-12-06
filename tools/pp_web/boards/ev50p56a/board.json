@@ -1,0 +1,32 @@
+{
+  "id": "ev50p56a",
+  "name": "PIC32MZ DA Radial Graphics Development Board (EV50P56A)",
+  "part": "EV50P56A",
+  "device": "pic32mz2064das176",
+  "category": "mips",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip EV50P56A / Harmony 3 BSP pic32mz_da_radial_board",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 24000000
+  }
+}

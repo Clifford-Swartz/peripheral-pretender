@@ -1,0 +1,33 @@
+{
+  "id": "prusa-mmu2-control",
+  "name": "Prusa i3 MK3 Multi Material 2.0 Control (ATmega32U4)",
+  "part": "PRUSA-MMU2",
+  "device": "atmega32u4",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Prusa 3D",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "platformio/platform-atmelavr boards/prusa_mm_control.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://shop.prusa3d.com/en/upgrades/183-original-prusa-i3-mk25smk3s-multi-material-2s-upgrade-kit-mmu2s.html"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "pontech-nofire",
+  "name": "Pontech NoFire (PIC32MZ2048EFG100)",
+  "part": "NOFIRE",
+  "device": "pic32mz2048efg100",
+  "category": "mips",
+  "form_factor": "arduino_uno",
+  "vendor": "Pontech",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART4",
+  "source": "platformio/platform-microchippic32 boards/nofire.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.4
+  ],
+  "size_mm": [
+    68.6,
+    53.4
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "POSC": 24000000
+  },
+  "url": "http://www.pontech.com/products"
+}

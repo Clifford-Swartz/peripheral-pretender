@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# maXTouch Xplained Pro 3.5-inch TFT LCD + Capacitive Touch Wing (ATMXT-XPRO).
+id: atmxt-xpro
+part: ATMXT-XPRO
+name: maXTouch Xplained Pro 3.5" TFT LCD Wing
+category: wing
+source: "Microchip maXTouch Xplained Pro User Guide (Atmel-42317 / DS50002662)"
+size_mm: [100.0, 62.0]
+origin_mm: [0.0, 62.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: lcd
+    name: ILI9488 3.5" 480x320 TFT LCD Controller (4-wire SPI mode)
+    chip: ILI9488
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      DC: GPIO1
+      RST: GPIO2
+  - id: touch
+    name: maXTouch mXT143E Capacitive Touch Controller
+    chip: MXT143E
+    bus: i2c
+    address: 0x4A
+    pins:
+      SDA: I2C_SDA
+      SCL: I2C_SCL
+      CHG: IRQ
+      RST: SPI_SS_B
+  - id: backlight
+    name: TFT LCD Backlight Driver
+    chip: LED_BACKLIGHT
+    bus: pwm
+    pins: {PWM: PWM+}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

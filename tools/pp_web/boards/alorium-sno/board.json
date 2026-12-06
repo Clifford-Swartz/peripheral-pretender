@@ -1,0 +1,33 @@
+{
+  "id": "alorium-sno",
+  "name": "Alorium Sno FPGA-AVR (ATmega328P)",
+  "part": "SNO",
+  "device": "atmega328p",
+  "category": "avr8",
+  "form_factor": "arduino_nano",
+  "vendor": "Alorium Technology",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/alorium_sno.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    18.0
+  ],
+  "size_mm": [
+    45.0,
+    18.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.aloriumtech.com/sno/"
+}

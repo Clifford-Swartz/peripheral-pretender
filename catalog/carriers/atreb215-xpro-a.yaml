@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# REB215 Dual-Band Sub-GHz / 2.4 GHz RF Xplained Pro Wing (ATREB215-XPRO-A).
+id: atreb215-xpro-a
+part: ATREB215-XPRO-A
+name: REB215 Dual-Band RF Xplained Pro Wing
+category: wing
+source: "Microchip REB215-XPRO Extension Board User Guide (DS50002685 / Atmel-42480)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: radio
+    name: AT86RF215 Dual-Band Sub-GHz & 2.4 GHz IEEE 802.15.4g Transceiver
+    chip: AT86RF215
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      RSTN: GPIO2
+      FE_EN: GPIO1
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

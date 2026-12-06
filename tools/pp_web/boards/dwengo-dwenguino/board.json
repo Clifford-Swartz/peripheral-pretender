@@ -1,0 +1,33 @@
+{
+  "id": "dwengo-dwenguino",
+  "name": "Dwengo Dwenguino (AT90USB646)",
+  "part": "DWENGUINO",
+  "device": "at90usb646",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Dwengo",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "platformio/platform-atmelavr boards/dwenguino.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "http://www.dwengo.org/"
+}

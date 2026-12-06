@@ -1,0 +1,32 @@
+{
+  "id": "dm163015",
+  "name": "PICDEM CAN-LIN 3 Demonstration Board (DM163015)",
+  "part": "DM163015",
+  "device": "pic18f8680",
+  "category": "pic18",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "Microchip DM163015 PICDEM CAN-LIN 3 Demonstration Board User's Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 20000000
+  }
+}

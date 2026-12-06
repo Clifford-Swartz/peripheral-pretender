@@ -1,0 +1,33 @@
+{
+  "id": "nicai-nibobee",
+  "name": "nicai-systems NIBObee Robot (ATmega16)",
+  "part": "NIBOBEE",
+  "device": "atmega16",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "nicai-systems",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/nibobee.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 15000000
+  },
+  "url": "http://www.nicai-systems.com/en/nibobee"
+}

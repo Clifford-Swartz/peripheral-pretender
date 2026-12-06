@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Arduino UNO Click Shield (MIKROE-1581) dual mikroBUS adapter for Arduino UNO headers.
+id: mikroe-1581
+part: MIKROE-1581
+name: Arduino UNO Click Shield
+category: adapter
+source: "MikroElektronika Arduino UNO Click Shield Schematic (MIKROE-1581)"
+size_mm: [68.6, 53.3]
+origin_mm: [0.0, 53.3]
+host_socket:
+  kind: arduino_uno
+  place_mm: [0.0, 0.0, 0]
+connectors:
+  mb1:
+    kind: mikrobus
+    id: mikroBUS 1
+    ref: J1/J2
+    socket: {at_mm: [18.0, 26.5], rotation: 0}
+    pin_map:
+      AN: A0
+      RST: A3
+      CS: D10
+      SCK: D13
+      MISO: D12
+      MOSI: D11
+      PWM: D6
+      INT: D2
+      RX: D0
+      TX: D1
+      SCL: SCL
+      SDA: SDA
+  mb2:
+    kind: mikrobus
+    id: mikroBUS 2
+    ref: J3/J4
+    socket: {at_mm: [48.0, 26.5], rotation: 0}
+    pin_map:
+      AN: A1
+      RST: A2
+      CS: D9
+      SCK: D13
+      MISO: D12
+      MOSI: D11
+      PWM: D5
+      INT: D3
+      RX: D0
+      TX: D1
+      SCL: SCL
+      SDA: SDA
+pullups: []
+parts: []

@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Curiosity Nano Touch Adapter (AC80T88A) carrier for Xplained Pro Touch Wings.
+id: ac80t88a
+part: AC80T88A
+name: Curiosity Nano Touch Adapter
+category: carrier
+source: "Microchip AC80T88A Curiosity Nano Touch Adapter User Guide (DS40002191)"
+size_mm: [76.2, 63.5]
+origin_mm: [0.0, 63.5]
+host_socket:
+  kind: cnano_header
+  place_mm: [6.0, 12.0, 0]
+connectors:
+  ext1:
+    kind: xpro_ext
+    id: EXT1
+    ref: J101
+    socket: {at_mm: [70.0, 48.0], rotation: 0}
+    pin_map:
+      ADC+: AN0
+      ADC-: AN1
+      GPIO1: GPIO0
+      GPIO2: GPIO1
+      PWM+: PWM0
+      PWM-: PWM1
+      IRQ: INT0
+      SPI_SS_B: CS1
+      I2C_SDA: I2C_SDA
+      I2C_SCL: I2C_SCL
+      UART_RX: UART_RX
+      UART_TX: UART_TX
+      SPI_SS_A: CS0
+      SPI_MOSI: SPI_MOSI
+      SPI_MISO: SPI_MISO
+      SPI_SCK: SPI_SCK
+  ext2:
+    kind: xpro_ext
+    id: EXT2
+    ref: J102
+    socket: {at_mm: [70.0, 16.0], rotation: 0}
+    pin_map:
+      ADC+: AN2
+      ADC-: AN3
+      GPIO1: GPIO2
+      GPIO2: GPIO3
+      PWM+: PWM2
+      PWM-: RST0
+      IRQ: INT1
+      SPI_SS_B: RST2
+      I2C_SDA: I2C_SDA
+      I2C_SCL: I2C_SCL
+      UART_RX: UART_RX
+      UART_TX: UART_TX
+      SPI_SS_A: CS2
+      SPI_MOSI: SPI_MOSI
+      SPI_MISO: SPI_MISO
+      SPI_SCK: SPI_SCK
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts: []

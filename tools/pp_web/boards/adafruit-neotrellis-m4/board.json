@@ -1,0 +1,30 @@
+{
+  "id": "adafruit-neotrellis-m4",
+  "name": "Adafruit NeoTrellis M4 Express (ATSAMD51J19A)",
+  "part": "ADA-4064",
+  "device": "atsamd51j19a",
+  "category": "arm_m4",
+  "form_factor": "handheld",
+  "vendor": "Adafruit",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM5",
+  "source": "platformio/platform-atmelsam boards/adafruit_trellis_m4.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "url": "https://www.adafruit.com/product/4064"
+}

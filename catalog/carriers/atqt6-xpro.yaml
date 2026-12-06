@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT6 Xplained Pro 100-Node QTouch Surface Wing (ATQT6-XPRO).
+id: atqt6-xpro
+part: ATQT6-XPRO
+name: QT6 Xplained Pro 100-Node Surface Wing
+category: wing
+source: "Microchip QT6 Xplained Pro User Guide (Atmel-42514)"
+size_mm: [70.0, 60.0]
+origin_mm: [0.0, 60.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: surface
+    name: 100-Node 10x10 QTouch Surface (50x50mm, 5mm pitch)
+    chip: PTC_SURFACE_10X10
+    bus: touch
+    pins: {X0: GPIO1, X1: GPIO2, Y0: ADC+, Y1: ADC-}
+  - id: status_led
+    name: Touch Surface Status LED
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# mikroBUS Shuttle Extension Board (MIKROE-2882) remote pass-through adapter.
+id: mikroe-2882
+part: MIKROE-2882
+name: mikroBUS Shuttle Extension Board
+category: adapter
+source: "MikroElektronika mikroBUS Shuttle Schematic (MIKROE-2882)"
+size_mm: [33.0, 28.0]
+origin_mm: [0.0, 28.0]
+host_socket:
+  kind: mikrobus
+connectors:
+  mb1:
+    kind: mikrobus
+    id: mikroBUS Shuttle
+    ref: J1/J2
+    socket: {at_mm: [16.5, 14.0], rotation: 0}
+    pin_map:
+      AN: AN
+      RST: RST
+      CS: CS
+      SCK: SCK
+      MISO: MISO
+      MOSI: MOSI
+      PWM: PWM
+      INT: INT
+      RX: RX
+      TX: TX
+      SCL: SCL
+      SDA: SDA
+pullups: []
+parts: []

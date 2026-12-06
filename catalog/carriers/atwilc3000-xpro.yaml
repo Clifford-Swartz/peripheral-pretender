@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# WILC3000 Wi-Fi + Bluetooth 5.0 Xplained Pro Wing (ATWILC3000-XPRO).
+id: atwilc3000-xpro
+part: ATWILC3000-XPRO
+name: WILC3000 Wi-Fi/BLE Xplained Pro Wing
+category: wing
+source: "Microchip ATWILC3000-XPRO User Guide (DS50002704 / Atmel-42580)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: wifi
+    name: ATWILC3000-MR110CA 802.11 b/g/n Wi-Fi Link Controller
+    chip: ATWILC3000
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      RESETN: GPIO1
+      WAKE: GPIO2
+      CHIP_EN: SPI_SS_B
+  - id: bt_hci
+    name: ATWILC3000 Bluetooth 5.0 HCI UART Interface
+    chip: ATWILC3000_BT
+    bus: uart
+    pins:
+      TX: UART_TX
+      RX: UART_RX
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

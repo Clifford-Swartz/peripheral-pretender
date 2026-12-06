@@ -1,0 +1,33 @@
+{
+  "id": "controllino-mini",
+  "name": "Controllino Mini PLC (ATmega328P)",
+  "part": "CTRL-MINI",
+  "device": "atmega328p",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Controllino",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/controllino_mini.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.controllino.com/product/controllino-mini/"
+}

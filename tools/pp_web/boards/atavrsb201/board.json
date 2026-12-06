@@ -1,0 +1,29 @@
+{
+  "id": "atavrsb201",
+  "name": "Atmel AVR SB201 Smart Battery Eval Kit (ATAVRSB201)",
+  "part": "ATAVRSB201",
+  "device": "atmega16hva",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SPI",
+  "source": "Atmel/Microchip ATAVRSB201 ATmega16HVA Smart Battery Evaluation Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

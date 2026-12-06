@@ -1,0 +1,32 @@
+{
+  "id": "pl485-ek",
+  "name": "PL485 G3-PLC Evaluation Kit (PL485-EK)",
+  "part": "PL485-EK",
+  "device": "atsamg55j19",
+  "category": "arm_m4",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART7",
+  "source": "Microchip PL485-EK / Harmony 3 BSP pl485_ek Evaluation Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "adafruit-feather-m0-lora",
+  "name": "Adafruit Feather M0 RFM9x LoRa (ATSAMD21G18A)",
+  "part": "ADA-3178",
+  "device": "atsamd21g18a",
+  "category": "arm_m0p",
+  "form_factor": "feather",
+  "vendor": "Adafruit",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM0",
+  "source": "zephyrproject-rtos/zephyr boards/adafruit/feather_m0_lora/board.yml",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    23.0
+  ],
+  "size_mm": [
+    51.0,
+    23.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "url": "https://www.adafruit.com/product/3178"
+}

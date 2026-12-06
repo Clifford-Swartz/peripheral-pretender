@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT5 Xplained Pro Mutual-Capacitance Curved Slider Wing (ATQT5-XPRO).
+id: atqt5-xpro
+part: ATQT5-XPRO
+name: QT5 Xplained Pro Mutual-Cap Slider Wing
+category: wing
+source: "Microchip QT5 Xplained Pro User Guide (Atmel-42473)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: slider
+    name: 4-Channel Curved Mutual-Cap Slider + 2 Touch Buttons
+    chip: PTC_SLIDER_4CH
+    bus: touch
+    pins: {X0: GPIO1, X1: GPIO2, Y0: ADC+, Y1: ADC-}
+  - id: digits
+    name: Dual 7-Segment LED Matrix (16 LEDs + Colon)
+    chip: LED_7SEG_2X
+    bus: gpio
+    pins: {PWM0: PWM+, PWM1: PWM-, EN: IRQ}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

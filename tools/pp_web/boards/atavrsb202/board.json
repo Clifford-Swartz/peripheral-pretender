@@ -1,0 +1,29 @@
+{
+  "id": "atavrsb202",
+  "name": "Atmel AVR SB202 Smart Battery Eval Kit (ATAVRSB202)",
+  "part": "ATAVRSB202",
+  "device": "atmega32hvb",
+  "category": "avr8",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "TWI",
+  "source": "Atmel/Microchip ATAVRSB202 ATmega32HVB Smart Battery Evaluation Kit",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

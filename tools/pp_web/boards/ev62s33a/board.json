@@ -1,0 +1,32 @@
+{
+  "id": "ev62s33a",
+  "name": "dsPIC33CH512MP508 Dual Motor Control DIM (EV62S33A)",
+  "part": "EV62S33A",
+  "device": "dspic33ch512mp508",
+  "category": "dspic33",
+  "form_factor": "dim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV62S33A dsPIC33CH512MP508 Dual Motor Control Daughter Card",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    30.0
+  ],
+  "size_mm": [
+    67.6,
+    30.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  }
+}

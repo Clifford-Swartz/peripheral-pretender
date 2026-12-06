@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# BM64 Bluetooth 4.2 Stereo Audio Daughter Board (AC320032-3).
+id: ac320032-3
+part: AC320032-3
+name: BM64 Bluetooth 4.2 Radio Daughter Board
+category: daughter
+source: "Microchip BM64 Bluetooth Radio Daughter Board User Guide (DS50002537)"
+size_mm: [54.0, 42.0]
+origin_mm: [0.0, 42.0]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: bt_audio
+    name: BM64 Dual-Mode Bluetooth 4.2 Stereo Audio Module
+    chip: BM64
+    bus: uart
+    pins:
+      TX: UART_TX
+      RX: UART_RX
+      RST: RST0
+      MFB: INT0
+  - id: i2s_audio
+    name: BM64 Digital Audio I2S / PCM Interface
+    chip: BM64_I2S
+    bus: i2s
+    pins:
+      BCLK: SPI_SCK
+      SDO: SPI_MISO
+      SDI: SPI_MOSI
+      LRCK: CS0

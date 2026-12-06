@@ -1,0 +1,33 @@
+{
+  "id": "bitwizard-raspduino",
+  "name": "BitWizard Raspduino (ATmega328P)",
+  "part": "RASPDUINO",
+  "device": "atmega328p",
+  "category": "avr8",
+  "form_factor": "breakout",
+  "vendor": "BitWizard",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/raspduino.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "http://www.bitwizard.nl/wiki/index.php/Raspduino"
+}

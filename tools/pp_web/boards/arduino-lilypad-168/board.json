@@ -1,0 +1,33 @@
+{
+  "id": "arduino-lilypad-168",
+  "name": "Arduino LilyPad ATmega168",
+  "part": "DEV-08465",
+  "device": "atmega168",
+  "category": "avr8",
+  "form_factor": "wearable",
+  "vendor": "Arduino",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/lilypadatmega168.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  },
+  "url": "http://arduino.cc/en/Main/ArduinoBoardLilyPad"
+}

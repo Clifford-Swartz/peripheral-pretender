@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# QT3 Xplained Pro Low-Power Mutual-Cap Keypad Extension Wing (ATQT3-XPRO).
+id: atqt3-xpro
+part: ATQT3-XPRO
+name: QT3 Xplained Pro QTouch Keypad Wing
+category: wing
+source: "Microchip QT3 Xplained Pro User Guide (Atmel-42363)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups: []
+parts:
+  - id: keypad
+    name: 12-Key Mutual-Capacitance QTouch Keypad (3x4)
+    chip: PTC_KEYPAD_12
+    bus: touch
+    pins: {X0: GPIO1, X1: GPIO2, Y0: ADC+, Y1: ADC-}
+  - id: led1
+    name: Status LED 1
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM+}
+  - id: led2
+    name: Status LED 2
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: PWM-}
+  - id: led3
+    name: Status LED 3
+    chip: LED
+    bus: gpio
+    active_low: true
+    pins: {LED: IRQ}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

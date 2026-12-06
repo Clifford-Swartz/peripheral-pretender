@@ -352,15 +352,22 @@ def compose_board(
                 unmapped_pins=unmapped,
             ))
 
-    # 3. Attach mikroBUS Click boards from tools/pp_web/clicks.json (via tools.store)
-    click_catalog = store.clicks() if clicks else {}
+    # 3. Attach mikroBUS Click boards from catalog/clicks_catalog.json + tools/pp_web/clicks.json
+    click_catalog: dict[str, Any] = {}
+    if clicks:
+        extra_clicks_path = store.find("catalog/clicks_catalog.json")
+        if extra_clicks_path is not None and extra_clicks_path.is_file():
+            raw_cat = json.loads(extra_clicks_path.read_text(encoding="utf-8"))
+            if isinstance(raw_cat, dict):
+                click_catalog.update(raw_cat.get("clicks", raw_cat))
+        click_catalog.update(store.clicks())
     for slot_id, click_id in (clicks or {}).items():
         if slot_id not in connectors:
             raise KeyError(f"mikroBUS slot {slot_id!r} not found (have: {sorted(connectors)})")
         if connectors[slot_id]["kind"] != "mikrobus":
             raise ValueError(f"Slot {slot_id!r} is {connectors[slot_id]['kind']!r}, not 'mikrobus'")
         if click_id not in click_catalog:
-            raise KeyError(f"Unknown Click {click_id!r} in tools/pp_web/clicks.json")
+            raise KeyError(f"Unknown Click {click_id!r} in clicks catalog")
         cmeta = click_catalog[click_id]
         bus, addr, logical_pins = _infer_click_bus_and_pins(cmeta)
         slot_pins = connectors[slot_id]["pin_map"]

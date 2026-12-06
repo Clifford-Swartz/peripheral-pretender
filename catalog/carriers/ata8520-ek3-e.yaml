@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# ATA8520D Sigfox 868 MHz Xplained Pro Extension Wing (ATA8520-EK3-E).
+id: ata8520-ek3-e
+part: ATA8520-EK3-E
+name: ATA8520D Sigfox 868 MHz Xplained Pro Wing
+category: wing
+source: "Microchip ATA8520-EK3-E Sigfox Xplained Pro User Guide (ATAN0104)"
+size_mm: [60.0, 50.0]
+origin_mm: [0.0, 50.0]
+host_socket:
+  kind: xpro_ext
+connectors: {}
+pullups:
+  - I2C_SDA
+  - I2C_SCL
+parts:
+  - id: sigfox
+    name: ATA8520D 868 MHz Sigfox RF Transceiver
+    chip: ATA8520D
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: SPI_SS_A
+      IRQ: IRQ
+      NRES: GPIO1
+      NPWRON: GPIO2
+  - id: temp
+    name: AT30TS75A Digital Temperature Sensor
+    chip: AT30TS75A
+    bus: i2c
+    address: 0x48
+    pins: {SDA: I2C_SDA, SCL: I2C_SCL}
+  - id: id_chip
+    name: ATSHA204A Xplained Pro Auto-ID
+    chip: ATSHA204A
+    bus: single_wire
+    pins: {ID: ID}

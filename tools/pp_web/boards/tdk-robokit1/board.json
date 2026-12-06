@@ -1,0 +1,34 @@
+{
+  "id": "tdk-robokit1",
+  "name": "TDK InvenSense RoboKit 1 (ATSAME70Q21B)",
+  "part": "DK-ROBOKIT1",
+  "device": "atsame70q21b",
+  "category": "arm_m7",
+  "form_factor": "evb",
+  "vendor": "TDK InvenSense",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "zephyrproject-rtos/zephyr boards/tdk/robokit1/board.yml",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  },
+  "url": "https://docs.zephyrproject.org/latest/boards/tdk/robokit1/doc/index.html"
+}

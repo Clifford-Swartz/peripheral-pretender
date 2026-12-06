@@ -1,0 +1,29 @@
+{
+  "id": "ma180011",
+  "name": "PIC18F25J10 Explorer PIM (MA180011)",
+  "part": "MA180011",
+  "device": "pic18f25j10",
+  "category": "pic18",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART1",
+  "source": "Microchip MA180011 PIC18F25J10 Plug-In Module",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

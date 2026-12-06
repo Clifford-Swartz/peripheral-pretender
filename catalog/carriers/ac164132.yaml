@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Fast 100Mbps Ethernet PICtail Plus Daughter Board (AC164132, ENC624J600).
+id: ac164132
+part: AC164132
+name: Fast 100Mbps Ethernet PICtail Plus Daughter Board (ENC624J600)
+category: daughter
+source: "Microchip Fast 100Mbps Ethernet PICtail Plus Information Sheet (DS51824)"
+size_mm: [76.2, 50.8]
+origin_mm: [0.0, 50.8]
+host_socket:
+  kind: pim_100
+connectors: {}
+pullups: []
+parts:
+  - id: ethernet
+    name: ENC624J600 10/100BASE-TX Standalone SPI Ethernet Controller
+    chip: ENC624J600
+    bus: spi
+    pins:
+      MOSI: SPI_MOSI
+      MISO: SPI_MISO
+      SCK: SPI_SCK
+      CS: CS0
+      INT: INT0

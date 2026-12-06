@@ -1,0 +1,33 @@
+{
+  "id": "mediatek-linkit-smart-7688-duo",
+  "name": "MediaTek LinkIt Smart 7688 Duo (ATmega32U4)",
+  "part": "LINKIT-7688-DUO",
+  "device": "atmega32u4",
+  "category": "avr8",
+  "form_factor": "breakout",
+  "vendor": "MediaTek Labs",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART1",
+  "source": "platformio/platform-atmelavr boards/smart7688.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  },
+  "url": "https://www.seeedstudio.com/LinkIt-Smart-7688-Duo-p-2574.html"
+}
