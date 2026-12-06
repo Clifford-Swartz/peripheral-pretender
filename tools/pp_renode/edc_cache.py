@@ -3,9 +3,9 @@
 
 Allows tools/pp_renode/platform.py and verification sweeps to generate and run
 Renode 1.17 platforms for ANY of the enhanced mid-range PIC16 (16Exxx), PIC18
-(18xxxx), PIC24 (24xxxx), and dsPIC33 (33xxxx) parts whose EDC .PIC file is
-installed under ~/.mchp_packs/Microchip/ without bloating the git repository
-with hundreds of pre-generated devices/*.json files.
+(18xxxx), PIC24 (24xxxx), dsPIC30F (30xxxx), and dsPIC33 (33xxxx) parts whose
+EDC .PIC file is installed under ~/.mchp_packs/Microchip/ without bloating the
+git repository with hundreds of pre-generated devices/*.json files.
 
 Lookup order for `load_or_compile_edc_device(device_id)`:
   1. Checked-in `devices/<device>.json` (via `tools.store`) — highest fidelity,
@@ -31,13 +31,14 @@ from tools import store
 ROOT = Path(__file__).resolve().parents[2]
 PACKS_DIR = Path.home() / ".mchp_packs" / "Microchip"
 CACHE_DIR = Path.home() / ".pp" / "cache" / "devices"
-CACHE_SCHEMA_VER = 1
+CACHE_SCHEMA_VER = 2
 
 # Normalized family bucket for every edc:arch found in Microchip DFPs
 ARCH_TO_FAMILY: dict[str, str] = {
     "16Exxx": "pic16",
     "18xxxx": "pic18",
     "24xxxx": "pic24",
+    "30xxxx": "pic24",       # dsPIC30F shares 16-bit dsPIC core (pic24gen & pic24.py)
     "33xxxx": "pic24",       # dsPIC33C/E/F share pic24gen & pic24.py
     "10xxxx": "baseline_pic12",
     "12xxxx": "baseline_pic12",
@@ -50,12 +51,12 @@ ARCH_TO_FAMILY: dict[str, str] = {
 
 # Families compiled from EDC .PIC alone and backed by Renode tlib PIC cores
 SUPPORTED_EDC_FAMILIES = frozenset({"pic16", "pic18", "pic24"})
-SUPPORTED_EDC_ARCHS = frozenset({"16Exxx", "18xxxx", "24xxxx", "33xxxx"})
+SUPPORTED_EDC_ARCHS = frozenset({"16Exxx", "18xxxx", "24xxxx", "30xxxx", "33xxxx"})
 ATDF_COVERED_ARCHS = frozenset({"32xxxx", "arm32bit", "avr8"})
 
 
 def classify_arch(arch: str) -> str:
-    """Map raw edc:arch (e.g. '16Exxx', '33xxxx', '33Axxx') to a family key."""
+    """Map raw edc:arch (e.g. '16Exxx', '30xxxx', '33xxxx', '33Axxx') to a family key."""
     if arch in ARCH_TO_FAMILY:
         return ARCH_TO_FAMILY[arch]
     if arch.startswith("16E"):
@@ -66,7 +67,7 @@ def classify_arch(arch: str) -> str:
         return "midrange_pic16"
     if arch.startswith("18"):
         return "pic18"
-    if arch.startswith("24") or (arch.startswith("33") and not arch.startswith("33A")):
+    if arch.startswith("24") or arch.startswith("30") or (arch.startswith("33") and not arch.startswith("33A")):
         return "pic24"
     if arch.startswith("33A"):
         return "dspic33a"
@@ -177,11 +178,13 @@ def _ensure_mchpgen():
     if gen_dir not in sys.path:
         sys.path.insert(0, gen_dir)
     from mchpgen import edc, pic16gen, pic18gen, pic24gen  # type: ignore
+    # dsPIC30F (30xxxx) uses the same 16-bit dsPIC EDC schema and pic24gen pipeline
+    edc.FAMILIES.setdefault("30xxxx", "pic24")
     return edc, pic16gen, pic18gen, pic24gen
 
 
 def compile_edc_to_dict(pic_path: Path) -> tuple[dict[str, Any], str]:
-    """Compile a PIC16 / PIC18 / PIC24 / dsPIC33 .PIC file into a pp-device/1 dict.
+    """Compile a PIC16 / PIC18 / PIC24 / dsPIC30F / dsPIC33 .PIC file into a pp-device/1 dict.
 
     Returns ``(descriptor_dict, compile_mode)``.
     Synthesizes minimal defaults when no ``profiles/<dev>.yaml`` exists.
@@ -218,14 +221,11 @@ def compile_edc_to_dict(pic_path: Path) -> tuple[dict[str, Any], str]:
             mode = "pic24gen"
         orig_iset = dev.instruction_set
         iset_l = orig_iset.lower()
-        # Legacy PIC24F GA00x .PIC files tag edc:instructionsetid="dspic" under edc:arch="24xxxx"
+        # Tag compile_mode when resolved via (edc:arch, instruction_set) mapping
+        # (e.g. lightning, dspicv2, legacy dspic, dsPIC30F)
         if iset_l not in pic24gen.CPU_TYPES:
-            if iset_l == "dspic" and dev.arch == "24xxxx":
-                dev.instruction_set = "pic24"
-                mode = f"{mode}_dspic_alias"
-            elif iset_l == "dspic" and dev.arch == "33xxxx":
-                dev.instruction_set = "dspic33e"
-                mode = f"{mode}_dspic_alias"
+            if (dev.arch, iset_l) in pic24gen.ARCH_CPU_TYPES:
+                mode = f"{mode}_{iset_l}"
         pd = pic24gen.Pic24Device(dev, prof)
         data = json.loads(pic24gen.device_json(pd))
         # Preserve original EDC instruction_set string for provenance

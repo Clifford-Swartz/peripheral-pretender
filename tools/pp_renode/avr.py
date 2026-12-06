@@ -70,7 +70,7 @@ def is_avr8x(dev: dict) -> bool:
 
 
 def is_avr(dev: dict) -> bool:
-    return dev["device"]["architecture"] in ("AVR8X", "AVR8", "AVR8L")
+    return dev["device"]["architecture"] in ("AVR8X", "AVR8", "AVR8L", "AVR8_XMEGA")
 
 
 def _hex(v: int) -> str:
@@ -169,23 +169,33 @@ def _overlaps(occupied: list[tuple[int, int]], start: int, end: int) -> bool:
 
 def _generate_classic(board_id: str, board: dict, dev: dict, out: Path,
                       models_dir: Path, regblock_table):
-    """Renode platform for classic AVR8 (ATmega/ATtiny/AT90) and AVR8L parts."""
+    """Renode platform for classic AVR8 (ATmega/ATtiny/AT90/ATautomotive),
+    AVR8L, and AVR8_XMEGA parts."""
     device = board["device"]
     arch = dev["device"]["architecture"]
-    flash = (memory(dev, "PROGMEM", "prog")
-             or memory(dev, "FLASH", "prog")
-             or next((m for m in dev["memory"]
-                      if m["type"] == "flash" and m["address_space"] == "prog"), None))
-    if flash is None:
+    prog_segs = [
+        m for m in dev["memory"]
+        if m["address_space"] == "prog" and m["type"] in ("flash", "rom")
+    ]
+    if not prog_segs:
+        fallback = (memory(dev, "PROGMEM", "prog")
+                    or memory(dev, "FLASH", "prog")
+                    or memory(dev, "APP_SECTION", "prog")
+                    or memory(dev, "ROM", "prog"))
+        if fallback is not None:
+            prog_segs = [fallback]
+    if not prog_segs:
         raise ValueError(f"{board_id}: no program flash segment in {device}")
+    flash_size = max(m["base"] + m["size"] for m in prog_segs)
+    if flash_size <= 0:
+        raise ValueError(f"{board_id}: empty program flash segment in {device}")
     sram = (memory(dev, "INTERNAL_SRAM", "data")
             or memory(dev, "IRAM", "data")
             or memory(dev, "SRAM", "data")
             or next((m for m in dev["memory"]
                      if m["type"] == "ram" and m["address_space"] == "data"), None))
-    eeprom = memory(dev, "EEPROM", "data")
+    eeprom = memory(dev, "EEPROM", "data") or memory(dev, "MAPPED_EEPROM", "data")
 
-    flash_size = flash["size"]
     flash_map_size = max(0x400, -(-flash_size // 0x400) * 0x400)
     init_sp = (sram["base"] + sram["size"] - 1) if sram else 0
 
@@ -193,6 +203,8 @@ def _generate_classic(board_id: str, board: dict, dev: dict, out: Path,
     occupied: list[tuple[int, int]] = [(0x00, 0x20), (0x3D, 0x40)]
     if arch == "AVR8":
         occupied.append((0x5D, 0x60))
+    elif arch == "AVR8_XMEGA":
+        occupied.append((0x34, 0x40))
 
     sram_lines: list[str] = []
     if sram:

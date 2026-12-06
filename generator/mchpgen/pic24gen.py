@@ -36,8 +36,27 @@ CPU_TYPES = {
     "pic24e": "pic24e",
     "dspic33c": "dspic33",
     "dspic33e": "dspic33",
+    "dspic33f": "dspic33",
+    "dspic30f": "dspic33",
     # dsPIC33C: the CPU module is DOS-02551_cpu_16bit_v7
     "cpu_16bit_v7": "dspic33",
+}
+
+# Instruction set ids shared across PIC24 (24xxxx) and dsPIC (33xxxx / 30xxxx)
+# EDC files, disambiguated by edc:arch:
+#   - "lightning": PIC24E (24xxxx -> pic24e), dsPIC33E (33xxxx -> dspic33)
+#   - "dspicv2":   PIC24H/MC (24xxxx -> pic24f), dsPIC33F (33xxxx -> dspic33),
+#                  dsPIC30F (30xxxx -> dspic33)
+#   - "dspic":     legacy PIC24F (24xxxx -> pic24f), dsPIC33/30F (-> dspic33)
+ARCH_CPU_TYPES = {
+    ("24xxxx", "lightning"): "pic24e",
+    ("33xxxx", "lightning"): "dspic33",
+    ("24xxxx", "dspicv2"): "pic24f",
+    ("33xxxx", "dspicv2"): "dspic33",
+    ("30xxxx", "dspicv2"): "dspic33",
+    ("24xxxx", "dspic"): "pic24f",
+    ("33xxxx", "dspic"): "dspic33",
+    ("30xxxx", "dspic"): "dspic33",
 }
 
 
@@ -49,7 +68,8 @@ class Pic24Device:
         self.profile = profile or {}
         self.symbol = edc.name.lower()
         self.diags: list[str] = []
-        self.cpu = CPU_TYPES.get(edc.instruction_set.lower())
+        iset = edc.instruction_set.lower()
+        self.cpu = CPU_TYPES.get(iset) or ARCH_CPU_TYPES.get((edc.arch, iset))
         if self.cpu is None:
             raise ValueError(f"{edc.name}: instruction set "
                              f"{edc.instruction_set!r} has no CPU type")

@@ -6,6 +6,7 @@ Covers:
   - 16Exxx  (Enhanced mid-range PIC16  -> pic16gen  + pic16.py  + translate-pic16-le.so)
   - 18xxxx  (PIC18 / PIC18v6           -> pic18gen  + pic18.py  + translate-pic18-le.so)
   - 24xxxx  (PIC24F / PIC24E / PIC24H  -> pic24gen  + pic24.py  + translate-pic24-le.so)
+  - 30xxxx  (dsPIC30F                  -> pic24gen  + pic24.py  + translate-pic24-le.so)
   - 33xxxx  (dsPIC33C / dsPIC33E / F   -> pic24gen  + pic24.py  + translate-pic24-le.so)
 
 Excludes:
@@ -200,7 +201,7 @@ def _normalize_err(err: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Sweep all installed EDC (.PIC) PIC16/PIC18/PIC24/dsPIC33 chips in Renode 1.17."
+        description="Sweep all installed EDC (.PIC) PIC16/PIC18/PIC24/dsPIC30/dsPIC33 chips in Renode 1.17."
     )
     ap.add_argument("--arch", help="Filter edc:arch by regex (e.g. '16Exxx|18xxxx')")
     ap.add_argument("--family", help="Filter family by regex (e.g. 'pic16|pic18|pic24')")
