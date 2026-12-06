@@ -1,0 +1,33 @@
+{
+  "id": "ma240023",
+  "name": "PIC24FJ1024GB610 General Purpose Explorer 16/32 PIM (MA240023)",
+  "part": "MA240023",
+  "device": "pic24fj1024gb610",
+  "category": "pic24",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip MA240023 Explorer 16/32 PIM Information Sheet (DS50002424)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000,
+    "XOSC32K": 32768
+  }
+}

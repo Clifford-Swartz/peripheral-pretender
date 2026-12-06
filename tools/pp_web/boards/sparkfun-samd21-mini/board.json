@@ -1,0 +1,33 @@
+{
+  "id": "sparkfun-samd21-mini",
+  "name": "SparkFun SAMD21 Mini Breakout (ATSAMD21G18A)",
+  "part": "DEV-13664",
+  "device": "atsamd21g18a",
+  "category": "arm_m0p",
+  "form_factor": "arduino_micro",
+  "vendor": "SparkFun",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM0",
+  "source": "platformio/platform-atmelsam boards/sparkfun_samd21_mini_usb.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "url": "https://www.sparkfun.com/products/13664"
+}

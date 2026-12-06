@@ -1,0 +1,33 @@
+{
+  "id": "dm163024",
+  "name": "PICDEM.net 2 Ethernet Development Board (DM163024)",
+  "part": "DM163024",
+  "device": "pic18f97j60",
+  "category": "pic18",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART1",
+  "source": "Microchip DM163024 PICDEM.net 2 User Guide (DS51623)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 25000000,
+    "XOSC32K": 32768
+  }
+}

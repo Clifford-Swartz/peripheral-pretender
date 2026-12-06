@@ -1,0 +1,32 @@
+{
+  "id": "atmega168pb-xmini",
+  "name": "ATmega168PB Xplained Mini (ATMEGA168PB-XMINI)",
+  "part": "ATMEGA168PB-XMINI",
+  "device": "atmega168pb",
+  "category": "avr8",
+  "form_factor": "xmini",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Microchip ATMEGA168PB-XMINI User Guide (DS50002658)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.0
+  ],
+  "size_mm": [
+    70.0,
+    53.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  }
+}

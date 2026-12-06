@@ -1,0 +1,33 @@
+{
+  "id": "sparkfun-redboard-turbo",
+  "name": "SparkFun RedBoard Turbo (ATSAMD21G18A)",
+  "part": "DEV-14812",
+  "device": "atsamd21g18a",
+  "category": "arm_m0p",
+  "form_factor": "arduino_uno",
+  "vendor": "SparkFun",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM0",
+  "source": "platformio/platform-atmelsam boards/sparkfun_redboard_turbo.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.4
+  ],
+  "size_mm": [
+    68.6,
+    53.4
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "url": "https://www.sparkfun.com/products/14812"
+}

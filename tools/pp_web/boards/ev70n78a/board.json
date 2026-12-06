@@ -1,0 +1,32 @@
+{
+  "id": "ev70n78a",
+  "name": "AVR-IoT Cellular Mini Development Board (EV70N78A)",
+  "part": "EV70N78A",
+  "device": "avr128db48",
+  "category": "avr8x",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART3",
+  "source": "Microchip EV70N78A AVR-IoT Cellular Mini User Guide (DS50003344)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

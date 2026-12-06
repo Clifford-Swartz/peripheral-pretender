@@ -1,0 +1,29 @@
+{
+  "id": "attiny416-xnano",
+  "name": "ATtiny416 Xplained Nano (ATTINY416-XNANO)",
+  "part": "ATTINY416-XNANO",
+  "device": "attiny416",
+  "category": "avr8x",
+  "form_factor": "xnano",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Microchip ATTINY416-XNANO User Guide (DS40001914)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    26.0
+  ],
+  "size_mm": [
+    56.0,
+    26.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

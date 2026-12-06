@@ -1,0 +1,33 @@
+{
+  "id": "dm320104",
+  "name": "Curiosity PIC32MZ EF Development Board (DM320104)",
+  "part": "DM320104",
+  "device": "pic32mz2048efm100",
+  "category": "mips",
+  "form_factor": "curiosity",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip DM320104 Curiosity PIC32MZ EF User Guide (DS70005282)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    55.0
+  ],
+  "size_mm": [
+    85.0,
+    55.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  }
+}

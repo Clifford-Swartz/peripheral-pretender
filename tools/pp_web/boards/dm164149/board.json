@@ -1,0 +1,29 @@
+{
+  "id": "dm164149",
+  "name": "Water Tolerant 2D Touch Surface Development Kit (DM164149)",
+  "part": "DM164149",
+  "device": "pic16f18456",
+  "category": "pic16",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART1",
+  "source": "Microchip DM164149 2D Touch Surface Development Kit User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

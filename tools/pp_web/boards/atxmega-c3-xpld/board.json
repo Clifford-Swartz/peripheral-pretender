@@ -1,0 +1,32 @@
+{
+  "id": "atxmega-c3-xpld",
+  "name": "XMEGA-C3 Xplained (ATXMEGA-C3-XPLD)",
+  "part": "ATXMEGA-C3-XPLD",
+  "device": "atxmega384c3",
+  "category": "xmega",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USARTC0",
+  "source": "Atmel/Microchip XMEGA-C3 Xplained Hardware User Guide (42058)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

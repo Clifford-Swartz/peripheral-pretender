@@ -1,0 +1,1316 @@
+[
+  {
+    "id": "arduino-uno-r3",
+    "part": "A000066",
+    "name": "Arduino Uno R3 (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardUno",
+    "source": "platformio/platform-atmelavr boards/uno.json"
+  },
+  {
+    "id": "arduino-uno-mini-le",
+    "part": "ABX00062",
+    "name": "Arduino Uno Mini Limited Edition (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_nano",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/products/uno-mini-le",
+    "source": "platformio/platform-atmelavr boards/uno_mini.json"
+  },
+  {
+    "id": "arduino-mega2560",
+    "part": "A000067",
+    "name": "Arduino Mega 2560 Rev3 (ATmega2560)",
+    "device": "atmega2560",
+    "category": "avr8",
+    "form_factor": "arduino_mega",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardMega2560",
+    "source": "platformio/platform-atmelavr boards/megaatmega2560.json"
+  },
+  {
+    "id": "arduino-nano",
+    "part": "A000005",
+    "name": "Arduino Nano (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_nano",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardNano",
+    "source": "platformio/platform-atmelavr boards/nanoatmega328new.json"
+  },
+  {
+    "id": "arduino-leonardo",
+    "part": "A000057",
+    "name": "Arduino Leonardo (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardLeonardo",
+    "source": "platformio/platform-atmelavr boards/leonardo.json"
+  },
+  {
+    "id": "arduino-micro",
+    "part": "A000053",
+    "name": "Arduino Micro (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardMicro",
+    "source": "platformio/platform-atmelavr boards/micro.json"
+  },
+  {
+    "id": "arduino-pro-mini-5v",
+    "part": "DEV-11113",
+    "name": "Arduino Pro Mini 5V/16MHz (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "http://arduino.cc/en/Main/ArduinoBoardProMini",
+    "source": "platformio/platform-atmelavr boards/pro16MHzatmega328.json"
+  },
+  {
+    "id": "arduino-pro-mini-3v3",
+    "part": "DEV-11114",
+    "name": "Arduino Pro Mini 3.3V/8MHz (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "Arduino",
+    "url": "http://arduino.cc/en/Main/ArduinoBoardProMini",
+    "source": "platformio/platform-atmelavr boards/pro8MHzatmega328.json"
+  },
+  {
+    "id": "arduino-lilypad-usb",
+    "part": "DEV-12049",
+    "name": "Arduino LilyPad USB (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "wearable",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "Arduino",
+    "url": "http://arduino.cc/en/Main/ArduinoBoardLilyPadUSB",
+    "source": "platformio/platform-atmelavr boards/LilyPadUSB.json"
+  },
+  {
+    "id": "arduino-yun",
+    "part": "A000008",
+    "name": "Arduino Yun (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardYun",
+    "source": "platformio/platform-atmelavr boards/yun.json"
+  },
+  {
+    "id": "arduino-nano-every",
+    "part": "ABX00028",
+    "name": "Arduino Nano Every (ATmega4809)",
+    "device": "atmega4809",
+    "category": "avr8x",
+    "form_factor": "arduino_nano",
+    "vcom": "USART3",
+    "crystals": {},
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Guide/NANOEvery",
+    "source": "platformio/platform-atmelmegaavr boards/nano_every.json"
+  },
+  {
+    "id": "arduino-uno-wifi-rev2",
+    "part": "ABX00021",
+    "name": "Arduino Uno WiFi Rev2 (ATmega4809)",
+    "device": "atmega4809",
+    "category": "avr8x",
+    "form_factor": "arduino_uno",
+    "vcom": "USART3",
+    "crystals": {},
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Guide/ArduinoUnoWiFiRev2",
+    "source": "platformio/platform-atmelmegaavr boards/uno_wifi_rev2.json"
+  },
+  {
+    "id": "arduino-zero",
+    "part": "ABX00003",
+    "name": "Arduino Zero (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_uno",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardZero",
+    "source": "platformio/platform-atmelsam boards/zero.json"
+  },
+  {
+    "id": "arduino-nano-33-iot",
+    "part": "ABX00027",
+    "name": "Arduino Nano 33 IoT (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_nano",
+    "vcom": "SERCOM5",
+    "crystals": {},
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/nano-33-iot",
+    "source": "platformio/platform-atmelsam boards/nano_33_iot.json"
+  },
+  {
+    "id": "arduino-mkr-zero",
+    "part": "ABX00012",
+    "name": "Arduino MKR Zero (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoBoardMKRZero",
+    "source": "platformio/platform-atmelsam boards/mkrzero.json"
+  },
+  {
+    "id": "arduino-mkr1000",
+    "part": "ABX00004",
+    "name": "Arduino MKR1000 WiFi (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://www.arduino.cc/en/Main/ArduinoMKR1000",
+    "source": "platformio/platform-atmelsam boards/mkr1000USB.json"
+  },
+  {
+    "id": "arduino-mkr-wifi-1010",
+    "part": "ABX00023",
+    "name": "Arduino MKR WiFi 1010 (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/arduino-mkr-wifi-1010",
+    "source": "platformio/platform-atmelsam boards/mkrwifi1010.json"
+  },
+  {
+    "id": "arduino-mkr-wan-1310",
+    "part": "ABX00029",
+    "name": "Arduino MKR WAN 1310 (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/mkr-wan-1310",
+    "source": "platformio/platform-atmelsam boards/mkrwan1310.json"
+  },
+  {
+    "id": "arduino-mkr-gsm-1400",
+    "part": "ABX00018",
+    "name": "Arduino MKR GSM 1400 (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/mkr-gsm-1400",
+    "source": "platformio/platform-atmelsam boards/mkrgsm1400.json"
+  },
+  {
+    "id": "arduino-mkr-nb-1500",
+    "part": "ABX00019",
+    "name": "Arduino MKR NB 1500 (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/arduino-mkr-nb-1500",
+    "source": "platformio/platform-atmelsam boards/mkrnb1500.json"
+  },
+  {
+    "id": "arduino-mkr-vidor-4000",
+    "part": "ABX00022",
+    "name": "Arduino MKR Vidor 4000 (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_mkr",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Arduino",
+    "url": "https://store.arduino.cc/mkr-vidor-4000",
+    "source": "platformio/platform-atmelsam boards/mkrvidor4000.json"
+  },
+  {
+    "id": "adafruit-metro-328",
+    "part": "ADA-2466",
+    "name": "Adafruit Metro 328 (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/products/2466",
+    "source": "platformio/platform-atmelavr boards/metro.json"
+  },
+  {
+    "id": "adafruit-feather-328p",
+    "part": "ADA-3458",
+    "name": "Adafruit Feather 328P (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "feather",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3458",
+    "source": "platformio/platform-atmelavr boards/feather328p.json"
+  },
+  {
+    "id": "adafruit-feather-32u4",
+    "part": "ADA-2771",
+    "name": "Adafruit Feather 32u4 (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "feather",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "Adafruit",
+    "url": "https://learn.adafruit.com/adafruit-feather-32u4-bluefruit-le/",
+    "source": "platformio/platform-atmelavr boards/feather32u4.json"
+  },
+  {
+    "id": "adafruit-itsybitsy-32u4-5v",
+    "part": "ADA-3677",
+    "name": "Adafruit ItsyBitsy 32u4 5V/16MHz (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3677",
+    "source": "platformio/platform-atmelavr boards/itsybitsy32u4_5V.json"
+  },
+  {
+    "id": "adafruit-pro-trinket-5v",
+    "part": "ADA-2000",
+    "name": "Adafruit Pro Trinket 5V/16MHz (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "trinket",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Adafruit",
+    "url": "http://www.adafruit.com/products/2000",
+    "source": "platformio/platform-atmelavr boards/protrinket5.json"
+  },
+  {
+    "id": "adafruit-trinket-5v",
+    "part": "ADA-1501",
+    "name": "Adafruit Trinket 5V (ATtiny85)",
+    "device": "attiny85",
+    "category": "avr8",
+    "form_factor": "trinket",
+    "vcom": "USI",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "http://www.adafruit.com/products/1501",
+    "source": "platformio/platform-atmelavr boards/trinket5.json"
+  },
+  {
+    "id": "adafruit-gemma",
+    "part": "ADA-1222",
+    "name": "Adafruit Gemma v2 (ATtiny85)",
+    "device": "attiny85",
+    "category": "avr8",
+    "form_factor": "wearable",
+    "vcom": "USI",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "http://www.adafruit.com/products/1222",
+    "source": "platformio/platform-atmelavr boards/gemma.json"
+  },
+  {
+    "id": "adafruit-flora",
+    "part": "ADA-659",
+    "name": "Adafruit Flora (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "wearable",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "Adafruit",
+    "url": "http://www.adafruit.com/product/659",
+    "source": "platformio/platform-atmelavr boards/flora8.json"
+  },
+  {
+    "id": "adafruit-circuit-playground-classic",
+    "part": "ADA-3000",
+    "name": "Adafruit Circuit Playground Classic (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "wearable",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "Adafruit",
+    "url": "http://www.adafruit.com/product/3000",
+    "source": "platformio/platform-atmelavr boards/circuitplay_classic.json"
+  },
+  {
+    "id": "adafruit-feather-m0",
+    "part": "ADA-2772",
+    "name": "Adafruit Feather M0 Basic Proto (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "feather",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/2772",
+    "source": "platformio/platform-atmelsam boards/adafruit_feather_m0.json"
+  },
+  {
+    "id": "adafruit-feather-m0-express",
+    "part": "ADA-3403",
+    "name": "Adafruit Feather M0 Express (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "feather",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3403",
+    "source": "platformio/platform-atmelsam boards/adafruit_feather_m0_express.json"
+  },
+  {
+    "id": "adafruit-metro-m0",
+    "part": "ADA-3505",
+    "name": "Adafruit Metro M0 Express (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_uno",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3505",
+    "source": "platformio/platform-atmelsam boards/adafruit_metro_m0.json"
+  },
+  {
+    "id": "adafruit-itsybitsy-m0",
+    "part": "ADA-3727",
+    "name": "Adafruit ItsyBitsy M0 Express (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_micro",
+    "vcom": "SERCOM0",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3727",
+    "source": "platformio/platform-atmelsam boards/adafruit_itsybitsy_m0.json"
+  },
+  {
+    "id": "adafruit-trinket-m0",
+    "part": "ADA-3500",
+    "name": "Adafruit Trinket M0 (ATSAMD21E18A)",
+    "device": "atsamd21e18a",
+    "category": "arm_m0p",
+    "form_factor": "trinket",
+    "vcom": "SERCOM0",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3500",
+    "source": "platformio/platform-atmelsam boards/adafruit_trinket_m0.json"
+  },
+  {
+    "id": "adafruit-gemma-m0",
+    "part": "ADA-3501",
+    "name": "Adafruit Gemma M0 (ATSAMD21E18A)",
+    "device": "atsamd21e18a",
+    "category": "arm_m0p",
+    "form_factor": "wearable",
+    "vcom": "SERCOM0",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3501",
+    "source": "platformio/platform-atmelsam boards/adafruit_gemma_m0.json"
+  },
+  {
+    "id": "adafruit-qt-py-m0",
+    "part": "ADA-4600",
+    "name": "Adafruit QT Py M0 (ATSAMD21E18A)",
+    "device": "atsamd21e18a",
+    "category": "arm_m0p",
+    "form_factor": "xiao",
+    "vcom": "SERCOM0",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4600",
+    "source": "platformio/platform-atmelsam boards/adafruit_qt_py_m0.json"
+  },
+  {
+    "id": "adafruit-circuit-playground-express",
+    "part": "ADA-3333",
+    "name": "Adafruit Circuit Playground Express (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "wearable",
+    "vcom": "SERCOM0",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3333",
+    "source": "platformio/platform-atmelsam boards/adafruit_circuitplayground_m0.json"
+  },
+  {
+    "id": "adafruit-feather-m4",
+    "part": "ADA-3857",
+    "name": "Adafruit Feather M4 Express (ATSAMD51J19A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "feather",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3857",
+    "source": "platformio/platform-atmelsam boards/adafruit_feather_m4.json"
+  },
+  {
+    "id": "adafruit-feather-m4-can",
+    "part": "ADA-4759",
+    "name": "Adafruit Feather M4 CAN Express (ATSAME51J19A)",
+    "device": "atsame51j19a",
+    "category": "arm_m4",
+    "form_factor": "feather",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4759",
+    "source": "platformio/platform-atmelsam boards/adafruit_feather_m4_can.json"
+  },
+  {
+    "id": "adafruit-metro-m4",
+    "part": "ADA-3382",
+    "name": "Adafruit Metro M4 Express (ATSAMD51J19A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "arduino_uno",
+    "vcom": "SERCOM3",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3382",
+    "source": "platformio/platform-atmelsam boards/adafruit_metro_m4.json"
+  },
+  {
+    "id": "adafruit-grand-central-m4",
+    "part": "ADA-4064",
+    "name": "Adafruit Grand Central M4 Express (ATSAMD51P20A)",
+    "device": "atsamd51p20a",
+    "category": "arm_m4",
+    "form_factor": "arduino_mega",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4064",
+    "source": "platformio/platform-atmelsam boards/adafruit_grandcentral_m4.json"
+  },
+  {
+    "id": "adafruit-itsybitsy-m4",
+    "part": "ADA-3800",
+    "name": "Adafruit ItsyBitsy M4 Express (ATSAMD51G19A)",
+    "device": "atsamd51g19a",
+    "category": "arm_m4",
+    "form_factor": "arduino_micro",
+    "vcom": "SERCOM3",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/3800",
+    "source": "platformio/platform-atmelsam boards/adafruit_itsybitsy_m4.json"
+  },
+  {
+    "id": "adafruit-pyportal-m4",
+    "part": "ADA-4116",
+    "name": "Adafruit PyPortal M4 (ATSAMD51J20A)",
+    "device": "atsamd51j20a",
+    "category": "arm_m4",
+    "form_factor": "handheld",
+    "vcom": "SERCOM5",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4116",
+    "source": "platformio/platform-atmelsam boards/adafruit_pyportal_m4.json"
+  },
+  {
+    "id": "adafruit-pybadge-m4",
+    "part": "ADA-4200",
+    "name": "Adafruit PyBadge M4 Express (ATSAMD51J19A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "handheld",
+    "vcom": "SERCOM5",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4200",
+    "source": "platformio/platform-atmelsam boards/adafruit_pybadge_m4.json"
+  },
+  {
+    "id": "adafruit-pygamer-m4",
+    "part": "ADA-4242",
+    "name": "Adafruit PyGamer M4 Express (ATSAMD51J19A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "handheld",
+    "vcom": "SERCOM5",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4000",
+    "source": "platformio/platform-atmelsam boards/adafruit_pygamer_m4.json"
+  },
+  {
+    "id": "adafruit-matrix-portal-m4",
+    "part": "ADA-4745",
+    "name": "Adafruit Matrix Portal M4 (ATSAMD51J19A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "handheld",
+    "vcom": "SERCOM5",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4745",
+    "source": "platformio/platform-atmelsam boards/adafruit_matrix_portal_m4.json"
+  },
+  {
+    "id": "adafruit-hallowing-m4",
+    "part": "ADA-4300",
+    "name": "Adafruit HalloWing M4 Express (ATSAMD51J19A)",
+    "device": "atsamd51j19a",
+    "category": "arm_m4",
+    "form_factor": "handheld",
+    "vcom": "SERCOM5",
+    "crystals": {},
+    "vendor": "Adafruit",
+    "url": "https://www.adafruit.com/product/4300",
+    "source": "platformio/platform-atmelsam boards/adafruit_hallowing_m4.json"
+  },
+  {
+    "id": "sparkfun-redboard",
+    "part": "DEV-12757",
+    "name": "SparkFun RedBoard (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/12757",
+    "source": "platformio/platform-atmelavr boards/sparkfun_redboard.json"
+  },
+  {
+    "id": "sparkfun-pro-micro-5v",
+    "part": "DEV-12640",
+    "name": "SparkFun Pro Micro 5V/16MHz (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/12640",
+    "source": "platformio/platform-atmelavr boards/sparkfun_promicro16.json"
+  },
+  {
+    "id": "sparkfun-pro-micro-3v3",
+    "part": "DEV-12587",
+    "name": "SparkFun Pro Micro 3.3V/8MHz (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 8000000
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/12587",
+    "source": "platformio/platform-atmelavr boards/sparkfun_promicro8.json"
+  },
+  {
+    "id": "sparkfun-makey-makey",
+    "part": "DEV-11511",
+    "name": "SparkFun MaKey MaKey (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "breakout",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/11511",
+    "source": "platformio/platform-atmelavr boards/sparkfun_makeymakey.json"
+  },
+  {
+    "id": "sparkfun-microview",
+    "part": "DEV-12923",
+    "name": "SparkFun MicroView OLED (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "breakout",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/12923",
+    "source": "platformio/platform-atmelavr boards/uview.json"
+  },
+  {
+    "id": "sparkfun-atmega128rfa1-dev",
+    "part": "DEV-11197",
+    "name": "SparkFun ATmega128RFA1 Dev Board (ATmega128RFA1)",
+    "device": "atmega128rfa1",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/11197",
+    "source": "platformio/platform-atmelavr boards/sparkfun_satmega128rfa1.json"
+  },
+  {
+    "id": "sparkfun-redboard-turbo",
+    "part": "DEV-14812",
+    "name": "SparkFun RedBoard Turbo (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_uno",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/14812",
+    "source": "platformio/platform-atmelsam boards/sparkfun_redboard_turbo.json"
+  },
+  {
+    "id": "sparkfun-samd21-dev",
+    "part": "DEV-13672",
+    "name": "SparkFun SAMD21 Dev Breakout (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_uno",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/13672",
+    "source": "platformio/platform-atmelsam boards/sparkfun_samd21_dev_usb.json"
+  },
+  {
+    "id": "sparkfun-samd21-mini",
+    "part": "DEV-13664",
+    "name": "SparkFun SAMD21 Mini Breakout (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_micro",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/13664",
+    "source": "platformio/platform-atmelsam boards/sparkfun_samd21_mini_usb.json"
+  },
+  {
+    "id": "sparkfun-qwiic-micro",
+    "part": "DEV-15423",
+    "name": "SparkFun Qwiic Micro (ATSAMD21E18A)",
+    "device": "atsamd21e18a",
+    "category": "arm_m0p",
+    "form_factor": "xiao",
+    "vcom": "SERCOM0",
+    "crystals": {},
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/15423",
+    "source": "platformio/platform-atmelsam boards/sparkfun_qwiic_micro_samd21e.json"
+  },
+  {
+    "id": "sparkfun-samd51-thing-plus",
+    "part": "DEV-14713",
+    "name": "SparkFun SAMD51 Thing Plus (ATSAMD51J20A)",
+    "device": "atsamd51j20a",
+    "category": "arm_m4",
+    "form_factor": "feather",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/14713",
+    "source": "platformio/platform-atmelsam boards/sparkfun_samd51_thing_plus.json"
+  },
+  {
+    "id": "sparkfun-samd51-micromod",
+    "part": "DEV-16791",
+    "name": "SparkFun MicroMod SAMD51 Processor (ATSAMD51J20A)",
+    "device": "atsamd51j20a",
+    "category": "arm_m4",
+    "form_factor": "breakout",
+    "vcom": "SERCOM0",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "SparkFun",
+    "url": "https://www.sparkfun.com/products/16791",
+    "source": "platformio/platform-atmelsam boards/sparkfun_samd51_micromod.json"
+  },
+  {
+    "id": "seeeduino-v42",
+    "part": "102010026",
+    "name": "Seeeduino V4.2 (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "arduino_uno",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Seeed Studio",
+    "url": "https://www.seeedstudio.com/Seeeduino-V4.2-p-2517.html",
+    "source": "platformio/platform-atmelavr boards/seeeduino.json"
+  },
+  {
+    "id": "seeeduino-xiao",
+    "part": "102010328",
+    "name": "Seeeduino XIAO SAMD21 (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "xiao",
+    "vcom": "SERCOM4",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Seeed Studio",
+    "url": "https://www.seeedstudio.com/Seeeduino-XIAO-Arduino-Microcontroller-SAMD21-Cortex-M0+-p-4426.html",
+    "source": "platformio/platform-atmelsam boards/seeed_xiao.json"
+  },
+  {
+    "id": "seeeduino-wio-terminal",
+    "part": "102991299",
+    "name": "Seeed Wio Terminal (ATSAMD51P19A)",
+    "device": "atsamd51p19a",
+    "category": "arm_m4",
+    "form_factor": "handheld",
+    "vcom": "SERCOM2",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Seeed Studio",
+    "url": "https://www.seeedstudio.com/Wio-Terminal-p-4509.html",
+    "source": "platformio/platform-atmelsam boards/seeed_wio_terminal.json"
+  },
+  {
+    "id": "seeeduino-lorawan",
+    "part": "102010129",
+    "name": "Seeeduino LoRaWAN (ATSAMD21G18A)",
+    "device": "atsamd21g18a",
+    "category": "arm_m0p",
+    "form_factor": "arduino_uno",
+    "vcom": "SERCOM5",
+    "crystals": {
+      "XOSC32K": 32768
+    },
+    "vendor": "Seeed Studio",
+    "url": "http://wiki.seeedstudio.com/Seeeduino_LoRAWAN/",
+    "source": "platformio/platform-atmelsam boards/seeeduino_lorawan.json"
+  },
+  {
+    "id": "digilent-chipkit-uno32",
+    "part": "410-214",
+    "name": "Digilent chipKIT Uno32 (PIC32MX320F128H)",
+    "device": "pic32mx320f128h",
+    "category": "mips",
+    "form_factor": "arduino_uno",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-uno32-basic-microcontroller-board-retired-see-chipkit-uc32/",
+    "source": "platformio/platform-microchippic32 boards/uno_pic32.json"
+  },
+  {
+    "id": "digilent-chipkit-max32",
+    "part": "410-202",
+    "name": "Digilent chipKIT Max32 (PIC32MX795F512L)",
+    "device": "pic32mx795f512l",
+    "category": "mips",
+    "form_factor": "arduino_mega",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-max32-microcontroller-board-with-mega-r3-headers/",
+    "source": "platformio/platform-microchippic32 boards/mega_pic32.json"
+  },
+  {
+    "id": "digilent-chipkit-uc32",
+    "part": "410-254",
+    "name": "Digilent chipKIT uC32 (PIC32MX340F512H)",
+    "device": "pic32mx340f512h",
+    "category": "mips",
+    "form_factor": "arduino_uno",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-uc32-basic-microcontroller-board-with-uno-r3-headers/",
+    "source": "platformio/platform-microchippic32 boards/chipkit_uc32.json"
+  },
+  {
+    "id": "digilent-chipkit-wf32",
+    "part": "410-281",
+    "name": "Digilent chipKIT WF32 (PIC32MX695F512L)",
+    "device": "pic32mx695f512l",
+    "category": "mips",
+    "form_factor": "arduino_uno",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-wf32-wifi-enabled-microntroller-board-with-uno-r3-headers/",
+    "source": "platformio/platform-microchippic32 boards/chipkit_wf32.json"
+  },
+  {
+    "id": "digilent-chipkit-wifire",
+    "part": "410-302",
+    "name": "Digilent chipKIT Wi-FIRE Rev C (PIC32MZ2048EFG100)",
+    "device": "pic32mz2048efg100",
+    "category": "mips",
+    "form_factor": "arduino_uno",
+    "vcom": "UART4",
+    "crystals": {
+      "POSC": 24000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-wi-fire-wifi-enabled-mz-microcontroller-board/",
+    "source": "platformio/platform-microchippic32 boards/chipkit_wifire_revc.json"
+  },
+  {
+    "id": "digilent-chipkit-dp32",
+    "part": "410-255",
+    "name": "Digilent chipKIT DP32 (PIC32MX250F128B)",
+    "device": "pic32mx250f128b",
+    "category": "mips",
+    "form_factor": "breakout",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-dp32-dip-package-prototyping-microcontroller-board/",
+    "source": "platformio/platform-microchippic32 boards/chipkit_dp32.json"
+  },
+  {
+    "id": "digilent-chipkit-cmod",
+    "part": "410-291",
+    "name": "Digilent chipKIT Cmod (PIC32MX150F128D)",
+    "device": "pic32mx150f128d",
+    "category": "mips",
+    "form_factor": "arduino_micro",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-cmod-breadboardable-mz-microcontroller-board/",
+    "source": "platformio/platform-microchippic32 boards/chipkit_cmod.json"
+  },
+  {
+    "id": "digilent-chipkit-pro-mx7",
+    "part": "410-213",
+    "name": "Digilent chipKIT Pro MX7 (PIC32MX795F512L)",
+    "device": "pic32mx795f512l",
+    "category": "mips",
+    "form_factor": "breakout",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/chipkit-pro-mx7-advanced-peripherals-embedded-systems-trainer-board/",
+    "source": "platformio/platform-microchippic32 boards/chipkit_pro_mx7.json"
+  },
+  {
+    "id": "digilent-openscope-mz",
+    "part": "410-324",
+    "name": "Digilent OpenScope MZ (PIC32MZ2048EFG124)",
+    "device": "pic32mz2048efg124",
+    "category": "mips",
+    "form_factor": "breakout",
+    "vcom": "UART4",
+    "crystals": {
+      "POSC": 24000000
+    },
+    "vendor": "Digilent",
+    "url": "http://store.digilentinc.com/",
+    "source": "platformio/platform-microchippic32 boards/openscope.json"
+  },
+  {
+    "id": "chipkit-lenny",
+    "part": "CHIPKIT-LENNY",
+    "name": "chipKIT Lenny (PIC32MX270F256D)",
+    "device": "pic32mx270f256d",
+    "category": "mips",
+    "form_factor": "arduino_uno",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "chipKIT",
+    "url": "http://chipkit.net/tag/lenny/",
+    "source": "platformio/platform-microchippic32 boards/lenny.json"
+  },
+  {
+    "id": "fubarino-sd",
+    "part": "FUBARINO-SD-15",
+    "name": "Fubarino SD v1.5 (PIC32MX795F512H)",
+    "device": "pic32mx795f512h",
+    "category": "mips",
+    "form_factor": "arduino_micro",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Fubarino",
+    "url": "http://fubarino.org/sd/index.html",
+    "source": "platformio/platform-microchippic32 boards/fubarino_sd.json"
+  },
+  {
+    "id": "fubarino-mini",
+    "part": "FUBARINO-MINI-20",
+    "name": "Fubarino Mini 2.0 (PIC32MX270F256D)",
+    "device": "pic32mx270f256d",
+    "category": "mips",
+    "form_factor": "arduino_micro",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Fubarino",
+    "url": "http://fubarino.org/mini/",
+    "source": "platformio/platform-microchippic32 boards/fubarino_mini_20.json"
+  },
+  {
+    "id": "helvepic32-mx270",
+    "part": "HELVEPIC32-MX270",
+    "name": "BOXTEC HelvePic32 MX270 (PIC32MX270F256B)",
+    "device": "pic32mx270f256b",
+    "category": "mips",
+    "form_factor": "breakout",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "BOXTEC",
+    "url": "https://www.helvepic32.org/shop-1/",
+    "source": "platformio/platform-microchippic32 boards/helvepic32_mx270.json"
+  },
+  {
+    "id": "mikroe-flip-n-click-mz",
+    "part": "MIKROE-2532",
+    "name": "MikroElektronika Flip & Click PIC32MZ (PIC32MZ2048EFH100)",
+    "device": "pic32mz2048efh100",
+    "category": "mips",
+    "form_factor": "arduino_mega",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 24000000
+    },
+    "vendor": "MikroElektronika",
+    "url": "https://shop.mikroe.com/flipclick-pic32mz",
+    "source": "platformio/platform-microchippic32 boards/flipnclickmz.json"
+  },
+  {
+    "id": "olimex-pic32-pinguino",
+    "part": "PIC32-PINGUINO",
+    "name": "Olimex PIC32-PINGUINO (PIC32MX440F256H)",
+    "device": "pic32mx440f256h",
+    "category": "mips",
+    "form_factor": "arduino_uno",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "Olimex",
+    "url": "https://www.olimex.com/Products/Duino/PIC32/PIC32-PINGUINO/open-source-hardware",
+    "source": "platformio/platform-microchippic32 boards/pinguino32.json"
+  },
+  {
+    "id": "openbci-32bit",
+    "part": "OPENBCI-CYTON",
+    "name": "OpenBCI 32bit Cyton (PIC32MX250F128B)",
+    "device": "pic32mx250f128b",
+    "category": "mips",
+    "form_factor": "breakout",
+    "vcom": "UART1",
+    "crystals": {
+      "POSC": 8000000
+    },
+    "vendor": "OpenBCI",
+    "url": "http://shop.openbci.com/",
+    "source": "platformio/platform-microchippic32 boards/openbci.json"
+  },
+  {
+    "id": "teensy-20",
+    "part": "TEENSY2",
+    "name": "PJRC Teensy 2.0 (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "PJRC",
+    "url": "https://www.pjrc.com/store/teensy.html",
+    "source": "platformio/platform-teensy boards/teensy2.json"
+  },
+  {
+    "id": "teensy-20pp",
+    "part": "TEENSY2PP",
+    "name": "PJRC Teensy++ 2.0 (AT90USB1286)",
+    "device": "at90usb1286",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "PJRC",
+    "url": "https://www.pjrc.com/store/teensypp.html",
+    "source": "platformio/platform-teensy boards/teensy2pp.json"
+  },
+  {
+    "id": "pololu-a-star-32u4",
+    "part": "POLOLU-3101",
+    "name": "Pololu A-Star 32U4 (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "arduino_micro",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Pololu",
+    "url": "https://www.pololu.com/category/149/a-star-programmable-controllers",
+    "source": "platformio/platform-atmelavr boards/a-star32U4.json"
+  },
+  {
+    "id": "arduboy",
+    "part": "ARDUBOY",
+    "name": "Arduboy (ATmega32U4)",
+    "device": "atmega32u4",
+    "category": "avr8",
+    "form_factor": "handheld",
+    "vcom": "USART1",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Arduboy",
+    "url": "https://www.arduboy.com",
+    "source": "platformio/platform-atmelavr boards/arduboy.json"
+  },
+  {
+    "id": "digispark-usb",
+    "part": "DIGISPARK-TINY",
+    "name": "Digistump Digispark USB (ATtiny85)",
+    "device": "attiny85",
+    "category": "avr8",
+    "form_factor": "trinket",
+    "vcom": "USI",
+    "crystals": {},
+    "vendor": "Digistump",
+    "url": "http://digistump.com/products/1",
+    "source": "platformio/platform-atmelavr boards/digispark-tiny.json"
+  },
+  {
+    "id": "digispark-pro",
+    "part": "DIGISPARK-PRO",
+    "name": "Digistump Digispark Pro (ATtiny167)",
+    "device": "attiny167",
+    "category": "avr8",
+    "form_factor": "trinket",
+    "vcom": "LIN_UART",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Digistump",
+    "url": "http://digistump.com/products/109",
+    "source": "platformio/platform-atmelavr boards/digispark-pro.json"
+  },
+  {
+    "id": "lowpowerlab-moteino",
+    "part": "MOTEINO-R6",
+    "name": "LowPowerLab Moteino (ATmega328P)",
+    "device": "atmega328p",
+    "category": "avr8",
+    "form_factor": "breakout",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "LowPowerLab",
+    "url": "https://lowpowerlab.com/shop/product/99",
+    "source": "platformio/platform-atmelavr boards/moteino.json"
+  },
+  {
+    "id": "lowpowerlab-moteino-mega",
+    "part": "MOTEINO-MEGA",
+    "name": "LowPowerLab MoteinoMEGA (ATmega1284P)",
+    "device": "atmega1284p",
+    "category": "avr8",
+    "form_factor": "breakout",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "LowPowerLab",
+    "url": "https://lowpowerlab.com/shop/product/119",
+    "source": "platformio/platform-atmelavr boards/moteinomega.json"
+  },
+  {
+    "id": "controllino-maxi",
+    "part": "100-100-00",
+    "name": "Controllino Maxi PLC (ATmega2560)",
+    "device": "atmega2560",
+    "category": "avr8",
+    "form_factor": "breakout",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Controllino",
+    "url": "https://www.controllino.com/product/controllino-maxi/",
+    "source": "platformio/platform-atmelavr boards/controllino_maxi.json"
+  },
+  {
+    "id": "prusa-rambo",
+    "part": "RAMBO-13",
+    "name": "Prusa RAMBo 3D Printer Controller (ATmega2560)",
+    "device": "atmega2560",
+    "category": "avr8",
+    "form_factor": "breakout",
+    "vcom": "USART0",
+    "crystals": {
+      "XOSC": 16000000
+    },
+    "vendor": "Prusa 3D",
+    "url": "http://www.prusa3d.com",
+    "source": "platformio/platform-atmelavr boards/prusa_rambo.json"
+  }
+]

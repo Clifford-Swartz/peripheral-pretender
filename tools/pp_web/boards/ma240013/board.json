@@ -1,0 +1,33 @@
+{
+  "id": "ma240013",
+  "name": "PIC24FJ64GA004 Explorer 16 PIM (MA240013)",
+  "part": "MA240013",
+  "device": "pic24fj64ga004",
+  "category": "pic24",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip MA240013 Explorer 16 PIM Information Sheet",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000,
+    "XOSC32K": 32768
+  }
+}

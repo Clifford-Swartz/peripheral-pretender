@@ -1,0 +1,33 @@
+{
+  "id": "fubarino-mini",
+  "name": "Fubarino Mini 2.0 (PIC32MX270F256D)",
+  "part": "FUBARINO-MINI-20",
+  "device": "pic32mx270f256d",
+  "category": "mips",
+  "form_factor": "arduino_micro",
+  "vendor": "Fubarino",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "platformio/platform-microchippic32 boards/fubarino_mini_20.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "POSC": 8000000
+  },
+  "url": "http://fubarino.org/mini/"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "adafruit-feather-328p",
+  "name": "Adafruit Feather 328P (ATmega328P)",
+  "part": "ADA-3458",
+  "device": "atmega328p",
+  "category": "avr8",
+  "form_factor": "feather",
+  "vendor": "Adafruit",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/feather328p.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    23.0
+  ],
+  "size_mm": [
+    51.0,
+    23.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  },
+  "url": "https://www.adafruit.com/product/3458"
+}

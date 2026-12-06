@@ -1,0 +1,32 @@
+{
+  "id": "ev94f66a",
+  "name": "PIC32CM MC00 Motor Control PIM (EV94F66A)",
+  "part": "EV94F66A",
+  "device": "pic32cm1216mc00048",
+  "category": "arm_m0p",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM0",
+  "source": "Microchip EV94F66A PIC32CM MC00 Motor Control PIM User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  }
+}

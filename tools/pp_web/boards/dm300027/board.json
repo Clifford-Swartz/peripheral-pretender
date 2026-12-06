@@ -1,0 +1,32 @@
+{
+  "id": "dm300027",
+  "name": "16-Bit 28-Pin Starter Development Board (DM300027)",
+  "part": "DM300027",
+  "device": "pic24fj64ga002",
+  "category": "pic24",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip DM300027 16-Bit 28-Pin Starter Board User Guide (DS51656)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 7372800
+  }
+}

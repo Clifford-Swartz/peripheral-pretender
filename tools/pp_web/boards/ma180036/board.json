@@ -1,0 +1,32 @@
+{
+  "id": "ma180036",
+  "name": "PIC18F67K40 Explorer 8 PIM (MA180036)",
+  "part": "MA180036",
+  "device": "pic18f67k40",
+  "category": "pic18",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART1",
+  "source": "Microchip MA180036 Explorer 8 PIM Information Sheet",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  }
+}

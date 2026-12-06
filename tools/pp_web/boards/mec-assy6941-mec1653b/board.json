@@ -1,0 +1,32 @@
+{
+  "id": "mec-assy6941-mec1653b",
+  "name": "MEC17xxEVB ASSY6941 with MEC1653B-NSZ",
+  "part": "MEC17XXEVB-ASSY6941-MEC1653B",
+  "device": "mec1653b_b0_sz",
+  "category": "arm_m4",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip MEC17xxEVB ASSY6941 / Zephyr boards/microchip/mec_assy6941",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

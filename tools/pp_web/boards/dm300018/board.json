@@ -1,0 +1,32 @@
+{
+  "id": "dm300018",
+  "name": "dsPICDEM 2 Development Board (DM300018)",
+  "part": "DM300018",
+  "device": "dspic30f4011",
+  "category": "dspic30",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip DM300018 dsPICDEM 2 Development Board User Guide (DS51558)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 7372800
+  }
+}

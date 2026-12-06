@@ -1,0 +1,33 @@
+{
+  "id": "seeeduino-lorawan",
+  "name": "Seeeduino LoRaWAN (ATSAMD21G18A)",
+  "part": "102010129",
+  "device": "atsamd21g18a",
+  "category": "arm_m0p",
+  "form_factor": "arduino_uno",
+  "vendor": "Seeed Studio",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM5",
+  "source": "platformio/platform-atmelsam boards/seeeduino_lorawan.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.4
+  ],
+  "size_mm": [
+    68.6,
+    53.4
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  },
+  "url": "http://wiki.seeedstudio.com/Seeeduino_LoRAWAN/"
+}

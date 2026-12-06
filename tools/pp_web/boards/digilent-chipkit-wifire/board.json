@@ -1,0 +1,33 @@
+{
+  "id": "digilent-chipkit-wifire",
+  "name": "Digilent chipKIT Wi-FIRE Rev C (PIC32MZ2048EFG100)",
+  "part": "410-302",
+  "device": "pic32mz2048efg100",
+  "category": "mips",
+  "form_factor": "arduino_uno",
+  "vendor": "Digilent",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART4",
+  "source": "platformio/platform-microchippic32 boards/chipkit_wifire_revc.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    53.4
+  ],
+  "size_mm": [
+    68.6,
+    53.4
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "POSC": 24000000
+  },
+  "url": "http://store.digilentinc.com/chipkit-wi-fire-wifi-enabled-mz-microcontroller-board/"
+}

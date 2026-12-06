@@ -1,0 +1,32 @@
+{
+  "id": "dm320011",
+  "name": "Audio Development Board for PIC32 MCUs (DM320011)",
+  "part": "DM320011",
+  "device": "pic32mx795f512l",
+  "category": "mips",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip DM320011 Audio Development Board for PIC32 User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "atsama5d3-xpld",
+  "name": "SAMA5D3 Xplained Evaluation Kit (ATSAMA5D3-XPLD)",
+  "part": "ATSAMA5D3-XPLD",
+  "device": "atsama5d36",
+  "category": "mpu",
+  "form_factor": "evb",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "DBGU",
+  "source": "Microchip ATSAMA5D3-XPLD User Guide (DS50002798)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    75.0
+  ],
+  "size_mm": [
+    105.0,
+    75.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 12000000,
+    "XOSC32K": 32768
+  }
+}

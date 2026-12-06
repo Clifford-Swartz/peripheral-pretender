@@ -1,0 +1,32 @@
+{
+  "id": "ma320018",
+  "name": "PIC32MZ2048EFH144 Bluetooth Audio Dev Kit PIM (MA320018)",
+  "part": "MA320018",
+  "device": "pic32mz2048efh144",
+  "category": "mips",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip MA320018 BTADK PIM Information Sheet",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 12000000
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "dm320007-c",
+  "name": "PIC32MZ EF Starter Kit with Crypto Engine (DM320007-C)",
+  "part": "DM320007-C",
+  "device": "pic32mz2048efm144",
+  "category": "mips",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART2",
+  "source": "Microchip DM320007-C PIC32MZ EF Starter Kit User Guide (DS70005230)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 24000000,
+    "XOSC32K": 32768
+  }
+}

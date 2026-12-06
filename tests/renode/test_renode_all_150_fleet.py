@@ -47,10 +47,17 @@ def test_all_150_boards_load_live_in_renode_117():
     h = Host()
     h.start()
     loaded_models: set[str] = set()
+    since_recycle = 0
     failures: list[tuple[str, str]] = []
     try:
         with tempfile.TemporaryDirectory() as td:
             for b in boards:
+                if since_recycle >= 40:
+                    h.close()
+                    h = Host()
+                    h.start()
+                    loaded_models.clear()
+                    since_recycle = 0
                 plat = platform.generate(b, Path(td) / b)
                 for m in plat.models:
                     ms = str(m.resolve())
@@ -61,6 +68,7 @@ def test_all_150_boards_load_live_in_renode_117():
                 o2 = h.execute(f"machine LoadPlatformDescription @{_monitor_path(plat.repl)}")
                 o3 = "\n".join(h.execute(cmd) for cmd in plat.setup)
                 h.execute("mach clear")
+                since_recycle += 1
                 bad = [
                     ln.strip()
                     for ln in (o1 + "\n" + o2 + "\n" + o3).splitlines()

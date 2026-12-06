@@ -1,0 +1,30 @@
+{
+  "id": "adafruit-trinket-m0",
+  "name": "Adafruit Trinket M0 (ATSAMD21E18A)",
+  "part": "ADA-3500",
+  "device": "atsamd21e18a",
+  "category": "arm_m0p",
+  "form_factor": "trinket",
+  "vendor": "Adafruit",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "SERCOM0",
+  "source": "platformio/platform-atmelsam boards/adafruit_trinket_m0.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "url": "https://www.adafruit.com/product/3500"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ev55p36a",
+  "name": "PIC18F56Q35 Curiosity Nano (EV55P36A)",
+  "part": "EV55P36A",
+  "device": "pic18f56q35",
+  "category": "pic18",
+  "form_factor": "cnano",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip EV55P36A PIC18F56Q35 Curiosity Nano User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    26.0
+  ],
+  "size_mm": [
+    72.0,
+    26.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}

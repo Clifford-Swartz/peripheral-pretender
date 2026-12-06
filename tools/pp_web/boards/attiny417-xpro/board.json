@@ -1,0 +1,32 @@
+{
+  "id": "attiny417-xpro",
+  "name": "ATtiny417 Xplained Pro (ATTINY417-XPRO)",
+  "part": "ATTINY417-XPRO",
+  "device": "attiny417",
+  "category": "avr8x",
+  "form_factor": "xpro",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "Microchip ATTINY417-XPRO User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    100.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC32K": 32768
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "sparkfun-microview",
+  "name": "SparkFun MicroView OLED (ATmega328P)",
+  "part": "DEV-12923",
+  "device": "atmega328p",
+  "category": "avr8",
+  "form_factor": "breakout",
+  "vendor": "SparkFun",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "USART0",
+  "source": "platformio/platform-atmelavr boards/uview.json",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    60.0
+  ],
+  "size_mm": [
+    90.0,
+    60.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 16000000
+  },
+  "url": "https://www.sparkfun.com/products/12923"
+}

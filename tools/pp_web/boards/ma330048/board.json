@@ -1,0 +1,32 @@
+{
+  "id": "ma330048",
+  "name": "dsPIC33CK256MP506 Digital Power PIM (MA330048)",
+  "part": "MA330048",
+  "device": "dspic33ck256mp506",
+  "category": "dspic33",
+  "form_factor": "pim",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "UART1",
+  "source": "Microchip MA330048 Digital Power PIM Information Sheet (DS50002863)",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    38.0
+  ],
+  "size_mm": [
+    38.0,
+    38.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": [],
+  "crystals": {
+    "XOSC": 8000000
+  }
+}

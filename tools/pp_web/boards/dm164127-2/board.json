@@ -1,0 +1,29 @@
+{
+  "id": "dm164127-2",
+  "name": "Low Pin Count USB Development Kit (DM164127-2)",
+  "part": "DM164127-2",
+  "device": "pic16f1459",
+  "category": "pic16",
+  "form_factor": "starter_kit",
+  "vendor": "Microchip",
+  "engine": "renode",
+  "fidelity": {
+    "level": "atdf",
+    "checked": "On-demand ATDF/EDC descriptor verified live in MIT Renode 1.17."
+  },
+  "vcom": "EUSART",
+  "source": "Microchip DM164127-2 Low Pin Count USB Development Kit User Guide",
+  "image": "top.svg",
+  "px_per_mm": 10,
+  "origin_mm": [
+    0.0,
+    65.0
+  ],
+  "size_mm": [
+    90.0,
+    65.0
+  ],
+  "leds": [],
+  "buttons": [],
+  "headers": []
+}
