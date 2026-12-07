@@ -246,7 +246,8 @@ class Project:
                           if package else None)
             c["modules"] = deepcopy(t.clicks)
             c["simulation"] = {"id": str(uuid5(UUID(c["id"]), "firmware-target")),
-                               "runtime_key": t.key, "machine": board["machine"],
+                               "runtime_key": t.key,
+                               "machine": board.get("machine") or board["id"],
                                "firmware": str(t.kept_elf or t.elf or "")}
             if package:
                 for p in package["pins"]:

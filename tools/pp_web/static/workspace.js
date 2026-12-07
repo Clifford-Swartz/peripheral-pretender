@@ -327,10 +327,16 @@ const Workspace = (() => {
     el.querySelector("b").textContent = e.name;
     el.querySelector("small").textContent = e.sub;
     el.title = `${e.name}${e.sub ? ` — ${e.sub}` : ""}\nClick to add, or drag onto the bench`;
+    let pointerHandled = false;
     el.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0) return;
       ev.preventDefault();
+      pointerHandled = true;
       ghost = { e, x: ev.clientX, y: ev.clientY, el: null, moved: false };
+    });
+    el.addEventListener("click", () => {
+      if (pointerHandled) { pointerHandled = false; return; }
+      add(e, null);
     });
     return el;
   }
