@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 # Recreate Peripheral Pretender's Renode cores and build them: tlib and
 # renode-infrastructure at the commits Renode v1.17.0 pins, plus the series
-# in renode/patches, then one tlib library per core (translate-<core>-le.so:
-# avr, pic16, pic18, pic24, mips) for Renode's platform-lib.
+# in renode/patches and renode/dspic33a, then one tlib library per core
+# (translate-<core>-le.so: avr, pic16, pic18, pic24, mips, dspic33a) for
+# Renode's platform-lib.
 #
 #   renode/setup.sh [--no-build] [--install RENODE_DIR] [DEST]
 #
 #   DEST          default <repo>/../pp-renode; gets infrastructure/ (with
 #                 tlib in src/Emulator/Cores/tlib), build/<core>/ and
-#                 cores/ (the five libraries)
+#                 cores/ (the six libraries)
 #   --no-build    clone and patch only
 #   --install DIR copy the libraries into the Renode at DIR (its
 #                 platform-lib/<rid>/, next to Renode's own translate-*.so)
 #
 # Environment: INFRA_URL, TLIB_URL (where to clone from; default GitHub),
 # SOFTFLOAT_URL (tlib's softfloat-3 submodule), CORES (the cores to build,
-# default all five), JOBS (make -j, default 4).
+# default all six), JOBS (make -j, default 4).
 #
 # Pins (renode/README.md says why): renode-infrastructure 066a7f13c, the
 # commit Renode's tag v1.17.0 points src/Infrastructure at, and tlib
@@ -32,7 +33,7 @@ set -euo pipefail
 
 INFRA_COMMIT=066a7f13c052215632d469c995c89aea37c573b1
 TLIB_COMMIT=167decf9129758829762e582939128c0694e90d6
-ALL_CORES="avr pic16 pic18 pic24 mips"
+ALL_CORES="avr pic16 pic18 pic24 mips dspic33a"
 
 BUILD=1
 INSTALL=
@@ -131,6 +132,12 @@ else
 fi
 mkdir -p "$DEST/cores"
 for core in $CORES; do
+    if [ "$core" = "dspic33a" ]; then
+        mkdir -p "$TLIB/arch/dspic33a" "$INFRA/src/Emulator/Cores/renode/arch/dspic33a"
+        cp "$REPO/renode/dspic33a/tlib/arch/dspic33a/"*.{c,h} "$TLIB/arch/dspic33a/"
+        cp "$REPO/renode/dspic33a/infrastructure/src/Emulator/Cores/renode/arch/dspic33a/renode_dspic33a_callbacks.c" \
+           "$INFRA/src/Emulator/Cores/renode/arch/dspic33a/"
+    fi
     out=$DEST/build/$core
     mkdir -p "$out"
     echo "building $core in $out"

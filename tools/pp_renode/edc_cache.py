@@ -27,11 +27,20 @@ from pathlib import Path
 from typing import Any
 
 from tools import store
+from . import dfp_autofetch
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKS_DIR = Path.home() / ".mchp_packs" / "Microchip"
 CACHE_DIR = Path.home() / ".pp" / "cache" / "devices"
 CACHE_SCHEMA_VER = 2
+
+
+def _packs_dir() -> Path:
+    return dfp_autofetch.mchp_vendor_dir()
+
+
+def _cache_dir() -> Path:
+    return dfp_autofetch.device_cache_dir()
 
 # Normalized family bucket for every edc:arch found in Microchip DFPs
 ARCH_TO_FAMILY: dict[str, str] = {
@@ -92,17 +101,16 @@ def peek_edc_meta(pic_path: Path) -> tuple[str, str, str]:
     return arch, iset, classify_arch(arch)
 
 
-@lru_cache(maxsize=1)
-def _raw_edc_index() -> dict[str, Path]:
-    """Map lower-case .PIC stem -> newest installed .PIC Path under ~/.mchp_packs/Microchip."""
+@lru_cache(maxsize=8)
+def _raw_edc_index_for(pdir_str: str) -> dict[str, Path]:
+    pdir = Path(pdir_str)
     out: dict[str, Path] = {}
-    if not PACKS_DIR.is_dir():
+    if not pdir.is_dir():
         return out
     best_ver: dict[str, tuple[int, ...]] = {}
-    # On Windows, rglob("*.PIC") is case-insensitive; on POSIX check both cases
     patterns = ("*.PIC",) if os.name == "nt" else ("*.PIC", "*.pic")
     for pat in patterns:
-        for p in PACKS_DIR.rglob(pat):
+        for p in pdir.rglob(pat):
             k = p.stem.lower()
             vk = _ver_key(p)
             if k not in out or vk > best_ver[k]:
@@ -111,14 +119,23 @@ def _raw_edc_index() -> dict[str, Path]:
     return out
 
 
-@lru_cache(maxsize=1)
-def edc_catalog() -> dict[str, tuple[Path, str, str, str]]:
-    """Map lower-case stem -> (pic_path, edc_arch, instruction_set, family) for all unique .PIC files."""
+def _raw_edc_index() -> dict[str, Path]:
+    """Map lower-case .PIC stem -> newest installed .PIC Path under Microchip packs dir."""
+    return _raw_edc_index_for(str(_packs_dir()))
+
+
+@lru_cache(maxsize=8)
+def _edc_catalog_for(pdir_str: str) -> dict[str, tuple[Path, str, str, str]]:
     out: dict[str, tuple[Path, str, str, str]] = {}
-    for k, p in _raw_edc_index().items():
+    for k, p in _raw_edc_index_for(pdir_str).items():
         arch, iset, fam = peek_edc_meta(p)
         out[k] = (p, arch, iset, fam)
     return out
+
+
+def edc_catalog() -> dict[str, tuple[Path, str, str, str]]:
+    """Map lower-case stem -> (pic_path, edc_arch, instruction_set, family) for all unique .PIC files."""
+    return _edc_catalog_for(str(_packs_dir()))
 
 
 def edc_index(
@@ -163,8 +180,12 @@ def edc_index_by_family() -> dict[str, dict[str, Path]]:
 
 
 def find_edc(device_id: str, *, supported_only: bool = True) -> Path | None:
-    """Locate the newest .PIC Path for @device_id (case-insensitive)."""
+    """Locate the newest .PIC Path for @device_id (case-insensitive), auto-fetching DFP on demand."""
     dev_l = device_id.strip().lower()
+    if dev_l not in _raw_edc_index():
+        if dfp_autofetch.ensure_device_pack(dev_l, kind="edc") is not None:
+            _raw_edc_index_for.cache_clear()
+            _edc_catalog_for.cache_clear()
     if supported_only:
         entry = edc_catalog().get(dev_l)
         if entry is None or entry[3] not in SUPPORTED_EDC_FAMILIES:
@@ -253,12 +274,13 @@ def load_or_compile_edc_device(
     resolved_pic = pic_path if pic_path is not None else find_edc(dev_l, supported_only=True)
     if resolved_pic is None:
         raise FileNotFoundError(
-            f"EDC device {device_id!r} not found in devices/ or supported .PIC packs ({PACKS_DIR})"
+            f"EDC device {device_id!r} not found in devices/ or supported .PIC packs ({_packs_dir()})"
         )
 
     st = resolved_pic.stat()
     sig = f"edc-v{CACHE_SCHEMA_VER}:{resolved_pic.name}:{st.st_size}:{int(st.st_mtime)}"
-    cache_path = CACHE_DIR / f"{dev_l}.json"
+    cdir = _cache_dir()
+    cache_path = cdir / f"{dev_l}.json"
     if use_cache and cache_path.is_file():
         try:
             cached = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -271,7 +293,7 @@ def load_or_compile_edc_device(
     data["_cache_sig"] = sig
     data["_compile_mode"] = mode
     if use_cache:
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cdir.mkdir(parents=True, exist_ok=True)
         tmp = cache_path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
         os.replace(tmp, cache_path)

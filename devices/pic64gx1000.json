@@ -1,7 +1,16 @@
 {
   "schema": 1,
   "generated_by": "tools/pp_renode (PolarFire SoC / PIC64GX)",
-  "source": "Microchip PIC64GX1000 data sheet + Renode platforms/cpus/polarfire-soc.repl",
+  "source": {
+    "file": "Microchip PIC64GX1000 data sheet + Renode platforms/cpus/polarfire-soc.repl",
+    "pack": "Renode",
+    "version": "1.17.0",
+    "notice": {
+      "copyright": "Copyright (c) 2026 Clifford Swartz; Antmicro (Renode platforms/cpus/polarfire-soc.repl)",
+      "licence": "MIT",
+      "basis": "Renode MIT platform description and public datasheet memory map"
+    }
+  },
   "device": {
     "name": "PIC64GX1000",
     "family": "PIC64GX",

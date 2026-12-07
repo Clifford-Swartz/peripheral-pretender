@@ -1,7 +1,16 @@
 {
   "schema": 1,
   "generated_by": "tools/pp_renode (PolarFire SoC / MPFS250T)",
-  "source": "Microchip MPFS250T data sheet + Renode platforms/boards/mpfs-icicle-kit.repl",
+  "source": {
+    "file": "Microchip MPFS250T data sheet + Renode platforms/boards/mpfs-icicle-kit.repl",
+    "pack": "Renode",
+    "version": "1.17.0",
+    "notice": {
+      "copyright": "Copyright (c) 2026 Clifford Swartz; Antmicro (Renode platforms/boards/mpfs-icicle-kit.repl)",
+      "licence": "MIT",
+      "basis": "Renode MIT platform description and public datasheet memory map"
+    }
+  },
   "device": {
     "name": "MPFS250T",
     "family": "PolarFireSoC",

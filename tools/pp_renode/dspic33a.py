@@ -25,7 +25,9 @@ MODELS_FILES = ["PP_Dspic33aCpu.cs", "PP_RegBlock.cs"]
 
 def is_dspic33a(dev: dict[str, Any]) -> bool:
     """True when @dev describes a Microchip 33Axxx (dsPIC33AK / PIC32AK) chip."""
-    info = dev.get("device") or {}
+    info = dev.get("device")
+    if not isinstance(info, dict):
+        return False
     arch = str(info.get("architecture", "")).upper()
     name = str(info.get("name", "")).upper()
     return arch == "33AXXX" or name.startswith(("DSPIC33AK", "PIC32AK"))

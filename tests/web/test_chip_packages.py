@@ -144,12 +144,15 @@ def test_setup_validation_and_persistence(tmp_path):
 @pytest.mark.parametrize("device", ["pic32cm1216mc00048", "pic32cm5164jh01100", "atsame51j20a", "avr64ea48"])
 def test_bare_machine_has_no_devboard_devices(device):
     """Inspect the live QOM tree, not just the view hiding board parts."""
-    from tools.pp.qemu import find_qemu, qemu_env
+    from tools.pp.qemu import QemuNotFound, find_qemu, qemu_env
     from tools.pp_web.session import Qmp, free_port
     import subprocess
 
     target = "avr" if device == "avr64ea48" else "arm"
-    qemu = find_qemu(target=target)
+    try:
+        qemu = find_qemu(target=target)
+    except QemuNotFound as exc:
+        pytest.skip(str(exc))
     port = free_port()
     proc = subprocess.Popen([str(qemu), "-M", device+"-chip", "-S",
                              "-display", "none", "-serial", "null", "-monitor", "none",

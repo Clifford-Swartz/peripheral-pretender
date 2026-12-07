@@ -615,38 +615,51 @@ def _hex(v: int) -> str:
 
 def tlib_core(device: str) -> str | None:
     """The core of ours in tlib that runs @device, with its platform
-    generator in this package ("avr", "pic16", "pic18", "pic24" or "mips":
-    playbooks/renode-cores.md, section 10); None for any other device. The
-    AVR8X, PIC18, PIC24 and MIPS parts are listed (the kits each port
-    checked); a PIC16 is any enhanced mid-range part (pic16.is_pic16())."""
-    from .avr import AVR_DEVICES
-    from .mips import MIPS_DEVICES
-    from .pic18 import PIC18_DEVICES
-    from .pic24 import PIC24_DEVICES
+    generator in this package ("avr", "pic16", "pic18", "pic24", "mips" or
+    "dspic33a"); None for any other device."""
+    from . import atdf_cache, avr, dspic33a, mips, pic16, pic18, pic24
     d = (device or "").lower()
-    for core, devices in (("avr", AVR_DEVICES), ("pic18", PIC18_DEVICES),
-                          ("pic24", PIC24_DEVICES), ("mips", MIPS_DEVICES)):
+    if not d:
+        return None
+    for core, devices in (("avr", avr.AVR_DEVICES), ("pic18", pic18.PIC18_DEVICES),
+                          ("pic24", pic24.PIC24_DEVICES), ("mips", mips.MIPS_DEVICES)):
         if d in devices:
             return core
-    return "pic16" if d and _is_pic16_device(d) else None
+    try:
+        dev = atdf_cache.load_or_compile_device(d)
+    except Exception:
+        return None
+    if dspic33a.is_dspic33a(dev):
+        return "dspic33a"
+    if pic18.is_pic18(dev):
+        return "pic18"
+    if isinstance(dev.get("device"), dict):
+        if avr.is_avr(dev):
+            return "avr"
+        if pic16.is_pic16(dev):
+            return "pic16"
+        if pic24.is_pic24(dev):
+            return "pic24"
+        if mips.is_mips(dev):
+            return "mips"
+    return None
 
 
-def _is_pic16_device(device: str) -> bool:
-    """renode/pic16: an enhanced mid-range PIC16 (tlib's PIC16 core)"""
-    from .pic16 import is_pic16
-    path = store.path(f"devices/{device}.json")
-    if not path.is_file():
-        return False
-    dev = json.loads(path.read_text(encoding="utf-8"))
-    # the 8-bit PICs' descriptors: a PIC18's "device" is its name alone
-    return isinstance(dev.get("device"), dict) and is_pic16(dev)
+RENODE_STOCK_ARCHS = frozenset({
+    *CPU_TYPES,
+    "CORTEX-M0",
+    "CORTEX-M3",
+    "CORTEX-A5",
+    "CORTEX-A7",
+    "ARM926EJ-S",
+    "RV64GC",
+})
 
 
 def has_cpu(arch: str | None, device: str) -> bool:
-    """Whether Renode has a CPU (and the models) for @device of @arch: the
-    Cortex-M cores Renode brings (CPU_TYPES), and the parts our tlib cores
-    and their generators cover (tlib_core())."""
-    return arch in CPU_TYPES or tlib_core(device) is not None
+    """Whether Renode has a CPU (and the models) for @device of @arch: stock
+    Arm/RISC-V cores Renode brings, and the parts our tlib cores cover."""
+    return (arch or "").upper() in RENODE_STOCK_ARCHS or tlib_core(device) is not None
 
 
 # The tlib cores whose platforms have the event recorder and probes
@@ -664,13 +677,13 @@ def pad_waveforms(board_id: str) -> bool:
     """renode/mips: whether @board_id's platform draws its serial lines'
     frames on probed pads (the PIC32MX UARTs through PPS: Platform.probes).
     The PIC16's recorder is the other way to it (has_recorder())."""
+    from . import atdf_cache
     from .mips import pad_waveforms as mips_waveforms
     board = json.loads((store.board(board_id) / "board.json")
                        .read_text(encoding="utf-8"))
     if tlib_core(board.get("device", "")) != "mips":
         return False
-    dev = json.loads(store.path(f"devices/{board['device']}.json")
-                     .read_text(encoding="utf-8"))
+    dev = atdf_cache.load_or_compile_device(board["device"])
     return mips_waveforms(dev)
 
 
@@ -684,7 +697,7 @@ def prio_mask(dev: dict) -> int:
 def console_sercom(board: dict) -> str | None:
     """The SERCOM the board's virtual COM port is on ("SERCOM0 (PA06/...")."""
     vcom = board.get("vcom", "")
-    m = re.match(r"((?:SERCOM|E?USART|UART)\d+)\b", vcom)  # sam7: (US)ART; PIC18: EUSART
+    m = re.match(r"((?:SERCOM|FLEXCOM|MMUART|E?USART|UART)\d+|DBGU)\b", vcom, re.I)
     if not m and vcom.startswith("EUSART"):  # renode/pic16: the kit's EUSART
         from .pic16 import console
         return console(board)

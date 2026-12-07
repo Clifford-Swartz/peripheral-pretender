@@ -6,10 +6,13 @@ should work for the QEMU and Python parts (see `qemu/README.md`), but no one has
 
 Pick a path:
 
-- **A. Just run it.** Install the VS Code extension. It carries QEMU, Python and gdb, so you
-  need no compilers or builds. About 5 minutes.
-- **B. Develop it.** Build the QEMU fork, firmware and tools, and run the test suites. About
-  an hour, most of it installing tools; the QEMU build itself takes minutes.
+- **A. Just run it.** Install the VS Code extension from Releases. It carries the runtime, Python
+  and gdb, so you need no compilers or builds. About 5 minutes.
+- **A2. Run the 840-board Web Bench from source (Renode 1.17).** Unpack portable Renode 1.17.0,
+  optionally build the 6 custom `tlib` CPU cores (`renode/setup.sh`), and launch `py -m tools.pp_web`.
+  Missing Microchip `.atpack` device packs download and compile automatically on first boot. About 5–10 minutes.
+- **B. Develop it.** Build the QEMU fork, Renode cores, firmware and tools, and run the test suites. About
+  an hour, most of it installing tools; the QEMU and Renode core builds take minutes.
 - **Qualify a board with Renode.** Follow [the Windows source workflow](#windows-qualify-another-board-from-a-source-checkpoint).
   This path uses Renode and does not require building QEMU.
 
@@ -23,8 +26,8 @@ its owner approves programming, erasing, resetting or halting it.
 2. Download the extension from this repository's Releases and install it:
 
    ```
-   curl -LO https://github.com/Clifford-Swartz/peripheral-pretender/releases/latest/download/peripheral-pretender-win32-x64-0.6.3.vsix
-   code --install-extension peripheral-pretender-win32-x64-0.6.3.vsix
+   curl -LO https://github.com/Clifford-Swartz/peripheral-pretender/releases/latest/download/peripheral-pretender-win32-x64-0.21.5.vsix
+   code --install-extension peripheral-pretender-win32-x64-0.21.5.vsix
    ```
 
    (Or download it from the Releases page in a browser.)
@@ -78,14 +81,24 @@ paths up to 171 characters inside the repository: clone into a short folder (suc
 
 ```
 git config --global core.longpaths true
-git clone https://github.com/Clifford-Swartz/peripheral-pretender-platform.git
-cd peripheral-pretender-platform
+git clone https://github.com/Clifford-Swartz/peripheral-pretender.git
+cd peripheral-pretender
 py -m pip install --user -r requirements.txt
 py scripts/fetch_packs.py
 ```
 
-`fetch_packs.py` downloads the pinned device packs (PIC32CM-JH, PIC32CM-MC, AVR-Ex, SAME51) and
-CMSIS into `%USERPROFILE%\.mchp_packs`.
+`fetch_packs.py` downloads the pinned device packs and CMSIS into `%USERPROFILE%\.mchp_packs`.
+Pass `--device <part>` to pre-fetch one chip's DFP or `--all` for all 136 Microchip DFPs
+(when running Renode platforms via `tools.pp_renode` or `tools.pp_web`, any missing `.atpack`
+is also fetched automatically on first boot unless `PP_NO_AUTO_FETCH=1` is set).
+
+To run all 6 custom non-Arm CPU cores (`avr`, `pic16`, `pic18`, `pic24`, `mips`, `dspic33a`) in
+portable Renode 1.17.0 (`C:\pp\renode\renode_1.17.0-portable`), build and install them once from
+the MSYS2 UCRT64 shell:
+
+```
+renode/setup.sh --install /c/pp/renode/renode_1.17.0-portable /c/pp/pp-renode
+```
 
 **Check:** `py -m pytest tests/generator -q` passes; skips are fine at this point.
 

@@ -28,11 +28,20 @@ from pathlib import Path
 from typing import Any
 
 from tools import store
+from . import dfp_autofetch
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKS_DIR = Path.home() / ".mchp_packs" / "Microchip"
 CACHE_DIR = Path.home() / ".pp" / "cache" / "devices"
 CACHE_SCHEMA_VER = 3
+
+
+def _packs_dir() -> Path:
+    return dfp_autofetch.mchp_vendor_dir()
+
+
+def _cache_dir() -> Path:
+    return dfp_autofetch.device_cache_dir()
 
 _DEFAULT_CPUID = {
     "CORTEX-M0": 0x410CC200,
@@ -51,14 +60,14 @@ def _ver_key(p: Path) -> tuple[int, ...]:
     return tuple(nums)
 
 
-@lru_cache(maxsize=1)
-def atdf_index() -> dict[str, Path]:
-    """Map lower-case ATDF stem -> newest installed .atdf Path under ~/.mchp_packs/Microchip."""
+@lru_cache(maxsize=8)
+def _atdf_index_for(pdir_str: str) -> dict[str, Path]:
+    pdir = Path(pdir_str)
     out: dict[str, Path] = {}
-    if not PACKS_DIR.is_dir():
+    if not pdir.is_dir():
         return out
     best_ver: dict[str, tuple[int, ...]] = {}
-    for p in PACKS_DIR.rglob("*.atdf"):
+    for p in pdir.rglob("*.atdf"):
         k = p.stem.lower()
         vk = _ver_key(p)
         if k not in out or vk > best_ver[k]:
@@ -67,8 +76,20 @@ def atdf_index() -> dict[str, Path]:
     return out
 
 
+def atdf_index() -> dict[str, Path]:
+    """Map lower-case ATDF stem -> newest installed .atdf Path under Microchip packs dir."""
+    return _atdf_index_for(str(_packs_dir()))
+
+
 def find_atdf(device_id: str) -> Path | None:
-    return atdf_index().get(device_id.strip().lower())
+    dev_l = device_id.strip().lower()
+    hit = atdf_index().get(dev_l)
+    if hit is not None:
+        return hit
+    if dfp_autofetch.ensure_device_pack(dev_l, kind="atdf") is not None:
+        _atdf_index_for.cache_clear()
+        return atdf_index().get(dev_l)
+    return None
 
 
 def _ensure_mchpgen():
@@ -289,12 +310,13 @@ def load_or_compile_device(device_id: str, *, use_cache: bool = True) -> dict[st
         if edc_cache.find_edc(dev_l) is not None:
             return edc_cache.load_or_compile_edc_device(dev_l, use_cache=use_cache)
         raise FileNotFoundError(
-            f"Device {device_id!r} not found in devices/ or installed Microchip packs ({PACKS_DIR})"
+            f"Device {device_id!r} not found in devices/ or installed Microchip packs ({_packs_dir()})"
         )
 
     st = atdf_path.stat()
     sig = f"v{CACHE_SCHEMA_VER}:{atdf_path.name}:{st.st_size}:{int(st.st_mtime)}"
-    cache_path = CACHE_DIR / f"{dev_l}.json"
+    cdir = _cache_dir()
+    cache_path = cdir / f"{dev_l}.json"
     if use_cache and cache_path.is_file():
         try:
             cached = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -307,7 +329,7 @@ def load_or_compile_device(device_id: str, *, use_cache: bool = True) -> dict[st
     data["_cache_sig"] = sig
     data["_compile_mode"] = mode
     if use_cache:
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cdir.mkdir(parents=True, exist_ok=True)
         tmp = cache_path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
         os.replace(tmp, cache_path)

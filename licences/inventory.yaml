@@ -86,13 +86,15 @@ components:
             tools/validate_pwm_rc_adc.py, "tools/pp/**", "tools/pp_analog/**",
             tools/pp_eda/__init__.py,
             "tools/pp_web/**", "models/**", "board_support/**", "profiles/**",
+            "catalog/**", "generator/**", "overlays/**",
             firmware/hello/tests/pwm_rc_adc.c,
             firmware/hello/circuits/pwm_rc_adc.cir, pack.json]
     exclude: ["tools/pp_web/_vendor/**", "tools/pp_web/footprints/**",
               "tools/pp_web/adapters/*/top.png", "tools/pp_web/chips/catalog.json",
               "board_support/*/generated/*_facts.h"]
   - kind: board
-    files: ["tools/pp_web/boards/*/board.json", "tools/pp_web/boards/*/circuitpy/**",
+    files: ["tools/pp_web/boards/*/board.json", "tools/pp_web/boards/*/mode-plan.json",
+            "tools/pp_web/boards/*/qualification.json", "tools/pp_web/boards/*/circuitpy/**",
             "firmware/**/*.elf", "examples/mplab/**/*.elf"]
   - kind: clicks
     files: ["tools/pp_web/clicks/*/parts.json",

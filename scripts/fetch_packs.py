@@ -468,17 +468,65 @@ def fetch(pack: dict, root: Path, force: bool) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import json
+    idx_path = Path(__file__).resolve().parents[1] / "tools" / "pp_renode" / "dfp_index.json"
+    idx = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else {"packs": {}}
+    known_names = sorted({p["path"][1] for p in PACKS} | set((idx.get("packs") or {}).keys()))
+
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--packs-dir", type=Path, default=default_root(),
                     help="pack root (default: $PP_PACKS or ~/.mchp_packs)")
     ap.add_argument("--force", action="store_true",
                     help="download again even if the pack is present")
-    ap.add_argument('--pack', action='append', choices=sorted({p['path'][1] for p in PACKS}),
+    ap.add_argument("--all", action="store_true",
+                    help="download all 136 Microchip DFPs + ARM CMSIS (note: individual packs also auto-fetch on first boot)")
+    ap.add_argument("--device", action="append", default=[],
+                    help="download only the DFP owning this device ID (e.g. dsPIC33AK128MC106)")
+    ap.add_argument('--pack', action='append', choices=known_names,
                     help='Download only this pinned pack name; repeat for multiple names')
     args = ap.parse_args(argv)
+
+    pinned_by_name = {p["path"][1]: p for p in PACKS}
+    wanted_names: list[str] = []
+    if args.device:
+        for dev in args.device:
+            dl = dev.strip().lower()
+            pname = (idx.get("atdf_devices") or {}).get(dl) or (idx.get("edc_devices") or {}).get(dl)
+            if not pname:
+                raise SystemExit(f"Unknown device {dev!r} in dfp_index.json")
+            if pname not in wanted_names:
+                wanted_names.append(pname)
+    if args.pack:
+        for pname in args.pack:
+            if pname not in wanted_names:
+                wanted_names.append(pname)
+
+    if args.all:
+        wanted_names = sorted(set(pinned_by_name) | set((idx.get("packs") or {}).keys()))
+
+    if wanted_names:
+        for pname in wanted_names:
+            if pname in pinned_by_name:
+                fetch(pinned_by_name[pname], args.packs_dir, args.force)
+            else:
+                meta = idx["packs"][pname]
+                dest = args.packs_dir / "Microchip" / pname / meta["version"]
+                if dest.is_dir() and any(dest.iterdir()) and not args.force:
+                    print(f"ok       {dest}")
+                    continue
+                print(f"download {meta['url']}")
+                with urllib.request.urlopen(meta["url"], timeout=180, context=download_context()) as resp:
+                    data = resp.read()
+                dest.mkdir(parents=True, exist_ok=True)
+                target = Path("\\\\?\\" + str(dest.resolve())) if os.name == "nt" else dest
+                with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                    validate_members(zf, dest)
+                    zf.extractall(target)
+                print(f"unpacked {dest}")
+        return 0
+
     for pack in PACKS:
-        if not args.pack or pack['path'][1] in args.pack:
-            fetch(pack, args.packs_dir, args.force)
+        fetch(pack, args.packs_dir, args.force)
     return 0
 
 

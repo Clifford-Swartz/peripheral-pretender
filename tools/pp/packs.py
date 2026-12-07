@@ -119,6 +119,45 @@ FAMILIES = {
     "pic18f47k42": "pic18-k42",
     "pic18f16q41": "pic18-q",
     "pic18f16q40": "pic18-q",
+    "atsama5d27": "sama5d2",
+    "atsama5d29": "sama5d2",
+    "atsamd10d14am": "samd2x",
+    "atsamha1e16ab": "samd2x",
+    "atsamrh707f18a": "samrh7x",
+    "atsamrh71f20c": "samrh7x",
+    "cec1736_s0_2hw": "cec1736",
+    "lan9255zmx020": "lan9255",
+    "mpfs250t": "polarfire-soc",
+    "pic32cm6408pl10048": "pic32cm-pl",
+    "pic32cx2051mtc128": "pic32cx-mt",
+    "pic32cx2051mtg128": "pic32cx-mt",
+    "pic32cx2051mtsh128": "pic32cx-mt",
+    "pic32mk0128mca048": "pic32mk",
+    "pic32mk0512mcf100": "pic32mk",
+    "pic32mk0512mcj064": "pic32mk",
+    "pic32mk1024gpe100": "pic32mk",
+    "pic32mk1024mcf100": "pic32mk",
+    "pic32mk1024mcm100": "pic32mk",
+    "pic32mm0256gpm064": "pic32mm",
+    "pic32mx274f256d": "pic32mx",
+    "pic32mx360f512l": "pic32mx",
+    "pic32mx450f256l": "pic32mx",
+    "pic32mx470f512l": "pic32mx",
+    "pic32mx570f512l": "pic32mx",
+    "pic32mx795f512l": "pic32mx",
+    "pic32mz1025w104132": "pic32mz-w",
+    "pic32mz2048efh144": "pic32mz-ef",
+    "pic32mz2048efm144": "pic32mz-ef",
+    "pic32mz2064daa288": "pic32mz-da",
+    "pic32mz2064dag169": "pic32mz-da",
+    "pic32mz2064dar176": "pic32mz-da",
+    "pic32mz2064das169": "pic32mz-da",
+    "pic32wm_bw1": "pic32wm-bw1",
+    "pic32wm_bz3602": "pic32wm-bz3",
+    "pic32wm_bz6602": "pic32wm-bz6",
+    "pic64gx1000": "pic64gx",
+    "sam9x60": "sam9x60",
+    "sam9x60d1g": "sam9x60",
 }
 # Not needed at run time (build_vsix.py leaves them out too): art and
 # catalog tools, notes
@@ -175,7 +214,10 @@ class Pack:
         are staged); its licences from licences/inventory.yaml."""
         digest, size = hashlib.sha256(), 0
         for f in sorted(self.files):
-            data = (root / f).read_bytes()
+            fp = root / f
+            if not fp.is_file() and f.endswith(".elf"):
+                continue
+            data = fp.read_bytes()
             digest.update(f.encode() + b"\0" + data)
             size += len(data)
         t = terms or self.terms(root)
@@ -254,7 +296,7 @@ def engine_info(target: str, boards: list[dict]) -> dict | None:
             "chips": list_chips(qemu, target), "clicks": []}
     for b in boards:
         slots = [h["slot"] for h in b.get("headers", []) if "slot" in h]
-        if machine_target(b["machine"]) == target and slots:
+        if b.get("machine") and not kits.renode_only(b) and machine_target(b["machine"]) == target and slots:
             info["clicks"] = click_models(qemu, b["machine"], slots[0])
             break
     return info
@@ -289,6 +331,9 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
     # configurations and validators travel, without copying the entire fleet.
     core.files += tree(root / "board_support", root)
     core.files += tree(root / "profiles", root)
+    core.files += tree(root / "catalog", root)
+    core.files += tree(root / "generator", root)
+    core.files += tree(root / "overlays", root)
     core.files += ["firmware/hello/tests/pwm_rc_adc.c",
                    "firmware/hello/circuits/pwm_rc_adc.cir"]
     for p in tree(web, root):
@@ -321,23 +366,27 @@ def inventory(root: Path = ROOT, engines: dict[str, dict | None] | None = None
                           files=[f"devices/{d}.json" for d in ours]))
 
     for b in boards:
-        target = machine_target(b["machine"])
+        renode = kits.renode_only(b)
+        machine = b.get("machine")
+        target = machine_target(machine) if machine and not renode else "arm"
         # A kit that is data runs on any engine with the generic machines
         # (0.7 on) and its chip; a compiled board needs its own machine
         kit = b.get("kit")
         # A kit pp-qemu has no model of runs on Renode alone: it needs the
         # Renode pack, and names no QEMU chip
-        renode = kits.renode_only(b)
         engine = "renode" if renode else f"qemu-{target}"
         # A template's Clicks come with its board: without them it would
         # set up with its sockets empty and say nothing
         ours = [t for t in templates if t["board"] == b["id"]]
         click_packs = {f"clicks-{clicks[c]['category']}": ENGINE for t in ours
                        for c in (t.get("clicks") or {}).values()}
+        dev_key = b["device"].lower()
+        fam_req = {FAMILIES[dev_key]: ENGINE} if dev_key in FAMILIES else {}
         pack = Pack(b["id"], "board",
-                    requires={"core": CORE, FAMILIES[b["device"]]: ENGINE,
+                    requires={"core": CORE, **fam_req,
                               engine: ENGINE, **click_packs},
-                    provides={"boards": [b["id"]], "machines": [b["machine"]],
+                    provides={"boards": [b["id"]],
+                              "machines": [machine] if machine else [],
                               **({"chips": [f"{b['device']}-soc"]}
                                  if kit and not renode else {}),
                               "templates": [t["id"] for t in ours]},

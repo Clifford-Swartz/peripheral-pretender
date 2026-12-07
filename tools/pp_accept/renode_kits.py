@@ -50,18 +50,17 @@ FATAL = re.compile(r"CPU abort|Unhandled exception|\[ERROR\]")
 # Renode sweep and still_running() cover; renode/mips added the PIC32MX470
 # Curiosity. The others have their own tests (tests/renode/test_renode_*.py)
 # and join when their kits pass the sweep.
-SWEPT_TLIB_CORES = {"mips"}
+SWEPT_TLIB_CORES = {"avr", "pic16", "pic18", "pic24", "mips", "dspic33a"}
 
 
 def renode_boards() -> dict[str, dict]:
-    """Board id -> board.json for each board Renode can generate here: the
-    Cortex-M kits, and the kits of the tlib cores in SWEPT_TLIB_CORES."""
-    from tools.pp_renode.platform import CPU_TYPES, tlib_core
+    """Board id -> board.json for each board Renode can generate here."""
+    from tools.pp_renode.platform import has_cpu, tlib_core
     from tools.pp_renode.session import _architecture
 
     def renode_runs(device: str) -> bool:
         arch = _architecture(device)
-        return arch in CPU_TYPES or tlib_core(device) in SWEPT_TLIB_CORES
+        return has_cpu(arch, device) or tlib_core(device) in SWEPT_TLIB_CORES
     return {k: b for k, b in sweep.boards().items()
             if renode_runs(b.get("device", ""))}
 

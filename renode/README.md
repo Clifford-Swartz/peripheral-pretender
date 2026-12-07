@@ -1,9 +1,9 @@
 # Peripheral Pretender's Renode cores
 
-Renode runs our boards on its own CPUs (Cortex-M) and on five cores of ours ported from pp-qemu
-into **tlib**, Renode's translation library: AVR (AVRxt), PIC16 (enhanced mid-range), PIC18,
-PIC24/dsPIC and PIC32 MIPS (M4K). Each core is a library, `translate-<core>-le.so`, that Renode
-loads from its `platform-lib/<rid>/` folder; the C# CPU classes and the platforms are in
+Renode runs our boards on its own CPUs (Arm Cortex-M/A, ARM926EJ-S, RISC-V) and on six cores of ours
+built with **tlib**, Renode's translation library: AVR (AVR8/XMEGA/AVRxt), PIC16 (enhanced mid-range), PIC18,
+PIC24/dsPIC30F/dsPIC33, dsPIC33A/PIC32AK (`33Axxx`, `renode/dspic33a/`), and PIC32 MIPS (M4K/microAptiv).
+Each core is a library, `translate-<core>-le.so`, that Renode loads from its `platform-lib/<rid>/` folder; the C# CPU classes and the platforms are in
 `tools/pp_renode` and need no Renode build. How a core is ported: `playbooks/renode-cores.md`.
 
 This folder carries the cores the way `qemu/` carries pp-qemu: as patch series on pinned upstream

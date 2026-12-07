@@ -41,7 +41,7 @@ def _read(*_key: object) -> dict[str, dict]:
     for folder in store.board_folders():
         for path in sorted(folder.glob("*/board.json")):
             board = json.loads(path.read_text(encoding="utf-8"))
-            if "kit" in board:
+            if "kit" in board and board.get("machine"):
                 found.setdefault(board["machine"], board)
     return found
 
@@ -55,9 +55,12 @@ def kits() -> dict[str, dict]:
 def renode_only(board: dict) -> bool:
     """Whether @board (a board.json) is a kit pp-qemu has no model of: its
     "kit" block says "engine": "renode" (playbooks/kits/<kit>.yaml
-    `engine: renode`; the PIC32MM's microAptiv UC). QEMU lists no machine
-    for it (qemu.list_machines), the generator writes it no pp-qemu outputs,
-    and the QEMU sweeps leave it to Renode's (tools/pp_accept/renode_kits.py)."""
+    `engine: renode`; the PIC32MM's microAptiv UC), or it lists Renode as its
+    sole engine / carries no QEMU machine."""
+    if not board.get("machine"):
+        return True
+    if board.get("engines") == ["renode"] or str(board.get("engine") or "").lower() == "renode":
+        return True
     return str((board.get("kit") or {}).get("engine") or "qemu").lower() \
         == "renode"
 

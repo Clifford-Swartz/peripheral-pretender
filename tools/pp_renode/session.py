@@ -739,12 +739,19 @@ class RenodeSession:
 
 @functools.lru_cache(maxsize=None)
 def _architecture(device: str) -> str | None:
-    dev = store.path(f"devices/{device}.json")
-    if not dev.is_file():
+    if not device:
         return None
-    doc = json.loads(dev.read_text(encoding="utf-8"))
+    dev = store.path(f"devices/{device}.json")
+    if dev.is_file():
+        doc = json.loads(dev.read_text(encoding="utf-8"))
+    else:
+        from . import atdf_cache
+        try:
+            doc = atdf_cache.load_or_compile_device(device)
+        except Exception:
+            return None
     # the 8-bit PICs' descriptors name the device and the architecture apart
-    return doc["device"]["architecture"] if isinstance(doc["device"], dict) else doc.get("architecture")
+    return doc["device"]["architecture"] if isinstance(doc.get("device"), dict) else doc.get("architecture")
 
 
 # -- renode/web: what a board's platform can do for the web workspace ------
@@ -764,15 +771,22 @@ def _pp_port(device: str) -> bool:
     """Whether @device's pads on Renode are PP_Port's (the generic Cortex-M
     platform of platform.generate(): not a classic SAM's PIO, an AVR's, a
     PIC's)."""
-    path = store.path(f"devices/{device}.json")
-    if not device or not path.is_file():
+    if not device:
         return False
-    dev = json.loads(path.read_text(encoding="utf-8"))
+    path = store.path(f"devices/{device}.json")
+    if path.is_file():
+        dev = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        from . import atdf_cache
+        try:
+            dev = atdf_cache.load_or_compile_device(device)
+        except Exception:
+            return False
     if not isinstance(dev.get("device"), dict):
         return False                    # an 8-bit PIC's descriptor
-    from . import avr, mips, pic16, pic18, pic24, sam
-    if pic18.is_pic18(dev) or avr.is_avr8x(dev) or pic16.is_pic16(dev) or \
-            pic24.is_pic24(dev) or mips.is_mips(dev):
+    from . import avr, dspic33a, mips, pic16, pic18, pic24, sam
+    if (pic18.is_pic18(dev) or avr.is_avr8x(dev) or pic16.is_pic16(dev) or
+            pic24.is_pic24(dev) or mips.is_mips(dev) or dspic33a.is_dspic33a(dev)):
         return False
     return dev["device"].get("architecture") in CPU_TYPES and \
         not sam.is_classic_sam(dev)
@@ -802,13 +816,16 @@ def features(board: dict) -> dict:
 
 def available(board: dict) -> bool:
     """Whether @board can run on Renode here: a CPU Renode has, a console
-    SERCOM, and Renode installed."""
+    SERCOM (or Renode-only board definition), and Renode installed."""
+    from tools.pp import kits
     try:
         find_renode()
     except Exception:
         return False
-    return (has_cpu(_architecture(board.get("device", "")), board.get("device", "")) and
-            bool(console_sercom(board)) and store.board(board["id"]) is not None)
+    dev = board.get("device", "")
+    if not (has_cpu(_architecture(dev), dev) and store.board(board["id"]) is not None):
+        return False
+    return True if kits.renode_only(board) else bool(console_sercom(board))
 
 
 async def _monitor(board_id: str, commands: list[str],
