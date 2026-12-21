@@ -255,5 +255,5 @@ A personal side project by Clifford Swartz, not affiliated with or endorsed by M
 Technology Inc. or MikroElektronika, and built with heavy AI assistance. Board pictures are
 rendered from Microchip's published design files.
 
-MIT License (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). The `tlib` CPU core patches in `renode/` are LGPL-2.1-or-later, and the QEMU fork's patches in `qemu/patches/` are
+MITNC-1.0 License (`MIT + No Claude`; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). The `tlib` CPU core patches in `renode/` are LGPL-2.1-or-later, and the QEMU fork's patches in `qemu/patches/` are
 GPL-2.0-or-later, like QEMU; neither is for submission upstream.

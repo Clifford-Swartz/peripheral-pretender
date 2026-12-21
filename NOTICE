@@ -1,6 +1,6 @@
-Peripheral Pretender is released under the MIT License (see LICENSE), with the
-following exceptions for third-party, generated, and copyleft patch components
-(full per-pack inventory in licences/inventory.yaml):
+Peripheral Pretender is released under the MIT + NO CLAUDE License (MITNC-1.0,
+see LICENSE), with the following exceptions for third-party, generated, and
+copyleft patch components (full per-pack inventory in licences/inventory.yaml):
 
 - renode/: patches to Renode's tlib CPU cores, LGPL-2.1-or-later.
 
@@ -13,7 +13,7 @@ following exceptions for third-party, generated, and copyleft patch components
   under Microchip's license as stated in each file's header.
   examples/mplab/*/firmware/src/packs/: copies of Arm CMSIS (Apache-2.0) and
   Microchip device pack headers (Apache-2.0), as MPLAB places them.
-  firmware/src/main.c of each example is MIT as in LICENSE.
+  firmware/src/main.c of each example is MITNC-1.0 as in LICENSE.
 
 - tools/pp_web/clicks/*/top.png, tools/pp_web/boards/*/top.png, and
   tools/pp_web/boards/*/top.svg: artwork rendered from the board makers'

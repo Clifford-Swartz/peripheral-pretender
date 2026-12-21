@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Clifford Swartz. MIT License (see LICENSE).
+# Copyright (c) 2026 Clifford Swartz. MITNC-1.0 License (see LICENSE).
 """Static SEO & hardware catalog site generator for Peripheral Pretender.
 
 Reads primary-source fleet catalogs:
@@ -698,7 +698,7 @@ def render_shell(
   </main>
   <footer>
     <div class="wrap">
-      <p><strong>Peripheral Pretender</strong> &mdash; open-source Microchip MCU simulator, firmware emulator, and digital twin (<a href="{REPO_URL}">GitHub repository</a> &middot; <a href="{RELEASES_URL}">VS Code VSIX Releases</a> &middot; MIT License).</p>
+      <p><strong>Peripheral Pretender</strong> &mdash; open-source Microchip MCU simulator, firmware emulator, and digital twin (<a href="{REPO_URL}">GitHub repository</a> &middot; <a href="{RELEASES_URL}">VS Code VSIX Releases</a> &middot; MITNC-1.0 License).</p>
       <p>Personal open-source project by Clifford Swartz. Not affiliated with, sponsored by, or endorsed by Microchip Technology Inc., MikroElektronika, Antmicro, or the QEMU Project. Product names, part numbers, and board artwork belong to their respective owners and identify simulated hardware.</p>
     </div>
   </footer>
@@ -918,7 +918,7 @@ python -m tools.pp_web --port 8478 --board {esc(sample_board_id)}</code></pre>
                 "name": f"Peripheral Pretender — {page['h1']}",
                 "applicationCategory": "DeveloperApplication",
                 "operatingSystem": "Windows, Linux",
-                "license": "https://opensource.org/licenses/MIT",
+                "license": f"{REPO_URL}/blob/main/LICENSE",
                 "url": f"{base_url}/{cpath}",
                 "downloadUrl": RELEASES_URL,
                 "description": page["description"],
@@ -1210,7 +1210,7 @@ python -m tools.pp_renode.run --board {esc(bid)} --elf path/to/firmware.elf</cod
 
     home_body = f"""
     <section class="hero">
-      <span class="eyebrow">MIT Open-Source Hardware Simulator &amp; Digital Twin</span>
+      <span class="eyebrow">Open-Source Hardware Simulator &amp; Digital Twin</span>
       <h1>Microchip MCU Simulator &amp; Emulator — Run Real Firmware Without the Board</h1>
       <p class="lead">Boot unmodified MPLAB, XC8/XC16/XC32, GCC, and CircuitPython ELF binaries across all <strong>{silicon_count:,} active Microchip microcontrollers</strong> (<code>PIC16</code>, <code>PIC18</code>, <code>PIC24</code>, <code>dsPIC33</code>, <code>dsPIC33A</code>, <code>PIC32</code>, <code>SAM</code>, <code>AVR</code>, <code>RISC-V</code>), <strong>{len(boards)} dev boards</strong>, and <strong>{len(clicks_doc)} MikroE Clicks</strong> — with live Gerber board views, lockstep <code>ngspice</code> analog co-sim, zoomable logic analyzer, fault injection, exact replay, VS Code <code>F5</code> debugging, and MCP.</p>
       <div class="btns">
@@ -1271,7 +1271,7 @@ python -m tools.pp_renode.run --board {esc(bid)} --elf path/to/firmware.elf</cod
             "alternateName": "Peripheral Pretender Microchip MCU Simulator & Digital Twin",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Windows, Linux",
-            "license": "https://opensource.org/licenses/MIT",
+            "license": f"{REPO_URL}/blob/main/LICENSE",
             "url": f"{base_url}/",
             "codeRepository": REPO_URL,
             "downloadUrl": RELEASES_URL,
@@ -1344,7 +1344,13 @@ python -m tools.pp_renode.run --board {esc(bid)} --elf path/to/firmware.elf</cod
     )
     (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
     (out_dir / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nSitemap: {base_url.rstrip('/')}/sitemap.xml\n",
+        "User-agent: ClaudeBot\nDisallow: /\n\n"
+        "User-agent: Claude-Web\nDisallow: /\n\n"
+        "User-agent: Claude-User\nDisallow: /\n\n"
+        "User-agent: Claude-SearchBot\nDisallow: /\n\n"
+        "User-agent: anthropic-ai\nDisallow: /\n\n"
+        "User-agent: *\nAllow: /\n"
+        f"Sitemap: {base_url.rstrip('/')}/sitemap.xml\n",
         encoding="utf-8",
     )
 
