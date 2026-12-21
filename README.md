@@ -2,14 +2,16 @@
 
 # Peripheral Pretender
 
+**Open-source Microchip MCU simulator, emulator, and board-level digital twin — run unmodified MPLAB, XC8/XC16/XC32, GCC, and CircuitPython firmware without the board.**
+
 The electronics workspace has linked **Circuit**, **PCB**, and **Simulation**
 views. Circuit draws schematic symbols and edits the bench's real connections;
 Simulation retains firmware, wiring, instruments and the timeline. PCB starts
 with an empty layout state. See [the shared project model](docs/design/electronics-project.md).
 
-**Microchip dev boards that run your firmware, without the board.**
+An open-source hardware simulator, firmware emulator, and digital twin for Microchip microcontrollers (`PIC16`, `PIC18`, `PIC24`, `dsPIC30F`, `dsPIC33`, `dsPIC33A`/`PIC32AK`, `PIC32MX`/`PIC32MZ` MIPS, `PIC32CM`/`PIC32CK`/`PIC32CX` & `SAM` Arm `SAMD21`/`SAME51`/`SAME70`, `AVR` `ATmega`/`ATtiny`/`AVR-Dx`/`AVR-Ex`, and `PolarFire`/`PIC64GX` RISC-V) with **MIT Renode 1.17** as the primary fleet engine (plus **6 native `tlib` CPU cores**) and **QEMU 11.1** as a cycle-deterministic reference and replay engine. Verified live across **`3,196 / 3,196` (`100.0%`) active Microchip silicon parts** spanning all **20 active CPU architectures**, **`840` dev boards** (`Curiosity Nano`, `Curiosity Pro`/`Ultra`, `Xplained Pro`), **`44` wings/carriers**, and **`149` MikroE Clicks** (`38` full C#/QEMU behavioral models + `111` primary-source catalog Clicks). A live board view, logic-analyzer timeline, SPICE co-simulation, fault injection and exact replay — in the browser, in VS Code, in CI, or driven by an AI assistant over MCP.
 
-A digital twin with **MIT Renode 1.17** as the primary fleet engine (plus **6 native `tlib` CPU cores** for AVR, PIC16, PIC18, PIC24/dsPIC30F/dsPIC33, 32-bit `dsPIC33A`/`PIC32AK`, and PIC32 MIPS) and **QEMU 11.1** as a cycle-deterministic reference and replay engine. Verified live across **`3,196 / 3,196` (`100.0%`) active Microchip silicon parts** spanning all **20 active CPU architectures**, **`840` dev boards**, **`44` wings/carriers**, and **`149` MikroE Clicks** (`38` full C#/QEMU behavioral models + `111` primary-source catalog Clicks). A live board view, logic-analyzer timeline, SPICE co-simulation, fault injection and exact replay — in the browser, in VS Code, in CI, or driven by an AI assistant over MCP.
+**[Live Board & Chip Simulator Catalog](https://clifford-swartz.github.io/peripheral-pretender/)** · **[Supported MCU Families](#supported-microchip-mcu-families)** · **[Quick Start](#quick-start)** · **[Architecture](#how-it-works)**
 
 ![Renode](https://img.shields.io/badge/Renode-1.17%20%2B%206%20tlib%20cores-00a896)
 ![QEMU](https://img.shields.io/badge/QEMU-11.1-ff6600)
@@ -93,6 +95,19 @@ differs names the first 10 ms where it parted, which turns a flaky bug into a re
 - **`3,196 / 3,196` active Microchip silicon parts (`100.0%`):** every active part across all **20 CPU architectures** (`Cortex-M0+/M23/M3/M4/M7/M33`, `Cortex-A5/A7`, `ARM926EJ-S`, `RV64GC` PolarFire/PIC64GX, `MIPS32` M4K/microAptiv/interAptiv, `AVR8`/`AVR8L`/`XMEGA`/`AVRxt`/`ATautomotive`, `PIC16` enhanced mid-range, `PIC18`, `PIC24F/H/E`, `dsPIC30F`, `dsPIC33F/E/C`, and 32-bit `dsPIC33A`/`PIC32AK` `33Axxx`). See [`docs/research/chips-renode-verified.md`](docs/research/chips-renode-verified.md).
 - **`840` live development boards + `44` wings/carriers + `149` Clicks:** Curiosity Nano, Curiosity Pro/Ultra, Xplained Pro/Mini/Nano/Ultra, Audio/Motor-Control DIMs & PIMs, PolarFire Icicle, and ecosystem Microchip boards across 101 vendors. Missing `.atpack` device packs download and compile automatically on first boot into `~/.pp/cache/devices/`.
 - **Bare chips:** the bench also offers modeled MCUs in their TQFP/VQFN packages, with numbered pins for direct wiring and no development-board attachments. See [chip packages](docs/chip-packages.md) for package coverage, clock settings and the electrical simulation boundary.
+
+### Supported Microchip MCU Families
+
+| Family | CPU / ISA | Verified Parts | Simulator Engine | Toolchains & IDEs |
+|---|---|---:|---|---|
+| **PIC16** (`PIC16F1xxx`, `PIC16F15xxx`, `PIC16F18xxx`) | 8-bit Enhanced Mid-Range (`16Exxx`) | 486 | Renode 1.17 (`tlib-pic16`) | MPLAB X, MPLAB VS Code, XC8 |
+| **PIC18** (`PIC18F-Q`, `PIC18F-K`, `PIC18F-J`) | 8-bit PIC18 (`18xxxx`) | 590 | Renode 1.17 (`tlib-pic18`) | MPLAB X, MPLAB VS Code, XC8 |
+| **PIC24, dsPIC30F & dsPIC33** (`PIC24F/H/E`, `dsPIC33F/E/C`) | 16-bit MCU / DSC (`24xxxx`, `30xxxx`, `33xxxx`) | 802 | Renode 1.17 (`tlib-pic24`) | MPLAB X, MPLAB VS Code, XC16, XC-DSC |
+| **dsPIC33A & PIC32AK** (`dsPIC33AK`, `PIC32AK`) | 32-bit DSC (`33Axxx`) | 69 | Renode 1.17 (`tlib-dspic33a`) | MPLAB VS Code, MPLAB X, XC-DSC |
+| **PIC32 MIPS** (`PIC32MX`, `PIC32MZ`, `PIC32MK`, `PIC32MM`) | MIPS32 M4K / microAptiv / interAptiv | 297 | Renode 1.17 (`tlib-mips`) | MPLAB X, MPLAB VS Code, XC32 |
+| **PIC32C & SAM Arm** (`PIC32CM/CK/CX`, `SAMD21`, `SAME51`, `SAME70`, `SAMC21`, `SAML21`, `SAMA5/A7`) | Arm Cortex-M0+/M23/M4/M7/M33, Cortex-A5/A7, ARM926 | 597 | Renode 1.17 + `pp-qemu` 11.1 | MPLAB, XC32, `arm-none-eabi-gcc`, CircuitPython, Zephyr |
+| **AVR** (`ATmega`, `ATtiny`, `AVR-Dx`, `AVR-Ex` / `AVR64EA48`, `XMEGA`) | 8-bit `AVR8`, `AVRxt`, `AVR8L`, `XMEGA` | 353 | Renode 1.17 (`tlib-avr`) + `pp-qemu` | MPLAB, XC8, `avr-gcc`, Arduino |
+| **PolarFire SoC & PIC64GX** | 64-bit RISC-V (`RV64GC`) | 2 | Renode 1.17 (`riscv64`) | SoftConsole, MPLAB, `riscv64-unknown-elf-gcc` |
 
 <img src="docs/media/workspace.png" alt="The bench with four boards: a PIC32CM MC00 Curiosity Pro with OLED C and Rotary R Clicks, an AVR64EA48 Curiosity Nano on its Nano Base with an 8x8 G Click, a PIC32CM JH01 Curiosity Pro, and the Curiosity PyKit Explorer running CircuitPython" width="100%">
 
@@ -240,5 +255,5 @@ A personal side project by Clifford Swartz, not affiliated with or endorsed by M
 Technology Inc. or MikroElektronika, and built with heavy AI assistance. Board pictures are
 rendered from Microchip's published design files.
 
-MIT License (see [`LICENSE`](LICENSE)). The `tlib` CPU core patches in `renode/` are LGPL-2.1-or-later, and the QEMU fork's patches in `qemu/patches/` are
+MIT License (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). The `tlib` CPU core patches in `renode/` are LGPL-2.1-or-later, and the QEMU fork's patches in `qemu/patches/` are
 GPL-2.0-or-later, like QEMU; neither is for submission upstream.
